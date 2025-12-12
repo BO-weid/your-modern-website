@@ -1,0 +1,89 @@
+import { motion, useInView } from 'framer-motion';
+import { useRef } from 'react';
+import { Award, Users, BookOpen, Target } from 'lucide-react';
+
+const values = [
+  {
+    icon: Award,
+    title: 'Excellence',
+    description: 'Des résultats exceptionnels dans les meilleures écoles de France',
+  },
+  {
+    icon: Users,
+    title: 'Bienveillance',
+    description: 'Émulation sans humiliation, accompagnement personnalisé',
+  },
+  {
+    icon: BookOpen,
+    title: 'Exigence',
+    description: 'Hardskills & softskills pour former aux défis de demain',
+  },
+  {
+    icon: Target,
+    title: 'Ambition',
+    description: 'Viser l\'excellence tout en respectant l\'individualité',
+  },
+];
+
+export const AboutSection = () => {
+  const ref = useRef(null);
+  const isInView = useInView(ref, { once: true, margin: '-100px' });
+
+  return (
+    <section id="about" className="py-24 md:py-32 relative overflow-hidden" ref={ref}>
+      {/* Background decoration */}
+      <div className="absolute top-0 right-0 w-1/2 h-full bg-gradient-to-l from-primary/5 to-transparent pointer-events-none" />
+      
+      <div className="container mx-auto px-6">
+        <div className="grid lg:grid-cols-2 gap-16 items-center">
+          {/* Left Content */}
+          <motion.div
+            initial={{ opacity: 0, x: -50 }}
+            animate={isInView ? { opacity: 1, x: 0 } : {}}
+            transition={{ duration: 0.8 }}
+          >
+            <span className="section-subheading">À propos</span>
+            <h2 className="section-heading mt-4 mb-6">
+              Qui sommes-<span className="text-gradient">nous</span> ?
+            </h2>
+            <div className="space-y-6 text-foreground/70">
+              <p className="text-lg leading-relaxed">
+                <strong className="text-foreground">WeiD</strong> – le plus ancien terme pour désigner la « connaissance », 
+                est un établissement d'enseignement supérieur qui a fait de sa classe préparatoire aux Grandes Écoles 
+                de Commerce <strong className="text-primary">une des meilleures de France</strong> dès ses premières années d'existence.
+              </p>
+              <p className="text-lg leading-relaxed">
+                Intensité et émulation sont les maîtres-mots d'une équipe constituée pour renouer avec 
+                une éducation <strong className="text-foreground">académiquement ambitieuse</strong>, humainement respectueuse, 
+                socialement responsable.
+              </p>
+            </div>
+          </motion.div>
+
+          {/* Right Content - Values Grid */}
+          <div className="grid sm:grid-cols-2 gap-6">
+            {values.map((value, index) => (
+              <motion.div
+                key={value.title}
+                initial={{ opacity: 0, y: 30 }}
+                animate={isInView ? { opacity: 1, y: 0 } : {}}
+                transition={{ duration: 0.6, delay: 0.2 + index * 0.1 }}
+                className="glass-card p-6 rounded-2xl hover-lift group"
+              >
+                <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center mb-4 group-hover:bg-primary/20 transition-colors">
+                  <value.icon className="w-6 h-6 text-primary" />
+                </div>
+                <h3 className="text-xl font-serif font-semibold text-foreground mb-2">
+                  {value.title}
+                </h3>
+                <p className="text-foreground/60 text-sm leading-relaxed">
+                  {value.description}
+                </p>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+};
