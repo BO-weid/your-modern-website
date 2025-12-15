@@ -1,7 +1,7 @@
 import { motion } from 'framer-motion';
 import { ChevronDown } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import heroImage from '@/assets/hero-chateau.jpg';
+import heroImage from '@/assets/hero-students.jpg';
 
 export const HeroSection = () => {
   return (
