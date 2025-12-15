@@ -53,7 +53,7 @@ export const FormationsSection = () => {
           </h2>
         </motion.div>
 
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
           {formations.map((formation, index) => (
             <motion.div
               key={formation.title}
