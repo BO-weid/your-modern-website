@@ -5,6 +5,9 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
+import PrepaECG from "./pages/formations/PrepaECG";
+import PrepaMPSI from "./pages/formations/PrepaMPSI";
+import SchoolTalents from "./pages/formations/SchoolTalents";
 
 const queryClient = new QueryClient();
 
@@ -16,6 +19,9 @@ const App = () => (
       <BrowserRouter>
         <Routes>
           <Route path="/" element={<Index />} />
+          <Route path="/formations/prepa-ecg" element={<PrepaECG />} />
+          <Route path="/formations/prepa-mpsi" element={<PrepaMPSI />} />
+          <Route path="/formations/school-talents" element={<SchoolTalents />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>
