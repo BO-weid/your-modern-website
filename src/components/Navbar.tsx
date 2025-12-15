@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Menu, X, Compass } from 'lucide-react';
+import { Menu, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import weidLogo from '@/assets/weid-logo.jpg';
 
 const navItems = [
   { label: 'Nos formations', href: '#formations' },
@@ -37,10 +38,11 @@ export const Navbar = () => {
         <div className="flex items-center justify-between">
           {/* Logo */}
           <a href="#" className="flex items-center gap-3 group">
-            <div className="relative">
-              <Compass className="w-10 h-10 text-primary transition-transform duration-500 group-hover:rotate-45" />
-              <div className="absolute inset-0 bg-primary/20 blur-xl rounded-full opacity-0 group-hover:opacity-100 transition-opacity" />
-            </div>
+            <img 
+              src={weidLogo} 
+              alt="WeiD Logo" 
+              className="w-12 h-12 rounded-full object-cover transition-transform duration-500 group-hover:scale-105"
+            />
             <span className="text-2xl font-serif font-bold text-foreground">
               Wei<span className="text-primary">D</span>
             </span>
