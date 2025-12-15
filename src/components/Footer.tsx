@@ -1,4 +1,5 @@
-import { Compass, Instagram, Linkedin, Youtube, MapPin } from 'lucide-react';
+import { Instagram, Linkedin, Youtube, MapPin } from 'lucide-react';
+import weidLogo from '@/assets/weid-logo.jpg';
 
 const footerLinks = {
   formations: [
@@ -28,7 +29,11 @@ export const Footer = () => {
           {/* Brand */}
           <div className="lg:col-span-2">
             <a href="#" className="flex items-center gap-3 mb-6">
-              <Compass className="w-10 h-10 text-primary" />
+              <img 
+                src={weidLogo} 
+                alt="WeiD Logo" 
+                className="w-12 h-12 rounded-full object-cover"
+              />
               <span className="text-2xl font-serif font-bold text-foreground">
                 Wei<span className="text-primary">D</span>
               </span>
