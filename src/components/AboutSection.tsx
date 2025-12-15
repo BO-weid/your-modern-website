@@ -6,7 +6,7 @@ const values = [
   {
     icon: Award,
     title: 'Excellence',
-    description: 'Des résultats exceptionnels dans les meilleures écoles de France',
+    description: 'Une des meilleures prépas de France dès ses premières années d\'existence',
   },
   {
     icon: Users,
@@ -20,8 +20,8 @@ const values = [
   },
   {
     icon: Target,
-    title: 'Ambition',
-    description: 'Viser l\'excellence tout en respectant l\'individualité',
+    title: 'Transparence',
+    description: '100% des étudiants passent le concours sous le nom WeiD',
   },
 ];
 
@@ -49,13 +49,20 @@ export const AboutSection = () => {
             <div className="space-y-6 text-foreground/70">
               <p className="text-lg leading-relaxed">
                 <strong className="text-foreground">WeiD</strong> – le plus ancien terme pour désigner la « connaissance », 
-                est un établissement d'enseignement supérieur qui a fait de sa classe préparatoire aux Grandes Écoles 
-                de Commerce <strong className="text-primary">une des meilleures de France</strong> dès ses premières années d'existence.
+                est un établissement d'enseignement supérieur qui a fait de sa <strong className="text-primary">classe préparatoire aux Grandes Écoles</strong> de Commerce 
+                une des meilleures de France dès ses premières années d'existence.
+              </p>
+              <p className="text-lg leading-relaxed">
+                En 2025, WeiD a créé sa première classe préparatoire scientifique (MPSI/MP2I) à effectifs volontairement réduits.
+              </p>
+              <p className="text-lg leading-relaxed">
+                En 2024, WeiD a créé <strong className="text-foreground">WeiD School Talents</strong>, un Bachelor d'un nouveau genre, 
+                entièrement dédié aux <strong className="text-primary">artistes</strong> et <strong className="text-primary">sportifs de haut niveau</strong> désireux 
+                de concilier une pratique artistique ou sportive de haut niveau et une formation académique d'excellence.
               </p>
               <p className="text-lg leading-relaxed">
                 Intensité et émulation sont les maîtres-mots d'une équipe constituée pour renouer avec 
-                une éducation <strong className="text-foreground">académiquement ambitieuse</strong>, humainement respectueuse, 
-                socialement responsable.
+                une éducation <strong className="text-foreground">académiquement ambitieuse, humainement respectueuse, socialement responsable</strong>.
               </p>
             </div>
           </motion.div>

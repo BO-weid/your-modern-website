@@ -3,32 +3,30 @@ import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { CTASection } from '@/components/CTASection';
 import { Button } from '@/components/ui/button';
-import { FlaskConical, Users, Cpu, Calendar, BookOpen, Target, CheckCircle, ArrowRight } from 'lucide-react';
+import { FlaskConical, Users, Cpu, Calendar, BookOpen, Target, CheckCircle, ArrowRight, Shield, Heart, Lightbulb } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 const stats = [
-  { value: '24', label: 'Étudiants max', icon: Users },
-  { value: '2', label: 'Filières', icon: Cpu },
-  { value: '2', label: 'Années de prépa', icon: Calendar },
-  { value: '1:8', label: 'Ratio prof/élève', icon: Target },
+  { value: '50%', label: "d'étudiants par classe en moins", icon: Users },
+  { value: '100%', label: 'de préparation aux oraux en plus', icon: Target },
+  { value: '100%', label: 'transparents sur nos résultats', icon: Shield },
+  { value: '24', label: 'étudiants maximum', icon: Calendar },
 ];
 
 const modules = [
-  'Mathématiques avancées',
+  'Mathématiques',
   'Physique-Chimie',
-  'Informatique & Algorithmique',
+  'Informatique',
   'Sciences de l\'Ingénieur',
   'Français-Philosophie',
   'Langues vivantes',
 ];
 
-const avantages = [
-  'Effectifs ultra-réduits de 24 étudiants maximum',
-  'Double filière MPSI et MP2I au choix',
-  'Laboratoires équipés dernière génération',
-  'Projets pratiques et stages en entreprise',
-  'Préparation spécifique aux ENS et Polytechnique',
-  'Internat sur le campus du Château',
+const valeurs = [
+  { icon: Shield, title: 'Concourir pour grandir', subtitle: 'La prépa, bastion de l\'exigence' },
+  { icon: Users, title: 'Classes bien faites...', subtitle: '...non bien pleines !' },
+  { icon: Heart, title: 'Édifier, Élever, Unir', subtitle: 'Trois maîtres-mots chez WeiD' },
+  { icon: Lightbulb, title: 'Un autre état d\'esprit', subtitle: 'L\'éducation n\'est pas un marché' },
 ];
 
 const PrepaMPSI = () => {
@@ -59,17 +57,17 @@ const PrepaMPSI = () => {
                 <FlaskConical className="w-8 h-8 text-background" />
               </div>
               <span className="px-4 py-2 rounded-full text-sm font-semibold bg-gradient-to-r from-blue-500 to-cyan-400 text-background">
-                24 max
+                Challengé, encadré, préparé
               </span>
             </div>
             
             <h1 className="text-4xl md:text-6xl font-serif font-bold text-foreground mb-6">
-              WeiD Prépa <span className="bg-gradient-to-r from-blue-500 to-cyan-400 bg-clip-text text-transparent">MPSI/MP2I</span>
+              WeiD Prépa <span className="bg-gradient-to-r from-blue-500 to-cyan-400 bg-clip-text text-transparent">Scientifique</span>
             </h1>
             
             <p className="text-xl md:text-2xl text-foreground/70 leading-relaxed mb-8">
-              La nouvelle Classe Préparatoire MPSI/MP2I à effectifs réduits pour un accompagnement sur-mesure 
-              vers les plus grandes écoles d'ingénieurs.
+              Après avoir fait de sa classe préparatoire commerciale l'une des meilleures de France dès la première année d'existence, 
+              WeiD a rassemblé les professeurs les plus expérimentés pour <strong className="text-blue-500">ouvrir en septembre 2025</strong> sa classe prépa scientifique avec la même ambition.
             </p>
             
             <div className="flex flex-wrap gap-4">
@@ -110,38 +108,29 @@ const PrepaMPSI = () => {
         </div>
       </section>
 
-      {/* Programme */}
+      {/* Corps Professoral */}
       <section className="py-20 md:py-28">
         <div className="container mx-auto px-6">
-          <div className="grid lg:grid-cols-2 gap-16">
+          <div className="grid lg:grid-cols-2 gap-16 items-center">
             <motion.div
               initial={{ opacity: 0, x: -30 }}
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true }}
             >
-              <span className="text-blue-500 text-sm font-semibold tracking-wider uppercase">Programme</span>
+              <span className="text-blue-500 text-sm font-semibold tracking-wider uppercase">Excellence pédagogique</span>
               <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-4 mb-6">
-                Sciences & <span className="bg-gradient-to-r from-blue-500 to-cyan-400 bg-clip-text text-transparent">Innovation</span>
+                Le corps <span className="bg-gradient-to-r from-blue-500 to-cyan-400 bg-clip-text text-transparent">professoral</span>
               </h2>
-              <p className="text-foreground/70 leading-relaxed mb-8">
-                Notre programme prépare aux concours des Grandes Écoles d'Ingénieurs (Polytechnique, ENS, Centrale, Mines...) 
-                avec une approche pratique et moderne des sciences.
-              </p>
-              
-              <div className="grid sm:grid-cols-2 gap-4">
-                {modules.map((module, index) => (
-                  <motion.div
-                    key={module}
-                    initial={{ opacity: 0, x: -20 }}
-                    whileInView={{ opacity: 1, x: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ delay: index * 0.1 }}
-                    className="flex items-center gap-3 p-4 rounded-xl bg-secondary/50"
-                  >
-                    <BookOpen className="w-5 h-5 text-blue-500 flex-shrink-0" />
-                    <span className="text-foreground/80">{module}</span>
-                  </motion.div>
-                ))}
+              <div className="space-y-4 text-foreground/70 leading-relaxed">
+                <p>
+                  Pour sa première année d'existence, le corps professoral en prépa scientifique est constitué <strong className="text-foreground">sans concessions</strong>. 
+                  Il rassemble des professeurs chevronnés ayant enseigné à <strong className="text-blue-500">Henri IV</strong> (Mathématiques), 
+                  à <strong className="text-blue-500">Louis Le Grand</strong> (Physique), de Saint Louis (Littérature) entourés de plus jeunes diplômés de l'X.
+                </p>
+                <p>
+                  Rassemblés chez WeiD pour leur passion de la discipline qu'ils enseignent, la capacité de la transmettre, 
+                  l'enthousiasme qu'ils savent susciter, leur implication auprès des étudiants, ils sont des professeurs ne confondant pas <strong className="text-foreground">émulation et humiliation</strong>.
+                </p>
               </div>
             </motion.div>
 
@@ -149,30 +138,16 @@ const PrepaMPSI = () => {
               initial={{ opacity: 0, x: 30 }}
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true }}
+              className="glass-card rounded-3xl p-8"
             >
-              <span className="text-blue-500 text-sm font-semibold tracking-wider uppercase">Avantages</span>
-              <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-4 mb-6">
-                L'excellence <span className="bg-gradient-to-r from-blue-500 to-cyan-400 bg-clip-text text-transparent">scientifique</span>
-              </h2>
-              <p className="text-foreground/70 leading-relaxed mb-8">
-                Découvrez ce qui fait la différence WeiD et pourquoi nos étudiants réussissent dans les meilleures écoles.
+              <h3 className="text-2xl font-serif font-semibold text-foreground mb-6">
+                Les mathématiques
+              </h3>
+              <p className="text-foreground/70 leading-relaxed">
+                Compte tenu de la place importante des mathématiques en classe préparatoire MPSI/MP2I, l'équipe de WeiD est fière de pouvoir compter sur un <strong className="text-foreground">« professeur légendaire »</strong> dans sa discipline. 
+                Philippe Gallic a enseigné la quasi totalité de sa carrière en classes préparatoires, d'abord en filière HEC puis en filière scientifique, 
+                au total plus d'une vingtaine d'années au <strong className="text-blue-500">lycée Henri IV</strong>.
               </p>
-              
-              <div className="space-y-4">
-                {avantages.map((avantage, index) => (
-                  <motion.div
-                    key={avantage}
-                    initial={{ opacity: 0, x: 20 }}
-                    whileInView={{ opacity: 1, x: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ delay: index * 0.1 }}
-                    className="flex items-start gap-3 p-4 rounded-xl bg-gradient-to-r from-blue-500/5 to-cyan-400/5 border border-blue-500/10"
-                  >
-                    <CheckCircle className="w-5 h-5 text-blue-500 flex-shrink-0 mt-0.5" />
-                    <span className="text-foreground/80">{avantage}</span>
-                  </motion.div>
-                ))}
-              </div>
             </motion.div>
           </div>
         </div>
@@ -187,10 +162,14 @@ const PrepaMPSI = () => {
             viewport={{ once: true }}
             className="text-center max-w-3xl mx-auto mb-16"
           >
-            <span className="text-blue-500 text-sm font-semibold tracking-wider uppercase">Deux parcours</span>
+            <span className="text-blue-500 text-sm font-semibold tracking-wider uppercase">Quelle filière ?</span>
             <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-4 mb-6">
               Choisissez votre <span className="bg-gradient-to-r from-blue-500 to-cyan-400 bg-clip-text text-transparent">voie</span>
             </h2>
+            <p className="text-foreground/70">
+              Pour la première année d'existence de sa classe prépa scientifique, WeiD se concentre uniquement sur une classe préparatoire <strong className="text-foreground">MPSI et MP2I</strong> afin d'assurer l'accompagnement de nos étudiants vers le concours avec un nombre restreint d'étudiants.
+              WeiD assurera dès la rentrée 2026 une continuité de parcours avec les filières MPI et MP.
+            </p>
           </motion.div>
 
           <div className="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">

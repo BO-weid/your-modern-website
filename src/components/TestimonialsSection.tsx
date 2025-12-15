@@ -5,21 +5,39 @@ import { Button } from '@/components/ui/button';
 
 const testimonials = [
   {
-    quote: "J'avoue avoir été sceptique lorsque ma fille m'a annoncé vouloir « cuber » dans cette toute nouvelle institution. La différence ici ? Une bienveillance des professeurs, avec des encouragements, des conseils, évitant le rabaissement systématique souvent pratiqué dans d'autres établissements.",
+    quote: "J'avoue avoir été sceptique lorsque ma fille Romane m'a annoncé vouloir « cuber » dans cette toute nouvelle institution. La différence ici ? Une bienveillance des professeurs, avec des encouragements, des conseils, évitant le rabaissement systématique souvent pratiqué dans d'autres établissements. Une présence permanente de l'encadrement avec une réelle écoute des étudiants. Chez WeiD, le professeur est un pédagogue, mais aussi un conseiller, un sage au service de ses élèves pour les faire parvenir à un niveau d'excellence et d'épanouissement dans et par le travail. WeiD démontre que pousser à l'excellence et au dépassement de soi tout en étant humain et bienveillant est possible.",
     author: 'Christophe Simond',
     role: 'Père de Romane',
     school: 'ESSEC 2024',
   },
   {
-    quote: "Je retiens de mon passage à WeiD l'excellente ambiance au sein des classes ainsi que l'attention particulière que l'équipe éducative porte envers les étudiants. Le cadre de travail est optimal pour des préparationnaires.",
+    quote: "Je retiens de mon passage à WeiD l'excellente ambiance au sein des classes ainsi que l'attention particulière que l'équipe éducative porte envers les étudiants. En effet, j'ai apprécié le soutien permanent de cette équipe et le fait que ses membres soient toujours à l'écoute des élèves. J'ajoute que le cadre de travail est optimal pour des préparationnaires (bureaux ouverts 7J/7, 24h/24) et que j'ai beaucoup profité des méthodes et enseignements des professeurs.",
     author: 'Adrien Hajeri',
     role: 'Étudiant Maths Appro / ESH',
     school: 'HEC 2024',
   },
   {
-    quote: "WeiD démontre que pousser à l'excellence et au dépassement de soi tout en étant humain et bienveillant est possible. Chez WeiD, le professeur est un pédagogue, mais aussi un conseiller, un sage au service de ses élèves.",
-    author: 'Marie Dupont',
-    role: 'Mère d\'étudiant',
+    quote: "WeiD c'est : un super enseignement grâce à d'excellents professeurs, un effectif réduit qui permet aux élèves de mieux apprendre et comprendre. C'est une super prépa et je suis content d'avoir été élève à WeiD. Les petits effectifs, les locaux ouverts 24/24h et l'engagement des professeurs envers leurs élèves ont été les éléments les plus marquants de ma scolarité là-bas.",
+    author: 'Benjamin Mephon',
+    role: 'Classe de cube',
+    school: 'ESSEC 2024',
+  },
+  {
+    quote: "Aucun regret, j'étais ravie d'être là cette année et si c'était à refaire je recommencerais. WeiD m'a permis d'intégrer l'ESSEC. Chez WeiD, j'ai beaucoup apprécié les effectifs réduits dans les classes, l'ambiance de très saine compétition et tournée vers l'entraide ainsi que le dévouement des professeurs. Le système des majeures m'a aidé tout au long de l'année, à structurer notamment mes entretiens de personnalité.",
+    author: 'Jeanne Février',
+    role: 'Classe de cube',
+    school: 'ESSEC 2024',
+  },
+  {
+    quote: "Sans anticiper sur les résultats de mon fils aux épreuves des concours, je tiens à vous remercier pour l'excellence de l'enseignement dispensé par WeiD. Au-delà de la très grande compétence des enseignants que j'ai pu apprécier en lisant les corrigés, leur disponibilité et leur intérêt manifeste pour leurs élèves, dont m'a témoigné Hadrien, augurent, j'en suis convaincu, du succès de votre sympathique école comme l'une des meilleures Prépas de France.",
+    author: 'Christophe Stener',
+    role: 'Père de Hadrien',
+    school: 'ESCP 2023',
+  },
+  {
+    quote: "WeiD offre une approche pédagogique qui allie enseignement d'excellence et suivi personnalisé. Des conférences, des sorties culturelles, des Master Class thématiques permettent de cultiver la curiosité et d'appréhender différents environnements. Accéder à la connaissance demande un effort continu et des passages rudes à traverser. Ces années sont fondatrices dans un cursus. L'équipe WeiD fait un travail remarquable tant par son engagement que par sa disponibilité. L'enthousiasme et l'entraide sont également des valeurs clés de cette Prépa.",
+    author: 'Sophie Aurant',
+    role: 'Mère de Alexandre',
     school: 'ESCP 2024',
   },
 ];
@@ -48,7 +66,7 @@ export const TestimonialsSection = () => {
         >
           <span className="section-subheading">Témoignages</span>
           <h2 className="section-heading mt-4">
-            Ce qu'ils disent de <span className="text-gradient">WeiD</span>
+            Parents et élèves parlent de <span className="text-gradient">WeiD</span>
           </h2>
         </motion.div>
 

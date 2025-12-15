@@ -3,33 +3,38 @@ import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { CTASection } from '@/components/CTASection';
 import { Button } from '@/components/ui/button';
-import { GraduationCap, Users, Trophy, Calendar, BookOpen, Target, CheckCircle, ArrowRight } from 'lucide-react';
+import { GraduationCap, Users, Trophy, Calendar, BookOpen, Target, CheckCircle, ArrowRight, Home, CreditCard, Shield, Lightbulb, Heart } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 const stats = [
-  { value: '95%', label: 'Admis Top 7', icon: Trophy },
-  { value: '24', label: 'Étudiants max', icon: Users },
-  { value: '2', label: 'Années de prépa', icon: Calendar },
-  { value: '100%', label: 'Taux de réussite', icon: Target },
+  { value: '50%', label: "d'étudiants par classe en moins", icon: Users },
+  { value: '100%', label: 'de préparation aux oraux en plus', icon: Trophy },
+  { value: '100%', label: 'transparents sur nos résultats', icon: Target },
+  { value: '95%', label: 'Admis Top 7 en 2024', icon: Calendar },
 ];
 
 const modules = [
-  'Économie approfondie',
-  'Histoire-Géographie-Géopolitique',
+  'Économie, Sociologie et Histoire (ESH)',
+  'Histoire-Géographie-Géopolitique (HGG)',
   'Mathématiques approfondies',
   'Mathématiques appliquées',
   'Culture générale',
   'Langues vivantes (2)',
-  'Informatique',
+  'Préparation aux oraux',
 ];
 
-const avantages = [
-  'Effectifs réduits pour un suivi personnalisé',
-  'Professeurs issus des meilleures prépas parisiennes',
-  'Concours blancs hebdomadaires',
-  'Coaching individuel et orientation',
-  'Cadre d\'exception au Château',
-  'Préparation aux oraux intensive',
+const valeurs = [
+  { icon: Shield, title: 'Concourir pour grandir', subtitle: 'La prépa, bastion de l\'exigence' },
+  { icon: Users, title: 'Classes bien faites...', subtitle: '...non bien pleines !' },
+  { icon: Heart, title: 'Édifier, Élever, Unir', subtitle: 'Trois maîtres-mots chez WeiD' },
+  { icon: Lightbulb, title: 'Un autre état d\'esprit', subtitle: 'L\'éducation n\'est pas un marché' },
+];
+
+const profils = [
+  { title: 'Lycéens', desc: 'Élèves en classe de Terminale (option mathématiques obligatoire).' },
+  { title: 'Réorientation post-bac', desc: 'Possibilité d\'intégrer la première année après une année dans une autre filière.' },
+  { title: 'Admission directe', desc: 'Certains étudiants candidatent pour intégrer directement la deuxième année.' },
+  { title: 'Candidats « cubes »', desc: 'Étudiants souhaitant repasser les concours après une première tentative.' },
 ];
 
 const PrepaECG = () => {
@@ -60,7 +65,7 @@ const PrepaECG = () => {
                 <GraduationCap className="w-8 h-8 text-background" />
               </div>
               <span className="px-4 py-2 rounded-full text-sm font-semibold bg-gradient-to-r from-primary to-gold-light text-background">
-                95% Top 7
+                Challengé, encadré, préparé
               </span>
             </div>
             
@@ -69,8 +74,8 @@ const PrepaECG = () => {
             </h1>
             
             <p className="text-xl md:text-2xl text-foreground/70 leading-relaxed mb-8">
-              La Classe Préparatoire Économiques et Commerciales où étudier n'a plus la même signification. 
-              Une des meilleures de France avec 95% d'admis au Top 7.
+              La Classe Préparatoire ECG où étudier n'a plus la même signification. 
+              Une des meilleures de France avec <strong className="text-primary">95% d'admis au Top 7</strong> en 2024.
             </p>
             
             <div className="flex flex-wrap gap-4">
@@ -107,6 +112,108 @@ const PrepaECG = () => {
                 <div className="text-foreground/60 text-sm">{stat.label}</div>
               </motion.div>
             ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Pourquoi WeiD */}
+      <section className="py-20 md:py-28">
+        <div className="container mx-auto px-6">
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="text-center max-w-3xl mx-auto mb-16"
+          >
+            <span className="section-subheading">Exigeant, stimulant, enthousiasmant</span>
+            <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-4 mb-6">
+              Pourquoi choisir <span className="text-gradient">WeiD</span> ?
+            </h2>
+          </motion.div>
+
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-16">
+            {valeurs.map((valeur, index) => (
+              <motion.div
+                key={valeur.title}
+                initial={{ opacity: 0, y: 30 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: index * 0.1 }}
+                className="glass-card p-6 rounded-2xl text-center hover-lift group"
+              >
+                <div className="w-14 h-14 mx-auto rounded-xl bg-primary/10 flex items-center justify-center mb-4 group-hover:bg-primary/20 transition-colors">
+                  <valeur.icon className="w-7 h-7 text-primary" />
+                </div>
+                <h3 className="text-lg font-serif font-semibold text-foreground mb-2">
+                  {valeur.title}
+                </h3>
+                <p className="text-foreground/60 text-sm">
+                  {valeur.subtitle}
+                </p>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Corps Professoral */}
+      <section className="py-20 md:py-28 bg-secondary/30">
+        <div className="container mx-auto px-6">
+          <div className="grid lg:grid-cols-2 gap-16 items-center">
+            <motion.div
+              initial={{ opacity: 0, x: -30 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true }}
+            >
+              <span className="section-subheading">Excellence pédagogique</span>
+              <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-4 mb-6">
+                Le corps <span className="text-gradient">professoral</span>
+              </h2>
+              <div className="space-y-4 text-foreground/70 leading-relaxed">
+                <p>
+                  Le corps professoral en prépa ECG est constitué <strong className="text-foreground">sans concessions</strong>. 
+                  Rassemblés pour leur passion de la discipline qu'ils enseignent, la capacité de la transmettre, 
+                  l'enthousiasme qu'ils savent susciter, leur implication auprès des étudiants, les résultats qui ont fait leur notoriété.
+                </p>
+                <p>
+                  Des professeurs ne confondant pas <strong className="text-primary">émulation et humiliation</strong>. 
+                  WeiD, c'est une volonté partagée de valoriser les « vrais bons » professeurs, les expérimentés comme ceux en devenir, 
+                  ceux grâce auxquels vous apprendrez à rendre clair ce qui peut sembler complexe, et à révéler ce qu'il peut y avoir de complexe derrière ce qui paraît trop simple.
+                </p>
+              </div>
+              <div className="flex gap-4 mt-8">
+                <Button variant="outline" className="rounded-full">
+                  Découvrir nos professeurs
+                </Button>
+                <Button variant="ghost" className="rounded-full">
+                  Assister à un cours
+                </Button>
+              </div>
+            </motion.div>
+
+            <motion.div
+              initial={{ opacity: 0, x: 30 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true }}
+            >
+              <div className="glass-card rounded-3xl p-8">
+                <h3 className="text-2xl font-serif font-semibold text-foreground mb-6">
+                  Les parcours de la prépa ECG
+                </h3>
+                <p className="text-foreground/70 mb-6">
+                  Chez WeiD, <strong className="text-foreground">toutes les options sont proposées</strong>, toutes les combinaisons sont possibles.
+                </p>
+                <p className="text-foreground/70 mb-6">
+                  Entre ESH et HGG il est possible pour les étudiants de Terminale qui hésitent de bénéficier de nos conseils à partir de Janvier.
+                </p>
+                <p className="text-foreground/70 mb-6">
+                  Pour les étudiants de première année, dans un premier temps, il n'est pas demandé de choisir entre <strong className="text-primary">mathématiques appliquées</strong> et <strong className="text-primary">mathématiques approfondies</strong>.
+                </p>
+                <Button className="rounded-full w-full">
+                  Télécharger la brochure complète
+                </Button>
+              </div>
+            </motion.div>
           </div>
         </div>
       </section>
@@ -151,18 +258,18 @@ const PrepaECG = () => {
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true }}
             >
-              <span className="section-subheading">Avantages</span>
+              <span className="section-subheading">Qui peut postuler ?</span>
               <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-4 mb-6">
-                Pourquoi <span className="text-gradient">WeiD</span> ?
+                Profils <span className="text-gradient">recherchés</span>
               </h2>
               <p className="text-foreground/70 leading-relaxed mb-8">
-                Découvrez ce qui fait la différence WeiD et pourquoi nos étudiants réussissent là où d'autres échouent.
+                WeiD recrute des étudiants déterminés, avec une volonté de se dépasser et une curiosité intellectuelle.
               </p>
               
               <div className="space-y-4">
-                {avantages.map((avantage, index) => (
+                {profils.map((profil, index) => (
                   <motion.div
-                    key={avantage}
+                    key={profil.title}
                     initial={{ opacity: 0, x: 20 }}
                     whileInView={{ opacity: 1, x: 0 }}
                     viewport={{ once: true }}
@@ -170,7 +277,10 @@ const PrepaECG = () => {
                     className="flex items-start gap-3 p-4 rounded-xl bg-gradient-to-r from-primary/5 to-gold/5 border border-primary/10"
                   >
                     <CheckCircle className="w-5 h-5 text-primary flex-shrink-0 mt-0.5" />
-                    <span className="text-foreground/80">{avantage}</span>
+                    <div>
+                      <strong className="text-foreground">{profil.title}</strong>
+                      <p className="text-foreground/60 text-sm mt-1">{profil.desc}</p>
+                    </div>
                   </motion.div>
                 ))}
               </div>
@@ -179,8 +289,50 @@ const PrepaECG = () => {
         </div>
       </section>
 
-      {/* Admission */}
+      {/* M&M's - Majeures & Mentors */}
       <section className="py-20 md:py-28 bg-secondary/30">
+        <div className="container mx-auto px-6">
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="text-center max-w-3xl mx-auto mb-12"
+          >
+            <span className="section-subheading">Innovation pédagogique</span>
+            <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-4 mb-6">
+              M & M's : Majeures & <span className="text-gradient">Mentors</span>
+            </h2>
+          </motion.div>
+
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="glass-card rounded-3xl p-8 md:p-12 max-w-4xl mx-auto"
+          >
+            <p className="text-foreground/70 leading-relaxed mb-6">
+              WeiD a été la première prépa à vous permettre d'entrer chaque mois en relation avec d'anciens préparationnaires, 
+              et des professionnels dans le cadre de <strong className="text-foreground">majeures</strong> – Environnement, Droit, Finance, Entrepreneuriat, « Tech »… – 
+              pour donner du sens à vos années de classe préparatoire, découvrir des métiers, préparer en connaissance de cause vos entretiens de personnalité comme votre avenir.
+            </p>
+            <p className="text-foreground/70 leading-relaxed">
+              Une équipe de <strong className="text-primary">mentors</strong> d'écoles diverses a été constituée sous la direction d'une jeune étudiante ayant intégré HEC, 
+              pour accompagner durant toute la préparation, partager leur expérience et aider à progresser dans les matières faibles.
+            </p>
+            <div className="flex flex-wrap gap-4 mt-8">
+              <Button variant="outline" className="rounded-full">
+                Découvrir les majeures
+              </Button>
+              <Button variant="outline" className="rounded-full">
+                Rencontrer les mentors
+              </Button>
+            </div>
+          </motion.div>
+        </div>
+      </section>
+
+      {/* Admission */}
+      <section className="py-20 md:py-28">
         <div className="container mx-auto px-6">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
@@ -190,33 +342,90 @@ const PrepaECG = () => {
           >
             <span className="section-subheading">Admission</span>
             <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-4 mb-6">
-              Rejoignez l'<span className="text-gradient">excellence</span>
+              Intégrer WeiD Prépa <span className="text-gradient">ECG</span>
             </h2>
             <p className="text-foreground/70 leading-relaxed">
-              L'admission se fait sur dossier et entretien. Nous recherchons des étudiants motivés, 
-              curieux et prêts à s'investir pleinement dans leur réussite.
+              Notre classe préparatoire ne figure pas dans Parcoursup : la candidature s'effectue directement auprès de WeiD via notre site internet.
+              Notre mot d'ordre est de <strong className="text-foreground">recruter avec discernement</strong>.
             </p>
           </motion.div>
 
           <div className="grid md:grid-cols-3 gap-8">
             {[
-              { step: '01', title: 'Candidature', desc: 'Déposez votre dossier en ligne avec vos bulletins et lettre de motivation' },
-              { step: '02', title: 'Entretien', desc: 'Rencontrez notre équipe pédagogique pour un entretien personnalisé' },
-              { step: '03', title: 'Admission', desc: 'Recevez votre réponse sous 15 jours et préparez votre rentrée' },
+              { 
+                icon: Target, 
+                title: 'Recruter avec discernement', 
+                desc: 'Une présélection sur dossier, un long entretien qui doit révéler votre motivation. Ici, nous ne vous faisons pas croire qu\'il suffit de payer pour réussir.' 
+              },
+              { 
+                icon: CreditCard, 
+                title: 'Être responsable financièrement', 
+                desc: 'WeiD est la première prépa privée hors contrat à avoir mis un système d\'exonération des frais de scolarité, partiel ou total s\'appuyant sur les revenus fiscaux des parents.' 
+              },
+              { 
+                icon: Home, 
+                title: 'À vos côtés pour le logement', 
+                desc: 'WeiD dispose d\'un partenariat avec une résidence étudiante et des propriétaires à proximité des locaux. 60% de nos étudiants ne sont pas parisiens.' 
+              },
             ].map((item, index) => (
               <motion.div
-                key={item.step}
+                key={item.title}
                 initial={{ opacity: 0, y: 30 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: index * 0.15 }}
-                className="glass-card rounded-3xl p-8 text-center"
+                className="glass-card rounded-3xl p-8"
               >
-                <div className="text-5xl font-serif font-bold text-gradient mb-4">{item.step}</div>
+                <div className="w-14 h-14 rounded-xl bg-primary/10 flex items-center justify-center mb-6">
+                  <item.icon className="w-7 h-7 text-primary" />
+                </div>
                 <h3 className="text-xl font-semibold text-foreground mb-3">{item.title}</h3>
                 <p className="text-foreground/60">{item.desc}</p>
               </motion.div>
             ))}
+          </div>
+
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="text-center mt-12"
+          >
+            <Button size="lg" className="rounded-full">
+              Candidater maintenant
+            </Button>
+          </motion.div>
+        </div>
+      </section>
+
+      {/* Se projeter en prépa */}
+      <section className="py-20 md:py-28 bg-secondary/30">
+        <div className="container mx-auto px-6">
+          <div className="max-w-4xl mx-auto text-center">
+            <motion.div
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+            >
+              <span className="section-subheading">Découvrir WeiD</span>
+              <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-4 mb-6">
+                Se projeter en prépa : <span className="text-gradient">assister à un cours</span>
+              </h2>
+              <p className="text-foreground/70 leading-relaxed mb-8">
+                Suis-je fait pour la classe préparatoire ? Les cours vont-ils me plaire ? Cet établissement est-il fait pour moi ?
+                Autant de questions auxquelles il est difficile de répondre simplement en consultant un site internet. 
+                L'engagement que représente la classe préparatoire nécessite de s'y projeter à l'avance. 
+                C'est pourquoi nous offrons aux étudiants de Terminale la possibilité d'<strong className="text-foreground">assister à un cours de classe préparatoire</strong>, dans la limite des places disponibles.
+              </p>
+              <div className="flex flex-wrap gap-4 justify-center">
+                <Button size="lg" className="rounded-full">
+                  S'inscrire en auditeur libre
+                </Button>
+                <Button size="lg" variant="outline" className="rounded-full">
+                  Être rappelé
+                </Button>
+              </div>
+            </motion.div>
           </div>
         </div>
       </section>

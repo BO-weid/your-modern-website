@@ -3,39 +3,45 @@ import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { CTASection } from '@/components/CTASection';
 import { Button } from '@/components/ui/button';
-import { Music, Users, Star, Calendar, BookOpen, Palette, CheckCircle, ArrowRight } from 'lucide-react';
+import { Music, Users, Star, Calendar, BookOpen, Palette, CheckCircle, ArrowRight, Video, Award } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 const stats = [
-  { value: 'Unique', label: 'En France', icon: Star },
-  { value: '3', label: 'Années de Bachelor', icon: Calendar },
-  { value: 'Flex', label: 'Emploi du temps', icon: Users },
-  { value: '100%', label: 'Personnalisé', icon: Palette },
+  { value: '25', label: 'étudiants max par session', icon: Users },
+  { value: 'RNCP 6', label: 'formation reconnue par l\'État', icon: Award },
+  { value: '4 ans', label: 'pour le parcours Bachelor', icon: Calendar },
+  { value: 'Flex', label: 'emploi du temps adapté', icon: Video },
 ];
 
-const modules = [
-  'Management & Entrepreneuriat',
-  'Marketing & Communication',
-  'Gestion de carrière artistique',
-  'Droit du sport & spectacle',
-  'Finance personnelle',
-  'Personal branding',
+const piliers = [
+  {
+    title: 'Humanités',
+    desc: 'Des cours uniquement assurés par des professeurs de classe préparatoire pour acquérir une éducation interdisciplinaire rigoureuse.',
+    courses: ['Géopolitique contemporaine', 'Grands enjeux économiques', 'Défis environnementaux', 'Mathématiques appliquées'],
+  },
+  {
+    title: 'Management',
+    desc: 'Ce pilier reprend les acquis fondamentaux des Grandes Écoles. Les cours sont assurés par des professionnels en entreprise.',
+    courses: ['Finance d\'entreprise', 'Stratégies et techniques de vente', 'Marketing Stratégique', 'Comptabilité analytique'],
+  },
+  {
+    title: 'Valorisation des Talents',
+    desc: 'Des compétences personnelles à valoriser dans toute carrière artistique ou sportive.',
+    courses: ['Prise de parole en public', 'Création de contenu', 'Savoir construire un Business Plan', 'Concevoir un produit avec l\'IA'],
+  },
 ];
 
-const avantages = [
-  'Emploi du temps adapté à vos compétitions/représentations',
-  'Cours en présentiel et distanciel selon vos besoins',
-  'Accompagnement carrière double compétence',
-  'Réseau d\'anciens sportifs et artistes professionnels',
-  'Stage et alternance possibles',
-  'Diplôme reconnu par l\'État',
+const cursus = [
+  { annee: '1ère année', titre: 'Bâtir', objectif: 'Assimiler des fondations intangibles tant académiques que « business »', experience: 'Professionnelle ou associative/solidaire (1-2 mois)' },
+  { annee: '2ème année', titre: 'S\'élever', objectif: 'S\'appuyer sur les fondamentaux pour se confronter au monde professionnel', experience: 'Professionnelle ou associative/solidaire (2 mois)' },
+  { annee: '3ème année', titre: 'Agir', objectif: 'Acquérir des compétences professionnelles avancées', experience: 'Professionnelle (2 mois) ou associative/solidaire' },
+  { annee: '4ème année', titre: 'Se projeter', objectif: 'Construire ou affiner son projet et préparer l\'avenir', experience: 'Professionnelle (2 mois minimum)' },
 ];
 
-const profils = [
-  { icon: '⚽', title: 'Sportifs de haut niveau', desc: 'Football, Tennis, Athlétisme, Sports collectifs...' },
-  { icon: '🎵', title: 'Artistes musicaux', desc: 'Chanteurs, Musiciens, Producteurs, DJ...' },
-  { icon: '🎭', title: 'Artistes du spectacle', desc: 'Comédiens, Danseurs, Circassiens...' },
-  { icon: '🎨', title: 'Créateurs', desc: 'Influenceurs, Créateurs de contenu, Artistes visuels...' },
+const testimonials = [
+  { quote: "Avec WeiD School Talents, j'ai trouvé l'équilibre parfait entre ma vie de sportive de haut niveau et mes ambitions académiques.", author: 'Margaux Bourguignon', role: 'Cavalière de niveau international' },
+  { quote: "WeiD School Talents m'a permis d'aborder avec sérénité mon double projet sportif et académique !", author: 'Martin Cornu', role: 'Athlète équipe de France de canoë-kayak' },
+  { quote: "Grâce à WeiD School Talents, j'ai pu accéder à un enseignement de grande qualité tout en poursuivant ma passion pour l'athlétisme !", author: 'Imad Hammouche', role: 'Athlète de niveau régional (800m et cross)' },
 ];
 
 const SchoolTalents = () => {
@@ -66,7 +72,7 @@ const SchoolTalents = () => {
                 <Music className="w-8 h-8 text-background" />
               </div>
               <span className="px-4 py-2 rounded-full text-sm font-semibold bg-gradient-to-r from-purple-500 to-pink-400 text-background">
-                Unique
+                L'excellence au carré
               </span>
             </div>
             
@@ -75,16 +81,16 @@ const SchoolTalents = () => {
             </h1>
             
             <p className="text-xl md:text-2xl text-foreground/70 leading-relaxed mb-8">
-              Le Bachelor d'un nouveau genre, entièrement dédié aux artistes et sportifs de haut niveau. 
-              Conciliez votre passion et vos études supérieures.
+              Avec son Bachelor en Management pour artistes et sportifs, WeiD School Talents s'inspire de la forte identité des classes préparatoires de WeiD. 
+              L'intensité et la créativité que supposent la pratique d'un sport ou d'un art sont mises au service de l'excellence.
             </p>
             
             <div className="flex flex-wrap gap-4">
               <Button size="lg" className="rounded-full bg-gradient-to-r from-purple-500 to-pink-400 hover:from-purple-600 hover:to-pink-500">
-                Candidater maintenant
+                Candidater
               </Button>
               <Button size="lg" variant="outline" className="rounded-full border-purple-500/30 text-foreground hover:bg-purple-500/10">
-                Télécharger la brochure
+                Télécharger le programme
               </Button>
             </div>
           </motion.div>
@@ -117,108 +123,121 @@ const SchoolTalents = () => {
         </div>
       </section>
 
-      {/* Profils */}
+      {/* Philosophie */}
       <section className="py-20 md:py-28">
         <div className="container mx-auto px-6">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            className="text-center max-w-3xl mx-auto mb-16"
+            className="max-w-4xl mx-auto text-center mb-16"
           >
-            <span className="text-purple-500 text-sm font-semibold tracking-wider uppercase">Pour qui ?</span>
+            <span className="text-purple-500 text-sm font-semibold tracking-wider uppercase">La philosophie du programme</span>
             <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-4 mb-6">
-              Une formation pour les <span className="bg-gradient-to-r from-purple-500 to-pink-400 bg-clip-text text-transparent">talents</span>
+              Un Bachelor d'un <span className="bg-gradient-to-r from-purple-500 to-pink-400 bg-clip-text text-transparent">nouveau genre</span>
             </h2>
-            <p className="text-foreground/70">
-              Que vous soyez sportif de haut niveau, artiste en devenir ou créateur de contenu, 
-              notre Bachelor s'adapte à votre parcours unique.
+            <p className="text-foreground/70 leading-relaxed">
+              WeiD School Talents est un Bachelor en Management – <strong className="text-foreground">reconnu par l'État</strong> – d'un nouveau genre en termes d'exigence académique. 
+              Tout est pensé pour pouvoir mener de front carrière artistique ou sportive et formation d'excellence pour investir avec la même détermination dans une passion que dans l'excellence académique.
             </p>
           </motion.div>
 
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {profils.map((profil, index) => (
+          {/* Les trois piliers */}
+          <div className="grid md:grid-cols-3 gap-8">
+            {piliers.map((pilier, index) => (
               <motion.div
-                key={profil.title}
+                key={pilier.title}
                 initial={{ opacity: 0, y: 30 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
-                transition={{ delay: index * 0.1 }}
-                className="glass-card rounded-3xl p-6 text-center group hover-lift"
+                transition={{ delay: index * 0.15 }}
+                className="glass-card rounded-3xl p-8"
               >
-                <div className="text-5xl mb-4">{profil.icon}</div>
-                <h3 className="text-lg font-semibold text-foreground mb-2">{profil.title}</h3>
-                <p className="text-foreground/60 text-sm">{profil.desc}</p>
+                <h3 className="text-2xl font-serif font-bold bg-gradient-to-r from-purple-500 to-pink-400 bg-clip-text text-transparent mb-4">
+                  {pilier.title}
+                </h3>
+                <p className="text-foreground/70 mb-6">{pilier.desc}</p>
+                <ul className="space-y-2">
+                  {pilier.courses.map((course) => (
+                    <li key={course} className="flex items-center gap-2 text-foreground/60 text-sm">
+                      <CheckCircle className="w-4 h-4 text-purple-500 flex-shrink-0" />
+                      {course}
+                    </li>
+                  ))}
+                </ul>
               </motion.div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Programme */}
+      {/* Cursus */}
       <section className="py-20 md:py-28 bg-secondary/30">
         <div className="container mx-auto px-6">
-          <div className="grid lg:grid-cols-2 gap-16">
-            <motion.div
-              initial={{ opacity: 0, x: -30 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-            >
-              <span className="text-purple-500 text-sm font-semibold tracking-wider uppercase">Programme</span>
-              <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-4 mb-6">
-                Compétences <span className="bg-gradient-to-r from-purple-500 to-pink-400 bg-clip-text text-transparent">business</span>
-              </h2>
-              <p className="text-foreground/70 leading-relaxed mb-8">
-                Acquérez les compétences essentielles pour gérer votre carrière, développer votre marque personnelle 
-                et préparer votre reconversion.
-              </p>
-              
-              <div className="grid sm:grid-cols-2 gap-4">
-                {modules.map((module, index) => (
-                  <motion.div
-                    key={module}
-                    initial={{ opacity: 0, x: -20 }}
-                    whileInView={{ opacity: 1, x: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ delay: index * 0.1 }}
-                    className="flex items-center gap-3 p-4 rounded-xl bg-background/50"
-                  >
-                    <BookOpen className="w-5 h-5 text-purple-500 flex-shrink-0" />
-                    <span className="text-foreground/80">{module}</span>
-                  </motion.div>
-                ))}
-              </div>
-            </motion.div>
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="text-center mb-16"
+          >
+            <span className="text-purple-500 text-sm font-semibold tracking-wider uppercase">Le cursus du Bachelor</span>
+            <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-4">
+              4 années pour <span className="bg-gradient-to-r from-purple-500 to-pink-400 bg-clip-text text-transparent">exceller</span>
+            </h2>
+          </motion.div>
 
-            <motion.div
-              initial={{ opacity: 0, x: 30 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-            >
-              <span className="text-purple-500 text-sm font-semibold tracking-wider uppercase">Avantages</span>
-              <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-4 mb-6">
-                Flexibilité <span className="bg-gradient-to-r from-purple-500 to-pink-400 bg-clip-text text-transparent">totale</span>
-              </h2>
-              <p className="text-foreground/70 leading-relaxed mb-8">
-                Votre emploi du temps s'adapte à vos contraintes sportives ou artistiques, pas l'inverse.
-              </p>
-              
-              <div className="space-y-4">
-                {avantages.map((avantage, index) => (
-                  <motion.div
-                    key={avantage}
-                    initial={{ opacity: 0, x: 20 }}
-                    whileInView={{ opacity: 1, x: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ delay: index * 0.1 }}
-                    className="flex items-start gap-3 p-4 rounded-xl bg-gradient-to-r from-purple-500/5 to-pink-400/5 border border-purple-500/10"
-                  >
-                    <CheckCircle className="w-5 h-5 text-purple-500 flex-shrink-0 mt-0.5" />
-                    <span className="text-foreground/80">{avantage}</span>
-                  </motion.div>
-                ))}
-              </div>
-            </motion.div>
+          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+            {cursus.map((annee, index) => (
+              <motion.div
+                key={annee.annee}
+                initial={{ opacity: 0, y: 30 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: index * 0.1 }}
+                className="glass-card rounded-2xl p-6"
+              >
+                <div className="text-sm text-purple-500 font-semibold mb-2">{annee.annee}</div>
+                <h3 className="text-xl font-serif font-bold text-foreground mb-3">{annee.titre}</h3>
+                <p className="text-foreground/70 text-sm mb-4">{annee.objectif}</p>
+                <p className="text-foreground/50 text-xs">{annee.experience}</p>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Témoignages */}
+      <section className="py-20 md:py-28">
+        <div className="container mx-auto px-6">
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="text-center mb-16"
+          >
+            <span className="text-purple-500 text-sm font-semibold tracking-wider uppercase">Nos étudiants parlent de nous</span>
+            <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-4">
+              <span className="bg-gradient-to-r from-purple-500 to-pink-400 bg-clip-text text-transparent">Témoignages</span>
+            </h2>
+          </motion.div>
+
+          <div className="grid md:grid-cols-3 gap-8">
+            {testimonials.map((t, index) => (
+              <motion.div
+                key={t.author}
+                initial={{ opacity: 0, y: 30 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: index * 0.15 }}
+                className="glass-card rounded-3xl p-8"
+              >
+                <p className="text-foreground/70 italic mb-6">"{t.quote}"</p>
+                <div>
+                  <p className="font-semibold text-foreground">{t.author}</p>
+                  <p className="text-purple-500 text-sm">{t.role}</p>
+                </div>
+              </motion.div>
+            ))}
           </div>
         </div>
       </section>
