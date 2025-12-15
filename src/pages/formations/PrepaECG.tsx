@@ -16,7 +16,8 @@ const stats = [
 const modules = [
   'Économie approfondie',
   'Histoire-Géographie-Géopolitique',
-  'Mathématiques',
+  'Mathématiques approfondies',
+  'Mathématiques appliquées',
   'Culture générale',
   'Langues vivantes (2)',
   'Informatique',
