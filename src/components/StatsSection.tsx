@@ -35,8 +35,8 @@ const stats = [
   {
     value: 95,
     suffix: '%',
-    label: 'Admis au Top 7',
-    description: 'Écoles de commerce en 2024',
+    label: 'Intégrés au Top 8',
+    description: 'Moyenne sur 3 ans',
   },
   {
     value: 100,

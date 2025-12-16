@@ -17,9 +17,9 @@ const resultats2024 = [
 ];
 
 const highlights = [
-  { icon: Trophy, value: '8ème', label: 'au classement national ECG 2025' },
-  { icon: TrendingUp, value: '50%', label: "taux d'intégration Top 3" },
-  { icon: Award, value: '95%', label: 'admis au Top 7 en 2024' },
+  { icon: Trophy, value: '35%', label: 'intégrés au Top 3*' },
+  { icon: TrendingUp, value: '65%', label: 'intégrés au Top 5*' },
+  { icon: Award, value: '95%', label: 'intégrés au Top 8*' },
   { icon: Users, value: '100%', label: 'transparents sur nos résultats' },
 ];
 
@@ -123,6 +123,7 @@ const PrepaECGResultats = () => {
               </motion.div>
             ))}
           </div>
+          <p className="text-center text-primary font-medium mt-6">*Moyenne sur 3 ans des résultats au concours BCE selon le classement SIGEM</p>
         </div>
       </section>
 
@@ -268,8 +269,8 @@ const PrepaECGResultats = () => {
               WeiD parmi les <span className="text-gradient">meilleures prépas</span> de France
             </h2>
             <p className="text-foreground/70 leading-relaxed">
-              Le classement ECG 2025 place WeiD Prépa à la <strong className="text-primary">8ème position nationale</strong> sur 
-              le critère d'intégration au Top 3 (HEC, ESSEC, ESCP), avec un taux de 50%.
+              Le classement ECG 2025 place WeiD Prépa parmi les meilleures prépas de France avec un taux d'intégration 
+              de <strong className="text-primary">35% au Top 3</strong> (HEC, ESSEC, ESCP) en moyenne sur 3 ans.
             </p>
           </motion.div>
 
@@ -287,7 +288,7 @@ const PrepaECGResultats = () => {
             <div className="inline-flex items-center gap-3 px-6 py-4 rounded-2xl bg-gradient-to-r from-primary/20 to-gold/20 border border-primary/30">
               <Star className="w-6 h-6 text-primary" />
               <span className="text-lg font-semibold text-foreground">
-                WeiD Prépa : <span className="text-primary">8ème prépa ECG de France</span> en 2025
+                WeiD Prépa : <span className="text-primary">35% au Top 3</span> en moyenne sur 3 ans
               </span>
               <Star className="w-6 h-6 text-primary" />
             </div>
@@ -353,7 +354,7 @@ const PrepaECGResultats = () => {
                 </p>
                 <p>
                   Nous ne cherchons pas à être la plus grande prépa, mais la plus <strong className="text-primary">efficace</strong> pour chaque étudiant 
-                  qui nous fait confiance. Notre taux d'intégration au Top 3 de 50% témoigne de cette exigence.
+                  qui nous fait confiance. Notre taux d'intégration au Top 3 de 35% en moyenne sur 3 ans témoigne de cette exigence.
                 </p>
                 <p>
                   Avec des <strong className="text-foreground">effectifs réduits</strong> et un suivi rapproché, nous permettons à nos étudiants 

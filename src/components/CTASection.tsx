@@ -68,7 +68,7 @@ export const CTASection = () => {
                 <Phone className="w-6 h-6 text-primary" />
               </div>
               <h3 className="font-semibold text-foreground mb-2">Téléphone</h3>
-              <p className="text-foreground/60">+33 (0)1 XX XX XX XX</p>
+              <p className="text-foreground/60">+33 (0) 7 56 84 67 57</p>
             </motion.div>
 
             <motion.div
