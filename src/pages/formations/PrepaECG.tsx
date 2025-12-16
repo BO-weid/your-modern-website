@@ -2,8 +2,9 @@ import { motion } from 'framer-motion';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { CTASection } from '@/components/CTASection';
+import { RankingTable } from '@/components/RankingTable';
 import { Button } from '@/components/ui/button';
-import { GraduationCap, Users, Trophy, Calendar, BookOpen, Target, CheckCircle, ArrowRight, Home, CreditCard, Shield, Lightbulb, Heart } from 'lucide-react';
+import { GraduationCap, Users, Trophy, Calendar, BookOpen, Target, CheckCircle, ArrowRight, Home, CreditCard, Shield, Lightbulb, Heart, Star } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 const stats = [
@@ -116,7 +117,54 @@ const PrepaECG = () => {
         </div>
       </section>
 
-      {/* Pourquoi WeiD */}
+      {/* Ranking Highlight Section */}
+      <section className="py-20 md:py-28">
+        <div className="container mx-auto px-6">
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="text-center max-w-3xl mx-auto mb-12"
+          >
+            <span className="section-subheading">Excellence reconnue</span>
+            <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-4 mb-6">
+              <span className="text-gradient">8ème prépa ECG</span> de France
+            </h2>
+            <p className="text-foreground/70 leading-relaxed mb-8">
+              Le classement ECG 2025 place WeiD Prépa parmi les meilleures classes préparatoires de France 
+              avec un <strong className="text-primary">taux d'intégration de 50% au Top 3</strong> (HEC, ESSEC, ESCP).
+            </p>
+            
+            {/* Badge highlight */}
+            <div className="inline-flex items-center gap-3 px-6 py-4 rounded-2xl bg-gradient-to-r from-primary/20 to-gold/20 border border-primary/30 mb-8">
+              <Star className="w-6 h-6 text-primary" />
+              <span className="text-lg font-semibold text-foreground">
+                WeiD Prépa : <span className="text-primary">8ème au classement national</span>
+              </span>
+              <Star className="w-6 h-6 text-primary" />
+            </div>
+          </motion.div>
+
+          <div className="max-w-4xl mx-auto">
+            <RankingTable compact showTitle={false} />
+          </div>
+
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="text-center mt-10"
+          >
+            <Button size="lg" className="rounded-full" asChild>
+              <Link to="/formations/prepa-ecg/resultats">
+                <Trophy className="w-5 h-5 mr-2" />
+                Voir tous nos résultats
+              </Link>
+            </Button>
+          </motion.div>
+        </div>
+      </section>
+
       <section className="py-20 md:py-28">
         <div className="container mx-auto px-6">
           <motion.div
