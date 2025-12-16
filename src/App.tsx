@@ -16,6 +16,12 @@ import Blog from "./pages/Blog";
 import Contact from "./pages/Contact";
 import NotreHistoire from "./pages/NotreHistoire";
 import Temoignages from "./pages/Temoignages";
+import StagesIndex from "./pages/stages/StagesIndex";
+import StagePreRentree from "./pages/stages/StagePreRentree";
+import StageMathsAppliquees from "./pages/stages/StageMathsAppliquees";
+import StageAscension from "./pages/stages/StageAscension";
+import StageSuiviAnnuel from "./pages/stages/StageSuiviAnnuel";
+import StageSummerSchool from "./pages/stages/StageSummerSchool";
 
 const queryClient = new QueryClient();
 
@@ -30,6 +36,12 @@ const App = () => (
           <Route path="/formations/prepa-ecg" element={<PrepaECG />} />
           <Route path="/formations/prepa-ecg/resultats" element={<PrepaECGResultats />} />
           <Route path="/formations/prepa-ecg/professeurs" element={<PrepaECGProfesseurs />} />
+          <Route path="/formations/prepa-ecg/stages" element={<StagesIndex />} />
+          <Route path="/formations/prepa-ecg/stages/pre-rentree" element={<StagePreRentree />} />
+          <Route path="/formations/prepa-ecg/stages/maths-appliquees-2a" element={<StageMathsAppliquees />} />
+          <Route path="/formations/prepa-ecg/stages/weid-ascension" element={<StageAscension />} />
+          <Route path="/formations/prepa-ecg/stages/suivi-annuel" element={<StageSuiviAnnuel />} />
+          <Route path="/formations/prepa-ecg/stages/summer-school" element={<StageSummerSchool />} />
           <Route path="/formations/prepa-mpsi" element={<PrepaMPSI />} />
           <Route path="/formations/prepa-mpsi/equipe" element={<PrepaMPSIProfesseurs />} />
           <Route path="/formations/prepa-mpsi/*" element={<PrepaMPSI />} />
