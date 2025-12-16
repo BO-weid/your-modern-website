@@ -268,13 +268,9 @@ const PrepaECGResultats = () => {
             <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-4 mb-6">
               WeiD parmi les <span className="text-gradient">meilleures prépas</span> de France
             </h2>
-            <p className="text-foreground/70 leading-relaxed">
-              Le classement ECG 2025 place WeiD Prépa parmi les meilleures prépas de France avec un taux d'intégration 
-              de <strong className="text-primary">35% au Top 3</strong> (HEC, ESSEC, ESCP) en moyenne sur 3 ans.
-            </p>
           </motion.div>
 
-          <div className="max-w-4xl mx-auto">
+          <div className="max-w-5xl mx-auto">
             <RankingTable />
           </div>
 
@@ -288,7 +284,7 @@ const PrepaECGResultats = () => {
             <div className="inline-flex items-center gap-3 px-6 py-4 rounded-2xl bg-gradient-to-r from-primary/20 to-gold/20 border border-primary/30">
               <Star className="w-6 h-6 text-primary" />
               <span className="text-lg font-semibold text-foreground">
-                WeiD Prépa : <span className="text-primary">35% au Top 3</span> en moyenne sur 3 ans
+                WeiD Prépa : <span className="text-primary">9ème</span> au classement SIGEM 2025 (+6 places)
               </span>
               <Star className="w-6 h-6 text-primary" />
             </div>
