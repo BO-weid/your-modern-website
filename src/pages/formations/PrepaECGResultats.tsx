@@ -4,7 +4,7 @@ import { Footer } from '@/components/Footer';
 import { CTASection } from '@/components/CTASection';
 import { RankingTable } from '@/components/RankingTable';
 import { Button } from '@/components/ui/button';
-import { Trophy, ArrowRight, TrendingUp, Award, Users, Target, Star, CheckCircle } from 'lucide-react';
+import { Trophy, ArrowRight, TrendingUp, Award, Users, Target, Star, CheckCircle, GraduationCap } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 const resultats2024 = [
@@ -21,6 +21,47 @@ const highlights = [
   { icon: TrendingUp, value: '50%', label: "taux d'intégration Top 3" },
   { icon: Award, value: '95%', label: 'admis au Top 7 en 2024' },
   { icon: Users, value: '100%', label: 'transparents sur nos résultats' },
+];
+
+const studentProgressions = [
+  {
+    name: 'Fouad Nadra Ya',
+    photo: null, // Placeholder - à remplacer par la vraie photo
+    before: 'Aucune admission en 2022',
+    after: 'EDHEC et EM Lyon 2023',
+    detail: 'Classé ~900 à HEC',
+    progressions: [
+      { subject: 'ESH HEC', points: '+8' },
+      { subject: 'Maths HEC', points: '+5,7' },
+      { subject: 'Culture Générale', points: '+7' },
+      { subject: 'LV1', points: '+3,5' },
+      { subject: 'LV2', points: '+5,2' },
+    ]
+  },
+  {
+    name: 'Céline Chen',
+    photo: null,
+    before: 'Admise à Kedge en 2022',
+    after: 'EDHEC et EM Lyon 2023',
+    progressions: [
+      { subject: 'Culture Générale', points: '+3' },
+      { subject: 'Maths Appli ESSEC', points: '+6' },
+    ]
+  },
+  {
+    name: 'Marie-Alice Gautier',
+    photo: null,
+    before: 'Aucune admission en 2022',
+    after: 'EDHEC et EM Lyon 2023',
+    progressions: []
+  },
+];
+
+const globalProgressions = [
+  { label: 'Culture Générale', value: '+6 points' },
+  { label: 'LV1', value: '+5,5 points' },
+  { label: 'Maths EDHEC', value: '+6 points' },
+  { label: 'ESH', value: '+9 points' },
 ];
 
 const PrepaECGResultats = () => {
@@ -85,7 +126,135 @@ const PrepaECGResultats = () => {
         </div>
       </section>
 
-      {/* Main Ranking Section */}
+      {/* Individual Student Progressions */}
+      <section className="py-20 md:py-28">
+        <div className="container mx-auto px-6">
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="text-center max-w-3xl mx-auto mb-12"
+          >
+            <span className="section-subheading">Progressions individuelles</span>
+            <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-4 mb-6">
+              Quelques résultats <span className="text-gradient">individuels</span>
+            </h2>
+            <p className="text-foreground/70 leading-relaxed">
+              Bravo à tous nos étudiants qui ont réussi avec brio leurs concours, et qui ont permis à WeiD 
+              de devenir l'une des meilleures prépas ECG du pays.
+            </p>
+          </motion.div>
+
+          {/* Global Progressions for Khûbe students */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="max-w-4xl mx-auto mb-16"
+          >
+            <div className="glass-card rounded-3xl p-8 text-center">
+              <h3 className="text-xl font-serif font-semibold text-foreground mb-6">
+                Progressions moyennes des étudiants de khûbe (3ème année)
+              </h3>
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+                {globalProgressions.map((prog, index) => (
+                  <motion.div
+                    key={prog.label}
+                    initial={{ opacity: 0, scale: 0.9 }}
+                    whileInView={{ opacity: 1, scale: 1 }}
+                    viewport={{ once: true }}
+                    transition={{ delay: index * 0.1 }}
+                    className="p-4 rounded-xl bg-primary/10"
+                  >
+                    <div className="text-2xl md:text-3xl font-serif font-bold text-primary mb-1">
+                      {prog.value}
+                    </div>
+                    <div className="text-sm text-foreground/70">{prog.label}</div>
+                  </motion.div>
+                ))}
+              </div>
+              <p className="text-foreground/60 text-sm mt-6">
+                Notes remarquables : <span className="text-primary font-semibold">20 et 16 en Culture Générale</span> • <span className="text-primary font-semibold">Double 16 en ESH</span>
+              </p>
+            </div>
+          </motion.div>
+
+          {/* Individual Student Cards */}
+          <div className="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto">
+            {studentProgressions.map((student, index) => (
+              <motion.div
+                key={student.name}
+                initial={{ opacity: 0, y: 30 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: index * 0.15 }}
+                className="glass-card rounded-3xl p-6 hover-lift"
+              >
+                {/* Photo placeholder */}
+                <div className="w-24 h-24 mx-auto mb-4 rounded-full bg-gradient-to-br from-primary/30 to-gold/30 flex items-center justify-center overflow-hidden">
+                  {student.photo ? (
+                    <img src={student.photo} alt={student.name} className="w-full h-full object-cover" />
+                  ) : (
+                    <GraduationCap className="w-10 h-10 text-primary" />
+                  )}
+                </div>
+
+                {/* Name */}
+                <h3 className="text-xl font-serif font-semibold text-foreground text-center mb-4">
+                  {student.name}
+                </h3>
+
+                {/* Progression Before/After */}
+                <div className="bg-secondary/50 rounded-xl p-4 mb-4">
+                  <div className="flex items-center gap-2 mb-2">
+                    <span className="text-xs uppercase tracking-wider text-muted-foreground">Avant</span>
+                  </div>
+                  <p className="text-sm text-foreground/70 mb-3">{student.before}</p>
+                  
+                  <div className="flex items-center gap-2 mb-2">
+                    <TrendingUp className="w-4 h-4 text-primary" />
+                    <span className="text-xs uppercase tracking-wider text-primary font-semibold">Après WeiD</span>
+                  </div>
+                  <p className="text-sm text-foreground font-semibold">{student.after}</p>
+                  {student.detail && (
+                    <p className="text-xs text-muted-foreground mt-1">{student.detail}</p>
+                  )}
+                </div>
+
+                {/* Score Progressions */}
+                {student.progressions.length > 0 && (
+                  <div className="space-y-2">
+                    {student.progressions.map((prog) => (
+                      <div 
+                        key={prog.subject} 
+                        className="flex items-center justify-between text-sm p-2 rounded-lg bg-primary/5"
+                      >
+                        <span className="text-foreground/70">{prog.subject}</span>
+                        <span className="font-bold text-primary">{prog.points} pts</span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </motion.div>
+            ))}
+          </div>
+
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="text-center mt-12"
+          >
+            <Button size="lg" className="rounded-full" asChild>
+              <a href="https://tally.so/r/wMXOW8" target="_blank" rel="noopener noreferrer">
+                Je candidate
+              </a>
+            </Button>
+          </motion.div>
+        </div>
+      </section>
+
+
       <section className="py-20 md:py-28">
         <div className="container mx-auto px-6">
           <motion.div
