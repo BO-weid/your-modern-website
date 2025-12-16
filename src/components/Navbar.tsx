@@ -40,6 +40,7 @@ const formations = [
 
 const navItems = [
   { label: 'Qui sommes-nous ?', href: '/#about' },
+  { label: 'Notre Histoire', href: '/notre-histoire' },
   { label: 'Actualités', href: '/blog' },
   { label: 'Contact', href: '/contact' },
 ];

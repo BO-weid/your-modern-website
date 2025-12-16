@@ -11,6 +11,7 @@ import PrepaMPSI from "./pages/formations/PrepaMPSI";
 import SchoolTalents from "./pages/formations/SchoolTalents";
 import Blog from "./pages/Blog";
 import Contact from "./pages/Contact";
+import NotreHistoire from "./pages/NotreHistoire";
 
 const queryClient = new QueryClient();
 
@@ -31,6 +32,7 @@ const App = () => (
           <Route path="/blog" element={<Blog />} />
           <Route path="/blog/*" element={<Blog />} />
           <Route path="/contact" element={<Contact />} />
+          <Route path="/notre-histoire" element={<NotreHistoire />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>
