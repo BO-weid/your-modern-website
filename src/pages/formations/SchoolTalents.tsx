@@ -155,8 +155,8 @@ const SchoolTalents = () => {
           <img src={talentsHero} alt="WeiD Talents" className="w-full h-full object-cover opacity-30" />
           <div className="absolute inset-0 bg-gradient-to-b from-background/60 via-background/80 to-background" />
         </div>
-        <div className="absolute top-20 right-0 w-96 h-96 bg-purple-500/20 rounded-full blur-3xl" />
-        <div className="absolute bottom-0 left-0 w-72 h-72 bg-pink-400/20 rounded-full blur-3xl" />
+        <div className="absolute top-20 right-0 w-96 h-96 bg-primary/20 rounded-full blur-3xl" />
+        <div className="absolute bottom-0 left-0 w-72 h-72 bg-primary/10 rounded-full blur-3xl" />
         
         <div className="container mx-auto px-6 relative z-10">
           <motion.div
@@ -165,19 +165,19 @@ const SchoolTalents = () => {
             transition={{ duration: 0.8 }}
             className="max-w-4xl"
           >
-            <Link to="/#formations" className="inline-flex items-center gap-2 text-purple-500 hover:text-purple-400 transition-colors mb-6">
+            <Link to="/#formations" className="inline-flex items-center gap-2 text-primary hover:text-primary/80 transition-colors mb-6">
               <ArrowRight className="w-4 h-4 rotate-180" />
               Retour aux formations
             </Link>
             
             <div className="flex items-center gap-4 mb-6">
-              <span className="px-4 py-2 rounded-full text-sm font-semibold bg-gradient-to-r from-purple-500 to-pink-400 text-background">
+              <span className="px-4 py-2 rounded-full text-sm font-semibold bg-primary text-primary-foreground">
                 Bachelor en Management
               </span>
             </div>
             
             <h1 className="text-4xl md:text-6xl font-serif font-bold text-foreground mb-4">
-              WeiD <span className="bg-gradient-to-r from-purple-500 to-pink-400 bg-clip-text text-transparent">Talents</span>
+              WeiD <span className="text-primary">Talents</span>
             </h1>
             
             <p className="text-2xl md:text-3xl font-serif text-foreground/90 mb-6">
@@ -190,12 +190,12 @@ const SchoolTalents = () => {
             </p>
             
             <div className="flex flex-wrap gap-4">
-              <Button size="lg" className="rounded-full bg-gradient-to-r from-purple-500 to-pink-400 hover:from-purple-600 hover:to-pink-500" asChild>
+              <Button size="lg" className="rounded-full" asChild>
                 <a href="https://tally.so/r/wMXOW8" target="_blank" rel="noopener noreferrer">
                   Candidater
                 </a>
               </Button>
-              <Button size="lg" variant="outline" className="rounded-full border-purple-500/30 text-foreground hover:bg-purple-500/10">
+              <Button size="lg" variant="outline" className="rounded-full">
                 Télécharger la brochure
               </Button>
             </div>
@@ -216,10 +216,10 @@ const SchoolTalents = () => {
                 transition={{ delay: index * 0.1 }}
                 className="text-center"
               >
-                <div className="w-12 h-12 mx-auto mb-4 rounded-xl bg-purple-500/10 flex items-center justify-center">
-                  <stat.icon className="w-6 h-6 text-purple-500" />
+                <div className="w-12 h-12 mx-auto mb-4 rounded-xl bg-primary/10 flex items-center justify-center">
+                  <stat.icon className="w-6 h-6 text-primary" />
                 </div>
-                <div className="text-3xl md:text-4xl font-serif font-bold bg-gradient-to-r from-purple-500 to-pink-400 bg-clip-text text-transparent mb-2">
+                <div className="text-3xl md:text-4xl font-serif font-bold text-primary mb-2">
                   {stat.value}
                 </div>
                 <div className="text-foreground/60 text-sm">{stat.label}</div>
@@ -238,9 +238,9 @@ const SchoolTalents = () => {
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true }}
             >
-              <span className="text-purple-500 text-sm font-semibold tracking-wider uppercase">Notre vision</span>
+              <span className="text-primary text-sm font-semibold tracking-wider uppercase">Notre vision</span>
               <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-4 mb-6">
-                Ne rien <span className="bg-gradient-to-r from-purple-500 to-pink-400 bg-clip-text text-transparent">sacrifier</span>
+                Ne rien <span className="text-primary">sacrifier</span>
               </h2>
               <div className="space-y-4 text-foreground/70 leading-relaxed">
                 <p>
@@ -253,7 +253,7 @@ const SchoolTalents = () => {
                   Car si l'art et le sport font souvent les plus beaux moments d'une vie, ils réservent aussi, parfois, leur lot de déceptions.
                 </p>
                 <p>
-                  Artistes et sportifs partagent des <strong className="text-purple-500">qualités communes essentielles</strong> dans le monde de demain : 
+                  Artistes et sportifs partagent des <strong className="text-primary">qualités communes essentielles</strong> dans le monde de demain : 
                   discipline de travail, goût de l'effort, soin apporté aux détails, quête du dépassement.
                 </p>
               </div>
@@ -273,7 +273,7 @@ const SchoolTalents = () => {
                 />
                 <div>
                   <p className="font-semibold text-foreground">David Colle</p>
-                  <p className="text-purple-500 text-sm">Président et co-fondateur de WeiD</p>
+                  <p className="text-primary text-sm">Président et co-fondateur de WeiD</p>
                   <p className="text-foreground/60 text-xs">Professeur d'économie</p>
                 </div>
               </div>
@@ -296,9 +296,9 @@ const SchoolTalents = () => {
             viewport={{ once: true }}
             className="text-center mb-16"
           >
-            <span className="text-purple-500 text-sm font-semibold tracking-wider uppercase">Nos engagements</span>
+            <span className="text-primary text-sm font-semibold tracking-wider uppercase">Nos engagements</span>
             <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-4">
-              Pourquoi choisir <span className="bg-gradient-to-r from-purple-500 to-pink-400 bg-clip-text text-transparent">WeiD Talents</span> ?
+              Pourquoi choisir <span className="text-primary">WeiD Talents</span> ?
             </h2>
           </motion.div>
 
@@ -312,8 +312,8 @@ const SchoolTalents = () => {
                 transition={{ delay: index * 0.15 }}
                 className="glass-card rounded-3xl p-8 hover-lift"
               >
-                <div className="w-14 h-14 rounded-xl bg-purple-500/10 flex items-center justify-center mb-6">
-                  <item.icon className="w-7 h-7 text-purple-500" />
+                <div className="w-14 h-14 rounded-xl bg-primary/10 flex items-center justify-center mb-6">
+                  <item.icon className="w-7 h-7 text-primary" />
                 </div>
                 <h3 className="text-xl font-serif font-bold text-foreground mb-4">{item.title}</h3>
                 <p className="text-foreground/70">{item.desc}</p>
@@ -332,9 +332,9 @@ const SchoolTalents = () => {
             viewport={{ once: true }}
             className="text-center max-w-3xl mx-auto mb-16"
           >
-            <span className="text-purple-500 text-sm font-semibold tracking-wider uppercase">Pédagogie innovante</span>
+            <span className="text-primary text-sm font-semibold tracking-wider uppercase">Pédagogie innovante</span>
             <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-4 mb-6">
-              Une formule <span className="bg-gradient-to-r from-purple-500 to-pink-400 bg-clip-text text-transparent">hybride</span>
+              Une formule <span className="text-primary">hybride</span>
             </h2>
             <p className="text-foreground/70 leading-relaxed">
               WeiD Talents combine cours à distance, visioconférences accessibles en replay et cinq séminaires en présentiel 
@@ -349,7 +349,7 @@ const SchoolTalents = () => {
               viewport={{ once: true }}
               className="glass-card rounded-2xl p-6 text-center"
             >
-              <Video className="w-8 h-8 text-purple-500 mx-auto mb-4" />
+              <Video className="w-8 h-8 text-primary mx-auto mb-4" />
               <h3 className="font-semibold text-foreground mb-2">Cours en visioconférence</h3>
               <p className="text-sm text-foreground/60">4 matinées par semaine, intenses et participatifs</p>
             </motion.div>
@@ -360,7 +360,7 @@ const SchoolTalents = () => {
               transition={{ delay: 0.1 }}
               className="glass-card rounded-2xl p-6 text-center"
             >
-              <Calendar className="w-8 h-8 text-purple-500 mx-auto mb-4" />
+              <Calendar className="w-8 h-8 text-primary mx-auto mb-4" />
               <h3 className="font-semibold text-foreground mb-2">5 séminaires intensifs</h3>
               <p className="text-sm text-foreground/60">De 3 jours chacun dans des lieux d'exception</p>
             </motion.div>
@@ -371,7 +371,7 @@ const SchoolTalents = () => {
               transition={{ delay: 0.2 }}
               className="glass-card rounded-2xl p-6 text-center"
             >
-              <Clock className="w-8 h-8 text-purple-500 mx-auto mb-4" />
+              <Clock className="w-8 h-8 text-primary mx-auto mb-4" />
               <h3 className="font-semibold text-foreground mb-2">Replay disponibles</h3>
               <p className="text-sm text-foreground/60">Rattrapez facilement un cours manqué</p>
             </motion.div>
@@ -382,7 +382,7 @@ const SchoolTalents = () => {
               transition={{ delay: 0.3 }}
               className="glass-card rounded-2xl p-6 text-center"
             >
-              <MapPin className="w-8 h-8 text-purple-500 mx-auto mb-4" />
+              <MapPin className="w-8 h-8 text-primary mx-auto mb-4" />
               <h3 className="font-semibold text-foreground mb-2">Lieux d'exception</h3>
               <p className="text-sm text-foreground/60">HEC, INSEP, base militaire...</p>
             </motion.div>
@@ -414,9 +414,9 @@ const SchoolTalents = () => {
             viewport={{ once: true }}
             className="max-w-4xl mx-auto text-center mb-16"
           >
-            <span className="text-purple-500 text-sm font-semibold tracking-wider uppercase">Programme</span>
+            <span className="text-primary text-sm font-semibold tracking-wider uppercase">Programme</span>
             <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-4 mb-6">
-              Trois <span className="bg-gradient-to-r from-purple-500 to-pink-400 bg-clip-text text-transparent">piliers</span> fondamentaux
+              Trois <span className="text-primary">piliers</span> fondamentaux
             </h2>
           </motion.div>
 
@@ -430,14 +430,14 @@ const SchoolTalents = () => {
                 transition={{ delay: index * 0.15 }}
                 className="glass-card rounded-3xl p-8"
               >
-                <h3 className="text-2xl font-serif font-bold bg-gradient-to-r from-purple-500 to-pink-400 bg-clip-text text-transparent mb-4">
+                <h3 className="text-2xl font-serif font-bold text-primary mb-4">
                   {pilier.title}
                 </h3>
                 <p className="text-foreground/70 mb-6">{pilier.desc}</p>
                 <ul className="space-y-2">
                   {pilier.courses.map((course) => (
                     <li key={course} className="flex items-start gap-2 text-foreground/60 text-sm">
-                      <CheckCircle className="w-4 h-4 text-purple-500 flex-shrink-0 mt-0.5" />
+                      <CheckCircle className="w-4 h-4 text-primary flex-shrink-0 mt-0.5" />
                       {course}
                     </li>
                   ))}
@@ -457,9 +457,9 @@ const SchoolTalents = () => {
             viewport={{ once: true }}
             className="text-center mb-16"
           >
-            <span className="text-purple-500 text-sm font-semibold tracking-wider uppercase">Parcours sur 4 ans</span>
+            <span className="text-primary text-sm font-semibold tracking-wider uppercase">Parcours sur 4 ans</span>
             <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-4">
-              4 années pour <span className="bg-gradient-to-r from-purple-500 to-pink-400 bg-clip-text text-transparent">exceller</span>
+              4 années pour <span className="text-primary">exceller</span>
             </h2>
           </motion.div>
 
@@ -473,7 +473,7 @@ const SchoolTalents = () => {
                 transition={{ delay: index * 0.1 }}
                 className="glass-card rounded-2xl p-6"
               >
-                <div className="text-sm text-purple-500 font-semibold mb-2">{annee.annee}</div>
+                <div className="text-sm text-primary font-semibold mb-2">{annee.annee}</div>
                 <h3 className="text-xl font-serif font-bold text-foreground mb-3">{annee.titre}</h3>
                 <p className="text-foreground/70 text-sm mb-4">{annee.objectif}</p>
                 <p className="text-foreground/50 text-xs border-t border-border/30 pt-4">{annee.experience}</p>
@@ -492,9 +492,9 @@ const SchoolTalents = () => {
             viewport={{ once: true }}
             className="text-center mb-16"
           >
-            <span className="text-purple-500 text-sm font-semibold tracking-wider uppercase">Ils témoignent</span>
+            <span className="text-primary text-sm font-semibold tracking-wider uppercase">Ils témoignent</span>
             <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-4">
-              Nos <span className="bg-gradient-to-r from-purple-500 to-pink-400 bg-clip-text text-transparent">étudiants</span>
+              Nos <span className="text-primary">étudiants</span>
             </h2>
           </motion.div>
 
@@ -516,7 +516,7 @@ const SchoolTalents = () => {
                   />
                   <div>
                     <p className="font-semibold text-foreground">{t.author}</p>
-                    <p className="text-purple-500 text-sm">{t.role}</p>
+                    <p className="text-primary text-sm">{t.role}</p>
                     <p className="text-foreground/50 text-xs">{t.year}</p>
                   </div>
                 </div>
@@ -536,9 +536,9 @@ const SchoolTalents = () => {
             viewport={{ once: true }}
             className="text-center max-w-3xl mx-auto mb-16"
           >
-            <span className="text-purple-500 text-sm font-semibold tracking-wider uppercase">Débouchés</span>
+            <span className="text-primary text-sm font-semibold tracking-wider uppercase">Débouchés</span>
             <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-4 mb-6">
-              Après le <span className="bg-gradient-to-r from-purple-500 to-pink-400 bg-clip-text text-transparent">Bachelor</span>
+              Après le <span className="text-primary">Bachelor</span>
             </h2>
           </motion.div>
 
@@ -579,11 +579,11 @@ const SchoolTalents = () => {
                 transition={{ delay: index * 0.1 }}
                 className="glass-card rounded-2xl p-6"
               >
-                <h4 className="font-semibold text-purple-500 mb-4 text-sm">{secteur.title}</h4>
+                <h4 className="font-semibold text-primary mb-4 text-sm">{secteur.title}</h4>
                 <ul className="space-y-2">
                   {secteur.postes.map((poste) => (
                     <li key={poste} className="text-foreground/60 text-sm flex items-start gap-2">
-                      <Briefcase className="w-3 h-3 text-purple-500/50 flex-shrink-0 mt-1" />
+                      <Briefcase className="w-3 h-3 text-primary/50 flex-shrink-0 mt-1" />
                       {poste}
                     </li>
                   ))}
@@ -603,9 +603,9 @@ const SchoolTalents = () => {
             viewport={{ once: true }}
             className="text-center mb-16"
           >
-            <span className="text-purple-500 text-sm font-semibold tracking-wider uppercase">F.A.Q.</span>
+            <span className="text-primary text-sm font-semibold tracking-wider uppercase">F.A.Q.</span>
             <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-4">
-              Foire aux <span className="bg-gradient-to-r from-purple-500 to-pink-400 bg-clip-text text-transparent">questions</span>
+              Foire aux <span className="text-primary">questions</span>
             </h2>
           </motion.div>
 
@@ -624,7 +624,7 @@ const SchoolTalents = () => {
                   className="w-full p-6 flex items-center justify-between text-left"
                 >
                   <span className="font-semibold text-foreground pr-4">{faq.question}</span>
-                  <ChevronDown className={`w-5 h-5 text-purple-500 flex-shrink-0 transition-transform ${openFaq === index ? 'rotate-180' : ''}`} />
+                  <ChevronDown className={`w-5 h-5 text-primary flex-shrink-0 transition-transform ${openFaq === index ? 'rotate-180' : ''}`} />
                 </button>
                 {openFaq === index && (
                   <div className="px-6 pb-6">
@@ -646,9 +646,9 @@ const SchoolTalents = () => {
             viewport={{ once: true }}
             className="text-center max-w-3xl mx-auto mb-16"
           >
-            <span className="text-purple-500 text-sm font-semibold tracking-wider uppercase">Rejoindre le programme</span>
+            <span className="text-primary text-sm font-semibold tracking-wider uppercase">Rejoindre le programme</span>
             <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-4 mb-6">
-              Comment <span className="bg-gradient-to-r from-purple-500 to-pink-400 bg-clip-text text-transparent">candidater</span> ?
+              Comment <span className="text-primary">candidater</span> ?
             </h2>
             <p className="text-foreground/70">
               Destinée aux artistes et sportifs de bon à haut niveau, cette formation s'adresse à ceux qui souhaitent 
@@ -666,11 +666,11 @@ const SchoolTalents = () => {
               <h3 className="text-xl font-serif font-semibold text-foreground mb-6">Phase 1 : Présélection</h3>
               <ul className="space-y-4">
                 <li className="flex items-start gap-3">
-                  <CheckCircle className="w-5 h-5 text-purple-500 flex-shrink-0 mt-0.5" />
+                  <CheckCircle className="w-5 h-5 text-primary flex-shrink-0 mt-0.5" />
                   <span className="text-foreground/70">5 derniers bulletins scolaires</span>
                 </li>
                 <li className="flex items-start gap-3">
-                  <CheckCircle className="w-5 h-5 text-purple-500 flex-shrink-0 mt-0.5" />
+                  <CheckCircle className="w-5 h-5 text-primary flex-shrink-0 mt-0.5" />
                   <span className="text-foreground/70">Réponses au formulaire sur votre double projet</span>
                 </li>
               </ul>
@@ -685,11 +685,11 @@ const SchoolTalents = () => {
               <h3 className="text-xl font-serif font-semibold text-foreground mb-6">Phase 2 : Admission</h3>
               <ul className="space-y-4">
                 <li className="flex items-start gap-3">
-                  <CheckCircle className="w-5 h-5 text-purple-500 flex-shrink-0 mt-0.5" />
+                  <CheckCircle className="w-5 h-5 text-primary flex-shrink-0 mt-0.5" />
                   <span className="text-foreground/70">Test écrit de compétences (2h)</span>
                 </li>
                 <li className="flex items-start gap-3">
-                  <CheckCircle className="w-5 h-5 text-purple-500 flex-shrink-0 mt-0.5" />
+                  <CheckCircle className="w-5 h-5 text-primary flex-shrink-0 mt-0.5" />
                   <span className="text-foreground/70">Entretien individuel (1h) avec 2 membres de l'équipe pédagogique</span>
                 </li>
               </ul>
@@ -702,7 +702,7 @@ const SchoolTalents = () => {
             viewport={{ once: true }}
             className="text-center"
           >
-            <Button size="lg" className="rounded-full bg-gradient-to-r from-purple-500 to-pink-400 hover:from-purple-600 hover:to-pink-500" asChild>
+            <Button size="lg" className="rounded-full" asChild>
               <a href="https://tally.so/r/wMXOW8" target="_blank" rel="noopener noreferrer">
                 Je candidate maintenant
               </a>
