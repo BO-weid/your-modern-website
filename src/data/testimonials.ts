@@ -1,0 +1,114 @@
+// Fichier de données des témoignages
+// Pour ajouter un témoignage, ajoutez un objet dans le tableau correspondant
+
+export interface Testimonial {
+  id: string;
+  quote: string;
+  author: string;
+  role: string; // ex: "ESSEC 2024", "Parent", etc.
+  school?: string; // école intégrée si applicable
+  photoUrl?: string; // URL de la photo (à remplir quand disponible)
+  category: 'student' | 'parent';
+  featured?: boolean; // pour mettre en avant sur la page d'accueil
+  year?: string;
+}
+
+export const testimonials: Testimonial[] = [
+  // ========== TÉMOIGNAGES ÉTUDIANTS ==========
+  {
+    id: "benjamin-mephon",
+    quote: "WeiD c'est : un super enseignement grâce à d'excellents professeurs, un effectif réduit qui permet aux élèves de mieux apprendre et comprendre. C'est une super prépa et je suis content d'avoir été élève à Weid. Les petits effectifs, les locaux ouverts 24/24h et l'engagement des professeurs envers leurs élèves ont été les éléments les plus marquants de ma scolarité là-bas.",
+    author: "Benjamin Mephon",
+    role: "Cube",
+    school: "ESSEC 2024",
+    photoUrl: "", // À remplir
+    category: "student",
+    featured: true,
+    year: "2024"
+  },
+  {
+    id: "adrien-hajeri",
+    quote: "Je retiens de mon passage à WeiD l'excellente ambiance au sein des classes ainsi que l'attention particulière que l'équipe éducative porte envers les étudiants. En effet, j'ai apprécié le soutien permanent de cette équipe et le fait que ses membres soient toujours à l'écoute des élèves. J'ajoute que le cadre de travail est optimal pour des préparationnaires (bureaux ouverts 7J/7, 24h/24) et que j'ai beaucoup profité des méthodes et enseignements des professeurs.",
+    author: "Adrien Hajeri",
+    role: "Étudiant Maths Appro / ESH",
+    school: "HEC 2024",
+    photoUrl: "", // À remplir
+    category: "student",
+    featured: true,
+    year: "2024"
+  },
+  {
+    id: "jeanne-fevrier",
+    quote: "Aucun regret, j'étais ravie d'être là cette année et si c'était à refaire je recommencerais. WeiD m'a permis d'intégrer l'Essec. Chez WeiD, j'ai beaucoup apprécié les effectifs réduits dans les classes, l'ambiance de très saine compétition et tournée vers l'entraide ainsi que le dévouement des professeurs. Le système des majeures m'a aidé tout au long de l'année, à structurer notamment mes entretiens de personnalité.",
+    author: "Jeanne Février",
+    role: "Cube",
+    school: "ESSEC 2024",
+    photoUrl: "", // À remplir
+    category: "student",
+    featured: true,
+    year: "2024"
+  },
+
+  // ========== TÉMOIGNAGES PARENTS ==========
+  {
+    id: "christophe-stener",
+    quote: "Sans anticiper sur les résultats de mon fils aux épreuves des concours, je tiens à vous remercier pour l'excellence de l'enseignement dispensé par WeiD. Au-delà de la très grande compétence des enseignants que j'ai pu apprécier en lisant les corrigés, leur disponibilité et leur intérêt manifeste pour leurs élèves, dont m'a témoigné Hadrien, augurent, j'en suis convaincu, du succès de votre sympathique école comme l'une des meilleures Prépas de France.",
+    author: "Christophe Stener",
+    role: "Père de Hadrien",
+    school: "ESCP 2023",
+    photoUrl: "", // À remplir
+    category: "parent",
+    featured: true,
+    year: "2023"
+  },
+  {
+    id: "sophie-aurant",
+    quote: "WeiD offre une approche pédagogique qui allie enseignement d'excellence et suivi personnalisé. Des conférences, des sorties culturelles, des Master Class thématiques permettent de cultiver la curiosité et d'appréhender différents environnements. Accéder à la connaissance demande un effort continu et des passages rudes à traverser. Ces années sont fondatrices dans un cursus. L'équipe WeiD fait un travail remarquable tant par son engagement que par sa disponibilité. L'enthousiasme et l'entraide sont également des valeurs clés de cette Prépa.",
+    author: "Sophie Aurant",
+    role: "Mère de Alexandre",
+    school: "ESCP 2024",
+    photoUrl: "", // À remplir
+    category: "parent",
+    featured: true,
+    year: "2024"
+  },
+  {
+    id: "thierry-louzier",
+    quote: "Je me félicite chaque jour d'avoir mis mes deux enfants chez WeiD. Etant en mesure de comparer avec d'autres prépas HEC, il ressort que WeiD est une véritable prépa d'excellence, très sensiblement supérieure à d'autres prépas pourtant également très réputées. Tout d'abord, la direction a porté un soin particulier dans le choix des professeurs : ils sont sans conteste d'un très haut niveau, non seulement en maîtrise des matières enseignées, mais aussi en termes de pédagogie en lien direct avec l'objectif d'une prépa. Enfin, les élèves sont sélectionnés en cohérence avec les objectifs ambitieux de cette prépa : ils sont tous clairement très motivés, engagés et de niveaux suffisamment homogènes pour tirer l'ensemble de la classe vers le haut. Un grand merci à WeiD.",
+    author: "Thierry Louzier",
+    role: "Parent de deux enfants",
+    school: "",
+    photoUrl: "", // À remplir
+    category: "parent",
+    featured: false,
+    year: "2024"
+  },
+  {
+    id: "samantha-cabarrus",
+    quote: "Mon fils Valentin a intégré la prépa ECG WEID en 2022 afin de préparer les concours des grandes écoles de commerce, nous en sommes ravis. En effet, nous avons rencontré une équipe pédagogique à l'écoute et stimulante qui mène avec bienveillance ses élèves vers l'excellence. Une prépa à taille humaine soucieuse du bien-être de ses élèves et désireuse de les accompagner jusqu'au bout, à la réussite.",
+    author: "Samantha Cabarrus",
+    role: "Mère de Valentin",
+    school: "",
+    photoUrl: "", // À remplir
+    category: "parent",
+    featured: false,
+    year: "2022"
+  },
+  {
+    id: "christophe-simond",
+    quote: "J'avoue avoir été sceptique lorsque ma fille Romane m'a annoncé vouloir « cuber » dans cette toute nouvelle institution. La différence ici ? Une bienveillance des professeurs, avec des encouragements, des conseils, évitant le rabaissement systématique souvent pratiqué dans d'autres établissements. Une présence permanente de l'encadrement avec une réelle écoute des étudiants et une prise en compte de leurs remarques. Chez WeiD, le professeur est un pédagogue, mais aussi un conseiller, un sage au service de ses élèves pour les faire parvenir à un niveau d'excellence et d'épanouissement dans et par le travail. WeiD démontre que pousser à l'excellence et au dépassement de soi tout en étant humain et bienveillant est possible.",
+    author: "Christophe Simond",
+    role: "Père de Romane",
+    school: "ESSEC 2024",
+    photoUrl: "", // À remplir
+    category: "parent",
+    featured: true,
+    year: "2024"
+  }
+];
+
+// Fonctions utilitaires
+export const getStudentTestimonials = () => testimonials.filter(t => t.category === 'student');
+export const getParentTestimonials = () => testimonials.filter(t => t.category === 'parent');
+export const getFeaturedTestimonials = () => testimonials.filter(t => t.featured);
+export const getTestimonialsByYear = (year: string) => testimonials.filter(t => t.year === year);
