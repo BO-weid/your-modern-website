@@ -14,17 +14,17 @@ const colleges = [
       {
         name: "Jacques Malet",
         title: "Professeur de Mathématiques",
-        bio: "Ancien concepteur de sujets de l'ENA et d'HEC. Professeur légendaire reconnu pour son expertise et sa pédagogie.",
+        bio: "Agrégé de mathématiques, professeur de chaire supérieure au lycée Saint Louis de 2001 à 2014, Jacques Malet fut aussi concepteur de sujets, correcteur et interrogateur pour HEC de 2010 à 2020, fonction qu'il assume à l'université Claude Bernard de Lyon I dans le cadre du concours d'entrée dans les écoles d'actuariat et de statistique (BECEAS). Il est par ailleurs diplômé de l'ISUP et possède un PhD en statistiques de Rutgers University, New Jersey.",
       },
       {
         name: "Alban Moreau",
         title: "Professeur de Mathématiques",
-        bio: "Professeur expérimenté ayant accompagné de nombreuses cohortes vers HEC, ESSEC et ESCP.",
+        bio: "Après une math spé MP*, Alban Moreau est diplômé du magistère de mathématiques de l'ENS Ulm ainsi que d'un DEA de mathématiques pures de l'université d'Orsay. Il poursuit ses études de topologie algébrique et géométrie algébrique dans les universités de Paris 7, Nagoya et Munich (LMU) et a été reçu à l'agrégation externe de mathématiques. Il a enseigné à Ipesup en classe préparatoire HEC jusqu'en 2020 avant de rejoindre Intégrale et WeiD où il enseigne en première année.",
       },
       {
         name: "Philippe Gallic",
         title: "Professeur de Mathématiques",
-        bio: "Également professeur en MPSI, il apporte une vision transversale des mathématiques.",
+        bio: "Philippe Gallic a enseigné la quasi totalité de sa carrière en classes préparatoires, d'abord en filière HEC puis en filière scientifique, en classe de mathématiques supérieures puis en mathématiques spéciales. Il a passé plus d'une vingtaine d'années au lycée Henri IV, a participé a de nombreux concours d'écoles d'ingénieurs, de recrutement de professeurs et a pendant une dizaine d'années, au tournant des années 2000, joué un rôle très actif au concours HEC. Il continue à garder le contact avec d'une part, les étudiants en effectuant des interrogations orales en MPSI et MP* dans les lycées du quartier latin, et, d'autre part, avec les lycéens, en participant au concours Tescia.",
       },
     ]
   },
@@ -35,23 +35,18 @@ const colleges = [
     professors: [
       {
         name: "Daniel Saadoun",
-        title: "Professeur de Philosophie",
-        bio: "Ancien concepteur de sujets de l'ENA. Professeur légendaire qui marque les esprits et passionne ses étudiants.",
+        title: "Professeur de Philosophie - Chaire Supérieure",
+        bio: "Agrégé de philosophie, Professeur de philosophie et de culture générale - Chaire Supérieure, Daniel Saadoun a enseigné en classe préparatoire au Lycée Saint Louis à Paris de 1995 à 2018. Il a été correcteur de l'épreuve de culture générale du Concours d'entrée à l'ENA de 2000 à 2007, membre du jury de concours d'entrée aux écoles de commerce HEC School of Management – ESCP Business School 1985 à 2021. Maître de conférences à Sciences Po Paris en philosophie publique, en sciences politiques, en humanités, il fut Président de jury de Grand Oral de 1993 à 2002. Il est co-auteur de L'Amitié, de La Paix chez Hachette Livre Université, ainsi que du Mal chez DUNOD.",
       },
       {
         name: "Blaise Bachofen",
         title: "Professeur de Philosophie",
-        bio: "Reconnu pour son excellence pédagogique et sa capacité à accompagner les étudiants vers les meilleures écoles.",
-      },
-      {
-        name: "Anne-France Grenon",
-        title: "Professeure de Lettres",
-        bio: "Spécialiste des Lettres, elle transmet sa passion pour la littérature avec exigence et bienveillance.",
+        bio: "Normalien, agrégé et docteur en philosophie, Blaise Bachofen a enseigné la culture générale et la philosophie jusqu'en 2022 en classes préparatoires à Ipesup-Prepasup. Il est maitre de conférences à Cergy Paris-Université et à l'IEP de Saint Germain-en-Laye. Spécialiste du XVIIIème siècle, il l'est plus encore de Rousseau auquel il a consacré sa thèse, publiée chez Payot, et une édition commentée du Discours sur l'inégalité chez Garnier Flammarion.",
       },
       {
         name: "Juliette de Dieuleveult",
         title: "Professeure de Lettres et Philosophie",
-        bio: "Jeune talent pédagogique, elle apporte fraîcheur et dynamisme à l'enseignement des humanités.",
+        bio: "Normalienne (Ulm), agrégée de lettres modernes, Juliette de Dieuleveult a été plume en cabinets ministériels avant de rejoindre L'Oréal comme responsable marketing puis ressources humaines. Docteur en théologie et en études latines, elle enseigne dorénavant la philosophie et la théologie à l'Institut Catholique de Paris et au Collège des Bernardins. Ses recherches portent sur la patristique, en particulier sur l'œuvre de saint Augustin.",
       },
     ]
   },
@@ -63,17 +58,7 @@ const colleges = [
       {
         name: "David Colle",
         title: "Fondateur & Professeur d'ESH",
-        bio: "Co-fondateur de WeiD, il a formé des générations d'étudiants aux concours des Grandes Écoles. Auteur de nombreux ouvrages de référence.",
-      },
-      {
-        name: "Michèle Marouani",
-        title: "Professeure d'ESH",
-        bio: "Experte en économie et sociologie, elle accompagne les étudiants avec rigueur et passion.",
-      },
-      {
-        name: "Dylan Alezra",
-        title: "Professeur d'ESH",
-        bio: "Jeune normalien, il incarne la nouvelle génération de professeurs alliant excellence académique et proximité avec les étudiants.",
+        bio: "Co-fondateur de WeiD, il a formé des générations d'étudiants aux concours des Grandes Écoles. Auteur de nombreux ouvrages de référence en économie et sociologie.",
       },
     ]
   },
@@ -85,12 +70,12 @@ const colleges = [
       {
         name: "François Ratte",
         title: "Professeur de Géopolitique",
-        bio: "Historien reconnu, il a accompagné de nombreux étudiants vers les campus des plus grandes écoles de commerce.",
+        bio: "Normalien, agrégé d'Histoire, ancien élève du lycée Louis-le-Grand, François Ratte est rédacteur des comptes rendus à l'Assemblée nationale.",
       },
       {
         name: "Bénédicte Ourbak",
         title: "Professeure de Géopolitique",
-        bio: "Agrégée et diplômée d'HEC et de droit, elle apporte une expertise pluridisciplinaire unique.",
+        bio: "Agrégée d'histoire (reçue 12ème au concours d'entrée en 2024), Bénédicte Ourbak est également diplômée d'HEC Paris, de l'Université Paris II Panthéon Assas et titulaire du CAPA. Dès son intégration en Grande École, elle s'est vu proposer d'être khôlleuse en Géopolitique au Lycée Saint Louis où elle avait effectué – et majoré le concours d'entrée à HEC – sa classe préparatoire. Elle est en charge du cours d'HGG en seconde année de la classe préparatoire ainsi qu'au sein du programme Talents.",
       },
     ]
   },
@@ -102,32 +87,32 @@ const colleges = [
       {
         name: "Charlotte Audiard",
         title: "Professeure d'Anglais",
-        bio: "Spécialiste de la langue de Shakespeare, elle a développé une approche novatrice du suivi personnalisé.",
+        bio: "Charlotte Audiard est normalienne, agrégée d'anglais et titulaire d'un DEA en littérature anglaise et arts du spectacle. Elle enseigne en classes préparatoires dans un grand lycée parisien, est membre de jurys de concours (écoles de commerce et d'ingénieurs) et régulièrement sollicitée pour des traductions. Elle est également musicienne, passionnée de cinéma et de pédagogie, outils qu'elle met au service de son enseignement dans une approche de coaching personnalisé.",
       },
       {
         name: "Jean-François Cailleux",
         title: "Professeur d'Allemand",
-        bio: "Expert reconnu de la langue allemande, il accompagne les étudiants avec exigence et passion.",
+        bio: "Jean-François est un ancien élève de l'Ecole Normale Supérieure de la rue d'Ulm, licencié d'anglais et agrégé de l'Université en allemand. Durant toute sa carrière, il a enseigné en classes préparatoires dans l'enseignement public aussi bien que privé. Jusqu'à son départ à la retraite de l'Education Nationale en 2017, il a été Professeur de Chaire Supérieure et enseigné la littérature allemande dans les classes d'hypokhagne et khâgne du Lycée Fénelon à Paris. Parallèlement, il a travaillé à IPESUP de 1978 à 2021.",
       },
       {
-        name: "Jaime Avila Martinez",
+        name: "Jaime Avila-Martínez",
         title: "Professeur d'Espagnol",
-        bio: "Spécialiste de la langue de Cervantès, il transmet sa passion avec enthousiasme.",
+        bio: "Ancien élève de l'École normale supérieure de Lyon et professeur agrégé d'espagnol, Jaime Avila-Martínez a notamment enseigné à l'université de Paris I Panthéon-Sorbonne et Sciences-Po Paris. Il enseigne en classe préparatoire aux grandes écoles littéraire et commerciale au lycée Stanislas à Paris et à WeiD. Jaime participe à de nombreux jurys de concours (Agrégation externe d'espagnol, CAPES externe d'espagnol, Concours général des lycées). Il travaille en tandem avec Claudina Corel.",
       },
       {
         name: "Claudina Corel",
         title: "Professeure d'Espagnol",
-        bio: "Elle complète l'équipe d'espagnol avec son expertise et sa pédagogie reconnue.",
+        bio: "Agrégée d'espagnol, Claudina Corel a été jury aux concours du Capes et a participé au pilotage des nouveaux programmes LLCE. Elle a par ailleurs été formatrice à l'Agrégation interne à Paris IV Sorbonne et au collège Sévigné. Passionnée de cinéma, elle l'a enseigné dans le cadre des cours d'Arts Visuels et a animé un ciné-club au Studio des Ursulines pendant dix ans. Elle enseigne actuellement en CPGE à Sainte Croix à Neuilly et à WeiD et poursuit son travail de traductrice pour des revues de psychanalyse.",
       },
       {
         name: "Anne-Gaëlle Delhaye",
         title: "Professeure d'Italien",
-        bio: "Spécialiste de la langue de Dante, elle offre un enseignement de qualité aux italianisants.",
+        bio: "Agrégée d'italien, Anne-Gaëlle Delhaye enseigne depuis une vingtaine d'années, au lycée puis en classes préparatoires ECG ou dans le cadre de l'inter-scolarité pour des élèves d'Henri IV et de Louis le Grand. Elle est également directrice d'écoles bilingues, traductrice et auteur de Se préparer aux épreuves de traduction en italien (Ellipses, 2021).",
       },
       {
         name: "Kang Wang",
-        title: "Professeur de Chinois",
-        bio: "Expert de la langue de Lao-Tseu, il permet aux étudiants de se distinguer avec une langue rare.",
+        title: "Professeure de Chinois",
+        bio: "Enseignante de chinois en CPGE depuis 10 ans, elle intervient dans plusieurs classes préparatoires HEC à Paris. Ancienne professeure de chinois et de civilisation comparée à l'Université Paris-Sorbonne et dans des écoles de commerce, elle a également été conceptrice et membre de jury pour divers concours. Sa méthode pédagogique est à la fois rigoureuse et personnalisée, intégrant une riche dimension culturelle et civilisationnelle.",
       },
     ]
   },
