@@ -1,19 +1,53 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Menu, X } from 'lucide-react';
+import { Menu, X, ChevronDown } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Link } from 'react-router-dom';
 import weidLogo from '@/assets/weid-logo.jpg';
 
+const formations = [
+  {
+    label: 'WeiD Prépa ECG',
+    href: '/formations/prepa-ecg',
+    description: 'Classe préparatoire aux Grandes Écoles de Commerce',
+    subItems: [
+      { label: 'Présentation', href: '/formations/prepa-ecg' },
+      { label: 'Nos résultats', href: '/formations/prepa-ecg/resultats' },
+      { label: 'Stages', href: '/formations/prepa-ecg/stages' },
+    ]
+  },
+  {
+    label: 'WeiD Prépa MPSI/MP2I',
+    href: '/formations/prepa-mpsi',
+    description: 'Classe préparatoire scientifique à effectifs réduits',
+    subItems: [
+      { label: 'Présentation', href: '/formations/prepa-mpsi' },
+      { label: 'Équipe pédagogique', href: '/formations/prepa-mpsi/equipe' },
+    ]
+  },
+  {
+    label: 'WeiD School Talents',
+    href: '/formations/school-talents',
+    description: 'Bachelor pour artistes & sportifs de haut niveau',
+    subItems: [
+      { label: 'Présentation', href: '/formations/school-talents' },
+      { label: 'Artistes', href: '/formations/school-talents/artistes' },
+      { label: 'Sportifs', href: '/formations/school-talents/sportifs' },
+    ]
+  },
+];
+
 const navItems = [
-  { label: 'Nos formations', href: '#formations' },
-  { label: 'Qui sommes-nous ?', href: '#about' },
-  { label: 'Résultats', href: '#stats' },
-  { label: 'Témoignages', href: '#testimonials' },
+  { label: 'Qui sommes-nous ?', href: '/#about' },
+  { label: 'Actualités', href: '/blog' },
+  { label: 'Contact', href: '/contact' },
 ];
 
 export const Navbar = () => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
+  const [mobileExpandedFormation, setMobileExpandedFormation] = useState<string | null>(null);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -37,7 +71,7 @@ export const Navbar = () => {
       <nav className="container mx-auto px-6 py-4">
         <div className="flex items-center justify-between">
           {/* Logo */}
-          <a href="#" className="flex items-center gap-3 group">
+          <Link to="/" className="flex items-center gap-3 group">
             <img 
               src={weidLogo} 
               alt="WeiD Logo" 
@@ -46,28 +80,81 @@ export const Navbar = () => {
             <span className="text-2xl font-serif font-bold text-foreground">
               Wei<span className="text-primary">D</span>
             </span>
-          </a>
+          </Link>
 
           {/* Desktop Navigation */}
-          <div className="hidden lg:flex items-center gap-8">
+          <div className="hidden lg:flex items-center gap-6">
+            {/* Formations Dropdown */}
+            <div 
+              className="relative"
+              onMouseEnter={() => setActiveDropdown('formations')}
+              onMouseLeave={() => setActiveDropdown(null)}
+            >
+              <button className="nav-link text-sm font-medium py-2 flex items-center gap-1">
+                Nos formations
+                <ChevronDown size={16} className={`transition-transform ${activeDropdown === 'formations' ? 'rotate-180' : ''}`} />
+              </button>
+              
+              <AnimatePresence>
+                {activeDropdown === 'formations' && (
+                  <motion.div
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: 10 }}
+                    transition={{ duration: 0.2 }}
+                    className="absolute top-full left-0 pt-2"
+                  >
+                    <div className="bg-background/98 backdrop-blur-xl rounded-xl shadow-xl border border-border p-4 min-w-[320px]">
+                      {formations.map((formation) => (
+                        <div key={formation.label} className="mb-4 last:mb-0">
+                          <Link
+                            to={formation.href}
+                            className="block font-semibold text-foreground hover:text-primary transition-colors mb-1"
+                          >
+                            {formation.label}
+                          </Link>
+                          <p className="text-xs text-muted-foreground mb-2">{formation.description}</p>
+                          <div className="pl-3 border-l-2 border-primary/30 space-y-1">
+                            {formation.subItems.map((subItem) => (
+                              <Link
+                                key={subItem.href}
+                                to={subItem.href}
+                                className="block text-sm text-muted-foreground hover:text-primary transition-colors py-1"
+                              >
+                                {subItem.label}
+                              </Link>
+                            ))}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+
             {navItems.map((item) => (
-              <a
+              <Link
                 key={item.label}
-                href={item.href}
+                to={item.href}
                 className="nav-link text-sm font-medium py-2"
               >
                 {item.label}
-              </a>
+              </Link>
             ))}
           </div>
 
           {/* CTA Buttons */}
           <div className="hidden lg:flex items-center gap-4">
-            <Button variant="outline" size="lg">
-              Nous contacter
+            <Button variant="outline" size="lg" asChild>
+              <a href="https://tally.so/r/nW2oye" target="_blank" rel="noopener noreferrer">
+                Nous contacter
+              </a>
             </Button>
-            <Button variant="nav" size="lg">
-              Candidater
+            <Button variant="nav" size="lg" asChild>
+              <a href="https://tally.so/r/mZ8xvv" target="_blank" rel="noopener noreferrer">
+                Candidater
+              </a>
             </Button>
           </div>
 
@@ -88,25 +175,73 @@ export const Navbar = () => {
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
-            className="lg:hidden bg-background/98 backdrop-blur-xl border-t border-border"
+            className="lg:hidden bg-background/98 backdrop-blur-xl border-t border-border max-h-[80vh] overflow-y-auto"
           >
-            <div className="container mx-auto px-6 py-6 flex flex-col gap-4">
+            <div className="container mx-auto px-6 py-6 flex flex-col gap-2">
+              {/* Mobile Formations */}
+              <div className="border-b border-border/50 pb-4 mb-2">
+                <p className="text-xs text-muted-foreground uppercase tracking-wider mb-3">Formations</p>
+                {formations.map((formation) => (
+                  <div key={formation.label} className="mb-2">
+                    <button
+                      onClick={() => setMobileExpandedFormation(
+                        mobileExpandedFormation === formation.label ? null : formation.label
+                      )}
+                      className="flex items-center justify-between w-full text-foreground hover:text-primary transition-colors py-2 text-lg font-medium"
+                    >
+                      {formation.label}
+                      <ChevronDown 
+                        size={20} 
+                        className={`transition-transform ${mobileExpandedFormation === formation.label ? 'rotate-180' : ''}`} 
+                      />
+                    </button>
+                    <AnimatePresence>
+                      {mobileExpandedFormation === formation.label && (
+                        <motion.div
+                          initial={{ height: 0, opacity: 0 }}
+                          animate={{ height: 'auto', opacity: 1 }}
+                          exit={{ height: 0, opacity: 0 }}
+                          className="pl-4 overflow-hidden"
+                        >
+                          {formation.subItems.map((subItem) => (
+                            <Link
+                              key={subItem.href}
+                              to={subItem.href}
+                              className="block text-muted-foreground hover:text-primary transition-colors py-2"
+                              onClick={() => setIsMobileMenuOpen(false)}
+                            >
+                              {subItem.label}
+                            </Link>
+                          ))}
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </div>
+                ))}
+              </div>
+
+              {/* Other Nav Items */}
               {navItems.map((item) => (
-                <a
+                <Link
                   key={item.label}
-                  href={item.href}
+                  to={item.href}
                   className="text-foreground/80 hover:text-primary transition-colors py-3 text-lg font-medium border-b border-border/50"
                   onClick={() => setIsMobileMenuOpen(false)}
                 >
                   {item.label}
-                </a>
+                </Link>
               ))}
+              
               <div className="flex flex-col gap-3 pt-4">
-                <Button variant="outline" size="lg" className="w-full">
-                  Nous contacter
+                <Button variant="outline" size="lg" className="w-full" asChild>
+                  <a href="https://tally.so/r/nW2oye" target="_blank" rel="noopener noreferrer">
+                    Nous contacter
+                  </a>
                 </Button>
-                <Button variant="nav" size="lg" className="w-full">
-                  Candidater
+                <Button variant="nav" size="lg" className="w-full" asChild>
+                  <a href="https://tally.so/r/mZ8xvv" target="_blank" rel="noopener noreferrer">
+                    Candidater
+                  </a>
                 </Button>
               </div>
             </div>
