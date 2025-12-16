@@ -33,16 +33,18 @@ const EvolutionCell = ({ evolution }: { evolution: number | null }) => {
   if (evolution === null) {
     return <Minus className="w-4 h-4 text-muted-foreground mx-auto" />;
   }
+
   if (evolution > 0) {
     return (
-      <span className="flex items-center justify-center gap-1 text-green-600">
+      <span className="flex items-center justify-center gap-1 text-primary font-medium">
         <TrendingUp className="w-4 h-4" />
         <span>+ {evolution}</span>
       </span>
     );
   }
+
   return (
-    <span className="flex items-center justify-center gap-1 text-red-500">
+    <span className="flex items-center justify-center gap-1 text-destructive font-medium">
       <TrendingDown className="w-4 h-4" />
       <span>- {Math.abs(evolution)}</span>
     </span>
@@ -72,12 +74,12 @@ export const RankingTable = ({ compact = false, showTitle = true }: RankingTable
         initial={{ opacity: 0, y: 20 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true }}
-        className="bg-cream rounded-2xl overflow-hidden shadow-xl"
+        className="rounded-2xl overflow-hidden border border-border bg-card shadow-xl"
       >
         <div className="overflow-x-auto">
           <table className="w-full">
             <thead>
-              <tr className="bg-cream-muted/50 border-b border-border/20">
+              <tr className="bg-muted/50 border-b border-border">
                 <th className="px-3 md:px-4 py-4 text-center text-foreground font-semibold w-16">
                   Rang
                 </th>
@@ -93,27 +95,27 @@ export const RankingTable = ({ compact = false, showTitle = true }: RankingTable
               </tr>
             </thead>
             <tbody>
-              {displayedRankings.map((item) => (
+              {displayedRankings.map((item, idx) => (
                 <tr
                   key={`${item.rank}-${item.name}`}
-                  className={`
-                    border-t border-border/10 transition-colors
-                    ${item.highlight 
-                      ? 'bg-primary/5 ring-2 ring-primary ring-inset' 
-                      : 'hover:bg-cream-muted/20'
-                    }
-                  `}
+                  className={`border-t border-border transition-colors ${
+                    item.highlight
+                      ? 'bg-primary/10 ring-2 ring-primary ring-inset'
+                      : idx % 2 === 0
+                        ? 'bg-card'
+                        : 'bg-muted/20'
+                  }`}
                 >
-                  <td className={`px-3 md:px-4 py-3 text-center ${item.highlight ? 'font-bold text-foreground' : 'text-foreground/80'}`}>
+                  <td className={`px-3 md:px-4 py-3 text-center ${item.highlight ? 'font-bold text-foreground' : 'text-foreground'}`}>
                     {item.rank}
                   </td>
-                  <td className="px-3 md:px-4 py-3 text-center">
+                  <td className="px-3 md:px-4 py-3 text-center text-foreground">
                     <EvolutionCell evolution={item.evolution} />
                   </td>
-                  <td className={`px-4 md:px-6 py-3 text-center ${item.highlight ? 'font-bold text-foreground' : 'text-foreground/90'}`}>
+                  <td className={`px-4 md:px-6 py-3 text-center ${item.highlight ? 'font-bold text-foreground' : 'text-foreground'}`}>
                     {item.name}
                   </td>
-                  <td className={`px-3 md:px-4 py-3 text-center ${item.highlight ? 'font-bold text-primary text-lg' : 'text-foreground/80'}`}>
+                  <td className={`px-3 md:px-4 py-3 text-center ${item.highlight ? 'font-bold text-primary text-lg' : 'text-foreground font-medium'}`}>
                     {item.score}
                   </td>
                 </tr>
