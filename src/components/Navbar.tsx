@@ -104,7 +104,7 @@ export const Navbar = () => {
                     transition={{ duration: 0.2 }}
                     className="absolute top-full left-0 pt-2"
                   >
-                    <div className="bg-background/98 backdrop-blur-xl rounded-xl shadow-xl border border-border p-4 min-w-[320px]">
+                    <div className="bg-background rounded-xl shadow-xl border border-border p-4 min-w-[320px]">
                       {formations.map((formation) => (
                         <div key={formation.label} className="mb-4 last:mb-0">
                           <Link
@@ -175,7 +175,7 @@ export const Navbar = () => {
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
-            className="lg:hidden bg-background/98 backdrop-blur-xl border-t border-border max-h-[80vh] overflow-y-auto"
+            className="lg:hidden bg-background border-t border-border max-h-[80vh] overflow-y-auto"
           >
             <div className="container mx-auto px-6 py-6 flex flex-col gap-2">
               {/* Mobile Formations */}
