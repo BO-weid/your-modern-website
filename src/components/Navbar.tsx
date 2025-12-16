@@ -5,6 +5,15 @@ import { Button } from '@/components/ui/button';
 import { Link } from 'react-router-dom';
 import weidLogo from '@/assets/weid-logo.jpg';
 
+const stages = [
+  { label: 'Tous les stages', href: '/formations/prepa-ecg/stages' },
+  { label: 'Stage Pré-rentrée', href: '/formations/prepa-ecg/stages/pre-rentree' },
+  { label: 'Stage Maths Appliquées 2A', href: '/formations/prepa-ecg/stages/maths-appliquees-2a' },
+  { label: 'WeiD Ascension', href: '/formations/prepa-ecg/stages/weid-ascension' },
+  { label: 'Suivi Annuel', href: '/formations/prepa-ecg/stages/suivi-annuel' },
+  { label: 'Summer School', href: '/formations/prepa-ecg/stages/summer-school' },
+];
+
 const formations = [
   {
     label: 'WeiD Prépa ECG',
@@ -15,13 +24,8 @@ const formations = [
       { label: 'Présentation', href: '/formations/prepa-ecg' },
       { label: 'Nos résultats', href: '/formations/prepa-ecg/resultats', highlight: true },
       { label: 'Corps professoral', href: '/formations/prepa-ecg/professeurs' },
-      { label: 'Tous les stages', href: '/formations/prepa-ecg/stages' },
-      { label: 'Stage Pré-rentrée', href: '/formations/prepa-ecg/stages/pre-rentree' },
-      { label: 'Stage Maths Appliquées 2A', href: '/formations/prepa-ecg/stages/maths-appliquees-2a' },
-      { label: 'WeiD Ascension', href: '/formations/prepa-ecg/stages/weid-ascension' },
-      { label: 'Suivi Annuel', href: '/formations/prepa-ecg/stages/suivi-annuel' },
-      { label: 'Summer School', href: '/formations/prepa-ecg/stages/summer-school' },
-    ]
+    ],
+    hasStages: true
   },
   {
     label: 'WeiD Prépa MPSI/MP2I',
@@ -145,6 +149,20 @@ export const Navbar = () => {
                                 {subItem.label}
                               </Link>
                             ))}
+                            {formation.hasStages && (
+                              <div className="mt-2 pt-2 border-t border-border/50">
+                                <p className="text-xs text-muted-foreground uppercase tracking-wider mb-1">Stages</p>
+                                {stages.map((stage) => (
+                                  <Link
+                                    key={stage.href}
+                                    to={stage.href}
+                                    className="block text-sm text-muted-foreground hover:text-primary transition-colors py-1"
+                                  >
+                                    {stage.label}
+                                  </Link>
+                                ))}
+                              </div>
+                            )}
                           </div>
                         </div>
                       ))}
@@ -234,6 +252,21 @@ export const Navbar = () => {
                               {subItem.label}
                             </Link>
                           ))}
+                          {formation.hasStages && (
+                            <div className="mt-2 pt-2 border-t border-border/30">
+                              <p className="text-xs text-muted-foreground uppercase tracking-wider mb-1">Stages</p>
+                              {stages.map((stage) => (
+                                <Link
+                                  key={stage.href}
+                                  to={stage.href}
+                                  className="block text-muted-foreground hover:text-primary transition-colors py-2 pl-2"
+                                  onClick={() => setIsMobileMenuOpen(false)}
+                                >
+                                  {stage.label}
+                                </Link>
+                              ))}
+                            </div>
+                          )}
                         </motion.div>
                       )}
                     </AnimatePresence>
