@@ -6,6 +6,7 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
 import PrepaECG from "./pages/formations/PrepaECG";
+import PrepaECGResultats from "./pages/formations/PrepaECGResultats";
 import PrepaMPSI from "./pages/formations/PrepaMPSI";
 import SchoolTalents from "./pages/formations/SchoolTalents";
 import Blog from "./pages/Blog";
@@ -22,7 +23,7 @@ const App = () => (
         <Routes>
           <Route path="/" element={<Index />} />
           <Route path="/formations/prepa-ecg" element={<PrepaECG />} />
-          <Route path="/formations/prepa-ecg/*" element={<PrepaECG />} />
+          <Route path="/formations/prepa-ecg/resultats" element={<PrepaECGResultats />} />
           <Route path="/formations/prepa-mpsi" element={<PrepaMPSI />} />
           <Route path="/formations/prepa-mpsi/*" element={<PrepaMPSI />} />
           <Route path="/formations/school-talents" element={<SchoolTalents />} />

@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Menu, X, ChevronDown } from 'lucide-react';
+import { Menu, X, ChevronDown, Trophy } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Link } from 'react-router-dom';
 import weidLogo from '@/assets/weid-logo.jpg';
@@ -10,9 +10,10 @@ const formations = [
     label: 'WeiD Prépa ECG',
     href: '/formations/prepa-ecg',
     description: 'Classe préparatoire aux Grandes Écoles de Commerce',
+    badge: '8ème de France',
     subItems: [
       { label: 'Présentation', href: '/formations/prepa-ecg' },
-      { label: 'Nos résultats', href: '/formations/prepa-ecg/resultats' },
+      { label: 'Nos résultats', href: '/formations/prepa-ecg/resultats', highlight: true },
       { label: 'Stages', href: '/formations/prepa-ecg/stages' },
     ]
   },
@@ -104,14 +105,20 @@ export const Navbar = () => {
                     transition={{ duration: 0.2 }}
                     className="absolute top-full left-0 pt-2"
                   >
-                    <div className="bg-background rounded-xl shadow-xl border border-border p-4 min-w-[320px]">
+                    <div className="bg-background rounded-xl shadow-xl border border-border p-4 min-w-[360px]">
                       {formations.map((formation) => (
                         <div key={formation.label} className="mb-4 last:mb-0">
                           <Link
                             to={formation.href}
-                            className="block font-semibold text-foreground hover:text-primary transition-colors mb-1"
+                            className="flex items-center gap-2 font-semibold text-foreground hover:text-primary transition-colors mb-1"
                           >
                             {formation.label}
+                            {formation.badge && (
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-primary/20 text-primary">
+                                <Trophy className="w-3 h-3" />
+                                {formation.badge}
+                              </span>
+                            )}
                           </Link>
                           <p className="text-xs text-muted-foreground mb-2">{formation.description}</p>
                           <div className="pl-3 border-l-2 border-primary/30 space-y-1">
@@ -119,8 +126,13 @@ export const Navbar = () => {
                               <Link
                                 key={subItem.href}
                                 to={subItem.href}
-                                className="block text-sm text-muted-foreground hover:text-primary transition-colors py-1"
+                                className={`block text-sm transition-colors py-1 ${
+                                  subItem.highlight 
+                                    ? 'text-primary font-semibold hover:text-primary/80' 
+                                    : 'text-muted-foreground hover:text-primary'
+                                }`}
                               >
+                                {subItem.highlight && <Trophy className="w-3 h-3 inline mr-1" />}
                                 {subItem.label}
                               </Link>
                             ))}
