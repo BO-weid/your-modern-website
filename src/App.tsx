@@ -7,8 +7,11 @@ import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
 import PrepaECG from "./pages/formations/PrepaECG";
 import PrepaECGResultats from "./pages/formations/PrepaECGResultats";
+import PrepaECGProfesseurs from "./pages/formations/PrepaECGProfesseurs";
 import PrepaMPSI from "./pages/formations/PrepaMPSI";
+import PrepaMPSIProfesseurs from "./pages/formations/PrepaMPSIProfesseurs";
 import SchoolTalents from "./pages/formations/SchoolTalents";
+import SchoolTalentsProfesseurs from "./pages/formations/SchoolTalentsProfesseurs";
 import Blog from "./pages/Blog";
 import Contact from "./pages/Contact";
 import NotreHistoire from "./pages/NotreHistoire";
@@ -25,9 +28,12 @@ const App = () => (
           <Route path="/" element={<Index />} />
           <Route path="/formations/prepa-ecg" element={<PrepaECG />} />
           <Route path="/formations/prepa-ecg/resultats" element={<PrepaECGResultats />} />
+          <Route path="/formations/prepa-ecg/professeurs" element={<PrepaECGProfesseurs />} />
           <Route path="/formations/prepa-mpsi" element={<PrepaMPSI />} />
+          <Route path="/formations/prepa-mpsi/equipe" element={<PrepaMPSIProfesseurs />} />
           <Route path="/formations/prepa-mpsi/*" element={<PrepaMPSI />} />
           <Route path="/formations/school-talents" element={<SchoolTalents />} />
+          <Route path="/formations/school-talents/equipe" element={<SchoolTalentsProfesseurs />} />
           <Route path="/formations/school-talents/*" element={<SchoolTalents />} />
           <Route path="/blog" element={<Blog />} />
           <Route path="/blog/*" element={<Blog />} />
