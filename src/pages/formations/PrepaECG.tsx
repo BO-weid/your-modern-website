@@ -4,8 +4,9 @@ import { Footer } from '@/components/Footer';
 import { CTASection } from '@/components/CTASection';
 import { RankingTable } from '@/components/RankingTable';
 import { Button } from '@/components/ui/button';
-import { GraduationCap, Users, Trophy, Calendar, BookOpen, Target, CheckCircle, ArrowRight, Home, CreditCard, Shield, Lightbulb, Heart, Star } from 'lucide-react';
+import { GraduationCap, Users, Trophy, Calendar, BookOpen, Target, CheckCircle, ArrowRight, Home, CreditCard, Shield, Lightbulb, Heart, Star, Clock, Euro, MapPin } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { stages } from '@/data/stages';
 
 const stats = [
   { value: '50%', label: "d'étudiants par classe en moins", icon: Users },
@@ -375,6 +376,71 @@ const PrepaECG = () => {
                 Rencontrer les mentors
               </Button>
             </div>
+          </motion.div>
+        </div>
+      </section>
+
+      {/* Stages Section */}
+      <section className="py-20 md:py-28">
+        <div className="container mx-auto px-6">
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="text-center max-w-3xl mx-auto mb-12"
+          >
+            <span className="section-subheading">Préparation complémentaire</span>
+            <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-4 mb-6">
+              Nos <span className="text-gradient">Stages</span>
+            </h2>
+            <p className="text-foreground/70 leading-relaxed">
+              Des programmes intensifs pour vous préparer à l'excellence : stages de pré-rentrée, 
+              accompagnement annuel et formules sur mesure.
+            </p>
+          </motion.div>
+
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mb-10">
+            {stages.slice(0, 3).map((stage, index) => (
+              <motion.div
+                key={stage.id}
+                initial={{ opacity: 0, y: 30 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: index * 0.1 }}
+              >
+                <Link to={`/formations/prepa-ecg/stages/${stage.id}`}>
+                  <div className="glass-card rounded-2xl p-6 h-full hover-lift group cursor-pointer">
+                    <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center mb-4 group-hover:bg-primary/20 transition-colors">
+                      <GraduationCap className="w-6 h-6 text-primary" />
+                    </div>
+                    <h3 className="text-xl font-serif font-bold text-foreground mb-2 group-hover:text-primary transition-colors">
+                      {stage.title}
+                    </h3>
+                    <p className="text-primary text-sm font-medium mb-3">{stage.subtitle}</p>
+                    <div className="space-y-1 mb-4 text-sm">
+                      <div className="flex items-center gap-2 text-foreground/70">
+                        <Euro className="w-4 h-4 text-primary" />
+                        <span>{stage.price}</span>
+                      </div>
+                      <div className="flex items-center gap-2 text-foreground/70">
+                        <Calendar className="w-4 h-4 text-primary" />
+                        <span>{stage.dates}</span>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2 text-primary font-semibold text-sm">
+                      En savoir plus
+                      <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                    </div>
+                  </div>
+                </Link>
+              </motion.div>
+            ))}
+          </div>
+
+          <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="text-center">
+            <Button size="lg" className="rounded-full" asChild>
+              <Link to="/formations/prepa-ecg/stages">Voir tous nos stages <ArrowRight className="w-5 h-5 ml-2" /></Link>
+            </Button>
           </motion.div>
         </div>
       </section>

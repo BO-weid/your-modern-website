@@ -15,7 +15,12 @@ const formations = [
       { label: 'Présentation', href: '/formations/prepa-ecg' },
       { label: 'Nos résultats', href: '/formations/prepa-ecg/resultats', highlight: true },
       { label: 'Corps professoral', href: '/formations/prepa-ecg/professeurs' },
-      { label: 'Stages', href: '/formations/prepa-ecg/stages' },
+      { label: 'Tous les stages', href: '/formations/prepa-ecg/stages' },
+      { label: 'Stage Pré-rentrée', href: '/formations/prepa-ecg/stages/pre-rentree' },
+      { label: 'Stage Maths Appliquées 2A', href: '/formations/prepa-ecg/stages/maths-appliquees-2a' },
+      { label: 'WeiD Ascension', href: '/formations/prepa-ecg/stages/weid-ascension' },
+      { label: 'Suivi Annuel', href: '/formations/prepa-ecg/stages/suivi-annuel' },
+      { label: 'Summer School', href: '/formations/prepa-ecg/stages/summer-school' },
     ]
   },
   {
