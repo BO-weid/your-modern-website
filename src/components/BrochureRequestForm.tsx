@@ -46,8 +46,8 @@ const BrochureRequestForm = ({ defaultProgram, className }: BrochureRequestFormP
     try {
       const { data, error } = await supabase.functions.invoke('send-brochure', {
         body: {
-          firstName: formData.firstName,
-          lastName: formData.lastName,
+          first_name: formData.firstName,
+          last_name: formData.lastName,
           email: formData.email,
           program: formData.program,
         },
