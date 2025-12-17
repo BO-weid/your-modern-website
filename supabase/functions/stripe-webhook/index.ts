@@ -58,6 +58,21 @@ serve(async (req) => {
 
         const enrollmentId = session.metadata?.enrollment_id;
         if (enrollmentId) {
+          // Retrieve invoice URL if invoice was created
+          let invoiceUrl: string | null = null;
+          let invoiceNumber: string | null = null;
+          
+          if (session.invoice) {
+            try {
+              const invoice = await stripe.invoices.retrieve(session.invoice as string);
+              invoiceUrl = invoice.hosted_invoice_url || null;
+              invoiceNumber = invoice.number || null;
+              console.log("Invoice retrieved:", { invoiceUrl, invoiceNumber });
+            } catch (invoiceError) {
+              console.error("Error retrieving invoice:", invoiceError);
+            }
+          }
+
           const { error } = await supabase
             .from("stage_enrollments")
             .update({
@@ -66,6 +81,8 @@ serve(async (req) => {
               stripe_payment_intent_id: session.payment_intent as string,
               amount_paid_cents: session.amount_total,
               paid_at: new Date().toISOString(),
+              invoice_url: invoiceUrl,
+              invoice_number: invoiceNumber,
             })
             .eq("id", enrollmentId);
 
