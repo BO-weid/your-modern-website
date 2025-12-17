@@ -6,8 +6,11 @@ import { Input } from '@/components/ui/input';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
-import { Search, Mail, Phone, Users, GraduationCap, CalendarDays, BookOpen, Flame, Thermometer, Snowflake, Eye } from 'lucide-react';
-import { useQuery } from '@tanstack/react-query';
+import { 
+  Search, Mail, Phone, Users, GraduationCap, CalendarDays, BookOpen, 
+  Flame, Thermometer, Snowflake, Eye, LayoutGrid, List, DoorOpen 
+} from 'lucide-react';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { format } from 'date-fns';
 import { fr } from 'date-fns/locale';
@@ -15,6 +18,8 @@ import ContactProfileSheet from '@/components/admin/ContactProfileSheet';
 import { InterestLevelBadge } from '@/components/admin/ContactStageInterestManager';
 import { useAllStageInterests, InterestLevel } from '@/hooks/useContactStageInterests';
 import { useStages } from '@/hooks/useStages';
+import CRMKanbanView from '@/components/admin/CRMKanbanView';
+import { toast } from 'sonner';
 
 const statusOptions = [
   { value: 'nouveau', label: 'Nouveau', color: 'bg-green-500/10 text-green-400' },
@@ -33,6 +38,9 @@ const AdminCRM = () => {
   const [filterInterestLevel, setFilterInterestLevel] = useState<string>('all');
   const [selectedContact, setSelectedContact] = useState<any>(null);
   const [profileOpen, setProfileOpen] = useState(false);
+  const [viewMode, setViewMode] = useState<'list' | 'kanban'>('list');
+  
+  const queryClient = useQueryClient();
 
   // Fetch all contacts with related data
   const { data: contacts, isLoading: contactsLoading } = useQuery({
@@ -80,9 +88,9 @@ const AdminCRM = () => {
     },
   });
 
-  // Fetch brochure requests (interactions with type brochure)
-  const { data: brochureRequests } = useQuery({
-    queryKey: ['crm-brochure-requests'],
+  // Fetch JPO registrations
+  const { data: jpoRegistrations } = useQuery({
+    queryKey: ['crm-jpo-registrations'],
     queryFn: async () => {
       const { data, error } = await supabase
         .from('interactions')
@@ -90,7 +98,7 @@ const AdminCRM = () => {
           *,
           contact:contacts(*)
         `)
-        .eq('interaction_type', 'brochure')
+        .eq('interaction_type', 'jpo')
         .order('created_at', { ascending: false });
       if (error) throw error;
       return data;
@@ -100,17 +108,40 @@ const AdminCRM = () => {
   const { data: stageInterests } = useAllStageInterests();
   const { data: stages } = useStages();
 
+  // Create a map of stage interests by contact_id
+  const stageInterestsByContact = useMemo(() => {
+    const map = new Map<string, Array<{ stage_title: string; interest_level: string }>>();
+    stageInterests?.forEach(interest => {
+      if (!map.has(interest.contact_id)) {
+        map.set(interest.contact_id, []);
+      }
+      map.get(interest.contact_id)?.push({
+        stage_title: interest.stage?.title || '',
+        interest_level: interest.interest_level,
+      });
+    });
+    return map;
+  }, [stageInterests]);
+
+  // Enrich contacts with stage interests
+  const enrichedContacts = useMemo(() => {
+    return contacts?.map(contact => ({
+      ...contact,
+      stageInterests: stageInterestsByContact.get(contact.id) || [],
+    })) || [];
+  }, [contacts, stageInterestsByContact]);
+
   // Filter contacts
   const filteredContacts = useMemo(() => {
-    return contacts?.filter(contact => {
+    return enrichedContacts.filter(contact => {
       const matchesSearch = 
         contact.first_name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
         contact.last_name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
         contact.email?.toLowerCase().includes(searchTerm.toLowerCase());
       const matchesStatus = filterStatus === 'all' || contact.status === filterStatus;
       return matchesSearch && matchesStatus;
-    }) || [];
-  }, [contacts, searchTerm, filterStatus]);
+    });
+  }, [enrichedContacts, searchTerm, filterStatus]);
 
   // Filter stage interests
   const filteredStageInterests = useMemo(() => {
@@ -124,6 +155,28 @@ const AdminCRM = () => {
       return matchesSearch && matchesStage && matchesLevel;
     }) || [];
   }, [stageInterests, searchTerm, filterStage, filterInterestLevel]);
+
+  // Update contact status mutation
+  const updateStatusMutation = useMutation({
+    mutationFn: async ({ contactId, newStatus }: { contactId: string; newStatus: string }) => {
+      const { error } = await supabase
+        .from('contacts')
+        .update({ status: newStatus })
+        .eq('id', contactId);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['crm-contacts'] });
+      toast.success('Statut mis à jour');
+    },
+    onError: () => {
+      toast.error('Erreur lors de la mise à jour');
+    },
+  });
+
+  const handleStatusChange = (contactId: string, newStatus: string) => {
+    updateStatusMutation.mutate({ contactId, newStatus });
+  };
 
   const getStatusColor = (status: string) => 
     statusOptions.find(s => s.value === status)?.color || 'bg-gray-500/10 text-gray-400';
@@ -142,6 +195,7 @@ const AdminCRM = () => {
     candidatures: candidatures?.length || 0,
     stageEnrollments: stageEnrollments?.length || 0,
     stageInterests: stageInterests?.length || 0,
+    jpo: jpoRegistrations?.length || 0,
   };
 
   const ContactRow = ({ contact }: { contact: any }) => (
@@ -150,7 +204,12 @@ const AdminCRM = () => {
       onClick={() => handleOpenProfile(contact)}
     >
       <div className="flex-1 min-w-0">
-        <h3 className="font-medium text-foreground">{contact.first_name} {contact.last_name}</h3>
+        <div className="flex items-center gap-3">
+          <h3 className="font-medium text-foreground">{contact.first_name} {contact.last_name}</h3>
+          <span className={`text-xs px-2 py-0.5 rounded-full ${getStatusColor(contact.status)}`}>
+            {getStatusLabel(contact.status)}
+          </span>
+        </div>
         <div className="flex items-center gap-4 mt-1">
           <span className="text-sm text-muted-foreground flex items-center gap-1">
             <Mail className="h-3 w-3" /> {contact.email}
@@ -161,10 +220,33 @@ const AdminCRM = () => {
             </span>
           )}
         </div>
-        <div className="flex items-center gap-2 mt-2">
-          <span className={`text-xs px-2 py-0.5 rounded-full ${getStatusColor(contact.status)}`}>
-            {getStatusLabel(contact.status)}
-          </span>
+        
+        {/* Programs interested & Stage interests */}
+        <div className="flex flex-wrap items-center gap-2 mt-2">
+          {contact.programs_interested && contact.programs_interested.length > 0 && (
+            <div className="flex items-center gap-1">
+              <GraduationCap className="h-3 w-3 text-purple-400" />
+              {contact.programs_interested.map((program: string, idx: number) => (
+                <Badge key={idx} variant="outline" className="text-[10px] px-1.5 py-0 border-purple-500/30 text-purple-400">
+                  {program}
+                </Badge>
+              ))}
+            </div>
+          )}
+          
+          {contact.stageInterests && contact.stageInterests.length > 0 && (
+            <div className="flex items-center gap-1">
+              {contact.stageInterests.map((interest: any, idx: number) => (
+                <div key={idx} className="flex items-center gap-0.5">
+                  {interest.interest_level === 'chaud' && <Flame className="h-3 w-3 text-red-400" />}
+                  {interest.interest_level === 'tiede' && <Thermometer className="h-3 w-3 text-yellow-400" />}
+                  {interest.interest_level === 'froid' && <Snowflake className="h-3 w-3 text-blue-400" />}
+                  <span className="text-[10px] text-muted-foreground">{interest.stage_title}</span>
+                </div>
+              ))}
+            </div>
+          )}
+          
           {contact.classe && (
             <span className="text-xs text-muted-foreground">{contact.classe}</span>
           )}
@@ -179,7 +261,7 @@ const AdminCRM = () => {
   return (
     <AdminLayout title="CRM" description="Gestion centralisée des contacts">
       {/* Stats */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+      <div className="grid grid-cols-2 md:grid-cols-5 gap-4 mb-6">
         <Card className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
           <CardContent className="p-4 flex items-center gap-3">
             <div className="h-10 w-10 rounded-lg bg-blue-500/10 flex items-center justify-center">
@@ -215,6 +297,17 @@ const AdminCRM = () => {
         </Card>
         <Card className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
           <CardContent className="p-4 flex items-center gap-3">
+            <div className="h-10 w-10 rounded-lg bg-amber-500/10 flex items-center justify-center">
+              <DoorOpen className="h-5 w-5 text-amber-400" />
+            </div>
+            <div>
+              <p className="text-2xl font-bold text-foreground">{stats.jpo}</p>
+              <p className="text-xs text-muted-foreground">JPO</p>
+            </div>
+          </CardContent>
+        </Card>
+        <Card className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
+          <CardContent className="p-4 flex items-center gap-3">
             <div className="h-10 w-10 rounded-lg bg-orange-500/10 flex items-center justify-center">
               <Flame className="h-5 w-5 text-orange-400" />
             </div>
@@ -227,24 +320,50 @@ const AdminCRM = () => {
       </div>
 
       <Tabs defaultValue="tous" className="space-y-4">
-        <TabsList className="bg-[hsl(220,20%,14%)] p-1">
-          <TabsTrigger value="tous" className="data-[state=active]:bg-primary">
-            <Users className="h-4 w-4 mr-2" />
-            Tous ({stats.total})
-          </TabsTrigger>
-          <TabsTrigger value="stages" className="data-[state=active]:bg-primary">
-            <CalendarDays className="h-4 w-4 mr-2" />
-            Intérêts stages ({stats.stageInterests})
-          </TabsTrigger>
-          <TabsTrigger value="candidatures" className="data-[state=active]:bg-primary">
-            <GraduationCap className="h-4 w-4 mr-2" />
-            Candidatures ({stats.candidatures})
-          </TabsTrigger>
-          <TabsTrigger value="inscriptions" className="data-[state=active]:bg-primary">
-            <BookOpen className="h-4 w-4 mr-2" />
-            Inscrits ({stats.stageEnrollments})
-          </TabsTrigger>
-        </TabsList>
+        <div className="flex items-center justify-between flex-wrap gap-2">
+          <TabsList className="bg-[hsl(220,20%,14%)] p-1">
+            <TabsTrigger value="tous" className="data-[state=active]:bg-primary">
+              <Users className="h-4 w-4 mr-2" />
+              Tous ({stats.total})
+            </TabsTrigger>
+            <TabsTrigger value="jpo" className="data-[state=active]:bg-primary">
+              <DoorOpen className="h-4 w-4 mr-2" />
+              JPO ({stats.jpo})
+            </TabsTrigger>
+            <TabsTrigger value="stages" className="data-[state=active]:bg-primary">
+              <CalendarDays className="h-4 w-4 mr-2" />
+              Intérêts stages ({stats.stageInterests})
+            </TabsTrigger>
+            <TabsTrigger value="candidatures" className="data-[state=active]:bg-primary">
+              <GraduationCap className="h-4 w-4 mr-2" />
+              Candidatures ({stats.candidatures})
+            </TabsTrigger>
+            <TabsTrigger value="inscriptions" className="data-[state=active]:bg-primary">
+              <BookOpen className="h-4 w-4 mr-2" />
+              Inscrits ({stats.stageEnrollments})
+            </TabsTrigger>
+          </TabsList>
+
+          {/* View mode toggle */}
+          <div className="flex items-center gap-1 bg-[hsl(220,20%,14%)] p-1 rounded-lg">
+            <Button
+              size="sm"
+              variant={viewMode === 'list' ? 'default' : 'ghost'}
+              onClick={() => setViewMode('list')}
+              className="h-8 px-3"
+            >
+              <List className="h-4 w-4" />
+            </Button>
+            <Button
+              size="sm"
+              variant={viewMode === 'kanban' ? 'default' : 'ghost'}
+              onClick={() => setViewMode('kanban')}
+              className="h-8 px-3"
+            >
+              <LayoutGrid className="h-4 w-4" />
+            </Button>
+          </div>
+        </div>
 
         {/* Tous les contacts */}
         <TabsContent value="tous">
@@ -271,18 +390,85 @@ const AdminCRM = () => {
             </Select>
           </div>
 
+          {viewMode === 'kanban' ? (
+            <CRMKanbanView 
+              contacts={filteredContacts}
+              onContactClick={handleOpenProfile}
+              onStatusChange={handleStatusChange}
+            />
+          ) : (
+            <Card className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
+              <CardContent className="p-0">
+                {contactsLoading ? (
+                  <div className="p-8 text-center text-muted-foreground">Chargement...</div>
+                ) : filteredContacts.length > 0 ? (
+                  <div className="divide-y divide-[hsl(220,20%,20%)]">
+                    {filteredContacts.map((contact: any) => (
+                      <ContactRow key={contact.id} contact={contact} />
+                    ))}
+                  </div>
+                ) : (
+                  <div className="p-8 text-center text-muted-foreground">Aucun contact</div>
+                )}
+              </CardContent>
+            </Card>
+          )}
+        </TabsContent>
+
+        {/* JPO */}
+        <TabsContent value="jpo">
           <Card className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
             <CardContent className="p-0">
-              {contactsLoading ? (
-                <div className="p-8 text-center text-muted-foreground">Chargement...</div>
-              ) : filteredContacts.length > 0 ? (
+              {jpoRegistrations && jpoRegistrations.length > 0 ? (
                 <div className="divide-y divide-[hsl(220,20%,20%)]">
-                  {filteredContacts.map((contact: any) => (
-                    <ContactRow key={contact.id} contact={contact} />
+                  {jpoRegistrations.map((registration: any) => (
+                    <div 
+                      key={registration.id} 
+                      className="p-4 flex items-center justify-between hover:bg-[hsl(220,20%,16%)] cursor-pointer"
+                      onClick={() => registration.contact && handleOpenProfile(registration.contact)}
+                    >
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center gap-3">
+                          <h3 className="font-medium text-foreground">
+                            {registration.contact?.first_name} {registration.contact?.last_name}
+                          </h3>
+                          {registration.contact?.status && (
+                            <span className={`text-xs px-2 py-0.5 rounded-full ${getStatusColor(registration.contact.status)}`}>
+                              {getStatusLabel(registration.contact.status)}
+                            </span>
+                          )}
+                        </div>
+                        <div className="flex items-center gap-4 mt-1">
+                          <span className="text-sm text-muted-foreground flex items-center gap-1">
+                            <Mail className="h-3 w-3" /> {registration.contact?.email}
+                          </span>
+                          {registration.contact?.phone && (
+                            <span className="text-sm text-muted-foreground flex items-center gap-1">
+                              <Phone className="h-3 w-3" /> {registration.contact?.phone}
+                            </span>
+                          )}
+                        </div>
+                        <div className="flex items-center gap-2 mt-2">
+                          {registration.event_date && (
+                            <Badge variant="outline" className="text-xs">
+                              {format(new Date(registration.event_date), "d MMM yyyy", { locale: fr })}
+                            </Badge>
+                          )}
+                          {registration.program && (
+                            <Badge variant="secondary" className="text-xs">
+                              {registration.program}
+                            </Badge>
+                          )}
+                        </div>
+                      </div>
+                      <Button size="icon" variant="ghost">
+                        <Eye className="h-4 w-4" />
+                      </Button>
+                    </div>
                   ))}
                 </div>
               ) : (
-                <div className="p-8 text-center text-muted-foreground">Aucun contact</div>
+                <div className="p-8 text-center text-muted-foreground">Aucune inscription JPO</div>
               )}
             </CardContent>
           </Card>
@@ -341,9 +527,16 @@ const AdminCRM = () => {
                       onClick={() => interest.contact && handleOpenProfile(interest.contact)}
                     >
                       <div className="flex-1 min-w-0">
-                        <h3 className="font-medium text-foreground">
-                          {interest.contact?.first_name} {interest.contact?.last_name}
-                        </h3>
+                        <div className="flex items-center gap-3">
+                          <h3 className="font-medium text-foreground">
+                            {interest.contact?.first_name} {interest.contact?.last_name}
+                          </h3>
+                          {interest.contact?.status && (
+                            <span className={`text-xs px-2 py-0.5 rounded-full ${getStatusColor(interest.contact.status)}`}>
+                              {getStatusLabel(interest.contact.status)}
+                            </span>
+                          )}
+                        </div>
                         <div className="flex items-center gap-4 mt-1">
                           <span className="text-sm text-muted-foreground flex items-center gap-1">
                             <Mail className="h-3 w-3" /> {interest.contact?.email}
@@ -385,9 +578,16 @@ const AdminCRM = () => {
                       onClick={() => candidature.contact && handleOpenProfile(candidature.contact)}
                     >
                       <div className="flex-1 min-w-0">
-                        <h3 className="font-medium text-foreground">
-                          {candidature.contact?.first_name} {candidature.contact?.last_name}
-                        </h3>
+                        <div className="flex items-center gap-3">
+                          <h3 className="font-medium text-foreground">
+                            {candidature.contact?.first_name} {candidature.contact?.last_name}
+                          </h3>
+                          {candidature.contact?.status && (
+                            <span className={`text-xs px-2 py-0.5 rounded-full ${getStatusColor(candidature.contact.status)}`}>
+                              {getStatusLabel(candidature.contact.status)}
+                            </span>
+                          )}
+                        </div>
                         <div className="flex items-center gap-4 mt-1">
                           <span className="text-sm text-muted-foreground">
                             {candidature.program}
@@ -429,9 +629,16 @@ const AdminCRM = () => {
                       onClick={() => enrollment.contact && handleOpenProfile(enrollment.contact)}
                     >
                       <div className="flex-1 min-w-0">
-                        <h3 className="font-medium text-foreground">
-                          {enrollment.contact?.first_name} {enrollment.contact?.last_name}
-                        </h3>
+                        <div className="flex items-center gap-3">
+                          <h3 className="font-medium text-foreground">
+                            {enrollment.contact?.first_name} {enrollment.contact?.last_name}
+                          </h3>
+                          {enrollment.contact?.status && (
+                            <span className={`text-xs px-2 py-0.5 rounded-full ${getStatusColor(enrollment.contact.status)}`}>
+                              {getStatusLabel(enrollment.contact.status)}
+                            </span>
+                          )}
+                        </div>
                         <div className="flex items-center gap-4 mt-1">
                           <span className="text-sm text-muted-foreground">
                             {enrollment.stage?.title}
