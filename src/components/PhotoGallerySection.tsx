@@ -2,35 +2,16 @@ import { motion, useInView } from 'framer-motion';
 import { useRef, useState } from 'react';
 import { X } from 'lucide-react';
 
-import campusStudents1 from '@/assets/campus-students-1.jpg';
-import campusStudents2 from '@/assets/campus-students-2.jpg';
 import campusRunning from '@/assets/campus-running.jpg';
 import campusConference from '@/assets/campus-conference.jpg';
 import campusSport1 from '@/assets/campus-sport-1.png';
 import campusFootball from '@/assets/campus-football.png';
 import campusClassroom from '@/assets/campus-classroom.jpg';
-import campusWorking1 from '@/assets/campus-working-1.jpg';
-import campusWorking2 from '@/assets/campus-working-2.jpg';
-import campusWorking3 from '@/assets/campus-working-3.jpg';
-import campusWorking4 from '@/assets/campus-working-4.jpg';
-import campusBlackboard1 from '@/assets/campus-blackboard-1.jpg';
-import campusBlackboard2 from '@/assets/campus-blackboard-2.jpg';
-import campusBlackboard3 from '@/assets/campus-blackboard-3.jpg';
-import campusStudyGirl from '@/assets/campus-study-girl.jpg';
 
+// Photos non utilisées ailleurs sur le site
 const galleryImages = [
-  { src: campusWorking1, alt: 'Étudiants en travail collectif', category: 'Académique' },
-  { src: campusBlackboard2, alt: 'Étudiants au tableau', category: 'Académique' },
-  { src: campusWorking2, alt: 'Concentration des étudiants', category: 'Académique' },
   { src: campusRunning, alt: 'Course matinale étudiants', category: 'Sport' },
-  { src: campusBlackboard1, alt: 'Étudiant écrivant au tableau', category: 'Académique' },
-  { src: campusWorking3, alt: 'Salle de travail pleine', category: 'Académique' },
-  { src: campusStudyGirl, alt: 'Étudiante en révision', category: 'Vie étudiante' },
   { src: campusConference, alt: 'Conférence WeiD', category: 'Événements' },
-  { src: campusStudents1, alt: 'Étudiants WeiD', category: 'Vie étudiante' },
-  { src: campusBlackboard3, alt: 'Cours de mathématiques', category: 'Académique' },
-  { src: campusWorking4, alt: 'Étudiants concentrés', category: 'Académique' },
-  { src: campusStudents2, alt: 'Groupe étudiants WeiD', category: 'Vie étudiante' },
   { src: campusSport1, alt: 'Sport collectif', category: 'Sport' },
   { src: campusFootball, alt: 'Match de football', category: 'Sport' },
   { src: campusClassroom, alt: 'Salle de classe WeiD', category: 'Académique' },
@@ -59,8 +40,8 @@ export const PhotoGallerySection = () => {
           </p>
         </motion.div>
 
-        {/* Masonry Grid */}
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+        {/* Grid adapté pour 5 images */}
+        <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
           {galleryImages.map((image, index) => (
             <motion.div
               key={index}
@@ -68,11 +49,11 @@ export const PhotoGallerySection = () => {
               animate={isInView ? { opacity: 1, scale: 1 } : {}}
               transition={{ duration: 0.5, delay: index * 0.1 }}
               className={`relative overflow-hidden rounded-2xl cursor-pointer group ${
-                index === 0 ? 'col-span-2 row-span-2' : ''
-              } ${index === 3 ? 'col-span-2' : ''}`}
+                index === 0 ? 'md:col-span-2 md:row-span-2' : ''
+              }`}
               onClick={() => setSelectedImage(image)}
             >
-              <div className={`relative ${index === 0 ? 'aspect-square' : 'aspect-[4/3]'}`}>
+              <div className={`relative ${index === 0 ? 'aspect-[4/3] md:aspect-square' : 'aspect-[4/3]'}`}>
                 <img
                   src={image.src}
                   alt={image.alt}
