@@ -3,6 +3,7 @@ import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { CTASection } from '@/components/CTASection';
 import { RankingTable } from '@/components/RankingTable';
+import { PrepaECGSubNav } from '@/components/FormationSubNav';
 import { Button } from '@/components/ui/button';
 import { GraduationCap, Users, Trophy, Calendar, BookOpen, Target, CheckCircle, ArrowRight, Home, CreditCard, Shield, Lightbulb, Heart, Star, Clock, Euro, MapPin, Zap, TrendingUp } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -46,9 +47,10 @@ const PrepaECG = () => {
   return (
     <main className="min-h-screen bg-background">
       <Navbar />
+      <PrepaECGSubNav />
       
       {/* Hero Section */}
-      <section className="relative pt-32 pb-20 md:pt-40 md:pb-28 overflow-hidden">
+      <section className="relative pt-12 pb-20 md:pt-16 md:pb-28 overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-br from-primary/10 via-background to-gold/5" />
         <div className="absolute top-20 right-0 w-96 h-96 bg-primary/20 rounded-full blur-3xl" />
         <div className="absolute bottom-0 left-0 w-72 h-72 bg-gold/20 rounded-full blur-3xl" />
@@ -60,10 +62,6 @@ const PrepaECG = () => {
             transition={{ duration: 0.8 }}
             className="max-w-4xl"
           >
-            <Link to="/#formations" className="inline-flex items-center gap-2 text-primary hover:text-primary/80 transition-colors mb-6">
-              <ArrowRight className="w-4 h-4 rotate-180" />
-              Retour aux formations
-            </Link>
             
             <div className="flex items-center gap-4 mb-6">
               <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-primary to-gold-light flex items-center justify-center">
