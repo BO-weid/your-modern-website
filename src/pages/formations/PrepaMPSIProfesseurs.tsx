@@ -76,7 +76,7 @@ const PrepaMPSIProfesseurs = () => {
             className="flex items-center justify-center gap-2 mb-4"
           >
             <Link to="/formations/prepa-mpsi" className="text-primary hover:underline">
-              WeiD Prépa MPSI/MP2I
+              WeiD Prépa MPSI
             </Link>
             <span className="text-muted-foreground">/</span>
             <span className="text-muted-foreground">Équipe pédagogique</span>

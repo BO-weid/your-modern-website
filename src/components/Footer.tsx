@@ -4,7 +4,7 @@ import weidLogo from '@/assets/weid-logo.jpg';
 const footerLinks = {
   formations: [
     { label: 'Prépa ECG', href: '#' },
-    { label: 'Prépa MPSI/MP2I', href: '#' },
+    { label: 'Prépa MPSI', href: '#' },
     { label: 'WeiD School Talents', href: '#' },
   ],
   about: [

@@ -53,7 +53,7 @@ export const AboutSection = () => {
                 une des meilleures de France dès ses premières années d'existence.
               </p>
               <p className="text-lg leading-relaxed">
-                En 2025, WeiD a créé sa première classe préparatoire scientifique (MPSI/MP2I) à effectifs volontairement réduits.
+                En 2025, WeiD a créé sa première classe préparatoire scientifique (MPSI) à effectifs volontairement réduits.
               </p>
               <p className="text-lg leading-relaxed">
                 En 2024, WeiD a créé <strong className="text-foreground">WeiD School Talents</strong>, un Bachelor d'un nouveau genre, 

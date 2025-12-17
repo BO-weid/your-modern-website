@@ -19,7 +19,7 @@ const formations = [
     hasStages: true
   },
   {
-    label: 'WeiD Prépa MPSI/MP2I',
+    label: 'WeiD Prépa MPSI',
     href: '/formations/prepa-mpsi',
     description: 'Classe préparatoire scientifique à effectifs réduits',
     subItems: [
