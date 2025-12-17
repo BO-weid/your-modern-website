@@ -9,6 +9,7 @@ import NotFound from "./pages/NotFound";
 import PrepaECG from "./pages/formations/PrepaECG";
 import PrepaECGResultats from "./pages/formations/PrepaECGResultats";
 import PrepaECGProfesseurs from "./pages/formations/PrepaECGProfesseurs";
+import PrepaECGCube from "./pages/formations/PrepaECGCube";
 import PrepaMPSI from "./pages/formations/PrepaMPSI";
 import PrepaMPSIProfesseurs from "./pages/formations/PrepaMPSIProfesseurs";
 import SchoolTalents from "./pages/formations/SchoolTalents";
@@ -38,6 +39,7 @@ const App = () => (
           <Route path="/formations/prepa-ecg" element={<PrepaECG />} />
           <Route path="/formations/prepa-ecg/resultats" element={<PrepaECGResultats />} />
           <Route path="/formations/prepa-ecg/professeurs" element={<PrepaECGProfesseurs />} />
+          <Route path="/formations/prepa-ecg/cube" element={<PrepaECGCube />} />
           <Route path="/formations/prepa-ecg/stages" element={<StagesIndex />} />
           <Route path="/formations/prepa-ecg/stages/pre-rentree" element={<StagePreRentree />} />
           <Route path="/formations/prepa-ecg/stages/maths-appliquees-2a" element={<StageMathsAppliquees />} />
