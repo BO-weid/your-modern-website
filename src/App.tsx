@@ -33,6 +33,8 @@ import AdminContacts from "./pages/admin/AdminContacts";
 import AdminFormations from "./pages/admin/AdminFormations";
 import AdminAnalytics from "./pages/admin/AdminAnalytics";
 import AdminSettings from "./pages/admin/AdminSettings";
+import AdminBrochures from "./pages/admin/AdminBrochures";
+import Brochure from "./pages/Brochure";
 
 const queryClient = new QueryClient();
 
@@ -68,6 +70,7 @@ const App = () => (
             <Route path="/contact" element={<Contact />} />
             <Route path="/notre-histoire" element={<NotreHistoire />} />
             <Route path="/temoignages" element={<Temoignages />} />
+            <Route path="/brochure" element={<Brochure />} />
             {/* Admin routes */}
             <Route path="/admin/login" element={<AdminLogin />} />
             <Route path="/admin" element={<AdminDashboard />} />
@@ -76,6 +79,7 @@ const App = () => (
             <Route path="/admin/formations" element={<AdminFormations />} />
             <Route path="/admin/analytics" element={<AdminAnalytics />} />
             <Route path="/admin/settings" element={<AdminSettings />} />
+            <Route path="/admin/brochures" element={<AdminBrochures />} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>

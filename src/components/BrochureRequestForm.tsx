@@ -1,0 +1,190 @@
+import { useState } from 'react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { useToast } from '@/hooks/use-toast';
+import { supabase } from '@/integrations/supabase/client';
+import { Loader2, CheckCircle, BookOpen } from 'lucide-react';
+
+const programs = [
+  { value: 'prepa-ecg', label: 'Prépa ECG' },
+  { value: 'school-talents', label: 'School of Talents' },
+  { value: 'prepa-scientifique', label: 'Prépa Scientifique' },
+];
+
+interface BrochureRequestFormProps {
+  defaultProgram?: string;
+  className?: string;
+}
+
+const BrochureRequestForm = ({ defaultProgram, className }: BrochureRequestFormProps) => {
+  const [isLoading, setIsLoading] = useState(false);
+  const [isSuccess, setIsSuccess] = useState(false);
+  const [formData, setFormData] = useState({
+    firstName: '',
+    lastName: '',
+    email: '',
+    program: defaultProgram || '',
+  });
+  const { toast } = useToast();
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    if (!formData.firstName || !formData.lastName || !formData.email || !formData.program) {
+      toast({
+        title: 'Erreur',
+        description: 'Veuillez remplir tous les champs',
+        variant: 'destructive',
+      });
+      return;
+    }
+
+    setIsLoading(true);
+
+    try {
+      const { data, error } = await supabase.functions.invoke('send-brochure', {
+        body: {
+          firstName: formData.firstName,
+          lastName: formData.lastName,
+          email: formData.email,
+          program: formData.program,
+        },
+      });
+
+      if (error) throw error;
+
+      setIsSuccess(true);
+      toast({
+        title: 'Brochure envoyée !',
+        description: 'Vous recevrez la brochure par email dans quelques instants.',
+      });
+    } catch (error: any) {
+      console.error('Error sending brochure:', error);
+      toast({
+        title: 'Erreur',
+        description: error.message || 'Une erreur est survenue lors de l\'envoi de la brochure',
+        variant: 'destructive',
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  if (isSuccess) {
+    return (
+      <div className={`bg-card border border-border rounded-xl p-8 text-center ${className}`}>
+        <div className="w-16 h-16 bg-green-500/20 rounded-full flex items-center justify-center mx-auto mb-4">
+          <CheckCircle className="h-8 w-8 text-green-500" />
+        </div>
+        <h3 className="text-xl font-serif font-semibold text-foreground mb-2">
+          Brochure envoyée !
+        </h3>
+        <p className="text-muted-foreground mb-4">
+          Consultez votre boîte mail pour télécharger la brochure.
+        </p>
+        <Button
+          variant="outline"
+          onClick={() => {
+            setIsSuccess(false);
+            setFormData({ firstName: '', lastName: '', email: '', program: defaultProgram || '' });
+          }}
+        >
+          Demander une autre brochure
+        </Button>
+      </div>
+    );
+  }
+
+  return (
+    <div className={`bg-card border border-border rounded-xl p-6 md:p-8 ${className}`}>
+      <div className="flex items-center gap-3 mb-6">
+        <div className="w-12 h-12 bg-primary/20 rounded-lg flex items-center justify-center">
+          <BookOpen className="h-6 w-6 text-primary" />
+        </div>
+        <div>
+          <h3 className="text-xl font-serif font-semibold text-foreground">
+            Recevoir la brochure
+          </h3>
+          <p className="text-sm text-muted-foreground">
+            Gratuit et sans engagement
+          </p>
+        </div>
+      </div>
+
+      <form onSubmit={handleSubmit} className="space-y-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="space-y-2">
+            <Label htmlFor="firstName">Prénom *</Label>
+            <Input
+              id="firstName"
+              value={formData.firstName}
+              onChange={(e) => setFormData({ ...formData, firstName: e.target.value })}
+              placeholder="Votre prénom"
+              required
+            />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="lastName">Nom *</Label>
+            <Input
+              id="lastName"
+              value={formData.lastName}
+              onChange={(e) => setFormData({ ...formData, lastName: e.target.value })}
+              placeholder="Votre nom"
+              required
+            />
+          </div>
+        </div>
+
+        <div className="space-y-2">
+          <Label htmlFor="email">Email *</Label>
+          <Input
+            id="email"
+            type="email"
+            value={formData.email}
+            onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+            placeholder="votre@email.com"
+            required
+          />
+        </div>
+
+        <div className="space-y-2">
+          <Label htmlFor="program">Formation *</Label>
+          <Select
+            value={formData.program}
+            onValueChange={(value) => setFormData({ ...formData, program: value })}
+          >
+            <SelectTrigger>
+              <SelectValue placeholder="Sélectionnez une formation" />
+            </SelectTrigger>
+            <SelectContent>
+              {programs.map((program) => (
+                <SelectItem key={program.value} value={program.value}>
+                  {program.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+
+        <Button type="submit" className="w-full" disabled={isLoading}>
+          {isLoading ? (
+            <>
+              <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+              Envoi en cours...
+            </>
+          ) : (
+            'Recevoir la brochure'
+          )}
+        </Button>
+
+        <p className="text-xs text-muted-foreground text-center">
+          En soumettant ce formulaire, vous acceptez de recevoir des informations de WeiD.
+        </p>
+      </form>
+    </div>
+  );
+};
+
+export default BrochureRequestForm;
