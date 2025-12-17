@@ -591,14 +591,14 @@ const AdminImport = () => {
                     </div>
                     <ArrowRight className="w-4 h-4 text-muted-foreground" />
                     <Select 
-                      value={mappings[dbField] || ''} 
-                      onValueChange={(val) => setMappings(prev => ({ ...prev, [dbField]: val }))}
+                      value={mappings[dbField] || 'none'} 
+                      onValueChange={(val) => setMappings(prev => ({ ...prev, [dbField]: val === 'none' ? '' : val }))}
                     >
                       <SelectTrigger className="flex-1">
                         <SelectValue placeholder="Sélectionner une colonne" />
                       </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="">-- Ignorer --</SelectItem>
+                      <SelectContent className="bg-popover border border-border z-50">
+                        <SelectItem value="none">-- Ignorer --</SelectItem>
                         {headers.map(h => (
                           <SelectItem key={h} value={h}>{h}</SelectItem>
                         ))}
