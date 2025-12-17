@@ -9,15 +9,23 @@ import campusConference from '@/assets/campus-conference.jpg';
 import campusSport1 from '@/assets/campus-sport-1.png';
 import campusFootball from '@/assets/campus-football.png';
 import campusClassroom from '@/assets/campus-classroom.jpg';
+import campusWorking1 from '@/assets/campus-working-1.jpg';
+import campusWorking2 from '@/assets/campus-working-2.jpg';
+import campusWorking3 from '@/assets/campus-working-3.jpg';
+import campusWorking4 from '@/assets/campus-working-4.jpg';
 
 const galleryImages = [
-  { src: campusClassroom, alt: 'Salle de classe WeiD', category: 'Académique' },
+  { src: campusWorking1, alt: 'Étudiants en travail collectif', category: 'Académique' },
   { src: campusConference, alt: 'Conférence WeiD', category: 'Événements' },
+  { src: campusWorking2, alt: 'Concentration des étudiants', category: 'Académique' },
   { src: campusRunning, alt: 'Course matinale étudiants', category: 'Sport' },
+  { src: campusWorking3, alt: 'Salle de travail pleine', category: 'Académique' },
   { src: campusStudents1, alt: 'Étudiants WeiD', category: 'Vie étudiante' },
+  { src: campusWorking4, alt: 'Étudiants concentrés', category: 'Académique' },
   { src: campusStudents2, alt: 'Groupe étudiants WeiD', category: 'Vie étudiante' },
   { src: campusSport1, alt: 'Sport collectif', category: 'Sport' },
   { src: campusFootball, alt: 'Match de football', category: 'Sport' },
+  { src: campusClassroom, alt: 'Salle de classe WeiD', category: 'Académique' },
 ];
 
 export const PhotoGallerySection = () => {
