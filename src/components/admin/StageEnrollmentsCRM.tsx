@@ -1,14 +1,18 @@
 import { useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { useStageEnrollments, Stage } from '@/hooks/useStages';
-import { Search, Users, Euro, CheckCircle, XCircle, Clock, FileText, ExternalLink } from 'lucide-react';
+import { supabase } from '@/integrations/supabase/client';
+import { Search, Users, Euro, CheckCircle, XCircle, Clock, FileText, ExternalLink, Mail, RefreshCw, Loader2 } from 'lucide-react';
 import { format } from 'date-fns';
 import { fr } from 'date-fns/locale';
+import { toast } from 'sonner';
+import { useQueryClient } from '@tanstack/react-query';
 
 interface StageEnrollmentsCRMProps {
   stage: Stage;
@@ -30,7 +34,13 @@ const enrollmentStatusConfig = {
 const StageEnrollmentsCRM = ({ stage }: StageEnrollmentsCRMProps) => {
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
+  const [isReminding, setIsReminding] = useState<string | null>(null);
+  const [isRefunding, setIsRefunding] = useState<string | null>(null);
+  const [refundDialogOpen, setRefundDialogOpen] = useState(false);
+  const [selectedEnrollment, setSelectedEnrollment] = useState<any>(null);
+  const [isSendingAllReminders, setIsSendingAllReminders] = useState(false);
   
+  const queryClient = useQueryClient();
   const { data: enrollments, isLoading } = useStageEnrollments(stage.id);
 
   const filteredEnrollments = enrollments?.filter(enrollment => {
@@ -47,12 +57,74 @@ const StageEnrollmentsCRM = ({ stage }: StageEnrollmentsCRMProps) => {
   // Stats
   const totalEnrollments = enrollments?.length || 0;
   const confirmedPayments = enrollments?.filter(e => e.payment_status === 'paid').length || 0;
+  const pendingPayments = enrollments?.filter(e => e.payment_status === 'pending').length || 0;
   const totalRevenue = enrollments?.reduce((sum, e) => sum + (e.payment_status === 'paid' ? (e.amount_paid_cents || 0) : 0), 0) || 0;
   const remainingSpots = stage.max_students ? stage.max_students - confirmedPayments : null;
 
   const formatPrice = (cents: number | null) => {
     if (!cents) return '-';
     return `${(cents / 100).toFixed(2)}€`;
+  };
+
+  const handleSendReminder = async (enrollmentId: string) => {
+    setIsReminding(enrollmentId);
+    try {
+      const { data, error } = await supabase.functions.invoke('send-payment-reminder', {
+        body: { enrollmentId },
+      });
+
+      if (error) throw error;
+      toast.success('Relance envoyée avec succès');
+    } catch (error) {
+      console.error('Error sending reminder:', error);
+      toast.error('Erreur lors de l\'envoi de la relance');
+    } finally {
+      setIsReminding(null);
+    }
+  };
+
+  const handleSendAllReminders = async () => {
+    setIsSendingAllReminders(true);
+    try {
+      const { data, error } = await supabase.functions.invoke('send-payment-reminder', {
+        body: { hoursOld: 24 },
+      });
+
+      if (error) throw error;
+      toast.success(`${data.totalProcessed} relance(s) envoyée(s)`);
+    } catch (error) {
+      console.error('Error sending reminders:', error);
+      toast.error('Erreur lors de l\'envoi des relances');
+    } finally {
+      setIsSendingAllReminders(false);
+    }
+  };
+
+  const handleRefund = async () => {
+    if (!selectedEnrollment) return;
+    
+    setIsRefunding(selectedEnrollment.id);
+    try {
+      const { data, error } = await supabase.functions.invoke('refund-stage-enrollment', {
+        body: { enrollmentId: selectedEnrollment.id },
+      });
+
+      if (error) throw error;
+      toast.success('Remboursement effectué avec succès');
+      queryClient.invalidateQueries({ queryKey: ['stage-enrollments', stage.id] });
+      setRefundDialogOpen(false);
+      setSelectedEnrollment(null);
+    } catch (error: any) {
+      console.error('Error processing refund:', error);
+      toast.error(error.message || 'Erreur lors du remboursement');
+    } finally {
+      setIsRefunding(null);
+    }
+  };
+
+  const openRefundDialog = (enrollment: any) => {
+    setSelectedEnrollment(enrollment);
+    setRefundDialogOpen(true);
   };
 
   if (isLoading) {
@@ -111,29 +183,46 @@ const StageEnrollmentsCRM = ({ stage }: StageEnrollmentsCRMProps) => {
         )}
       </div>
 
-      {/* Filters */}
-      <div className="flex flex-col sm:flex-row gap-4">
-        <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
-          <Input
-            placeholder="Rechercher par nom ou email..."
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            className="pl-10"
-          />
+      {/* Actions & Filters */}
+      <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between">
+        <div className="flex flex-col sm:flex-row gap-4 flex-1">
+          <div className="relative flex-1">
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
+            <Input
+              placeholder="Rechercher par nom ou email..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="pl-10"
+            />
+          </div>
+          <Select value={statusFilter} onValueChange={setStatusFilter}>
+            <SelectTrigger className="w-[180px]">
+              <SelectValue placeholder="Statut paiement" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">Tous les statuts</SelectItem>
+              <SelectItem value="pending">En attente</SelectItem>
+              <SelectItem value="paid">Payé</SelectItem>
+              <SelectItem value="failed">Échoué</SelectItem>
+              <SelectItem value="refunded">Remboursé</SelectItem>
+            </SelectContent>
+          </Select>
         </div>
-        <Select value={statusFilter} onValueChange={setStatusFilter}>
-          <SelectTrigger className="w-[180px]">
-            <SelectValue placeholder="Statut paiement" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">Tous les statuts</SelectItem>
-            <SelectItem value="pending">En attente</SelectItem>
-            <SelectItem value="paid">Payé</SelectItem>
-            <SelectItem value="failed">Échoué</SelectItem>
-            <SelectItem value="refunded">Remboursé</SelectItem>
-          </SelectContent>
-        </Select>
+        
+        {pendingPayments > 0 && (
+          <Button
+            variant="outline"
+            onClick={handleSendAllReminders}
+            disabled={isSendingAllReminders}
+          >
+            {isSendingAllReminders ? (
+              <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+            ) : (
+              <Mail className="w-4 h-4 mr-2" />
+            )}
+            Relancer tous ({pendingPayments})
+          </Button>
+        )}
       </div>
 
       {/* Table */}
@@ -155,6 +244,7 @@ const StageEnrollmentsCRM = ({ stage }: StageEnrollmentsCRMProps) => {
                   <TableHead>Paiement</TableHead>
                   <TableHead>Montant</TableHead>
                   <TableHead>Facture</TableHead>
+                  <TableHead>Actions</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -212,6 +302,36 @@ const StageEnrollmentsCRM = ({ stage }: StageEnrollmentsCRMProps) => {
                           <span className="text-muted-foreground text-sm">-</span>
                         )}
                       </TableCell>
+                      <TableCell>
+                        <div className="flex gap-1">
+                          {enrollment.payment_status === 'pending' && (
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => handleSendReminder(enrollment.id)}
+                              disabled={isReminding === enrollment.id}
+                              title="Envoyer une relance"
+                            >
+                              {isReminding === enrollment.id ? (
+                                <Loader2 className="w-4 h-4 animate-spin" />
+                              ) : (
+                                <Mail className="w-4 h-4" />
+                              )}
+                            </Button>
+                          )}
+                          {enrollment.payment_status === 'paid' && (
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => openRefundDialog(enrollment)}
+                              title="Rembourser"
+                              className="text-destructive hover:text-destructive"
+                            >
+                              <RefreshCw className="w-4 h-4" />
+                            </Button>
+                          )}
+                        </div>
+                      </TableCell>
                     </TableRow>
                   );
                 })}
@@ -220,6 +340,50 @@ const StageEnrollmentsCRM = ({ stage }: StageEnrollmentsCRMProps) => {
           </CardContent>
         </Card>
       )}
+
+      {/* Refund Dialog */}
+      <Dialog open={refundDialogOpen} onOpenChange={setRefundDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Confirmer le remboursement</DialogTitle>
+            <DialogDescription>
+              Vous êtes sur le point de rembourser l'inscription de{' '}
+              <strong>{selectedEnrollment?.contact?.first_name} {selectedEnrollment?.contact?.last_name}</strong>.
+            </DialogDescription>
+          </DialogHeader>
+          
+          <div className="py-4">
+            <div className="bg-destructive/10 rounded-lg p-4 text-sm">
+              <p className="font-medium text-destructive mb-2">Cette action est irréversible</p>
+              <ul className="text-muted-foreground space-y-1 list-disc list-inside">
+                <li>Le montant de <strong>{formatPrice(selectedEnrollment?.amount_paid_cents)}</strong> sera remboursé</li>
+                <li>L'inscription sera annulée</li>
+                <li>Un email de confirmation sera envoyé au participant</li>
+              </ul>
+            </div>
+          </div>
+
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setRefundDialogOpen(false)}>
+              Annuler
+            </Button>
+            <Button 
+              variant="destructive" 
+              onClick={handleRefund}
+              disabled={isRefunding === selectedEnrollment?.id}
+            >
+              {isRefunding === selectedEnrollment?.id ? (
+                <>
+                  <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                  Remboursement...
+                </>
+              ) : (
+                'Confirmer le remboursement'
+              )}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
