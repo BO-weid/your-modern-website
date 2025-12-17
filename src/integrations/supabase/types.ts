@@ -683,6 +683,203 @@ export type Database = {
         }
         Relationships: []
       }
+      stage_enrollments: {
+        Row: {
+          amount_paid_cents: number | null
+          contact_id: string
+          created_at: string
+          id: string
+          invoice_number: string | null
+          invoice_url: string | null
+          paid_at: string | null
+          payment_status: string
+          stage_id: string
+          status: string
+          stripe_payment_intent_id: string | null
+          stripe_session_id: string | null
+          updated_at: string
+        }
+        Insert: {
+          amount_paid_cents?: number | null
+          contact_id: string
+          created_at?: string
+          id?: string
+          invoice_number?: string | null
+          invoice_url?: string | null
+          paid_at?: string | null
+          payment_status?: string
+          stage_id: string
+          status?: string
+          stripe_payment_intent_id?: string | null
+          stripe_session_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          amount_paid_cents?: number | null
+          contact_id?: string
+          created_at?: string
+          id?: string
+          invoice_number?: string | null
+          invoice_url?: string | null
+          paid_at?: string | null
+          payment_status?: string
+          stage_id?: string
+          status?: string
+          stripe_payment_intent_id?: string | null
+          stripe_session_id?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "stage_enrollments_contact_id_fkey"
+            columns: ["contact_id"]
+            isOneToOne: false
+            referencedRelation: "contacts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "stage_enrollments_stage_id_fkey"
+            columns: ["stage_id"]
+            isOneToOne: false
+            referencedRelation: "stages"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      stage_professors: {
+        Row: {
+          bio: string | null
+          created_at: string
+          id: string
+          name: string
+          photo_url: string | null
+          sort_order: number | null
+          stage_id: string
+          updated_at: string
+        }
+        Insert: {
+          bio?: string | null
+          created_at?: string
+          id?: string
+          name: string
+          photo_url?: string | null
+          sort_order?: number | null
+          stage_id: string
+          updated_at?: string
+        }
+        Update: {
+          bio?: string | null
+          created_at?: string
+          id?: string
+          name?: string
+          photo_url?: string | null
+          sort_order?: number | null
+          stage_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "stage_professors_stage_id_fkey"
+            columns: ["stage_id"]
+            isOneToOne: false
+            referencedRelation: "stages"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      stages: {
+        Row: {
+          address: string | null
+          benefits: Json | null
+          calendly_url: string | null
+          created_at: string
+          dates_text: string | null
+          description: string | null
+          duration: string | null
+          duration_hours: number | null
+          end_date: string | null
+          features: Json | null
+          form_url: string | null
+          id: string
+          image_url: string | null
+          is_remote: boolean | null
+          location: string | null
+          max_students: number | null
+          price_cents: number | null
+          price_display: string | null
+          price_on_request: boolean | null
+          slug: string
+          start_date: string | null
+          status: string
+          stripe_price_id: string | null
+          stripe_product_id: string | null
+          subtitle: string | null
+          target_audience: string | null
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          address?: string | null
+          benefits?: Json | null
+          calendly_url?: string | null
+          created_at?: string
+          dates_text?: string | null
+          description?: string | null
+          duration?: string | null
+          duration_hours?: number | null
+          end_date?: string | null
+          features?: Json | null
+          form_url?: string | null
+          id?: string
+          image_url?: string | null
+          is_remote?: boolean | null
+          location?: string | null
+          max_students?: number | null
+          price_cents?: number | null
+          price_display?: string | null
+          price_on_request?: boolean | null
+          slug: string
+          start_date?: string | null
+          status?: string
+          stripe_price_id?: string | null
+          stripe_product_id?: string | null
+          subtitle?: string | null
+          target_audience?: string | null
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          address?: string | null
+          benefits?: Json | null
+          calendly_url?: string | null
+          created_at?: string
+          dates_text?: string | null
+          description?: string | null
+          duration?: string | null
+          duration_hours?: number | null
+          end_date?: string | null
+          features?: Json | null
+          form_url?: string | null
+          id?: string
+          image_url?: string | null
+          is_remote?: boolean | null
+          location?: string | null
+          max_students?: number | null
+          price_cents?: number | null
+          price_display?: string | null
+          price_on_request?: boolean | null
+          slug?: string
+          start_date?: string | null
+          status?: string
+          stripe_price_id?: string | null
+          stripe_product_id?: string | null
+          subtitle?: string | null
+          target_audience?: string | null
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           created_at: string | null
