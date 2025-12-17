@@ -38,6 +38,7 @@ import AdminPortesOuvertes from "./pages/admin/AdminPortesOuvertes";
 import AdminImport from "./pages/admin/AdminImport";
 import AdminCandidatures from "./pages/admin/AdminCandidatures";
 import AdminRecrutement from "./pages/admin/AdminRecrutement";
+import AdminStages from "./pages/admin/AdminStages";
 import Brochure from "./pages/Brochure";
 import PortesOuvertes from "./pages/PortesOuvertes";
 import Candidature from "./pages/Candidature";
@@ -96,6 +97,7 @@ const App = () => (
             <Route path="/admin/import" element={<AdminImport />} />
             <Route path="/admin/candidatures" element={<AdminCandidatures />} />
             <Route path="/admin/recrutement" element={<AdminRecrutement />} />
+            <Route path="/admin/stages" element={<AdminStages />} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>
