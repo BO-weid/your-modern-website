@@ -39,14 +39,21 @@ const handler = async (req: Request): Promise<Response> => {
   }
 
   try {
-    const data: BrochureRequest = await req.json();
+    const raw: any = await req.json();
+    // Accept both camelCase (frontend) and snake_case (edge) payloads
+    const data: BrochureRequest & { firstName?: string; lastName?: string } = {
+      ...raw,
+      first_name: raw.first_name ?? raw.firstName,
+      last_name: raw.last_name ?? raw.lastName,
+    };
+
     console.log("Received brochure request:", { ...data, email: "***" });
 
     // Validation
     if (!data.email || !data.first_name || !data.last_name || !data.program) {
       console.error("Missing required fields");
       return new Response(
-        JSON.stringify({ error: "Champs obligatoires manquants: email, first_name, last_name, program" }),
+        JSON.stringify({ error: "Champs obligatoires manquants: email, first_name/firstName, last_name/lastName, program" }),
         { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
