@@ -43,7 +43,7 @@ export const FormationSubNav = ({ title, backLink, items }: FormationSubNavProps
           {items.map((item) => (
             <div 
               key={item.label}
-              className="relative"
+              className="relative group"
               onMouseEnter={() => item.isDropdown && setActiveDropdown(item.label)}
               onMouseLeave={() => setActiveDropdown(null)}
             >
@@ -67,8 +67,10 @@ export const FormationSubNav = ({ title, backLink, items }: FormationSubNavProps
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, y: 5 }}
                         transition={{ duration: 0.15 }}
-                        className="absolute top-full left-0 pt-1 z-50"
+                        className="absolute top-full left-0 z-50"
                       >
+                        {/* Bridge element to prevent gap */}
+                        <div className="h-2" />
                         <div className="bg-background rounded-xl shadow-xl border border-border p-2 min-w-[200px]">
                           {item.dropdownItems.map((dropdownItem) => (
                             <Link
