@@ -72,15 +72,15 @@ export const StageLandingPage = ({ stage }: StageLandingPageProps) => {
                 </Button>
               ) : (
                 <Button size="lg" className="rounded-full" asChild>
-                  <a href="https://tally.so/r/nW2oye" target="_blank" rel="noopener noreferrer">
+                  <Link to="/contact">
                     Nous contacter
-                  </a>
+                  </Link>
                 </Button>
               )}
               <Button size="lg" variant="outline" className="rounded-full" asChild>
-                <a href="https://tally.so/r/mZ8xvv" target="_blank" rel="noopener noreferrer">
+                <Link to="/candidature">
                   S'inscrire
-                </a>
+                </Link>
               </Button>
             </div>
           </motion.div>
@@ -313,15 +313,15 @@ export const StageLandingPage = ({ stage }: StageLandingPageProps) => {
                 </Button>
               ) : (
                 <Button size="lg" className="rounded-full" asChild>
-                  <a href="https://tally.so/r/nW2oye" target="_blank" rel="noopener noreferrer">
+                  <Link to="/contact">
                     Nous contacter
-                  </a>
+                  </Link>
                 </Button>
               )}
               <Button size="lg" variant="outline" className="rounded-full" asChild>
-                <a href="https://tally.so/r/mZ8xvv" target="_blank" rel="noopener noreferrer">
+                <Link to="/candidature">
                   Réserver ma place
-                </a>
+                </Link>
               </Button>
             </div>
           </motion.div>

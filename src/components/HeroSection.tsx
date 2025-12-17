@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion';
 import { ChevronDown } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Link } from 'react-router-dom';
 import heroImage from '@/assets/hero-students.jpg';
 
 export const HeroSection = () => {
@@ -72,11 +73,11 @@ export const HeroSection = () => {
           transition={{ duration: 0.8, delay: 0.8 }}
           className="flex flex-col sm:flex-row gap-4 justify-center"
         >
-          <Button variant="hero" size="xl">
-            Découvrir nos formations
+          <Button variant="hero" size="xl" asChild>
+            <a href="/#formations">Découvrir nos formations</a>
           </Button>
-          <Button variant="heroOutline" size="xl">
-            Journées Portes Ouvertes
+          <Button variant="heroOutline" size="xl" asChild>
+            <Link to="/portes-ouvertes">Journées Portes Ouvertes</Link>
           </Button>
         </motion.div>
       </div>

@@ -1,23 +1,24 @@
 import { Instagram, Linkedin, Youtube, MapPin } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import weidLogo from '@/assets/weid-logo.jpg';
 
 const footerLinks = {
   formations: [
-    { label: 'Prépa ECG', href: '#' },
-    { label: 'Prépa MPSI', href: '#' },
-    { label: 'WeiD School Talents', href: '#' },
+    { label: 'Prépa ECG', href: '/formations/prepa-ecg' },
+    { label: 'Prépa MPSI', href: '/formations/prepa-mpsi' },
+    { label: 'WeiD School Talents', href: '/formations/school-talents' },
   ],
   about: [
-    { label: 'Notre histoire', href: '#' },
-    { label: 'Nos résultats', href: '#stats' },
-    { label: 'Témoignages', href: '#testimonials' },
-    { label: 'Publications', href: '#' },
+    { label: 'Notre histoire', href: '/notre-histoire' },
+    { label: 'Nos résultats', href: '/formations/prepa-ecg/resultats' },
+    { label: 'Témoignages', href: '/temoignages' },
+    { label: 'Actualités', href: '/blog' },
   ],
   contact: [
-    { label: 'Nous contacter', href: '#' },
-    { label: 'Candidater', href: '#' },
-    { label: 'Journées Portes Ouvertes', href: '#' },
-    { label: 'Travailler avec nous', href: '#' },
+    { label: 'Nous contacter', href: '/contact' },
+    { label: 'Candidater', href: '/candidature' },
+    { label: 'Journées Portes Ouvertes', href: '/portes-ouvertes' },
+    { label: 'Travailler avec nous', href: '/recrutement' },
   ],
 };
 
@@ -28,7 +29,7 @@ export const Footer = () => {
         <div className="grid md:grid-cols-2 lg:grid-cols-5 gap-12">
           {/* Brand */}
           <div className="lg:col-span-2">
-            <a href="#" className="flex items-center gap-3 mb-6">
+            <Link to="/" className="flex items-center gap-3 mb-6">
               <img 
                 src={weidLogo} 
                 alt="WeiD Logo" 
@@ -37,7 +38,7 @@ export const Footer = () => {
               <span className="text-2xl font-serif font-bold text-foreground">
                 Wei<span className="text-primary">D</span>
               </span>
-            </a>
+            </Link>
             <p className="text-foreground/60 mb-6 max-w-sm">
               Établissement d'enseignement supérieur. 
               Une éducation académiquement ambitieuse, humainement respectueuse, socialement responsable.
@@ -65,9 +66,9 @@ export const Footer = () => {
             <ul className="space-y-3">
               {footerLinks.formations.map((link) => (
                 <li key={link.label}>
-                  <a href={link.href} className="text-foreground/60 hover:text-primary transition-colors">
+                  <Link to={link.href} className="text-foreground/60 hover:text-primary transition-colors">
                     {link.label}
-                  </a>
+                  </Link>
                 </li>
               ))}
             </ul>
@@ -79,9 +80,9 @@ export const Footer = () => {
             <ul className="space-y-3">
               {footerLinks.about.map((link) => (
                 <li key={link.label}>
-                  <a href={link.href} className="text-foreground/60 hover:text-primary transition-colors">
+                  <Link to={link.href} className="text-foreground/60 hover:text-primary transition-colors">
                     {link.label}
-                  </a>
+                  </Link>
                 </li>
               ))}
             </ul>
@@ -93,9 +94,9 @@ export const Footer = () => {
             <ul className="space-y-3">
               {footerLinks.contact.map((link) => (
                 <li key={link.label}>
-                  <a href={link.href} className="text-foreground/60 hover:text-primary transition-colors">
+                  <Link to={link.href} className="text-foreground/60 hover:text-primary transition-colors">
                     {link.label}
-                  </a>
+                  </Link>
                 </li>
               ))}
             </ul>

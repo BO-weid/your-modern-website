@@ -17,7 +17,7 @@ import PrepaMPSIProfesseurs from "./pages/formations/PrepaMPSIProfesseurs";
 import SchoolTalents from "./pages/formations/SchoolTalents";
 import SchoolTalentsProfesseurs from "./pages/formations/SchoolTalentsProfesseurs";
 import Blog from "./pages/Blog";
-import Contact from "./pages/Contact";
+import ContactPage from "./pages/ContactPage";
 import NotreHistoire from "./pages/NotreHistoire";
 import Temoignages from "./pages/Temoignages";
 import StagesIndex from "./pages/stages/StagesIndex";
@@ -36,8 +36,13 @@ import AdminSettings from "./pages/admin/AdminSettings";
 import AdminBrochures from "./pages/admin/AdminBrochures";
 import AdminPortesOuvertes from "./pages/admin/AdminPortesOuvertes";
 import AdminImport from "./pages/admin/AdminImport";
+import AdminCandidatures from "./pages/admin/AdminCandidatures";
+import AdminRecrutement from "./pages/admin/AdminRecrutement";
 import Brochure from "./pages/Brochure";
 import PortesOuvertes from "./pages/PortesOuvertes";
+import Candidature from "./pages/Candidature";
+import Recrutement from "./pages/Recrutement";
+import AssisterCours from "./pages/AssisterCours";
 
 const queryClient = new QueryClient();
 
@@ -70,11 +75,14 @@ const App = () => (
             <Route path="/formations/school-talents/*" element={<SchoolTalents />} />
             <Route path="/blog" element={<Blog />} />
             <Route path="/blog/*" element={<Blog />} />
-            <Route path="/contact" element={<Contact />} />
+            <Route path="/contact" element={<ContactPage />} />
             <Route path="/notre-histoire" element={<NotreHistoire />} />
             <Route path="/temoignages" element={<Temoignages />} />
             <Route path="/brochure" element={<Brochure />} />
             <Route path="/portes-ouvertes" element={<PortesOuvertes />} />
+            <Route path="/candidature" element={<Candidature />} />
+            <Route path="/recrutement" element={<Recrutement />} />
+            <Route path="/assister-cours" element={<AssisterCours />} />
             {/* Admin routes */}
             <Route path="/admin/login" element={<AdminLogin />} />
             <Route path="/admin" element={<AdminDashboard />} />
@@ -86,6 +94,8 @@ const App = () => (
             <Route path="/admin/brochures" element={<AdminBrochures />} />
             <Route path="/admin/portes-ouvertes" element={<AdminPortesOuvertes />} />
             <Route path="/admin/import" element={<AdminImport />} />
+            <Route path="/admin/candidatures" element={<AdminCandidatures />} />
+            <Route path="/admin/recrutement" element={<AdminRecrutement />} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>

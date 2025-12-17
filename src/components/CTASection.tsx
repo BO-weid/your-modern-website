@@ -2,6 +2,7 @@ import { motion, useInView } from 'framer-motion';
 import { useRef } from 'react';
 import { Calendar, Mail, Phone } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Link } from 'react-router-dom';
 import campusStudents1 from '@/assets/campus-students-1.jpg';
 
 export const CTASection = () => {
@@ -43,13 +44,17 @@ export const CTASection = () => {
           </p>
 
           <div className="flex flex-col sm:flex-row gap-4 justify-center mb-16">
-            <Button variant="hero" size="xl" className="gap-3">
-              <Calendar className="w-5 h-5" />
-              Journées Portes Ouvertes
+            <Button variant="hero" size="xl" className="gap-3" asChild>
+              <Link to="/portes-ouvertes">
+                <Calendar className="w-5 h-5" />
+                Journées Portes Ouvertes
+              </Link>
             </Button>
-            <Button variant="outline" size="xl" className="gap-3">
-              <Mail className="w-5 h-5" />
-              Nous contacter
+            <Button variant="outline" size="xl" className="gap-3" asChild>
+              <Link to="/contact">
+                <Mail className="w-5 h-5" />
+                Nous contacter
+              </Link>
             </Button>
           </div>
 

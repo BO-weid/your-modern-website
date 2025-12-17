@@ -82,11 +82,11 @@ const PrepaECG = () => {
             </p>
             
             <div className="flex flex-wrap gap-4">
-              <Button size="lg" className="rounded-full">
-                Candidater maintenant
+              <Button size="lg" className="rounded-full" asChild>
+                <Link to="/candidature?program=prepa-ecg">Candidater maintenant</Link>
               </Button>
-              <Button size="lg" variant="outline" className="rounded-full">
-                Télécharger la brochure
+              <Button size="lg" variant="outline" className="rounded-full" asChild>
+                <Link to="/brochure?program=prepa-ecg">Télécharger la brochure</Link>
               </Button>
             </div>
           </motion.div>
@@ -223,11 +223,11 @@ const PrepaECG = () => {
                 </p>
               </div>
               <div className="flex gap-4 mt-8">
-                <Button variant="outline" className="rounded-full">
-                  Découvrir nos professeurs
+                <Button variant="outline" className="rounded-full" asChild>
+                  <Link to="/formations/prepa-ecg/professeurs">Découvrir nos professeurs</Link>
                 </Button>
-                <Button variant="ghost" className="rounded-full">
-                  Assister à un cours
+                <Button variant="ghost" className="rounded-full" asChild>
+                  <Link to="/assister-cours?program=prepa-ecg">Assister à un cours</Link>
                 </Button>
               </div>
             </motion.div>
@@ -262,8 +262,8 @@ const PrepaECG = () => {
                 <p className="text-foreground/70 mb-6">
                   Pour les étudiants de première année, dans un premier temps, il n'est pas demandé de choisir entre <strong className="text-primary">mathématiques appliquées</strong> et <strong className="text-primary">mathématiques approfondies</strong>.
                 </p>
-                <Button className="rounded-full w-full">
-                  Télécharger la brochure complète
+                <Button className="rounded-full w-full" asChild>
+                  <Link to="/brochure?program=prepa-ecg">Télécharger la brochure complète</Link>
                 </Button>
               </div>
             </motion.div>
