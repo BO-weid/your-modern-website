@@ -20,14 +20,13 @@ interface ImportResult {
   errors: string[];
 }
 
-type ImportType = 'contacts' | 'candidatures' | 'recrutement' | 'portes_ouvertes' | 'assister_cours' | 'brochures';
+type ImportType = 'contacts' | 'candidatures' | 'recrutement' | 'nous_rencontrer' | 'brochures';
 
 const importTypes: { value: ImportType; label: string; description: string; icon: typeof Users }[] = [
   { value: 'contacts', label: 'Contacts', description: 'Liste de contacts généraux', icon: Users },
   { value: 'candidatures', label: 'Candidatures', description: 'Dossiers de candidature aux formations', icon: GraduationCap },
   { value: 'recrutement', label: 'Recrutement', description: 'Candidatures RH / emploi', icon: Briefcase },
-  { value: 'portes_ouvertes', label: 'Journées Portes Ouvertes', description: 'Inscriptions JPO', icon: Calendar },
-  { value: 'assister_cours', label: 'Assister à un cours', description: 'Demandes pour assister à un cours', icon: Calendar },
+  { value: 'nous_rencontrer', label: 'Nous rencontrer', description: 'JPO, assister à un cours, etc. (à dispatcher ensuite)', icon: Calendar },
   { value: 'brochures', label: 'Demandes de brochures', description: 'Téléchargements de brochures', icon: MessageSquare },
 ];
 
@@ -47,16 +46,44 @@ const columnMappingsByType: Record<ImportType, Record<string, string[]>> = {
     notes: ['notes', 'commentaires', 'comments', 'remarques'],
   },
   candidatures: {
-    first_name: ['prénom', 'prenom', 'firstname', 'first_name'],
-    last_name: ['nom', 'lastname', 'last_name'],
-    email: ['email', 'e-mail', 'mail'],
-    phone: ['téléphone', 'telephone', 'phone', 'tel', 'mobile'],
-    program: ['formation', 'programme', 'program', 'filière', 'filiere'],
-    niveau: ['niveau', 'level', 'année', 'annee'],
-    specialites: ['spécialités', 'specialites', 'specialties'],
-    lycee_origine: ['lycée', 'lycee', 'établissement'],
-    classe: ['classe', 'class', 'niveau actuel'],
-    motivation: ['motivation', 'lettre', 'pourquoi'],
+    // Contact info
+    first_name: ['prénom', 'prenom', 'firstname', 'first_name', 'prénom de l\'élève'],
+    last_name: ['nom', 'lastname', 'last_name', 'nom de l\'élève', 'nom de famille'],
+    email: ['email', 'e-mail', 'mail', 'email de l\'élève'],
+    phone: ['téléphone', 'telephone', 'phone', 'tel', 'mobile', 'téléphone de l\'élève'],
+    civilite: ['civilité', 'civilite', 'titre'],
+    date_naissance: ['date de naissance', 'date_naissance', 'dob', 'né(e) le'],
+    ville: ['ville', 'city'],
+    code_postal: ['code postal', 'code_postal', 'cp'],
+    // Formation info
+    program: ['formation', 'programme', 'program', 'filière', 'filiere', 'formation souhaitée'],
+    niveau: ['niveau', 'level', 'année', 'annee', 'niveau d\'entrée'],
+    specialites: ['spécialités', 'specialites', 'specialties', 'spé', 'enseignement de spécialité'],
+    majeures: ['majeures', 'majeure', 'majors', 'choix majeures'],
+    lycee_origine: ['lycée', 'lycee', 'établissement', 'lycée d\'origine', 'établissement actuel'],
+    classe: ['classe', 'class', 'niveau actuel', 'classe actuelle'],
+    lv1: ['lv1', 'langue 1', 'première langue'],
+    lv2: ['lv2', 'langue 2', 'deuxième langue'],
+    // Motivation & documents
+    motivation: ['motivation', 'lettre', 'pourquoi', 'commentaires motivation', 'projet', 'message'],
+    bulletins: ['bulletins', 'notes', 'derniers bulletins', 'résultats scolaires', 'moyennes'],
+    // Parent 1 info
+    parent1_civilite: ['civilité parent 1', 'civilite parent 1', 'civilité parent', 'civilité du parent'],
+    parent1_prenom: ['prénom parent 1', 'prenom parent 1', 'prénom du parent', 'prénom parent'],
+    parent1_nom: ['nom parent 1', 'nom du parent', 'nom parent'],
+    parent1_email: ['email parent 1', 'email parent', 'e-mail parent', 'mail parent'],
+    parent1_telephone: ['téléphone parent 1', 'tel parent 1', 'téléphone parent', 'portable parent'],
+    parent1_ville: ['ville parent 1', 'ville parent'],
+    parent1_code_postal: ['code postal parent 1', 'cp parent 1', 'code postal parent'],
+    // Parent 2 info
+    parent2_civilite: ['civilité parent 2', 'civilite parent 2'],
+    parent2_prenom: ['prénom parent 2', 'prenom parent 2'],
+    parent2_nom: ['nom parent 2'],
+    parent2_email: ['email parent 2', 'e-mail parent 2'],
+    parent2_telephone: ['téléphone parent 2', 'tel parent 2'],
+    parent2_ville: ['ville parent 2'],
+    parent2_code_postal: ['code postal parent 2', 'cp parent 2'],
+    // Status
     status: ['statut', 'status', 'état'],
   },
   recrutement: {
@@ -69,26 +96,27 @@ const columnMappingsByType: Record<ImportType, Record<string, string[]>> = {
     motivation: ['motivation', 'lettre', 'pourquoi'],
     status: ['statut', 'status'],
   },
-  portes_ouvertes: {
-    first_name: ['prénom', 'prenom', 'firstname'],
-    last_name: ['nom', 'lastname', 'last_name'],
-    email: ['email', 'e-mail', 'mail'],
-    phone: ['téléphone', 'telephone', 'phone', 'tel'],
-    event_date: ['date', 'date événement', 'date_event', 'créneau'],
-    program: ['formation', 'programme', 'program', 'intérêt'],
-    classe: ['classe', 'niveau'],
-    comments: ['commentaires', 'comments', 'remarques'],
-  },
-  assister_cours: {
-    first_name: ['prénom', 'prenom', 'firstname'],
-    last_name: ['nom', 'lastname', 'last_name'],
-    email: ['email', 'e-mail', 'mail'],
-    phone: ['téléphone', 'telephone', 'phone', 'tel'],
-    event_date: ['date', 'date souhaitée', 'créneau'],
-    program: ['formation', 'programme', 'program', 'matière'],
-    classe: ['classe', 'niveau'],
-    lycee_origine: ['lycée', 'lycee', 'établissement'],
-    comments: ['commentaires', 'comments', 'remarques'],
+  nous_rencontrer: {
+    first_name: ['prénom', 'prenom', 'firstname', 'first_name'],
+    last_name: ['nom', 'lastname', 'last_name', 'nom de famille'],
+    email: ['email', 'e-mail', 'mail', 'courriel'],
+    phone: ['téléphone', 'telephone', 'phone', 'tel', 'mobile', 'portable'],
+    civilite: ['civilité', 'civilite', 'titre'],
+    ville: ['ville', 'city'],
+    code_postal: ['code postal', 'code_postal', 'cp'],
+    lycee_origine: ['lycée', 'lycee', 'établissement', 'lycée d\'origine'],
+    classe: ['classe', 'class', 'niveau', 'niveau actuel'],
+    program: ['formation', 'programme', 'program', 'intérêt', 'formation souhaitée'],
+    event_date: ['date', 'date événement', 'date_event', 'créneau', 'date souhaitée'],
+    event_type: ['type événement', 'type', 'jpo', 'cours', 'type de rencontre'],
+    comments: ['commentaires', 'comments', 'remarques', 'message', 'besoins'],
+    needs_expressed: ['besoins', 'needs', 'attentes', 'questions'],
+    // Parent info
+    parent_civilite: ['civilité parent', 'civilite parent'],
+    parent_prenom: ['prénom parent', 'prenom parent'],
+    parent_nom: ['nom parent'],
+    parent_email: ['email parent', 'e-mail parent'],
+    parent_telephone: ['téléphone parent', 'tel parent'],
   },
   brochures: {
     first_name: ['prénom', 'prenom', 'firstname'],
@@ -273,6 +301,8 @@ const AdminImport = () => {
         if (mappings.classe) contactData.classe = row[mappings.classe]?.trim();
         if (mappings.source) contactData.source = row[mappings.source]?.trim() || importType;
         if (mappings.notes) contactData.notes = row[mappings.notes]?.trim();
+        if (mappings.lv1) contactData.lv1 = row[mappings.lv1]?.trim();
+        if (mappings.lv2) contactData.lv2 = row[mappings.lv2]?.trim();
         if (mappings.date_naissance) {
           const dateStr = row[mappings.date_naissance]?.trim();
           if (dateStr) {
@@ -323,8 +353,47 @@ const AdminImport = () => {
           if (mappings.niveau) candidatureData.niveau = row[mappings.niveau]?.trim();
           if (mappings.motivation) candidatureData.motivation = row[mappings.motivation]?.trim();
           if (mappings.specialites) candidatureData.specialites = row[mappings.specialites]?.split(',').map((s: string) => s.trim());
+          if (mappings.majeures) candidatureData.majeures = row[mappings.majeures]?.split(',').map((s: string) => s.trim());
           
           await supabase.from('candidatures').insert(candidatureData as any);
+
+          // Create parent 1 record if info provided
+          if (mappings.parent1_email || mappings.parent1_prenom || mappings.parent1_nom) {
+            const parent1Data: Record<string, any> = {
+              contact_id: contactId,
+              relation: 'parent1',
+            };
+            if (mappings.parent1_civilite) parent1Data.civilite = row[mappings.parent1_civilite]?.trim();
+            if (mappings.parent1_prenom) parent1Data.prenom = row[mappings.parent1_prenom]?.trim();
+            if (mappings.parent1_nom) parent1Data.nom = row[mappings.parent1_nom]?.trim();
+            if (mappings.parent1_email) parent1Data.email = row[mappings.parent1_email]?.trim();
+            if (mappings.parent1_telephone) parent1Data.telephone = row[mappings.parent1_telephone]?.trim();
+            if (mappings.parent1_ville) parent1Data.ville = row[mappings.parent1_ville]?.trim();
+            if (mappings.parent1_code_postal) parent1Data.code_postal = row[mappings.parent1_code_postal]?.trim();
+            
+            if (parent1Data.prenom || parent1Data.nom || parent1Data.email) {
+              await supabase.from('parents').insert(parent1Data as any);
+            }
+          }
+
+          // Create parent 2 record if info provided
+          if (mappings.parent2_email || mappings.parent2_prenom || mappings.parent2_nom) {
+            const parent2Data: Record<string, any> = {
+              contact_id: contactId,
+              relation: 'parent2',
+            };
+            if (mappings.parent2_civilite) parent2Data.civilite = row[mappings.parent2_civilite]?.trim();
+            if (mappings.parent2_prenom) parent2Data.prenom = row[mappings.parent2_prenom]?.trim();
+            if (mappings.parent2_nom) parent2Data.nom = row[mappings.parent2_nom]?.trim();
+            if (mappings.parent2_email) parent2Data.email = row[mappings.parent2_email]?.trim();
+            if (mappings.parent2_telephone) parent2Data.telephone = row[mappings.parent2_telephone]?.trim();
+            if (mappings.parent2_ville) parent2Data.ville = row[mappings.parent2_ville]?.trim();
+            if (mappings.parent2_code_postal) parent2Data.code_postal = row[mappings.parent2_code_postal]?.trim();
+            
+            if (parent2Data.prenom || parent2Data.nom || parent2Data.email) {
+              await supabase.from('parents').insert(parent2Data as any);
+            }
+          }
         } else if (importType === 'recrutement') {
           const hrData: Record<string, any> = {
             contact_id: contactId,
@@ -336,17 +405,35 @@ const AdminImport = () => {
           if (mappings.motivation) hrData.motivation = row[mappings.motivation]?.trim();
           
           await supabase.from('hr_applications').insert(hrData as any);
-        } else if (importType === 'portes_ouvertes' || importType === 'assister_cours' || importType === 'brochures') {
+        } else if (importType === 'nous_rencontrer' || importType === 'brochures') {
           const interactionData: Record<string, any> = {
             contact_id: contactId,
-            interaction_type: importType === 'portes_ouvertes' ? 'portes_ouvertes' : 
-                              importType === 'assister_cours' ? 'assister_cours' : 'brochure',
+            interaction_type: importType === 'brochures' ? 'brochure' : 'nous_rencontrer',
           };
           if (mappings.program) interactionData.program = row[mappings.program]?.trim();
           if (mappings.event_date) interactionData.event_date = row[mappings.event_date]?.trim();
+          if (mappings.event_type) interactionData.event_type = row[mappings.event_type]?.trim();
           if (mappings.comments) interactionData.comments = row[mappings.comments]?.trim();
+          if (mappings.needs_expressed) interactionData.needs_expressed = row[mappings.needs_expressed]?.trim();
           
           await supabase.from('interactions').insert(interactionData as any);
+
+          // Create parent record if parent info provided
+          if (mappings.parent_email || mappings.parent_prenom || mappings.parent_nom) {
+            const parentData: Record<string, any> = {
+              contact_id: contactId,
+              relation: 'parent1',
+            };
+            if (mappings.parent_civilite) parentData.civilite = row[mappings.parent_civilite]?.trim();
+            if (mappings.parent_prenom) parentData.prenom = row[mappings.parent_prenom]?.trim();
+            if (mappings.parent_nom) parentData.nom = row[mappings.parent_nom]?.trim();
+            if (mappings.parent_email) parentData.email = row[mappings.parent_email]?.trim();
+            if (mappings.parent_telephone) parentData.telephone = row[mappings.parent_telephone]?.trim();
+            
+            if (parentData.prenom || parentData.nom || parentData.email) {
+              await supabase.from('parents').insert(parentData as any);
+            }
+          }
         }
       } catch (error: any) {
         result.errors.push(`Erreur: ${error.message}`);
@@ -381,20 +468,16 @@ const AdminImport = () => {
         row: ['M', 'Jean', 'Dupont', 'jean.dupont@email.com', '0600000000', 'Paris', '75001', 'Lycée Henri IV', 'Terminale', 'website', ''],
       },
       candidatures: {
-        headers: ['prenom', 'nom', 'email', 'telephone', 'formation', 'niveau', 'specialites', 'lycee', 'classe', 'motivation'],
-        row: ['Jean', 'Dupont', 'jean.dupont@email.com', '0600000000', 'Prépa ECG', '1ère année', 'Maths, HGG', 'Lycée Henri IV', 'Terminale', 'Ma motivation...'],
+        headers: ['civilite', 'prenom', 'nom', 'email', 'telephone', 'date_naissance', 'ville', 'code_postal', 'formation', 'niveau', 'specialites', 'majeures', 'lycee', 'classe', 'lv1', 'lv2', 'motivation', 'bulletins', 'civilite_parent_1', 'prenom_parent_1', 'nom_parent_1', 'email_parent_1', 'tel_parent_1', 'ville_parent_1', 'civilite_parent_2', 'prenom_parent_2', 'nom_parent_2', 'email_parent_2', 'tel_parent_2'],
+        row: ['M', 'Jean', 'Dupont', 'jean.dupont@email.com', '0600000000', '01/01/2007', 'Paris', '75001', 'Prépa ECG', '1ère année', 'Maths, HGG', 'Géopolitique', 'Lycée Henri IV', 'Terminale', 'Anglais', 'Espagnol', 'Ma motivation...', '15/20 en maths', 'Mme', 'Marie', 'Dupont', 'marie.dupont@email.com', '0600000001', 'Paris', 'M', 'Pierre', 'Dupont', 'pierre.dupont@email.com', '0600000002'],
       },
       recrutement: {
         headers: ['prenom', 'nom', 'email', 'telephone', 'poste', 'qualifications', 'motivation'],
         row: ['Jean', 'Dupont', 'jean.dupont@email.com', '0600000000', 'Professeur', 'Agrégé de mathématiques', 'Ma motivation...'],
       },
-      portes_ouvertes: {
-        headers: ['prenom', 'nom', 'email', 'telephone', 'date', 'formation', 'classe', 'commentaires'],
-        row: ['Jean', 'Dupont', 'jean.dupont@email.com', '0600000000', '2025-01-15', 'Prépa ECG', 'Terminale', ''],
-      },
-      assister_cours: {
-        headers: ['prenom', 'nom', 'email', 'telephone', 'date', 'formation', 'classe', 'lycee', 'commentaires'],
-        row: ['Jean', 'Dupont', 'jean.dupont@email.com', '0600000000', '2025-01-15', 'Prépa ECG', 'Terminale', 'Lycée Henri IV', ''],
+      nous_rencontrer: {
+        headers: ['prenom', 'nom', 'email', 'telephone', 'date', 'type_evenement', 'formation', 'classe', 'lycee', 'commentaires', 'prenom_parent', 'nom_parent', 'email_parent', 'tel_parent'],
+        row: ['Jean', 'Dupont', 'jean.dupont@email.com', '0600000000', '2025-01-15', 'JPO', 'Prépa ECG', 'Terminale', 'Lycée Henri IV', '', 'Marie', 'Dupont', 'marie.dupont@email.com', '0600000001'],
       },
       brochures: {
         headers: ['prenom', 'nom', 'email', 'telephone', 'formation', 'classe', 'source'],
@@ -659,7 +742,7 @@ const AdminImport = () => {
                     <TableHead>Téléphone</TableHead>
                     {importType === 'candidatures' && <TableHead>Formation</TableHead>}
                     {importType === 'recrutement' && <TableHead>Poste</TableHead>}
-                    {(importType === 'portes_ouvertes' || importType === 'assister_cours') && <TableHead>Date</TableHead>}
+                    {importType === 'nous_rencontrer' && <TableHead>Date</TableHead>}
                     {importType === 'brochures' && <TableHead>Formation</TableHead>}
                     {importType === 'contacts' && <TableHead>Ville</TableHead>}
                   </TableRow>
@@ -673,7 +756,7 @@ const AdminImport = () => {
                       <TableCell>{row[mappings.phone] || '-'}</TableCell>
                       {importType === 'candidatures' && <TableCell>{row[mappings.program] || '-'}</TableCell>}
                       {importType === 'recrutement' && <TableCell>{row[mappings.position_type] || '-'}</TableCell>}
-                      {(importType === 'portes_ouvertes' || importType === 'assister_cours') && <TableCell>{row[mappings.event_date] || '-'}</TableCell>}
+                      {importType === 'nous_rencontrer' && <TableCell>{row[mappings.event_date] || '-'}</TableCell>}
                       {importType === 'brochures' && <TableCell>{row[mappings.program] || '-'}</TableCell>}
                       {importType === 'contacts' && <TableCell>{row[mappings.ville] || '-'}</TableCell>}
                     </TableRow>
