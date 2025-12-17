@@ -15,9 +15,9 @@ const formations = [
   },
   {
     icon: FlaskConical,
-    title: 'WeiD Prépa MPSI/MP2I',
+    title: 'WeiD Prépa MPSI',
     subtitle: 'Classes Préparatoires Scientifiques',
-    description: 'La nouvelle Classe Préparatoire MPSI/MP2I à effectifs réduits (24 étudiants) pour un accompagnement sur-mesure.',
+    description: 'La nouvelle Classe Préparatoire MPSI à effectifs réduits (24 étudiants) pour un accompagnement sur-mesure.',
     highlight: '24 max',
     link: '/formations/prepa-mpsi',
   },

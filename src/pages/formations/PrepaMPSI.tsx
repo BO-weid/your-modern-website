@@ -144,7 +144,7 @@ const PrepaMPSI = () => {
                 Les mathématiques
               </h3>
               <p className="text-foreground/70 leading-relaxed">
-                Compte tenu de la place importante des mathématiques en classe préparatoire MPSI/MP2I, l'équipe de WeiD est fière de pouvoir compter sur un <strong className="text-foreground">« professeur légendaire »</strong> dans sa discipline. 
+                Compte tenu de la place importante des mathématiques en classe préparatoire MPSI, l'équipe de WeiD est fière de pouvoir compter sur un <strong className="text-foreground">« professeur légendaire »</strong> dans sa discipline. 
                 Philippe Gallic a enseigné la quasi totalité de sa carrière en classes préparatoires, d'abord en filière HEC puis en filière scientifique, 
                 au total plus d'une vingtaine d'années au <strong className="text-primary">lycée Henri IV</strong>.
               </p>
@@ -162,27 +162,22 @@ const PrepaMPSI = () => {
             viewport={{ once: true }}
             className="text-center max-w-3xl mx-auto mb-16"
           >
-            <span className="text-primary text-sm font-semibold tracking-wider uppercase">Quelle filière ?</span>
+            <span className="text-primary text-sm font-semibold tracking-wider uppercase">Notre filière</span>
             <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-4 mb-6">
-              Choisissez votre <span className="text-primary">voie</span>
+              La voie <span className="text-primary">MPSI</span>
             </h2>
             <p className="text-foreground/70">
-              Pour la première année d'existence de sa classe prépa scientifique, WeiD se concentre uniquement sur une classe préparatoire <strong className="text-foreground">MPSI et MP2I</strong> afin d'assurer l'accompagnement de nos étudiants vers le concours avec un nombre restreint d'étudiants.
-              WeiD assurera dès la rentrée 2026 une continuité de parcours avec les filières MPI et MP.
+              Pour la première année d'existence de sa classe prépa scientifique, WeiD se concentre uniquement sur une classe préparatoire <strong className="text-foreground">MPSI</strong> afin d'assurer l'accompagnement de nos étudiants vers le concours avec un nombre restreint d'étudiants.
+              WeiD assurera dès la rentrée 2026 une continuité de parcours avec la filière MP.
             </p>
           </motion.div>
 
-          <div className="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
+          <div className="grid md:grid-cols-1 gap-8 max-w-2xl mx-auto">
             {[
               { 
                 title: 'MPSI', 
                 subtitle: 'Maths, Physique, Sciences de l\'Ingénieur',
                 desc: 'La voie royale vers les écoles d\'ingénieurs généralistes avec un focus sur les mathématiques et la physique.',
-              },
-              { 
-                title: 'MP2I', 
-                subtitle: 'Maths, Physique, Informatique',
-                desc: 'La nouvelle filière pour les passionnés d\'informatique avec un programme renforcé en algorithmique et programmation.',
               },
             ].map((filiere, index) => (
               <motion.div
