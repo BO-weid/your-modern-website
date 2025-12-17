@@ -4,7 +4,7 @@ import { Footer } from '@/components/Footer';
 import { CTASection } from '@/components/CTASection';
 import { RankingTable } from '@/components/RankingTable';
 import { Button } from '@/components/ui/button';
-import { GraduationCap, Users, Trophy, Calendar, BookOpen, Target, CheckCircle, ArrowRight, Home, CreditCard, Shield, Lightbulb, Heart, Star, Clock, Euro, MapPin } from 'lucide-react';
+import { GraduationCap, Users, Trophy, Calendar, BookOpen, Target, CheckCircle, ArrowRight, Home, CreditCard, Shield, Lightbulb, Heart, Star, Clock, Euro, MapPin, Zap, TrendingUp } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { stages } from '@/data/stages';
 import campusWorking1 from '@/assets/campus-working-1.jpg';
@@ -121,7 +121,7 @@ const PrepaECG = () => {
         </div>
       </section>
 
-      {/* Ranking Highlight Section */}
+      {/* Résultats Section - Plus modeste */}
       <section className="py-20 md:py-28">
         <div className="container mx-auto px-6">
           <motion.div
@@ -130,23 +130,14 @@ const PrepaECG = () => {
             viewport={{ once: true }}
             className="text-center max-w-3xl mx-auto mb-12"
           >
-            <span className="section-subheading">Excellence reconnue</span>
+            <span className="section-subheading">Nos résultats</span>
             <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-4 mb-6">
-              <span className="text-gradient">8ème prépa ECG</span> de France
+              Une prépa d'<span className="text-gradient">excellence</span>
             </h2>
             <p className="text-foreground/70 leading-relaxed mb-8">
-              Le classement ECG 2025 place WeiD Prépa parmi les meilleures classes préparatoires de France 
-              avec un <strong className="text-primary">taux d'intégration de 50% au Top 3</strong> (HEC, ESSEC, ESCP).
+              WeiD Prépa s'est imposée parmi les meilleures classes préparatoires de France 
+              avec des résultats remarquables aux concours des Grandes Écoles de Commerce.
             </p>
-            
-            {/* Badge highlight */}
-            <div className="inline-flex items-center gap-3 px-6 py-4 rounded-2xl bg-gradient-to-r from-primary/20 to-gold/20 border border-primary/30 mb-8">
-              <Star className="w-6 h-6 text-primary" />
-              <span className="text-lg font-semibold text-foreground">
-                WeiD Prépa : <span className="text-primary">8ème au classement national</span>
-              </span>
-              <Star className="w-6 h-6 text-primary" />
-            </div>
           </motion.div>
 
           <div className="max-w-4xl mx-auto">
@@ -395,8 +386,102 @@ const PrepaECG = () => {
         </div>
       </section>
 
-      {/* Stages Section */}
+      {/* Section Cube */}
       <section className="py-20 md:py-28">
+        <div className="container mx-auto px-6">
+          <div className="grid lg:grid-cols-2 gap-16 items-center">
+            <motion.div
+              initial={{ opacity: 0, x: -30 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true }}
+            >
+              <div className="flex items-center gap-3 mb-4">
+                <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-primary to-gold-light flex items-center justify-center">
+                  <Zap className="w-6 h-6 text-background" />
+                </div>
+                <span className="section-subheading">Année de cube</span>
+              </div>
+              <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mb-6">
+                La classe <span className="text-gradient">Cube</span>
+              </h2>
+              <div className="space-y-4 text-foreground/70 leading-relaxed">
+                <p>
+                  Transformer une première tentative en <strong className="text-foreground">tremplin vers l'excellence</strong>. 
+                  Notre classe cube offre un accompagnement sur-mesure pour les étudiants qui souhaitent 
+                  retenter leur chance avec les meilleures chances de succès.
+                </p>
+                <p>
+                  Avec un <strong className="text-primary">effectif limité à 15 étudiants</strong>, 
+                  notre programme cube permet un suivi personnalisé unique : diagnostic approfondi des copies, 
+                  plan de progression individualisé et coaching régulier.
+                </p>
+              </div>
+              
+              {/* Mini stats */}
+              <div className="grid grid-cols-3 gap-4 mt-8 mb-8">
+                <div className="text-center p-4 rounded-xl bg-secondary/50">
+                  <div className="text-2xl font-serif font-bold text-gradient">15</div>
+                  <div className="text-xs text-foreground/60">max étudiants</div>
+                </div>
+                <div className="text-center p-4 rounded-xl bg-secondary/50">
+                  <div className="text-2xl font-serif font-bold text-gradient">90%</div>
+                  <div className="text-xs text-foreground/60">progression Top 5</div>
+                </div>
+                <div className="text-center p-4 rounded-xl bg-secondary/50">
+                  <div className="text-2xl font-serif font-bold text-gradient">+3</div>
+                  <div className="text-xs text-foreground/60">rangs gagnés</div>
+                </div>
+              </div>
+
+              <Button size="lg" className="rounded-full" asChild>
+                <Link to="/formations/prepa-ecg/cube">
+                  Découvrir notre classe cube
+                  <ArrowRight className="w-5 h-5 ml-2" />
+                </Link>
+              </Button>
+            </motion.div>
+
+            <motion.div
+              initial={{ opacity: 0, x: 30 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true }}
+              className="glass-card rounded-3xl p-8"
+            >
+              <h3 className="text-xl font-serif font-semibold text-foreground mb-6">
+                Pourquoi cuber chez WeiD ?
+              </h3>
+              <div className="space-y-4">
+                {[
+                  { icon: Target, text: "Diagnostic approfondi de vos copies de concours" },
+                  { icon: BookOpen, text: "Programme 100% personnalisé selon vos lacunes" },
+                  { icon: Users, text: "Effectif ultra-réduit pour un suivi optimal" },
+                  { icon: TrendingUp, text: "Méthodes éprouvées avec résultats prouvés" },
+                ].map((item, index) => (
+                  <div key={index} className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center flex-shrink-0">
+                      <item.icon className="w-5 h-5 text-primary" />
+                    </div>
+                    <span className="text-foreground/70">{item.text}</span>
+                  </div>
+                ))}
+              </div>
+              <div className="mt-8 pt-6 border-t border-border">
+                <p className="text-sm text-foreground/60 mb-4">
+                  Résultats 2024 : nos cubes ont intégré HEC, ESSEC, ESCP, EM Lyon...
+                </p>
+                <Button variant="outline" className="rounded-full w-full" asChild>
+                  <Link to="/formations/prepa-ecg/cube">
+                    Voir les témoignages
+                  </Link>
+                </Button>
+              </div>
+            </motion.div>
+          </div>
+        </div>
+      </section>
+
+      {/* Stages Section */}
+      <section className="py-20 md:py-28 bg-secondary/30">
         <div className="container mx-auto px-6">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
