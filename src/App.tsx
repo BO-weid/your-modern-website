@@ -22,6 +22,7 @@ import NotreHistoire from "./pages/NotreHistoire";
 import Temoignages from "./pages/Temoignages";
 import StagesIndex from "./pages/stages/StagesIndex";
 import StagePage from "./pages/stages/StagePage";
+import StageConfirmation from "./pages/stages/StageConfirmation";
 import AdminLogin from "./pages/admin/AdminLogin";
 import AdminDashboard from "./pages/admin/AdminDashboard";
 import AdminBlog from "./pages/admin/AdminBlog";
@@ -59,6 +60,7 @@ const App = () => (
             <Route path="/formations/prepa-ecg/cube" element={<PrepaECGCube />} />
             <Route path="/formations/prepa-ecg/majeures" element={<PrepaECGMajeures />} />
             <Route path="/formations/prepa-ecg/stages" element={<StagesIndex />} />
+            <Route path="/formations/prepa-ecg/stages/confirmation" element={<StageConfirmation />} />
             <Route path="/formations/prepa-ecg/stages/:slug" element={<StagePage />} />
             <Route path="/formations/prepa-mpsi" element={<PrepaMPSI />} />
             <Route path="/formations/prepa-mpsi/equipe" element={<PrepaMPSIProfesseurs />} />

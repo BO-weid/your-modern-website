@@ -43,7 +43,7 @@ export const StageCheckoutButton = ({ stage, variant = 'default' }: StageCheckou
             email: formData.email,
             phone: formData.phone,
           },
-          successUrl: `${window.location.origin}/formations/prepa-ecg/stages/${stage.slug}?payment=success`,
+          successUrl: `${window.location.origin}/formations/prepa-ecg/stages/confirmation`,
           cancelUrl: `${window.location.origin}/formations/prepa-ecg/stages/${stage.slug}?payment=cancelled`,
         },
       });

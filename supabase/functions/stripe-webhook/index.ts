@@ -7,6 +7,29 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, stripe-signature",
 };
 
+// Function to send confirmation email
+async function sendConfirmationEmail(supabaseUrl: string, enrollmentId: string) {
+  try {
+    const response = await fetch(`${supabaseUrl}/functions/v1/send-stage-confirmation`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")}`,
+      },
+      body: JSON.stringify({ enrollmentId }),
+    });
+
+    if (!response.ok) {
+      const errorText = await response.text();
+      console.error("Failed to send confirmation email:", errorText);
+    } else {
+      console.log("Confirmation email sent successfully for enrollment:", enrollmentId);
+    }
+  } catch (error) {
+    console.error("Error calling send-stage-confirmation:", error);
+  }
+}
+
 serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
@@ -90,6 +113,9 @@ serve(async (req) => {
             console.error("Error updating enrollment:", error);
           } else {
             console.log("Enrollment updated successfully:", enrollmentId);
+            
+            // Send confirmation email
+            await sendConfirmationEmail(supabaseUrl, enrollmentId);
           }
         }
         break;
