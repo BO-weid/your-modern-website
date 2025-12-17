@@ -34,7 +34,10 @@ import AdminFormations from "./pages/admin/AdminFormations";
 import AdminAnalytics from "./pages/admin/AdminAnalytics";
 import AdminSettings from "./pages/admin/AdminSettings";
 import AdminBrochures from "./pages/admin/AdminBrochures";
+import AdminPortesOuvertes from "./pages/admin/AdminPortesOuvertes";
+import AdminImport from "./pages/admin/AdminImport";
 import Brochure from "./pages/Brochure";
+import PortesOuvertes from "./pages/PortesOuvertes";
 
 const queryClient = new QueryClient();
 
@@ -71,6 +74,7 @@ const App = () => (
             <Route path="/notre-histoire" element={<NotreHistoire />} />
             <Route path="/temoignages" element={<Temoignages />} />
             <Route path="/brochure" element={<Brochure />} />
+            <Route path="/portes-ouvertes" element={<PortesOuvertes />} />
             {/* Admin routes */}
             <Route path="/admin/login" element={<AdminLogin />} />
             <Route path="/admin" element={<AdminDashboard />} />
@@ -80,6 +84,8 @@ const App = () => (
             <Route path="/admin/analytics" element={<AdminAnalytics />} />
             <Route path="/admin/settings" element={<AdminSettings />} />
             <Route path="/admin/brochures" element={<AdminBrochures />} />
+            <Route path="/admin/portes-ouvertes" element={<AdminPortesOuvertes />} />
+            <Route path="/admin/import" element={<AdminImport />} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>
