@@ -12,7 +12,9 @@ import {
   Menu,
   X,
   ChevronRight,
-  BookOpen
+  BookOpen,
+  CalendarDays,
+  Upload
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useState } from 'react';
@@ -29,6 +31,8 @@ const navigation = [
   { name: 'Blog', href: '/admin/blog', icon: FileText },
   { name: 'Contacts', href: '/admin/contacts', icon: Users },
   { name: 'Brochures', href: '/admin/brochures', icon: BookOpen },
+  { name: 'Portes Ouvertes', href: '/admin/portes-ouvertes', icon: CalendarDays },
+  { name: 'Import CSV', href: '/admin/import', icon: Upload },
   { name: 'Formations', href: '/admin/formations', icon: GraduationCap },
   { name: 'Analytics', href: '/admin/analytics', icon: BarChart3 },
   { name: 'Paramètres', href: '/admin/settings', icon: Settings },
