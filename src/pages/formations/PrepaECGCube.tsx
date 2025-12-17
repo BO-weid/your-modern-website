@@ -2,6 +2,7 @@ import { motion } from 'framer-motion';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { CTASection } from '@/components/CTASection';
+import { PrepaECGSubNav } from '@/components/FormationSubNav';
 import { Button } from '@/components/ui/button';
 import { 
   GraduationCap, Users, Trophy, Target, CheckCircle, ArrowRight, 
@@ -90,9 +91,10 @@ const PrepaECGCube = () => {
   return (
     <main className="min-h-screen bg-background">
       <Navbar />
+      <PrepaECGSubNav />
       
       {/* Hero Section */}
-      <section className="relative pt-32 pb-20 md:pt-40 md:pb-28 overflow-hidden">
+      <section className="relative pt-12 pb-20 md:pt-16 md:pb-28 overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-br from-primary/10 via-background to-gold/5" />
         <div className="absolute top-20 right-0 w-96 h-96 bg-primary/20 rounded-full blur-3xl" />
         <div className="absolute bottom-0 left-0 w-72 h-72 bg-gold/20 rounded-full blur-3xl" />
