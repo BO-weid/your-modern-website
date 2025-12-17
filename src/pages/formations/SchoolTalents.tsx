@@ -191,12 +191,14 @@ const SchoolTalents = () => {
             
             <div className="flex flex-wrap gap-4">
               <Button size="lg" className="rounded-full" asChild>
-                <a href="https://tally.so/r/wMXOW8" target="_blank" rel="noopener noreferrer">
+                <Link to="/candidature?program=school-talents">
                   Candidater
-                </a>
+                </Link>
               </Button>
-              <Button size="lg" variant="outline" className="rounded-full">
-                Télécharger la brochure
+              <Button size="lg" variant="outline" className="rounded-full" asChild>
+                <Link to="/brochure?program=school-talents">
+                  Télécharger la brochure
+                </Link>
               </Button>
             </div>
           </motion.div>
@@ -703,9 +705,9 @@ const SchoolTalents = () => {
             className="text-center"
           >
             <Button size="lg" className="rounded-full" asChild>
-              <a href="https://tally.so/r/wMXOW8" target="_blank" rel="noopener noreferrer">
+              <Link to="/candidature?program=school-talents">
                 Je candidate maintenant
-              </a>
+              </Link>
             </Button>
           </motion.div>
         </div>

@@ -171,14 +171,14 @@ export const Navbar = () => {
           {/* CTA Buttons */}
           <div className="hidden lg:flex items-center gap-4">
             <Button variant="outline" size="lg" asChild>
-              <a href="https://tally.so/r/nW2oye" target="_blank" rel="noopener noreferrer">
+              <Link to="/contact">
                 Nous contacter
-              </a>
+              </Link>
             </Button>
             <Button variant="nav" size="lg" asChild>
-              <a href="https://tally.so/r/mZ8xvv" target="_blank" rel="noopener noreferrer">
+              <Link to="/candidature">
                 Candidater
-              </a>
+              </Link>
             </Button>
           </div>
 
@@ -267,14 +267,14 @@ export const Navbar = () => {
               
               <div className="flex flex-col gap-3 pt-4">
                 <Button variant="outline" size="lg" className="w-full" asChild>
-                  <a href="https://tally.so/r/nW2oye" target="_blank" rel="noopener noreferrer">
+                  <Link to="/contact" onClick={() => setIsMobileMenuOpen(false)}>
                     Nous contacter
-                  </a>
+                  </Link>
                 </Button>
                 <Button variant="nav" size="lg" className="w-full" asChild>
-                  <a href="https://tally.so/r/mZ8xvv" target="_blank" rel="noopener noreferrer">
+                  <Link to="/candidature" onClick={() => setIsMobileMenuOpen(false)}>
                     Candidater
-                  </a>
+                  </Link>
                 </Button>
               </div>
             </div>

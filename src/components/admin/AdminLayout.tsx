@@ -14,7 +14,9 @@ import {
   ChevronRight,
   BookOpen,
   CalendarDays,
-  Upload
+  Upload,
+  Briefcase,
+  UserCheck
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useState } from 'react';
@@ -28,11 +30,13 @@ interface AdminLayoutProps {
 
 const navigation = [
   { name: 'Dashboard', href: '/admin', icon: LayoutDashboard },
-  { name: 'Blog', href: '/admin/blog', icon: FileText },
+  { name: 'Candidatures', href: '/admin/candidatures', icon: UserCheck },
   { name: 'Contacts', href: '/admin/contacts', icon: Users },
-  { name: 'Brochures', href: '/admin/brochures', icon: BookOpen },
   { name: 'Portes Ouvertes', href: '/admin/portes-ouvertes', icon: CalendarDays },
+  { name: 'Recrutement', href: '/admin/recrutement', icon: Briefcase },
+  { name: 'Brochures', href: '/admin/brochures', icon: BookOpen },
   { name: 'Import CSV', href: '/admin/import', icon: Upload },
+  { name: 'Blog', href: '/admin/blog', icon: FileText },
   { name: 'Formations', href: '/admin/formations', icon: GraduationCap },
   { name: 'Analytics', href: '/admin/analytics', icon: BarChart3 },
   { name: 'Paramètres', href: '/admin/settings', icon: Settings },
