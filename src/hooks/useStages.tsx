@@ -172,3 +172,50 @@ export const useDeleteStageProfessor = () => {
     },
   });
 };
+
+// Stage Enrollments
+export type StageEnrollment = Tables<'stage_enrollments'>;
+export type StageEnrollmentWithContact = StageEnrollment & {
+  contact: Tables<'contacts'>;
+  stage: Tables<'stages'>;
+};
+
+export const useStageEnrollments = (stageId: string) => {
+  return useQuery({
+    queryKey: ['stage-enrollments', stageId],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('stage_enrollments')
+        .select(`
+          *,
+          contact:contacts(*),
+          stage:stages(*)
+        `)
+        .eq('stage_id', stageId)
+        .order('created_at', { ascending: false });
+      
+      if (error) throw error;
+      return data as StageEnrollmentWithContact[];
+    },
+    enabled: !!stageId,
+  });
+};
+
+export const useAllStageEnrollments = () => {
+  return useQuery({
+    queryKey: ['all-stage-enrollments'],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('stage_enrollments')
+        .select(`
+          *,
+          contact:contacts(*),
+          stage:stages(*)
+        `)
+        .order('created_at', { ascending: false });
+      
+      if (error) throw error;
+      return data as StageEnrollmentWithContact[];
+    },
+  });
+};

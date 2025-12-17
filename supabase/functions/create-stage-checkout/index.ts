@@ -169,7 +169,7 @@ serve(async (req) => {
       throw new Error("Failed to create enrollment");
     }
 
-    // Create Stripe checkout session
+    // Create Stripe checkout session with automatic invoice
     const session = await stripe.checkout.sessions.create({
       customer: customerId,
       line_items: [
@@ -191,6 +191,17 @@ serve(async (req) => {
           stage_id: stageId,
           contact_id: contact.id,
           enrollment_id: enrollment.id,
+        },
+      },
+      invoice_creation: {
+        enabled: true,
+        invoice_data: {
+          description: `Inscription - ${stage.title}`,
+          metadata: {
+            stage_id: stageId,
+            contact_id: contact.id,
+            enrollment_id: enrollment.id,
+          },
         },
       },
       locale: "fr",

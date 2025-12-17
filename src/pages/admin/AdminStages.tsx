@@ -9,13 +9,15 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
 import { Badge } from '@/components/ui/badge';
-import { Plus, Search, Edit, Trash2, Users, Euro, Calendar, MapPin, CreditCard } from 'lucide-react';
+import { Plus, Search, Edit, Trash2, Users, Euro, Calendar, MapPin, CreditCard, ClipboardList } from 'lucide-react';
 import { toast } from 'sonner';
 import { 
   useStages, useCreateStage, useUpdateStage, useDeleteStage,
   useStageProfessors, useCreateStageProfessor, useUpdateStageProfessor, useDeleteStageProfessor,
+  useStageEnrollments,
   Stage, StageProfessor 
 } from '@/hooks/useStages';
+import StageEnrollmentsCRM from '@/components/admin/StageEnrollmentsCRM';
 
 const statusOptions = {
   active: { label: 'Actif', color: 'bg-green-500/10 text-green-600' },
@@ -30,6 +32,7 @@ const AdminStages = () => {
   const [selectedStageForProfs, setSelectedStageForProfs] = useState<Stage | null>(null);
   const [isProfDialogOpen, setIsProfDialogOpen] = useState(false);
   const [editingProfessor, setEditingProfessor] = useState<StageProfessor | null>(null);
+  const [selectedStageForCRM, setSelectedStageForCRM] = useState<Stage | null>(null);
 
   const { data: stages, isLoading } = useStages();
   const createStage = useCreateStage();
@@ -390,6 +393,13 @@ const AdminStages = () => {
                     <Button
                       variant="outline"
                       size="sm"
+                      onClick={() => setSelectedStageForCRM(stage)}
+                    >
+                      <ClipboardList className="w-4 h-4 mr-1" /> Inscriptions
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="sm"
                       className="text-destructive hover:text-destructive"
                       onClick={() => handleDelete(stage.id)}
                     >
@@ -468,6 +478,16 @@ const AdminStages = () => {
                 {editingProfessor ? 'Mettre à jour' : 'Ajouter'}
               </Button>
             </form>
+          </DialogContent>
+        </Dialog>
+
+        {/* CRM Inscriptions Dialog */}
+        <Dialog open={!!selectedStageForCRM} onOpenChange={() => setSelectedStageForCRM(null)}>
+          <DialogContent className="max-w-5xl max-h-[90vh] overflow-y-auto">
+            <DialogHeader>
+              <DialogTitle>Inscriptions - {selectedStageForCRM?.title}</DialogTitle>
+            </DialogHeader>
+            {selectedStageForCRM && <StageEnrollmentsCRM stage={selectedStageForCRM} />}
           </DialogContent>
         </Dialog>
       </div>
