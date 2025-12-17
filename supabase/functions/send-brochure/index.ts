@@ -188,9 +188,16 @@ const handler = async (req: Request): Promise<Response> => {
       );
     }
 
-    // Convert blob to base64
+    // Convert blob to base64 (chunked to avoid call stack overflow on large files)
     const arrayBuffer = await fileData.arrayBuffer();
-    const base64Content = btoa(String.fromCharCode(...new Uint8Array(arrayBuffer)));
+    const bytes = new Uint8Array(arrayBuffer);
+    let binary = "";
+    const chunkSize = 0x8000; // 32KB
+    for (let i = 0; i < bytes.length; i += chunkSize) {
+      const chunk = bytes.subarray(i, i + chunkSize);
+      binary += String.fromCharCode(...chunk);
+    }
+    const base64Content = btoa(binary);
 
     // Send email with brochure
     console.log("Sending email to:", data.email);
