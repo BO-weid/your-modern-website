@@ -11,7 +11,8 @@ import {
   LogOut,
   Menu,
   X,
-  ChevronRight
+  ChevronRight,
+  BookOpen
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useState } from 'react';
@@ -27,6 +28,7 @@ const navigation = [
   { name: 'Dashboard', href: '/admin', icon: LayoutDashboard },
   { name: 'Blog', href: '/admin/blog', icon: FileText },
   { name: 'Contacts', href: '/admin/contacts', icon: Users },
+  { name: 'Brochures', href: '/admin/brochures', icon: BookOpen },
   { name: 'Formations', href: '/admin/formations', icon: GraduationCap },
   { name: 'Analytics', href: '/admin/analytics', icon: BarChart3 },
   { name: 'Paramètres', href: '/admin/settings', icon: Settings },
