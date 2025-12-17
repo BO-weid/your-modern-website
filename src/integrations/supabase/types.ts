@@ -106,50 +106,234 @@ export type Database = {
           },
         ]
       }
+      candidatures: {
+        Row: {
+          bulletins_urls: string[] | null
+          contact_id: string
+          copies_bac_urls: string[] | null
+          created_at: string | null
+          cv_url: string | null
+          id: string
+          lettre_motivation_url: string | null
+          majeures: string[] | null
+          motivation: string | null
+          niveau: string | null
+          notes_admin: string | null
+          program: string
+          specialites: string[] | null
+          status: Database["public"]["Enums"]["candidature_status"] | null
+          submitted_at: string | null
+          tally_submission_id: string | null
+          updated_at: string | null
+        }
+        Insert: {
+          bulletins_urls?: string[] | null
+          contact_id: string
+          copies_bac_urls?: string[] | null
+          created_at?: string | null
+          cv_url?: string | null
+          id?: string
+          lettre_motivation_url?: string | null
+          majeures?: string[] | null
+          motivation?: string | null
+          niveau?: string | null
+          notes_admin?: string | null
+          program: string
+          specialites?: string[] | null
+          status?: Database["public"]["Enums"]["candidature_status"] | null
+          submitted_at?: string | null
+          tally_submission_id?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          bulletins_urls?: string[] | null
+          contact_id?: string
+          copies_bac_urls?: string[] | null
+          created_at?: string | null
+          cv_url?: string | null
+          id?: string
+          lettre_motivation_url?: string | null
+          majeures?: string[] | null
+          motivation?: string | null
+          niveau?: string | null
+          notes_admin?: string | null
+          program?: string
+          specialites?: string[] | null
+          status?: Database["public"]["Enums"]["candidature_status"] | null
+          submitted_at?: string | null
+          tally_submission_id?: string | null
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "candidatures_contact_id_fkey"
+            columns: ["contact_id"]
+            isOneToOne: false
+            referencedRelation: "contacts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       contacts: {
         Row: {
+          civilite: string | null
+          classe: string | null
+          code_postal: string | null
           company: string | null
           created_at: string
+          date_naissance: string | null
+          discipline_artistique: string | null
           email: string
+          fbclid: string | null
+          first_interaction_at: string | null
           first_name: string
           id: string
           last_name: string
+          lv1: string | null
+          lv2: string | null
+          lycee_origine: string | null
+          meta_campaign_id: string | null
           notes: string | null
           phone: string | null
+          profil: string | null
+          programs_interested: string[] | null
           source: string | null
+          specialites: string[] | null
           status: string
           tags: string[] | null
           updated_at: string
+          utm_campaign: string | null
+          utm_content: string | null
+          utm_medium: string | null
+          utm_source: string | null
+          ville: string | null
         }
         Insert: {
+          civilite?: string | null
+          classe?: string | null
+          code_postal?: string | null
           company?: string | null
           created_at?: string
+          date_naissance?: string | null
+          discipline_artistique?: string | null
           email: string
+          fbclid?: string | null
+          first_interaction_at?: string | null
           first_name: string
           id?: string
           last_name: string
+          lv1?: string | null
+          lv2?: string | null
+          lycee_origine?: string | null
+          meta_campaign_id?: string | null
           notes?: string | null
           phone?: string | null
+          profil?: string | null
+          programs_interested?: string[] | null
           source?: string | null
+          specialites?: string[] | null
           status?: string
           tags?: string[] | null
           updated_at?: string
+          utm_campaign?: string | null
+          utm_content?: string | null
+          utm_medium?: string | null
+          utm_source?: string | null
+          ville?: string | null
         }
         Update: {
+          civilite?: string | null
+          classe?: string | null
+          code_postal?: string | null
           company?: string | null
           created_at?: string
+          date_naissance?: string | null
+          discipline_artistique?: string | null
           email?: string
+          fbclid?: string | null
+          first_interaction_at?: string | null
           first_name?: string
           id?: string
           last_name?: string
+          lv1?: string | null
+          lv2?: string | null
+          lycee_origine?: string | null
+          meta_campaign_id?: string | null
           notes?: string | null
           phone?: string | null
+          profil?: string | null
+          programs_interested?: string[] | null
           source?: string | null
+          specialites?: string[] | null
           status?: string
           tags?: string[] | null
           updated_at?: string
+          utm_campaign?: string | null
+          utm_content?: string | null
+          utm_medium?: string | null
+          utm_source?: string | null
+          ville?: string | null
         }
         Relationships: []
+      }
+      email_events: {
+        Row: {
+          bounced_at: string | null
+          clicked_at: string | null
+          contact_id: string
+          created_at: string | null
+          email_type: string
+          error_message: string | null
+          id: string
+          opened_at: string | null
+          program: string | null
+          recipient_email: string | null
+          resend_email_id: string | null
+          sent_at: string | null
+          status: string | null
+          subject: string | null
+        }
+        Insert: {
+          bounced_at?: string | null
+          clicked_at?: string | null
+          contact_id: string
+          created_at?: string | null
+          email_type: string
+          error_message?: string | null
+          id?: string
+          opened_at?: string | null
+          program?: string | null
+          recipient_email?: string | null
+          resend_email_id?: string | null
+          sent_at?: string | null
+          status?: string | null
+          subject?: string | null
+        }
+        Update: {
+          bounced_at?: string | null
+          clicked_at?: string | null
+          contact_id?: string
+          created_at?: string | null
+          email_type?: string
+          error_message?: string | null
+          id?: string
+          opened_at?: string | null
+          program?: string | null
+          recipient_email?: string | null
+          resend_email_id?: string | null
+          sent_at?: string | null
+          status?: string | null
+          subject?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "email_events_contact_id_fkey"
+            columns: ["contact_id"]
+            isOneToOne: false
+            referencedRelation: "contacts"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       enrollments: {
         Row: {
@@ -250,6 +434,130 @@ export type Database = {
         }
         Relationships: []
       }
+      hr_applications: {
+        Row: {
+          comments: string | null
+          contact_id: string
+          created_at: string | null
+          cv_url: string
+          id: string
+          motivation: string | null
+          notes_admin: string | null
+          position_type: string | null
+          qualifications: string | null
+          status: Database["public"]["Enums"]["hr_status"] | null
+          tally_submission_id: string | null
+          updated_at: string | null
+        }
+        Insert: {
+          comments?: string | null
+          contact_id: string
+          created_at?: string | null
+          cv_url: string
+          id?: string
+          motivation?: string | null
+          notes_admin?: string | null
+          position_type?: string | null
+          qualifications?: string | null
+          status?: Database["public"]["Enums"]["hr_status"] | null
+          tally_submission_id?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          comments?: string | null
+          contact_id?: string
+          created_at?: string | null
+          cv_url?: string
+          id?: string
+          motivation?: string | null
+          notes_admin?: string | null
+          position_type?: string | null
+          qualifications?: string | null
+          status?: Database["public"]["Enums"]["hr_status"] | null
+          tally_submission_id?: string | null
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hr_applications_contact_id_fkey"
+            columns: ["contact_id"]
+            isOneToOne: false
+            referencedRelation: "contacts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      interactions: {
+        Row: {
+          comments: string | null
+          contact_id: string
+          created_at: string | null
+          event_date: string | null
+          event_type: string | null
+          fbclid: string | null
+          form_source: string | null
+          id: string
+          interaction_type: string
+          majeures_choisies: string[] | null
+          needs_expressed: string | null
+          program: string | null
+          raw_data: Json | null
+          submitted_at: string | null
+          utm_campaign: string | null
+          utm_content: string | null
+          utm_medium: string | null
+          utm_source: string | null
+        }
+        Insert: {
+          comments?: string | null
+          contact_id: string
+          created_at?: string | null
+          event_date?: string | null
+          event_type?: string | null
+          fbclid?: string | null
+          form_source?: string | null
+          id?: string
+          interaction_type: string
+          majeures_choisies?: string[] | null
+          needs_expressed?: string | null
+          program?: string | null
+          raw_data?: Json | null
+          submitted_at?: string | null
+          utm_campaign?: string | null
+          utm_content?: string | null
+          utm_medium?: string | null
+          utm_source?: string | null
+        }
+        Update: {
+          comments?: string | null
+          contact_id?: string
+          created_at?: string | null
+          event_date?: string | null
+          event_type?: string | null
+          fbclid?: string | null
+          form_source?: string | null
+          id?: string
+          interaction_type?: string
+          majeures_choisies?: string[] | null
+          needs_expressed?: string | null
+          program?: string | null
+          raw_data?: Json | null
+          submitted_at?: string | null
+          utm_campaign?: string | null
+          utm_content?: string | null
+          utm_medium?: string | null
+          utm_source?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "interactions_contact_id_fkey"
+            columns: ["contact_id"]
+            isOneToOne: false
+            referencedRelation: "contacts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       pages: {
         Row: {
           content: string | null
@@ -286,6 +594,62 @@ export type Database = {
         }
         Relationships: []
       }
+      parents: {
+        Row: {
+          civilite: string | null
+          code_postal: string | null
+          contact_id: string
+          created_at: string | null
+          email: string | null
+          id: string
+          nom: string | null
+          photo_url: string | null
+          prenom: string | null
+          relation: string | null
+          telephone: string | null
+          updated_at: string | null
+          ville: string | null
+        }
+        Insert: {
+          civilite?: string | null
+          code_postal?: string | null
+          contact_id: string
+          created_at?: string | null
+          email?: string | null
+          id?: string
+          nom?: string | null
+          photo_url?: string | null
+          prenom?: string | null
+          relation?: string | null
+          telephone?: string | null
+          updated_at?: string | null
+          ville?: string | null
+        }
+        Update: {
+          civilite?: string | null
+          code_postal?: string | null
+          contact_id?: string
+          created_at?: string | null
+          email?: string | null
+          id?: string
+          nom?: string | null
+          photo_url?: string | null
+          prenom?: string | null
+          relation?: string | null
+          telephone?: string | null
+          updated_at?: string | null
+          ville?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "parents_contact_id_fkey"
+            columns: ["contact_id"]
+            isOneToOne: false
+            referencedRelation: "contacts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           avatar_url: string | null
@@ -319,15 +683,78 @@ export type Database = {
         }
         Relationships: []
       }
+      user_roles: {
+        Row: {
+          created_at: string | null
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
+      is_admin: { Args: never; Returns: boolean }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin" | "moderator" | "user"
+      candidature_status:
+        | "en_cours"
+        | "complete"
+        | "en_review"
+        | "entretien_planifie"
+        | "entretien_passe"
+        | "accepte"
+        | "refuse"
+        | "liste_attente"
+        | "inscrit"
+        | "abandonne"
+      contact_status:
+        | "nouveau"
+        | "a_contacter"
+        | "contacte"
+        | "froid"
+        | "tiede"
+        | "a_relancer"
+        | "prevoir_cours"
+        | "assister_cours"
+        | "reunion_info"
+        | "candidature"
+        | "candidature_partielle"
+        | "inscription"
+        | "liste_attente"
+        | "refus"
+        | "poubelle"
+      hr_status:
+        | "nouveau"
+        | "en_review"
+        | "entretien_planifie"
+        | "entretien_passe"
+        | "accepte"
+        | "refuse"
+        | "archive"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -454,6 +881,46 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin", "moderator", "user"],
+      candidature_status: [
+        "en_cours",
+        "complete",
+        "en_review",
+        "entretien_planifie",
+        "entretien_passe",
+        "accepte",
+        "refuse",
+        "liste_attente",
+        "inscrit",
+        "abandonne",
+      ],
+      contact_status: [
+        "nouveau",
+        "a_contacter",
+        "contacte",
+        "froid",
+        "tiede",
+        "a_relancer",
+        "prevoir_cours",
+        "assister_cours",
+        "reunion_info",
+        "candidature",
+        "candidature_partielle",
+        "inscription",
+        "liste_attente",
+        "refus",
+        "poubelle",
+      ],
+      hr_status: [
+        "nouveau",
+        "en_review",
+        "entretien_planifie",
+        "entretien_passe",
+        "accepte",
+        "refuse",
+        "archive",
+      ],
+    },
   },
 } as const
