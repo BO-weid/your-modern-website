@@ -3,6 +3,8 @@ import { Footer } from '@/components/Footer';
 import { motion } from 'framer-motion';
 import { MapPin, Phone, Mail, Clock } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import campusStudents2 from '@/assets/campus-students-2.jpg';
+import campusClassroom from '@/assets/campus-classroom.jpg';
 
 const Contact = () => {
   return (
@@ -10,8 +12,16 @@ const Contact = () => {
       <Navbar />
       
       {/* Hero Section */}
-      <section className="pt-32 pb-16 bg-gradient-to-b from-primary/5 to-background">
-        <div className="container mx-auto px-6">
+      <section className="pt-32 pb-16 relative overflow-hidden">
+        <div className="absolute inset-0">
+          <img 
+            src={campusStudents2} 
+            alt="Étudiants WeiD" 
+            className="w-full h-full object-cover opacity-20"
+          />
+          <div className="absolute inset-0 bg-gradient-to-b from-background/80 via-background/90 to-background" />
+        </div>
+        <div className="container mx-auto px-6 relative z-10">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}

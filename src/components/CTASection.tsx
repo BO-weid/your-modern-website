@@ -2,6 +2,7 @@ import { motion, useInView } from 'framer-motion';
 import { useRef } from 'react';
 import { Calendar, Mail, Phone } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import campusStudents1 from '@/assets/campus-students-1.jpg';
 
 export const CTASection = () => {
   const ref = useRef(null);
@@ -9,6 +10,15 @@ export const CTASection = () => {
 
   return (
     <section className="py-24 md:py-32 relative overflow-hidden" ref={ref}>
+      {/* Background Image */}
+      <div className="absolute inset-0">
+        <img 
+          src={campusStudents1} 
+          alt="Étudiants WeiD" 
+          className="w-full h-full object-cover opacity-15"
+        />
+        <div className="absolute inset-0 bg-gradient-to-b from-background via-background/90 to-background" />
+      </div>
       {/* Background Effects */}
       <div className="absolute inset-0 pointer-events-none">
         <div className="absolute top-0 left-1/4 w-96 h-96 bg-primary/10 rounded-full blur-3xl" />

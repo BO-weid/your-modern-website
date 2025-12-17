@@ -1,6 +1,8 @@
 import { motion, useInView } from 'framer-motion';
 import { useRef } from 'react';
 import { Award, Users, BookOpen, Target } from 'lucide-react';
+import campusWorking1 from '@/assets/campus-working-1.jpg';
+import campusBlackboard1 from '@/assets/campus-blackboard-1.jpg';
 
 const values = [
   {
@@ -35,6 +37,31 @@ export const AboutSection = () => {
       <div className="absolute top-0 right-0 w-1/2 h-full bg-gradient-to-l from-primary/5 to-transparent pointer-events-none" />
       
       <div className="container mx-auto px-6">
+        {/* Photos row */}
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          animate={isInView ? { opacity: 1, y: 0 } : {}}
+          transition={{ duration: 0.8 }}
+          className="grid md:grid-cols-2 gap-6 mb-16"
+        >
+          <div className="relative h-64 md:h-80 rounded-3xl overflow-hidden group">
+            <img 
+              src={campusWorking1} 
+              alt="Étudiants en travail collectif" 
+              className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-background/60 to-transparent" />
+          </div>
+          <div className="relative h-64 md:h-80 rounded-3xl overflow-hidden group">
+            <img 
+              src={campusBlackboard1} 
+              alt="Étudiant au tableau" 
+              className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-background/60 to-transparent" />
+          </div>
+        </motion.div>
+
         <div className="grid lg:grid-cols-2 gap-16 items-center">
           {/* Left Content */}
           <motion.div
