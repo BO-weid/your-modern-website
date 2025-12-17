@@ -375,8 +375,11 @@ const PrepaECG = () => {
               pour accompagner durant toute la préparation, partager leur expérience et aider à progresser dans les matières faibles.
             </p>
             <div className="flex flex-wrap gap-4 mt-8">
-              <Button variant="outline" className="rounded-full">
-                Découvrir les majeures
+              <Button variant="outline" className="rounded-full" asChild>
+                <Link to="/formations/prepa-ecg/majeures">
+                  Découvrir les majeures
+                  <ArrowRight className="w-4 h-4 ml-2" />
+                </Link>
               </Button>
               <Button variant="outline" className="rounded-full">
                 Rencontrer les mentors

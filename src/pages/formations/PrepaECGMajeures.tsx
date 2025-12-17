@@ -1,0 +1,342 @@
+import { motion } from 'framer-motion';
+import { Navbar } from '@/components/Navbar';
+import { Footer } from '@/components/Footer';
+import { CTASection } from '@/components/CTASection';
+import { Button } from '@/components/ui/button';
+import { ArrowRight, Cpu, TrendingUp, Leaf, Scale, Diamond, BookOpen, Users, Target, MessageCircle, Lightbulb, Calendar, Clock } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
+
+const majeures = [
+  { 
+    icon: Cpu, 
+    title: 'Tech', 
+    description: 'Startups, innovation, transformation digitale, IA et nouvelles technologies.',
+    color: 'from-blue-500 to-cyan-500'
+  },
+  { 
+    icon: TrendingUp, 
+    title: 'Finance', 
+    description: 'Banque, marchés financiers, M&A, Private Equity, asset management.',
+    color: 'from-emerald-500 to-green-500'
+  },
+  { 
+    icon: Leaf, 
+    title: 'Environnement', 
+    description: 'RSE, développement durable, transition écologique, énergie.',
+    color: 'from-green-500 to-lime-500'
+  },
+  { 
+    icon: Scale, 
+    title: 'Droit', 
+    description: 'Droit des affaires, fiscalité, compliance, M&A juridique.',
+    color: 'from-amber-500 to-yellow-500'
+  },
+  { 
+    icon: Diamond, 
+    title: 'Luxe', 
+    description: 'Mode, cosmétiques, horlogerie, joaillerie, hospitality.',
+    color: 'from-pink-500 to-rose-500'
+  },
+  { 
+    icon: BookOpen, 
+    title: 'Culture', 
+    description: 'Médias, édition, arts, entertainment, industries créatives.',
+    color: 'from-purple-500 to-violet-500'
+  },
+];
+
+const avantages = [
+  {
+    icon: Target,
+    title: 'Préparer les entretiens',
+    description: "Étoffer votre discours pour les oraux de personnalité, dont les coefficients sont très élevés aux concours."
+  },
+  {
+    icon: Lightbulb,
+    title: 'Découvrir des métiers',
+    description: "Comprendre le quotidien et les fonctions concrètes de diverses professions grâce aux témoignages de professionnels."
+  },
+  {
+    icon: Users,
+    title: 'Rencontrer des professionnels',
+    description: "Échanger avec d'anciens préparationnaires devenus experts dans leur domaine et créer votre réseau."
+  },
+  {
+    icon: MessageCircle,
+    title: 'Préciser votre projet',
+    description: "Arriver en Grande École avec une idée plus précise de ce que vous pouvez envisager pour votre avenir."
+  },
+];
+
+const faqs = [
+  {
+    question: "Est-il possible de changer de majeure en cours d'année ?",
+    answer: "Le choix d'une majeure a pour but d'infirmer ou de confirmer des préférences que vous auriez déjà. Nos majeures sont là pour informer et éclairer des pistes d'orientation, non de les fermer ! Il est donc évidemment possible de changer de Majeure au fil des deux années chez WeiD, et c'est même encouragé. Les interventions sont ouvertes au public, vous pouvez donc assister à une présentation même si ce n'est pas votre majeure principale."
+  },
+  {
+    question: "Est-il possible d'en choisir plusieurs ?",
+    answer: "Oui, il est possible de choisir plusieurs majeures, en particulier en première année où il est bon de se nourrir un maximum de manière à pouvoir préciser son projet professionnel en deuxième année pour mieux préparer les entretiens de personnalité."
+  },
+  {
+    question: "Combien de temps cela me prend par semaine ?",
+    answer: "Les interventions ont lieu entre une fois par semaine et deux fois par mois au moment de la pause déjeuner et durent environ 45 minutes. Les intervenants ont en général dépassé ce timing au vu des nombreuses questions qui leur ont été posées. Rassurez-vous, à raison de deux fois par mois, il reste tout le temps nécessaire pour se consacrer à l'apprentissage des matières écrites."
+  },
+  {
+    question: "Est-ce que ce n'est pas justement le rôle de l'école de commerce ?",
+    answer: "Le but est justement d'anticiper l'arrivée en école de commerce. Trop nombreux sont les étudiants qui arrivent en école de commerce sans idée aucune de ce qu'ils veulent faire plus tard et ne mettent pas du tout à profit le temps libre qu'ils ont à disposition pour préparer leur avenir. Avec les majeures, vous prenez une longueur d'avance."
+  },
+];
+
+const PrepaECGMajeures = () => {
+  return (
+    <main className="min-h-screen bg-background">
+      <Navbar />
+      
+      {/* Hero Section */}
+      <section className="relative pt-32 pb-20 md:pt-40 md:pb-28 overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-br from-primary/10 via-background to-gold/5" />
+        <div className="absolute top-20 right-0 w-96 h-96 bg-primary/20 rounded-full blur-3xl" />
+        <div className="absolute bottom-0 left-0 w-72 h-72 bg-gold/20 rounded-full blur-3xl" />
+        
+        <div className="container mx-auto px-6 relative z-10">
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8 }}
+            className="max-w-4xl"
+          >
+            <Link to="/formations/prepa-ecg" className="inline-flex items-center gap-2 text-primary hover:text-primary/80 transition-colors mb-6">
+              <ArrowRight className="w-4 h-4 rotate-180" />
+              Retour à la Prépa ECG
+            </Link>
+            
+            <span className="section-subheading">Innovation pédagogique</span>
+            
+            <h1 className="text-4xl md:text-6xl font-serif font-bold text-foreground mb-6 mt-4">
+              Les Majeures <span className="text-gradient">WeiD</span>
+            </h1>
+            
+            <p className="text-xl md:text-2xl text-foreground/70 leading-relaxed mb-8">
+              Être les meilleurs pour le concours... <strong className="text-primary">mais également après le concours !</strong>
+            </p>
+            
+            <div className="flex flex-wrap gap-4">
+              <Button size="lg" className="rounded-full">
+                Candidater maintenant
+              </Button>
+              <Button size="lg" variant="outline" className="rounded-full">
+                Prendre rendez-vous
+              </Button>
+            </div>
+          </motion.div>
+        </div>
+      </section>
+
+      {/* Concept Section */}
+      <section className="py-20 md:py-28 bg-secondary/30">
+        <div className="container mx-auto px-6">
+          <div className="grid lg:grid-cols-2 gap-16 items-center">
+            <motion.div
+              initial={{ opacity: 0, x: -30 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true }}
+            >
+              <span className="section-subheading">Le concept</span>
+              <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-4 mb-6">
+                Une innovation <span className="text-gradient">pédagogique</span>
+              </h2>
+              <div className="space-y-4 text-foreground/70 leading-relaxed">
+                <p>
+                  Une des ambitions de WeiD est d'instaurer une <strong className="text-foreground">véritable continuité</strong> dans le parcours 
+                  des étudiants de classe préparatoire et qu'ils trouvent dans cette dernière un « sens » au-delà même de la réussite au concours.
+                </p>
+                <p>
+                  Au-delà de son système de mentorat spécifique, qui prolonge l'accompagnement de nos étudiants 
+                  une fois admis en école de commerce, WeiD a mis en place le <strong className="text-primary">système des Majeures</strong>.
+                </p>
+                <p>
+                  Le principe ? Tous les quinze jours, des <strong className="text-foreground">professionnels</strong>, anciens préparationnaires, 
+                  viennent présenter leur parcours, leur expérience professionnelle et décrire leur métier dans le cadre 
+                  de majeures Tech, Environnement, Finance, Droit, Luxe, Conseil...
+                </p>
+              </div>
+            </motion.div>
+
+            <motion.div
+              initial={{ opacity: 0, x: 30 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true }}
+              className="glass-card rounded-3xl p-8"
+            >
+              <div className="flex items-center gap-4 mb-6">
+                <div className="w-12 h-12 rounded-xl bg-primary flex items-center justify-center">
+                  <Calendar className="w-6 h-6 text-primary-foreground" />
+                </div>
+                <div>
+                  <h3 className="text-xl font-serif font-semibold text-foreground">Format des interventions</h3>
+                  <p className="text-foreground/60 text-sm">Pause déjeuner, ~45 minutes</p>
+                </div>
+              </div>
+              
+              <div className="space-y-4">
+                <div className="flex items-center gap-3 p-3 rounded-xl bg-secondary/50">
+                  <Clock className="w-5 h-5 text-primary" />
+                  <span className="text-foreground/70">1 à 2 interventions par mois</span>
+                </div>
+                <div className="flex items-center gap-3 p-3 rounded-xl bg-secondary/50">
+                  <Users className="w-5 h-5 text-primary" />
+                  <span className="text-foreground/70">Professionnels et anciens préparationnaires</span>
+                </div>
+                <div className="flex items-center gap-3 p-3 rounded-xl bg-secondary/50">
+                  <MessageCircle className="w-5 h-5 text-primary" />
+                  <span className="text-foreground/70">Temps d'échange et questions</span>
+                </div>
+              </div>
+            </motion.div>
+          </div>
+        </div>
+      </section>
+
+      {/* Les Majeures Grid */}
+      <section className="py-20 md:py-28">
+        <div className="container mx-auto px-6">
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="text-center max-w-3xl mx-auto mb-16"
+          >
+            <span className="section-subheading">Les différentes majeures</span>
+            <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-4 mb-6">
+              Explorez vos <span className="text-gradient">centres d'intérêt</span>
+            </h2>
+            <p className="text-foreground/70 leading-relaxed">
+              Six majeures pour découvrir la diversité des parcours qui s'offrent à vous après la prépa ECG.
+            </p>
+          </motion.div>
+
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {majeures.map((majeure, index) => (
+              <motion.div
+                key={majeure.title}
+                initial={{ opacity: 0, y: 30 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: index * 0.1 }}
+                className="glass-card rounded-3xl p-8 hover-lift group"
+              >
+                <div className={`w-16 h-16 rounded-2xl bg-gradient-to-br ${majeure.color} flex items-center justify-center mb-6 group-hover:scale-110 transition-transform`}>
+                  <majeure.icon className="w-8 h-8 text-white" />
+                </div>
+                <h3 className="text-2xl font-serif font-semibold text-foreground mb-3">
+                  {majeure.title}
+                </h3>
+                <p className="text-foreground/60 leading-relaxed">
+                  {majeure.description}
+                </p>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Avantages Section */}
+      <section className="py-20 md:py-28 bg-secondary/30">
+        <div className="container mx-auto px-6">
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="text-center max-w-3xl mx-auto mb-16"
+          >
+            <span className="section-subheading">Pourquoi les majeures ?</span>
+            <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-4 mb-6">
+              Se projeter dans <span className="text-gradient">l'avenir</span>
+            </h2>
+            <p className="text-foreground/70 leading-relaxed">
+              Dans la vie, nous savons vite ce que nous ne voulons pas faire, mais beaucoup moins ce que nous voudrions faire. 
+              <strong className="text-foreground"> Nous vous y aidons.</strong>
+            </p>
+          </motion.div>
+
+          <div className="grid md:grid-cols-2 gap-8">
+            {avantages.map((avantage, index) => (
+              <motion.div
+                key={avantage.title}
+                initial={{ opacity: 0, y: 30 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: index * 0.1 }}
+                className="flex gap-6"
+              >
+                <div className="w-14 h-14 rounded-2xl bg-primary flex items-center justify-center flex-shrink-0">
+                  <avantage.icon className="w-7 h-7 text-primary-foreground" />
+                </div>
+                <div>
+                  <h3 className="text-xl font-serif font-semibold text-foreground mb-2">
+                    {avantage.title}
+                  </h3>
+                  <p className="text-foreground/60 leading-relaxed">
+                    {avantage.description}
+                  </p>
+                </div>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* FAQ Section */}
+      <section className="py-20 md:py-28">
+        <div className="container mx-auto px-6">
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="text-center max-w-3xl mx-auto mb-16"
+          >
+            <span className="section-subheading">Questions fréquentes</span>
+            <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-4 mb-6">
+              F.A.Q.
+            </h2>
+          </motion.div>
+
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="max-w-3xl mx-auto"
+          >
+            <Accordion type="single" collapsible className="space-y-4">
+              {faqs.map((faq, index) => (
+                <AccordionItem 
+                  key={index} 
+                  value={`item-${index}`}
+                  className="glass-card rounded-2xl px-6 border-none"
+                >
+                  <AccordionTrigger className="text-left font-serif text-lg hover:no-underline py-6">
+                    {faq.question}
+                  </AccordionTrigger>
+                  <AccordionContent className="text-foreground/70 leading-relaxed pb-6">
+                    {faq.answer}
+                  </AccordionContent>
+                </AccordionItem>
+              ))}
+            </Accordion>
+          </motion.div>
+        </div>
+      </section>
+
+      <CTASection />
+      <Footer />
+    </main>
+  );
+};
+
+export default PrepaECGMajeures;
