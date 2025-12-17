@@ -16,7 +16,7 @@ export const HeroSection = () => {
         {/* Gradient Overlay */}
         <div 
           className="absolute inset-0"
-          style={{ background: 'linear-gradient(180deg, hsl(220 40% 8% / 0.2) 0%, hsl(220 40% 8% / 0.5) 60%, hsl(220 40% 8% / 0.85) 100%)' }}
+          style={{ background: 'linear-gradient(180deg, hsl(220 40% 8% / 0.1) 0%, hsl(220 40% 8% / 0.3) 60%, hsl(220 40% 8% / 0.7) 100%)' }}
         />
       </div>
 
