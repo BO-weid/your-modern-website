@@ -1,7 +1,11 @@
-import { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronDown, ChevronLeft } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 
 interface SubNavItem {
   label: string;
@@ -17,7 +21,6 @@ interface FormationSubNavProps {
 }
 
 export const FormationSubNav = ({ title, backLink, items }: FormationSubNavProps) => {
-  const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
   const location = useLocation();
 
   const isActive = (href: string) => location.pathname === href;
@@ -27,8 +30,8 @@ export const FormationSubNav = ({ title, backLink, items }: FormationSubNavProps
       <div className="container mx-auto px-6">
         {/* Title row */}
         <div className="flex items-center gap-4 py-3 border-b border-border/50">
-          <Link 
-            to={backLink} 
+          <Link
+            to={backLink}
             className="flex items-center gap-2 text-primary hover:text-primary/80 transition-colors"
           >
             <ChevronLeft className="w-5 h-5" />
@@ -37,73 +40,69 @@ export const FormationSubNav = ({ title, backLink, items }: FormationSubNavProps
             {title}
           </span>
         </div>
-        
+
         {/* Navigation row */}
-        <nav className="flex items-center gap-1 py-2 overflow-x-auto scrollbar-hide">
-          {items.map((item) => (
-            <div 
-              key={item.label}
-              className="relative group"
-              onMouseEnter={() => item.isDropdown && setActiveDropdown(item.label)}
-              onMouseLeave={() => setActiveDropdown(null)}
-            >
-              {item.isDropdown ? (
-                <>
-                  <button 
-                    className={`flex items-center gap-1 px-4 py-2 text-sm font-medium rounded-lg transition-colors whitespace-nowrap ${
-                      activeDropdown === item.label 
-                        ? 'text-primary bg-primary/10' 
-                        : 'text-foreground/70 hover:text-primary hover:bg-primary/5'
-                    }`}
+        <nav className="flex items-center gap-1 py-2">
+          {items.map((item) => {
+            const active = item.isDropdown
+              ? item.dropdownItems?.some((d) => isActive(d.href))
+              : isActive(item.href);
+
+            if (item.isDropdown) {
+              return (
+                <DropdownMenu key={item.label}>
+                  <DropdownMenuTrigger asChild>
+                    <button
+                      type="button"
+                      className={`flex items-center gap-1 px-4 py-2 text-sm font-medium rounded-lg transition-colors whitespace-nowrap ${
+                        active
+                          ? 'text-primary bg-primary/10'
+                          : 'text-foreground/70 hover:text-primary hover:bg-primary/5'
+                      }`}
+                    >
+                      {item.label}
+                      <ChevronDown className="w-4 h-4" />
+                    </button>
+                  </DropdownMenuTrigger>
+
+                  <DropdownMenuContent
+                    align="start"
+                    sideOffset={8}
+                    className="z-[100] min-w-[220px]"
                   >
-                    {item.label}
-                    <ChevronDown className={`w-4 h-4 transition-transform ${activeDropdown === item.label ? 'rotate-180' : ''}`} />
-                  </button>
-                  
-                  <AnimatePresence>
-                    {activeDropdown === item.label && item.dropdownItems && (
-                      <motion.div
-                        initial={{ opacity: 0, y: 5 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: 5 }}
-                        transition={{ duration: 0.15 }}
-                        className="absolute top-full left-0 z-50"
-                      >
-                        {/* Bridge element to prevent gap */}
-                        <div className="h-2" />
-                        <div className="bg-background rounded-xl shadow-xl border border-border p-2 min-w-[200px]">
-                          {item.dropdownItems.map((dropdownItem) => (
-                            <Link
-                              key={dropdownItem.href}
-                              to={dropdownItem.href}
-                              className={`block px-4 py-2 text-sm rounded-lg transition-colors ${
-                                isActive(dropdownItem.href)
-                                  ? 'text-primary bg-primary/10 font-medium'
-                                  : 'text-foreground/70 hover:text-primary hover:bg-primary/5'
-                              }`}
-                            >
-                              {dropdownItem.label}
-                            </Link>
-                          ))}
-                        </div>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                </>
-              ) : (
-                <Link
-                  to={item.href}
-                  className={`block px-4 py-2 text-sm font-medium rounded-lg transition-colors whitespace-nowrap ${
-                    isActive(item.href)
-                      ? 'text-primary bg-primary/10'
-                      : 'text-foreground/70 hover:text-primary hover:bg-primary/5'
-                  }`}
-                >
-                  {item.label}
-                </Link>
-              )}
-            </div>
-          ))}
+                    {item.dropdownItems?.map((dropdownItem) => (
+                      <DropdownMenuItem key={dropdownItem.href} asChild>
+                        <Link
+                          to={dropdownItem.href}
+                          className={`w-full ${
+                            isActive(dropdownItem.href)
+                              ? 'text-primary font-medium'
+                              : 'text-foreground/80'
+                          }`}
+                        >
+                          {dropdownItem.label}
+                        </Link>
+                      </DropdownMenuItem>
+                    ))}
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              );
+            }
+
+            return (
+              <Link
+                key={item.label}
+                to={item.href}
+                className={`block px-4 py-2 text-sm font-medium rounded-lg transition-colors whitespace-nowrap ${
+                  active
+                    ? 'text-primary bg-primary/10'
+                    : 'text-foreground/70 hover:text-primary hover:bg-primary/5'
+                }`}
+              >
+                {item.label}
+              </Link>
+            );
+          })}
         </nav>
       </div>
     </div>
