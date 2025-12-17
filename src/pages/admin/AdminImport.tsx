@@ -142,7 +142,14 @@ const AdminImport = () => {
       return result;
     };
 
-    const headers = parseRow(lines[0]).map(h => h.toLowerCase().replace(/"/g, ''));
+    const rawHeaders = parseRow(lines[0]);
+    const seen = new Map<string, number>();
+    const headers = rawHeaders.map((h, idx) => {
+      const base = h.toLowerCase().replace(/"/g, '').trim() || `col_${idx + 1}`;
+      const count = seen.get(base) ?? 0;
+      seen.set(base, count + 1);
+      return count === 0 ? base : `${base}_${count + 1}`;
+    });
     const rows: ParsedRow[] = [];
 
     for (let i = 1; i < lines.length; i++) {
