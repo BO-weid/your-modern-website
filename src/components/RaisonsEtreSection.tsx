@@ -1,6 +1,8 @@
 import { motion, useInView } from 'framer-motion';
 import { useRef } from 'react';
 import { Shield, Users, Lightbulb, Heart } from 'lucide-react';
+import campusBlackboard3 from '@/assets/campus-blackboard-3.jpg';
+import campusWorking4 from '@/assets/campus-working-4.jpg';
 
 const raisons = [
   {
@@ -69,31 +71,41 @@ export const RaisonsEtreSection = () => {
           ))}
         </div>
 
-        {/* Two Columns Content */}
+        {/* Two Columns Content with Images */}
         <div className="grid lg:grid-cols-2 gap-12">
           <motion.div
             initial={{ opacity: 0, x: -30 }}
             animate={isInView ? { opacity: 1, x: 0 } : {}}
             transition={{ duration: 0.8, delay: 0.3 }}
-            className="glass-card rounded-3xl p-8"
+            className="glass-card rounded-3xl overflow-hidden"
           >
-            <h3 className="text-2xl font-serif font-semibold text-foreground mb-6">
-              D'anciennes exigences méritent d'être défendues, de nouvelles d'être promues
-            </h3>
-            <div className="space-y-4 text-foreground/70 leading-relaxed">
-              <p>
-                Nous défendons les valeurs d'exigence, d'excellence et l'attractivité des <strong className="text-foreground">classes préparatoires françaises</strong>.
-              </p>
-              <p>
-                Nous nous appuyons sur la détermination de chacun, un environnement professoral enthousiaste et stimulant, 
-                nous ne confondons pas <strong className="text-primary">émulation</strong> et humiliation. Nous constituons des classes à effectifs limités, 
-                préférons l'artisanat à l'usine, résistons à la tendance de produire en série des étudiants nourris au travail en kit.
-              </p>
-              <p>
-                WeiD Prépa est la seule privée hors contrat à pouvoir s'honorer de n'avoir jamais eu qu'un seul nom et 
-                aucun candidat non déclaré au concours pour fausser les résultats communiqués dans la presse spécialisée. 
-                <strong className="text-foreground"> Le privé défendant ce que fut l'esprit de service public.</strong>
-              </p>
+            <div className="relative h-48">
+              <img 
+                src={campusBlackboard3} 
+                alt="Cours de mathématiques" 
+                className="w-full h-full object-cover"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-card to-transparent" />
+            </div>
+            <div className="p-8">
+              <h3 className="text-2xl font-serif font-semibold text-foreground mb-6">
+                D'anciennes exigences méritent d'être défendues, de nouvelles d'être promues
+              </h3>
+              <div className="space-y-4 text-foreground/70 leading-relaxed">
+                <p>
+                  Nous défendons les valeurs d'exigence, d'excellence et l'attractivité des <strong className="text-foreground">classes préparatoires françaises</strong>.
+                </p>
+                <p>
+                  Nous nous appuyons sur la détermination de chacun, un environnement professoral enthousiaste et stimulant, 
+                  nous ne confondons pas <strong className="text-primary">émulation</strong> et humiliation. Nous constituons des classes à effectifs limités, 
+                  préférons l'artisanat à l'usine, résistons à la tendance de produire en série des étudiants nourris au travail en kit.
+                </p>
+                <p>
+                  WeiD Prépa est la seule privée hors contrat à pouvoir s'honorer de n'avoir jamais eu qu'un seul nom et 
+                  aucun candidat non déclaré au concours pour fausser les résultats communiqués dans la presse spécialisée. 
+                  <strong className="text-foreground"> Le privé défendant ce que fut l'esprit de service public.</strong>
+                </p>
+              </div>
             </div>
           </motion.div>
 
@@ -101,26 +113,36 @@ export const RaisonsEtreSection = () => {
             initial={{ opacity: 0, x: 30 }}
             animate={isInView ? { opacity: 1, x: 0 } : {}}
             transition={{ duration: 0.8, delay: 0.4 }}
-            className="glass-card rounded-3xl p-8"
+            className="glass-card rounded-3xl overflow-hidden"
           >
-            <h3 className="text-2xl font-serif font-semibold text-foreground mb-6">
-              Quand l'ambition académique rencontre l'excellence artistique et sportive
-            </h3>
-            <div className="space-y-4 text-foreground/70 leading-relaxed">
-              <p>
-                Depuis trop longtemps, être artiste ou sportif de haut niveau suppose sacrifice d'aptitudes académiques. 
-                <strong className="text-primary"> WeiD School Talents</strong> est la formation spécialement pensée et créée pour rendre possible 
-                la pratique artistique ou sportive de haut niveau et une formation d'excellence.
-              </p>
-              <p>
-                Un Bachelor qui combine <strong className="text-foreground">le meilleur de la classe préparatoire avec le meilleur de la Grande École</strong>, 
-                pour mettre la même intensité dans la maîtrise d'un art et d'un sport que dans celle de compétences intellectuelles, 
-                valoriser l'inventivité, la singularité, le goût pour le dépassement de soi.
-              </p>
-              <p>
-                Le moment de vérité des compétences n'est pas à l'intégration d'une Grande École mais à sa sortie. 
-                La véritable <strong className="text-foreground">reconnaissance d'un diplôme</strong>, c'est celle du marché du travail.
-              </p>
+            <div className="relative h-48">
+              <img 
+                src={campusWorking4} 
+                alt="Étudiants concentrés" 
+                className="w-full h-full object-cover"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-card to-transparent" />
+            </div>
+            <div className="p-8">
+              <h3 className="text-2xl font-serif font-semibold text-foreground mb-6">
+                Quand l'ambition académique rencontre l'excellence artistique et sportive
+              </h3>
+              <div className="space-y-4 text-foreground/70 leading-relaxed">
+                <p>
+                  Depuis trop longtemps, être artiste ou sportif de haut niveau suppose sacrifice d'aptitudes académiques. 
+                  <strong className="text-primary"> WeiD School Talents</strong> est la formation spécialement pensée et créée pour rendre possible 
+                  la pratique artistique ou sportive de haut niveau et une formation d'excellence.
+                </p>
+                <p>
+                  Un Bachelor qui combine <strong className="text-foreground">le meilleur de la classe préparatoire avec le meilleur de la Grande École</strong>, 
+                  pour mettre la même intensité dans la maîtrise d'un art et d'un sport que dans celle de compétences intellectuelles, 
+                  valoriser l'inventivité, la singularité, le goût pour le dépassement de soi.
+                </p>
+                <p>
+                  Le moment de vérité des compétences n'est pas à l'intégration d'une Grande École mais à sa sortie. 
+                  La véritable <strong className="text-foreground">reconnaissance d'un diplôme</strong>, c'est celle du marché du travail.
+                </p>
+              </div>
             </div>
           </motion.div>
         </div>

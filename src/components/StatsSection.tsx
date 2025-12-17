@@ -1,5 +1,6 @@
 import { motion, useInView, useMotionValue, useSpring, useTransform } from 'framer-motion';
 import { useRef, useEffect } from 'react';
+import campusWorking3 from '@/assets/campus-working-3.jpg';
 
 interface AnimatedNumberProps {
   value: number;
@@ -58,6 +59,15 @@ export const StatsSection = () => {
 
   return (
     <section id="stats" className="py-24 md:py-32 relative overflow-hidden" ref={ref}>
+      {/* Background Image */}
+      <div className="absolute inset-0">
+        <img 
+          src={campusWorking3} 
+          alt="Étudiants WeiD" 
+          className="w-full h-full object-cover opacity-10"
+        />
+        <div className="absolute inset-0 bg-gradient-to-b from-background via-background/95 to-background" />
+      </div>
       {/* Background Effects */}
       <div className="absolute inset-0 pointer-events-none">
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-primary/5 rounded-full blur-3xl" />

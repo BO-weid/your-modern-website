@@ -5,6 +5,8 @@ import { CTASection } from '@/components/CTASection';
 import { Button } from '@/components/ui/button';
 import { FlaskConical, Users, Cpu, Calendar, BookOpen, Target, CheckCircle, ArrowRight, Shield, Heart, Lightbulb } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import campusBlackboard2 from '@/assets/campus-blackboard-2.jpg';
+import campusWorking3 from '@/assets/campus-working-3.jpg';
 
 const stats = [
   { value: '50%', label: "d'étudiants par classe en moins", icon: Users },
@@ -138,16 +140,23 @@ const PrepaMPSI = () => {
               initial={{ opacity: 0, x: 30 }}
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true }}
-              className="glass-card rounded-3xl p-8"
+              className="space-y-6"
             >
-              <h3 className="text-2xl font-serif font-semibold text-foreground mb-6">
-                Les mathématiques
-              </h3>
-              <p className="text-foreground/70 leading-relaxed">
-                Compte tenu de la place importante des mathématiques en classe préparatoire MPSI, l'équipe de WeiD est fière de pouvoir compter sur un <strong className="text-foreground">« professeur légendaire »</strong> dans sa discipline. 
-                Philippe Gallic a enseigné la quasi totalité de sa carrière en classes préparatoires, d'abord en filière HEC puis en filière scientifique, 
-                au total plus d'une vingtaine d'années au <strong className="text-primary">lycée Henri IV</strong>.
-              </p>
+              {/* Photo */}
+              <div className="relative h-64 rounded-3xl overflow-hidden mb-6">
+                <img src={campusBlackboard2} alt="Étudiants au tableau" className="w-full h-full object-cover" />
+                <div className="absolute inset-0 bg-gradient-to-t from-background/60 to-transparent" />
+              </div>
+              <div className="glass-card rounded-3xl p-8">
+                <h3 className="text-2xl font-serif font-semibold text-foreground mb-6">
+                  Les mathématiques
+                </h3>
+                <p className="text-foreground/70 leading-relaxed">
+                  Compte tenu de la place importante des mathématiques en classe préparatoire MPSI, l'équipe de WeiD est fière de pouvoir compter sur un <strong className="text-foreground">« professeur légendaire »</strong> dans sa discipline. 
+                  Philippe Gallic a enseigné la quasi totalité de sa carrière en classes préparatoires, d'abord en filière HEC puis en filière scientifique, 
+                  au total plus d'une vingtaine d'années au <strong className="text-primary">lycée Henri IV</strong>.
+                </p>
+              </div>
             </motion.div>
           </div>
         </div>

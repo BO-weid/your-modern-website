@@ -3,6 +3,9 @@ import { useRef } from 'react';
 import { ArrowRight, GraduationCap, FlaskConical, Music } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Link } from 'react-router-dom';
+import campusWorking2 from '@/assets/campus-working-2.jpg';
+import campusBlackboard2 from '@/assets/campus-blackboard-2.jpg';
+import campusStudyGirl from '@/assets/campus-study-girl.jpg';
 
 const formations = [
   {
@@ -12,6 +15,7 @@ const formations = [
     description: 'La Classe Préparatoire ECG où étudier n\'a plus la même signification. Une des meilleures de France avec 95% d\'admis au Top 7.',
     highlight: '95% Top 7',
     link: '/formations/prepa-ecg',
+    image: campusWorking2,
   },
   {
     icon: FlaskConical,
@@ -20,6 +24,7 @@ const formations = [
     description: 'La nouvelle Classe Préparatoire MPSI à effectifs réduits (24 étudiants) pour un accompagnement sur-mesure.',
     highlight: '24 max',
     link: '/formations/prepa-mpsi',
+    image: campusBlackboard2,
   },
   {
     icon: Music,
@@ -28,6 +33,7 @@ const formations = [
     description: 'Le Bachelor d\'un nouveau genre, entièrement dédié aux artistes et sportifs de haut niveau.',
     highlight: 'Unique',
     link: '/formations/school-talents',
+    image: campusStudyGirl,
   },
 ];
 
@@ -60,40 +66,46 @@ export const FormationsSection = () => {
               className="group relative"
             >
               <Link to={formation.link} className="block h-full">
-                <div className="glass-card rounded-3xl p-8 h-full flex flex-col hover-lift overflow-hidden">
-                  {/* Gradient decoration */}
-                  <div 
-                    className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-primary to-primary/60 opacity-10 blur-3xl group-hover:opacity-20 transition-opacity" 
-                  />
-                  
-                  {/* Badge */}
-                  <div className="absolute top-6 right-6">
-                    <span className="px-3 py-1 rounded-full text-xs font-semibold bg-primary text-primary-foreground">
-                      {formation.highlight}
-                    </span>
+                <div className="glass-card rounded-3xl h-full flex flex-col hover-lift overflow-hidden">
+                  {/* Image */}
+                  <div className="relative h-48 overflow-hidden">
+                    <img 
+                      src={formation.image} 
+                      alt={formation.title} 
+                      className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-background to-transparent" />
+                    {/* Badge */}
+                    <div className="absolute top-4 right-4">
+                      <span className="px-3 py-1 rounded-full text-xs font-semibold bg-primary text-primary-foreground">
+                        {formation.highlight}
+                      </span>
+                    </div>
                   </div>
 
-                  {/* Icon */}
-                  <div className="w-14 h-14 rounded-2xl bg-primary flex items-center justify-center mb-6">
-                    <formation.icon className="w-7 h-7 text-primary-foreground" />
-                  </div>
+                  <div className="p-8 flex-1 flex flex-col">
+                    {/* Icon */}
+                    <div className="w-14 h-14 rounded-2xl bg-primary flex items-center justify-center mb-6 -mt-14 relative z-10 shadow-lg">
+                      <formation.icon className="w-7 h-7 text-primary-foreground" />
+                    </div>
 
-                  {/* Content */}
-                  <div className="flex-1">
-                    <p className="text-primary text-sm font-medium mb-2">{formation.subtitle}</p>
-                    <h3 className="text-2xl font-serif font-semibold text-foreground mb-4">
-                      {formation.title}
-                    </h3>
-                    <p className="text-foreground/60 leading-relaxed mb-6">
-                      {formation.description}
-                    </p>
-                  </div>
+                    {/* Content */}
+                    <div className="flex-1">
+                      <p className="text-primary text-sm font-medium mb-2">{formation.subtitle}</p>
+                      <h3 className="text-2xl font-serif font-semibold text-foreground mb-4">
+                        {formation.title}
+                      </h3>
+                      <p className="text-foreground/60 leading-relaxed mb-6">
+                        {formation.description}
+                      </p>
+                    </div>
 
-                  {/* CTA */}
-                  <Button variant="ghost" className="justify-start p-0 h-auto text-primary group/btn">
-                    En savoir plus
-                    <ArrowRight className="w-4 h-4 ml-2 transition-transform group-hover/btn:translate-x-1" />
-                  </Button>
+                    {/* CTA */}
+                    <Button variant="ghost" className="justify-start p-0 h-auto text-primary group/btn">
+                      En savoir plus
+                      <ArrowRight className="w-4 h-4 ml-2 transition-transform group-hover/btn:translate-x-1" />
+                    </Button>
+                  </div>
                 </div>
               </Link>
             </motion.div>

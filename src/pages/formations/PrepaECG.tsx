@@ -7,6 +7,9 @@ import { Button } from '@/components/ui/button';
 import { GraduationCap, Users, Trophy, Calendar, BookOpen, Target, CheckCircle, ArrowRight, Home, CreditCard, Shield, Lightbulb, Heart, Star, Clock, Euro, MapPin } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { stages } from '@/data/stages';
+import campusWorking1 from '@/assets/campus-working-1.jpg';
+import campusBlackboard1 from '@/assets/campus-blackboard-1.jpg';
+import campusWorking2 from '@/assets/campus-working-2.jpg';
 
 const stats = [
   { value: '50%', label: "d'étudiants par classe en moins", icon: Users },
@@ -244,7 +247,19 @@ const PrepaECG = () => {
               initial={{ opacity: 0, x: 30 }}
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true }}
+              className="space-y-6"
             >
+              {/* Photo grid */}
+              <div className="grid grid-cols-2 gap-4">
+                <div className="relative h-48 rounded-2xl overflow-hidden">
+                  <img src={campusWorking1} alt="Étudiants en travail collectif" className="w-full h-full object-cover" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-background/40 to-transparent" />
+                </div>
+                <div className="relative h-48 rounded-2xl overflow-hidden">
+                  <img src={campusBlackboard1} alt="Étudiant au tableau" className="w-full h-full object-cover" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-background/40 to-transparent" />
+                </div>
+              </div>
               <div className="glass-card rounded-3xl p-8">
                 <h3 className="text-2xl font-serif font-semibold text-foreground mb-6">
                   Les parcours de la prépa ECG
