@@ -30,8 +30,8 @@ interface AdminLayoutProps {
 
 const navigation = [
   { name: 'Dashboard', href: '/admin', icon: LayoutDashboard },
+  { name: 'CRM', href: '/admin/crm', icon: Users },
   { name: 'Candidatures', href: '/admin/candidatures', icon: UserCheck },
-  { name: 'Contacts', href: '/admin/contacts', icon: Users },
   { name: 'Stages', href: '/admin/stages', icon: CalendarDays },
   { name: 'Portes Ouvertes', href: '/admin/portes-ouvertes', icon: CalendarDays },
   { name: 'Recrutement', href: '/admin/recrutement', icon: Briefcase },

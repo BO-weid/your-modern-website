@@ -1,0 +1,376 @@
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Badge } from '@/components/ui/badge';
+import { Mail, Phone, Calendar, Building, GraduationCap, MapPin, Save } from 'lucide-react';
+import { format } from 'date-fns';
+import { fr } from 'date-fns/locale';
+import { useState, useEffect } from 'react';
+import { useMutation, useQueryClient, useQuery } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
+import { useToast } from '@/hooks/use-toast';
+import ContactStageInterestManager from './ContactStageInterestManager';
+
+interface Contact {
+  id: string;
+  first_name: string;
+  last_name: string;
+  email: string;
+  phone?: string | null;
+  classe?: string | null;
+  lycee_origine?: string | null;
+  ville?: string | null;
+  code_postal?: string | null;
+  status: string;
+  notes?: string | null;
+  tags?: string[] | null;
+  programs_interested?: string[] | null;
+  created_at: string;
+}
+
+interface ContactProfileSheetProps {
+  contact: Contact | null;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}
+
+const statusOptions = [
+  { value: 'nouveau', label: 'Nouveau', color: 'bg-green-500/10 text-green-400' },
+  { value: 'a_contacter', label: 'À contacter', color: 'bg-blue-500/10 text-blue-400' },
+  { value: 'contacte', label: 'Contacté', color: 'bg-purple-500/10 text-purple-400' },
+  { value: 'froid', label: 'Froid', color: 'bg-gray-500/10 text-gray-400' },
+  { value: 'tiede', label: 'Tiède', color: 'bg-yellow-500/10 text-yellow-400' },
+  { value: 'candidature', label: 'Candidature', color: 'bg-orange-500/10 text-orange-400' },
+  { value: 'inscription', label: 'Inscrit', color: 'bg-emerald-500/10 text-emerald-400' },
+];
+
+const ContactProfileSheet = ({ contact, open, onOpenChange }: ContactProfileSheetProps) => {
+  const [formData, setFormData] = useState<Partial<Contact>>({});
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+  
+  useEffect(() => {
+    if (contact) {
+      setFormData(contact);
+    }
+  }, [contact]);
+  
+  // Fetch interactions
+  const { data: interactions } = useQuery({
+    queryKey: ['contact-interactions', contact?.id],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('interactions')
+        .select('*')
+        .eq('contact_id', contact!.id)
+        .order('created_at', { ascending: false });
+      if (error) throw error;
+      return data;
+    },
+    enabled: !!contact?.id,
+  });
+  
+  // Fetch candidatures
+  const { data: candidatures } = useQuery({
+    queryKey: ['contact-candidatures', contact?.id],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('candidatures')
+        .select('*')
+        .eq('contact_id', contact!.id)
+        .order('created_at', { ascending: false });
+      if (error) throw error;
+      return data;
+    },
+    enabled: !!contact?.id,
+  });
+  
+  // Fetch stage enrollments
+  const { data: stageEnrollments } = useQuery({
+    queryKey: ['contact-stage-enrollments', contact?.id],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('stage_enrollments')
+        .select(`
+          *,
+          stage:stages(id, title, slug)
+        `)
+        .eq('contact_id', contact!.id)
+        .order('created_at', { ascending: false });
+      if (error) throw error;
+      return data;
+    },
+    enabled: !!contact?.id,
+  });
+  
+  const updateMutation = useMutation({
+    mutationFn: async (data: Partial<Contact>) => {
+      const { error } = await supabase
+        .from('contacts')
+        .update(data)
+        .eq('id', contact!.id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['admin-contacts'] });
+      queryClient.invalidateQueries({ queryKey: ['crm-contacts'] });
+      toast({ title: 'Contact mis à jour' });
+    },
+  });
+  
+  const handleSave = () => {
+    if (!contact) return;
+    updateMutation.mutate({
+      first_name: formData.first_name,
+      last_name: formData.last_name,
+      email: formData.email,
+      phone: formData.phone,
+      classe: formData.classe,
+      lycee_origine: formData.lycee_origine,
+      ville: formData.ville,
+      code_postal: formData.code_postal,
+      status: formData.status,
+      notes: formData.notes,
+    });
+  };
+  
+  if (!contact) return null;
+  
+  const getStatusConfig = (status: string) => 
+    statusOptions.find(s => s.value === status) || { label: status, color: 'bg-gray-500/10 text-gray-400' };
+  
+  const interactionTypeLabels: Record<string, string> = {
+    jpo: 'JPO',
+    candidature: 'Candidature',
+    contact: 'Contact',
+    brochure: 'Brochure',
+    assister_cours: 'Assister cours',
+  };
+  
+  return (
+    <Sheet open={open} onOpenChange={onOpenChange}>
+      <SheetContent className="w-[500px] sm:max-w-[500px] bg-[hsl(220,20%,12%)] border-[hsl(220,20%,18%)] overflow-y-auto">
+        <SheetHeader className="pb-4 border-b border-[hsl(220,20%,18%)]">
+          <SheetTitle className="text-foreground font-serif flex items-center gap-3">
+            <div className="h-10 w-10 rounded-full bg-primary/20 flex items-center justify-center">
+              <span className="text-lg font-medium text-primary">
+                {contact.first_name.charAt(0)}{contact.last_name.charAt(0)}
+              </span>
+            </div>
+            <div>
+              <div>{contact.first_name} {contact.last_name}</div>
+              <div className="text-sm text-muted-foreground font-normal">{contact.email}</div>
+            </div>
+          </SheetTitle>
+        </SheetHeader>
+        
+        <Tabs defaultValue="info" className="mt-4">
+          <TabsList className="w-full bg-[hsl(220,20%,14%)]">
+            <TabsTrigger value="info" className="flex-1">Infos</TabsTrigger>
+            <TabsTrigger value="stages" className="flex-1">Stages</TabsTrigger>
+            <TabsTrigger value="historique" className="flex-1">Historique</TabsTrigger>
+          </TabsList>
+          
+          <TabsContent value="info" className="space-y-4 mt-4">
+            {/* Status */}
+            <div className="space-y-2">
+              <Label>Statut</Label>
+              <Select 
+                value={formData.status || 'nouveau'} 
+                onValueChange={(v) => setFormData(prev => ({ ...prev, status: v }))}
+              >
+                <SelectTrigger className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {statusOptions.map(s => (
+                    <SelectItem key={s.value} value={s.value}>{s.label}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            
+            {/* Basic info */}
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label>Prénom</Label>
+                <Input 
+                  value={formData.first_name || ''} 
+                  onChange={(e) => setFormData(prev => ({ ...prev, first_name: e.target.value }))}
+                  className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label>Nom</Label>
+                <Input 
+                  value={formData.last_name || ''} 
+                  onChange={(e) => setFormData(prev => ({ ...prev, last_name: e.target.value }))}
+                  className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]"
+                />
+              </div>
+            </div>
+            
+            <div className="space-y-2">
+              <Label>Email</Label>
+              <Input 
+                value={formData.email || ''} 
+                onChange={(e) => setFormData(prev => ({ ...prev, email: e.target.value }))}
+                className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]"
+              />
+            </div>
+            
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label>Téléphone</Label>
+                <Input 
+                  value={formData.phone || ''} 
+                  onChange={(e) => setFormData(prev => ({ ...prev, phone: e.target.value }))}
+                  className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label>Classe</Label>
+                <Input 
+                  value={formData.classe || ''} 
+                  onChange={(e) => setFormData(prev => ({ ...prev, classe: e.target.value }))}
+                  className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]"
+                />
+              </div>
+            </div>
+            
+            <div className="space-y-2">
+              <Label>Lycée d'origine</Label>
+              <Input 
+                value={formData.lycee_origine || ''} 
+                onChange={(e) => setFormData(prev => ({ ...prev, lycee_origine: e.target.value }))}
+                className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]"
+              />
+            </div>
+            
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label>Ville</Label>
+                <Input 
+                  value={formData.ville || ''} 
+                  onChange={(e) => setFormData(prev => ({ ...prev, ville: e.target.value }))}
+                  className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label>Code postal</Label>
+                <Input 
+                  value={formData.code_postal || ''} 
+                  onChange={(e) => setFormData(prev => ({ ...prev, code_postal: e.target.value }))}
+                  className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]"
+                />
+              </div>
+            </div>
+            
+            <div className="space-y-2">
+              <Label>Notes</Label>
+              <Textarea 
+                value={formData.notes || ''} 
+                onChange={(e) => setFormData(prev => ({ ...prev, notes: e.target.value }))}
+                className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]"
+                rows={3}
+              />
+            </div>
+            
+            <Button onClick={handleSave} className="w-full">
+              <Save className="h-4 w-4 mr-2" />
+              Enregistrer
+            </Button>
+          </TabsContent>
+          
+          <TabsContent value="stages" className="space-y-4 mt-4">
+            {/* Stage interests */}
+            <ContactStageInterestManager contactId={contact.id} />
+            
+            {/* Stage enrollments */}
+            {stageEnrollments && stageEnrollments.length > 0 && (
+              <div className="space-y-2 pt-4 border-t border-[hsl(220,20%,18%)]">
+                <h4 className="text-sm font-medium text-foreground">Inscriptions aux stages</h4>
+                {stageEnrollments.map((enrollment: any) => (
+                  <div key={enrollment.id} className="p-3 rounded-lg bg-[hsl(220,20%,14%)]">
+                    <div className="flex items-center justify-between">
+                      <span className="font-medium text-foreground">{enrollment.stage?.title}</span>
+                      <Badge variant="outline" className={
+                        enrollment.payment_status === 'paid' 
+                          ? 'bg-green-500/10 text-green-400' 
+                          : 'bg-yellow-500/10 text-yellow-400'
+                      }>
+                        {enrollment.payment_status === 'paid' ? 'Payé' : 'En attente'}
+                      </Badge>
+                    </div>
+                    <p className="text-xs text-muted-foreground mt-1">
+                      {format(new Date(enrollment.created_at), "d MMM yyyy", { locale: fr })}
+                      {enrollment.amount_paid_cents && ` - ${(enrollment.amount_paid_cents / 100).toFixed(0)}€`}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            )}
+          </TabsContent>
+          
+          <TabsContent value="historique" className="space-y-4 mt-4">
+            {/* Candidatures */}
+            {candidatures && candidatures.length > 0 && (
+              <div className="space-y-2">
+                <h4 className="text-sm font-medium text-foreground flex items-center gap-2">
+                  <GraduationCap className="h-4 w-4" />
+                  Candidatures
+                </h4>
+                {candidatures.map((candidature: any) => (
+                  <div key={candidature.id} className="p-3 rounded-lg bg-[hsl(220,20%,14%)]">
+                    <div className="flex items-center justify-between">
+                      <span className="font-medium text-foreground">{candidature.program}</span>
+                      <Badge variant="outline">{candidature.status}</Badge>
+                    </div>
+                    <p className="text-xs text-muted-foreground mt-1">
+                      {format(new Date(candidature.created_at), "d MMM yyyy", { locale: fr })}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            )}
+            
+            {/* Interactions */}
+            {interactions && interactions.length > 0 && (
+              <div className="space-y-2">
+                <h4 className="text-sm font-medium text-foreground flex items-center gap-2">
+                  <Calendar className="h-4 w-4" />
+                  Interactions
+                </h4>
+                {interactions.map((interaction: any) => (
+                  <div key={interaction.id} className="p-3 rounded-lg bg-[hsl(220,20%,14%)]">
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm text-foreground">
+                        {interactionTypeLabels[interaction.interaction_type] || interaction.interaction_type}
+                      </span>
+                      {interaction.program && (
+                        <Badge variant="outline" className="text-xs">{interaction.program}</Badge>
+                      )}
+                    </div>
+                    <p className="text-xs text-muted-foreground mt-1">
+                      {format(new Date(interaction.created_at), "d MMM yyyy 'à' HH:mm", { locale: fr })}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            )}
+            
+            {(!interactions || interactions.length === 0) && (!candidatures || candidatures.length === 0) && (
+              <p className="text-muted-foreground text-center py-8">Aucun historique</p>
+            )}
+          </TabsContent>
+        </Tabs>
+      </SheetContent>
+    </Sheet>
+  );
+};
+
+export default ContactProfileSheet;
