@@ -1,0 +1,176 @@
+import { ReactNode, useEffect } from 'react';
+import { useNavigate, Link, useLocation } from 'react-router-dom';
+import { useAuth } from '@/hooks/useAuth';
+import { 
+  LayoutDashboard, 
+  FileText, 
+  Users, 
+  GraduationCap, 
+  BarChart3, 
+  Settings, 
+  LogOut,
+  Menu,
+  X,
+  ChevronRight
+} from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { useState } from 'react';
+import { cn } from '@/lib/utils';
+
+interface AdminLayoutProps {
+  children: ReactNode;
+  title: string;
+  description?: string;
+}
+
+const navigation = [
+  { name: 'Dashboard', href: '/admin', icon: LayoutDashboard },
+  { name: 'Blog', href: '/admin/blog', icon: FileText },
+  { name: 'Contacts', href: '/admin/contacts', icon: Users },
+  { name: 'Formations', href: '/admin/formations', icon: GraduationCap },
+  { name: 'Analytics', href: '/admin/analytics', icon: BarChart3 },
+  { name: 'Paramètres', href: '/admin/settings', icon: Settings },
+];
+
+const AdminLayout = ({ children, title, description }: AdminLayoutProps) => {
+  const { user, loading, signOut } = useAuth();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+
+  useEffect(() => {
+    if (!loading && !user) {
+      navigate('/admin/login');
+    }
+  }, [user, loading, navigate]);
+
+  const handleSignOut = async () => {
+    await signOut();
+    navigate('/admin/login');
+  };
+
+  if (loading || !user) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-[hsl(220,20%,10%)]">
+        <div className="animate-spin h-8 w-8 border-2 border-primary border-t-transparent rounded-full" />
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-[hsl(220,20%,10%)]">
+      {/* Mobile sidebar backdrop */}
+      {sidebarOpen && (
+        <div 
+          className="fixed inset-0 bg-black/60 z-40 lg:hidden"
+          onClick={() => setSidebarOpen(false)}
+        />
+      )}
+
+      {/* Sidebar */}
+      <aside className={cn(
+        "fixed top-0 left-0 z-50 h-full w-64 bg-[hsl(220,20%,12%)] border-r border-[hsl(220,20%,18%)] transform transition-transform duration-300 lg:translate-x-0",
+        sidebarOpen ? "translate-x-0" : "-translate-x-full"
+      )}>
+        <div className="flex flex-col h-full">
+          {/* Logo */}
+          <div className="h-16 flex items-center justify-between px-4 border-b border-[hsl(220,20%,18%)]">
+            <Link to="/admin" className="flex items-center gap-2">
+              <span className="text-xl font-serif font-bold text-foreground">WeiD</span>
+              <span className="text-xs bg-primary/20 text-primary px-2 py-0.5 rounded">Admin</span>
+            </Link>
+            <button 
+              onClick={() => setSidebarOpen(false)}
+              className="lg:hidden text-muted-foreground hover:text-foreground"
+            >
+              <X className="h-5 w-5" />
+            </button>
+          </div>
+
+          {/* Navigation */}
+          <nav className="flex-1 p-4 space-y-1 overflow-y-auto">
+            {navigation.map((item) => {
+              const isActive = location.pathname === item.href;
+              return (
+                <Link
+                  key={item.name}
+                  to={item.href}
+                  onClick={() => setSidebarOpen(false)}
+                  className={cn(
+                    "flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-200",
+                    isActive 
+                      ? "bg-primary text-primary-foreground" 
+                      : "text-muted-foreground hover:bg-[hsl(220,20%,16%)] hover:text-foreground"
+                  )}
+                >
+                  <item.icon className="h-5 w-5" />
+                  {item.name}
+                  {isActive && <ChevronRight className="h-4 w-4 ml-auto" />}
+                </Link>
+              );
+            })}
+          </nav>
+
+          {/* User section */}
+          <div className="p-4 border-t border-[hsl(220,20%,18%)]">
+            <div className="flex items-center gap-3 mb-3">
+              <div className="h-9 w-9 rounded-full bg-primary/20 flex items-center justify-center">
+                <span className="text-sm font-medium text-primary">
+                  {user.email?.charAt(0).toUpperCase()}
+                </span>
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="text-sm font-medium text-foreground truncate">
+                  {user.email}
+                </p>
+                <p className="text-xs text-muted-foreground">Administrateur</p>
+              </div>
+            </div>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={handleSignOut}
+              className="w-full justify-start text-muted-foreground hover:text-foreground hover:bg-[hsl(220,20%,16%)]"
+            >
+              <LogOut className="h-4 w-4 mr-2" />
+              Déconnexion
+            </Button>
+          </div>
+        </div>
+      </aside>
+
+      {/* Main content */}
+      <div className="lg:pl-64">
+        {/* Header */}
+        <header className="sticky top-0 z-30 h-16 bg-[hsl(220,20%,10%)]/80 backdrop-blur-lg border-b border-[hsl(220,20%,18%)]">
+          <div className="flex items-center justify-between h-full px-4 lg:px-6">
+            <div className="flex items-center gap-4">
+              <button
+                onClick={() => setSidebarOpen(true)}
+                className="lg:hidden text-muted-foreground hover:text-foreground"
+              >
+                <Menu className="h-6 w-6" />
+              </button>
+              <div>
+                <h1 className="text-lg font-semibold text-foreground font-serif">{title}</h1>
+                {description && (
+                  <p className="text-sm text-muted-foreground">{description}</p>
+                )}
+              </div>
+            </div>
+            <Link to="/" target="_blank" className="text-sm text-muted-foreground hover:text-primary transition-colors">
+              Voir le site →
+            </Link>
+          </div>
+        </header>
+
+        {/* Page content */}
+        <main className="p-4 lg:p-6">
+          {children}
+        </main>
+      </div>
+    </div>
+  );
+};
+
+export default AdminLayout;

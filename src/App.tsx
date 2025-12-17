@@ -4,6 +4,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { ScrollToTop } from "@/components/ScrollToTop";
+import { AuthProvider } from "@/hooks/useAuth";
 import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
 import PrepaECG from "./pages/formations/PrepaECG";
@@ -25,44 +26,61 @@ import StageMathsAppliquees from "./pages/stages/StageMathsAppliquees";
 import StageAscension from "./pages/stages/StageAscension";
 import StageSuiviAnnuel from "./pages/stages/StageSuiviAnnuel";
 import StageSummerSchool from "./pages/stages/StageSummerSchool";
+import AdminLogin from "./pages/admin/AdminLogin";
+import AdminDashboard from "./pages/admin/AdminDashboard";
+import AdminBlog from "./pages/admin/AdminBlog";
+import AdminContacts from "./pages/admin/AdminContacts";
+import AdminFormations from "./pages/admin/AdminFormations";
+import AdminAnalytics from "./pages/admin/AdminAnalytics";
+import AdminSettings from "./pages/admin/AdminSettings";
 
 const queryClient = new QueryClient();
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <TooltipProvider>
-      <Toaster />
-      <Sonner />
-      <BrowserRouter>
-        <ScrollToTop />
-        <Routes>
-          <Route path="/" element={<Index />} />
-          <Route path="/formations/prepa-ecg" element={<PrepaECG />} />
-          <Route path="/formations/prepa-ecg/resultats" element={<PrepaECGResultats />} />
-          <Route path="/formations/prepa-ecg/professeurs" element={<PrepaECGProfesseurs />} />
-          <Route path="/formations/prepa-ecg/cube" element={<PrepaECGCube />} />
-          <Route path="/formations/prepa-ecg/majeures" element={<PrepaECGMajeures />} />
-          <Route path="/formations/prepa-ecg/stages" element={<StagesIndex />} />
-          <Route path="/formations/prepa-ecg/stages/pre-rentree" element={<StagePreRentree />} />
-          <Route path="/formations/prepa-ecg/stages/maths-appliquees-2a" element={<StageMathsAppliquees />} />
-          <Route path="/formations/prepa-ecg/stages/weid-ascension" element={<StageAscension />} />
-          <Route path="/formations/prepa-ecg/stages/suivi-annuel" element={<StageSuiviAnnuel />} />
-          <Route path="/formations/prepa-ecg/stages/summer-school" element={<StageSummerSchool />} />
-          <Route path="/formations/prepa-mpsi" element={<PrepaMPSI />} />
-          <Route path="/formations/prepa-mpsi/equipe" element={<PrepaMPSIProfesseurs />} />
-          <Route path="/formations/prepa-mpsi/*" element={<PrepaMPSI />} />
-          <Route path="/formations/school-talents" element={<SchoolTalents />} />
-          <Route path="/formations/school-talents/equipe" element={<SchoolTalentsProfesseurs />} />
-          <Route path="/formations/school-talents/*" element={<SchoolTalents />} />
-          <Route path="/blog" element={<Blog />} />
-          <Route path="/blog/*" element={<Blog />} />
-          <Route path="/contact" element={<Contact />} />
-          <Route path="/notre-histoire" element={<NotreHistoire />} />
-          <Route path="/temoignages" element={<Temoignages />} />
-          {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-          <Route path="*" element={<NotFound />} />
-        </Routes>
-      </BrowserRouter>
+      <AuthProvider>
+        <Toaster />
+        <Sonner />
+        <BrowserRouter>
+          <ScrollToTop />
+          <Routes>
+            <Route path="/" element={<Index />} />
+            <Route path="/formations/prepa-ecg" element={<PrepaECG />} />
+            <Route path="/formations/prepa-ecg/resultats" element={<PrepaECGResultats />} />
+            <Route path="/formations/prepa-ecg/professeurs" element={<PrepaECGProfesseurs />} />
+            <Route path="/formations/prepa-ecg/cube" element={<PrepaECGCube />} />
+            <Route path="/formations/prepa-ecg/majeures" element={<PrepaECGMajeures />} />
+            <Route path="/formations/prepa-ecg/stages" element={<StagesIndex />} />
+            <Route path="/formations/prepa-ecg/stages/pre-rentree" element={<StagePreRentree />} />
+            <Route path="/formations/prepa-ecg/stages/maths-appliquees-2a" element={<StageMathsAppliquees />} />
+            <Route path="/formations/prepa-ecg/stages/weid-ascension" element={<StageAscension />} />
+            <Route path="/formations/prepa-ecg/stages/suivi-annuel" element={<StageSuiviAnnuel />} />
+            <Route path="/formations/prepa-ecg/stages/summer-school" element={<StageSummerSchool />} />
+            <Route path="/formations/prepa-mpsi" element={<PrepaMPSI />} />
+            <Route path="/formations/prepa-mpsi/equipe" element={<PrepaMPSIProfesseurs />} />
+            <Route path="/formations/prepa-mpsi/*" element={<PrepaMPSI />} />
+            <Route path="/formations/school-talents" element={<SchoolTalents />} />
+            <Route path="/formations/school-talents/equipe" element={<SchoolTalentsProfesseurs />} />
+            <Route path="/formations/school-talents/*" element={<SchoolTalents />} />
+            <Route path="/blog" element={<Blog />} />
+            <Route path="/blog/*" element={<Blog />} />
+            <Route path="/contact" element={<Contact />} />
+            <Route path="/notre-histoire" element={<NotreHistoire />} />
+            <Route path="/temoignages" element={<Temoignages />} />
+            {/* Admin routes */}
+            <Route path="/admin/login" element={<AdminLogin />} />
+            <Route path="/admin" element={<AdminDashboard />} />
+            <Route path="/admin/blog" element={<AdminBlog />} />
+            <Route path="/admin/contacts" element={<AdminContacts />} />
+            <Route path="/admin/formations" element={<AdminFormations />} />
+            <Route path="/admin/analytics" element={<AdminAnalytics />} />
+            <Route path="/admin/settings" element={<AdminSettings />} />
+            {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </BrowserRouter>
+      </AuthProvider>
     </TooltipProvider>
   </QueryClientProvider>
 );
