@@ -1,10 +1,13 @@
+import { useState } from "react";
 import { motion } from "framer-motion";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { ProfessorTestimonialsSection } from "@/components/ProfessorTestimonialsSection";
-import { GraduationCap, BookOpen, Globe, Calculator, Languages, Trophy } from "lucide-react";
+import { ProfessorModal } from "@/components/ProfessorModal";
+import { GraduationCap, BookOpen, Globe, Calculator, Languages, Trophy, MessageSquareQuote } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
+import { useProfessors } from "@/hooks/useProfessors";
 
 const colleges = [
   {
@@ -120,6 +123,19 @@ const colleges = [
 ];
 
 const PrepaECGProfesseurs = () => {
+  const [selectedProfessorId, setSelectedProfessorId] = useState<string | null>(null);
+  const { data: dbProfessors } = useProfessors();
+
+  // Function to find matching professor in DB by last name
+  const findDbProfessor = (professorName: string) => {
+    if (!dbProfessors) return null;
+    const lastName = professorName.split(' ').pop()?.toLowerCase();
+    return dbProfessors.find(p => 
+      p.name.toLowerCase().includes(lastName || '') || 
+      p.slug.toLowerCase().includes(lastName || '')
+    );
+  };
+
   return (
     <div className="min-h-screen bg-background">
       <Navbar />
@@ -239,25 +255,40 @@ const PrepaECGProfesseurs = () => {
                 </div>
                 
                 <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-                  {college.professors.map((professor, index) => (
-                    <motion.div
-                      key={professor.name}
-                      initial={{ opacity: 0, y: 20 }}
-                      whileInView={{ opacity: 1, y: 0 }}
-                      viewport={{ once: true }}
-                      transition={{ delay: index * 0.05 }}
-                      className="bg-card rounded-2xl p-6 border border-border/50 hover:border-primary/30 transition-all duration-300 hover:shadow-lg group"
-                    >
-                      <div className="w-16 h-16 rounded-full bg-gradient-to-br from-primary/20 to-accent/20 flex items-center justify-center mb-4 group-hover:scale-105 transition-transform">
-                        <span className="text-2xl font-serif font-bold text-primary">
-                          {professor.name.split(' ').map(n => n[0]).join('')}
-                        </span>
-                      </div>
-                      <h4 className="text-lg font-semibold text-foreground mb-1">{professor.name}</h4>
-                      <p className="text-sm text-primary mb-3">{professor.title}</p>
-                      <p className="text-sm text-muted-foreground">{professor.bio}</p>
-                    </motion.div>
-                  ))}
+                  {college.professors.map((professor, index) => {
+                    const dbProf = findDbProfessor(professor.name);
+                    return (
+                      <motion.div
+                        key={professor.name}
+                        initial={{ opacity: 0, y: 20 }}
+                        whileInView={{ opacity: 1, y: 0 }}
+                        viewport={{ once: true }}
+                        transition={{ delay: index * 0.05 }}
+                        className="bg-card rounded-2xl p-6 border border-border/50 hover:border-primary/30 transition-all duration-300 hover:shadow-lg group"
+                      >
+                        <div className="w-16 h-16 rounded-full bg-gradient-to-br from-primary/20 to-accent/20 flex items-center justify-center mb-4 group-hover:scale-105 transition-transform">
+                          <span className="text-2xl font-serif font-bold text-primary">
+                            {professor.name.split(' ').map(n => n[0]).join('')}
+                          </span>
+                        </div>
+                        <h4 className="text-lg font-semibold text-foreground mb-1">{professor.name}</h4>
+                        <p className="text-sm text-primary mb-3">{professor.title}</p>
+                        <p className="text-sm text-muted-foreground mb-4">{professor.bio}</p>
+                        
+                        {dbProf && (
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => setSelectedProfessorId(dbProf.id)}
+                            className="w-full mt-2 gap-2"
+                          >
+                            <MessageSquareQuote className="w-4 h-4" />
+                            Témoignages étudiants
+                          </Button>
+                        )}
+                      </motion.div>
+                    );
+                  })}
                 </div>
               </motion.div>
             ))}
@@ -320,6 +351,11 @@ const PrepaECGProfesseurs = () => {
         </div>
       </section>
 
+      <ProfessorModal
+        professorId={selectedProfessorId}
+        open={!!selectedProfessorId}
+        onOpenChange={(open) => !open && setSelectedProfessorId(null)}
+      />
       <Footer />
     </div>
   );
