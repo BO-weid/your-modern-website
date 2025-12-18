@@ -46,7 +46,7 @@ const PrepaMPSI = () => {
             alt="Les étudiants de WeiD Prépa Scientifique" 
             className="w-full h-full object-cover"
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-background/95 via-background/80 to-background/40" />
+          <div className="absolute inset-0 bg-gradient-to-r from-background/80 via-background/50 to-transparent" />
         </div>
         
         <div className="container mx-auto px-6 relative z-10 py-32">
