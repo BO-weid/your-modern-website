@@ -3,6 +3,7 @@
 
 import benjaminMephonPhoto from '@/assets/testimonial-benjamin-mephon.png';
 import adrienHajeriPhoto from '@/assets/testimonial-adrien-hajeri.png';
+import jeanneFévrierPhoto from '@/assets/testimonial-jeanne-fevrier.png';
 
 export interface Testimonial {
   id: string;
@@ -46,7 +47,7 @@ export const testimonials: Testimonial[] = [
     author: "Jeanne Février",
     role: "Cube",
     school: "ESSEC 2024",
-    photoUrl: "", // À remplir
+    photoUrl: jeanneFévrierPhoto,
     category: "student",
     featured: true,
     year: "2024"
