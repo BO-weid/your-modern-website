@@ -1,6 +1,7 @@
 import { motion } from "framer-motion";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
+import { ProfessorTestimonialsSection } from "@/components/ProfessorTestimonialsSection";
 import { GraduationCap, BookOpen, Globe, Calculator, Languages, Trophy } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -280,6 +281,13 @@ const PrepaECGProfesseurs = () => {
           </div>
         </div>
       </section>
+
+      {/* Témoignages étudiants sur les professeurs */}
+      <ProfessorTestimonialsSection 
+        title="Ce que nos étudiants disent de nos professeurs"
+        subtitle="Témoignages"
+        featured={true}
+      />
 
       {/* CTA */}
       <section className="py-20 bg-card/50">
