@@ -102,12 +102,6 @@ const Temoignages = () => {
         </div>
       </section>
 
-      {/* Professor Testimonials (from database) */}
-      <ProfessorTestimonialsSection
-        title="Témoignages d’élèves sur nos professeurs"
-        subtitle="Professeurs"
-      />
-
       {/* Parent Testimonials */}
       <section className="py-20 bg-muted/30">
         <div className="container mx-auto px-4">
@@ -142,6 +136,13 @@ const Temoignages = () => {
           </div>
         </div>
       </section>
+
+      {/* Professor Testimonials (from database) */}
+      <ProfessorTestimonialsSection
+        title="Témoignages d'élèves sur nos professeurs"
+        subtitle="Professeurs"
+      />
+
       <CTASection />
       <Footer />
     </div>
