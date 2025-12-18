@@ -1,6 +1,8 @@
 // Fichier de données des témoignages
 // Pour ajouter un témoignage, ajoutez un objet dans le tableau correspondant
 
+import benjaminMephonPhoto from '@/assets/testimonial-benjamin-mephon.png';
+
 export interface Testimonial {
   id: string;
   quote: string;
@@ -21,7 +23,7 @@ export const testimonials: Testimonial[] = [
     author: "Benjamin Mephon",
     role: "Cube",
     school: "ESSEC 2024",
-    photoUrl: "", // À remplir
+    photoUrl: benjaminMephonPhoto,
     category: "student",
     featured: true,
     year: "2024"
