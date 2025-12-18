@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Mail, Phone, GraduationCap, Flame, Thermometer, Snowflake } from 'lucide-react';
@@ -46,17 +46,22 @@ const InterestIcon = ({ level }: { level: string }) => {
 
 const KanbanCard = ({ 
   contact, 
-  onClick 
+  onClick,
+  isDragging
 }: { 
   contact: ContactWithDetails; 
   onClick: () => void;
+  isDragging?: boolean;
 }) => (
   <div
-    className="p-3 bg-[hsl(220,20%,12%)] border border-[hsl(220,20%,20%)] rounded-lg cursor-pointer hover:border-primary/50 transition-colors"
+    className={cn(
+      "p-3 bg-[hsl(220,20%,12%)] border border-[hsl(220,20%,20%)] rounded-lg cursor-grab active:cursor-grabbing hover:border-primary/50 transition-all select-none",
+      isDragging && "opacity-50 ring-2 ring-primary"
+    )}
     onClick={onClick}
   >
     <h4 className="font-medium text-sm text-foreground truncate">
-      {contact.first_name} {contact.last_name}
+      {contact.first_name} {contact.last_name !== contact.first_name ? contact.last_name : ''}
     </h4>
     <p className="text-xs text-muted-foreground truncate mt-1">
       {contact.email}
@@ -101,6 +106,9 @@ const KanbanCard = ({
 );
 
 const CRMKanbanView = ({ contacts, onContactClick, onStatusChange }: CRMKanbanViewProps) => {
+  const [draggingId, setDraggingId] = useState<string | null>(null);
+  const [dragOverColumn, setDragOverColumn] = useState<string | null>(null);
+
   const contactsByStatus = useMemo(() => {
     const grouped: Record<string, ContactWithDetails[]> = {};
     kanbanColumns.forEach(col => {
@@ -121,19 +129,34 @@ const CRMKanbanView = ({ contacts, onContactClick, onStatusChange }: CRMKanbanVi
   }, [contacts]);
 
   const handleDragStart = (e: React.DragEvent, contactId: string) => {
-    e.dataTransfer.setData('contactId', contactId);
+    e.dataTransfer.setData('text/plain', contactId);
+    e.dataTransfer.effectAllowed = 'move';
+    setDraggingId(contactId);
   };
 
-  const handleDragOver = (e: React.DragEvent) => {
+  const handleDragEnd = () => {
+    setDraggingId(null);
+    setDragOverColumn(null);
+  };
+
+  const handleDragOver = (e: React.DragEvent, columnId: string) => {
     e.preventDefault();
+    e.dataTransfer.dropEffect = 'move';
+    setDragOverColumn(columnId);
+  };
+
+  const handleDragLeave = () => {
+    setDragOverColumn(null);
   };
 
   const handleDrop = (e: React.DragEvent, newStatus: string) => {
     e.preventDefault();
-    const contactId = e.dataTransfer.getData('contactId');
+    const contactId = e.dataTransfer.getData('text/plain');
     if (contactId) {
       onStatusChange(contactId, newStatus);
     }
+    setDraggingId(null);
+    setDragOverColumn(null);
   };
 
   return (
@@ -142,10 +165,14 @@ const CRMKanbanView = ({ contacts, onContactClick, onStatusChange }: CRMKanbanVi
         <div 
           key={column.id}
           className="flex-shrink-0 w-64"
-          onDragOver={handleDragOver}
+          onDragOver={(e) => handleDragOver(e, column.id)}
+          onDragLeave={handleDragLeave}
           onDrop={(e) => handleDrop(e, column.id)}
         >
-          <Card className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)] h-full">
+          <Card className={cn(
+            "bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)] h-full transition-colors",
+            dragOverColumn === column.id && "border-primary/50 bg-[hsl(220,20%,16%)]"
+          )}>
             <CardHeader className="py-3 px-4">
               <CardTitle className="text-sm font-medium flex items-center justify-between">
                 <div className="flex items-center gap-2">
@@ -163,10 +190,12 @@ const CRMKanbanView = ({ contacts, onContactClick, onStatusChange }: CRMKanbanVi
                   key={contact.id}
                   draggable
                   onDragStart={(e) => handleDragStart(e, contact.id)}
+                  onDragEnd={handleDragEnd}
                 >
                   <KanbanCard 
                     contact={contact} 
-                    onClick={() => onContactClick(contact)} 
+                    onClick={() => onContactClick(contact)}
+                    isDragging={draggingId === contact.id}
                   />
                 </div>
               ))}
