@@ -1,15 +1,56 @@
 import { motion } from "framer-motion";
+import { useState, useEffect } from "react";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { CTASection } from "@/components/CTASection";
-import { MapPin, Train, Clock, Shield, TreePine, UtensilsCrossed, BookOpen, Building } from "lucide-react";
-import heroChateau from "@/assets/hero-chateau.jpg";
-import campusClassroom from "@/assets/campus-classroom.jpg";
-import campusConference from "@/assets/campus-conference.jpg";
-import galleryAmphitheater from "@/assets/gallery-amphitheater.jpg";
-import galleryStudy from "@/assets/gallery-study.jpg";
+import { MapPin, Train, Clock, Shield, TreePine, UtensilsCrossed, BookOpen, Building, ChevronLeft, ChevronRight } from "lucide-react";
+
+// Campus photos
+import campusClassroom1 from "@/assets/campus-classroom-1.jpg";
+import campusClassroom2 from "@/assets/campus-classroom-2.jpg";
+import campusStudyRoom from "@/assets/campus-study-room.jpg";
+import campusEntrance from "@/assets/campus-entrance.jpg";
+import campusExteriorSunset from "@/assets/campus-exterior-sunset.jpg";
+import campusMainHall from "@/assets/campus-main-hall.jpg";
+import campusLecture from "@/assets/campus-lecture.jpg";
+import campusPiano from "@/assets/campus-piano.jpg";
+import campusCourtyard from "@/assets/campus-courtyard.jpg";
+
+const campusImages = [
+  { src: campusMainHall, alt: "Grande salle avec verrière" },
+  { src: campusCourtyard, alt: "Cour intérieure" },
+  { src: campusLecture, alt: "Salle de cours" },
+  { src: campusEntrance, alt: "Hall d'entrée" },
+  { src: campusExteriorSunset, alt: "Vue extérieure au coucher du soleil" },
+  { src: campusPiano, alt: "Concert de piano" },
+  { src: campusClassroom2, alt: "Salle de classe principale" },
+  { src: campusStudyRoom, alt: "Espace d'étude" },
+  { src: campusClassroom1, alt: "Salle de travail" },
+];
 
 const Campus = () => {
+  const [currentSlide, setCurrentSlide] = useState(0);
+
+  // Auto-advance carousel
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setCurrentSlide((prev) => (prev + 1) % campusImages.length);
+    }, 5000);
+    return () => clearInterval(interval);
+  }, []);
+
+  const goToSlide = (index: number) => {
+    setCurrentSlide(index);
+  };
+
+  const goToPrev = () => {
+    setCurrentSlide((prev) => (prev - 1 + campusImages.length) % campusImages.length);
+  };
+
+  const goToNext = () => {
+    setCurrentSlide((prev) => (prev + 1) % campusImages.length);
+  };
+
   const facilities = [
     {
       icon: Clock,
@@ -43,24 +84,62 @@ const Campus = () => {
     }
   ];
 
-  const galleryImages = [
-    { src: campusClassroom, alt: "Salle de classe WeiD" },
-    { src: campusConference, alt: "Salle de conférence" },
-    { src: galleryAmphitheater, alt: "Amphithéâtre" },
-    { src: galleryStudy, alt: "Espace d'étude" },
-  ];
-
   return (
     <div className="min-h-screen bg-background">
       <Navbar />
       
-      {/* Hero Section */}
-      <section className="relative min-h-[70vh] flex items-center justify-center overflow-hidden pt-20">
-        <div 
-          className="absolute inset-0 bg-cover bg-center"
-          style={{ backgroundImage: `url(${heroChateau})` }}
-        />
-        <div className="absolute inset-0 bg-gradient-to-b from-background/80 via-background/50 to-background" />
+      {/* Hero Section with Carousel */}
+      <section className="relative min-h-[80vh] flex items-center justify-center overflow-hidden pt-20">
+        {/* Background Carousel */}
+        <div className="absolute inset-0">
+          {campusImages.map((image, index) => (
+            <div
+              key={image.alt}
+              className={`absolute inset-0 transition-opacity duration-1000 ${
+                index === currentSlide ? "opacity-100" : "opacity-0"
+              }`}
+            >
+              <img
+                src={image.src}
+                alt={image.alt}
+                className="w-full h-full object-cover"
+              />
+            </div>
+          ))}
+        </div>
+        <div className="absolute inset-0 bg-gradient-to-b from-background/70 via-background/50 to-background" />
+        
+        {/* Navigation Arrows */}
+        <button
+          onClick={goToPrev}
+          className="absolute left-4 top-1/2 -translate-y-1/2 z-20 w-12 h-12 bg-background/30 hover:bg-background/50 backdrop-blur-sm rounded-full flex items-center justify-center transition-all"
+          aria-label="Image précédente"
+        >
+          <ChevronLeft className="w-6 h-6 text-foreground" />
+        </button>
+        <button
+          onClick={goToNext}
+          className="absolute right-4 top-1/2 -translate-y-1/2 z-20 w-12 h-12 bg-background/30 hover:bg-background/50 backdrop-blur-sm rounded-full flex items-center justify-center transition-all"
+          aria-label="Image suivante"
+        >
+          <ChevronRight className="w-6 h-6 text-foreground" />
+        </button>
+
+        {/* Dots Indicator */}
+        <div className="absolute bottom-8 left-1/2 -translate-x-1/2 z-20 flex gap-2">
+          {campusImages.map((_, index) => (
+            <button
+              key={index}
+              onClick={() => goToSlide(index)}
+              className={`w-2 h-2 rounded-full transition-all ${
+                index === currentSlide
+                  ? "bg-primary w-6"
+                  : "bg-foreground/30 hover:bg-foreground/50"
+              }`}
+              aria-label={`Aller à l'image ${index + 1}`}
+            />
+          ))}
+        </div>
         
         <div className="relative z-10 container mx-auto px-6 text-center">
           <motion.h1
@@ -128,6 +207,49 @@ const Campus = () => {
         </div>
       </section>
 
+      {/* Photo Gallery Grid */}
+      <section className="py-20">
+        <div className="container mx-auto px-6">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="text-center mb-16"
+          >
+            <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mb-4">
+              Nos <span className="text-primary">espaces</span>
+            </h2>
+            <p className="text-muted-foreground max-w-2xl mx-auto">
+              Découvrez les espaces modernes et chaleureux de notre campus
+            </p>
+          </motion.div>
+
+          <div className="grid md:grid-cols-3 gap-4">
+            {campusImages.slice(0, 6).map((image, index) => (
+              <motion.div
+                key={image.alt}
+                initial={{ opacity: 0, scale: 0.95 }}
+                whileInView={{ opacity: 1, scale: 1 }}
+                viewport={{ once: true }}
+                transition={{ delay: index * 0.1 }}
+                className={`relative rounded-2xl overflow-hidden group cursor-pointer ${
+                  index === 0 ? "md:col-span-2 md:row-span-2 aspect-square md:aspect-auto" : "aspect-video"
+                }`}
+              >
+                <img
+                  src={image.src}
+                  alt={image.alt}
+                  className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-background/80 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-6">
+                  <p className="text-foreground font-medium">{image.alt}</p>
+                </div>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* Location Section */}
       <section className="py-20 bg-card/30">
         <div className="container mx-auto px-6">
@@ -190,49 +312,8 @@ const Campus = () => {
         </div>
       </section>
 
-      {/* Gallery Section */}
-      <section className="py-20">
-        <div className="container mx-auto px-6">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="text-center mb-16"
-          >
-            <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mb-4">
-              Nos <span className="text-primary">installations</span>
-            </h2>
-            <p className="text-muted-foreground max-w-2xl mx-auto">
-              Découvrez les espaces modernes et chaleureux de notre campus
-            </p>
-          </motion.div>
-
-          <div className="grid md:grid-cols-2 gap-6">
-            {galleryImages.map((image, index) => (
-              <motion.div
-                key={image.alt}
-                initial={{ opacity: 0, scale: 0.95 }}
-                whileInView={{ opacity: 1, scale: 1 }}
-                viewport={{ once: true }}
-                transition={{ delay: index * 0.1 }}
-                className="relative aspect-video rounded-2xl overflow-hidden group cursor-pointer"
-              >
-                <img
-                  src={image.src}
-                  alt={image.alt}
-                  className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-background/80 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-6">
-                  <p className="text-foreground font-medium">{image.alt}</p>
-                </div>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </section>
-
       {/* Facilities Section */}
-      <section className="py-20 bg-card/30">
+      <section className="py-20">
         <div className="container mx-auto px-6">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
