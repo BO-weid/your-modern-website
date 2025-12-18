@@ -2,69 +2,103 @@ import { motion } from "framer-motion";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { CTASection } from "@/components/CTASection";
-import { Handshake, Building2, GraduationCap, Globe, Award, Users } from "lucide-react";
-import weidStudentsGroup from "@/assets/weid-students-group.jpg";
+import { Handshake, ExternalLink } from "lucide-react";
+import { Button } from "@/components/ui/button";
+
+// Import partner logos
+import logoZeneduc from "@/assets/partners/logo-zeneduc.png";
+import logoPuf from "@/assets/partners/logo-puf.webp";
+import logoYoufirst from "@/assets/partners/logo-youfirst.jpg";
+import logoArticle1 from "@/assets/partners/logo-article1.png";
+
+interface Partner {
+  name: string;
+  description: string;
+  logo?: string;
+  website: string;
+}
+
+const partners: Partner[] = [
+  {
+    name: "Zeneduc",
+    description: "Des méthodes uniques pour développer vos compétences et gagner en confiance en vous. Parce qu'un apprentissage réussi passe par une meilleure connaissance de soi, Zeneduc réinvente la formation.",
+    logo: logoZeneduc,
+    website: "https://www.zeneduc.com/"
+  },
+  {
+    name: "PUF",
+    description: "Premier éditeur français en sciences humaines et sociales, les Presses universitaires de France (Puf) diffusent depuis près de 100 ans les travaux d'universitaires et de chercheurs pour contribuer à l'intelligence du monde et à la réflexion.",
+    logo: logoPuf,
+    website: "https://humensis.com/puf/"
+  },
+  {
+    name: "Youfirst Campus",
+    description: "YouFirst Campus, anciennement Campuséa, vous accompagne dans la réussite de vos études et met à votre disposition des résidences étudiantes situées au cœur des grandes villes et à proximité des écoles.",
+    logo: logoYoufirst,
+    website: "https://campus.youfirst.co/fr"
+  },
+  {
+    name: "Article 1",
+    description: "Article 1 est une association française engagée pour l'égalité des chances et le soutien des élèves issus de milieux populaires.",
+    logo: logoArticle1,
+    website: "https://article-1.eu/"
+  },
+  {
+    name: "Avekapeti",
+    description: "Des repas équilibrés faits maison pour une nourriture saine et variée pour nos étudiants.",
+    website: "https://www.avekapeti.com/"
+  },
+  {
+    name: "Pour l'Eco",
+    description: "Pour L'Eco est un magazine économique qui décrypte l'actualité du monde économique. Nos étudiants participent à la rédaction de certains articles depuis 2022.",
+    website: "https://www.pourleco.com/"
+  },
+  {
+    name: "Forbes",
+    description: "Forbes est un magazine économique américain fondé en 1917 par Bertie Charles Forbes.",
+    website: "https://www.forbes.com/"
+  },
+  {
+    name: "Tonavenir",
+    description: "Tonavenir est un réseau de Conseillers d'orientation fondé en 2009. Partenaire de STUDYRAMA, il accompagne les jeunes de 14 à 25 ans.",
+    website: "https://www.tonavenir.net/"
+  },
+  {
+    name: "Le Figaro Étudiant",
+    description: "Le Figaro Étudiant est un média du groupe Figaro qui a pour objectif d'informer les parents et d'aider les collégiens, lycéens et étudiants à prendre des décisions éclairées concernant leur parcours scolaire.",
+    website: "https://etudiant.lefigaro.fr/"
+  },
+  {
+    name: "AZIMUT",
+    description: "AZIMUT informe et conseille les parents qui souhaitent accompagner leurs enfants dans leurs projets d'orientation.",
+    website: "https://azimut-orientation.com/"
+  }
+];
 
 const Partenaires = () => {
-  const partnerCategories = [
-    {
-      icon: GraduationCap,
-      title: "Grandes Écoles",
-      description: "Partenariats privilégiés avec les meilleures écoles de commerce et d'ingénieurs françaises.",
-      partners: ["HEC Paris", "ESSEC", "ESCP", "EM Lyon", "EDHEC", "ENS Paris-Saclay"]
-    },
-    {
-      icon: Building2,
-      title: "Entreprises",
-      description: "Collaborations avec des entreprises leaders pour des conférences et opportunités de stages.",
-      partners: ["LVMH", "L'Oréal", "BNP Paribas", "Société Générale", "McKinsey", "BCG"]
-    },
-    {
-      icon: Globe,
-      title: "Institutions internationales",
-      description: "Échanges et partenariats avec des universités et institutions de renom à l'international.",
-      partners: ["London Business School", "MIT", "Stanford", "Cambridge", "Oxford"]
-    }
-  ];
-
-  const benefits = [
-    {
-      icon: Award,
-      title: "Visites privilégiées",
-      description: "Accès exclusif aux campus des écoles partenaires pour découvrir leur environnement."
-    },
-    {
-      icon: Users,
-      title: "Rencontres alumni",
-      description: "Échanges réguliers avec d'anciens élèves intégrés dans les meilleures écoles."
-    },
-    {
-      icon: Handshake,
-      title: "Stages et alternances",
-      description: "Mise en relation avec nos entreprises partenaires pour des opportunités professionnelles."
-    }
-  ];
-
   return (
     <div className="min-h-screen bg-background">
       <Navbar />
       
       {/* Hero Section */}
-      <section className="relative min-h-[60vh] flex items-center justify-center overflow-hidden pt-20">
-        <div 
-          className="absolute inset-0 bg-cover bg-center"
-          style={{ backgroundImage: `url(${weidStudentsGroup})` }}
-        />
-        <div className="absolute inset-0 bg-gradient-to-b from-background/80 via-background/50 to-background" />
+      <section className="relative min-h-[50vh] flex items-center justify-center overflow-hidden pt-20 bg-gradient-to-b from-secondary/50 to-background">
+        <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxnIGZpbGw9IiMyMDIwMjAiIGZpbGwtb3BhY2l0eT0iMC4wNSI+PGNpcmNsZSBjeD0iMzAiIGN5PSIzMCIgcj0iMiIvPjwvZz48L2c+PC9zdmc+')] opacity-50" />
         
         <div className="relative z-10 container mx-auto px-6 text-center">
+          <motion.span
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="section-subheading"
+          >
+            Partenariats
+          </motion.span>
           <motion.h1
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8 }}
-            className="text-4xl md:text-6xl font-serif font-bold text-foreground mb-6"
+            transition={{ duration: 0.8, delay: 0.1 }}
+            className="text-4xl md:text-6xl font-serif font-bold text-foreground mt-4 mb-6"
           >
-            Nos <span className="text-primary">Partenaires</span>
+            Au service de la <span className="text-gradient">connaissance</span>
           </motion.h1>
           <motion.p
             initial={{ opacity: 0, y: 20 }}
@@ -72,47 +106,12 @@ const Partenaires = () => {
             transition={{ duration: 0.8, delay: 0.2 }}
             className="text-xl text-muted-foreground max-w-3xl mx-auto"
           >
-            Un réseau d'excellence au service de la réussite de nos étudiants
+            Un réseau de partenaires de confiance pour accompagner nos étudiants dans leur réussite
           </motion.p>
         </div>
       </section>
 
-      {/* Introduction */}
-      <section className="py-20 bg-card/30">
-        <div className="container mx-auto px-6">
-          <div className="max-w-4xl mx-auto text-center">
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              className="flex justify-center mb-8"
-            >
-              <div className="w-20 h-20 bg-primary/10 rounded-2xl flex items-center justify-center">
-                <Handshake className="w-10 h-10 text-primary" />
-              </div>
-            </motion.div>
-            <motion.h2
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              className="text-3xl md:text-4xl font-serif font-bold text-foreground mb-6"
-            >
-              Un écosystème au service de <span className="text-primary">l'excellence</span>
-            </motion.h2>
-            <motion.p
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: 0.1 }}
-              className="text-muted-foreground text-lg leading-relaxed"
-            >
-              WeiD a tissé au fil des années un réseau de partenaires prestigieux qui enrichissent l'expérience de nos étudiants. Ces collaborations permettent d'offrir des opportunités uniques : visites de campus, conférences, rencontres avec des professionnels et anciens élèves des meilleures écoles.
-            </motion.p>
-          </div>
-        </div>
-      </section>
-
-      {/* Partner Categories */}
+      {/* Partners Grid */}
       <section className="py-20">
         <div className="container mx-auto px-6">
           <motion.div
@@ -122,70 +121,53 @@ const Partenaires = () => {
             className="text-center mb-16"
           >
             <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mb-4">
-              Nos partenaires par <span className="text-primary">catégorie</span>
+              Découvrez nos <span className="text-primary">partenaires</span>
             </h2>
           </motion.div>
 
-          <div className="grid lg:grid-cols-3 gap-8">
-            {partnerCategories.map((category, index) => (
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {partners.map((partner, index) => (
               <motion.div
-                key={category.title}
-                initial={{ opacity: 0, y: 30 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: index * 0.15 }}
-                className="bg-card rounded-2xl p-8 border border-border/50 hover:border-primary/30 transition-all"
-              >
-                <div className="w-16 h-16 bg-primary/10 rounded-xl flex items-center justify-center mb-6">
-                  <category.icon className="w-8 h-8 text-primary" />
-                </div>
-                <h3 className="text-2xl font-serif font-bold text-foreground mb-3">{category.title}</h3>
-                <p className="text-muted-foreground mb-6">{category.description}</p>
-                <div className="flex flex-wrap gap-2">
-                  {category.partners.map((partner) => (
-                    <span
-                      key={partner}
-                      className="px-3 py-1.5 bg-primary/5 text-primary text-sm font-medium rounded-full border border-primary/20"
-                    >
-                      {partner}
-                    </span>
-                  ))}
-                </div>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Benefits Section */}
-      <section className="py-20 bg-card/30">
-        <div className="container mx-auto px-6">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="text-center mb-16"
-          >
-            <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mb-4">
-              Ce que nos partenariats vous <span className="text-primary">apportent</span>
-            </h2>
-          </motion.div>
-
-          <div className="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto">
-            {benefits.map((benefit, index) => (
-              <motion.div
-                key={benefit.title}
+                key={partner.name}
                 initial={{ opacity: 0, y: 30 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: index * 0.1 }}
-                className="text-center"
+                className="group bg-card rounded-2xl p-6 border border-border/50 hover:border-primary/30 hover:shadow-lg transition-all duration-300"
               >
-                <div className="w-16 h-16 bg-primary/10 rounded-2xl flex items-center justify-center mx-auto mb-4">
-                  <benefit.icon className="w-8 h-8 text-primary" />
+                {/* Logo */}
+                <div className="h-24 flex items-center justify-center mb-6 bg-white rounded-xl p-4">
+                  {partner.logo ? (
+                    <img 
+                      src={partner.logo} 
+                      alt={`Logo ${partner.name}`}
+                      className="max-h-16 max-w-full object-contain"
+                    />
+                  ) : (
+                    <span className="text-2xl font-bold text-foreground/80">{partner.name}</span>
+                  )}
                 </div>
-                <h3 className="text-xl font-semibold text-foreground mb-3">{benefit.title}</h3>
-                <p className="text-muted-foreground">{benefit.description}</p>
+
+                {/* Content */}
+                <h3 className="text-xl font-serif font-bold text-foreground mb-3">
+                  {partner.name}
+                </h3>
+                <p className="text-muted-foreground text-sm leading-relaxed mb-4">
+                  {partner.description}
+                </p>
+
+                {/* Link */}
+                <Button 
+                  variant="outline" 
+                  size="sm" 
+                  className="rounded-full w-full group-hover:bg-primary group-hover:text-primary-foreground transition-colors"
+                  asChild
+                >
+                  <a href={partner.website} target="_blank" rel="noopener noreferrer">
+                    Aller sur le site
+                    <ExternalLink className="w-4 h-4 ml-2" />
+                  </a>
+                </Button>
               </motion.div>
             ))}
           </div>
@@ -193,27 +175,29 @@ const Partenaires = () => {
       </section>
 
       {/* Call to Partnership */}
-      <section className="py-20">
+      <section className="py-20 bg-secondary/30">
         <div className="container mx-auto px-6">
           <motion.div
             initial={{ opacity: 0, scale: 0.95 }}
             whileInView={{ opacity: 1, scale: 1 }}
             viewport={{ once: true }}
-            className="bg-gradient-to-br from-primary/10 to-secondary/10 rounded-3xl p-8 md:p-12 text-center border border-primary/20"
+            className="bg-gradient-to-br from-primary/10 to-gold/10 rounded-3xl p-8 md:p-12 text-center border border-primary/20 max-w-4xl mx-auto"
           >
+            <div className="w-16 h-16 bg-primary/10 rounded-2xl flex items-center justify-center mx-auto mb-6">
+              <Handshake className="w-8 h-8 text-primary" />
+            </div>
             <h2 className="text-2xl md:text-3xl font-serif font-bold text-foreground mb-4">
               Devenir partenaire de WeiD
             </h2>
             <p className="text-muted-foreground max-w-2xl mx-auto mb-8">
               Vous êtes une école, une entreprise ou une institution et souhaitez rejoindre notre réseau de partenaires ? Contactez-nous pour explorer les possibilités de collaboration.
             </p>
-            <a
-              href="/contact"
-              className="inline-flex items-center gap-2 bg-primary text-primary-foreground px-8 py-3 rounded-xl font-medium hover:bg-primary/90 transition-colors"
-            >
-              <Handshake className="w-5 h-5" />
-              Nous contacter
-            </a>
+            <Button className="rounded-full" asChild>
+              <a href="/contact">
+                <Handshake className="w-5 h-5 mr-2" />
+                Nous contacter
+              </a>
+            </Button>
           </motion.div>
         </div>
       </section>
