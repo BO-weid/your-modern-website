@@ -6,14 +6,17 @@ import { Input } from '@/components/ui/input';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
+import { Calendar } from '@/components/ui/calendar';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { 
   Search, Mail, Phone, Users, GraduationCap, CalendarDays, BookOpen, 
-  Flame, Thermometer, Snowflake, Eye, LayoutGrid, List, DoorOpen, History 
+  Flame, Thermometer, Snowflake, Eye, LayoutGrid, List, DoorOpen, History, CalendarIcon, X
 } from 'lucide-react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { format } from 'date-fns';
 import { fr } from 'date-fns/locale';
+import { cn } from '@/lib/utils';
 import ContactProfileSheet from '@/components/admin/ContactProfileSheet';
 import { InterestLevelBadge } from '@/components/admin/ContactStageInterestManager';
 import { useAllStageInterests, InterestLevel } from '@/hooks/useContactStageInterests';
@@ -55,6 +58,8 @@ const AdminCRM = () => {
   const [selectedContact, setSelectedContact] = useState<any>(null);
   const [profileOpen, setProfileOpen] = useState(false);
   const [viewMode, setViewMode] = useState<'list' | 'kanban'>('list');
+  const [dateFrom, setDateFrom] = useState<Date | undefined>(undefined);
+  const [dateTo, setDateTo] = useState<Date | undefined>(undefined);
   
   const queryClient = useQueryClient();
 
@@ -180,7 +185,7 @@ const AdminCRM = () => {
     });
   }, [currentYearContacts, searchTerm, filterStatus]);
 
-  // Filter previous year contacts
+  // Filter previous year contacts with date range
   const filteredPreviousYearContacts = useMemo(() => {
     return previousYearContacts.filter(contact => {
       const matchesSearch = 
@@ -188,9 +193,18 @@ const AdminCRM = () => {
         contact.last_name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
         contact.email?.toLowerCase().includes(searchTerm.toLowerCase());
       const matchesStatus = filterStatus === 'all' || contact.status === filterStatus;
-      return matchesSearch && matchesStatus;
+      
+      // Date range filter
+      const contactDate = contact.first_interaction_at 
+        ? new Date(contact.first_interaction_at)
+        : new Date(contact.created_at);
+      
+      const matchesDateFrom = !dateFrom || contactDate >= dateFrom;
+      const matchesDateTo = !dateTo || contactDate <= new Date(dateTo.getTime() + 24 * 60 * 60 * 1000 - 1); // End of day
+      
+      return matchesSearch && matchesStatus && matchesDateFrom && matchesDateTo;
     });
-  }, [previousYearContacts, searchTerm, filterStatus]);
+  }, [previousYearContacts, searchTerm, filterStatus, dateFrom, dateTo]);
 
   // Filter stage interests
   const filteredStageInterests = useMemo(() => {
@@ -739,7 +753,7 @@ const AdminCRM = () => {
                 Ces contacts ont été enregistrés avant le 1er septembre {schoolYearStart.getFullYear()} et ne sont pas comptabilisés dans les statistiques principales.
               </p>
             </div>
-            <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2 flex-wrap">
               <div className="relative w-full sm:w-64">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <Input
@@ -760,6 +774,73 @@ const AdminCRM = () => {
                   ))}
                 </SelectContent>
               </Select>
+              
+              {/* Date range filter */}
+              <div className="flex items-center gap-2">
+                <Popover>
+                  <PopoverTrigger asChild>
+                    <Button
+                      variant="outline"
+                      className={cn(
+                        "w-[140px] justify-start text-left font-normal bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]",
+                        !dateFrom && "text-muted-foreground"
+                      )}
+                    >
+                      <CalendarIcon className="mr-2 h-4 w-4" />
+                      {dateFrom ? format(dateFrom, "dd/MM/yyyy") : "Du"}
+                    </Button>
+                  </PopoverTrigger>
+                  <PopoverContent className="w-auto p-0" align="start">
+                    <Calendar
+                      mode="single"
+                      selected={dateFrom}
+                      onSelect={setDateFrom}
+                      initialFocus
+                      locale={fr}
+                      className={cn("p-3 pointer-events-auto")}
+                    />
+                  </PopoverContent>
+                </Popover>
+                
+                <Popover>
+                  <PopoverTrigger asChild>
+                    <Button
+                      variant="outline"
+                      className={cn(
+                        "w-[140px] justify-start text-left font-normal bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]",
+                        !dateTo && "text-muted-foreground"
+                      )}
+                    >
+                      <CalendarIcon className="mr-2 h-4 w-4" />
+                      {dateTo ? format(dateTo, "dd/MM/yyyy") : "Au"}
+                    </Button>
+                  </PopoverTrigger>
+                  <PopoverContent className="w-auto p-0" align="start">
+                    <Calendar
+                      mode="single"
+                      selected={dateTo}
+                      onSelect={setDateTo}
+                      initialFocus
+                      locale={fr}
+                      className={cn("p-3 pointer-events-auto")}
+                    />
+                  </PopoverContent>
+                </Popover>
+                
+                {(dateFrom || dateTo) && (
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => {
+                      setDateFrom(undefined);
+                      setDateTo(undefined);
+                    }}
+                    className="h-8 w-8"
+                  >
+                    <X className="h-4 w-4" />
+                  </Button>
+                )}
+              </div>
             </div>
           </div>
 
