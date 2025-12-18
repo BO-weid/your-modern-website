@@ -39,9 +39,14 @@ const formations = [
   },
 ];
 
-const navItems = [
-  { label: 'Qui sommes-nous ?', href: '/#about' },
+const quiSommesNous = [
   { label: 'Notre Histoire', href: '/notre-histoire' },
+  { label: 'Notre vision pédagogique', href: '/vision-pedagogique' },
+  { label: 'Le campus WeiD', href: '/campus' },
+  { label: 'Les partenaires', href: '/partenaires' },
+];
+
+const navItems = [
   { label: 'Témoignages', href: '/temoignages' },
   { label: 'Actualités', href: '/blog' },
   { label: 'Contact', href: '/contact' },
@@ -150,6 +155,42 @@ export const Navbar = () => {
               </AnimatePresence>
             </div>
 
+            {/* Qui sommes-nous Dropdown */}
+            <div 
+              className="relative"
+              onMouseEnter={() => setActiveDropdown('quiSommesNous')}
+              onMouseLeave={() => setActiveDropdown(null)}
+            >
+              <button className="nav-link text-sm font-medium py-2 flex items-center gap-1">
+                Qui sommes-nous ?
+                <ChevronDown size={16} className={`transition-transform ${activeDropdown === 'quiSommesNous' ? 'rotate-180' : ''}`} />
+              </button>
+              
+              <AnimatePresence>
+                {activeDropdown === 'quiSommesNous' && (
+                  <motion.div
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: 10 }}
+                    transition={{ duration: 0.2 }}
+                    className="absolute top-full left-0 pt-2"
+                  >
+                    <div className="bg-background rounded-xl shadow-xl border border-border p-3 min-w-[220px]">
+                      {quiSommesNous.map((item) => (
+                        <Link
+                          key={item.href}
+                          to={item.href}
+                          className="block px-4 py-2.5 text-sm text-muted-foreground hover:text-primary hover:bg-primary/5 rounded-lg transition-colors"
+                        >
+                          {item.label}
+                        </Link>
+                      ))}
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+
             {navItems.map((item) => (
               <Link
                 key={item.label}
@@ -243,6 +284,21 @@ export const Navbar = () => {
                       )}
                     </AnimatePresence>
                   </div>
+                ))}
+              </div>
+
+              {/* Qui sommes-nous - Mobile */}
+              <div className="border-b border-border/50 pb-4 mb-2">
+                <p className="text-xs text-muted-foreground uppercase tracking-wider mb-3">À propos</p>
+                {quiSommesNous.map((item) => (
+                  <Link
+                    key={item.href}
+                    to={item.href}
+                    className="block text-foreground/80 hover:text-primary transition-colors py-2 text-lg font-medium"
+                    onClick={() => setIsMobileMenuOpen(false)}
+                  >
+                    {item.label}
+                  </Link>
                 ))}
               </div>
 

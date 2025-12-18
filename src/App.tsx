@@ -19,6 +19,9 @@ import SchoolTalentsProfesseurs from "./pages/formations/SchoolTalentsProfesseur
 import Blog from "./pages/Blog";
 import ContactPage from "./pages/ContactPage";
 import NotreHistoire from "./pages/NotreHistoire";
+import VisionPedagogique from "./pages/VisionPedagogique";
+import Campus from "./pages/Campus";
+import Partenaires from "./pages/Partenaires";
 import Temoignages from "./pages/Temoignages";
 import StagesIndex from "./pages/stages/StagesIndex";
 import StagePage from "./pages/stages/StagePage";
@@ -73,6 +76,9 @@ const App = () => (
             <Route path="/blog/*" element={<Blog />} />
             <Route path="/contact" element={<ContactPage />} />
             <Route path="/notre-histoire" element={<NotreHistoire />} />
+            <Route path="/vision-pedagogique" element={<VisionPedagogique />} />
+            <Route path="/campus" element={<Campus />} />
+            <Route path="/partenaires" element={<Partenaires />} />
             <Route path="/temoignages" element={<Temoignages />} />
             <Route path="/brochure" element={<Brochure />} />
             <Route path="/portes-ouvertes" element={<PortesOuvertes />} />
