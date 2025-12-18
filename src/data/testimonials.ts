@@ -6,6 +6,7 @@ import adrienHajeriPhoto from '@/assets/testimonial-adrien-hajeri.png';
 import jeanneFévrierPhoto from '@/assets/testimonial-jeanne-fevrier.png';
 import christopheStenerPhoto from '@/assets/testimonial-christophe-stener.png';
 import sophieAurantPhoto from '@/assets/testimonial-sophie-aurant.png';
+import christopheSimondPhoto from '@/assets/testimonial-christophe-simond.png';
 
 export interface Testimonial {
   id: string;
@@ -106,7 +107,7 @@ export const testimonials: Testimonial[] = [
     author: "Christophe Simond",
     role: "Père de Romane",
     school: "ESSEC 2024",
-    photoUrl: "", // À remplir
+    photoUrl: christopheSimondPhoto,
     category: "parent",
     featured: true,
     year: "2024"
