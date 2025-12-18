@@ -2,45 +2,11 @@ import { motion } from "framer-motion";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { CTASection } from "@/components/CTASection";
-import { BookOpen, Users, Target, Lightbulb, Heart, GraduationCap } from "lucide-react";
+import { Quote, Users, ShieldCheck, Sparkles, BookOpen, Heart } from "lucide-react";
 import campusStudy from "@/assets/campus-study-girl.jpg";
 import talentsPedagogy1 from "@/assets/talents-pedagogy-1.jpg";
-import talentsPedagogy2 from "@/assets/talents-pedagogy-2.jpg";
 
 const VisionPedagogique = () => {
-  const pillars = [
-    {
-      icon: Users,
-      title: "Effectifs réduits",
-      description: "Des classes à taille humaine (15-20 élèves maximum) pour un accompagnement personnalisé et une attention particulière à chaque étudiant."
-    },
-    {
-      icon: Target,
-      title: "Excellence académique",
-      description: "Un corps professoral d'exception, composé d'agrégés et de normaliens passionnés par la transmission du savoir."
-    },
-    {
-      icon: Heart,
-      title: "Bienveillance exigeante",
-      description: "Un environnement où l'exigence s'accompagne toujours de bienveillance, favorisant l'épanouissement et la confiance en soi."
-    },
-    {
-      icon: Lightbulb,
-      title: "Pédagogie innovante",
-      description: "Des méthodes pédagogiques modernes et éprouvées, alliant cours magistraux, travaux dirigés et coaching personnalisé."
-    },
-    {
-      icon: BookOpen,
-      title: "Suivi individualisé",
-      description: "Des entretiens réguliers avec chaque étudiant, des colles hebdomadaires et un accompagnement constant vers la réussite."
-    },
-    {
-      icon: GraduationCap,
-      title: "Préparation aux concours",
-      description: "Une préparation intensive et méthodique aux concours des Grandes Écoles, avec un taux de réussite exceptionnel."
-    }
-  ];
-
   return (
     <div className="min-h-screen bg-background">
       <Navbar />
@@ -54,68 +20,115 @@ const VisionPedagogique = () => {
         <div className="absolute inset-0 bg-gradient-to-b from-background/80 via-background/50 to-background" />
         
         <div className="relative z-10 container mx-auto px-6 text-center">
+          <motion.p
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6 }}
+            className="text-primary font-medium mb-4"
+          >
+            WeiD
+          </motion.p>
           <motion.h1
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8 }}
             className="text-4xl md:text-6xl font-serif font-bold text-foreground mb-6"
           >
-            Notre Vision <span className="text-primary">Pédagogique</span>
+            Notre <span className="text-primary">Vision</span>
           </motion.h1>
           <motion.p
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.2 }}
-            className="text-xl text-muted-foreground max-w-3xl mx-auto"
+            className="text-xl text-muted-foreground max-w-3xl mx-auto font-medium"
           >
-            Former les leaders de demain avec exigence et bienveillance
+            Challenger, Encadrer, Préparer
           </motion.p>
         </div>
       </section>
 
-      {/* Philosophy Section */}
+      {/* Section 1: Vous révéler */}
       <section className="py-20 bg-card/30">
         <div className="container mx-auto px-6">
-          <div className="grid lg:grid-cols-2 gap-12 items-center">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="text-center mb-16"
+          >
+            <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mb-4">
+              Vous révéler, aux autres comme à <span className="text-primary">vous-même</span>
+            </h2>
+          </motion.div>
+
+          <div className="grid lg:grid-cols-2 gap-12 items-start">
             <motion.div
               initial={{ opacity: 0, x: -30 }}
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true }}
+              className="space-y-6"
             >
-              <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mb-6">
-                Une philosophie centrée sur l'<span className="text-primary">étudiant</span>
-              </h2>
-              <p className="text-muted-foreground mb-4 leading-relaxed">
-                Chez WeiD, nous croyons que chaque étudiant possède un potentiel unique qui ne demande qu'à s'exprimer. Notre rôle est de créer les conditions optimales pour que ce potentiel se révèle et se développe.
-              </p>
-              <p className="text-muted-foreground mb-4 leading-relaxed">
-                Notre approche pédagogique repose sur un équilibre subtil entre exigence académique et accompagnement humain. Nous refusons la prépa "usine" au profit d'un environnement où chaque étudiant est connu, reconnu et soutenu.
+              <div className="flex items-center gap-3 mb-4">
+                <div className="w-12 h-12 bg-primary/10 rounded-xl flex items-center justify-center">
+                  <BookOpen className="w-6 h-6 text-primary" />
+                </div>
+                <h3 className="text-xl font-serif font-bold text-foreground">
+                  La "prépa" : défendre ce qui doit l'être, penser ce qui doit être
+                </h3>
+              </div>
+              <p className="text-muted-foreground leading-relaxed">
+                Depuis quelques années, des tendances se dessinent dans l'éducation et la classe préparatoire en particulier : dissertations « en kit », clonage d'exercices mathématiques vite oubliés, <em>name dropping</em> tenant lieu de vernis culturel, apprentissage mécanique se substituant à l'esprit critique – <em>kritikē</em> en grec, qui signifie « art de discerner »…
               </p>
               <p className="text-muted-foreground leading-relaxed">
-                Les classes à effectifs réduits permettent à nos professeurs de s'adapter au rythme et aux besoins de chacun, tout en maintenant un niveau d'excellence qui prépare efficacement aux concours les plus sélectifs.
+                L'inflation des diplômes – qui en amoindrit la valeur sur le marché du travail – est remontée d'un cran, et la sélection est à présent plus rude à la sortie des Grandes Écoles. Il ne s'agit donc plus seulement d'entrer en grande école mais bien d'en « sortir » avec les meilleures compétences possibles.
               </p>
+              <p className="text-muted-foreground leading-relaxed">
+                WeiD se donne et vous donne les moyens d'y faire face. Exigence et émulation pour vous permettre d'élever votre capacité à argumenter <em>personnellement</em>, de gagner en autonomie de pensée, de maîtriser des mathématiques, d'effectuer des progrès inespérés en langues…
+              </p>
+              <div className="bg-primary/5 border border-primary/20 rounded-xl p-6">
+                <p className="text-foreground font-medium italic">
+                  "Réussir sa prépa, pour nous, c'est préparer une réussite durable."
+                </p>
+              </div>
             </motion.div>
+
             <motion.div
               initial={{ opacity: 0, x: 30 }}
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true }}
-              className="relative"
+              className="space-y-6"
             >
+              <div className="flex items-center gap-3 mb-4">
+                <div className="w-12 h-12 bg-primary/10 rounded-xl flex items-center justify-center">
+                  <Sparkles className="w-6 h-6 text-primary" />
+                </div>
+                <h3 className="text-xl font-serif font-bold text-foreground">
+                  L'éloquence fondée sur les connaissances
+                </h3>
+              </div>
+              <p className="text-muted-foreground leading-relaxed">
+                On trouve de tout aujourd'hui, même des coachs <em>de vie</em>... Il est bon de travailler l'éloquence mais elle est, telle un palais du grand Canal de Venise, peu de choses sans des fondations solides. Les connaissances font l'éloquence et non l'inverse.
+              </p>
+              <div className="bg-gradient-to-br from-primary/10 to-secondary/10 rounded-xl p-6 border border-primary/20">
+                <Quote className="w-8 h-8 text-primary/60 mb-3" />
+                <p className="text-foreground font-serif text-lg italic">
+                  "L'éloquence sans la connaissance, c'est du vent. Fondée sur la connaissance, c'est du tonnerre."
+                </p>
+              </div>
+              <p className="text-muted-foreground leading-relaxed">
+                Pour apprendre à mieux se connaître, assumer le peu d'expériences vécues, savoir transmettre les meilleures informations sur elles et sur vous, apprendre à gagner en sérénité, lucidité, savoir diriger et rediriger un entretien, nous préparons sur le long terme.
+              </p>
               <img
                 src={talentsPedagogy1}
                 alt="Pédagogie WeiD"
-                className="rounded-2xl shadow-2xl w-full"
+                className="rounded-2xl shadow-xl w-full mt-6"
               />
-              <div className="absolute -bottom-6 -left-6 bg-primary text-primary-foreground p-6 rounded-xl shadow-xl">
-                <p className="text-3xl font-bold">15-20</p>
-                <p className="text-sm">élèves par classe</p>
-              </div>
             </motion.div>
           </div>
         </div>
       </section>
 
-      {/* Pillars Section */}
+      {/* Section 2: Notre éthique */}
       <section className="py-20">
         <div className="container mx-auto px-6">
           <motion.div
@@ -125,88 +138,94 @@ const VisionPedagogique = () => {
             className="text-center mb-16"
           >
             <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mb-4">
-              Les piliers de notre <span className="text-primary">pédagogie</span>
+              Notre <span className="text-primary">éthique</span>
             </h2>
-            <p className="text-muted-foreground max-w-2xl mx-auto">
-              Six principes fondamentaux qui guident notre action au quotidien
-            </p>
           </motion.div>
 
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {pillars.map((pillar, index) => (
-              <motion.div
-                key={pillar.title}
-                initial={{ opacity: 0, y: 30 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: index * 0.1 }}
-                className="bg-card rounded-xl p-6 border border-border/50 hover:border-primary/30 transition-all group"
-              >
-                <div className="w-14 h-14 bg-primary/10 rounded-xl flex items-center justify-center mb-4 group-hover:bg-primary/20 transition-colors">
-                  <pillar.icon className="w-7 h-7 text-primary" />
-                </div>
-                <h3 className="text-xl font-semibold text-foreground mb-3">{pillar.title}</h3>
-                <p className="text-muted-foreground">{pillar.description}</p>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Method Section */}
-      <section className="py-20 bg-card/30">
-        <div className="container mx-auto px-6">
-          <div className="grid lg:grid-cols-2 gap-12 items-center">
+          <div className="grid lg:grid-cols-2 gap-12">
+            {/* Nos étudiants ne sont pas des statistiques */}
             <motion.div
-              initial={{ opacity: 0, x: -30 }}
-              whileInView={{ opacity: 1, x: 0 }}
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              className="order-2 lg:order-1"
+              className="bg-card rounded-2xl p-8 border border-border/50"
             >
-              <img
-                src={talentsPedagogy2}
-                alt="Méthode WeiD"
-                className="rounded-2xl shadow-2xl w-full"
-              />
+              <div className="flex items-center gap-3 mb-6">
+                <div className="w-14 h-14 bg-primary/10 rounded-xl flex items-center justify-center">
+                  <Users className="w-7 h-7 text-primary" />
+                </div>
+                <h3 className="text-xl font-serif font-bold text-foreground">
+                  Nos étudiants ne sont pas des statistiques
+                </h3>
+              </div>
+              <div className="space-y-4 text-muted-foreground leading-relaxed">
+                <p>
+                  L'éducation tend à devenir un marché sur lequel une tendance se dessine malheureusement depuis trop longtemps : profiter, au moyen de désinformation publicitaire et de classements trafiqués, de l'anxiété des parents quant à la réussite de leurs enfants et de la fébrilité des étudiants devant des choix qui engagent leur avenir.
+                </p>
+                <p>
+                  Classements publiés sur plusieurs années pour masquer un déclin récent des résultats, seconde voire troisième marque pour augmenter le chiffre d'affaires tout en masquant les résultats de candidats non assumés, 30 intégrés sur 100 pour afficher 85% de réussite…
+                </p>
+                <p>
+                  N'est-il d'ailleurs pas étonnant que des professeurs, ayant connaissance de leurs effectifs et supposés constituer des exemples, acceptent de cautionner de tels subterfuges ?
+                </p>
+                <p className="font-medium text-foreground">
+                  Nous remettons l'exigence, l'éducation et le respect des étudiants et des parents au cœur de nos préoccupations.
+                </p>
+                <p>
+                  Il en va de l'éducation comme de la santé publique : plus vous y mettez de l'administratif et moins les compétences et l'enthousiasme s'expriment. Il en va de l'éducation comme des mauvaises marques : plus vous avez besoin d'y mettre de « force de vente », plus ce que vous faites manque de force.
+                </p>
+                <p className="italic">
+                  L'argent doit aller au bon endroit, non dans ce qui étouffe ou dans ce qui fanfaronne mais dans la formation.
+                </p>
+              </div>
             </motion.div>
+
+            {/* La confiance */}
             <motion.div
-              initial={{ opacity: 0, x: 30 }}
-              whileInView={{ opacity: 1, x: 0 }}
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              className="order-1 lg:order-2"
+              transition={{ delay: 0.1 }}
+              className="bg-card rounded-2xl p-8 border border-border/50"
             >
-              <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mb-6">
-                La méthode <span className="text-primary">WeiD</span>
-              </h2>
-              <div className="space-y-4">
-                <div className="flex gap-4">
-                  <div className="w-8 h-8 bg-primary text-primary-foreground rounded-full flex items-center justify-center flex-shrink-0 font-bold">1</div>
-                  <div>
-                    <h4 className="font-semibold text-foreground mb-1">Diagnostic initial</h4>
-                    <p className="text-muted-foreground text-sm">Évaluation complète du niveau et des objectifs de chaque étudiant pour personnaliser le parcours.</p>
+              <div className="flex items-center gap-3 mb-6">
+                <div className="w-14 h-14 bg-primary/10 rounded-xl flex items-center justify-center">
+                  <Heart className="w-7 h-7 text-primary" />
+                </div>
+                <h3 className="text-xl font-serif font-bold text-foreground">
+                  La confiance, non en mots... mais en actes
+                </h3>
+              </div>
+              <div className="space-y-4 text-muted-foreground leading-relaxed">
+                <p>
+                  La réussite dans le secondaire puis dans le supérieur suppose une préparation exigeante mais stimulante. Elle suppose aussi de la <strong className="text-foreground">confiance</strong> : en soi comme aux autres. Avant de s'engager dans des études longues, il faut avoir conscience qu'il s'agit d'un investissement : or, il faut savoir dans quoi.
+                </p>
+                <p>
+                  Avec WeiD, vous savez à l'avance avec quels professeurs vous travaillez, avec combien d'étudiants vous constituez une classe et que l'essentiel ira dans la qualité de l'enseignement et de l'encadrement pédagogique, non dans l'administratif et la communication.
+                </p>
+                <div className="bg-primary/5 rounded-xl p-4 border border-primary/20 space-y-3">
+                  <div className="flex items-start gap-3">
+                    <ShieldCheck className="w-5 h-5 text-primary mt-0.5 flex-shrink-0" />
+                    <p className="text-sm">
+                      <strong className="text-foreground">Entretien rigoureux :</strong> Tous nos étudiants sont sélectionnés au terme d'un entretien portant sur les connaissances académiques, vos centres d'intérêt personnels, et les raisons qui vous conduisent à envisager des études supérieures.
+                    </p>
+                  </div>
+                  <div className="flex items-start gap-3">
+                    <ShieldCheck className="w-5 h-5 text-primary mt-0.5 flex-shrink-0" />
+                    <p className="text-sm">
+                      <strong className="text-foreground">Classes limitées :</strong> WeiD limite à 25 le nombre d'étudiants par classe, auxquels peuvent s'ajouter 3 exonérés de frais, si nous le jugeons nécessaire et juste.
+                    </p>
+                  </div>
+                  <div className="flex items-start gap-3">
+                    <ShieldCheck className="w-5 h-5 text-primary mt-0.5 flex-shrink-0" />
+                    <p className="text-sm">
+                      <strong className="text-foreground">Préparation intense :</strong> L'assurance d'une préparation intense et efficace, pour vos preuves écrites comme orales, avec l'engagement des meilleures équipes.
+                    </p>
                   </div>
                 </div>
-                <div className="flex gap-4">
-                  <div className="w-8 h-8 bg-primary text-primary-foreground rounded-full flex items-center justify-center flex-shrink-0 font-bold">2</div>
-                  <div>
-                    <h4 className="font-semibold text-foreground mb-1">Cours et khôlles</h4>
-                    <p className="text-muted-foreground text-sm">Enseignement intensif combinant cours magistraux, travaux dirigés et interrogations orales régulières.</p>
-                  </div>
-                </div>
-                <div className="flex gap-4">
-                  <div className="w-8 h-8 bg-primary text-primary-foreground rounded-full flex items-center justify-center flex-shrink-0 font-bold">3</div>
-                  <div>
-                    <h4 className="font-semibold text-foreground mb-1">Suivi personnalisé</h4>
-                    <p className="text-muted-foreground text-sm">Entretiens individuels réguliers pour ajuster la stratégie et maintenir la motivation.</p>
-                  </div>
-                </div>
-                <div className="flex gap-4">
-                  <div className="w-8 h-8 bg-primary text-primary-foreground rounded-full flex items-center justify-center flex-shrink-0 font-bold">4</div>
-                  <div>
-                    <h4 className="font-semibold text-foreground mb-1">Préparation aux concours</h4>
-                    <p className="text-muted-foreground text-sm">Concours blancs, simulations d'oraux et coaching mental pour être prêt le jour J.</p>
-                  </div>
-                </div>
+                <p className="font-medium text-foreground">
+                  Nous jugeons votre capacité à réussir et votre motivation autant que vos résultats antérieurs.
+                </p>
               </div>
             </motion.div>
           </div>
