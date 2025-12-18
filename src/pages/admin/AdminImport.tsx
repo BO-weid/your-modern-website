@@ -115,7 +115,7 @@ const columnMappingsByType: Record<ImportType, Record<string, string[]>> = {
     event_date: ['date', 'date événement', 'date_event', 'créneau', 'date souhaitée'],
     event_type: ['type événement', 'type', 'jpo', 'cours', 'type de rencontre'],
     comments: ['commentaires', 'comments', 'remarques', 'message', 'avez-vous des commentaires', 'avez-vous des commentaires ou précisions concernant votre demande ?'],
-    needs_expressed: ['besoins', 'needs', 'attentes', 'questions', 'quel est votre besoin ?', 'quel est votre besoin'],
+    needs_expressed: ['besoins', 'needs', 'attentes', 'questions', 'quel est votre besoin ?', 'quel est votre besoin', 'besoin', 'quel est votre besoin'],
     // Parent info
     parent_civilite: ['civilité parent', 'civilite parent'],
     parent_prenom: ['prénom parent', 'prenom parent'],
@@ -205,8 +205,13 @@ const AdminImport = () => {
     
     for (const [dbField, possibleNames] of Object.entries(columnMappings)) {
       for (const csvHeader of csvHeaders) {
-        const normalizedHeader = csvHeader.toLowerCase().trim();
-        if (possibleNames.some(name => normalizedHeader.includes(name))) {
+        // Normalize both header and possible names: trim spaces and convert to lowercase
+        const normalizedHeader = csvHeader.toLowerCase().trim().replace(/\s+/g, ' ');
+        const matchFound = possibleNames.some(name => {
+          const normalizedName = name.toLowerCase().trim().replace(/\s+/g, ' ');
+          return normalizedHeader === normalizedName || normalizedHeader.includes(normalizedName);
+        });
+        if (matchFound) {
           detectedMappings[dbField] = csvHeader;
           break;
         }
@@ -361,7 +366,7 @@ const AdminImport = () => {
           result.updated++;
         } else {
           // Create new contact
-          contactData.status = 'nouveau';
+          contactData.status = 'new';
           const { data: newContact, error } = await supabase
             .from('contacts')
             .insert(contactData as any)
