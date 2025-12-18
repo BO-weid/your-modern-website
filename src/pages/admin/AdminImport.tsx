@@ -7,7 +7,8 @@ import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Upload, FileSpreadsheet, CheckCircle2, XCircle, AlertTriangle, ArrowRight, Download, Users, GraduationCap, Briefcase, Calendar, MessageSquare } from 'lucide-react';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Upload, FileSpreadsheet, CheckCircle2, XCircle, AlertTriangle, ArrowRight, Download, Users, GraduationCap, Briefcase, Calendar, MessageSquare, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 
 interface ParsedRow {
@@ -117,24 +118,25 @@ const columnMappingsByType: Record<ImportType, Record<string, string[]>> = {
     // Dates et événements - "submitted at" pour la date de soumission
     first_interaction_at: ['submitted at', 'date de soumission', 'date soumission', 'submitted_at', 'horodatage', 'timestamp'],
     
-    // Besoin et date JPO - la colonne D (type de besoin) et G (date événement spécifique)
-    // Le CSV a 2 colonnes "Sélectionnez votre besoin" - la 2ème devient "sélectionnez votre besoin_1"
-    needs_expressed: ['sélectionnez votre besoin', 'besoins', 'needs', 'attentes', 'questions', 'quel est votre besoin ?', 'besoin'],
-    event_date: ['sélectionnez votre besoin_1', 'date événement', 'date_event', 'créneau', 'date souhaitée', 'créneau jpo'],
+    // IMPORTANT: Colonne 2 = event_type (type de besoin: JPO, Assister à un cours, etc.)
+    // IMPORTANT: Colonne 3 = needs_expressed (la date JPO choisie: "Journée Portes Ouvertes - Samedi 29 novembre 2025")
+    event_type: ['sélectionnez votre besoin', 'besoins', 'type de besoin', 'type événement', 'type', 'jpo', 'cours', 'type de rencontre'],
+    needs_expressed: ['sélectionnez la date à laquelle vous souhaitez vous inscrire, ainsi que la filière qui vous intéresse :', 'sélectionnez la date à laquelle vous souhaitez vous inscrire', 'date jpo', 'créneau jpo', 'date événement', 'créneau'],
     
-    // Programme
-    program: ['quelle est la formation qui vous intéresse ?', 'quelle est la formation qui vous intéresse', 'formation', 'programme', 'program', 'intérêt', 'formation souhaitée'],
+    // Programme - colonne 4
+    program: ['quelle est la formation qui vous intéresse (plusieurs choix possibles)', 'quelle est la formation qui vous intéresse ?', 'quelle est la formation qui vous intéresse', 'formation', 'programme', 'program', 'intérêt', 'formation souhaitée'],
     
-    // Commentaires
+    // Nombre de places - colonne 5
+    nb_places: ['nombre de place(s)', 'nombre de places', 'places', 'nb places'],
+    
+    // Commentaires - dernière colonne
     comments: ['avez-vous des commentaires ou précisions concernant votre demande ?', 'avez-vous des commentaires ou précisions concernant votre demande', 'commentaires', 'comments', 'remarques', 'message'],
-    
-    event_type: ['type événement', 'type', 'jpo', 'cours', 'type de rencontre'],
     
     // Parent info - colonnes dupliquées deviennent prénom_1, nom_1, téléphone_1
     parent_civilite: ['civilité_1', 'civilité parent', 'civilite parent'],
     parent_prenom: ['prénom_1', 'prénom parent', 'prenom parent'],
     parent_nom: ['nom_1', 'nom parent'],
-    parent_email: ['email_1', 'adresse mail_1', 'email parent', 'e-mail parent'],
+    parent_email: ['adresse mail_1', 'email_1', 'email parent', 'e-mail parent'],
     parent_telephone: ['téléphone_1', 'téléphone parent', 'tel parent'],
   },
   brochures: {
@@ -159,6 +161,8 @@ const AdminImport = () => {
   const [isImporting, setIsImporting] = useState(false);
   const [importResult, setImportResult] = useState<ImportResult | null>(null);
   const [dragActive, setDragActive] = useState(false);
+  const [deleteExisting, setDeleteExisting] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   const columnMappings = importType ? columnMappingsByType[importType] : columnMappingsByType.contacts;
 
@@ -287,6 +291,28 @@ const AdminImport = () => {
     }
   };
 
+  const deleteExistingData = async () => {
+    if (importType === 'nous_rencontrer') {
+      // Delete all interactions from this school year for "nous_rencontrer" type
+      const schoolYearStart = new Date();
+      schoolYearStart.setMonth(schoolYearStart.getMonth() >= 8 ? 8 : 8 - 12);
+      schoolYearStart.setDate(1);
+      if (schoolYearStart.getMonth() === 8 - 12) {
+        schoolYearStart.setFullYear(schoolYearStart.getFullYear() - 1);
+      }
+      
+      const { error } = await supabase
+        .from('interactions')
+        .delete()
+        .eq('interaction_type', 'nous_rencontrer')
+        .gte('created_at', schoolYearStart.toISOString());
+      
+      if (error) throw error;
+      return true;
+    }
+    return false;
+  };
+
   const doImport = async () => {
     if (!mappings.email) {
       toast.error("Le champ email est obligatoire pour l'import");
@@ -295,6 +321,21 @@ const AdminImport = () => {
 
     setIsImporting(true);
     const result: ImportResult = { created: 0, updated: 0, errors: [] };
+
+    // Delete existing data if option is checked
+    if (deleteExisting && importType === 'nous_rencontrer') {
+      try {
+        setIsDeleting(true);
+        await deleteExistingData();
+        toast.success("Anciennes données supprimées");
+      } catch (error: any) {
+        toast.error("Erreur lors de la suppression : " + error.message);
+        setIsImporting(false);
+        setIsDeleting(false);
+        return;
+      }
+      setIsDeleting(false);
+    }
 
     for (const row of parsedData) {
       try {
@@ -460,10 +501,24 @@ const AdminImport = () => {
             interaction_type: importType === 'brochures' ? 'brochure' : 'nous_rencontrer',
           };
           if (mappings.program) interactionData.program = row[mappings.program]?.trim();
-          if (mappings.event_date) interactionData.event_date = row[mappings.event_date]?.trim();
           if (mappings.event_type) interactionData.event_type = row[mappings.event_type]?.trim();
-          if (mappings.comments) interactionData.comments = row[mappings.comments]?.trim();
           if (mappings.needs_expressed) interactionData.needs_expressed = row[mappings.needs_expressed]?.trim();
+          
+          // Combine nb_places with comments if present
+          let commentsText = '';
+          if (mappings.nb_places) {
+            const nbPlaces = row[mappings.nb_places]?.trim();
+            if (nbPlaces && nbPlaces !== '1') {
+              commentsText = `${nbPlaces} places réservées`;
+            }
+          }
+          if (mappings.comments) {
+            const userComments = row[mappings.comments]?.trim();
+            if (userComments) {
+              commentsText = commentsText ? `${commentsText} | ${userComments}` : userComments;
+            }
+          }
+          if (commentsText) interactionData.comments = commentsText;
           
           await supabase.from('interactions').insert(interactionData as any);
 
@@ -718,7 +773,17 @@ const AdminImport = () => {
                   position_type: 'Type de poste',
                   qualifications: 'Qualifications',
                   event_date: 'Date événement',
+                  event_type: 'Type de besoin',
+                  needs_expressed: 'Date JPO choisie',
                   comments: 'Commentaires',
+                  profil: 'Profil',
+                  first_interaction_at: 'Date soumission',
+                  nb_places: 'Nombre de places',
+                  parent_civilite: 'Civilité parent',
+                  parent_prenom: 'Prénom parent',
+                  parent_nom: 'Nom parent',
+                  parent_email: 'Email parent',
+                  parent_telephone: 'Tél. parent',
                 };
                 const label = allLabels[dbField] || dbField;
 
@@ -791,7 +856,7 @@ const AdminImport = () => {
                     <TableHead>Téléphone</TableHead>
                     {importType === 'candidatures' && <TableHead>Formation</TableHead>}
                     {importType === 'recrutement' && <TableHead>Poste</TableHead>}
-                    {importType === 'nous_rencontrer' && <TableHead>Date</TableHead>}
+                    {importType === 'nous_rencontrer' && <TableHead>Date JPO / Besoin</TableHead>}
                     {importType === 'brochures' && <TableHead>Formation</TableHead>}
                     {importType === 'contacts' && <TableHead>Ville</TableHead>}
                   </TableRow>
@@ -805,7 +870,7 @@ const AdminImport = () => {
                       <TableCell>{row[mappings.phone] || '-'}</TableCell>
                       {importType === 'candidatures' && <TableCell>{row[mappings.program] || '-'}</TableCell>}
                       {importType === 'recrutement' && <TableCell>{row[mappings.position_type] || '-'}</TableCell>}
-                      {importType === 'nous_rencontrer' && <TableCell>{row[mappings.event_date] || '-'}</TableCell>}
+                      {importType === 'nous_rencontrer' && <TableCell className="max-w-[200px] truncate">{row[mappings.needs_expressed] || row[mappings.event_type] || '-'}</TableCell>}
                       {importType === 'brochures' && <TableCell>{row[mappings.program] || '-'}</TableCell>}
                       {importType === 'contacts' && <TableCell>{row[mappings.ville] || '-'}</TableCell>}
                     </TableRow>
@@ -827,6 +892,25 @@ const AdminImport = () => {
                 {importType !== 'contacts' && ` Une entrée ${importTypes.find(t => t.value === importType)?.label.toLowerCase()} sera créée pour chaque ligne.`}
               </AlertDescription>
             </Alert>
+
+            {importType === 'nous_rencontrer' && (
+              <div className="flex items-center space-x-3 mb-6 p-4 bg-destructive/10 rounded-lg border border-destructive/20">
+                <Checkbox 
+                  id="deleteExisting" 
+                  checked={deleteExisting}
+                  onCheckedChange={(checked) => setDeleteExisting(checked === true)}
+                />
+                <div className="flex-1">
+                  <label htmlFor="deleteExisting" className="text-sm font-medium cursor-pointer flex items-center gap-2">
+                    <Trash2 className="w-4 h-4 text-destructive" />
+                    Supprimer toutes les anciennes inscriptions JPO avant l'import
+                  </label>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    Cela supprimera toutes les interactions "Nous rencontrer" de l'année scolaire en cours
+                  </p>
+                </div>
+              </div>
+            )}
 
             <div className="flex justify-between">
               <Button variant="outline" onClick={() => setStep('mapping')}>

@@ -50,11 +50,12 @@ const getSchoolYearStartDate = (): Date => {
 
 const schoolYearStart = getSchoolYearStartDate();
 
-// Upcoming JPO dates for 2026
+// Upcoming JPO dates - based on actual event dates in needs_expressed field
 const upcomingJPODates = [
-  { value: '2026-01-10', label: '10 janvier 2026' },
-  { value: '2026-03-14', label: '14 mars 2026' },
-  { value: '2026-05-30', label: '30 mai 2026' },
+  { value: '29 novembre 2025', label: '29 novembre 2025', keywords: ['29 novembre', 'novembre 2025'] },
+  { value: '10 janvier 2026', label: '10 janvier 2026', keywords: ['10 janvier', 'janvier 2026'] },
+  { value: '14 mars 2026', label: '14 mars 2026', keywords: ['14 mars', 'mars 2026'] },
+  { value: '30 mai 2026', label: '30 mai 2026', keywords: ['30 mai', 'mai 2026'] },
 ];
 
 const AdminCRM = () => {
@@ -135,7 +136,7 @@ const AdminCRM = () => {
     },
   });
 
-  // Group JPO registrations by date
+  // Group JPO registrations by date based on needs_expressed field
   const jpoByDate = useMemo(() => {
     if (!jpoRegistrations) return { all: [], byDate: {} as Record<string, any[]> };
     
@@ -143,29 +144,18 @@ const AdminCRM = () => {
     upcomingJPODates.forEach(d => { byDate[d.value] = []; });
     
     jpoRegistrations.forEach(reg => {
-      // Check if event_date matches one of the upcoming dates
-      if (reg.event_date) {
-        const eventDateStr = reg.event_date.split('T')[0];
-        if (byDate[eventDateStr]) {
-          byDate[eventDateStr].push(reg);
+      // Check needs_expressed field for the JPO date
+      const needsLower = (reg.needs_expressed || '').toLowerCase();
+      
+      // Find matching JPO date based on keywords
+      for (const jpoDate of upcomingJPODates) {
+        const matches = jpoDate.keywords.some(kw => needsLower.includes(kw.toLowerCase()));
+        if (matches) {
+          byDate[jpoDate.value].push(reg);
           return;
         }
       }
-      // For imported data, try to infer from needs_expressed or comments
-      const needsLower = (reg.needs_expressed || '').toLowerCase();
-      const commentsLower = (reg.comments || '').toLowerCase();
-      
-      if (needsLower.includes('janvier') || needsLower.includes('10 janvier') || 
-          commentsLower.includes('janvier') || commentsLower.includes('10 janvier')) {
-        byDate['2026-01-10'].push(reg);
-      } else if (needsLower.includes('mars') || needsLower.includes('14 mars') ||
-                 commentsLower.includes('mars') || commentsLower.includes('14 mars')) {
-        byDate['2026-03-14'].push(reg);
-      } else if (needsLower.includes('mai') || needsLower.includes('30 mai') ||
-                 commentsLower.includes('mai') || commentsLower.includes('30 mai')) {
-        byDate['2026-05-30'].push(reg);
-      }
-      // If no specific date is found, registration is counted in "all" but not in specific dates
+      // If no specific date is found, it won't be counted in any specific date
     });
     
     return { all: jpoRegistrations, byDate };
@@ -311,11 +301,10 @@ const AdminCRM = () => {
     stageEnrollments: stageEnrollments?.length || 0,
     stageInterests: stageInterests?.length || 0,
     jpo: jpoByDate.all?.length || 0,
-    jpoByDate: {
-      '2026-01-10': jpoByDate.byDate['2026-01-10']?.length || 0,
-      '2026-03-14': jpoByDate.byDate['2026-03-14']?.length || 0,
-      '2026-05-30': jpoByDate.byDate['2026-05-30']?.length || 0,
-    },
+    jpoByDate: upcomingJPODates.reduce((acc, d) => {
+      acc[d.value] = jpoByDate.byDate[d.value]?.length || 0;
+      return acc;
+    }, {} as Record<string, number>),
   };
 
   const ContactRow = ({ contact }: { contact: any }) => (
