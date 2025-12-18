@@ -50,6 +50,13 @@ const getSchoolYearStartDate = (): Date => {
 
 const schoolYearStart = getSchoolYearStartDate();
 
+// Upcoming JPO dates for 2026
+const upcomingJPODates = [
+  { value: '2026-01-10', label: '10 janvier 2026' },
+  { value: '2026-03-14', label: '14 mars 2026' },
+  { value: '2026-05-30', label: '30 mai 2026' },
+];
+
 const AdminCRM = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [filterStatus, setFilterStatus] = useState<string>('all');
@@ -60,6 +67,7 @@ const AdminCRM = () => {
   const [viewMode, setViewMode] = useState<'list' | 'kanban'>('list');
   const [dateFrom, setDateFrom] = useState<Date | undefined>(undefined);
   const [dateTo, setDateTo] = useState<Date | undefined>(undefined);
+  const [filterJpoDate, setFilterJpoDate] = useState<string>('all');
   
   const queryClient = useQueryClient();
 
@@ -109,7 +117,7 @@ const AdminCRM = () => {
     },
   });
 
-  // Fetch JPO registrations - include both interaction_type='jpo' and event_type containing JPO keywords
+  // Fetch JPO registrations - only from current school year
   const { data: jpoRegistrations } = useQuery({
     queryKey: ['crm-jpo-registrations'],
     queryFn: async () => {
@@ -120,11 +128,54 @@ const AdminCRM = () => {
           contact:contacts(*)
         `)
         .or('interaction_type.eq.jpo,event_type.ilike.%journée portes ouvertes%,event_type.ilike.%jpo%')
+        .gte('created_at', schoolYearStart.toISOString())
         .order('created_at', { ascending: false });
       if (error) throw error;
       return data;
     },
   });
+
+  // Group JPO registrations by date
+  const jpoByDate = useMemo(() => {
+    if (!jpoRegistrations) return { all: [], byDate: {} as Record<string, any[]> };
+    
+    const byDate: Record<string, any[]> = {};
+    upcomingJPODates.forEach(d => { byDate[d.value] = []; });
+    
+    jpoRegistrations.forEach(reg => {
+      // Check if event_date matches one of the upcoming dates
+      if (reg.event_date) {
+        const eventDateStr = reg.event_date.split('T')[0];
+        if (byDate[eventDateStr]) {
+          byDate[eventDateStr].push(reg);
+          return;
+        }
+      }
+      // For imported data, try to infer from needs_expressed or comments
+      const needsLower = (reg.needs_expressed || '').toLowerCase();
+      const commentsLower = (reg.comments || '').toLowerCase();
+      
+      if (needsLower.includes('janvier') || needsLower.includes('10 janvier') || 
+          commentsLower.includes('janvier') || commentsLower.includes('10 janvier')) {
+        byDate['2026-01-10'].push(reg);
+      } else if (needsLower.includes('mars') || needsLower.includes('14 mars') ||
+                 commentsLower.includes('mars') || commentsLower.includes('14 mars')) {
+        byDate['2026-03-14'].push(reg);
+      } else if (needsLower.includes('mai') || needsLower.includes('30 mai') ||
+                 commentsLower.includes('mai') || commentsLower.includes('30 mai')) {
+        byDate['2026-05-30'].push(reg);
+      }
+      // If no specific date is found, registration is counted in "all" but not in specific dates
+    });
+    
+    return { all: jpoRegistrations, byDate };
+  }, [jpoRegistrations]);
+
+  // Filtered JPO registrations based on selected date filter
+  const filteredJpoRegistrations = useMemo(() => {
+    if (filterJpoDate === 'all') return jpoByDate.all;
+    return jpoByDate.byDate[filterJpoDate] || [];
+  }, [jpoByDate, filterJpoDate]);
 
   const { data: stageInterests } = useAllStageInterests();
   const { data: stages } = useStages();
@@ -259,7 +310,12 @@ const AdminCRM = () => {
     candidatures: candidatures?.length || 0,
     stageEnrollments: stageEnrollments?.length || 0,
     stageInterests: stageInterests?.length || 0,
-    jpo: jpoRegistrations?.length || 0,
+    jpo: jpoByDate.all?.length || 0,
+    jpoByDate: {
+      '2026-01-10': jpoByDate.byDate['2026-01-10']?.length || 0,
+      '2026-03-14': jpoByDate.byDate['2026-03-14']?.length || 0,
+      '2026-05-30': jpoByDate.byDate['2026-05-30']?.length || 0,
+    },
   };
 
   const ContactRow = ({ contact }: { contact: any }) => (
@@ -485,11 +541,34 @@ const AdminCRM = () => {
 
         {/* JPO */}
         <TabsContent value="jpo">
+          {/* JPO Date Filter */}
+          <div className="flex flex-wrap items-center gap-2 mb-4">
+            <Button
+              size="sm"
+              variant={filterJpoDate === 'all' ? 'default' : 'outline'}
+              onClick={() => setFilterJpoDate('all')}
+              className="h-8"
+            >
+              Toutes ({stats.jpo})
+            </Button>
+            {upcomingJPODates.map(date => (
+              <Button
+                key={date.value}
+                size="sm"
+                variant={filterJpoDate === date.value ? 'default' : 'outline'}
+                onClick={() => setFilterJpoDate(date.value)}
+                className="h-8"
+              >
+                {date.label} ({stats.jpoByDate[date.value as keyof typeof stats.jpoByDate] || 0})
+              </Button>
+            ))}
+          </div>
+
           <Card className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
             <CardContent className="p-0">
-              {jpoRegistrations && jpoRegistrations.length > 0 ? (
+              {filteredJpoRegistrations && filteredJpoRegistrations.length > 0 ? (
                 <div className="divide-y divide-[hsl(220,20%,20%)]">
-                  {jpoRegistrations.map((registration: any) => (
+                  {filteredJpoRegistrations.map((registration: any) => (
                     <div 
                       key={registration.id} 
                       className="p-4 flex items-center justify-between hover:bg-[hsl(220,20%,16%)] cursor-pointer"
@@ -536,7 +615,12 @@ const AdminCRM = () => {
                   ))}
                 </div>
               ) : (
-                <div className="p-8 text-center text-muted-foreground">Aucune inscription JPO</div>
+                <div className="p-8 text-center text-muted-foreground">
+                  {filterJpoDate === 'all' 
+                    ? "Aucune inscription JPO cette année" 
+                    : `Aucune inscription pour la JPO du ${upcomingJPODates.find(d => d.value === filterJpoDate)?.label}`
+                  }
+                </div>
               )}
             </CardContent>
           </Card>
