@@ -6,19 +6,19 @@ export const VideoSection = () => {
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true, margin: '-50px' });
   const [showNudge, setShowNudge] = useState(true);
-  const [hasInteracted, setHasInteracted] = useState(false);
+  const [showControls, setShowControls] = useState(false);
 
   const youtubeVideoId = "Gn5JJXBZSIc";
 
-  // Hide nudge after 8 seconds or on interaction
+  // Hide nudge after 10 seconds
   useEffect(() => {
-    if (hasInteracted) return;
-    const timer = setTimeout(() => setShowNudge(false), 8000);
+    if (showControls) return;
+    const timer = setTimeout(() => setShowNudge(false), 10000);
     return () => clearTimeout(timer);
-  }, [hasInteracted]);
+  }, [showControls]);
 
-  const handleVideoClick = () => {
-    setHasInteracted(true);
+  const handleActivateSound = () => {
+    setShowControls(true);
     setShowNudge(false);
   };
 
@@ -31,10 +31,10 @@ export const VideoSection = () => {
         className="w-full"
       >
         {/* Video Container with Cinematic Aspect Ratio */}
-        <div className="relative w-full aspect-[21/9] overflow-hidden" onClick={handleVideoClick}>
+        <div className="relative w-full aspect-[21/9] overflow-hidden">
           {/* YouTube Embed */}
           <iframe
-            src={`https://www.youtube.com/embed/${youtubeVideoId}?autoplay=1&mute=1&loop=1&playlist=${youtubeVideoId}&controls=0&showinfo=0&rel=0&modestbranding=1&playsinline=1`}
+            src={`https://www.youtube.com/embed/${youtubeVideoId}?autoplay=1&mute=${showControls ? 0 : 1}&loop=1&playlist=${youtubeVideoId}&controls=${showControls ? 1 : 0}&showinfo=0&rel=0&modestbranding=1&playsinline=1`}
             className="absolute inset-0 w-full h-full scale-110"
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
             allowFullScreen
@@ -46,13 +46,14 @@ export const VideoSection = () => {
 
           {/* Sound Nudge - Large centered overlay */}
           <AnimatePresence>
-            {showNudge && isInView && (
+            {showNudge && isInView && !showControls && (
               <motion.div
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.5, delay: 0.5 }}
                 className="absolute inset-0 flex items-center justify-center z-10 cursor-pointer"
+                onClick={handleActivateSound}
               >
                 {/* Semi-transparent overlay */}
                 <div className="absolute inset-0 bg-background/30 backdrop-blur-[2px]" />
