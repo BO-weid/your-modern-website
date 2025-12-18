@@ -4,7 +4,7 @@ import { Footer } from "@/components/Footer";
 import { CTASection } from "@/components/CTASection";
 import { Quote, Users, ShieldCheck, Sparkles, BookOpen, Heart } from "lucide-react";
 import campusStudy from "@/assets/campus-study-girl.jpg";
-import talentsPedagogy1 from "@/assets/talents-pedagogy-1.jpg";
+import campusWorking from "@/assets/campus-working-1.jpg";
 
 const VisionPedagogique = () => {
   return (
@@ -119,9 +119,9 @@ const VisionPedagogique = () => {
                 Pour apprendre à mieux se connaître, assumer le peu d'expériences vécues, savoir transmettre les meilleures informations sur elles et sur vous, apprendre à gagner en sérénité, lucidité, savoir diriger et rediriger un entretien, nous préparons sur le long terme.
               </p>
               <img
-                src={talentsPedagogy1}
-                alt="Pédagogie WeiD"
-                className="rounded-2xl shadow-xl w-full mt-6"
+                src={campusWorking}
+                alt="Étudiants WeiD en cours"
+                className="rounded-2xl shadow-xl w-full mt-6 object-cover"
               />
             </motion.div>
           </div>
