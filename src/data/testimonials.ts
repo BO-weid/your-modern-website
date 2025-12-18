@@ -4,6 +4,7 @@
 import benjaminMephonPhoto from '@/assets/testimonial-benjamin-mephon.png';
 import adrienHajeriPhoto from '@/assets/testimonial-adrien-hajeri.png';
 import jeanneFévrierPhoto from '@/assets/testimonial-jeanne-fevrier.png';
+import christopheStenerPhoto from '@/assets/testimonial-christophe-stener.png';
 
 export interface Testimonial {
   id: string;
@@ -60,7 +61,7 @@ export const testimonials: Testimonial[] = [
     author: "Christophe Stener",
     role: "Père de Hadrien",
     school: "ESCP 2023",
-    photoUrl: "", // À remplir
+    photoUrl: christopheStenerPhoto,
     category: "parent",
     featured: true,
     year: "2023"
