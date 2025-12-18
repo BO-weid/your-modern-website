@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Link } from 'react-router-dom';
 import campusWorking2 from '@/assets/campus-working-2.jpg';
 import campusBlackboard2 from '@/assets/campus-blackboard-2.jpg';
-import campusStudyGirl from '@/assets/campus-study-girl.jpg';
+import talentsWeidStudents from '@/assets/talents-weid-students.png';
 
 const formations = [
   {
@@ -31,9 +31,9 @@ const formations = [
     title: 'WeiD School Talents',
     subtitle: 'Bachelor Artistes & Sportifs',
     description: 'Le Bachelor d\'un nouveau genre, entièrement dédié aux artistes et sportifs de haut niveau.',
-    highlight: 'Unique',
+    highlight: 'L\'école',
     link: '/formations/school-talents',
-    image: campusStudyGirl,
+    image: talentsWeidStudents,
   },
 ];
 
