@@ -277,13 +277,13 @@ const PrepaECGProfesseurs = () => {
                         
                         {dbProf && (
                           <Button
-                            variant="outline"
+                            variant="default"
                             size="sm"
                             onClick={() => setSelectedProfessorId(dbProf.id)}
-                            className="w-full mt-2 gap-2"
+                            className="w-full mt-2 gap-2 bg-primary/10 text-primary hover:bg-primary hover:text-primary-foreground border border-primary/20"
                           >
                             <MessageSquareQuote className="w-4 h-4" />
-                            Témoignages étudiants
+                            Témoignages concernant ce professeur
                           </Button>
                         )}
                       </motion.div>
