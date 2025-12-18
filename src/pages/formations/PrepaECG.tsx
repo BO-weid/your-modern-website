@@ -279,7 +279,7 @@ const PrepaECG = () => {
         </div>
       </section>
 
-      {/* Programme */}
+      {/* Parcours possibles */}
       <section className="py-20 md:py-28">
         <div className="container mx-auto px-6">
           <div className="grid lg:grid-cols-2 gap-16">
@@ -288,27 +288,31 @@ const PrepaECG = () => {
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true }}
             >
-              <span className="section-subheading">Programme</span>
+              <span className="section-subheading">Parcours possibles</span>
               <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-4 mb-6">
-                Une formation <span className="text-gradient">complète</span>
+                Tous les parcours <span className="text-gradient">disponibles</span>
               </h2>
               <p className="text-foreground/70 leading-relaxed mb-8">
-                Notre programme ECG prépare aux concours des Grandes Écoles de Commerce (HEC, ESSEC, ESCP, EM Lyon, EDHEC...) 
-                avec une pédagogie innovante et un suivi individualisé.
+                Chez WeiD, <strong className="text-foreground">toutes les options sont proposées</strong>, toutes les combinaisons sont possibles.
               </p>
               
-              <div className="grid sm:grid-cols-2 gap-4">
-                {modules.map((module, index) => (
+              <div className="grid grid-cols-2 gap-4">
+                {[
+                  { math: "Mathématiques approfondies", eco: "ESH" },
+                  { math: "Mathématiques approfondies", eco: "HGG" },
+                  { math: "Mathématiques appliquées", eco: "ESH" },
+                  { math: "Mathématiques appliquées", eco: "HGG" },
+                ].map((parcours, index) => (
                   <motion.div
-                    key={module}
-                    initial={{ opacity: 0, x: -20 }}
-                    whileInView={{ opacity: 1, x: 0 }}
+                    key={`${parcours.math}-${parcours.eco}`}
+                    initial={{ opacity: 0, scale: 0.95 }}
+                    whileInView={{ opacity: 1, scale: 1 }}
                     viewport={{ once: true }}
                     transition={{ delay: index * 0.1 }}
-                    className="flex items-center gap-3 p-4 rounded-xl bg-secondary/50"
+                    className="p-5 rounded-xl border border-primary/30 bg-secondary/30 hover:bg-secondary/50 hover:border-primary/50 transition-all text-center"
                   >
-                    <BookOpen className="w-5 h-5 text-primary flex-shrink-0" />
-                    <span className="text-foreground/80">{module}</span>
+                    <span className="block text-foreground font-medium">{parcours.math}</span>
+                    <span className="text-primary font-bold text-lg">&amp; {parcours.eco}</span>
                   </motion.div>
                 ))}
               </div>
