@@ -10,7 +10,6 @@ const formations = [
     label: 'WeiD Prépa ECG',
     href: '/formations/prepa-ecg',
     description: 'Classe préparatoire aux Grandes Écoles de Commerce',
-    badge: '8ème de France',
     subItems: [
       { label: 'Présentation', href: '/formations/prepa-ecg' },
       { label: 'Nos résultats', href: '/formations/prepa-ecg/resultats', highlight: true },
@@ -117,12 +116,6 @@ export const Navbar = () => {
                             className="flex items-center gap-2 font-semibold text-foreground hover:text-primary transition-colors mb-1"
                           >
                             {formation.label}
-                            {formation.badge && (
-                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-primary/20 text-primary">
-                                <Trophy className="w-3 h-3" />
-                                {formation.badge}
-                              </span>
-                            )}
                           </Link>
                           <p className="text-xs text-muted-foreground mb-2">{formation.description}</p>
                           <div className="pl-3 border-l-2 border-primary/30 space-y-1">
