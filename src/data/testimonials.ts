@@ -9,6 +9,7 @@ import sophieAurantPhoto from '@/assets/testimonial-sophie-aurant.png';
 import christopheSimondPhoto from '@/assets/testimonial-christophe-simond.png';
 import thierryLouzierPhoto from '@/assets/testimonial-thierry-louzier.png';
 import samanthaCabarrusPhoto from '@/assets/testimonial-samantha-cabarrus.png';
+import jaimeCarneiroPhoto from '@/assets/testimonial-jaime-carneiro.png';
 
 export interface Testimonial {
   id: string;
@@ -56,6 +57,17 @@ export const testimonials: Testimonial[] = [
     category: "student",
     featured: true,
     year: "2024"
+  },
+  {
+    id: "jaime-carneiro",
+    quote: "J'ai choisi WeiD pour faire mon année de cube et très franchement je pense que c'est la meilleure décision que j'ai pu faire de ma vie. J'appréhendais la prépa privée car j'avais eu plusieurs mauvais retours sur comment les professeurs étaient parfois froids et non impliqués, sur comment les étudiants avaient l'impression de se sentir comme des clients plutôt que des élèves... Mais WeiD m'a prouvé tout le contraire, une ambiance bienveillante, presque familiale qui place le bien-être et l'épanouissement académique de l'élève devant les statistiques de prépa. Personne n'est mis à l'écart et nous fonctionnons comme une grande famille. J'en tire une expérience formidable, des professeurs qui m'ont enseigné, des amitiés que je me suis fait, et je ne peux dire qu'un grand bravo à l'équipe de WeiD et leur philosophie. On ne nous apprend pas qu'à être des bons élèves, mais aussi des bonnes personnes.",
+    author: "Jaime Carneiro",
+    role: "Cube - Maths Appli / HGG",
+    school: "ESSEC 2025",
+    photoUrl: jaimeCarneiroPhoto,
+    category: "student",
+    featured: true,
+    year: "2025"
   },
 
   // ========== TÉMOIGNAGES PARENTS ==========
