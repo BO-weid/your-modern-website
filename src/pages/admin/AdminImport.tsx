@@ -102,19 +102,20 @@ const columnMappingsByType: Record<ImportType, Record<string, string[]>> = {
   nous_rencontrer: {
     first_name: ['prénom', 'prenom', 'firstname', 'first_name'],
     last_name: ['nom', 'lastname', 'last_name', 'nom de famille'],
-    email: ['email', 'e-mail', 'mail', 'courriel'],
+    email: ['email', 'e-mail', 'mail', 'courriel', 'adresse mail'],
     phone: ['téléphone', 'telephone', 'phone', 'tel', 'mobile', 'portable'],
     civilite: ['civilité', 'civilite', 'titre'],
     ville: ['ville', 'city'],
     code_postal: ['code postal', 'code_postal', 'cp'],
-    lycee_origine: ['lycée', 'lycee', 'établissement', 'lycée d\'origine'],
-    classe: ['classe', 'class', 'niveau', 'niveau actuel'],
-    first_interaction_at: ['date de soumission', 'date soumission', 'submitted_at', 'horodatage', 'timestamp'],
+    lycee_origine: ['lycée', 'lycee', 'établissement', 'lycée d\'origine', 'lycée d\'origine'],
+    classe: ['classe', 'class', 'niveau', 'niveau actuel', 'en quelle classe êtes-vous', 'en quelle classe êtes-vous, ou votre enfant ?', 'en quelle classe est votre enfant ?'],
+    first_interaction_at: ['date de soumission', 'date soumission', 'submitted_at', 'submitted at', 'horodatage', 'timestamp'],
+    profil: ['profil', 'profile', 'type', 'sélectionnez votre profil', 'type de personne'],
     program: ['formation', 'programme', 'program', 'intérêt', 'formation souhaitée'],
     event_date: ['date', 'date événement', 'date_event', 'créneau', 'date souhaitée'],
     event_type: ['type événement', 'type', 'jpo', 'cours', 'type de rencontre'],
-    comments: ['commentaires', 'comments', 'remarques', 'message', 'besoins'],
-    needs_expressed: ['besoins', 'needs', 'attentes', 'questions'],
+    comments: ['commentaires', 'comments', 'remarques', 'message', 'avez-vous des commentaires', 'avez-vous des commentaires ou précisions concernant votre demande ?'],
+    needs_expressed: ['besoins', 'needs', 'attentes', 'questions', 'quel est votre besoin ?', 'quel est votre besoin'],
     // Parent info
     parent_civilite: ['civilité parent', 'civilite parent'],
     parent_prenom: ['prénom parent', 'prenom parent'],
@@ -308,6 +309,7 @@ const AdminImport = () => {
         if (mappings.notes) contactData.notes = row[mappings.notes]?.trim();
         if (mappings.lv1) contactData.lv1 = row[mappings.lv1]?.trim();
         if (mappings.lv2) contactData.lv2 = row[mappings.lv2]?.trim();
+        if (mappings.profil) contactData.profil = row[mappings.profil]?.trim();
         if (mappings.date_naissance) {
           const dateStr = row[mappings.date_naissance]?.trim();
           if (dateStr) {
@@ -504,8 +506,8 @@ const AdminImport = () => {
         row: ['Jean', 'Dupont', 'jean.dupont@email.com', '0600000000', '01/01/2024', 'Professeur', 'Agrégé de mathématiques', 'Ma motivation...'],
       },
       nous_rencontrer: {
-        headers: ['prenom', 'nom', 'email', 'telephone', 'date de soumission', 'date', 'type_evenement', 'formation', 'classe', 'lycee', 'commentaires', 'prenom_parent', 'nom_parent', 'email_parent', 'tel_parent'],
-        row: ['Jean', 'Dupont', 'jean.dupont@email.com', '0600000000', '01/01/2024', '2025-01-15', 'JPO', 'Prépa ECG', 'Terminale', 'Lycée Henri IV', '', 'Marie', 'Dupont', 'marie.dupont@email.com', '0600000001'],
+        headers: ['civilite', 'prenom', 'nom', 'email', 'code_postal', 'telephone', 'commentaires', 'submitted_at', 'profil', 'classe', 'besoin'],
+        row: ['Madame', 'Marie', 'Dupont', 'marie.dupont@email.com', '75001', '0600000000', 'Mon commentaire...', '2024-01-15 14:30:00', 'Je suis élève', 'Terminale', 'Classe préparatoire ECG'],
       },
       brochures: {
         headers: ['prenom', 'nom', 'email', 'telephone', 'date de soumission', 'formation', 'classe', 'source'],
