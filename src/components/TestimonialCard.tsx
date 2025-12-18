@@ -27,20 +27,20 @@ export const TestimonialCard = ({ testimonial, index = 0, variant = "default" }:
         <p className="text-muted-foreground text-sm italic mb-4 line-clamp-4">
           "{truncateQuote(testimonial.quote, 200)}"
         </p>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-4">
           {testimonial.photoUrl ? (
             <img
               src={testimonial.photoUrl}
               alt={testimonial.author}
-              className="w-10 h-10 rounded-full object-cover"
+              className="w-14 h-14 rounded-full object-cover border-2 border-primary/20"
             />
           ) : (
-            <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
-              <User className="w-5 h-5 text-primary" />
+            <div className="w-14 h-14 rounded-full bg-primary/10 flex items-center justify-center border-2 border-primary/20">
+              <User className="w-6 h-6 text-primary" />
             </div>
           )}
           <div>
-            <p className="font-semibold text-foreground text-sm">{testimonial.author}</p>
+            <p className="font-semibold text-foreground">{testimonial.author}</p>
             <p className="text-xs text-muted-foreground">
               {testimonial.school && `${testimonial.school} • `}{testimonial.role}
             </p>
@@ -64,16 +64,16 @@ export const TestimonialCard = ({ testimonial, index = 0, variant = "default" }:
           <p className="text-foreground text-lg leading-relaxed mb-6 italic">
             "{testimonial.quote}"
           </p>
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-5">
             {testimonial.photoUrl ? (
               <img
                 src={testimonial.photoUrl}
                 alt={testimonial.author}
-                className="w-14 h-14 rounded-full object-cover border-2 border-primary/20"
+                className="w-20 h-20 rounded-full object-cover border-3 border-primary/30 shadow-lg"
               />
             ) : (
-              <div className="w-14 h-14 rounded-full bg-primary/10 flex items-center justify-center border-2 border-primary/20">
-                <User className="w-7 h-7 text-primary" />
+              <div className="w-20 h-20 rounded-full bg-primary/10 flex items-center justify-center border-3 border-primary/30">
+                <User className="w-10 h-10 text-primary" />
               </div>
             )}
             <div>
@@ -100,16 +100,16 @@ export const TestimonialCard = ({ testimonial, index = 0, variant = "default" }:
       <p className="text-muted-foreground leading-relaxed mb-6 italic">
         "{testimonial.quote}"
       </p>
-      <div className="flex items-center gap-4 pt-4 border-t border-border/50">
+      <div className="flex items-center gap-5 pt-4 border-t border-border/50">
         {testimonial.photoUrl ? (
           <img
             src={testimonial.photoUrl}
             alt={testimonial.author}
-            className="w-12 h-12 rounded-full object-cover"
+            className="w-16 h-16 rounded-full object-cover border-2 border-primary/20 shadow-md"
           />
         ) : (
-          <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center">
-            <User className="w-6 h-6 text-primary" />
+          <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center border-2 border-primary/20">
+            <User className="w-8 h-8 text-primary" />
           </div>
         )}
         <div>
