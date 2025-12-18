@@ -695,6 +695,110 @@ export type Database = {
           },
         ]
       }
+      professor_testimonials: {
+        Row: {
+          created_at: string
+          featured: boolean | null
+          id: string
+          professor_id: string
+          quote: string
+          school_integrated: string | null
+          sort_order: number | null
+          status: string
+          student_name: string
+          student_photo_url: string | null
+          student_role: string | null
+          updated_at: string
+          year: string | null
+        }
+        Insert: {
+          created_at?: string
+          featured?: boolean | null
+          id?: string
+          professor_id: string
+          quote: string
+          school_integrated?: string | null
+          sort_order?: number | null
+          status?: string
+          student_name: string
+          student_photo_url?: string | null
+          student_role?: string | null
+          updated_at?: string
+          year?: string | null
+        }
+        Update: {
+          created_at?: string
+          featured?: boolean | null
+          id?: string
+          professor_id?: string
+          quote?: string
+          school_integrated?: string | null
+          sort_order?: number | null
+          status?: string
+          student_name?: string
+          student_photo_url?: string | null
+          student_role?: string | null
+          updated_at?: string
+          year?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "professor_testimonials_professor_id_fkey"
+            columns: ["professor_id"]
+            isOneToOne: false
+            referencedRelation: "professors"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      professors: {
+        Row: {
+          bio: string | null
+          created_at: string
+          id: string
+          name: string
+          photo_url: string | null
+          program: string | null
+          qualifications: string | null
+          slug: string
+          sort_order: number | null
+          status: string
+          subject: string | null
+          title: string | null
+          updated_at: string
+        }
+        Insert: {
+          bio?: string | null
+          created_at?: string
+          id?: string
+          name: string
+          photo_url?: string | null
+          program?: string | null
+          qualifications?: string | null
+          slug: string
+          sort_order?: number | null
+          status?: string
+          subject?: string | null
+          title?: string | null
+          updated_at?: string
+        }
+        Update: {
+          bio?: string | null
+          created_at?: string
+          id?: string
+          name?: string
+          photo_url?: string | null
+          program?: string | null
+          qualifications?: string | null
+          slug?: string
+          sort_order?: number | null
+          status?: string
+          subject?: string | null
+          title?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar_url: string | null

@@ -3,8 +3,9 @@ import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { CTASection } from "@/components/CTASection";
 import { TestimonialCard } from "@/components/TestimonialCard";
+import { ProfessorTestimonialsSection } from "@/components/ProfessorTestimonialsSection";
 import { getStudentTestimonials, getParentTestimonials } from "@/data/testimonials";
-import { GraduationCap, Users } from "lucide-react";
+import { GraduationCap, Users, User } from "lucide-react";
 
 const Temoignages = () => {
   const studentTestimonials = getStudentTestimonials();
@@ -107,6 +108,9 @@ const Temoignages = () => {
           </div>
         </div>
       </section>
+
+      {/* Professor Testimonials (from database) */}
+      <ProfessorTestimonialsSection />
 
       <CTASection />
       <Footer />
