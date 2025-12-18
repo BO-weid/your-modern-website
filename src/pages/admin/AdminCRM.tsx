@@ -8,7 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Badge } from '@/components/ui/badge';
 import { 
   Search, Mail, Phone, Users, GraduationCap, CalendarDays, BookOpen, 
-  Flame, Thermometer, Snowflake, Eye, LayoutGrid, List, DoorOpen 
+  Flame, Thermometer, Snowflake, Eye, LayoutGrid, List, DoorOpen, History 
 } from 'lucide-react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -23,6 +23,7 @@ import { toast } from 'sonner';
 
 const statusOptions = [
   { value: 'nouveau', label: 'Nouveau', color: 'bg-green-500/10 text-green-400' },
+  { value: 'new', label: 'Nouveau', color: 'bg-green-500/10 text-green-400' },
   { value: 'a_contacter', label: 'À contacter', color: 'bg-blue-500/10 text-blue-400' },
   { value: 'contacte', label: 'Contacté', color: 'bg-purple-500/10 text-purple-400' },
   { value: 'froid', label: 'Froid', color: 'bg-gray-500/10 text-gray-400' },
@@ -30,6 +31,21 @@ const statusOptions = [
   { value: 'candidature', label: 'Candidature', color: 'bg-orange-500/10 text-orange-400' },
   { value: 'inscription', label: 'Inscrit', color: 'bg-emerald-500/10 text-emerald-400' },
 ];
+
+// Helper to get the school year start date (September 1st)
+const getSchoolYearStartDate = (): Date => {
+  const now = new Date();
+  const currentYear = now.getFullYear();
+  const septemberFirst = new Date(currentYear, 8, 1); // September is month 8 (0-indexed)
+  
+  // If we're before September, the school year started last year
+  if (now < septemberFirst) {
+    return new Date(currentYear - 1, 8, 1);
+  }
+  return septemberFirst;
+};
+
+const schoolYearStart = getSchoolYearStartDate();
 
 const AdminCRM = () => {
   const [searchTerm, setSearchTerm] = useState('');
@@ -131,9 +147,30 @@ const AdminCRM = () => {
     })) || [];
   }, [contacts, stageInterestsByContact]);
 
-  // Filter contacts
+  // Split contacts between current school year and previous years
+  const { currentYearContacts, previousYearContacts } = useMemo(() => {
+    const current: typeof enrichedContacts = [];
+    const previous: typeof enrichedContacts = [];
+    
+    enrichedContacts.forEach(contact => {
+      // Use first_interaction_at if available, otherwise use created_at
+      const contactDate = contact.first_interaction_at 
+        ? new Date(contact.first_interaction_at)
+        : new Date(contact.created_at);
+      
+      if (contactDate >= schoolYearStart) {
+        current.push(contact);
+      } else {
+        previous.push(contact);
+      }
+    });
+    
+    return { currentYearContacts: current, previousYearContacts: previous };
+  }, [enrichedContacts]);
+
+  // Filter contacts (current year only by default)
   const filteredContacts = useMemo(() => {
-    return enrichedContacts.filter(contact => {
+    return currentYearContacts.filter(contact => {
       const matchesSearch = 
         contact.first_name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
         contact.last_name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -141,7 +178,19 @@ const AdminCRM = () => {
       const matchesStatus = filterStatus === 'all' || contact.status === filterStatus;
       return matchesSearch && matchesStatus;
     });
-  }, [enrichedContacts, searchTerm, filterStatus]);
+  }, [currentYearContacts, searchTerm, filterStatus]);
+
+  // Filter previous year contacts
+  const filteredPreviousYearContacts = useMemo(() => {
+    return previousYearContacts.filter(contact => {
+      const matchesSearch = 
+        contact.first_name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        contact.last_name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        contact.email?.toLowerCase().includes(searchTerm.toLowerCase());
+      const matchesStatus = filterStatus === 'all' || contact.status === filterStatus;
+      return matchesSearch && matchesStatus;
+    });
+  }, [previousYearContacts, searchTerm, filterStatus]);
 
   // Filter stage interests
   const filteredStageInterests = useMemo(() => {
@@ -189,9 +238,10 @@ const AdminCRM = () => {
     setProfileOpen(true);
   };
 
-  // Stats
+  // Stats (current year only)
   const stats = {
-    total: contacts?.length || 0,
+    total: currentYearContacts?.length || 0,
+    previousYear: previousYearContacts?.length || 0,
     candidatures: candidatures?.length || 0,
     stageEnrollments: stageEnrollments?.length || 0,
     stageInterests: stageInterests?.length || 0,
@@ -321,7 +371,7 @@ const AdminCRM = () => {
 
       <Tabs defaultValue="tous" className="space-y-4">
         <div className="flex items-center justify-between flex-wrap gap-2">
-          <TabsList className="bg-[hsl(220,20%,14%)] p-1">
+          <TabsList className="bg-[hsl(220,20%,14%)] p-1 flex-wrap">
             <TabsTrigger value="tous" className="data-[state=active]:bg-primary">
               <Users className="h-4 w-4 mr-2" />
               Tous ({stats.total})
@@ -341,6 +391,10 @@ const AdminCRM = () => {
             <TabsTrigger value="inscriptions" className="data-[state=active]:bg-primary">
               <BookOpen className="h-4 w-4 mr-2" />
               Inscrits ({stats.stageEnrollments})
+            </TabsTrigger>
+            <TabsTrigger value="annee_precedente" className="data-[state=active]:bg-gray-600">
+              <History className="h-4 w-4 mr-2" />
+              Année précédente ({stats.previousYear})
             </TabsTrigger>
           </TabsList>
 
@@ -672,6 +726,55 @@ const AdminCRM = () => {
                 </div>
               ) : (
                 <div className="p-8 text-center text-muted-foreground">Aucune inscription</div>
+              )}
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        {/* Année Précédente */}
+        <TabsContent value="annee_precedente">
+          <div className="mb-4">
+            <div className="bg-amber-500/10 border border-amber-500/30 rounded-lg p-4 mb-4">
+              <p className="text-sm text-amber-400">
+                Ces contacts ont été enregistrés avant le 1er septembre {schoolYearStart.getFullYear()} et ne sont pas comptabilisés dans les statistiques principales.
+              </p>
+            </div>
+            <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2">
+              <div className="relative w-full sm:w-64">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                <Input
+                  placeholder="Rechercher..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  className="pl-10 bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]"
+                />
+              </div>
+              <Select value={filterStatus} onValueChange={setFilterStatus}>
+                <SelectTrigger className="w-full sm:w-40 bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
+                  <SelectValue placeholder="Statut" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">Tous les statuts</SelectItem>
+                  {statusOptions.map(status => (
+                    <SelectItem key={status.value} value={status.value}>{status.label}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+
+          <Card className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
+            <CardContent className="p-0">
+              {contactsLoading ? (
+                <div className="p-8 text-center text-muted-foreground">Chargement...</div>
+              ) : filteredPreviousYearContacts.length > 0 ? (
+                <div className="divide-y divide-[hsl(220,20%,20%)]">
+                  {filteredPreviousYearContacts.map((contact: any) => (
+                    <ContactRow key={contact.id} contact={contact} />
+                  ))}
+                </div>
+              ) : (
+                <div className="p-8 text-center text-muted-foreground">Aucun contact de l'année précédente</div>
               )}
             </CardContent>
           </Card>
