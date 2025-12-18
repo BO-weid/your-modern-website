@@ -13,6 +13,7 @@ import campusWorking1 from '@/assets/campus-working-1.jpg';
 import campusBlackboard1 from '@/assets/campus-blackboard-1.jpg';
 import campusWorking2 from '@/assets/campus-working-2.jpg';
 import weidStudentsGroup from '@/assets/weid-students-group.jpg';
+import majeureTech2025 from '@/assets/majeure-tech-2025.jpg';
 
 const stats = [
   { value: '50%', label: "d'étudiants par classe en moins", icon: Users },
@@ -369,33 +370,72 @@ const PrepaECG = () => {
             </h2>
           </motion.div>
 
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="glass-card rounded-3xl p-8 md:p-12 max-w-4xl mx-auto"
-          >
-            <p className="text-foreground/70 leading-relaxed mb-6">
-              WeiD a été la première prépa à vous permettre d'entrer chaque mois en relation avec d'anciens préparationnaires, 
-              et des professionnels dans le cadre de <strong className="text-foreground">majeures</strong> – Environnement, Droit, Finance, Entrepreneuriat, « Tech »… – 
-              pour donner du sens à vos années de classe préparatoire, découvrir des métiers, préparer en connaissance de cause vos entretiens de personnalité comme votre avenir.
-            </p>
-            <p className="text-foreground/70 leading-relaxed">
-              Une équipe de <strong className="text-primary">mentors</strong> d'écoles diverses a été constituée sous la direction d'une jeune étudiante ayant intégré HEC, 
-              pour accompagner durant toute la préparation, partager leur expérience et aider à progresser dans les matières faibles.
-            </p>
-            <div className="flex flex-wrap gap-4 mt-8">
-              <Button variant="outline" className="rounded-full" asChild>
-                <Link to="/formations/prepa-ecg/majeures">
-                  Découvrir les majeures
-                  <ArrowRight className="w-4 h-4 ml-2" />
-                </Link>
-              </Button>
-              <Button variant="outline" className="rounded-full">
-                Rencontrer les mentors
-              </Button>
-            </div>
-          </motion.div>
+          <div className="grid lg:grid-cols-2 gap-8 max-w-6xl mx-auto">
+            {/* Image avec légende */}
+            <motion.div
+              initial={{ opacity: 0, x: -30 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true }}
+              className="rounded-3xl overflow-hidden"
+            >
+              <div className="relative">
+                <img 
+                  src={majeureTech2025} 
+                  alt="Majeure Tech - Décembre 2025" 
+                  className="w-full h-auto rounded-2xl"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-background/80 via-transparent to-transparent rounded-2xl" />
+                <div className="absolute bottom-0 left-0 right-0 p-6">
+                  <p className="text-sm text-foreground/80 mb-3">
+                    <strong className="text-primary">Majeure Tech</strong> — Décembre 2025
+                  </p>
+                  <div className="flex items-center gap-4 flex-wrap">
+                    <span className="text-xs text-foreground/60 uppercase tracking-wider">Animée par</span>
+                    <div className="flex items-center gap-3">
+                      <span className="px-3 py-1.5 bg-background/50 backdrop-blur-sm rounded-full text-sm font-semibold text-foreground border border-primary/20">
+                        Mistral AI
+                      </span>
+                      <span className="px-3 py-1.5 bg-background/50 backdrop-blur-sm rounded-full text-sm font-semibold text-foreground border border-primary/20">
+                        Joko
+                      </span>
+                      <span className="px-3 py-1.5 bg-background/50 backdrop-blur-sm rounded-full text-sm font-semibold text-foreground border border-primary/20">
+                        Dust
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </motion.div>
+
+            {/* Texte */}
+            <motion.div
+              initial={{ opacity: 0, x: 30 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true }}
+              className="glass-card rounded-3xl p-8 md:p-10 flex flex-col justify-center"
+            >
+              <p className="text-foreground/70 leading-relaxed mb-6">
+                WeiD a été la première prépa à vous permettre d'entrer chaque mois en relation avec d'anciens préparationnaires, 
+                et des professionnels dans le cadre de <strong className="text-foreground">majeures</strong> – Environnement, Droit, Finance, Entrepreneuriat, « Tech »… – 
+                pour donner du sens à vos années de classe préparatoire, découvrir des métiers, préparer en connaissance de cause vos entretiens de personnalité comme votre avenir.
+              </p>
+              <p className="text-foreground/70 leading-relaxed">
+                Une équipe de <strong className="text-primary">mentors</strong> d'écoles diverses a été constituée sous la direction d'une jeune étudiante ayant intégré HEC, 
+                pour accompagner durant toute la préparation, partager leur expérience et aider à progresser dans les matières faibles.
+              </p>
+              <div className="flex flex-wrap gap-4 mt-8">
+                <Button variant="outline" className="rounded-full" asChild>
+                  <Link to="/formations/prepa-ecg/majeures">
+                    Découvrir les majeures
+                    <ArrowRight className="w-4 h-4 ml-2" />
+                  </Link>
+                </Button>
+                <Button variant="outline" className="rounded-full">
+                  Rencontrer les mentors
+                </Button>
+              </div>
+            </motion.div>
+          </div>
         </div>
       </section>
 
