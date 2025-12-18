@@ -7,6 +7,7 @@ import { FlaskConical, Users, Cpu, Calendar, BookOpen, Target, CheckCircle, Arro
 import { Link } from 'react-router-dom';
 import campusBlackboard2 from '@/assets/campus-blackboard-2.jpg';
 import campusWorking3 from '@/assets/campus-working-3.jpg';
+import weidStudentsGroup from '@/assets/weid-students-group.jpg';
 
 const stats = [
   { value: '50%', label: "d'étudiants par classe en moins", icon: Users },
@@ -43,44 +44,61 @@ const PrepaMPSI = () => {
         <div className="absolute bottom-0 left-0 w-72 h-72 bg-primary/10 rounded-full blur-3xl" />
         
         <div className="container mx-auto px-6 relative z-10">
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8 }}
-            className="max-w-4xl"
-          >
-            <Link to="/#formations" className="inline-flex items-center gap-2 text-primary hover:text-primary/80 transition-colors mb-6">
-              <ArrowRight className="w-4 h-4 rotate-180" />
-              Retour aux formations
-            </Link>
-            
-            <div className="flex items-center gap-4 mb-6">
-              <div className="w-16 h-16 rounded-2xl bg-primary flex items-center justify-center">
-                <FlaskConical className="w-8 h-8 text-primary-foreground" />
+          <div className="grid lg:grid-cols-2 gap-12 items-center">
+            <motion.div
+              initial={{ opacity: 0, y: 30 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.8 }}
+            >
+              <Link to="/#formations" className="inline-flex items-center gap-2 text-primary hover:text-primary/80 transition-colors mb-6">
+                <ArrowRight className="w-4 h-4 rotate-180" />
+                Retour aux formations
+              </Link>
+              
+              <div className="flex items-center gap-4 mb-6">
+                <div className="w-16 h-16 rounded-2xl bg-primary flex items-center justify-center">
+                  <FlaskConical className="w-8 h-8 text-primary-foreground" />
+                </div>
+                <span className="px-4 py-2 rounded-full text-sm font-semibold bg-primary text-primary-foreground">
+                  Challengé, encadré, préparé
+                </span>
               </div>
-              <span className="px-4 py-2 rounded-full text-sm font-semibold bg-primary text-primary-foreground">
-                Challengé, encadré, préparé
-              </span>
-            </div>
-            
-            <h1 className="text-4xl md:text-6xl font-serif font-bold text-foreground mb-6">
-              WeiD Prépa <span className="text-primary">Scientifique</span>
-            </h1>
-            
-            <p className="text-xl md:text-2xl text-foreground/70 leading-relaxed mb-8">
-              Après avoir fait de sa classe préparatoire commerciale l'une des meilleures de France dès la première année d'existence, 
-              WeiD a rassemblé les professeurs les plus expérimentés pour <strong className="text-primary">ouvrir en septembre 2025</strong> sa classe prépa scientifique avec la même ambition.
-            </p>
-            
-            <div className="flex flex-wrap gap-4">
-              <Button size="lg" className="rounded-full">
-                Candidater maintenant
-              </Button>
-              <Button size="lg" variant="outline" className="rounded-full">
-                Télécharger la brochure
-              </Button>
-            </div>
-          </motion.div>
+              
+              <h1 className="text-4xl md:text-6xl font-serif font-bold text-foreground mb-6">
+                WeiD Prépa <span className="text-primary">Scientifique</span>
+              </h1>
+              
+              <p className="text-xl md:text-2xl text-foreground/70 leading-relaxed mb-8">
+                Après avoir fait de sa classe préparatoire commerciale l'une des meilleures de France dès la première année d'existence, 
+                WeiD a rassemblé les professeurs les plus expérimentés pour <strong className="text-primary">ouvrir en septembre 2025</strong> sa classe prépa scientifique avec la même ambition.
+              </p>
+              
+              <div className="flex flex-wrap gap-4">
+                <Button size="lg" className="rounded-full">
+                  Candidater maintenant
+                </Button>
+                <Button size="lg" variant="outline" className="rounded-full">
+                  Télécharger la brochure
+                </Button>
+              </div>
+            </motion.div>
+
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.8, delay: 0.2 }}
+              className="relative"
+            >
+              <div className="relative rounded-3xl overflow-hidden shadow-2xl">
+                <img 
+                  src={weidStudentsGroup} 
+                  alt="Les étudiants de WeiD Prépa Scientifique" 
+                  className="w-full h-[400px] object-cover"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-background/40 to-transparent" />
+              </div>
+            </motion.div>
+          </div>
         </div>
       </section>
 
