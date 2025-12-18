@@ -11,6 +11,7 @@ import thierryLouzierPhoto from '@/assets/testimonial-thierry-louzier.png';
 import samanthaCabarrusPhoto from '@/assets/testimonial-samantha-cabarrus.png';
 import jaimeCarneiroPhoto from '@/assets/testimonial-jaime-carneiro.png';
 import lazareHochetRaabPhoto from '@/assets/testimonial-lazare-hochet-raab.png';
+import romanBlanchardPhoto from '@/assets/testimonial-roman-blanchard.png';
 
 export interface Testimonial {
   id: string;
@@ -77,6 +78,17 @@ export const testimonials: Testimonial[] = [
     role: "Cube - Maths Appli / HGG",
     school: "ESSEC 2025",
     photoUrl: lazareHochetRaabPhoto,
+    category: "student",
+    featured: true,
+    year: "2025"
+  },
+  {
+    id: "roman-blanchard",
+    quote: "WeiD a changé beaucoup de choses dans mon parcours dans le monde de la prépa. Au-delà des originalités proposées (majeures, exposés, cours de Python avec un vrai professionnel), la prépa se démarque par sa rigueur et sa bienveillance sincère. Un grand merci à tous les professeurs et l'équipe pédagogique pour cette superbe année qui a tout changé dans ma conception de la classe préparatoire.",
+    author: "Román Blanchard",
+    role: "Cube - Maths Appli / HGG",
+    school: "EDHEC 2025",
+    photoUrl: romanBlanchardPhoto,
     category: "student",
     featured: true,
     year: "2025"
