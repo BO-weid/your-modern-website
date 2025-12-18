@@ -67,25 +67,32 @@ const cursus = [
 
 const testimonials = [
   { 
-    quote: "Grâce à WeiD Talents, j'ai pu accéder à un enseignement de grande qualité tout en poursuivant ma passion pour l'athlétisme.", 
-    author: 'Imad Hammouche', 
-    role: 'Athlète de 800m',
+    quote: "Grâce à WeiD School Talents, j'ai pu accéder à un enseignement de grande qualité tout en poursuivant ma passion pour l'athlétisme !", 
+    author: 'Imad', 
+    role: 'Athlète de 800m, cross',
     year: 'Étudiant en 1ère année',
     image: talentsStudent1
   },
   { 
-    quote: "Avec WeiD Talents, j'ai trouvé l'équilibre parfait entre ma vie de sportive de haut niveau et mes ambitions académiques.", 
-    author: 'Margaux Bourguignon', 
+    quote: "Avec WeiD School Talents, j'ai trouvé l'équilibre parfait entre ma vie de sportive de haut niveau et mes ambitions académiques.", 
+    author: 'Margaux', 
     role: 'Cavalière de niveau international',
-    year: 'Étudiante en 2ème année',
+    year: 'Étudiante en 1ère année',
     image: talentsStudent2
   },
   { 
     quote: "Ce que WeiD m'apporte dépasse mes attentes. Moi qui cherchais avant tout à poursuivre de bonnes études, j'ai trouvé bien plus qu'une simple école.", 
-    author: 'Melvin Ebagne', 
+    author: 'Melvin', 
     role: 'Volleyeur professionnel',
     year: 'Étudiant en 2ème année',
     image: talentsStudent3
+  },
+  { 
+    quote: "WeiD School Talents me permet d'aborder avec sérénité mon double projet sportif et académique !", 
+    author: 'Martin', 
+    role: "Athlète de l'équipe de France de canoë-kayak",
+    year: 'Étudiant en 1ère année',
+    image: talentsStudent1
   },
 ];
 
