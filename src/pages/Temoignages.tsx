@@ -4,12 +4,27 @@ import { Footer } from "@/components/Footer";
 import { CTASection } from "@/components/CTASection";
 import { TestimonialCard } from "@/components/TestimonialCard";
 import { ProfessorTestimonialsSection } from "@/components/ProfessorTestimonialsSection";
+import { Button } from "@/components/ui/button";
 import { getStudentTestimonials, getParentTestimonials } from "@/data/testimonials";
-import { GraduationCap, Users, User } from "lucide-react";
+import { GraduationCap, Users } from "lucide-react";
+import { useEffect } from "react";
+import { useLocation } from "react-router-dom";
 
 const Temoignages = () => {
   const studentTestimonials = getStudentTestimonials();
   const parentTestimonials = getParentTestimonials();
+  const location = useLocation();
+
+  useEffect(() => {
+    if (location.hash === "#temoignages-professeurs") {
+      // wait one frame for the section to render
+      requestAnimationFrame(() => {
+        document
+          .getElementById("temoignages-professeurs")
+          ?.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    }
+  }, [location.hash]);
 
   return (
     <div className="min-h-screen bg-background">
@@ -35,6 +50,19 @@ const Temoignages = () => {
               Une classe préparatoire se définit notamment par ses professeurs : 
               rien de plus édifiant que les témoignages de leurs anciens étudiants
             </p>
+
+            <div className="mt-8 flex justify-center">
+              <Button
+                size="lg"
+                onClick={() =>
+                  document
+                    .getElementById("temoignages-professeurs")
+                    ?.scrollIntoView({ behavior: "smooth", block: "start" })
+                }
+              >
+                Voir les témoignages sur nos professeurs
+              </Button>
+            </div>
           </motion.div>
         </div>
       </section>
@@ -74,6 +102,12 @@ const Temoignages = () => {
         </div>
       </section>
 
+      {/* Professor Testimonials (from database) */}
+      <ProfessorTestimonialsSection
+        title="Témoignages d’élèves sur nos professeurs"
+        subtitle="Professeurs"
+      />
+
       {/* Parent Testimonials */}
       <section className="py-20 bg-muted/30">
         <div className="container mx-auto px-4">
@@ -108,10 +142,6 @@ const Temoignages = () => {
           </div>
         </div>
       </section>
-
-      {/* Professor Testimonials (from database) */}
-      <ProfessorTestimonialsSection />
-
       <CTASection />
       <Footer />
     </div>
