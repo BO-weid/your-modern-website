@@ -5,6 +5,7 @@ import benjaminMephonPhoto from '@/assets/testimonial-benjamin-mephon.png';
 import adrienHajeriPhoto from '@/assets/testimonial-adrien-hajeri.png';
 import jeanneFévrierPhoto from '@/assets/testimonial-jeanne-fevrier.png';
 import christopheStenerPhoto from '@/assets/testimonial-christophe-stener.png';
+import sophieAurantPhoto from '@/assets/testimonial-sophie-aurant.png';
 
 export interface Testimonial {
   id: string;
@@ -72,7 +73,7 @@ export const testimonials: Testimonial[] = [
     author: "Sophie Aurant",
     role: "Mère de Alexandre",
     school: "ESCP 2024",
-    photoUrl: "", // À remplir
+    photoUrl: sophieAurantPhoto,
     category: "parent",
     featured: true,
     year: "2024"
