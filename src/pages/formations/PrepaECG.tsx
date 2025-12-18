@@ -11,6 +11,7 @@ import { stages } from '@/data/stages';
 import campusWorking1 from '@/assets/campus-working-1.jpg';
 import campusBlackboard1 from '@/assets/campus-blackboard-1.jpg';
 import campusWorking2 from '@/assets/campus-working-2.jpg';
+import weidStudentsGroup from '@/assets/weid-students-group.jpg';
 
 const stats = [
   { value: '50%', label: "d'étudiants par classe en moins", icon: Users },
@@ -56,40 +57,57 @@ const PrepaECG = () => {
         <div className="absolute bottom-0 left-0 w-72 h-72 bg-gold/20 rounded-full blur-3xl" />
         
         <div className="container mx-auto px-6 relative z-10">
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8 }}
-            className="max-w-4xl"
-          >
-            
-            <div className="flex items-center gap-4 mb-6">
-              <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-primary to-gold-light flex items-center justify-center">
-                <GraduationCap className="w-8 h-8 text-background" />
+          <div className="grid lg:grid-cols-2 gap-12 items-center">
+            <motion.div
+              initial={{ opacity: 0, y: 30 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.8 }}
+            >
+              
+              <div className="flex items-center gap-4 mb-6">
+                <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-primary to-gold-light flex items-center justify-center">
+                  <GraduationCap className="w-8 h-8 text-background" />
+                </div>
+                <span className="px-4 py-2 rounded-full text-sm font-semibold bg-gradient-to-r from-primary to-gold-light text-background">
+                  Challengé, encadré, préparé
+                </span>
               </div>
-              <span className="px-4 py-2 rounded-full text-sm font-semibold bg-gradient-to-r from-primary to-gold-light text-background">
-                Challengé, encadré, préparé
-              </span>
-            </div>
-            
-            <h1 className="text-4xl md:text-6xl font-serif font-bold text-foreground mb-6">
-              WeiD Prépa <span className="text-gradient">ECG</span>
-            </h1>
-            
-            <p className="text-xl md:text-2xl text-foreground/70 leading-relaxed mb-8">
-              La Classe Préparatoire ECG où étudier n'a plus la même signification. 
-              Une des meilleures de France avec <strong className="text-primary">95% d'admis au Top 8</strong> en 2024.
-            </p>
-            
-            <div className="flex flex-wrap gap-4">
-              <Button size="lg" className="rounded-full" asChild>
-                <Link to="/candidature?program=prepa-ecg">Candidater maintenant</Link>
-              </Button>
-              <Button size="lg" variant="outline" className="rounded-full" asChild>
-                <Link to="/brochure?program=prepa-ecg">Télécharger la brochure</Link>
-              </Button>
-            </div>
-          </motion.div>
+              
+              <h1 className="text-4xl md:text-6xl font-serif font-bold text-foreground mb-6">
+                WeiD Prépa <span className="text-gradient">ECG</span>
+              </h1>
+              
+              <p className="text-xl md:text-2xl text-foreground/70 leading-relaxed mb-8">
+                La Classe Préparatoire ECG où étudier n'a plus la même signification. 
+                Une des meilleures de France avec <strong className="text-primary">95% d'admis au Top 8</strong> en 2024.
+              </p>
+              
+              <div className="flex flex-wrap gap-4">
+                <Button size="lg" className="rounded-full" asChild>
+                  <Link to="/candidature?program=prepa-ecg">Candidater maintenant</Link>
+                </Button>
+                <Button size="lg" variant="outline" className="rounded-full" asChild>
+                  <Link to="/brochure?program=prepa-ecg">Télécharger la brochure</Link>
+                </Button>
+              </div>
+            </motion.div>
+
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.8, delay: 0.2 }}
+              className="relative"
+            >
+              <div className="relative rounded-3xl overflow-hidden shadow-2xl">
+                <img 
+                  src={weidStudentsGroup} 
+                  alt="Les étudiants de WeiD Prépa ECG" 
+                  className="w-full h-[400px] object-cover"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-background/40 to-transparent" />
+              </div>
+            </motion.div>
+          </div>
         </div>
       </section>
 
