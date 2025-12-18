@@ -58,46 +58,50 @@ export const CTASection = () => {
             </Button>
           </div>
 
-          {/* Contact Cards */}
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            <motion.div
+            <motion.a
+              href="mailto:contact@weid.education"
               initial={{ opacity: 0, y: 20 }}
               animate={isInView ? { opacity: 1, y: 0 } : {}}
               transition={{ duration: 0.6, delay: 0.3 }}
-              className="glass-card rounded-2xl p-6 text-center hover-lift"
+              className="glass-card rounded-2xl p-6 text-center hover-lift cursor-pointer"
             >
               <div className="w-12 h-12 mx-auto rounded-xl bg-primary/10 flex items-center justify-center mb-4">
                 <Mail className="w-6 h-6 text-primary" />
               </div>
               <h3 className="font-semibold text-foreground mb-2">Email</h3>
               <p className="text-foreground/60">contact@weid.education</p>
-            </motion.div>
+            </motion.a>
 
-            <motion.div
+            <motion.a
+              href="tel:+33756846757"
               initial={{ opacity: 0, y: 20 }}
               animate={isInView ? { opacity: 1, y: 0 } : {}}
               transition={{ duration: 0.6, delay: 0.4 }}
-              className="glass-card rounded-2xl p-6 text-center hover-lift"
+              className="glass-card rounded-2xl p-6 text-center hover-lift cursor-pointer"
             >
               <div className="w-12 h-12 mx-auto rounded-xl bg-primary/10 flex items-center justify-center mb-4">
                 <Phone className="w-6 h-6 text-primary" />
               </div>
               <h3 className="font-semibold text-foreground mb-2">Téléphone</h3>
               <p className="text-foreground/60">+33 (0) 7 56 84 67 57</p>
-            </motion.div>
+            </motion.a>
 
-            <motion.div
+            <motion.a
+              href="https://calendly.com/simon-chaussende/rdv"
+              target="_blank"
+              rel="noopener noreferrer"
               initial={{ opacity: 0, y: 20 }}
               animate={isInView ? { opacity: 1, y: 0 } : {}}
               transition={{ duration: 0.6, delay: 0.5 }}
-              className="glass-card rounded-2xl p-6 text-center hover-lift sm:col-span-2 lg:col-span-1"
+              className="glass-card rounded-2xl p-6 text-center hover-lift cursor-pointer sm:col-span-2 lg:col-span-1"
             >
               <div className="w-12 h-12 mx-auto rounded-xl bg-primary/10 flex items-center justify-center mb-4">
                 <Calendar className="w-6 h-6 text-primary" />
               </div>
               <h3 className="font-semibold text-foreground mb-2">Rendez-vous</h3>
               <p className="text-foreground/60">Réservez un créneau</p>
-            </motion.div>
+            </motion.a>
           </div>
         </motion.div>
       </div>
