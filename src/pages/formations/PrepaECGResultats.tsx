@@ -13,7 +13,7 @@ const resultats2024 = [
   { ecole: 'ESCP', taux: '40%' },
   { ecole: 'EM Lyon', taux: '75%' },
   { ecole: 'EDHEC', taux: '85%' },
-  { ecole: 'Top 7', taux: '95%' },
+  { ecole: 'Top 8', taux: '95%' },
 ];
 
 const highlights = [
