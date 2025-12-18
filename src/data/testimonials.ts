@@ -7,6 +7,8 @@ import jeanneFévrierPhoto from '@/assets/testimonial-jeanne-fevrier.png';
 import christopheStenerPhoto from '@/assets/testimonial-christophe-stener.png';
 import sophieAurantPhoto from '@/assets/testimonial-sophie-aurant.png';
 import christopheSimondPhoto from '@/assets/testimonial-christophe-simond.png';
+import thierryLouzierPhoto from '@/assets/testimonial-thierry-louzier.png';
+import samanthaCabarrusPhoto from '@/assets/testimonial-samantha-cabarrus.png';
 
 export interface Testimonial {
   id: string;
@@ -85,7 +87,7 @@ export const testimonials: Testimonial[] = [
     author: "Thierry Louzier",
     role: "Parent de deux enfants",
     school: "",
-    photoUrl: "", // À remplir
+    photoUrl: thierryLouzierPhoto,
     category: "parent",
     featured: false,
     year: "2024"
@@ -96,7 +98,7 @@ export const testimonials: Testimonial[] = [
     author: "Samantha Cabarrus",
     role: "Mère de Valentin",
     school: "",
-    photoUrl: "", // À remplir
+    photoUrl: samanthaCabarrusPhoto,
     category: "parent",
     featured: false,
     year: "2022"
