@@ -100,6 +100,7 @@ const columnMappingsByType: Record<ImportType, Record<string, string[]>> = {
     status: ['statut', 'status'],
   },
   nous_rencontrer: {
+    // Contact info - exact column names from CSV
     first_name: ['prénom', 'prenom', 'firstname', 'first_name'],
     last_name: ['nom', 'lastname', 'last_name', 'nom de famille'],
     email: ['email', 'e-mail', 'mail', 'courriel', 'adresse mail'],
@@ -107,21 +108,34 @@ const columnMappingsByType: Record<ImportType, Record<string, string[]>> = {
     civilite: ['civilité', 'civilite', 'titre'],
     ville: ['ville', 'city'],
     code_postal: ['code postal', 'code_postal', 'cp'],
-    lycee_origine: ['lycée', 'lycee', 'établissement', 'lycée d\'origine', 'lycée d\'origine'],
-    classe: ['classe', 'class', 'niveau', 'niveau actuel', 'en quelle classe êtes-vous', 'en quelle classe êtes-vous, ou votre enfant ?', 'en quelle classe est votre enfant ?'],
-    first_interaction_at: ['date de soumission', 'date soumission', 'submitted_at', 'submitted at', 'horodatage', 'timestamp'],
-    profil: ['profil', 'profile', 'type', 'sélectionnez votre profil', 'type de personne'],
-    program: ['formation', 'programme', 'program', 'intérêt', 'formation souhaitée'],
-    event_date: ['date', 'date événement', 'date_event', 'créneau', 'date souhaitée'],
+    lycee_origine: ['lycée', 'lycee', 'établissement', 'lycée d\'origine'],
+    
+    // Classe et profil - exact column names
+    classe: ['en quelle classe êtes-vous, ou votre enfant ?', 'en quelle classe êtes-vous ou votre enfant ?', 'en quelle classe est votre enfant ?', 'classe', 'class', 'niveau', 'niveau actuel'],
+    profil: ['sélectionnez votre profil', 'profil', 'profile', 'type', 'type de personne'],
+    
+    // Dates et événements - "submitted at" pour la date de soumission
+    first_interaction_at: ['submitted at', 'date de soumission', 'date soumission', 'submitted_at', 'horodatage', 'timestamp'],
+    
+    // Besoin et date JPO - la colonne D (type de besoin) et G (date événement spécifique)
+    // Le CSV a 2 colonnes "Sélectionnez votre besoin" - la 2ème devient "sélectionnez votre besoin_1"
+    needs_expressed: ['sélectionnez votre besoin', 'besoins', 'needs', 'attentes', 'questions', 'quel est votre besoin ?', 'besoin'],
+    event_date: ['sélectionnez votre besoin_1', 'date événement', 'date_event', 'créneau', 'date souhaitée', 'créneau jpo'],
+    
+    // Programme
+    program: ['quelle est la formation qui vous intéresse ?', 'quelle est la formation qui vous intéresse', 'formation', 'programme', 'program', 'intérêt', 'formation souhaitée'],
+    
+    // Commentaires
+    comments: ['avez-vous des commentaires ou précisions concernant votre demande ?', 'avez-vous des commentaires ou précisions concernant votre demande', 'commentaires', 'comments', 'remarques', 'message'],
+    
     event_type: ['type événement', 'type', 'jpo', 'cours', 'type de rencontre'],
-    comments: ['commentaires', 'comments', 'remarques', 'message', 'avez-vous des commentaires', 'avez-vous des commentaires ou précisions concernant votre demande ?'],
-    needs_expressed: ['besoins', 'needs', 'attentes', 'questions', 'quel est votre besoin ?', 'quel est votre besoin', 'besoin', 'quel est votre besoin'],
-    // Parent info
-    parent_civilite: ['civilité parent', 'civilite parent'],
-    parent_prenom: ['prénom parent', 'prenom parent'],
-    parent_nom: ['nom parent'],
-    parent_email: ['email parent', 'e-mail parent'],
-    parent_telephone: ['téléphone parent', 'tel parent'],
+    
+    // Parent info - colonnes dupliquées deviennent prénom_1, nom_1, téléphone_1
+    parent_civilite: ['civilité_1', 'civilité parent', 'civilite parent'],
+    parent_prenom: ['prénom_1', 'prénom parent', 'prenom parent'],
+    parent_nom: ['nom_1', 'nom parent'],
+    parent_email: ['email_1', 'adresse mail_1', 'email parent', 'e-mail parent'],
+    parent_telephone: ['téléphone_1', 'téléphone parent', 'tel parent'],
   },
   brochures: {
     first_name: ['prénom', 'prenom', 'firstname'],
