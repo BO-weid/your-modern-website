@@ -30,9 +30,9 @@ const jpoSchema = z.object({
 type JpoFormData = z.infer<typeof jpoSchema>;
 
 const jpoeDates = [
-  { value: '2026-01-10', label: 'Samedi 10 janvier 2026', time: '10h - 17h' },
-  { value: '2026-03-14', label: 'Samedi 14 mars 2026', time: '10h - 17h' },
-  { value: '2026-05-30', label: 'Samedi 30 mai 2026', time: '10h - 17h' },
+  { value: '2026-01-10', label: 'Samedi 10 janvier 2026', time: '14h30 - 17h' },
+  { value: '2026-03-14', label: 'Samedi 14 mars 2026', time: '14h30 - 17h' },
+  { value: '2026-05-30', label: 'Samedi 30 mai 2026', time: '14h30 - 17h' },
 ];
 
 const programmes = [
