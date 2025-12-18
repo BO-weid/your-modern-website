@@ -2,6 +2,7 @@ import { motion } from 'framer-motion';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { CTASection } from '@/components/CTASection';
+import { CampusSection } from '@/components/CampusSection';
 import { Button } from '@/components/ui/button';
 import { FlaskConical, Users, Cpu, Calendar, BookOpen, Target, CheckCircle, ArrowRight, Shield, Heart, Lightbulb } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -216,6 +217,7 @@ const PrepaMPSI = () => {
         </div>
       </section>
 
+      <CampusSection />
       <CTASection />
       <Footer />
     </main>

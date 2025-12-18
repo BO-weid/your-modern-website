@@ -2,6 +2,7 @@ import { motion } from 'framer-motion';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { CTASection } from '@/components/CTASection';
+import { CampusSection } from '@/components/CampusSection';
 import { RankingTable } from '@/components/RankingTable';
 import { PrepaECGSubNav } from '@/components/FormationSubNav';
 import { Button } from '@/components/ui/button';
@@ -652,6 +653,7 @@ const PrepaECG = () => {
         </div>
       </section>
 
+      <CampusSection />
       <CTASection />
       <Footer />
     </main>

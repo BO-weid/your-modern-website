@@ -2,6 +2,7 @@ import { motion } from 'framer-motion';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { CTASection } from '@/components/CTASection';
+import { CampusSection } from '@/components/CampusSection';
 import { Button } from '@/components/ui/button';
 import { 
   Music, Users, Star, Calendar, BookOpen, Palette, CheckCircle, ArrowRight, 
@@ -730,6 +731,7 @@ const SchoolTalents = () => {
         </div>
       </section>
 
+      <CampusSection />
       <CTASection />
       <Footer />
     </main>
