@@ -10,6 +10,7 @@ import christopheSimondPhoto from '@/assets/testimonial-christophe-simond.png';
 import thierryLouzierPhoto from '@/assets/testimonial-thierry-louzier.png';
 import samanthaCabarrusPhoto from '@/assets/testimonial-samantha-cabarrus.png';
 import jaimeCarneiroPhoto from '@/assets/testimonial-jaime-carneiro.png';
+import lazareHochetRaabPhoto from '@/assets/testimonial-lazare-hochet-raab.png';
 
 export interface Testimonial {
   id: string;
@@ -65,6 +66,17 @@ export const testimonials: Testimonial[] = [
     role: "Cube - Maths Appli / HGG",
     school: "ESSEC 2025",
     photoUrl: jaimeCarneiroPhoto,
+    category: "student",
+    featured: true,
+    year: "2025"
+  },
+  {
+    id: "lazare-hochet-raab",
+    quote: "Ma dernière année de prépa a été absolument géniale. J'ai rarement senti autant de cohésion, d'esprit d'équipe et de bien-être avec des camarades et professeurs. Sur le plan académique, j'ai véritablement fait l'expérience d'une prise de niveau impressionnante dans toutes les matières.",
+    author: "Lazare Hochet-Raab",
+    role: "Cube - Maths Appli / HGG",
+    school: "ESSEC 2025",
+    photoUrl: lazareHochetRaabPhoto,
     category: "student",
     featured: true,
     year: "2025"
