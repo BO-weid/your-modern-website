@@ -1,5 +1,8 @@
 import { motion, useInView, useMotionValue, useSpring, useTransform } from 'framer-motion';
 import { useRef, useEffect } from 'react';
+import { ArrowRight } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Link } from 'react-router-dom';
 import campusWorking3 from '@/assets/campus-working-3.jpg';
 
 interface AnimatedNumberProps {
@@ -113,6 +116,21 @@ export const StatsSection = () => {
             </motion.div>
           ))}
         </div>
+
+        {/* CTA Button */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={isInView ? { opacity: 1, y: 0 } : {}}
+          transition={{ duration: 0.6, delay: 0.5 }}
+          className="flex justify-center mt-12"
+        >
+          <Button variant="outline" size="lg" asChild className="group">
+            <Link to="/formations/prepa-ecg/resultats">
+              Voir tous nos résultats
+              <ArrowRight className="w-4 h-4 ml-2 transition-transform group-hover:translate-x-1" />
+            </Link>
+          </Button>
+        </motion.div>
       </div>
     </section>
   );
