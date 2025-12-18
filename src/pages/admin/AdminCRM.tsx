@@ -109,7 +109,7 @@ const AdminCRM = () => {
     },
   });
 
-  // Fetch JPO registrations
+  // Fetch JPO registrations - include both interaction_type='jpo' and event_type containing JPO keywords
   const { data: jpoRegistrations } = useQuery({
     queryKey: ['crm-jpo-registrations'],
     queryFn: async () => {
@@ -119,7 +119,7 @@ const AdminCRM = () => {
           *,
           contact:contacts(*)
         `)
-        .eq('interaction_type', 'jpo')
+        .or('interaction_type.eq.jpo,event_type.ilike.%journée portes ouvertes%,event_type.ilike.%jpo%')
         .order('created_at', { ascending: false });
       if (error) throw error;
       return data;
