@@ -12,6 +12,7 @@ import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 import { GraduationCap, Upload, CheckCircle, User, School, FileText, Users } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
+import weidStudentsGroup from '@/assets/weid-students-group.jpg';
 
 const programs = [
   { value: 'prepa-ecg', label: 'WeiD Prépa ECG' },
@@ -284,32 +285,39 @@ const Candidature = () => {
     <main className="min-h-screen bg-background">
       <Navbar />
       
-      {/* Hero */}
-      <section className="pt-32 pb-12 relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-primary/10 via-background to-background" />
-        <div className="container mx-auto px-6 relative z-10">
+      {/* Hero with Background */}
+      <section className="relative min-h-screen flex flex-col overflow-hidden">
+        {/* Background Image */}
+        <div className="absolute inset-0">
+          <img 
+            src={weidStudentsGroup} 
+            alt="Les étudiants de WeiD" 
+            className="w-full h-full object-cover"
+          />
+          <div className="absolute inset-0 bg-gradient-to-r from-background/80 via-background/50 to-transparent" />
+        </div>
+
+        <div className="container mx-auto px-6 relative z-10 pt-32 pb-12">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             className="text-center max-w-3xl mx-auto"
           >
-            <div className="w-16 h-16 mx-auto mb-6 rounded-2xl bg-primary/10 flex items-center justify-center">
+            <div className="w-16 h-16 mx-auto mb-6 rounded-2xl bg-primary/10 flex items-center justify-center backdrop-blur-sm">
               <GraduationCap className="w-8 h-8 text-primary" />
             </div>
             <h1 className="text-4xl md:text-5xl font-serif font-bold text-foreground mb-4">
               Candidater à WeiD
             </h1>
-            <p className="text-lg text-muted-foreground">
+            <p className="text-lg text-foreground/80">
               Complétez ce formulaire pour soumettre votre candidature. 
               Notre équipe l'examinera avec attention.
             </p>
           </motion.div>
         </div>
-      </section>
 
-      {/* Progress Steps */}
-      <section className="pb-8">
-        <div className="container mx-auto px-6">
+        {/* Progress Steps */}
+        <div className="container mx-auto px-6 relative z-10 pb-8">
           <div className="max-w-3xl mx-auto">
             <div className="flex items-center justify-between">
               {[
@@ -323,32 +331,30 @@ const Candidature = () => {
                     onClick={() => step > s.num && setStep(s.num)}
                     className={`flex flex-col items-center ${step >= s.num ? 'text-primary' : 'text-muted-foreground'}`}
                   >
-                    <div className={`w-10 h-10 rounded-full flex items-center justify-center mb-2 ${
-                      step >= s.num ? 'bg-primary text-primary-foreground' : 'bg-secondary text-muted-foreground'
+                    <div className={`w-10 h-10 rounded-full flex items-center justify-center mb-2 backdrop-blur-sm ${
+                      step >= s.num ? 'bg-primary text-primary-foreground' : 'bg-secondary/80 text-muted-foreground'
                     }`}>
                       <s.icon className="w-5 h-5" />
                     </div>
                     <span className="text-xs hidden sm:block">{s.label}</span>
                   </button>
                   {i < 3 && (
-                    <div className={`w-12 sm:w-24 h-0.5 mx-2 ${step > s.num ? 'bg-primary' : 'bg-secondary'}`} />
+                    <div className={`w-12 sm:w-24 h-0.5 mx-2 ${step > s.num ? 'bg-primary' : 'bg-secondary/80'}`} />
                   )}
                 </div>
               ))}
             </div>
           </div>
         </div>
-      </section>
 
-      {/* Form */}
-      <section className="pb-20">
-        <div className="container mx-auto px-6">
+        {/* Form */}
+        <div className="container mx-auto px-6 relative z-10 pb-20">
           <form onSubmit={handleSubmit} className="max-w-3xl mx-auto">
             <motion.div
               key={step}
               initial={{ opacity: 0, x: 20 }}
               animate={{ opacity: 1, x: 0 }}
-              className="glass-card rounded-2xl p-8"
+              className="glass-card rounded-2xl p-8 backdrop-blur-md"
             >
               {step === 1 && (
                 <div className="space-y-6">

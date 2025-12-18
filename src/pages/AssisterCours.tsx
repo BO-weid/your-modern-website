@@ -11,6 +11,7 @@ import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 import { BookOpen, CheckCircle } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
+import weidStudentsGroup from '@/assets/weid-students-group.jpg';
 
 const classes = [
   { value: 'terminale', label: 'Terminale' },
@@ -144,37 +145,43 @@ const AssisterCours = () => {
     <main className="min-h-screen bg-background">
       <Navbar />
       
-      {/* Hero */}
-      <section className="pt-32 pb-12 relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-primary/10 via-background to-background" />
-        <div className="container mx-auto px-6 relative z-10">
+      {/* Hero with Background */}
+      <section className="relative min-h-[90vh] flex items-center overflow-hidden">
+        {/* Background Image */}
+        <div className="absolute inset-0">
+          <img 
+            src={weidStudentsGroup} 
+            alt="Les étudiants de WeiD" 
+            className="w-full h-full object-cover"
+          />
+          <div className="absolute inset-0 bg-gradient-to-r from-background/80 via-background/50 to-transparent" />
+        </div>
+
+        <div className="container mx-auto px-6 relative z-10 py-32">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            className="text-center max-w-3xl mx-auto"
+            className="text-center max-w-3xl mx-auto mb-8"
           >
-            <div className="w-16 h-16 mx-auto mb-6 rounded-2xl bg-primary/10 flex items-center justify-center">
+            <div className="w-16 h-16 mx-auto mb-6 rounded-2xl bg-primary/10 flex items-center justify-center backdrop-blur-sm">
               <BookOpen className="w-8 h-8 text-primary" />
             </div>
             <h1 className="text-4xl md:text-5xl font-serif font-bold text-foreground mb-4">
               Assister à un cours
             </h1>
-            <p className="text-lg text-muted-foreground">
+            <p className="text-lg text-foreground/80">
               Venez découvrir l'ambiance et la pédagogie de WeiD en assistant à un cours. 
               Une excellente façon de vous projeter dans votre future formation.
             </p>
           </motion.div>
-        </div>
-      </section>
 
-      {/* Form */}
-      <section className="pb-20">
-        <div className="container mx-auto px-6">
+          {/* Form */}
           <form onSubmit={handleSubmit} className="max-w-2xl mx-auto">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              className="glass-card rounded-2xl p-8 space-y-6"
+              transition={{ delay: 0.2 }}
+              className="glass-card rounded-2xl p-8 space-y-6 backdrop-blur-md"
             >
               <h2 className="text-2xl font-serif font-bold text-foreground mb-6">
                 Demande de visite
