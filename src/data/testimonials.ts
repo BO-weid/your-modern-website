@@ -2,6 +2,7 @@
 // Pour ajouter un témoignage, ajoutez un objet dans le tableau correspondant
 
 import benjaminMephonPhoto from '@/assets/testimonial-benjamin-mephon.png';
+import adrienHajeriPhoto from '@/assets/testimonial-adrien-hajeri.png';
 
 export interface Testimonial {
   id: string;
@@ -34,7 +35,7 @@ export const testimonials: Testimonial[] = [
     author: "Adrien Hajeri",
     role: "Étudiant Maths Appro / ESH",
     school: "HEC 2024",
-    photoUrl: "", // À remplir
+    photoUrl: adrienHajeriPhoto,
     category: "student",
     featured: true,
     year: "2024"
