@@ -40,11 +40,23 @@ export const ProfessorTestimonialsSection = ({
   }
 
   if (!displayedTestimonials || displayedTestimonials.length === 0) {
-    return null;
+    return (
+      <section className="py-20 bg-background" ref={ref}>
+        <div className="container mx-auto px-6">
+          <div className="text-center">
+            <span className="section-subheading">{subtitle}</span>
+            <h2 className="section-heading mt-4">{title}</h2>
+            <p className="mt-4 text-muted-foreground">
+              Aucun témoignage n’est disponible pour le moment.
+            </p>
+          </div>
+        </div>
+      </section>
+    );
   }
 
   return (
-    <section className="py-20 bg-gradient-to-b from-background to-card/30" ref={ref}>
+    <section id="temoignages-professeurs" className="py-20 bg-gradient-to-b from-background to-card/30" ref={ref}>
       <div className="container mx-auto px-6">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
