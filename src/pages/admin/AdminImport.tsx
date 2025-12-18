@@ -42,6 +42,7 @@ const columnMappingsByType: Record<ImportType, Record<string, string[]>> = {
     lycee_origine: ['lycée', 'lycee', 'établissement', 'etablissement', 'school'],
     classe: ['classe', 'class', 'niveau'],
     date_naissance: ['date de naissance', 'date_naissance', 'dob', 'birth', 'birthday'],
+    first_interaction_at: ['date de soumission', 'date soumission', 'submitted_at', 'submitted', 'date création', 'created_at', 'date', 'horodatage', 'timestamp'],
     source: ['source', 'origine', 'provenance'],
     notes: ['notes', 'commentaires', 'comments', 'remarques'],
   },
@@ -55,6 +56,7 @@ const columnMappingsByType: Record<ImportType, Record<string, string[]>> = {
     date_naissance: ['date de naissance', 'date_naissance', 'dob', 'né(e) le'],
     ville: ['ville', 'city'],
     code_postal: ['code postal', 'code_postal', 'cp'],
+    first_interaction_at: ['date de soumission', 'date soumission', 'submitted_at', 'horodatage', 'timestamp', 'date création'],
     // Formation info
     program: ['formation', 'programme', 'program', 'filière', 'filiere', 'formation souhaitée'],
     niveau: ['niveau', 'level', 'année', 'annee', 'niveau d\'entrée'],
@@ -91,6 +93,7 @@ const columnMappingsByType: Record<ImportType, Record<string, string[]>> = {
     last_name: ['nom', 'lastname', 'last_name'],
     email: ['email', 'e-mail', 'mail'],
     phone: ['téléphone', 'telephone', 'phone', 'tel'],
+    first_interaction_at: ['date de soumission', 'date soumission', 'submitted_at', 'horodatage', 'timestamp'],
     position_type: ['poste', 'position', 'type de poste', 'emploi'],
     qualifications: ['qualifications', 'diplômes', 'diplomes', 'formation'],
     motivation: ['motivation', 'lettre', 'pourquoi'],
@@ -106,6 +109,7 @@ const columnMappingsByType: Record<ImportType, Record<string, string[]>> = {
     code_postal: ['code postal', 'code_postal', 'cp'],
     lycee_origine: ['lycée', 'lycee', 'établissement', 'lycée d\'origine'],
     classe: ['classe', 'class', 'niveau', 'niveau actuel'],
+    first_interaction_at: ['date de soumission', 'date soumission', 'submitted_at', 'horodatage', 'timestamp'],
     program: ['formation', 'programme', 'program', 'intérêt', 'formation souhaitée'],
     event_date: ['date', 'date événement', 'date_event', 'créneau', 'date souhaitée'],
     event_type: ['type événement', 'type', 'jpo', 'cours', 'type de rencontre'],
@@ -123,6 +127,7 @@ const columnMappingsByType: Record<ImportType, Record<string, string[]>> = {
     last_name: ['nom', 'lastname', 'last_name'],
     email: ['email', 'e-mail', 'mail'],
     phone: ['téléphone', 'telephone', 'phone', 'tel'],
+    first_interaction_at: ['date de soumission', 'date soumission', 'submitted_at', 'horodatage', 'timestamp'],
     program: ['formation', 'programme', 'program', 'brochure'],
     classe: ['classe', 'niveau'],
     source: ['source', 'origine', 'provenance'],
@@ -316,7 +321,30 @@ const AdminImport = () => {
             contactData.date_naissance = parsedDate;
           }
         }
-
+        
+        // Handle submission date (first_interaction_at)
+        if (mappings.first_interaction_at) {
+          const dateStr = row[mappings.first_interaction_at]?.trim();
+          if (dateStr) {
+            let parsedDate;
+            // Handle various date formats
+            if (dateStr.includes('/')) {
+              const parts = dateStr.split('/');
+              if (parts.length === 3) {
+                const [day, month, year] = parts;
+                parsedDate = `${year.length === 2 ? '20' + year : year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`;
+              }
+            } else if (dateStr.includes('-')) {
+              parsedDate = dateStr;
+            } else if (dateStr.includes(' ')) {
+              // Handle datetime format like "2024-01-15 14:30:00"
+              parsedDate = dateStr;
+            }
+            if (parsedDate) {
+              contactData.first_interaction_at = parsedDate;
+            }
+          }
+        }
         let contactId: string;
 
         if (existing) {
@@ -464,24 +492,24 @@ const AdminImport = () => {
   const downloadTemplate = () => {
     const templates: Record<ImportType, { headers: string[]; row: string[] }> = {
       contacts: {
-        headers: ['civilite', 'prenom', 'nom', 'email', 'telephone', 'ville', 'code_postal', 'lycee', 'classe', 'source', 'notes'],
-        row: ['M', 'Jean', 'Dupont', 'jean.dupont@email.com', '0600000000', 'Paris', '75001', 'Lycée Henri IV', 'Terminale', 'website', ''],
+        headers: ['civilite', 'prenom', 'nom', 'email', 'telephone', 'ville', 'code_postal', 'lycee', 'classe', 'date de soumission', 'source', 'notes'],
+        row: ['M', 'Jean', 'Dupont', 'jean.dupont@email.com', '0600000000', 'Paris', '75001', 'Lycée Henri IV', 'Terminale', '01/01/2024', 'website', ''],
       },
       candidatures: {
-        headers: ['civilite', 'prenom', 'nom', 'email', 'telephone', 'date_naissance', 'ville', 'code_postal', 'formation', 'niveau', 'specialites', 'majeures', 'lycee', 'classe', 'lv1', 'lv2', 'motivation', 'bulletins', 'civilite_parent_1', 'prenom_parent_1', 'nom_parent_1', 'email_parent_1', 'tel_parent_1', 'ville_parent_1', 'civilite_parent_2', 'prenom_parent_2', 'nom_parent_2', 'email_parent_2', 'tel_parent_2'],
-        row: ['M', 'Jean', 'Dupont', 'jean.dupont@email.com', '0600000000', '01/01/2007', 'Paris', '75001', 'Prépa ECG', '1ère année', 'Maths, HGG', 'Géopolitique', 'Lycée Henri IV', 'Terminale', 'Anglais', 'Espagnol', 'Ma motivation...', '15/20 en maths', 'Mme', 'Marie', 'Dupont', 'marie.dupont@email.com', '0600000001', 'Paris', 'M', 'Pierre', 'Dupont', 'pierre.dupont@email.com', '0600000002'],
+        headers: ['civilite', 'prenom', 'nom', 'email', 'telephone', 'date_naissance', 'ville', 'code_postal', 'formation', 'niveau', 'specialites', 'majeures', 'lycee', 'classe', 'lv1', 'lv2', 'date de soumission', 'motivation', 'bulletins', 'civilite_parent_1', 'prenom_parent_1', 'nom_parent_1', 'email_parent_1', 'tel_parent_1', 'ville_parent_1', 'civilite_parent_2', 'prenom_parent_2', 'nom_parent_2', 'email_parent_2', 'tel_parent_2'],
+        row: ['M', 'Jean', 'Dupont', 'jean.dupont@email.com', '0600000000', '01/01/2007', 'Paris', '75001', 'Prépa ECG', '1ère année', 'Maths, HGG', 'Géopolitique', 'Lycée Henri IV', 'Terminale', 'Anglais', 'Espagnol', '15/03/2024', 'Ma motivation...', '15/20 en maths', 'Mme', 'Marie', 'Dupont', 'marie.dupont@email.com', '0600000001', 'Paris', 'M', 'Pierre', 'Dupont', 'pierre.dupont@email.com', '0600000002'],
       },
       recrutement: {
-        headers: ['prenom', 'nom', 'email', 'telephone', 'poste', 'qualifications', 'motivation'],
-        row: ['Jean', 'Dupont', 'jean.dupont@email.com', '0600000000', 'Professeur', 'Agrégé de mathématiques', 'Ma motivation...'],
+        headers: ['prenom', 'nom', 'email', 'telephone', 'date de soumission', 'poste', 'qualifications', 'motivation'],
+        row: ['Jean', 'Dupont', 'jean.dupont@email.com', '0600000000', '01/01/2024', 'Professeur', 'Agrégé de mathématiques', 'Ma motivation...'],
       },
       nous_rencontrer: {
-        headers: ['prenom', 'nom', 'email', 'telephone', 'date', 'type_evenement', 'formation', 'classe', 'lycee', 'commentaires', 'prenom_parent', 'nom_parent', 'email_parent', 'tel_parent'],
-        row: ['Jean', 'Dupont', 'jean.dupont@email.com', '0600000000', '2025-01-15', 'JPO', 'Prépa ECG', 'Terminale', 'Lycée Henri IV', '', 'Marie', 'Dupont', 'marie.dupont@email.com', '0600000001'],
+        headers: ['prenom', 'nom', 'email', 'telephone', 'date de soumission', 'date', 'type_evenement', 'formation', 'classe', 'lycee', 'commentaires', 'prenom_parent', 'nom_parent', 'email_parent', 'tel_parent'],
+        row: ['Jean', 'Dupont', 'jean.dupont@email.com', '0600000000', '01/01/2024', '2025-01-15', 'JPO', 'Prépa ECG', 'Terminale', 'Lycée Henri IV', '', 'Marie', 'Dupont', 'marie.dupont@email.com', '0600000001'],
       },
       brochures: {
-        headers: ['prenom', 'nom', 'email', 'telephone', 'formation', 'classe', 'source'],
-        row: ['Jean', 'Dupont', 'jean.dupont@email.com', '0600000000', 'Prépa ECG', 'Terminale', 'website'],
+        headers: ['prenom', 'nom', 'email', 'telephone', 'date de soumission', 'formation', 'classe', 'source'],
+        row: ['Jean', 'Dupont', 'jean.dupont@email.com', '0600000000', '01/01/2024', 'Prépa ECG', 'Terminale', 'website'],
       },
     };
     
