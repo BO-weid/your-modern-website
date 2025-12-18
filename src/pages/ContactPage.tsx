@@ -11,7 +11,7 @@ import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 import { Mail, Phone, MapPin, Clock, CheckCircle, Calendar } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import campusStudents2 from '@/assets/campus-students-2.jpg';
+import weidStudentsGroup from '@/assets/weid-students-group.jpg';
 
 const subjects = [
   { value: 'information', label: 'Demande d\'information générale' },
@@ -131,19 +131,21 @@ const ContactPage = () => {
   }
 
   return (
-    <main className="min-h-screen bg-background">
+    <main className="min-h-screen bg-background relative">
+      {/* Full page background */}
+      <div className="fixed inset-0 -z-10">
+        <img 
+          src={weidStudentsGroup} 
+          alt="Étudiants WeiD" 
+          className="w-full h-full object-cover"
+        />
+        <div className="absolute inset-0 bg-gradient-to-b from-background/80 via-background/70 to-background" />
+      </div>
+
       <Navbar />
       
       {/* Hero Section */}
-      <section className="pt-32 pb-16 relative overflow-hidden">
-        <div className="absolute inset-0">
-          <img 
-            src={campusStudents2} 
-            alt="Étudiants WeiD" 
-            className="w-full h-full object-cover opacity-20"
-          />
-          <div className="absolute inset-0 bg-gradient-to-b from-background/80 via-background/90 to-background" />
-        </div>
+      <section className="pt-32 pb-16 relative">
         <div className="container mx-auto px-6 relative z-10">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
