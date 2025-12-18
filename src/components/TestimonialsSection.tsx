@@ -69,16 +69,16 @@ export const TestimonialsSection = () => {
                 transition={{ duration: 0.5, delay: 0.2 }}
                 className="flex items-center justify-between flex-wrap gap-4"
               >
-                <div className="flex items-center gap-4">
+                <div className="flex items-center gap-5">
                   {currentTestimonial.photoUrl ? (
                     <img
                       src={currentTestimonial.photoUrl}
                       alt={currentTestimonial.author}
-                      className="w-14 h-14 rounded-full object-cover border-2 border-primary/20"
+                      className="w-20 h-20 rounded-full object-cover border-3 border-primary/30 shadow-lg"
                     />
                   ) : (
-                    <div className="w-14 h-14 rounded-full bg-primary/10 flex items-center justify-center border-2 border-primary/20">
-                      <User className="w-7 h-7 text-primary" />
+                    <div className="w-20 h-20 rounded-full bg-primary/10 flex items-center justify-center border-3 border-primary/30">
+                      <User className="w-10 h-10 text-primary" />
                     </div>
                   )}
                   <div>
