@@ -8,6 +8,7 @@ import { GraduationCap, BookOpen, Globe, Calculator, Languages, Trophy, MessageS
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { useProfessors } from "@/hooks/useProfessors";
+import davidColle from "@/assets/david-colle.png";
 
 const colleges = [
   {
@@ -63,6 +64,7 @@ const colleges = [
         name: "David Colle",
         title: "Fondateur & Professeur d'ESH",
         bio: "Co-fondateur de WeiD, il a formé des générations d'étudiants aux concours des Grandes Écoles. Auteur de nombreux ouvrages de référence en économie et sociologie.",
+        image: davidColle,
       },
     ]
   },
@@ -266,11 +268,19 @@ const PrepaECGProfesseurs = () => {
                         transition={{ delay: index * 0.05 }}
                         className="bg-card rounded-2xl p-6 border border-border/50 hover:border-primary/30 transition-all duration-300 hover:shadow-lg group"
                       >
-                        <div className="w-16 h-16 rounded-full bg-gradient-to-br from-primary/20 to-accent/20 flex items-center justify-center mb-4 group-hover:scale-105 transition-transform">
-                          <span className="text-2xl font-serif font-bold text-primary">
-                            {professor.name.split(' ').map(n => n[0]).join('')}
-                          </span>
-                        </div>
+                        {professor.image ? (
+                          <img 
+                            src={professor.image} 
+                            alt={professor.name}
+                            className="w-16 h-16 rounded-full object-cover mb-4 group-hover:scale-105 transition-transform"
+                          />
+                        ) : (
+                          <div className="w-16 h-16 rounded-full bg-gradient-to-br from-primary/20 to-accent/20 flex items-center justify-center mb-4 group-hover:scale-105 transition-transform">
+                            <span className="text-2xl font-serif font-bold text-primary">
+                              {professor.name.split(' ').map(n => n[0]).join('')}
+                            </span>
+                          </div>
+                        )}
                         <h4 className="text-lg font-semibold text-foreground mb-1">{professor.name}</h4>
                         <p className="text-sm text-primary mb-3">{professor.title}</p>
                         <p className="text-sm text-muted-foreground mb-4">{professor.bio}</p>

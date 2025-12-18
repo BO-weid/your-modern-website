@@ -15,7 +15,7 @@ import talentsHero from '@/assets/talents-hero.jpg';
 import talentsStudent1 from '@/assets/talents-student-1.jpg';
 import talentsStudent2 from '@/assets/talents-student-2.jpg';
 import talentsStudent3 from '@/assets/talents-student-3.jpg';
-import talentsFounder from '@/assets/talents-founder.jpg';
+import davidColle from '@/assets/david-colle.png';
 
 const stats = [
   { value: 'RNCP 6', label: 'Formation reconnue par l\'État', icon: Award },
@@ -270,7 +270,7 @@ const SchoolTalents = () => {
             >
               <div className="flex items-start gap-4 mb-6">
                 <img 
-                  src={talentsFounder} 
+                  src={davidColle} 
                   alt="David Colle" 
                   className="w-20 h-20 rounded-full object-cover"
                 />
