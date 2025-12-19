@@ -3,6 +3,7 @@ import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { CTASection } from '@/components/CTASection';
 import { CampusSection } from '@/components/CampusSection';
+import { JPOBanner } from '@/components/JPOBanner';
 import { Button } from '@/components/ui/button';
 import { 
   Music, Users, Star, Calendar, BookOpen, Palette, CheckCircle, ArrowRight, 
@@ -156,7 +157,7 @@ const SchoolTalents = () => {
   return (
     <main className="min-h-screen bg-background">
       <Navbar />
-      
+      <JPOBanner />
       {/* Hero Section */}
       <section className="relative pt-32 pb-20 md:pt-40 md:pb-28 overflow-hidden">
         <div className="absolute inset-0">

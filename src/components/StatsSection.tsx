@@ -61,15 +61,14 @@ export const StatsSection = () => {
   const isInView = useInView(ref, { once: true, margin: '-100px' });
 
   return (
-    <section id="stats" className="py-24 md:py-32 relative overflow-hidden" ref={ref}>
+    <section id="stats" className="py-24 md:py-32 relative overflow-hidden bg-section-light-bg" ref={ref}>
       {/* Background Image */}
       <div className="absolute inset-0">
         <img 
           src={campusWorking3} 
           alt="Étudiants WeiD" 
-          className="w-full h-full object-cover opacity-10"
+          className="w-full h-full object-cover opacity-5"
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-background via-background/95 to-background" />
       </div>
       {/* Background Effects */}
       <div className="absolute inset-0 pointer-events-none">
@@ -83,9 +82,9 @@ export const StatsSection = () => {
           transition={{ duration: 0.8 }}
           className="text-center mb-20"
         >
-          <span className="section-subheading">Nos résultats</span>
-          <h2 className="section-heading mt-4">
-            L'excellence en <span className="text-gradient">chiffres</span>
+          <span className="text-sm uppercase tracking-[0.2em] text-section-light-muted font-medium">Nos résultats</span>
+          <h2 className="text-4xl md:text-5xl lg:text-6xl font-semibold tracking-tight text-section-light-fg mt-4">
+            L'excellence en <span className="text-primary">chiffres</span>
           </h2>
         </motion.div>
 
@@ -99,18 +98,16 @@ export const StatsSection = () => {
               className="text-center group"
             >
               <div className="relative">
-                <AnimatedNumber 
-                  value={stat.value} 
-                  suffix={stat.suffix} 
-                  isInView={isInView} 
-                />
+                <span className="text-5xl md:text-6xl lg:text-7xl font-serif font-bold text-primary">
+                  {stat.value}{stat.suffix}
+                </span>
                 {/* Glow effect on hover */}
                 <div className="absolute inset-0 bg-primary/0 group-hover:bg-primary/10 blur-3xl transition-colors duration-500" />
               </div>
-              <h3 className="text-lg font-semibold text-foreground mt-4 mb-2">
+              <h3 className="text-lg font-semibold text-section-light-fg mt-4 mb-2">
                 {stat.label}
               </h3>
-              <p className="text-foreground/50 text-sm">
+              <p className="text-section-light-muted text-sm">
                 {stat.description}
               </p>
             </motion.div>

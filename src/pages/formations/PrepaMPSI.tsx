@@ -3,6 +3,7 @@ import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { CTASection } from '@/components/CTASection';
 import { CampusSection } from '@/components/CampusSection';
+import { JPOBanner } from '@/components/JPOBanner';
 import { Button } from '@/components/ui/button';
 import { FlaskConical, Users, Cpu, Calendar, BookOpen, Target, CheckCircle, ArrowRight, Shield, Heart, Lightbulb } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -37,6 +38,7 @@ const PrepaMPSI = () => {
   return (
     <main className="min-h-screen bg-background">
       <Navbar />
+      <JPOBanner />
       
       {/* Hero Section */}
       <section className="relative min-h-[90vh] flex items-center overflow-hidden">

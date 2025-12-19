@@ -9,15 +9,17 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground hover:bg-primary/90 hover:shadow-lg hover:shadow-primary/20",
+        default: "bg-button-soft text-white hover:bg-button-soft-hover hover:shadow-lg",
         destructive: "bg-destructive text-destructive-foreground hover:bg-destructive/90",
         outline: "border border-border bg-transparent text-foreground hover:bg-secondary hover:border-primary/50",
         secondary: "bg-secondary text-secondary-foreground hover:bg-secondary/80",
         ghost: "hover:bg-secondary hover:text-foreground",
-        link: "text-primary underline-offset-4 hover:underline",
-        hero: "bg-primary text-primary-foreground font-semibold hover:bg-primary/90 hover:shadow-xl hover:shadow-primary/30 hover:scale-105",
-        heroOutline: "border-2 border-foreground/30 bg-transparent text-foreground backdrop-blur-sm hover:bg-foreground/10 hover:border-primary",
-        nav: "bg-primary text-primary-foreground font-semibold hover:bg-primary/90",
+        link: "text-muted-foreground underline-offset-4 hover:underline hover:text-foreground",
+        hero: "bg-button-soft text-white font-semibold hover:bg-button-soft-hover hover:shadow-xl hover:scale-105",
+        heroOutline: "border-2 border-foreground/30 bg-transparent text-foreground backdrop-blur-sm hover:bg-foreground/10 hover:border-foreground/50",
+        nav: "bg-button-soft text-white font-semibold hover:bg-button-soft-hover",
+        soft: "bg-button-light text-navy-deep font-medium hover:bg-button-light-hover",
+        primary: "bg-primary text-primary-foreground hover:bg-primary/90 hover:shadow-lg hover:shadow-primary/20",
       },
       size: {
         default: "h-10 px-4 py-2",
