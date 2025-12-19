@@ -63,6 +63,20 @@ export default {
           DEFAULT: "hsl(var(--cream))",
           muted: "hsl(var(--cream-muted))",
         },
+        "section-light": {
+          bg: "hsl(var(--section-light-bg))",
+          fg: "hsl(var(--section-light-fg))",
+          muted: "hsl(var(--section-light-muted))",
+        },
+        "button-soft": {
+          DEFAULT: "hsl(var(--button-soft))",
+          hover: "hsl(var(--button-soft-hover))",
+          foreground: "hsl(var(--button-soft-foreground))",
+        },
+        "button-light": {
+          DEFAULT: "hsl(var(--button-light))",
+          hover: "hsl(var(--button-light-hover))",
+        },
         sidebar: {
           DEFAULT: "hsl(var(--sidebar-background))",
           foreground: "hsl(var(--sidebar-foreground))",

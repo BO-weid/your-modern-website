@@ -31,7 +31,7 @@ export const AboutSection = () => {
   const isInView = useInView(ref, { once: true, margin: '-100px' });
 
   return (
-    <section id="about" className="py-24 md:py-32 relative overflow-hidden" ref={ref}>
+    <section id="about" className="py-24 md:py-32 relative overflow-hidden bg-section-light-bg" ref={ref}>
       {/* Background decoration */}
       <div className="absolute top-0 right-0 w-1/2 h-full bg-gradient-to-l from-primary/5 to-transparent pointer-events-none" />
       
@@ -43,14 +43,14 @@ export const AboutSection = () => {
             animate={isInView ? { opacity: 1, x: 0 } : {}}
             transition={{ duration: 0.8 }}
           >
-            <span className="section-subheading">À propos</span>
-            <h2 className="section-heading mt-4 mb-6">
-              Qui sommes-<span className="text-gradient">nous</span> ?
+            <span className="text-sm uppercase tracking-[0.2em] text-section-light-muted font-medium">À propos</span>
+            <h2 className="text-4xl md:text-5xl lg:text-6xl font-semibold tracking-tight text-section-light-fg mt-4 mb-6">
+              Qui sommes-<span className="text-primary">nous</span> ?
             </h2>
-            <div className="space-y-6 text-foreground/70">
+            <div className="space-y-6 text-section-light-muted">
               <p className="text-lg leading-relaxed">
-                <strong className="text-foreground">WeiD</strong> – le plus ancien terme pour désigner la « connaissance », 
-                est un établissement d'enseignement supérieur qui a fait de sa <strong className="text-primary">classe préparatoire aux Grandes Écoles</strong> de Commerce 
+                <strong className="text-section-light-fg">WeiD</strong> – le plus ancien terme pour désigner la « connaissance », 
+                est un établissement d'enseignement supérieur qui a fait de sa <strong className="text-section-light-fg">classe préparatoire aux Grandes Écoles</strong> de Commerce 
                 une des meilleures de France dès ses premières années d'existence.
               </p>
               
@@ -67,13 +67,13 @@ export const AboutSection = () => {
                 En 2025, WeiD a créé sa première classe préparatoire scientifique (MPSI) à effectifs volontairement réduits.
               </p>
               <p className="text-lg leading-relaxed">
-                En 2024, WeiD a créé <strong className="text-foreground">WeiD School Talents</strong>, un Bachelor d'un nouveau genre, 
-                entièrement dédié aux <strong className="text-primary">artistes</strong> et <strong className="text-primary">sportifs de haut niveau</strong> désireux 
+                En 2024, WeiD a créé <strong className="text-section-light-fg">WeiD School Talents</strong>, un Bachelor d'un nouveau genre, 
+                entièrement dédié aux <strong className="text-section-light-fg">artistes</strong> et <strong className="text-section-light-fg">sportifs de haut niveau</strong> désireux 
                 de concilier une pratique artistique ou sportive de haut niveau et une formation académique d'excellence.
               </p>
               <p className="text-lg leading-relaxed">
                 Intensité et émulation sont les maîtres-mots d'une équipe constituée pour renouer avec 
-                une éducation <strong className="text-foreground">académiquement ambitieuse, humainement respectueuse, socialement responsable</strong>.
+                une éducation <strong className="text-section-light-fg">académiquement ambitieuse, humainement respectueuse, socialement responsable</strong>.
               </p>
             </div>
           </motion.div>
@@ -86,15 +86,15 @@ export const AboutSection = () => {
                 initial={{ opacity: 0, y: 30 }}
                 animate={isInView ? { opacity: 1, y: 0 } : {}}
                 transition={{ duration: 0.6, delay: 0.2 + index * 0.1 }}
-                className="glass-card p-6 rounded-2xl hover-lift group"
+                className="bg-white p-6 rounded-2xl shadow-md hover:shadow-lg transition-shadow group border border-gray-100"
               >
                 <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center mb-4 group-hover:bg-primary/20 transition-colors">
                   <value.icon className="w-6 h-6 text-primary" />
                 </div>
-                <h3 className="text-xl font-serif font-semibold text-foreground mb-2">
+                <h3 className="text-xl font-serif font-semibold text-section-light-fg mb-2">
                   {value.title}
                 </h3>
-                <p className="text-foreground/60 text-sm leading-relaxed">
+                <p className="text-section-light-muted text-sm leading-relaxed">
                   {value.description}
                 </p>
               </motion.div>
