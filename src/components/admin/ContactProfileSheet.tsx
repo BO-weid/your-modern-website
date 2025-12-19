@@ -14,6 +14,7 @@ import { useMutation, useQueryClient, useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import ContactStageInterestManager from './ContactStageInterestManager';
+import ContactJPOManager from './ContactJPOManager';
 
 interface Contact {
   id: string;
@@ -171,6 +172,7 @@ const ContactProfileSheet = ({ contact, open, onOpenChange }: ContactProfileShee
         <Tabs defaultValue="info" className="mt-4">
           <TabsList className="w-full bg-[hsl(220,20%,14%)]">
             <TabsTrigger value="info" className="flex-1">Infos</TabsTrigger>
+            <TabsTrigger value="jpo" className="flex-1">JPO</TabsTrigger>
             <TabsTrigger value="stages" className="flex-1">Stages</TabsTrigger>
             <TabsTrigger value="historique" className="flex-1">Historique</TabsTrigger>
           </TabsList>
@@ -284,6 +286,10 @@ const ContactProfileSheet = ({ contact, open, onOpenChange }: ContactProfileShee
               <Save className="h-4 w-4 mr-2" />
               Enregistrer
             </Button>
+          </TabsContent>
+          
+          <TabsContent value="jpo" className="space-y-4 mt-4">
+            <ContactJPOManager contactId={contact.id} />
           </TabsContent>
           
           <TabsContent value="stages" className="space-y-4 mt-4">
