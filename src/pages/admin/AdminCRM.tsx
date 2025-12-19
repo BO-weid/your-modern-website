@@ -9,8 +9,8 @@ import { Badge } from '@/components/ui/badge';
 import { Calendar } from '@/components/ui/calendar';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { 
-  Search, Mail, Phone, Users, GraduationCap, CalendarDays, BookOpen, 
-  Flame, Thermometer, Snowflake, Eye, LayoutGrid, List, DoorOpen, History, CalendarIcon, X
+  Search, Mail, Phone, Users, GraduationCap, BookOpen, CalendarCheck,
+  Eye, LayoutGrid, List, DoorOpen, History, CalendarIcon, X
 } from 'lucide-react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -18,9 +18,7 @@ import { format } from 'date-fns';
 import { fr } from 'date-fns/locale';
 import { cn } from '@/lib/utils';
 import ContactProfileSheet from '@/components/admin/ContactProfileSheet';
-import { InterestLevelBadge } from '@/components/admin/ContactStageInterestManager';
-import { useAllStageInterests, InterestLevel } from '@/hooks/useContactStageInterests';
-import { useStages } from '@/hooks/useStages';
+
 import CRMKanbanView from '@/components/admin/CRMKanbanView';
 import { toast } from 'sonner';
 
@@ -61,8 +59,6 @@ const upcomingJPODates = [
 const AdminCRM = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [filterStatus, setFilterStatus] = useState<string>('all');
-  const [filterStage, setFilterStage] = useState<string>('all');
-  const [filterInterestLevel, setFilterInterestLevel] = useState<string>('all');
   const [selectedContact, setSelectedContact] = useState<any>(null);
   const [profileOpen, setProfileOpen] = useState(false);
   const [viewMode, setViewMode] = useState<'list' | 'kanban'>('list');
@@ -167,38 +163,16 @@ const AdminCRM = () => {
     return jpoByDate.byDate[filterJpoDate] || [];
   }, [jpoByDate, filterJpoDate]);
 
-  const { data: stageInterests } = useAllStageInterests();
-  const { data: stages } = useStages();
-
-  // Create a map of stage interests by contact_id
-  const stageInterestsByContact = useMemo(() => {
-    const map = new Map<string, Array<{ stage_title: string; interest_level: string }>>();
-    stageInterests?.forEach(interest => {
-      if (!map.has(interest.contact_id)) {
-        map.set(interest.contact_id, []);
-      }
-      map.get(interest.contact_id)?.push({
-        stage_title: interest.stage?.title || '',
-        interest_level: interest.interest_level,
-      });
-    });
-    return map;
-  }, [stageInterests]);
-
-  // Enrich contacts with stage interests
-  const enrichedContacts = useMemo(() => {
-    return contacts?.map(contact => ({
-      ...contact,
-      stageInterests: stageInterestsByContact.get(contact.id) || [],
-    })) || [];
-  }, [contacts, stageInterestsByContact]);
+  
 
   // Split contacts between current school year and previous years
   const { currentYearContacts, previousYearContacts } = useMemo(() => {
-    const current: typeof enrichedContacts = [];
-    const previous: typeof enrichedContacts = [];
+    const current: typeof contacts = [];
+    const previous: typeof contacts = [];
     
-    enrichedContacts.forEach(contact => {
+    if (!contacts) return { currentYearContacts: current, previousYearContacts: previous };
+    
+    contacts.forEach(contact => {
       // Use first_interaction_at if available, otherwise use created_at
       const contactDate = contact.first_interaction_at 
         ? new Date(contact.first_interaction_at)
@@ -212,7 +186,7 @@ const AdminCRM = () => {
     });
     
     return { currentYearContacts: current, previousYearContacts: previous };
-  }, [enrichedContacts]);
+  }, [contacts]);
 
   // Filter contacts (current year only by default)
   const filteredContacts = useMemo(() => {
@@ -247,18 +221,6 @@ const AdminCRM = () => {
     });
   }, [previousYearContacts, searchTerm, filterStatus, dateFrom, dateTo]);
 
-  // Filter stage interests
-  const filteredStageInterests = useMemo(() => {
-    return stageInterests?.filter(interest => {
-      const matchesSearch = 
-        interest.contact?.first_name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        interest.contact?.last_name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        interest.contact?.email?.toLowerCase().includes(searchTerm.toLowerCase());
-      const matchesStage = filterStage === 'all' || interest.stage_id === filterStage;
-      const matchesLevel = filterInterestLevel === 'all' || interest.interest_level === filterInterestLevel;
-      return matchesSearch && matchesStage && matchesLevel;
-    }) || [];
-  }, [stageInterests, searchTerm, filterStage, filterInterestLevel]);
 
   // Update contact status mutation
   const updateStatusMutation = useMutation({
@@ -299,7 +261,6 @@ const AdminCRM = () => {
     previousYear: previousYearContacts?.length || 0,
     candidatures: candidatures?.length || 0,
     stageEnrollments: stageEnrollments?.length || 0,
-    stageInterests: stageInterests?.length || 0,
     jpo: jpoByDate.all?.length || 0,
     jpoByDate: upcomingJPODates.reduce((acc, d) => {
       acc[d.value] = jpoByDate.byDate[d.value]?.length || 0;
@@ -343,18 +304,6 @@ const AdminCRM = () => {
             </div>
           )}
           
-          {contact.stageInterests && contact.stageInterests.length > 0 && (
-            <div className="flex items-center gap-1">
-              {contact.stageInterests.map((interest: any, idx: number) => (
-                <div key={idx} className="flex items-center gap-0.5">
-                  {interest.interest_level === 'chaud' && <Flame className="h-3 w-3 text-red-400" />}
-                  {interest.interest_level === 'tiede' && <Thermometer className="h-3 w-3 text-yellow-400" />}
-                  {interest.interest_level === 'froid' && <Snowflake className="h-3 w-3 text-blue-400" />}
-                  <span className="text-[10px] text-muted-foreground">{interest.stage_title}</span>
-                </div>
-              ))}
-            </div>
-          )}
           
           {contact.classe && (
             <span className="text-xs text-muted-foreground">{contact.classe}</span>
@@ -396,7 +345,7 @@ const AdminCRM = () => {
         <Card className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
           <CardContent className="p-4 flex items-center gap-3">
             <div className="h-10 w-10 rounded-lg bg-green-500/10 flex items-center justify-center">
-              <CalendarDays className="h-5 w-5 text-green-400" />
+              <CalendarCheck className="h-5 w-5 text-green-400" />
             </div>
             <div>
               <p className="text-2xl font-bold text-foreground">{stats.stageEnrollments}</p>
@@ -415,17 +364,6 @@ const AdminCRM = () => {
             </div>
           </CardContent>
         </Card>
-        <Card className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
-          <CardContent className="p-4 flex items-center gap-3">
-            <div className="h-10 w-10 rounded-lg bg-orange-500/10 flex items-center justify-center">
-              <Flame className="h-5 w-5 text-orange-400" />
-            </div>
-            <div>
-              <p className="text-2xl font-bold text-foreground">{stats.stageInterests}</p>
-              <p className="text-xs text-muted-foreground">Intérêts stages</p>
-            </div>
-          </CardContent>
-        </Card>
       </div>
 
       <Tabs defaultValue="tous" className="space-y-4">
@@ -438,10 +376,6 @@ const AdminCRM = () => {
             <TabsTrigger value="jpo" className="data-[state=active]:bg-primary">
               <DoorOpen className="h-4 w-4 mr-2" />
               JPO ({stats.jpo})
-            </TabsTrigger>
-            <TabsTrigger value="stages" className="data-[state=active]:bg-primary">
-              <CalendarDays className="h-4 w-4 mr-2" />
-              Intérêts stages ({stats.stageInterests})
             </TabsTrigger>
             <TabsTrigger value="candidatures" className="data-[state=active]:bg-primary">
               <GraduationCap className="h-4 w-4 mr-2" />
@@ -610,97 +544,6 @@ const AdminCRM = () => {
                     : `Aucune inscription pour la JPO du ${upcomingJPODates.find(d => d.value === filterJpoDate)?.label}`
                   }
                 </div>
-              )}
-            </CardContent>
-          </Card>
-        </TabsContent>
-
-        {/* Intérêts stages */}
-        <TabsContent value="stages">
-          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2 mb-4">
-            <div className="relative w-full sm:w-64">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              <Input
-                placeholder="Rechercher..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="pl-10 bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]"
-              />
-            </div>
-            <Select value={filterStage} onValueChange={setFilterStage}>
-              <SelectTrigger className="w-full sm:w-48 bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
-                <SelectValue placeholder="Stage" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">Tous les stages</SelectItem>
-                {stages?.map(stage => (
-                  <SelectItem key={stage.id} value={stage.id}>{stage.title}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <Select value={filterInterestLevel} onValueChange={setFilterInterestLevel}>
-              <SelectTrigger className="w-full sm:w-36 bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
-                <SelectValue placeholder="Niveau" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">Tous niveaux</SelectItem>
-                <SelectItem value="chaud">
-                  <div className="flex items-center gap-2"><Flame className="h-3 w-3" /> Chaud</div>
-                </SelectItem>
-                <SelectItem value="tiede">
-                  <div className="flex items-center gap-2"><Thermometer className="h-3 w-3" /> Tiède</div>
-                </SelectItem>
-                <SelectItem value="froid">
-                  <div className="flex items-center gap-2"><Snowflake className="h-3 w-3" /> Froid</div>
-                </SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-
-          <Card className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
-            <CardContent className="p-0">
-              {filteredStageInterests.length > 0 ? (
-                <div className="divide-y divide-[hsl(220,20%,20%)]">
-                  {filteredStageInterests.map((interest: any) => (
-                    <div 
-                      key={interest.id} 
-                      className="p-4 flex items-center justify-between hover:bg-[hsl(220,20%,16%)] cursor-pointer"
-                      onClick={() => interest.contact && handleOpenProfile(interest.contact)}
-                    >
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-3">
-                          <h3 className="font-medium text-foreground">
-                            {interest.contact?.first_name} {interest.contact?.last_name}
-                          </h3>
-                          {interest.contact?.status && (
-                            <span className={`text-xs px-2 py-0.5 rounded-full ${getStatusColor(interest.contact.status)}`}>
-                              {getStatusLabel(interest.contact.status)}
-                            </span>
-                          )}
-                        </div>
-                        <div className="flex items-center gap-4 mt-1">
-                          <span className="text-sm text-muted-foreground flex items-center gap-1">
-                            <Mail className="h-3 w-3" /> {interest.contact?.email}
-                          </span>
-                          {interest.contact?.phone && (
-                            <span className="text-sm text-muted-foreground flex items-center gap-1">
-                              <Phone className="h-3 w-3" /> {interest.contact?.phone}
-                            </span>
-                          )}
-                        </div>
-                        <div className="flex items-center gap-2 mt-2">
-                          <Badge variant="outline">{interest.stage?.title}</Badge>
-                          <InterestLevelBadge level={interest.interest_level as InterestLevel} />
-                        </div>
-                      </div>
-                      <Button size="icon" variant="ghost">
-                        <Eye className="h-4 w-4" />
-                      </Button>
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <div className="p-8 text-center text-muted-foreground">Aucun intérêt stage enregistré</div>
               )}
             </CardContent>
           </Card>
