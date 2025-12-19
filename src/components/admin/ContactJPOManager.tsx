@@ -8,6 +8,8 @@ import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { format } from 'date-fns';
 import { fr } from 'date-fns/locale';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Calendar } from '@/components/ui/calendar';
 
 interface ContactJPOManagerProps {
   contactId: string;
@@ -23,6 +25,7 @@ const jpoEventTypes = [
 
 const ContactJPOManager = ({ contactId }: ContactJPOManagerProps) => {
   const [selectedEventType, setSelectedEventType] = useState<string>('');
+  const [selectedDate, setSelectedDate] = useState<Date | undefined>(undefined);
   const { toast } = useToast();
   const queryClient = useQueryClient();
   
@@ -35,7 +38,7 @@ const ContactJPOManager = ({ contactId }: ContactJPOManagerProps) => {
         .select('*')
         .eq('contact_id', contactId)
         .eq('interaction_type', 'nous_rencontrer')
-        .order('created_at', { ascending: false });
+        .order('event_date', { ascending: false, nullsFirst: false });
       if (error) throw error;
       return data;
     },
@@ -44,13 +47,14 @@ const ContactJPOManager = ({ contactId }: ContactJPOManagerProps) => {
   
   // Add JPO interaction
   const addMutation = useMutation({
-    mutationFn: async (eventType: string) => {
+    mutationFn: async ({ eventType, eventDate }: { eventType: string; eventDate: Date }) => {
       const { error } = await supabase
         .from('interactions')
         .insert({
           contact_id: contactId,
           interaction_type: 'nous_rencontrer',
           event_type: eventType,
+          event_date: eventDate.toISOString(),
           submitted_at: new Date().toISOString(),
         });
       if (error) throw error;
@@ -60,6 +64,7 @@ const ContactJPOManager = ({ contactId }: ContactJPOManagerProps) => {
       queryClient.invalidateQueries({ queryKey: ['contact-interactions', contactId] });
       toast({ title: 'Inscription JPO ajoutée' });
       setSelectedEventType('');
+      setSelectedDate(undefined);
     },
     onError: () => {
       toast({ title: 'Erreur', variant: 'destructive' });
@@ -86,8 +91,8 @@ const ContactJPOManager = ({ contactId }: ContactJPOManagerProps) => {
   });
   
   const handleAdd = () => {
-    if (!selectedEventType) return;
-    addMutation.mutate(selectedEventType);
+    if (!selectedEventType || !selectedDate) return;
+    addMutation.mutate({ eventType: selectedEventType, eventDate: selectedDate });
   };
   
   if (isLoading) {
@@ -114,7 +119,9 @@ const ContactJPOManager = ({ contactId }: ContactJPOManagerProps) => {
                   {interaction.event_type || 'JPO'}
                 </span>
                 <p className="text-xs text-muted-foreground">
-                  {format(new Date(interaction.created_at), "d MMM yyyy", { locale: fr })}
+                  {interaction.event_date 
+                    ? format(new Date(interaction.event_date), "d MMMM yyyy", { locale: fr })
+                    : 'Date non définie'}
                 </p>
               </div>
               <Badge variant="outline" className="bg-primary/10 text-primary border-primary/30">
@@ -138,10 +145,10 @@ const ContactJPOManager = ({ contactId }: ContactJPOManagerProps) => {
       )}
       
       {/* Add new JPO */}
-      <div className="flex items-center gap-2">
+      <div className="space-y-2">
         <Select value={selectedEventType} onValueChange={setSelectedEventType}>
-          <SelectTrigger className="flex-1 bg-[hsl(220,20%,18%)] border-[hsl(220,20%,25%)]">
-            <SelectValue placeholder="Ajouter une inscription..." />
+          <SelectTrigger className="bg-[hsl(220,20%,18%)] border-[hsl(220,20%,25%)]">
+            <SelectValue placeholder="Type d'événement..." />
           </SelectTrigger>
           <SelectContent>
             {jpoEventTypes.map((event) => (
@@ -151,9 +158,37 @@ const ContactJPOManager = ({ contactId }: ContactJPOManagerProps) => {
             ))}
           </SelectContent>
         </Select>
-        <Button size="icon" onClick={handleAdd} disabled={!selectedEventType || addMutation.isPending}>
-          <Plus className="h-4 w-4" />
-        </Button>
+        
+        <div className="flex items-center gap-2">
+          <Popover>
+            <PopoverTrigger asChild>
+              <Button
+                variant="outline"
+                className="flex-1 justify-start text-left font-normal bg-[hsl(220,20%,18%)] border-[hsl(220,20%,25%)]"
+              >
+                <CalendarDays className="mr-2 h-4 w-4" />
+                {selectedDate 
+                  ? format(selectedDate, "d MMMM yyyy", { locale: fr })
+                  : "Sélectionner une date..."}
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent className="w-auto p-0" align="start">
+              <Calendar
+                mode="single"
+                selected={selectedDate}
+                onSelect={setSelectedDate}
+                initialFocus
+              />
+            </PopoverContent>
+          </Popover>
+          <Button 
+            size="icon" 
+            onClick={handleAdd} 
+            disabled={!selectedEventType || !selectedDate || addMutation.isPending}
+          >
+            <Plus className="h-4 w-4" />
+          </Button>
+        </div>
       </div>
     </div>
   );
