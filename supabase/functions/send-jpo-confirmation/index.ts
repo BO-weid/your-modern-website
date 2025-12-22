@@ -1,0 +1,169 @@
+import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
+import { Resend } from "https://esm.sh/resend@2.0.0";
+
+const resend = new Resend(Deno.env.get("RESEND_API_KEY"));
+
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers":
+    "authorization, x-client-info, apikey, content-type",
+};
+
+interface JpoConfirmationRequest {
+  civilite: string;
+  prenom: string;
+  nom: string;
+  email: string;
+  date_jpo: string;
+  programme: string;
+  nombre_personnes: string;
+}
+
+const formatDate = (dateStr: string): string => {
+  const date = new Date(dateStr);
+  const options: Intl.DateTimeFormatOptions = {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric'
+  };
+  return date.toLocaleDateString('fr-FR', options);
+};
+
+const getProgramLabel = (programme: string): string => {
+  const labels: Record<string, string> = {
+    'prepa-ecg': 'Prépa ECG',
+    'prepa-mpsi': 'Prépa MPSI',
+    'school-talents': 'School Talents',
+    'tous': 'Tous les programmes',
+  };
+  return labels[programme] || programme;
+};
+
+const handler = async (req: Request): Promise<Response> => {
+  // Handle CORS preflight requests
+  if (req.method === "OPTIONS") {
+    return new Response(null, { headers: corsHeaders });
+  }
+
+  try {
+    const data: JpoConfirmationRequest = await req.json();
+    
+    console.log("Sending JPO confirmation email to:", data.email);
+
+    const formattedDate = formatDate(data.date_jpo);
+    const programLabel = getProgramLabel(data.programme);
+
+    const emailResponse = await resend.emails.send({
+      from: "WeiD - Institut des Vocations <contact@weid.fr>",
+      to: [data.email],
+      subject: `Confirmation d'inscription - Journée Portes Ouvertes du ${formattedDate}`,
+      html: `
+        <!DOCTYPE html>
+        <html>
+        <head>
+          <meta charset="utf-8">
+          <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        </head>
+        <body style="font-family: 'Georgia', serif; background-color: #f8f7f4; margin: 0; padding: 0;">
+          <div style="max-width: 600px; margin: 0 auto; padding: 40px 20px;">
+            <!-- Header -->
+            <div style="text-align: center; margin-bottom: 40px;">
+              <h1 style="color: #1a1a2e; font-size: 28px; margin: 0;">WeiD</h1>
+              <p style="color: #b8860b; font-size: 14px; margin: 5px 0 0 0;">Institut des Vocations</p>
+            </div>
+            
+            <!-- Main Content -->
+            <div style="background-color: #ffffff; border-radius: 12px; padding: 40px; box-shadow: 0 4px 20px rgba(0,0,0,0.08);">
+              <h2 style="color: #1a1a2e; font-size: 24px; margin: 0 0 20px 0;">
+                ${data.civilite} ${data.prenom} ${data.nom},
+              </h2>
+              
+              <p style="color: #333; font-size: 16px; line-height: 1.6; margin: 0 0 20px 0;">
+                Nous avons bien reçu votre inscription à notre <strong>Journée Portes Ouvertes</strong>.
+              </p>
+              
+              <div style="background-color: #f8f7f4; border-radius: 8px; padding: 24px; margin: 30px 0;">
+                <h3 style="color: #1a1a2e; font-size: 18px; margin: 0 0 16px 0;">📅 Récapitulatif</h3>
+                <table style="width: 100%; border-collapse: collapse;">
+                  <tr>
+                    <td style="padding: 8px 0; color: #666; font-size: 14px;">Date</td>
+                    <td style="padding: 8px 0; color: #1a1a2e; font-size: 14px; font-weight: bold; text-align: right;">${formattedDate}</td>
+                  </tr>
+                  <tr>
+                    <td style="padding: 8px 0; color: #666; font-size: 14px;">Horaire</td>
+                    <td style="padding: 8px 0; color: #1a1a2e; font-size: 14px; font-weight: bold; text-align: right;">14h30 - 17h00</td>
+                  </tr>
+                  <tr>
+                    <td style="padding: 8px 0; color: #666; font-size: 14px;">Programme</td>
+                    <td style="padding: 8px 0; color: #1a1a2e; font-size: 14px; font-weight: bold; text-align: right;">${programLabel}</td>
+                  </tr>
+                  <tr>
+                    <td style="padding: 8px 0; color: #666; font-size: 14px;">Personnes</td>
+                    <td style="padding: 8px 0; color: #1a1a2e; font-size: 14px; font-weight: bold; text-align: right;">${data.nombre_personnes}</td>
+                  </tr>
+                </table>
+              </div>
+              
+              <div style="background-color: #1a1a2e; border-radius: 8px; padding: 24px; margin: 30px 0;">
+                <h3 style="color: #b8860b; font-size: 16px; margin: 0 0 12px 0;">📍 Lieu</h3>
+                <p style="color: #ffffff; font-size: 14px; line-height: 1.6; margin: 0;">
+                  <strong>Château de Wideville</strong><br>
+                  78830 Davron, France
+                </p>
+              </div>
+              
+              <p style="color: #333; font-size: 16px; line-height: 1.6; margin: 20px 0;">
+                Lors de cette journée, vous pourrez :
+              </p>
+              <ul style="color: #333; font-size: 15px; line-height: 1.8; margin: 0; padding-left: 20px;">
+                <li>Découvrir notre campus exceptionnel</li>
+                <li>Rencontrer nos professeurs et nos équipes</li>
+                <li>Échanger avec nos étudiants actuels</li>
+                <li>Assister à une présentation de nos formations</li>
+              </ul>
+              
+              <p style="color: #333; font-size: 16px; line-height: 1.6; margin: 30px 0 0 0;">
+                Nous avons hâte de vous accueillir !
+              </p>
+            </div>
+            
+            <!-- Footer -->
+            <div style="text-align: center; margin-top: 40px; padding: 20px;">
+              <p style="color: #666; font-size: 14px; margin: 0;">
+                Des questions ? Contactez-nous à<br>
+                <a href="mailto:contact@weid.fr" style="color: #b8860b; text-decoration: none;">contact@weid.fr</a>
+              </p>
+              <p style="color: #999; font-size: 12px; margin: 20px 0 0 0;">
+                © ${new Date().getFullYear()} WeiD - Institut des Vocations<br>
+                Château de Wideville, 78830 Davron
+              </p>
+            </div>
+          </div>
+        </body>
+        </html>
+      `,
+    });
+
+    console.log("Email sent successfully:", emailResponse);
+
+    return new Response(JSON.stringify(emailResponse), {
+      status: 200,
+      headers: {
+        "Content-Type": "application/json",
+        ...corsHeaders,
+      },
+    });
+  } catch (error: any) {
+    console.error("Error in send-jpo-confirmation function:", error);
+    return new Response(
+      JSON.stringify({ error: error.message }),
+      {
+        status: 500,
+        headers: { "Content-Type": "application/json", ...corsHeaders },
+      }
+    );
+  }
+};
+
+serve(handler);
