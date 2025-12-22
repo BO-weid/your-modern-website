@@ -35,3 +35,6 @@ verify_jwt = false
 
 [functions.send-manual-reminder]
 verify_jwt = false
+
+[functions.send-contact-confirmation]
+verify_jwt = false

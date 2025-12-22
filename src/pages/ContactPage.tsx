@@ -82,6 +82,23 @@ const ContactPage = () => {
         utm_campaign: utmCampaign,
       });
 
+      // Send confirmation email
+      const { error: emailError } = await supabase.functions.invoke('send-contact-confirmation', {
+        body: {
+          contactId: contact.id,
+          email: formData.email,
+          firstName: formData.prenom,
+          lastName: formData.nom,
+          subject: formData.subject,
+          message: formData.message,
+        },
+      });
+
+      if (emailError) {
+        console.error('Error sending confirmation email:', emailError);
+        // Don't throw - still show success since the contact was created
+      }
+
       setIsSuccess(true);
       toast({
         title: "Message envoyé !",
