@@ -187,21 +187,116 @@ const handler = async (req: Request): Promise<Response> => {
       const programLabel = getProgramLabel(data.programme);
 
       await resend.emails.send({
-        from: "WeiD - Institut des Vocations <onboarding@resend.dev>",
+        from: "WeiD Groupe d'enseignement supérieur <onboarding@resend.dev>",
         to: [data.email],
         subject: `Confirmation d'inscription - Journée Portes Ouvertes du ${formattedDate}`,
         html: `
-          <h2>Inscription confirmée</h2>
-          <p>Bonjour ${data.civilite} ${data.prenom} ${data.nom},</p>
-          <p>Nous avons bien reçu votre inscription à notre Journée Portes Ouvertes.</p>
-          <ul>
-            <li><strong>Date :</strong> ${formattedDate}</li>
-            <li><strong>Horaire :</strong> 14h30 - 17h00</li>
-            <li><strong>Programme :</strong> ${programLabel}</li>
-            <li><strong>Nombre de personnes :</strong> ${data.nombre_personnes}</li>
-          </ul>
-          <p><strong>Lieu :</strong> Château de Wideville, 78830 Davron</p>
-          <p>À très bientôt,<br/>L'équipe WeiD</p>
+          <!DOCTYPE html>
+          <html>
+          <head>
+            <meta charset="utf-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1.0">
+          </head>
+          <body style="margin: 0; padding: 0; font-family: 'Georgia', 'Times New Roman', serif; background-color: #f8f7f4;">
+            <div style="max-width: 600px; margin: 0 auto; padding: 40px 20px;">
+              
+              <!-- Header with Logo -->
+              <div style="text-align: center; margin-bottom: 40px;">
+                <div style="display: inline-block; background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); padding: 24px 48px; border-radius: 12px;">
+                  <h1 style="color: #d4a853; font-size: 32px; margin: 0; font-family: 'Georgia', serif; font-weight: normal; letter-spacing: 2px;">WeiD</h1>
+                  <p style="color: #ffffff; font-size: 11px; margin: 8px 0 0 0; letter-spacing: 3px; text-transform: uppercase;">Groupe d'enseignement supérieur</p>
+                </div>
+              </div>
+              
+              <!-- Main Content Card -->
+              <div style="background-color: #ffffff; border-radius: 16px; padding: 48px 40px; box-shadow: 0 4px 24px rgba(0,0,0,0.08);">
+                
+                <!-- Success Badge -->
+                <div style="text-align: center; margin-bottom: 32px;">
+                  <div style="display: inline-block; background-color: #e8f5e9; color: #2e7d32; padding: 8px 20px; border-radius: 50px; font-size: 14px; font-weight: bold;">
+                    ✓ Inscription confirmée
+                  </div>
+                </div>
+                
+                <h2 style="color: #1a1a2e; font-size: 24px; margin: 0 0 24px 0; font-family: 'Georgia', serif; font-weight: normal; text-align: center;">
+                  Bonjour ${data.civilite} ${data.prenom} ${data.nom},
+                </h2>
+                
+                <p style="color: #444; font-size: 16px; line-height: 1.7; margin: 0 0 32px 0; text-align: center;">
+                  Nous avons bien reçu votre inscription à notre <strong>Journée Portes Ouvertes</strong>.<br/>
+                  Nous avons hâte de vous accueillir !
+                </p>
+                
+                <!-- Event Details Box -->
+                <div style="background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); border-radius: 12px; padding: 32px; margin: 32px 0;">
+                  <h3 style="color: #d4a853; font-size: 14px; margin: 0 0 20px 0; letter-spacing: 2px; text-transform: uppercase;">📅 Votre rendez-vous</h3>
+                  
+                  <table style="width: 100%; border-collapse: collapse;">
+                    <tr>
+                      <td style="padding: 12px 0; color: rgba(255,255,255,0.7); font-size: 14px; border-bottom: 1px solid rgba(255,255,255,0.1);">Date</td>
+                      <td style="padding: 12px 0; color: #ffffff; font-size: 15px; font-weight: bold; text-align: right; border-bottom: 1px solid rgba(255,255,255,0.1);">${formattedDate}</td>
+                    </tr>
+                    <tr>
+                      <td style="padding: 12px 0; color: rgba(255,255,255,0.7); font-size: 14px; border-bottom: 1px solid rgba(255,255,255,0.1);">Horaire</td>
+                      <td style="padding: 12px 0; color: #ffffff; font-size: 15px; font-weight: bold; text-align: right; border-bottom: 1px solid rgba(255,255,255,0.1);">14h30 - 17h00</td>
+                    </tr>
+                    <tr>
+                      <td style="padding: 12px 0; color: rgba(255,255,255,0.7); font-size: 14px; border-bottom: 1px solid rgba(255,255,255,0.1);">Programme</td>
+                      <td style="padding: 12px 0; color: #ffffff; font-size: 15px; font-weight: bold; text-align: right; border-bottom: 1px solid rgba(255,255,255,0.1);">${programLabel}</td>
+                    </tr>
+                    <tr>
+                      <td style="padding: 12px 0; color: rgba(255,255,255,0.7); font-size: 14px;">Personnes</td>
+                      <td style="padding: 12px 0; color: #ffffff; font-size: 15px; font-weight: bold; text-align: right;">${data.nombre_personnes}</td>
+                    </tr>
+                  </table>
+                </div>
+                
+                <!-- Location Card -->
+                <div style="background-color: #f8f7f4; border-radius: 12px; padding: 24px; margin: 32px 0; border-left: 4px solid #d4a853;">
+                  <h3 style="color: #1a1a2e; font-size: 14px; margin: 0 0 12px 0; letter-spacing: 1px; text-transform: uppercase;">📍 Lieu de l'événement</h3>
+                  <p style="color: #1a1a2e; font-size: 16px; margin: 0; font-weight: bold;">Château de Wideville</p>
+                  <p style="color: #666; font-size: 14px; margin: 4px 0 0 0;">Route de Crespières, 78830 Davron</p>
+                </div>
+                
+                <!-- What to Expect -->
+                <div style="margin: 32px 0;">
+                  <h3 style="color: #1a1a2e; font-size: 16px; margin: 0 0 16px 0; font-family: 'Georgia', serif;">Au programme de cette journée :</h3>
+                  <ul style="color: #444; font-size: 15px; line-height: 2; margin: 0; padding-left: 20px;">
+                    <li>Visite guidée de notre campus d'exception</li>
+                    <li>Rencontre avec nos professeurs</li>
+                    <li>Échanges avec nos étudiants actuels</li>
+                    <li>Présentation de nos formations</li>
+                  </ul>
+                </div>
+                
+                <!-- Signature -->
+                <div style="margin-top: 40px; padding-top: 24px; border-top: 1px solid #eee;">
+                  <p style="color: #444; font-size: 16px; margin: 0;">
+                    À très bientôt,
+                  </p>
+                  <p style="color: #1a1a2e; font-size: 16px; margin: 8px 0 0 0; font-weight: bold;">
+                    L'équipe WeiD
+                  </p>
+                </div>
+              </div>
+              
+              <!-- Footer -->
+              <div style="text-align: center; margin-top: 40px; padding: 20px;">
+                <p style="color: #888; font-size: 14px; margin: 0 0 8px 0;">
+                  Des questions ? Contactez-nous
+                </p>
+                <a href="mailto:contact@weid.fr" style="color: #d4a853; text-decoration: none; font-weight: bold;">contact@weid.fr</a>
+                
+                <div style="margin-top: 24px; padding-top: 24px; border-top: 1px solid #ddd;">
+                  <p style="color: #999; font-size: 12px; margin: 0;">
+                    © ${new Date().getFullYear()} WeiD - Groupe d'enseignement supérieur<br/>
+                    Château de Wideville, Route de Crespières, 78830 Davron
+                  </p>
+                </div>
+              </div>
+            </div>
+          </body>
+          </html>
         `,
       });
     } catch (emailErr) {
