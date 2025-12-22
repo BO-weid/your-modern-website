@@ -14,7 +14,9 @@ export const Layout = ({ children }: LayoutProps) => {
   return (
     <>
       {!isAdminPage && <JPOBanner />}
-      {children}
+      <div className={!isAdminPage ? 'pt-10' : ''}>
+        {children}
+      </div>
     </>
   );
 };

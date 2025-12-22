@@ -1,26 +1,20 @@
 import { Link } from 'react-router-dom';
 import { CalendarDays, ArrowRight } from 'lucide-react';
-import { Button } from '@/components/ui/button';
 
 export const JPOBanner = () => {
   return (
-    <div className="bg-section-light-bg overflow-hidden">
-      <div className="relative py-3">
+    <div className="bg-primary text-primary-foreground overflow-hidden fixed top-0 left-0 right-0 z-50">
+      <div className="relative py-2">
         {/* Scrolling marquee */}
-        <div className="flex animate-marquee-left" style={{ animationDuration: '30s' }}>
+        <div className="flex animate-marquee-left" style={{ animationDuration: '20s' }}>
           {[...Array(4)].map((_, i) => (
             <div key={i} className="flex items-center gap-8 px-8 whitespace-nowrap">
-              <span className="flex items-center gap-2 text-section-light-fg font-medium">
-                <CalendarDays className="h-4 w-4 text-primary" />
-                Journées Portes Ouvertes 2025
+              <span className="flex items-center gap-2 font-medium">
+                <CalendarDays className="h-4 w-4" />
+                Ne manquez pas notre prochaine Journée Portes Ouvertes !
               </span>
-              <span className="text-section-light-muted">•</span>
-              <span className="text-section-light-muted">Découvrez nos formations</span>
-              <span className="text-section-light-muted">•</span>
-              <span className="text-section-light-muted">Rencontrez nos professeurs</span>
-              <span className="text-section-light-muted">•</span>
-              <Link to="/portes-ouvertes" className="inline-flex items-center gap-1 text-primary font-semibold hover:underline">
-                Inscrivez-vous
+              <Link to="/portes-ouvertes" className="inline-flex items-center gap-1 font-semibold underline hover:no-underline">
+                Je m'inscris
                 <ArrowRight className="h-4 w-4" />
               </Link>
             </div>
