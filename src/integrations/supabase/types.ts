@@ -324,12 +324,18 @@ export type Database = {
       email_events: {
         Row: {
           bounced_at: string | null
+          click_count: number | null
           clicked_at: string | null
+          complained_at: string | null
           contact_id: string
           created_at: string | null
+          delivered_at: string | null
           email_type: string
           error_message: string | null
           id: string
+          last_clicked_at: string | null
+          last_opened_at: string | null
+          open_count: number | null
           opened_at: string | null
           program: string | null
           recipient_email: string | null
@@ -340,12 +346,18 @@ export type Database = {
         }
         Insert: {
           bounced_at?: string | null
+          click_count?: number | null
           clicked_at?: string | null
+          complained_at?: string | null
           contact_id: string
           created_at?: string | null
+          delivered_at?: string | null
           email_type: string
           error_message?: string | null
           id?: string
+          last_clicked_at?: string | null
+          last_opened_at?: string | null
+          open_count?: number | null
           opened_at?: string | null
           program?: string | null
           recipient_email?: string | null
@@ -356,12 +368,18 @@ export type Database = {
         }
         Update: {
           bounced_at?: string | null
+          click_count?: number | null
           clicked_at?: string | null
+          complained_at?: string | null
           contact_id?: string
           created_at?: string | null
+          delivered_at?: string | null
           email_type?: string
           error_message?: string | null
           id?: string
+          last_clicked_at?: string | null
+          last_opened_at?: string | null
+          open_count?: number | null
           opened_at?: string | null
           program?: string | null
           recipient_email?: string | null
@@ -376,6 +394,116 @@ export type Database = {
             columns: ["contact_id"]
             isOneToOne: false
             referencedRelation: "contacts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      email_open_history: {
+        Row: {
+          created_at: string
+          email_event_id: string
+          event_type: string
+          id: string
+          ip_address: string | null
+          link_url: string | null
+          occurred_at: string
+          user_agent: string | null
+        }
+        Insert: {
+          created_at?: string
+          email_event_id: string
+          event_type: string
+          id?: string
+          ip_address?: string | null
+          link_url?: string | null
+          occurred_at?: string
+          user_agent?: string | null
+        }
+        Update: {
+          created_at?: string
+          email_event_id?: string
+          event_type?: string
+          id?: string
+          ip_address?: string | null
+          link_url?: string | null
+          occurred_at?: string
+          user_agent?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "email_open_history_email_event_id_fkey"
+            columns: ["email_event_id"]
+            isOneToOne: false
+            referencedRelation: "email_events"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      email_reminders: {
+        Row: {
+          contact_id: string
+          created_at: string
+          email_type: string
+          error_message: string | null
+          id: string
+          metadata: Json | null
+          original_email_event_id: string | null
+          program: string | null
+          reminder_type: string
+          resend_email_id: string | null
+          scheduled_at: string | null
+          sent_at: string | null
+          status: string
+          trigger_reason: string | null
+          updated_at: string
+        }
+        Insert: {
+          contact_id: string
+          created_at?: string
+          email_type: string
+          error_message?: string | null
+          id?: string
+          metadata?: Json | null
+          original_email_event_id?: string | null
+          program?: string | null
+          reminder_type?: string
+          resend_email_id?: string | null
+          scheduled_at?: string | null
+          sent_at?: string | null
+          status?: string
+          trigger_reason?: string | null
+          updated_at?: string
+        }
+        Update: {
+          contact_id?: string
+          created_at?: string
+          email_type?: string
+          error_message?: string | null
+          id?: string
+          metadata?: Json | null
+          original_email_event_id?: string | null
+          program?: string | null
+          reminder_type?: string
+          resend_email_id?: string | null
+          scheduled_at?: string | null
+          sent_at?: string | null
+          status?: string
+          trigger_reason?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "email_reminders_contact_id_fkey"
+            columns: ["contact_id"]
+            isOneToOne: false
+            referencedRelation: "contacts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "email_reminders_original_email_event_id_fkey"
+            columns: ["original_email_event_id"]
+            isOneToOne: false
+            referencedRelation: "email_events"
             referencedColumns: ["id"]
           },
         ]

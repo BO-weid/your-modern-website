@@ -15,6 +15,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import ContactStageInterestManager from './ContactStageInterestManager';
 import ContactJPOManager from './ContactJPOManager';
+import ContactEmailHistory from './ContactEmailHistory';
 
 interface Contact {
   id: string;
@@ -172,6 +173,7 @@ const ContactProfileSheet = ({ contact, open, onOpenChange }: ContactProfileShee
         <Tabs defaultValue="info" className="mt-4">
           <TabsList className="w-full bg-[hsl(220,20%,14%)]">
             <TabsTrigger value="info" className="flex-1">Infos</TabsTrigger>
+            <TabsTrigger value="emails" className="flex-1">Emails</TabsTrigger>
             <TabsTrigger value="jpo" className="flex-1">JPO</TabsTrigger>
             <TabsTrigger value="stages" className="flex-1">Stages</TabsTrigger>
             <TabsTrigger value="historique" className="flex-1">Historique</TabsTrigger>
@@ -286,6 +288,10 @@ const ContactProfileSheet = ({ contact, open, onOpenChange }: ContactProfileShee
               <Save className="h-4 w-4 mr-2" />
               Enregistrer
             </Button>
+          </TabsContent>
+          
+          <TabsContent value="emails" className="space-y-4 mt-4">
+            <ContactEmailHistory contactId={contact.id} />
           </TabsContent>
           
           <TabsContent value="jpo" className="space-y-4 mt-4">
