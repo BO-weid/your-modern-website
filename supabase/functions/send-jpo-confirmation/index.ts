@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { Resend } from "https://esm.sh/resend@2.0.0";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
 
 const resend = new Resend(Deno.env.get("RESEND_API_KEY"));
 
@@ -17,6 +18,7 @@ interface JpoConfirmationRequest {
   date_jpo: string;
   programme: string;
   nombre_personnes: string;
+  contact_id?: string; // Optional: for email tracking
 }
 
 const formatDate = (dateStr: string): string => {
@@ -53,11 +55,12 @@ const handler = async (req: Request): Promise<Response> => {
 
     const formattedDate = formatDate(data.date_jpo);
     const programLabel = getProgramLabel(data.programme);
+    const subject = `Confirmation d'inscription - Journée Portes Ouvertes du ${formattedDate}`;
 
     const emailResponse = await resend.emails.send({
       from: "WeiD - Institut des Vocations <contact@weid.fr>",
       to: [data.email],
-      subject: `Confirmation d'inscription - Journée Portes Ouvertes du ${formattedDate}`,
+      subject: subject,
       html: `
         <!DOCTYPE html>
         <html>
@@ -146,6 +149,37 @@ const handler = async (req: Request): Promise<Response> => {
     });
 
     console.log("Email sent successfully:", emailResponse);
+
+    // Log email event for tracking (if contact_id provided)
+    if (data.contact_id) {
+      try {
+        const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
+        const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+        const supabase = createClient(supabaseUrl, supabaseServiceKey);
+
+        const { error: emailEventError } = await supabase
+          .from("email_events")
+          .insert({
+            contact_id: data.contact_id,
+            email_type: "jpo",
+            program: data.programme,
+            subject: subject,
+            recipient_email: data.email,
+            resend_email_id: emailResponse.data?.id || null,
+            status: "sent",
+            sent_at: new Date().toISOString(),
+          });
+
+        if (emailEventError) {
+          console.error("Error recording email event:", emailEventError);
+        } else {
+          console.log("Email event recorded for tracking");
+        }
+      } catch (trackingError) {
+        console.error("Error in email tracking:", trackingError);
+        // Don't fail the request if tracking fails
+      }
+    }
 
     return new Response(JSON.stringify(emailResponse), {
       status: 200,

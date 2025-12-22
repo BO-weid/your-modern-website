@@ -181,15 +181,17 @@ const handler = async (req: Request): Promise<Response> => {
 
     if (interactionErr) throw interactionErr;
 
-    // 3) Send confirmation email (best effort)
+    // 3) Send confirmation email (best effort) and log for tracking
+    let emailId: string | null = null;
     try {
       const formattedDate = formatDate(data.date_jpo);
       const programLabel = getProgramLabel(data.programme);
+      const subject = `Confirmation d'inscription - Journée Portes Ouvertes du ${formattedDate}`;
 
-      await resend.emails.send({
+      const emailResponse = await resend.emails.send({
         from: "WeiD Groupe d'enseignement supérieur <onboarding@resend.dev>",
         to: [data.email],
-        subject: `Confirmation d'inscription - Journée Portes Ouvertes du ${formattedDate}`,
+        subject: subject,
         html: `
           <!DOCTYPE html>
           <html>
@@ -299,6 +301,29 @@ const handler = async (req: Request): Promise<Response> => {
           </html>
         `,
       });
+
+      emailId = emailResponse.data?.id || null;
+      console.log("JPO confirmation email sent:", emailId);
+
+      // Log email event for tracking
+      const { error: emailEventError } = await supabase
+        .from("email_events")
+        .insert({
+          contact_id: contactId,
+          email_type: "jpo",
+          program: data.programme,
+          subject: subject,
+          recipient_email: data.email,
+          resend_email_id: emailId,
+          status: "sent",
+          sent_at: new Date().toISOString(),
+        });
+
+      if (emailEventError) {
+        console.error("Error recording email event:", emailEventError);
+      } else {
+        console.log("Email event recorded for tracking");
+      }
     } catch (emailErr) {
       console.error("JPO email send failed:", emailErr);
     }
