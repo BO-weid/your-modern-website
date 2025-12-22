@@ -189,7 +189,7 @@ const handler = async (req: Request): Promise<Response> => {
       const subject = `Confirmation d'inscription - Journée Portes Ouvertes du ${formattedDate}`;
 
       const emailResponse = await resend.emails.send({
-        from: "WeiD Groupe d'enseignement supérieur <onboarding@resend.dev>",
+        from: "WeiD <noreply@weid.education>",
         to: [data.email],
         subject: subject,
         html: `

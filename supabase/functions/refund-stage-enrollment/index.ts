@@ -95,7 +95,7 @@ serve(async (req) => {
       const resend = new Resend(Deno.env.get("RESEND_API_KEY"));
 
       await resend.emails.send({
-        from: "WEID Prépa <noreply@weid.one>",
+        from: "WeiD <noreply@weid.education>",
         to: [contact.email],
         subject: `Confirmation de remboursement - ${stage.title}`,
         html: `

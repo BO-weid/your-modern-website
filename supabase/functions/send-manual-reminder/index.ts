@@ -120,7 +120,7 @@ const handler = async (req: Request): Promise<Response> => {
 
     // Send email
     const emailResponse = await resend.emails.send({
-      from: "WeiD <onboarding@resend.dev>",
+      from: "WeiD <noreply@weid.education>",
       to: [recipientEmail],
       subject: subject,
       html: htmlContent,
