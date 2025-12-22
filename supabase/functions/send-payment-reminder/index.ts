@@ -174,7 +174,7 @@ serve(async (req) => {
 
       try {
         const { data: emailResult, error: emailError } = await resend.emails.send({
-          from: "WeiD <noreply@weid.education>",
+          from: "WeiD <contact@weid.education>",
           to: [contact.email],
           subject: `⏳ Finalisez votre inscription - ${stage.title}`,
           html: emailHtml,

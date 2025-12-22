@@ -259,7 +259,7 @@ const handler = async (req: Request): Promise<Response> => {
       try {
         // Send reminder email
         const emailResponse = await resend.emails.send({
-          from: "WeiD <noreply@weid.education>",
+          from: "WeiD <contact@weid.education>",
           to: [recipientEmail],
           subject: template.subject,
           html: template.getHtml(firstName, email.program || ""),
