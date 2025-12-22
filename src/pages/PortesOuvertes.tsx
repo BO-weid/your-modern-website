@@ -145,8 +145,26 @@ const PortesOuvertes = () => {
 
       if (interactionError) throw interactionError;
 
+      // Send confirmation email
+      try {
+        await supabase.functions.invoke('send-jpo-confirmation', {
+          body: {
+            civilite: data.civilite,
+            prenom: data.prenom,
+            nom: data.nom,
+            email: data.email,
+            date_jpo: data.date_jpo,
+            programme: data.programme,
+            nombre_personnes: data.nombre_personnes,
+          },
+        });
+      } catch (emailError) {
+        console.error('Error sending confirmation email:', emailError);
+        // Don't block registration if email fails
+      }
+
       setIsSubmitted(true);
-      toast.success("Inscription confirmée !");
+      toast.success("Inscription confirmée ! Un email de confirmation vous a été envoyé.");
     } catch (error) {
       console.error('Error submitting JPO form:', error);
       toast.error("Une erreur est survenue. Veuillez réessayer.");
