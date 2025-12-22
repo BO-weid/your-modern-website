@@ -23,3 +23,6 @@ verify_jwt = false
 
 [functions.send-jpo-confirmation]
 verify_jwt = false
+
+[functions.submit-jpo-registration]
+verify_jwt = false

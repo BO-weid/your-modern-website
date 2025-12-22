@@ -76,92 +76,28 @@ const PortesOuvertes = () => {
     try {
       // Get UTM params from URL
       const urlParams = new URLSearchParams(window.location.search);
-      
-      // First, create or update contact
-      const { data: existingContact } = await supabase
-        .from('contacts')
-        .select('id')
-        .eq('email', data.email)
-        .maybeSingle();
 
-      let contactId: string;
-
-      if (existingContact) {
-        contactId = existingContact.id;
-        // Update contact with latest info
-        await supabase
-          .from('contacts')
-          .update({
-            first_name: data.prenom,
-            last_name: data.nom,
-            phone: data.telephone,
-            civilite: data.civilite,
-            programs_interested: [data.programme],
-          })
-          .eq('id', contactId);
-      } else {
-        // Create new contact
-        const { data: newContact, error: contactError } = await supabase
-          .from('contacts')
-          .insert({
-            first_name: data.prenom,
-            last_name: data.nom,
-            email: data.email,
-            phone: data.telephone,
-            civilite: data.civilite,
-            programs_interested: [data.programme],
-            source: 'jpo',
-            utm_source: urlParams.get('utm_source'),
-            utm_medium: urlParams.get('utm_medium'),
-            utm_campaign: urlParams.get('utm_campaign'),
-            utm_content: urlParams.get('utm_content'),
-            fbclid: urlParams.get('fbclid'),
-          })
-          .select('id')
-          .single();
-
-        if (contactError) throw contactError;
-        contactId = newContact.id;
-      }
-
-      // Create interaction for JPO
-      const { error: interactionError } = await supabase
-        .from('interactions')
-        .insert({
-          contact_id: contactId,
-          interaction_type: 'jpo',
-          event_type: 'portes-ouvertes',
-          event_date: data.date_jpo,
-          program: data.programme,
-          form_source: 'portes-ouvertes',
-          comments: `Nombre de personnes: ${data.nombre_personnes}`,
-          needs_expressed: data.source ? `Source: ${data.source}` : null,
+      const { data: res, error } = await supabase.functions.invoke('submit-jpo-registration', {
+        body: {
+          civilite: data.civilite,
+          prenom: data.prenom,
+          nom: data.nom,
+          email: data.email,
+          telephone: data.telephone,
+          programme: data.programme,
+          date_jpo: data.date_jpo,
+          nombre_personnes: data.nombre_personnes,
+          source: data.source || undefined,
           utm_source: urlParams.get('utm_source'),
           utm_medium: urlParams.get('utm_medium'),
           utm_campaign: urlParams.get('utm_campaign'),
           utm_content: urlParams.get('utm_content'),
           fbclid: urlParams.get('fbclid'),
-        });
+        },
+      });
 
-      if (interactionError) throw interactionError;
-
-      // Send confirmation email
-      try {
-        await supabase.functions.invoke('send-jpo-confirmation', {
-          body: {
-            civilite: data.civilite,
-            prenom: data.prenom,
-            nom: data.nom,
-            email: data.email,
-            date_jpo: data.date_jpo,
-            programme: data.programme,
-            nombre_personnes: data.nombre_personnes,
-          },
-        });
-      } catch (emailError) {
-        console.error('Error sending confirmation email:', emailError);
-        // Don't block registration if email fails
-      }
+      if (error) throw error;
+      if (!res?.ok) throw new Error('Inscription impossible');
 
       setIsSubmitted(true);
       toast.success("Inscription confirmée ! Un email de confirmation vous a été envoyé.");
