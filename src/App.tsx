@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { ScrollToTop } from "@/components/ScrollToTop";
 import { AuthProvider } from "@/hooks/useAuth";
+import Layout from "@/components/Layout";
 import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
 import PrepaECG from "./pages/formations/PrepaECG";
@@ -56,7 +57,8 @@ const App = () => (
         <Sonner />
         <BrowserRouter>
           <ScrollToTop />
-          <Routes>
+          <Layout>
+            <Routes>
             <Route path="/" element={<Index />} />
             <Route path="/formations/prepa-ecg" element={<PrepaECG />} />
             <Route path="/formations/prepa-ecg/resultats" element={<PrepaECGResultats />} />
@@ -103,7 +105,8 @@ const App = () => (
             <Route path="/admin/professeurs" element={<AdminProfessors />} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
-          </Routes>
+            </Routes>
+          </Layout>
         </BrowserRouter>
       </AuthProvider>
     </TooltipProvider>
