@@ -48,12 +48,12 @@ const getSchoolYearStartDate = (): Date => {
 
 const schoolYearStart = getSchoolYearStartDate();
 
-// Upcoming JPO dates - based on actual event dates in needs_expressed field
+// Upcoming JPO dates - based on actual event dates
 const upcomingJPODates = [
-  { value: '29 novembre 2025', label: '29 novembre 2025', keywords: ['29 novembre', 'novembre 2025'] },
-  { value: '10 janvier 2026', label: '10 janvier 2026', keywords: ['10 janvier', 'janvier 2026'] },
-  { value: '14 mars 2026', label: '14 mars 2026', keywords: ['14 mars', 'mars 2026'] },
-  { value: '30 mai 2026', label: '30 mai 2026', keywords: ['30 mai', 'mai 2026'] },
+  { value: '2025-11-29', label: '29 novembre 2025', keywords: ['29 novembre', 'novembre 2025'] },
+  { value: '2026-01-10', label: '10 janvier 2026', keywords: ['10 janvier', 'janvier 2026'] },
+  { value: '2026-03-14', label: '14 mars 2026', keywords: ['14 mars', 'mars 2026'] },
+  { value: '2026-05-30', label: '30 mai 2026', keywords: ['30 mai', 'mai 2026'] },
 ];
 
 const AdminCRM = () => {
@@ -132,7 +132,7 @@ const AdminCRM = () => {
     },
   });
 
-  // Group JPO registrations by date based on needs_expressed field
+  // Group JPO registrations by date based on event_date field (ISO format)
   const jpoByDate = useMemo(() => {
     if (!jpoRegistrations) return { all: [], byDate: {} as Record<string, any[]> };
     
@@ -140,10 +140,17 @@ const AdminCRM = () => {
     upcomingJPODates.forEach(d => { byDate[d.value] = []; });
     
     jpoRegistrations.forEach(reg => {
-      // Check needs_expressed field for the JPO date
-      const needsLower = (reg.needs_expressed || '').toLowerCase();
+      // First, check event_date field (ISO format: 2026-01-10)
+      if (reg.event_date) {
+        const eventDateStr = reg.event_date.split('T')[0]; // Get YYYY-MM-DD part
+        if (byDate[eventDateStr]) {
+          byDate[eventDateStr].push(reg);
+          return;
+        }
+      }
       
-      // Find matching JPO date based on keywords
+      // Fallback: check needs_expressed field for legacy data
+      const needsLower = (reg.needs_expressed || '').toLowerCase();
       for (const jpoDate of upcomingJPODates) {
         const matches = jpoDate.keywords.some(kw => needsLower.includes(kw.toLowerCase()));
         if (matches) {
