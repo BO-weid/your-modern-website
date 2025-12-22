@@ -17,7 +17,8 @@ import {
   Upload,
   Briefcase,
   UserCheck,
-  User
+  User,
+  Mail
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useState } from 'react';
@@ -35,6 +36,7 @@ const navigation = [
   { name: 'Candidatures', href: '/admin/candidatures', icon: UserCheck },
   { name: 'Stages', href: '/admin/stages', icon: CalendarDays },
   { name: 'Portes Ouvertes', href: '/admin/portes-ouvertes', icon: CalendarDays },
+  { name: 'Emails', href: '/admin/emails', icon: Mail },
   { name: 'Professeurs', href: '/admin/professeurs', icon: User },
   { name: 'Recrutement', href: '/admin/recrutement', icon: Briefcase },
   { name: 'Brochures', href: '/admin/brochures', icon: BookOpen },
