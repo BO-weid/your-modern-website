@@ -57,15 +57,6 @@ export const HeroSection = () => {
           <span className="text-gradient">L'éducation aussi</span>
         </motion.h1>
 
-        <motion.p
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.6 }}
-          className="text-lg md:text-xl text-foreground/70 max-w-2xl mx-auto mb-12 font-light"
-        >
-          Intensité, émulation et bienveillance. Une éducation académiquement ambitieuse, 
-          humainement respectueuse, socialement responsable.
-        </motion.p>
 
         <motion.div
           initial={{ opacity: 0, y: 30 }}
