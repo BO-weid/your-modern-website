@@ -202,7 +202,7 @@ const handler = async (req: Request): Promise<Response> => {
     // Send email with brochure
     console.log("Sending email to:", data.email);
     const emailResponse = await resend.emails.send({
-      from: "WeiD <onboarding@resend.dev>",
+      from: "WeiD <noreply@weid.education>",
       to: [data.email],
       subject: `Votre brochure WeiD - ${brochureInfo.displayName}`,
       html: `

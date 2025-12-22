@@ -58,7 +58,7 @@ const handler = async (req: Request): Promise<Response> => {
     const subject = `Confirmation d'inscription - Journée Portes Ouvertes du ${formattedDate}`;
 
     const emailResponse = await resend.emails.send({
-      from: "WeiD - Institut des Vocations <contact@weid.fr>",
+      from: "WeiD <noreply@weid.education>",
       to: [data.email],
       subject: subject,
       html: `
