@@ -72,6 +72,9 @@
     --transition-smooth: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
     --transition-bounce: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
 
+    /* Layout */
+    --jpo-banner-offset: 44px;
+
     --sidebar-background: 210 59% 13%;
     --sidebar-foreground: 40 20% 95%;
     --sidebar-primary: 28 80% 52%;
