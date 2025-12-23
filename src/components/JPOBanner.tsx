@@ -3,7 +3,7 @@ import { CalendarDays, ArrowRight } from 'lucide-react';
 
 export const JPOBanner = () => {
   return (
-    <div className="bg-primary text-primary-foreground overflow-hidden fixed top-0 left-0 right-0 z-50">
+    <div className="bg-primary text-primary-foreground overflow-hidden fixed top-0 left-0 right-0 z-[60]">
       <div className="relative py-2">
         {/* Scrolling marquee */}
         <div className="flex animate-marquee-left" style={{ animationDuration: '20s' }}>
