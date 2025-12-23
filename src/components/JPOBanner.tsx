@@ -1,9 +1,30 @@
 import { Link } from 'react-router-dom';
 import { CalendarDays, ArrowRight } from 'lucide-react';
+import { useEffect, useRef } from 'react';
 
 export const JPOBanner = () => {
+  const bannerRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const setOffset = () => {
+      const height = bannerRef.current?.offsetHeight ?? 0;
+      document.documentElement.style.setProperty('--jpo-banner-offset', `${height}px`);
+    };
+
+    setOffset();
+    window.addEventListener('resize', setOffset);
+
+    return () => {
+      window.removeEventListener('resize', setOffset);
+      document.documentElement.style.removeProperty('--jpo-banner-offset');
+    };
+  }, []);
+
   return (
-    <div className="bg-primary text-primary-foreground overflow-hidden fixed top-0 left-0 right-0 z-[60]">
+    <div
+      ref={bannerRef}
+      className="bg-primary text-primary-foreground overflow-hidden fixed top-0 left-0 right-0 z-[60]"
+    >
       <div className="relative py-2">
         {/* Scrolling marquee */}
         <div className="flex animate-marquee-left" style={{ animationDuration: '20s' }}>
