@@ -1,11 +1,11 @@
 import { Link } from 'react-router-dom';
 import { CalendarDays, ArrowRight } from 'lucide-react';
-import { useEffect, useRef } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 
 export const JPOBanner = () => {
   const bannerRef = useRef<HTMLDivElement | null>(null);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const setOffset = () => {
       const height = bannerRef.current?.offsetHeight ?? 0;
       document.documentElement.style.setProperty('--jpo-banner-offset', `${height}px`);

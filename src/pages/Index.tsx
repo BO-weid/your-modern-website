@@ -1,6 +1,5 @@
 import { Navbar } from '@/components/Navbar';
 import { HeroSection } from '@/components/HeroSection';
-import { JPOBanner } from '@/components/JPOBanner';
 import { VideoSection } from '@/components/VideoSection';
 import { AboutSection } from '@/components/AboutSection';
 import { FormationsSection } from '@/components/FormationsSection';
@@ -16,7 +15,6 @@ const Index = () => {
     <main className="min-h-screen bg-background">
       <Navbar />
       <HeroSection />
-      <JPOBanner />
       <VideoSection />
       <AboutSection />
       <FormationsSection />
