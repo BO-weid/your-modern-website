@@ -45,7 +45,7 @@ export const Footer = () => {
             </p>
             <div className="flex items-center gap-2 text-foreground/60 mb-4">
               <MapPin className="w-4 h-4 text-primary" />
-              <span className="text-sm">Île-de-France, France</span>
+              <span className="text-sm">67, avenue Raymond Poincaré, 75116 Paris</span>
             </div>
             <div className="flex gap-4">
               <a href="#" className="w-10 h-10 rounded-full bg-secondary flex items-center justify-center text-foreground/60 hover:text-primary hover:bg-primary/10 transition-colors">
