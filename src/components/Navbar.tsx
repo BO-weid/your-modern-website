@@ -241,18 +241,27 @@ export const Navbar = () => {
                 <p className="text-xs text-muted-foreground uppercase tracking-wider mb-3">Formations</p>
                 {formations.map((formation) => (
                   <div key={formation.label} className="mb-2">
-                    <button
-                      onClick={() => setMobileExpandedFormation(
-                        mobileExpandedFormation === formation.label ? null : formation.label
-                      )}
-                      className="flex items-center justify-between w-full text-foreground hover:text-primary transition-colors py-2 text-lg font-medium"
-                    >
-                      {formation.label}
-                      <ChevronDown 
-                        size={20} 
-                        className={`transition-transform ${mobileExpandedFormation === formation.label ? 'rotate-180' : ''}`} 
-                      />
-                    </button>
+                    <div className="flex items-center justify-between py-2">
+                      <Link
+                        to={formation.href}
+                        onClick={() => setIsMobileMenuOpen(false)}
+                        className="text-foreground hover:text-primary transition-colors text-lg font-medium"
+                      >
+                        {formation.label}
+                      </Link>
+                      <button
+                        onClick={() => setMobileExpandedFormation(
+                          mobileExpandedFormation === formation.label ? null : formation.label
+                        )}
+                        className="p-2 text-foreground hover:text-primary transition-colors"
+                        aria-label={`Afficher les sous-menus de ${formation.label}`}
+                      >
+                        <ChevronDown 
+                          size={20} 
+                          className={`transition-transform ${mobileExpandedFormation === formation.label ? 'rotate-180' : ''}`} 
+                        />
+                      </button>
+                    </div>
                     <AnimatePresence>
                       {mobileExpandedFormation === formation.label && (
                         <motion.div
