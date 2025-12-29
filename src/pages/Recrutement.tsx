@@ -10,6 +10,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 import { Briefcase, Upload, CheckCircle } from 'lucide-react';
+import campusWorking1 from '@/assets/campus-working-1.jpg';
+import campusStudents1 from '@/assets/campus-students-1.jpg';
 
 const positionTypes = [
   { value: 'professeur-maths', label: 'Professeur de Mathématiques' },
@@ -158,9 +160,15 @@ const Recrutement = () => {
     <main className="min-h-screen bg-background">
       <Navbar />
       
-      {/* Hero */}
-      <section className="pt-32 pb-12 relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-primary/10 via-background to-background" />
+      {/* Hero - Navy Blue with background photo */}
+      <section className="pt-32 pb-12 relative overflow-hidden bg-background">
+        <div className="absolute inset-0">
+          <img 
+            src={campusWorking1} 
+            alt="" 
+            className="w-full h-full object-cover opacity-5"
+          />
+        </div>
         <div className="container mx-auto px-6 relative z-10">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -181,22 +189,30 @@ const Recrutement = () => {
         </div>
       </section>
 
-      {/* Form */}
-      <section className="pb-20">
-        <div className="container mx-auto px-6">
+      {/* Form - Beige with background photo */}
+      <section className="pb-20 bg-section-light-bg relative overflow-hidden">
+        <div className="absolute inset-0">
+          <img 
+            src={campusStudents1} 
+            alt="" 
+            className="w-full h-full object-cover opacity-5"
+          />
+        </div>
+        
+        <div className="container mx-auto px-6 relative z-10 pt-12">
           <form onSubmit={handleSubmit} className="max-w-2xl mx-auto">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              className="glass-card rounded-2xl p-8 space-y-6"
+              className="bg-white rounded-2xl p-8 space-y-6 border border-gray-200 shadow-sm"
             >
-              <h2 className="text-2xl font-serif font-bold text-foreground mb-6">
+              <h2 className="text-2xl font-serif font-bold text-gray-900 mb-6">
                 Votre candidature
               </h2>
 
               <div className="grid sm:grid-cols-3 gap-4">
                 <div>
-                  <Label htmlFor="civilite">Civilité *</Label>
+                  <Label htmlFor="civilite" className="text-gray-700">Civilité *</Label>
                   <Select value={formData.civilite} onValueChange={v => handleInputChange('civilite', v)}>
                     <SelectTrigger><SelectValue placeholder="Choisir" /></SelectTrigger>
                     <SelectContent>
@@ -206,7 +222,7 @@ const Recrutement = () => {
                   </Select>
                 </div>
                 <div>
-                  <Label htmlFor="prenom">Prénom *</Label>
+                  <Label htmlFor="prenom" className="text-gray-700">Prénom *</Label>
                   <Input
                     id="prenom"
                     value={formData.prenom}
@@ -215,7 +231,7 @@ const Recrutement = () => {
                   />
                 </div>
                 <div>
-                  <Label htmlFor="nom">Nom *</Label>
+                  <Label htmlFor="nom" className="text-gray-700">Nom *</Label>
                   <Input
                     id="nom"
                     value={formData.nom}
@@ -227,7 +243,7 @@ const Recrutement = () => {
 
               <div className="grid sm:grid-cols-2 gap-4">
                 <div>
-                  <Label htmlFor="email">Email *</Label>
+                  <Label htmlFor="email" className="text-gray-700">Email *</Label>
                   <Input
                     id="email"
                     type="email"
@@ -237,7 +253,7 @@ const Recrutement = () => {
                   />
                 </div>
                 <div>
-                  <Label htmlFor="telephone">Téléphone *</Label>
+                  <Label htmlFor="telephone" className="text-gray-700">Téléphone *</Label>
                   <Input
                     id="telephone"
                     type="tel"
@@ -249,7 +265,7 @@ const Recrutement = () => {
               </div>
 
               <div>
-                <Label htmlFor="positionType">Poste souhaité *</Label>
+                <Label htmlFor="positionType" className="text-gray-700">Poste souhaité *</Label>
                 <Select value={formData.positionType} onValueChange={v => handleInputChange('positionType', v)}>
                   <SelectTrigger><SelectValue placeholder="Choisir un poste" /></SelectTrigger>
                   <SelectContent>
@@ -261,7 +277,7 @@ const Recrutement = () => {
               </div>
 
               <div>
-                <Label htmlFor="qualifications">Qualifications & Expérience *</Label>
+                <Label htmlFor="qualifications" className="text-gray-700">Qualifications & Expérience *</Label>
                 <Textarea
                   id="qualifications"
                   value={formData.qualifications}
@@ -273,7 +289,7 @@ const Recrutement = () => {
               </div>
 
               <div>
-                <Label htmlFor="motivation">Motivation *</Label>
+                <Label htmlFor="motivation" className="text-gray-700">Motivation *</Label>
                 <Textarea
                   id="motivation"
                   value={formData.motivation}
@@ -285,9 +301,9 @@ const Recrutement = () => {
               </div>
 
               <div>
-                <Label className="mb-3 block">CV (PDF) *</Label>
-                <div className="border-2 border-dashed border-border rounded-xl p-6 text-center">
-                  <Upload className="w-8 h-8 mx-auto mb-3 text-muted-foreground" />
+                <Label className="mb-3 block text-gray-700">CV (PDF) *</Label>
+                <div className="border-2 border-dashed border-gray-300 rounded-xl p-6 text-center bg-gray-50">
+                  <Upload className="w-8 h-8 mx-auto mb-3 text-gray-400" />
                   <Input
                     type="file"
                     accept=".pdf,.doc,.docx"

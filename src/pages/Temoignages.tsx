@@ -12,6 +12,8 @@ import { GraduationCap, Users, Star, ChevronDown } from "lucide-react";
 import talentsStudent1 from "@/assets/talents-student-1.jpg";
 import talentsStudent2 from "@/assets/talents-student-2.jpg";
 import talentsStudent3 from "@/assets/talents-student-3.jpg";
+import campusStudents1 from "@/assets/campus-students-1.jpg";
+import campusWorking1 from "@/assets/campus-working-1.jpg";
 
 // WeiD Talents testimonials
 const talentsTestimonials = [
@@ -78,8 +80,8 @@ const Temoignages = () => {
     <div className="min-h-screen bg-background">
       <Navbar />
       
-      {/* Hero Section */}
-      <section className="relative pt-32 pb-20 overflow-hidden">
+      {/* Hero Section - Navy Blue */}
+      <section className="relative pt-32 pb-20 overflow-hidden bg-background">
         <div className="absolute inset-0 bg-gradient-to-b from-primary/5 to-transparent" />
         <div className="container mx-auto px-4 relative z-10">
           <motion.div
@@ -145,9 +147,17 @@ const Temoignages = () => {
       {/* Prépa Section */}
       {activeProgram === 'prepa' && (
         <>
-          {/* Student Testimonials */}
-          <section className="py-20">
-            <div className="container mx-auto px-4">
+          {/* Student Testimonials - Beige with background photo */}
+          <section className="py-20 bg-section-light-bg relative overflow-hidden">
+            <div className="absolute inset-0">
+              <img 
+                src={campusStudents1} 
+                alt="" 
+                className="w-full h-full object-cover opacity-5"
+              />
+            </div>
+            
+            <div className="container mx-auto px-4 relative z-10">
               <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
@@ -158,10 +168,10 @@ const Temoignages = () => {
                   <GraduationCap className="w-7 h-7 text-primary" />
                 </div>
                 <div>
-                  <h2 className="text-3xl md:text-4xl font-bold text-foreground">
+                  <h2 className="text-3xl md:text-4xl font-bold text-section-light-fg">
                     Témoignages d'étudiants
                   </h2>
-                  <p className="text-muted-foreground">
+                  <p className="text-section-light-muted">
                     Ils ont intégré les meilleures écoles
                   </p>
                 </div>
@@ -180,9 +190,17 @@ const Temoignages = () => {
             </div>
           </section>
 
-          {/* Parent Testimonials */}
-          <section className="py-20 bg-muted/30">
-            <div className="container mx-auto px-4">
+          {/* Parent Testimonials - Navy Blue with background photo */}
+          <section className="py-20 bg-background relative overflow-hidden">
+            <div className="absolute inset-0">
+              <img 
+                src={campusWorking1} 
+                alt="" 
+                className="w-full h-full object-cover opacity-5"
+              />
+            </div>
+            
+            <div className="container mx-auto px-4 relative z-10">
               <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
@@ -223,10 +241,18 @@ const Temoignages = () => {
         </>
       )}
 
-      {/* WeiD Talents Section */}
+      {/* WeiD Talents Section - Beige */}
       {activeProgram === 'talents' && (
-        <section id="talents-section" className="py-20">
-          <div className="container mx-auto px-4">
+        <section id="talents-section" className="py-20 bg-section-light-bg relative overflow-hidden">
+          <div className="absolute inset-0">
+            <img 
+              src={campusStudents1} 
+              alt="" 
+              className="w-full h-full object-cover opacity-5"
+            />
+          </div>
+          
+          <div className="container mx-auto px-4 relative z-10">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
@@ -236,10 +262,10 @@ const Temoignages = () => {
                 <Star className="w-7 h-7 text-primary" />
               </div>
               <div>
-                <h2 className="text-3xl md:text-4xl font-bold text-foreground">
+                <h2 className="text-3xl md:text-4xl font-bold text-section-light-fg">
                   Témoignages WeiD Talents
                 </h2>
-                <p className="text-muted-foreground">
+                <p className="text-section-light-muted">
                   Artistes et sportifs de haut niveau
                 </p>
               </div>
@@ -252,7 +278,7 @@ const Temoignages = () => {
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: index * 0.1 }}
-                  className="glass-card rounded-2xl p-8 hover:shadow-lg transition-all duration-300"
+                  className="bg-white rounded-2xl p-8 hover:shadow-lg transition-all duration-300 border border-gray-200"
                 >
                   <div className="flex items-start gap-4 mb-6">
                     <img 
@@ -261,12 +287,12 @@ const Temoignages = () => {
                       className="w-16 h-16 rounded-full object-cover border-2 border-primary/20"
                     />
                     <div>
-                      <p className="font-semibold text-foreground text-lg">{testimonial.author}</p>
+                      <p className="font-semibold text-gray-900 text-lg">{testimonial.author}</p>
                       <p className="text-primary text-sm">{testimonial.role}</p>
-                      <p className="text-muted-foreground text-xs">{testimonial.year}</p>
+                      <p className="text-gray-500 text-xs">{testimonial.year}</p>
                     </div>
                   </div>
-                  <blockquote className="text-foreground/80 italic text-lg leading-relaxed">
+                  <blockquote className="text-gray-700 italic text-lg leading-relaxed">
                     "{testimonial.quote}"
                   </blockquote>
                 </motion.div>

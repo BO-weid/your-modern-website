@@ -5,14 +5,16 @@ import { CTASection } from "@/components/CTASection";
 import { Quote, Users, ShieldCheck, Sparkles, BookOpen, Heart } from "lucide-react";
 import campusStudy from "@/assets/campus-study-girl.jpg";
 import campusWorking from "@/assets/campus-working-1.jpg";
+import campusWorking2 from "@/assets/campus-working-2.jpg";
+import campusStudents1 from "@/assets/campus-students-1.jpg";
 
 const VisionPedagogique = () => {
   return (
     <div className="min-h-screen bg-background">
       <Navbar />
       
-      {/* Hero Section */}
-      <section className="relative min-h-[60vh] flex items-center justify-center overflow-hidden pt-20">
+      {/* Hero Section - Navy Blue */}
+      <section className="relative min-h-[60vh] flex items-center justify-center overflow-hidden pt-20 bg-background">
         <div 
           className="absolute inset-0 bg-cover bg-center"
           style={{ backgroundImage: `url(${campusStudy})` }}
@@ -47,16 +49,24 @@ const VisionPedagogique = () => {
         </div>
       </section>
 
-      {/* Section 1: Vous révéler */}
-      <section className="py-20 bg-card/30">
-        <div className="container mx-auto px-6">
+      {/* Section 1: Vous révéler - Beige with background photo */}
+      <section className="py-20 bg-section-light-bg relative overflow-hidden">
+        <div className="absolute inset-0">
+          <img 
+            src={campusStudents1} 
+            alt="" 
+            className="w-full h-full object-cover opacity-5"
+          />
+        </div>
+        
+        <div className="container mx-auto px-6 relative z-10">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             className="text-center mb-16"
           >
-            <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mb-4">
+            <h2 className="text-3xl md:text-4xl font-serif font-bold text-section-light-fg mb-4">
               Vous révéler, aux autres comme à <span className="text-primary">vous-même</span>
             </h2>
           </motion.div>
@@ -72,21 +82,21 @@ const VisionPedagogique = () => {
                 <div className="w-12 h-12 bg-primary/10 rounded-xl flex items-center justify-center">
                   <BookOpen className="w-6 h-6 text-primary" />
                 </div>
-                <h3 className="text-xl font-serif font-bold text-foreground">
+                <h3 className="text-xl font-serif font-bold text-section-light-fg">
                   La "prépa" : défendre ce qui doit l'être, penser ce qui doit être
                 </h3>
               </div>
-              <p className="text-muted-foreground leading-relaxed">
+              <p className="text-section-light-muted leading-relaxed">
                 Depuis quelques années, des tendances se dessinent dans l'éducation et la classe préparatoire en particulier : dissertations « en kit », clonage d'exercices mathématiques vite oubliés, <em>name dropping</em> tenant lieu de vernis culturel, apprentissage mécanique se substituant à l'esprit critique – <em>kritikē</em> en grec, qui signifie « art de discerner »…
               </p>
-              <p className="text-muted-foreground leading-relaxed">
+              <p className="text-section-light-muted leading-relaxed">
                 L'inflation des diplômes – qui en amoindrit la valeur sur le marché du travail – est remontée d'un cran, et la sélection est à présent plus rude à la sortie des Grandes Écoles. Il ne s'agit donc plus seulement d'entrer en grande école mais bien d'en « sortir » avec les meilleures compétences possibles.
               </p>
-              <p className="text-muted-foreground leading-relaxed">
+              <p className="text-section-light-muted leading-relaxed">
                 WeiD se donne et vous donne les moyens d'y faire face. Exigence et émulation pour vous permettre d'élever votre capacité à argumenter <em>personnellement</em>, de gagner en autonomie de pensée, de maîtriser des mathématiques, d'effectuer des progrès inespérés en langues…
               </p>
               <div className="bg-primary/5 border border-primary/20 rounded-xl p-6">
-                <p className="text-foreground font-medium italic">
+                <p className="text-section-light-fg font-medium italic">
                   "Réussir sa prépa, pour nous, c'est préparer une réussite durable."
                 </p>
               </div>
@@ -102,20 +112,20 @@ const VisionPedagogique = () => {
                 <div className="w-12 h-12 bg-primary/10 rounded-xl flex items-center justify-center">
                   <Sparkles className="w-6 h-6 text-primary" />
                 </div>
-                <h3 className="text-xl font-serif font-bold text-foreground">
+                <h3 className="text-xl font-serif font-bold text-section-light-fg">
                   L'éloquence fondée sur les connaissances
                 </h3>
               </div>
-              <p className="text-muted-foreground leading-relaxed">
+              <p className="text-section-light-muted leading-relaxed">
                 On trouve de tout aujourd'hui, même des coachs <em>de vie</em>... Il est bon de travailler l'éloquence mais elle est, telle un palais du grand Canal de Venise, peu de choses sans des fondations solides. Les connaissances font l'éloquence et non l'inverse.
               </p>
-              <div className="bg-gradient-to-br from-primary/10 to-secondary/10 rounded-xl p-6 border border-primary/20">
+              <div className="bg-white rounded-xl p-6 border border-gray-200">
                 <Quote className="w-8 h-8 text-primary/60 mb-3" />
-                <p className="text-foreground font-serif text-lg italic">
+                <p className="text-gray-900 font-serif text-lg italic">
                   "L'éloquence sans la connaissance, c'est du vent. Fondée sur la connaissance, c'est du tonnerre."
                 </p>
               </div>
-              <p className="text-muted-foreground leading-relaxed">
+              <p className="text-section-light-muted leading-relaxed">
                 Pour apprendre à mieux se connaître, assumer le peu d'expériences vécues, savoir transmettre les meilleures informations sur elles et sur vous, apprendre à gagner en sérénité, lucidité, savoir diriger et rediriger un entretien, nous préparons sur le long terme.
               </p>
               <img
@@ -128,9 +138,17 @@ const VisionPedagogique = () => {
         </div>
       </section>
 
-      {/* Section 2: Notre éthique */}
-      <section className="py-20">
-        <div className="container mx-auto px-6">
+      {/* Section 2: Notre éthique - Navy Blue with background photo */}
+      <section className="py-20 bg-background relative overflow-hidden">
+        <div className="absolute inset-0">
+          <img 
+            src={campusWorking2} 
+            alt="" 
+            className="w-full h-full object-cover opacity-5"
+          />
+        </div>
+        
+        <div className="container mx-auto px-6 relative z-10">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
