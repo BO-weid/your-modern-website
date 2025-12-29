@@ -6,6 +6,7 @@ import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import davidCollePhoto from "@/assets/david-colle-new.png";
 import simonChaussendePhoto from "@/assets/simon-chaussende.png";
+import francoisLibertPhoto from "@/assets/francois-libert.png";
 
 const team = [
   {
@@ -24,7 +25,7 @@ const team = [
     name: "François",
     title: "Directeur des Talents Sportifs",
     bio: "Expert du sport de haut niveau, il accompagne les athlètes dans leur double projet sport-études.",
-    image: null,
+    image: francoisLibertPhoto,
   },
 ];
 
