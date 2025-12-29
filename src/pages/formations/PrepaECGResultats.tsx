@@ -116,7 +116,7 @@ const PrepaECGResultats = () => {
                 <div className="w-14 h-14 mx-auto mb-4 rounded-xl bg-primary/10 flex items-center justify-center">
                   <stat.icon className="w-7 h-7 text-primary" />
                 </div>
-                <div className="text-3xl md:text-4xl font-serif font-bold text-gradient mb-2">
+                <div className="text-3xl md:text-4xl font-serif font-bold text-primary mb-2">
                   {stat.value}
                 </div>
                 <div className="text-section-light-muted text-sm">{stat.label}</div>
@@ -301,9 +301,9 @@ const PrepaECGResultats = () => {
             viewport={{ once: true }}
             className="text-center max-w-3xl mx-auto mb-12"
           >
-            <span className="section-subheading">Résultats 2024</span>
+            <span className="text-primary text-sm font-semibold tracking-wider uppercase">Résultats 2024</span>
             <h2 className="text-3xl md:text-4xl font-serif font-bold text-section-light-fg mt-4 mb-6">
-              Nos taux d'<span className="text-gradient">admission</span>
+              Nos taux d'<span className="text-primary">admission</span>
             </h2>
             <p className="text-section-light-muted leading-relaxed">
               Découvrez les performances de nos étudiants aux différents concours des Grandes Écoles de Commerce.
@@ -320,7 +320,7 @@ const PrepaECGResultats = () => {
                 transition={{ delay: index * 0.1 }}
                 className="bg-white rounded-2xl p-6 text-center hover:shadow-lg transition-shadow border border-gray-200"
               >
-                <div className="text-3xl md:text-4xl font-serif font-bold text-gradient mb-2">
+                <div className="text-3xl md:text-4xl font-serif font-bold text-primary mb-2">
                   {result.taux}
                 </div>
                 <div className="text-section-light-fg font-semibold">{result.ecole}</div>
