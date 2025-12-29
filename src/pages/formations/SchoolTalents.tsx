@@ -4,6 +4,7 @@ import { Footer } from '@/components/Footer';
 import { CTASection } from '@/components/CTASection';
 import { CampusSection } from '@/components/CampusSection';
 import { JPOBanner } from '@/components/JPOBanner';
+import { ProfessorsCarousel } from '@/components/ProfessorsCarousel';
 import { Button } from '@/components/ui/button';
 import { 
   Music, Users, Star, Calendar, BookOpen, Palette, CheckCircle, ArrowRight, 
@@ -416,6 +417,9 @@ const SchoolTalents = () => {
           </motion.div>
         </div>
       </section>
+
+      {/* Équipe pédagogique Carousel */}
+      <ProfessorsCarousel program="school-talents" linkTo="/formations/school-talents/equipe" />
 
       {/* Les trois piliers - Beige */}
       <section className="py-20 md:py-28 bg-section-light-bg">
