@@ -85,7 +85,7 @@ const PrepaMPSI = () => {
               <Button size="lg" className="rounded-full">
                 Candidater maintenant
               </Button>
-              <Button size="lg" variant="outline" className="rounded-full border-foreground/30 hover:bg-foreground/10">
+              <Button size="lg" variant="outline" className="rounded-full border-primary text-primary hover:bg-primary hover:text-primary-foreground">
                 Télécharger la brochure
               </Button>
             </div>

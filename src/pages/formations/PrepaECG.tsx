@@ -234,10 +234,10 @@ const PrepaECG = () => {
                 </p>
               </div>
               <div className="flex gap-4 mt-8">
-                <Button variant="outline" className="rounded-full" asChild>
+                <Button className="rounded-full" asChild>
                   <Link to="/formations/prepa-ecg/professeurs">Découvrir nos professeurs</Link>
                 </Button>
-                <Button variant="ghost" className="rounded-full" asChild>
+                <Button variant="outline" className="rounded-full border-primary text-primary hover:bg-primary hover:text-primary-foreground" asChild>
                   <Link to="/assister-cours?program=prepa-ecg">Assister à un cours</Link>
                 </Button>
               </div>
@@ -426,13 +426,13 @@ const PrepaECG = () => {
                 pour accompagner durant toute la préparation, partager leur expérience et aider à progresser dans les matières faibles.
               </p>
               <div className="flex flex-wrap gap-4 mt-8">
-                <Button variant="outline" className="rounded-full" asChild>
+                <Button className="rounded-full" asChild>
                   <Link to="/formations/prepa-ecg/majeures">
                     Découvrir les majeures
                     <ArrowRight className="w-4 h-4 ml-2" />
                   </Link>
                 </Button>
-                <Button variant="outline" className="rounded-full">
+                <Button variant="outline" className="rounded-full border-primary text-primary hover:bg-primary hover:text-primary-foreground">
                   Rencontrer les mentors
                 </Button>
               </div>

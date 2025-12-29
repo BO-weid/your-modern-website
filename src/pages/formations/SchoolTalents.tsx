@@ -205,7 +205,7 @@ const SchoolTalents = () => {
                   Candidater
                 </Link>
               </Button>
-              <Button size="lg" variant="outline" className="rounded-full" asChild>
+              <Button size="lg" variant="outline" className="rounded-full border-primary text-primary hover:bg-primary hover:text-primary-foreground" asChild>
                 <Link to="/brochure?program=school-talents">
                   Télécharger la brochure
                 </Link>
