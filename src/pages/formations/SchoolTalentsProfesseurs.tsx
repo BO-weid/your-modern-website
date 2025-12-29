@@ -4,7 +4,7 @@ import { Footer } from "@/components/Footer";
 import { GraduationCap, Briefcase, BookOpen, Users, Palette } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import talentsFounder from "@/assets/talents-founder.jpg";
+import davidCollePhoto from "@/assets/david-colle-new.png";
 
 const team = [
   {
@@ -17,7 +17,7 @@ const team = [
     name: "David Colle",
     title: "Co-fondateur & Directeur pédagogique",
     bio: "Professeur d'économie reconnu, auteur de nombreux ouvrages. Il définit l'excellence pédagogique de WeiD Talents.",
-    image: talentsFounder,
+    image: davidCollePhoto,
   },
   {
     name: "François",
