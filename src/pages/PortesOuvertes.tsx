@@ -447,7 +447,7 @@ const PortesOuvertes = () => {
                   <h3 className="font-semibold mb-2">Adresse</h3>
                   <p className="text-muted-foreground text-sm">
                     Campus WeiD<br />
-                    [Adresse à compléter]
+                    67 avenue Raymond Poincaré, 75116 Paris
                   </p>
                 </div>
                 <div className="glass-card rounded-xl p-6">
