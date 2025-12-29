@@ -138,8 +138,8 @@ export const ProfessorsCarousel = ({
                   </div>
                   <div className="p-4">
                     <h3 className="text-base font-semibold text-section-light-fg mb-1">{professor.name}</h3>
-                    <p className="text-sm text-primary font-medium mb-1">{professor.subject}</p>
-                    <p className="text-xs text-section-light-muted line-clamp-2">{professor.title}</p>
+                    <p className="text-sm text-primary font-medium mb-2">{professor.subject}</p>
+                    <p className="text-xs text-section-light-muted leading-relaxed">{professor.bio}</p>
                   </div>
                 </div>
               </div>
