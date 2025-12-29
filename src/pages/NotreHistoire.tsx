@@ -54,7 +54,8 @@ const NotreHistoire = () => {
       {/* Hero Section - Bleu marine */}
       <section className="relative min-h-[60vh] flex items-center justify-center bg-background overflow-hidden">
         <div className="absolute inset-0">
-          <img src={campusStudents1} alt="" className="w-full h-full object-cover opacity-10" />
+          <img src={campusStudents1} alt="" className="w-full h-full object-cover" />
+          <div className="absolute inset-0 bg-gradient-to-b from-background/60 via-background/40 to-background" />
         </div>
         <div className="container mx-auto px-4 py-32 text-center relative z-10">
           <motion.span
