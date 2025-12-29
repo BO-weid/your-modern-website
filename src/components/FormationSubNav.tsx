@@ -45,12 +45,12 @@ export const FormationSubNav = ({ title, backLink, items }: FormationSubNavProps
         isScrolled ? 'bg-background/98 shadow-md' : 'bg-background/95'
       }`}
     >
-      <div className="container mx-auto px-6">
-        {/* Navigation row */}
-        <nav className="flex items-center gap-1 py-3">
+      <div className="container mx-auto px-4 md:px-6">
+        {/* Navigation row with horizontal scroll on mobile */}
+        <nav className="flex items-center gap-1 py-3 overflow-x-auto scrollbar-hide">
           <Link
             to={backLink}
-            className="flex items-center gap-2 text-primary hover:text-primary/80 transition-colors mr-4"
+            className="flex-shrink-0 flex items-center gap-2 text-primary hover:text-primary/80 transition-colors mr-2 md:mr-4"
           >
             <ChevronLeft className="w-5 h-5" />
           </Link>
@@ -67,6 +67,7 @@ export const FormationSubNav = ({ title, backLink, items }: FormationSubNavProps
                   initial={{ opacity: 0, y: -5 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: index * 0.05, duration: 0.2 }}
+                  className="flex-shrink-0"
                 >
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
@@ -114,6 +115,7 @@ export const FormationSubNav = ({ title, backLink, items }: FormationSubNavProps
                 initial={{ opacity: 0, y: -5 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: index * 0.05, duration: 0.2 }}
+                className="flex-shrink-0"
               >
                 <Link
                   to={item.href}
