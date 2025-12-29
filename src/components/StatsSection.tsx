@@ -121,7 +121,7 @@ export const StatsSection = () => {
           transition={{ duration: 0.6, delay: 0.5 }}
           className="flex justify-center mt-12"
         >
-          <Button variant="outline" size="lg" asChild className="group">
+          <Button variant="default" size="lg" asChild className="group">
             <Link to="/formations/prepa-ecg/resultats">
               Voir tous nos résultats
               <ArrowRight className="w-4 h-4 ml-2 transition-transform group-hover:translate-x-1" />
