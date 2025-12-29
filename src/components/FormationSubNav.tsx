@@ -27,7 +27,7 @@ export const FormationSubNav = ({ title, backLink, items }: FormationSubNavProps
 
   return (
     <div className="bg-background/95 backdrop-blur-xl border-b border-border sticky top-[72px] z-40">
-      <div className="container mx-auto px-6">
+      <div className="container mx-auto px-6 pl-[180px]">
         {/* Title row */}
         <div className="flex items-center gap-4 py-3 border-b border-border/50">
           <Link
