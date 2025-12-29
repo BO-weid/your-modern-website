@@ -1,5 +1,7 @@
 import { ChevronDown, ChevronLeft } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
+import { useState, useEffect } from 'react';
+import { motion } from 'framer-motion';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -22,90 +24,113 @@ interface FormationSubNavProps {
 
 export const FormationSubNav = ({ title, backLink, items }: FormationSubNavProps) => {
   const location = useLocation();
+  const [isScrolled, setIsScrolled] = useState(false);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      setIsScrolled(window.scrollY > 20);
+    };
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
 
   const isActive = (href: string) => location.pathname === href;
 
   return (
-    <div className="bg-background/95 backdrop-blur-xl border-b border-border sticky top-[72px] z-40">
-      <div className="container mx-auto px-6 pl-[180px]">
-        {/* Title row */}
-        <div className="flex items-center gap-4 py-3 border-b border-border/50">
+    <motion.div 
+      initial={{ y: -10, opacity: 0 }}
+      animate={{ y: 0, opacity: 1 }}
+      transition={{ duration: 0.3, ease: "easeOut" }}
+      className={`backdrop-blur-xl border-b border-border sticky top-[72px] z-40 transition-all duration-300 ${
+        isScrolled ? 'bg-background/98 shadow-md' : 'bg-background/95'
+      }`}
+    >
+      <div className="container mx-auto px-6">
+        {/* Navigation row */}
+        <nav className="flex items-center gap-1 py-3">
           <Link
             to={backLink}
-            className="flex items-center gap-2 text-primary hover:text-primary/80 transition-colors"
+            className="flex items-center gap-2 text-primary hover:text-primary/80 transition-colors mr-4"
           >
             <ChevronLeft className="w-5 h-5" />
           </Link>
-          <span className="text-sm font-semibold uppercase tracking-wider text-foreground">
-            {title}
-          </span>
-        </div>
-
-        {/* Navigation row */}
-        <nav className="flex items-center gap-1 py-2">
-          {items.map((item) => {
+          
+          {items.map((item, index) => {
             const active = item.isDropdown
               ? item.dropdownItems?.some((d) => isActive(d.href))
               : isActive(item.href);
 
             if (item.isDropdown) {
               return (
-                <DropdownMenu key={item.label}>
-                  <DropdownMenuTrigger asChild>
-                    <button
-                      type="button"
-                      className={`flex items-center gap-1 px-4 py-2 text-sm font-medium rounded-lg transition-colors whitespace-nowrap ${
-                        active
-                          ? 'text-primary bg-primary/10'
-                          : 'text-foreground/70 hover:text-primary hover:bg-primary/5'
-                      }`}
-                    >
-                      {item.label}
-                      <ChevronDown className="w-4 h-4" />
-                    </button>
-                  </DropdownMenuTrigger>
+                <motion.div
+                  key={item.label}
+                  initial={{ opacity: 0, y: -5 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: index * 0.05, duration: 0.2 }}
+                >
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <button
+                        type="button"
+                        className={`flex items-center gap-1 px-4 py-2 text-sm font-medium rounded-lg transition-all duration-200 whitespace-nowrap ${
+                          active
+                            ? 'text-primary bg-primary/10'
+                            : 'text-foreground/70 hover:text-primary hover:bg-primary/5'
+                        }`}
+                      >
+                        {item.label}
+                        <ChevronDown className="w-4 h-4" />
+                      </button>
+                    </DropdownMenuTrigger>
 
-                  <DropdownMenuContent
-                    align="start"
-                    sideOffset={8}
-                    className="z-[100] min-w-[220px]"
-                  >
-                    {item.dropdownItems?.map((dropdownItem) => (
-                      <DropdownMenuItem key={dropdownItem.href} asChild>
-                        <Link
-                          to={dropdownItem.href}
-                          className={`w-full ${
-                            isActive(dropdownItem.href)
-                              ? 'text-primary font-medium'
-                              : 'text-foreground/80'
-                          }`}
-                        >
-                          {dropdownItem.label}
-                        </Link>
-                      </DropdownMenuItem>
-                    ))}
-                  </DropdownMenuContent>
-                </DropdownMenu>
+                    <DropdownMenuContent
+                      align="start"
+                      sideOffset={8}
+                      className="z-[100] min-w-[220px]"
+                    >
+                      {item.dropdownItems?.map((dropdownItem) => (
+                        <DropdownMenuItem key={dropdownItem.href} asChild>
+                          <Link
+                            to={dropdownItem.href}
+                            className={`w-full ${
+                              isActive(dropdownItem.href)
+                                ? 'text-primary font-medium'
+                                : 'text-foreground/80'
+                            }`}
+                          >
+                            {dropdownItem.label}
+                          </Link>
+                        </DropdownMenuItem>
+                      ))}
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                </motion.div>
               );
             }
 
             return (
-              <Link
+              <motion.div
                 key={item.label}
-                to={item.href}
-                className={`block px-4 py-2 text-sm font-medium rounded-lg transition-colors whitespace-nowrap ${
-                  active
-                    ? 'text-primary bg-primary/10'
-                    : 'text-foreground/70 hover:text-primary hover:bg-primary/5'
-                }`}
+                initial={{ opacity: 0, y: -5 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: index * 0.05, duration: 0.2 }}
               >
-                {item.label}
-              </Link>
+                <Link
+                  to={item.href}
+                  className={`block px-4 py-2 text-sm font-medium rounded-lg transition-all duration-200 whitespace-nowrap ${
+                    active
+                      ? 'text-primary bg-primary/10'
+                      : 'text-foreground/70 hover:text-primary hover:bg-primary/5'
+                  }`}
+                >
+                  {item.label}
+                </Link>
+              </motion.div>
             );
           })}
         </nav>
       </div>
-    </div>
+    </motion.div>
   );
 };
 
