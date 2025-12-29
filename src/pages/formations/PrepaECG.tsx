@@ -104,8 +104,8 @@ const PrepaECG = () => {
         </div>
       </section>
 
-      {/* Stats */}
-      <section className="py-16 bg-secondary/30">
+      {/* Stats - Beige */}
+      <section className="py-16 bg-section-light-bg">
         <div className="container mx-auto px-6">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
             {stats.map((stat, index) => (
@@ -123,7 +123,7 @@ const PrepaECG = () => {
                 <div className="text-3xl md:text-4xl font-serif font-bold text-gradient mb-2">
                   {stat.value}
                 </div>
-                <div className="text-foreground/60 text-sm">{stat.label}</div>
+                <div className="text-section-light-muted text-sm">{stat.label}</div>
               </motion.div>
             ))}
           </div>
@@ -208,8 +208,8 @@ const PrepaECG = () => {
         </div>
       </section>
 
-      {/* Corps Professoral */}
-      <section className="py-20 md:py-28 bg-secondary/30">
+      {/* Corps Professoral - Beige */}
+      <section className="py-20 md:py-28 bg-section-light-bg">
         <div className="container mx-auto px-6">
           <div className="grid lg:grid-cols-2 gap-16 items-center">
             <motion.div
@@ -217,13 +217,13 @@ const PrepaECG = () => {
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true }}
             >
-              <span className="section-subheading">Excellence pédagogique</span>
-              <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-4 mb-6">
-                Le corps <span className="text-gradient">professoral</span>
+              <span className="text-primary text-sm font-semibold tracking-wider uppercase">Excellence pédagogique</span>
+              <h2 className="text-3xl md:text-4xl font-serif font-bold text-section-light-fg mt-4 mb-6">
+                Le corps <span className="text-primary">professoral</span>
               </h2>
-              <div className="space-y-4 text-foreground/70 leading-relaxed">
+              <div className="space-y-4 text-section-light-muted leading-relaxed">
                 <p>
-                  Le corps professoral en prépa ECG est constitué <strong className="text-foreground">sans concessions</strong>. 
+                  Le corps professoral en prépa ECG est constitué <strong className="text-section-light-fg">sans concessions</strong>. 
                   Rassemblés pour leur passion de la discipline qu'ils enseignent, la capacité de la transmettre, 
                   l'enthousiasme qu'ils savent susciter, leur implication auprès des étudiants, les résultats qui ont fait leur notoriété.
                 </p>
@@ -253,24 +253,24 @@ const PrepaECG = () => {
               <div className="grid grid-cols-2 gap-4">
                 <div className="relative h-48 rounded-2xl overflow-hidden">
                   <img src={campusWorking1} alt="Étudiants en travail collectif" className="w-full h-full object-cover" />
-                  <div className="absolute inset-0 bg-gradient-to-t from-background/40 to-transparent" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent" />
                 </div>
                 <div className="relative h-48 rounded-2xl overflow-hidden">
                   <img src={campusBlackboard1} alt="Étudiant au tableau" className="w-full h-full object-cover" />
-                  <div className="absolute inset-0 bg-gradient-to-t from-background/40 to-transparent" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent" />
                 </div>
               </div>
-              <div className="glass-card rounded-3xl p-8">
-                <h3 className="text-2xl font-serif font-semibold text-foreground mb-6">
+              <div className="bg-white rounded-3xl p-8 border border-gray-200">
+                <h3 className="text-2xl font-serif font-semibold text-section-light-fg mb-6">
                   Les parcours de la prépa ECG
                 </h3>
-                <p className="text-foreground/70 mb-6">
-                  Chez WeiD, <strong className="text-foreground">toutes les options sont proposées</strong>, toutes les combinaisons sont possibles.
+                <p className="text-section-light-muted mb-6">
+                  Chez WeiD, <strong className="text-section-light-fg">toutes les options sont proposées</strong>, toutes les combinaisons sont possibles.
                 </p>
-                <p className="text-foreground/70 mb-6">
+                <p className="text-section-light-muted mb-6">
                   Entre ESH et HGG il est possible pour les étudiants de Terminale qui hésitent de bénéficier de nos conseils à partir de Janvier.
                 </p>
-                <p className="text-foreground/70 mb-6">
+                <p className="text-section-light-muted mb-6">
                   Pour les étudiants de première année, dans un premier temps, il n'est pas demandé de choisir entre <strong className="text-primary">mathématiques appliquées</strong> et <strong className="text-primary">mathématiques approfondies</strong>.
                 </p>
                 <Button className="rounded-full w-full" asChild>
@@ -357,8 +357,8 @@ const PrepaECG = () => {
         </div>
       </section>
 
-      {/* M&M's - Majeures & Mentors */}
-      <section className="py-20 md:py-28 bg-secondary/30">
+      {/* M&M's - Majeures & Mentors - Beige */}
+      <section className="py-20 md:py-28 bg-section-light-bg">
         <div className="container mx-auto px-6">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
@@ -535,8 +535,8 @@ const PrepaECG = () => {
         </div>
       </section>
 
-      {/* Stages Section */}
-      <section className="py-20 md:py-28 bg-secondary/30">
+      {/* Stages Section - Beige */}
+      <section className="py-20 md:py-28 bg-section-light-bg">
         <div className="container mx-auto px-6">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
@@ -667,8 +667,8 @@ const PrepaECG = () => {
         </div>
       </section>
 
-      {/* Se projeter en prépa */}
-      <section className="py-20 md:py-28 bg-secondary/30">
+      {/* Se projeter en prépa - Beige */}
+      <section className="py-20 md:py-28 bg-section-light-bg">
         <div className="container mx-auto px-6">
           <div className="max-w-4xl mx-auto text-center">
             <motion.div
