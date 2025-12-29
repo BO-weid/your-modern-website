@@ -17,6 +17,10 @@ import logoTonavenir from "@/assets/partners/logo-tonavenir.png";
 import logoFigaroEtudiant from "@/assets/partners/logo-figaro-etudiant.png";
 import logoAzimut from "@/assets/partners/logo-azimut.png";
 
+// Background images
+import campusWorking1 from "@/assets/campus-working-1.jpg";
+import campusStudents1 from "@/assets/campus-students-1.jpg";
+
 interface Partner {
   name: string;
   description: string;
@@ -92,8 +96,8 @@ const Partenaires = () => {
     <div className="min-h-screen bg-background">
       <Navbar />
       
-      {/* Hero Section */}
-      <section className="relative min-h-[50vh] flex items-center justify-center overflow-hidden pt-20 bg-gradient-to-b from-secondary/50 to-background">
+      {/* Hero Section - Navy Blue */}
+      <section className="relative min-h-[50vh] flex items-center justify-center overflow-hidden pt-20 bg-background">
         <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxnIGZpbGw9IiMyMDIwMjAiIGZpbGwtb3BhY2l0eT0iMC4wNSI+PGNpcmNsZSBjeD0iMzAiIGN5PSIzMCIgcj0iMiIvPjwvZz48L2c+PC9zdmc+')] opacity-50" />
         
         <div className="relative z-10 container mx-auto px-6 text-center">
@@ -123,16 +127,25 @@ const Partenaires = () => {
         </div>
       </section>
 
-      {/* Partners Grid */}
-      <section className="py-20">
-        <div className="container mx-auto px-6">
+      {/* Partners Grid - Beige with background photo */}
+      <section className="py-20 bg-section-light-bg relative overflow-hidden">
+        {/* Background photo */}
+        <div className="absolute inset-0">
+          <img 
+            src={campusStudents1} 
+            alt="" 
+            className="w-full h-full object-cover opacity-5"
+          />
+        </div>
+        
+        <div className="container mx-auto px-6 relative z-10">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             className="text-center mb-16"
           >
-            <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mb-4">
+            <h2 className="text-3xl md:text-4xl font-serif font-bold text-section-light-fg mb-4">
               Découvrez nos <span className="text-primary">partenaires</span>
             </h2>
           </motion.div>
@@ -145,7 +158,7 @@ const Partenaires = () => {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: index * 0.1 }}
-                className="group bg-card rounded-2xl p-6 border border-border/50 hover:border-primary/30 hover:shadow-lg transition-all duration-300"
+                className="group bg-white rounded-2xl p-6 border border-gray-200 hover:border-primary/30 hover:shadow-lg transition-all duration-300"
               >
                 {/* Logo */}
                 <div className="h-24 flex items-center justify-center mb-6 rounded-xl p-4">
@@ -156,15 +169,15 @@ const Partenaires = () => {
                       className="max-h-16 max-w-full object-contain"
                     />
                   ) : (
-                    <span className="text-2xl font-bold text-foreground/80">{partner.name}</span>
+                    <span className="text-2xl font-bold text-gray-800">{partner.name}</span>
                   )}
                 </div>
 
                 {/* Content */}
-                <h3 className="text-xl font-serif font-bold text-foreground mb-3">
+                <h3 className="text-xl font-serif font-bold text-gray-900 mb-3">
                   {partner.name}
                 </h3>
-                <p className="text-muted-foreground text-sm leading-relaxed mb-4">
+                <p className="text-gray-600 text-sm leading-relaxed mb-4">
                   {partner.description}
                 </p>
 
@@ -186,9 +199,18 @@ const Partenaires = () => {
         </div>
       </section>
 
-      {/* Call to Partnership */}
-      <section className="py-20 bg-secondary/30">
-        <div className="container mx-auto px-6">
+      {/* Call to Partnership - Navy Blue with background photo */}
+      <section className="py-20 bg-background relative overflow-hidden">
+        {/* Background photo */}
+        <div className="absolute inset-0">
+          <img 
+            src={campusWorking1} 
+            alt="" 
+            className="w-full h-full object-cover opacity-5"
+          />
+        </div>
+        
+        <div className="container mx-auto px-6 relative z-10">
           <motion.div
             initial={{ opacity: 0, scale: 0.95 }}
             whileInView={{ opacity: 1, scale: 1 }}

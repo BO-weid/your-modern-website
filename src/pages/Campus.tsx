@@ -15,6 +15,7 @@ import campusMainHall from "@/assets/campus-main-hall.jpg";
 import campusLecture from "@/assets/campus-lecture.jpg";
 import campusPiano from "@/assets/campus-piano.jpg";
 import campusCourtyard from "@/assets/campus-courtyard.jpg";
+import campusWorking1 from "@/assets/campus-working-1.jpg";
 
 const campusImages = [
   { src: campusMainHall, alt: "Grande salle avec verrière" },
@@ -88,8 +89,8 @@ const Campus = () => {
     <div className="min-h-screen bg-background">
       <Navbar />
       
-      {/* Hero Section with Carousel */}
-      <section className="relative min-h-[80vh] flex items-center justify-center overflow-hidden pt-20">
+      {/* Hero Section with Carousel - Navy Blue */}
+      <section className="relative min-h-[80vh] flex items-center justify-center overflow-hidden pt-20 bg-background">
         {/* Background Carousel */}
         <div className="absolute inset-0">
           {campusImages.map((image, index) => (
@@ -161,8 +162,8 @@ const Campus = () => {
         </div>
       </section>
 
-      {/* Key advantages */}
-      <section className="py-16 bg-primary/5">
+      {/* Key advantages - Beige */}
+      <section className="py-16 bg-section-light-bg">
         <div className="container mx-auto px-6">
           <div className="grid md:grid-cols-3 gap-8 text-center">
             <motion.div
@@ -174,8 +175,8 @@ const Campus = () => {
               <div className="w-20 h-20 bg-primary/10 rounded-2xl flex items-center justify-center mb-4">
                 <Clock className="w-10 h-10 text-primary" />
               </div>
-              <h3 className="text-2xl font-bold text-foreground mb-2">24h/24</h3>
-              <p className="text-muted-foreground">Accès libre jour et nuit</p>
+              <h3 className="text-2xl font-bold text-section-light-fg mb-2">24h/24</h3>
+              <p className="text-section-light-muted">Accès libre jour et nuit</p>
             </motion.div>
             <motion.div
               initial={{ opacity: 0, y: 20 }}
@@ -187,8 +188,8 @@ const Campus = () => {
               <div className="w-20 h-20 bg-primary/10 rounded-2xl flex items-center justify-center mb-4">
                 <span className="text-3xl font-bold text-primary">7j/7</span>
               </div>
-              <h3 className="text-2xl font-bold text-foreground mb-2">Tous les jours</h3>
-              <p className="text-muted-foreground">Week-ends et jours fériés inclus</p>
+              <h3 className="text-2xl font-bold text-section-light-fg mb-2">Tous les jours</h3>
+              <p className="text-section-light-muted">Week-ends et jours fériés inclus</p>
             </motion.div>
             <motion.div
               initial={{ opacity: 0, y: 20 }}
@@ -200,16 +201,24 @@ const Campus = () => {
               <div className="w-20 h-20 bg-primary/10 rounded-2xl flex items-center justify-center mb-4">
                 <Shield className="w-10 h-10 text-primary" />
               </div>
-              <h3 className="text-2xl font-bold text-foreground mb-2">Accès sécurisé</h3>
-              <p className="text-muted-foreground">Badge personnel</p>
+              <h3 className="text-2xl font-bold text-section-light-fg mb-2">Accès sécurisé</h3>
+              <p className="text-section-light-muted">Badge personnel</p>
             </motion.div>
           </div>
         </div>
       </section>
 
-      {/* Photo Gallery Grid */}
-      <section className="py-20">
-        <div className="container mx-auto px-6">
+      {/* Photo Gallery Grid - Navy Blue with background photo */}
+      <section className="py-20 bg-background relative overflow-hidden">
+        <div className="absolute inset-0">
+          <img 
+            src={campusWorking1} 
+            alt="" 
+            className="w-full h-full object-cover opacity-5"
+          />
+        </div>
+        
+        <div className="container mx-auto px-6 relative z-10">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -250,9 +259,17 @@ const Campus = () => {
         </div>
       </section>
 
-      {/* Location Section */}
-      <section className="py-20 bg-card/30">
-        <div className="container mx-auto px-6">
+      {/* Location Section - Beige with background photo */}
+      <section className="py-20 bg-section-light-bg relative overflow-hidden">
+        <div className="absolute inset-0">
+          <img 
+            src={campusEntrance} 
+            alt="" 
+            className="w-full h-full object-cover opacity-5"
+          />
+        </div>
+        
+        <div className="container mx-auto px-6 relative z-10">
           <div className="grid lg:grid-cols-2 gap-12 items-center">
             <motion.div
               initial={{ opacity: 0, x: -30 }}
@@ -263,19 +280,19 @@ const Campus = () => {
                 <div className="w-12 h-12 bg-primary/10 rounded-xl flex items-center justify-center">
                   <MapPin className="w-6 h-6 text-primary" />
                 </div>
-                <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground">
+                <h2 className="text-3xl md:text-4xl font-serif font-bold text-section-light-fg">
                   Localisation
                 </h2>
               </div>
-              <p className="text-muted-foreground mb-6 leading-relaxed">
-                Le campus WeiD est idéalement situé au <strong className="text-foreground">67, avenue Raymond Poincaré</strong> dans le prestigieux 16ème arrondissement de Paris. À quelques pas du Trocadéro et de la Tour Eiffel, notre établissement offre un cadre exceptionnel propice à la concentration et à l'excellence académique.
+              <p className="text-section-light-muted mb-6 leading-relaxed">
+                Le campus WeiD est idéalement situé au <strong className="text-section-light-fg">67, avenue Raymond Poincaré</strong> dans le prestigieux 16ème arrondissement de Paris. À quelques pas du Trocadéro et de la Tour Eiffel, notre établissement offre un cadre exceptionnel propice à la concentration et à l'excellence académique.
               </p>
-              <div className="bg-card rounded-xl p-6 border border-border/50 mb-6">
-                <h4 className="font-semibold text-foreground mb-4 flex items-center gap-2">
+              <div className="bg-white rounded-xl p-6 border border-gray-200 mb-6">
+                <h4 className="font-semibold text-gray-900 mb-4 flex items-center gap-2">
                   <Train className="w-5 h-5 text-primary" />
                   Accès transports
                 </h4>
-                <ul className="space-y-2 text-muted-foreground">
+                <ul className="space-y-2 text-gray-600">
                   <li>• <strong>Métro ligne 2</strong> - Victor Hugo (5 min à pied)</li>
                   <li>• <strong>Métro ligne 6</strong> - Trocadéro (10 min à pied)</li>
                   <li>• <strong>Métro ligne 9</strong> - Rue de la Pompe (8 min à pied)</li>
@@ -285,8 +302,8 @@ const Campus = () => {
                 </ul>
               </div>
               <div className="bg-primary/5 border border-primary/20 rounded-xl p-4">
-                <p className="text-sm text-muted-foreground">
-                  <strong className="text-foreground">Adresse complète :</strong><br />
+                <p className="text-sm text-section-light-muted">
+                  <strong className="text-section-light-fg">Adresse complète :</strong><br />
                   WeiD Education<br />
                   67, avenue Raymond Poincaré<br />
                   75116 Paris, France
@@ -312,8 +329,8 @@ const Campus = () => {
         </div>
       </section>
 
-      {/* Facilities Section */}
-      <section className="py-20">
+      {/* Facilities Section - Navy Blue */}
+      <section className="py-20 bg-background">
         <div className="container mx-auto px-6">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
