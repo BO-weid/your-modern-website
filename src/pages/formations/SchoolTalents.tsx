@@ -215,8 +215,8 @@ const SchoolTalents = () => {
         </div>
       </section>
 
-      {/* Stats */}
-      <section className="py-16 bg-secondary/30">
+      {/* Stats - Beige */}
+      <section className="py-16 bg-section-light-bg">
         <div className="container mx-auto px-6">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
             {stats.map((stat, index) => (
@@ -234,7 +234,7 @@ const SchoolTalents = () => {
                 <div className="text-3xl md:text-4xl font-serif font-bold text-primary mb-2">
                   {stat.value}
                 </div>
-                <div className="text-foreground/60 text-sm">{stat.label}</div>
+                <div className="text-section-light-muted text-sm">{stat.label}</div>
               </motion.div>
             ))}
           </div>
@@ -299,8 +299,8 @@ const SchoolTalents = () => {
         </div>
       </section>
 
-      {/* Pourquoi choisir WeiD Talents */}
-      <section className="py-20 md:py-28 bg-secondary/30">
+      {/* Pourquoi choisir WeiD Talents - Beige */}
+      <section className="py-20 md:py-28 bg-section-light-bg">
         <div className="container mx-auto px-6">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
@@ -309,7 +309,7 @@ const SchoolTalents = () => {
             className="text-center mb-16"
           >
             <span className="text-primary text-sm font-semibold tracking-wider uppercase">Nos engagements</span>
-            <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-4">
+            <h2 className="text-3xl md:text-4xl font-serif font-bold text-section-light-fg mt-4">
               Pourquoi choisir <span className="text-primary">WeiD Talents</span> ?
             </h2>
           </motion.div>
@@ -322,13 +322,13 @@ const SchoolTalents = () => {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: index * 0.15 }}
-                className="glass-card rounded-3xl p-8 hover-lift"
+                className="bg-white rounded-3xl p-8 hover:shadow-lg transition-shadow border border-gray-200"
               >
                 <div className="w-14 h-14 rounded-xl bg-primary/10 flex items-center justify-center mb-6">
                   <item.icon className="w-7 h-7 text-primary" />
                 </div>
-                <h3 className="text-xl font-serif font-bold text-foreground mb-4">{item.title}</h3>
-                <p className="text-foreground/70">{item.desc}</p>
+                <h3 className="text-xl font-serif font-bold text-section-light-fg mb-4">{item.title}</h3>
+                <p className="text-section-light-muted">{item.desc}</p>
               </motion.div>
             ))}
           </div>
@@ -417,8 +417,8 @@ const SchoolTalents = () => {
         </div>
       </section>
 
-      {/* Les trois piliers */}
-      <section className="py-20 md:py-28 bg-secondary/30">
+      {/* Les trois piliers - Beige */}
+      <section className="py-20 md:py-28 bg-section-light-bg">
         <div className="container mx-auto px-6">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
@@ -495,8 +495,8 @@ const SchoolTalents = () => {
         </div>
       </section>
 
-      {/* Témoignages */}
-      <section className="py-20 md:py-28 bg-secondary/30">
+      {/* Témoignages - Beige */}
+      <section className="py-20 md:py-28 bg-section-light-bg">
         <div className="container mx-auto px-6">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
@@ -606,8 +606,8 @@ const SchoolTalents = () => {
         </div>
       </section>
 
-      {/* FAQ */}
-      <section className="py-20 md:py-28 bg-secondary/30">
+      {/* FAQ - Beige */}
+      <section className="py-20 md:py-28 bg-section-light-bg">
         <div className="container mx-auto px-6">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
@@ -723,8 +723,8 @@ const SchoolTalents = () => {
         </div>
       </section>
 
-      {/* Campus Info */}
-      <section className="py-16 bg-secondary/30">
+      {/* Campus Info - Beige */}
+      <section className="py-16 bg-section-light-bg">
         <div className="container mx-auto px-6 text-center">
           <motion.div
             initial={{ opacity: 0, y: 20 }}

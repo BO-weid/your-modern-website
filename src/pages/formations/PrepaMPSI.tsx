@@ -93,8 +93,8 @@ const PrepaMPSI = () => {
         </div>
       </section>
 
-      {/* Stats */}
-      <section className="py-16 bg-secondary/30">
+      {/* Stats - Beige */}
+      <section className="py-16 bg-section-light-bg">
         <div className="container mx-auto px-6">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
             {stats.map((stat, index) => (
@@ -112,7 +112,7 @@ const PrepaMPSI = () => {
                 <div className="text-3xl md:text-4xl font-serif font-bold text-primary mb-2">
                   {stat.value}
                 </div>
-                <div className="text-foreground/60 text-sm">{stat.label}</div>
+                <div className="text-section-light-muted text-sm">{stat.label}</div>
               </motion.div>
             ))}
           </div>
@@ -171,8 +171,8 @@ const PrepaMPSI = () => {
         </div>
       </section>
 
-      {/* Filières */}
-      <section className="py-20 md:py-28 bg-secondary/30">
+      {/* Filières - Beige */}
+      <section className="py-20 md:py-28 bg-section-light-bg">
         <div className="container mx-auto px-6">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
@@ -181,11 +181,11 @@ const PrepaMPSI = () => {
             className="text-center max-w-3xl mx-auto mb-16"
           >
             <span className="text-primary text-sm font-semibold tracking-wider uppercase">Notre filière</span>
-            <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-4 mb-6">
+            <h2 className="text-3xl md:text-4xl font-serif font-bold text-section-light-fg mt-4 mb-6">
               La voie <span className="text-primary">MPSI</span>
             </h2>
-            <p className="text-foreground/70">
-              Pour la première année d'existence de sa classe prépa scientifique, WeiD se concentre uniquement sur une classe préparatoire <strong className="text-foreground">MPSI</strong> afin d'assurer l'accompagnement de nos étudiants vers le concours avec un nombre restreint d'étudiants.
+            <p className="text-section-light-muted">
+              Pour la première année d'existence de sa classe prépa scientifique, WeiD se concentre uniquement sur une classe préparatoire <strong className="text-section-light-fg">MPSI</strong> afin d'assurer l'accompagnement de nos étudiants vers le concours avec un nombre restreint d'étudiants.
               WeiD assurera dès la rentrée 2026 une continuité de parcours avec la filière MP.
             </p>
           </motion.div>
@@ -204,14 +204,14 @@ const PrepaMPSI = () => {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: index * 0.15 }}
-                className="glass-card rounded-3xl p-8 relative overflow-hidden group"
+                className="bg-white rounded-3xl p-8 relative overflow-hidden group border border-gray-200"
               >
                 <div className="absolute top-0 right-0 w-32 h-32 bg-primary/10 blur-3xl group-hover:bg-primary/20 transition-all" />
                 <div className="text-4xl font-serif font-bold text-primary mb-2">
                   {filiere.title}
                 </div>
-                <p className="text-foreground/60 text-sm mb-4">{filiere.subtitle}</p>
-                <p className="text-foreground/70">{filiere.desc}</p>
+                <p className="text-section-light-muted text-sm mb-4">{filiere.subtitle}</p>
+                <p className="text-section-light-muted">{filiere.desc}</p>
               </motion.div>
             ))}
           </div>
