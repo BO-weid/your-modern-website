@@ -120,7 +120,7 @@ const PrepaECG = () => {
                 <div className="w-12 h-12 mx-auto mb-4 rounded-xl bg-primary/10 flex items-center justify-center">
                   <stat.icon className="w-6 h-6 text-primary" />
                 </div>
-                <div className="text-3xl md:text-4xl font-serif font-bold text-gradient mb-2">
+                <div className="text-3xl md:text-4xl font-serif font-bold text-primary mb-2">
                   {stat.value}
                 </div>
                 <div className="text-section-light-muted text-sm">{stat.label}</div>
@@ -366,9 +366,9 @@ const PrepaECG = () => {
             viewport={{ once: true }}
             className="text-center max-w-3xl mx-auto mb-12"
           >
-            <span className="section-subheading">Innovation pédagogique</span>
-            <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-4 mb-6">
-              M & M's : Majeures & <span className="text-gradient">Mentors</span>
+            <span className="text-primary text-sm font-semibold tracking-wider uppercase">Innovation pédagogique</span>
+            <h2 className="text-3xl md:text-4xl font-serif font-bold text-section-light-fg mt-4 mb-6">
+              M & M's : Majeures & <span className="text-primary">Mentors</span>
             </h2>
           </motion.div>
 
@@ -414,14 +414,14 @@ const PrepaECG = () => {
               initial={{ opacity: 0, x: 30 }}
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true }}
-              className="glass-card rounded-3xl p-8 md:p-10 flex flex-col justify-center"
+              className="bg-card/80 backdrop-blur-sm rounded-3xl p-8 md:p-10 flex flex-col justify-center border border-border/30"
             >
-              <p className="text-foreground/70 leading-relaxed mb-6">
+              <p className="text-foreground/80 leading-relaxed mb-6">
                 WeiD a été la première prépa à vous permettre d'entrer chaque mois en relation avec d'anciens préparationnaires, 
                 et des professionnels dans le cadre de <strong className="text-foreground">majeures</strong> – Environnement, Droit, Finance, Entrepreneuriat, « Tech »… – 
                 pour donner du sens à vos années de classe préparatoire, découvrir des métiers, préparer en connaissance de cause vos entretiens de personnalité comme votre avenir.
               </p>
-              <p className="text-foreground/70 leading-relaxed">
+              <p className="text-foreground/80 leading-relaxed">
                 Une équipe de <strong className="text-primary">mentors</strong> d'écoles diverses a été constituée sous la direction d'une jeune étudiante ayant intégré HEC, 
                 pour accompagner durant toute la préparation, partager leur expérience et aider à progresser dans les matières faibles.
               </p>
@@ -544,11 +544,11 @@ const PrepaECG = () => {
             viewport={{ once: true }}
             className="text-center max-w-3xl mx-auto mb-12"
           >
-            <span className="section-subheading">Préparation complémentaire</span>
-            <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-4 mb-6">
-              Nos <span className="text-gradient">Stages</span>
+            <span className="text-primary text-sm font-semibold tracking-wider uppercase">Préparation complémentaire</span>
+            <h2 className="text-3xl md:text-4xl font-serif font-bold text-section-light-fg mt-4 mb-6">
+              Nos <span className="text-primary">Stages</span>
             </h2>
-            <p className="text-foreground/70 leading-relaxed">
+            <p className="text-section-light-muted leading-relaxed">
               Des programmes intensifs pour vous préparer à l'excellence : stages de pré-rentrée, 
               accompagnement annuel et formules sur mesure.
             </p>
@@ -564,20 +564,20 @@ const PrepaECG = () => {
                 transition={{ delay: index * 0.1 }}
               >
                 <Link to={`/formations/prepa-ecg/stages/${stage.id}`}>
-                  <div className="glass-card rounded-2xl p-6 h-full hover-lift group cursor-pointer">
+                  <div className="bg-white rounded-2xl p-6 h-full hover-lift group cursor-pointer border border-gray-200">
                     <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center mb-4 group-hover:bg-primary/20 transition-colors">
                       <GraduationCap className="w-6 h-6 text-primary" />
                     </div>
-                    <h3 className="text-xl font-serif font-bold text-foreground mb-2 group-hover:text-primary transition-colors">
+                    <h3 className="text-xl font-serif font-bold text-section-light-fg mb-2 group-hover:text-primary transition-colors">
                       {stage.title}
                     </h3>
                     <p className="text-primary text-sm font-medium mb-3">{stage.subtitle}</p>
                     <div className="space-y-1 mb-4 text-sm">
-                      <div className="flex items-center gap-2 text-foreground/70">
+                      <div className="flex items-center gap-2 text-section-light-muted">
                         <Euro className="w-4 h-4 text-primary" />
                         <span>{stage.price}</span>
                       </div>
-                      <div className="flex items-center gap-2 text-foreground/70">
+                      <div className="flex items-center gap-2 text-section-light-muted">
                         <Calendar className="w-4 h-4 text-primary" />
                         <span>{stage.dates}</span>
                       </div>
@@ -676,15 +676,15 @@ const PrepaECG = () => {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
             >
-              <span className="section-subheading">Découvrir WeiD</span>
-              <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-4 mb-6">
-                Se projeter en prépa : <span className="text-gradient">assister à un cours</span>
+              <span className="text-primary text-sm font-semibold tracking-wider uppercase">Découvrir WeiD</span>
+              <h2 className="text-3xl md:text-4xl font-serif font-bold text-section-light-fg mt-4 mb-6">
+                Se projeter en prépa : <span className="text-primary">assister à un cours</span>
               </h2>
-              <p className="text-foreground/70 leading-relaxed mb-8">
+              <p className="text-section-light-muted leading-relaxed mb-8">
                 Suis-je fait pour la classe préparatoire ? Les cours vont-ils me plaire ? Cet établissement est-il fait pour moi ?
                 Autant de questions auxquelles il est difficile de répondre simplement en consultant un site internet. 
                 L'engagement que représente la classe préparatoire nécessite de s'y projeter à l'avance. 
-                C'est pourquoi nous offrons aux étudiants de Terminale la possibilité d'<strong className="text-foreground">assister à un cours de classe préparatoire</strong>, dans la limite des places disponibles.
+                C'est pourquoi nous offrons aux étudiants de Terminale la possibilité d'<strong className="text-section-light-fg">assister à un cours de classe préparatoire</strong>, dans la limite des places disponibles.
               </p>
               <div className="flex flex-wrap gap-4 justify-center">
                 <Button size="lg" className="rounded-full">

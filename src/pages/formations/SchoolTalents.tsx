@@ -427,7 +427,7 @@ const SchoolTalents = () => {
             className="max-w-4xl mx-auto text-center mb-16"
           >
             <span className="text-primary text-sm font-semibold tracking-wider uppercase">Programme</span>
-            <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-4 mb-6">
+            <h2 className="text-3xl md:text-4xl font-serif font-bold text-section-light-fg mt-4 mb-6">
               Trois <span className="text-primary">piliers</span> fondamentaux
             </h2>
           </motion.div>
@@ -440,15 +440,15 @@ const SchoolTalents = () => {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: index * 0.15 }}
-                className="glass-card rounded-3xl p-8"
+                className="bg-white rounded-3xl p-8 border border-gray-200"
               >
                 <h3 className="text-2xl font-serif font-bold text-primary mb-4">
                   {pilier.title}
                 </h3>
-                <p className="text-foreground/70 mb-6">{pilier.desc}</p>
+                <p className="text-section-light-muted mb-6">{pilier.desc}</p>
                 <ul className="space-y-2">
                   {pilier.courses.map((course) => (
-                    <li key={course} className="flex items-start gap-2 text-foreground/60 text-sm">
+                    <li key={course} className="flex items-start gap-2 text-section-light-muted text-sm">
                       <CheckCircle className="w-4 h-4 text-primary flex-shrink-0 mt-0.5" />
                       {course}
                     </li>
@@ -505,7 +505,7 @@ const SchoolTalents = () => {
             className="text-center mb-16"
           >
             <span className="text-primary text-sm font-semibold tracking-wider uppercase">Ils témoignent</span>
-            <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-4">
+            <h2 className="text-3xl md:text-4xl font-serif font-bold text-section-light-fg mt-4">
               Nos <span className="text-primary">étudiants</span>
             </h2>
           </motion.div>
@@ -518,7 +518,7 @@ const SchoolTalents = () => {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: index * 0.15 }}
-                className="glass-card rounded-3xl p-8"
+                className="bg-white rounded-3xl p-8 border border-gray-200"
               >
                 <div className="flex items-center gap-4 mb-6">
                   <img 
@@ -527,12 +527,12 @@ const SchoolTalents = () => {
                     className="w-16 h-16 rounded-full object-cover"
                   />
                   <div>
-                    <p className="font-semibold text-foreground">{t.author}</p>
+                    <p className="font-semibold text-section-light-fg">{t.author}</p>
                     <p className="text-primary text-sm">{t.role}</p>
-                    <p className="text-foreground/50 text-xs">{t.year}</p>
+                    <p className="text-section-light-muted text-xs">{t.year}</p>
                   </div>
                 </div>
-                <p className="text-foreground/70 italic">"{t.quote}"</p>
+                <p className="text-section-light-muted italic">"{t.quote}"</p>
               </motion.div>
             ))}
           </div>
@@ -616,7 +616,7 @@ const SchoolTalents = () => {
             className="text-center mb-16"
           >
             <span className="text-primary text-sm font-semibold tracking-wider uppercase">F.A.Q.</span>
-            <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-4">
+            <h2 className="text-3xl md:text-4xl font-serif font-bold text-section-light-fg mt-4">
               Foire aux <span className="text-primary">questions</span>
             </h2>
           </motion.div>
@@ -629,18 +629,18 @@ const SchoolTalents = () => {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: index * 0.1 }}
-                className="glass-card rounded-2xl overflow-hidden"
+                className="bg-white rounded-2xl overflow-hidden border border-gray-200"
               >
                 <button
                   onClick={() => setOpenFaq(openFaq === index ? null : index)}
                   className="w-full p-6 flex items-center justify-between text-left"
                 >
-                  <span className="font-semibold text-foreground pr-4">{faq.question}</span>
+                  <span className="font-semibold text-section-light-fg pr-4">{faq.question}</span>
                   <ChevronDown className={`w-5 h-5 text-primary flex-shrink-0 transition-transform ${openFaq === index ? 'rotate-180' : ''}`} />
                 </button>
                 {openFaq === index && (
                   <div className="px-6 pb-6">
-                    <p className="text-foreground/70">{faq.answer}</p>
+                    <p className="text-section-light-muted">{faq.answer}</p>
                   </div>
                 )}
               </motion.div>
@@ -731,8 +731,8 @@ const SchoolTalents = () => {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
           >
-            <p className="text-lg font-serif text-foreground mb-2">Campus WeiD</p>
-            <p className="text-foreground/60 flex items-center justify-center gap-2">
+            <p className="text-lg font-serif text-section-light-fg mb-2">Campus WeiD</p>
+            <p className="text-section-light-muted flex items-center justify-center gap-2">
               <MapPin className="w-4 h-4" />
               67 Avenue Raymond Poincaré - 75016 Paris
             </p>
