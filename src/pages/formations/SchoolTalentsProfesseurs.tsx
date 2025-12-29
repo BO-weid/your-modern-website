@@ -22,7 +22,7 @@ const team = [
     image: davidCollePhoto,
   },
   {
-    name: "François",
+    name: "François Libert",
     title: "Directeur des Talents Sportifs",
     bio: "Expert du sport de haut niveau, il accompagne les athlètes dans leur double projet sport-études.",
     image: francoisLibertPhoto,
