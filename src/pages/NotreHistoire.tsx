@@ -6,32 +6,44 @@ import campusWorking1 from "@/assets/campus-working-1.jpg";
 import campusWorking2 from "@/assets/campus-working-2.jpg";
 import campusStudents1 from "@/assets/campus-students-1.jpg";
 
+// Import testimonial photos
+import christopheSimondPhoto from "@/assets/testimonial-christophe-simond.png";
+import benjaminMephonPhoto from "@/assets/testimonial-benjamin-mephon.png";
+import adrienHajeriPhoto from "@/assets/testimonial-adrien-hajeri.png";
+import jeanneFévrierPhoto from "@/assets/testimonial-jeanne-fevrier.png";
+import sophieAurantPhoto from "@/assets/testimonial-sophie-aurant.png";
+
 const NotreHistoire = () => {
   const testimonials = [
     {
       quote: "J'avoue avoir été sceptique lorsque ma fille Romane m'a annoncé vouloir « cuber » dans cette toute nouvelle institution. Sortant de deux années dans un établissement de bon niveau prônant également l'excellence, elle souhaitait faire une 3ème année pour décrocher une « Parisienne ». La différence ici ? Une bienveillance des professeurs, avec des encouragements, des conseils, évitant le rabaissement systématique souvent pratiqué dans d'autres établissements. WeiD démontre que pousser à l'excellence et au dépassement de soi tout en étant humain et bienveillant est possible.",
       author: "Christophe Simond",
-      role: "Père de Romane (ESSEC 2024)"
+      role: "Père de Romane (ESSEC 2024)",
+      photo: christopheSimondPhoto
     },
     {
       quote: "WeiD c'est : un super enseignement grâce à d'excellents professeurs, un effectif réduit qui permet aux élèves de mieux apprendre et comprendre. C'est une super prépa et je suis content d'avoir été élève à WeiD. Les petits effectifs, les locaux ouverts 24/24h et l'engagement des professeurs envers leurs élèves ont été les éléments les plus marquants de ma scolarité là-bas.",
       author: "Benjamin Mephon",
-      role: "ESSEC 2024 en classe de cube"
+      role: "ESSEC 2024 en classe de cube",
+      photo: benjaminMephonPhoto
     },
     {
       quote: "Je retiens de mon passage à WeiD l'excellente ambiance au sein des classes ainsi que l'attention particulière que l'équipe éducative porte envers les étudiants. J'ai apprécié le soutien permanent de cette équipe et le fait que ses membres soient toujours à l'écoute des élèves. Le cadre de travail est optimal pour des préparationnaires (bureaux ouverts 7J/7, 24h/24).",
       author: "Adrien Hajeri",
-      role: "HEC 2024 - Maths Appro / ESH"
+      role: "HEC 2024 - Maths Appro / ESH",
+      photo: adrienHajeriPhoto
     },
     {
       quote: "Aucun regret, j'étais ravie d'être là cette année et si c'était à refaire je recommencerais. WeiD m'a permis d'intégrer l'ESSEC. J'ai beaucoup apprécié les effectifs réduits dans les classes, l'ambiance de très saine compétition et tournée vers l'entraide ainsi que le dévouement des professeurs.",
       author: "Jeanne Février",
-      role: "ESSEC 2024 en classe de cube"
+      role: "ESSEC 2024 en classe de cube",
+      photo: jeanneFévrierPhoto
     },
     {
       quote: "WeiD offre une approche pédagogique qui allie enseignement d'excellence et suivi personnalisé. Des conférences, des sorties culturelles, des Master Class thématiques permettent de cultiver la curiosité et d'appréhender différents environnements. L'équipe WeiD fait un travail remarquable tant par son engagement que par sa disponibilité.",
       author: "Sophie Aurant",
-      role: "Mère de Alexandre (ESCP 2024)"
+      role: "Mère de Alexandre (ESCP 2024)",
+      photo: sophieAurantPhoto
     }
   ];
 
@@ -375,9 +387,16 @@ const NotreHistoire = () => {
                 <p className="text-section-light-muted text-sm leading-relaxed mb-6 line-clamp-6">
                   {testimonial.quote}
                 </p>
-                <div className="border-t border-gray-200 pt-4">
-                  <p className="font-semibold text-section-light-fg">{testimonial.author}</p>
-                  <p className="text-sm text-primary">{testimonial.role}</p>
+                <div className="border-t border-gray-200 pt-4 flex items-center gap-4">
+                  <img 
+                    src={testimonial.photo} 
+                    alt={testimonial.author}
+                    className="w-16 h-16 rounded-full object-cover border-2 border-primary/20"
+                  />
+                  <div>
+                    <p className="font-semibold text-section-light-fg">{testimonial.author}</p>
+                    <p className="text-sm text-primary">{testimonial.role}</p>
+                  </div>
                 </div>
               </motion.div>
             ))}
