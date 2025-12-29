@@ -10,6 +10,12 @@ import logoZeneduc from "@/assets/partners/logo-zeneduc.png";
 import logoPuf from "@/assets/partners/logo-puf.webp";
 import logoYoufirst from "@/assets/partners/logo-youfirst.jpg";
 import logoArticle1 from "@/assets/partners/logo-article1.png";
+import logoAvekapeti from "@/assets/partners/logo-avekapeti.png";
+import logoPourleco from "@/assets/partners/logo-pourleco.png";
+import logoForbes from "@/assets/partners/logo-forbes.png";
+import logoTonavenir from "@/assets/partners/logo-tonavenir.png";
+import logoFigaroEtudiant from "@/assets/partners/logo-figaro-etudiant.png";
+import logoAzimut from "@/assets/partners/logo-azimut.png";
 
 interface Partner {
   name: string;
@@ -46,31 +52,37 @@ const partners: Partner[] = [
   {
     name: "Avekapeti",
     description: "Des repas équilibrés faits maison pour une nourriture saine et variée pour nos étudiants.",
+    logo: logoAvekapeti,
     website: "https://www.avekapeti.com/"
   },
   {
     name: "Pour l'Eco",
     description: "Pour L'Eco est un magazine économique qui décrypte l'actualité du monde économique. Nos étudiants participent à la rédaction de certains articles depuis 2022.",
+    logo: logoPourleco,
     website: "https://www.pourleco.com/"
   },
   {
     name: "Forbes",
     description: "Forbes est un magazine économique américain fondé en 1917 par Bertie Charles Forbes.",
+    logo: logoForbes,
     website: "https://www.forbes.com/"
   },
   {
     name: "Tonavenir",
     description: "Tonavenir est un réseau de Conseillers d'orientation fondé en 2009. Partenaire de STUDYRAMA, il accompagne les jeunes de 14 à 25 ans.",
+    logo: logoTonavenir,
     website: "https://www.tonavenir.net/"
   },
   {
     name: "Le Figaro Étudiant",
     description: "Le Figaro Étudiant est un média du groupe Figaro qui a pour objectif d'informer les parents et d'aider les collégiens, lycéens et étudiants à prendre des décisions éclairées concernant leur parcours scolaire.",
+    logo: logoFigaroEtudiant,
     website: "https://etudiant.lefigaro.fr/"
   },
   {
     name: "AZIMUT",
     description: "AZIMUT informe et conseille les parents qui souhaitent accompagner leurs enfants dans leurs projets d'orientation.",
+    logo: logoAzimut,
     website: "https://azimut-orientation.com/"
   }
 ];
