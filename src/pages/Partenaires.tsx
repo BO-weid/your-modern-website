@@ -136,7 +136,7 @@ const Partenaires = () => {
                 className="group bg-card rounded-2xl p-6 border border-border/50 hover:border-primary/30 hover:shadow-lg transition-all duration-300"
               >
                 {/* Logo */}
-                <div className="h-24 flex items-center justify-center mb-6 bg-white rounded-xl p-4">
+                <div className="h-24 flex items-center justify-center mb-6 rounded-xl p-4">
                   {partner.logo ? (
                     <img 
                       src={partner.logo} 
