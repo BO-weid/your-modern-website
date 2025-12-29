@@ -5,13 +5,14 @@ import { GraduationCap, Briefcase, BookOpen, Users, Palette } from "lucide-react
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import davidCollePhoto from "@/assets/david-colle-new.png";
+import simonChaussendePhoto from "@/assets/simon-chaussende.png";
 
 const team = [
   {
     name: "Simon Chaussende",
     title: "Co-fondateur & Directeur",
     bio: "Diplômé HEC-X, ancien président du BDE d'HEC. Il apporte sa vision stratégique et son réseau exceptionnel au service des étudiants.",
-    image: null,
+    image: simonChaussendePhoto,
   },
   {
     name: "David Colle",
