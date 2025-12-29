@@ -13,7 +13,7 @@ const formations = [
     subItems: [
       { label: 'Présentation', href: '/formations/prepa-ecg' },
       { label: 'Nos résultats', href: '/formations/prepa-ecg/resultats', highlight: true },
-      { label: 'Corps professoral', href: '/formations/prepa-ecg/professeurs' },
+      { label: 'Équipe pédagogique', href: '/formations/prepa-ecg/professeurs' },
     ],
     hasStages: true
   },
