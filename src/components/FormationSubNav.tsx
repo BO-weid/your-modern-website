@@ -41,7 +41,7 @@ export const FormationSubNav = ({ title, backLink, items }: FormationSubNavProps
       initial={{ y: -10, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
       transition={{ duration: 0.3, ease: "easeOut" }}
-      className={`backdrop-blur-xl border-b border-border sticky top-[72px] z-30 transition-all duration-300 ${
+      className={`backdrop-blur-xl border-b border-border sticky top-[calc(var(--jpo-banner-offset,0px)+var(--navbar-height,72px))] z-30 transition-all duration-300 ${
         isScrolled ? 'bg-background/98 shadow-md' : 'bg-background/95'
       }`}
     >

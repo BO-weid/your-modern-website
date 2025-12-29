@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Menu, X, ChevronDown, Trophy } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -53,10 +53,27 @@ const navItems = [
 ];
 
 export const Navbar = () => {
+  const headerRef = useRef<HTMLElement | null>(null);
+
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
   const [mobileExpandedFormation, setMobileExpandedFormation] = useState<string | null>(null);
+
+  useLayoutEffect(() => {
+    const setOffset = () => {
+      const height = headerRef.current?.offsetHeight ?? 72;
+      document.documentElement.style.setProperty('--navbar-height', `${height}px`);
+    };
+
+    setOffset();
+    window.addEventListener('resize', setOffset);
+
+    return () => {
+      window.removeEventListener('resize', setOffset);
+      document.documentElement.style.removeProperty('--navbar-height');
+    };
+  }, []);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -68,6 +85,7 @@ export const Navbar = () => {
 
   return (
     <motion.header
+      ref={headerRef}
       initial={{ y: -100 }}
       animate={{ y: 0 }}
       transition={{ duration: 0.6, ease: 'easeOut' }}
