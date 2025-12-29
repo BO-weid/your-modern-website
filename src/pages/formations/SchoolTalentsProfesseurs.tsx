@@ -195,8 +195,8 @@ const SchoolTalentsProfesseurs = () => {
                   </div>
                   <div className="p-6">
                     <h3 className="text-lg font-semibold text-foreground mb-1">{professor.name}</h3>
-                    <p className="text-sm text-primary font-medium mb-2">{professor.subject}</p>
-                    <p className="text-xs text-muted-foreground line-clamp-3">{professor.title}</p>
+                    <p className="text-sm text-primary font-medium mb-3">{professor.subject}</p>
+                    <p className="text-sm text-muted-foreground leading-relaxed">{professor.bio}</p>
                   </div>
                 </motion.div>
               ))}
