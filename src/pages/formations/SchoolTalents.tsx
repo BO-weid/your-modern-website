@@ -79,14 +79,14 @@ const testimonials = [
     author: 'Margaux', 
     role: 'Cavalière de niveau international',
     year: 'Étudiante en 1ère année',
-    image: talentsStudent2
+    image: talentsStudent3
   },
   { 
     quote: "Ce que WeiD m'apporte dépasse mes attentes. Moi qui cherchais avant tout à poursuivre de bonnes études, j'ai trouvé bien plus qu'une simple école.", 
     author: 'Melvin', 
     role: 'Volleyeur professionnel',
     year: 'Étudiant en 2ème année',
-    image: talentsStudent3
+    image: talentsStudent2
   },
   { 
     quote: "WeiD School Talents me permet d'aborder avec sérénité mon double projet sportif et académique !", 
