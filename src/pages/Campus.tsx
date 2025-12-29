@@ -108,7 +108,7 @@ const Campus = () => {
             </div>
           ))}
         </div>
-        <div className="absolute inset-0 bg-gradient-to-b from-background/70 via-background/50 to-background" />
+        <div className="absolute inset-0 bg-gradient-to-b from-background/50 via-background/30 to-background" />
         
         {/* Navigation Arrows */}
         <button

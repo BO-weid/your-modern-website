@@ -82,7 +82,10 @@ const Temoignages = () => {
       
       {/* Hero Section - Navy Blue */}
       <section className="relative pt-32 pb-20 overflow-hidden bg-background">
-        <div className="absolute inset-0 bg-gradient-to-b from-primary/5 to-transparent" />
+        <div className="absolute inset-0">
+          <img src={campusWorking1} alt="" className="w-full h-full object-cover" />
+          <div className="absolute inset-0 bg-gradient-to-b from-background/50 via-background/40 to-background" />
+        </div>
         <div className="container mx-auto px-4 relative z-10">
           <motion.div
             initial={{ opacity: 0, y: 30 }}

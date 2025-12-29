@@ -49,7 +49,10 @@ const Blog = () => {
       
       {/* Hero Section - Navy Blue */}
       <section className="pt-32 pb-16 bg-background relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-b from-primary/5 to-transparent" />
+        <div className="absolute inset-0">
+          <img src={campusWorking1} alt="" className="w-full h-full object-cover" />
+          <div className="absolute inset-0 bg-gradient-to-b from-background/50 via-background/40 to-background" />
+        </div>
         <div className="container mx-auto px-6 relative z-10">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
