@@ -17,6 +17,7 @@ import talentsStudent1 from '@/assets/talents-student-1.jpg';
 import talentsStudent2 from '@/assets/talents-student-2.jpg';
 import talentsStudent3 from '@/assets/talents-student-3.jpg';
 import davidColle from '@/assets/david-colle.png';
+import martinCornu from '@/assets/martin-cornu.png';
 
 const stats = [
   { value: 'RNCP 6', label: 'Formation reconnue par l\'État', icon: Award },
@@ -93,7 +94,7 @@ const testimonials = [
     author: 'Martin', 
     role: "Athlète de l'équipe de France de canoë-kayak",
     year: 'Étudiant en 1ère année',
-    image: talentsStudent1
+    image: martinCornu
   },
 ];
 
