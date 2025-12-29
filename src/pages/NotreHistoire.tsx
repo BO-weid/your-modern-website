@@ -2,6 +2,9 @@ import { motion } from "framer-motion";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { Quote, Users, BookOpen, Target, Heart, Sparkles } from "lucide-react";
+import campusWorking1 from "@/assets/campus-working-1.jpg";
+import campusWorking2 from "@/assets/campus-working-2.jpg";
+import campusStudents1 from "@/assets/campus-students-1.jpg";
 
 const NotreHistoire = () => {
   const testimonials = [
@@ -36,9 +39,11 @@ const NotreHistoire = () => {
     <div className="min-h-screen bg-background">
       <Navbar />
       
-      {/* Hero Section */}
-      <section className="relative min-h-[60vh] flex items-center justify-center bg-gradient-to-br from-primary/10 via-background to-accent/10">
-        <div className="absolute inset-0 bg-[url('/grid.svg')] opacity-5" />
+      {/* Hero Section - Bleu marine */}
+      <section className="relative min-h-[60vh] flex items-center justify-center bg-background overflow-hidden">
+        <div className="absolute inset-0">
+          <img src={campusStudents1} alt="" className="w-full h-full object-cover opacity-10" />
+        </div>
         <div className="container mx-auto px-4 py-32 text-center relative z-10">
           <motion.span
             initial={{ opacity: 0, y: 20 }}
@@ -66,9 +71,12 @@ const NotreHistoire = () => {
         </div>
       </section>
 
-      {/* La Rencontre */}
-      <section className="py-24 bg-card/50">
-        <div className="container mx-auto px-4">
+      {/* La Rencontre - Beige avec photo en fond */}
+      <section className="py-24 bg-section-light-bg relative overflow-hidden">
+        <div className="absolute inset-0">
+          <img src={campusWorking1} alt="" className="w-full h-full object-cover opacity-5" />
+        </div>
+        <div className="container mx-auto px-4 relative z-10">
           <div className="max-w-4xl mx-auto">
             <motion.div
               initial={{ opacity: 0, y: 30 }}
@@ -80,15 +88,15 @@ const NotreHistoire = () => {
                 <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center">
                   <Users className="w-6 h-6 text-primary" />
                 </div>
-                <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground">La rencontre</h2>
+                <h2 className="text-3xl md:text-4xl font-serif font-bold text-section-light-fg">La rencontre</h2>
               </div>
               
-              <div className="prose prose-lg max-w-none text-muted-foreground space-y-6">
+              <div className="prose prose-lg max-w-none text-section-light-muted space-y-6">
                 <p>
-                  C'est la rencontre de deux montagnards en novembre 2022. <strong className="text-foreground">David Colle</strong> et <strong className="text-foreground">Pierre-Henri Chappaz</strong> (Associé-gérant de Rothschild & Co, ESSEC) dînent ensemble pendant plus de trois heures et découvrent que leurs vues convergent sur l'éducation, le travail, et la culture.
+                  C'est la rencontre de deux montagnards en novembre 2022. <strong className="text-section-light-fg">David Colle</strong> et <strong className="text-section-light-fg">Pierre-Henri Chappaz</strong> (Associé-gérant de Rothschild & Co, ESSEC) dînent ensemble pendant plus de trois heures et découvrent que leurs vues convergent sur l'éducation, le travail, et la culture.
                 </p>
                 
-                <div className="bg-background rounded-2xl p-8 space-y-6 border border-border/50">
+                <div className="bg-white rounded-2xl p-8 space-y-6 border border-gray-200 shadow-sm">
                   <div className="flex gap-4">
                     <span className="text-primary font-bold text-lg">1.</span>
                     <p className="m-0">Un grand nombre d'entreprises et d'institutions peinent à recruter de « très bons profils », disposant à la fois de compétences, de goût de l'effort, d'esprit critique et de hauteur de vue attendus.</p>
@@ -107,7 +115,7 @@ const NotreHistoire = () => {
                   </div>
                 </div>
                 
-                <p className="italic text-foreground/80">
+                <p className="italic text-section-light-fg/80">
                   Rendez-vous est pris pour un pitch deck du projet un mois plus tard.
                 </p>
               </div>
@@ -116,9 +124,12 @@ const NotreHistoire = () => {
         </div>
       </section>
 
-      {/* Une Philosophie */}
-      <section className="py-24 bg-background">
-        <div className="container mx-auto px-4">
+      {/* Une Philosophie - Bleu marine */}
+      <section className="py-24 bg-background relative overflow-hidden">
+        <div className="absolute inset-0">
+          <img src={campusWorking2} alt="" className="w-full h-full object-cover opacity-5" />
+        </div>
+        <div className="container mx-auto px-4 relative z-10">
           <div className="max-w-4xl mx-auto">
             <motion.div
               initial={{ opacity: 0, y: 30 }}
@@ -156,9 +167,12 @@ const NotreHistoire = () => {
         </div>
       </section>
 
-      {/* L'attelage */}
-      <section className="py-24 bg-card/50">
-        <div className="container mx-auto px-4">
+      {/* L'attelage - Beige avec photo en fond */}
+      <section className="py-24 bg-section-light-bg relative overflow-hidden">
+        <div className="absolute inset-0">
+          <img src={campusStudents1} alt="" className="w-full h-full object-cover opacity-5" />
+        </div>
+        <div className="container mx-auto px-4 relative z-10">
           <div className="max-w-4xl mx-auto">
             <motion.div
               initial={{ opacity: 0, y: 30 }}
@@ -169,15 +183,15 @@ const NotreHistoire = () => {
                 <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center">
                   <Target className="w-6 h-6 text-primary" />
                 </div>
-                <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground">L'attelage</h2>
+                <h2 className="text-3xl md:text-4xl font-serif font-bold text-section-light-fg">L'attelage</h2>
               </div>
               
-              <div className="prose prose-lg max-w-none text-muted-foreground space-y-6">
+              <div className="prose prose-lg max-w-none text-section-light-muted space-y-6">
                 <p>
-                  <strong className="text-foreground">Simon Chaussende</strong> a été un de mes plus brillants étudiants en classe préparatoire HEC. Nous avions au moment de son intégration partagé nos sentiments sur l'éducation, la classe préparatoire et les Grandes Écoles. Son sérieux ne l'avait pas empêché d'être élu président du Bureau des élèves d'HEC, ce qui demande quelques qualités charismatiques et politiques pour bien dialoguer avec l'administration, à la suite de quoi il a pu obtenir un double diplôme HEC-X.
+                  <strong className="text-section-light-fg">Simon Chaussende</strong> a été un de mes plus brillants étudiants en classe préparatoire HEC. Nous avions au moment de son intégration partagé nos sentiments sur l'éducation, la classe préparatoire et les Grandes Écoles. Son sérieux ne l'avait pas empêché d'être élu président du Bureau des élèves d'HEC, ce qui demande quelques qualités charismatiques et politiques pour bien dialoguer avec l'administration, à la suite de quoi il a pu obtenir un double diplôme HEC-X.
                 </p>
                 
-                <blockquote className="border-l-4 border-primary pl-6 py-4 bg-primary/5 rounded-r-xl italic">
+                <blockquote className="border-l-4 border-primary pl-6 py-4 bg-white rounded-r-xl italic shadow-sm">
                   Notre <strong>credo</strong> au lancement tenait en quelques mots : si nous pouvons faire mieux, nous devons faire mieux.
                 </blockquote>
                 
@@ -194,9 +208,9 @@ const NotreHistoire = () => {
         </div>
       </section>
 
-      {/* Donner Envie */}
-      <section className="py-24 bg-background">
-        <div className="container mx-auto px-4">
+      {/* Donner Envie - Bleu marine */}
+      <section className="py-24 bg-background relative overflow-hidden">
+        <div className="container mx-auto px-4 relative z-10">
           <div className="max-w-4xl mx-auto">
             <motion.div
               initial={{ opacity: 0, y: 30 }}
@@ -246,9 +260,9 @@ const NotreHistoire = () => {
         </div>
       </section>
 
-      {/* Affinités électives */}
-      <section className="py-24 bg-card/50">
-        <div className="container mx-auto px-4">
+      {/* Affinités électives - Beige */}
+      <section className="py-24 bg-section-light-bg relative overflow-hidden">
+        <div className="container mx-auto px-4 relative z-10">
           <div className="max-w-4xl mx-auto">
             <motion.div
               initial={{ opacity: 0, y: 30 }}
@@ -259,16 +273,16 @@ const NotreHistoire = () => {
                 <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center">
                   <Sparkles className="w-6 h-6 text-primary" />
                 </div>
-                <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground">Affinités électives</h2>
+                <h2 className="text-3xl md:text-4xl font-serif font-bold text-section-light-fg">Affinités électives</h2>
               </div>
               
-              <div className="prose prose-lg max-w-none text-muted-foreground space-y-6">
+              <div className="prose prose-lg max-w-none text-section-light-muted space-y-6">
                 <p>
                   Certains professeurs ronronnent, d'autres détonnent. Nul besoin de préciser ceux qu'on aime… Une des raisons d'être de WeiD est de défendre, promouvoir, valoriser uniquement ceux qui marquent les esprits et passionnent, ceux qui transmettent mais aussi inspirent.
                 </p>
                 
                 <p>
-                  J'ai immédiatement pu compter sur le soutien de professeurs « légendaires » dans leur discipline : <strong className="text-foreground">Daniel Saadoun</strong> et <strong className="text-foreground">Jacques Malet</strong>, professeurs de philosophie et de mathématiques, anciens concepteurs de sujets de l'ENA ou d'HEC, <strong className="text-foreground">Charlotte Audiard</strong> et <strong className="text-foreground">Axel Delmotte</strong> pour la langue de Shakespeare, ou encore sur certains aux côtés desquels j'avais pu envoyer des cohortes d'étudiants sur les campus d'HEC, de l'ESSEC, l'ESCP...
+                  J'ai immédiatement pu compter sur le soutien de professeurs « légendaires » dans leur discipline : <strong className="text-section-light-fg">Daniel Saadoun</strong> et <strong className="text-section-light-fg">Jacques Malet</strong>, professeurs de philosophie et de mathématiques, anciens concepteurs de sujets de l'ENA ou d'HEC, <strong className="text-section-light-fg">Charlotte Audiard</strong> et <strong className="text-section-light-fg">Axel Delmotte</strong> pour la langue de Shakespeare, ou encore sur certains aux côtés desquels j'avais pu envoyer des cohortes d'étudiants sur les campus d'HEC, de l'ESSEC, l'ESCP...
                 </p>
                 
                 <p>
@@ -284,9 +298,9 @@ const NotreHistoire = () => {
         </div>
       </section>
 
-      {/* Le Nom */}
-      <section className="py-24 bg-gradient-to-br from-primary/10 via-background to-accent/10">
-        <div className="container mx-auto px-4">
+      {/* Le Nom - Bleu marine */}
+      <section className="py-24 bg-background relative overflow-hidden">
+        <div className="container mx-auto px-4 relative z-10">
           <div className="max-w-4xl mx-auto">
             <motion.div
               initial={{ opacity: 0, y: 30 }}
@@ -317,7 +331,7 @@ const NotreHistoire = () => {
                   <p className="text-2xl font-serif text-foreground mb-4">
                     WeiD : deux solides consonnes protégeant deux fragiles voyelles.
                   </p>
-                  <div className="flex justify-center gap-4 text-lg">
+                  <div className="flex justify-center gap-4 text-lg flex-wrap">
                     <span className="px-4 py-2 bg-primary/10 rounded-lg"><strong className="text-primary">W</strong>isdom</span>
                     <span className="px-4 py-2 bg-primary/10 rounded-lg"><strong className="text-primary">E</strong>ducation</span>
                     <span className="px-4 py-2 bg-primary/10 rounded-lg"><strong className="text-primary">I</strong>ntegrity</span>
@@ -334,17 +348,17 @@ const NotreHistoire = () => {
         </div>
       </section>
 
-      {/* Témoignages */}
-      <section className="py-24 bg-card/50">
-        <div className="container mx-auto px-4">
+      {/* Témoignages - Beige */}
+      <section className="py-24 bg-section-light-bg relative overflow-hidden">
+        <div className="container mx-auto px-4 relative z-10">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             className="text-center mb-16"
           >
-            <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mb-4">Témoignages</h2>
-            <p className="text-muted-foreground text-lg">Parents et élèves parlent de WeiD</p>
+            <h2 className="text-3xl md:text-4xl font-serif font-bold text-section-light-fg mb-4">Témoignages</h2>
+            <p className="text-section-light-muted text-lg">Parents et élèves parlent de WeiD</p>
           </motion.div>
           
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-7xl mx-auto">
@@ -355,14 +369,14 @@ const NotreHistoire = () => {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: index * 0.1 }}
-                className="bg-background rounded-2xl p-8 border border-border/50 hover:border-primary/30 transition-all duration-300 hover:shadow-lg"
+                className="bg-white rounded-2xl p-8 border border-gray-200 shadow-sm hover:border-primary/30 transition-all duration-300 hover:shadow-lg"
               >
                 <Quote className="w-8 h-8 text-primary/30 mb-4" />
-                <p className="text-muted-foreground text-sm leading-relaxed mb-6 line-clamp-6">
+                <p className="text-section-light-muted text-sm leading-relaxed mb-6 line-clamp-6">
                   {testimonial.quote}
                 </p>
-                <div className="border-t border-border/50 pt-4">
-                  <p className="font-semibold text-foreground">{testimonial.author}</p>
+                <div className="border-t border-gray-200 pt-4">
+                  <p className="font-semibold text-section-light-fg">{testimonial.author}</p>
                   <p className="text-sm text-primary">{testimonial.role}</p>
                 </div>
               </motion.div>
