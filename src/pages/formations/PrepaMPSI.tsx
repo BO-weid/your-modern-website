@@ -13,7 +13,6 @@ import weidStudentsGroup from '@/assets/weid-students-group.jpg';
 
 const stats = [
   { value: '50%', label: "d'étudiants par classe en moins", icon: Users },
-  { value: '100%', label: 'de préparation aux oraux en plus', icon: Target },
   { value: '100%', label: 'transparents sur nos résultats', icon: Shield },
   { value: '24', label: 'étudiants maximum', icon: Calendar },
 ];
