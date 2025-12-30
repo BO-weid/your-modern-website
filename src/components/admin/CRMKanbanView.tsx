@@ -27,7 +27,7 @@ interface ContactWithDetails {
 interface CRMKanbanViewProps {
   contacts: ContactWithDetails[];
   onContactClick: (contact: ContactWithDetails) => void;
-  onStatusChange: (contactId: string, newStatus: ContactStatus) => void;
+  onStatusChange: (contactId: string, newStatus: ContactStatus, oldStatus?: string) => void;
 }
 
 const InterestIcon = ({ level }: { level: string }) => {
@@ -155,6 +155,7 @@ const CRMKanbanView = ({ contacts, onContactClick, onStatusChange }: CRMKanbanVi
 
     // Get the new status from the destination column
     const newStatus = destination.droppableId;
+    const oldStatus = source.droppableId;
 
     // Validate before calling (should always be valid since columns come from STATUS_CONFIG)
     if (!isValidStatus(newStatus)) {
@@ -162,8 +163,8 @@ const CRMKanbanView = ({ contacts, onContactClick, onStatusChange }: CRMKanbanVi
       return;
     }
 
-    // Call the status change handler
-    onStatusChange(draggableId, newStatus);
+    // Call the status change handler with old status for activity logging
+    onStatusChange(draggableId, newStatus, oldStatus);
   };
 
   return (
