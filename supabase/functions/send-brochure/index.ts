@@ -246,7 +246,8 @@ const handler = async (req: Request): Promise<Response> => {
             <p><strong>L'équipe WeiD</strong></p>
             <div class="footer">
               <p>WeiD - L'excellence par l'accompagnement</p>
-              <p>Château de Vaugrigneuse, 91640 Vaugrigneuse</p>
+              <p>67 avenue Raymond Poincaré, 75017 Paris</p>
+              <p><a href="mailto:contact@weid.one" style="color: #c9a227;">contact@weid.one</a></p>
             </div>
           </div>
         </body>
