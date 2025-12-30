@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import AdminLayout from '@/components/admin/AdminLayout';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -10,9 +10,10 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
+import { Checkbox } from '@/components/ui/checkbox';
 import { 
   Plus, Edit, Trash2, User, Quote, GraduationCap, 
-  MessageSquare, Eye, EyeOff, ChevronDown 
+  MessageSquare, Eye, EyeOff, ChevronDown, Search, Filter, Users
 } from 'lucide-react';
 import { toast } from 'sonner';
 import {
@@ -34,9 +35,9 @@ import {
 } from '@/components/ui/collapsible';
 
 const PROGRAMS = [
-  { value: 'prepa-ecg', label: 'Prépa ECG' },
-  { value: 'prepa-mpsi', label: 'Prépa MPSI' },
-  { value: 'school-talents', label: 'School of Talents' },
+  { value: 'prepa-ecg', label: 'Prépa ECG', color: 'bg-blue-500' },
+  { value: 'prepa-mpsi', label: 'Prépa MPSI', color: 'bg-purple-500' },
+  { value: 'school-talents', label: 'School of Talents', color: 'bg-amber-500' },
 ];
 
 const ProfessorForm = ({ 
@@ -56,6 +57,7 @@ const ProfessorForm = ({
     title: professor?.title || '',
     subject: professor?.subject || '',
     program: professor?.program || '',
+    programs: professor?.programs || [],
     bio: professor?.bio || '',
     qualifications: professor?.qualifications || '',
     photo_url: professor?.photo_url || '',
@@ -78,6 +80,22 @@ const ProfessorForm = ({
       name,
       slug: prev.slug || generateSlug(name),
     }));
+  };
+
+  const toggleProgram = (programValue: string) => {
+    setFormData(prev => {
+      const currentPrograms = prev.programs || [];
+      const newPrograms = currentPrograms.includes(programValue)
+        ? currentPrograms.filter(p => p !== programValue)
+        : [...currentPrograms, programValue];
+      
+      // Keep program field in sync (first program in array)
+      return {
+        ...prev,
+        programs: newPrograms,
+        program: newPrograms[0] || '',
+      };
+    });
   };
 
   return (
@@ -124,23 +142,25 @@ const ProfessorForm = ({
         </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-4">
-        <div>
-          <Label htmlFor="program">Programme</Label>
-          <Select
-            value={formData.program}
-            onValueChange={(value) => setFormData(prev => ({ ...prev, program: value }))}
-          >
-            <SelectTrigger>
-              <SelectValue placeholder="Sélectionner un programme" />
-            </SelectTrigger>
-            <SelectContent>
-              {PROGRAMS.map(p => (
-                <SelectItem key={p.value} value={p.value}>{p.label}</SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+      <div>
+        <Label className="mb-3 block">Programmes</Label>
+        <div className="flex flex-wrap gap-3">
+          {PROGRAMS.map(p => (
+            <label 
+              key={p.value} 
+              className="flex items-center gap-2 cursor-pointer p-2 rounded-lg border hover:bg-muted/50 transition-colors"
+            >
+              <Checkbox
+                checked={formData.programs?.includes(p.value) || false}
+                onCheckedChange={() => toggleProgram(p.value)}
+              />
+              <span className="text-sm">{p.label}</span>
+            </label>
+          ))}
         </div>
+      </div>
+
+      <div className="grid grid-cols-2 gap-4">
         <div>
           <Label htmlFor="status">Statut</Label>
           <Select
@@ -155,6 +175,15 @@ const ProfessorForm = ({
               <SelectItem value="inactive">Inactif</SelectItem>
             </SelectContent>
           </Select>
+        </div>
+        <div>
+          <Label htmlFor="sort_order">Ordre d'affichage</Label>
+          <Input
+            id="sort_order"
+            type="number"
+            value={formData.sort_order}
+            onChange={(e) => setFormData(prev => ({ ...prev, sort_order: parseInt(e.target.value) || 0 }))}
+          />
         </div>
       </div>
 
@@ -175,7 +204,7 @@ const ProfessorForm = ({
           placeholder="Description du professeur..."
           value={formData.bio}
           onChange={(e) => setFormData(prev => ({ ...prev, bio: e.target.value }))}
-          rows={3}
+          rows={4}
         />
       </div>
 
@@ -187,16 +216,6 @@ const ProfessorForm = ({
           value={formData.qualifications}
           onChange={(e) => setFormData(prev => ({ ...prev, qualifications: e.target.value }))}
           rows={2}
-        />
-      </div>
-
-      <div>
-        <Label htmlFor="sort_order">Ordre d'affichage</Label>
-        <Input
-          id="sort_order"
-          type="number"
-          value={formData.sort_order}
-          onChange={(e) => setFormData(prev => ({ ...prev, sort_order: parseInt(e.target.value) || 0 }))}
         />
       </div>
 
@@ -383,6 +402,10 @@ const AdminProfessors = () => {
   const [isCreatingProfessor, setIsCreatingProfessor] = useState(false);
   const [isCreatingTestimonial, setIsCreatingTestimonial] = useState(false);
   const [expandedProfessors, setExpandedProfessors] = useState<Set<string>>(new Set());
+  
+  // Filters
+  const [searchQuery, setSearchQuery] = useState('');
+  const [programFilter, setProgramFilter] = useState<string>('all');
 
   const { data: professors = [], isLoading: loadingProfessors } = useProfessors();
   const { data: testimonials = [], isLoading: loadingTestimonials } = useProfessorTestimonials();
@@ -393,6 +416,34 @@ const AdminProfessors = () => {
   const createTestimonial = useCreateProfessorTestimonial();
   const updateTestimonial = useUpdateProfessorTestimonial();
   const deleteTestimonial = useDeleteProfessorTestimonial();
+
+  // Computed: filtered professors
+  const filteredProfessors = useMemo(() => {
+    return professors.filter(prof => {
+      // Search filter
+      const matchesSearch = searchQuery === '' || 
+        prof.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        prof.subject?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        prof.title?.toLowerCase().includes(searchQuery.toLowerCase());
+      
+      // Program filter
+      const matchesProgram = programFilter === 'all' || 
+        prof.programs?.includes(programFilter) ||
+        prof.program === programFilter;
+      
+      return matchesSearch && matchesProgram;
+    });
+  }, [professors, searchQuery, programFilter]);
+
+  // Stats by program
+  const programStats = useMemo(() => {
+    return PROGRAMS.map(p => ({
+      ...p,
+      count: professors.filter(prof => 
+        prof.programs?.includes(p.value) || prof.program === p.value
+      ).length
+    }));
+  }, [professors]);
 
   const handleCreateProfessor = (data: any) => {
     createProfessor.mutate(data, {
@@ -450,17 +501,61 @@ const AdminProfessors = () => {
     return testimonials.filter(t => t.professor_id === professorId);
   };
 
+  const getProgramBadges = (professor: Professor) => {
+    const programs = professor.programs || (professor.program ? [professor.program] : []);
+    return programs.map(p => {
+      const config = PROGRAMS.find(prog => prog.value === p);
+      return config ? { value: p, label: config.label, color: config.color } : null;
+    }).filter(Boolean);
+  };
+
   return (
     <AdminLayout
       title="Gestion des Professeurs"
       description="Gérez les profils des professeurs et les témoignages étudiants"
     >
+      {/* Stats Cards */}
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+        <Card className="cursor-pointer hover:border-primary/50 transition-colors" onClick={() => setProgramFilter('all')}>
+          <CardContent className="p-4">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
+                <Users className="w-5 h-5 text-primary" />
+              </div>
+              <div>
+                <p className="text-2xl font-bold">{professors.length}</p>
+                <p className="text-xs text-muted-foreground">Total</p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+        {programStats.map(stat => (
+          <Card 
+            key={stat.value} 
+            className={`cursor-pointer hover:border-primary/50 transition-colors ${programFilter === stat.value ? 'border-primary' : ''}`}
+            onClick={() => setProgramFilter(programFilter === stat.value ? 'all' : stat.value)}
+          >
+            <CardContent className="p-4">
+              <div className="flex items-center gap-3">
+                <div className={`w-10 h-10 rounded-lg ${stat.color} bg-opacity-20 flex items-center justify-center`}>
+                  <GraduationCap className="w-5 h-5 text-foreground" />
+                </div>
+                <div>
+                  <p className="text-2xl font-bold">{stat.count}</p>
+                  <p className="text-xs text-muted-foreground truncate">{stat.label}</p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+
       <Tabs value={activeTab} onValueChange={setActiveTab}>
-        <div className="flex justify-between items-center mb-6">
+        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
           <TabsList>
             <TabsTrigger value="professors" className="gap-2">
               <User className="w-4 h-4" />
-              Professeurs ({professors.length})
+              Professeurs ({filteredProfessors.length})
             </TabsTrigger>
             <TabsTrigger value="testimonials" className="gap-2">
               <Quote className="w-4 h-4" />
@@ -513,22 +608,60 @@ const AdminProfessors = () => {
         </div>
 
         <TabsContent value="professors" className="space-y-4">
+          {/* Search and Filter Bar */}
+          <div className="flex flex-col sm:flex-row gap-3">
+            <div className="relative flex-1">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+              <Input
+                placeholder="Rechercher par nom, matière..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="pl-9"
+              />
+            </div>
+            <Select value={programFilter} onValueChange={setProgramFilter}>
+              <SelectTrigger className="w-full sm:w-[200px]">
+                <Filter className="w-4 h-4 mr-2" />
+                <SelectValue placeholder="Filtrer par formation" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Toutes les formations</SelectItem>
+                {PROGRAMS.map(p => (
+                  <SelectItem key={p.value} value={p.value}>{p.label}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+
           {loadingProfessors ? (
             <div className="flex justify-center py-12">
               <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
             </div>
-          ) : professors.length === 0 ? (
+          ) : filteredProfessors.length === 0 ? (
             <Card>
               <CardContent className="py-12 text-center text-muted-foreground">
                 <User className="w-12 h-12 mx-auto mb-4 opacity-50" />
-                <p>Aucun professeur enregistré</p>
-                <p className="text-sm">Commencez par ajouter un professeur</p>
+                {professors.length === 0 ? (
+                  <>
+                    <p>Aucun professeur enregistré</p>
+                    <p className="text-sm">Commencez par ajouter un professeur</p>
+                  </>
+                ) : (
+                  <>
+                    <p>Aucun résultat trouvé</p>
+                    <p className="text-sm">Modifiez vos critères de recherche</p>
+                    <Button variant="outline" className="mt-4" onClick={() => { setSearchQuery(''); setProgramFilter('all'); }}>
+                      Réinitialiser les filtres
+                    </Button>
+                  </>
+                )}
               </CardContent>
             </Card>
           ) : (
-            professors.map((professor) => {
+            filteredProfessors.map((professor) => {
               const profTestimonials = getTestimonialsForProfessor(professor.id);
               const isExpanded = expandedProfessors.has(professor.id);
+              const programBadges = getProgramBadges(professor);
               
               return (
                 <Card key={professor.id}>
@@ -552,18 +685,18 @@ const AdminProfessors = () => {
                             {professor.title && (
                               <p className="text-sm text-primary">{professor.title}</p>
                             )}
-                            <div className="flex items-center gap-2 mt-1">
+                            <div className="flex flex-wrap items-center gap-2 mt-1">
                               {professor.subject && (
                                 <Badge variant="outline">{professor.subject}</Badge>
                               )}
-                              {professor.program && (
-                                <Badge variant="outline">
-                                  {PROGRAMS.find(p => p.value === professor.program)?.label || professor.program}
+                              {programBadges.map((badge: any) => (
+                                <Badge key={badge.value} className={`${badge.color} text-white text-xs`}>
+                                  {badge.label}
                                 </Badge>
-                              )}
+                              ))}
                               <Badge variant="secondary" className="gap-1">
                                 <MessageSquare className="w-3 h-3" />
-                                {profTestimonials.length} témoignage(s)
+                                {profTestimonials.length}
                               </Badge>
                             </div>
                           </div>
