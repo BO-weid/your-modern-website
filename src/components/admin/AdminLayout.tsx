@@ -19,7 +19,8 @@ import {
   UserCheck,
   User,
   Mail,
-  MessageSquareQuote
+  MessageSquareQuote,
+  Link2
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useState } from 'react';
@@ -46,6 +47,7 @@ const navigation = [
   { name: 'Blog', href: '/admin/blog', icon: FileText },
   { name: 'Formations', href: '/admin/formations', icon: GraduationCap },
   { name: 'Analytics', href: '/admin/analytics', icon: BarChart3 },
+  { name: 'Audit Liens', href: '/admin/audit-liens', icon: Link2 },
   { name: 'Paramètres', href: '/admin/settings', icon: Settings },
 ];
 
