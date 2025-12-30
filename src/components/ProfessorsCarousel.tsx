@@ -122,24 +122,33 @@ export const ProfessorsCarousel = ({
                 key={`${professor.id}-${index}`}
                 className="w-64 flex-shrink-0"
               >
-                <div className="bg-white rounded-2xl overflow-hidden border border-border/20 shadow-sm hover:shadow-lg transition-all duration-300 group h-full">
-                  <div className="aspect-[3/4] bg-gradient-to-br from-primary/10 to-accent/10 flex items-center justify-center overflow-hidden">
+                <div className="bg-white rounded-2xl overflow-hidden border border-border/20 shadow-sm hover:shadow-lg transition-all duration-300 group h-full flex flex-col">
+                  <div className="aspect-[3/4] bg-gradient-to-br from-primary/5 to-accent/5 flex items-end justify-center overflow-hidden">
                     {professorPhotos[professor.slug] ? (
                       <img 
                         src={professorPhotos[professor.slug]} 
                         alt={professor.name}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                        className="w-full h-full object-contain object-bottom group-hover:scale-105 transition-transform duration-500"
                       />
                     ) : (
-                      <span className="text-4xl font-serif font-bold text-primary/50">
+                      <span className="text-4xl font-serif font-bold text-primary/50 mb-auto mt-auto">
                         {professor.name.split(' ').map(n => n[0]).join('')}
                       </span>
                     )}
                   </div>
-                  <div className="p-4">
+                  <div className="p-4 flex flex-col flex-1">
                     <h3 className="text-base font-semibold text-section-light-fg mb-1">{professor.name}</h3>
                     <p className="text-sm text-primary font-medium mb-2">{professor.subject}</p>
-                    <p className="text-xs text-section-light-muted leading-relaxed">{professor.bio}</p>
+                    <p className="text-xs text-section-light-muted leading-relaxed line-clamp-3 flex-1">
+                      {professor.bio}
+                    </p>
+                    <Link 
+                      to={linkTo} 
+                      className="text-xs text-primary font-medium hover:underline mt-2 inline-flex items-center gap-1"
+                    >
+                      Voir plus
+                      <ChevronRight className="w-3 h-3" />
+                    </Link>
                   </div>
                 </div>
               </div>
