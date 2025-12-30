@@ -247,9 +247,9 @@ const PrepaECGResultats = () => {
             className="text-center mt-12"
           >
             <Button size="lg" className="rounded-full" asChild>
-              <a href="https://tally.so/r/wMXOW8" target="_blank" rel="noopener noreferrer">
+              <Link to="/candidature">
                 Je candidate
-              </a>
+              </Link>
             </Button>
           </motion.div>
         </div>

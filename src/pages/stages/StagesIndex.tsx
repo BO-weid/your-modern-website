@@ -144,9 +144,9 @@ const StagesIndex = () => {
                 </a>
               </Button>
               <Button size="lg" variant="outline" className="rounded-full" asChild>
-                <a href="https://tally.so/r/nW2oye" target="_blank" rel="noopener noreferrer">
+                <Link to="/contact">
                   Nous contacter
-                </a>
+                </Link>
               </Button>
             </div>
           </motion.div>
