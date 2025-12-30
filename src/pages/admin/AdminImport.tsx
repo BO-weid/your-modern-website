@@ -256,17 +256,38 @@ const AdminImport = () => {
 
   const autoDetectMappings = (csvHeaders: string[]): Record<string, string> => {
     const detectedMappings: Record<string, string> = {};
+    const usedHeaders = new Set<string>();
     
+    // First pass: exact matches only (prioritize exact matches)
     for (const [dbField, possibleNames] of Object.entries(columnMappings)) {
       for (const csvHeader of csvHeaders) {
-        // Normalize both header and possible names: trim spaces and convert to lowercase
+        if (usedHeaders.has(csvHeader)) continue;
         const normalizedHeader = csvHeader.toLowerCase().trim().replace(/\s+/g, ' ');
-        const matchFound = possibleNames.some(name => {
+        const exactMatch = possibleNames.some(name => {
           const normalizedName = name.toLowerCase().trim().replace(/\s+/g, ' ');
-          return normalizedHeader === normalizedName || normalizedHeader.includes(normalizedName);
+          return normalizedHeader === normalizedName;
         });
-        if (matchFound) {
+        if (exactMatch) {
           detectedMappings[dbField] = csvHeader;
+          usedHeaders.add(csvHeader);
+          break;
+        }
+      }
+    }
+    
+    // Second pass: partial matches for fields not yet matched
+    for (const [dbField, possibleNames] of Object.entries(columnMappings)) {
+      if (detectedMappings[dbField]) continue; // Already matched
+      for (const csvHeader of csvHeaders) {
+        if (usedHeaders.has(csvHeader)) continue;
+        const normalizedHeader = csvHeader.toLowerCase().trim().replace(/\s+/g, ' ');
+        const partialMatch = possibleNames.some(name => {
+          const normalizedName = name.toLowerCase().trim().replace(/\s+/g, ' ');
+          return normalizedHeader.includes(normalizedName);
+        });
+        if (partialMatch) {
+          detectedMappings[dbField] = csvHeader;
+          usedHeaders.add(csvHeader);
           break;
         }
       }
