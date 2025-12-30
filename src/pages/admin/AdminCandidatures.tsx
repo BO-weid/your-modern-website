@@ -218,10 +218,10 @@ const AdminCandidatures = () => {
                       {format(new Date(candidature.created_at), 'dd MMM yyyy', { locale: fr })}
                     </div>
                     
-                    {candidature.bulletins_urls?.length > 0 && (
+                    {(candidature.bulletins_urls?.length > 0 || candidature.copies_bac_urls?.length > 0) && (
                       <div className="flex items-center gap-1 mt-2 text-xs text-primary">
                         <FileText className="w-3 h-3" />
-                        {candidature.bulletins_urls.length} document(s)
+                        {(candidature.bulletins_urls?.length || 0) + (candidature.copies_bac_urls?.length || 0)} document(s)
                       </div>
                     )}
                   </CardContent>
@@ -285,55 +285,115 @@ const AdminCandidatures = () => {
                 </div>
               )}
 
-              {/* Documents */}
-              <div>
-                <p className="text-sm text-muted-foreground mb-2">Documents</p>
-                <div className="flex flex-wrap gap-2">
-                  {selectedCandidature.bulletins_urls?.map((url: string, i: number) => (
-                    <Button
-                      key={i}
-                      variant="outline"
-                      size="sm"
-                      onClick={async () => {
-                        const signedUrl = await getDocumentUrl(url);
-                        if (signedUrl) window.open(signedUrl, '_blank');
-                      }}
-                    >
-                      <FileText className="w-4 h-4 mr-2" />
-                      Bulletin {i + 1}
-                      <ExternalLink className="w-3 h-3 ml-2" />
-                    </Button>
-                  ))}
-                  {selectedCandidature.cv_url && (
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={async () => {
-                        const signedUrl = await getDocumentUrl(selectedCandidature.cv_url);
-                        if (signedUrl) window.open(signedUrl, '_blank');
-                      }}
-                    >
-                      <FileText className="w-4 h-4 mr-2" />
-                      CV
-                      <ExternalLink className="w-3 h-3 ml-2" />
-                    </Button>
-                  )}
-                  {selectedCandidature.lettre_motivation_url && (
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={async () => {
-                        const signedUrl = await getDocumentUrl(selectedCandidature.lettre_motivation_url);
-                        if (signedUrl) window.open(signedUrl, '_blank');
-                      }}
-                    >
-                      <FileText className="w-4 h-4 mr-2" />
-                      Lettre
-                      <ExternalLink className="w-3 h-3 ml-2" />
-                    </Button>
-                  )}
+              {/* Documents - Bulletins */}
+              {selectedCandidature.bulletins_urls?.length > 0 && (
+                <div>
+                  <p className="text-sm text-muted-foreground mb-2">Bulletins scolaires</p>
+                  <div className="flex flex-wrap gap-2">
+                    {selectedCandidature.bulletins_urls.map((url: string, i: number) => {
+                      // Check if it's a full URL (Tally) or a storage path
+                      const isFullUrl = url.startsWith('http');
+                      return (
+                        <Button
+                          key={i}
+                          variant="outline"
+                          size="sm"
+                          onClick={async () => {
+                            if (isFullUrl) {
+                              window.open(url, '_blank');
+                            } else {
+                              const signedUrl = await getDocumentUrl(url);
+                              if (signedUrl) window.open(signedUrl, '_blank');
+                            }
+                          }}
+                        >
+                          <FileText className="w-4 h-4 mr-2" />
+                          Bulletin {i + 1}
+                          <ExternalLink className="w-3 h-3 ml-2" />
+                        </Button>
+                      );
+                    })}
+                  </div>
                 </div>
-              </div>
+              )}
+
+              {/* Documents - Copies Bac */}
+              {selectedCandidature.copies_bac_urls?.length > 0 && (
+                <div>
+                  <p className="text-sm text-muted-foreground mb-2">Copies du Baccalauréat</p>
+                  <div className="flex flex-wrap gap-2">
+                    {selectedCandidature.copies_bac_urls.map((url: string, i: number) => {
+                      const isFullUrl = url.startsWith('http');
+                      return (
+                        <Button
+                          key={i}
+                          variant="outline"
+                          size="sm"
+                          onClick={async () => {
+                            if (isFullUrl) {
+                              window.open(url, '_blank');
+                            } else {
+                              const signedUrl = await getDocumentUrl(url);
+                              if (signedUrl) window.open(signedUrl, '_blank');
+                            }
+                          }}
+                        >
+                          <FileText className="w-4 h-4 mr-2" />
+                          Copie {i + 1}
+                          <ExternalLink className="w-3 h-3 ml-2" />
+                        </Button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {/* Documents - CV & Lettre */}
+              {(selectedCandidature.cv_url || selectedCandidature.lettre_motivation_url) && (
+                <div>
+                  <p className="text-sm text-muted-foreground mb-2">Autres documents</p>
+                  <div className="flex flex-wrap gap-2">
+                    {selectedCandidature.cv_url && (
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={async () => {
+                          const url = selectedCandidature.cv_url;
+                          if (url.startsWith('http')) {
+                            window.open(url, '_blank');
+                          } else {
+                            const signedUrl = await getDocumentUrl(url);
+                            if (signedUrl) window.open(signedUrl, '_blank');
+                          }
+                        }}
+                      >
+                        <FileText className="w-4 h-4 mr-2" />
+                        CV
+                        <ExternalLink className="w-3 h-3 ml-2" />
+                      </Button>
+                    )}
+                    {selectedCandidature.lettre_motivation_url && (
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={async () => {
+                          const url = selectedCandidature.lettre_motivation_url;
+                          if (url.startsWith('http')) {
+                            window.open(url, '_blank');
+                          } else {
+                            const signedUrl = await getDocumentUrl(url);
+                            if (signedUrl) window.open(signedUrl, '_blank');
+                          }
+                        }}
+                      >
+                        <FileText className="w-4 h-4 mr-2" />
+                        Lettre de motivation
+                        <ExternalLink className="w-3 h-3 ml-2" />
+                      </Button>
+                    )}
+                  </div>
+                </div>
+              )}
 
               {/* Status */}
               <div>
