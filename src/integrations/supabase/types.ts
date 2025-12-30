@@ -1277,6 +1277,71 @@ export type Database = {
         }
         Relationships: []
       }
+      testimonials: {
+        Row: {
+          author_first_name: string
+          author_last_name: string
+          category: string
+          created_at: string | null
+          featured: boolean | null
+          id: string
+          photo_url: string | null
+          professor_id: string | null
+          program: string | null
+          quote: string
+          role: string | null
+          school_integrated: string | null
+          sort_order: number | null
+          status: string | null
+          updated_at: string | null
+          year: string | null
+        }
+        Insert: {
+          author_first_name: string
+          author_last_name: string
+          category?: string
+          created_at?: string | null
+          featured?: boolean | null
+          id?: string
+          photo_url?: string | null
+          professor_id?: string | null
+          program?: string | null
+          quote: string
+          role?: string | null
+          school_integrated?: string | null
+          sort_order?: number | null
+          status?: string | null
+          updated_at?: string | null
+          year?: string | null
+        }
+        Update: {
+          author_first_name?: string
+          author_last_name?: string
+          category?: string
+          created_at?: string | null
+          featured?: boolean | null
+          id?: string
+          photo_url?: string | null
+          professor_id?: string | null
+          program?: string | null
+          quote?: string
+          role?: string | null
+          school_integrated?: string | null
+          sort_order?: number | null
+          status?: string | null
+          updated_at?: string | null
+          year?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "testimonials_professor_id_fkey"
+            columns: ["professor_id"]
+            isOneToOne: false
+            referencedRelation: "professors"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_roles: {
         Row: {
           created_at: string | null
