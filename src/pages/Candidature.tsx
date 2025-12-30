@@ -190,22 +190,34 @@ const Candidature = () => {
       }
 
       // Create candidature
-      const { error: candidatureError } = await supabase
+      const { data: candidature, error: candidatureError } = await supabase
         .from('candidatures')
-        .insert({
-          contact_id: contact.id,
-          program: formData.program,
-          niveau: formData.niveau,
-          majeures: formData.majeuresChoisies,
-          specialites: formData.specialitesChoisies,
-          motivation: formData.motivation,
-          bulletins_urls: bulletinsUrls,
-          cv_url: cvUrl,
-          lettre_motivation_url: lettreUrl,
-          status: 'en_cours',
-        });
+        .select()
+        .eq('contact_id', contact.id)
+        .eq('program', formData.program)
+        .maybeSingle();
 
       if (candidatureError) throw candidatureError;
+
+      // Insert only if candidature doesn't exist (unique constraint)
+      if (!candidature) {
+        const { error: insertError } = await supabase
+          .from('candidatures')
+          .insert({
+            contact_id: contact.id,
+            program: formData.program,
+            niveau: formData.niveau,
+            majeures: formData.majeuresChoisies,
+            specialites: formData.specialitesChoisies,
+            motivation: formData.motivation,
+            bulletins_urls: bulletinsUrls,
+            cv_url: cvUrl,
+            lettre_motivation_url: lettreUrl,
+            status: 'en_cours',
+          });
+
+        if (insertError) throw insertError;
+      }
 
       // Create parent record
       if (formData.parent1Email) {
@@ -220,17 +232,23 @@ const Candidature = () => {
         });
       }
 
-      // Create interaction
-      await supabase.from('interactions').insert({
-        contact_id: contact.id,
-        interaction_type: 'candidature',
-        program: formData.program,
-        majeures_choisies: formData.majeuresChoisies,
-        utm_source: utmSource,
-        utm_medium: utmMedium,
-        utm_campaign: utmCampaign,
-        utm_content: utmContent,
-      });
+      // Send confirmation email (this also logs the interaction and email event)
+      try {
+        await supabase.functions.invoke('send-candidature-confirmation', {
+          body: {
+            contactId: contact.id,
+            candidatureId: candidature?.id || 'new',
+            email: formData.email,
+            firstName: formData.prenom,
+            lastName: formData.nom,
+            program: formData.program,
+            niveau: formData.niveau,
+          },
+        });
+      } catch (emailError) {
+        console.error('Error sending confirmation email:', emailError);
+        // Don't throw - candidature is still successful even if email fails
+      }
 
       setIsSuccess(true);
       toast({
