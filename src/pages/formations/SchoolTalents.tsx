@@ -5,6 +5,9 @@ import { CTASection } from '@/components/CTASection';
 import { CampusSection } from '@/components/CampusSection';
 import { JPOBanner } from '@/components/JPOBanner';
 import { ProfessorsCarousel } from '@/components/ProfessorsCarousel';
+import { TalentsGallerySection } from '@/components/TalentsGallerySection';
+import { TalentsReussitesSection } from '@/components/TalentsReussitesSection';
+import { TalentsSportsArtsSection } from '@/components/TalentsSportsArtsSection';
 import { Button } from '@/components/ui/button';
 import { 
   Music, Users, Star, Calendar, BookOpen, Palette, CheckCircle, ArrowRight, 
@@ -19,6 +22,8 @@ import talentsStudent2 from '@/assets/talents-student-2.jpg';
 import talentsStudent3 from '@/assets/talents-student-3.jpg';
 import davidColle from '@/assets/david-colle.png';
 import martinCornu from '@/assets/martin-cornu.png';
+import talentsInesMedaille from '@/assets/talents-action/talents-ines-medaille.png';
+import talentsMartinKayak from '@/assets/talents-action/talents-martin-kayak.png';
 
 const stats = [
   { value: 'RNCP 6', label: 'Formation reconnue par l\'État', icon: Award },
@@ -215,6 +220,9 @@ const SchoolTalents = () => {
           </motion.div>
         </div>
       </section>
+
+      {/* Talents Gallery - Photos en action */}
+      <TalentsGallerySection />
 
       {/* Stats - Beige */}
       <section className="py-16 bg-section-light-bg">
@@ -543,6 +551,9 @@ const SchoolTalents = () => {
         </div>
       </section>
 
+      {/* Nos Réussites - Médaillés */}
+      <TalentsReussitesSection />
+
       {/* Après le Bachelor */}
       <section className="py-20 md:py-28">
         <div className="container mx-auto px-6">
@@ -743,6 +754,9 @@ const SchoolTalents = () => {
           </motion.div>
         </div>
       </section>
+
+      {/* Sports & Arts Gallery */}
+      <TalentsSportsArtsSection />
 
       <CampusSection />
       <CTASection />
