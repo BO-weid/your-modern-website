@@ -174,6 +174,47 @@ export type Database = {
           },
         ]
       }
+      contact_activity_logs: {
+        Row: {
+          action_type: string
+          changed_by: string | null
+          contact_id: string
+          created_at: string
+          id: string
+          new_value: string | null
+          notes: string | null
+          old_value: string | null
+        }
+        Insert: {
+          action_type: string
+          changed_by?: string | null
+          contact_id: string
+          created_at?: string
+          id?: string
+          new_value?: string | null
+          notes?: string | null
+          old_value?: string | null
+        }
+        Update: {
+          action_type?: string
+          changed_by?: string | null
+          contact_id?: string
+          created_at?: string
+          id?: string
+          new_value?: string | null
+          notes?: string | null
+          old_value?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "contact_activity_logs_contact_id_fkey"
+            columns: ["contact_id"]
+            isOneToOne: false
+            referencedRelation: "contacts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       contact_stage_interests: {
         Row: {
           contact_id: string

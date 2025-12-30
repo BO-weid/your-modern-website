@@ -229,9 +229,9 @@ const AdminCRM = () => {
   }, [previousYearContacts, searchTerm, filterStatus, dateFrom, dateTo]);
 
 
-  // Update contact status mutation
+  // Update contact status mutation with activity logging
   const updateStatusMutation = useMutation({
-    mutationFn: async ({ contactId, newStatus }: { contactId: string; newStatus: ContactStatus }) => {
+    mutationFn: async ({ contactId, newStatus, oldStatus }: { contactId: string; newStatus: ContactStatus; oldStatus?: string }) => {
       // Validate status before sending to DB
       if (!isValidStatus(newStatus)) {
         throw new Error(`Statut invalide: ${newStatus}`);
@@ -248,9 +248,25 @@ const AdminCRM = () => {
       if (!data || data.length === 0) {
         throw new Error("Mise à jour refusée (droits) ou contact introuvable");
       }
+      
+      // Log the status change in activity log
+      const { error: logError } = await supabase
+        .from('contact_activity_logs')
+        .insert({
+          contact_id: contactId,
+          action_type: 'status_change',
+          old_value: oldStatus || null,
+          new_value: newStatus,
+        });
+      
+      if (logError) {
+        console.error('[CRM] Failed to log activity:', logError);
+        // Don't throw - the main update succeeded
+      }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['crm-contacts'] });
+      queryClient.invalidateQueries({ queryKey: ['contact-activity-logs'] });
       toast.success('Statut mis à jour');
     },
     onError: (error) => {
@@ -264,8 +280,8 @@ const AdminCRM = () => {
     },
   });
 
-  const handleStatusChange = (contactId: string, newStatus: ContactStatus) => {
-    updateStatusMutation.mutate({ contactId, newStatus });
+  const handleStatusChange = (contactId: string, newStatus: ContactStatus, oldStatus?: string) => {
+    updateStatusMutation.mutate({ contactId, newStatus, oldStatus });
   };
 
   const getStatusColor = (status: string) => getStatusConfig(status).badgeClass;

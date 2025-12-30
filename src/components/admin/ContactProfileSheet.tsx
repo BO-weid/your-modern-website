@@ -6,7 +6,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
-import { Mail, Phone, Calendar, Building, GraduationCap, MapPin, Save } from 'lucide-react';
+import { Calendar, GraduationCap, Save, ArrowRight } from 'lucide-react';
 import { format } from 'date-fns';
 import { fr } from 'date-fns/locale';
 import { useState, useEffect } from 'react';
@@ -16,6 +16,7 @@ import { useToast } from '@/hooks/use-toast';
 import ContactStageInterestManager from './ContactStageInterestManager';
 import ContactJPOManager from './ContactJPOManager';
 import ContactEmailHistory from './ContactEmailHistory';
+import { STATUS_CONFIG, getStatusConfig as getStatusConfigFromLib } from '@/lib/contactStatus';
 
 interface Contact {
   id: string;
@@ -40,15 +41,7 @@ interface ContactProfileSheetProps {
   onOpenChange: (open: boolean) => void;
 }
 
-const statusOptions = [
-  { value: 'nouveau', label: 'Nouveau', color: 'bg-green-500/10 text-green-400' },
-  { value: 'a_contacter', label: 'À contacter', color: 'bg-blue-500/10 text-blue-400' },
-  { value: 'contacte', label: 'Contacté', color: 'bg-purple-500/10 text-purple-400' },
-  { value: 'froid', label: 'Froid', color: 'bg-gray-500/10 text-gray-400' },
-  { value: 'tiede', label: 'Tiède', color: 'bg-yellow-500/10 text-yellow-400' },
-  { value: 'candidature', label: 'Candidature', color: 'bg-orange-500/10 text-orange-400' },
-  { value: 'inscription', label: 'Inscrit', color: 'bg-emerald-500/10 text-emerald-400' },
-];
+// Use centralized status config
 
 const ContactProfileSheet = ({ contact, open, onOpenChange }: ContactProfileSheetProps) => {
   const [formData, setFormData] = useState<Partial<Contact>>({});
@@ -109,6 +102,21 @@ const ContactProfileSheet = ({ contact, open, onOpenChange }: ContactProfileShee
     enabled: !!contact?.id,
   });
   
+  // Fetch activity logs
+  const { data: activityLogs } = useQuery({
+    queryKey: ['contact-activity-logs', contact?.id],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('contact_activity_logs')
+        .select('*')
+        .eq('contact_id', contact!.id)
+        .order('created_at', { ascending: false });
+      if (error) throw error;
+      return data;
+    },
+    enabled: !!contact?.id,
+  });
+  
   const updateMutation = useMutation({
     mutationFn: async (data: Partial<Contact>) => {
       const { error } = await supabase
@@ -142,8 +150,7 @@ const ContactProfileSheet = ({ contact, open, onOpenChange }: ContactProfileShee
   
   if (!contact) return null;
   
-  const getStatusConfig = (status: string) => 
-    statusOptions.find(s => s.value === status) || { label: status, color: 'bg-gray-500/10 text-gray-400' };
+  const getStatusDisplay = (status: string) => getStatusConfigFromLib(status);
   
   const interactionTypeLabels: Record<string, string> = {
     jpo: 'JPO',
@@ -184,15 +191,15 @@ const ContactProfileSheet = ({ contact, open, onOpenChange }: ContactProfileShee
             <div className="space-y-2">
               <Label>Statut</Label>
               <Select 
-                value={formData.status || 'nouveau'} 
+                value={formData.status || 'new'} 
                 onValueChange={(v) => setFormData(prev => ({ ...prev, status: v }))}
               >
                 <SelectTrigger className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  {statusOptions.map(s => (
-                    <SelectItem key={s.value} value={s.value}>{s.label}</SelectItem>
+                  {STATUS_CONFIG.map(s => (
+                    <SelectItem key={s.id} value={s.id}>{s.label}</SelectItem>
                   ))}
                 </SelectContent>
               </Select>
@@ -329,6 +336,41 @@ const ContactProfileSheet = ({ contact, open, onOpenChange }: ContactProfileShee
           </TabsContent>
           
           <TabsContent value="historique" className="space-y-4 mt-4">
+            {/* Activity logs (status changes) */}
+            {activityLogs && activityLogs.length > 0 && (
+              <div className="space-y-2">
+                <h4 className="text-sm font-medium text-foreground flex items-center gap-2">
+                  <ArrowRight className="h-4 w-4" />
+                  Journal d'activité
+                </h4>
+                {activityLogs.map((log: any) => {
+                  const oldStatus = getStatusDisplay(log.old_value);
+                  const newStatus = getStatusDisplay(log.new_value);
+                  return (
+                    <div key={log.id} className="p-3 rounded-lg bg-[hsl(220,20%,14%)]">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="text-sm text-muted-foreground">{log.action_type === 'status_change' ? 'Statut' : log.action_type}:</span>
+                        {log.old_value && (
+                          <>
+                            <Badge variant="outline" className={oldStatus.badgeClass}>
+                              {oldStatus.label}
+                            </Badge>
+                            <ArrowRight className="h-3 w-3 text-muted-foreground" />
+                          </>
+                        )}
+                        <Badge variant="outline" className={newStatus.badgeClass}>
+                          {newStatus.label}
+                        </Badge>
+                      </div>
+                      <p className="text-xs text-muted-foreground mt-1">
+                        {format(new Date(log.created_at), "d MMM yyyy 'à' HH:mm", { locale: fr })}
+                      </p>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+            
             {/* Candidatures */}
             {candidatures && candidatures.length > 0 && (
               <div className="space-y-2">
@@ -375,7 +417,7 @@ const ContactProfileSheet = ({ contact, open, onOpenChange }: ContactProfileShee
               </div>
             )}
             
-            {(!interactions || interactions.length === 0) && (!candidatures || candidatures.length === 0) && (
+            {(!activityLogs || activityLogs.length === 0) && (!interactions || interactions.length === 0) && (!candidatures || candidatures.length === 0) && (
               <p className="text-muted-foreground text-center py-8">Aucun historique</p>
             )}
           </TabsContent>
