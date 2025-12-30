@@ -170,11 +170,11 @@ const AdminCandidatures = () => {
       </div>
 
       {/* Kanban Board */}
-      <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-4 overflow-x-auto pb-4">
+      <div className="flex gap-4 overflow-x-auto pb-4">
         {statusColumns.map(column => (
           <div
             key={column.id}
-            className="min-w-[280px]"
+            className="flex-shrink-0 w-[280px]"
             onDrop={e => handleDrop(e, column.id)}
             onDragOver={handleDragOver}
           >
@@ -185,7 +185,7 @@ const AdminCandidatures = () => {
               </Badge>
             </div>
             
-            <div className="space-y-3 min-h-[400px] p-2 rounded-lg bg-[hsl(220,20%,12%)] border border-[hsl(220,20%,18%)]">
+            <div className="space-y-3 min-h-[400px] max-h-[calc(100vh-280px)] overflow-y-auto p-2 rounded-lg bg-[hsl(220,20%,12%)] border border-[hsl(220,20%,18%)]">
               {getCandidaturesByStatus(column.id).map(candidature => (
                 <Card
                   key={candidature.id}
