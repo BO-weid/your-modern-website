@@ -6,6 +6,18 @@ import { User } from 'lucide-react';
 import davidCollePhoto from '@/assets/david-colle-new.png';
 import simonChaussendePhoto from '@/assets/simon-chaussende.png';
 
+// Import shareholder photos
+import pierreHenriChappazPhoto from '@/assets/shareholders/pierre-henri-chappaz.jpeg';
+import charlesBeigbederPhoto from '@/assets/shareholders/charles-beigbeder.jpg';
+import severineSchrameckPhoto from '@/assets/shareholders/severine-schrameck.jpg';
+import olivierHuyghuesDespointes from '@/assets/shareholders/olivier-huyghues-despointes.jpg';
+import yeramKimPhoto from '@/assets/shareholders/yeram-kim.jpg';
+import emmanuelAttiasPhoto from '@/assets/shareholders/emmanuel-attias.jpg';
+import etienneMallengierPhoto from '@/assets/shareholders/etienne-mallengier.jpg';
+import pierreLouisDargenlieuPhoto from '@/assets/shareholders/pierre-louis-dargenlieu.jpg';
+import emmanuelPicardPhoto from '@/assets/shareholders/emmanuel-picard.jpg';
+import danielSaadounPhoto from '@/assets/shareholders/daniel-saadoun.jpeg';
+
 interface TeamMember {
   name: string;
   role: string;
@@ -32,12 +44,14 @@ const shareholders: TeamMember[] = [
   {
     name: "Pierre-Henri Chappaz",
     role: "Associé Gérant, Rothschild & Co",
-    bio: "Diplômé de l'ESSEC (programme « Grande Ecole ») en 2003, avec une double spécialisation en finance et en droit, Pierre-Henri a plus de 20 ans d'expérience en banque d'investissement. Il a conseillé des transactions totalisant plus de 100 milliards de dollars. Il est gérant de la commandite Rothschild & Cie depuis janvier 2013 et a été nommé Managing Director au sein des activités « Global Financing Advisory » du groupe Rothschild en 2014."
+    bio: "Diplômé de l'ESSEC (programme « Grande Ecole ») en 2003, avec une double spécialisation en finance et en droit, Pierre-Henri a plus de 20 ans d'expérience en banque d'investissement. Il a conseillé des transactions totalisant plus de 100 milliards de dollars. Il est gérant de la commandite Rothschild & Cie depuis janvier 2013 et a été nommé Managing Director au sein des activités « Global Financing Advisory » du groupe Rothschild en 2014.",
+    photo: pierreHenriChappazPhoto
   },
   {
     name: "Charles Beigbeder",
     role: "Serial Entrepreneur",
-    bio: "Après des études au lycée Louis-le-Grand à Paris, il intègre l'École centrale Paris en 1985. Il commence sa carrière chez Matra Marconi Space, avant de rejoindre le monde de la finance. En 1997, il fonde Selftrade, un site de courtage en ligne. En 2002, il lance l'opérateur d'électricité Poweo. En 2007, il crée Audacia et AgroGeneration."
+    bio: "Après des études au lycée Louis-le-Grand à Paris, il intègre l'École centrale Paris en 1985. Il commence sa carrière chez Matra Marconi Space, avant de rejoindre le monde de la finance. En 1997, il fonde Selftrade, un site de courtage en ligne. En 2002, il lance l'opérateur d'électricité Poweo. En 2007, il crée Audacia et AgroGeneration.",
+    photo: charlesBeigbederPhoto
   },
   {
     name: "François Wat",
@@ -52,37 +66,44 @@ const shareholders: TeamMember[] = [
   {
     name: "Emmanuel Picard",
     role: "Associé, EY",
-    bio: "Expert-comptable diplômé et commissaire aux comptes, Emmanuel s'est spécialisé depuis une vingtaine d'années dans le conseil aux transactions. Il est responsable du Middle Market pour EY TAS et anime une équipe de 50 collaborateurs dédiée à ce marché en France."
+    bio: "Expert-comptable diplômé et commissaire aux comptes, Emmanuel s'est spécialisé depuis une vingtaine d'années dans le conseil aux transactions. Il est responsable du Middle Market pour EY TAS et anime une équipe de 50 collaborateurs dédiée à ce marché en France.",
+    photo: emmanuelPicardPhoto
   },
   {
     name: "Séverine Schrameck",
     role: "Avocate d'affaires, Cleary Gottlieb",
-    bio: "Lauréate du French American Foundation Young Leaders 2022 Class, diplômée d'HEC, de l'Université de Paris I - Panthéon-Sorbonne et de Sciences Po Paris. Spécialiste de droit européen et français de la concurrence, qu'elle enseigne à HEC."
+    bio: "Lauréate du French American Foundation Young Leaders 2022 Class, diplômée d'HEC, de l'Université de Paris I - Panthéon-Sorbonne et de Sciences Po Paris. Spécialiste de droit européen et français de la concurrence, qu'elle enseigne à HEC.",
+    photo: severineSchrameckPhoto
   },
   {
     name: "Yeram Kim",
     role: "Avocate, White & Case LLP",
-    bio: "Avocate spécialisée en droit des affaires, elle accompagne ses clients sur leurs projets d'acquisition, de cession, de fusion et de mise en place de partenariats stratégiques. Après des études au Lycée Henri IV, elle a réalisé son cursus de droit à Panthéon-Assas et a effectué un échange à la Seoul National University."
+    bio: "Avocate spécialisée en droit des affaires, elle accompagne ses clients sur leurs projets d'acquisition, de cession, de fusion et de mise en place de partenariats stratégiques. Après des études au Lycée Henri IV, elle a réalisé son cursus de droit à Panthéon-Assas et a effectué un échange à la Seoul National University.",
+    photo: yeramKimPhoto
   },
   {
-    name: "Olivier",
+    name: "Olivier Huyghues Despointes",
     role: "Avocat d'affaires, Darrois Villey Maillot Brochier",
-    bio: "Après plusieurs années chez De Pardieu Brocas Maffei puis Linklaters à Paris et Londres, il conseille les clients du cabinet dans des opérations de fusions et acquisitions, d'offres publiques et de capital-investissement. Diplômé de l'ESSEC, d'une Maîtrise de droit et d'un DJCE."
+    bio: "Après plusieurs années chez De Pardieu Brocas Maffei puis Linklaters à Paris et Londres, il conseille les clients du cabinet dans des opérations de fusions et acquisitions, d'offres publiques et de capital-investissement. Diplômé de l'ESSEC, d'une Maîtrise de droit et d'un DJCE.",
+    photo: olivierHuyghuesDespointes
   },
   {
-    name: "Pierre-Louis",
+    name: "Pierre-Louis d'Argenlieu",
     role: "Fondateur, PurpleShares",
-    bio: "Diplômé de l'ESCP, il a d'abord travaillé pour KPMG en tant que consultant en gestion avant de rejoindre Cambon Partners, contribuant à la réalisation de 20 opérations de fusion et acquisition en 5 ans. Il a ensuite lancé Alex Legal, une entreprise de technologie SaaS."
+    bio: "Diplômé de l'ESCP, il a d'abord travaillé pour KPMG en tant que consultant en gestion avant de rejoindre Cambon Partners, contribuant à la réalisation de 20 opérations de fusion et acquisition en 5 ans. Il a ensuite lancé Alex Legal, une entreprise de technologie SaaS.",
+    photo: pierreLouisDargenlieuPhoto
   },
   {
     name: "Etienne Mallengier",
     role: "Conseiller, iVESTA Family Office",
-    bio: "Ancien élève de HEC Paris / CEMS (Université de St-Gall), diplômes complémentaires en économie (Paris-Dauphine) et en droit des affaires (Paris 1). Expérience en gestion de fortune (Credit Suisse), private equity (Bpifrance) et conseil stratégique."
+    bio: "Ancien élève de HEC Paris / CEMS (Université de St-Gall), diplômes complémentaires en économie (Paris-Dauphine) et en droit des affaires (Paris 1). Expérience en gestion de fortune (Credit Suisse), private equity (Bpifrance) et conseil stratégique.",
+    photo: etienneMallengierPhoto
   },
   {
     name: "Emmanuel Attias",
     role: "Gestionnaire d'actifs, Gecina",
-    bio: "Diplômé d'HEC Paris, expérience d'enseignant en économie depuis 2013. Spécialisé dans la finance immobilière, il a occupé différents postes chez Goldman Sachs, EY et Klépierre avant de rejoindre Gecina."
+    bio: "Diplômé d'HEC Paris, expérience d'enseignant en économie depuis 2013. Spécialisé dans la finance immobilière, il a occupé différents postes chez Goldman Sachs, EY et Klépierre avant de rejoindre Gecina.",
+    photo: emmanuelAttiasPhoto
   },
   {
     name: "Angel San Juan",
@@ -97,7 +118,8 @@ const shareholders: TeamMember[] = [
   {
     name: "Daniel Saadoun",
     role: "Professeur de philosophie - Chaire Supérieure",
-    bio: "Agrégé de philosophie, il a enseigné en classe préparatoire au Lycée Saint Louis à Paris de 1995 à 2018. Correcteur de l'épreuve de culture générale du Concours d'entrée à l'ENA de 2000 à 2007, membre du jury HEC - ESCP de 1985 à 2021."
+    bio: "Agrégé de philosophie, il a enseigné en classe préparatoire au Lycée Saint Louis à Paris de 1995 à 2018. Correcteur de l'épreuve de culture générale du Concours d'entrée à l'ENA de 2000 à 2007, membre du jury HEC - ESCP de 1985 à 2021.",
+    photo: danielSaadounPhoto
   },
   {
     name: "Blaise Bachofen",
@@ -131,11 +153,11 @@ const TeamCard = ({ member, index }: { member: TeamMember; index: number }) => (
   <motion.div
     initial={{ opacity: 0, y: 20 }}
     whileInView={{ opacity: 1, y: 0 }}
-    transition={{ duration: 0.5, delay: index * 0.1 }}
+    transition={{ duration: 0.5, delay: index * 0.05 }}
     viewport={{ once: true }}
     className="group"
   >
-    <div className="aspect-[3/4] overflow-hidden rounded-lg mb-4 bg-muted">
+    <div className="aspect-square overflow-hidden rounded-lg mb-4 bg-muted">
       {member.photo ? (
         <img
           src={member.photo}
@@ -161,7 +183,6 @@ const Actionnaires = () => {
 
   return (
     <>
-
       {/* Hero Section */}
       <section className="pt-32 pb-16 bg-gradient-to-b from-secondary/30 to-background">
         <div className="container mx-auto px-4">
