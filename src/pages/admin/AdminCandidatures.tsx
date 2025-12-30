@@ -128,38 +128,54 @@ const AdminCandidatures = () => {
     },
   });
 
-  // Fetch interactions for selected candidature
-  const { data: interactions } = useQuery({
-    queryKey: ['candidature-interactions', selectedCandidature?.contacts?.id],
+  // Fetch all contacts with the same email to aggregate CRM data
+  const { data: allContactsWithEmail } = useQuery({
+    queryKey: ['contacts-by-email', selectedCandidature?.contacts?.email],
     queryFn: async () => {
-      if (!selectedCandidature?.contacts?.id) return [];
+      if (!selectedCandidature?.contacts?.email) return [];
+      const { data, error } = await supabase
+        .from('contacts')
+        .select('id')
+        .eq('email', selectedCandidature.contacts.email);
+      
+      if (error) throw error;
+      return data?.map(c => c.id) || [];
+    },
+    enabled: !!selectedCandidature?.contacts?.email,
+  });
+
+  // Fetch interactions for all contacts with same email
+  const { data: interactions } = useQuery({
+    queryKey: ['candidature-interactions', selectedCandidature?.contacts?.email, allContactsWithEmail],
+    queryFn: async () => {
+      if (!allContactsWithEmail || allContactsWithEmail.length === 0) return [];
       const { data, error } = await supabase
         .from('interactions')
         .select('*')
-        .eq('contact_id', selectedCandidature.contacts.id)
+        .in('contact_id', allContactsWithEmail)
         .order('created_at', { ascending: false });
       
       if (error) throw error;
       return data;
     },
-    enabled: !!selectedCandidature?.contacts?.id,
+    enabled: !!allContactsWithEmail && allContactsWithEmail.length > 0,
   });
 
-  // Fetch email events for selected candidature
+  // Fetch email events for all contacts with same email
   const { data: emailEvents } = useQuery({
-    queryKey: ['candidature-emails', selectedCandidature?.contacts?.id],
+    queryKey: ['candidature-emails', selectedCandidature?.contacts?.email, allContactsWithEmail],
     queryFn: async () => {
-      if (!selectedCandidature?.contacts?.id) return [];
+      if (!allContactsWithEmail || allContactsWithEmail.length === 0) return [];
       const { data, error } = await supabase
         .from('email_events')
         .select('*')
-        .eq('contact_id', selectedCandidature.contacts.id)
+        .in('contact_id', allContactsWithEmail)
         .order('created_at', { ascending: false });
       
       if (error) throw error;
       return data;
     },
-    enabled: !!selectedCandidature?.contacts?.id,
+    enabled: !!allContactsWithEmail && allContactsWithEmail.length > 0,
   });
 
   // Fetch parents for selected candidature
