@@ -123,7 +123,7 @@ export const ProfessorsCarousel = ({
                 className="w-64 flex-shrink-0"
               >
                 <div className="bg-white rounded-2xl overflow-hidden border border-border/20 shadow-sm hover:shadow-lg transition-all duration-300 group h-full flex flex-col">
-                  <div className="aspect-[3/4] bg-gradient-to-br from-primary/5 to-accent/5 flex items-end justify-center overflow-hidden">
+                  <div className="aspect-[3/4] bg-gradient-to-b from-gray-100 to-gray-200 flex items-end justify-center overflow-hidden">
                     {professorPhotos[professor.slug] ? (
                       <img 
                         src={professorPhotos[professor.slug]} 
