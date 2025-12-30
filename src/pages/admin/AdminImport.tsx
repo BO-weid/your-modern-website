@@ -48,44 +48,80 @@ const columnMappingsByType: Record<ImportType, Record<string, string[]>> = {
     notes: ['notes', 'commentaires', 'comments', 'remarques'],
   },
   candidatures: {
+    // Identifiants Tally
+    tally_submission_id: ['submission id', 'submission_id'],
+    submitted_at: ['submitted at', 'submitted_at', 'date soumission', 'horodatage'],
+    
     // Contact info
     first_name: ['prénom', 'prenom', 'firstname', 'first_name', 'prénom de l\'élève'],
     last_name: ['nom', 'lastname', 'last_name', 'nom de l\'élève', 'nom de famille'],
-    email: ['email', 'e-mail', 'mail', 'email de l\'élève'],
+    email: ['email', 'e-mail', 'mail', 'email de l\'élève', 'adresse mail'],
     phone: ['téléphone', 'telephone', 'phone', 'tel', 'mobile', 'téléphone de l\'élève'],
     civilite: ['civilité', 'civilite', 'titre'],
     date_naissance: ['date de naissance', 'date_naissance', 'dob', 'né(e) le'],
     ville: ['ville', 'city'],
     code_postal: ['code postal', 'code_postal', 'cp'],
-    first_interaction_at: ['date de soumission', 'date soumission', 'submitted_at', 'horodatage', 'timestamp', 'date création'],
+    
     // Formation info
-    program: ['formation', 'programme', 'program', 'filière', 'filiere', 'formation souhaitée'],
-    niveau: ['niveau', 'level', 'année', 'annee', 'niveau d\'entrée'],
-    specialites: ['spécialités', 'specialites', 'specialties', 'spé', 'enseignement de spécialité'],
+    program: ['pour quelle formation candidatez-vous', 'formation', 'programme', 'program', 'filière', 'filiere', 'formation souhaitée'],
+    niveau: ['classe souhaitée', 'niveau', 'level', 'année', 'annee', 'niveau d\'entrée'],
+    specialites: ['options et spécialités', 'spécialités', 'specialites', 'specialties', 'spé', 'enseignement de spécialité'],
     majeures: ['majeures', 'majeure', 'majors', 'choix majeures'],
-    lycee_origine: ['lycée', 'lycee', 'établissement', 'lycée d\'origine', 'établissement actuel'],
+    lycee_origine: ['etablissement actuel', 'établissement actuel', 'lycée', 'lycee', 'établissement', 'lycée d\'origine'],
     classe: ['classe', 'class', 'niveau actuel', 'classe actuelle'],
-    lv1: ['lv1', 'langue 1', 'première langue'],
-    lv2: ['lv2', 'langue 2', 'deuxième langue'],
-    // Motivation & documents
-    motivation: ['motivation', 'lettre', 'pourquoi', 'commentaires motivation', 'projet', 'message'],
-    bulletins: ['bulletins', 'notes', 'derniers bulletins', 'résultats scolaires', 'moyennes'],
-    // Parent 1 info
-    parent1_civilite: ['civilité parent 1', 'civilite parent 1', 'civilité parent', 'civilité du parent'],
-    parent1_prenom: ['prénom parent 1', 'prenom parent 1', 'prénom du parent', 'prénom parent'],
-    parent1_nom: ['nom parent 1', 'nom du parent', 'nom parent'],
-    parent1_email: ['email parent 1', 'email parent', 'e-mail parent', 'mail parent'],
-    parent1_telephone: ['téléphone parent 1', 'tel parent 1', 'téléphone parent', 'portable parent'],
-    parent1_ville: ['ville parent 1', 'ville parent'],
-    parent1_code_postal: ['code postal parent 1', 'cp parent 1', 'code postal parent'],
-    // Parent 2 info
-    parent2_civilite: ['civilité parent 2', 'civilite parent 2'],
-    parent2_prenom: ['prénom parent 2', 'prenom parent 2'],
-    parent2_nom: ['nom parent 2'],
-    parent2_email: ['email parent 2', 'e-mail parent 2'],
-    parent2_telephone: ['téléphone parent 2', 'tel parent 2'],
-    parent2_ville: ['ville parent 2'],
-    parent2_code_postal: ['code postal parent 2', 'cp parent 2'],
+    lv1: ['langue vivante a', 'lv1', 'langue 1', 'première langue'],
+    lv2: ['langue vivante b', 'lv2', 'langue 2', 'deuxième langue'],
+    
+    // Orientation
+    majeure_orientation: [
+      'vers quelle voie souhaitez-vous vous orienter',
+      'vers quelle voie souhaitez-vous vous orienter en cpge'
+    ],
+    
+    // FICHIERS - Bulletins (5 max)
+    bulletin_1: ['merci de nous communiquer vos 5 derniers bulletins scolaires'],
+    bulletin_2: ['untitled file upload field'],
+    bulletin_3: ['untitled file upload field_2'],
+    bulletin_4: ['untitled file upload field_3'],
+    bulletin_5: ['untitled file upload field_4'],
+    
+    // FICHIERS - Copies bac (2 max)
+    copie_1: ['merci de nous transmettre vos copies du baccalauréat'],
+    copie_2: ['untitled file upload field_5'],
+    
+    // Photo identité
+    photo_identite: ['photo d\'identité'],
+    
+    // Motivation (plusieurs questions WeiD Talents)
+    motivation_1: ['expliquez en quelques phrases pourquoi vous souhaitez intégrer weid school talents'],
+    motivation_2: ['comment gérez-vous actuellement l\'équilibre entre vos études et votre pratique artistique'],
+    motivation_3: ['si vous deviez enseigner une chose au monde'],
+    motivation_4: ['quels sont vos objectifs à court et à long terme'],
+    motivation_5: ['quels sont vos objectifs académiques'],
+    motivation_6: ['quelle qualité exploitez-vous'],
+    motivation_simple: ['motivation', 'lettre', 'pourquoi', 'commentaires motivation', 'projet', 'message'],
+    
+    // Parents - Tally avec colonnes dupliquées
+    parent1_civilite: ['civilité_1', 'civilité parent 1', 'civilite parent 1', 'civilité parent', 'civilité du parent'],
+    parent1_prenom: ['prénom_1', 'prénom parent 1', 'prenom parent 1', 'prénom du parent', 'prénom parent'],
+    parent1_nom: ['nom_1', 'nom parent 1', 'nom du parent', 'nom parent'],
+    parent1_email: ['adresse mail_1', 'email_1', 'email parent 1', 'email parent', 'e-mail parent', 'mail parent'],
+    parent1_telephone: ['téléphone_1', 'téléphone parent 1', 'tel parent 1', 'téléphone parent', 'portable parent'],
+    parent1_ville: ['ville_1', 'ville parent 1', 'ville parent'],
+    parent1_code_postal: ['code postal_1', 'code postal parent 1', 'cp parent 1', 'code postal parent'],
+    
+    parent2_civilite: ['civilité_2', 'civilité parent 2', 'civilite parent 2'],
+    parent2_prenom: ['prénom_2', 'prénom parent 2', 'prenom parent 2'],
+    parent2_nom: ['nom_2', 'nom parent 2'],
+    parent2_email: ['adresse mail_2', 'email_2', 'email parent 2', 'e-mail parent 2'],
+    parent2_telephone: ['téléphone_2', 'téléphone parent 2', 'tel parent 2'],
+    parent2_ville: ['ville_2', 'ville parent 2'],
+    parent2_code_postal: ['code postal_2', 'code postal parent 2', 'cp parent 2'],
+    
+    // Autres
+    comments: ['avez-vous d\'autres commentaires', 'commentaires', 'comments'],
+    source: ['comment nous avez-vous connu', 'source', 'origine'],
+    
     // Status
     status: ['statut', 'status', 'état'],
   },
@@ -441,9 +477,58 @@ const AdminImport = () => {
             status: 'en_cours',
           };
           if (mappings.niveau) candidatureData.niveau = row[mappings.niveau]?.trim();
-          if (mappings.motivation) candidatureData.motivation = row[mappings.motivation]?.trim();
           if (mappings.specialites) candidatureData.specialites = row[mappings.specialites]?.split(',').map((s: string) => s.trim());
           if (mappings.majeures) candidatureData.majeures = row[mappings.majeures]?.split(',').map((s: string) => s.trim());
+          
+          // Tally submission ID
+          if (mappings.tally_submission_id) {
+            candidatureData.tally_submission_id = row[mappings.tally_submission_id]?.trim();
+          }
+          
+          // Collect bulletins URLs (up to 5)
+          const bulletinsUrls: string[] = [];
+          ['bulletin_1', 'bulletin_2', 'bulletin_3', 'bulletin_4', 'bulletin_5'].forEach(key => {
+            if (mappings[key]) {
+              const url = row[mappings[key]]?.trim();
+              if (url && url.startsWith('http')) {
+                bulletinsUrls.push(url);
+              }
+            }
+          });
+          if (bulletinsUrls.length > 0) {
+            candidatureData.bulletins_urls = bulletinsUrls;
+          }
+          
+          // Collect copies bac URLs (up to 2)
+          const copiesUrls: string[] = [];
+          ['copie_1', 'copie_2'].forEach(key => {
+            if (mappings[key]) {
+              const url = row[mappings[key]]?.trim();
+              if (url && url.startsWith('http')) {
+                copiesUrls.push(url);
+              }
+            }
+          });
+          if (copiesUrls.length > 0) {
+            candidatureData.copies_bac_urls = copiesUrls;
+          }
+          
+          // Concatenate motivation parts from multiple fields
+          const motivationParts: string[] = [];
+          ['motivation_1', 'motivation_2', 'motivation_3', 'motivation_4', 'motivation_5', 'motivation_6'].forEach(key => {
+            if (mappings[key]) {
+              const text = row[mappings[key]]?.trim();
+              if (text) motivationParts.push(text);
+            }
+          });
+          // Also check simple motivation field
+          if (mappings.motivation_simple) {
+            const text = row[mappings.motivation_simple]?.trim();
+            if (text) motivationParts.push(text);
+          }
+          if (motivationParts.length > 0) {
+            candidatureData.motivation = motivationParts.join('\n\n---\n\n');
+          }
           
           await supabase.from('candidatures').insert(candidatureData as any);
 
@@ -572,8 +657,8 @@ const AdminImport = () => {
         row: ['M', 'Jean', 'Dupont', 'jean.dupont@email.com', '0600000000', 'Paris', '75001', 'Lycée Henri IV', 'Terminale', '01/01/2024', 'website', ''],
       },
       candidatures: {
-        headers: ['civilite', 'prenom', 'nom', 'email', 'telephone', 'date_naissance', 'ville', 'code_postal', 'formation', 'niveau', 'specialites', 'majeures', 'lycee', 'classe', 'lv1', 'lv2', 'date de soumission', 'motivation', 'bulletins', 'civilite_parent_1', 'prenom_parent_1', 'nom_parent_1', 'email_parent_1', 'tel_parent_1', 'ville_parent_1', 'civilite_parent_2', 'prenom_parent_2', 'nom_parent_2', 'email_parent_2', 'tel_parent_2'],
-        row: ['M', 'Jean', 'Dupont', 'jean.dupont@email.com', '0600000000', '01/01/2007', 'Paris', '75001', 'Prépa ECG', '1ère année', 'Maths, HGG', 'Géopolitique', 'Lycée Henri IV', 'Terminale', 'Anglais', 'Espagnol', '15/03/2024', 'Ma motivation...', '15/20 en maths', 'Mme', 'Marie', 'Dupont', 'marie.dupont@email.com', '0600000001', 'Paris', 'M', 'Pierre', 'Dupont', 'pierre.dupont@email.com', '0600000002'],
+        headers: ['Submission ID', 'Submitted at', 'Civilité', 'Prénom', 'Nom', 'Email', 'Téléphone', 'Date de naissance', 'Ville', 'Code postal', 'Etablissement actuel', 'Classe', 'Formation', 'Niveau', 'Options et spécialités', 'LV1', 'LV2', 'Bulletin 1 URL', 'Bulletin 2 URL', 'Bulletin 3 URL', 'Bulletin 4 URL', 'Bulletin 5 URL', 'Copie Bac 1 URL', 'Copie Bac 2 URL', 'Motivation', 'Civilité Parent 1', 'Prénom Parent 1', 'Nom Parent 1', 'Email Parent 1', 'Tél Parent 1', 'Civilité Parent 2', 'Prénom Parent 2', 'Nom Parent 2', 'Email Parent 2', 'Tél Parent 2', 'Commentaires', 'Source'],
+        row: ['abc123', '2024-03-15 10:30:00', 'M', 'Jean', 'Dupont', 'jean.dupont@email.com', '0600000000', '01/01/2007', 'Paris', '75001', 'Lycée Henri IV', 'Terminale', 'Prépa ECG', '1ère année', 'Maths, HGG', 'Anglais', 'Espagnol', 'https://tally.so/...', '', '', '', '', '', '', 'Ma motivation...', 'Mme', 'Marie', 'Dupont', 'marie.dupont@email.com', '0600000001', 'M', 'Pierre', 'Dupont', 'pierre.dupont@email.com', '0600000002', '', 'Website'],
       },
       recrutement: {
         headers: ['prenom', 'nom', 'email', 'telephone', 'date de soumission', 'poste', 'qualifications', 'motivation'],
@@ -750,7 +835,7 @@ const AdminImport = () => {
           </CardHeader>
           <CardContent>
             <div className="grid md:grid-cols-2 gap-4 mb-6">
-              {Object.entries(columnMappings).map(([dbField, _]) => {
+            {Object.entries(columnMappings).map(([dbField, _]) => {
                 const isRequired = dbField === 'email';
                 const allLabels: Record<string, string> = {
                   first_name: 'Prénom',
@@ -784,6 +869,42 @@ const AdminImport = () => {
                   parent_nom: 'Nom parent',
                   parent_email: 'Email parent',
                   parent_telephone: 'Tél. parent',
+                  // Candidatures Tally fields
+                  tally_submission_id: 'ID Tally',
+                  submitted_at: 'Date soumission',
+                  majeure_orientation: 'Orientation',
+                  bulletin_1: 'Bulletin 1',
+                  bulletin_2: 'Bulletin 2',
+                  bulletin_3: 'Bulletin 3',
+                  bulletin_4: 'Bulletin 4',
+                  bulletin_5: 'Bulletin 5',
+                  copie_1: 'Copie Bac 1',
+                  copie_2: 'Copie Bac 2',
+                  photo_identite: 'Photo identité',
+                  motivation_1: 'Motivation 1',
+                  motivation_2: 'Motivation 2',
+                  motivation_3: 'Motivation 3',
+                  motivation_4: 'Motivation 4',
+                  motivation_5: 'Motivation 5',
+                  motivation_6: 'Motivation 6',
+                  motivation_simple: 'Motivation',
+                  majeures: 'Majeures',
+                  lv1: 'LV1',
+                  lv2: 'LV2',
+                  parent1_civilite: 'Civilité Parent 1',
+                  parent1_prenom: 'Prénom Parent 1',
+                  parent1_nom: 'Nom Parent 1',
+                  parent1_email: 'Email Parent 1',
+                  parent1_telephone: 'Tél. Parent 1',
+                  parent1_ville: 'Ville Parent 1',
+                  parent1_code_postal: 'CP Parent 1',
+                  parent2_civilite: 'Civilité Parent 2',
+                  parent2_prenom: 'Prénom Parent 2',
+                  parent2_nom: 'Nom Parent 2',
+                  parent2_email: 'Email Parent 2',
+                  parent2_telephone: 'Tél. Parent 2',
+                  parent2_ville: 'Ville Parent 2',
+                  parent2_code_postal: 'CP Parent 2',
                 };
                 const label = allLabels[dbField] || dbField;
 
