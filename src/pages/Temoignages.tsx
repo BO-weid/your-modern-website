@@ -5,59 +5,38 @@ import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { CTASection } from "@/components/CTASection";
 import { TestimonialCard } from "@/components/TestimonialCard";
-import { ProfessorTestimonialsSection } from "@/components/ProfessorTestimonialsSection";
 import { Button } from "@/components/ui/button";
-import { getStudentTestimonials, getParentTestimonials } from "@/data/testimonials";
-import { GraduationCap, Users, Star, ChevronDown } from "lucide-react";
-import talentsStudent1 from "@/assets/talents-student-1.jpg";
-import talentsStudent2 from "@/assets/talents-student-2.jpg";
-import talentsStudent3 from "@/assets/talents-student-3.jpg";
+import { usePublicTestimonials } from "@/hooks/useTestimonials";
+import { GraduationCap, Users, Star, ChevronDown, Loader2 } from "lucide-react";
+import { getTestimonialPhoto } from "@/lib/testimonialPhotos";
 import campusStudents1 from "@/assets/campus-students-1.jpg";
 import campusWorking1 from "@/assets/campus-working-1.jpg";
-
-// WeiD Talents testimonials
-const talentsTestimonials = [
-  { 
-    id: 'talents-1',
-    quote: "Grâce à WeiD School Talents, j'ai pu accéder à un enseignement de grande qualité tout en poursuivant ma passion pour l'athlétisme !", 
-    author: 'Imad', 
-    role: 'Athlète de 800m, cross',
-    year: 'Étudiant en 1ère année',
-    image: talentsStudent1
-  },
-  { 
-    id: 'talents-2',
-    quote: "Avec WeiD School Talents, j'ai trouvé l'équilibre parfait entre ma vie de sportive de haut niveau et mes ambitions académiques.", 
-    author: 'Margaux', 
-    role: 'Cavalière de niveau international',
-    year: 'Étudiante en 1ère année',
-    image: talentsStudent2
-  },
-  { 
-    id: 'talents-3',
-    quote: "Ce que WeiD m'apporte dépasse mes attentes. Moi qui cherchais avant tout à poursuivre de bonnes études, j'ai trouvé bien plus qu'une simple école.", 
-    author: 'Melvin', 
-    role: 'Volleyeur professionnel',
-    year: 'Étudiant en 2ème année',
-    image: talentsStudent3
-  },
-  { 
-    id: 'talents-4',
-    quote: "WeiD School Talents me permet d'aborder avec sérénité mon double projet sportif et académique !", 
-    author: 'Martin', 
-    role: "Athlète de l'équipe de France de canoë-kayak",
-    year: 'Étudiant en 1ère année',
-    image: talentsStudent1
-  },
-];
 
 type ProgramFilter = 'prepa' | 'talents';
 
 const Temoignages = () => {
   const [activeProgram, setActiveProgram] = useState<ProgramFilter>('prepa');
-  const studentTestimonials = getStudentTestimonials();
-  const parentTestimonials = getParentTestimonials();
   const location = useLocation();
+  
+  // Fetch testimonials from Supabase
+  const { data: allTestimonials, isLoading } = usePublicTestimonials();
+  
+  // Filter testimonials by category and program
+  const studentTestimonials = allTestimonials?.filter(
+    t => t.category === 'student' && t.program === 'prepa-ecg' && !t.professor_id
+  ) || [];
+  
+  const parentTestimonials = allTestimonials?.filter(
+    t => t.category === 'parent' && t.program === 'prepa-ecg'
+  ) || [];
+  
+  const professorTestimonials = allTestimonials?.filter(
+    t => t.professor_id !== null
+  ) || [];
+  
+  const talentsTestimonials = allTestimonials?.filter(
+    t => t.category === 'talent' || t.program === 'school-talents'
+  ) || [];
 
   useEffect(() => {
     if (location.hash === "#temoignages-professeurs") {
@@ -147,8 +126,15 @@ const Temoignages = () => {
         </div>
       </section>
 
+      {/* Loading State */}
+      {isLoading && (
+        <section className="py-20 flex justify-center">
+          <Loader2 className="w-8 h-8 animate-spin text-primary" />
+        </section>
+      )}
+
       {/* Prépa Section */}
-      {activeProgram === 'prepa' && (
+      {!isLoading && activeProgram === 'prepa' && (
         <>
           {/* Student Testimonials - Beige with background photo */}
           <section className="py-20 bg-section-light-bg relative overflow-hidden">
@@ -180,16 +166,20 @@ const Temoignages = () => {
                 </div>
               </motion.div>
 
-              <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {studentTestimonials.map((testimonial, index) => (
-                  <TestimonialCard
-                    key={testimonial.id}
-                    testimonial={testimonial}
-                    index={index}
-                    variant="default"
-                  />
-                ))}
-              </div>
+              {studentTestimonials.length === 0 ? (
+                <p className="text-center text-muted-foreground">Aucun témoignage disponible.</p>
+              ) : (
+                <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {studentTestimonials.map((testimonial, index) => (
+                    <TestimonialCard
+                      key={testimonial.id}
+                      testimonial={testimonial}
+                      index={index}
+                      variant="default"
+                    />
+                  ))}
+                </div>
+              )}
             </div>
           </section>
 
@@ -223,29 +213,118 @@ const Temoignages = () => {
                 </div>
               </motion.div>
 
-              <div className="grid md:grid-cols-2 gap-8">
-                {parentTestimonials.map((testimonial, index) => (
-                  <TestimonialCard
-                    key={testimonial.id}
-                    testimonial={testimonial}
-                    index={index}
-                    variant="featured"
-                  />
-                ))}
-              </div>
+              {parentTestimonials.length === 0 ? (
+                <p className="text-center text-muted-foreground">Aucun témoignage disponible.</p>
+              ) : (
+                <div className="grid md:grid-cols-2 gap-8">
+                  {parentTestimonials.map((testimonial, index) => (
+                    <TestimonialCard
+                      key={testimonial.id}
+                      testimonial={testimonial}
+                      index={index}
+                      variant="featured"
+                    />
+                  ))}
+                </div>
+              )}
             </div>
           </section>
 
-          {/* Professor Testimonials (from database) */}
-          <ProfessorTestimonialsSection
-            title="Témoignages d'élèves sur nos professeurs"
-            subtitle="Professeurs"
-          />
+          {/* Professor Testimonials */}
+          {professorTestimonials.length > 0 && (
+            <section id="temoignages-professeurs" className="py-20 bg-gradient-to-b from-background to-card/30">
+              <div className="container mx-auto px-4">
+                <motion.div
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  className="text-center mb-12"
+                >
+                  <span className="section-subheading">Professeurs</span>
+                  <h2 className="section-heading mt-4">Témoignages d'élèves sur nos professeurs</h2>
+                </motion.div>
+
+                <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {professorTestimonials.map((testimonial, index) => {
+                    const authorName = `${testimonial.author_first_name} ${testimonial.author_last_name}`;
+                    const photoUrl = testimonial.photo_url?.startsWith('http') 
+                      ? testimonial.photo_url 
+                      : getTestimonialPhoto(testimonial.author_first_name, testimonial.author_last_name);
+                    
+                    return (
+                      <motion.div
+                        key={testimonial.id}
+                        initial={{ opacity: 0, y: 30 }}
+                        whileInView={{ opacity: 1, y: 0 }}
+                        viewport={{ once: true }}
+                        transition={{ delay: index * 0.1 }}
+                        className="glass-card rounded-2xl p-6 hover-lift"
+                      >
+                        <div className="w-8 h-8 text-primary/40 mb-4">
+                          <svg viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M14.017 21v-7.391c0-5.704 3.731-9.57 8.983-10.609l.995 2.151c-2.432.917-3.995 3.638-3.995 5.849h4v10h-9.983zm-14.017 0v-7.391c0-5.704 3.748-9.57 9-10.609l.996 2.151c-2.433.917-3.996 3.638-3.996 5.849h3.983v10h-9.983z" />
+                          </svg>
+                        </div>
+                        
+                        <p className="text-foreground/80 italic mb-6 line-clamp-4">
+                          "{testimonial.quote}"
+                        </p>
+                        
+                        <div className="flex items-center gap-3 mb-4 pb-4 border-b border-border/30">
+                          {photoUrl ? (
+                            <img
+                              src={photoUrl}
+                              alt={authorName}
+                              className="w-12 h-12 rounded-full object-cover border-2 border-primary/20"
+                            />
+                          ) : (
+                            <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center">
+                              <span className="text-sm font-medium text-primary">
+                                {testimonial.author_first_name[0]}{testimonial.author_last_name[0]}
+                              </span>
+                            </div>
+                          )}
+                          <div>
+                            <p className="font-semibold">{authorName}</p>
+                            {testimonial.school_integrated && (
+                              <p className="text-sm text-primary">{testimonial.school_integrated}</p>
+                            )}
+                            {testimonial.role && (
+                              <p className="text-xs text-foreground/50">{testimonial.role}</p>
+                            )}
+                          </div>
+                        </div>
+                        
+                        {testimonial.professor && (
+                          <div className="flex items-center gap-3">
+                            {testimonial.professor.photo_url ? (
+                              <img
+                                src={testimonial.professor.photo_url}
+                                alt={testimonial.professor.name}
+                                className="w-10 h-10 rounded-full object-cover border border-border/50"
+                              />
+                            ) : (
+                              <div className="w-10 h-10 rounded-full bg-muted flex items-center justify-center text-xs">
+                                {testimonial.professor.name.split(' ').map(n => n[0]).join('')}
+                              </div>
+                            )}
+                            <p className="text-sm font-medium text-foreground/70">
+                              À propos de {testimonial.professor.name}
+                            </p>
+                          </div>
+                        )}
+                      </motion.div>
+                    );
+                  })}
+                </div>
+              </div>
+            </section>
+          )}
         </>
       )}
 
       {/* WeiD Talents Section - Beige */}
-      {activeProgram === 'talents' && (
+      {!isLoading && activeProgram === 'talents' && (
         <section id="talents-section" className="py-20 bg-section-light-bg relative overflow-hidden">
           <div className="absolute inset-0">
             <img 
@@ -274,33 +353,52 @@ const Temoignages = () => {
               </div>
             </motion.div>
 
-            <div className="grid md:grid-cols-2 gap-8">
-              {talentsTestimonials.map((testimonial, index) => (
-                <motion.div
-                  key={testimonial.id}
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: index * 0.1 }}
-                  className="bg-white rounded-2xl p-8 hover:shadow-lg transition-all duration-300 border border-gray-200"
-                >
-                  <div className="flex items-start gap-4 mb-6">
-                    <img 
-                      src={testimonial.image} 
-                      alt={testimonial.author}
-                      className="w-16 h-16 rounded-full object-cover border-2 border-primary/20"
-                    />
-                    <div>
-                      <p className="font-semibold text-gray-900 text-lg">{testimonial.author}</p>
-                      <p className="text-primary text-sm">{testimonial.role}</p>
-                      <p className="text-gray-500 text-xs">{testimonial.year}</p>
-                    </div>
-                  </div>
-                  <blockquote className="text-gray-700 italic text-lg leading-relaxed">
-                    "{testimonial.quote}"
-                  </blockquote>
-                </motion.div>
-              ))}
-            </div>
+            {talentsTestimonials.length === 0 ? (
+              <p className="text-center text-muted-foreground">Aucun témoignage disponible.</p>
+            ) : (
+              <div className="grid md:grid-cols-2 gap-8">
+                {talentsTestimonials.map((testimonial, index) => {
+                  const authorName = `${testimonial.author_first_name} ${testimonial.author_last_name}`;
+                  const photoUrl = testimonial.photo_url?.startsWith('http') 
+                    ? testimonial.photo_url 
+                    : getTestimonialPhoto(testimonial.author_first_name, testimonial.author_last_name);
+                  
+                  return (
+                    <motion.div
+                      key={testimonial.id}
+                      initial={{ opacity: 0, y: 20 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: index * 0.1 }}
+                      className="bg-white rounded-2xl p-8 hover:shadow-lg transition-all duration-300 border border-gray-200"
+                    >
+                      <div className="flex items-start gap-4 mb-6">
+                        {photoUrl ? (
+                          <img 
+                            src={photoUrl} 
+                            alt={authorName}
+                            className="w-16 h-16 rounded-full object-cover border-2 border-primary/20"
+                          />
+                        ) : (
+                          <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center">
+                            <span className="text-lg font-medium text-primary">
+                              {testimonial.author_first_name[0]}{testimonial.author_last_name[0]}
+                            </span>
+                          </div>
+                        )}
+                        <div>
+                          <p className="font-semibold text-gray-900 text-lg">{authorName}</p>
+                          <p className="text-primary text-sm">{testimonial.role}</p>
+                          <p className="text-gray-500 text-xs">{testimonial.year}</p>
+                        </div>
+                      </div>
+                      <blockquote className="text-gray-700 italic text-lg leading-relaxed">
+                        "{testimonial.quote}"
+                      </blockquote>
+                    </motion.div>
+                  );
+                })}
+              </div>
+            )}
 
             <motion.div
               initial={{ opacity: 0, y: 20 }}

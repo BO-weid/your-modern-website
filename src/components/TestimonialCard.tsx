@@ -1,6 +1,7 @@
 import { motion } from "framer-motion";
 import { Quote, User } from "lucide-react";
-import type { Testimonial } from "@/data/testimonials";
+import type { Testimonial } from "@/hooks/useTestimonials";
+import { getTestimonialPhoto } from "@/lib/testimonialPhotos";
 
 interface TestimonialCardProps {
   testimonial: Testimonial;
@@ -13,6 +14,12 @@ export const TestimonialCard = ({ testimonial, index = 0, variant = "default" }:
     if (quote.length <= maxLength) return quote;
     return quote.substring(0, maxLength).trim() + "...";
   };
+
+  const authorName = `${testimonial.author_first_name} ${testimonial.author_last_name}`;
+  // Utiliser la photo de la DB si disponible, sinon essayer le mapping local
+  const photoUrl = testimonial.photo_url?.startsWith('http') 
+    ? testimonial.photo_url 
+    : getTestimonialPhoto(testimonial.author_first_name, testimonial.author_last_name);
 
   if (variant === "compact") {
     return (
@@ -28,10 +35,10 @@ export const TestimonialCard = ({ testimonial, index = 0, variant = "default" }:
           "{truncateQuote(testimonial.quote, 200)}"
         </p>
         <div className="flex items-center gap-6">
-          {testimonial.photoUrl ? (
+          {photoUrl ? (
             <img
-              src={testimonial.photoUrl}
-              alt={testimonial.author}
+              src={photoUrl}
+              alt={authorName}
               className="w-28 h-28 rounded-full object-cover border-4 border-primary/30 shadow-xl"
             />
           ) : (
@@ -40,9 +47,9 @@ export const TestimonialCard = ({ testimonial, index = 0, variant = "default" }:
             </div>
           )}
           <div>
-            <p className="font-semibold text-foreground">{testimonial.author}</p>
+            <p className="font-semibold text-foreground">{authorName}</p>
             <p className="text-xs text-muted-foreground">
-              {testimonial.school && `${testimonial.school} • `}{testimonial.role}
+              {testimonial.school_integrated && `${testimonial.school_integrated} • `}{testimonial.role}
             </p>
           </div>
         </div>
@@ -65,10 +72,10 @@ export const TestimonialCard = ({ testimonial, index = 0, variant = "default" }:
             "{testimonial.quote}"
           </p>
           <div className="flex items-center gap-6">
-            {testimonial.photoUrl ? (
+            {photoUrl ? (
               <img
-                src={testimonial.photoUrl}
-                alt={testimonial.author}
+                src={photoUrl}
+                alt={authorName}
                 className="w-28 h-28 rounded-full object-cover border-4 border-primary/30 shadow-xl"
               />
             ) : (
@@ -77,8 +84,8 @@ export const TestimonialCard = ({ testimonial, index = 0, variant = "default" }:
               </div>
             )}
             <div>
-              <p className="font-bold text-foreground">{testimonial.author}</p>
-              <p className="text-sm text-primary font-medium">{testimonial.school}</p>
+              <p className="font-bold text-foreground">{authorName}</p>
+              <p className="text-sm text-primary font-medium">{testimonial.school_integrated}</p>
               <p className="text-sm text-muted-foreground">{testimonial.role}</p>
             </div>
           </div>
@@ -101,10 +108,10 @@ export const TestimonialCard = ({ testimonial, index = 0, variant = "default" }:
         "{testimonial.quote}"
       </p>
       <div className="flex items-center gap-5 pt-4 border-t border-border/50">
-        {testimonial.photoUrl ? (
+        {photoUrl ? (
           <img
-            src={testimonial.photoUrl}
-            alt={testimonial.author}
+            src={photoUrl}
+            alt={authorName}
             className="w-32 h-32 rounded-full object-cover border-4 border-primary/30 shadow-xl"
           />
         ) : (
@@ -113,9 +120,9 @@ export const TestimonialCard = ({ testimonial, index = 0, variant = "default" }:
           </div>
         )}
         <div>
-          <p className="font-semibold text-foreground">{testimonial.author}</p>
-          {testimonial.school && (
-            <p className="text-sm text-primary font-medium">{testimonial.school}</p>
+          <p className="font-semibold text-foreground">{authorName}</p>
+          {testimonial.school_integrated && (
+            <p className="text-sm text-primary font-medium">{testimonial.school_integrated}</p>
           )}
           <p className="text-sm text-muted-foreground">{testimonial.role}</p>
         </div>

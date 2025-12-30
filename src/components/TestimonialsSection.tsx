@@ -3,24 +3,46 @@ import { useRef, useState } from 'react';
 import { Quote, ChevronLeft, ChevronRight, ArrowRight, User } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Link } from 'react-router-dom';
-import { getFeaturedTestimonials } from '@/data/testimonials';
+import { useFeaturedTestimonials } from '@/hooks/useTestimonials';
+import { getTestimonialPhoto } from '@/lib/testimonialPhotos';
+import { Loader2 } from 'lucide-react';
 
 export const TestimonialsSection = () => {
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true, margin: '-100px' });
   const [currentIndex, setCurrentIndex] = useState(0);
   
-  const testimonials = getFeaturedTestimonials();
+  const { data: testimonials, isLoading } = useFeaturedTestimonials();
 
   const nextTestimonial = () => {
+    if (!testimonials?.length) return;
     setCurrentIndex((prev) => (prev + 1) % testimonials.length);
   };
 
   const prevTestimonial = () => {
+    if (!testimonials?.length) return;
     setCurrentIndex((prev) => (prev - 1 + testimonials.length) % testimonials.length);
   };
 
+  if (isLoading) {
+    return (
+      <section id="testimonials" className="py-24 md:py-32 bg-secondary/30" ref={ref}>
+        <div className="container mx-auto px-6 flex justify-center">
+          <Loader2 className="w-8 h-8 animate-spin text-primary" />
+        </div>
+      </section>
+    );
+  }
+
+  if (!testimonials?.length) {
+    return null;
+  }
+
   const currentTestimonial = testimonials[currentIndex];
+  const authorName = `${currentTestimonial.author_first_name} ${currentTestimonial.author_last_name}`;
+  const photoUrl = currentTestimonial.photo_url?.startsWith('http') 
+    ? currentTestimonial.photo_url 
+    : getTestimonialPhoto(currentTestimonial.author_first_name, currentTestimonial.author_last_name);
 
   return (
     <section id="testimonials" className="py-24 md:py-32 bg-secondary/30" ref={ref}>
@@ -70,10 +92,10 @@ export const TestimonialsSection = () => {
                 className="flex items-center justify-between flex-wrap gap-4"
               >
                 <div className="flex items-center gap-6">
-                  {currentTestimonial.photoUrl ? (
+                  {photoUrl ? (
                     <img
-                      src={currentTestimonial.photoUrl}
-                      alt={currentTestimonial.author}
+                      src={photoUrl}
+                      alt={authorName}
                       className="w-28 h-28 rounded-full object-cover border-4 border-primary/30 shadow-xl"
                     />
                   ) : (
@@ -83,17 +105,17 @@ export const TestimonialsSection = () => {
                   )}
                   <div>
                     <p className="text-xl font-serif font-semibold text-foreground">
-                      {currentTestimonial.author}
+                      {authorName}
                     </p>
                     <p className="text-foreground/60">
                       {currentTestimonial.role}
                     </p>
                   </div>
                 </div>
-                {currentTestimonial.school && (
+                {currentTestimonial.school_integrated && (
                   <div className="px-4 py-2 rounded-full bg-primary/10 border border-primary/20">
                     <span className="text-primary font-semibold">
-                      {currentTestimonial.school}
+                      {currentTestimonial.school_integrated}
                     </span>
                   </div>
                 )}

@@ -24,6 +24,7 @@ export interface Testimonial {
     id: string;
     name: string;
     photo_url: string | null;
+    subject?: string | null;
   } | null;
 }
 
@@ -63,7 +64,7 @@ export const useTestimonials = (filters?: TestimonialFilters) => {
         .from('testimonials')
         .select(`
           *,
-          professor:professors(id, name, photo_url)
+          professor:professors(id, name, photo_url, subject)
         `)
         .order('sort_order', { ascending: true })
         .order('created_at', { ascending: false });
