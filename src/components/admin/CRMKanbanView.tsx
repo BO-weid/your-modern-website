@@ -10,6 +10,7 @@ import {
   DropResult,
   DraggableProvidedDragHandleProps,
 } from '@hello-pangea/dnd';
+import { STATUS_CONFIG, normalizeStatus, isValidStatus, type ContactStatus } from '@/lib/contactStatus';
 
 interface ContactWithDetails {
   id: string;
@@ -26,17 +27,8 @@ interface ContactWithDetails {
 interface CRMKanbanViewProps {
   contacts: ContactWithDetails[];
   onContactClick: (contact: ContactWithDetails) => void;
-  onStatusChange: (contactId: string, newStatus: string) => void;
+  onStatusChange: (contactId: string, newStatus: ContactStatus) => void;
 }
-
-const kanbanColumns = [
-  { id: 'new', label: 'Nouveau', color: 'bg-green-500' },
-  { id: 'a_contacter', label: 'À contacter', color: 'bg-blue-500' },
-  { id: 'contacte', label: 'Contacté', color: 'bg-purple-500' },
-  { id: 'tiede', label: 'Tiède', color: 'bg-yellow-500' },
-  { id: 'candidature', label: 'Candidature', color: 'bg-orange-500' },
-  { id: 'inscription', label: 'Inscrit', color: 'bg-emerald-500' },
-];
 
 const InterestIcon = ({ level }: { level: string }) => {
   switch (level) {
@@ -135,21 +127,13 @@ const KanbanCard = ({
 const CRMKanbanView = ({ contacts, onContactClick, onStatusChange }: CRMKanbanViewProps) => {
   const contactsByStatus = useMemo(() => {
     const grouped: Record<string, ContactWithDetails[]> = {};
-    kanbanColumns.forEach((col) => {
+    STATUS_CONFIG.forEach((col) => {
       grouped[col.id] = [];
     });
 
     contacts.forEach((contact) => {
-      // Normalise legacy values
-      const rawStatus = contact.status || 'new';
-      const status = rawStatus === 'nouveau' ? 'new' : rawStatus;
-
-      if (grouped[status]) {
-        grouped[status].push(contact);
-      } else {
-        // Put unknown statuses in 'new'
-        grouped['new'].push(contact);
-      }
+      const status = normalizeStatus(contact.status);
+      grouped[status].push(contact);
     });
 
     return grouped;
@@ -171,7 +155,13 @@ const CRMKanbanView = ({ contacts, onContactClick, onStatusChange }: CRMKanbanVi
 
     // Get the new status from the destination column
     const newStatus = destination.droppableId;
-    
+
+    // Validate before calling (should always be valid since columns come from STATUS_CONFIG)
+    if (!isValidStatus(newStatus)) {
+      console.error('[Kanban] Invalid status:', newStatus);
+      return;
+    }
+
     // Call the status change handler
     onStatusChange(draggableId, newStatus);
   };
@@ -179,7 +169,7 @@ const CRMKanbanView = ({ contacts, onContactClick, onStatusChange }: CRMKanbanVi
   return (
     <DragDropContext onDragEnd={handleDragEnd}>
       <div className="flex gap-4 overflow-x-auto pb-4">
-        {kanbanColumns.map(column => (
+        {STATUS_CONFIG.map(column => (
           <Droppable key={column.id} droppableId={column.id}>
             {(provided, snapshot) => (
               <div className="flex-shrink-0 w-64">
