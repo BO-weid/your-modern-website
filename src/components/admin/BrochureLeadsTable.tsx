@@ -1,0 +1,487 @@
+import { useState } from 'react';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
+import { format } from 'date-fns';
+import { fr } from 'date-fns/locale';
+import { 
+  Table, TableBody, TableCell, TableHead, TableHeader, TableRow 
+} from '@/components/ui/table';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Input } from '@/components/ui/input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Textarea } from '@/components/ui/textarea';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Calendar } from '@/components/ui/calendar';
+import { Card, CardContent } from '@/components/ui/card';
+import { 
+  Phone, Mail, Search, PhoneCall, PhoneOff, UserCheck, Clock, 
+  XCircle, MailOpen, MailX, CalendarIcon, MessageSquare, ChevronDown
+} from 'lucide-react';
+import { toast } from 'sonner';
+import { cn } from '@/lib/utils';
+
+const programLabels: Record<string, string> = {
+  'prepa-ecg': 'Prépa ECG',
+  'school-talents': 'School of Talents',
+  'prepa-scientifique': 'Prépa Scientifique',
+};
+
+const callStatusConfig: Record<string, { label: string; color: string; icon: any }> = {
+  'pending': { label: 'À rappeler', color: 'bg-amber-500/10 text-amber-400 border-amber-500/30', icon: Phone },
+  'no_answer': { label: 'Pas de réponse', color: 'bg-orange-500/10 text-orange-400 border-orange-500/30', icon: PhoneOff },
+  'called': { label: 'Appelé', color: 'bg-blue-500/10 text-blue-400 border-blue-500/30', icon: PhoneCall },
+  'qualified': { label: 'Qualifié', color: 'bg-green-500/10 text-green-400 border-green-500/30', icon: UserCheck },
+  'follow_up': { label: 'À relancer', color: 'bg-purple-500/10 text-purple-400 border-purple-500/30', icon: Clock },
+  'lost': { label: 'Perdu', color: 'bg-red-500/10 text-red-400 border-red-500/30', icon: XCircle },
+};
+
+const qualificationConfig: Record<string, { label: string; color: string }> = {
+  'hot': { label: 'Chaud', color: 'bg-red-500/20 text-red-400' },
+  'warm': { label: 'Tiède', color: 'bg-amber-500/20 text-amber-400' },
+  'cold': { label: 'Froid', color: 'bg-blue-500/20 text-blue-400' },
+};
+
+interface BrochureLeadsTableProps {
+  onContactClick?: (contact: any) => void;
+}
+
+const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
+  const [searchTerm, setSearchTerm] = useState('');
+  const [filterStatus, setFilterStatus] = useState<string>('all');
+  const [filterProgram, setFilterProgram] = useState<string>('all');
+  const queryClient = useQueryClient();
+
+  // Fetch brochure leads with follow-up data
+  const { data: brochureLeads, isLoading } = useQuery({
+    queryKey: ['brochure-leads'],
+    queryFn: async () => {
+      // Get brochure interactions
+      const { data: interactions, error: interactionsError } = await supabase
+        .from('interactions')
+        .select(`
+          id,
+          program,
+          created_at,
+          contact_id,
+          contacts (
+            id,
+            first_name,
+            last_name,
+            email,
+            phone,
+            status
+          )
+        `)
+        .eq('interaction_type', 'brochure')
+        .order('created_at', { ascending: false });
+
+      if (interactionsError) throw interactionsError;
+
+      // Get follow-up data
+      const interactionIds = interactions?.map(i => i.id) || [];
+      const { data: followUps, error: followUpsError } = await supabase
+        .from('brochure_follow_ups')
+        .select('*')
+        .in('interaction_id', interactionIds);
+
+      if (followUpsError) throw followUpsError;
+
+      // Get email events
+      const contactIds = interactions?.map(i => i.contact_id).filter(Boolean) || [];
+      const { data: emailEvents } = await supabase
+        .from('email_events')
+        .select('*')
+        .in('contact_id', contactIds)
+        .eq('email_type', 'brochure');
+
+      // Merge data
+      return interactions?.map(interaction => {
+        const followUp = followUps?.find(f => f.interaction_id === interaction.id);
+        const emailEvent = emailEvents?.find(
+          e => e.contact_id === interaction.contact_id && e.program === interaction.program
+        );
+        return {
+          ...interaction,
+          followUp,
+          emailOpened: !!emailEvent?.opened_at,
+          emailStatus: emailEvent?.status || 'pending',
+        };
+      }) || [];
+    },
+  });
+
+  // Update follow-up mutation
+  const updateFollowUpMutation = useMutation({
+    mutationFn: async ({ 
+      interactionId, 
+      contactId, 
+      callStatus, 
+      callNotes, 
+      qualification,
+      nextFollowUpDate 
+    }: { 
+      interactionId: string; 
+      contactId: string;
+      callStatus?: string;
+      callNotes?: string;
+      qualification?: string;
+      nextFollowUpDate?: Date | null;
+    }) => {
+      // Check if follow-up exists
+      const { data: existing } = await supabase
+        .from('brochure_follow_ups')
+        .select('id')
+        .eq('interaction_id', interactionId)
+        .maybeSingle();
+
+      const updateData: any = {};
+      if (callStatus) updateData.call_status = callStatus;
+      if (callNotes !== undefined) updateData.call_notes = callNotes;
+      if (qualification) updateData.qualification = qualification;
+      if (nextFollowUpDate !== undefined) {
+        updateData.next_follow_up_date = nextFollowUpDate?.toISOString() || null;
+      }
+      if (callStatus && callStatus !== 'pending') {
+        updateData.call_date = new Date().toISOString();
+      }
+
+      if (existing) {
+        const { error } = await supabase
+          .from('brochure_follow_ups')
+          .update(updateData)
+          .eq('id', existing.id);
+        if (error) throw error;
+      } else {
+        const { error } = await supabase
+          .from('brochure_follow_ups')
+          .insert({
+            interaction_id: interactionId,
+            contact_id: contactId,
+            ...updateData,
+          });
+        if (error) throw error;
+      }
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['brochure-leads'] });
+      toast.success('Suivi mis à jour');
+    },
+    onError: (error) => {
+      console.error('Error updating follow-up:', error);
+      toast.error('Erreur lors de la mise à jour');
+    },
+  });
+
+  const filteredLeads = brochureLeads?.filter(lead => {
+    const contact = lead.contacts as any;
+    const matchesSearch = 
+      contact?.first_name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      contact?.last_name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      contact?.email?.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesStatus = filterStatus === 'all' || (lead.followUp?.call_status || 'pending') === filterStatus;
+    const matchesProgram = filterProgram === 'all' || lead.program === filterProgram;
+    return matchesSearch && matchesStatus && matchesProgram;
+  });
+
+  // Stats
+  const stats = {
+    total: brochureLeads?.length || 0,
+    pending: brochureLeads?.filter(l => !l.followUp || l.followUp.call_status === 'pending').length || 0,
+    qualified: brochureLeads?.filter(l => l.followUp?.call_status === 'qualified').length || 0,
+    followUp: brochureLeads?.filter(l => l.followUp?.call_status === 'follow_up').length || 0,
+  };
+
+  return (
+    <div className="space-y-4">
+      {/* Stats Cards */}
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <Card className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
+          <CardContent className="p-4">
+            <p className="text-2xl font-bold text-foreground">{stats.total}</p>
+            <p className="text-xs text-muted-foreground">Total brochures</p>
+          </CardContent>
+        </Card>
+        <Card className="bg-amber-500/10 border-amber-500/30">
+          <CardContent className="p-4">
+            <p className="text-2xl font-bold text-amber-400">{stats.pending}</p>
+            <p className="text-xs text-amber-400/70">À rappeler</p>
+          </CardContent>
+        </Card>
+        <Card className="bg-green-500/10 border-green-500/30">
+          <CardContent className="p-4">
+            <p className="text-2xl font-bold text-green-400">{stats.qualified}</p>
+            <p className="text-xs text-green-400/70">Qualifiés</p>
+          </CardContent>
+        </Card>
+        <Card className="bg-purple-500/10 border-purple-500/30">
+          <CardContent className="p-4">
+            <p className="text-2xl font-bold text-purple-400">{stats.followUp}</p>
+            <p className="text-xs text-purple-400/70">À relancer</p>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Filters */}
+      <div className="flex flex-col sm:flex-row gap-2">
+        <div className="relative flex-1 max-w-sm">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+          <Input
+            placeholder="Rechercher..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            className="pl-10 bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]"
+          />
+        </div>
+        <Select value={filterStatus} onValueChange={setFilterStatus}>
+          <SelectTrigger className="w-full sm:w-40 bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
+            <SelectValue placeholder="Statut appel" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">Tous</SelectItem>
+            {Object.entries(callStatusConfig).map(([value, config]) => (
+              <SelectItem key={value} value={value}>{config.label}</SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <Select value={filterProgram} onValueChange={setFilterProgram}>
+          <SelectTrigger className="w-full sm:w-48 bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
+            <SelectValue placeholder="Programme" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">Tous les programmes</SelectItem>
+            {Object.entries(programLabels).map(([value, label]) => (
+              <SelectItem key={value} value={value}>{label}</SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+
+      {/* Table */}
+      <Card className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)] overflow-hidden">
+        <div className="overflow-x-auto">
+          <Table>
+            <TableHeader>
+              <TableRow className="border-[hsl(220,20%,20%)] hover:bg-transparent">
+                <TableHead className="text-muted-foreground">Contact</TableHead>
+                <TableHead className="text-muted-foreground">Programme</TableHead>
+                <TableHead className="text-muted-foreground">Date demande</TableHead>
+                <TableHead className="text-muted-foreground">Email</TableHead>
+                <TableHead className="text-muted-foreground">Statut appel</TableHead>
+                <TableHead className="text-muted-foreground">Qualification</TableHead>
+                <TableHead className="text-muted-foreground">Actions</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {isLoading ? (
+                <TableRow>
+                  <TableCell colSpan={7} className="text-center py-8 text-muted-foreground">
+                    Chargement...
+                  </TableCell>
+                </TableRow>
+              ) : filteredLeads && filteredLeads.length > 0 ? (
+                filteredLeads.map((lead: any) => {
+                  const contact = lead.contacts;
+                  const callStatus = lead.followUp?.call_status || 'pending';
+                  const statusConfig = callStatusConfig[callStatus];
+                  const StatusIcon = statusConfig?.icon || Phone;
+                  const qualification = lead.followUp?.qualification;
+
+                  return (
+                    <TableRow 
+                      key={lead.id} 
+                      className="border-[hsl(220,20%,20%)] hover:bg-[hsl(220,20%,16%)] cursor-pointer"
+                      onClick={() => contact && onContactClick?.(contact)}
+                    >
+                      <TableCell>
+                        <div>
+                          <p className="font-medium text-foreground">
+                            {contact?.first_name} {contact?.last_name}
+                          </p>
+                          <div className="flex items-center gap-2 text-xs text-muted-foreground mt-1">
+                            <Mail className="h-3 w-3" />
+                            <span className="truncate max-w-[200px]">{contact?.email}</span>
+                          </div>
+                          {contact?.phone && (
+                            <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                              <Phone className="h-3 w-3" />
+                              <a 
+                                href={`tel:${contact.phone}`} 
+                                className="hover:text-primary"
+                                onClick={(e) => e.stopPropagation()}
+                              >
+                                {contact.phone}
+                              </a>
+                            </div>
+                          )}
+                        </div>
+                      </TableCell>
+                      <TableCell>
+                        <Badge variant="outline" className="text-xs">
+                          {programLabels[lead.program] || lead.program}
+                        </Badge>
+                      </TableCell>
+                      <TableCell className="text-sm text-muted-foreground">
+                        {format(new Date(lead.created_at), 'dd MMM yyyy', { locale: fr })}
+                      </TableCell>
+                      <TableCell>
+                        <div className="flex items-center gap-1">
+                          {lead.emailOpened ? (
+                            <Badge className="bg-green-500/10 text-green-400 border-green-500/30 text-xs">
+                              <MailOpen className="h-3 w-3 mr-1" />
+                              Ouvert
+                            </Badge>
+                          ) : (
+                            <Badge className="bg-muted text-muted-foreground text-xs">
+                              <MailX className="h-3 w-3 mr-1" />
+                              Non ouvert
+                            </Badge>
+                          )}
+                        </div>
+                      </TableCell>
+                      <TableCell onClick={(e) => e.stopPropagation()}>
+                        <Select 
+                          value={callStatus}
+                          onValueChange={(value) => {
+                            updateFollowUpMutation.mutate({
+                              interactionId: lead.id,
+                              contactId: lead.contact_id,
+                              callStatus: value,
+                            });
+                          }}
+                        >
+                          <SelectTrigger className={cn("w-[140px] h-8 text-xs", statusConfig?.color)}>
+                            <StatusIcon className="h-3 w-3 mr-1" />
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {Object.entries(callStatusConfig).map(([value, config]) => {
+                              const Icon = config.icon;
+                              return (
+                                <SelectItem key={value} value={value}>
+                                  <div className="flex items-center gap-2">
+                                    <Icon className="h-3 w-3" />
+                                    {config.label}
+                                  </div>
+                                </SelectItem>
+                              );
+                            })}
+                          </SelectContent>
+                        </Select>
+                      </TableCell>
+                      <TableCell onClick={(e) => e.stopPropagation()}>
+                        <Select 
+                          value={qualification || 'none'}
+                          onValueChange={(value) => {
+                            if (value !== 'none') {
+                              updateFollowUpMutation.mutate({
+                                interactionId: lead.id,
+                                contactId: lead.contact_id,
+                                qualification: value,
+                              });
+                            }
+                          }}
+                        >
+                          <SelectTrigger className={cn(
+                            "w-[100px] h-8 text-xs",
+                            qualification ? qualificationConfig[qualification]?.color : ''
+                          )}>
+                            <SelectValue placeholder="—" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="none">—</SelectItem>
+                            {Object.entries(qualificationConfig).map(([value, config]) => (
+                              <SelectItem key={value} value={value}>
+                                {config.label}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </TableCell>
+                      <TableCell onClick={(e) => e.stopPropagation()}>
+                        <div className="flex items-center gap-1">
+                          {/* Notes popover */}
+                          <Popover>
+                            <PopoverTrigger asChild>
+                              <Button 
+                                size="icon" 
+                                variant="ghost" 
+                                className={cn(
+                                  "h-8 w-8",
+                                  lead.followUp?.call_notes && "text-blue-400"
+                                )}
+                              >
+                                <MessageSquare className="h-4 w-4" />
+                              </Button>
+                            </PopoverTrigger>
+                            <PopoverContent className="w-80" align="end">
+                              <div className="space-y-2">
+                                <p className="text-sm font-medium">Notes d'appel</p>
+                                <Textarea
+                                  placeholder="Ajouter des notes..."
+                                  defaultValue={lead.followUp?.call_notes || ''}
+                                  className="min-h-[100px]"
+                                  onBlur={(e) => {
+                                    if (e.target.value !== (lead.followUp?.call_notes || '')) {
+                                      updateFollowUpMutation.mutate({
+                                        interactionId: lead.id,
+                                        contactId: lead.contact_id,
+                                        callNotes: e.target.value,
+                                      });
+                                    }
+                                  }}
+                                />
+                              </div>
+                            </PopoverContent>
+                          </Popover>
+                          
+                          {/* Follow-up date popover */}
+                          <Popover>
+                            <PopoverTrigger asChild>
+                              <Button 
+                                size="icon" 
+                                variant="ghost" 
+                                className={cn(
+                                  "h-8 w-8",
+                                  lead.followUp?.next_follow_up_date && "text-purple-400"
+                                )}
+                              >
+                                <CalendarIcon className="h-4 w-4" />
+                              </Button>
+                            </PopoverTrigger>
+                            <PopoverContent className="w-auto p-0" align="end">
+                              <Calendar
+                                mode="single"
+                                selected={lead.followUp?.next_follow_up_date ? new Date(lead.followUp.next_follow_up_date) : undefined}
+                                onSelect={(date) => {
+                                  updateFollowUpMutation.mutate({
+                                    interactionId: lead.id,
+                                    contactId: lead.contact_id,
+                                    nextFollowUpDate: date || null,
+                                  });
+                                }}
+                                locale={fr}
+                              />
+                            </PopoverContent>
+                          </Popover>
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  );
+                })
+              ) : (
+                <TableRow>
+                  <TableCell colSpan={7} className="text-center py-8 text-muted-foreground">
+                    Aucune demande de brochure
+                  </TableCell>
+                </TableRow>
+              )}
+            </TableBody>
+          </Table>
+        </div>
+      </Card>
+    </div>
+  );
+};
+
+export default BrochureLeadsTable;
