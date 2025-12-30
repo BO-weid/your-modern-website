@@ -123,12 +123,13 @@ export const ProfessorsCarousel = ({
                 className="w-64 flex-shrink-0"
               >
                 <div className="bg-white rounded-2xl overflow-hidden border border-border/20 shadow-sm hover:shadow-lg transition-all duration-300 group h-full flex flex-col">
-                  <div className="aspect-[3/4] bg-gradient-to-b from-gray-100 to-gray-200 flex items-end justify-center overflow-hidden">
+                  <div className="aspect-[3/4] bg-gradient-to-b from-gray-50 to-gray-100 flex items-end justify-center overflow-hidden">
                     {professorPhotos[professor.slug] ? (
                       <img 
                         src={professorPhotos[professor.slug]} 
                         alt={professor.name}
-                        className="w-full h-full object-contain object-bottom group-hover:scale-105 transition-transform duration-500"
+                        className="w-full h-full object-contain object-bottom group-hover:scale-105 transition-transform duration-500 drop-shadow-lg"
+                        style={{ filter: 'drop-shadow(0 4px 8px rgba(0, 0, 0, 0.15))' }}
                       />
                     ) : (
                       <span className="text-4xl font-serif font-bold text-primary/50 mb-auto mt-auto">
