@@ -108,7 +108,7 @@ export const Footer = () => {
           <p className="text-foreground/50 text-sm">
             © {new Date().getFullYear()} WeiD Education. Tous droits réservés.
           </p>
-          <div className="flex gap-6 text-sm">
+          <div className="flex flex-wrap justify-center gap-6 text-sm">
             <a href="#" className="text-foreground/50 hover:text-primary transition-colors">
               Mentions légales
             </a>
@@ -118,6 +118,9 @@ export const Footer = () => {
             <a href="#" className="text-foreground/50 hover:text-primary transition-colors">
               Cookies
             </a>
+            <Link to="/actionnaires" className="text-foreground/50 hover:text-primary transition-colors">
+              Actionnaires
+            </Link>
           </div>
         </div>
       </div>
