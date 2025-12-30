@@ -1,0 +1,336 @@
+import { useMemo } from 'react';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Progress } from '@/components/ui/progress';
+import { 
+  Phone, CalendarCheck, TrendingUp, Flame, 
+  AlertCircle, Users, ArrowRight, Clock
+} from 'lucide-react';
+import { useQuery } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
+import { format, isToday, isTomorrow, differenceInDays, subDays } from 'date-fns';
+import { fr } from 'date-fns/locale';
+
+interface CRMDashboardProps {
+  onContactClick?: (contact: any) => void;
+}
+
+// JPO dates for tracking
+const jpoDates = [
+  { value: '2025-11-29', label: '29 nov' },
+  { value: '2026-01-10', label: '10 jan' },
+  { value: '2026-03-14', label: '14 mars' },
+  { value: '2026-05-30', label: '30 mai' },
+];
+
+const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
+  // Fetch brochure follow-ups
+  const { data: followUps } = useQuery({
+    queryKey: ['crm-dashboard-followups'],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('brochure_follow_ups')
+        .select(`
+          *,
+          contact:contacts(*)
+        `)
+        .in('call_status', ['pending', 'follow_up', 'no_answer'])
+        .order('next_follow_up_date', { ascending: true });
+      if (error) throw error;
+      return data;
+    },
+  });
+
+  // Fetch JPO registrations with confirmation status
+  const { data: jpoRegistrations } = useQuery({
+    queryKey: ['crm-dashboard-jpo'],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('interactions')
+        .select('*, contact:contacts(*)')
+        .or('interaction_type.eq.jpo,event_type.ilike.%journée portes ouvertes%,event_type.ilike.%jpo%')
+        .gte('created_at', new Date(new Date().getFullYear(), 8, 1).toISOString());
+      if (error) throw error;
+      return data;
+    },
+  });
+
+  // Fetch brochure interactions
+  const { data: brochureInteractions } = useQuery({
+    queryKey: ['crm-dashboard-brochures'],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('interactions')
+        .select('contact_id, created_at')
+        .eq('interaction_type', 'brochure')
+        .gte('created_at', new Date(new Date().getFullYear(), 8, 1).toISOString());
+      if (error) throw error;
+      return data;
+    },
+  });
+
+  // Fetch candidatures
+  const { data: candidatures } = useQuery({
+    queryKey: ['crm-dashboard-candidatures'],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('candidatures')
+        .select('contact_id, source_type, created_at')
+        .gte('created_at', new Date(new Date().getFullYear(), 8, 1).toISOString());
+      if (error) throw error;
+      return data;
+    },
+  });
+
+  // Fetch contacts with recent email engagement
+  const { data: emailEvents } = useQuery({
+    queryKey: ['crm-dashboard-emails'],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('email_events')
+        .select('contact_id, opened_at, clicked_at, open_count, click_count')
+        .gte('created_at', subDays(new Date(), 7).toISOString())
+        .or('open_count.gt.0,click_count.gt.0');
+      if (error) throw error;
+      return data;
+    },
+  });
+
+  // Fetch contacts for hot leads
+  const { data: contacts } = useQuery({
+    queryKey: ['crm-dashboard-contacts'],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('contacts')
+        .select('*')
+        .gte('created_at', new Date(new Date().getFullYear(), 8, 1).toISOString());
+      if (error) throw error;
+      return data;
+    },
+  });
+
+  // Calculate KPIs
+  const kpis = useMemo(() => {
+    // Brochures to call today
+    const todayFollowUps = followUps?.filter(f => {
+      if (!f.next_follow_up_date) {
+        // No follow-up date set, check if it's a new pending lead
+        return f.call_status === 'pending';
+      }
+      const followUpDate = new Date(f.next_follow_up_date);
+      return isToday(followUpDate) || followUpDate < new Date();
+    }) || [];
+
+    const tomorrowFollowUps = followUps?.filter(f => {
+      if (!f.next_follow_up_date) return false;
+      return isTomorrow(new Date(f.next_follow_up_date));
+    }) || [];
+
+    // JPO confirmation rates by date
+    const jpoStats = jpoDates.map(date => {
+      const registrations = jpoRegistrations?.filter(r => 
+        r.event_date?.split('T')[0] === date.value
+      ) || [];
+      const confirmed = registrations.filter(r => r.call_confirmed).length;
+      const total = registrations.length;
+      return {
+        ...date,
+        total,
+        confirmed,
+        rate: total > 0 ? Math.round((confirmed / total) * 100) : 0,
+      };
+    }).filter(d => d.total > 0);
+
+    // Brochure to candidature conversion
+    const brochureContactIds = new Set(brochureInteractions?.map(b => b.contact_id) || []);
+    const candidaturesFromBrochure = candidatures?.filter(c => 
+      brochureContactIds.has(c.contact_id) || c.source_type === 'brochure'
+    ).length || 0;
+    const totalBrochures = brochureContactIds.size;
+    const conversionRate = totalBrochures > 0 
+      ? Math.round((candidaturesFromBrochure / totalBrochures) * 100) 
+      : 0;
+
+    // Hot leads - contacts with high engagement
+    const engagedContactIds = new Set<string>();
+    emailEvents?.forEach(e => {
+      if ((e.open_count || 0) >= 2 || (e.click_count || 0) >= 1) {
+        engagedContactIds.add(e.contact_id);
+      }
+    });
+
+    const hotLeads = contacts?.filter(c => {
+      const isEngaged = engagedContactIds.has(c.id);
+      const isRecent = differenceInDays(new Date(), new Date(c.created_at)) <= 7;
+      const hasMultiplePrograms = (c.programs_interested?.length || 0) >= 2;
+      return isEngaged || (isRecent && hasMultiplePrograms);
+    }).slice(0, 5) || [];
+
+    return {
+      todayFollowUps,
+      tomorrowFollowUps,
+      jpoStats,
+      conversionRate,
+      candidaturesFromBrochure,
+      totalBrochures,
+      hotLeads,
+    };
+  }, [followUps, jpoRegistrations, brochureInteractions, candidatures, emailEvents, contacts]);
+
+  return (
+    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+      {/* Brochures à rappeler */}
+      <Card className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
+        <CardHeader className="pb-2">
+          <CardTitle className="text-sm font-medium text-muted-foreground flex items-center gap-2">
+            <Phone className="h-4 w-4 text-orange-400" />
+            À rappeler aujourd'hui
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="flex items-baseline gap-2">
+            <span className="text-3xl font-bold text-foreground">
+              {kpis.todayFollowUps.length}
+            </span>
+            {kpis.tomorrowFollowUps.length > 0 && (
+              <span className="text-sm text-muted-foreground">
+                +{kpis.tomorrowFollowUps.length} demain
+              </span>
+            )}
+          </div>
+          {kpis.todayFollowUps.length > 0 && (
+            <div className="mt-3 space-y-1.5 max-h-24 overflow-y-auto">
+              {kpis.todayFollowUps.slice(0, 3).map(f => (
+                <div 
+                  key={f.id}
+                  className="text-xs flex items-center justify-between p-1.5 rounded bg-orange-500/10 cursor-pointer hover:bg-orange-500/20"
+                  onClick={() => f.contact && onContactClick?.(f.contact)}
+                >
+                  <span className="text-foreground truncate">
+                    {f.contact?.first_name} {f.contact?.last_name}
+                  </span>
+                  {f.qualification && (
+                    <Badge variant="outline" className="text-[10px] px-1 py-0">
+                      {f.qualification}
+                    </Badge>
+                  )}
+                </div>
+              ))}
+              {kpis.todayFollowUps.length > 3 && (
+                <p className="text-[10px] text-muted-foreground">
+                  +{kpis.todayFollowUps.length - 3} autres
+                </p>
+              )}
+            </div>
+          )}
+          {kpis.todayFollowUps.length === 0 && (
+            <p className="text-xs text-green-400 mt-2 flex items-center gap-1">
+              <CalendarCheck className="h-3 w-3" /> Tout est à jour !
+            </p>
+          )}
+        </CardContent>
+      </Card>
+
+      {/* Taux confirmation JPO */}
+      <Card className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
+        <CardHeader className="pb-2">
+          <CardTitle className="text-sm font-medium text-muted-foreground flex items-center gap-2">
+            <CalendarCheck className="h-4 w-4 text-blue-400" />
+            Confirmations JPO
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          {kpis.jpoStats.length > 0 ? (
+            <div className="space-y-2">
+              {kpis.jpoStats.map(stat => (
+                <div key={stat.value} className="space-y-1">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="text-muted-foreground">{stat.label}</span>
+                    <span className="text-foreground font-medium">
+                      {stat.confirmed}/{stat.total} ({stat.rate}%)
+                    </span>
+                  </div>
+                  <Progress 
+                    value={stat.rate} 
+                    className="h-1.5"
+                  />
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p className="text-sm text-muted-foreground">Aucune JPO programmée</p>
+          )}
+        </CardContent>
+      </Card>
+
+      {/* Conversion brochure → candidature */}
+      <Card className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
+        <CardHeader className="pb-2">
+          <CardTitle className="text-sm font-medium text-muted-foreground flex items-center gap-2">
+            <TrendingUp className="h-4 w-4 text-green-400" />
+            Conversion Brochure
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="flex items-baseline gap-2">
+            <span className="text-3xl font-bold text-foreground">
+              {kpis.conversionRate}%
+            </span>
+          </div>
+          <div className="flex items-center gap-2 mt-2 text-xs text-muted-foreground">
+            <Users className="h-3 w-3" />
+            <span>{kpis.totalBrochures} brochures</span>
+            <ArrowRight className="h-3 w-3" />
+            <span>{kpis.candidaturesFromBrochure} candidatures</span>
+          </div>
+          <Progress 
+            value={kpis.conversionRate} 
+            className="h-2 mt-3"
+          />
+        </CardContent>
+      </Card>
+
+      {/* Hot Leads */}
+      <Card className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
+        <CardHeader className="pb-2">
+          <CardTitle className="text-sm font-medium text-muted-foreground flex items-center gap-2">
+            <Flame className="h-4 w-4 text-red-400" />
+            Leads chauds
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="flex items-baseline gap-2">
+            <span className="text-3xl font-bold text-foreground">
+              {kpis.hotLeads.length}
+            </span>
+            <span className="text-sm text-muted-foreground">
+              à prioriser
+            </span>
+          </div>
+          {kpis.hotLeads.length > 0 ? (
+            <div className="mt-3 space-y-1.5 max-h-24 overflow-y-auto">
+              {kpis.hotLeads.map(lead => (
+                <div 
+                  key={lead.id}
+                  className="text-xs flex items-center justify-between p-1.5 rounded bg-red-500/10 cursor-pointer hover:bg-red-500/20"
+                  onClick={() => onContactClick?.(lead)}
+                >
+                  <span className="text-foreground truncate">
+                    {lead.first_name} {lead.last_name}
+                  </span>
+                  <Flame className="h-3 w-3 text-red-400" />
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p className="text-xs text-muted-foreground mt-2 flex items-center gap-1">
+              <Clock className="h-3 w-3" /> Pas de leads chauds détectés
+            </p>
+          )}
+        </CardContent>
+      </Card>
+    </div>
+  );
+};
+
+export default CRMDashboard;
