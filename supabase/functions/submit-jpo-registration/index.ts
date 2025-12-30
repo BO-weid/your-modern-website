@@ -112,14 +112,17 @@ const handler = async (req: Request): Promise<Response> => {
 
     const data = parsed.data;
 
-    // 1) Find or create contact
-    const { data: existingContact, error: existingErr } = await supabase
+    // 1) Find or create contact - use limit(1) to handle duplicate emails
+    const { data: existingContacts, error: existingErr } = await supabase
       .from("contacts")
       .select("id")
       .eq("email", data.email)
-      .maybeSingle();
+      .order("created_at", { ascending: true })
+      .limit(1);
 
     if (existingErr) throw existingErr;
+    
+    const existingContact = existingContacts && existingContacts.length > 0 ? existingContacts[0] : null;
 
     let contactId: string;
 
