@@ -180,12 +180,13 @@ const SchoolTalentsProfesseurs = () => {
                   transition={{ delay: index * 0.05 }}
                   className="bg-card rounded-2xl overflow-hidden border border-border/50 hover:border-primary/30 transition-all duration-300 hover:shadow-lg group"
                 >
-                  <div className="aspect-square bg-gradient-to-br from-primary/20 to-accent/20 flex items-center justify-center overflow-hidden">
+                  <div className="aspect-square bg-gradient-to-b from-gray-50 to-gray-100 flex items-end justify-center overflow-hidden">
                     {professorPhotos[professor.slug] ? (
                       <img 
                         src={professorPhotos[professor.slug]} 
                         alt={professor.name}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                        className="w-full h-full object-contain object-bottom group-hover:scale-105 transition-transform duration-500"
+                        style={{ filter: 'drop-shadow(0 6px 12px rgba(0, 0, 0, 0.2))' }}
                       />
                     ) : (
                       <span className="text-5xl font-serif font-bold text-primary/50">
