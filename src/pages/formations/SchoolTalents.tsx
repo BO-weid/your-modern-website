@@ -23,27 +23,16 @@ import talentsStudent3 from '@/assets/talents-student-3.jpg';
 import davidColle from '@/assets/david-colle.png';
 import martinCornu from '@/assets/martin-cornu.png';
 
-// Import photos séminaires
-import seminaireInsepConvivialite from '@/assets/seminaires/seminaire-insep-convivialite.jpg';
-import seminaireOutdoorObstacle from '@/assets/seminaires/seminaire-outdoor-obstacle.jpg';
+// Import photos séminaires (uniquement celles utilisées)
 import seminaireGroupeForet from '@/assets/seminaires/seminaire-groupe-foret.jpg';
-import seminaireEntraideForet from '@/assets/seminaires/seminaire-entraide-foret.jpg';
-import seminairePauseForet from '@/assets/seminaires/seminaire-pause-foret.jpg';
-import seminaireDetente from '@/assets/seminaires/seminaire-detente.jpg';
 import seminaireTeamGroupe from '@/assets/seminaires/seminaire-team-groupe.jpg';
 import seminaireLeader from '@/assets/seminaires/seminaire-leader.jpg';
 import seminaireContrejour from '@/assets/seminaires/seminaire-contrejour.jpg';
-import seminaireEntraideStructure from '@/assets/seminaires/seminaire-entraide-structure.jpg';
-import seminairePriseParole from '@/assets/seminaires/seminaire-prise-parole.jpg';
 import seminaireHecEntree from '@/assets/seminaires/seminaire-hec-entree.jpg';
 import seminaireLouvreVisite from '@/assets/seminaires/seminaire-louvre-visite.jpg';
-import seminaireLouvreEchange from '@/assets/seminaires/seminaire-louvre-echange.jpg';
-import seminaireLouvreVisite2 from '@/assets/seminaires/seminaire-louvre-pyramide.jpg';
-import seminaireTeamDomaine from '@/assets/seminaires/seminaire-team-domaine.jpg';
 import seminaireMilitaireEscalade from '@/assets/seminaires/seminaire-militaire-escalade.jpg';
-import seminaireMilitaireCohesion from '@/assets/seminaires/seminaire-militaire-cohesion.jpg';
 
-// Import photos travail
+// Import photos travail (uniquement celles utilisées)
 import coursInsepEcran from '@/assets/travail/cours-insep-ecran.jpg';
 import coursInsepEntraide from '@/assets/travail/cours-insep-entraide.jpg';
 import coursInsepPresentation from '@/assets/travail/cours-insep-presentation.jpg';
@@ -61,6 +50,7 @@ import hecEtudiants from '@/assets/travail/hec-etudiants.jpg';
 import hecPresentation from '@/assets/travail/hec-presentation.jpg';
 import etudiantSourireDebout from '@/assets/travail/etudiant-sourire-debout.jpg';
 import groupeTravailDocuments from '@/assets/travail/groupe-travail-documents.jpg';
+
 
 const stats = [
   { value: 'RNCP 6', label: "Formation reconnue par l'État", icon: Award },
@@ -102,7 +92,7 @@ const piliers = [
       "Concevoir un produit avec l'IA",
       'Académie - Gestion de son budget personnel',
     ],
-    image: seminairePriseParole,
+    image: coursInsepPresentation,
   },
 ];
 
@@ -149,19 +139,19 @@ const pourquoiChoisir = [
     title: "Pour la qualité de l'enseignement",
     desc: "Une école ne se choisit pas pour son apparence, mais pour la solidité de ce qu'elle transmet. Nos cours sont assurés par des professeurs agrégés issus des meilleures classes préparatoires, épaulés par des professionnels de renom.",
     icon: GraduationCap,
-    image: coursInsepPresentation,
+    image: hecIntervenant,
   },
   {
     title: "Pour une flexibilité exigeante & assumée",
     desc: "Nous savons ce que signifie évoluer à haut niveau, dans le sport comme dans l'art. Chaque absence doit être rattrapée avec les cours enregistrés et nous veillons à ce que l'ensemble des notions soient maîtrisées.",
     icon: Clock,
-    image: coachingIndividuel2,
+    image: coursInsepEcran,
   },
   {
     title: "Pour un accompagnement concret & constant",
     desc: "Chaque étudiant bénéficie d'un suivi personnalisé, assuré directement par le directeur du programme. Ce temps permet de retravailler les méthodes, de fixer des objectifs précis et d'apporter une écoute attentive.",
     icon: MessageCircle,
-    image: coursEncadrement,
+    image: coachingIndividuel1,
   },
 ];
 
@@ -201,21 +191,12 @@ const faqs = [
   },
 ];
 
-// Images pour les sections avec grilles visuelles
-const seminaireImages = [
-  { src: seminaireHecEntree, alt: "Séminaire à HEC Paris" },
-  { src: seminaireLouvreVisite, alt: "Visite culturelle au Louvre" },
-  { src: seminaireMilitaireEscalade, alt: "Séminaire base militaire - escalade" },
-  { src: seminaireGroupeForet, alt: "Cohésion de groupe en forêt" },
-  { src: seminaireInsepConvivialite, alt: "Convivialité à l'INSEP" },
-  { src: seminaireTeamDomaine, alt: "Séminaire dans un domaine" },
-];
-
+// Images pour la section Excellence en Action (sans doublons)
 const pedagogieImages = [
   { src: coursInsepClasse, alt: "Cours en classe à l'INSEP", caption: "Cours intensifs en petits groupes" },
   { src: groupeInsepTravail, alt: "Travail de groupe", caption: "Entraide et collaboration" },
-  { src: coachingIndividuel1, alt: "Coaching individuel", caption: "Suivi personnalisé" },
   { src: travailBinome, alt: "Travail en binôme", caption: "Pédagogie participative" },
+  { src: coursEncadrement, alt: "Encadrement personnalisé", caption: "Suivi attentif" },
 ];
 
 const SchoolTalents = () => {
@@ -541,10 +522,10 @@ const SchoolTalents = () => {
               className="space-y-4"
             >
               <div className="relative aspect-[16/10] rounded-3xl overflow-hidden">
-                <img src={coursInsepEcran} alt="Cours à l'INSEP" className="w-full h-full object-cover" />
+                <img src={coachingIndividuel2} alt="Coaching individuel" className="w-full h-full object-cover" />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
                 <div className="absolute bottom-4 left-4">
-                  <span className="px-3 py-1 bg-white/90 rounded-full text-xs font-medium text-primary">Cours en présentiel</span>
+                  <span className="px-3 py-1 bg-white/90 rounded-full text-xs font-medium text-primary">Accompagnement personnalisé</span>
                 </div>
               </div>
               <div className="grid grid-cols-2 gap-4">
@@ -579,7 +560,7 @@ const SchoolTalents = () => {
             </p>
           </motion.div>
 
-          {/* Large Masonry-style grid */}
+          {/* Simplified grid - 5 unique images */}
           <div className="grid md:grid-cols-3 gap-4">
             {/* Left column - 2 stacked */}
             <div className="space-y-4">
@@ -635,10 +616,10 @@ const SchoolTalents = () => {
                 transition={{ delay: 0.2 }}
                 className="relative aspect-[4/3] rounded-2xl overflow-hidden group"
               >
-                <img src={seminaireInsepConvivialite} alt="Convivialité INSEP" className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
+                <img src={seminaireTeamGroupe} alt="Cohésion d'équipe" className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
                 <div className="absolute bottom-4 left-4">
-                  <span className="px-3 py-1 bg-primary rounded-full text-xs font-medium text-white">INSEP</span>
+                  <span className="px-3 py-1 bg-primary rounded-full text-xs font-medium text-white">Team building</span>
                 </div>
               </motion.div>
               <motion.div
@@ -655,46 +636,6 @@ const SchoolTalents = () => {
                 </div>
               </motion.div>
             </div>
-          </div>
-
-          {/* Additional row */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-4">
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: 0.3 }}
-              className="relative aspect-[4/3] rounded-2xl overflow-hidden"
-            >
-              <img src={seminaireTeamGroupe} alt="Team building" className="w-full h-full object-cover" />
-            </motion.div>
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: 0.35 }}
-              className="relative aspect-[4/3] rounded-2xl overflow-hidden"
-            >
-              <img src={seminaireMilitaireCohesion} alt="Cohésion militaire" className="w-full h-full object-cover" />
-            </motion.div>
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: 0.4 }}
-              className="relative aspect-[4/3] rounded-2xl overflow-hidden"
-            >
-              <img src={seminaireOutdoorObstacle} alt="Parcours outdoor" className="w-full h-full object-cover" />
-            </motion.div>
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: 0.45 }}
-              className="relative aspect-[4/3] rounded-2xl overflow-hidden"
-            >
-              <img src={seminaireDetente} alt="Moment de détente" className="w-full h-full object-cover" />
-            </motion.div>
           </div>
         </div>
       </section>
