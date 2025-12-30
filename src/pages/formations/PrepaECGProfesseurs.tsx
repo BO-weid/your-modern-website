@@ -344,9 +344,9 @@ const PrepaECGProfesseurs = () => {
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Button size="xl" asChild>
-                <a href="https://tally.so/r/mZ8xvv" target="_blank" rel="noopener noreferrer">
+                <Link to="/candidature">
                   Candidater maintenant
-                </a>
+                </Link>
               </Button>
               <Button variant="outline" size="xl" asChild>
                 <Link to="/formations/prepa-ecg/resultats">
