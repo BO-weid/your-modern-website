@@ -259,8 +259,8 @@ const handler = async (req: Request): Promise<Response> => {
                 <!-- Location Card -->
                 <div style="background-color: #f8f7f4; border-radius: 12px; padding: 24px; margin: 32px 0; border-left: 4px solid #d4a853;">
                   <h3 style="color: #1a1a2e; font-size: 14px; margin: 0 0 12px 0; letter-spacing: 1px; text-transform: uppercase;">📍 Lieu de l'événement</h3>
-                  <p style="color: #1a1a2e; font-size: 16px; margin: 0; font-weight: bold;">Château de Wideville</p>
-                  <p style="color: #666; font-size: 14px; margin: 4px 0 0 0;">Route de Crespières, 78830 Davron</p>
+                  <p style="color: #1a1a2e; font-size: 16px; margin: 0; font-weight: bold;">WeiD</p>
+                  <p style="color: #666; font-size: 14px; margin: 4px 0 0 0;">67 avenue Raymond Poincaré, 75017 Paris</p>
                 </div>
                 
                 <!-- What to Expect -->
@@ -290,12 +290,12 @@ const handler = async (req: Request): Promise<Response> => {
                 <p style="color: #888; font-size: 14px; margin: 0 0 8px 0;">
                   Des questions ? Contactez-nous
                 </p>
-                <a href="mailto:contact@weid.fr" style="color: #d4a853; text-decoration: none; font-weight: bold;">contact@weid.fr</a>
+                <a href="mailto:contact@weid.one" style="color: #d4a853; text-decoration: none; font-weight: bold;">contact@weid.one</a>
                 
                 <div style="margin-top: 24px; padding-top: 24px; border-top: 1px solid #ddd;">
                   <p style="color: #999; font-size: 12px; margin: 0;">
                     © ${new Date().getFullYear()} WeiD - Groupe d'enseignement supérieur<br/>
-                    Château de Wideville, Route de Crespières, 78830 Davron
+                    67 avenue Raymond Poincaré, 75017 Paris
                   </p>
                 </div>
               </div>

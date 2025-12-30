@@ -111,8 +111,8 @@ const handler = async (req: Request): Promise<Response> => {
               <div style="background-color: #1a1a2e; border-radius: 8px; padding: 24px; margin: 30px 0;">
                 <h3 style="color: #b8860b; font-size: 16px; margin: 0 0 12px 0;">📍 Lieu</h3>
                 <p style="color: #ffffff; font-size: 14px; line-height: 1.6; margin: 0;">
-                  <strong>Château de Wideville</strong><br>
-                  78830 Davron, France
+                  <strong>WeiD</strong><br>
+                  67 avenue Raymond Poincaré, 75017 Paris
                 </p>
               </div>
               
@@ -135,11 +135,11 @@ const handler = async (req: Request): Promise<Response> => {
             <div style="text-align: center; margin-top: 40px; padding: 20px;">
               <p style="color: #666; font-size: 14px; margin: 0;">
                 Des questions ? Contactez-nous à<br>
-                <a href="mailto:contact@weid.fr" style="color: #b8860b; text-decoration: none;">contact@weid.fr</a>
+                <a href="mailto:contact@weid.one" style="color: #b8860b; text-decoration: none;">contact@weid.one</a>
               </p>
               <p style="color: #999; font-size: 12px; margin: 20px 0 0 0;">
                 © ${new Date().getFullYear()} WeiD - Institut des Vocations<br>
-                Château de Wideville, 78830 Davron
+                67 avenue Raymond Poincaré, 75017 Paris
               </p>
             </div>
           </div>
