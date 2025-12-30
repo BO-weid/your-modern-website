@@ -255,9 +255,9 @@ const SchoolTalentsProfesseurs = () => {
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Button size="xl" asChild>
-                <a href="https://tally.so/r/mZ8xvv" target="_blank" rel="noopener noreferrer">
+                <Link to="/candidature">
                   Candidater maintenant
-                </a>
+                </Link>
               </Button>
               <Button variant="outline" size="xl" className="border-primary text-primary hover:bg-primary hover:text-primary-foreground" asChild>
                 <Link to="/formations/school-talents">

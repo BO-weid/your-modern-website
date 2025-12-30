@@ -43,6 +43,7 @@ import AdminStages from "./pages/admin/AdminStages";
 import AdminProfessors from "./pages/admin/AdminProfessors";
 import AdminEmails from "./pages/admin/AdminEmails";
 import AdminTemoignages from "./pages/admin/AdminTemoignages";
+import AdminLinkAudit from "./pages/admin/AdminLinkAudit";
 import Brochure from "./pages/Brochure";
 import PortesOuvertes from "./pages/PortesOuvertes";
 import Candidature from "./pages/Candidature";
@@ -107,6 +108,7 @@ const App = () => (
             <Route path="/admin/professeurs" element={<AdminProfessors />} />
             <Route path="/admin/emails" element={<AdminEmails />} />
             <Route path="/admin/temoignages" element={<AdminTemoignages />} />
+            <Route path="/admin/audit-liens" element={<AdminLinkAudit />} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
             </Routes>
