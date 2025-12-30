@@ -18,7 +18,8 @@ import {
   Briefcase,
   UserCheck,
   User,
-  Mail
+  Mail,
+  MessageSquareQuote
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useState } from 'react';
@@ -38,6 +39,7 @@ const navigation = [
   { name: 'Portes Ouvertes', href: '/admin/portes-ouvertes', icon: CalendarDays },
   { name: 'Emails', href: '/admin/emails', icon: Mail },
   { name: 'Professeurs', href: '/admin/professeurs', icon: User },
+  { name: 'Témoignages', href: '/admin/temoignages', icon: MessageSquareQuote },
   { name: 'Recrutement', href: '/admin/recrutement', icon: Briefcase },
   { name: 'Brochures', href: '/admin/brochures', icon: BookOpen },
   { name: 'Import CSV', href: '/admin/import', icon: Upload },
