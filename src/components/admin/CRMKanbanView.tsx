@@ -1,9 +1,15 @@
 import { useMemo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Flame, Thermometer, Snowflake } from 'lucide-react';
+import { Flame, Thermometer, Snowflake, GripVertical } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { DragDropContext, Droppable, Draggable, DropResult } from '@hello-pangea/dnd';
+import {
+  DragDropContext,
+  Droppable,
+  Draggable,
+  DropResult,
+  DraggableProvidedDragHandleProps,
+} from '@hello-pangea/dnd';
 
 interface ContactWithDetails {
   id: string;
@@ -45,64 +51,84 @@ const InterestIcon = ({ level }: { level: string }) => {
   }
 };
 
-const KanbanCard = ({ 
-  contact, 
+const KanbanCard = ({
+  contact,
   onClick,
-  isDragging
-}: { 
-  contact: ContactWithDetails; 
+  isDragging,
+  dragHandleProps,
+}: {
+  contact: ContactWithDetails;
   onClick: () => void;
   isDragging?: boolean;
+  dragHandleProps?: DraggableProvidedDragHandleProps | null;
 }) => (
   <div
     className={cn(
-      "p-3 bg-[hsl(220,20%,12%)] border border-[hsl(220,20%,20%)] rounded-lg cursor-pointer hover:border-primary/50 transition-all select-none",
+      "p-3 bg-[hsl(220,20%,12%)] border border-[hsl(220,20%,20%)] rounded-lg hover:border-primary/50 transition-all select-none",
       isDragging && "opacity-80 ring-2 ring-primary shadow-lg"
     )}
-    onClick={onClick}
   >
-    <h4 className="font-medium text-sm text-foreground truncate">
-      {contact.first_name} {contact.last_name !== contact.first_name ? contact.last_name : ''}
-    </h4>
-    <p className="text-xs text-muted-foreground truncate mt-1">
-      {contact.email}
-    </p>
-    
-    {/* Programs interested */}
-    {contact.programs_interested && contact.programs_interested.length > 0 && (
-      <div className="flex flex-wrap gap-1 mt-2">
-        {contact.programs_interested.slice(0, 2).map((program, idx) => (
-          <Badge key={idx} variant="outline" className="text-[10px] px-1.5 py-0">
-            {program}
-          </Badge>
-        ))}
-        {contact.programs_interested.length > 2 && (
-          <Badge variant="outline" className="text-[10px] px-1.5 py-0">
-            +{contact.programs_interested.length - 2}
-          </Badge>
-        )}
-      </div>
-    )}
+    <div className="flex items-start gap-2">
+      {/* Drag handle: évite l'ouverture du profil quand on tente de drag */}
+      <button
+        type="button"
+        aria-label="Déplacer le contact"
+        className="mt-0.5 text-muted-foreground/70 hover:text-muted-foreground cursor-grab active:cursor-grabbing"
+        {...dragHandleProps}
+        onClick={(e) => e.stopPropagation()}
+      >
+        <GripVertical className="h-4 w-4" />
+      </button>
 
-    {/* Stage interests */}
-    {contact.stageInterests && contact.stageInterests.length > 0 && (
-      <div className="flex items-center gap-1 mt-2">
-        {contact.stageInterests.slice(0, 2).map((interest, idx) => (
-          <div key={idx} className="flex items-center gap-0.5">
-            <InterestIcon level={interest.interest_level} />
+      <button
+        type="button"
+        className="flex-1 min-w-0 text-left cursor-pointer"
+        onClick={onClick}
+      >
+        <h4 className="font-medium text-sm text-foreground truncate">
+          {contact.first_name}{' '}
+          {contact.last_name !== contact.first_name ? contact.last_name : ''}
+        </h4>
+        <p className="text-xs text-muted-foreground truncate mt-1">{contact.email}</p>
+
+        {/* Programs interested */}
+        {contact.programs_interested && contact.programs_interested.length > 0 && (
+          <div className="flex flex-wrap gap-1 mt-2">
+            {contact.programs_interested.slice(0, 2).map((program, idx) => (
+              <Badge key={idx} variant="outline" className="text-[10px] px-1.5 py-0">
+                {program}
+              </Badge>
+            ))}
+            {contact.programs_interested.length > 2 && (
+              <Badge variant="outline" className="text-[10px] px-1.5 py-0">
+                +{contact.programs_interested.length - 2}
+              </Badge>
+            )}
           </div>
-        ))}
-        {contact.stageInterests.length > 0 && (
-          <span className="text-[10px] text-muted-foreground">
-            {contact.stageInterests.length} stage{contact.stageInterests.length > 1 ? 's' : ''}
-          </span>
         )}
-      </div>
-    )}
 
-    {contact.classe && (
-      <p className="text-[10px] text-muted-foreground mt-1">{contact.classe}</p>
-    )}
+        {/* Stage interests */}
+        {contact.stageInterests && contact.stageInterests.length > 0 && (
+          <div className="flex items-center gap-1 mt-2">
+            {contact.stageInterests.slice(0, 2).map((interest, idx) => (
+              <div key={idx} className="flex items-center gap-0.5">
+                <InterestIcon level={interest.interest_level} />
+              </div>
+            ))}
+            {contact.stageInterests.length > 0 && (
+              <span className="text-[10px] text-muted-foreground">
+                {contact.stageInterests.length} stage
+                {contact.stageInterests.length > 1 ? 's' : ''}
+              </span>
+            )}
+          </div>
+        )}
+
+        {contact.classe && (
+          <p className="text-[10px] text-muted-foreground mt-1">{contact.classe}</p>
+        )}
+      </button>
+    </div>
   </div>
 );
 
@@ -177,15 +203,12 @@ const CRMKanbanView = ({ contacts, onContactClick, onStatusChange }: CRMKanbanVi
                     {contactsByStatus[column.id]?.map((contact, index) => (
                       <Draggable key={contact.id} draggableId={contact.id} index={index}>
                         {(provided, snapshot) => (
-                          <div
-                            ref={provided.innerRef}
-                            {...provided.draggableProps}
-                            {...provided.dragHandleProps}
-                          >
-                            <KanbanCard 
-                              contact={contact} 
+                          <div ref={provided.innerRef} {...provided.draggableProps}>
+                            <KanbanCard
+                              contact={contact}
                               onClick={() => onContactClick(contact)}
                               isDragging={snapshot.isDragging}
+                              dragHandleProps={provided.dragHandleProps}
                             />
                           </div>
                         )}
