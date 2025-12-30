@@ -21,17 +21,13 @@ import ContactProfileSheet from '@/components/admin/ContactProfileSheet';
 
 import CRMKanbanView from '@/components/admin/CRMKanbanView';
 import { toast } from 'sonner';
-
-const statusOptions = [
-  { value: 'nouveau', label: 'Nouveau', color: 'bg-green-500/10 text-green-400' },
-  { value: 'new', label: 'Nouveau', color: 'bg-green-500/10 text-green-400' },
-  { value: 'a_contacter', label: 'À contacter', color: 'bg-blue-500/10 text-blue-400' },
-  { value: 'contacte', label: 'Contacté', color: 'bg-purple-500/10 text-purple-400' },
-  { value: 'froid', label: 'Froid', color: 'bg-gray-500/10 text-gray-400' },
-  { value: 'tiede', label: 'Tiède', color: 'bg-yellow-500/10 text-yellow-400' },
-  { value: 'candidature', label: 'Candidature', color: 'bg-orange-500/10 text-orange-400' },
-  { value: 'inscription', label: 'Inscrit', color: 'bg-emerald-500/10 text-emerald-400' },
-];
+import { 
+  STATUS_CONFIG, 
+  getStatusConfig, 
+  isValidStatus, 
+  normalizeStatus,
+  type ContactStatus 
+} from '@/lib/contactStatus';
 
 // Helper to get the school year start date (September 1st)
 const getSchoolYearStartDate = (): Date => {
@@ -202,7 +198,9 @@ const AdminCRM = () => {
         contact.first_name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
         contact.last_name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
         contact.email?.toLowerCase().includes(searchTerm.toLowerCase());
-      const matchesStatus = filterStatus === 'all' || contact.status === filterStatus;
+      // Normalize status for filtering
+      const normalizedContactStatus = normalizeStatus(contact.status);
+      const matchesStatus = filterStatus === 'all' || normalizedContactStatus === filterStatus;
       return matchesSearch && matchesStatus;
     });
   }, [currentYearContacts, searchTerm, filterStatus]);
@@ -214,7 +212,9 @@ const AdminCRM = () => {
         contact.first_name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
         contact.last_name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
         contact.email?.toLowerCase().includes(searchTerm.toLowerCase());
-      const matchesStatus = filterStatus === 'all' || contact.status === filterStatus;
+      // Normalize status for filtering
+      const normalizedContactStatus = normalizeStatus(contact.status);
+      const matchesStatus = filterStatus === 'all' || normalizedContactStatus === filterStatus;
       
       // Date range filter
       const contactDate = contact.first_interaction_at 
@@ -231,7 +231,12 @@ const AdminCRM = () => {
 
   // Update contact status mutation
   const updateStatusMutation = useMutation({
-    mutationFn: async ({ contactId, newStatus }: { contactId: string; newStatus: string }) => {
+    mutationFn: async ({ contactId, newStatus }: { contactId: string; newStatus: ContactStatus }) => {
+      // Validate status before sending to DB
+      if (!isValidStatus(newStatus)) {
+        throw new Error(`Statut invalide: ${newStatus}`);
+      }
+      
       const { data, error } = await supabase
         .from('contacts')
         .update({ status: newStatus })
@@ -259,15 +264,13 @@ const AdminCRM = () => {
     },
   });
 
-  const handleStatusChange = (contactId: string, newStatus: string) => {
+  const handleStatusChange = (contactId: string, newStatus: ContactStatus) => {
     updateStatusMutation.mutate({ contactId, newStatus });
   };
 
-  const getStatusColor = (status: string) => 
-    statusOptions.find(s => s.value === status)?.color || 'bg-gray-500/10 text-gray-400';
+  const getStatusColor = (status: string) => getStatusConfig(status).badgeClass;
 
-  const getStatusLabel = (status: string) => 
-    statusOptions.find(s => s.value === status)?.label || status;
+  const getStatusLabel = (status: string) => getStatusConfig(status).label;
 
   const handleOpenProfile = (contact: any) => {
     setSelectedContact(contact);
@@ -449,8 +452,8 @@ const AdminCRM = () => {
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">Tous les statuts</SelectItem>
-                {statusOptions.map(status => (
-                  <SelectItem key={status.value} value={status.value}>{status.label}</SelectItem>
+                {STATUS_CONFIG.map(status => (
+                  <SelectItem key={status.id} value={status.id}>{status.label}</SelectItem>
                 ))}
               </SelectContent>
             </Select>
@@ -704,8 +707,8 @@ const AdminCRM = () => {
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">Tous les statuts</SelectItem>
-                  {statusOptions.map(status => (
-                    <SelectItem key={status.value} value={status.value}>{status.label}</SelectItem>
+                  {STATUS_CONFIG.map(status => (
+                    <SelectItem key={status.id} value={status.id}>{status.label}</SelectItem>
                   ))}
                 </SelectContent>
               </Select>
