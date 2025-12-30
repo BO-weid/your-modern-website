@@ -18,8 +18,10 @@ import { format } from 'date-fns';
 import { fr } from 'date-fns/locale';
 import { cn } from '@/lib/utils';
 import ContactProfileSheet from '@/components/admin/ContactProfileSheet';
-
 import CRMKanbanView from '@/components/admin/CRMKanbanView';
+import BrochureLeadsTable from '@/components/admin/BrochureLeadsTable';
+import JPOConfirmationTable from '@/components/admin/JPOConfirmationTable';
+import CandidatureSourceView from '@/components/admin/CandidatureSourceView';
 import { toast } from 'sonner';
 import { 
   STATUS_CONFIG, 
@@ -404,28 +406,32 @@ const AdminCRM = () => {
         </Card>
       </div>
 
-      <Tabs defaultValue="tous" className="space-y-4">
+      <Tabs defaultValue="brochures" className="space-y-4">
         <div className="flex items-center justify-between flex-wrap gap-2">
           <TabsList className="bg-[hsl(220,20%,14%)] p-1 flex-wrap">
+            <TabsTrigger value="brochures" className="data-[state=active]:bg-primary">
+              <BookOpen className="h-4 w-4 mr-2" />
+              Brochures
+            </TabsTrigger>
+            <TabsTrigger value="jpo" className="data-[state=active]:bg-primary">
+              <DoorOpen className="h-4 w-4 mr-2" />
+              JPO
+            </TabsTrigger>
+            <TabsTrigger value="candidatures" className="data-[state=active]:bg-primary">
+              <GraduationCap className="h-4 w-4 mr-2" />
+              Candidatures
+            </TabsTrigger>
             <TabsTrigger value="tous" className="data-[state=active]:bg-primary">
               <Users className="h-4 w-4 mr-2" />
               Tous ({stats.total})
             </TabsTrigger>
-            <TabsTrigger value="jpo" className="data-[state=active]:bg-primary">
-              <DoorOpen className="h-4 w-4 mr-2" />
-              JPO ({stats.jpo})
-            </TabsTrigger>
-            <TabsTrigger value="candidatures" className="data-[state=active]:bg-primary">
-              <GraduationCap className="h-4 w-4 mr-2" />
-              Candidatures ({stats.candidatures})
-            </TabsTrigger>
             <TabsTrigger value="inscriptions" className="data-[state=active]:bg-primary">
-              <BookOpen className="h-4 w-4 mr-2" />
-              Inscrits ({stats.stageEnrollments})
+              <CalendarCheck className="h-4 w-4 mr-2" />
+              Stages ({stats.stageEnrollments})
             </TabsTrigger>
             <TabsTrigger value="annee_precedente" className="data-[state=active]:bg-gray-600">
               <History className="h-4 w-4 mr-2" />
-              Année précédente ({stats.previousYear})
+              Année préc. ({stats.previousYear})
             </TabsTrigger>
           </TabsList>
 
@@ -449,6 +455,21 @@ const AdminCRM = () => {
             </Button>
           </div>
         </div>
+
+        {/* Brochures - Priority Sales Tab */}
+        <TabsContent value="brochures">
+          <BrochureLeadsTable onContactClick={handleOpenProfile} />
+        </TabsContent>
+
+        {/* JPO with Call Confirmation */}
+        <TabsContent value="jpo">
+          <JPOConfirmationTable onContactClick={handleOpenProfile} />
+        </TabsContent>
+
+        {/* Candidatures with Source Attribution */}
+        <TabsContent value="candidatures">
+          <CandidatureSourceView onContactClick={handleOpenProfile} />
+        </TabsContent>
 
         {/* Tous les contacts */}
         <TabsContent value="tous">

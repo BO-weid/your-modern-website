@@ -106,6 +106,60 @@ export type Database = {
           },
         ]
       }
+      brochure_follow_ups: {
+        Row: {
+          call_date: string | null
+          call_notes: string | null
+          call_status: string
+          contact_id: string
+          created_at: string
+          id: string
+          interaction_id: string | null
+          next_follow_up_date: string | null
+          qualification: string | null
+          updated_at: string
+        }
+        Insert: {
+          call_date?: string | null
+          call_notes?: string | null
+          call_status?: string
+          contact_id: string
+          created_at?: string
+          id?: string
+          interaction_id?: string | null
+          next_follow_up_date?: string | null
+          qualification?: string | null
+          updated_at?: string
+        }
+        Update: {
+          call_date?: string | null
+          call_notes?: string | null
+          call_status?: string
+          contact_id?: string
+          created_at?: string
+          id?: string
+          interaction_id?: string | null
+          next_follow_up_date?: string | null
+          qualification?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "brochure_follow_ups_contact_id_fkey"
+            columns: ["contact_id"]
+            isOneToOne: false
+            referencedRelation: "contacts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "brochure_follow_ups_interaction_id_fkey"
+            columns: ["interaction_id"]
+            isOneToOne: false
+            referencedRelation: "interactions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       candidatures: {
         Row: {
           bulletins_urls: string[] | null
@@ -120,6 +174,8 @@ export type Database = {
           niveau: string | null
           notes_admin: string | null
           program: string
+          source_interaction_id: string | null
+          source_type: string | null
           specialites: string[] | null
           status: Database["public"]["Enums"]["candidature_status"] | null
           submitted_at: string | null
@@ -139,6 +195,8 @@ export type Database = {
           niveau?: string | null
           notes_admin?: string | null
           program: string
+          source_interaction_id?: string | null
+          source_type?: string | null
           specialites?: string[] | null
           status?: Database["public"]["Enums"]["candidature_status"] | null
           submitted_at?: string | null
@@ -158,6 +216,8 @@ export type Database = {
           niveau?: string | null
           notes_admin?: string | null
           program?: string
+          source_interaction_id?: string | null
+          source_type?: string | null
           specialites?: string[] | null
           status?: Database["public"]["Enums"]["candidature_status"] | null
           submitted_at?: string | null
@@ -170,6 +230,13 @@ export type Database = {
             columns: ["contact_id"]
             isOneToOne: false
             referencedRelation: "contacts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "candidatures_source_interaction_id_fkey"
+            columns: ["source_interaction_id"]
+            isOneToOne: false
+            referencedRelation: "interactions"
             referencedColumns: ["id"]
           },
         ]
@@ -703,6 +770,10 @@ export type Database = {
       }
       interactions: {
         Row: {
+          attended: boolean | null
+          call_confirmed: boolean | null
+          call_confirmed_at: string | null
+          call_notes: string | null
           comments: string | null
           contact_id: string
           created_at: string | null
@@ -723,6 +794,10 @@ export type Database = {
           utm_source: string | null
         }
         Insert: {
+          attended?: boolean | null
+          call_confirmed?: boolean | null
+          call_confirmed_at?: string | null
+          call_notes?: string | null
           comments?: string | null
           contact_id: string
           created_at?: string | null
@@ -743,6 +818,10 @@ export type Database = {
           utm_source?: string | null
         }
         Update: {
+          attended?: boolean | null
+          call_confirmed?: boolean | null
+          call_confirmed_at?: string | null
+          call_notes?: string | null
           comments?: string | null
           contact_id?: string
           created_at?: string | null
