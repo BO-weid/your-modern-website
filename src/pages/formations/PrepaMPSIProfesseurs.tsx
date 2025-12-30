@@ -4,64 +4,37 @@ import { Footer } from "@/components/Footer";
 import { GraduationCap, Atom, Calculator, Code, Beaker } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
+import { useProfessors } from "@/hooks/useProfessors";
+import { Skeleton } from "@/components/ui/skeleton";
 
-const colleges = [
-  {
-    name: "Mathématiques",
-    icon: Calculator,
-    color: "primary",
-    professors: [
-      {
-        name: "Philippe Gallic",
-        title: "Professeur de Mathématiques",
-        bio: "Professeur expérimenté, il enseigne également en prépa ECG. Son expertise transversale enrichit sa pédagogie.",
-      },
-      {
-        name: "Ambroise Soubrier",
-        title: "Professeur de Mathématiques",
-        bio: "Créateur d'une chaîne YouTube de référence en mathématiques, il allie pédagogie moderne et rigueur académique.",
-      },
-    ]
-  },
-  {
-    name: "Physique",
-    icon: Atom,
-    color: "accent",
-    professors: [
-      {
-        name: "Équipe Physique",
-        title: "Collège de Physique",
-        bio: "Des professeurs sélectionnés pour leur excellence pédagogique et leur capacité à transmettre leur passion pour la physique.",
-      },
-    ]
-  },
-  {
-    name: "Sciences de l'Ingénieur",
-    icon: Code,
-    color: "primary",
-    professors: [
-      {
-        name: "Gabriel Koutchinsky",
-        title: "Professeur d'Informatique & Python",
-        bio: "Diplômé d'HEC et data scientist, il apporte une vision pratique et professionnelle de l'informatique.",
-      },
-    ]
-  },
-  {
-    name: "Chimie",
-    icon: Beaker,
-    color: "accent",
-    professors: [
-      {
-        name: "Équipe Chimie",
-        title: "Collège de Chimie",
-        bio: "Une équipe dédiée à l'excellence en chimie, préparant les étudiants aux concours les plus exigeants.",
-      },
-    ]
-  },
-];
+// Subject configuration for grouping and display
+const subjectConfig: Record<string, { icon: typeof Calculator; color: string; order: number }> = {
+  'Mathématiques': { icon: Calculator, color: 'primary', order: 1 },
+  'Physique': { icon: Atom, color: 'accent', order: 2 },
+  'Informatique': { icon: Code, color: 'primary', order: 3 },
+  'Chimie': { icon: Beaker, color: 'accent', order: 4 },
+};
 
 const PrepaMPSIProfesseurs = () => {
+  const { data: professors, isLoading } = useProfessors('prepa-mpsi');
+
+  // Group professors by subject
+  const groupedProfessors = professors?.reduce((acc, prof) => {
+    const subject = prof.subject || 'Autre';
+    if (!acc[subject]) {
+      acc[subject] = [];
+    }
+    acc[subject].push(prof);
+    return acc;
+  }, {} as Record<string, typeof professors>) || {};
+
+  // Sort subjects by configured order
+  const sortedSubjects = Object.keys(groupedProfessors).sort((a, b) => {
+    const orderA = subjectConfig[a]?.order ?? 100;
+    const orderB = subjectConfig[b]?.order ?? 100;
+    return orderA - orderB;
+  });
+
   return (
     <div className="min-h-screen bg-background">
       <Navbar />
@@ -150,7 +123,7 @@ const PrepaMPSIProfesseurs = () => {
         </div>
       </section>
 
-      {/* Les Collèges */}
+      {/* Les Professeurs */}
       <section className="py-20 bg-background">
         <div className="container mx-auto px-4">
           <motion.div
@@ -163,46 +136,84 @@ const PrepaMPSIProfesseurs = () => {
             <p className="text-muted-foreground text-lg">L'excellence au service de votre réussite</p>
           </motion.div>
           
-          <div className="space-y-16 max-w-5xl mx-auto">
-            {colleges.map((college, collegeIndex) => (
-              <motion.div
-                key={college.name}
-                initial={{ opacity: 0, y: 30 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: collegeIndex * 0.1 }}
-              >
-                <div className="flex items-center gap-4 mb-8">
-                  <div className={`w-14 h-14 rounded-xl bg-${college.color}/10 flex items-center justify-center`}>
-                    <college.icon className={`w-7 h-7 text-${college.color}`} />
+          {isLoading ? (
+            <div className="space-y-16 max-w-5xl mx-auto">
+              {[1, 2, 3].map((i) => (
+                <div key={i}>
+                  <Skeleton className="h-10 w-48 mb-8" />
+                  <div className="grid md:grid-cols-2 gap-6">
+                    {[1, 2].map((j) => (
+                      <Skeleton key={j} className="h-48 rounded-2xl" />
+                    ))}
                   </div>
-                  <h3 className="text-2xl md:text-3xl font-serif font-bold text-foreground">{college.name}</h3>
                 </div>
+              ))}
+            </div>
+          ) : (
+            <div className="space-y-16 max-w-5xl mx-auto">
+              {sortedSubjects.map((subject, collegeIndex) => {
+                const config = subjectConfig[subject] || { icon: GraduationCap, color: 'primary' };
+                const Icon = config.icon;
+                const profs = groupedProfessors[subject] || [];
                 
-                <div className="grid md:grid-cols-2 gap-6">
-                  {college.professors.map((professor, index) => (
-                    <motion.div
-                      key={professor.name}
-                      initial={{ opacity: 0, y: 20 }}
-                      whileInView={{ opacity: 1, y: 0 }}
-                      viewport={{ once: true }}
-                      transition={{ delay: index * 0.05 }}
-                      className="bg-card rounded-2xl p-6 border border-border/50 hover:border-primary/30 transition-all duration-300 hover:shadow-lg group"
-                    >
-                      <div className="w-16 h-16 rounded-full bg-gradient-to-br from-primary/20 to-accent/20 flex items-center justify-center mb-4 group-hover:scale-105 transition-transform">
-                        <span className="text-2xl font-serif font-bold text-primary">
-                          {professor.name.split(' ').map(n => n[0]).join('')}
-                        </span>
+                return (
+                  <motion.div
+                    key={subject}
+                    initial={{ opacity: 0, y: 30 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ delay: collegeIndex * 0.1 }}
+                  >
+                    <div className="flex items-center gap-4 mb-8">
+                      <div className={`w-14 h-14 rounded-xl bg-${config.color}/10 flex items-center justify-center`}>
+                        <Icon className={`w-7 h-7 text-${config.color}`} />
                       </div>
-                      <h4 className="text-lg font-semibold text-foreground mb-1">{professor.name}</h4>
-                      <p className="text-sm text-primary mb-3">{professor.title}</p>
-                      <p className="text-sm text-muted-foreground">{professor.bio}</p>
-                    </motion.div>
-                  ))}
+                      <h3 className="text-2xl md:text-3xl font-serif font-bold text-foreground">{subject}</h3>
+                    </div>
+                    
+                    <div className="grid md:grid-cols-2 gap-6">
+                      {profs.map((professor, index) => (
+                        <motion.div
+                          key={professor.id}
+                          initial={{ opacity: 0, y: 20 }}
+                          whileInView={{ opacity: 1, y: 0 }}
+                          viewport={{ once: true }}
+                          transition={{ delay: index * 0.05 }}
+                          className="bg-card rounded-2xl p-6 border border-border/50 hover:border-primary/30 transition-all duration-300 hover:shadow-lg group"
+                        >
+                          {professor.photo_url ? (
+                            <img 
+                              src={professor.photo_url} 
+                              alt={professor.name}
+                              className="w-16 h-16 rounded-full object-cover mb-4 group-hover:scale-105 transition-transform"
+                            />
+                          ) : (
+                            <div className="w-16 h-16 rounded-full bg-gradient-to-br from-primary/20 to-accent/20 flex items-center justify-center mb-4 group-hover:scale-105 transition-transform">
+                              <span className="text-2xl font-serif font-bold text-primary">
+                                {professor.name.split(' ').map(n => n[0]).join('')}
+                              </span>
+                            </div>
+                          )}
+                          <h4 className="text-lg font-semibold text-foreground mb-1">{professor.name}</h4>
+                          <p className="text-sm text-primary mb-3">{professor.title}</p>
+                          <p className="text-sm text-muted-foreground">{professor.bio}</p>
+                        </motion.div>
+                      ))}
+                    </div>
+                  </motion.div>
+                );
+              })}
+
+              {/* Message if no professors yet */}
+              {sortedSubjects.length === 0 && !isLoading && (
+                <div className="text-center py-12">
+                  <p className="text-muted-foreground">
+                    L'équipe pédagogique de la prépa MPSI sera bientôt annoncée.
+                  </p>
                 </div>
-              </motion.div>
-            ))}
-          </div>
+              )}
+            </div>
+          )}
         </div>
       </section>
 

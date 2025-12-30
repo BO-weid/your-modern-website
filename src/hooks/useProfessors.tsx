@@ -10,6 +10,7 @@ export interface Professor {
   photo_url: string | null;
   subject: string | null;
   program: string | null;
+  programs: string[] | null;
   title: string | null;
   qualifications: string | null;
   sort_order: number | null;
@@ -49,7 +50,8 @@ export const useProfessors = (program?: string) => {
         .order('sort_order', { ascending: true });
       
       if (program) {
-        query = query.eq('program', program);
+        // Filter by programs array using contains
+        query = query.contains('programs', [program]);
       }
       
       const { data, error } = await query;
