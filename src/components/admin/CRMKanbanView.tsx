@@ -30,7 +30,7 @@ interface CRMKanbanViewProps {
 }
 
 const kanbanColumns = [
-  { id: 'nouveau', label: 'Nouveau', color: 'bg-green-500' },
+  { id: 'new', label: 'Nouveau', color: 'bg-green-500' },
   { id: 'a_contacter', label: 'À contacter', color: 'bg-blue-500' },
   { id: 'contacte', label: 'Contacté', color: 'bg-purple-500' },
   { id: 'tiede', label: 'Tiède', color: 'bg-yellow-500' },
@@ -135,20 +135,23 @@ const KanbanCard = ({
 const CRMKanbanView = ({ contacts, onContactClick, onStatusChange }: CRMKanbanViewProps) => {
   const contactsByStatus = useMemo(() => {
     const grouped: Record<string, ContactWithDetails[]> = {};
-    kanbanColumns.forEach(col => {
+    kanbanColumns.forEach((col) => {
       grouped[col.id] = [];
     });
-    
-    contacts.forEach(contact => {
-      const status = contact.status || 'nouveau';
+
+    contacts.forEach((contact) => {
+      // Normalise legacy values
+      const rawStatus = contact.status || 'new';
+      const status = rawStatus === 'nouveau' ? 'new' : rawStatus;
+
       if (grouped[status]) {
         grouped[status].push(contact);
       } else {
-        // Put unknown statuses in 'nouveau'
-        grouped['nouveau'].push(contact);
+        // Put unknown statuses in 'new'
+        grouped['new'].push(contact);
       }
     });
-    
+
     return grouped;
   }, [contacts]);
 
