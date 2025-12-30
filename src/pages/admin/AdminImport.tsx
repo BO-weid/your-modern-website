@@ -203,34 +203,79 @@ const AdminImport = () => {
   const columnMappings = importType ? columnMappingsByType[importType] : columnMappingsByType.contacts;
 
   const parseCSV = (text: string): { headers: string[]; rows: ParsedRow[] } => {
-    const lines = text.split('\n').filter(line => line.trim());
-    if (lines.length < 2) return { headers: [], rows: [] };
-
-    // Detect delimiter (comma or semicolon)
-    const firstLine = lines[0];
+    // Detect delimiter from first line
+    const firstLineEnd = text.indexOf('\n');
+    const firstLine = text.substring(0, firstLineEnd > 0 ? firstLineEnd : text.length);
     const delimiter = firstLine.includes(';') ? ';' : ',';
 
-    const parseRow = (line: string): string[] => {
-      const result: string[] = [];
-      let current = '';
+    // Parse entire CSV handling multiline quoted fields
+    const parseFullCSV = (csvText: string): string[][] => {
+      const result: string[][] = [];
+      let currentRow: string[] = [];
+      let currentField = '';
       let inQuotes = false;
+      let i = 0;
 
-      for (let i = 0; i < line.length; i++) {
-        const char = line[i];
+      while (i < csvText.length) {
+        const char = csvText[i];
+        const nextChar = csvText[i + 1];
+
         if (char === '"') {
+          if (inQuotes && nextChar === '"') {
+            // Escaped quote
+            currentField += '"';
+            i += 2;
+            continue;
+          }
           inQuotes = !inQuotes;
-        } else if (char === delimiter && !inQuotes) {
-          result.push(current.trim());
-          current = '';
-        } else {
-          current += char;
+          i++;
+          continue;
         }
+
+        if (!inQuotes) {
+          if (char === delimiter) {
+            currentRow.push(currentField.trim());
+            currentField = '';
+            i++;
+            continue;
+          }
+          if (char === '\r' && nextChar === '\n') {
+            // Windows line ending
+            currentRow.push(currentField.trim());
+            if (currentRow.some(f => f)) result.push(currentRow);
+            currentRow = [];
+            currentField = '';
+            i += 2;
+            continue;
+          }
+          if (char === '\n') {
+            // Unix line ending
+            currentRow.push(currentField.trim());
+            if (currentRow.some(f => f)) result.push(currentRow);
+            currentRow = [];
+            currentField = '';
+            i++;
+            continue;
+          }
+        }
+
+        currentField += char;
+        i++;
       }
-      result.push(current.trim());
+
+      // Don't forget the last field/row
+      if (currentField || currentRow.length > 0) {
+        currentRow.push(currentField.trim());
+        if (currentRow.some(f => f)) result.push(currentRow);
+      }
+
       return result;
     };
 
-    const rawHeaders = parseRow(lines[0]);
+    const allRows = parseFullCSV(text);
+    if (allRows.length < 2) return { headers: [], rows: [] };
+
+    const rawHeaders = allRows[0];
     const seen = new Map<string, number>();
     const headers = rawHeaders.map((h, idx) => {
       const base = h.toLowerCase().replace(/"/g, '').trim() || `col_${idx + 1}`;
@@ -238,16 +283,20 @@ const AdminImport = () => {
       seen.set(base, count + 1);
       return count === 0 ? base : `${base}_${count + 1}`;
     });
+    
     const rows: ParsedRow[] = [];
 
-    for (let i = 1; i < lines.length; i++) {
-      const values = parseRow(lines[i]);
+    for (let i = 1; i < allRows.length; i++) {
+      const values = allRows[i];
       if (values.length === headers.length) {
         const row: ParsedRow = {};
         headers.forEach((header, index) => {
           row[header] = values[index]?.replace(/"/g, '') || '';
         });
         rows.push(row);
+      } else if (values.length > 0) {
+        // Try to handle rows with different column count (log for debugging)
+        console.warn(`Row ${i + 1} has ${values.length} columns, expected ${headers.length}`);
       }
     }
 
