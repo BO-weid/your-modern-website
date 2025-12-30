@@ -5,11 +5,13 @@ import { CTASection } from '@/components/CTASection';
 import { CampusSection } from '@/components/CampusSection';
 import { JPOBanner } from '@/components/JPOBanner';
 import { Button } from '@/components/ui/button';
-import { FlaskConical, Users, Cpu, Calendar, BookOpen, Target, CheckCircle, ArrowRight, Shield, Heart, Lightbulb } from 'lucide-react';
+import { FlaskConical, Users, Cpu, Calendar, BookOpen, Target, CheckCircle, ArrowRight, Shield, Heart, Lightbulb, GraduationCap } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import campusBlackboard2 from '@/assets/campus-blackboard-2.jpg';
 import campusWorking3 from '@/assets/campus-working-3.jpg';
 import weidStudentsGroup from '@/assets/weid-students-group.jpg';
+import { useProfessors } from '@/hooks/useProfessors';
+import { Skeleton } from '@/components/ui/skeleton';
 
 const stats = [
   { value: '50%', label: "d'étudiants par classe en moins", icon: Users },
@@ -34,6 +36,11 @@ const valeurs = [
 ];
 
 const PrepaMPSI = () => {
+  const { data: professors, isLoading: isLoadingProfessors } = useProfessors('prepa-mpsi');
+  
+  // Get featured professors to display (max 4)
+  const featuredProfessors = professors?.slice(0, 4) || [];
+  
   return (
     <main className="min-h-screen bg-background">
       <Navbar />
@@ -122,7 +129,7 @@ const PrepaMPSI = () => {
       {/* Corps Professoral */}
       <section className="py-20 md:py-28">
         <div className="container mx-auto px-6">
-          <div className="grid lg:grid-cols-2 gap-16 items-center">
+          <div className="grid lg:grid-cols-2 gap-16 items-start">
             <motion.div
               initial={{ opacity: 0, x: -30 }}
               whileInView={{ opacity: 1, x: 0 }}
@@ -143,6 +150,13 @@ const PrepaMPSI = () => {
                   l'enthousiasme qu'ils savent susciter, leur implication auprès des étudiants, ils sont des professeurs ne confondant pas <strong className="text-foreground">émulation et humiliation</strong>.
                 </p>
               </div>
+              
+              <Link to="/formations/prepa-mpsi/professeurs">
+                <Button variant="outline" className="mt-6 rounded-full border-primary text-primary hover:bg-primary hover:text-primary-foreground">
+                  Découvrir toute l'équipe
+                  <ArrowRight className="ml-2 w-4 h-4" />
+                </Button>
+              </Link>
             </motion.div>
 
             <motion.div
@@ -151,21 +165,52 @@ const PrepaMPSI = () => {
               viewport={{ once: true }}
               className="space-y-6"
             >
-              {/* Photo */}
-              <div className="relative h-64 rounded-3xl overflow-hidden mb-6">
-                <img src={campusBlackboard2} alt="Étudiants au tableau" className="w-full h-full object-cover" />
-                <div className="absolute inset-0 bg-gradient-to-t from-background/60 to-transparent" />
-              </div>
-              <div className="glass-card rounded-3xl p-8">
-                <h3 className="text-2xl font-serif font-semibold text-foreground mb-6">
-                  Les mathématiques
-                </h3>
-                <p className="text-foreground/70 leading-relaxed">
-                  Compte tenu de la place importante des mathématiques en classe préparatoire MPSI, l'équipe de WeiD est fière de pouvoir compter sur un <strong className="text-foreground">« professeur légendaire »</strong> dans sa discipline. 
-                  Philippe Gallic a enseigné la quasi totalité de sa carrière en classes préparatoires, d'abord en filière HEC puis en filière scientifique, 
-                  au total plus d'une vingtaine d'années au <strong className="text-primary">lycée Henri IV</strong>.
-                </p>
-              </div>
+              {/* Professors Grid */}
+              {isLoadingProfessors ? (
+                <div className="grid grid-cols-2 gap-4">
+                  {[1, 2, 3, 4].map((i) => (
+                    <Skeleton key={i} className="h-40 rounded-2xl" />
+                  ))}
+                </div>
+              ) : featuredProfessors.length > 0 ? (
+                <div className="grid grid-cols-2 gap-4">
+                  {featuredProfessors.map((professor, index) => (
+                    <motion.div
+                      key={professor.id}
+                      initial={{ opacity: 0, y: 20 }}
+                      whileInView={{ opacity: 1, y: 0 }}
+                      viewport={{ once: true }}
+                      transition={{ delay: index * 0.1 }}
+                      className="glass-card rounded-2xl p-4 text-center group hover:border-primary/30 transition-all"
+                    >
+                      {professor.photo_url ? (
+                        <img 
+                          src={professor.photo_url} 
+                          alt={professor.name}
+                          className="w-16 h-16 rounded-full object-cover mx-auto mb-3 group-hover:scale-105 transition-transform"
+                        />
+                      ) : (
+                        <div className="w-16 h-16 rounded-full bg-gradient-to-br from-primary/20 to-accent/20 flex items-center justify-center mx-auto mb-3 group-hover:scale-105 transition-transform">
+                          <GraduationCap className="w-8 h-8 text-primary" />
+                        </div>
+                      )}
+                      <h4 className="font-semibold text-foreground text-sm">{professor.name}</h4>
+                      <p className="text-xs text-primary">{professor.subject}</p>
+                    </motion.div>
+                  ))}
+                </div>
+              ) : (
+                <div className="glass-card rounded-3xl p-8">
+                  <h3 className="text-2xl font-serif font-semibold text-foreground mb-6">
+                    Les mathématiques
+                  </h3>
+                  <p className="text-foreground/70 leading-relaxed">
+                    Compte tenu de la place importante des mathématiques en classe préparatoire MPSI, l'équipe de WeiD est fière de pouvoir compter sur un <strong className="text-foreground">« professeur légendaire »</strong> dans sa discipline. 
+                    Philippe Gallic a enseigné la quasi totalité de sa carrière en classes préparatoires, d'abord en filière HEC puis en filière scientifique, 
+                    au total plus d'une vingtaine d'années au <strong className="text-primary">lycée Henri IV</strong>.
+                  </p>
+                </div>
+              )}
             </motion.div>
           </div>
         </div>
