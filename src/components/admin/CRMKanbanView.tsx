@@ -1,8 +1,9 @@
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Mail, Phone, GraduationCap, Flame, Thermometer, Snowflake } from 'lucide-react';
+import { Flame, Thermometer, Snowflake } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { DragDropContext, Droppable, Draggable, DropResult } from '@hello-pangea/dnd';
 
 interface ContactWithDetails {
   id: string;
@@ -55,8 +56,8 @@ const KanbanCard = ({
 }) => (
   <div
     className={cn(
-      "p-3 bg-[hsl(220,20%,12%)] border border-[hsl(220,20%,20%)] rounded-lg cursor-grab active:cursor-grabbing hover:border-primary/50 transition-all select-none",
-      isDragging && "opacity-50 ring-2 ring-primary"
+      "p-3 bg-[hsl(220,20%,12%)] border border-[hsl(220,20%,20%)] rounded-lg cursor-pointer hover:border-primary/50 transition-all select-none",
+      isDragging && "opacity-80 ring-2 ring-primary shadow-lg"
     )}
     onClick={onClick}
   >
@@ -106,9 +107,6 @@ const KanbanCard = ({
 );
 
 const CRMKanbanView = ({ contacts, onContactClick, onStatusChange }: CRMKanbanViewProps) => {
-  const [draggingId, setDraggingId] = useState<string | null>(null);
-  const [dragOverColumn, setDragOverColumn] = useState<string | null>(null);
-
   const contactsByStatus = useMemo(() => {
     const grouped: Record<string, ContactWithDetails[]> = {};
     kanbanColumns.forEach(col => {
@@ -128,87 +126,85 @@ const CRMKanbanView = ({ contacts, onContactClick, onStatusChange }: CRMKanbanVi
     return grouped;
   }, [contacts]);
 
-  const handleDragStart = (e: React.DragEvent, contactId: string) => {
-    e.dataTransfer.setData('text/plain', contactId);
-    e.dataTransfer.effectAllowed = 'move';
-    setDraggingId(contactId);
-  };
+  const handleDragEnd = (result: DropResult) => {
+    const { destination, source, draggableId } = result;
 
-  const handleDragEnd = () => {
-    setDraggingId(null);
-    setDragOverColumn(null);
-  };
+    // Dropped outside a droppable area
+    if (!destination) return;
 
-  const handleDragOver = (e: React.DragEvent, columnId: string) => {
-    e.preventDefault();
-    e.dataTransfer.dropEffect = 'move';
-    setDragOverColumn(columnId);
-  };
-
-  const handleDragLeave = () => {
-    setDragOverColumn(null);
-  };
-
-  const handleDrop = (e: React.DragEvent, newStatus: string) => {
-    e.preventDefault();
-    const contactId = e.dataTransfer.getData('text/plain');
-    if (contactId) {
-      onStatusChange(contactId, newStatus);
+    // Dropped in the same position
+    if (
+      destination.droppableId === source.droppableId &&
+      destination.index === source.index
+    ) {
+      return;
     }
-    setDraggingId(null);
-    setDragOverColumn(null);
+
+    // Get the new status from the destination column
+    const newStatus = destination.droppableId;
+    
+    // Call the status change handler
+    onStatusChange(draggableId, newStatus);
   };
 
   return (
-    <div className="flex gap-4 overflow-x-auto pb-4">
-      {kanbanColumns.map(column => (
-        <div 
-          key={column.id}
-          className="flex-shrink-0 w-64"
-          onDragOver={(e) => handleDragOver(e, column.id)}
-          onDragLeave={handleDragLeave}
-          onDrop={(e) => handleDrop(e, column.id)}
-        >
-          <Card className={cn(
-            "bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)] h-full transition-colors",
-            dragOverColumn === column.id && "border-primary/50 bg-[hsl(220,20%,16%)]"
-          )}>
-            <CardHeader className="py-3 px-4">
-              <CardTitle className="text-sm font-medium flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <div className={cn("w-2 h-2 rounded-full", column.color)} />
-                  {column.label}
-                </div>
-                <Badge variant="secondary" className="text-xs">
-                  {contactsByStatus[column.id]?.length || 0}
-                </Badge>
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="px-2 pb-2 space-y-2 max-h-[calc(100vh-320px)] overflow-y-auto">
-              {contactsByStatus[column.id]?.map(contact => (
-                <div
-                  key={contact.id}
-                  draggable
-                  onDragStart={(e) => handleDragStart(e, contact.id)}
-                  onDragEnd={handleDragEnd}
-                >
-                  <KanbanCard 
-                    contact={contact} 
-                    onClick={() => onContactClick(contact)}
-                    isDragging={draggingId === contact.id}
-                  />
-                </div>
-              ))}
-              {contactsByStatus[column.id]?.length === 0 && (
-                <div className="text-center py-8 text-xs text-muted-foreground">
-                  Aucun contact
-                </div>
-              )}
-            </CardContent>
-          </Card>
-        </div>
-      ))}
-    </div>
+    <DragDropContext onDragEnd={handleDragEnd}>
+      <div className="flex gap-4 overflow-x-auto pb-4">
+        {kanbanColumns.map(column => (
+          <Droppable key={column.id} droppableId={column.id}>
+            {(provided, snapshot) => (
+              <div className="flex-shrink-0 w-64">
+                <Card className={cn(
+                  "bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)] h-full transition-colors",
+                  snapshot.isDraggingOver && "border-primary/50 bg-[hsl(220,20%,16%)]"
+                )}>
+                  <CardHeader className="py-3 px-4">
+                    <CardTitle className="text-sm font-medium flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        <div className={cn("w-2 h-2 rounded-full", column.color)} />
+                        {column.label}
+                      </div>
+                      <Badge variant="secondary" className="text-xs">
+                        {contactsByStatus[column.id]?.length || 0}
+                      </Badge>
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent 
+                    ref={provided.innerRef}
+                    {...provided.droppableProps}
+                    className="px-2 pb-2 space-y-2 max-h-[calc(100vh-320px)] overflow-y-auto min-h-[100px]"
+                  >
+                    {contactsByStatus[column.id]?.map((contact, index) => (
+                      <Draggable key={contact.id} draggableId={contact.id} index={index}>
+                        {(provided, snapshot) => (
+                          <div
+                            ref={provided.innerRef}
+                            {...provided.draggableProps}
+                            {...provided.dragHandleProps}
+                          >
+                            <KanbanCard 
+                              contact={contact} 
+                              onClick={() => onContactClick(contact)}
+                              isDragging={snapshot.isDragging}
+                            />
+                          </div>
+                        )}
+                      </Draggable>
+                    ))}
+                    {provided.placeholder}
+                    {contactsByStatus[column.id]?.length === 0 && (
+                      <div className="text-center py-8 text-xs text-muted-foreground">
+                        Aucun contact
+                      </div>
+                    )}
+                  </CardContent>
+                </Card>
+              </div>
+            )}
+          </Droppable>
+        ))}
+      </div>
+    </DragDropContext>
   );
 };
 
