@@ -22,6 +22,7 @@ import CRMKanbanView from '@/components/admin/CRMKanbanView';
 import BrochureLeadsTable from '@/components/admin/BrochureLeadsTable';
 import JPOConfirmationTable from '@/components/admin/JPOConfirmationTable';
 import CandidatureSourceView from '@/components/admin/CandidatureSourceView';
+import CRMDashboard from '@/components/admin/CRMDashboard';
 import { toast } from 'sonner';
 import { 
   STATUS_CONFIG, 
@@ -358,53 +359,8 @@ const AdminCRM = () => {
 
   return (
     <AdminLayout title="CRM" description="Gestion centralisée des contacts">
-      {/* Stats */}
-      <div className="grid grid-cols-2 md:grid-cols-5 gap-4 mb-6">
-        <Card className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
-          <CardContent className="p-4 flex items-center gap-3">
-            <div className="h-10 w-10 rounded-lg bg-blue-500/10 flex items-center justify-center">
-              <Users className="h-5 w-5 text-blue-400" />
-            </div>
-            <div>
-              <p className="text-2xl font-bold text-foreground">{stats.total}</p>
-              <p className="text-xs text-muted-foreground">Contacts</p>
-            </div>
-          </CardContent>
-        </Card>
-        <Card className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
-          <CardContent className="p-4 flex items-center gap-3">
-            <div className="h-10 w-10 rounded-lg bg-purple-500/10 flex items-center justify-center">
-              <GraduationCap className="h-5 w-5 text-purple-400" />
-            </div>
-            <div>
-              <p className="text-2xl font-bold text-foreground">{stats.candidatures}</p>
-              <p className="text-xs text-muted-foreground">Candidatures</p>
-            </div>
-          </CardContent>
-        </Card>
-        <Card className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
-          <CardContent className="p-4 flex items-center gap-3">
-            <div className="h-10 w-10 rounded-lg bg-green-500/10 flex items-center justify-center">
-              <CalendarCheck className="h-5 w-5 text-green-400" />
-            </div>
-            <div>
-              <p className="text-2xl font-bold text-foreground">{stats.stageEnrollments}</p>
-              <p className="text-xs text-muted-foreground">Inscrits stages</p>
-            </div>
-          </CardContent>
-        </Card>
-        <Card className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
-          <CardContent className="p-4 flex items-center gap-3">
-            <div className="h-10 w-10 rounded-lg bg-amber-500/10 flex items-center justify-center">
-              <DoorOpen className="h-5 w-5 text-amber-400" />
-            </div>
-            <div>
-              <p className="text-2xl font-bold text-foreground">{stats.jpo}</p>
-              <p className="text-xs text-muted-foreground">JPO</p>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
+      {/* KPI Dashboard */}
+      <CRMDashboard onContactClick={handleOpenProfile} />
 
       <Tabs defaultValue="brochures" className="space-y-4">
         <div className="flex items-center justify-between flex-wrap gap-2">
