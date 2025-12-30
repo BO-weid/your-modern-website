@@ -14,14 +14,69 @@ import { useToast } from '@/hooks/use-toast';
 import { format } from 'date-fns';
 import { fr } from 'date-fns/locale';
 
-type CandidatureStatus = 'en_cours' | 'complete' | 'en_review' | 'entretien_planifie' | 'entretien_passe' | 'accepte' | 'refuse' | 'liste_attente' | 'inscrit' | 'abandonne';
+type CandidatureStatus = 
+  | 'en_cours' | 'complete' | 'en_review' | 'entretien_planifie' | 'entretien_passe' 
+  | 'accepte' | 'refuse' | 'liste_attente' | 'inscrit' | 'abandonne'
+  | 'acompte_verse' | 'inscription_finalisee' | 'proposition_acceptee' | 'proposition_acceptation'
+  | 'entretien_fixe' | 'test_maths_fixe' | 'contacte' | 'admissible' | 'en_attente'
+  | 'attend_resultats_admission' | 'attend_post_ps' | 'recontacte_apres_ps' | 'a_ete_recontacte'
+  | 'attend_resultats_parcoursup' | 'delai_depasse' | 'attend_resultats_bac' | 'proposition_declinee' | 'desinscription';
 
-const statusColumns: { id: CandidatureStatus; label: string; color: string }[] = [
+// All statuses with labels and colors for the Select dropdown
+const allStatuses: { id: CandidatureStatus; label: string; color: string }[] = [
+  // Positive outcomes (green tones)
+  { id: 'acompte_verse', label: 'Acompte versé', color: 'bg-emerald-500/20 text-emerald-400' },
+  { id: 'inscription_finalisee', label: 'Inscription finalisée', color: 'bg-green-600/20 text-green-400' },
+  { id: 'proposition_acceptee', label: 'Proposition acceptée', color: 'bg-green-500/20 text-green-400' },
+  { id: 'inscrit', label: 'Inscrit', color: 'bg-green-700/20 text-green-300' },
+  
+  // Waiting for decision (amber/yellow tones)
+  { id: 'liste_attente', label: "Liste d'attente", color: 'bg-amber-500/20 text-amber-400' },
+  { id: 'proposition_acceptation', label: "Proposition d'acceptation", color: 'bg-lime-500/20 text-lime-400' },
+  { id: 'admissible', label: 'Admissible', color: 'bg-teal-500/20 text-teal-400' },
+  
+  // Process stages (purple/blue tones)
+  { id: 'entretien_fixe', label: 'Entretien fixé', color: 'bg-violet-500/20 text-violet-400' },
+  { id: 'entretien_planifie', label: 'Entretien planifié', color: 'bg-purple-500/20 text-purple-400' },
+  { id: 'entretien_passe', label: 'Entretien passé', color: 'bg-purple-600/20 text-purple-300' },
+  { id: 'test_maths_fixe', label: 'Test de maths fixé', color: 'bg-indigo-500/20 text-indigo-400' },
+  
+  // Contact status (blue tones)
+  { id: 'contacte', label: 'Contacté', color: 'bg-sky-500/20 text-sky-400' },
+  { id: 'a_ete_recontacte', label: 'A été recontacté(e)', color: 'bg-cyan-500/20 text-cyan-400' },
+  { id: 'recontacte_apres_ps', label: 'Nous a recontacté après PS', color: 'bg-blue-400/20 text-blue-300' },
+  
+  // Waiting states (orange tones)
+  { id: 'en_attente', label: 'En attente', color: 'bg-orange-400/20 text-orange-300' },
+  { id: 'attend_resultats_admission', label: "Attend résultats d'admission", color: 'bg-orange-500/20 text-orange-400' },
+  { id: 'attend_post_ps', label: 'Attend encore post PS', color: 'bg-orange-600/20 text-orange-300' },
+  { id: 'attend_resultats_parcoursup', label: 'Attend résultats Parcoursup', color: 'bg-amber-600/20 text-amber-300' },
+  { id: 'attend_resultats_bac', label: 'Attend résultats bac', color: 'bg-yellow-600/20 text-yellow-300' },
+  
+  // Initial/in progress (yellow/blue)
   { id: 'en_cours', label: 'En cours', color: 'bg-yellow-500/20 text-yellow-400' },
   { id: 'complete', label: 'Complète', color: 'bg-blue-500/20 text-blue-400' },
-  { id: 'entretien_planifie', label: 'Entretien', color: 'bg-purple-500/20 text-purple-400' },
-  { id: 'accepte', label: 'Acceptée', color: 'bg-green-500/20 text-green-400' },
+  { id: 'en_review', label: 'En review', color: 'bg-blue-600/20 text-blue-300' },
+  
+  // Negative/closed (red/gray tones)
+  { id: 'delai_depasse', label: 'Délai dépassé sans réponse', color: 'bg-rose-500/20 text-rose-400' },
+  { id: 'proposition_declinee', label: 'Proposition déclinée', color: 'bg-red-400/20 text-red-300' },
   { id: 'refuse', label: 'Refusée', color: 'bg-red-500/20 text-red-400' },
+  { id: 'desinscription', label: 'Désinscription', color: 'bg-gray-500/20 text-gray-400' },
+  { id: 'abandonne', label: 'Abandonné', color: 'bg-gray-600/20 text-gray-300' },
+  { id: 'accepte', label: 'Acceptée', color: 'bg-green-500/20 text-green-400' },
+];
+
+// Columns for Kanban view (subset of most important statuses)
+const statusColumns: { id: CandidatureStatus; label: string; color: string }[] = [
+  { id: 'en_cours', label: 'En cours', color: 'bg-yellow-500/20 text-yellow-400' },
+  { id: 'contacte', label: 'Contacté', color: 'bg-sky-500/20 text-sky-400' },
+  { id: 'entretien_fixe', label: 'Entretien fixé', color: 'bg-violet-500/20 text-violet-400' },
+  { id: 'admissible', label: 'Admissible', color: 'bg-teal-500/20 text-teal-400' },
+  { id: 'proposition_acceptation', label: 'Proposition', color: 'bg-lime-500/20 text-lime-400' },
+  { id: 'proposition_acceptee', label: 'Acceptée', color: 'bg-green-500/20 text-green-400' },
+  { id: 'acompte_verse', label: 'Acompte versé', color: 'bg-emerald-500/20 text-emerald-400' },
+  { id: 'inscription_finalisee', label: 'Inscrit', color: 'bg-green-600/20 text-green-400' },
 ];
 
 const programLabels: Record<string, string> = {
@@ -402,12 +457,16 @@ const AdminCandidatures = () => {
                   value={selectedCandidature.status} 
                   onValueChange={(v) => updateStatusMutation.mutate({ id: selectedCandidature.id, status: v as CandidatureStatus })}
                 >
-                  <SelectTrigger className="w-48 bg-[hsl(220,20%,18%)] border-[hsl(220,20%,24%)]">
+                  <SelectTrigger className="w-64 bg-[hsl(220,20%,18%)] border-[hsl(220,20%,24%)]">
                     <SelectValue />
                   </SelectTrigger>
-                  <SelectContent>
-                    {statusColumns.map(s => (
-                      <SelectItem key={s.id} value={s.id}>{s.label}</SelectItem>
+                  <SelectContent className="max-h-80 bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
+                    {allStatuses.map(s => (
+                      <SelectItem key={s.id} value={s.id}>
+                        <span className={`inline-flex items-center px-2 py-0.5 rounded text-xs ${s.color}`}>
+                          {s.label}
+                        </span>
+                      </SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
