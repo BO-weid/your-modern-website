@@ -1,15 +1,23 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import AdminLayout from '@/components/admin/AdminLayout';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Textarea } from '@/components/ui/textarea';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { ScrollArea } from '@/components/ui/scroll-area';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Checkbox } from '@/components/ui/checkbox';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import { User, FileText, Calendar, Search, ExternalLink, GripVertical } from 'lucide-react';
+import { 
+  FileText, Calendar, Search, ExternalLink, GripVertical, 
+  Settings2, ChevronDown, Phone, Mail, MapPin, School, 
+  MessageSquare, Clock, User
+} from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { format } from 'date-fns';
 import { fr } from 'date-fns/locale';
@@ -22,67 +30,55 @@ type CandidatureStatus =
   | 'attend_resultats_admission' | 'attend_post_ps' | 'recontacte_apres_ps' | 'a_ete_recontacte'
   | 'attend_resultats_parcoursup' | 'delai_depasse' | 'attend_resultats_bac' | 'proposition_declinee' | 'desinscription';
 
-// All statuses with labels and colors for the Select dropdown
+// All statuses with labels and colors
 const allStatuses: { id: CandidatureStatus; label: string; color: string }[] = [
-  // Positive outcomes (green tones)
-  { id: 'acompte_verse', label: 'Acompte versé', color: 'bg-emerald-500/20 text-emerald-400' },
-  { id: 'inscription_finalisee', label: 'Inscription finalisée', color: 'bg-green-600/20 text-green-400' },
-  { id: 'proposition_acceptee', label: 'Proposition acceptée', color: 'bg-green-500/20 text-green-400' },
-  { id: 'inscrit', label: 'Inscrit', color: 'bg-green-700/20 text-green-300' },
-  
-  // Waiting for decision (amber/yellow tones)
-  { id: 'liste_attente', label: "Liste d'attente", color: 'bg-amber-500/20 text-amber-400' },
-  { id: 'proposition_acceptation', label: "Proposition d'acceptation", color: 'bg-lime-500/20 text-lime-400' },
-  { id: 'admissible', label: 'Admissible', color: 'bg-teal-500/20 text-teal-400' },
-  
-  // Process stages (purple/blue tones)
-  { id: 'entretien_fixe', label: 'Entretien fixé', color: 'bg-violet-500/20 text-violet-400' },
-  { id: 'entretien_planifie', label: 'Entretien planifié', color: 'bg-purple-500/20 text-purple-400' },
-  { id: 'entretien_passe', label: 'Entretien passé', color: 'bg-purple-600/20 text-purple-300' },
-  { id: 'test_maths_fixe', label: 'Test de maths fixé', color: 'bg-indigo-500/20 text-indigo-400' },
-  
-  // Contact status (blue tones)
+  { id: 'en_cours', label: 'En cours', color: 'bg-yellow-500/20 text-yellow-400' },
   { id: 'contacte', label: 'Contacté', color: 'bg-sky-500/20 text-sky-400' },
   { id: 'a_ete_recontacte', label: 'A été recontacté(e)', color: 'bg-cyan-500/20 text-cyan-400' },
   { id: 'recontacte_apres_ps', label: 'Nous a recontacté après PS', color: 'bg-blue-400/20 text-blue-300' },
-  
-  // Waiting states (orange tones)
+  { id: 'entretien_fixe', label: 'Entretien fixé', color: 'bg-violet-500/20 text-violet-400' },
+  { id: 'test_maths_fixe', label: 'Test de maths fixé', color: 'bg-indigo-500/20 text-indigo-400' },
+  { id: 'entretien_planifie', label: 'Entretien planifié', color: 'bg-purple-500/20 text-purple-400' },
+  { id: 'entretien_passe', label: 'Entretien passé', color: 'bg-purple-600/20 text-purple-300' },
+  { id: 'admissible', label: 'Admissible', color: 'bg-teal-500/20 text-teal-400' },
   { id: 'en_attente', label: 'En attente', color: 'bg-orange-400/20 text-orange-300' },
   { id: 'attend_resultats_admission', label: "Attend résultats d'admission", color: 'bg-orange-500/20 text-orange-400' },
   { id: 'attend_post_ps', label: 'Attend encore post PS', color: 'bg-orange-600/20 text-orange-300' },
   { id: 'attend_resultats_parcoursup', label: 'Attend résultats Parcoursup', color: 'bg-amber-600/20 text-amber-300' },
   { id: 'attend_resultats_bac', label: 'Attend résultats bac', color: 'bg-yellow-600/20 text-yellow-300' },
-  
-  // Initial/in progress (yellow/blue)
-  { id: 'en_cours', label: 'En cours', color: 'bg-yellow-500/20 text-yellow-400' },
+  { id: 'liste_attente', label: "Liste d'attente", color: 'bg-amber-500/20 text-amber-400' },
+  { id: 'proposition_acceptation', label: "Proposition d'acceptation", color: 'bg-lime-500/20 text-lime-400' },
+  { id: 'proposition_acceptee', label: 'Proposition acceptée', color: 'bg-green-500/20 text-green-400' },
+  { id: 'acompte_verse', label: 'Acompte versé', color: 'bg-emerald-500/20 text-emerald-400' },
+  { id: 'inscription_finalisee', label: 'Inscription finalisée', color: 'bg-green-600/20 text-green-400' },
+  { id: 'inscrit', label: 'Inscrit', color: 'bg-green-700/20 text-green-300' },
+  { id: 'accepte', label: 'Acceptée', color: 'bg-green-500/20 text-green-400' },
   { id: 'complete', label: 'Complète', color: 'bg-blue-500/20 text-blue-400' },
   { id: 'en_review', label: 'En review', color: 'bg-blue-600/20 text-blue-300' },
-  
-  // Negative/closed (red/gray tones)
   { id: 'delai_depasse', label: 'Délai dépassé sans réponse', color: 'bg-rose-500/20 text-rose-400' },
   { id: 'proposition_declinee', label: 'Proposition déclinée', color: 'bg-red-400/20 text-red-300' },
   { id: 'refuse', label: 'Refusée', color: 'bg-red-500/20 text-red-400' },
   { id: 'desinscription', label: 'Désinscription', color: 'bg-gray-500/20 text-gray-400' },
   { id: 'abandonne', label: 'Abandonné', color: 'bg-gray-600/20 text-gray-300' },
-  { id: 'accepte', label: 'Acceptée', color: 'bg-green-500/20 text-green-400' },
 ];
 
-// Columns for Kanban view (subset of most important statuses)
-const statusColumns: { id: CandidatureStatus; label: string; color: string }[] = [
-  { id: 'en_cours', label: 'En cours', color: 'bg-yellow-500/20 text-yellow-400' },
-  { id: 'contacte', label: 'Contacté', color: 'bg-sky-500/20 text-sky-400' },
-  { id: 'entretien_fixe', label: 'Entretien fixé', color: 'bg-violet-500/20 text-violet-400' },
-  { id: 'admissible', label: 'Admissible', color: 'bg-teal-500/20 text-teal-400' },
-  { id: 'proposition_acceptation', label: 'Proposition', color: 'bg-lime-500/20 text-lime-400' },
-  { id: 'proposition_acceptee', label: 'Acceptée', color: 'bg-green-500/20 text-green-400' },
-  { id: 'acompte_verse', label: 'Acompte versé', color: 'bg-emerald-500/20 text-emerald-400' },
-  { id: 'inscription_finalisee', label: 'Inscrit', color: 'bg-green-600/20 text-green-400' },
+// Default visible columns
+const defaultVisibleStatuses: CandidatureStatus[] = [
+  'en_cours', 'contacte', 'entretien_fixe', 'admissible', 
+  'proposition_acceptation', 'proposition_acceptee', 'acompte_verse', 'inscription_finalisee'
 ];
 
 const programLabels: Record<string, string> = {
   'prepa-ecg': 'Prépa ECG',
   'prepa-mpsi': 'Prépa MPSI',
   'school-talents': 'School Talents',
+  'WeiD Prépa ECG': 'Prépa ECG',
+  'WeiD Prépa MPSI/MP2I': 'Prépa MPSI',
+  'WeiD School Talents': 'School Talents',
+};
+
+const getStatusInfo = (statusId: string) => {
+  return allStatuses.find(s => s.id === statusId) || { id: statusId, label: statusId, color: 'bg-gray-500/20 text-gray-400' };
 };
 
 const AdminCandidatures = () => {
@@ -92,6 +88,15 @@ const AdminCandidatures = () => {
   const [filterProgram, setFilterProgram] = useState<string>('all');
   const [selectedCandidature, setSelectedCandidature] = useState<any>(null);
   const [notes, setNotes] = useState('');
+  const [visibleStatuses, setVisibleStatuses] = useState<CandidatureStatus[]>(() => {
+    const saved = localStorage.getItem('candidatures-visible-statuses');
+    return saved ? JSON.parse(saved) : defaultVisibleStatuses;
+  });
+
+  // Save visible statuses to localStorage
+  useEffect(() => {
+    localStorage.setItem('candidatures-visible-statuses', JSON.stringify(visibleStatuses));
+  }, [visibleStatuses]);
 
   const { data: candidatures, isLoading } = useQuery({
     queryKey: ['admin-candidatures'],
@@ -108,7 +113,12 @@ const AdminCandidatures = () => {
             phone,
             lycee_origine,
             ville,
-            classe
+            classe,
+            code_postal,
+            date_naissance,
+            specialites,
+            lv1,
+            lv2
           )
         `)
         .order('created_at', { ascending: false });
@@ -116,6 +126,56 @@ const AdminCandidatures = () => {
       if (error) throw error;
       return data;
     },
+  });
+
+  // Fetch interactions for selected candidature
+  const { data: interactions } = useQuery({
+    queryKey: ['candidature-interactions', selectedCandidature?.contacts?.id],
+    queryFn: async () => {
+      if (!selectedCandidature?.contacts?.id) return [];
+      const { data, error } = await supabase
+        .from('interactions')
+        .select('*')
+        .eq('contact_id', selectedCandidature.contacts.id)
+        .order('created_at', { ascending: false });
+      
+      if (error) throw error;
+      return data;
+    },
+    enabled: !!selectedCandidature?.contacts?.id,
+  });
+
+  // Fetch email events for selected candidature
+  const { data: emailEvents } = useQuery({
+    queryKey: ['candidature-emails', selectedCandidature?.contacts?.id],
+    queryFn: async () => {
+      if (!selectedCandidature?.contacts?.id) return [];
+      const { data, error } = await supabase
+        .from('email_events')
+        .select('*')
+        .eq('contact_id', selectedCandidature.contacts.id)
+        .order('created_at', { ascending: false });
+      
+      if (error) throw error;
+      return data;
+    },
+    enabled: !!selectedCandidature?.contacts?.id,
+  });
+
+  // Fetch parents for selected candidature
+  const { data: parents } = useQuery({
+    queryKey: ['candidature-parents', selectedCandidature?.contacts?.id],
+    queryFn: async () => {
+      if (!selectedCandidature?.contacts?.id) return [];
+      const { data, error } = await supabase
+        .from('parents')
+        .select('*')
+        .eq('contact_id', selectedCandidature.contacts.id);
+      
+      if (error) throw error;
+      return data;
+    },
+    enabled: !!selectedCandidature?.contacts?.id,
   });
 
   const updateStatusMutation = useMutation({
@@ -143,7 +203,6 @@ const AdminCandidatures = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin-candidatures'] });
       toast({ title: 'Notes enregistrées' });
-      setSelectedCandidature(null);
     },
   });
 
@@ -153,7 +212,7 @@ const AdminCandidatures = () => {
       c.contacts?.last_name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
       c.contacts?.email?.toLowerCase().includes(searchTerm.toLowerCase());
     
-    const matchesProgram = filterProgram === 'all' || c.program === filterProgram;
+    const matchesProgram = filterProgram === 'all' || c.program === filterProgram || c.program?.includes(filterProgram);
     
     return matchesSearch && matchesProgram;
   });
@@ -188,6 +247,16 @@ const AdminCandidatures = () => {
     return data?.signedUrl;
   };
 
+  const toggleStatusVisibility = (statusId: CandidatureStatus) => {
+    setVisibleStatuses(prev => 
+      prev.includes(statusId) 
+        ? prev.filter(s => s !== statusId)
+        : [...prev, statusId]
+    );
+  };
+
+  const visibleColumns = allStatuses.filter(s => visibleStatuses.includes(s.id));
+
   if (isLoading) {
     return (
       <AdminLayout title="Candidatures" description="Gestion des candidatures">
@@ -215,18 +284,70 @@ const AdminCandidatures = () => {
           <SelectTrigger className="w-48 bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
             <SelectValue placeholder="Programme" />
           </SelectTrigger>
-          <SelectContent>
+          <SelectContent className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
             <SelectItem value="all">Tous les programmes</SelectItem>
-            <SelectItem value="prepa-ecg">Prépa ECG</SelectItem>
-            <SelectItem value="prepa-mpsi">Prépa MPSI</SelectItem>
-            <SelectItem value="school-talents">School Talents</SelectItem>
+            <SelectItem value="ECG">Prépa ECG</SelectItem>
+            <SelectItem value="MPSI">Prépa MPSI</SelectItem>
+            <SelectItem value="Talents">School Talents</SelectItem>
           </SelectContent>
         </Select>
+
+        {/* Column visibility toggle */}
+        <Popover>
+          <PopoverTrigger asChild>
+            <Button variant="outline" className="gap-2">
+              <Settings2 className="h-4 w-4" />
+              Colonnes ({visibleStatuses.length})
+            </Button>
+          </PopoverTrigger>
+          <PopoverContent className="w-80 bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]" align="end">
+            <div className="space-y-2">
+              <h4 className="font-medium text-sm text-foreground mb-3">Colonnes visibles</h4>
+              <ScrollArea className="h-[400px] pr-4">
+                {allStatuses.map(status => (
+                  <div key={status.id} className="flex items-center space-x-2 py-1.5">
+                    <Checkbox
+                      id={status.id}
+                      checked={visibleStatuses.includes(status.id)}
+                      onCheckedChange={() => toggleStatusVisibility(status.id)}
+                    />
+                    <label
+                      htmlFor={status.id}
+                      className="text-sm flex-1 cursor-pointer"
+                    >
+                      <span className={`inline-flex items-center px-2 py-0.5 rounded text-xs ${status.color}`}>
+                        {status.label}
+                      </span>
+                    </label>
+                  </div>
+                ))}
+              </ScrollArea>
+              <div className="flex gap-2 pt-2 border-t border-[hsl(220,20%,20%)]">
+                <Button 
+                  variant="outline" 
+                  size="sm" 
+                  className="flex-1"
+                  onClick={() => setVisibleStatuses(defaultVisibleStatuses)}
+                >
+                  Par défaut
+                </Button>
+                <Button 
+                  variant="outline" 
+                  size="sm" 
+                  className="flex-1"
+                  onClick={() => setVisibleStatuses(allStatuses.map(s => s.id))}
+                >
+                  Tout afficher
+                </Button>
+              </div>
+            </div>
+          </PopoverContent>
+        </Popover>
       </div>
 
       {/* Kanban Board */}
       <div className="flex gap-4 overflow-x-auto pb-4">
-        {statusColumns.map(column => (
+        {visibleColumns.map(column => (
           <div
             key={column.id}
             className="flex-shrink-0 w-[280px]"
@@ -234,7 +355,7 @@ const AdminCandidatures = () => {
             onDragOver={handleDragOver}
           >
             <div className="flex items-center justify-between mb-3">
-              <h3 className="font-semibold text-foreground">{column.label}</h3>
+              <h3 className="font-semibold text-foreground text-sm">{column.label}</h3>
               <Badge className={column.color}>
                 {getCandidaturesByStatus(column.id).length}
               </Badge>
@@ -246,37 +367,73 @@ const AdminCandidatures = () => {
                   key={candidature.id}
                   draggable
                   onDragStart={e => handleDragStart(e, candidature)}
-                  onClick={() => openCandidatureDetail(candidature)}
                   className="bg-[hsl(220,20%,16%)] border-[hsl(220,20%,22%)] cursor-pointer hover:border-primary/50 transition-colors"
                 >
-                  <CardContent className="p-4">
-                    <div className="flex items-start gap-2 mb-2">
-                      <GripVertical className="w-4 h-4 text-muted-foreground cursor-grab mt-1" />
-                      <div className="flex-1">
-                        <p className="font-medium text-foreground">
+                  <CardContent className="p-3">
+                    <div 
+                      className="flex items-start gap-2 mb-2"
+                      onClick={() => openCandidatureDetail(candidature)}
+                    >
+                      <GripVertical className="w-4 h-4 text-muted-foreground cursor-grab mt-1 flex-shrink-0" />
+                      <div className="flex-1 min-w-0">
+                        <p className="font-medium text-foreground text-sm truncate">
                           {candidature.contacts?.first_name} {candidature.contacts?.last_name}
                         </p>
-                        <p className="text-sm text-muted-foreground truncate">
+                        <p className="text-xs text-muted-foreground truncate">
                           {candidature.contacts?.email}
                         </p>
                       </div>
                     </div>
                     
-                    <div className="flex items-center gap-2 mt-3">
+                    <div className="flex items-center gap-2 mt-2">
                       <Badge variant="outline" className="text-xs">
                         {programLabels[candidature.program] || candidature.program}
                       </Badge>
                     </div>
                     
-                    <div className="flex items-center gap-2 mt-2 text-xs text-muted-foreground">
-                      <Calendar className="w-3 h-3" />
-                      {format(new Date(candidature.created_at), 'dd MMM yyyy', { locale: fr })}
+                    <div className="flex items-center justify-between mt-2">
+                      <div className="flex items-center gap-1 text-xs text-muted-foreground">
+                        <Calendar className="w-3 h-3" />
+                        {format(new Date(candidature.created_at), 'dd MMM', { locale: fr })}
+                      </div>
+                      
+                      {/* Status dropdown on card */}
+                      <Popover>
+                        <PopoverTrigger asChild onClick={e => e.stopPropagation()}>
+                          <Button variant="ghost" size="sm" className="h-6 px-2 text-xs gap-1">
+                            <ChevronDown className="w-3 h-3" />
+                          </Button>
+                        </PopoverTrigger>
+                        <PopoverContent 
+                          className="w-64 p-2 bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]" 
+                          align="end"
+                          onClick={e => e.stopPropagation()}
+                        >
+                          <ScrollArea className="h-[300px]">
+                            {allStatuses.map(status => (
+                              <button
+                                key={status.id}
+                                className={`w-full text-left px-2 py-1.5 rounded text-sm hover:bg-[hsl(220,20%,20%)] ${
+                                  candidature.status === status.id ? 'bg-[hsl(220,20%,20%)]' : ''
+                                }`}
+                                onClick={() => {
+                                  updateStatusMutation.mutate({ id: candidature.id, status: status.id });
+                                }}
+                              >
+                                <span className={`inline-flex items-center px-2 py-0.5 rounded text-xs ${status.color}`}>
+                                  {status.label}
+                                </span>
+                              </button>
+                            ))}
+                          </ScrollArea>
+                        </PopoverContent>
+                      </Popover>
                     </div>
                     
                     {(candidature.bulletins_urls?.length > 0 || candidature.copies_bac_urls?.length > 0) && (
                       <div className="flex items-center gap-1 mt-2 text-xs text-primary">
                         <FileText className="w-3 h-3" />
-                        {(candidature.bulletins_urls?.length || 0) + (candidature.copies_bac_urls?.length || 0)} document(s)
+                        {(candidature.bulletins_urls?.length || 0) + (candidature.copies_bac_urls?.length || 0)} doc(s)
                       </div>
                     )}
                   </CardContent>
@@ -287,212 +444,419 @@ const AdminCandidatures = () => {
         ))}
       </div>
 
-      {/* Detail Dialog */}
-      <Dialog open={!!selectedCandidature} onOpenChange={() => setSelectedCandidature(null)}>
-        <DialogContent className="max-w-2xl bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
-          <DialogHeader>
-            <DialogTitle className="text-foreground font-serif">
-              Candidature de {selectedCandidature?.contacts?.first_name} {selectedCandidature?.contacts?.last_name}
-            </DialogTitle>
-          </DialogHeader>
+      {/* Detail Sheet */}
+      <Sheet open={!!selectedCandidature} onOpenChange={() => setSelectedCandidature(null)}>
+        <SheetContent className="w-full sm:max-w-2xl bg-[hsl(220,20%,12%)] border-[hsl(220,20%,18%)] overflow-y-auto">
+          <SheetHeader>
+            <SheetTitle className="text-foreground font-serif text-xl">
+              {selectedCandidature?.contacts?.first_name} {selectedCandidature?.contacts?.last_name}
+            </SheetTitle>
+          </SheetHeader>
           
           {selectedCandidature && (
-            <div className="space-y-6">
-              {/* Contact Info */}
-              <div className="grid sm:grid-cols-2 gap-4">
-                <div>
-                  <p className="text-sm text-muted-foreground">Email</p>
-                  <p className="text-foreground">{selectedCandidature.contacts?.email}</p>
-                </div>
-                <div>
-                  <p className="text-sm text-muted-foreground">Téléphone</p>
-                  <p className="text-foreground">{selectedCandidature.contacts?.phone || '-'}</p>
-                </div>
-                <div>
-                  <p className="text-sm text-muted-foreground">Lycée</p>
-                  <p className="text-foreground">{selectedCandidature.contacts?.lycee_origine || '-'}</p>
-                </div>
-                <div>
-                  <p className="text-sm text-muted-foreground">Classe</p>
-                  <p className="text-foreground">{selectedCandidature.contacts?.classe || '-'}</p>
-                </div>
-              </div>
+            <Tabs defaultValue="info" className="mt-6">
+              <TabsList className="grid w-full grid-cols-4 bg-[hsl(220,20%,16%)]">
+                <TabsTrigger value="info">Infos</TabsTrigger>
+                <TabsTrigger value="documents">Documents</TabsTrigger>
+                <TabsTrigger value="historique">Historique</TabsTrigger>
+                <TabsTrigger value="notes">Notes</TabsTrigger>
+              </TabsList>
 
-              {/* Programme & Niveau */}
-              <div className="grid sm:grid-cols-2 gap-4">
+              {/* Tab: Info */}
+              <TabsContent value="info" className="space-y-6 mt-4">
+                {/* Status */}
                 <div>
-                  <p className="text-sm text-muted-foreground">Programme</p>
-                  <p className="text-foreground">{programLabels[selectedCandidature.program] || selectedCandidature.program}</p>
-                </div>
-                <div>
-                  <p className="text-sm text-muted-foreground">Niveau</p>
-                  <p className="text-foreground">{selectedCandidature.niveau || '-'}</p>
-                </div>
-              </div>
-
-              {/* Motivation */}
-              {selectedCandidature.motivation && (
-                <div>
-                  <p className="text-sm text-muted-foreground mb-1">Motivation</p>
-                  <p className="text-foreground bg-[hsl(220,20%,18%)] p-3 rounded-lg text-sm">
-                    {selectedCandidature.motivation}
-                  </p>
-                </div>
-              )}
-
-              {/* Documents - Bulletins */}
-              {selectedCandidature.bulletins_urls?.length > 0 && (
-                <div>
-                  <p className="text-sm text-muted-foreground mb-2">Bulletins scolaires</p>
-                  <div className="flex flex-wrap gap-2">
-                    {selectedCandidature.bulletins_urls.map((url: string, i: number) => {
-                      // Check if it's a full URL (Tally) or a storage path
-                      const isFullUrl = url.startsWith('http');
-                      return (
-                        <Button
-                          key={i}
-                          variant="outline"
-                          size="sm"
-                          onClick={async () => {
-                            if (isFullUrl) {
-                              window.open(url, '_blank');
-                            } else {
-                              const signedUrl = await getDocumentUrl(url);
-                              if (signedUrl) window.open(signedUrl, '_blank');
-                            }
-                          }}
-                        >
-                          <FileText className="w-4 h-4 mr-2" />
-                          Bulletin {i + 1}
-                          <ExternalLink className="w-3 h-3 ml-2" />
-                        </Button>
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
-
-              {/* Documents - Copies Bac */}
-              {selectedCandidature.copies_bac_urls?.length > 0 && (
-                <div>
-                  <p className="text-sm text-muted-foreground mb-2">Copies du Baccalauréat</p>
-                  <div className="flex flex-wrap gap-2">
-                    {selectedCandidature.copies_bac_urls.map((url: string, i: number) => {
-                      const isFullUrl = url.startsWith('http');
-                      return (
-                        <Button
-                          key={i}
-                          variant="outline"
-                          size="sm"
-                          onClick={async () => {
-                            if (isFullUrl) {
-                              window.open(url, '_blank');
-                            } else {
-                              const signedUrl = await getDocumentUrl(url);
-                              if (signedUrl) window.open(signedUrl, '_blank');
-                            }
-                          }}
-                        >
-                          <FileText className="w-4 h-4 mr-2" />
-                          Copie {i + 1}
-                          <ExternalLink className="w-3 h-3 ml-2" />
-                        </Button>
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
-
-              {/* Documents - CV & Lettre */}
-              {(selectedCandidature.cv_url || selectedCandidature.lettre_motivation_url) && (
-                <div>
-                  <p className="text-sm text-muted-foreground mb-2">Autres documents</p>
-                  <div className="flex flex-wrap gap-2">
-                    {selectedCandidature.cv_url && (
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={async () => {
-                          const url = selectedCandidature.cv_url;
-                          if (url.startsWith('http')) {
-                            window.open(url, '_blank');
-                          } else {
-                            const signedUrl = await getDocumentUrl(url);
-                            if (signedUrl) window.open(signedUrl, '_blank');
-                          }
-                        }}
-                      >
-                        <FileText className="w-4 h-4 mr-2" />
-                        CV
-                        <ExternalLink className="w-3 h-3 ml-2" />
-                      </Button>
-                    )}
-                    {selectedCandidature.lettre_motivation_url && (
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={async () => {
-                          const url = selectedCandidature.lettre_motivation_url;
-                          if (url.startsWith('http')) {
-                            window.open(url, '_blank');
-                          } else {
-                            const signedUrl = await getDocumentUrl(url);
-                            if (signedUrl) window.open(signedUrl, '_blank');
-                          }
-                        }}
-                      >
-                        <FileText className="w-4 h-4 mr-2" />
-                        Lettre de motivation
-                        <ExternalLink className="w-3 h-3 ml-2" />
-                      </Button>
-                    )}
-                  </div>
-                </div>
-              )}
-
-              {/* Status */}
-              <div>
-                <p className="text-sm text-muted-foreground mb-2">Statut</p>
-                <Select 
-                  value={selectedCandidature.status} 
-                  onValueChange={(v) => updateStatusMutation.mutate({ id: selectedCandidature.id, status: v as CandidatureStatus })}
-                >
-                  <SelectTrigger className="w-64 bg-[hsl(220,20%,18%)] border-[hsl(220,20%,24%)]">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent className="max-h-80 bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
-                    {allStatuses.map(s => (
-                      <SelectItem key={s.id} value={s.id}>
-                        <span className={`inline-flex items-center px-2 py-0.5 rounded text-xs ${s.color}`}>
-                          {s.label}
+                  <p className="text-sm text-muted-foreground mb-2">Statut actuel</p>
+                  <Select 
+                    value={selectedCandidature.status} 
+                    onValueChange={(v) => {
+                      updateStatusMutation.mutate({ id: selectedCandidature.id, status: v as CandidatureStatus });
+                      setSelectedCandidature({ ...selectedCandidature, status: v });
+                    }}
+                  >
+                    <SelectTrigger className="w-full bg-[hsl(220,20%,16%)] border-[hsl(220,20%,22%)]">
+                      <SelectValue>
+                        <span className={`inline-flex items-center px-2 py-0.5 rounded text-xs ${getStatusInfo(selectedCandidature.status).color}`}>
+                          {getStatusInfo(selectedCandidature.status).label}
                         </span>
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
+                      </SelectValue>
+                    </SelectTrigger>
+                    <SelectContent className="max-h-80 bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
+                      {allStatuses.map(s => (
+                        <SelectItem key={s.id} value={s.id}>
+                          <span className={`inline-flex items-center px-2 py-0.5 rounded text-xs ${s.color}`}>
+                            {s.label}
+                          </span>
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
 
-              {/* Notes */}
-              <div>
-                <p className="text-sm text-muted-foreground mb-2">Notes internes</p>
-                <Textarea
-                  value={notes}
-                  onChange={e => setNotes(e.target.value)}
-                  placeholder="Ajouter des notes..."
-                  rows={3}
-                  className="bg-[hsl(220,20%,18%)] border-[hsl(220,20%,24%)]"
-                />
-                <Button 
-                  className="mt-2"
-                  onClick={() => updateNotesMutation.mutate({ id: selectedCandidature.id, notes })}
-                >
-                  Enregistrer les notes
-                </Button>
-              </div>
-            </div>
+                {/* Contact Info */}
+                <div className="space-y-3">
+                  <h4 className="font-medium text-foreground flex items-center gap-2">
+                    <User className="w-4 h-4" /> Coordonnées
+                  </h4>
+                  <div className="grid gap-3 bg-[hsl(220,20%,16%)] p-4 rounded-lg">
+                    <div className="flex items-center gap-3">
+                      <Mail className="w-4 h-4 text-muted-foreground" />
+                      <a href={`mailto:${selectedCandidature.contacts?.email}`} className="text-primary hover:underline">
+                        {selectedCandidature.contacts?.email}
+                      </a>
+                    </div>
+                    {selectedCandidature.contacts?.phone && (
+                      <div className="flex items-center gap-3">
+                        <Phone className="w-4 h-4 text-muted-foreground" />
+                        <a href={`tel:${selectedCandidature.contacts.phone}`} className="text-foreground">
+                          {selectedCandidature.contacts.phone}
+                        </a>
+                      </div>
+                    )}
+                    {selectedCandidature.contacts?.ville && (
+                      <div className="flex items-center gap-3">
+                        <MapPin className="w-4 h-4 text-muted-foreground" />
+                        <span className="text-foreground">
+                          {selectedCandidature.contacts.code_postal} {selectedCandidature.contacts.ville}
+                        </span>
+                      </div>
+                    )}
+                    {selectedCandidature.contacts?.lycee_origine && (
+                      <div className="flex items-center gap-3">
+                        <School className="w-4 h-4 text-muted-foreground" />
+                        <span className="text-foreground">{selectedCandidature.contacts.lycee_origine}</span>
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                {/* Formation Info */}
+                <div className="space-y-3">
+                  <h4 className="font-medium text-foreground">Formation</h4>
+                  <div className="grid sm:grid-cols-2 gap-4 bg-[hsl(220,20%,16%)] p-4 rounded-lg">
+                    <div>
+                      <p className="text-xs text-muted-foreground">Programme</p>
+                      <p className="text-foreground">{programLabels[selectedCandidature.program] || selectedCandidature.program}</p>
+                    </div>
+                    <div>
+                      <p className="text-xs text-muted-foreground">Niveau</p>
+                      <p className="text-foreground">{selectedCandidature.niveau || selectedCandidature.contacts?.classe || '-'}</p>
+                    </div>
+                    {selectedCandidature.contacts?.lv1 && (
+                      <div>
+                        <p className="text-xs text-muted-foreground">LV1</p>
+                        <p className="text-foreground">{selectedCandidature.contacts.lv1}</p>
+                      </div>
+                    )}
+                    {selectedCandidature.contacts?.lv2 && (
+                      <div>
+                        <p className="text-xs text-muted-foreground">LV2</p>
+                        <p className="text-foreground">{selectedCandidature.contacts.lv2}</p>
+                      </div>
+                    )}
+                    {selectedCandidature.contacts?.specialites?.length > 0 && (
+                      <div className="sm:col-span-2">
+                        <p className="text-xs text-muted-foreground">Spécialités</p>
+                        <p className="text-foreground">{selectedCandidature.contacts.specialites.join(', ')}</p>
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                {/* Parents */}
+                {parents && parents.length > 0 && (
+                  <div className="space-y-3">
+                    <h4 className="font-medium text-foreground">Parents / Responsables légaux</h4>
+                    <div className="space-y-2">
+                      {parents.map((parent: any, i: number) => (
+                        <div key={parent.id} className="bg-[hsl(220,20%,16%)] p-4 rounded-lg">
+                          <p className="font-medium text-foreground">
+                            {parent.civilite} {parent.prenom} {parent.nom}
+                          </p>
+                          <div className="flex flex-wrap gap-4 mt-2 text-sm text-muted-foreground">
+                            {parent.email && (
+                              <a href={`mailto:${parent.email}`} className="flex items-center gap-1 hover:text-primary">
+                                <Mail className="w-3 h-3" /> {parent.email}
+                              </a>
+                            )}
+                            {parent.telephone && (
+                              <a href={`tel:${parent.telephone}`} className="flex items-center gap-1 hover:text-primary">
+                                <Phone className="w-3 h-3" /> {parent.telephone}
+                              </a>
+                            )}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* Motivation */}
+                {selectedCandidature.motivation && (
+                  <div className="space-y-3">
+                    <h4 className="font-medium text-foreground">Motivation</h4>
+                    <div className="bg-[hsl(220,20%,16%)] p-4 rounded-lg text-sm text-foreground whitespace-pre-wrap max-h-60 overflow-y-auto">
+                      {selectedCandidature.motivation}
+                    </div>
+                  </div>
+                )}
+              </TabsContent>
+
+              {/* Tab: Documents */}
+              <TabsContent value="documents" className="space-y-6 mt-4">
+                {/* Bulletins */}
+                {selectedCandidature.bulletins_urls?.length > 0 && (
+                  <div className="space-y-3">
+                    <h4 className="font-medium text-foreground">Bulletins scolaires</h4>
+                    <div className="grid gap-2">
+                      {selectedCandidature.bulletins_urls.map((url: string, i: number) => {
+                        const isFullUrl = url.startsWith('http');
+                        return (
+                          <Button
+                            key={i}
+                            variant="outline"
+                            className="justify-start h-auto py-3"
+                            onClick={async () => {
+                              if (isFullUrl) {
+                                window.open(url, '_blank');
+                              } else {
+                                const signedUrl = await getDocumentUrl(url);
+                                if (signedUrl) window.open(signedUrl, '_blank');
+                              }
+                            }}
+                          >
+                            <FileText className="w-4 h-4 mr-3 flex-shrink-0" />
+                            <span className="flex-1 text-left">Bulletin {i + 1}</span>
+                            <ExternalLink className="w-4 h-4 ml-2" />
+                          </Button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
+                {/* Copies Bac */}
+                {selectedCandidature.copies_bac_urls?.length > 0 && (
+                  <div className="space-y-3">
+                    <h4 className="font-medium text-foreground">Copies du Baccalauréat</h4>
+                    <div className="grid gap-2">
+                      {selectedCandidature.copies_bac_urls.map((url: string, i: number) => {
+                        const isFullUrl = url.startsWith('http');
+                        return (
+                          <Button
+                            key={i}
+                            variant="outline"
+                            className="justify-start h-auto py-3"
+                            onClick={async () => {
+                              if (isFullUrl) {
+                                window.open(url, '_blank');
+                              } else {
+                                const signedUrl = await getDocumentUrl(url);
+                                if (signedUrl) window.open(signedUrl, '_blank');
+                              }
+                            }}
+                          >
+                            <FileText className="w-4 h-4 mr-3 flex-shrink-0" />
+                            <span className="flex-1 text-left">Copie {i + 1}</span>
+                            <ExternalLink className="w-4 h-4 ml-2" />
+                          </Button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
+                {/* CV & Lettre */}
+                {(selectedCandidature.cv_url || selectedCandidature.lettre_motivation_url) && (
+                  <div className="space-y-3">
+                    <h4 className="font-medium text-foreground">Autres documents</h4>
+                    <div className="grid gap-2">
+                      {selectedCandidature.cv_url && (
+                        <Button
+                          variant="outline"
+                          className="justify-start h-auto py-3"
+                          onClick={async () => {
+                            const url = selectedCandidature.cv_url;
+                            if (url.startsWith('http')) {
+                              window.open(url, '_blank');
+                            } else {
+                              const signedUrl = await getDocumentUrl(url);
+                              if (signedUrl) window.open(signedUrl, '_blank');
+                            }
+                          }}
+                        >
+                          <FileText className="w-4 h-4 mr-3 flex-shrink-0" />
+                          <span className="flex-1 text-left">CV</span>
+                          <ExternalLink className="w-4 h-4 ml-2" />
+                        </Button>
+                      )}
+                      {selectedCandidature.lettre_motivation_url && (
+                        <Button
+                          variant="outline"
+                          className="justify-start h-auto py-3"
+                          onClick={async () => {
+                            const url = selectedCandidature.lettre_motivation_url;
+                            if (url.startsWith('http')) {
+                              window.open(url, '_blank');
+                            } else {
+                              const signedUrl = await getDocumentUrl(url);
+                              if (signedUrl) window.open(signedUrl, '_blank');
+                            }
+                          }}
+                        >
+                          <FileText className="w-4 h-4 mr-3 flex-shrink-0" />
+                          <span className="flex-1 text-left">Lettre de motivation</span>
+                          <ExternalLink className="w-4 h-4 ml-2" />
+                        </Button>
+                      )}
+                    </div>
+                  </div>
+                )}
+
+                {!selectedCandidature.bulletins_urls?.length && 
+                 !selectedCandidature.copies_bac_urls?.length && 
+                 !selectedCandidature.cv_url && 
+                 !selectedCandidature.lettre_motivation_url && (
+                  <div className="text-center py-8 text-muted-foreground">
+                    Aucun document disponible
+                  </div>
+                )}
+              </TabsContent>
+
+              {/* Tab: Historique */}
+              <TabsContent value="historique" className="space-y-6 mt-4">
+                {/* Interactions */}
+                <div className="space-y-3">
+                  <h4 className="font-medium text-foreground flex items-center gap-2">
+                    <MessageSquare className="w-4 h-4" /> Interactions
+                  </h4>
+                  {interactions && interactions.length > 0 ? (
+                    <div className="space-y-2">
+                      {interactions.map((interaction: any) => (
+                        <div key={interaction.id} className="bg-[hsl(220,20%,16%)] p-4 rounded-lg">
+                          <div className="flex items-start justify-between">
+                            <div>
+                              <Badge variant="outline" className="text-xs">
+                                {interaction.interaction_type}
+                              </Badge>
+                              {interaction.program && (
+                                <Badge variant="secondary" className="text-xs ml-2">
+                                  {interaction.program}
+                                </Badge>
+                              )}
+                            </div>
+                            <span className="text-xs text-muted-foreground">
+                              {format(new Date(interaction.created_at), 'dd MMM yyyy HH:mm', { locale: fr })}
+                            </span>
+                          </div>
+                          {interaction.comments && (
+                            <p className="text-sm text-muted-foreground mt-2">{interaction.comments}</p>
+                          )}
+                          {interaction.event_type && (
+                            <p className="text-sm text-foreground mt-1">Événement : {interaction.event_type}</p>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="text-sm text-muted-foreground">Aucune interaction enregistrée</p>
+                  )}
+                </div>
+
+                {/* Emails */}
+                <div className="space-y-3">
+                  <h4 className="font-medium text-foreground flex items-center gap-2">
+                    <Mail className="w-4 h-4" /> Emails envoyés
+                  </h4>
+                  {emailEvents && emailEvents.length > 0 ? (
+                    <div className="space-y-2">
+                      {emailEvents.map((email: any) => (
+                        <div key={email.id} className="bg-[hsl(220,20%,16%)] p-4 rounded-lg">
+                          <div className="flex items-start justify-between">
+                            <div>
+                              <p className="font-medium text-foreground text-sm">{email.subject || email.email_type}</p>
+                              <Badge 
+                                variant="outline" 
+                                className={`text-xs mt-1 ${
+                                  email.status === 'delivered' ? 'text-green-400' :
+                                  email.status === 'opened' ? 'text-blue-400' :
+                                  email.status === 'bounced' ? 'text-red-400' : ''
+                                }`}
+                              >
+                                {email.status}
+                              </Badge>
+                            </div>
+                            <span className="text-xs text-muted-foreground">
+                              {format(new Date(email.created_at), 'dd MMM yyyy HH:mm', { locale: fr })}
+                            </span>
+                          </div>
+                          {email.opened_at && (
+                            <p className="text-xs text-muted-foreground mt-2 flex items-center gap-1">
+                              <Clock className="w-3 h-3" />
+                              Ouvert {email.open_count || 1}x - dernière : {format(new Date(email.last_opened_at || email.opened_at), 'dd/MM HH:mm', { locale: fr })}
+                            </p>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="text-sm text-muted-foreground">Aucun email envoyé</p>
+                  )}
+                </div>
+
+                {/* Candidature timeline */}
+                <div className="space-y-3">
+                  <h4 className="font-medium text-foreground flex items-center gap-2">
+                    <Calendar className="w-4 h-4" /> Timeline candidature
+                  </h4>
+                  <div className="bg-[hsl(220,20%,16%)] p-4 rounded-lg space-y-2">
+                    <div className="flex justify-between text-sm">
+                      <span className="text-muted-foreground">Créée le</span>
+                      <span className="text-foreground">
+                        {format(new Date(selectedCandidature.created_at), 'dd MMMM yyyy à HH:mm', { locale: fr })}
+                      </span>
+                    </div>
+                    {selectedCandidature.submitted_at && (
+                      <div className="flex justify-between text-sm">
+                        <span className="text-muted-foreground">Soumise le</span>
+                        <span className="text-foreground">
+                          {format(new Date(selectedCandidature.submitted_at), 'dd MMMM yyyy à HH:mm', { locale: fr })}
+                        </span>
+                      </div>
+                    )}
+                    <div className="flex justify-between text-sm">
+                      <span className="text-muted-foreground">Dernière mise à jour</span>
+                      <span className="text-foreground">
+                        {format(new Date(selectedCandidature.updated_at), 'dd MMMM yyyy à HH:mm', { locale: fr })}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </TabsContent>
+
+              {/* Tab: Notes */}
+              <TabsContent value="notes" className="space-y-4 mt-4">
+                <div>
+                  <p className="text-sm text-muted-foreground mb-2">Notes internes (visibles uniquement par l'équipe)</p>
+                  <Textarea
+                    value={notes}
+                    onChange={e => setNotes(e.target.value)}
+                    placeholder="Ajouter des notes sur cette candidature..."
+                    rows={8}
+                    className="bg-[hsl(220,20%,16%)] border-[hsl(220,20%,22%)]"
+                  />
+                  <Button 
+                    className="mt-3 w-full"
+                    onClick={() => updateNotesMutation.mutate({ id: selectedCandidature.id, notes })}
+                  >
+                    Enregistrer les notes
+                  </Button>
+                </div>
+              </TabsContent>
+            </Tabs>
           )}
-        </DialogContent>
-      </Dialog>
+        </SheetContent>
+      </Sheet>
     </AdminLayout>
   );
 };
