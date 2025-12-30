@@ -1246,6 +1246,24 @@ export type Database = {
         | "liste_attente"
         | "inscrit"
         | "abandonne"
+        | "acompte_verse"
+        | "inscription_finalisee"
+        | "proposition_acceptee"
+        | "proposition_acceptation"
+        | "entretien_fixe"
+        | "test_maths_fixe"
+        | "contacte"
+        | "admissible"
+        | "en_attente"
+        | "attend_resultats_admission"
+        | "attend_post_ps"
+        | "recontacte_apres_ps"
+        | "a_ete_recontacte"
+        | "attend_resultats_parcoursup"
+        | "delai_depasse"
+        | "attend_resultats_bac"
+        | "proposition_declinee"
+        | "desinscription"
       contact_status:
         | "nouveau"
         | "a_contacter"
@@ -1409,6 +1427,24 @@ export const Constants = {
         "liste_attente",
         "inscrit",
         "abandonne",
+        "acompte_verse",
+        "inscription_finalisee",
+        "proposition_acceptee",
+        "proposition_acceptation",
+        "entretien_fixe",
+        "test_maths_fixe",
+        "contacte",
+        "admissible",
+        "en_attente",
+        "attend_resultats_admission",
+        "attend_post_ps",
+        "recontacte_apres_ps",
+        "a_ete_recontacte",
+        "attend_resultats_parcoursup",
+        "delai_depasse",
+        "attend_resultats_bac",
+        "proposition_declinee",
+        "desinscription",
       ],
       contact_status: [
         "nouveau",
