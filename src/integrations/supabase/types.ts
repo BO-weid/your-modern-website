@@ -1007,6 +1007,7 @@ export type Database = {
           name: string
           photo_url: string | null
           program: string | null
+          programs: string[] | null
           qualifications: string | null
           slug: string
           sort_order: number | null
@@ -1022,6 +1023,7 @@ export type Database = {
           name: string
           photo_url?: string | null
           program?: string | null
+          programs?: string[] | null
           qualifications?: string | null
           slug: string
           sort_order?: number | null
@@ -1037,6 +1039,7 @@ export type Database = {
           name?: string
           photo_url?: string | null
           program?: string | null
+          programs?: string[] | null
           qualifications?: string | null
           slug?: string
           sort_order?: number | null
