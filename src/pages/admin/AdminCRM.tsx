@@ -232,18 +232,30 @@ const AdminCRM = () => {
   // Update contact status mutation
   const updateStatusMutation = useMutation({
     mutationFn: async ({ contactId, newStatus }: { contactId: string; newStatus: string }) => {
-      const { error } = await supabase
+      const { data, error } = await supabase
         .from('contacts')
         .update({ status: newStatus })
-        .eq('id', contactId);
+        .eq('id', contactId)
+        .select('id')
+        .limit(1);
+
       if (error) throw error;
+      if (!data || data.length === 0) {
+        throw new Error("Mise à jour refusée (droits) ou contact introuvable");
+      }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['crm-contacts'] });
       toast.success('Statut mis à jour');
     },
-    onError: () => {
-      toast.error('Erreur lors de la mise à jour');
+    onError: (error) => {
+      // Affiche la vraie cause (RLS / auth / etc.)
+      console.error('[CRM] update contact status failed', error);
+      const message =
+        typeof error === 'object' && error && 'message' in error
+          ? String((error as any).message)
+          : 'Erreur inconnue';
+      toast.error(`Erreur lors de la mise à jour : ${message}`);
     },
   });
 
