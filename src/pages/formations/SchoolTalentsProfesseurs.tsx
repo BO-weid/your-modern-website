@@ -19,6 +19,7 @@ import francoisFillettePhoto from "@/assets/professors/francois-fillette.png";
 import davidCollePhoto from "@/assets/david-colle-new.png";
 import simonChaussendePhoto from "@/assets/simon-chaussende.png";
 import francoisLibertPhoto from "@/assets/francois-libert.png";
+import heroImage from "@/assets/talents-weid-students.png";
 
 // Mapping slug -> photo importée
 const professorPhotos: Record<string, string> = {
@@ -63,8 +64,15 @@ const SchoolTalentsProfesseurs = () => {
       <Navbar />
       
       {/* Hero Section - Bleu marine */}
-      <section className="relative min-h-[50vh] flex items-center justify-center bg-background">
-        <div className="absolute inset-0 bg-[url('/grid.svg')] opacity-5" />
+      <section className="relative min-h-[50vh] flex items-center justify-center">
+        <div className="absolute inset-0">
+          <img
+            src={heroImage}
+            alt="Équipe WeiD Talents"
+            className="w-full h-full object-cover"
+          />
+          <div className="absolute inset-0 bg-background/40" />
+        </div>
         <div className="container mx-auto px-4 py-32 text-center relative z-10">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
