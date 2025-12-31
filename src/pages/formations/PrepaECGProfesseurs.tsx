@@ -2,6 +2,7 @@ import { useState } from "react";
 import { motion } from "framer-motion";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
+import { PageHero } from "@/components/PageHero";
 import { ProfessorTestimonialsSection } from "@/components/ProfessorTestimonialsSection";
 import { ProfessorModal } from "@/components/ProfessorModal";
 import { GraduationCap, BookOpen, Globe, Calculator, Languages, Trophy, MessageSquareQuote } from "lucide-react";
@@ -10,7 +11,9 @@ import { Button } from "@/components/ui/button";
 import { useProfessors } from "@/hooks/useProfessors";
 import { Skeleton } from "@/components/ui/skeleton";
 import davidColle from "@/assets/david-colle.png";
-import heroImage from "@/assets/travail/cours-tableau-weid.jpg";
+import heroImage1 from "@/assets/travail/cours-tableau-weid.jpg";
+import heroImage2 from "@/assets/travail/cours-insep-presentation.jpg";
+import heroImage3 from "@/assets/travail/cours-insep-classe.jpg";
 
 // Subject configuration for grouping and display
 const subjectConfig: Record<string, { icon: typeof Calculator; color: string; order: number }> = {
@@ -62,45 +65,15 @@ const PrepaECGProfesseurs = () => {
       <Navbar />
       
       {/* Hero Section */}
-      <section className="relative min-h-[50vh] flex items-center justify-center">
-        <div className="absolute inset-0">
-          <img
-            src={heroImage}
-            alt="Cours WeiD"
-            className="w-full h-full object-cover"
-          />
-          <div className="absolute inset-0 bg-background/40" />
-        </div>
-        <div className="container mx-auto px-4 py-32 text-center relative z-10">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="flex items-center justify-center gap-2 mb-4"
-          >
-            <Link to="/formations/prepa-ecg" className="text-primary hover:underline">
-              WeiD Prépa ECG
-            </Link>
-            <span className="text-muted-foreground">/</span>
-            <span className="text-muted-foreground">Corps professoral</span>
-          </motion.div>
-          <motion.h1
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.1 }}
-            className="text-4xl md:text-6xl font-serif font-bold text-foreground mb-6"
-          >
-            Le corps professoral
-          </motion.h1>
-          <motion.p
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2 }}
-            className="text-xl text-muted-foreground max-w-3xl mx-auto"
-          >
-            Découvrez les professeurs WeiD, issus des meilleures prépas et Grandes Écoles de France.
-          </motion.p>
-        </div>
-      </section>
+      <PageHero
+        images={[heroImage1, heroImage2, heroImage3]}
+        breadcrumb={{ label: 'WeiD Prépa ECG', href: '/formations/prepa-ecg' }}
+        title="Le corps professoral"
+        subtitle="Découvrez les professeurs WeiD, issus des meilleures prépas et Grandes Écoles de France."
+        centered
+        minHeight="min-h-[50vh]"
+        overlayOpacity={45}
+      />
 
       {/* État d'esprit */}
       <section className="py-20 bg-card/50">

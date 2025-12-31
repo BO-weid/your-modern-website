@@ -1,6 +1,7 @@
 import { motion } from "framer-motion";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
+import { PageHero } from "@/components/PageHero";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { useProfessors } from "@/hooks/useProfessors";
@@ -19,7 +20,9 @@ import francoisFillettePhoto from "@/assets/professors/francois-fillette.png";
 import davidCollePhoto from "@/assets/david-colle-new.png";
 import simonChaussendePhoto from "@/assets/simon-chaussende.png";
 import francoisLibertPhoto from "@/assets/francois-libert.png";
-import heroImage from "@/assets/talents-weid-students.png";
+import heroImage1 from "@/assets/talents-weid-students.png";
+import heroImage2 from "@/assets/talents-hero.jpg";
+import heroImage3 from "@/assets/talents-pedagogy-1.jpg";
 
 // Mapping slug -> photo importée
 const professorPhotos: Record<string, string> = {
@@ -63,46 +66,16 @@ const SchoolTalentsProfesseurs = () => {
     <div className="min-h-screen bg-background">
       <Navbar />
       
-      {/* Hero Section - Bleu marine */}
-      <section className="relative min-h-[50vh] flex items-center justify-center">
-        <div className="absolute inset-0">
-          <img
-            src={heroImage}
-            alt="Équipe WeiD Talents"
-            className="w-full h-full object-cover"
-          />
-          <div className="absolute inset-0 bg-background/40" />
-        </div>
-        <div className="container mx-auto px-4 py-32 text-center relative z-10">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="flex items-center justify-center gap-2 mb-4"
-          >
-            <Link to="/formations/school-talents" className="text-primary hover:underline">
-              WeiD School Talents
-            </Link>
-            <span className="text-muted-foreground">/</span>
-            <span className="text-muted-foreground">Équipe pédagogique</span>
-          </motion.div>
-          <motion.h1
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.1 }}
-            className="text-4xl md:text-6xl font-serif font-bold text-foreground mb-6"
-          >
-            Notre équipe
-          </motion.h1>
-          <motion.p
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2 }}
-            className="text-xl text-muted-foreground max-w-3xl mx-auto"
-          >
-            Une équipe pluridisciplinaire au service des talents d'exception.
-          </motion.p>
-        </div>
-      </section>
+      {/* Hero Section */}
+      <PageHero
+        images={[heroImage1, heroImage2, heroImage3]}
+        breadcrumb={{ label: 'WeiD School Talents', href: '/formations/school-talents' }}
+        title="Notre équipe"
+        subtitle="Une équipe pluridisciplinaire au service des talents d'exception."
+        centered
+        minHeight="min-h-[50vh]"
+        overlayOpacity={45}
+      />
 
       {/* Direction - Section beige */}
       <section className="py-20 bg-section-light-bg">

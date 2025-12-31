@@ -1,11 +1,14 @@
 import { motion } from 'framer-motion';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
+import { PageHero } from '@/components/PageHero';
 import { Button } from '@/components/ui/button';
 import { GraduationCap, ArrowRight, Calendar, Euro, Clock, MapPin, Loader2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useStages } from '@/hooks/useStages';
-import heroImage from '@/assets/travail/groupe-travail-documents.jpg';
+import heroImage1 from '@/assets/travail/groupe-travail-documents.jpg';
+import heroImage2 from '@/assets/travail/groupe-insep-travail.jpg';
+import heroImage3 from '@/assets/travail/coaching-individuel-2.jpg';
 
 const StagesIndex = () => {
   const { data: stages, isLoading } = useStages();
@@ -17,45 +20,16 @@ const StagesIndex = () => {
       <Navbar />
       
       {/* Hero Section */}
-      <section className="relative pt-32 pb-20 md:pt-40 md:pb-28 overflow-hidden">
-        <div className="absolute inset-0">
-          <img
-            src={heroImage}
-            alt="Stages WeiD"
-            className="w-full h-full object-cover"
-          />
-          <div className="absolute inset-0 bg-background/40" />
-        </div>
-        
-        <div className="container mx-auto px-6 relative z-10">
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8 }}
-            className="max-w-4xl"
-          >
-            <Link to="/formations/prepa-ecg" className="inline-flex items-center gap-2 text-primary hover:text-primary/80 transition-colors mb-6">
-              <ArrowRight className="w-4 h-4 rotate-180" />
-              Retour à la prépa ECG
-            </Link>
-            
-            <div className="flex items-center gap-4 mb-6">
-              <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-primary to-gold-light flex items-center justify-center">
-                <GraduationCap className="w-8 h-8 text-background" />
-              </div>
-            </div>
-            
-            <h1 className="text-4xl md:text-6xl font-serif font-bold text-foreground mb-6">
-              Nos <span className="text-gradient">Stages</span>
-            </h1>
-            
-            <p className="text-xl md:text-2xl text-foreground/70 leading-relaxed">
-              Des programmes intensifs pour vous préparer à l'excellence. 
-              Stages de pré-rentrée, accompagnement annuel et formules sur mesure.
-            </p>
-          </motion.div>
-        </div>
-      </section>
+      <PageHero
+        images={[heroImage1, heroImage2, heroImage3]}
+        breadcrumb={{ label: 'Retour à la prépa ECG', href: '/formations/prepa-ecg' }}
+        title="Nos"
+        titleHighlight="Stages"
+        subtitle="Des programmes intensifs pour vous préparer à l'excellence."
+        description="Stages de pré-rentrée, accompagnement annuel et formules sur mesure."
+        minHeight="min-h-[50vh]"
+        overlayOpacity={45}
+      />
 
       {/* Stages Grid */}
       <section className="py-20 md:py-28">

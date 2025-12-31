@@ -3,6 +3,7 @@ import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { CTASection } from '@/components/CTASection';
 import { PrepaECGSubNav } from '@/components/FormationSubNav';
+import { PageHero } from '@/components/PageHero';
 import { Button } from '@/components/ui/button';
 import { ArrowRight, Cpu, TrendingUp, Leaf, Scale, Diamond, BookOpen, Users, Target, MessageCircle, Lightbulb, Calendar, Clock } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -12,6 +13,11 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
+
+// Hero images
+import heroImage1 from '@/assets/travail/hec-presentation.jpg';
+import heroImage2 from '@/assets/travail/hec-intervenant.jpg';
+import heroImage3 from '@/assets/majeure-tech-2025.jpg';
 
 const majeures = [
   { 
@@ -101,39 +107,17 @@ const PrepaECGMajeures = () => {
       <PrepaECGSubNav />
       
       {/* Hero Section */}
-      <section className="relative pt-12 pb-20 md:pt-16 md:pb-28 overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-primary/10 via-background to-gold/5" />
-        <div className="absolute top-20 right-0 w-96 h-96 bg-primary/20 rounded-full blur-3xl" />
-        <div className="absolute bottom-0 left-0 w-72 h-72 bg-gold/20 rounded-full blur-3xl" />
-        
-        <div className="container mx-auto px-6 relative z-10">
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8 }}
-            className="max-w-4xl"
-          >
-            <span className="section-subheading">Innovation pédagogique</span>
-            
-            <h1 className="text-4xl md:text-6xl font-serif font-bold text-foreground mb-6 mt-4">
-              Les Majeures <span className="text-gradient">WeiD</span>
-            </h1>
-            
-            <p className="text-xl md:text-2xl text-foreground/70 leading-relaxed mb-8">
-              Être les meilleurs pour le concours... <strong className="text-primary">mais également après le concours !</strong>
-            </p>
-            
-            <div className="flex flex-wrap gap-4">
-              <Button size="lg" className="rounded-full">
-                Candidater maintenant
-              </Button>
-              <Button size="lg" variant="outline" className="rounded-full">
-                Prendre rendez-vous
-              </Button>
-            </div>
-          </motion.div>
-        </div>
-      </section>
+      <PageHero
+        images={[heroImage1, heroImage2, heroImage3]}
+        subheading="Innovation pédagogique"
+        title="Les Majeures"
+        titleHighlight="WeiD"
+        subtitle="Être les meilleurs pour le concours... mais également après le concours !"
+        primaryAction={{ label: 'Candidater maintenant', href: '/candidature' }}
+        secondaryAction={{ label: 'Prendre rendez-vous', href: 'https://calendly.com/simon-chaussende/rdv', external: true }}
+        minHeight="min-h-[50vh]"
+        overlayOpacity={45}
+      />
 
       {/* Concept Section */}
       <section className="py-20 md:py-28 bg-secondary/30">

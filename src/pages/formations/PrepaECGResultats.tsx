@@ -2,11 +2,14 @@ import { motion } from 'framer-motion';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { CTASection } from '@/components/CTASection';
+import { PageHero } from '@/components/PageHero';
 import { RankingTable } from '@/components/RankingTable';
 import { Button } from '@/components/ui/button';
 import { Trophy, ArrowRight, TrendingUp, Award, Users, Target, Star, CheckCircle, GraduationCap } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import heroImage from '@/assets/travail/hec-etudiants.jpg';
+import heroImage1 from '@/assets/travail/hec-etudiants.jpg';
+import heroImage2 from '@/assets/travail/hec-presentation.jpg';
+import heroImage3 from '@/assets/gallery-amphitheater.jpg';
 
 const resultats2024 = [
   { ecole: 'HEC Paris', taux: '20%' },
@@ -71,40 +74,17 @@ const PrepaECGResultats = () => {
       <Navbar />
       
       {/* Hero Section */}
-      <section className="relative pt-32 pb-20 md:pt-40 md:pb-28 overflow-hidden">
-        <div className="absolute inset-0">
-          <img
-            src={heroImage}
-            alt="Étudiants WeiD"
-            className="w-full h-full object-cover"
-          />
-          <div className="absolute inset-0 bg-background/40" />
-        </div>
-        
-        <div className="container mx-auto px-6 relative z-10">
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8 }}
-            className="max-w-4xl mx-auto text-center"
-          >
-            <Link to="/formations/prepa-ecg" className="inline-flex items-center gap-2 text-primary hover:text-primary/80 transition-colors mb-6">
-              <ArrowRight className="w-4 h-4 rotate-180" />
-              Retour à WeiD Prépa ECG
-            </Link>
-            
-            <span className="section-subheading block mb-4">WEID</span>
-            
-            <h1 className="text-4xl md:text-6xl font-serif font-bold text-foreground mb-6">
-              WeiD Prépa : nos <span className="text-gradient">résultats</span>
-            </h1>
-            
-            <p className="text-lg md:text-xl text-primary font-semibold tracking-wider">
-              UN SEUL NOM. NOS ÉTUDIANTS SONT BIEN PLUS QUE DES STATISTIQUES.
-            </p>
-          </motion.div>
-        </div>
-      </section>
+      <PageHero
+        images={[heroImage1, heroImage2, heroImage3]}
+        breadcrumb={{ label: 'Retour à WeiD Prépa ECG', href: '/formations/prepa-ecg' }}
+        subheading="WEID"
+        title="WeiD Prépa : nos"
+        titleHighlight="résultats"
+        subtitle="UN SEUL NOM. NOS ÉTUDIANTS SONT BIEN PLUS QUE DES STATISTIQUES."
+        centered
+        minHeight="min-h-[50vh]"
+        overlayOpacity={45}
+      />
 
       {/* Highlights Stats */}
       <section className="py-16 bg-section-light-bg">

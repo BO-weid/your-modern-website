@@ -1,12 +1,15 @@
 import { motion } from "framer-motion";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
+import { PageHero } from "@/components/PageHero";
 import { GraduationCap, Atom, Calculator, Code, Beaker } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { useProfessors } from "@/hooks/useProfessors";
 import { Skeleton } from "@/components/ui/skeleton";
-import heroImage from "@/assets/travail/cours-insep-ecran.jpg";
+import heroImage1 from "@/assets/travail/cours-insep-ecran.jpg";
+import heroImage2 from "@/assets/travail/cours-insep-entraide.jpg";
+import heroImage3 from "@/assets/travail/groupe-insep-weid.jpg";
 
 // Subject configuration for grouping and display
 const subjectConfig: Record<string, { icon: typeof Calculator; color: string; order: number }> = {
@@ -41,45 +44,15 @@ const PrepaMPSIProfesseurs = () => {
       <Navbar />
       
       {/* Hero Section */}
-      <section className="relative min-h-[50vh] flex items-center justify-center">
-        <div className="absolute inset-0">
-          <img
-            src={heroImage}
-            alt="Cours prépa MPSI"
-            className="w-full h-full object-cover"
-          />
-          <div className="absolute inset-0 bg-background/40" />
-        </div>
-        <div className="container mx-auto px-4 py-32 text-center relative z-10">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="flex items-center justify-center gap-2 mb-4"
-          >
-            <Link to="/formations/prepa-mpsi" className="text-primary hover:underline">
-              WeiD Prépa MPSI
-            </Link>
-            <span className="text-muted-foreground">/</span>
-            <span className="text-muted-foreground">Équipe pédagogique</span>
-          </motion.div>
-          <motion.h1
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.1 }}
-            className="text-4xl md:text-6xl font-serif font-bold text-foreground mb-6"
-          >
-            L'équipe pédagogique
-          </motion.h1>
-          <motion.p
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2 }}
-            className="text-xl text-muted-foreground max-w-3xl mx-auto"
-          >
-            Des professeurs passionnés et expérimentés pour vous accompagner vers les meilleures écoles d'ingénieurs.
-          </motion.p>
-        </div>
-      </section>
+      <PageHero
+        images={[heroImage1, heroImage2, heroImage3]}
+        breadcrumb={{ label: 'WeiD Prépa MPSI', href: '/formations/prepa-mpsi' }}
+        title="L'équipe pédagogique"
+        subtitle="Des professeurs passionnés et expérimentés pour vous accompagner vers les meilleures écoles d'ingénieurs."
+        centered
+        minHeight="min-h-[50vh]"
+        overlayOpacity={45}
+      />
 
       {/* Approche pédagogique */}
       <section className="py-20 bg-card/50">
