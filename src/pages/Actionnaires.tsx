@@ -44,71 +44,71 @@ const shareholders: TeamMember[] = [
   {
     name: "Pierre-Henri Chappaz",
     role: "Associé Gérant, Rothschild & Co",
-    bio: "Diplômé de l'ESSEC (programme « Grande Ecole ») en 2003, avec une double spécialisation en finance et en droit, Pierre-Henri a plus de 20 ans d'expérience en banque d'investissement. Il a conseillé des transactions totalisant plus de 100 milliards de dollars. Il est gérant de la commandite Rothschild & Cie depuis janvier 2013 et a été nommé Managing Director au sein des activités « Global Financing Advisory » du groupe Rothschild en 2014.",
+    bio: "Pierre-Henri Chappaz est Associé Gérant de Rothschild & Co à Paris et responsable des activités de banque d'investissement Tech de la firme pour l'Europe. Il a plus de 20 ans d'expérience en banque d'investissement, conseillant des transactions totalisant plus de 100 milliards de dollars. Diplômé de l'ESSEC en 2003, avec une double spécialisation en finance et en droit, il a enseigné à l'ESSEC entre 2003 et 2004. Il est gérant de la commandite Rothschild & Cie depuis janvier 2013 et Managing Director au sein des activités « Global Financing Advisory » depuis 2014.",
     photo: pierreHenriChappazPhoto
   },
   {
     name: "Charles Beigbeder",
     role: "Serial Entrepreneur",
-    bio: "Après des études au lycée Louis-le-Grand à Paris, il intègre l'École centrale Paris en 1985. Il commence sa carrière chez Matra Marconi Space, avant de rejoindre le monde de la finance. En 1997, il fonde Selftrade, un site de courtage en ligne. En 2002, il lance l'opérateur d'électricité Poweo. En 2007, il crée Audacia et AgroGeneration.",
+    bio: "Après des études au lycée Montaigne puis au lycée Louis-le-Grand, Charles Beigbeder intègre l'École centrale Paris en 1985. Il commence sa carrière chez Matra Marconi Space, avant de rejoindre la finance chez Paribas, Crédit Suisse First Boston et MC-BBL Securities. En 1997, il fonde Selftrade, site de courtage en ligne. En 2002, il lance l'opérateur d'électricité Poweo. En 2007, il crée Audacia et AgroGeneration.",
     photo: charlesBeigbederPhoto
   },
   {
     name: "François Wat",
     role: "Associé-gérant, Rothschild Paris",
-    bio: "Co-Head of Global Equity Advisory chez Rothschild Paris depuis 2008. Il a été Managing Director chez Deutsche Bank, responsable des marchés de capitaux pour l'Asie Pacifique, basé à Hong-Kong. Il a une maîtrise de droit des affaires et fiscalité de l'Université de Paris et est diplômé de l'Institut d'études politiques de Paris."
+    bio: "Associé-gérant et Co-Head of Global Equity Advisory chez Rothschild Paris depuis 2008. Il a été Managing Director chez Deutsche Bank, responsable des marchés de capitaux (Equity Capital Market) pour l'Asie Pacifique, basé à Hong-Kong. Il a également été Managing Director chez S.G. Warburg Securities et directeur à la banque Lazard & Cie à Paris. Diplômé d'une maîtrise de droit des affaires et fiscalité de l'Université de Paris et de l'Institut d'études politiques de Paris."
   },
   {
     name: "David Chataigner",
     role: "CFO, GDG Investissements",
-    bio: "Diplômé de l'ESSEC, licencié de Droit et membre de la RICS, fort de près de 12 années d'expérience dans le domaine de la finance immobilière. Il a commencé sa carrière chez DTZ/Cushman & Wakefield avant de rejoindre EY dans le département Corporate Finance où il est devenu Senior Manager."
+    bio: "Diplômé de l'ESSEC, licencié de Droit et membre de la RICS, fort de près de 12 années d'expérience dans le domaine de la finance immobilière, David Chataigner occupe le poste de Chief Financial Officer au sein de GDG Investissements. Il a commencé sa carrière chez DTZ/Cushman & Wakefield avant de rejoindre EY en 2016 dans le département Corporate Finance, où il est devenu Senior Manager. Il est également passionné de photographie et de voile légère."
   },
   {
     name: "Emmanuel Picard",
     role: "Associé, EY",
-    bio: "Expert-comptable diplômé et commissaire aux comptes, Emmanuel s'est spécialisé depuis une vingtaine d'années dans le conseil aux transactions. Il est responsable du Middle Market pour EY TAS et anime une équipe de 50 collaborateurs dédiée à ce marché en France.",
+    bio: "Emmanuel Picard est associé chez EY. Après une école de commerce, il a débuté dans l'audit financier et le commissariat aux comptes. Spécialisé depuis vingt ans dans le conseil aux transactions, il réalise chaque année une quarantaine de missions de due diligence pour des clients Corporate ou Private Equity. Il est responsable du Middle Market pour EY TAS et anime une équipe de 50 collaborateurs. Expert-comptable diplômé et commissaire aux comptes.",
     photo: emmanuelPicardPhoto
   },
   {
     name: "Séverine Schrameck",
     role: "Avocate d'affaires, Cleary Gottlieb",
-    bio: "Lauréate du French American Foundation Young Leaders 2022 Class, diplômée d'HEC, de l'Université de Paris I - Panthéon-Sorbonne et de Sciences Po Paris. Spécialiste de droit européen et français de la concurrence, qu'elle enseigne à HEC.",
+    bio: "Séverine Schrameck est avocate d'affaires au sein du cabinet Cleary Gottlieb et lauréate du French American Foundation Young Leaders 2022 Class. Diplômée d'HEC, de l'Université de Paris I - Panthéon-Sorbonne et de Sciences Po Paris, elle est spécialiste de droit européen et français de la concurrence, qu'elle enseigne à HEC. Elle s'occupe du contrôle des concentrations, des enquêtes sur les cartels, des abus de position dominante et des aides d'État.",
     photo: severineSchrameckPhoto
   },
   {
     name: "Yeram Kim",
     role: "Avocate, White & Case LLP",
-    bio: "Avocate spécialisée en droit des affaires, elle accompagne ses clients sur leurs projets d'acquisition, de cession, de fusion et de mise en place de partenariats stratégiques. Après des études au Lycée Henri IV, elle a réalisé son cursus de droit à Panthéon-Assas et a effectué un échange à la Seoul National University.",
+    bio: "Yeram Kim est avocate spécialisée en droit des affaires au sein de l'équipe Corporate/M&A de White & Case LLP. Elle accompagne ses clients sur leurs projets d'acquisition, de cession, de fusion et de partenariats stratégiques. Elle conseille également des startups dans leur structuration juridique et leurs levées de fonds. Après des études au Lycée Henri IV, elle a réalisé son cursus de droit à Panthéon-Assas (Master 2 Droit des Affaires 2015) et effectué un échange à la Seoul National University.",
     photo: yeramKimPhoto
   },
   {
     name: "Olivier Huyghues Despointes",
     role: "Avocat d'affaires, Darrois Villey Maillot Brochier",
-    bio: "Après plusieurs années chez De Pardieu Brocas Maffei puis Linklaters à Paris et Londres, il conseille les clients du cabinet dans des opérations de fusions et acquisitions, d'offres publiques et de capital-investissement. Diplômé de l'ESSEC, d'une Maîtrise de droit et d'un DJCE.",
+    bio: "Olivier est avocat d'affaires au sein du cabinet Darrois Villey Maillot Brochier après plusieurs années chez De Pardieu Brocas Maffei puis Linklaters à Paris et Londres. Il conseille les clients dans des opérations de fusions et acquisitions, d'offres publiques, de capital-investissement et de gouvernance. Il a développé une grande expérience dans la restructuration des groupes. Diplômé de l'ESSEC, d'une Maîtrise de droit à Cergy-Pontoise et d'un DJCE à Montpellier.",
     photo: olivierHuyghuesDespointes
   },
   {
     name: "Pierre-Louis d'Argenlieu",
     role: "Fondateur, PurpleShares",
-    bio: "Diplômé de l'ESCP, il a d'abord travaillé pour KPMG en tant que consultant en gestion avant de rejoindre Cambon Partners, contribuant à la réalisation de 20 opérations de fusion et acquisition en 5 ans. Il a ensuite lancé Alex Legal, une entreprise de technologie SaaS.",
+    bio: "Pierre-Louis est le fondateur de PurpleShares, structure d'investissement dans des petites et moyennes entreprises. Diplômé de l'ESCP, il a d'abord travaillé pour KPMG en tant que consultant en gestion avant de rejoindre Cambon Partners, contribuant à la réalisation de 20 opérations de fusion et acquisition en 5 ans. Il a ensuite lancé Alex Legal, une entreprise de technologie SaaS.",
     photo: pierreLouisDargenlieuPhoto
   },
   {
     name: "Etienne Mallengier",
     role: "Conseiller, iVESTA Family Office",
-    bio: "Ancien élève de HEC Paris / CEMS (Université de St-Gall), diplômes complémentaires en économie (Paris-Dauphine) et en droit des affaires (Paris 1). Expérience en gestion de fortune (Credit Suisse), private equity (Bpifrance) et conseil stratégique.",
+    bio: "Etienne Mallengier a construit sa carrière en conseillant des personnes et familles très fortunées. Ancien élève de HEC Paris / CEMS (Université de St-Gall), avec des diplômes complémentaires en économie (Paris-Dauphine) et en droit des affaires (Paris 1). Expérience en gestion de fortune (Credit Suisse), private equity (Bpifrance Mid & Large Cap Team), conseil stratégique (cabinet du Dr Jacques Attali) et FinTech. Il travaille dorénavant comme conseiller au sein d'iVESTA.",
     photo: etienneMallengierPhoto
   },
   {
     name: "Emmanuel Attias",
     role: "Gestionnaire d'actifs, Gecina",
-    bio: "Diplômé d'HEC Paris, expérience d'enseignant en économie depuis 2013. Spécialisé dans la finance immobilière, il a occupé différents postes chez Goldman Sachs, EY et Klépierre avant de rejoindre Gecina.",
+    bio: "Emmanuel Attias est diplômé d'HEC Paris et a une expérience d'enseignant en économie pour les lycéens et étudiants en prépa depuis 2013. Spécialisé dans la finance immobilière, il a occupé différents postes chez Goldman Sachs, EY et Klépierre. Il travaille actuellement chez Gecina, foncière de premier plan en France, comme gestionnaire d'actifs.",
     photo: emmanuelAttiasPhoto
   },
   {
     name: "Angel San Juan",
     role: "Architecte, Valode & Pistre",
-    bio: "De nationalité espagnole, il a étudié aux universités CEU San Pablo et Politecnica de Madrid. Il a travaillé sur des projets de très grande envergure à Paris comme l'Arche de la Défense et l'Hôtel de la Poste."
+    bio: "Angel San Juan est architecte au sein du prestigieux cabinet Valode & Pistre à Paris. De nationalité espagnole, il a étudié au sein des universités CEU San Pablo et Politecnica de Madrid. Il a eu l'opportunité de travailler sur des projets de très grande envergure à Paris (Arche de la Défense, Hôtel de la Poste, etc.)."
   },
   {
     name: "François Ratte",
@@ -118,28 +118,28 @@ const shareholders: TeamMember[] = [
   {
     name: "Daniel Saadoun",
     role: "Professeur de philosophie - Chaire Supérieure",
-    bio: "Agrégé de philosophie, il a enseigné en classe préparatoire au Lycée Saint Louis à Paris de 1995 à 2018. Correcteur de l'épreuve de culture générale du Concours d'entrée à l'ENA de 2000 à 2007, membre du jury HEC - ESCP de 1985 à 2021.",
+    bio: "Agrégé de philosophie, Daniel Saadoun a enseigné en classe préparatoire au Lycée Saint Louis à Paris de 1995 à 2018. Correcteur de l'épreuve de culture générale du Concours d'entrée à l'ENA de 2000 à 2007, membre du jury HEC - ESCP de 1985 à 2021. Maître de conférences à Sciences Po Paris, il fut Président de jury de Grand Oral de 1993 à 2002. Co-auteur de L'Amitié, La Paix (Hachette) et Le Mal (Dunod).",
     photo: danielSaadounPhoto
   },
   {
     name: "Blaise Bachofen",
     role: "Maître de conférences, Cergy Paris-Université",
-    bio: "Normalien, agrégé et docteur en philosophie, il a enseigné la culture générale et la philosophie en classes préparatoires à Ipesup-Prepasup. Spécialiste du XVIIIème siècle et de Rousseau, auteur d'une thèse publiée chez Payot."
+    bio: "Normalien, agrégé et docteur en philosophie, Blaise Bachofen a enseigné la culture générale et la philosophie jusqu'en 2022 en classes préparatoires à Ipesup-Prepasup. Il est maître de conférences à Cergy Paris-Université et à l'IEP de Saint Germain-en-Laye. Spécialiste du XVIIIème siècle et de Rousseau, il a consacré sa thèse (publiée chez Payot) et une édition commentée du Discours sur l'inégalité (Garnier Flammarion) à ce philosophe."
   },
   {
     name: "Jacques Malet",
     role: "Professeur de mathématiques - Chaire Supérieure",
-    bio: "Agrégé de mathématiques, professeur de chaire supérieure au lycée Saint Louis de 2001 à 2014, concepteur de sujets et correcteur pour HEC de 2010 à 2020. Diplômé de l'ISUP et PhD en statistiques de Rutgers University."
+    bio: "Agrégé de mathématiques, professeur de chaire supérieure au lycée Saint Louis de 2001 à 2014, Jacques Malet fut concepteur de sujets, correcteur et interrogateur pour HEC de 2010 à 2020, fonction qu'il assume à l'université Claude Bernard de Lyon I pour le concours BECEAS. Diplômé de l'ISUP et PhD en statistiques de Rutgers University, New Jersey."
   },
   {
     name: "Bénédicte Ourbak",
     role: "Professeure d'Histoire-Géographie-Géopolitique",
-    bio: "Agrégée d'histoire (12ème au concours 2024), diplômée d'HEC Paris et de Paris II Panthéon Assas. Elle a majoré le concours d'entrée à HEC au Lycée Saint Louis et est en charge du cours d'HGG en classe préparatoire."
+    bio: "Agrégée d'histoire (12ème au concours 2024), Bénédicte Ourbak est également diplômée d'HEC Paris, de Paris II Panthéon Assas et titulaire du CAPA. Elle a majoré le concours d'entrée à HEC au Lycée Saint Louis. Khôlleuse en Géopolitique dès son intégration, elle est en charge du cours d'HGG en seconde année de classe préparatoire et au sein du programme Talents."
   },
   {
     name: "Juliette de Dieuleveult",
     role: "Enseignante, Institut Catholique de Paris",
-    bio: "Normalienne (Ulm), agrégée de lettres modernes, elle a été plume en cabinets ministériels avant de rejoindre L'Oréal. Docteur en théologie et en études latines, elle enseigne la philosophie et la théologie au Collège des Bernardins."
+    bio: "Normalienne (Ulm), agrégée de lettres modernes, Juliette de Dieuleveult a été plume en cabinets ministériels avant de rejoindre L'Oréal comme responsable marketing puis ressources humaines. Docteur en théologie et en études latines, elle enseigne dorénavant la philosophie et la théologie à l'Institut Catholique de Paris et au Collège des Bernardins. Ses recherches portent sur la patristique, en particulier sur l'œuvre de saint Augustin."
   },
   {
     name: "Paul Prunet",
