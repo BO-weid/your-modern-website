@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { User } from 'lucide-react';
+import { User, Linkedin } from 'lucide-react';
 
 // Import available photos
 import davidCollePhoto from '@/assets/david-colle-new.png';
@@ -31,6 +31,7 @@ interface TeamMember {
   role: string;
   bio: string;
   photo?: string;
+  linkedin?: string;
 }
 
 const direction: TeamMember[] = [
@@ -38,13 +39,15 @@ const direction: TeamMember[] = [
     name: "David Colle",
     role: "Co-fondateur & Président",
     bio: "David Colle enseigne l'économie en classes préparatoires HEC depuis une vingtaine d'années. Diplômé de l'université Paris Dauphine, il s'est spécialisé en Théorie monétaire et financière, en Histoire et épistémologie de la pensée économique. Il est chargé de cours en classe préparatoire INSP (ENA) à l'Université de Paris II-Assas et est intervenu en tant que conférencier dans de nombreuses institutions (EDF, Bouygues, Festival de géopolitique...). Il a conseillé à titre privé un ancien ministre de l'industrie, des PME et du commerce extérieur. Grand collectionneur de musique classique, il a pratiqué le piano et est spécialiste de l'histoire de l'interprétation.",
-    photo: davidCollePhoto
+    photo: davidCollePhoto,
+    linkedin: "https://www.linkedin.com/in/david-colle-41784057/"
   },
   {
     name: "Simon Chaussende",
     role: "Co-fondateur",
     bio: "Simon intègre HEC Paris en 2019 après deux ans de classe préparatoire où il a rencontré David Colle, son professeur d'économie. Il a été Président du Bureau des Élèves d'HEC Paris et s'est passionné pour les sujets d'enseignement et d'éducation supérieure. Avant de se lancer dans WeiD, il est passé par la banque d'affaires (M&A) et le Venture Capital. Il effectue un double diplôme HEC-Polytechnique dans le cadre de la majeure \"PIC\". Passionné de voile et instructeur, il a pratiqué à haut niveau la planche à voile.",
-    photo: simonChaussendePhoto
+    photo: simonChaussendePhoto,
+    linkedin: "https://www.linkedin.com/in/simon-chaussende/"
   }
 ];
 
@@ -194,9 +197,22 @@ const TeamCard = ({ member, index }: { member: TeamMember; index: number }) => (
         <PhotoPlaceholder />
       )}
     </div>
-    <h3 className="font-display text-lg font-semibold text-foreground mb-1">
-      {member.name}
-    </h3>
+    <div className="flex items-center gap-2 mb-1">
+      <h3 className="font-display text-lg font-semibold text-foreground">
+        {member.name}
+      </h3>
+      {member.linkedin && (
+        <a 
+          href={member.linkedin} 
+          target="_blank" 
+          rel="noopener noreferrer"
+          className="text-muted-foreground hover:text-primary transition-colors"
+          aria-label={`LinkedIn de ${member.name}`}
+        >
+          <Linkedin className="w-4 h-4" />
+        </a>
+      )}
+    </div>
     <p className="text-sm text-primary font-medium mb-3">{member.role}</p>
     <p className="text-sm text-muted-foreground leading-relaxed">{member.bio}</p>
   </motion.div>
