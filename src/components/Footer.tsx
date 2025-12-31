@@ -13,6 +13,7 @@ const footerLinks = {
     { label: 'Nos résultats', href: '/formations/prepa-ecg/resultats' },
     { label: 'Témoignages', href: '/temoignages' },
     { label: 'Actualités', href: '/blog' },
+    { label: 'Actionnaires', href: '/actionnaires' },
   ],
   contact: [
     { label: 'Nous contacter', href: '/contact' },
@@ -118,9 +119,6 @@ export const Footer = () => {
             <a href="#" className="text-foreground/50 hover:text-primary transition-colors">
               Cookies
             </a>
-            <Link to="/actionnaires" className="text-foreground/50 hover:text-primary transition-colors">
-              Actionnaires
-            </Link>
           </div>
         </div>
       </div>
