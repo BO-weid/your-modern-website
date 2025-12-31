@@ -6,6 +6,7 @@ import { RankingTable } from '@/components/RankingTable';
 import { Button } from '@/components/ui/button';
 import { Trophy, ArrowRight, TrendingUp, Award, Users, Target, Star, CheckCircle, GraduationCap } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import heroImage from '@/assets/travail/hec-etudiants.jpg';
 
 const resultats2024 = [
   { ecole: 'HEC Paris', taux: '20%' },
@@ -71,9 +72,14 @@ const PrepaECGResultats = () => {
       
       {/* Hero Section */}
       <section className="relative pt-32 pb-20 md:pt-40 md:pb-28 overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-primary/10 via-background to-gold/5" />
-        <div className="absolute top-20 right-0 w-96 h-96 bg-primary/20 rounded-full blur-3xl" />
-        <div className="absolute bottom-0 left-0 w-72 h-72 bg-gold/20 rounded-full blur-3xl" />
+        <div className="absolute inset-0">
+          <img
+            src={heroImage}
+            alt="Étudiants WeiD"
+            className="w-full h-full object-cover"
+          />
+          <div className="absolute inset-0 bg-background/40" />
+        </div>
         
         <div className="container mx-auto px-6 relative z-10">
           <motion.div

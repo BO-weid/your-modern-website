@@ -6,6 +6,7 @@ import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { useProfessors } from "@/hooks/useProfessors";
 import { Skeleton } from "@/components/ui/skeleton";
+import heroImage from "@/assets/travail/cours-insep-ecran.jpg";
 
 // Subject configuration for grouping and display
 const subjectConfig: Record<string, { icon: typeof Calculator; color: string; order: number }> = {
@@ -40,8 +41,15 @@ const PrepaMPSIProfesseurs = () => {
       <Navbar />
       
       {/* Hero Section */}
-      <section className="relative min-h-[50vh] flex items-center justify-center bg-gradient-to-br from-accent/10 via-background to-primary/10">
-        <div className="absolute inset-0 bg-[url('/grid.svg')] opacity-5" />
+      <section className="relative min-h-[50vh] flex items-center justify-center">
+        <div className="absolute inset-0">
+          <img
+            src={heroImage}
+            alt="Cours prépa MPSI"
+            className="w-full h-full object-cover"
+          />
+          <div className="absolute inset-0 bg-background/40" />
+        </div>
         <div className="container mx-auto px-4 py-32 text-center relative z-10">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
