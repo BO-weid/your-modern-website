@@ -29,13 +29,13 @@ const direction: TeamMember[] = [
   {
     name: "David Colle",
     role: "Co-fondateur & Président",
-    bio: "Agrégé de sciences économiques et sociales, professeur de chaire supérieure, David Colle enseigne l'économie, la sociologie et l'histoire du monde contemporain en classe préparatoire aux grandes écoles de commerce. Il a cofondé WeiD en 2021 avec Simon Chaussende.",
+    bio: "David Colle enseigne l'économie en classes préparatoires HEC depuis une vingtaine d'années. Diplômé de l'université Paris Dauphine, il s'est spécialisé en Théorie monétaire et financière, en Histoire et épistémologie de la pensée économique. Il est chargé de cours en classe préparatoire INSP (ENA) à l'Université de Paris II-Assas et est intervenu en tant que conférencier dans de nombreuses institutions (EDF, Bouygues, Festival de géopolitique...). Il a conseillé à titre privé un ancien ministre de l'industrie, des PME et du commerce extérieur. Grand collectionneur de musique classique, il a pratiqué le piano et est spécialiste de l'histoire de l'interprétation.",
     photo: davidCollePhoto
   },
   {
     name: "Simon Chaussende",
     role: "Co-fondateur",
-    bio: "Diplômé d'HEC Paris, Simon Chaussende a travaillé dans le conseil en stratégie avant de cofonder WeiD avec David Colle. Il apporte son expertise en développement d'entreprise et en pédagogie innovante.",
+    bio: "Simon intègre HEC Paris en 2019 après deux ans de classe préparatoire où il a rencontré David Colle, son professeur d'économie. Il a été Président du Bureau des Élèves d'HEC Paris et s'est passionné pour les sujets d'enseignement et d'éducation supérieure. Avant de se lancer dans WeiD, il est passé par la banque d'affaires (M&A) et le Venture Capital. Il effectue un double diplôme HEC-Polytechnique dans le cadre de la majeure \"PIC\". Passionné de voile et instructeur, il a pratiqué à haut niveau la planche à voile.",
     photo: simonChaussendePhoto
   }
 ];

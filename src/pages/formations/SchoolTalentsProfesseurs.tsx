@@ -38,13 +38,13 @@ const team = [
   {
     name: "Simon Chaussende",
     title: "Co-fondateur & Directeur",
-    bio: "Diplômé HEC-X, ancien président du BDE d'HEC. Il apporte sa vision stratégique et son réseau exceptionnel au service des étudiants.",
+    bio: "Diplômé HEC-Polytechnique, ancien Président du BDE d'HEC Paris. Passé par la banque d'affaires et le Venture Capital avant de cofonder WeiD.",
     image: simonChaussendePhoto,
   },
   {
     name: "David Colle",
     title: "Co-fondateur & Directeur pédagogique",
-    bio: "Professeur d'économie reconnu, auteur de nombreux ouvrages. Il définit l'excellence pédagogique de WeiD Talents.",
+    bio: "Professeur d'économie en classes préparatoires HEC depuis 20 ans. Spécialiste en théorie monétaire et histoire de la pensée économique.",
     image: davidCollePhoto,
   },
   {
