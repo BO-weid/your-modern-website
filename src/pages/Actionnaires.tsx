@@ -140,6 +140,11 @@ const shareholders: TeamMember[] = [
     name: "Juliette de Dieuleveult",
     role: "Enseignante, Institut Catholique de Paris",
     bio: "Normalienne (Ulm), agrégée de lettres modernes, elle a été plume en cabinets ministériels avant de rejoindre L'Oréal. Docteur en théologie et en études latines, elle enseigne la philosophie et la théologie au Collège des Bernardins."
+  },
+  {
+    name: "Paul Prunet",
+    role: "Private Equity & Finance",
+    bio: "Diplômé de l'ESCP (promotion 2019) après une classe préparatoire, Paul Prunet a débuté sa carrière en private equity, notamment chez Trispan à New York. Il travaille aujourd'hui dans la finance et reste très attaché à la méthode de la classe préparatoire française."
   }
 ];
 
