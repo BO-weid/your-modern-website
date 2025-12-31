@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
+import { PageHero } from '@/components/PageHero';
 import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -12,6 +13,9 @@ import { supabase } from '@/integrations/supabase/client';
 import { Mail, Phone, MapPin, Clock, CheckCircle, Calendar } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import weidStudentsGroup from '@/assets/weid-students-group.jpg';
+import heroImage1 from '@/assets/campus-entrance.jpg';
+import heroImage2 from '@/assets/campus-main-hall.jpg';
+import heroImage3 from '@/assets/campus-courtyard.jpg';
 
 const subjects = [
   { value: 'information', label: 'Demande d\'information générale' },
@@ -148,37 +152,18 @@ const ContactPage = () => {
   }
 
   return (
-    <main className="min-h-screen bg-background relative">
-      {/* Full page background */}
-      <div className="fixed inset-0 -z-10">
-        <img 
-          src={weidStudentsGroup} 
-          alt="Étudiants WeiD" 
-          className="w-full h-full object-cover"
-        />
-        <div className="absolute inset-0 bg-gradient-to-b from-background/50 via-background/40 to-background" />
-      </div>
-
+    <main className="min-h-screen bg-background">
       <Navbar />
       
       {/* Hero Section */}
-      <section className="pt-32 pb-16 relative">
-        <div className="container mx-auto px-6 relative z-10">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-            className="text-center max-w-3xl mx-auto"
-          >
-            <h1 className="text-4xl md:text-5xl font-serif font-bold text-foreground mb-6">
-              Contactez-nous
-            </h1>
-            <p className="text-lg text-muted-foreground">
-              Une question sur nos formations ? Nous sommes là pour vous répondre.
-            </p>
-          </motion.div>
-        </div>
-      </section>
+      <PageHero
+        images={[heroImage1, heroImage2, heroImage3]}
+        title="Contactez-nous"
+        subtitle="Une question sur nos formations ? Nous sommes là pour vous répondre."
+        centered
+        minHeight="min-h-[45vh]"
+        overlayOpacity={45}
+      />
 
       {/* Contact Content */}
       <section className="py-16">
