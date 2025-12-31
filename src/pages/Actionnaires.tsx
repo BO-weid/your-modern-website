@@ -17,6 +17,10 @@ import etienneMallengierPhoto from '@/assets/shareholders/etienne-mallengier.jpg
 import pierreLouisDargenlieuPhoto from '@/assets/shareholders/pierre-louis-dargenlieu.jpg';
 import emmanuelPicardPhoto from '@/assets/shareholders/emmanuel-picard.jpg';
 import danielSaadounPhoto from '@/assets/shareholders/daniel-saadoun.jpeg';
+import francoisWatPhoto from '@/assets/shareholders/francois-wat.png';
+import davidChataignerPhoto from '@/assets/shareholders/david-chataigner.png';
+import angelSanJuanPhoto from '@/assets/shareholders/angel-san-juan.png';
+import francoisRattePhoto from '@/assets/shareholders/francois-ratte.png';
 
 interface TeamMember {
   name: string;
@@ -56,12 +60,14 @@ const shareholders: TeamMember[] = [
   {
     name: "François Wat",
     role: "Associé-gérant, Rothschild Paris",
-    bio: "Associé-gérant et Co-Head of Global Equity Advisory chez Rothschild Paris depuis 2008. Il a été Managing Director chez Deutsche Bank, responsable des marchés de capitaux (Equity Capital Market) pour l'Asie Pacifique, basé à Hong-Kong. Il a également été Managing Director chez S.G. Warburg Securities et directeur à la banque Lazard & Cie à Paris. Diplômé d'une maîtrise de droit des affaires et fiscalité de l'Université de Paris et de l'Institut d'études politiques de Paris."
+    bio: "Associé-gérant et Co-Head of Global Equity Advisory chez Rothschild Paris depuis 2008. Il a été Managing Director chez Deutsche Bank, responsable des marchés de capitaux (Equity Capital Market) pour l'Asie Pacifique, basé à Hong-Kong. Il a également été Managing Director chez S.G. Warburg Securities et directeur à la banque Lazard & Cie à Paris. Diplômé d'une maîtrise de droit des affaires et fiscalité de l'Université de Paris et de l'Institut d'études politiques de Paris.",
+    photo: francoisWatPhoto
   },
   {
     name: "David Chataigner",
     role: "CFO, GDG Investissements",
-    bio: "Diplômé de l'ESSEC, licencié de Droit et membre de la RICS, fort de près de 12 années d'expérience dans le domaine de la finance immobilière, David Chataigner occupe le poste de Chief Financial Officer au sein de GDG Investissements. Il a commencé sa carrière chez DTZ/Cushman & Wakefield avant de rejoindre EY en 2016 dans le département Corporate Finance, où il est devenu Senior Manager. Il est également passionné de photographie et de voile légère."
+    bio: "Diplômé de l'ESSEC, licencié de Droit et membre de la RICS, fort de près de 12 années d'expérience dans le domaine de la finance immobilière, David Chataigner occupe le poste de Chief Financial Officer au sein de GDG Investissements. Il a commencé sa carrière chez DTZ/Cushman & Wakefield avant de rejoindre EY en 2016 dans le département Corporate Finance, où il est devenu Senior Manager. Il est également passionné de photographie et de voile légère.",
+    photo: davidChataignerPhoto
   },
   {
     name: "Emmanuel Picard",
@@ -108,12 +114,14 @@ const shareholders: TeamMember[] = [
   {
     name: "Angel San Juan",
     role: "Architecte, Valode & Pistre",
-    bio: "Angel San Juan est architecte au sein du prestigieux cabinet Valode & Pistre à Paris. De nationalité espagnole, il a étudié au sein des universités CEU San Pablo et Politecnica de Madrid. Il a eu l'opportunité de travailler sur des projets de très grande envergure à Paris (Arche de la Défense, Hôtel de la Poste, etc.)."
+    bio: "Angel San Juan est architecte au sein du prestigieux cabinet Valode & Pistre à Paris. De nationalité espagnole, il a étudié au sein des universités CEU San Pablo et Politecnica de Madrid. Il a eu l'opportunité de travailler sur des projets de très grande envergure à Paris (Arche de la Défense, Hôtel de la Poste, etc.).",
+    photo: angelSanJuanPhoto
   },
   {
     name: "François Ratte",
     role: "Rédacteur, Assemblée nationale",
-    bio: "Normalien, agrégé d'Histoire, ancien élève du lycée Louis-le-Grand, François Ratte est rédacteur des comptes rendus à l'Assemblée nationale."
+    bio: "Normalien, agrégé d'Histoire, ancien élève du lycée Louis-le-Grand, François Ratte est rédacteur des comptes rendus à l'Assemblée nationale.",
+    photo: francoisRattePhoto
   },
   {
     name: "Daniel Saadoun",
