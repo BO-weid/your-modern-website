@@ -21,6 +21,9 @@ import francoisWatPhoto from '@/assets/shareholders/francois-wat.png';
 import davidChataignerPhoto from '@/assets/shareholders/david-chataigner.png';
 import angelSanJuanPhoto from '@/assets/shareholders/angel-san-juan.png';
 import francoisRattePhoto from '@/assets/shareholders/francois-ratte.png';
+import blaiseBachofenPhoto from '@/assets/shareholders/blaise-bachofen.png';
+import benedicteOurbakPhoto from '@/assets/shareholders/benedicte-ourbak.png';
+import julietteDeDieuleveultPhoto from '@/assets/shareholders/juliette-de-dieuleveult.png';
 
 interface TeamMember {
   name: string;
@@ -132,7 +135,8 @@ const shareholders: TeamMember[] = [
   {
     name: "Blaise Bachofen",
     role: "Maître de conférences, Cergy Paris-Université",
-    bio: "Normalien, agrégé et docteur en philosophie, Blaise Bachofen a enseigné la culture générale et la philosophie jusqu'en 2022 en classes préparatoires à Ipesup-Prepasup. Il est maître de conférences à Cergy Paris-Université et à l'IEP de Saint Germain-en-Laye. Spécialiste du XVIIIème siècle et de Rousseau, il a consacré sa thèse (publiée chez Payot) et une édition commentée du Discours sur l'inégalité (Garnier Flammarion) à ce philosophe."
+    bio: "Normalien, agrégé et docteur en philosophie, Blaise Bachofen a enseigné la culture générale et la philosophie jusqu'en 2022 en classes préparatoires à Ipesup-Prepasup. Il est maître de conférences à Cergy Paris-Université et à l'IEP de Saint Germain-en-Laye. Spécialiste du XVIIIème siècle et de Rousseau, il a consacré sa thèse (publiée chez Payot) et une édition commentée du Discours sur l'inégalité (Garnier Flammarion) à ce philosophe.",
+    photo: blaiseBachofenPhoto
   },
   {
     name: "Jacques Malet",
@@ -142,12 +146,14 @@ const shareholders: TeamMember[] = [
   {
     name: "Bénédicte Ourbak",
     role: "Professeure d'Histoire-Géographie-Géopolitique",
-    bio: "Agrégée d'histoire (12ème au concours 2024), Bénédicte Ourbak est également diplômée d'HEC Paris, de Paris II Panthéon Assas et titulaire du CAPA. Elle a majoré le concours d'entrée à HEC au Lycée Saint Louis. Khôlleuse en Géopolitique dès son intégration, elle est en charge du cours d'HGG en seconde année de classe préparatoire et au sein du programme Talents."
+    bio: "Agrégée d'histoire (12ème au concours 2024), Bénédicte Ourbak est également diplômée d'HEC Paris, de Paris II Panthéon Assas et titulaire du CAPA. Elle a majoré le concours d'entrée à HEC au Lycée Saint Louis. Khôlleuse en Géopolitique dès son intégration, elle est en charge du cours d'HGG en seconde année de classe préparatoire et au sein du programme Talents.",
+    photo: benedicteOurbakPhoto
   },
   {
     name: "Juliette de Dieuleveult",
     role: "Enseignante, Institut Catholique de Paris",
-    bio: "Normalienne (Ulm), agrégée de lettres modernes, Juliette de Dieuleveult a été plume en cabinets ministériels avant de rejoindre L'Oréal comme responsable marketing puis ressources humaines. Docteur en théologie et en études latines, elle enseigne dorénavant la philosophie et la théologie à l'Institut Catholique de Paris et au Collège des Bernardins. Ses recherches portent sur la patristique, en particulier sur l'œuvre de saint Augustin."
+    bio: "Normalienne (Ulm), agrégée de lettres modernes, Juliette de Dieuleveult a été plume en cabinets ministériels avant de rejoindre L'Oréal comme responsable marketing puis ressources humaines. Docteur en théologie et en études latines, elle enseigne dorénavant la philosophie et la théologie à l'Institut Catholique de Paris et au Collège des Bernardins. Ses recherches portent sur la patristique, en particulier sur l'œuvre de saint Augustin.",
+    photo: julietteDeDieuleveultPhoto
   },
   {
     name: "Paul Prunet",
