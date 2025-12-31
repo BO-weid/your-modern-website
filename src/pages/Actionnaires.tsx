@@ -24,6 +24,7 @@ import francoisRattePhoto from '@/assets/shareholders/francois-ratte.png';
 import blaiseBachofenPhoto from '@/assets/shareholders/blaise-bachofen.png';
 import benedicteOurbakPhoto from '@/assets/shareholders/benedicte-ourbak.png';
 import julietteDeDieuleveultPhoto from '@/assets/shareholders/juliette-de-dieuleveult.png';
+import emmanuelPoidevinPhoto from '@/assets/shareholders/emmanuel-poidevin.png';
 
 interface TeamMember {
   name: string;
@@ -48,6 +49,12 @@ const direction: TeamMember[] = [
 ];
 
 const shareholders: TeamMember[] = [
+  {
+    name: "Emmanuel Poidevin",
+    role: "Fondateur, e-Attestations.com",
+    bio: "Créateur et chef d'entreprise, Emmanuel Poidevin est devenu, en 2023, mécène de la Fondation de l'Université Paris-Saclay. Il soutient la chaire World Education Heritage, le programme d'éducation des jeunes au patrimoine mondial, porté par l'UNESCO. C'est en 2008 qu'il fonde e-Attestations.com, une PME installée à Massy qui édite des logiciels de gouvernance, de gestion des risques et d'évaluation continue de la conformité des tiers. Il a été également, entre 2012 et 2017, expert auprès de la commission européenne sur les marchés publics électroniques.",
+    photo: emmanuelPoidevinPhoto
+  },
   {
     name: "Pierre-Henri Chappaz",
     role: "Associé Gérant, Rothschild & Co",
