@@ -10,10 +10,11 @@ const corsHeaders = {
 };
 
 // Mapping programme -> fichier brochure
-const BROCHURE_MAP: Record<string, { filename: string; displayName: string }> = {
+const BROCHURE_MAP: Record<string, { filename: string; displayName: string; emailType?: string }> = {
   "prepa-ecg": { filename: "brochure-prepa-ecg.pdf", displayName: "Prépa ECG" },
   "school-talents": { filename: "brochure-school-talents.pdf", displayName: "School of Talents" },
   "prepa-scientifique": { filename: "brochure-prepa-scientifique.pdf", displayName: "Prépa Scientifique" },
+  "programme-officiel-mpsi": { filename: "programme-officiel-mpsi.pdf", displayName: "Programme Officiel MPSI", emailType: "programme-officiel" },
 };
 
 interface BrochureRequest {
@@ -199,12 +200,53 @@ const handler = async (req: Request): Promise<Response> => {
     }
     const base64Content = btoa(binary);
 
+    // Determine email content based on type
+    const isProgrammeOfficiel = brochureInfo.emailType === "programme-officiel";
+    const emailSubject = isProgrammeOfficiel 
+      ? `Votre Programme Officiel MPSI - WeiD` 
+      : `Votre brochure WeiD - ${brochureInfo.displayName}`;
+
+    const emailContent = isProgrammeOfficiel
+      ? `
+        <div class="content">
+          <p>Merci de l'intérêt que vous portez à la <strong>prépa MPSI de WeiD</strong>.</p>
+          <p>Vous trouverez en pièce jointe le <strong>programme officiel MPSI</strong> tel que défini par le Ministère de l'Enseignement Supérieur.</p>
+          <p>Ce document vous permettra de découvrir :</p>
+          <ul>
+            <li>Le programme complet de mathématiques, physique et chimie</li>
+            <li>Les objectifs pédagogiques de chaque discipline</li>
+            <li>L'organisation des enseignements sur les 2 années</li>
+            <li>Les compétences visées pour les concours</li>
+          </ul>
+        </div>
+        <div class="cta">
+          <a href="https://weid.one/formations/prepa-mpsi" class="button">Découvrir notre prépa MPSI</a>
+        </div>
+        <p>Chez WeiD, nous allons au-delà du programme officiel en proposant <strong>+1h de langues et de français</strong> par semaine, des <strong>classes de 24 étudiants maximum</strong> et un accompagnement personnalisé.</p>
+      `
+      : `
+        <div class="content">
+          <p>Merci de l'intérêt que vous portez à <strong>WeiD</strong> et à notre programme <strong>${brochureInfo.displayName}</strong>.</p>
+          <p>Vous trouverez en pièce jointe notre brochure qui vous permettra de découvrir :</p>
+          <ul>
+            <li>Notre pédagogie unique et personnalisée</li>
+            <li>Nos résultats exceptionnels aux concours</li>
+            <li>L'environnement d'études privilégié de notre campus</li>
+            <li>Les témoignages de nos anciens élèves</li>
+          </ul>
+        </div>
+        <div class="cta">
+          <a href="https://weid.one/contact" class="button">Nous contacter</a>
+        </div>
+        <p>N'hésitez pas à nous contacter pour toute question ou pour planifier une visite de notre campus.</p>
+      `;
+
     // Send email with brochure
     console.log("Sending email to:", data.email);
     const emailResponse = await resend.emails.send({
       from: "WeiD <contact@weid.education>",
       to: [data.email],
-      subject: `Votre brochure WeiD - ${brochureInfo.displayName}`,
+      subject: emailSubject,
       html: `
         <!DOCTYPE html>
         <html>
@@ -228,20 +270,7 @@ const handler = async (req: Request): Promise<Response> => {
               <div class="logo">WeiD</div>
             </div>
             <h1>Bonjour ${data.civilite || ""} ${data.first_name},</h1>
-            <div class="content">
-              <p>Merci de l'intérêt que vous portez à <strong>WeiD</strong> et à notre programme <strong>${brochureInfo.displayName}</strong>.</p>
-              <p>Vous trouverez en pièce jointe notre brochure qui vous permettra de découvrir :</p>
-              <ul>
-                <li>Notre pédagogie unique et personnalisée</li>
-                <li>Nos résultats exceptionnels aux concours</li>
-                <li>L'environnement d'études privilégié de notre campus</li>
-                <li>Les témoignages de nos anciens élèves</li>
-              </ul>
-            </div>
-            <div class="cta">
-              <a href="https://weid.one/contact" class="button">Nous contacter</a>
-            </div>
-            <p>N'hésitez pas à nous contacter pour toute question ou pour planifier une visite de notre campus.</p>
+            ${emailContent}
             <p>À très bientôt,</p>
             <p><strong>L'équipe WeiD</strong></p>
             <div class="footer">

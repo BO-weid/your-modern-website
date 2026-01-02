@@ -5,6 +5,7 @@ import { CTASection } from '@/components/CTASection';
 import { JPOBanner } from '@/components/JPOBanner';
 import { PrepaMPSISubNav } from '@/components/FormationSubNav';
 import { PageHero } from '@/components/PageHero';
+import { ProgrammeOfficielCTA } from '@/components/ProgrammeOfficielCTA';
 import { Button } from '@/components/ui/button';
 import { Calculator, Atom, Cpu, FlaskConical, BookOpen, Globe, Wrench, ArrowRight, CheckCircle, Clock, Calendar } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -144,6 +145,11 @@ const PrepaMPSIProgramme = () => {
                 </ul>
               </motion.div>
             ))}
+          </div>
+
+          {/* CTA Programme Officiel */}
+          <div className="mt-16">
+            <ProgrammeOfficielCTA />
           </div>
         </div>
       </section>
