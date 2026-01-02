@@ -62,10 +62,10 @@ const studentProgressions = [
 ];
 
 const globalProgressions = [
-  { label: 'Culture Générale', value: '+3,9 points' },
-  { label: 'LV1', value: '+5,5 points' },
-  { label: 'Maths HEC', value: '+4,8 points' },
-  { label: 'ESH', value: '+4 points' },
+  { label: 'Culture Générale', value: '+3,9' },
+  { label: 'LV1', value: '+5,5' },
+  { label: 'Maths HEC', value: '+4,8' },
+  { label: 'ESH', value: '+4' },
 ];
 
 const PrepaECGResultats = () => {
@@ -254,16 +254,16 @@ const PrepaECGResultats = () => {
                   transition={{ delay: index * 0.1 }}
                   className="p-6 rounded-2xl bg-white border border-border text-center hover:shadow-lg transition-shadow"
                 >
-                  <div className="text-3xl md:text-4xl font-serif font-bold text-primary mb-2">
+                  <div className="text-3xl md:text-4xl font-serif font-bold text-primary">
                     {prog.value}
+                  </div>
+                  <div className="text-2xl md:text-3xl font-serif font-bold text-primary mb-3">
+                    points
                   </div>
                   <div className="text-sm text-section-light-muted">{prog.label}</div>
                 </motion.div>
               ))}
             </div>
-            <p className="text-section-light-muted text-sm mt-8 text-center">
-              Notes remarquables : <span className="text-primary font-semibold">20 et 16 en Culture Générale</span> • <span className="text-primary font-semibold">Double 16 en ESH</span>
-            </p>
           </motion.div>
         </div>
       </section>
