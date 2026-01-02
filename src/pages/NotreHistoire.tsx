@@ -201,24 +201,6 @@ const NotreHistoire = () => {
           <div className="absolute inset-0 bg-gradient-to-r from-section-light-bg via-section-light-bg/20 to-transparent" />
         </div>
         
-        {/* Portrait Simon discret en bas à droite */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          viewport={{ once: true }}
-          className="absolute bottom-8 right-8 hidden lg:block z-0"
-        >
-          <div className="w-32 h-32 rounded-full overflow-hidden border-4 border-white shadow-xl">
-            <img 
-              src={simonChaussende} 
-              alt="Simon Chaussende" 
-              className="w-full h-full object-cover object-top"
-            />
-          </div>
-          <div className="absolute -bottom-2 left-1/2 -translate-x-1/2 bg-white rounded-full px-3 py-1 shadow text-xs font-medium text-section-light-fg whitespace-nowrap">
-            Simon Chaussende
-          </div>
-        </motion.div>
         
         <div className="container mx-auto px-4 relative z-10">
           <div className="max-w-4xl">
@@ -362,7 +344,7 @@ const NotreHistoire = () => {
       <section className="py-24 bg-background relative overflow-hidden">
         {/* Image décorative flottante sur le côté gauche */}
         <div className="absolute left-0 top-1/2 -translate-y-1/2 w-2/3 md:w-1/2 h-[70%] md:h-[90%]">
-          <img src={galleryStudy} alt="" className="w-full h-full object-cover opacity-50 md:opacity-60 rounded-r-3xl" />
+          <img src={attelageDavidSimon} alt="David Colle et Simon Chaussende" className="w-full h-full object-cover opacity-50 md:opacity-60 rounded-r-3xl" />
           <div className="absolute inset-0 bg-gradient-to-l from-background via-background/20 to-transparent" />
         </div>
         
