@@ -281,7 +281,7 @@ const PrepaMPSIAdmission = () => {
             <div className="bg-white rounded-3xl p-8 md:p-12 border border-border">
               <div className="flex items-center justify-center gap-2 mb-4">
                 <Euro className="w-8 h-8 text-primary" />
-                <span className="text-5xl md:text-6xl font-serif font-bold text-primary">14 200</span>
+                <span className="text-5xl md:text-6xl font-serif font-bold text-primary">15 750</span>
                 <span className="text-2xl text-section-light-muted">€/an</span>
               </div>
               <p className="text-section-light-muted mb-8">
