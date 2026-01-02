@@ -49,7 +49,7 @@ const HebergementRestauration = () => {
               </p>
             </div>
 
-            <div className="grid md:grid-cols-2 gap-6 mb-8">
+            <div className="grid md:grid-cols-3 gap-6 mb-8">
               <motion.div
                 initial={{ opacity: 0, x: -20 }}
                 whileInView={{ opacity: 1, x: 0 }}
@@ -62,7 +62,7 @@ const HebergementRestauration = () => {
                   <h4 className="font-semibold text-foreground">Partenaire Youfirst</h4>
                 </div>
                 <p className="text-foreground/70 text-sm">
-                  <strong>Youfirst</strong>, bailleur d'un patrimoine de résidences pour étudiants, propose des réductions à nos étudiants. En particulier, la résidence <em>Paris Pasteur</em> est située à quelques minutes à pieds de nos locaux de l'autre côté de la tour Montparnasse.
+                  <strong>Youfirst</strong>, bailleur d'un patrimoine de résidences pour étudiants, propose des réductions à nos étudiants. Plusieurs résidences sont situées à proximité de notre établissement dans le quartier du <strong>Trocadéro</strong>.
                 </p>
               </motion.div>
 
@@ -79,6 +79,22 @@ const HebergementRestauration = () => {
                 </div>
                 <p className="text-foreground/70 text-sm">
                   Des <strong>foyers étudiants</strong> à proximité de nos locaux avec lesquels nous avons convenu des partenariats afin que certaines places soient réservées à nos étudiants et étudiantes.
+                </p>
+              </motion.div>
+
+              <motion.div
+                initial={{ opacity: 0, x: -20 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.5, delay: 0.3 }}
+                className="bg-card border border-border rounded-xl p-6"
+              >
+                <div className="flex items-center gap-3 mb-4">
+                  <Home className="w-6 h-6 text-primary" />
+                  <h4 className="font-semibold text-foreground">Mise en relation propriétaire</h4>
+                </div>
+                <p className="text-foreground/70 text-sm">
+                  Nous disposons d'un réseau de <strong>propriétaires partenaires</strong> proposant des studios et appartements à proximité de l'établissement, accessibles à <strong>prix préférentiel</strong>. Nous mettons en contact les étudiants qui souhaitent prendre un logement avec ces propriétaires de confiance.
                 </p>
               </motion.div>
             </div>
