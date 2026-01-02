@@ -90,3 +90,7 @@ export const useCarreResults = (featuredOnly = true) => {
 export const useKhubeResults = (featuredOnly = false) => {
   return useStudentResults('khube', featuredOnly);
 };
+
+export const useAllResults = () => {
+  return useStudentResults(undefined, false);
+};
