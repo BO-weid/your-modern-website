@@ -6,7 +6,7 @@ import { PageHero } from '@/components/PageHero';
 import { RankingTable } from '@/components/RankingTable';
 import { Button } from '@/components/ui/button';
 import { StudentResultCard } from '@/components/StudentResultCard';
-import { useCarreResults, useKhubeResults } from '@/hooks/useStudentResults';
+import { useAllResults } from '@/hooks/useStudentResults';
 import { Trophy, ArrowRight, TrendingUp, Award, Users, Target, Star, CheckCircle, GraduationCap, Loader2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import heroImage1 from '@/assets/travail/hec-etudiants.jpg';
@@ -37,8 +37,7 @@ const globalProgressions = [
 ];
 
 const PrepaECGResultats = () => {
-  const { data: carreResults, isLoading: isLoadingCarre } = useCarreResults(true);
-  const { data: khubeResults, isLoading: isLoadingKhube } = useKhubeResults(false);
+  const { data: allResults, isLoading } = useAllResults();
 
   return (
     <main className="min-h-screen bg-background">
@@ -83,43 +82,6 @@ const PrepaECGResultats = () => {
           <p className="text-center text-primary font-medium mt-6">*Moyenne sur 3 ans des résultats au concours BCE selon le classement SIGEM</p>
         </div>
       </section>
-
-      {/* Résultats remarquables - Carrés */}
-      {carreResults && carreResults.length > 0 && (
-        <section className="py-20 md:py-28 bg-gradient-to-b from-background via-primary/5 to-background">
-          <div className="container mx-auto px-6">
-            <motion.div
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              className="text-center max-w-3xl mx-auto mb-12"
-            >
-              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 border border-primary/20 mb-6">
-                <Trophy className="w-5 h-5 text-primary" />
-                <span className="text-primary font-semibold text-sm">Résultats remarquables</span>
-              </div>
-              <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-4 mb-6">
-                Nos <span className="text-gradient">carrés</span> performants
-              </h2>
-              <p className="text-foreground/70 leading-relaxed">
-                Des notes exceptionnelles obtenues par nos étudiants de deuxième année aux épreuves écrites des concours.
-              </p>
-            </motion.div>
-
-            {isLoadingCarre ? (
-              <div className="flex justify-center py-12">
-                <Loader2 className="w-8 h-8 text-primary animate-spin" />
-              </div>
-            ) : (
-              <div className="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
-                {carreResults.map((student, index) => (
-                  <StudentResultCard key={student.id} student={student} index={index} variant="carre" />
-                ))}
-              </div>
-            )}
-          </div>
-        </section>
-      )}
 
       {/* Classement officiel */}
       <section className="py-20 md:py-28">
@@ -276,7 +238,7 @@ const PrepaECGResultats = () => {
         </div>
       </section>
 
-      {/* Individual Student Progressions - Khûbes */}
+      {/* Quelques résultats individuels */}
       <section className="py-20 md:py-28">
         <div className="container mx-auto px-6">
           <motion.div
@@ -285,9 +247,9 @@ const PrepaECGResultats = () => {
             viewport={{ once: true }}
             className="text-center max-w-3xl mx-auto mb-12"
           >
-            <span className="section-subheading">Progressions individuelles</span>
+            <span className="section-subheading">Résultats individuels</span>
             <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-4 mb-6">
-              Nos <span className="text-gradient">khûbes</span> qui ont progressé
+              Quelques <span className="text-gradient">résultats individuels</span>
             </h2>
             <p className="text-foreground/70 leading-relaxed">
               Bravo à tous nos étudiants qui ont réussi avec brio leurs concours, et qui ont permis à WeiD 
@@ -295,14 +257,19 @@ const PrepaECGResultats = () => {
             </p>
           </motion.div>
 
-          {isLoadingKhube ? (
+          {isLoading ? (
             <div className="flex justify-center py-12">
               <Loader2 className="w-8 h-8 text-primary animate-spin" />
             </div>
           ) : (
             <div className="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto">
-              {khubeResults?.map((student, index) => (
-                <StudentResultCard key={student.id} student={student} index={index} variant="khube" />
+              {allResults?.map((student, index) => (
+                <StudentResultCard 
+                  key={student.id} 
+                  student={student} 
+                  index={index} 
+                  variant={student.student_type} 
+                />
               ))}
             </div>
           )}
