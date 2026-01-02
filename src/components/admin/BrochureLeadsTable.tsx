@@ -25,6 +25,8 @@ const programLabels: Record<string, string> = {
   'prepa-ecg': 'Prépa ECG',
   'school-talents': 'School of Talents',
   'prepa-scientifique': 'Prépa Scientifique',
+  'programme-officiel-mpsi': 'Programme MPSI',
+  'programme-officiel-ecg': 'Programme ECG',
 };
 
 const callStatusConfig: Record<string, { label: string; color: string; icon: any }> = {

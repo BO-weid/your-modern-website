@@ -15,6 +15,7 @@ const BROCHURE_MAP: Record<string, { filename: string; displayName: string; emai
   "school-talents": { filename: "brochure-school-talents.pdf", displayName: "School of Talents" },
   "prepa-scientifique": { filename: "brochure-prepa-scientifique.pdf", displayName: "Prépa Scientifique" },
   "programme-officiel-mpsi": { filename: "programme-officiel-mpsi.pdf", displayName: "Programme Officiel MPSI", emailType: "programme-officiel" },
+  "programme-officiel-ecg": { filename: "programme-officiel-ecg.pdf", displayName: "Programme Officiel ECG", emailType: "programme-officiel" },
 };
 
 interface BrochureRequest {
