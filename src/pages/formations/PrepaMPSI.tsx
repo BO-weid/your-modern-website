@@ -229,7 +229,7 @@ const PrepaMPSI = () => {
             >
               <span className="text-primary text-sm font-semibold tracking-wider uppercase">Une méthode qui a fait ses preuves</span>
               <h2 className="text-3xl md:text-4xl font-serif font-bold text-white mt-4 mb-6">
-                La prépa ECG WeiD : <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-amber-400">1ère de France</span>
+                La prépa ECG WeiD : <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-amber-400">1ère en valeur ajoutée</span>
               </h2>
               <p className="text-slate-300 leading-relaxed mb-6">
                 En seulement quelques années, WeiD Prépa s'est imposée comme la <strong className="text-white">meilleure prépa ECG de France</strong> en valeur ajoutée selon le classement du Figaro Étudiant. Cette réussite exceptionnelle repose sur notre pédagogie unique, notre accompagnement individualisé et l'excellence de notre corps professoral.
