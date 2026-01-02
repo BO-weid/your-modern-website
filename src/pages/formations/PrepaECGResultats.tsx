@@ -62,10 +62,10 @@ const studentProgressions = [
 ];
 
 const globalProgressions = [
-  { label: 'Culture Générale', value: '+6 points' },
+  { label: 'Culture Générale', value: '+3,9 points' },
   { label: 'LV1', value: '+5,5 points' },
-  { label: 'Maths EDHEC', value: '+6 points' },
-  { label: 'ESH', value: '+9 points' },
+  { label: 'Maths HEC', value: '+4,8 points' },
+  { label: 'ESH', value: '+4 points' },
 ];
 
 const PrepaECGResultats = () => {
@@ -165,7 +165,7 @@ const PrepaECGResultats = () => {
             </h2>
             <p className="text-foreground/70 leading-relaxed">
               Bravo à tous nos étudiants qui ont réussi avec brio leurs concours, et qui ont permis à WeiD 
-              de devenir l'une des meilleures prépas ECG du pays.
+              de devenir l'une des meilleures prépas ECG.
             </p>
           </motion.div>
 
