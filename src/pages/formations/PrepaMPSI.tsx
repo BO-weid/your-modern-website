@@ -386,7 +386,7 @@ const PrepaMPSI = () => {
             alt="Étudiants WeiD" 
             className="w-full h-full object-cover"
           />
-          <div className="absolute inset-0 bg-primary/85" />
+          <div className="absolute inset-0 bg-[#f5f0e8]/90" />
         </div>
         
         <div className="container mx-auto px-6 relative z-10">
@@ -396,11 +396,11 @@ const PrepaMPSI = () => {
             viewport={{ once: true }}
             className="text-center max-w-3xl mx-auto mb-12"
           >
-            <span className="text-primary-foreground/80 text-sm font-semibold tracking-wider uppercase">Organisation</span>
-            <h2 className="text-3xl md:text-4xl font-serif font-bold text-primary-foreground mt-4 mb-6">
-              L'emploi du temps <span className="text-gold">type</span>
+            <span className="text-primary text-sm font-semibold tracking-wider uppercase">Organisation</span>
+            <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-4 mb-6">
+              L'emploi du temps <span className="text-primary">type</span>
             </h2>
-            <p className="text-primary-foreground/70">
+            <p className="text-foreground/70">
               Un rythme soutenu mais équilibré, avec des DS le lundi matin, des khôlles régulières 
               et des RDV pédagogiques individuels pour un suivi personnalisé.
             </p>
@@ -418,7 +418,7 @@ const PrepaMPSI = () => {
                     initial={{ opacity: 0, y: -10 }}
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true }}
-                    className="bg-primary-foreground text-primary font-bold text-center py-3 px-4 rounded-full text-sm"
+                    className="bg-primary text-primary-foreground font-bold text-center py-3 px-4 rounded-full text-sm"
                   >
                     {jour}
                   </motion.div>
@@ -429,7 +429,7 @@ const PrepaMPSI = () => {
               <div className="grid grid-cols-[60px_repeat(5,1fr)] gap-2">
                 {/* Colonne horaires + cours */}
                 {/* 8:00 - Matin 1 */}
-                <div className="text-primary-foreground/80 text-sm font-medium py-2">8:00</div>
+                <div className="text-foreground/70 text-sm font-medium py-2">8:00</div>
                 <motion.div initial={{ opacity: 0, scale: 0.95 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} className="bg-blue-50/95 backdrop-blur-sm rounded-xl p-4 row-span-2 flex items-center justify-center text-center border border-white/20">
                   <span className="font-semibold text-primary text-sm">DEVOIR SUR TABLE</span>
                 </motion.div>
@@ -463,11 +463,11 @@ const PrepaMPSI = () => {
                 </motion.div>
 
                 {/* 12:15 */}
-                <div className="text-primary-foreground/80 text-sm font-medium py-2">12:15</div>
+                <div className="text-foreground/70 text-sm font-medium py-2">12:15</div>
                 <div className="col-span-5"></div>
 
                 {/* 14:00 - Après-midi 1 */}
-                <div className="text-primary-foreground/80 text-sm font-medium py-2">14:00</div>
+                <div className="text-foreground/70 text-sm font-medium py-2">14:00</div>
                 <motion.div initial={{ opacity: 0, scale: 0.95 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} transition={{ delay: 0.45 }} className="bg-blue-50/95 backdrop-blur-sm rounded-xl p-3 flex items-center justify-center text-center border border-white/20">
                   <span className="font-medium text-primary text-xs">Français-Philosophie</span>
                 </motion.div>
@@ -503,7 +503,7 @@ const PrepaMPSI = () => {
                 </motion.div>
 
                 {/* 18:00 */}
-                <div className="text-primary-foreground/80 text-sm font-medium py-2">18:00</div>
+                <div className="text-foreground/70 text-sm font-medium py-2">18:00</div>
                 <div></div>
                 <div></div>
                 <div></div>
@@ -518,7 +518,7 @@ const PrepaMPSI = () => {
                 <div></div>
                 <div></div>
                 <motion.div initial={{ opacity: 0, scale: 0.95 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} transition={{ delay: 1 }} className="bg-gold/20 backdrop-blur-sm rounded-xl p-2 flex items-center justify-center text-center border border-gold/30">
-                  <span className="font-medium text-primary-foreground text-[10px]">Rdv pédagogiques individuels</span>
+                  <span className="font-medium text-primary text-[10px]">Rdv pédagogiques individuels</span>
                 </motion.div>
                 <div></div>
               </div>
@@ -532,24 +532,24 @@ const PrepaMPSI = () => {
             viewport={{ once: true }}
             className="mt-12 max-w-4xl mx-auto"
           >
-            <h3 className="text-xl md:text-2xl font-serif font-bold text-gold mb-6 italic">
+            <h3 className="text-xl md:text-2xl font-serif font-bold text-primary mb-6 italic">
               LES SPÉCIFICITÉS DE NOTRE EMPLOI DU TEMPS :
             </h3>
-            <ul className="space-y-4 text-primary-foreground/90">
+            <ul className="space-y-4 text-foreground/80">
               <li className="flex items-start gap-3">
-                <span className="text-gold mt-1">•</span>
+                <span className="text-primary mt-1">•</span>
                 <span>
                   <strong>Volume horaire plus important en anglais et en français.</strong> Au lieu des 2 heures prévues initialement dans le programme, ce sont 3 heures pour les étudiants de WeiD Prépa qui permettent de faire la différence au concours.
                 </span>
               </li>
               <li className="flex items-start gap-3">
-                <span className="text-gold mt-1">•</span>
+                <span className="text-primary mt-1">•</span>
                 <span>
                   <strong>Étude surveillée (non-obligatoire)</strong> de 19h30 à 21h30 pour permettre un cadre de travail le plus efficace possible.
                 </span>
               </li>
               <li className="flex items-start gap-3">
-                <span className="text-gold mt-1">•</span>
+                <span className="text-primary mt-1">•</span>
                 <span>
                   <strong>Des cours en effectifs réduits</strong> pour faciliter l'apprentissage et le lien avec le professeur (maximum 24 étudiants par classe).
                 </span>
@@ -562,7 +562,7 @@ const PrepaMPSI = () => {
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            className="text-center text-primary-foreground/60 text-sm mt-8 max-w-4xl mx-auto"
+            className="text-center text-foreground/50 text-sm mt-8 max-w-4xl mx-auto"
           >
             *L'emploi du temps des khôlles peut varier d'une semaine à l'autre (certaines sont entre 12:15 et 14:00). 
             Par ailleurs, la répartition des cours peut être amenée à évoluer à la marge. 
