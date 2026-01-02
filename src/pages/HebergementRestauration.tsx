@@ -1,8 +1,11 @@
 import { motion } from 'framer-motion';
-import { Home, Utensils, Dumbbell, Building2, Leaf, Truck, ChefHat, MapPin, Clock, Users } from 'lucide-react';
+import { Home, Utensils, Dumbbell, Building2, Leaf, Truck, ChefHat, MapPin, Clock, Users, Calendar, Activity, Heart } from 'lucide-react';
 import { PageHero } from '@/components/PageHero';
 import { CTASection } from '@/components/CTASection';
 import campusStudyRoom from '@/assets/campus-study-room.jpg';
+import campusRunning from '@/assets/campus-running.jpg';
+import campusFootball from '@/assets/campus-football.png';
+import campusSport1 from '@/assets/campus-sport-1.png';
 
 const HebergementRestauration = () => {
   return (
@@ -162,7 +165,7 @@ const HebergementRestauration = () => {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.6 }}
-            className="max-w-4xl mx-auto"
+            className="max-w-5xl mx-auto"
           >
             <div className="flex items-center gap-3 mb-6">
               <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center">
@@ -173,9 +176,9 @@ const HebergementRestauration = () => {
               </h2>
             </div>
 
-            <div className="prose prose-lg text-foreground/80">
+            <div className="prose prose-lg text-foreground/80 mb-10">
               <p>
-                L'année est ponctuée de DST, de concours blancs, de khôlles… mais également de moments sportifs.
+                L'année est ponctuée de DST, de concours blancs, de khôlles… mais également de <strong>moments sportifs réguliers</strong>.
               </p>
               <p>
                 C'est notamment le cas au début de l'année, après certains concours blancs, mais également pendant le « mois de révision » précédant les concours qui est une période où les étudiants ont besoin de se défouler afin de bien travailler.
@@ -183,9 +186,70 @@ const HebergementRestauration = () => {
               <p>
                 Ces moments sont de vrais moments de partage entre les étudiants mais également avec les professeurs et la direction. Cela permet de se retrouver dans un autre cadre que celui de la salle de classe, ce qui fait souvent beaucoup de bien à tout le monde.
               </p>
-              <p>
-                Des créneaux sont réservés au sport dans le cadre de la vie de la prépa.
+            </div>
+
+            {/* Sports Activities Highlight */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.5 }}
+              className="bg-gradient-to-r from-primary/10 to-primary/5 border border-primary/20 rounded-2xl p-8 mb-10"
+            >
+              <div className="flex items-center gap-3 mb-6">
+                <Calendar className="w-6 h-6 text-primary" />
+                <h3 className="text-xl font-semibold text-foreground">Sport tous les jeudis</h3>
+              </div>
+              <p className="text-foreground/80 mb-6">
+                Des créneaux sont réservés au sport <strong>chaque jeudi</strong> dans le cadre de la vie de la prépa, avec la possibilité de choisir parmi plusieurs activités :
               </p>
+              <div className="grid sm:grid-cols-3 gap-4">
+                {[
+                  { icon: Activity, label: 'Renforcement musculaire', description: 'Travail de gainage et musculation' },
+                  { icon: Heart, label: 'Pilates', description: 'Souplesse et bien-être' },
+                  { icon: Dumbbell, label: 'Course à pied', description: 'Cardio et endurance' },
+                ].map((activity, index) => (
+                  <motion.div
+                    key={index}
+                    initial={{ opacity: 0, scale: 0.95 }}
+                    whileInView={{ opacity: 1, scale: 1 }}
+                    viewport={{ once: true }}
+                    transition={{ duration: 0.4, delay: index * 0.1 }}
+                    className="bg-background/80 rounded-xl p-4 text-center"
+                  >
+                    <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-3">
+                      <activity.icon className="w-6 h-6 text-primary" />
+                    </div>
+                    <h4 className="font-semibold text-foreground mb-1">{activity.label}</h4>
+                    <p className="text-foreground/60 text-sm">{activity.description}</p>
+                  </motion.div>
+                ))}
+              </div>
+            </motion.div>
+
+            {/* Photo Gallery */}
+            <div className="grid md:grid-cols-3 gap-4">
+              {[
+                { src: campusRunning, alt: 'Étudiants en course à pied' },
+                { src: campusFootball, alt: 'Étudiants jouant au football' },
+                { src: campusSport1, alt: 'Activités sportives au campus' },
+              ].map((image, index) => (
+                <motion.div
+                  key={index}
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.5, delay: index * 0.1 }}
+                  className="relative overflow-hidden rounded-xl aspect-[4/3] group"
+                >
+                  <img
+                    src={image.src}
+                    alt={image.alt}
+                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                </motion.div>
+              ))}
             </div>
           </motion.div>
         </div>
