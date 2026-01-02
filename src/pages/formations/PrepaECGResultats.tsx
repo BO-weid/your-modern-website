@@ -223,6 +223,51 @@ const PrepaECGResultats = () => {
         </div>
       </section>
 
+      {/* Global Progressions for Khûbe students */}
+      <section className="py-20 md:py-28 bg-section-light-bg">
+        <div className="container mx-auto px-6">
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="text-center max-w-3xl mx-auto mb-12"
+          >
+            <span className="section-subheading">Khûbe (3ème année)</span>
+            <h2 className="text-3xl md:text-4xl font-serif font-bold text-section-light-fg mt-4 mb-6">
+              Progressions <span className="text-gradient">moyennes</span>
+            </h2>
+          </motion.div>
+
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="max-w-4xl mx-auto"
+          >
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+              {globalProgressions.map((prog, index) => (
+                <motion.div
+                  key={prog.label}
+                  initial={{ opacity: 0, scale: 0.9 }}
+                  whileInView={{ opacity: 1, scale: 1 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: index * 0.1 }}
+                  className="p-6 rounded-2xl bg-white border border-border text-center hover:shadow-lg transition-shadow"
+                >
+                  <div className="text-3xl md:text-4xl font-serif font-bold text-primary mb-2">
+                    {prog.value}
+                  </div>
+                  <div className="text-sm text-section-light-muted">{prog.label}</div>
+                </motion.div>
+              ))}
+            </div>
+            <p className="text-section-light-muted text-sm mt-8 text-center">
+              Notes remarquables : <span className="text-primary font-semibold">20 et 16 en Culture Générale</span> • <span className="text-primary font-semibold">Double 16 en ESH</span>
+            </p>
+          </motion.div>
+        </div>
+      </section>
+
       {/* Individual Student Progressions */}
       <section className="py-20 md:py-28">
         <div className="container mx-auto px-6">
@@ -240,40 +285,6 @@ const PrepaECGResultats = () => {
               Bravo à tous nos étudiants qui ont réussi avec brio leurs concours, et qui ont permis à WeiD 
               de devenir l'une des meilleures prépas ECG.
             </p>
-          </motion.div>
-
-          {/* Global Progressions for Khûbe students */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="max-w-4xl mx-auto mb-16"
-          >
-            <div className="glass-card rounded-3xl p-8 text-center">
-              <h3 className="text-xl font-serif font-semibold text-foreground mb-6">
-                Progressions moyennes des étudiants de khûbe (3ème année)
-              </h3>
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
-                {globalProgressions.map((prog, index) => (
-                  <motion.div
-                    key={prog.label}
-                    initial={{ opacity: 0, scale: 0.9 }}
-                    whileInView={{ opacity: 1, scale: 1 }}
-                    viewport={{ once: true }}
-                    transition={{ delay: index * 0.1 }}
-                    className="p-4 rounded-xl bg-primary/10"
-                  >
-                    <div className="text-2xl md:text-3xl font-serif font-bold text-primary mb-1">
-                      {prog.value}
-                    </div>
-                    <div className="text-sm text-foreground/70">{prog.label}</div>
-                  </motion.div>
-                ))}
-              </div>
-              <p className="text-foreground/60 text-sm mt-6">
-                Notes remarquables : <span className="text-primary font-semibold">20 et 16 en Culture Générale</span> • <span className="text-primary font-semibold">Double 16 en ESH</span>
-              </p>
-            </div>
           </motion.div>
 
           {/* Individual Student Cards */}
