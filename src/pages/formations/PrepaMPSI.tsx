@@ -681,8 +681,8 @@ const PrepaMPSI = () => {
                 <div className="flex items-center gap-4 p-4 rounded-xl bg-primary/5 border border-primary/20">
                   <div className="w-12 h-12 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-bold">2</div>
                   <div>
-                    <h4 className="font-semibold text-foreground">MP / MPI - 2ème année</h4>
-                    <p className="text-sm text-foreground/60">Ouverture prévue rentrée 2026</p>
+                    <h4 className="font-semibold text-foreground">MP - 2ème année</h4>
+                    <p className="text-sm text-foreground/60">Filière Mathématiques-Physique</p>
                   </div>
                 </div>
               </div>
