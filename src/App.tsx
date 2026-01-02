@@ -51,6 +51,9 @@ import Recrutement from "./pages/Recrutement";
 import AssisterCours from "./pages/AssisterCours";
 import Actionnaires from "./pages/Actionnaires";
 import HebergementRestauration from "./pages/HebergementRestauration";
+import MentionsLegales from "./pages/MentionsLegales";
+import PolitiqueConfidentialite from "./pages/PolitiqueConfidentialite";
+import Cookies from "./pages/Cookies";
 
 const queryClient = new QueryClient();
 
@@ -94,6 +97,9 @@ const App = () => (
             <Route path="/assister-cours" element={<AssisterCours />} />
             <Route path="/actionnaires" element={<Actionnaires />} />
             <Route path="/hebergement-restauration" element={<HebergementRestauration />} />
+            <Route path="/mentions-legales" element={<MentionsLegales />} />
+            <Route path="/politique-confidentialite" element={<PolitiqueConfidentialite />} />
+            <Route path="/cookies" element={<Cookies />} />
             {/* Admin routes */}
             <Route path="/admin/login" element={<AdminLogin />} />
             <Route path="/admin" element={<AdminDashboard />} />
