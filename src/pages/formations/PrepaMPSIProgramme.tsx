@@ -92,11 +92,7 @@ const PrepaMPSIProgramme = () => {
         images={[campusClassroom]}
         primaryAction={{ label: "Candidater", href: "/candidature?program=prepa-mpsi" }}
         secondaryAction={{ label: "Nos professeurs", href: "/formations/prepa-mpsi/professeurs" }}
-        breadcrumb={[
-          { label: "Formations", href: "/#formations" },
-          { label: "Prépa MPSI", href: "/formations/prepa-mpsi" },
-          { label: "Programme", href: "/formations/prepa-mpsi/programme" },
-        ]}
+        breadcrumb={{ label: "Prépa MPSI", href: "/formations/prepa-mpsi" }}
       />
 
       {/* Les matières */}

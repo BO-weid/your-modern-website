@@ -66,14 +66,10 @@ const PrepaMPSIAdmission = () => {
         subtitle="Admission"
         description="Découvrez notre processus d'admission transparent et bienveillant. Nous recherchons des étudiants motivés et ambitieux, quel que soit leur niveau de départ."
         images={[weidStudentsGroup]}
-        badges={[{ text: "HORS PARCOURSUP", variant: "destructive" }]}
+        badge="HORS PARCOURSUP"
         primaryAction={{ label: "Candidater maintenant", href: "/candidature?program=prepa-mpsi" }}
         secondaryAction={{ label: "Nous contacter", href: "/contact" }}
-        breadcrumb={[
-          { label: "Formations", href: "/#formations" },
-          { label: "Prépa MPSI", href: "/formations/prepa-mpsi" },
-          { label: "Admission", href: "/formations/prepa-mpsi/admission" },
-        ]}
+        breadcrumb={{ label: "Prépa MPSI", href: "/formations/prepa-mpsi" }}
       />
 
       {/* Hors Parcoursup */}
