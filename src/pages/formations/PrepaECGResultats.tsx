@@ -113,6 +113,43 @@ const PrepaECGResultats = () => {
         </div>
       </section>
 
+      {/* Classement officiel - Above individual results */}
+      <section className="py-20 md:py-28">
+        <div className="container mx-auto px-6">
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="text-center max-w-3xl mx-auto mb-12"
+          >
+            <span className="section-subheading">Classement officiel</span>
+            <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-4 mb-6">
+              WeiD parmi les <span className="text-gradient">meilleures prépas</span> de France
+            </h2>
+          </motion.div>
+
+          <div className="max-w-5xl mx-auto">
+            <RankingTable />
+          </div>
+
+          {/* Badge highlight */}
+          <motion.div
+            initial={{ opacity: 0, scale: 0.9 }}
+            whileInView={{ opacity: 1, scale: 1 }}
+            viewport={{ once: true }}
+            className="mt-12 text-center"
+          >
+            <div className="inline-flex items-center gap-3 px-6 py-4 rounded-2xl bg-gradient-to-r from-primary/20 to-gold/20 border border-primary/30">
+              <Star className="w-6 h-6 text-primary" />
+              <span className="text-lg font-semibold text-foreground">
+                WeiD Prépa : <span className="text-primary">9ème</span> au classement SIGEM 2025 (+6 places)
+              </span>
+              <Star className="w-6 h-6 text-primary" />
+            </div>
+          </motion.div>
+        </div>
+      </section>
+
       {/* Individual Student Progressions */}
       <section className="py-20 md:py-28">
         <div className="container mx-auto px-6">
@@ -237,43 +274,6 @@ const PrepaECGResultats = () => {
                 Je candidate
               </Link>
             </Button>
-          </motion.div>
-        </div>
-      </section>
-
-
-      <section className="py-20 md:py-28">
-        <div className="container mx-auto px-6">
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="text-center max-w-3xl mx-auto mb-12"
-          >
-            <span className="section-subheading">Classement officiel</span>
-            <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-4 mb-6">
-              WeiD parmi les <span className="text-gradient">meilleures prépas</span> de France
-            </h2>
-          </motion.div>
-
-          <div className="max-w-5xl mx-auto">
-            <RankingTable />
-          </div>
-
-          {/* Badge highlight */}
-          <motion.div
-            initial={{ opacity: 0, scale: 0.9 }}
-            whileInView={{ opacity: 1, scale: 1 }}
-            viewport={{ once: true }}
-            className="mt-12 text-center"
-          >
-            <div className="inline-flex items-center gap-3 px-6 py-4 rounded-2xl bg-gradient-to-r from-primary/20 to-gold/20 border border-primary/30">
-              <Star className="w-6 h-6 text-primary" />
-              <span className="text-lg font-semibold text-foreground">
-                WeiD Prépa : <span className="text-primary">9ème</span> au classement SIGEM 2025 (+6 places)
-              </span>
-              <Star className="w-6 h-6 text-primary" />
-            </div>
           </motion.div>
         </div>
       </section>
