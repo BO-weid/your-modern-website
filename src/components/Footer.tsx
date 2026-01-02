@@ -12,6 +12,7 @@ const footerLinks = {
     { label: 'Notre histoire', href: '/notre-histoire' },
     { label: 'Nos résultats', href: '/formations/prepa-ecg/resultats' },
     { label: 'Témoignages', href: '/temoignages' },
+    { label: 'FAQ', href: '/faq' },
     { label: 'Hébergement & Restauration', href: '/hebergement-restauration' },
     { label: 'Actualités', href: '/blog' },
     { label: 'Actionnaires', href: '/actionnaires' },

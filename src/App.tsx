@@ -59,6 +59,7 @@ import MentionsLegales from "./pages/MentionsLegales";
 import PolitiqueConfidentialite from "./pages/PolitiqueConfidentialite";
 import Cookies from "./pages/Cookies";
 import Boursiers from "./pages/Boursiers";
+import FAQ from "./pages/FAQ";
 
 const queryClient = new QueryClient();
 
@@ -110,6 +111,7 @@ const App = () => (
             <Route path="/politique-confidentialite" element={<PolitiqueConfidentialite />} />
             <Route path="/cookies" element={<Cookies />} />
             <Route path="/boursiers" element={<Boursiers />} />
+            <Route path="/faq" element={<FAQ />} />
             {/* Admin routes */}
             <Route path="/admin/login" element={<AdminLogin />} />
             <Route path="/admin" element={<AdminDashboard />} />
