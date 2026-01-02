@@ -176,7 +176,10 @@ export const PrepaMPSISubNav = () => (
     backLink="/#formations"
     items={[
       { label: 'Notre Prépa MPSI', href: '/formations/prepa-mpsi' },
-      { label: 'Équipe pédagogique', href: '/formations/prepa-mpsi/equipe' },
+      { label: 'Objectifs & Écoles', href: '/formations/prepa-mpsi/objectifs' },
+      { label: 'Programme', href: '/formations/prepa-mpsi/programme' },
+      { label: 'Nos professeurs', href: '/formations/prepa-mpsi/professeurs' },
+      { label: 'Admission', href: '/formations/prepa-mpsi/admission' },
       { label: 'Hébergement & Restauration', href: '/hebergement-restauration' },
     ]}
   />

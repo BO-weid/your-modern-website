@@ -4,28 +4,21 @@ import { Footer } from '@/components/Footer';
 import { CTASection } from '@/components/CTASection';
 import { CampusSection } from '@/components/CampusSection';
 import { JPOBanner } from '@/components/JPOBanner';
+import { PrepaMPSISubNav } from '@/components/FormationSubNav';
 import { Button } from '@/components/ui/button';
-import { FlaskConical, Users, Cpu, Calendar, BookOpen, Target, CheckCircle, ArrowRight, Shield, Heart, Lightbulb, GraduationCap } from 'lucide-react';
+import { FlaskConical, Users, Calendar, BookOpen, Target, CheckCircle, ArrowRight, Shield, Heart, Lightbulb, GraduationCap, Clock, Euro, Atom, Brain, Cpu, Globe, Zap, Star, Building2, TrendingUp } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import campusBlackboard2 from '@/assets/campus-blackboard-2.jpg';
-import campusWorking3 from '@/assets/campus-working-3.jpg';
 import weidStudentsGroup from '@/assets/weid-students-group.jpg';
+import campusWorking3 from '@/assets/campus-working-3.jpg';
+import campusClassroom from '@/assets/campus-classroom.jpg';
 import { useProfessors } from '@/hooks/useProfessors';
 import { Skeleton } from '@/components/ui/skeleton';
 
 const stats = [
-  { value: '50%', label: "d'étudiants par classe en moins", icon: Users },
+  { value: '20', label: 'étudiants maximum par classe', icon: Users },
+  { value: '3h', label: "d'anglais/français (vs 2h ailleurs)", icon: Globe },
   { value: '100%', label: 'transparents sur nos résultats', icon: Shield },
-  { value: '24', label: 'étudiants maximum', icon: Calendar },
-];
-
-const modules = [
-  'Mathématiques',
-  'Physique-Chimie',
-  'Informatique',
-  'Sciences de l\'Ingénieur',
-  'Français-Philosophie',
-  'Langues vivantes',
+  { value: '24/7', label: 'accès aux locaux', icon: Clock },
 ];
 
 const valeurs = [
@@ -35,20 +28,36 @@ const valeurs = [
   { icon: Lightbulb, title: 'Un autre état d\'esprit', subtitle: 'L\'éducation n\'est pas un marché' },
 ];
 
+const ecolesCibles = [
+  { name: 'Polytechnique', subtitle: 'X', icon: Star, color: 'from-primary to-gold' },
+  { name: 'ENS', subtitle: 'Ulm, Lyon, Saclay, Rennes', icon: Brain, color: 'from-primary/80 to-primary' },
+  { name: 'Centrale-Supélec', subtitle: 'Concours Centrale', icon: Building2, color: 'from-gold to-gold-light' },
+  { name: 'Mines-Ponts', subtitle: '28 écoles', icon: TrendingUp, color: 'from-primary to-accent' },
+  { name: 'CCINP', subtitle: '70 écoles', icon: Zap, color: 'from-accent to-primary' },
+  { name: 'E3A-Polytech', subtitle: '69 écoles', icon: GraduationCap, color: 'from-gold-light to-gold' },
+];
+
+const emploiDuTemps = [
+  { jour: 'Lundi', matin: 'DS (4h)', aprem: 'Physique' },
+  { jour: 'Mardi', matin: 'Mathématiques', aprem: 'Informatique / SII' },
+  { jour: 'Mercredi', matin: 'Physique', aprem: 'Khôlles' },
+  { jour: 'Jeudi', matin: 'Mathématiques', aprem: 'Français-Philo' },
+  { jour: 'Vendredi', matin: 'Mathématiques', aprem: 'LV / Chimie' },
+  { jour: 'Samedi', matin: 'DS ou Khôlles', aprem: '—' },
+];
+
 const PrepaMPSI = () => {
   const { data: professors, isLoading: isLoadingProfessors } = useProfessors('prepa-mpsi');
-  
-  // Get featured professors to display (max 4)
   const featuredProfessors = professors?.slice(0, 4) || [];
   
   return (
     <main className="min-h-screen bg-background">
       <Navbar />
       <JPOBanner />
+      <PrepaMPSISubNav />
       
       {/* Hero Section */}
       <section className="relative min-h-[90vh] flex items-center overflow-hidden">
-        {/* Background Image */}
         <div className="absolute inset-0">
           <img 
             src={weidStudentsGroup} 
@@ -65,17 +74,15 @@ const PrepaMPSI = () => {
             transition={{ duration: 0.8 }}
             className="max-w-2xl"
           >
-            <Link to="/#formations" className="inline-flex items-center gap-2 text-primary hover:text-primary/80 transition-colors mb-6">
-              <ArrowRight className="w-4 h-4 rotate-180" />
-              Retour aux formations
-            </Link>
-            
-            <div className="flex items-center gap-4 mb-6">
+            <div className="flex flex-wrap items-center gap-3 mb-6">
               <div className="w-16 h-16 rounded-2xl bg-primary flex items-center justify-center">
                 <FlaskConical className="w-8 h-8 text-primary-foreground" />
               </div>
+              <span className="px-4 py-2 rounded-full text-sm font-semibold bg-destructive text-destructive-foreground">
+                HORS PARCOURSUP
+              </span>
               <span className="px-4 py-2 rounded-full text-sm font-semibold bg-primary text-primary-foreground">
-                Challengé, encadré, préparé
+                Ouverture Sept. 2025
               </span>
             </div>
             
@@ -83,24 +90,28 @@ const PrepaMPSI = () => {
               WeiD Prépa <span className="text-primary">Scientifique</span>
             </h1>
             
-            <p className="text-xl md:text-2xl text-foreground/70 leading-relaxed mb-8">
+            <p className="text-xl md:text-2xl text-foreground/80 leading-relaxed mb-4">
+              <strong className="text-primary">Exigence, excellence, émulation</strong>
+            </p>
+            
+            <p className="text-lg text-foreground/70 leading-relaxed mb-8">
               Après avoir fait de sa classe préparatoire commerciale l'une des meilleures de France dès la première année d'existence, 
-              WeiD a rassemblé les professeurs les plus expérimentés pour <strong className="text-primary">ouvrir en septembre 2025</strong> sa classe prépa scientifique avec la même ambition.
+              WeiD a rassemblé les professeurs les plus expérimentés pour ouvrir en <strong className="text-primary">septembre 2025</strong> sa classe prépa scientifique MPSI.
             </p>
             
             <div className="flex flex-wrap gap-4">
-              <Button size="lg" className="rounded-full">
-                Candidater maintenant
+              <Button size="lg" className="rounded-full" asChild>
+                <Link to="/candidature?program=prepa-mpsi">Candidater maintenant</Link>
               </Button>
-              <Button size="lg" variant="outline" className="rounded-full border-primary text-primary hover:bg-primary hover:text-primary-foreground">
-                Télécharger la brochure
+              <Button size="lg" variant="outline" className="rounded-full border-primary text-primary hover:bg-primary hover:text-primary-foreground" asChild>
+                <Link to="/brochure?program=prepa-mpsi">Télécharger la brochure</Link>
               </Button>
             </div>
           </motion.div>
         </div>
       </section>
 
-      {/* Stats - Beige */}
+      {/* Stats */}
       <section className="py-16 bg-section-light-bg">
         <div className="container mx-auto px-6">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
@@ -123,6 +134,100 @@ const PrepaMPSI = () => {
               </motion.div>
             ))}
           </div>
+        </div>
+      </section>
+
+      {/* Pourquoi choisir WeiD */}
+      <section className="py-20 md:py-28">
+        <div className="container mx-auto px-6">
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="text-center max-w-3xl mx-auto mb-16"
+          >
+            <span className="text-primary text-sm font-semibold tracking-wider uppercase">Exigeant, stimulant, enthousiasmant</span>
+            <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-4 mb-6">
+              Pourquoi choisir <span className="text-primary">WeiD</span> ?
+            </h2>
+          </motion.div>
+
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {valeurs.map((valeur, index) => (
+              <motion.div
+                key={valeur.title}
+                initial={{ opacity: 0, y: 30 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: index * 0.1 }}
+                className="glass-card p-6 rounded-2xl text-center hover-lift group"
+              >
+                <div className="w-14 h-14 mx-auto rounded-xl bg-primary/10 flex items-center justify-center mb-4 group-hover:bg-primary/20 transition-colors">
+                  <valeur.icon className="w-7 h-7 text-primary" />
+                </div>
+                <h3 className="text-lg font-serif font-semibold text-foreground mb-2">
+                  {valeur.title}
+                </h3>
+                <p className="text-foreground/60 text-sm">
+                  {valeur.subtitle}
+                </p>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Écoles Cibles */}
+      <section className="py-20 md:py-28 bg-section-light-bg">
+        <div className="container mx-auto px-6">
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="text-center max-w-3xl mx-auto mb-16"
+          >
+            <span className="text-primary text-sm font-semibold tracking-wider uppercase">Vos ambitions</span>
+            <h2 className="text-3xl md:text-4xl font-serif font-bold text-section-light-fg mt-4 mb-6">
+              Les <span className="text-primary">écoles cibles</span>
+            </h2>
+            <p className="text-section-light-muted">
+              La prépa MPSI ouvre les portes des plus grandes écoles d'ingénieurs françaises, 
+              de Polytechnique aux ENS en passant par Centrale-Supélec et les Mines.
+            </p>
+          </motion.div>
+
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 max-w-5xl mx-auto">
+            {ecolesCibles.map((ecole, index) => (
+              <motion.div
+                key={ecole.name}
+                initial={{ opacity: 0, y: 30 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: index * 0.1 }}
+                className="bg-white rounded-2xl p-6 border border-border hover:border-primary/30 transition-all group"
+              >
+                <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${ecole.color} flex items-center justify-center mb-4 group-hover:scale-110 transition-transform`}>
+                  <ecole.icon className="w-6 h-6 text-white" />
+                </div>
+                <h3 className="text-xl font-serif font-bold text-section-light-fg mb-1">{ecole.name}</h3>
+                <p className="text-primary text-sm font-medium">{ecole.subtitle}</p>
+              </motion.div>
+            ))}
+          </div>
+
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="text-center mt-10"
+          >
+            <Button size="lg" className="rounded-full" asChild>
+              <Link to="/formations/prepa-mpsi/objectifs">
+                <Target className="w-5 h-5 mr-2" />
+                Découvrir tous les concours
+              </Link>
+            </Button>
+          </motion.div>
         </div>
       </section>
 
@@ -151,12 +256,14 @@ const PrepaMPSI = () => {
                 </p>
               </div>
               
-              <Link to="/formations/prepa-mpsi/professeurs">
-                <Button variant="outline" className="mt-6 rounded-full border-primary text-primary hover:bg-primary hover:text-primary-foreground">
-                  Découvrir toute l'équipe
-                  <ArrowRight className="ml-2 w-4 h-4" />
+              <div className="flex gap-4 mt-8">
+                <Button className="rounded-full" asChild>
+                  <Link to="/formations/prepa-mpsi/professeurs">Découvrir nos professeurs</Link>
                 </Button>
-              </Link>
+                <Button variant="outline" className="rounded-full border-primary text-primary hover:bg-primary hover:text-primary-foreground" asChild>
+                  <Link to="/assister-cours?program=prepa-mpsi">Assister à un cours</Link>
+                </Button>
+              </div>
             </motion.div>
 
             <motion.div
@@ -165,7 +272,6 @@ const PrepaMPSI = () => {
               viewport={{ once: true }}
               className="space-y-6"
             >
-              {/* Professors Grid */}
               {isLoadingProfessors ? (
                 <div className="grid grid-cols-2 gap-4">
                   {[1, 2, 3, 4].map((i) => (
@@ -216,50 +322,222 @@ const PrepaMPSI = () => {
         </div>
       </section>
 
-      {/* Filières - Beige */}
+      {/* Emploi du temps */}
       <section className="py-20 md:py-28 bg-section-light-bg">
         <div className="container mx-auto px-6">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            className="text-center max-w-3xl mx-auto mb-16"
+            className="text-center max-w-3xl mx-auto mb-12"
           >
-            <span className="text-primary text-sm font-semibold tracking-wider uppercase">Notre filière</span>
+            <span className="text-primary text-sm font-semibold tracking-wider uppercase">Organisation</span>
             <h2 className="text-3xl md:text-4xl font-serif font-bold text-section-light-fg mt-4 mb-6">
-              La voie <span className="text-primary">MPSI</span>
+              L'emploi du temps <span className="text-primary">type</span>
             </h2>
             <p className="text-section-light-muted">
-              Pour la première année d'existence de sa classe prépa scientifique, WeiD se concentre uniquement sur une classe préparatoire <strong className="text-section-light-fg">MPSI</strong> afin d'assurer l'accompagnement de nos étudiants vers le concours avec un nombre restreint d'étudiants.
-              WeiD assurera dès la rentrée 2026 une continuité de parcours avec la filière MP.
+              Un rythme soutenu mais équilibré, avec des DS le lundi matin, des khôlles régulières 
+              et des RDV pédagogiques individuels pour un suivi personnalisé.
             </p>
           </motion.div>
 
-          <div className="grid md:grid-cols-1 gap-8 max-w-2xl mx-auto">
-            {[
-              { 
-                title: 'MPSI', 
-                subtitle: 'Maths, Physique, Sciences de l\'Ingénieur',
-                desc: 'La voie royale vers les écoles d\'ingénieurs généralistes avec un focus sur les mathématiques et la physique.',
-              },
-            ].map((filiere, index) => (
-              <motion.div
-                key={filiere.title}
-                initial={{ opacity: 0, y: 30 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: index * 0.15 }}
-                className="bg-white rounded-3xl p-8 relative overflow-hidden group border border-gray-200"
-              >
-                <div className="absolute top-0 right-0 w-32 h-32 bg-primary/10 blur-3xl group-hover:bg-primary/20 transition-all" />
-                <div className="text-4xl font-serif font-bold text-primary mb-2">
-                  {filiere.title}
-                </div>
-                <p className="text-section-light-muted text-sm mb-4">{filiere.subtitle}</p>
-                <p className="text-section-light-muted">{filiere.desc}</p>
-              </motion.div>
-            ))}
+          <div className="max-w-4xl mx-auto">
+            <div className="bg-white rounded-2xl border border-border overflow-hidden">
+              <div className="grid grid-cols-3 bg-primary/5 border-b border-border">
+                <div className="p-4 font-semibold text-section-light-fg">Jour</div>
+                <div className="p-4 font-semibold text-section-light-fg text-center">Matin</div>
+                <div className="p-4 font-semibold text-section-light-fg text-center">Après-midi</div>
+              </div>
+              {emploiDuTemps.map((jour, index) => (
+                <motion.div
+                  key={jour.jour}
+                  initial={{ opacity: 0, x: -20 }}
+                  whileInView={{ opacity: 1, x: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: index * 0.05 }}
+                  className="grid grid-cols-3 border-b border-border last:border-b-0 hover:bg-primary/5 transition-colors"
+                >
+                  <div className="p-4 font-medium text-section-light-fg">{jour.jour}</div>
+                  <div className="p-4 text-center text-section-light-muted">{jour.matin}</div>
+                  <div className="p-4 text-center text-section-light-muted">{jour.aprem}</div>
+                </motion.div>
+              ))}
+            </div>
+            
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              className="mt-6 p-4 bg-primary/10 rounded-xl text-center"
+            >
+              <p className="text-section-light-muted text-sm">
+                <strong className="text-primary">Étude surveillée facultative</strong> de 19h30 à 21h30 pour les internes et demi-pensionnaires
+              </p>
+            </motion.div>
           </div>
+        </div>
+      </section>
+
+      {/* Filière MPSI → MP */}
+      <section className="py-20 md:py-28">
+        <div className="container mx-auto px-6">
+          <div className="grid lg:grid-cols-2 gap-16 items-center">
+            <motion.div
+              initial={{ opacity: 0, x: -30 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true }}
+            >
+              <span className="text-primary text-sm font-semibold tracking-wider uppercase">Notre filière</span>
+              <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-4 mb-6">
+                Le parcours <span className="text-primary">MPSI → MP</span>
+              </h2>
+              <div className="space-y-4 text-foreground/70 leading-relaxed">
+                <p>
+                  Pour la première année d'existence de sa classe prépa scientifique, WeiD se concentre uniquement sur une classe préparatoire <strong className="text-foreground">MPSI</strong> afin d'assurer l'accompagnement de nos étudiants vers le concours avec un nombre restreint d'étudiants.
+                </p>
+                <p>
+                  WeiD assurera dès la rentrée <strong className="text-primary">2026</strong> une continuité de parcours avec la filière <strong className="text-primary">MP</strong>.
+                </p>
+              </div>
+              
+              <div className="mt-8 space-y-4">
+                <div className="flex items-center gap-4 p-4 rounded-xl bg-primary/5 border border-primary/20">
+                  <div className="w-12 h-12 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-bold">1</div>
+                  <div>
+                    <h4 className="font-semibold text-foreground">MPSI - 1ère année</h4>
+                    <p className="text-sm text-foreground/60">Options : SII ou Informatique</p>
+                  </div>
+                </div>
+                <div className="flex justify-center">
+                  <ArrowRight className="w-6 h-6 text-primary rotate-90" />
+                </div>
+                <div className="flex items-center gap-4 p-4 rounded-xl bg-primary/5 border border-primary/20">
+                  <div className="w-12 h-12 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-bold">2</div>
+                  <div>
+                    <h4 className="font-semibold text-foreground">MP / MPI - 2ème année</h4>
+                    <p className="text-sm text-foreground/60">Ouverture prévue rentrée 2026</p>
+                  </div>
+                </div>
+              </div>
+            </motion.div>
+
+            <motion.div
+              initial={{ opacity: 0, x: 30 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true }}
+            >
+              <img 
+                src={campusClassroom} 
+                alt="Salle de classe WeiD" 
+                className="rounded-3xl shadow-xl"
+              />
+            </motion.div>
+          </div>
+        </div>
+      </section>
+
+      {/* Khôlles & Suivi */}
+      <section className="py-20 md:py-28 bg-section-light-bg">
+        <div className="container mx-auto px-6">
+          <div className="grid md:grid-cols-2 gap-12">
+            <motion.div
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              className="bg-white rounded-3xl p-8 border border-border"
+            >
+              <div className="w-14 h-14 rounded-2xl bg-primary/10 flex items-center justify-center mb-6">
+                <BookOpen className="w-7 h-7 text-primary" />
+              </div>
+              <h3 className="text-2xl font-serif font-bold text-section-light-fg mb-4">
+                Le système de <span className="text-primary">khôlles</span>
+              </h3>
+              <p className="text-section-light-muted leading-relaxed mb-4">
+                Les khôlles (oraux d'entraînement) sont au cœur de la préparation aux concours. 
+                Chaque semaine, vous passerez plusieurs khôlles dans les matières principales.
+              </p>
+              <ul className="space-y-3">
+                {['Khôlles garanties pour tous', 'Préparation intensive aux oraux', 'Feedback personnalisé immédiat'].map((item, i) => (
+                  <li key={i} className="flex items-center gap-3 text-section-light-muted">
+                    <CheckCircle className="w-5 h-5 text-primary flex-shrink-0" />
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            </motion.div>
+
+            <motion.div
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: 0.1 }}
+              className="bg-white rounded-3xl p-8 border border-border"
+            >
+              <div className="w-14 h-14 rounded-2xl bg-primary/10 flex items-center justify-center mb-6">
+                <Target className="w-7 h-7 text-primary" />
+              </div>
+              <h3 className="text-2xl font-serif font-bold text-section-light-fg mb-4">
+                Suivi <span className="text-primary">individualisé</span>
+              </h3>
+              <p className="text-section-light-muted leading-relaxed mb-4">
+                Chez WeiD, chaque étudiant bénéficie d'un accompagnement personnalisé 
+                pour maximiser sa progression et atteindre ses objectifs.
+              </p>
+              <ul className="space-y-3">
+                {['RDV pédagogiques individuels hebdomadaires', 'Reprises individualisées des copies', 'Coaching orientation et concours'].map((item, i) => (
+                  <li key={i} className="flex items-center gap-3 text-section-light-muted">
+                    <CheckCircle className="w-5 h-5 text-primary flex-shrink-0" />
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            </motion.div>
+          </div>
+        </div>
+      </section>
+
+      {/* Tarifs */}
+      <section className="py-20 md:py-28">
+        <div className="container mx-auto px-6">
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="max-w-3xl mx-auto text-center"
+          >
+            <span className="text-primary text-sm font-semibold tracking-wider uppercase">Investissement</span>
+            <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-4 mb-6">
+              Tarifs <span className="text-primary">2025-2026</span>
+            </h2>
+            
+            <div className="bg-gradient-to-br from-primary/5 to-gold/5 rounded-3xl p-8 md:p-12 border border-primary/20">
+              <div className="flex items-center justify-center gap-2 mb-4">
+                <Euro className="w-8 h-8 text-primary" />
+                <span className="text-5xl md:text-6xl font-serif font-bold text-primary">14 200</span>
+                <span className="text-2xl text-foreground/60">€/an</span>
+              </div>
+              <p className="text-foreground/70 mb-6">
+                Frais de scolarité annuels (hors hébergement et restauration)
+              </p>
+              
+              <div className="bg-white rounded-2xl p-6 border border-border mb-6">
+                <h4 className="font-semibold text-foreground mb-2">💰 Bourses WeiD</h4>
+                <p className="text-foreground/60 text-sm">
+                  WeiD propose un système de bourses <strong className="text-foreground">plus large que les critères CROUS</strong> 
+                  pour permettre à tous les talents d'accéder à l'excellence.
+                </p>
+              </div>
+              
+              <div className="flex flex-wrap justify-center gap-4">
+                <Button size="lg" className="rounded-full" asChild>
+                  <Link to="/candidature?program=prepa-mpsi">Candidater</Link>
+                </Button>
+                <Button size="lg" variant="outline" className="rounded-full border-primary text-primary hover:bg-primary hover:text-primary-foreground" asChild>
+                  <Link to="/formations/prepa-mpsi/admission">Processus d'admission</Link>
+                </Button>
+              </div>
+            </div>
+          </motion.div>
         </div>
       </section>
 

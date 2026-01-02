@@ -15,6 +15,9 @@ import PrepaECGCube from "./pages/formations/PrepaECGCube";
 import PrepaECGMajeures from "./pages/formations/PrepaECGMajeures";
 import PrepaMPSI from "./pages/formations/PrepaMPSI";
 import PrepaMPSIProfesseurs from "./pages/formations/PrepaMPSIProfesseurs";
+import PrepaMPSIObjectifs from "./pages/formations/PrepaMPSIObjectifs";
+import PrepaMPSIProgramme from "./pages/formations/PrepaMPSIProgramme";
+import PrepaMPSIAdmission from "./pages/formations/PrepaMPSIAdmission";
 import SchoolTalents from "./pages/formations/SchoolTalents";
 import SchoolTalentsProfesseurs from "./pages/formations/SchoolTalentsProfesseurs";
 import Blog from "./pages/Blog";
@@ -77,8 +80,11 @@ const App = () => (
             <Route path="/formations/prepa-ecg/stages/confirmation" element={<StageConfirmation />} />
             <Route path="/formations/prepa-ecg/stages/:slug" element={<StagePage />} />
             <Route path="/formations/prepa-mpsi" element={<PrepaMPSI />} />
+            <Route path="/formations/prepa-mpsi/professeurs" element={<PrepaMPSIProfesseurs />} />
+            <Route path="/formations/prepa-mpsi/objectifs" element={<PrepaMPSIObjectifs />} />
+            <Route path="/formations/prepa-mpsi/programme" element={<PrepaMPSIProgramme />} />
+            <Route path="/formations/prepa-mpsi/admission" element={<PrepaMPSIAdmission />} />
             <Route path="/formations/prepa-mpsi/equipe" element={<PrepaMPSIProfesseurs />} />
-            <Route path="/formations/prepa-mpsi/*" element={<PrepaMPSI />} />
             <Route path="/formations/school-talents" element={<SchoolTalents />} />
             <Route path="/formations/school-talents/equipe" element={<SchoolTalentsProfesseurs />} />
             <Route path="/formations/school-talents/*" element={<SchoolTalents />} />
