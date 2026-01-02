@@ -29,69 +29,69 @@ import jaimeCarneirosPhoto from "@/assets/testimonial-jaime-carneiro.png";
 const NotreHistoire = () => {
   const testimonials = [
     {
-      quote: "J'avoue avoir été sceptique lorsque ma fille Romane m'a annoncé vouloir « cuber » dans cette toute nouvelle institution. Sortant de deux années dans un établissement de bon niveau prônant également l'excellence, elle souhaitait faire une 3ème année pour décrocher une « Parisienne ». La différence ici ? Une bienveillance des professeurs, avec des encouragements, des conseils, évitant le rabaissement systématique souvent pratiqué dans d'autres établissements. WeiD démontre que pousser à l'excellence et au dépassement de soi tout en étant humain et bienveillant est possible.",
+      quote: "J'avoue avoir été sceptique lorsque ma fille Romane m'a annoncé vouloir « cuber » dans cette toute nouvelle institution. La différence ici ? Une bienveillance des professeurs, avec des encouragements, des conseils, évitant le rabaissement systématique souvent pratiqué dans d'autres établissements. Une présence permanente de l'encadrement avec une réelle écoute des étudiants et une prise en compte de leurs remarques. Chez WeiD, le professeur est un pédagogue, mais aussi un conseiller, un sage au service de ses élèves pour les faire parvenir à un niveau d'excellence et d'épanouissement dans et par le travail. WeiD démontre que pousser à l'excellence et au dépassement de soi tout en étant humain et bienveillant est possible.",
       author: "Christophe Simond",
       role: "Père de Romane (ESSEC 2024)",
       photo: christopheSimondPhoto
     },
     {
-      quote: "WeiD c'est : un super enseignement grâce à d'excellents professeurs, un effectif réduit qui permet aux élèves de mieux apprendre et comprendre. C'est une super prépa et je suis content d'avoir été élève à WeiD. Les petits effectifs, les locaux ouverts 24/24h et l'engagement des professeurs envers leurs élèves ont été les éléments les plus marquants de ma scolarité là-bas.",
+      quote: "WeiD c'est : un super enseignement grâce à d'excellents professeurs, un effectif réduit qui permet aux élèves de mieux apprendre et comprendre. C'est une super prépa et je suis content d'avoir été élève à Weid. Les petits effectifs, les locaux ouverts 24/24h et l'engagement des professeurs envers leurs élèves ont été les éléments les plus marquants de ma scolarité là-bas.",
       author: "Benjamin Mephon",
-      role: "ESSEC 2024 en classe de cube",
+      role: "Étudiant Maths Appli / HGG (ESSEC 2024)",
       photo: benjaminMephonPhoto
     },
     {
-      quote: "Je retiens de mon passage à WeiD l'excellente ambiance au sein des classes ainsi que l'attention particulière que l'équipe éducative porte envers les étudiants. J'ai apprécié le soutien permanent de cette équipe et le fait que ses membres soient toujours à l'écoute des élèves. Le cadre de travail est optimal pour des préparationnaires (bureaux ouverts 7J/7, 24h/24).",
+      quote: "Je retiens de mon passage à WeiD l'excellente ambiance au sein des classes ainsi que l'attention particulière que l'équipe éducative porte envers les étudiants. En effet, j'ai apprécié le soutien permanent de cette équipe et le fait que ses membres soient toujours à l'écoute des élèves. J'ajoute que le cadre de travail est optimal pour des préparationnaires (bureaux ouverts 7J/7, 24h/24) et que j'ai beaucoup profité des méthodes et enseignements des professeurs.",
       author: "Adrien Hajeri",
-      role: "HEC 2024 - Maths Appro / ESH",
+      role: "Étudiant Maths Appro / ESH (HEC 2024)",
       photo: adrienHajeriPhoto
     },
     {
-      quote: "Aucun regret, j'étais ravie d'être là cette année et si c'était à refaire je recommencerais. WeiD m'a permis d'intégrer l'ESSEC. J'ai beaucoup apprécié les effectifs réduits dans les classes, l'ambiance de très saine compétition et tournée vers l'entraide ainsi que le dévouement des professeurs.",
+      quote: "Aucun regret, j'étais ravie d'être là cette année et si c'était à refaire je recommencerais. WeiD m'a permis d'intégrer l'Essec. Chez WeiD, j'ai beaucoup apprécié les effectifs réduits dans les classes, l'ambiance de très saine compétition et tournée vers l'entraide ainsi que le dévouement des professeurs. Le système des majeures m'a aidé tout au long de l'année, à structurer notamment mes entretiens de personnalité.",
       author: "Jeanne Février",
-      role: "ESSEC 2024 en classe de cube",
+      role: "Étudiante Maths Appli / ESH (ESSEC 2024)",
       photo: jeanneFévrierPhoto
     },
     {
-      quote: "WeiD offre une approche pédagogique qui allie enseignement d'excellence et suivi personnalisé. Des conférences, des sorties culturelles, des Master Class thématiques permettent de cultiver la curiosité et d'appréhender différents environnements. L'équipe WeiD fait un travail remarquable tant par son engagement que par sa disponibilité.",
+      quote: "WeiD offre une approche pédagogique qui allie enseignement d'excellence et suivi personnalisé. Des conférences, des sorties culturelles, des Master Class thématiques permettent de cultiver la curiosité et d'appréhender différents environnements. Accéder à la connaissance demande un effort continu et des passages rudes à traverser. Ces années sont fondatrices dans un cursus. L'équipe WeiD fait un travail remarquable tant par son engagement que par sa disponibilité. L'enthousiasme et l'entraide sont également des valeurs clés de cette Prépa.",
       author: "Sophie Aurant",
       role: "Mère de Alexandre (ESCP 2024)",
       photo: sophieAurantPhoto
     },
     {
-      quote: "WeiD est une prépa à taille humaine où chaque élève est considéré individuellement. Les professeurs sont d'une disponibilité remarquable et l'ambiance générale est à la fois exigeante et bienveillante. J'ai pu progresser à mon rythme tout en étant poussé vers le haut.",
+      quote: "Ma dernière année de prépa a été absolument géniale. J'ai rarement senti autant de cohésion, d'esprit d'équipe et de bien-être avec des camarades et professeurs. Sur le plan académique, j'ai véritablement fait l'expérience d'une prise de niveau impressionnante dans toutes les matières.",
       author: "Lazare Hochet-Raab",
-      role: "Étudiant WeiD",
+      role: "Étudiant Maths Appli / HGG (ESSEC 2025)",
       photo: lazareHochetRaabPhoto
     },
     {
-      quote: "L'accompagnement personnalisé chez WeiD m'a permis de prendre confiance en mes capacités. Les professeurs savent identifier les forces et faiblesses de chaque élève pour les faire progresser efficacement. Une expérience que je recommande vivement.",
+      quote: "WeiD a changé beaucoup de choses dans mon parcours dans le monde de la prépa. Au-delà des originalités proposées (majeures, exposés, cours de Python avec un vrai professionnel), la prépa se démarque par sa rigueur et sa bienveillance sincère. Un grand merci à tous les professeurs et l'équipe pédagogique pour cette superbe année qui a tout changé dans ma conception de la classe préparatoire.",
       author: "Roman Blanchard",
-      role: "Étudiant WeiD",
+      role: "Étudiant Maths Appli / HGG (EDHEC 2025)",
       photo: romanBlanchardPhoto
     },
     {
-      quote: "Ce qui distingue WeiD des autres prépas, c'est l'attention portée à chaque étudiant. On n'est pas un numéro parmi d'autres, on est accompagné de manière personnalisée. L'équipe pédagogique est exceptionnelle.",
+      quote: "Mon fils Valentin a intégré la prépa ECG WEID en 2022 afin de préparer les concours des grandes écoles de commerce, nous en sommes ravis. En effet, nous avons rencontré une équipe pédagogique à l'écoute et stimulante qui mène avec bienveillance ses élèves vers l'excellence. Une prépa à taille humaine soucieuse du bien-être de ses élèves et désireuse de les accompagner jusqu'au bout, à la réussite.",
       author: "Samantha Cabarrus",
-      role: "Étudiante WeiD",
+      role: "Mère de Valentin",
       photo: samanthaCarbarrusPhoto
     },
     {
-      quote: "En tant que parent, j'ai pu constater les progrès remarquables de mon fils. L'équipe WeiD a su le motiver et lui donner les outils pour réussir. La communication avec les familles est exemplaire.",
+      quote: "Je me félicite chaque jour d'avoir mis mes deux enfants chez WeiD. Etant en mesure de comparer avec d'autres prépas HEC, il ressort que WeiD est une véritable prépa d'excellence, très sensiblement supérieure à d'autres prépas pourtant également très réputées. Tout d'abord, la direction a porté un soin particulier dans le choix des professeurs : ils sont sans conteste d'un très haut niveau, non seulement en maîtrise des matières enseignées, mais aussi en termes de pédagogie en lien direct avec l'objectif d'une prépa.",
       author: "Thierry Louzier",
-      role: "Parent d'élève",
+      role: "Parent de deux enfants (2024)",
       photo: thierryLouzierPhoto
     },
     {
-      quote: "WeiD représente ce que devrait être l'éducation : exigeante mais humaine, rigoureuse mais bienveillante. Mon fils a trouvé ici un cadre qui lui a permis de s'épanouir tout en atteignant ses objectifs académiques.",
+      quote: "Sans anticiper sur les résultats de mon fils aux épreuves des concours, je tiens à vous remercier pour l'excellence de l'enseignement dispensé par WeiD. Au-delà de la très grande compétence des enseignants que j'ai pu apprécier en lisant les corrigés, leur disponibilité et leur intérêt manifeste pour leurs élèves, dont m'a témoigné Hadrien, augurent, j'en suis convaincu, du succès de votre sympathique école comme l'une des meilleures Prépas de France.",
       author: "Christophe Stener",
-      role: "Parent d'élève",
+      role: "Père de Hadrien (ESCP 2023)",
       photo: christopheSteenerPhoto
     },
     {
-      quote: "La qualité de l'enseignement et l'investissement des professeurs font de WeiD une prépa d'exception. J'ai apprécié l'ambiance de travail studieuse mais détendue, propice à l'apprentissage.",
-      author: "Jaime Carneiros",
-      role: "Étudiant WeiD",
+      quote: "J'ai choisi WeiD pour faire mon année de cube et très franchement je pense que c'est la meilleure décision que j'ai pu faire de ma vie. J'appréhendais la prépa privée car j'avais eu plusieurs mauvais retours sur comment les professeurs étaient parfois froids et non impliqués... Mais WeiD m'a prouvé tout le contraire, une ambiance bienveillante, presque familiale qui place le bien-être et l'épanouissement académique de l'élève devant les statistiques de prépa. Personne n'est mis à l'écart et nous fonctionnons comme une grande famille.",
+      author: "Jaime Carneiro",
+      role: "Étudiant Maths Appli / HGG (ESSEC 2025)",
       photo: jaimeCarneirosPhoto
     }
   ];
