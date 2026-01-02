@@ -15,6 +15,7 @@ const formations = [
       { label: 'Nos résultats', href: '/formations/prepa-ecg/resultats', highlight: true },
       { label: 'Équipe pédagogique', href: '/formations/prepa-ecg/professeurs' },
       { label: 'Boursiers', href: '/boursiers?program=ecg' },
+      { label: 'FAQ', href: '/faq' },
     ],
     hasStages: true
   },
@@ -26,6 +27,7 @@ const formations = [
       { label: 'Présentation', href: '/formations/prepa-mpsi' },
       { label: 'Équipe pédagogique', href: '/formations/prepa-mpsi/equipe' },
       { label: 'Boursiers', href: '/boursiers?program=mpsi' },
+      { label: 'FAQ', href: '/faq' },
     ]
   },
   {
