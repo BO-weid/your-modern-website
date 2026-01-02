@@ -8,7 +8,7 @@ import campusStudents1 from "@/assets/campus-students-1.jpg";
 import campusStudents2 from "@/assets/campus-students-2.jpg";
 import simonChaussende from "@/assets/simon-chaussende.png";
 import attelageDavidSimon from "@/assets/attelage-david-simon.jpg";
-import galleryStudy from "@/assets/gallery-study.jpg";
+import weidStudentsGroup from "@/assets/weid-students-group.jpg";
 import campusConference from "@/assets/campus-conference.jpg";
 import campusLecture from "@/assets/campus-lecture.jpg";
 import pierreHenriChappaz from "@/assets/shareholders/pierre-henri-chappaz.jpeg";
@@ -386,7 +386,7 @@ const NotreHistoire = () => {
       <section className="py-24 bg-background relative overflow-hidden">
         {/* Image décorative flottante sur le côté gauche */}
         <div className="absolute left-0 top-1/2 -translate-y-1/2 w-2/3 md:w-1/2 h-[70%] md:h-[90%]">
-          <img src={attelageDavidSimon} alt="David Colle et Simon Chaussende" className="w-full h-full object-cover opacity-50 md:opacity-60 rounded-r-3xl" />
+          <img src={weidStudentsGroup} alt="Étudiants WeiD" className="w-full h-full object-cover opacity-50 md:opacity-60 rounded-r-3xl" />
           <div className="absolute inset-0 bg-gradient-to-l from-background via-background/20 to-transparent" />
         </div>
         
