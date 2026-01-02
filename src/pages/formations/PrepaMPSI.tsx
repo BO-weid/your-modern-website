@@ -45,14 +45,49 @@ const ecolesCibles = [
   { name: 'E3A-Polytech', subtitle: '69 écoles', logo: logoE3aPolytech },
 ];
 
-const emploiDuTemps = [
-  { jour: 'Lundi', matin: 'DS (4h)', aprem: 'Physique' },
-  { jour: 'Mardi', matin: 'Mathématiques', aprem: 'Informatique / SII' },
-  { jour: 'Mercredi', matin: 'Physique', aprem: 'Khôlles' },
-  { jour: 'Jeudi', matin: 'Mathématiques', aprem: 'Français-Philo' },
-  { jour: 'Vendredi', matin: 'Mathématiques', aprem: 'LV / Chimie' },
-  { jour: 'Samedi', matin: 'DS ou Khôlles', aprem: '—' },
-];
+// Grille emploi du temps visuelle
+const emploiDuTempsGrid = {
+  jours: ['LUNDI', 'MARDI', 'MERCREDI', 'JEUDI', 'VENDREDI'],
+  horaires: ['8:00', '12:15', '14:00', '18:00'],
+  cours: [
+    // Lundi
+    [
+      { nom: 'DEVOIR SUR TABLE', rowSpan: 2 },
+      { nom: 'Français-Philosophie', rowSpan: 1 },
+      { nom: 'Anglais', rowSpan: 1 },
+    ],
+    // Mardi
+    [
+      { nom: 'Mathématiques', rowSpan: 1 },
+      { nom: 'Mathématiques', rowSpan: 1 },
+      { nom: 'Informatique', rowSpan: 1 },
+      { nom: 'Khôlles', rowSpan: 1 },
+    ],
+    // Mercredi
+    [
+      { nom: 'Mathématiques', rowSpan: 1 },
+      { nom: 'Mathématiques', rowSpan: 1 },
+      { nom: 'Physique', rowSpan: 1 },
+      { nom: 'Khôlles', rowSpan: 1 },
+    ],
+    // Jeudi
+    [
+      { nom: 'Chimie TP', rowSpan: 1 },
+      { nom: 'Physique TP', rowSpan: 1 },
+      { nom: 'Informatique', rowSpan: 1 },
+      { nom: 'Physique', rowSpan: 1 },
+      { nom: 'Chimie', rowSpan: 1 },
+      { nom: 'Rdv pédagogiques', rowSpan: 1, small: true },
+    ],
+    // Vendredi
+    [
+      { nom: 'Mathématiques', rowSpan: 1 },
+      { nom: 'Mathématiques', rowSpan: 1 },
+      { nom: 'Sciences Industrielles', rowSpan: 1 },
+      { nom: 'Anglais', rowSpan: 1 },
+    ],
+  ],
+};
 
 // Mapping des établissements d'origine des professeurs
 const professorEstablishments: Record<string, string> = {
@@ -343,58 +378,164 @@ const PrepaMPSI = () => {
       </section>
 
       {/* Emploi du temps */}
-      <section className="py-20 md:py-28 bg-section-light-bg">
-        <div className="container mx-auto px-6">
+      <section className="py-20 md:py-28 relative overflow-hidden">
+        {/* Background image */}
+        <div className="absolute inset-0">
+          <img 
+            src={weidStudentsGroup} 
+            alt="Étudiants WeiD" 
+            className="w-full h-full object-cover"
+          />
+          <div className="absolute inset-0 bg-primary/85" />
+        </div>
+        
+        <div className="container mx-auto px-6 relative z-10">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             className="text-center max-w-3xl mx-auto mb-12"
           >
-            <span className="text-primary text-sm font-semibold tracking-wider uppercase">Organisation</span>
-            <h2 className="text-3xl md:text-4xl font-serif font-bold text-section-light-fg mt-4 mb-6">
-              L'emploi du temps <span className="text-primary">type</span>
+            <span className="text-primary-foreground/80 text-sm font-semibold tracking-wider uppercase">Organisation</span>
+            <h2 className="text-3xl md:text-4xl font-serif font-bold text-primary-foreground mt-4 mb-6">
+              L'emploi du temps <span className="text-gold">type</span>
             </h2>
-            <p className="text-section-light-muted">
+            <p className="text-primary-foreground/70">
               Un rythme soutenu mais équilibré, avec des DS le lundi matin, des khôlles régulières 
               et des RDV pédagogiques individuels pour un suivi personnalisé.
             </p>
           </motion.div>
 
-          <div className="max-w-4xl mx-auto">
-            <div className="bg-white rounded-2xl border border-border overflow-hidden">
-              <div className="grid grid-cols-3 bg-primary/5 border-b border-border">
-                <div className="p-4 font-semibold text-section-light-fg">Jour</div>
-                <div className="p-4 font-semibold text-section-light-fg text-center">Matin</div>
-                <div className="p-4 font-semibold text-section-light-fg text-center">Après-midi</div>
+          {/* Grille visuelle */}
+          <div className="max-w-6xl mx-auto overflow-x-auto">
+            <div className="min-w-[800px]">
+              {/* Headers des jours */}
+              <div className="grid grid-cols-[60px_repeat(5,1fr)] gap-2 mb-4">
+                <div></div>
+                {emploiDuTempsGrid.jours.map((jour) => (
+                  <motion.div
+                    key={jour}
+                    initial={{ opacity: 0, y: -10 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true }}
+                    className="bg-primary-foreground text-primary font-bold text-center py-3 px-4 rounded-full text-sm"
+                  >
+                    {jour}
+                  </motion.div>
+                ))}
               </div>
-              {emploiDuTemps.map((jour, index) => (
-                <motion.div
-                  key={jour.jour}
-                  initial={{ opacity: 0, x: -20 }}
-                  whileInView={{ opacity: 1, x: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: index * 0.05 }}
-                  className="grid grid-cols-3 border-b border-border last:border-b-0 hover:bg-primary/5 transition-colors"
-                >
-                  <div className="p-4 font-medium text-section-light-fg">{jour.jour}</div>
-                  <div className="p-4 text-center text-section-light-muted">{jour.matin}</div>
-                  <div className="p-4 text-center text-section-light-muted">{jour.aprem}</div>
+
+              {/* Grille des cours */}
+              <div className="grid grid-cols-[60px_repeat(5,1fr)] gap-2">
+                {/* Colonne horaires + cours */}
+                {/* 8:00 - Matin 1 */}
+                <div className="text-primary-foreground/80 text-sm font-medium py-2">8:00</div>
+                <motion.div initial={{ opacity: 0, scale: 0.95 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} className="bg-blue-50/95 backdrop-blur-sm rounded-xl p-4 row-span-2 flex items-center justify-center text-center border border-white/20">
+                  <span className="font-semibold text-primary text-sm">DEVOIR SUR TABLE</span>
                 </motion.div>
-              ))}
+                <motion.div initial={{ opacity: 0, scale: 0.95 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} transition={{ delay: 0.05 }} className="bg-blue-50/95 backdrop-blur-sm rounded-xl p-3 flex items-center justify-center text-center border border-white/20">
+                  <span className="font-medium text-primary text-sm">Mathématiques</span>
+                </motion.div>
+                <motion.div initial={{ opacity: 0, scale: 0.95 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} transition={{ delay: 0.1 }} className="bg-blue-50/95 backdrop-blur-sm rounded-xl p-3 flex items-center justify-center text-center border border-white/20">
+                  <span className="font-medium text-primary text-sm">Mathématiques</span>
+                </motion.div>
+                <motion.div initial={{ opacity: 0, scale: 0.95 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} transition={{ delay: 0.15 }} className="bg-blue-50/95 backdrop-blur-sm rounded-xl p-2 flex items-center justify-center text-center border border-white/20">
+                  <span className="font-medium text-primary text-xs">Chimie TP</span>
+                </motion.div>
+                <motion.div initial={{ opacity: 0, scale: 0.95 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} transition={{ delay: 0.2 }} className="bg-blue-50/95 backdrop-blur-sm rounded-xl p-3 flex items-center justify-center text-center border border-white/20">
+                  <span className="font-medium text-primary text-sm">Mathématiques</span>
+                </motion.div>
+
+                {/* Matin 2 */}
+                <div></div>
+                {/* Lundi span continue */}
+                <motion.div initial={{ opacity: 0, scale: 0.95 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} transition={{ delay: 0.25 }} className="bg-blue-50/95 backdrop-blur-sm rounded-xl p-3 flex items-center justify-center text-center border border-white/20">
+                  <span className="font-medium text-primary text-sm">Mathématiques</span>
+                </motion.div>
+                <motion.div initial={{ opacity: 0, scale: 0.95 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} transition={{ delay: 0.3 }} className="bg-blue-50/95 backdrop-blur-sm rounded-xl p-3 flex items-center justify-center text-center border border-white/20">
+                  <span className="font-medium text-primary text-sm">Mathématiques</span>
+                </motion.div>
+                <motion.div initial={{ opacity: 0, scale: 0.95 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} transition={{ delay: 0.35 }} className="bg-blue-50/95 backdrop-blur-sm rounded-xl p-2 flex items-center justify-center text-center border border-white/20">
+                  <span className="font-medium text-primary text-xs">Physique TP</span>
+                </motion.div>
+                <motion.div initial={{ opacity: 0, scale: 0.95 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} transition={{ delay: 0.4 }} className="bg-blue-50/95 backdrop-blur-sm rounded-xl p-3 flex items-center justify-center text-center border border-white/20">
+                  <span className="font-medium text-primary text-sm">Mathématiques</span>
+                </motion.div>
+
+                {/* 12:15 */}
+                <div className="text-primary-foreground/80 text-sm font-medium py-2">12:15</div>
+                <div className="col-span-5"></div>
+
+                {/* 14:00 - Après-midi 1 */}
+                <div className="text-primary-foreground/80 text-sm font-medium py-2">14:00</div>
+                <motion.div initial={{ opacity: 0, scale: 0.95 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} transition={{ delay: 0.45 }} className="bg-blue-50/95 backdrop-blur-sm rounded-xl p-3 flex items-center justify-center text-center border border-white/20">
+                  <span className="font-medium text-primary text-xs">Français-Philosophie</span>
+                </motion.div>
+                <motion.div initial={{ opacity: 0, scale: 0.95 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} transition={{ delay: 0.5 }} className="bg-blue-50/95 backdrop-blur-sm rounded-xl p-3 flex items-center justify-center text-center border border-white/20">
+                  <span className="font-medium text-primary text-sm">Informatique</span>
+                </motion.div>
+                <motion.div initial={{ opacity: 0, scale: 0.95 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} transition={{ delay: 0.55 }} className="bg-blue-50/95 backdrop-blur-sm rounded-xl p-3 flex items-center justify-center text-center border border-white/20">
+                  <span className="font-medium text-primary text-sm">Physique</span>
+                </motion.div>
+                <motion.div initial={{ opacity: 0, scale: 0.95 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} transition={{ delay: 0.6 }} className="bg-blue-50/95 backdrop-blur-sm rounded-xl p-2 flex items-center justify-center text-center border border-white/20">
+                  <span className="font-medium text-primary text-xs">Informatique</span>
+                </motion.div>
+                <motion.div initial={{ opacity: 0, scale: 0.95 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} transition={{ delay: 0.65 }} className="bg-blue-50/95 backdrop-blur-sm rounded-xl p-3 flex items-center justify-center text-center border border-white/20">
+                  <span className="font-medium text-primary text-xs">Sciences Industrielles</span>
+                </motion.div>
+
+                {/* Après-midi 2 */}
+                <div></div>
+                <motion.div initial={{ opacity: 0, scale: 0.95 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} transition={{ delay: 0.7 }} className="bg-blue-50/95 backdrop-blur-sm rounded-xl p-3 flex items-center justify-center text-center border border-white/20">
+                  <span className="font-medium text-primary text-sm">Anglais</span>
+                </motion.div>
+                <motion.div initial={{ opacity: 0, scale: 0.95 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} transition={{ delay: 0.75 }} className="bg-blue-50/95 backdrop-blur-sm rounded-xl p-3 flex items-center justify-center text-center border border-white/20">
+                  <span className="font-medium text-primary text-sm">Khôlles</span>
+                </motion.div>
+                <motion.div initial={{ opacity: 0, scale: 0.95 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} transition={{ delay: 0.8 }} className="bg-blue-50/95 backdrop-blur-sm rounded-xl p-3 flex items-center justify-center text-center border border-white/20">
+                  <span className="font-medium text-primary text-sm">Khôlles</span>
+                </motion.div>
+                <motion.div initial={{ opacity: 0, scale: 0.95 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} transition={{ delay: 0.85 }} className="bg-blue-50/95 backdrop-blur-sm rounded-xl p-2 flex items-center justify-center text-center border border-white/20">
+                  <span className="font-medium text-primary text-xs">Physique</span>
+                </motion.div>
+                <motion.div initial={{ opacity: 0, scale: 0.95 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} transition={{ delay: 0.9 }} className="bg-blue-50/95 backdrop-blur-sm rounded-xl p-3 flex items-center justify-center text-center border border-white/20">
+                  <span className="font-medium text-primary text-sm">Anglais</span>
+                </motion.div>
+
+                {/* 18:00 */}
+                <div className="text-primary-foreground/80 text-sm font-medium py-2">18:00</div>
+                <div></div>
+                <div></div>
+                <div></div>
+                <motion.div initial={{ opacity: 0, scale: 0.95 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} transition={{ delay: 0.95 }} className="bg-blue-50/95 backdrop-blur-sm rounded-xl p-2 flex flex-col items-center justify-center text-center border border-white/20">
+                  <span className="font-medium text-primary text-[10px]">Chimie</span>
+                </motion.div>
+                <div></div>
+
+                {/* RDV pédagogiques */}
+                <div></div>
+                <div></div>
+                <div></div>
+                <div></div>
+                <motion.div initial={{ opacity: 0, scale: 0.95 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} transition={{ delay: 1 }} className="bg-gold/20 backdrop-blur-sm rounded-xl p-2 flex items-center justify-center text-center border border-gold/30">
+                  <span className="font-medium text-primary-foreground text-[10px]">Rdv pédagogiques individuels</span>
+                </motion.div>
+                <div></div>
+              </div>
             </div>
-            
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              className="mt-6 p-4 bg-primary/10 rounded-xl text-center"
-            >
-              <p className="text-section-light-muted text-sm">
-                <strong className="text-primary">Étude surveillée facultative</strong> de 19h30 à 21h30 pour les internes et demi-pensionnaires
-              </p>
-            </motion.div>
           </div>
+
+          {/* Note */}
+          <motion.p
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="text-center text-primary-foreground/60 text-sm mt-8 max-w-4xl mx-auto"
+          >
+            *L'emploi du temps des khôlles peut varier d'une semaine à l'autre (certaines sont entre 12:15 et 14:00). 
+            Par ailleurs, la répartition des cours peut être amenée à évoluer à la marge. 
+            Cette configuration est surtout là pour donner une idée plus précise du volume horaire type.
+          </motion.p>
         </div>
       </section>
 
