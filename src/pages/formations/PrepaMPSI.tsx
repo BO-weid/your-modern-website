@@ -689,51 +689,6 @@ const PrepaMPSI = () => {
         </div>
       </section>
 
-      {/* Tarifs */}
-      <section className="py-20 md:py-28">
-        <div className="container mx-auto px-6">
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="max-w-3xl mx-auto text-center"
-          >
-            <span className="text-primary text-sm font-semibold tracking-wider uppercase">Investissement</span>
-            <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-4 mb-6">
-              Tarifs <span className="text-primary">2025-2026</span>
-            </h2>
-            
-            <div className="bg-gradient-to-br from-primary/5 to-gold/5 rounded-3xl p-8 md:p-12 border border-primary/20">
-              <div className="flex items-center justify-center gap-2 mb-4">
-                <Euro className="w-8 h-8 text-primary" />
-                <span className="text-5xl md:text-6xl font-serif font-bold text-primary">14 200</span>
-                <span className="text-2xl text-foreground/60">€/an</span>
-              </div>
-              <p className="text-foreground/70 mb-6">
-                Frais de scolarité annuels (hors hébergement et restauration)
-              </p>
-              
-              <div className="bg-white rounded-2xl p-6 border border-border mb-6">
-                <h4 className="font-semibold text-foreground mb-2">💰 Bourses WeiD</h4>
-                <p className="text-foreground/60 text-sm">
-                  WeiD propose un système de bourses <strong className="text-foreground">plus large que les critères CROUS</strong> 
-                  pour permettre à tous les talents d'accéder à l'excellence.
-                </p>
-              </div>
-              
-              <div className="flex flex-wrap justify-center gap-4">
-                <Button size="lg" className="rounded-full" asChild>
-                  <Link to="/candidature?program=prepa-mpsi">Candidater</Link>
-                </Button>
-                <Button size="lg" variant="outline" className="rounded-full border-primary text-primary hover:bg-primary hover:text-primary-foreground" asChild>
-                  <Link to="/formations/prepa-mpsi/admission">Processus d'admission</Link>
-                </Button>
-              </div>
-            </div>
-          </motion.div>
-        </div>
-      </section>
-
       <CampusSection />
       <CTASection />
       <Footer />
