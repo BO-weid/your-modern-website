@@ -14,6 +14,14 @@ import campusClassroom from '@/assets/campus-classroom.jpg';
 import { useProfessors } from '@/hooks/useProfessors';
 import { Skeleton } from '@/components/ui/skeleton';
 
+// Logos écoles
+import logoPolytechnique from '@/assets/ecoles/logo-polytechnique.png';
+import logoENS from '@/assets/ecoles/logo-ens.png';
+import logoCentraleSupelec from '@/assets/ecoles/logo-centralesupelec.png';
+import logoMinesPonts from '@/assets/ecoles/logo-mines-ponts.png';
+import logoCCINP from '@/assets/ecoles/logo-ccinp.png';
+import logoE3aPolytech from '@/assets/ecoles/logo-e3a-polytech.png';
+
 const stats = [
   { value: '24', label: 'étudiants maximum par classe', icon: Users },
   { value: '3h', label: "d'anglais/français (vs 2h ailleurs)", icon: Globe },
@@ -29,12 +37,12 @@ const valeurs = [
 ];
 
 const ecolesCibles = [
-  { name: 'Polytechnique', subtitle: 'X', icon: Star, color: 'from-primary to-gold' },
-  { name: 'ENS', subtitle: 'Ulm, Lyon, Saclay, Rennes', icon: Brain, color: 'from-primary/80 to-primary' },
-  { name: 'Centrale-Supélec', subtitle: 'Concours Centrale', icon: Building2, color: 'from-gold to-gold-light' },
-  { name: 'Mines-Ponts', subtitle: '28 écoles', icon: TrendingUp, color: 'from-primary to-accent' },
-  { name: 'CCINP', subtitle: '70 écoles', icon: Zap, color: 'from-accent to-primary' },
-  { name: 'E3A-Polytech', subtitle: '69 écoles', icon: GraduationCap, color: 'from-gold-light to-gold' },
+  { name: 'Polytechnique', subtitle: 'X', logo: logoPolytechnique },
+  { name: 'ENS', subtitle: 'Ulm, Lyon, Saclay, Rennes', logo: logoENS },
+  { name: 'Centrale-Supélec', subtitle: 'Concours Centrale', logo: logoCentraleSupelec },
+  { name: 'Mines-Ponts', subtitle: '28 écoles', logo: logoMinesPonts },
+  { name: 'CCINP', subtitle: '70 écoles', logo: logoCCINP },
+  { name: 'E3A-Polytech', subtitle: '69 écoles', logo: logoE3aPolytech },
 ];
 
 const emploiDuTemps = [
@@ -198,10 +206,14 @@ const PrepaMPSI = () => {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: index * 0.1 }}
-                className="bg-white rounded-2xl p-6 border border-border hover:border-primary/30 transition-all group"
+                className="bg-white rounded-2xl p-6 border border-border hover:border-primary/30 transition-all group flex flex-col items-center text-center"
               >
-                <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${ecole.color} flex items-center justify-center mb-4 group-hover:scale-110 transition-transform`}>
-                  <ecole.icon className="w-6 h-6 text-white" />
+                <div className="h-20 flex items-center justify-center mb-4 group-hover:scale-105 transition-transform">
+                  <img 
+                    src={ecole.logo} 
+                    alt={`Logo ${ecole.name}`}
+                    className="max-h-20 max-w-[140px] object-contain"
+                  />
                 </div>
                 <h3 className="text-xl font-serif font-bold text-section-light-fg mb-1">{ecole.name}</h3>
                 <p className="text-primary text-sm font-medium">{ecole.subtitle}</p>
