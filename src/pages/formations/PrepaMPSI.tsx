@@ -54,10 +54,19 @@ const emploiDuTemps = [
   { jour: 'Samedi', matin: 'DS ou Khôlles', aprem: '—' },
 ];
 
+// Mapping des établissements d'origine des professeurs
+const professorEstablishments: Record<string, string> = {
+  'Pierre Rizkallah': 'Ginette',
+  'Philippe Gallic': 'Henri IV',
+  'Catherine Velay': 'Louis Le Grand',
+  'Daniel Sadoun': 'Saint-Louis',
+  'Axel Delmotte': 'WeiD',
+};
+
 const PrepaMPSI = () => {
   const { data: professors, isLoading: isLoadingProfessors } = useProfessors('prepa-mpsi');
   const featuredProfessors = professors?.slice(0, 4) || [];
-  
+
   return (
     <main className="min-h-screen bg-background">
       <Navbar />
@@ -293,8 +302,13 @@ const PrepaMPSI = () => {
                       whileInView={{ opacity: 1, y: 0 }}
                       viewport={{ once: true }}
                       transition={{ delay: index * 0.1 }}
-                      className="glass-card rounded-2xl p-4 text-center group hover:border-primary/30 transition-all"
+                      className="glass-card rounded-2xl p-4 text-center group hover:border-primary/30 transition-all relative"
                     >
+                      {professorEstablishments[professor.name] && (
+                        <div className="absolute -top-2 -right-2 bg-primary text-primary-foreground text-[10px] font-semibold px-2 py-0.5 rounded-full shadow-md">
+                          {professorEstablishments[professor.name]}
+                        </div>
+                      )}
                       {professor.photo_url ? (
                         <img 
                           src={professor.photo_url} 
