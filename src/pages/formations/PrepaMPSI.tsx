@@ -189,6 +189,104 @@ const PrepaMPSI = () => {
         </div>
       </section>
 
+      {/* Section Fondements */}
+      <section className="py-16 md:py-20">
+        <div className="container mx-auto px-6">
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="max-w-4xl mx-auto"
+          >
+            <div className="relative">
+              <div className="absolute -left-4 top-0 bottom-0 w-1 bg-gradient-to-b from-primary via-primary/50 to-transparent rounded-full" />
+              <div className="pl-8 space-y-6">
+                <p className="text-lg md:text-xl text-foreground/80 leading-relaxed">
+                  Nos fondements sont ceux qui ont fait la <strong className="text-primary">réussite rapide de WeiD Prépa</strong> lors des dernières années pour la filière commerciale : une sélection avec discernement, un accompagnement réellement individualisé, des professeurs totalement impliqués dans un état d'esprit d'excellence et d'émulation.
+                </p>
+                <p className="text-lg md:text-xl text-foreground/80 leading-relaxed">
+                  WeiD recrute les étudiants ayant l'ambition de rejoindre les <strong className="text-primary">meilleures écoles d'Ingénieurs</strong>. Au-delà du niveau, WeiD sélectionne en fonction du niveau révélé au lycée mais aussi et surtout de la <strong className="text-foreground">détermination</strong>, la <strong className="text-foreground">volonté de se dépasser</strong> et la <strong className="text-foreground">curiosité intellectuelle</strong>.
+                </p>
+              </div>
+            </div>
+          </motion.div>
+        </div>
+      </section>
+
+      {/* Section Classement ECG */}
+      <section className="py-16 md:py-20 bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 relative overflow-hidden">
+        <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxnIGZpbGw9IiNmZmYiIGZpbGwtb3BhY2l0eT0iMC4wMyI+PGNpcmNsZSBjeD0iMzAiIGN5PSIzMCIgcj0iMiIvPjwvZz48L2c+PC9zdmc+')] opacity-50" />
+        <div className="absolute top-0 right-0 w-96 h-96 bg-primary/10 rounded-full blur-3xl" />
+        <div className="absolute bottom-0 left-0 w-64 h-64 bg-amber-500/10 rounded-full blur-3xl" />
+        
+        <div className="container mx-auto px-6 relative z-10">
+          <div className="grid lg:grid-cols-2 gap-12 items-center">
+            <motion.div
+              initial={{ opacity: 0, x: -30 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true }}
+            >
+              <span className="text-primary text-sm font-semibold tracking-wider uppercase">Une méthode qui a fait ses preuves</span>
+              <h2 className="text-3xl md:text-4xl font-serif font-bold text-white mt-4 mb-6">
+                La prépa ECG WeiD : <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-amber-400">1ère de France</span>
+              </h2>
+              <p className="text-slate-300 leading-relaxed mb-6">
+                En seulement quelques années, WeiD Prépa s'est imposée comme la <strong className="text-white">meilleure prépa ECG de France</strong> en valeur ajoutée selon le classement du Figaro Étudiant. Cette réussite exceptionnelle repose sur notre pédagogie unique, notre accompagnement individualisé et l'excellence de notre corps professoral.
+              </p>
+              <p className="text-slate-300 leading-relaxed mb-8">
+                <strong className="text-white">Ces mêmes principes fondateurs</strong> sont désormais appliqués à notre prépa scientifique MPSI, avec la même ambition d'excellence.
+              </p>
+              <Button className="rounded-full bg-gradient-to-r from-primary to-amber-500 hover:from-primary/90 hover:to-amber-500/90" asChild>
+                <Link to="/formations/prepa-ecg">
+                  Découvrir la prépa ECG
+                  <ArrowRight className="w-4 h-4 ml-2" />
+                </Link>
+              </Button>
+            </motion.div>
+
+            <motion.div
+              initial={{ opacity: 0, x: 30 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true }}
+              className="relative"
+            >
+              <div className="bg-white/5 backdrop-blur-sm rounded-3xl p-8 border border-white/10">
+                <div className="flex items-center gap-4 mb-6">
+                  <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center shadow-lg shadow-amber-500/30">
+                    <span className="text-3xl font-bold text-white">1</span>
+                  </div>
+                  <div>
+                    <p className="text-amber-400 text-sm font-semibold uppercase tracking-wider">Classement Figaro Étudiant</p>
+                    <h3 className="text-2xl font-serif font-bold text-white">Prépa ECG de France</h3>
+                  </div>
+                </div>
+                
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between p-4 bg-white/5 rounded-xl">
+                    <span className="text-slate-300">Valeur ajoutée</span>
+                    <span className="text-primary font-bold text-lg">+31 pts</span>
+                  </div>
+                  <div className="flex items-center justify-between p-4 bg-white/5 rounded-xl">
+                    <span className="text-slate-300">Intégration Top 3</span>
+                    <span className="text-green-400 font-bold text-lg">42%</span>
+                  </div>
+                  <div className="flex items-center justify-between p-4 bg-white/5 rounded-xl">
+                    <span className="text-slate-300">Intégration Top 10</span>
+                    <span className="text-green-400 font-bold text-lg">75%</span>
+                  </div>
+                </div>
+                
+                <div className="mt-6 pt-6 border-t border-white/10">
+                  <p className="text-slate-400 text-sm text-center">
+                    Source : Classement Le Figaro Étudiant 2024
+                  </p>
+                </div>
+              </div>
+            </motion.div>
+          </div>
+        </div>
+      </section>
+
       {/* Pourquoi choisir WeiD */}
       <section className="py-20 md:py-28">
         <div className="container mx-auto px-6">
