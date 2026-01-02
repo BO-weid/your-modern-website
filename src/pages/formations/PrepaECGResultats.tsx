@@ -151,85 +151,75 @@ const PrepaECGResultats = () => {
       </section>
 
       {/* Mathématiques Approfondies Results */}
-      <section className="py-20 md:py-28 bg-section-light-bg">
+      <section className="py-20 md:py-28 bg-background">
         <div className="container mx-auto px-6">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            className="text-center max-w-3xl mx-auto mb-12"
+            className="text-center max-w-3xl mx-auto mb-16"
           >
             <span className="section-subheading">Admissibilité 2024</span>
-            <h2 className="text-3xl md:text-4xl font-serif font-bold text-section-light-fg mt-4 mb-6">
-              Épreuve de <span className="text-primary">mathématiques approfondies</span>
+            <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-4 mb-6">
+              Épreuve de <span className="text-gradient">mathématiques approfondies</span>
             </h2>
           </motion.div>
 
-          {/* Main Score */}
+          {/* Main Score - Hero style */}
           <motion.div
             initial={{ opacity: 0, scale: 0.95 }}
             whileInView={{ opacity: 1, scale: 1 }}
             viewport={{ once: true }}
-            className="max-w-4xl mx-auto"
+            className="max-w-4xl mx-auto mb-16"
           >
-            <div className="glass-card rounded-3xl p-8 md:p-12 text-center mb-12">
-              <div className="flex flex-col md:flex-row items-center justify-center gap-4 md:gap-8">
-                <span className="text-6xl md:text-8xl font-serif font-bold text-primary">18,35</span>
-                <div className="text-left">
-                  <p className="text-xl md:text-2xl font-semibold text-primary">de moyenne générale</p>
-                  <p className="text-section-light-muted">toutes écoles confondues</p>
+            <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-primary/20 via-primary/10 to-transparent border border-primary/20 p-8 md:p-12">
+              <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-primary/10 via-transparent to-transparent" />
+              <div className="relative flex flex-col md:flex-row items-center justify-center gap-6 md:gap-10">
+                <motion.span 
+                  initial={{ scale: 0.8, opacity: 0 }}
+                  whileInView={{ scale: 1, opacity: 1 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: 0.2, type: "spring", stiffness: 100 }}
+                  className="text-7xl md:text-9xl font-serif font-bold text-primary drop-shadow-lg"
+                >
+                  18,35
+                </motion.span>
+                <div className="text-center md:text-left">
+                  <p className="text-2xl md:text-3xl font-semibold text-primary mb-1">de moyenne générale</p>
+                  <p className="text-foreground/60 text-lg">toutes écoles confondues</p>
                 </div>
               </div>
             </div>
-
-            {/* Breakdown Stats */}
-            <div className="grid md:grid-cols-3 gap-6 max-w-3xl mx-auto">
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: 0.1 }}
-                className="relative"
-              >
-                <div className="aspect-square rounded-full border-2 border-primary flex flex-col items-center justify-center p-6 bg-background/50">
-                  <span className="text-4xl md:text-5xl font-serif font-bold text-primary">18,3</span>
-                  <p className="text-sm text-center text-foreground/70 mt-2">
-                    moyenne des étudiants<br />en 2e année
-                  </p>
-                </div>
-              </motion.div>
-
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: 0.2 }}
-                className="relative md:mt-12"
-              >
-                <div className="aspect-square rounded-full border-2 border-primary flex flex-col items-center justify-center p-6 bg-background/50">
-                  <span className="text-4xl md:text-5xl font-serif font-bold text-primary">19</span>
-                  <p className="text-sm text-center text-foreground/70 mt-2">
-                    moyenne des étudiants<br />à l'épreuve d'HEC
-                  </p>
-                </div>
-              </motion.div>
-
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: 0.3 }}
-                className="relative"
-              >
-                <div className="aspect-square rounded-full border-2 border-primary flex flex-col items-center justify-center p-6 bg-background/50">
-                  <span className="text-4xl md:text-5xl font-serif font-bold text-primary">18,5</span>
-                  <p className="text-sm text-center text-foreground/70 mt-2">
-                    moyenne des étudiants<br />de cube
-                  </p>
-                </div>
-              </motion.div>
-            </div>
           </motion.div>
+
+          {/* Breakdown Stats - Cards style */}
+          <div className="grid md:grid-cols-3 gap-8 max-w-4xl mx-auto">
+            {[
+              { value: "18,3", label: "moyenne des étudiants", sublabel: "en 2e année", delay: 0.1 },
+              { value: "19", label: "moyenne des étudiants", sublabel: "à l'épreuve d'HEC", delay: 0.2 },
+              { value: "18,5", label: "moyenne des étudiants", sublabel: "de cube", delay: 0.3 },
+            ].map((stat, index) => (
+              <motion.div
+                key={stat.sublabel}
+                initial={{ opacity: 0, y: 30 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: stat.delay }}
+                className="group"
+              >
+                <div className="relative p-8 rounded-2xl bg-card border border-border hover:border-primary/50 transition-all duration-300 text-center hover-lift">
+                  <div className="absolute inset-0 rounded-2xl bg-gradient-to-br from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
+                  <span className="relative text-5xl md:text-6xl font-serif font-bold text-primary block mb-4">
+                    {stat.value}
+                  </span>
+                  <p className="relative text-foreground/70 text-sm">
+                    {stat.label}<br />
+                    <span className="font-semibold text-foreground">{stat.sublabel}</span>
+                  </p>
+                </div>
+              </motion.div>
+            ))}
+          </div>
         </div>
       </section>
 
