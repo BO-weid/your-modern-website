@@ -150,6 +150,89 @@ const PrepaECGResultats = () => {
         </div>
       </section>
 
+      {/* Mathématiques Approfondies Results */}
+      <section className="py-20 md:py-28 bg-section-light-bg">
+        <div className="container mx-auto px-6">
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="text-center max-w-3xl mx-auto mb-12"
+          >
+            <span className="section-subheading">Admissibilité 2024</span>
+            <h2 className="text-3xl md:text-4xl font-serif font-bold text-section-light-fg mt-4 mb-6">
+              Épreuve de <span className="text-primary">mathématiques approfondies</span>
+            </h2>
+          </motion.div>
+
+          {/* Main Score */}
+          <motion.div
+            initial={{ opacity: 0, scale: 0.95 }}
+            whileInView={{ opacity: 1, scale: 1 }}
+            viewport={{ once: true }}
+            className="max-w-4xl mx-auto"
+          >
+            <div className="glass-card rounded-3xl p-8 md:p-12 text-center mb-12">
+              <div className="flex flex-col md:flex-row items-center justify-center gap-4 md:gap-8">
+                <span className="text-6xl md:text-8xl font-serif font-bold text-primary">18,35</span>
+                <div className="text-left">
+                  <p className="text-xl md:text-2xl font-semibold text-primary">de moyenne générale</p>
+                  <p className="text-section-light-muted">toutes écoles confondues</p>
+                </div>
+              </div>
+            </div>
+
+            {/* Breakdown Stats */}
+            <div className="grid md:grid-cols-3 gap-6 max-w-3xl mx-auto">
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: 0.1 }}
+                className="relative"
+              >
+                <div className="aspect-square rounded-full border-2 border-primary flex flex-col items-center justify-center p-6 bg-background/50">
+                  <span className="text-4xl md:text-5xl font-serif font-bold text-primary">18,3</span>
+                  <p className="text-sm text-center text-foreground/70 mt-2">
+                    moyenne des étudiants<br />en 2e année
+                  </p>
+                </div>
+              </motion.div>
+
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: 0.2 }}
+                className="relative md:mt-12"
+              >
+                <div className="aspect-square rounded-full border-2 border-primary flex flex-col items-center justify-center p-6 bg-background/50">
+                  <span className="text-4xl md:text-5xl font-serif font-bold text-primary">19</span>
+                  <p className="text-sm text-center text-foreground/70 mt-2">
+                    moyenne des étudiants<br />à l'épreuve d'HEC
+                  </p>
+                </div>
+              </motion.div>
+
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: 0.3 }}
+                className="relative"
+              >
+                <div className="aspect-square rounded-full border-2 border-primary flex flex-col items-center justify-center p-6 bg-background/50">
+                  <span className="text-4xl md:text-5xl font-serif font-bold text-primary">18,5</span>
+                  <p className="text-sm text-center text-foreground/70 mt-2">
+                    moyenne des étudiants<br />de cube
+                  </p>
+                </div>
+              </motion.div>
+            </div>
+          </motion.div>
+        </div>
+      </section>
+
       {/* Individual Student Progressions */}
       <section className="py-20 md:py-28">
         <div className="container mx-auto px-6">
