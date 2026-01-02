@@ -5,13 +5,15 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from '@/hooks/use-toast';
+import { Link } from 'react-router-dom';
 
 type ProgramType = 'mpsi' | 'ecg';
 
 interface ProgrammeOfficielCTAProps {
-  variant?: 'default' | 'compact';
+  variant?: 'default' | 'compact' | 'button';
   program?: ProgramType;
   className?: string;
+  buttonLink?: string;
 }
 
 const programConfig: Record<ProgramType, { title: string; apiProgram: string; description: string; shortTitle: string }> = {
@@ -29,7 +31,7 @@ const programConfig: Record<ProgramType, { title: string; apiProgram: string; de
   },
 };
 
-export const ProgrammeOfficielCTA = ({ variant = 'default', program = 'mpsi', className = '' }: ProgrammeOfficielCTAProps) => {
+export const ProgrammeOfficielCTA = ({ variant = 'default', program = 'mpsi', className = '', buttonLink }: ProgrammeOfficielCTAProps) => {
   const config = programConfig[program];
   const [isLoading, setIsLoading] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
@@ -111,6 +113,56 @@ export const ProgrammeOfficielCTA = ({ variant = 'default', program = 'mpsi', cl
           >
             Demander pour un autre email
           </Button>
+        </div>
+      </motion.div>
+    );
+  }
+
+  // Button variant - just a CTA button that links to a dedicated page
+  if (variant === 'button') {
+    return (
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true }}
+        className={`relative overflow-hidden rounded-2xl ${className}`}
+      >
+        <div className="absolute inset-0 bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900" />
+        <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxnIGZpbGw9IiNmZmYiIGZpbGwtb3BhY2l0eT0iMC4wMyI+PGNpcmNsZSBjeD0iMzAiIGN5PSIzMCIgcj0iMiIvPjwvZz48L2c+PC9zdmc+')] opacity-50" />
+        <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-primary via-amber-500 to-primary" />
+        
+        <div className="relative z-10 p-6 md:p-8">
+          <div className="flex flex-col md:flex-row items-center justify-between gap-6">
+            <div className="flex items-center gap-4">
+              <div className="relative">
+                <div className="w-14 h-14 rounded-xl bg-gradient-to-br from-primary to-amber-500 flex items-center justify-center shadow-lg shadow-primary/30">
+                  <FileText className="w-7 h-7 text-white" />
+                </div>
+                <div className="absolute -top-1 -right-1 w-5 h-5 bg-green-500 rounded-full flex items-center justify-center ring-2 ring-slate-900">
+                  <Sparkles className="w-3 h-3 text-white" />
+                </div>
+              </div>
+              <div>
+                <div className="flex items-center gap-2 mb-1">
+                  <h3 className="font-serif font-bold text-white text-lg">{config.title}</h3>
+                  <span className="bg-green-500/20 text-green-400 text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider">
+                    Gratuit
+                  </span>
+                </div>
+                <p className="text-sm text-slate-400">Le programme complet envoyé par email</p>
+              </div>
+            </div>
+            
+            <Button 
+              className="rounded-full whitespace-nowrap bg-gradient-to-r from-primary to-amber-500 hover:from-primary/90 hover:to-amber-500/90 text-white font-semibold shadow-lg shadow-primary/30 px-8"
+              asChild
+            >
+              <Link to={buttonLink || `/formations/prepa-${program}/programme-officiel`}>
+                <Download className="w-4 h-4 mr-2" />
+                Recevoir le programme officiel
+              </Link>
+            </Button>
+          </div>
         </div>
       </motion.div>
     );
