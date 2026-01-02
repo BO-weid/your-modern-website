@@ -4,10 +4,11 @@ import { Footer } from '@/components/Footer';
 import { CTASection } from '@/components/CTASection';
 import { PageHero } from '@/components/PageHero';
 import { RankingTable } from '@/components/RankingTable';
+import { ValueAddedRankingTable } from '@/components/ValueAddedRankingTable';
 import { Button } from '@/components/ui/button';
 import { StudentResultCard } from '@/components/StudentResultCard';
 import { useAllResults } from '@/hooks/useStudentResults';
-import { Trophy, ArrowRight, TrendingUp, Award, Users, Target, Star, CheckCircle, GraduationCap, Loader2 } from 'lucide-react';
+import { Trophy, ArrowRight, TrendingUp, Award, Users, Target, Star, CheckCircle, GraduationCap, Loader2, Sparkles } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import heroImage1 from '@/assets/travail/hec-etudiants.jpg';
 import heroImage2 from '@/assets/travail/hec-presentation.jpg';
@@ -115,6 +116,53 @@ const PrepaECGResultats = () => {
                 WeiD Prépa : <span className="text-primary">9ème</span> au classement SIGEM 2025 (+6 places)
               </span>
               <Star className="w-6 h-6 text-primary" />
+            </div>
+          </motion.div>
+        </div>
+      </section>
+
+      {/* Classement Valeur Ajoutée */}
+      <section className="py-20 md:py-28 bg-section-light-bg">
+        <div className="container mx-auto px-6">
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="text-center max-w-3xl mx-auto mb-12"
+          >
+            <span className="section-subheading">Classement valeur ajoutée 2025</span>
+            <h2 className="text-3xl md:text-4xl font-serif font-bold text-section-light-fg mt-4 mb-6">
+              WeiD, <span className="text-gradient">1ère prépa</span> de France
+            </h2>
+            <p className="text-section-light-muted leading-relaxed mb-4">
+              Le <strong className="text-section-light-fg">Rang Moyen Initial (RMI)</strong> correspond au niveau des étudiants à la sortie du lycée, 
+              et le <strong className="text-section-light-fg">Rang Moyen Final (RMF)</strong> traduit les performances aux concours de ces mêmes 
+              étudiants deux ans plus tard. Le <strong className="text-section-light-fg">bonus/malus boursiers (B/M boursiers)</strong> valorise 
+              les établissements où l'ouverture sociale est plus importante que la moyenne nationale.
+            </p>
+            <p className="text-section-light-muted leading-relaxed">
+              WeiD, prépa privée hors contrat créée en 2022, obtient un score de <strong className="text-primary">98,8/100</strong> (RMI = 4335, RMF = 1347, B/M Boursiers = 104), 
+              ce qui la propulse à la <strong className="text-primary">première place</strong> de ce classement.
+            </p>
+          </motion.div>
+
+          <div className="max-w-5xl mx-auto">
+            <ValueAddedRankingTable showTitle={false} />
+          </div>
+
+          {/* Badge highlight */}
+          <motion.div
+            initial={{ opacity: 0, scale: 0.9 }}
+            whileInView={{ opacity: 1, scale: 1 }}
+            viewport={{ once: true }}
+            className="mt-12 text-center"
+          >
+            <div className="inline-flex items-center gap-3 px-6 py-4 rounded-2xl bg-gradient-to-r from-gold/20 to-primary/20 border border-gold/30">
+              <Sparkles className="w-6 h-6 text-gold" />
+              <span className="text-lg font-semibold text-section-light-fg">
+                WeiD Prépa : <span className="text-primary">1ère</span> au classement valeur ajoutée 2025
+              </span>
+              <Sparkles className="w-6 h-6 text-gold" />
             </div>
           </motion.div>
         </div>
