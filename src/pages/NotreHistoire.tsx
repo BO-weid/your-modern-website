@@ -6,12 +6,11 @@ import campusWorking1 from "@/assets/campus-working-1.jpg";
 import campusWorking2 from "@/assets/campus-working-2.jpg";
 import campusStudents1 from "@/assets/campus-students-1.jpg";
 import campusStudents2 from "@/assets/campus-students-2.jpg";
-import davidColle from "@/assets/david-colle-new.png";
 import simonChaussende from "@/assets/simon-chaussende.png";
 import galleryStudy from "@/assets/gallery-study.jpg";
-import campusClassroom from "@/assets/campus-classroom.jpg";
 import campusConference from "@/assets/campus-conference.jpg";
 import campusLecture from "@/assets/campus-lecture.jpg";
+import pierreHenriChappaz from "@/assets/shareholders/pierre-henri-chappaz.jpeg";
 
 // Import testimonial photos
 import christopheSimondPhoto from "@/assets/testimonial-christophe-simond.png";
@@ -91,13 +90,16 @@ const NotreHistoire = () => {
         </div>
       </section>
 
-      {/* La Rencontre - Beige avec photo en fond */}
+      {/* La Rencontre - Beige avec photo intégrée en fond */}
       <section className="py-24 bg-section-light-bg relative overflow-hidden">
-        <div className="absolute inset-0">
-          <img src={campusWorking1} alt="" className="w-full h-full object-cover opacity-5" />
+        {/* Image décorative flottante sur le côté */}
+        <div className="absolute right-0 top-1/2 -translate-y-1/2 w-1/3 h-[80%] hidden xl:block">
+          <img src={campusWorking1} alt="" className="w-full h-full object-cover opacity-20 rounded-l-3xl" />
+          <div className="absolute inset-0 bg-gradient-to-r from-section-light-bg via-section-light-bg/80 to-transparent" />
         </div>
+        
         <div className="container mx-auto px-4 relative z-10">
-          <div className="max-w-4xl mx-auto">
+          <div className="max-w-4xl">
             <motion.div
               initial={{ opacity: 0, y: 30 }}
               whileInView={{ opacity: 1, y: 0 }}
@@ -111,68 +113,49 @@ const NotreHistoire = () => {
                 <h2 className="text-3xl md:text-4xl font-serif font-bold text-section-light-fg">La rencontre</h2>
               </div>
               
-              <div className="grid lg:grid-cols-2 gap-12 items-start">
-                <div className="prose prose-lg max-w-none text-section-light-muted space-y-6">
-                  <p>
-                    C'est la rencontre de deux montagnards en novembre 2022. <strong className="text-section-light-fg">David Colle</strong> et <strong className="text-section-light-fg">Pierre-Henri Chappaz</strong> (Associé-gérant de Rothschild & Co, ESSEC) dînent ensemble pendant plus de trois heures et découvrent que leurs vues convergent sur l'éducation, le travail, et la culture.
-                  </p>
-                  
-                  <div className="bg-white rounded-2xl p-8 space-y-6 border border-gray-200 shadow-sm">
-                    <div className="flex gap-4">
-                      <span className="text-primary font-bold text-lg">1.</span>
-                      <p className="m-0">Un grand nombre d'entreprises et d'institutions peinent à recruter de « très bons profils », disposant à la fois de compétences, de goût de l'effort, d'esprit critique et de hauteur de vue attendus.</p>
-                    </div>
-                    <div className="flex gap-4">
-                      <span className="text-primary font-bold text-lg">2.</span>
-                      <p className="m-0">Les années de classe préparatoire demeurent les plus formatrices, les plus révélatrices de capacités de travail et d'agilité intellectuelle.</p>
-                    </div>
-                    <div className="flex gap-4">
-                      <span className="text-primary font-bold text-lg">3.</span>
-                      <p className="m-0">Des formations d'excellence peuvent et doivent s'appuyer sur les forces propres à la classe préparatoire à la française.</p>
-                    </div>
-                    <div className="flex gap-4">
-                      <span className="text-primary font-bold text-lg">4.</span>
-                      <p className="m-0">L'éducation est en train de devenir un commerce fondé sur l'inquiétude grandissante des familles et trop d'offres éducatives vendent du rêve que la réalité ne confirme pas.</p>
-                    </div>
+              <div className="prose prose-lg max-w-none text-section-light-muted space-y-6">
+                <p>
+                  C'est la rencontre de deux montagnards en novembre 2022. <strong className="text-section-light-fg">David Colle</strong> et <strong className="text-section-light-fg">Pierre-Henri Chappaz</strong> (Associé-gérant de Rothschild & Co, ESSEC) dînent ensemble pendant plus de trois heures et découvrent que leurs vues convergent sur l'éducation, le travail, et la culture.
+                </p>
+                
+                <div className="bg-white rounded-2xl p-8 space-y-6 border border-gray-200 shadow-sm">
+                  <div className="flex gap-4">
+                    <span className="text-primary font-bold text-lg">1.</span>
+                    <p className="m-0">Un grand nombre d'entreprises et d'institutions peinent à recruter de « très bons profils », disposant à la fois de compétences, de goût de l'effort, d'esprit critique et de hauteur de vue attendus.</p>
                   </div>
-                  
-                  <p className="italic text-section-light-fg/80">
-                    Rendez-vous est pris pour un pitch deck du projet un mois plus tard.
-                  </p>
+                  <div className="flex gap-4">
+                    <span className="text-primary font-bold text-lg">2.</span>
+                    <p className="m-0">Les années de classe préparatoire demeurent les plus formatrices, les plus révélatrices de capacités de travail et d'agilité intellectuelle.</p>
+                  </div>
+                  <div className="flex gap-4">
+                    <span className="text-primary font-bold text-lg">3.</span>
+                    <p className="m-0">Des formations d'excellence peuvent et doivent s'appuyer sur les forces propres à la classe préparatoire à la française.</p>
+                  </div>
+                  <div className="flex gap-4">
+                    <span className="text-primary font-bold text-lg">4.</span>
+                    <p className="m-0">L'éducation est en train de devenir un commerce fondé sur l'inquiétude grandissante des familles et trop d'offres éducatives vendent du rêve que la réalité ne confirme pas.</p>
+                  </div>
                 </div>
                 
-                {/* Photo David Colle */}
-                <motion.div
-                  initial={{ opacity: 0, x: 30 }}
-                  whileInView={{ opacity: 1, x: 0 }}
-                  viewport={{ once: true }}
-                  className="relative"
-                >
-                  <div className="rounded-2xl overflow-hidden shadow-xl border border-gray-200">
-                    <img 
-                      src={davidColle} 
-                      alt="David Colle, fondateur de WeiD" 
-                      className="w-full h-auto object-cover"
-                    />
-                  </div>
-                  <div className="absolute -bottom-4 -left-4 bg-white rounded-xl px-4 py-2 shadow-lg border border-gray-200">
-                    <p className="text-sm font-semibold text-section-light-fg">David Colle</p>
-                    <p className="text-xs text-section-light-muted">Co-fondateur de WeiD</p>
-                  </div>
-                </motion.div>
+                <p className="italic text-section-light-fg/80">
+                  Rendez-vous est pris pour un pitch deck du projet un mois plus tard.
+                </p>
               </div>
             </motion.div>
           </div>
         </div>
       </section>
 
-      {/* Une Philosophie - Bleu marine */}
+      {/* Une Philosophie - Bleu marine avec image en fond subtil */}
       <section className="py-24 bg-background relative overflow-hidden">
-        <div className="absolute inset-0">
-          <img src={campusWorking2} alt="" className="w-full h-full object-cover opacity-5" />
+        {/* Image décorative flottante sur le côté gauche */}
+        <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1/3 h-[80%] hidden xl:block">
+          <img src={campusLecture} alt="" className="w-full h-full object-cover opacity-15 rounded-r-3xl" />
+          <div className="absolute inset-0 bg-gradient-to-l from-background via-background/80 to-transparent" />
         </div>
+        
         <div className="container mx-auto px-4 relative z-10">
-          <div className="max-w-4xl mx-auto">
+          <div className="max-w-4xl ml-auto">
             <motion.div
               initial={{ opacity: 0, y: 30 }}
               whileInView={{ opacity: 1, y: 0 }}
@@ -185,41 +168,23 @@ const NotreHistoire = () => {
                 <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground">Une philosophie</h2>
               </div>
               
-              <div className="grid lg:grid-cols-2 gap-12 items-center">
-                {/* Photo à gauche */}
-                <motion.div
-                  initial={{ opacity: 0, x: -30 }}
-                  whileInView={{ opacity: 1, x: 0 }}
-                  viewport={{ once: true }}
-                  className="order-2 lg:order-1"
-                >
-                  <div className="rounded-2xl overflow-hidden shadow-xl">
-                    <img 
-                      src={campusLecture} 
-                      alt="Cours en amphithéâtre" 
-                      className="w-full h-80 object-cover"
-                    />
-                  </div>
-                </motion.div>
+              <div className="prose prose-lg max-w-none text-muted-foreground space-y-6">
+                <p>
+                  Une <strong className="text-foreground">philosophie du temps long</strong> : une éducation forte, ce n'est pas "prendre et jeter". L'éducation est comme un livre auquel on tient. On le conserve précieusement, on l'annote, on en relit des passages, on y revient.
+                </p>
                 
-                <div className="prose prose-lg max-w-none text-muted-foreground space-y-6 order-1 lg:order-2">
-                  <p>
-                    Une <strong className="text-foreground">philosophie du temps long</strong> : une éducation forte, ce n'est pas "prendre et jeter". L'éducation est comme un livre auquel on tient. On le conserve précieusement, on l'annote, on en relit des passages, on y revient.
+                <p>
+                  Concernant la classe préparatoire, WeiD a été initialement créé pour instaurer un <strong className="text-foreground">continuum</strong> entre le lycée, la classe préparatoire, les Grandes Écoles et le monde professionnel. Au-delà de la classe préparatoire, WeiD devra être une communauté active et un véritable <strong className="text-foreground">écosystème</strong> rassemblant professeurs, les diverses promotions d'étudiants et tous ceux qui vont y participer à promouvoir la connaissance dont WeiD tire son nom.
+                </p>
+                
+                <p>
+                  Nous considérons qu'il est de notre <strong className="text-foreground">devoir</strong> d'œuvrer, dans une société, à rendre rentable ce qui est durable et durable ce qui est rentable. Nous voulons aussi combattre dans l'éducation française le fossé qui sépare le public du privé, et perpétuer, dans l'éducation en général ce qui doit l'être : l'exigence vis-à-vis de la connaissance, du travail, de la rigueur, mais avec cette part essentielle dévolue au doute et l'esprit critique.
+                </p>
+                
+                <div className="bg-gradient-to-br from-primary/5 to-accent/5 rounded-2xl p-8 border border-primary/10">
+                  <p className="m-0">
+                    Ainsi, WeiD a pour mission de mieux articuler dans les formations les <strong className="text-foreground">Humanités</strong>, nécessaires à appréhender le monde économique, social, politique, les <strong className="text-foreground">Mathématiques</strong>, les disciplines professionnalisantes conditionnant un <strong className="text-foreground">Management</strong> efficace et responsable et la maîtrise des <strong className="text-foreground">Technologies</strong> et des opportunités qu'elles offrent.
                   </p>
-                  
-                  <p>
-                    Concernant la classe préparatoire, WeiD a été initialement créé pour instaurer un <strong className="text-foreground">continuum</strong> entre le lycée, la classe préparatoire, les Grandes Écoles et le monde professionnel. Au-delà de la classe préparatoire, WeiD devra être une communauté active et un véritable <strong className="text-foreground">écosystème</strong> rassemblant professeurs, les diverses promotions d'étudiants et tous ceux qui vont y participer à promouvoir la connaissance dont WeiD tire son nom.
-                  </p>
-                  
-                  <p>
-                    Nous considérons qu'il est de notre <strong className="text-foreground">devoir</strong> d'œuvrer, dans une société, à rendre rentable ce qui est durable et durable ce qui est rentable. Nous voulons aussi combattre dans l'éducation française le fossé qui sépare le public du privé, et perpétuer, dans l'éducation en général ce qui doit l'être : l'exigence vis-à-vis de la connaissance, du travail, de la rigueur, mais avec cette part essentielle dévolue au doute et l'esprit critique.
-                  </p>
-                  
-                  <div className="bg-gradient-to-br from-primary/5 to-accent/5 rounded-2xl p-8 border border-primary/10">
-                    <p className="m-0">
-                      Ainsi, WeiD a pour mission de mieux articuler dans les formations les <strong className="text-foreground">Humanités</strong>, nécessaires à appréhender le monde économique, social, politique, les <strong className="text-foreground">Mathématiques</strong>, les disciplines professionnalisantes conditionnant un <strong className="text-foreground">Management</strong> efficace et responsable et la maîtrise des <strong className="text-foreground">Technologies</strong> et des opportunités qu'elles offrent.
-                    </p>
-                  </div>
                 </div>
               </div>
             </motion.div>
@@ -227,13 +192,35 @@ const NotreHistoire = () => {
         </div>
       </section>
 
-      {/* L'attelage - Beige avec photo en fond */}
+      {/* L'attelage - Beige avec photo décorative intégrée */}
       <section className="py-24 bg-section-light-bg relative overflow-hidden">
-        <div className="absolute inset-0">
-          <img src={campusStudents1} alt="" className="w-full h-full object-cover opacity-5" />
+        {/* Image décorative flottante sur le côté droit */}
+        <div className="absolute right-0 top-1/2 -translate-y-1/2 w-1/3 h-[80%] hidden xl:block">
+          <img src={campusStudents1} alt="" className="w-full h-full object-cover opacity-20 rounded-l-3xl" />
+          <div className="absolute inset-0 bg-gradient-to-r from-section-light-bg via-section-light-bg/80 to-transparent" />
         </div>
+        
+        {/* Portrait Simon discret en bas à droite */}
+        <motion.div
+          initial={{ opacity: 0 }}
+          whileInView={{ opacity: 1 }}
+          viewport={{ once: true }}
+          className="absolute bottom-8 right-8 hidden lg:block z-0"
+        >
+          <div className="w-32 h-32 rounded-full overflow-hidden border-4 border-white shadow-xl">
+            <img 
+              src={simonChaussende} 
+              alt="Simon Chaussende" 
+              className="w-full h-full object-cover object-top"
+            />
+          </div>
+          <div className="absolute -bottom-2 left-1/2 -translate-x-1/2 bg-white rounded-full px-3 py-1 shadow text-xs font-medium text-section-light-fg whitespace-nowrap">
+            Simon Chaussende
+          </div>
+        </motion.div>
+        
         <div className="container mx-auto px-4 relative z-10">
-          <div className="max-w-4xl mx-auto">
+          <div className="max-w-4xl">
             <motion.div
               initial={{ opacity: 0, y: 30 }}
               whileInView={{ opacity: 1, y: 0 }}
@@ -246,54 +233,38 @@ const NotreHistoire = () => {
                 <h2 className="text-3xl md:text-4xl font-serif font-bold text-section-light-fg">L'attelage</h2>
               </div>
               
-              <div className="grid lg:grid-cols-2 gap-12 items-start">
-                <div className="prose prose-lg max-w-none text-section-light-muted space-y-6">
-                  <p>
-                    <strong className="text-section-light-fg">Simon Chaussende</strong> a été un de mes plus brillants étudiants en classe préparatoire HEC. Nous avions au moment de son intégration partagé nos sentiments sur l'éducation, la classe préparatoire et les Grandes Écoles. Son sérieux ne l'avait pas empêché d'être élu président du Bureau des élèves d'HEC, ce qui demande quelques qualités charismatiques et politiques pour bien dialoguer avec l'administration, à la suite de quoi il a pu obtenir un double diplôme HEC-X.
-                  </p>
-                  
-                  <blockquote className="border-l-4 border-primary pl-6 py-4 bg-white rounded-r-xl italic shadow-sm">
-                    Notre <strong>credo</strong> au lancement tenait en quelques mots : si nous pouvons faire mieux, nous devons faire mieux.
-                  </blockquote>
-                  
-                  <p>
-                    Nous avons donc créé WeiD en 6 mois : « ce n'est pas le nombre qui compte mais l'énergie qu'une idée vient mobiliser » (Stefan Zweig).
-                  </p>
-                  
-                  <p>
-                    De moi, je dirai peu de choses. Des phrases, inspirées d'auteurs que j'aime, auxquelles je tiens pour WeiD : « ce qu'on dit, on le sait déjà », « prendre au sérieux ce qu'on fait, non ce qu'on est », « prendre garde au plus grand danger qui soit : laisser la vie nous devenir quotidienne », « avoir conscience de ce qu'on doit aux autres et de ce qu'on doit à soi-même ». Et que quand j'entends « c'est comme ça que ça se fait », je réponds, « peu importe si ce n'est pas ainsi que je veux le faire ».
-                  </p>
-                </div>
+              <div className="prose prose-lg max-w-none text-section-light-muted space-y-6">
+                <p>
+                  <strong className="text-section-light-fg">Simon Chaussende</strong> a été un de mes plus brillants étudiants en classe préparatoire HEC. Nous avions au moment de son intégration partagé nos sentiments sur l'éducation, la classe préparatoire et les Grandes Écoles. Son sérieux ne l'avait pas empêché d'être élu président du Bureau des élèves d'HEC, ce qui demande quelques qualités charismatiques et politiques pour bien dialoguer avec l'administration, à la suite de quoi il a pu obtenir un double diplôme HEC-X.
+                </p>
                 
-                {/* Photo Simon Chaussende */}
-                <motion.div
-                  initial={{ opacity: 0, x: 30 }}
-                  whileInView={{ opacity: 1, x: 0 }}
-                  viewport={{ once: true }}
-                  className="relative"
-                >
-                  <div className="rounded-2xl overflow-hidden shadow-xl border border-gray-200">
-                    <img 
-                      src={simonChaussende} 
-                      alt="Simon Chaussende, co-fondateur de WeiD" 
-                      className="w-full h-auto object-cover"
-                    />
-                  </div>
-                  <div className="absolute -bottom-4 -right-4 bg-white rounded-xl px-4 py-2 shadow-lg border border-gray-200">
-                    <p className="text-sm font-semibold text-section-light-fg">Simon Chaussende</p>
-                    <p className="text-xs text-section-light-muted">Co-fondateur de WeiD</p>
-                  </div>
-                </motion.div>
+                <blockquote className="border-l-4 border-primary pl-6 py-4 bg-white rounded-r-xl italic shadow-sm">
+                  Notre <strong>credo</strong> au lancement tenait en quelques mots : si nous pouvons faire mieux, nous devons faire mieux.
+                </blockquote>
+                
+                <p>
+                  Nous avons donc créé WeiD en 6 mois : « ce n'est pas le nombre qui compte mais l'énergie qu'une idée vient mobiliser » (Stefan Zweig).
+                </p>
+                
+                <p>
+                  De moi, je dirai peu de choses. Des phrases, inspirées d'auteurs que j'aime, auxquelles je tiens pour WeiD : « ce qu'on dit, on le sait déjà », « prendre au sérieux ce qu'on fait, non ce qu'on est », « prendre garde au plus grand danger qui soit : laisser la vie nous devenir quotidienne », « avoir conscience de ce qu'on doit aux autres et de ce qu'on doit à soi-même ». Et que quand j'entends « c'est comme ça que ça se fait », je réponds, « peu importe si ce n'est pas ainsi que je veux le faire ».
+                </p>
               </div>
             </motion.div>
           </div>
         </div>
       </section>
 
-      {/* Donner Envie - Bleu marine */}
+      {/* Donner Envie - Bleu marine avec image intégrée en fond */}
       <section className="py-24 bg-background relative overflow-hidden">
+        {/* Image décorative flottante sur le côté gauche */}
+        <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1/3 h-[80%] hidden xl:block">
+          <img src={campusStudents2} alt="" className="w-full h-full object-cover opacity-15 rounded-r-3xl" />
+          <div className="absolute inset-0 bg-gradient-to-l from-background via-background/80 to-transparent" />
+        </div>
+        
         <div className="container mx-auto px-4 relative z-10">
-          <div className="max-w-4xl mx-auto">
+          <div className="max-w-4xl ml-auto">
             <motion.div
               initial={{ opacity: 0, y: 30 }}
               whileInView={{ opacity: 1, y: 0 }}
@@ -306,64 +277,52 @@ const NotreHistoire = () => {
                 <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground">Donner envie</h2>
               </div>
               
-              <div className="grid lg:grid-cols-2 gap-12 items-center">
-                {/* Photo à gauche */}
-                <motion.div
-                  initial={{ opacity: 0, x: -30 }}
-                  whileInView={{ opacity: 1, x: 0 }}
-                  viewport={{ once: true }}
-                  className="order-2 lg:order-1"
-                >
-                  <div className="rounded-2xl overflow-hidden shadow-xl">
-                    <img 
-                      src={campusStudents2} 
-                      alt="Étudiants WeiD en discussion" 
-                      className="w-full h-80 object-cover"
-                    />
-                  </div>
-                </motion.div>
+              <div className="prose prose-lg max-w-none text-muted-foreground space-y-6">
+                <p>
+                  Nous nous étions donné 3 ans pour conduire WeiD à apparaître comme une classe préparatoire qui compte, c'est-à-dire sérieuse, très efficace pour faire progresser des préparationnaires qui n'auraient pas nécessairement un passé académique remarquable, et au sein de laquelle l'état d'esprit est le bon. <strong className="text-foreground">Nous l'avons fait en 2 ans.</strong>
+                </p>
                 
-                <div className="prose prose-lg max-w-none text-muted-foreground space-y-6 order-1 lg:order-2">
-                  <p>
-                    Nous nous étions donné 3 ans pour conduire WeiD à apparaître comme une classe préparatoire qui compte, c'est-à-dire sérieuse, très efficace pour faire progresser des préparationnaires qui n'auraient pas nécessairement un passé académique remarquable, et au sein de laquelle l'état d'esprit est le bon. <strong className="text-foreground">Nous l'avons fait en 2 ans.</strong>
-                  </p>
-                  
-                  <div className="bg-gradient-to-br from-accent/10 to-primary/10 rounded-2xl p-8 text-center">
-                    <p className="text-2xl font-serif text-foreground m-0">
-                      Comment résumer un état d'esprit ? En deux mots : <strong className="text-primary">donner envie</strong>.
-                    </p>
-                  </div>
-                  
-                  <p>
-                    Donner envie à des professeurs d'exercer leur métier, à des étudiants de progresser chaque jour. Donner envie à chacun d'œuvrer au mieux et dans une même direction. Quand j'entends que « le mieux est l'ennemi du bien », je réponds « certes mais ça reste mieux ».
-                  </p>
-                  
-                  <p>
-                    Depuis le départ chez WeiD, j'entends les professeurs partager leurs sentiments sur les étudiants, sur leurs lectures, sur des pièces de théâtre ou des films, des compétitions sportives. Peu voire pas du tout sur des considérations administratives. Pour les professeurs, une bonne administration doit ressembler non à une cage d'acier mais à une brume automnale.
-                  </p>
-                  
-                  <div className="grid md:grid-cols-3 gap-6 not-prose">
-                    {["Détermination", "Curiosité", "Enthousiasme"].map((word, index) => (
-                      <div key={index} className="bg-card rounded-xl p-6 text-center border border-border/50 hover:border-primary/30 transition-colors">
-                        <span className="text-xl font-serif font-bold text-foreground">{word}</span>
-                      </div>
-                    ))}
-                  </div>
-                  
-                  <p className="text-sm text-muted-foreground italic">
-                    Qu'il concerne un étudiant, un professeur, un membre du staff, tout recrutement se fonde et se fondera toujours sur ces trois mots.
+                <div className="bg-gradient-to-br from-accent/10 to-primary/10 rounded-2xl p-8 text-center">
+                  <p className="text-2xl font-serif text-foreground m-0">
+                    Comment résumer un état d'esprit ? En deux mots : <strong className="text-primary">donner envie</strong>.
                   </p>
                 </div>
+                
+                <p>
+                  Donner envie à des professeurs d'exercer leur métier, à des étudiants de progresser chaque jour. Donner envie à chacun d'œuvrer au mieux et dans une même direction. Quand j'entends que « le mieux est l'ennemi du bien », je réponds « certes mais ça reste mieux ».
+                </p>
+                
+                <p>
+                  Depuis le départ chez WeiD, j'entends les professeurs partager leurs sentiments sur les étudiants, sur leurs lectures, sur des pièces de théâtre ou des films, des compétitions sportives. Peu voire pas du tout sur des considérations administratives. Pour les professeurs, une bonne administration doit ressembler non à une cage d'acier mais à une brume automnale.
+                </p>
+                
+                <div className="grid md:grid-cols-3 gap-6 not-prose">
+                  {["Détermination", "Curiosité", "Enthousiasme"].map((word, index) => (
+                    <div key={index} className="bg-card rounded-xl p-6 text-center border border-border/50 hover:border-primary/30 transition-colors">
+                      <span className="text-xl font-serif font-bold text-foreground">{word}</span>
+                    </div>
+                  ))}
+                </div>
+                
+                <p className="text-sm text-muted-foreground italic">
+                  Qu'il concerne un étudiant, un professeur, un membre du staff, tout recrutement se fonde et se fondera toujours sur ces trois mots.
+                </p>
               </div>
             </motion.div>
           </div>
         </div>
       </section>
 
-      {/* Affinités électives - Beige */}
+      {/* Affinités électives - Beige avec photo intégrée */}
       <section className="py-24 bg-section-light-bg relative overflow-hidden">
+        {/* Image décorative flottante sur le côté droit */}
+        <div className="absolute right-0 top-1/2 -translate-y-1/2 w-1/3 h-[80%] hidden xl:block">
+          <img src={campusConference} alt="" className="w-full h-full object-cover opacity-20 rounded-l-3xl" />
+          <div className="absolute inset-0 bg-gradient-to-r from-section-light-bg via-section-light-bg/80 to-transparent" />
+        </div>
+        
         <div className="container mx-auto px-4 relative z-10">
-          <div className="max-w-4xl mx-auto">
+          <div className="max-w-4xl">
             <motion.div
               initial={{ opacity: 0, y: 30 }}
               whileInView={{ opacity: 1, y: 0 }}
@@ -376,49 +335,38 @@ const NotreHistoire = () => {
                 <h2 className="text-3xl md:text-4xl font-serif font-bold text-section-light-fg">Affinités électives</h2>
               </div>
               
-              <div className="grid lg:grid-cols-2 gap-12 items-start">
-                <div className="prose prose-lg max-w-none text-section-light-muted space-y-6">
-                  <p>
-                    Certains professeurs ronronnent, d'autres détonnent. Nul besoin de préciser ceux qu'on aime… Une des raisons d'être de WeiD est de défendre, promouvoir, valoriser uniquement ceux qui marquent les esprits et passionnent, ceux qui transmettent mais aussi inspirent.
-                  </p>
-                  
-                  <p>
-                    J'ai immédiatement pu compter sur le soutien de professeurs « légendaires » dans leur discipline : <strong className="text-section-light-fg">Daniel Saadoun</strong> et <strong className="text-section-light-fg">Jacques Malet</strong>, professeurs de philosophie et de mathématiques, anciens concepteurs de sujets de l'ENA ou d'HEC, <strong className="text-section-light-fg">Charlotte Audiard</strong> et <strong className="text-section-light-fg">Axel Delmotte</strong> pour la langue de Shakespeare, ou encore sur certains aux côtés desquels j'avais pu envoyer des cohortes d'étudiants sur les campus d'HEC, de l'ESSEC, l'ESCP...
-                  </p>
-                  
-                  <p>
-                    Toute bonne équipe associe l'expérience à la fougue, surtout quand celle-ci est déterminée et partage les mêmes valeurs quant à l'éducation.
-                  </p>
-                  
-                  <p>
-                    Nous partageons tous des valeurs communes d'engagement fort pour chaque étudiant de WeiD, de passion de la discipline enseignée, de plaisir de travailler ensemble et de créer l'environnement le plus propice à l'émulation.
-                  </p>
-                </div>
+              <div className="prose prose-lg max-w-none text-section-light-muted space-y-6">
+                <p>
+                  Certains professeurs ronronnent, d'autres détonnent. Nul besoin de préciser ceux qu'on aime… Une des raisons d'être de WeiD est de défendre, promouvoir, valoriser uniquement ceux qui marquent les esprits et passionnent, ceux qui transmettent mais aussi inspirent.
+                </p>
                 
-                {/* Photo de cours */}
-                <motion.div
-                  initial={{ opacity: 0, x: 30 }}
-                  whileInView={{ opacity: 1, x: 0 }}
-                  viewport={{ once: true }}
-                >
-                  <div className="rounded-2xl overflow-hidden shadow-xl border border-gray-200">
-                    <img 
-                      src={campusConference} 
-                      alt="Conférence WeiD" 
-                      className="w-full h-80 object-cover"
-                    />
-                  </div>
-                </motion.div>
+                <p>
+                  J'ai immédiatement pu compter sur le soutien de professeurs « légendaires » dans leur discipline : <strong className="text-section-light-fg">Daniel Saadoun</strong> et <strong className="text-section-light-fg">Jacques Malet</strong>, professeurs de philosophie et de mathématiques, anciens concepteurs de sujets de l'ENA ou d'HEC, <strong className="text-section-light-fg">Charlotte Audiard</strong> et <strong className="text-section-light-fg">Axel Delmotte</strong> pour la langue de Shakespeare, ou encore sur certains aux côtés desquels j'avais pu envoyer des cohortes d'étudiants sur les campus d'HEC, de l'ESSEC, l'ESCP...
+                </p>
+                
+                <p>
+                  Toute bonne équipe associe l'expérience à la fougue, surtout quand celle-ci est déterminée et partage les mêmes valeurs quant à l'éducation.
+                </p>
+                
+                <p>
+                  Nous partageons tous des valeurs communes d'engagement fort pour chaque étudiant de WeiD, de passion de la discipline enseignée, de plaisir de travailler ensemble et de créer l'environnement le plus propice à l'émulation.
+                </p>
               </div>
             </motion.div>
           </div>
         </div>
       </section>
 
-      {/* Le Nom - Bleu marine */}
+      {/* Le Nom - Bleu marine avec image intégrée */}
       <section className="py-24 bg-background relative overflow-hidden">
+        {/* Image décorative flottante sur le côté gauche */}
+        <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1/3 h-[80%] hidden xl:block">
+          <img src={galleryStudy} alt="" className="w-full h-full object-cover opacity-15 rounded-r-3xl" />
+          <div className="absolute inset-0 bg-gradient-to-l from-background via-background/80 to-transparent" />
+        </div>
+        
         <div className="container mx-auto px-4 relative z-10">
-          <div className="max-w-4xl mx-auto">
+          <div className="max-w-4xl ml-auto">
             <motion.div
               initial={{ opacity: 0, y: 30 }}
               whileInView={{ opacity: 1, y: 0 }}
@@ -431,52 +379,34 @@ const NotreHistoire = () => {
                 <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground">Le nom</h2>
               </div>
               
-              <div className="grid lg:grid-cols-2 gap-12 items-center">
-                {/* Photo à gauche */}
-                <motion.div
-                  initial={{ opacity: 0, x: -30 }}
-                  whileInView={{ opacity: 1, x: 0 }}
-                  viewport={{ once: true }}
-                  className="order-2 lg:order-1"
-                >
-                  <div className="rounded-2xl overflow-hidden shadow-xl">
-                    <img 
-                      src={galleryStudy} 
-                      alt="Étudiants WeiD en travail de groupe" 
-                      className="w-full h-80 object-cover"
-                    />
-                  </div>
-                </motion.div>
+              <div className="prose prose-lg max-w-none text-muted-foreground space-y-6">
+                <p>
+                  Quand il s'agit de décider d'un nom à la veille d'un lancement, alors que les idées sont trop nombreuses et qu'aucune ne semble bonne, ou que certaines font, avec le recul, éclater de rire, on se sent bien seul. Pourtant, contre vents et marées, ce sera WeiD.
+                </p>
                 
-                <div className="prose prose-lg max-w-none text-muted-foreground space-y-6 order-1 lg:order-2">
-                  <p>
-                    Quand il s'agit de décider d'un nom à la veille d'un lancement, alors que les idées sont trop nombreuses et qu'aucune ne semble bonne, ou que certaines font, avec le recul, éclater de rire, on se sent bien seul. Pourtant, contre vents et marées, ce sera WeiD.
+                <blockquote className="border-l-4 border-accent pl-6 py-4 bg-accent/5 rounded-r-xl italic">
+                  « Oser, c'est perdre pied momentanément. Ne pas oser, c'est se perdre soi-même »
+                </blockquote>
+                
+                <p>
+                  C'est la racine la plus ancienne des langues indo-européennes pour désigner le Savoir ou la <strong className="text-foreground">Connaissance</strong>. Le mot a donc pour nous un sens fort. Car à une époque où les technologies mettent trop de lumière sur la désinformation, l'invective, l'influence, la sur-communication, le narcissisme, WeiD veut que l'éloquence se fonde sur la connaissance et non qu'elle ait pour fonction d'en masquer l'absence.
+                </p>
+                
+                <div className="bg-card rounded-2xl p-8 text-center border border-border/50">
+                  <p className="text-2xl font-serif text-foreground mb-4">
+                    WeiD : deux solides consonnes protégeant deux fragiles voyelles.
                   </p>
-                  
-                  <blockquote className="border-l-4 border-accent pl-6 py-4 bg-accent/5 rounded-r-xl italic">
-                    « Oser, c'est perdre pied momentanément. Ne pas oser, c'est se perdre soi-même »
-                  </blockquote>
-                  
-                  <p>
-                    C'est la racine la plus ancienne des langues indo-européennes pour désigner le Savoir ou la <strong className="text-foreground">Connaissance</strong>. Le mot a donc pour nous un sens fort. Car à une époque où les technologies mettent trop de lumière sur la désinformation, l'invective, l'influence, la sur-communication, le narcissisme, WeiD veut que l'éloquence se fonde sur la connaissance et non qu'elle ait pour fonction d'en masquer l'absence.
-                  </p>
-                  
-                  <div className="bg-card rounded-2xl p-8 text-center border border-border/50">
-                    <p className="text-2xl font-serif text-foreground mb-4">
-                      WeiD : deux solides consonnes protégeant deux fragiles voyelles.
-                    </p>
-                    <div className="flex justify-center gap-4 text-lg flex-wrap">
-                      <span className="px-4 py-2 bg-primary/10 rounded-lg"><strong className="text-primary">W</strong>isdom</span>
-                      <span className="px-4 py-2 bg-primary/10 rounded-lg"><strong className="text-primary">E</strong>ducation</span>
-                      <span className="px-4 py-2 bg-primary/10 rounded-lg"><strong className="text-primary">I</strong>ntegrity</span>
-                      <span className="px-4 py-2 bg-primary/10 rounded-lg"><strong className="text-primary">D</strong>ignity</span>
-                    </div>
+                  <div className="flex justify-center gap-4 text-lg flex-wrap">
+                    <span className="px-4 py-2 bg-primary/10 rounded-lg"><strong className="text-primary">W</strong>isdom</span>
+                    <span className="px-4 py-2 bg-primary/10 rounded-lg"><strong className="text-primary">E</strong>ducation</span>
+                    <span className="px-4 py-2 bg-primary/10 rounded-lg"><strong className="text-primary">I</strong>ntegrity</span>
+                    <span className="px-4 py-2 bg-primary/10 rounded-lg"><strong className="text-primary">D</strong>ignity</span>
                   </div>
-                  
-                  <p className="text-center italic text-muted-foreground">
-                    Question lancinante… mais comment prononcez-vous cela ? We-iD ? Comme Oui Heidi ? <strong className="text-foreground">Prononcez comme vous voulez.</strong>
-                  </p>
                 </div>
+                
+                <p className="text-center italic text-muted-foreground">
+                  Question lancinante… mais comment prononcez-vous cela ? We-iD ? Comme Oui Heidi ? <strong className="text-foreground">Prononcez comme vous voulez.</strong>
+                </p>
               </div>
             </motion.div>
           </div>
