@@ -6,6 +6,7 @@ import { CampusSection } from '@/components/CampusSection';
 import { JPOBanner } from '@/components/JPOBanner';
 import { PrepaMPSISubNav } from '@/components/FormationSubNav';
 import { ProgrammeOfficielCTA } from '@/components/ProgrammeOfficielCTA';
+import { RankingTable } from '@/components/RankingTable';
 import { Button } from '@/components/ui/button';
 import { FlaskConical, Users, Calendar, BookOpen, Target, CheckCircle, ArrowRight, Shield, Heart, Lightbulb, GraduationCap, Clock, Euro, Atom, Brain, Cpu, Globe, Zap, Star, Building2, TrendingUp } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -250,38 +251,7 @@ const PrepaMPSI = () => {
               viewport={{ once: true }}
               className="relative"
             >
-              <div className="bg-white/5 backdrop-blur-sm rounded-3xl p-8 border border-white/10">
-                <div className="flex items-center gap-4 mb-6">
-                  <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center shadow-lg shadow-amber-500/30">
-                    <span className="text-3xl font-bold text-white">1</span>
-                  </div>
-                  <div>
-                    <p className="text-amber-400 text-sm font-semibold uppercase tracking-wider">Classement Figaro Étudiant</p>
-                    <h3 className="text-2xl font-serif font-bold text-white">Prépa ECG de France</h3>
-                  </div>
-                </div>
-                
-                <div className="space-y-4">
-                  <div className="flex items-center justify-between p-4 bg-white/5 rounded-xl">
-                    <span className="text-slate-300">Valeur ajoutée</span>
-                    <span className="text-primary font-bold text-lg">+31 pts</span>
-                  </div>
-                  <div className="flex items-center justify-between p-4 bg-white/5 rounded-xl">
-                    <span className="text-slate-300">Intégration Top 3</span>
-                    <span className="text-green-400 font-bold text-lg">42%</span>
-                  </div>
-                  <div className="flex items-center justify-between p-4 bg-white/5 rounded-xl">
-                    <span className="text-slate-300">Intégration Top 10</span>
-                    <span className="text-green-400 font-bold text-lg">75%</span>
-                  </div>
-                </div>
-                
-                <div className="mt-6 pt-6 border-t border-white/10">
-                  <p className="text-slate-400 text-sm text-center">
-                    Source : Classement Le Figaro Étudiant 2024
-                  </p>
-                </div>
-              </div>
+              <RankingTable compact showTitle={false} />
             </motion.div>
           </div>
         </div>
