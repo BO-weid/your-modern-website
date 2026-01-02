@@ -50,6 +50,7 @@ import Candidature from "./pages/Candidature";
 import Recrutement from "./pages/Recrutement";
 import AssisterCours from "./pages/AssisterCours";
 import Actionnaires from "./pages/Actionnaires";
+import HebergementRestauration from "./pages/HebergementRestauration";
 
 const queryClient = new QueryClient();
 
@@ -92,6 +93,7 @@ const App = () => (
             <Route path="/recrutement" element={<Recrutement />} />
             <Route path="/assister-cours" element={<AssisterCours />} />
             <Route path="/actionnaires" element={<Actionnaires />} />
+            <Route path="/hebergement-restauration" element={<HebergementRestauration />} />
             {/* Admin routes */}
             <Route path="/admin/login" element={<AdminLogin />} />
             <Route path="/admin" element={<AdminDashboard />} />
