@@ -430,35 +430,35 @@ const PrepaMPSI = () => {
                 {/* Colonne horaires + cours */}
                 {/* 8:00 - Matin 1 */}
                 <div className="text-foreground/70 text-sm font-medium py-2">8:00</div>
-                <motion.div initial={{ opacity: 0, scale: 0.95 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} className="bg-blue-50/95 backdrop-blur-sm rounded-xl p-4 row-span-2 flex items-center justify-center text-center border border-white/20">
+                <motion.div initial={{ opacity: 0, scale: 0.95 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} className="bg-white rounded-xl p-4 row-span-2 flex items-center justify-center text-center border border-primary/20 shadow-sm">
                   <span className="font-semibold text-primary text-sm">DEVOIR SUR TABLE</span>
                 </motion.div>
-                <motion.div initial={{ opacity: 0, scale: 0.95 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} transition={{ delay: 0.05 }} className="bg-blue-50/95 backdrop-blur-sm rounded-xl p-3 flex items-center justify-center text-center border border-white/20">
+                <motion.div initial={{ opacity: 0, scale: 0.95 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} transition={{ delay: 0.05 }} className="bg-white rounded-xl p-3 flex items-center justify-center text-center border border-primary/20 shadow-sm">
                   <span className="font-medium text-primary text-sm">Mathématiques</span>
                 </motion.div>
-                <motion.div initial={{ opacity: 0, scale: 0.95 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} transition={{ delay: 0.1 }} className="bg-blue-50/95 backdrop-blur-sm rounded-xl p-3 flex items-center justify-center text-center border border-white/20">
+                <motion.div initial={{ opacity: 0, scale: 0.95 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} transition={{ delay: 0.1 }} className="bg-white rounded-xl p-3 flex items-center justify-center text-center border border-primary/20 shadow-sm">
                   <span className="font-medium text-primary text-sm">Mathématiques</span>
                 </motion.div>
-                <motion.div initial={{ opacity: 0, scale: 0.95 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} transition={{ delay: 0.15 }} className="bg-blue-50/95 backdrop-blur-sm rounded-xl p-2 flex items-center justify-center text-center border border-white/20">
+                <motion.div initial={{ opacity: 0, scale: 0.95 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} transition={{ delay: 0.15 }} className="bg-white rounded-xl p-2 flex items-center justify-center text-center border border-primary/20 shadow-sm">
                   <span className="font-medium text-primary text-xs">Chimie TP</span>
                 </motion.div>
-                <motion.div initial={{ opacity: 0, scale: 0.95 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} transition={{ delay: 0.2 }} className="bg-blue-50/95 backdrop-blur-sm rounded-xl p-3 flex items-center justify-center text-center border border-white/20">
+                <motion.div initial={{ opacity: 0, scale: 0.95 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} transition={{ delay: 0.2 }} className="bg-white rounded-xl p-3 flex items-center justify-center text-center border border-primary/20 shadow-sm">
                   <span className="font-medium text-primary text-sm">Mathématiques</span>
                 </motion.div>
 
                 {/* Matin 2 */}
                 <div></div>
                 {/* Lundi span continue */}
-                <motion.div initial={{ opacity: 0, scale: 0.95 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} transition={{ delay: 0.25 }} className="bg-blue-50/95 backdrop-blur-sm rounded-xl p-3 flex items-center justify-center text-center border border-white/20">
+                <motion.div initial={{ opacity: 0, scale: 0.95 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} transition={{ delay: 0.25 }} className="bg-white rounded-xl p-3 flex items-center justify-center text-center border border-primary/20 shadow-sm">
                   <span className="font-medium text-primary text-sm">Mathématiques</span>
                 </motion.div>
-                <motion.div initial={{ opacity: 0, scale: 0.95 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} transition={{ delay: 0.3 }} className="bg-blue-50/95 backdrop-blur-sm rounded-xl p-3 flex items-center justify-center text-center border border-white/20">
+                <motion.div initial={{ opacity: 0, scale: 0.95 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} transition={{ delay: 0.3 }} className="bg-white rounded-xl p-3 flex items-center justify-center text-center border border-primary/20 shadow-sm">
                   <span className="font-medium text-primary text-sm">Mathématiques</span>
                 </motion.div>
-                <motion.div initial={{ opacity: 0, scale: 0.95 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} transition={{ delay: 0.35 }} className="bg-blue-50/95 backdrop-blur-sm rounded-xl p-2 flex items-center justify-center text-center border border-white/20">
+                <motion.div initial={{ opacity: 0, scale: 0.95 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} transition={{ delay: 0.35 }} className="bg-white rounded-xl p-2 flex items-center justify-center text-center border border-primary/20 shadow-sm">
                   <span className="font-medium text-primary text-xs">Physique TP</span>
                 </motion.div>
-                <motion.div initial={{ opacity: 0, scale: 0.95 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} transition={{ delay: 0.4 }} className="bg-blue-50/95 backdrop-blur-sm rounded-xl p-3 flex items-center justify-center text-center border border-white/20">
+                <motion.div initial={{ opacity: 0, scale: 0.95 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} transition={{ delay: 0.4 }} className="bg-white rounded-xl p-3 flex items-center justify-center text-center border border-primary/20 shadow-sm">
                   <span className="font-medium text-primary text-sm">Mathématiques</span>
                 </motion.div>
 
@@ -468,37 +468,37 @@ const PrepaMPSI = () => {
 
                 {/* 14:00 - Après-midi 1 */}
                 <div className="text-foreground/70 text-sm font-medium py-2">14:00</div>
-                <motion.div initial={{ opacity: 0, scale: 0.95 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} transition={{ delay: 0.45 }} className="bg-blue-50/95 backdrop-blur-sm rounded-xl p-3 flex items-center justify-center text-center border border-white/20">
+                <motion.div initial={{ opacity: 0, scale: 0.95 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} transition={{ delay: 0.45 }} className="bg-white rounded-xl p-3 flex items-center justify-center text-center border border-primary/20 shadow-sm">
                   <span className="font-medium text-primary text-xs">Français-Philosophie</span>
                 </motion.div>
-                <motion.div initial={{ opacity: 0, scale: 0.95 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} transition={{ delay: 0.5 }} className="bg-blue-50/95 backdrop-blur-sm rounded-xl p-3 flex items-center justify-center text-center border border-white/20">
+                <motion.div initial={{ opacity: 0, scale: 0.95 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} transition={{ delay: 0.5 }} className="bg-white rounded-xl p-3 flex items-center justify-center text-center border border-primary/20 shadow-sm">
                   <span className="font-medium text-primary text-sm">Informatique</span>
                 </motion.div>
-                <motion.div initial={{ opacity: 0, scale: 0.95 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} transition={{ delay: 0.55 }} className="bg-blue-50/95 backdrop-blur-sm rounded-xl p-3 flex items-center justify-center text-center border border-white/20">
+                <motion.div initial={{ opacity: 0, scale: 0.95 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} transition={{ delay: 0.55 }} className="bg-white rounded-xl p-3 flex items-center justify-center text-center border border-primary/20 shadow-sm">
                   <span className="font-medium text-primary text-sm">Physique</span>
                 </motion.div>
-                <motion.div initial={{ opacity: 0, scale: 0.95 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} transition={{ delay: 0.6 }} className="bg-blue-50/95 backdrop-blur-sm rounded-xl p-2 flex items-center justify-center text-center border border-white/20">
+                <motion.div initial={{ opacity: 0, scale: 0.95 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} transition={{ delay: 0.6 }} className="bg-white rounded-xl p-2 flex items-center justify-center text-center border border-primary/20 shadow-sm">
                   <span className="font-medium text-primary text-xs">Informatique</span>
                 </motion.div>
-                <motion.div initial={{ opacity: 0, scale: 0.95 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} transition={{ delay: 0.65 }} className="bg-blue-50/95 backdrop-blur-sm rounded-xl p-3 flex items-center justify-center text-center border border-white/20">
+                <motion.div initial={{ opacity: 0, scale: 0.95 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} transition={{ delay: 0.65 }} className="bg-white rounded-xl p-3 flex items-center justify-center text-center border border-primary/20 shadow-sm">
                   <span className="font-medium text-primary text-xs">Sciences Industrielles</span>
                 </motion.div>
 
                 {/* Après-midi 2 */}
                 <div></div>
-                <motion.div initial={{ opacity: 0, scale: 0.95 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} transition={{ delay: 0.7 }} className="bg-blue-50/95 backdrop-blur-sm rounded-xl p-3 flex items-center justify-center text-center border border-white/20">
+                <motion.div initial={{ opacity: 0, scale: 0.95 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} transition={{ delay: 0.7 }} className="bg-white rounded-xl p-3 flex items-center justify-center text-center border border-primary/20 shadow-sm">
                   <span className="font-medium text-primary text-sm">Anglais</span>
                 </motion.div>
-                <motion.div initial={{ opacity: 0, scale: 0.95 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} transition={{ delay: 0.75 }} className="bg-blue-50/95 backdrop-blur-sm rounded-xl p-3 flex items-center justify-center text-center border border-white/20">
+                <motion.div initial={{ opacity: 0, scale: 0.95 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} transition={{ delay: 0.75 }} className="bg-white rounded-xl p-3 flex items-center justify-center text-center border border-primary/20 shadow-sm">
                   <span className="font-medium text-primary text-sm">Khôlles</span>
                 </motion.div>
-                <motion.div initial={{ opacity: 0, scale: 0.95 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} transition={{ delay: 0.8 }} className="bg-blue-50/95 backdrop-blur-sm rounded-xl p-3 flex items-center justify-center text-center border border-white/20">
+                <motion.div initial={{ opacity: 0, scale: 0.95 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} transition={{ delay: 0.8 }} className="bg-white rounded-xl p-3 flex items-center justify-center text-center border border-primary/20 shadow-sm">
                   <span className="font-medium text-primary text-sm">Khôlles</span>
                 </motion.div>
-                <motion.div initial={{ opacity: 0, scale: 0.95 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} transition={{ delay: 0.85 }} className="bg-blue-50/95 backdrop-blur-sm rounded-xl p-2 flex items-center justify-center text-center border border-white/20">
+                <motion.div initial={{ opacity: 0, scale: 0.95 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} transition={{ delay: 0.85 }} className="bg-white rounded-xl p-2 flex items-center justify-center text-center border border-primary/20 shadow-sm">
                   <span className="font-medium text-primary text-xs">Physique</span>
                 </motion.div>
-                <motion.div initial={{ opacity: 0, scale: 0.95 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} transition={{ delay: 0.9 }} className="bg-blue-50/95 backdrop-blur-sm rounded-xl p-3 flex items-center justify-center text-center border border-white/20">
+                <motion.div initial={{ opacity: 0, scale: 0.95 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} transition={{ delay: 0.9 }} className="bg-white rounded-xl p-3 flex items-center justify-center text-center border border-primary/20 shadow-sm">
                   <span className="font-medium text-primary text-sm">Anglais</span>
                 </motion.div>
 
@@ -507,7 +507,7 @@ const PrepaMPSI = () => {
                 <div></div>
                 <div></div>
                 <div></div>
-                <motion.div initial={{ opacity: 0, scale: 0.95 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} transition={{ delay: 0.95 }} className="bg-blue-50/95 backdrop-blur-sm rounded-xl p-2 flex flex-col items-center justify-center text-center border border-white/20">
+                <motion.div initial={{ opacity: 0, scale: 0.95 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} transition={{ delay: 0.95 }} className="bg-white rounded-xl p-2 flex flex-col items-center justify-center text-center border border-primary/20 shadow-sm">
                   <span className="font-medium text-primary text-[10px]">Chimie</span>
                 </motion.div>
                 <div></div>
