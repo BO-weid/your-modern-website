@@ -130,12 +130,21 @@ const PrepaECGResultats = () => {
             viewport={{ once: true }}
             className="text-center max-w-3xl mx-auto mb-12"
           >
-            <span className="section-subheading">Classement valeur ajoutée 2025</span>
+            <span className="section-subheading">Classement Major-Prépa 2025</span>
             <h2 className="text-3xl md:text-4xl font-serif font-bold text-section-light-fg mt-4 mb-6">
               WeiD, <span className="text-gradient">1ère prépa de France</span> pour la progression
             </h2>
             <p className="text-section-light-muted leading-relaxed">
-              Le <strong className="text-section-light-fg">Rang Moyen Initial (RMI)</strong> correspond au niveau des étudiants à la sortie du lycée, 
+              Selon le{' '}
+              <a 
+                href="https://major-prepa.com/classement/classement-2025-progression-bac-concours-prepas-ecg/" 
+                target="_blank" 
+                rel="noopener noreferrer"
+                className="text-primary hover:underline font-medium"
+              >
+                classement Major-Prépa 2025
+              </a>
+              , média de référence des classes préparatoires, le <strong className="text-section-light-fg">Rang Moyen Initial (RMI)</strong> correspond au niveau des étudiants à la sortie du lycée, 
               et le <strong className="text-section-light-fg">Rang Moyen Final (RMF)</strong> traduit les performances aux concours de ces mêmes 
               étudiants deux ans plus tard. Le <strong className="text-section-light-fg">bonus/malus boursiers (B/M boursiers)</strong> valorise 
               les établissements où l'ouverture sociale est plus importante que la moyenne nationale.
