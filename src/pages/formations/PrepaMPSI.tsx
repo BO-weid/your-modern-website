@@ -15,7 +15,7 @@ import { useProfessors } from '@/hooks/useProfessors';
 import { Skeleton } from '@/components/ui/skeleton';
 
 const stats = [
-  { value: '20', label: 'étudiants maximum par classe', icon: Users },
+  { value: '24', label: 'étudiants maximum par classe', icon: Users },
   { value: '3h', label: "d'anglais/français (vs 2h ailleurs)", icon: Globe },
   { value: '100%', label: 'transparents sur nos résultats', icon: Shield },
   { value: '24/7', label: 'accès aux locaux', icon: Clock },
