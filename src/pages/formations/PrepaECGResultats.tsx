@@ -15,9 +15,9 @@ import heroImage2 from '@/assets/travail/hec-presentation.jpg';
 import heroImage3 from '@/assets/gallery-amphitheater.jpg';
 
 const highlights = [
-  { icon: Trophy, value: '35%', label: 'intégrés au Top 3*' },
-  { icon: TrendingUp, value: '65%', label: 'intégrés au Top 5*' },
-  { icon: Award, value: '95%', label: 'intégrés au Top 8*' },
+  { icon: Trophy, value: '35%', label: 'intégrés au Top 3' },
+  { icon: TrendingUp, value: '65%', label: 'intégrés au Top 5' },
+  { icon: Award, value: '95%', label: 'intégrés au Top 8' },
   { icon: Users, value: '100%', label: 'transparents sur nos résultats' },
 ];
 
@@ -71,7 +71,28 @@ const PrepaECGResultats = () => {
               </motion.div>
             ))}
           </div>
-          <p className="text-center text-primary font-medium mt-6">*Moyenne sur 3 ans des résultats au concours BCE selon le classement SIGEM</p>
+          
+          {/* Badge "Moyenne sur 3 ans" plus visible */}
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="mt-10 flex justify-center"
+          >
+            <div className="inline-flex items-center gap-3 px-6 py-4 rounded-2xl bg-gradient-to-r from-primary/15 to-gold/15 border-2 border-primary/30 shadow-lg">
+              <div className="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center">
+                <Target className="w-5 h-5 text-primary" />
+              </div>
+              <div className="text-left">
+                <p className="text-lg font-bold text-primary">
+                  Moyenne sur 3 ans
+                </p>
+                <p className="text-sm text-section-light-muted">
+                  Résultats au concours BCE selon le classement SIGEM
+                </p>
+              </div>
+            </div>
+          </motion.div>
         </div>
       </section>
 
