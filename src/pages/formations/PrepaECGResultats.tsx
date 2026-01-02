@@ -132,17 +132,13 @@ const PrepaECGResultats = () => {
           >
             <span className="section-subheading">Classement valeur ajoutée 2025</span>
             <h2 className="text-3xl md:text-4xl font-serif font-bold text-section-light-fg mt-4 mb-6">
-              WeiD, <span className="text-gradient">1ère prépa</span> de France
+              WeiD, <span className="text-gradient">1ère prépa de France</span> pour la progression
             </h2>
-            <p className="text-section-light-muted leading-relaxed mb-4">
+            <p className="text-section-light-muted leading-relaxed">
               Le <strong className="text-section-light-fg">Rang Moyen Initial (RMI)</strong> correspond au niveau des étudiants à la sortie du lycée, 
               et le <strong className="text-section-light-fg">Rang Moyen Final (RMF)</strong> traduit les performances aux concours de ces mêmes 
               étudiants deux ans plus tard. Le <strong className="text-section-light-fg">bonus/malus boursiers (B/M boursiers)</strong> valorise 
               les établissements où l'ouverture sociale est plus importante que la moyenne nationale.
-            </p>
-            <p className="text-section-light-muted leading-relaxed">
-              WeiD, prépa privée hors contrat créée en 2022, obtient un score de <strong className="text-primary">98,8/100</strong> (RMI = 4335, RMF = 1347, B/M Boursiers = 104), 
-              ce qui la propulse à la <strong className="text-primary">première place</strong> de ce classement.
             </p>
           </motion.div>
 
