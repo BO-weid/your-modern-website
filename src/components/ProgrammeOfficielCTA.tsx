@@ -6,12 +6,29 @@ import { Input } from '@/components/ui/input';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from '@/hooks/use-toast';
 
+type ProgramType = 'mpsi' | 'ecg';
+
 interface ProgrammeOfficielCTAProps {
   variant?: 'default' | 'compact';
+  program?: ProgramType;
   className?: string;
 }
 
-export const ProgrammeOfficielCTA = ({ variant = 'default', className = '' }: ProgrammeOfficielCTAProps) => {
+const programConfig: Record<ProgramType, { title: string; apiProgram: string; description: string }> = {
+  mpsi: {
+    title: 'Programme officiel MPSI',
+    apiProgram: 'programme-officiel-mpsi',
+    description: 'Le programme complet de mathématiques, physique, chimie et informatique tel que défini par le Ministère.',
+  },
+  ecg: {
+    title: 'Programme officiel ECG',
+    apiProgram: 'programme-officiel-ecg',
+    description: 'Le programme complet d\'économie, géopolitique, mathématiques et culture générale.',
+  },
+};
+
+export const ProgrammeOfficielCTA = ({ variant = 'default', program = 'mpsi', className = '' }: ProgrammeOfficielCTAProps) => {
+  const config = programConfig[program];
   const [isLoading, setIsLoading] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
   const [formData, setFormData] = useState({
@@ -38,7 +55,7 @@ export const ProgrammeOfficielCTA = ({ variant = 'default', className = '' }: Pr
       const { data, error } = await supabase.functions.invoke('send-brochure', {
         body: {
           ...formData,
-          program: 'programme-officiel-mpsi',
+          program: config.apiProgram,
         },
       });
 
@@ -47,7 +64,7 @@ export const ProgrammeOfficielCTA = ({ variant = 'default', className = '' }: Pr
       setIsSuccess(true);
       toast({
         title: "Programme envoyé !",
-        description: "Consultez votre boîte mail pour télécharger le programme officiel MPSI.",
+        description: `Consultez votre boîte mail pour télécharger le ${config.title}.`,
       });
     } catch (error: any) {
       console.error('Error:', error);
@@ -75,7 +92,7 @@ export const ProgrammeOfficielCTA = ({ variant = 'default', className = '' }: Pr
           Programme envoyé !
         </h3>
         <p className="text-foreground/70 mb-4">
-          Consultez votre boîte mail pour accéder au programme officiel MPSI complet.
+          Consultez votre boîte mail pour accéder au {config.title} complet.
         </p>
         <Button
           variant="outline"
@@ -105,7 +122,7 @@ export const ProgrammeOfficielCTA = ({ variant = 'default', className = '' }: Pr
               <FileText className="w-6 h-6 text-primary-foreground" />
             </div>
             <div>
-              <h3 className="font-serif font-bold text-foreground">Programme officiel MPSI</h3>
+              <h3 className="font-serif font-bold text-foreground">{config.title}</h3>
               <p className="text-sm text-foreground/60">Recevez-le gratuitement par email</p>
             </div>
           </div>
@@ -170,12 +187,11 @@ export const ProgrammeOfficielCTA = ({ variant = 'default', className = '' }: Pr
           </div>
           
           <h3 className="text-2xl md:text-3xl font-serif font-bold text-foreground mb-3">
-            Téléchargez le programme <span className="text-primary">officiel MPSI</span>
+            Téléchargez le <span className="text-primary">{config.title}</span>
           </h3>
           
           <p className="text-foreground/70 mb-4">
-            Recevez par email le programme complet de mathématiques, physique, chimie et informatique 
-            tel que défini par le Ministère de l'Enseignement Supérieur.
+            {config.description}
           </p>
           
           <ul className="space-y-2">

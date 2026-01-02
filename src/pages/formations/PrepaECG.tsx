@@ -6,6 +6,7 @@ import { CampusSection } from '@/components/CampusSection';
 import { RankingTable } from '@/components/RankingTable';
 import { PrepaECGSubNav } from '@/components/FormationSubNav';
 import { JPOBanner } from '@/components/JPOBanner';
+import { ProgrammeOfficielCTA } from '@/components/ProgrammeOfficielCTA';
 import { Button } from '@/components/ui/button';
 import { GraduationCap, Users, Trophy, Calendar, BookOpen, Target, CheckCircle, ArrowRight, Home, CreditCard, Shield, Lightbulb, Heart, Star, Clock, Euro, MapPin, Zap, TrendingUp } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -126,6 +127,11 @@ const PrepaECG = () => {
                 <div className="text-section-light-muted text-sm">{stat.label}</div>
               </motion.div>
             ))}
+          </div>
+
+          {/* CTA Programme Officiel compact */}
+          <div className="mt-12">
+            <ProgrammeOfficielCTA variant="compact" program="ecg" />
           </div>
         </div>
       </section>

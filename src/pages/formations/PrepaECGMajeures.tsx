@@ -4,7 +4,9 @@ import { Footer } from '@/components/Footer';
 import { CTASection } from '@/components/CTASection';
 import { PrepaECGSubNav } from '@/components/FormationSubNav';
 import { PageHero } from '@/components/PageHero';
+import { ProgrammeOfficielCTA } from '@/components/ProgrammeOfficielCTA';
 import { Button } from '@/components/ui/button';
+import { JPOBanner } from '@/components/JPOBanner';
 import { ArrowRight, Cpu, TrendingUp, Leaf, Scale, Diamond, BookOpen, Users, Target, MessageCircle, Lightbulb, Calendar, Clock } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import {
@@ -311,6 +313,13 @@ const PrepaECGMajeures = () => {
               ))}
             </Accordion>
           </motion.div>
+        </div>
+      </section>
+
+      {/* CTA Programme Officiel */}
+      <section className="py-16">
+        <div className="container mx-auto px-6">
+          <ProgrammeOfficielCTA program="ecg" />
         </div>
       </section>
 
