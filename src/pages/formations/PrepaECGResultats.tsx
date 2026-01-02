@@ -14,15 +14,6 @@ import heroImage1 from '@/assets/travail/hec-etudiants.jpg';
 import heroImage2 from '@/assets/travail/hec-presentation.jpg';
 import heroImage3 from '@/assets/gallery-amphitheater.jpg';
 
-const resultats2024 = [
-  { ecole: 'HEC Paris', taux: '20%' },
-  { ecole: 'ESSEC', taux: '35%' },
-  { ecole: 'ESCP', taux: '40%' },
-  { ecole: 'EM Lyon', taux: '75%' },
-  { ecole: 'EDHEC', taux: '85%' },
-  { ecole: 'Top 8', taux: '95%' },
-];
-
 const highlights = [
   { icon: Trophy, value: '35%', label: 'intégrés au Top 3*' },
   { icon: TrendingUp, value: '65%', label: 'intégrés au Top 5*' },
@@ -339,44 +330,6 @@ const PrepaECGResultats = () => {
               </Link>
             </Button>
           </motion.div>
-        </div>
-      </section>
-
-      {/* Detailed Results */}
-      <section className="py-20 md:py-28 bg-section-light-bg">
-        <div className="container mx-auto px-6">
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="text-center max-w-3xl mx-auto mb-12"
-          >
-            <span className="text-primary text-sm font-semibold tracking-wider uppercase">Résultats 2024</span>
-            <h2 className="text-3xl md:text-4xl font-serif font-bold text-section-light-fg mt-4 mb-6">
-              Nos taux d'<span className="text-primary">admission</span>
-            </h2>
-            <p className="text-section-light-muted leading-relaxed">
-              Découvrez les performances de nos étudiants aux différents concours des Grandes Écoles de Commerce.
-            </p>
-          </motion.div>
-
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 max-w-4xl mx-auto">
-            {resultats2024.map((result, index) => (
-              <motion.div
-                key={result.ecole}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: index * 0.1 }}
-                className="bg-white rounded-2xl p-6 text-center hover:shadow-lg transition-shadow border border-gray-200"
-              >
-                <div className="text-3xl md:text-4xl font-serif font-bold text-primary mb-2">
-                  {result.taux}
-                </div>
-                <div className="text-section-light-fg font-semibold">{result.ecole}</div>
-              </motion.div>
-            ))}
-          </div>
         </div>
       </section>
 
