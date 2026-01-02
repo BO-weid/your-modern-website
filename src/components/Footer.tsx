@@ -7,12 +7,12 @@ const footerLinks = {
     { label: 'Prépa ECG', href: '/formations/prepa-ecg' },
     { label: 'Prépa MPSI', href: '/formations/prepa-mpsi' },
     { label: 'WeiD School Talents', href: '/formations/school-talents' },
-    { label: 'Hébergement & Restauration', href: '/hebergement-restauration' },
   ],
   about: [
     { label: 'Notre histoire', href: '/notre-histoire' },
     { label: 'Nos résultats', href: '/formations/prepa-ecg/resultats' },
     { label: 'Témoignages', href: '/temoignages' },
+    { label: 'Hébergement & Restauration', href: '/hebergement-restauration' },
     { label: 'Actualités', href: '/blog' },
     { label: 'Actionnaires', href: '/actionnaires' },
   ],
