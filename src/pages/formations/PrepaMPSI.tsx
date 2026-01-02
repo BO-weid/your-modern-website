@@ -182,9 +182,9 @@ const PrepaMPSI = () => {
             ))}
           </div>
 
-          {/* CTA Programme Officiel compact */}
+          {/* CTA Programme Officiel - bouton seulement */}
           <div className="mt-12">
-            <ProgrammeOfficielCTA variant="compact" />
+            <ProgrammeOfficielCTA variant="button" />
           </div>
         </div>
       </section>
