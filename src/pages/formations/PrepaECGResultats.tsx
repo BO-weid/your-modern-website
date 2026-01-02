@@ -79,9 +79,9 @@ const PrepaECGResultats = () => {
             viewport={{ once: true }}
             className="mt-10 flex justify-center"
           >
-            <div className="inline-flex items-center gap-3 px-6 py-4 rounded-2xl bg-gradient-to-r from-primary/15 to-gold/15 border-2 border-primary/30 shadow-lg">
-              <div className="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center">
-                <Target className="w-5 h-5 text-primary" />
+            <div className="group inline-flex items-center gap-3 px-6 py-4 rounded-2xl bg-gradient-to-r from-primary/15 to-gold/15 border-2 border-primary/30 shadow-lg hover:shadow-xl hover:border-primary/50 hover:scale-105 transition-all duration-300 cursor-default">
+              <div className="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center group-hover:bg-primary/30 group-hover:scale-110 transition-all duration-300">
+                <Target className="w-5 h-5 text-primary group-hover:rotate-12 transition-transform duration-300" />
               </div>
               <div className="text-left">
                 <p className="text-lg font-bold text-primary">
