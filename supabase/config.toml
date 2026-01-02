@@ -41,3 +41,9 @@ verify_jwt = false
 
 [functions.send-candidature-confirmation]
 verify_jwt = false
+
+[functions.invite-admin]
+verify_jwt = true
+
+[functions.delete-admin]
+verify_jwt = true
