@@ -33,8 +33,6 @@ const formations = [
     subItems: [
       { label: 'Présentation', href: '/formations/school-talents' },
       { label: 'Équipe pédagogique', href: '/formations/school-talents/equipe' },
-      { label: 'Artistes', href: '/formations/school-talents/artistes' },
-      { label: 'Sportifs', href: '/formations/school-talents/sportifs' },
     ]
   },
 ];
