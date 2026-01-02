@@ -47,9 +47,13 @@ export const StudentResultCard = ({ student, index = 0, variant }: StudentResult
             <span className="text-primary font-medium text-sm">{student.school_integrated}</span>
             <span className="text-muted-foreground text-sm">• {student.year}</span>
           </div>
-          {isCarree && (
+          {isCarree ? (
             <span className="inline-flex items-center gap-1 text-xs text-primary font-semibold mt-1">
               <Star className="w-3 h-3 fill-primary" /> Carré
+            </span>
+          ) : (
+            <span className="inline-flex items-center gap-1 text-xs text-muted-foreground font-medium mt-1">
+              <TrendingUp className="w-3 h-3" /> Khûbe • Progressions
             </span>
           )}
         </div>
