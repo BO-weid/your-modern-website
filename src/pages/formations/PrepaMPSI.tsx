@@ -254,7 +254,7 @@ const PrepaMPSI = () => {
                 <p>
                   Pour sa première année d'existence, le corps professoral en prépa scientifique est constitué <strong className="text-foreground">sans concessions</strong>. 
                   Il rassemble des professeurs chevronnés ayant enseigné à <strong className="text-primary">Henri IV</strong> (Mathématiques), 
-                  à <strong className="text-primary">Louis Le Grand</strong> (Physique), de Saint Louis (Littérature) entourés de plus jeunes diplômés de l'X.
+                  à <strong className="text-primary">Louis Le Grand</strong> (Physique), à <strong className="text-primary">Ginette</strong> (Chimie), à <strong className="text-primary">Saint-Louis</strong> (Littérature) entourés de plus jeunes diplômés de l'X.
                 </p>
                 <p>
                   Rassemblés chez WeiD pour leur passion de la discipline qu'ils enseignent, la capacité de la transmettre, 
