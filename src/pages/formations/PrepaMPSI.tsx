@@ -78,12 +78,6 @@ const PrepaMPSI = () => {
               <div className="w-16 h-16 rounded-2xl bg-primary flex items-center justify-center">
                 <FlaskConical className="w-8 h-8 text-primary-foreground" />
               </div>
-              <span className="px-4 py-2 rounded-full text-sm font-semibold bg-destructive text-destructive-foreground">
-                HORS PARCOURSUP
-              </span>
-              <span className="px-4 py-2 rounded-full text-sm font-semibold bg-primary text-primary-foreground">
-                Ouverture Sept. 2025
-              </span>
             </div>
             
             <h1 className="text-4xl md:text-6xl font-serif font-bold text-foreground mb-6">
@@ -96,7 +90,7 @@ const PrepaMPSI = () => {
             
             <p className="text-lg text-foreground/70 leading-relaxed mb-8">
               Après avoir fait de sa classe préparatoire commerciale l'une des meilleures de France dès la première année d'existence, 
-              WeiD a rassemblé les professeurs les plus expérimentés pour ouvrir en <strong className="text-primary">septembre 2025</strong> sa classe prépa scientifique MPSI.
+              WeiD a rassemblé les professeurs les plus expérimentés pour sa classe prépa scientifique MPSI.
             </p>
             
             <div className="flex flex-wrap gap-4">
