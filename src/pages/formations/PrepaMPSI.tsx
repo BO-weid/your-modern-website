@@ -392,7 +392,7 @@ const PrepaMPSI = () => {
             alt="Étudiants WeiD" 
             className="w-full h-full object-cover"
           />
-          <div className="absolute inset-0 bg-[#f5f0e8]/90" />
+          <div className="absolute inset-0 bg-slate-900/70" />
         </div>
         
         <div className="container mx-auto px-6 relative z-10">
@@ -403,10 +403,10 @@ const PrepaMPSI = () => {
             className="text-center max-w-3xl mx-auto mb-12"
           >
             <span className="text-primary text-sm font-semibold tracking-wider uppercase">Organisation</span>
-            <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-4 mb-6">
+            <h2 className="text-3xl md:text-4xl font-serif font-bold text-white mt-4 mb-6">
               L'emploi du temps <span className="text-primary">type</span>
             </h2>
-            <p className="text-foreground/70">
+            <p className="text-white/80">
               Un rythme soutenu mais équilibré, avec des DS le lundi matin, des khôlles régulières 
               et des RDV pédagogiques individuels pour un suivi personnalisé.
             </p>
@@ -435,7 +435,7 @@ const PrepaMPSI = () => {
               <div className="grid grid-cols-[60px_repeat(5,1fr)] gap-2">
                 {/* Colonne horaires + cours */}
                 {/* 8:00 - Matin 1 */}
-                <div className="text-foreground/70 text-sm font-medium py-2">8:00</div>
+                <div className="text-white/70 text-sm font-medium py-2">8:00</div>
                 <motion.div initial={{ opacity: 0, scale: 0.95 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} className="bg-gradient-to-br from-amber-50 to-orange-50 rounded-xl p-4 row-span-2 flex items-center justify-center text-center border border-amber-200/50 shadow-sm">
                   <span className="font-semibold text-primary text-sm">DEVOIR SUR TABLE</span>
                 </motion.div>
@@ -469,11 +469,11 @@ const PrepaMPSI = () => {
                 </motion.div>
 
                 {/* 12:15 */}
-                <div className="text-foreground/70 text-sm font-medium py-2">12:15</div>
+                <div className="text-white/70 text-sm font-medium py-2">12:15</div>
                 <div className="col-span-5"></div>
 
                 {/* 14:00 - Après-midi 1 */}
-                <div className="text-foreground/70 text-sm font-medium py-2">14:00</div>
+                <div className="text-white/70 text-sm font-medium py-2">14:00</div>
                 <motion.div initial={{ opacity: 0, scale: 0.95 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} transition={{ delay: 0.45 }} className="bg-gradient-to-br from-rose-50 to-pink-50 rounded-xl p-3 flex items-center justify-center text-center border border-rose-200/50 shadow-sm">
                   <span className="font-medium text-primary text-xs">Français-Philosophie</span>
                 </motion.div>
@@ -509,7 +509,7 @@ const PrepaMPSI = () => {
                 </motion.div>
 
                 {/* 18:00 */}
-                <div className="text-foreground/70 text-sm font-medium py-2">18:00</div>
+                <div className="text-white/70 text-sm font-medium py-2">18:00</div>
                 <div></div>
                 <div></div>
                 <div></div>
@@ -541,7 +541,7 @@ const PrepaMPSI = () => {
             <h3 className="text-xl md:text-2xl font-serif font-bold text-primary mb-6 italic">
               LES SPÉCIFICITÉS DE NOTRE EMPLOI DU TEMPS :
             </h3>
-            <ul className="space-y-4 text-foreground/80">
+            <ul className="space-y-4 text-white/90">
               <li className="flex items-start gap-3">
                 <span className="text-primary mt-1">•</span>
                 <span>
