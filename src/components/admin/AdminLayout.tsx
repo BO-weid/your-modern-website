@@ -1,6 +1,7 @@
 import { ReactNode, useEffect } from 'react';
 import { useNavigate, Link, useLocation } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
+import { useAdminCheck } from '@/hooks/useAdminCheck';
 import { 
   LayoutDashboard, 
   FileText, 
@@ -20,7 +21,9 @@ import {
   User,
   Mail,
   MessageSquareQuote,
-  Link2
+  Link2,
+  ShieldCheck,
+  ShieldX
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useState } from 'react';
@@ -48,14 +51,18 @@ const navigation = [
   { name: 'Formations', href: '/admin/formations', icon: GraduationCap },
   { name: 'Analytics', href: '/admin/analytics', icon: BarChart3 },
   { name: 'Audit Liens', href: '/admin/audit-liens', icon: Link2 },
+  { name: 'Administrateurs', href: '/admin/users', icon: ShieldCheck },
   { name: 'Paramètres', href: '/admin/settings', icon: Settings },
 ];
 
 const AdminLayout = ({ children, title, description }: AdminLayoutProps) => {
-  const { user, loading, signOut } = useAuth();
+  const { user, loading: authLoading, signOut } = useAuth();
+  const { isAdmin, loading: adminLoading } = useAdminCheck();
   const navigate = useNavigate();
   const location = useLocation();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+
+  const loading = authLoading || adminLoading;
 
   useEffect(() => {
     if (!loading && !user) {
@@ -68,10 +75,44 @@ const AdminLayout = ({ children, title, description }: AdminLayoutProps) => {
     navigate('/admin/login');
   };
 
-  if (loading || !user) {
+  // Loading state
+  if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-[hsl(220,20%,10%)]">
         <div className="animate-spin h-8 w-8 border-2 border-primary border-t-transparent rounded-full" />
+      </div>
+    );
+  }
+
+  // Not authenticated
+  if (!user) {
+    return null;
+  }
+
+  // Authenticated but not admin
+  if (!isAdmin) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-[hsl(220,20%,10%)] p-4">
+        <div className="max-w-md w-full text-center">
+          <div className="mx-auto mb-6 h-16 w-16 rounded-full bg-destructive/10 flex items-center justify-center">
+            <ShieldX className="h-8 w-8 text-destructive" />
+          </div>
+          <h1 className="text-2xl font-bold text-foreground mb-2 font-serif">Accès refusé</h1>
+          <p className="text-muted-foreground mb-6">
+            Votre compte ({user.email}) n'a pas les droits d'accès à l'espace d'administration.
+          </p>
+          <div className="space-y-3">
+            <Button onClick={handleSignOut} variant="outline" className="w-full border-[hsl(220,20%,25%)]">
+              <LogOut className="h-4 w-4 mr-2" />
+              Se déconnecter
+            </Button>
+            <Link to="/">
+              <Button variant="ghost" className="w-full text-muted-foreground hover:text-foreground">
+                Retour au site
+              </Button>
+            </Link>
+          </div>
+        </div>
       </div>
     );
   }
