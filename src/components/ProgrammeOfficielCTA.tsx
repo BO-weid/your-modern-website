@@ -114,16 +114,16 @@ export const ProgrammeOfficielCTA = ({ variant = 'default', program = 'mpsi', cl
         initial={{ opacity: 0, y: 20 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true }}
-        className={`bg-gradient-to-r from-primary/5 to-accent/5 rounded-2xl p-6 border border-primary/20 ${className}`}
+        className={`bg-gradient-to-r from-primary/10 to-accent/10 rounded-2xl p-6 border border-primary/20 ${className}`}
       >
         <div className="flex flex-col md:flex-row items-center gap-6">
           <div className="flex items-center gap-4 flex-shrink-0">
             <div className="w-12 h-12 rounded-xl bg-primary flex items-center justify-center">
-              <FileText className="w-6 h-6 text-primary-foreground" />
+              <FileText className="w-6 h-6 text-white" />
             </div>
             <div>
-              <h3 className="font-serif font-bold text-foreground">{config.title}</h3>
-              <p className="text-sm text-foreground/60">Recevez-le gratuitement par email</p>
+              <h3 className="font-serif font-bold text-slate-800">{config.title}</h3>
+              <p className="text-sm text-slate-600">Recevez-le gratuitement par email</p>
             </div>
           </div>
           
