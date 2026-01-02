@@ -99,11 +99,7 @@ const PrepaMPSIObjectifs = () => {
         images={[weidStudentsGroup]}
         primaryAction={{ label: "Candidater", href: "/candidature?program=prepa-mpsi" }}
         secondaryAction={{ label: "Notre programme", href: "/formations/prepa-mpsi/programme" }}
-        breadcrumb={[
-          { label: "Formations", href: "/#formations" },
-          { label: "Prépa MPSI", href: "/formations/prepa-mpsi" },
-          { label: "Objectifs & Écoles", href: "/formations/prepa-mpsi/objectifs" },
-        ]}
+        breadcrumb={{ label: "Prépa MPSI", href: "/formations/prepa-mpsi" }}
       />
 
       {/* Pourquoi faire une prépa */}
