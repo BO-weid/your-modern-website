@@ -19,6 +19,12 @@ import benjaminMephonPhoto from "@/assets/testimonial-benjamin-mephon.png";
 import adrienHajeriPhoto from "@/assets/testimonial-adrien-hajeri.png";
 import jeanneFévrierPhoto from "@/assets/testimonial-jeanne-fevrier.png";
 import sophieAurantPhoto from "@/assets/testimonial-sophie-aurant.png";
+import christopheSteenerPhoto from "@/assets/testimonial-christophe-stener.png";
+import lazareHochetRaabPhoto from "@/assets/testimonial-lazare-hochet-raab.png";
+import romanBlanchardPhoto from "@/assets/testimonial-roman-blanchard.png";
+import samanthaCarbarrusPhoto from "@/assets/testimonial-samantha-cabarrus.png";
+import thierryLouzierPhoto from "@/assets/testimonial-thierry-louzier.png";
+import jaimeCarneirosPhoto from "@/assets/testimonial-jaime-carneiro.png";
 
 const NotreHistoire = () => {
   const testimonials = [
@@ -51,6 +57,42 @@ const NotreHistoire = () => {
       author: "Sophie Aurant",
       role: "Mère de Alexandre (ESCP 2024)",
       photo: sophieAurantPhoto
+    },
+    {
+      quote: "WeiD est une prépa à taille humaine où chaque élève est considéré individuellement. Les professeurs sont d'une disponibilité remarquable et l'ambiance générale est à la fois exigeante et bienveillante. J'ai pu progresser à mon rythme tout en étant poussé vers le haut.",
+      author: "Lazare Hochet-Raab",
+      role: "Étudiant WeiD",
+      photo: lazareHochetRaabPhoto
+    },
+    {
+      quote: "L'accompagnement personnalisé chez WeiD m'a permis de prendre confiance en mes capacités. Les professeurs savent identifier les forces et faiblesses de chaque élève pour les faire progresser efficacement. Une expérience que je recommande vivement.",
+      author: "Roman Blanchard",
+      role: "Étudiant WeiD",
+      photo: romanBlanchardPhoto
+    },
+    {
+      quote: "Ce qui distingue WeiD des autres prépas, c'est l'attention portée à chaque étudiant. On n'est pas un numéro parmi d'autres, on est accompagné de manière personnalisée. L'équipe pédagogique est exceptionnelle.",
+      author: "Samantha Cabarrus",
+      role: "Étudiante WeiD",
+      photo: samanthaCarbarrusPhoto
+    },
+    {
+      quote: "En tant que parent, j'ai pu constater les progrès remarquables de mon fils. L'équipe WeiD a su le motiver et lui donner les outils pour réussir. La communication avec les familles est exemplaire.",
+      author: "Thierry Louzier",
+      role: "Parent d'élève",
+      photo: thierryLouzierPhoto
+    },
+    {
+      quote: "WeiD représente ce que devrait être l'éducation : exigeante mais humaine, rigoureuse mais bienveillante. Mon fils a trouvé ici un cadre qui lui a permis de s'épanouir tout en atteignant ses objectifs académiques.",
+      author: "Christophe Stener",
+      role: "Parent d'élève",
+      photo: christopheSteenerPhoto
+    },
+    {
+      quote: "La qualité de l'enseignement et l'investissement des professeurs font de WeiD une prépa d'exception. J'ai apprécié l'ambiance de travail studieuse mais détendue, propice à l'apprentissage.",
+      author: "Jaime Carneiros",
+      role: "Étudiant WeiD",
+      photo: jaimeCarneirosPhoto
     }
   ];
 
@@ -416,11 +458,11 @@ const NotreHistoire = () => {
                 initial={{ opacity: 0, y: 30 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
-                transition={{ delay: index * 0.1 }}
-                className="bg-white rounded-2xl p-8 border border-gray-200 shadow-sm hover:border-primary/30 transition-all duration-300 hover:shadow-lg"
+                transition={{ delay: Math.min(index * 0.05, 0.3) }}
+                className="bg-white rounded-2xl p-6 border border-gray-200 shadow-sm hover:border-primary/30 transition-all duration-300 hover:shadow-lg flex flex-col"
               >
-                <Quote className="w-8 h-8 text-primary/30 mb-4" />
-                <p className="text-section-light-muted text-sm leading-relaxed mb-6 line-clamp-6">
+                <Quote className="w-6 h-6 text-primary/30 mb-3 flex-shrink-0" />
+                <p className="text-section-light-muted text-sm leading-relaxed mb-4 flex-grow">
                   {testimonial.quote}
                 </p>
                 <div className="border-t border-gray-200 pt-4 flex items-center gap-4">
