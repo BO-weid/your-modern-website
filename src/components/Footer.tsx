@@ -111,15 +111,15 @@ export const Footer = () => {
             © {new Date().getFullYear()} WeiD Education. Tous droits réservés.
           </p>
           <div className="flex flex-wrap justify-center gap-6 text-sm">
-            <a href="#" className="text-foreground/50 hover:text-primary transition-colors">
+            <Link to="/mentions-legales" className="text-foreground/50 hover:text-primary transition-colors">
               Mentions légales
-            </a>
-            <a href="#" className="text-foreground/50 hover:text-primary transition-colors">
+            </Link>
+            <Link to="/politique-confidentialite" className="text-foreground/50 hover:text-primary transition-colors">
               Politique de confidentialité
-            </a>
-            <a href="#" className="text-foreground/50 hover:text-primary transition-colors">
+            </Link>
+            <Link to="/cookies" className="text-foreground/50 hover:text-primary transition-colors">
               Cookies
-            </a>
+            </Link>
           </div>
         </div>
       </div>
