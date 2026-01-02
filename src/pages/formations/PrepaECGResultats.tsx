@@ -400,15 +400,6 @@ const PrepaECGResultats = () => {
                   alt="Étudiants WeiD" 
                   className="w-full h-full object-cover"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-background/80 via-transparent to-transparent" />
-                <div className="absolute bottom-6 left-6 right-6">
-                  <div className="glass-card rounded-2xl p-4">
-                    <p className="text-foreground font-semibold flex items-center gap-2">
-                      <Trophy className="w-5 h-5 text-primary" />
-                      Plus de 15 intégrés à HEC en 3 ans
-                    </p>
-                  </div>
-                </div>
               </div>
             </motion.div>
           </div>
