@@ -1,0 +1,199 @@
+import { motion } from 'framer-motion';
+import { Home, Utensils, Dumbbell, Building2, Leaf, Truck, ChefHat, MapPin, Clock, Users } from 'lucide-react';
+import { PageHero } from '@/components/PageHero';
+import { CTASection } from '@/components/CTASection';
+import campusStudyRoom from '@/assets/campus-study-room.jpg';
+
+const HebergementRestauration = () => {
+  return (
+    <div className="min-h-screen bg-background">
+      <PageHero
+        title="Hébergement et Restauration"
+        subtitle="Challenger, Encadrer, Préparer"
+        images={[campusStudyRoom]}
+        centered
+      />
+
+      {/* Section Logement */}
+      <section className="py-20">
+        <div className="container mx-auto px-6">
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.6 }}
+            className="max-w-4xl mx-auto"
+          >
+            <div className="flex items-center gap-3 mb-6">
+              <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center">
+                <Home className="w-6 h-6 text-primary" />
+              </div>
+              <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground">
+                Se loger à Paris
+              </h2>
+            </div>
+
+            <h3 className="text-xl font-semibold text-foreground mb-4">
+              Un établissement qui va au-delà des cours
+            </h3>
+
+            <div className="prose prose-lg text-foreground/80 mb-8">
+              <p>
+                Le projet de WeiD s'est construit avec l'ambition d'être beaucoup plus qu'une simple classe préparatoire proposant des cours de qualité.
+              </p>
+              <p>
+                Un des éléments sur lesquels nous pouvons accompagner les étudiants est la recherche de logement. En effet, n'ayant pas d'internat, nous sommes particulièrement conscients que trouver un logement abordable à Paris pour des étudiants non-parisiens peut potentiellement être un frein.
+              </p>
+            </div>
+
+            <div className="grid md:grid-cols-2 gap-6 mb-8">
+              <motion.div
+                initial={{ opacity: 0, x: -20 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.5, delay: 0.1 }}
+                className="bg-card border border-border rounded-xl p-6"
+              >
+                <div className="flex items-center gap-3 mb-4">
+                  <Building2 className="w-6 h-6 text-primary" />
+                  <h4 className="font-semibold text-foreground">Partenaire Youfirst</h4>
+                </div>
+                <p className="text-foreground/70 text-sm">
+                  <strong>Youfirst</strong>, bailleur d'un patrimoine de résidences pour étudiants, propose des réductions à nos étudiants. En particulier, la résidence <em>Paris Pasteur</em> est située à quelques minutes à pieds de nos locaux de l'autre côté de la tour Montparnasse.
+                </p>
+              </motion.div>
+
+              <motion.div
+                initial={{ opacity: 0, x: 20 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.5, delay: 0.2 }}
+                className="bg-card border border-border rounded-xl p-6"
+              >
+                <div className="flex items-center gap-3 mb-4">
+                  <Users className="w-6 h-6 text-primary" />
+                  <h4 className="font-semibold text-foreground">Foyers étudiants</h4>
+                </div>
+                <p className="text-foreground/70 text-sm">
+                  Des <strong>foyers étudiants</strong> à proximité de nos locaux avec lesquels nous avons convenu des partenariats afin que certaines places soient réservées à nos étudiants et étudiantes.
+                </p>
+              </motion.div>
+            </div>
+
+            <div className="bg-primary/5 border border-primary/20 rounded-xl p-6 flex items-center gap-4">
+              <MapPin className="w-8 h-8 text-primary flex-shrink-0" />
+              <p className="text-foreground/80">
+                <strong>Une liste avec tous les logements accessibles</strong> pour les étudiants de WeiD est fournie dès l'inscription.
+              </p>
+            </div>
+          </motion.div>
+        </div>
+      </section>
+
+      {/* Section Restauration */}
+      <section className="py-20 bg-secondary/30">
+        <div className="container mx-auto px-6">
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.6 }}
+            className="max-w-4xl mx-auto"
+          >
+            <div className="flex items-center gap-3 mb-6">
+              <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center">
+                <Utensils className="w-6 h-6 text-primary" />
+              </div>
+              <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground">
+                Restauration
+              </h2>
+            </div>
+
+            <blockquote className="text-xl italic text-foreground/70 border-l-4 border-primary pl-6 mb-8">
+              "J'aime ce qui me nourrit, le boire, le manger, les livres"
+              <footer className="text-sm text-foreground/50 mt-2 not-italic">— Étienne de la Boétie</footer>
+            </blockquote>
+
+            <div className="prose prose-lg text-foreground/80 mb-8">
+              <p>
+                <em>Bien</em> se nourrir est malheureusement quelque chose que les étudiants en classes préparatoires négligent parfois (en réalité, c'est malheureusement le cas de beaucoup d'étudiants en France, préparationnaires ou non).
+              </p>
+              <p>
+                Sachant l'importance d'une bonne alimentation, pour se « sentir bien » physiquement et psychologiquement, pour faciliter le rythme de travail comme la mémorisation, nous nous impliquons également de ce point de vue avec nos préparationnaires.
+              </p>
+              <p>
+                Les étudiants de WeiD ont donc accès, avec des tarifs très préférentiels, à une cantine digitale :
+              </p>
+            </div>
+
+            <div className="grid sm:grid-cols-2 gap-4 mb-8">
+              {[
+                { icon: ChefHat, text: "Des repas variés validés par un chef étoilé, une explosion de saveurs à chaque bouchée" },
+                { icon: Clock, text: "Des recettes maison, marquées par le savoir-faire et l'identité culinaire de nos chefs, dès 7,90€" },
+                { icon: Truck, text: "Des livraisons 100% électriques et des livreurs salariés" },
+                { icon: Leaf, text: "Des livraisons en emballages éco-responsables" },
+              ].map((item, index) => (
+                <motion.div
+                  key={index}
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.4, delay: index * 0.1 }}
+                  className="flex items-start gap-4 bg-card border border-border rounded-xl p-4"
+                >
+                  <item.icon className="w-5 h-5 text-primary flex-shrink-0 mt-0.5" />
+                  <p className="text-foreground/80 text-sm">{item.text}</p>
+                </motion.div>
+              ))}
+            </div>
+
+            <p className="text-foreground/70 text-center">
+              Pour en savoir plus : rendez-vous sur la <a href="/partenaires" className="text-primary hover:underline">page partenaires</a>.
+            </p>
+          </motion.div>
+        </div>
+      </section>
+
+      {/* Section Sport */}
+      <section className="py-20">
+        <div className="container mx-auto px-6">
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.6 }}
+            className="max-w-4xl mx-auto"
+          >
+            <div className="flex items-center gap-3 mb-6">
+              <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center">
+                <Dumbbell className="w-6 h-6 text-primary" />
+              </div>
+              <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground">
+                Un esprit sain dans un corps sain
+              </h2>
+            </div>
+
+            <div className="prose prose-lg text-foreground/80">
+              <p>
+                L'année est ponctuée de DST, de concours blancs, de khôlles… mais également de moments sportifs.
+              </p>
+              <p>
+                C'est notamment le cas au début de l'année, après certains concours blancs, mais également pendant le « mois de révision » précédant les concours qui est une période où les étudiants ont besoin de se défouler afin de bien travailler.
+              </p>
+              <p>
+                Ces moments sont de vrais moments de partage entre les étudiants mais également avec les professeurs et la direction. Cela permet de se retrouver dans un autre cadre que celui de la salle de classe, ce qui fait souvent beaucoup de bien à tout le monde.
+              </p>
+              <p>
+                Des créneaux sont réservés au sport dans le cadre de la vie de la prépa.
+              </p>
+            </div>
+          </motion.div>
+        </div>
+      </section>
+
+      <CTASection />
+    </div>
+  );
+};
+
+export default HebergementRestauration;
