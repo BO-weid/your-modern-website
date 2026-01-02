@@ -7,6 +7,7 @@ import campusWorking2 from "@/assets/campus-working-2.jpg";
 import campusStudents1 from "@/assets/campus-students-1.jpg";
 import campusStudents2 from "@/assets/campus-students-2.jpg";
 import simonChaussende from "@/assets/simon-chaussende.png";
+import attelageDavidSimon from "@/assets/attelage-david-simon.jpg";
 import galleryStudy from "@/assets/gallery-study.jpg";
 import campusConference from "@/assets/campus-conference.jpg";
 import campusLecture from "@/assets/campus-lecture.jpg";
@@ -196,7 +197,7 @@ const NotreHistoire = () => {
       <section className="py-24 bg-section-light-bg relative overflow-hidden">
         {/* Image décorative flottante sur le côté droit */}
         <div className="absolute right-0 top-1/2 -translate-y-1/2 w-2/3 md:w-1/2 h-[70%] md:h-[90%]">
-          <img src={campusStudents1} alt="" className="w-full h-full object-cover opacity-60 md:opacity-70 rounded-l-3xl" />
+          <img src={attelageDavidSimon} alt="David Colle et Simon Chaussende" className="w-full h-full object-cover opacity-60 md:opacity-70 rounded-l-3xl" />
           <div className="absolute inset-0 bg-gradient-to-r from-section-light-bg via-section-light-bg/20 to-transparent" />
         </div>
         
