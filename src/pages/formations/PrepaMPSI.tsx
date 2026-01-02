@@ -5,6 +5,7 @@ import { CTASection } from '@/components/CTASection';
 import { CampusSection } from '@/components/CampusSection';
 import { JPOBanner } from '@/components/JPOBanner';
 import { PrepaMPSISubNav } from '@/components/FormationSubNav';
+import { ProgrammeOfficielCTA } from '@/components/ProgrammeOfficielCTA';
 import { Button } from '@/components/ui/button';
 import { FlaskConical, Users, Calendar, BookOpen, Target, CheckCircle, ArrowRight, Shield, Heart, Lightbulb, GraduationCap, Clock, Euro, Atom, Brain, Cpu, Globe, Zap, Star, Building2, TrendingUp } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -179,6 +180,11 @@ const PrepaMPSI = () => {
                 <div className="text-section-light-muted text-sm">{stat.label}</div>
               </motion.div>
             ))}
+          </div>
+
+          {/* CTA Programme Officiel compact */}
+          <div className="mt-12">
+            <ProgrammeOfficielCTA variant="compact" />
           </div>
         </div>
       </section>
