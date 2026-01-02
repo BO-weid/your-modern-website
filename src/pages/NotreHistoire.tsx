@@ -93,9 +93,9 @@ const NotreHistoire = () => {
       {/* La Rencontre - Beige avec photo intégrée en fond */}
       <section className="py-24 bg-section-light-bg relative overflow-hidden">
         {/* Image décorative flottante sur le côté */}
-        <div className="absolute right-0 top-1/2 -translate-y-1/2 w-1/3 md:w-1/4 h-[60%] md:h-[80%]">
-          <img src={campusWorking1} alt="" className="w-full h-full object-cover opacity-40 md:opacity-50 rounded-l-3xl" />
-          <div className="absolute inset-0 bg-gradient-to-r from-section-light-bg via-section-light-bg/40 to-transparent" />
+        <div className="absolute right-0 top-1/2 -translate-y-1/2 w-2/3 md:w-1/2 h-[70%] md:h-[90%]">
+          <img src={campusWorking1} alt="" className="w-full h-full object-cover opacity-60 md:opacity-70 rounded-l-3xl" />
+          <div className="absolute inset-0 bg-gradient-to-r from-section-light-bg via-section-light-bg/20 to-transparent" />
         </div>
         
         <div className="container mx-auto px-4 relative z-10">
@@ -149,9 +149,9 @@ const NotreHistoire = () => {
       {/* Une Philosophie - Bleu marine avec image en fond subtil */}
       <section className="py-24 bg-background relative overflow-hidden">
         {/* Image décorative flottante sur le côté gauche */}
-        <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1/3 md:w-1/4 h-[60%] md:h-[80%]">
-          <img src={campusLecture} alt="" className="w-full h-full object-cover opacity-35 md:opacity-45 rounded-r-3xl" />
-          <div className="absolute inset-0 bg-gradient-to-l from-background via-background/40 to-transparent" />
+        <div className="absolute left-0 top-1/2 -translate-y-1/2 w-2/3 md:w-1/2 h-[70%] md:h-[90%]">
+          <img src={campusLecture} alt="" className="w-full h-full object-cover opacity-50 md:opacity-60 rounded-r-3xl" />
+          <div className="absolute inset-0 bg-gradient-to-l from-background via-background/20 to-transparent" />
         </div>
         
         <div className="container mx-auto px-4 relative z-10">
@@ -195,9 +195,9 @@ const NotreHistoire = () => {
       {/* L'attelage - Beige avec photo décorative intégrée */}
       <section className="py-24 bg-section-light-bg relative overflow-hidden">
         {/* Image décorative flottante sur le côté droit */}
-        <div className="absolute right-0 top-1/2 -translate-y-1/2 w-1/3 md:w-1/4 h-[60%] md:h-[80%]">
-          <img src={campusStudents1} alt="" className="w-full h-full object-cover opacity-40 md:opacity-50 rounded-l-3xl" />
-          <div className="absolute inset-0 bg-gradient-to-r from-section-light-bg via-section-light-bg/40 to-transparent" />
+        <div className="absolute right-0 top-1/2 -translate-y-1/2 w-2/3 md:w-1/2 h-[70%] md:h-[90%]">
+          <img src={campusStudents1} alt="" className="w-full h-full object-cover opacity-60 md:opacity-70 rounded-l-3xl" />
+          <div className="absolute inset-0 bg-gradient-to-r from-section-light-bg via-section-light-bg/20 to-transparent" />
         </div>
         
         {/* Portrait Simon discret en bas à droite */}
@@ -258,9 +258,9 @@ const NotreHistoire = () => {
       {/* Donner Envie - Bleu marine avec image intégrée en fond */}
       <section className="py-24 bg-background relative overflow-hidden">
         {/* Image décorative flottante sur le côté gauche */}
-        <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1/3 md:w-1/4 h-[60%] md:h-[80%]">
-          <img src={campusStudents2} alt="" className="w-full h-full object-cover opacity-35 md:opacity-45 rounded-r-3xl" />
-          <div className="absolute inset-0 bg-gradient-to-l from-background via-background/40 to-transparent" />
+        <div className="absolute left-0 top-1/2 -translate-y-1/2 w-2/3 md:w-1/2 h-[70%] md:h-[90%]">
+          <img src={campusStudents2} alt="" className="w-full h-full object-cover opacity-50 md:opacity-60 rounded-r-3xl" />
+          <div className="absolute inset-0 bg-gradient-to-l from-background via-background/20 to-transparent" />
         </div>
         
         <div className="container mx-auto px-4 relative z-10">
@@ -316,9 +316,9 @@ const NotreHistoire = () => {
       {/* Affinités électives - Beige avec photo intégrée */}
       <section className="py-24 bg-section-light-bg relative overflow-hidden">
         {/* Image décorative flottante sur le côté droit */}
-        <div className="absolute right-0 top-1/2 -translate-y-1/2 w-1/3 md:w-1/4 h-[60%] md:h-[80%]">
-          <img src={campusConference} alt="" className="w-full h-full object-cover opacity-40 md:opacity-50 rounded-l-3xl" />
-          <div className="absolute inset-0 bg-gradient-to-r from-section-light-bg via-section-light-bg/40 to-transparent" />
+        <div className="absolute right-0 top-1/2 -translate-y-1/2 w-2/3 md:w-1/2 h-[70%] md:h-[90%]">
+          <img src={campusConference} alt="" className="w-full h-full object-cover opacity-60 md:opacity-70 rounded-l-3xl" />
+          <div className="absolute inset-0 bg-gradient-to-r from-section-light-bg via-section-light-bg/20 to-transparent" />
         </div>
         
         <div className="container mx-auto px-4 relative z-10">
@@ -360,9 +360,9 @@ const NotreHistoire = () => {
       {/* Le Nom - Bleu marine avec image intégrée */}
       <section className="py-24 bg-background relative overflow-hidden">
         {/* Image décorative flottante sur le côté gauche */}
-        <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1/3 md:w-1/4 h-[60%] md:h-[80%]">
-          <img src={galleryStudy} alt="" className="w-full h-full object-cover opacity-35 md:opacity-45 rounded-r-3xl" />
-          <div className="absolute inset-0 bg-gradient-to-l from-background via-background/40 to-transparent" />
+        <div className="absolute left-0 top-1/2 -translate-y-1/2 w-2/3 md:w-1/2 h-[70%] md:h-[90%]">
+          <img src={galleryStudy} alt="" className="w-full h-full object-cover opacity-50 md:opacity-60 rounded-r-3xl" />
+          <div className="absolute inset-0 bg-gradient-to-l from-background via-background/20 to-transparent" />
         </div>
         
         <div className="container mx-auto px-4 relative z-10">
