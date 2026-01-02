@@ -5,9 +5,11 @@ import { CTASection } from '@/components/CTASection';
 import { PrepaECGSubNav } from '@/components/FormationSubNav';
 import { PageHero } from '@/components/PageHero';
 import { Button } from '@/components/ui/button';
+import { StudentResultCard } from '@/components/StudentResultCard';
+import { useKhubeResults } from '@/hooks/useStudentResults';
 import { 
   GraduationCap, Users, Trophy, Target, CheckCircle, ArrowRight, 
-  Star, BookOpen, MessageCircle, Clock, TrendingUp, Award, Zap
+  Star, BookOpen, MessageCircle, Clock, TrendingUp, Award, Zap, Loader2
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import campusWorking2 from '@/assets/campus-working-2.jpg';
@@ -92,6 +94,8 @@ const pedagogie = [
 ];
 
 const PrepaECGCube = () => {
+  const { data: khubeResults, isLoading } = useKhubeResults(true);
+
   return (
     <main className="min-h-screen bg-background">
       <Navbar />
@@ -300,7 +304,7 @@ const PrepaECGCube = () => {
         </div>
       </section>
 
-      {/* Résultats */}
+      {/* Nos Khûbes - Résultats dynamiques */}
       <section className="py-20 md:py-28 bg-secondary/30">
         <div className="container mx-auto px-6">
           <motion.div
@@ -309,33 +313,26 @@ const PrepaECGCube = () => {
             viewport={{ once: true }}
             className="text-center max-w-3xl mx-auto mb-16"
           >
-            <span className="section-subheading">Résultats 2024</span>
+            <span className="section-subheading">Nos khûbes</span>
             <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-4 mb-6">
-              Nos cubes <span className="text-gradient">intègrent</span>
+              Ils ont <span className="text-gradient">progressé</span> avec WeiD
             </h2>
             <p className="text-foreground/70">
-              Les résultats de notre dernière promotion de cubes démontrent l'efficacité de notre méthode.
+              Des progressions remarquables qui démontrent l'efficacité de notre méthode.
             </p>
           </motion.div>
 
-          <div className="grid grid-cols-2 md:grid-cols-5 gap-4 max-w-4xl mx-auto mb-12">
-            {resultats.map((resultat, index) => (
-              <motion.div
-                key={resultat.ecole}
-                initial={{ opacity: 0, scale: 0.9 }}
-                whileInView={{ opacity: 1, scale: 1 }}
-                viewport={{ once: true }}
-                transition={{ delay: index * 0.1 }}
-                className="glass-card rounded-2xl p-6 text-center hover-lift"
-              >
-                <span className="text-3xl mb-2 block">{resultat.icon}</span>
-                <div className="text-3xl font-serif font-bold text-gradient mb-1">
-                  {resultat.admis}
-                </div>
-                <p className="text-foreground/70 text-sm font-medium">{resultat.ecole}</p>
-              </motion.div>
-            ))}
-          </div>
+          {isLoading ? (
+            <div className="flex justify-center py-12">
+              <Loader2 className="w-8 h-8 text-primary animate-spin" />
+            </div>
+          ) : (
+            <div className="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto mb-12">
+              {khubeResults?.slice(0, 6).map((student, index) => (
+                <StudentResultCard key={student.id} student={student} index={index} variant="khube" />
+              ))}
+            </div>
+          )}
 
           <motion.div
             initial={{ opacity: 0, y: 20 }}

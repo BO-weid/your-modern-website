@@ -5,7 +5,9 @@ import { CTASection } from '@/components/CTASection';
 import { PageHero } from '@/components/PageHero';
 import { RankingTable } from '@/components/RankingTable';
 import { Button } from '@/components/ui/button';
-import { Trophy, ArrowRight, TrendingUp, Award, Users, Target, Star, CheckCircle, GraduationCap } from 'lucide-react';
+import { StudentResultCard } from '@/components/StudentResultCard';
+import { useCarreResults, useKhubeResults } from '@/hooks/useStudentResults';
+import { Trophy, ArrowRight, TrendingUp, Award, Users, Target, Star, CheckCircle, GraduationCap, Loader2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import heroImage1 from '@/assets/travail/hec-etudiants.jpg';
 import heroImage2 from '@/assets/travail/hec-presentation.jpg';
@@ -27,40 +29,6 @@ const highlights = [
   { icon: Users, value: '100%', label: 'transparents sur nos résultats' },
 ];
 
-const studentProgressions = [
-  {
-    name: 'Fouad Nadra Ya',
-    photo: null, // Placeholder - à remplacer par la vraie photo
-    before: 'Aucune admission en 2022',
-    after: 'EDHEC et EM Lyon 2023',
-    detail: 'Classé ~900 à HEC',
-    progressions: [
-      { subject: 'ESH HEC', points: '+8' },
-      { subject: 'Maths HEC', points: '+5,7' },
-      { subject: 'Culture Générale', points: '+7' },
-      { subject: 'LV1', points: '+3,5' },
-      { subject: 'LV2', points: '+5,2' },
-    ]
-  },
-  {
-    name: 'Céline Chen',
-    photo: null,
-    before: 'Admise à Kedge en 2022',
-    after: 'EDHEC et EM Lyon 2023',
-    progressions: [
-      { subject: 'Culture Générale', points: '+3' },
-      { subject: 'Maths Appli ESSEC', points: '+6' },
-    ]
-  },
-  {
-    name: 'Marie-Alice Gautier',
-    photo: null,
-    before: 'Aucune admission en 2022',
-    after: 'EDHEC et EM Lyon 2023',
-    progressions: []
-  },
-];
-
 const globalProgressions = [
   { label: 'Culture Générale', value: '+3,9' },
   { label: 'LV1', value: '+5,5' },
@@ -69,6 +37,9 @@ const globalProgressions = [
 ];
 
 const PrepaECGResultats = () => {
+  const { data: carreResults, isLoading: isLoadingCarre } = useCarreResults(true);
+  const { data: khubeResults, isLoading: isLoadingKhube } = useKhubeResults(false);
+
   return (
     <main className="min-h-screen bg-background">
       <Navbar />
@@ -113,7 +84,44 @@ const PrepaECGResultats = () => {
         </div>
       </section>
 
-      {/* Classement officiel - Above individual results */}
+      {/* Résultats remarquables - Carrés */}
+      {carreResults && carreResults.length > 0 && (
+        <section className="py-20 md:py-28 bg-gradient-to-b from-background via-primary/5 to-background">
+          <div className="container mx-auto px-6">
+            <motion.div
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              className="text-center max-w-3xl mx-auto mb-12"
+            >
+              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 border border-primary/20 mb-6">
+                <Trophy className="w-5 h-5 text-primary" />
+                <span className="text-primary font-semibold text-sm">Résultats remarquables</span>
+              </div>
+              <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-4 mb-6">
+                Nos <span className="text-gradient">carrés</span> performants
+              </h2>
+              <p className="text-foreground/70 leading-relaxed">
+                Des notes exceptionnelles obtenues par nos étudiants de deuxième année aux épreuves écrites des concours.
+              </p>
+            </motion.div>
+
+            {isLoadingCarre ? (
+              <div className="flex justify-center py-12">
+                <Loader2 className="w-8 h-8 text-primary animate-spin" />
+              </div>
+            ) : (
+              <div className="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
+                {carreResults.map((student, index) => (
+                  <StudentResultCard key={student.id} student={student} index={index} variant="carre" />
+                ))}
+              </div>
+            )}
+          </div>
+        </section>
+      )}
+
+      {/* Classement officiel */}
       <section className="py-20 md:py-28">
         <div className="container mx-auto px-6">
           <motion.div
@@ -268,7 +276,7 @@ const PrepaECGResultats = () => {
         </div>
       </section>
 
-      {/* Individual Student Progressions */}
+      {/* Individual Student Progressions - Khûbes */}
       <section className="py-20 md:py-28">
         <div className="container mx-auto px-6">
           <motion.div
@@ -279,7 +287,7 @@ const PrepaECGResultats = () => {
           >
             <span className="section-subheading">Progressions individuelles</span>
             <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-4 mb-6">
-              Quelques résultats <span className="text-gradient">individuels</span>
+              Nos <span className="text-gradient">khûbes</span> qui ont progressé
             </h2>
             <p className="text-foreground/70 leading-relaxed">
               Bravo à tous nos étudiants qui ont réussi avec brio leurs concours, et qui ont permis à WeiD 
@@ -287,65 +295,17 @@ const PrepaECGResultats = () => {
             </p>
           </motion.div>
 
-          {/* Individual Student Cards */}
-          <div className="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto">
-            {studentProgressions.map((student, index) => (
-              <motion.div
-                key={student.name}
-                initial={{ opacity: 0, y: 30 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: index * 0.15 }}
-                className="glass-card rounded-3xl p-6 hover-lift"
-              >
-                {/* Photo placeholder */}
-                <div className="w-24 h-24 mx-auto mb-4 rounded-full bg-gradient-to-br from-primary/30 to-gold/30 flex items-center justify-center overflow-hidden">
-                  {student.photo ? (
-                    <img src={student.photo} alt={student.name} className="w-full h-full object-cover" />
-                  ) : (
-                    <GraduationCap className="w-10 h-10 text-primary" />
-                  )}
-                </div>
-
-                {/* Name */}
-                <h3 className="text-xl font-serif font-semibold text-foreground text-center mb-4">
-                  {student.name}
-                </h3>
-
-                {/* Progression Before/After */}
-                <div className="bg-secondary/50 rounded-xl p-4 mb-4">
-                  <div className="flex items-center gap-2 mb-2">
-                    <span className="text-xs uppercase tracking-wider text-muted-foreground">Avant</span>
-                  </div>
-                  <p className="text-sm text-foreground/70 mb-3">{student.before}</p>
-                  
-                  <div className="flex items-center gap-2 mb-2">
-                    <TrendingUp className="w-4 h-4 text-primary" />
-                    <span className="text-xs uppercase tracking-wider text-primary font-semibold">Après WeiD</span>
-                  </div>
-                  <p className="text-sm text-foreground font-semibold">{student.after}</p>
-                  {student.detail && (
-                    <p className="text-xs text-muted-foreground mt-1">{student.detail}</p>
-                  )}
-                </div>
-
-                {/* Score Progressions */}
-                {student.progressions.length > 0 && (
-                  <div className="space-y-2">
-                    {student.progressions.map((prog) => (
-                      <div 
-                        key={prog.subject} 
-                        className="flex items-center justify-between text-sm p-2 rounded-lg bg-primary/5"
-                      >
-                        <span className="text-foreground/70">{prog.subject}</span>
-                        <span className="font-bold text-primary">{prog.points} pts</span>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </motion.div>
-            ))}
-          </div>
+          {isLoadingKhube ? (
+            <div className="flex justify-center py-12">
+              <Loader2 className="w-8 h-8 text-primary animate-spin" />
+            </div>
+          ) : (
+            <div className="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto">
+              {khubeResults?.map((student, index) => (
+                <StudentResultCard key={student.id} student={student} index={index} variant="khube" />
+              ))}
+            </div>
+          )}
 
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -411,21 +371,47 @@ const PrepaECGResultats = () => {
             >
               <span className="section-subheading">Notre philosophie</span>
               <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-4 mb-6">
-                Plus que des <span className="text-gradient">statistiques</span>
+                Ce qui nous <span className="text-gradient">distingue</span>
               </h2>
-              <div className="space-y-4 text-foreground/70 leading-relaxed">
+              <div className="space-y-6 text-foreground/70 leading-relaxed">
                 <p>
-                  Chez WeiD, nous croyons que chaque étudiant est unique. Nos résultats reflètent notre engagement 
-                  envers une <strong className="text-foreground">pédagogie individualisée</strong> et un accompagnement personnalisé.
+                  Chez WeiD, nous croyons que <strong className="text-foreground">chaque étudiant peut exceller</strong>. 
+                  Notre pédagogie personnalisée permet d'identifier et de combler les lacunes tout en 
+                  capitalisant sur les points forts de chacun.
                 </p>
                 <p>
-                  Nous ne cherchons pas à être la plus grande prépa, mais la plus <strong className="text-primary">efficace</strong> pour chaque étudiant 
-                  qui nous fait confiance. Notre taux d'intégration au Top 3 de 35% en moyenne sur 3 ans témoigne de cette exigence.
+                  Nos résultats ne sont pas le fruit du hasard : ils reflètent un <strong className="text-primary">engagement 
+                  quotidien</strong> de notre équipe pédagogique et une méthode éprouvée qui a fait ses preuves 
+                  année après année.
                 </p>
-                <p>
-                  Avec des <strong className="text-foreground">effectifs réduits</strong> et un suivi rapproché, nous permettons à nos étudiants 
-                  de révéler leur plein potentiel et d'atteindre leurs objectifs.
-                </p>
+                <div className="space-y-3 pt-4">
+                  {[
+                    'Effectifs réduits pour un suivi personnalisé',
+                    'Équipe de professeurs agrégés et normaliens',
+                    'Préparation intensive aux oraux',
+                    'Accompagnement psychologique et motivation',
+                  ].map((point) => (
+                    <div key={point} className="flex items-start gap-3">
+                      <CheckCircle className="w-5 h-5 text-primary flex-shrink-0 mt-0.5" />
+                      <span>{point}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="flex flex-wrap gap-4 mt-8">
+                <Button size="lg" className="rounded-full" asChild>
+                  <Link to="/formations/prepa-ecg">
+                    <GraduationCap className="w-5 h-5 mr-2" />
+                    Découvrir la prépa
+                  </Link>
+                </Button>
+                <Button size="lg" variant="outline" className="rounded-full" asChild>
+                  <Link to="/candidature">
+                    Candidater
+                    <ArrowRight className="w-4 h-4 ml-2" />
+                  </Link>
+                </Button>
               </div>
             </motion.div>
 
@@ -433,37 +419,23 @@ const PrepaECGResultats = () => {
               initial={{ opacity: 0, x: 30 }}
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true }}
+              className="relative"
             >
-              <div className="glass-card rounded-3xl p-8">
-                <h3 className="text-2xl font-serif font-semibold text-foreground mb-6">
-                  Ce qui nous distingue
-                </h3>
-                <div className="space-y-4">
-                  {[
-                    '50% d\'étudiants en moins par classe',
-                    '100% de préparation aux oraux en plus',
-                    'Transparence totale sur nos résultats',
-                    'Accompagnement individualisé',
-                    'Corps professoral d\'exception',
-                  ].map((item, index) => (
-                    <motion.div
-                      key={item}
-                      initial={{ opacity: 0, x: 20 }}
-                      whileInView={{ opacity: 1, x: 0 }}
-                      viewport={{ once: true }}
-                      transition={{ delay: index * 0.1 }}
-                      className="flex items-center gap-3"
-                    >
-                      <CheckCircle className="w-5 h-5 text-primary flex-shrink-0" />
-                      <span className="text-foreground/80">{item}</span>
-                    </motion.div>
-                  ))}
+              <div className="relative h-96 rounded-3xl overflow-hidden">
+                <img 
+                  src={heroImage1} 
+                  alt="Étudiants WeiD" 
+                  className="w-full h-full object-cover"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-background/80 via-transparent to-transparent" />
+                <div className="absolute bottom-6 left-6 right-6">
+                  <div className="glass-card rounded-2xl p-4">
+                    <p className="text-foreground font-semibold flex items-center gap-2">
+                      <Trophy className="w-5 h-5 text-primary" />
+                      Plus de 15 intégrés à HEC en 3 ans
+                    </p>
+                  </div>
                 </div>
-                <Button className="rounded-full w-full mt-8" size="lg" asChild>
-                  <Link to="/formations/prepa-ecg">
-                    Découvrir WeiD Prépa ECG
-                  </Link>
-                </Button>
               </div>
             </motion.div>
           </div>
