@@ -182,7 +182,7 @@ const PrepaECGResultats = () => {
                   transition={{ delay: 0.2, type: "spring", stiffness: 100 }}
                   className="text-7xl md:text-9xl font-serif font-bold text-primary drop-shadow-lg"
                 >
-                  18,35
+                  18,35<span className="text-3xl md:text-5xl">/20</span>
                 </motion.span>
                 <div className="text-center md:text-left">
                   <p className="text-2xl md:text-3xl font-semibold text-primary mb-1">de moyenne générale</p>
@@ -210,7 +210,7 @@ const PrepaECGResultats = () => {
                 <div className="relative p-8 rounded-2xl bg-card border border-border hover:border-primary/50 transition-all duration-300 text-center hover-lift">
                   <div className="absolute inset-0 rounded-2xl bg-gradient-to-br from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
                   <span className="relative text-5xl md:text-6xl font-serif font-bold text-primary block mb-4">
-                    {stat.value}
+                    {stat.value}<span className="text-2xl md:text-3xl">/20</span>
                   </span>
                   <p className="relative text-foreground/70 text-sm">
                     {stat.label}<br />
