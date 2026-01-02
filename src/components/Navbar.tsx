@@ -14,7 +14,6 @@ const formations = [
       { label: 'Présentation', href: '/formations/prepa-ecg' },
       { label: 'Nos résultats', href: '/formations/prepa-ecg/resultats', highlight: true },
       { label: 'Équipe pédagogique', href: '/formations/prepa-ecg/professeurs' },
-      { label: 'Hébergement & Restauration', href: '/hebergement-restauration' },
     ],
     hasStages: true
   },
@@ -25,7 +24,6 @@ const formations = [
     subItems: [
       { label: 'Présentation', href: '/formations/prepa-mpsi' },
       { label: 'Équipe pédagogique', href: '/formations/prepa-mpsi/equipe' },
-      { label: 'Hébergement & Restauration', href: '/hebergement-restauration' },
     ]
   },
   {
@@ -45,6 +43,7 @@ const quiSommesNous = [
   { label: 'Notre Histoire', href: '/notre-histoire' },
   { label: 'Notre vision pédagogique', href: '/vision-pedagogique' },
   { label: 'Le campus WeiD', href: '/campus' },
+  { label: 'Hébergement & Restauration', href: '/hebergement-restauration' },
   { label: 'Les partenaires', href: '/partenaires' },
 ];
 

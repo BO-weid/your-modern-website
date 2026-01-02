@@ -157,6 +157,7 @@ export const PrepaECGSubNav = () => (
       { label: 'Nos résultats', href: '/formations/prepa-ecg/resultats' },
       { label: 'Nos professeurs', href: '/formations/prepa-ecg/professeurs' },
       { label: 'Classe Cube', href: '/formations/prepa-ecg/cube' },
+      { label: 'Hébergement & Restauration', href: '/hebergement-restauration' },
       { 
         label: 'Autres', 
         href: '#',
@@ -176,6 +177,7 @@ export const PrepaMPSISubNav = () => (
     items={[
       { label: 'Notre Prépa MPSI', href: '/formations/prepa-mpsi' },
       { label: 'Équipe pédagogique', href: '/formations/prepa-mpsi/equipe' },
+      { label: 'Hébergement & Restauration', href: '/hebergement-restauration' },
     ]}
   />
 );
