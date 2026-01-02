@@ -525,6 +525,38 @@ const PrepaMPSI = () => {
             </div>
           </div>
 
+          {/* Spécificités */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="mt-12 max-w-4xl mx-auto"
+          >
+            <h3 className="text-xl md:text-2xl font-serif font-bold text-gold mb-6 italic">
+              LES SPÉCIFICITÉS DE NOTRE EMPLOI DU TEMPS :
+            </h3>
+            <ul className="space-y-4 text-primary-foreground/90">
+              <li className="flex items-start gap-3">
+                <span className="text-gold mt-1">•</span>
+                <span>
+                  <strong>Volume horaire plus important en anglais et en français.</strong> Au lieu des 2 heures prévues initialement dans le programme, ce sont 3 heures pour les étudiants de WeiD Prépa qui permettent de faire la différence au concours.
+                </span>
+              </li>
+              <li className="flex items-start gap-3">
+                <span className="text-gold mt-1">•</span>
+                <span>
+                  <strong>Étude surveillée (non-obligatoire)</strong> de 19h30 à 21h30 pour permettre un cadre de travail le plus efficace possible.
+                </span>
+              </li>
+              <li className="flex items-start gap-3">
+                <span className="text-gold mt-1">•</span>
+                <span>
+                  <strong>Des cours en effectifs réduits</strong> pour faciliter l'apprentissage et le lien avec le professeur (maximum 24 étudiants par classe).
+                </span>
+              </li>
+            </ul>
+          </motion.div>
+
           {/* Note */}
           <motion.p
             initial={{ opacity: 0, y: 20 }}
