@@ -1280,6 +1280,95 @@ export type Database = {
         }
         Relationships: []
       }
+      student_result_grades: {
+        Row: {
+          created_at: string
+          id: string
+          is_progression: boolean
+          sort_order: number | null
+          student_result_id: string
+          subject: string
+          value: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          is_progression?: boolean
+          sort_order?: number | null
+          student_result_id: string
+          subject: string
+          value: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          is_progression?: boolean
+          sort_order?: number | null
+          student_result_id?: string
+          subject?: string
+          value?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "student_result_grades_student_result_id_fkey"
+            columns: ["student_result_id"]
+            isOneToOne: false
+            referencedRelation: "student_results"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      student_results: {
+        Row: {
+          after_description: string | null
+          before_description: string | null
+          created_at: string
+          detail: string | null
+          featured: boolean | null
+          id: string
+          photo_url: string | null
+          school_integrated: string
+          sort_order: number | null
+          status: string
+          student_name: string
+          student_type: string
+          updated_at: string
+          year: string
+        }
+        Insert: {
+          after_description?: string | null
+          before_description?: string | null
+          created_at?: string
+          detail?: string | null
+          featured?: boolean | null
+          id?: string
+          photo_url?: string | null
+          school_integrated: string
+          sort_order?: number | null
+          status?: string
+          student_name: string
+          student_type: string
+          updated_at?: string
+          year: string
+        }
+        Update: {
+          after_description?: string | null
+          before_description?: string | null
+          created_at?: string
+          detail?: string | null
+          featured?: boolean | null
+          id?: string
+          photo_url?: string | null
+          school_integrated?: string
+          sort_order?: number | null
+          status?: string
+          student_name?: string
+          student_type?: string
+          updated_at?: string
+          year?: string
+        }
+        Relationships: []
+      }
       testimonials: {
         Row: {
           author_first_name: string
