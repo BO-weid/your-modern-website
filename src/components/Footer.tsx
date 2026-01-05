@@ -39,7 +39,7 @@ export const Footer = () => {
                 className="h-10"
               />
               <span className="hidden md:inline text-2xl font-serif font-bold text-foreground">
-                Wei<span className="text-primary">D</span>
+                WeiD
               </span>
             </Link>
             <p className="text-foreground/60 mb-6 max-w-sm">
