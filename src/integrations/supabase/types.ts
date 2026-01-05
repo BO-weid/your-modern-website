@@ -901,6 +901,7 @@ export type Database = {
           created_at: string | null
           email: string | null
           id: string
+          linked_contact_id: string | null
           nom: string | null
           photo_url: string | null
           prenom: string | null
@@ -916,6 +917,7 @@ export type Database = {
           created_at?: string | null
           email?: string | null
           id?: string
+          linked_contact_id?: string | null
           nom?: string | null
           photo_url?: string | null
           prenom?: string | null
@@ -931,6 +933,7 @@ export type Database = {
           created_at?: string | null
           email?: string | null
           id?: string
+          linked_contact_id?: string | null
           nom?: string | null
           photo_url?: string | null
           prenom?: string | null
@@ -943,6 +946,13 @@ export type Database = {
           {
             foreignKeyName: "parents_contact_id_fkey"
             columns: ["contact_id"]
+            isOneToOne: false
+            referencedRelation: "contacts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "parents_linked_contact_id_fkey"
+            columns: ["linked_contact_id"]
             isOneToOne: false
             referencedRelation: "contacts"
             referencedColumns: ["id"]

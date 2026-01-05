@@ -6,7 +6,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
-import { Calendar, GraduationCap, Save, ArrowRight, Flame } from 'lucide-react';
+import { Calendar, GraduationCap, Save, ArrowRight, Flame, Users } from 'lucide-react';
 import { format } from 'date-fns';
 import { fr } from 'date-fns/locale';
 import { useState, useEffect } from 'react';
@@ -17,6 +17,7 @@ import ContactStageInterestManager from './ContactStageInterestManager';
 import ContactJPOManager from './ContactJPOManager';
 import ContactEmailHistory from './ContactEmailHistory';
 import LeadTimeline from './LeadTimeline';
+import ContactFamilySection from './ContactFamilySection';
 import { STATUS_CONFIG, getStatusConfig as getStatusConfigFromLib } from '@/lib/contactStatus';
 
 interface Contact {
@@ -179,12 +180,16 @@ const ContactProfileSheet = ({ contact, open, onOpenChange }: ContactProfileShee
         </SheetHeader>
         
         <Tabs defaultValue="360" className="mt-4">
-          <TabsList className="w-full bg-[hsl(220,20%,14%)] grid grid-cols-6">
+          <TabsList className="w-full bg-[hsl(220,20%,14%)] grid grid-cols-7">
             <TabsTrigger value="360" className="text-xs">
               <Flame className="h-3 w-3 mr-1" />
               360°
             </TabsTrigger>
             <TabsTrigger value="info" className="text-xs">Infos</TabsTrigger>
+            <TabsTrigger value="famille" className="text-xs">
+              <Users className="h-3 w-3 mr-1" />
+              Famille
+            </TabsTrigger>
             <TabsTrigger value="emails" className="text-xs">Emails</TabsTrigger>
             <TabsTrigger value="jpo" className="text-xs">JPO</TabsTrigger>
             <TabsTrigger value="stages" className="text-xs">Stages</TabsTrigger>
@@ -307,6 +312,11 @@ const ContactProfileSheet = ({ contact, open, onOpenChange }: ContactProfileShee
             </Button>
           </TabsContent>
           
+          {/* Famille */}
+          <TabsContent value="famille" className="space-y-4 mt-4">
+            <ContactFamilySection contactId={contact.id} />
+          </TabsContent>
+
           <TabsContent value="emails" className="space-y-4 mt-4">
             <ContactEmailHistory contactId={contact.id} />
           </TabsContent>

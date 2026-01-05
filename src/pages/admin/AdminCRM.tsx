@@ -317,6 +317,15 @@ const AdminCRM = () => {
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-3">
           <h3 className="font-medium text-foreground">{contact.first_name} {contact.last_name}</h3>
+          {contact.profil && (
+            <Badge variant="outline" className={
+              contact.profil === 'parent' 
+                ? 'text-[10px] bg-pink-500/10 text-pink-400 border-pink-500/30' 
+                : 'text-[10px] bg-blue-500/10 text-blue-400 border-blue-500/30'
+            }>
+              {contact.profil === 'parent' ? 'Parent' : 'Étudiant'}
+            </Badge>
+          )}
           <span className={`text-xs px-2 py-0.5 rounded-full ${getStatusColor(contact.status)}`}>
             {getStatusLabel(contact.status)}
           </span>
