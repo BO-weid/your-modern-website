@@ -16,8 +16,15 @@ import {
   Target, Clock, MapPin, ChevronDown
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { useState } from 'react';
-import talentsHero from '@/assets/talents-action/talents-kayak-slalom-1.jpg';
+import { useState, useEffect } from 'react';
+
+// Images pour le hero dynamique
+import heroKayak from '@/assets/talents-action/talents-kayak-slalom-1.jpg';
+import heroEquestre from '@/assets/talents-action/talents-equestre-1.jpg';
+import heroPiano from '@/assets/talents-action/talents-piano-concentration.jpg';
+import heroBoxe from '@/assets/talents-action/talents-ines-boxe.png';
+import heroVolley from '@/assets/talents-action/talents-volley-smash.jpg';
+import heroCheval from '@/assets/talents-action/talents-elena-saut.png';
 import talentsStudent1 from '@/assets/talents-student-1.jpg';
 import talentsStudent2 from '@/assets/talents-student-2.jpg';
 import talentsStudent3 from '@/assets/talents-student-3.jpg';
@@ -200,8 +207,19 @@ const pedagogieImages = [
   { src: coursEncadrement, alt: "Encadrement personnalisé", caption: "Suivi attentif" },
 ];
 
+const heroImages = [heroKayak, heroEquestre, heroPiano, heroBoxe, heroVolley, heroCheval];
+
 const SchoolTalents = () => {
   const [openFaq, setOpenFaq] = useState<number | null>(null);
+  const [currentHeroIndex, setCurrentHeroIndex] = useState(0);
+
+  // Auto-rotate hero images
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setCurrentHeroIndex((prev) => (prev + 1) % heroImages.length);
+    }, 3000); // Change every 3 seconds
+    return () => clearInterval(interval);
+  }, []);
 
   return (
     <main className="min-h-screen bg-background">
@@ -209,11 +227,21 @@ const SchoolTalents = () => {
       <JPOBanner />
       <SchoolTalentsSubNav />
       
-      {/* Hero Section */}
+      {/* Hero Section with Dynamic Images */}
       <section className="relative pt-32 pb-20 md:pt-40 md:pb-28 overflow-hidden">
         <div className="absolute inset-0">
-          <img src={talentsHero} alt="WeiD Talents" className="w-full h-full object-cover opacity-30" />
-          <div className="absolute inset-0 bg-gradient-to-b from-background/60 via-background/80 to-background" />
+          {heroImages.map((img, index) => (
+            <motion.img
+              key={index}
+              src={img}
+              alt={`WeiD Talents ${index + 1}`}
+              className="absolute inset-0 w-full h-full object-cover"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: index === currentHeroIndex ? 0.4 : 0 }}
+              transition={{ duration: 1.2, ease: "easeInOut" }}
+            />
+          ))}
+          <div className="absolute inset-0 bg-gradient-to-b from-background/50 via-background/70 to-background" />
         </div>
         <div className="absolute top-20 right-0 w-96 h-96 bg-primary/20 rounded-full blur-3xl" />
         <div className="absolute bottom-0 left-0 w-72 h-72 bg-primary/10 rounded-full blur-3xl" />
