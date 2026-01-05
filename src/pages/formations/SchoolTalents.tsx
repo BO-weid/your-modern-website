@@ -640,6 +640,67 @@ const SchoolTalents = () => {
         </div>
       </section>
 
+      {/* Vidéos Immersion */}
+      <section className="py-20 md:py-28 bg-secondary/30">
+        <div className="container mx-auto px-6">
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="text-center max-w-3xl mx-auto mb-12"
+          >
+            <span className="section-subheading">Immersion</span>
+            <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-4 mb-4">
+              Vivez l'expérience <span className="text-gradient">WeiD Talents</span>
+            </h2>
+            <p className="text-foreground/70">
+              Découvrez le quotidien de nos étudiants et l'atmosphère unique de nos séminaires.
+            </p>
+          </motion.div>
+
+          <div className="grid md:grid-cols-2 gap-8 max-w-5xl mx-auto">
+            {/* Vidéo Martin Cornu */}
+            <motion.div
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+            >
+              <div className="relative aspect-video rounded-2xl overflow-hidden shadow-lg mb-4">
+                <iframe
+                  src="https://www.youtube.com/embed/jzIECV8nmlE?start=46"
+                  title="Dans la peau de Martin Cornu"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowFullScreen
+                  className="absolute inset-0 w-full h-full"
+                />
+              </div>
+              <h3 className="font-semibold text-foreground text-lg">Dans la peau de Martin Cornu</h3>
+              <p className="text-primary text-sm">Athlète équipe de France de canoë-kayak</p>
+            </motion.div>
+
+            {/* Vidéo Séminaire Leadership */}
+            <motion.div
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: 0.1 }}
+            >
+              <div className="relative aspect-video rounded-2xl overflow-hidden shadow-lg mb-4">
+                <iframe
+                  src="https://www.youtube.com/embed/ILh7qzxAbwA"
+                  title="Séminaire Leadership"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowFullScreen
+                  className="absolute inset-0 w-full h-full"
+                />
+              </div>
+              <h3 className="font-semibold text-foreground text-lg">Séminaire Leadership</h3>
+              <p className="text-primary text-sm">Développer ses compétences de leader</p>
+            </motion.div>
+          </div>
+        </div>
+      </section>
+
       {/* Équipe pédagogique Carousel */}
       <ProfessorsCarousel program="school-talents" linkTo="/formations/school-talents/equipe" />
 
