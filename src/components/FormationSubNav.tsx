@@ -194,6 +194,7 @@ export const SchoolTalentsSubNav = () => (
     items={[
       { label: 'Présentation', href: '/formations/school-talents' },
       { label: 'Équipe pédagogique', href: '/formations/school-talents/equipe' },
+      { label: 'Boursiers', href: '/boursiers?program=talents' },
     ]}
   />
 );
