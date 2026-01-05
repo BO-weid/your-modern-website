@@ -164,6 +164,7 @@ export const PrepaECGSubNav = () => (
         isDropdown: true,
         dropdownItems: [
           { label: 'Le système des Majeures', href: '/formations/prepa-ecg/majeures' },
+          { label: 'Boursiers', href: '/boursiers?program=ecg' },
         ]
       },
     ]}
@@ -181,6 +182,7 @@ export const PrepaMPSISubNav = () => (
       { label: 'Nos professeurs', href: '/formations/prepa-mpsi/professeurs' },
       { label: 'Admission', href: '/formations/prepa-mpsi/admission' },
       { label: 'Hébergement & Restauration', href: '/hebergement-restauration' },
+      { label: 'Boursiers', href: '/boursiers?program=mpsi' },
     ]}
   />
 );
