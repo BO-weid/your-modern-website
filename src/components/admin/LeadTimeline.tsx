@@ -20,13 +20,15 @@ interface LeadTimelineProps {
 
 interface TimelineEvent {
   id: string;
-  type: 'brochure' | 'jpo' | 'candidature' | 'stage' | 'email' | 'contact';
+  type: 'brochure' | 'jpo' | 'candidature' | 'stage' | 'email' | 'contact' | 'parent';
   title: string;
   description?: string;
   date: Date;
   icon: any;
   color: string;
   metadata?: Record<string, any>;
+  isParent?: boolean;
+  parentName?: string;
 }
 
 const eventConfig = {
@@ -36,9 +38,23 @@ const eventConfig = {
   stage: { icon: CalendarCheck, color: 'bg-green-500', label: 'Stage' },
   email: { icon: Mail, color: 'bg-cyan-500', label: 'Email' },
   contact: { icon: MessageSquare, color: 'bg-gray-500', label: 'Contact' },
+  parent: { icon: MessageSquare, color: 'bg-pink-500', label: 'Parent' },
 };
 
 const LeadTimeline = ({ contactId, contactEmail }: LeadTimelineProps) => {
+  // Fetch parents with linked_contact_id
+  const { data: parents } = useQuery({
+    queryKey: ['lead-parents', contactId],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('parents')
+        .select('*')
+        .eq('contact_id', contactId);
+      if (error) throw error;
+      return data;
+    },
+  });
+
   // Fetch all interactions
   const { data: interactions } = useQuery({
     queryKey: ['lead-interactions', contactId],
@@ -98,6 +114,23 @@ const LeadTimeline = ({ contactId, contactEmail }: LeadTimelineProps) => {
     },
   });
 
+  // Fetch parent interactions if they have linked contacts
+  const linkedContactIds = parents?.map(p => p.linked_contact_id).filter(Boolean) as string[] || [];
+  
+  const { data: parentInteractions } = useQuery({
+    queryKey: ['lead-parent-interactions', linkedContactIds],
+    queryFn: async () => {
+      if (!linkedContactIds.length) return [];
+      const { data, error } = await supabase
+        .from('interactions')
+        .select('*')
+        .in('contact_id', linkedContactIds)
+        .order('created_at', { ascending: true });
+      if (error) throw error;
+      return data;
+    },
+    enabled: linkedContactIds.length > 0,
+  });
   // Build timeline events
   const timelineEvents = useMemo(() => {
     const events: TimelineEvent[] = [];
@@ -171,9 +204,49 @@ const LeadTimeline = ({ contactId, contactEmail }: LeadTimelineProps) => {
       });
     });
 
+    // Add parent interactions
+    parentInteractions?.forEach(interaction => {
+      // Find which parent this interaction belongs to
+      const parentContact = parents?.find(p => p.linked_contact_id === interaction.contact_id);
+      const parentName = parentContact 
+        ? `${parentContact.civilite === 'Mme' ? '👩' : '👨'} ${parentContact.prenom || ''}`
+        : '👨‍👩‍👧';
+      
+      let type: TimelineEvent['type'] = 'parent';
+      let title = `${parentName}: Interaction`;
+      
+      if (interaction.interaction_type === 'brochure') {
+        title = `${parentName}: Demande de brochure${interaction.program ? ` - ${interaction.program}` : ''}`;
+      } else if (interaction.interaction_type === 'jpo' || interaction.event_type?.toLowerCase().includes('jpo')) {
+        const jpoDate = interaction.event_date 
+          ? format(new Date(interaction.event_date), 'd MMMM yyyy', { locale: fr })
+          : '';
+        title = `${parentName}: Inscription JPO${jpoDate ? ` du ${jpoDate}` : ''}`;
+      } else if (interaction.interaction_type === 'contact') {
+        title = `${parentName}: Prise de contact`;
+      }
+
+      events.push({
+        id: `parent-${interaction.id}`,
+        type,
+        title,
+        description: interaction.needs_expressed || interaction.comments,
+        date: new Date(interaction.created_at),
+        icon: eventConfig.parent.icon,
+        color: eventConfig.parent.color,
+        isParent: true,
+        parentName: parentContact?.prenom || 'Parent',
+        metadata: {
+          program: interaction.program,
+          call_confirmed: interaction.call_confirmed,
+          attended: interaction.attended,
+        },
+      });
+    });
+
     // Sort by date
     return events.sort((a, b) => a.date.getTime() - b.date.getTime());
-  }, [interactions, candidatures, stageEnrollments]);
+  }, [interactions, candidatures, stageEnrollments, parentInteractions, parents]);
 
   // Calculate heat score (0-100)
   const heatScore = useMemo(() => {
