@@ -178,47 +178,42 @@ const PrepaECGCube = () => {
             initial={{ opacity: 0, y: 30 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            className="text-center max-w-4xl mx-auto"
+            className="text-center max-w-4xl mx-auto mb-12"
           >
-            <div className="flex flex-col md:flex-row items-center justify-center gap-6 md:gap-12 mb-12">
-              <span className="text-4xl md:text-5xl font-serif font-bold text-foreground">
-                Wei<span className="text-primary">D</span>
-              </span>
-              <h2 className="text-xl md:text-2xl font-serif text-foreground/90">
-                Progression des étudiants entre<br />
-                <span className="text-primary">la deuxième année et la khûbe</span> chez WeiD
-              </h2>
-            </div>
-
-            <div className="space-y-8 md:space-y-6">
-              {[
-                { value: '+5,50', label: 'points en moyenne en', subject: 'LVA HEC' },
-                { value: '+5,15', label: 'points en moyenne en', subject: 'Maths appro HEC' },
-                { value: '+3,87', label: 'points en moyenne en', subject: 'Maths appli HEC' },
-                { value: '+3,20', label: 'points en moyenne en', subject: 'ESH HEC' },
-                { value: '+3,10', label: 'points en moyenne en', subject: 'L&P HEC' },
-              ].map((stat, index) => (
-                <motion.div
-                  key={stat.subject}
-                  initial={{ opacity: 0, x: -30 }}
-                  whileInView={{ opacity: 1, x: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: index * 0.1 }}
-                  className="flex flex-col md:flex-row items-center justify-center gap-2 md:gap-4"
-                >
-                  <span className="text-4xl md:text-5xl font-serif font-bold text-primary">
-                    {stat.value}
-                  </span>
-                  <span className="text-foreground/70 text-lg">
-                    {stat.label}
-                  </span>
-                  <span className="text-xl md:text-2xl font-serif font-semibold text-primary">
-                    {stat.subject}
-                  </span>
-                </motion.div>
-              ))}
-            </div>
+            <span className="section-subheading">Résultats prouvés</span>
+            <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-4">
+              Progression des étudiants <span className="text-gradient">entre la 2ème année et la khûbe</span>
+            </h2>
           </motion.div>
+
+          <div className="grid grid-cols-2 lg:grid-cols-5 gap-4 md:gap-6">
+            {[
+              { value: '+5,50', subject: 'LVA HEC' },
+              { value: '+5,15', subject: 'Maths appro HEC' },
+              { value: '+3,87', subject: 'Maths appli HEC' },
+              { value: '+3,20', subject: 'ESH HEC' },
+              { value: '+3,10', subject: 'L&P HEC' },
+            ].map((stat, index) => (
+              <motion.div
+                key={stat.subject}
+                initial={{ opacity: 0, y: 30, scale: 0.9 }}
+                whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                viewport={{ once: true }}
+                transition={{ delay: index * 0.1 }}
+                className="glass-card p-6 md:p-8 rounded-2xl text-center hover-lift"
+              >
+                <div className="text-3xl md:text-4xl lg:text-5xl font-serif font-bold text-primary mb-2">
+                  {stat.value}
+                </div>
+                <div className="text-xs md:text-sm text-foreground/60 mb-1">
+                  points en moyenne
+                </div>
+                <div className="text-sm md:text-base font-semibold text-foreground">
+                  {stat.subject}
+                </div>
+              </motion.div>
+            ))}
+          </div>
         </div>
       </section>
 
