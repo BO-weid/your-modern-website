@@ -168,6 +168,7 @@ const PrepaECGCube = () => {
 
             <div className="space-y-8 md:space-y-6">
               {[
+                { value: '+5,50', label: 'points en moyenne en', subject: 'LVA HEC' },
                 { value: '+5,15', label: 'points en moyenne en', subject: 'Maths appro HEC' },
                 { value: '+3,87', label: 'points en moyenne en', subject: 'Maths appli HEC' },
                 { value: '+3,20', label: 'points en moyenne en', subject: 'ESH HEC' },
