@@ -49,24 +49,48 @@ const avantages = [
   },
 ];
 
-const temoignages = [
+const temoignagesKhube = [
   {
-    quote: "Après une première tentative décevante, WeiD m'a permis de comprendre mes erreurs et d'intégrer HEC. Le suivi personnalisé a fait toute la différence.",
-    author: "Thomas M.",
-    ecole: "Intégré HEC Paris",
-    annee: "Khûbe 2024",
+    quote: "J'ai choisi de khûber à WeiD en prépa ECG et je n'aurais pas pu être plus satisfaite de la formation que j'y ai reçue ! Simon Chaussende et David Colle, les deux fondateurs de WeiD sont véritablement passionnés par leur travail, et cela se ressent. Nous avons été accompagnés de A à Z, de la préparation des écrits aux oraux, le tout avec un suivi psychologique essentiel en prépa mais trop souvent négligé ailleurs. Grâce à WeiD j'ai intégré le top 3 !",
+    author: "Carla Filippi",
+    ecole: "Intégrée ESCP",
+    annee: "Khûbe 2025",
   },
   {
-    quote: "La méthode WeiD pour les khûbes est unique : on ne refait pas la même année, on construit une vraie stratégie de progression.",
-    author: "Marine L.",
+    quote: "Aucun regret, j'étais ravie d'être là cette année et si c'était à refaire je recommencerais. WeiD m'a permis d'intégrer l'Essec. Chez WeiD, j'ai beaucoup apprécié les effectifs réduits dans les classes, l'ambiance de très saine compétition et tournée vers l'entraide ainsi que le dévouement des professeurs.",
+    author: "Jeanne Février",
     ecole: "Intégrée ESSEC",
     annee: "Khûbe 2024",
   },
   {
-    quote: "Les professeurs connaissent parfaitement les attentes des jurys. Leur expertise m'a permis de passer de l'EM Lyon à l'ESCP.",
-    author: "Alexandre D.",
-    ecole: "Intégré ESCP",
+    quote: "WeiD c'est : un super enseignement grâce à d'excellents professeurs, un effectif réduit qui permet aux élèves de mieux apprendre et comprendre. C'est une super prépa et je suis content d'avoir été élève à Weid. Les petits effectifs, les locaux ouverts 24/24h et l'engagement des professeurs ont été les éléments les plus marquants.",
+    author: "Benjamin Mephon",
+    ecole: "Intégré ESSEC",
     annee: "Khûbe 2024",
+  },
+  {
+    quote: "Mon plus grand progrès cette année fut en maths grâce à Monsieur Matterra. Toujours souriant et blagueur dès 8h du matin, il n'hésitera pas à prendre son temps sur un point du cours qui bloque, pour être sûr que nous suivons tous en même temps : personne n'est laissé derrière. Je dois en partie mon admissibilité à l'ESSEC à lui.",
+    author: "Jaime Carneiro",
+    ecole: "Intégré ESSEC",
+    annee: "Khûbe 2025",
+  },
+  {
+    quote: "Monsieur Matterra rend accessible à tous les mathématiques, matière essentielle en prépa. Son approche ludique et instructive permet à tous les élèves de comprendre et aborder les maths, et m'a permis de prendre confiance en moi face aux sujets.",
+    author: "Lazare Hochet-Raab",
+    ecole: "Intégré ESSEC",
+    annee: "Khûbe 2025",
+  },
+  {
+    quote: "WeiD a changé beaucoup de choses dans mon parcours dans le monde de la prépa. Au-delà des originalités proposées, la prépa se démarque par sa rigueur et sa bienveillance sincère. Un grand merci à tous les professeurs et l'équipe pédagogique pour cette superbe année qui a tout changé dans ma conception de la classe préparatoire.",
+    author: "Roman Blanchard",
+    ecole: "Intégré EDHEC",
+    annee: "Khûbe 2025",
+  },
+  {
+    quote: "Parmi les rencontres marquantes de mon année de khûbe chez WeiD, celle avec Monsieur Saadoun a été déterminante. C'est un enseignant passionné, profondément investi dans la réussite de ses étudiants, qui ne se contente pas de 'faire cours', mais qui accompagne, motive et pousse chacun à se dépasser.",
+    author: "Farah Benamer",
+    ecole: "Étudiante",
+    annee: "Khûbe 2025",
   },
 ];
 
@@ -414,8 +438,8 @@ const PrepaECGCube = () => {
             </h2>
           </motion.div>
 
-          <div className="grid md:grid-cols-3 gap-8">
-            {temoignages.map((temoignage, index) => (
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {temoignagesKhube.slice(0, 6).map((temoignage, index) => (
               <motion.div
                 key={temoignage.author}
                 initial={{ opacity: 0, y: 30 }}
