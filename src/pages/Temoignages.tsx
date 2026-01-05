@@ -136,6 +136,64 @@ const Temoignages = () => {
       {/* Prépa Section */}
       {!isLoading && activeProgram === 'prepa' && (
         <>
+          {/* Video Testimonials Section */}
+          <section className="py-20 bg-secondary/30">
+            <div className="container mx-auto px-4">
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                className="text-center mb-12"
+              >
+                <span className="section-subheading">Témoignages vidéo</span>
+                <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-4">
+                  Nos étudiants <span className="text-gradient">témoignent</span>
+                </h2>
+              </motion.div>
+
+              <div className="grid md:grid-cols-2 gap-8 max-w-5xl mx-auto">
+                {/* Vidéo Paloma */}
+                <motion.div
+                  initial={{ opacity: 0, y: 30 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                >
+                  <div className="relative aspect-video rounded-2xl overflow-hidden shadow-lg mb-4">
+                    <iframe
+                      src="https://www.youtube.com/embed/WoyWC9HX4Yg"
+                      title="Témoignage de Paloma - Étudiante WeiD"
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                      allowFullScreen
+                      className="absolute inset-0 w-full h-full"
+                    />
+                  </div>
+                  <h3 className="font-semibold text-foreground text-lg">Paloma</h3>
+                  <p className="text-primary text-sm">Étudiante en prépa ECG</p>
+                </motion.div>
+
+                {/* Vidéo Jaimé */}
+                <motion.div
+                  initial={{ opacity: 0, y: 30 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: 0.1 }}
+                >
+                  <div className="relative aspect-video rounded-2xl overflow-hidden shadow-lg mb-4">
+                    <iframe
+                      src="https://www.youtube.com/embed/V1s82RpT_PQ?start=991"
+                      title="Témoignage de Jaimé - Intégré ESSEC après sa khûbe"
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                      allowFullScreen
+                      className="absolute inset-0 w-full h-full"
+                    />
+                  </div>
+                  <h3 className="font-semibold text-foreground text-lg">Jaimé</h3>
+                  <p className="text-primary text-sm">Intégré ESSEC après sa khûbe</p>
+                </motion.div>
+              </div>
+            </div>
+          </section>
+
           {/* Student Testimonials - Beige with background photo */}
           <section className="py-20 bg-section-light-bg relative overflow-hidden">
             <div className="absolute inset-0">
