@@ -8,6 +8,7 @@ import { ProfessorsCarousel } from '@/components/ProfessorsCarousel';
 import { TalentsGallerySection } from '@/components/TalentsGallerySection';
 import { TalentsReussitesSection } from '@/components/TalentsReussitesSection';
 import { TalentsSportsArtsSection } from '@/components/TalentsSportsArtsSection';
+import { SchoolTalentsSubNav } from '@/components/FormationSubNav';
 import { Button } from '@/components/ui/button';
 import { 
   Music, Users, Star, Calendar, BookOpen, Palette, CheckCircle, ArrowRight, 
@@ -16,7 +17,7 @@ import {
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useState } from 'react';
-import talentsHero from '@/assets/talents-hero.jpg';
+import talentsHero from '@/assets/talents-action/talents-kayak-slalom-1.jpg';
 import talentsStudent1 from '@/assets/talents-student-1.jpg';
 import talentsStudent2 from '@/assets/talents-student-2.jpg';
 import talentsStudent3 from '@/assets/talents-student-3.jpg';
@@ -206,6 +207,7 @@ const SchoolTalents = () => {
     <main className="min-h-screen bg-background">
       <Navbar />
       <JPOBanner />
+      <SchoolTalentsSubNav />
       
       {/* Hero Section */}
       <section className="relative pt-32 pb-20 md:pt-40 md:pb-28 overflow-hidden">
