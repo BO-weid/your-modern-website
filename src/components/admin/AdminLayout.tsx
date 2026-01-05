@@ -23,7 +23,8 @@ import {
   MessageSquareQuote,
   Link2,
   ShieldCheck,
-  ShieldX
+  ShieldX,
+  Play
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useState } from 'react';
@@ -48,6 +49,7 @@ const navigation = [
   { name: 'Brochures', href: '/admin/brochures', icon: BookOpen },
   { name: 'Import CSV', href: '/admin/import', icon: Upload },
   { name: 'Blog', href: '/admin/blog', icon: FileText },
+  { name: 'Vidéos', href: '/admin/videos', icon: Play },
   { name: 'Formations', href: '/admin/formations', icon: GraduationCap },
   { name: 'Analytics', href: '/admin/analytics', icon: BarChart3 },
   { name: 'Audit Liens', href: '/admin/audit-liens', icon: Link2 },

@@ -51,6 +51,7 @@ import AdminTemoignages from "./pages/admin/AdminTemoignages";
 import AdminLinkAudit from "./pages/admin/AdminLinkAudit";
 import AdminUsers from "./pages/admin/AdminUsers";
 import AdminResetPassword from "./pages/admin/AdminResetPassword";
+import AdminVideos from "./pages/admin/AdminVideos";
 import Brochure from "./pages/Brochure";
 import PortesOuvertes from "./pages/PortesOuvertes";
 import Candidature from "./pages/Candidature";
@@ -137,6 +138,7 @@ const App = () => (
             <Route path="/admin/audit-liens" element={<AdminLinkAudit />} />
             <Route path="/admin/users" element={<AdminUsers />} />
             <Route path="/admin/reset-password" element={<AdminResetPassword />} />
+            <Route path="/admin/videos" element={<AdminVideos />} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
             </Routes>
