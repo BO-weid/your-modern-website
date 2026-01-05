@@ -156,7 +156,7 @@ export const PrepaECGSubNav = () => (
       },
       { label: 'Nos résultats', href: '/formations/prepa-ecg/resultats' },
       { label: 'Nos professeurs', href: '/formations/prepa-ecg/professeurs' },
-      { label: 'Classe Khûbe', href: '/formations/prepa-ecg/cube' },
+      { label: 'Classe Khûbe', href: '/formations/prepa-ecg/khube' },
       { label: 'Hébergement & Restauration', href: '/hebergement-restauration' },
       { 
         label: 'Autres', 

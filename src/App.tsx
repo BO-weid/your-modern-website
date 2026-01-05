@@ -2,7 +2,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { ScrollToTop } from "@/components/ScrollToTop";
 import { AuthProvider } from "@/hooks/useAuth";
 import Layout from "@/components/Layout";
@@ -79,7 +79,8 @@ const App = () => (
             <Route path="/formations/prepa-ecg" element={<PrepaECG />} />
             <Route path="/formations/prepa-ecg/resultats" element={<PrepaECGResultats />} />
             <Route path="/formations/prepa-ecg/professeurs" element={<PrepaECGProfesseurs />} />
-            <Route path="/formations/prepa-ecg/cube" element={<PrepaECGCube />} />
+            <Route path="/formations/prepa-ecg/khube" element={<PrepaECGCube />} />
+            <Route path="/formations/prepa-ecg/cube" element={<Navigate to="/formations/prepa-ecg/khube" replace />} />
             <Route path="/formations/prepa-ecg/majeures" element={<PrepaECGMajeures />} />
             <Route path="/formations/prepa-ecg/stages" element={<StagesIndex />} />
             <Route path="/formations/prepa-ecg/stages/confirmation" element={<StageConfirmation />} />

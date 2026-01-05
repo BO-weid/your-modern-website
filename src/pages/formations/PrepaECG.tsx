@@ -496,8 +496,8 @@ const PrepaECG = () => {
               </div>
 
               <Button size="lg" className="rounded-full" asChild>
-                <Link to="/formations/prepa-ecg/cube">
-                  Découvrir notre classe cube
+                <Link to="/formations/prepa-ecg/khube">
+                  Découvrir notre classe khûbe
                   <ArrowRight className="w-5 h-5 ml-2" />
                 </Link>
               </Button>
@@ -510,7 +510,7 @@ const PrepaECG = () => {
               className="glass-card rounded-3xl p-8"
             >
               <h3 className="text-xl font-serif font-semibold text-foreground mb-6">
-                Pourquoi cuber chez WeiD ?
+                Pourquoi khûber chez WeiD ?
               </h3>
               <div className="space-y-4">
                 {[
@@ -529,10 +529,10 @@ const PrepaECG = () => {
               </div>
               <div className="mt-8 pt-6 border-t border-border">
                 <p className="text-sm text-foreground/60 mb-4">
-                  Résultats 2024 : nos cubes ont intégré HEC, ESSEC, ESCP, EM Lyon...
+                  Résultats 2024 : nos khûbes ont intégré HEC, ESSEC, ESCP, EM Lyon...
                 </p>
                 <Button variant="outline" className="rounded-full w-full" asChild>
-                  <Link to="/formations/prepa-ecg/cube">
+                  <Link to="/formations/prepa-ecg/khube">
                     Voir les témoignages
                   </Link>
                 </Button>
