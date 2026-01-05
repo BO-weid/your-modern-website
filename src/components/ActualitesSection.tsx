@@ -2,46 +2,36 @@ import { motion, useInView } from 'framer-motion';
 import { useRef, useState } from 'react';
 import { Play, ChevronLeft, ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { useQuery } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
 
-const videos = [
-  {
-    id: '8JFPkk1wKVQ',
-    title: 'Séminaire d\'intégration 2025',
-    description: 'Découvrez les moments forts du séminaire d\'intégration de la promotion 2025.',
-    category: 'Vie étudiante'
-  },
-  {
-    id: 'VGNt1x-vUPw',
-    title: 'Concours d\'éloquence',
-    description: 'Revivez les meilleurs moments du concours d\'éloquence WeiD.',
-    category: 'Événements'
-  },
-  {
-    id: 'jzIECV8nmlE',
-    title: 'Dans la peau de Martin Cornu',
-    description: 'Suivez le quotidien de Martin, étudiant sportif de haut niveau à WeiD Talents.',
-    category: 'WeiD Talents',
-    startTime: 46
-  },
-  {
-    id: 'lL9fjbXavpA',
-    title: 'Séminaire INSEP - Retour d\'Imad',
-    description: 'Imad partage son expérience du séminaire à l\'INSEP.',
-    category: 'Séminaires'
-  },
-  {
-    id: 'ILh7qzxAbwA',
-    title: 'Séminaire Leadership',
-    description: 'Développer son leadership : immersion dans notre séminaire dédié.',
-    category: 'Séminaires'
-  }
-];
+interface Video {
+  id: string;
+  youtube_id: string;
+  title: string;
+  description: string | null;
+  category: string;
+  start_time: number | null;
+}
 
 export const ActualitesSection = () => {
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true, margin: '-50px' });
   const [currentIndex, setCurrentIndex] = useState(0);
   const [playingVideo, setPlayingVideo] = useState<string | null>(null);
+
+  const { data: videos = [] } = useQuery({
+    queryKey: ['videos'],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('videos')
+        .select('*')
+        .eq('status', 'active')
+        .order('sort_order', { ascending: true });
+      if (error) throw error;
+      return data as Video[];
+    },
+  });
 
   const visibleCount = 3;
   const maxIndex = Math.max(0, videos.length - visibleCount);
@@ -58,10 +48,12 @@ export const ActualitesSection = () => {
     return `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg`;
   };
 
-  const getVideoUrl = (video: typeof videos[0]) => {
-    const baseUrl = `https://www.youtube.com/embed/${video.id}?rel=0&modestbranding=1&autoplay=1`;
-    return video.startTime ? `${baseUrl}&start=${video.startTime}` : baseUrl;
+  const getVideoUrl = (video: Video) => {
+    const baseUrl = `https://www.youtube.com/embed/${video.youtube_id}?rel=0&modestbranding=1&autoplay=1`;
+    return video.start_time ? `${baseUrl}&start=${video.start_time}` : baseUrl;
   };
+
+  if (videos.length === 0) return null;
 
   return (
     <section ref={ref} className="py-20 bg-muted/30">
@@ -81,7 +73,6 @@ export const ActualitesSection = () => {
         </motion.div>
 
         <div className="relative">
-          {/* Navigation buttons */}
           <Button
             variant="outline"
             size="icon"
@@ -101,7 +92,6 @@ export const ActualitesSection = () => {
             <ChevronRight className="h-5 w-5" />
           </Button>
 
-          {/* Carousel container */}
           <div className="overflow-hidden">
             <motion.div
               className="flex gap-6"
@@ -117,9 +107,8 @@ export const ActualitesSection = () => {
                   className="flex-shrink-0 w-full md:w-[calc(33.333%-1rem)]"
                 >
                   <div className="bg-background rounded-xl overflow-hidden shadow-lg hover:shadow-xl transition-all duration-300 group">
-                    {/* Video thumbnail / player */}
                     <div className="relative aspect-video">
-                      {playingVideo === video.id ? (
+                      {playingVideo === video.youtube_id ? (
                         <iframe
                           src={getVideoUrl(video)}
                           className="absolute inset-0 w-full h-full"
@@ -130,13 +119,13 @@ export const ActualitesSection = () => {
                       ) : (
                         <>
                           <img
-                            src={getYouTubeThumbnail(video.id)}
+                            src={getYouTubeThumbnail(video.youtube_id)}
                             alt={video.title}
                             className="w-full h-full object-cover"
                           />
                           <div className="absolute inset-0 bg-black/30 group-hover:bg-black/40 transition-colors" />
                           <button
-                            onClick={() => setPlayingVideo(video.id)}
+                            onClick={() => setPlayingVideo(video.youtube_id)}
                             className="absolute inset-0 flex items-center justify-center"
                           >
                             <div className="w-16 h-16 rounded-full bg-primary/90 flex items-center justify-center transform group-hover:scale-110 transition-transform shadow-lg">
@@ -150,7 +139,6 @@ export const ActualitesSection = () => {
                       )}
                     </div>
                     
-                    {/* Video info */}
                     <div className="p-5">
                       <h3 className="font-semibold text-foreground text-lg mb-2 line-clamp-1">
                         {video.title}
@@ -165,7 +153,6 @@ export const ActualitesSection = () => {
             </motion.div>
           </div>
 
-          {/* Mobile navigation dots */}
           <div className="flex justify-center gap-2 mt-6 md:hidden">
             {videos.map((_, index) => (
               <button
