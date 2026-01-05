@@ -147,7 +147,56 @@ const PrepaECGCube = () => {
         </div>
       </section>
 
-      {/* Notre philosophie */}
+      {/* Section Progression */}
+      <section className="py-20 md:py-28 bg-secondary">
+        <div className="container mx-auto px-6">
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="text-center max-w-4xl mx-auto"
+          >
+            <div className="flex flex-col md:flex-row items-center justify-center gap-6 md:gap-12 mb-12">
+              <span className="text-4xl md:text-5xl font-serif font-bold text-foreground">
+                Wei<span className="text-primary">D</span>
+              </span>
+              <h2 className="text-xl md:text-2xl font-serif text-foreground/90">
+                Progression des étudiants entre<br />
+                <span className="text-primary">la deuxième année et la khûbe</span> chez WeiD
+              </h2>
+            </div>
+
+            <div className="space-y-8 md:space-y-6">
+              {[
+                { value: '+5,15', label: 'points en moyenne en', subject: 'Maths appro HEC' },
+                { value: '+3,87', label: 'points en moyenne en', subject: 'Maths appli HEC' },
+                { value: '+3,20', label: 'points en moyenne en', subject: 'ESH HEC' },
+                { value: '+3,10', label: 'points en moyenne en', subject: 'L&P HEC' },
+              ].map((stat, index) => (
+                <motion.div
+                  key={stat.subject}
+                  initial={{ opacity: 0, x: -30 }}
+                  whileInView={{ opacity: 1, x: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: index * 0.1 }}
+                  className="flex flex-col md:flex-row items-center justify-center gap-2 md:gap-4"
+                >
+                  <span className="text-4xl md:text-5xl font-serif font-bold text-primary">
+                    {stat.value}
+                  </span>
+                  <span className="text-foreground/70 text-lg">
+                    {stat.label}
+                  </span>
+                  <span className="text-xl md:text-2xl font-serif font-semibold text-primary">
+                    {stat.subject}
+                  </span>
+                </motion.div>
+              ))}
+            </div>
+          </motion.div>
+        </div>
+      </section>
+
       <section className="py-20 md:py-28">
         <div className="container mx-auto px-6">
           <div className="grid lg:grid-cols-2 gap-16 items-center">
