@@ -106,7 +106,7 @@ export const Navbar = () => {
               className="h-10 transition-transform duration-500 group-hover:scale-105"
             />
             <span className="hidden md:inline text-2xl font-serif font-bold text-foreground">
-              Wei<span className="text-primary">D</span>
+              WeiD
             </span>
           </Link>
 
