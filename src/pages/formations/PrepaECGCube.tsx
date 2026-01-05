@@ -459,6 +459,19 @@ const PrepaECGCube = () => {
               </motion.div>
             ))}
           </div>
+
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="text-center mt-12"
+          >
+            <Button variant="outline" className="rounded-full" asChild>
+              <Link to="/temoignages">
+                Voir tous les témoignages
+              </Link>
+            </Button>
+          </motion.div>
         </div>
       </section>
 
