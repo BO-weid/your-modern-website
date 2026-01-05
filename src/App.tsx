@@ -20,6 +20,7 @@ import PrepaMPSIProgramme from "./pages/formations/PrepaMPSIProgramme";
 import PrepaMPSIProgrammeOfficiel from "./pages/formations/PrepaMPSIProgrammeOfficiel";
 import PrepaMPSIAdmission from "./pages/formations/PrepaMPSIAdmission";
 import SchoolTalents from "./pages/formations/SchoolTalents";
+import SchoolTalentsPhilosophie from "./pages/formations/SchoolTalentsPhilosophie";
 import SchoolTalentsProfesseurs from "./pages/formations/SchoolTalentsProfesseurs";
 import Blog from "./pages/Blog";
 import BlogPost from "./pages/BlogPost";
@@ -95,8 +96,8 @@ const App = () => (
             <Route path="/formations/prepa-mpsi/admission" element={<PrepaMPSIAdmission />} />
             <Route path="/formations/prepa-mpsi/equipe" element={<PrepaMPSIProfesseurs />} />
             <Route path="/formations/school-talents" element={<SchoolTalents />} />
+            <Route path="/formations/school-talents/philosophie" element={<SchoolTalentsPhilosophie />} />
             <Route path="/formations/school-talents/equipe" element={<SchoolTalentsProfesseurs />} />
-            <Route path="/formations/school-talents/*" element={<SchoolTalents />} />
             <Route path="/blog" element={<Blog />} />
             <Route path="/blog/:slug" element={<BlogPost />} />
             <Route path="/contact" element={<ContactPage />} />
