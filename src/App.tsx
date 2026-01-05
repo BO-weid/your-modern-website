@@ -22,6 +22,7 @@ import PrepaMPSIAdmission from "./pages/formations/PrepaMPSIAdmission";
 import SchoolTalents from "./pages/formations/SchoolTalents";
 import SchoolTalentsProfesseurs from "./pages/formations/SchoolTalentsProfesseurs";
 import Blog from "./pages/Blog";
+import BlogPost from "./pages/BlogPost";
 import ContactPage from "./pages/ContactPage";
 import NotreHistoire from "./pages/NotreHistoire";
 import VisionPedagogique from "./pages/VisionPedagogique";
@@ -96,7 +97,7 @@ const App = () => (
             <Route path="/formations/school-talents/equipe" element={<SchoolTalentsProfesseurs />} />
             <Route path="/formations/school-talents/*" element={<SchoolTalents />} />
             <Route path="/blog" element={<Blog />} />
-            <Route path="/blog/*" element={<Blog />} />
+            <Route path="/blog/:slug" element={<BlogPost />} />
             <Route path="/contact" element={<ContactPage />} />
             <Route path="/notre-histoire" element={<NotreHistoire />} />
             <Route path="/vision-pedagogique" element={<VisionPedagogique />} />

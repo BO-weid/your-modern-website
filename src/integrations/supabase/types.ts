@@ -54,6 +54,7 @@ export type Database = {
           created_at: string
           excerpt: string | null
           featured_image: string | null
+          formation_tags: string[] | null
           id: string
           meta_description: string | null
           meta_title: string | null
@@ -70,6 +71,7 @@ export type Database = {
           created_at?: string
           excerpt?: string | null
           featured_image?: string | null
+          formation_tags?: string[] | null
           id?: string
           meta_description?: string | null
           meta_title?: string | null
@@ -86,6 +88,7 @@ export type Database = {
           created_at?: string
           excerpt?: string | null
           featured_image?: string | null
+          formation_tags?: string[] | null
           id?: string
           meta_description?: string | null
           meta_title?: string | null

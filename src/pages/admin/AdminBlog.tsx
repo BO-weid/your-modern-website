@@ -13,6 +13,8 @@ import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import ImageUpload from '@/components/admin/ImageUpload';
+import FormationTagsSelect, { FORMATION_TAGS } from '@/components/admin/FormationTagsSelect';
 
 const AdminBlog = () => {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
@@ -32,6 +34,7 @@ const AdminBlog = () => {
     meta_description: '',
     featured_image: '',
     tags: [] as string[],
+    formation_tags: [] as string[],
   });
 
   const [tagInput, setTagInput] = useState('');
@@ -49,6 +52,7 @@ const AdminBlog = () => {
         meta_description: editingPost.meta_description || '',
         featured_image: editingPost.featured_image || '',
         tags: editingPost.tags || [],
+        formation_tags: editingPost.formation_tags || [],
       });
     } else {
       setFormData({
@@ -61,6 +65,7 @@ const AdminBlog = () => {
         meta_description: '',
         featured_image: '',
         tags: [],
+        formation_tags: [],
       });
     }
     setTagInput('');
@@ -142,7 +147,7 @@ const AdminBlog = () => {
     }
 
     // Tags
-    if (formData.tags.length > 0) {
+    if (formData.tags.length > 0 || formData.formation_tags.length > 0) {
       score += 10;
       successes.push('Tags ajoutés');
     } else {
@@ -177,6 +182,7 @@ const AdminBlog = () => {
         meta_description: post.meta_description,
         featured_image: post.featured_image,
         tags: post.tags,
+        formation_tags: post.formation_tags,
         published_at: post.status === 'published' ? new Date().toISOString() : null,
       });
       if (error) throw error;
@@ -205,6 +211,7 @@ const AdminBlog = () => {
           meta_description: post.meta_description,
           featured_image: post.featured_image,
           tags: post.tags,
+          formation_tags: post.formation_tags,
           published_at: post.status === 'published' && !editingPost?.published_at 
             ? new Date().toISOString() 
             : editingPost?.published_at,
@@ -273,6 +280,13 @@ const AdminBlog = () => {
     if (score >= 80) return 'text-green-400';
     if (score >= 50) return 'text-yellow-400';
     return 'text-red-400';
+  };
+
+  // Helper to get formation tag labels
+  const getFormationTagLabels = (tags: string[]) => {
+    return tags
+      .map(tag => FORMATION_TAGS.find(ft => ft.value === tag)?.label)
+      .filter(Boolean);
   };
 
   return (
@@ -346,31 +360,16 @@ const AdminBlog = () => {
                     </p>
                   </div>
 
-                  {/* Featured Image */}
+                  {/* Featured Image - Now with drag and drop */}
                   <div className="space-y-2">
-                    <Label htmlFor="featured_image" className="flex items-center gap-2">
+                    <Label className="flex items-center gap-2">
                       <Image className="h-4 w-4" />
                       Image mise en avant
                     </Label>
-                    <Input 
-                      id="featured_image" 
+                    <ImageUpload
                       value={formData.featured_image}
-                      onChange={(e) => setFormData(prev => ({ ...prev, featured_image: e.target.value }))}
-                      placeholder="https://exemple.com/image.jpg"
-                      className="bg-[hsl(220,20%,18%)] border-[hsl(220,20%,25%)]" 
+                      onChange={(url) => setFormData(prev => ({ ...prev, featured_image: url }))}
                     />
-                    {formData.featured_image && (
-                      <div className="mt-2 relative aspect-video w-full max-w-sm rounded-lg overflow-hidden border border-[hsl(220,20%,25%)]">
-                        <img 
-                          src={formData.featured_image} 
-                          alt="Aperçu" 
-                          className="object-cover w-full h-full"
-                          onError={(e) => {
-                            (e.target as HTMLImageElement).style.display = 'none';
-                          }}
-                        />
-                      </div>
-                    )}
                   </div>
 
                   {/* Excerpt */}
@@ -405,9 +404,15 @@ const AdminBlog = () => {
                     />
                   </div>
 
-                  {/* Tags */}
+                  {/* Formation Tags - New section */}
+                  <FormationTagsSelect
+                    value={formData.formation_tags}
+                    onChange={(tags) => setFormData(prev => ({ ...prev, formation_tags: tags }))}
+                  />
+
+                  {/* Category Tags */}
                   <div className="space-y-2">
-                    <Label>Tags</Label>
+                    <Label>Tags de catégorie</Label>
                     <div className="flex gap-2">
                       <Input 
                         value={tagInput}
@@ -635,6 +640,17 @@ const AdminBlog = () => {
                       <span className="text-xs text-muted-foreground">
                         {new Date(post.created_at).toLocaleDateString('fr-FR')}
                       </span>
+                      {/* Formation tags */}
+                      {post.formation_tags && post.formation_tags.length > 0 && (
+                        <div className="flex gap-1">
+                          {getFormationTagLabels(post.formation_tags).map((label: any) => (
+                            <Badge key={label} variant="default" className="text-xs bg-primary/20 text-primary">
+                              {label}
+                            </Badge>
+                          ))}
+                        </div>
+                      )}
+                      {/* Category tags */}
                       {post.tags && post.tags.length > 0 && (
                         <div className="flex gap-1">
                           {post.tags.slice(0, 2).map((tag: string) => (
