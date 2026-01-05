@@ -24,7 +24,7 @@ const niveaux = [
   { value: 'terminale', label: 'Terminale' },
   { value: 'bac+1', label: 'Bac+1 (réorientation)' },
   { value: 'bac+2', label: 'Bac+2 (admission directe 2ème année)' },
-  { value: 'cube', label: 'Candidat cube' },
+  { value: 'cube', label: 'Candidat khûbe' },
 ];
 
 const specialites = [

@@ -45,7 +45,7 @@ const avantages = [
   {
     icon: TrendingUp,
     title: 'Progression garantie',
-    description: "Méthodes éprouvées qui ont permis à nos cubes de gagner en moyenne 2 à 3 rangs dans les classements.",
+    description: "Méthodes éprouvées qui ont permis à nos khûbes de gagner en moyenne 2 à 3 rangs dans les classements.",
   },
 ];
 
@@ -54,19 +54,19 @@ const temoignages = [
     quote: "Après une première tentative décevante, WeiD m'a permis de comprendre mes erreurs et d'intégrer HEC. Le suivi personnalisé a fait toute la différence.",
     author: "Thomas M.",
     ecole: "Intégré HEC Paris",
-    annee: "Cube 2024",
+    annee: "Khûbe 2024",
   },
   {
-    quote: "La méthode WeiD pour les cubes est unique : on ne refait pas la même année, on construit une vraie stratégie de progression.",
+    quote: "La méthode WeiD pour les khûbes est unique : on ne refait pas la même année, on construit une vraie stratégie de progression.",
     author: "Marine L.",
     ecole: "Intégrée ESSEC",
-    annee: "Cube 2024",
+    annee: "Khûbe 2024",
   },
   {
     quote: "Les professeurs connaissent parfaitement les attentes des jurys. Leur expertise m'a permis de passer de l'EM Lyon à l'ESCP.",
     author: "Alexandre D.",
     ecole: "Intégré ESCP",
-    annee: "Cube 2024",
+    annee: "Khûbe 2024",
   },
 ];
 
@@ -105,13 +105,13 @@ const PrepaECGCube = () => {
       <PageHero
         images={[heroImage1, heroImage2, heroImage3]}
         breadcrumb={{ label: 'Retour à la Prépa ECG', href: '/formations/prepa-ecg' }}
-        badge="Année de cube"
+        badge="Année de khûbe"
         badgeIcon={<Zap className="w-8 h-8 text-background" />}
         title="La classe"
-        titleHighlight="Cube"
+        titleHighlight="Khûbe"
         subtitle="Transformer une déception en tremplin vers les meilleures écoles."
         description="Notre pédagogie spécifique pour les étudiants qui souhaitent retenter leur chance avec un accompagnement sur-mesure et des résultats prouvés."
-        primaryAction={{ label: 'Candidater en cube', href: '/candidature' }}
+        primaryAction={{ label: 'Candidater en khûbe', href: '/candidature' }}
         secondaryAction={{ label: 'Être rappelé', href: 'https://calendly.com/simon-chaussende/rdv', external: true }}
         minHeight="min-h-[55vh]"
         overlayOpacity={45}
@@ -159,13 +159,13 @@ const PrepaECGCube = () => {
             >
               <span className="section-subheading">Notre philosophie</span>
               <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-4 mb-6">
-                Le cube : une <span className="text-gradient">opportunité</span>, pas un échec
+                Le khûbe : une <span className="text-gradient">opportunité</span>, pas un échec
               </h2>
               <div className="space-y-4 text-foreground/70 leading-relaxed">
                 <p>
-                  Chez WeiD, nous considérons l'année de cube comme une <strong className="text-foreground">chance unique</strong> 
+                  Chez WeiD, nous considérons l'année de khûbe comme une <strong className="text-foreground">chance unique</strong> 
                   de progresser et d'atteindre des écoles initialement hors de portée. Notre expérience montre que 
-                  les étudiants qui choisissent de cuber avec la bonne méthode obtiennent des résultats exceptionnels.
+                  les étudiants qui choisissent de khûber avec la bonne méthode obtiennent des résultats exceptionnels.
                 </p>
                 <p>
                   Notre approche repose sur un principe simple : <strong className="text-primary">ne pas refaire la même année</strong>. 
@@ -173,7 +173,7 @@ const PrepaECGCube = () => {
                   et construisons un programme entièrement personnalisé.
                 </p>
                 <p>
-                  L'effectif volontairement réduit de notre classe cube permet un accompagnement 
+                  L'effectif volontairement réduit de notre classe khûbe permet un accompagnement 
                   que <strong className="text-foreground">peu de prépas peuvent offrir</strong> : chaque professeur connaît 
                   les forces et faiblesses de chaque étudiant.
                 </p>
@@ -212,7 +212,7 @@ const PrepaECGCube = () => {
               Une pédagogie <span className="text-gradient">spécifique</span>
             </h2>
             <p className="text-foreground/70">
-              Notre programme cube est construit autour de quatre piliers fondamentaux 
+              Notre programme khûbe est construit autour de quatre piliers fondamentaux 
               pour maximiser vos chances de réussite.
             </p>
           </motion.div>
@@ -253,7 +253,7 @@ const PrepaECGCube = () => {
             >
               <span className="section-subheading">Pourquoi WeiD ?</span>
               <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-4 mb-6">
-                Les avantages de notre <span className="text-gradient">classe cube</span>
+                Les avantages de notre <span className="text-gradient">classe khûbe</span>
               </h2>
               
               <div className="space-y-6">
@@ -289,10 +289,10 @@ const PrepaECGCube = () => {
               </div>
               <div className="glass-card rounded-3xl p-8">
                 <h3 className="text-xl font-serif font-semibold text-foreground mb-4">
-                  Candidature cube
+                  Candidature khûbe
                 </h3>
                 <p className="text-foreground/70 mb-6">
-                  Les candidatures pour la classe cube sont ouvertes dès la publication des résultats. 
+                  Les candidatures pour la classe khûbe sont ouvertes dès la publication des résultats. 
                   Un entretien approfondi permet d'évaluer votre motivation et de construire ensemble votre stratégie.
                 </p>
                 <Button className="rounded-full w-full">
@@ -361,7 +361,7 @@ const PrepaECGCube = () => {
           >
             <span className="section-subheading">Témoignages</span>
             <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-4 mb-6">
-              Ils ont <span className="text-gradient">cubé</span> chez WeiD
+              Ils ont <span className="text-gradient">khûbé</span> chez WeiD
             </h2>
           </motion.div>
 
@@ -408,14 +408,14 @@ const PrepaECGCube = () => {
             </h2>
             <p className="text-foreground/70 leading-relaxed mb-8">
               Prenez rendez-vous avec notre équipe pédagogique pour discuter de votre projet 
-              et découvrir comment notre classe cube peut vous aider à atteindre vos objectifs.
+              et découvrir comment notre classe khûbe peut vous aider à atteindre vos objectifs.
             </p>
             <div className="flex flex-wrap gap-4 justify-center">
               <Button size="lg" className="rounded-full">
                 Candidater maintenant
               </Button>
-              <Button size="lg" variant="outline" className="rounded-full">
-                Télécharger la brochure cube
+              <Button size="lg" variant="outline" className="rounded-full" asChild>
+                Télécharger la brochure khûbe
               </Button>
             </div>
           </motion.div>
