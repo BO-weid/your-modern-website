@@ -84,7 +84,7 @@ export const StatsSection = () => {
         >
           <span className="text-sm uppercase tracking-[0.2em] text-section-light-muted font-medium">Nos résultats</span>
           <h2 className="text-4xl md:text-5xl lg:text-6xl font-semibold tracking-tight text-section-light-fg mt-4">
-            L'excellence en <span className="text-primary">chiffres</span>
+            WeiD en <span className="text-primary">chiffres</span>
           </h2>
         </motion.div>
 
