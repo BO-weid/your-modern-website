@@ -54,7 +54,7 @@ export const HeroSection = () => {
         >
           Le Monde change,
           <br />
-          <span className="text-gradient">L'éducation aussi</span>
+          <span className="text-foreground">L'éducation aussi</span>
         </motion.h1>
 
 
