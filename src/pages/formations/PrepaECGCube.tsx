@@ -418,6 +418,43 @@ const PrepaECGCube = () => {
         </div>
       </section>
 
+      {/* Témoignage vidéo */}
+      <section className="py-20 md:py-28 bg-secondary/30">
+        <div className="container mx-auto px-6">
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="text-center max-w-3xl mx-auto mb-12"
+          >
+            <span className="section-subheading">Témoignage vidéo</span>
+            <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-4 mb-4">
+              Jaimé, intégré à l'<span className="text-gradient">ESSEC</span> après sa khûbe
+            </h2>
+            <p className="text-foreground/70">
+              Découvrez le parcours de Jaimé, qui a choisi de khûber chez WeiD pour atteindre son objectif.
+            </p>
+          </motion.div>
+
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="max-w-4xl mx-auto"
+          >
+            <div className="relative aspect-video rounded-3xl overflow-hidden shadow-2xl">
+              <iframe
+                src="https://www.youtube.com/embed/V1s82RpT_PQ?start=991"
+                title="Témoignage de Jaimé - Khûbe WeiD"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowFullScreen
+                className="absolute inset-0 w-full h-full"
+              />
+            </div>
+          </motion.div>
+        </div>
+      </section>
+
       {/* Témoignages */}
       <section className="py-20 md:py-28">
         <div className="container mx-auto px-6">
