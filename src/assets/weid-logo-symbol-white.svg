@@ -1,0 +1,71 @@
+<svg width="200" height="200" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Outer circle - white -->
+  <circle cx="100" cy="100" r="90" stroke="#FFFFFF" stroke-width="2" fill="none"/>
+  
+  <!-- Radial lines (gold/primary) -->
+  <g stroke="#E0792B" stroke-width="1.5">
+    <!-- Top radial lines -->
+    <line x1="100" y1="25" x2="100" y2="45"/>
+    <line x1="92" y1="26" x2="94" y2="46"/>
+    <line x1="108" y1="26" x2="106" y2="46"/>
+    <line x1="84" y1="28" x2="88" y2="47"/>
+    <line x1="116" y1="28" x2="112" y2="47"/>
+    <line x1="76" y1="32" x2="82" y2="50"/>
+    <line x1="124" y1="32" x2="118" y2="50"/>
+    
+    <!-- Bottom radial lines -->
+    <line x1="100" y1="175" x2="100" y2="155"/>
+    <line x1="92" y1="174" x2="94" y2="154"/>
+    <line x1="108" y1="174" x2="106" y2="154"/>
+    <line x1="84" y1="172" x2="88" y2="153"/>
+    <line x1="116" y1="172" x2="112" y2="153"/>
+    <line x1="76" y1="168" x2="82" y2="150"/>
+    <line x1="124" y1="168" x2="118" y2="150"/>
+    
+    <!-- Left radial lines -->
+    <line x1="25" y1="100" x2="45" y2="100"/>
+    <line x1="26" y1="92" x2="46" y2="94"/>
+    <line x1="26" y1="108" x2="46" y2="106"/>
+    <line x1="28" y1="84" x2="47" y2="88"/>
+    <line x1="28" y1="116" x2="47" y2="112"/>
+    <line x1="32" y1="76" x2="50" y2="82"/>
+    <line x1="32" y1="124" x2="50" y2="118"/>
+    
+    <!-- Right radial lines -->
+    <line x1="175" y1="100" x2="155" y2="100"/>
+    <line x1="174" y1="92" x2="154" y2="94"/>
+    <line x1="174" y1="108" x2="154" y2="106"/>
+    <line x1="172" y1="84" x2="153" y2="88"/>
+    <line x1="172" y1="116" x2="153" y2="112"/>
+    <line x1="168" y1="76" x2="150" y2="82"/>
+    <line x1="168" y1="124" x2="150" y2="118"/>
+  </g>
+  
+  <!-- Main compass star (8 points) - White -->
+  <g fill="#FFFFFF">
+    <!-- North point -->
+    <polygon points="100,12 108,70 100,85 92,70"/>
+    <!-- South point -->
+    <polygon points="100,188 92,130 100,115 108,130"/>
+    <!-- East point -->
+    <polygon points="188,100 130,108 115,100 130,92"/>
+    <!-- West point -->
+    <polygon points="12,100 70,92 85,100 70,108"/>
+    
+    <!-- Diagonal points -->
+    <!-- NE -->
+    <polygon points="162,38 125,75 115,85 130,70"/>
+    <!-- SE -->
+    <polygon points="162,162 125,125 115,115 130,130"/>
+    <!-- SW -->
+    <polygon points="38,162 75,125 85,115 70,130"/>
+    <!-- NW -->
+    <polygon points="38,38 75,75 85,85 70,70"/>
+  </g>
+  
+  <!-- Center diamond with W - white diamond, orange W -->
+  <g>
+    <polygon points="100,70 130,100 100,130 70,100" fill="none" stroke="#FFFFFF" stroke-width="2"/>
+    <text x="100" y="108" text-anchor="middle" font-family="Georgia, serif" font-size="24" font-weight="bold" fill="#E0792B">W</text>
+  </g>
+</svg>
