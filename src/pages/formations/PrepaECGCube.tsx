@@ -120,10 +120,9 @@ const PrepaECGCube = () => {
       {/* Stats rapides */}
       <section className="py-16 bg-secondary/30">
         <div className="container mx-auto px-6">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
+          <div className="grid grid-cols-3 gap-8 max-w-3xl mx-auto">
             {[
-              { value: '15', label: 'étudiants maximum', icon: Users },
-              { value: '90%', label: 'de progression au Top 5', icon: TrendingUp },
+              { value: '20', label: 'étudiants maximum', icon: Users },
               { value: '100%', label: 'suivi personnalisé', icon: Target },
               { value: '3+', label: "rangs gagnés en moyenne", icon: Award },
             ].map((stat, index) => (
