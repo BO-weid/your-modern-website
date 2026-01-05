@@ -10,7 +10,7 @@ import { Calendar } from '@/components/ui/calendar';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { 
   Search, Mail, Phone, Users, GraduationCap, BookOpen, CalendarCheck,
-  Eye, LayoutGrid, List, DoorOpen, History, CalendarIcon, X
+  Eye, LayoutGrid, List, DoorOpen, History, CalendarIcon, X, AlertTriangle
 } from 'lucide-react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -23,6 +23,7 @@ import BrochureLeadsTable from '@/components/admin/BrochureLeadsTable';
 import JPOConfirmationTable from '@/components/admin/JPOConfirmationTable';
 import CandidatureSourceView from '@/components/admin/CandidatureSourceView';
 import CRMDashboard from '@/components/admin/CRMDashboard';
+import DuplicateContactsSection from '@/components/admin/DuplicateContactsSection';
 import { toast } from 'sonner';
 import { 
   STATUS_CONFIG, 
@@ -398,6 +399,10 @@ const AdminCRM = () => {
               <History className="h-4 w-4 mr-2" />
               Année préc. ({stats.previousYear})
             </TabsTrigger>
+            <TabsTrigger value="doublons" className="data-[state=active]:bg-amber-600">
+              <AlertTriangle className="h-4 w-4 mr-2" />
+              Doublons
+            </TabsTrigger>
           </TabsList>
 
           {/* View mode toggle */}
@@ -662,6 +667,11 @@ const AdminCRM = () => {
               )}
             </CardContent>
           </Card>
+        </TabsContent>
+
+        {/* Duplicate Detection */}
+        <TabsContent value="doublons">
+          <DuplicateContactsSection onContactClick={handleOpenProfile} />
         </TabsContent>
       </Tabs>
 
