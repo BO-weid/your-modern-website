@@ -187,6 +187,43 @@ const SchoolTalentsProfesseurs = () => {
         </div>
       </section>
 
+      {/* Vidéo témoignage étudiant */}
+      <section className="py-20 bg-background">
+        <div className="container mx-auto px-4">
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="text-center max-w-3xl mx-auto mb-12"
+          >
+            <span className="section-subheading">Témoignage</span>
+            <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-4 mb-4">
+              Dans la peau d'un <span className="text-gradient">étudiant WeiD</span>
+            </h2>
+            <p className="text-muted-foreground">
+              Découvrez le quotidien de Martin Cornu, athlète de l'équipe de France de canoë-kayak.
+            </p>
+          </motion.div>
+
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="max-w-4xl mx-auto"
+          >
+            <div className="relative aspect-video rounded-3xl overflow-hidden shadow-2xl">
+              <iframe
+                src="https://www.youtube.com/embed/jzIECV8nmlE?start=46"
+                title="Dans la peau de Martin Cornu - Étudiant WeiD Talents"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowFullScreen
+                className="absolute inset-0 w-full h-full"
+              />
+            </div>
+          </motion.div>
+        </div>
+      </section>
+
       {/* Partenaires - Section beige */}
       <section className="py-20 bg-section-light-bg">
         <div className="container mx-auto px-4">

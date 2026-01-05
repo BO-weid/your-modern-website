@@ -393,6 +393,32 @@ const Temoignages = () => {
           </div>
           
           <div className="container mx-auto px-4 relative z-10">
+            {/* Vidéo témoignage INSEP */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="max-w-3xl mx-auto mb-16"
+            >
+              <div className="text-center mb-8">
+                <span className="section-subheading">Témoignage vidéo</span>
+                <h2 className="text-2xl md:text-3xl font-serif font-bold text-section-light-fg mt-4">
+                  Retour sur le séminaire INSEP
+                </h2>
+              </div>
+              <div className="relative aspect-video rounded-2xl overflow-hidden shadow-lg">
+                <iframe
+                  src="https://www.youtube.com/embed/lL9fjbXavpA"
+                  title="Séminaire INSEP - Retour d'Imad"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowFullScreen
+                  className="absolute inset-0 w-full h-full"
+                />
+              </div>
+              <p className="text-center text-section-light-muted mt-4">
+                Imad, athlète de 800m, partage son expérience du séminaire à l'INSEP
+              </p>
+            </motion.div>
+
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
