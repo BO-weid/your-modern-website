@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Menu, X, ChevronDown, Trophy } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Link } from 'react-router-dom';
-import weidLogo from '@/assets/weid-logo.jpg';
+import weidLogo from '@/assets/weid-logo-white.svg';
 
 const formations = [
   {
@@ -99,15 +99,12 @@ export const Navbar = () => {
       <nav className="container mx-auto px-6 py-4">
         <div className="flex items-center justify-between">
           {/* Logo */}
-          <Link to="/" className="flex items-center gap-3 group">
+          <Link to="/" className="flex items-center group">
             <img 
               src={weidLogo} 
               alt="WeiD Logo" 
-              className="w-12 h-12 rounded-full object-cover transition-transform duration-500 group-hover:scale-105"
+              className="h-10 transition-transform duration-500 group-hover:scale-105"
             />
-            <span className="text-2xl font-serif font-bold text-foreground">
-              Wei<span className="text-primary">D</span>
-            </span>
           </Link>
 
           {/* Desktop Navigation */}
