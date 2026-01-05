@@ -289,6 +289,81 @@ const PrepaECG = () => {
         </div>
       </section>
 
+      {/* Immersion en cours - Vidéos */}
+      <section className="py-20 md:py-28">
+        <div className="container mx-auto px-6">
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="text-center max-w-3xl mx-auto mb-12"
+          >
+            <span className="section-subheading">Immersion</span>
+            <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-4 mb-4">
+              Assistez à nos <span className="text-gradient">cours</span>
+            </h2>
+            <p className="text-foreground/70">
+              Découvrez l'atmosphère de nos classes et le niveau d'excellence de notre enseignement.
+            </p>
+          </motion.div>
+
+          <div className="grid md:grid-cols-2 gap-8 max-w-5xl mx-auto mb-12">
+            {/* Vidéo David Colle - ESH */}
+            <motion.div
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+            >
+              <div className="relative aspect-video rounded-2xl overflow-hidden shadow-lg mb-4">
+                <iframe
+                  src="https://www.youtube.com/embed/eCKxkZ7QTPA"
+                  title="Cours d'ESH avec David Colle"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowFullScreen
+                  className="absolute inset-0 w-full h-full"
+                />
+              </div>
+              <h3 className="font-semibold text-foreground text-lg">Cours d'ESH</h3>
+              <p className="text-primary text-sm">David Colle</p>
+            </motion.div>
+
+            {/* Vidéo Bénédicte Ourbak - HGG */}
+            <motion.div
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: 0.1 }}
+            >
+              <div className="relative aspect-video rounded-2xl overflow-hidden shadow-lg mb-4">
+                <iframe
+                  src="https://www.youtube.com/embed/XHbWypRsBXs"
+                  title="Cours d'HGG avec Bénédicte Ourbak"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowFullScreen
+                  className="absolute inset-0 w-full h-full"
+                />
+              </div>
+              <h3 className="font-semibold text-foreground text-lg">Cours d'HGG</h3>
+              <p className="text-primary text-sm">Bénédicte Ourbak</p>
+            </motion.div>
+          </div>
+
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="text-center"
+          >
+            <Button size="lg" className="rounded-full" asChild>
+              <Link to="/assister-cours?program=prepa-ecg">
+                <Calendar className="w-5 h-5 mr-2" />
+                Assister à un cours
+              </Link>
+            </Button>
+          </motion.div>
+        </div>
+      </section>
+
       {/* Parcours possibles */}
       <section className="py-20 md:py-28">
         <div className="container mx-auto px-6">
