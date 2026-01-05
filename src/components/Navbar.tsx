@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Menu, X, ChevronDown, Trophy } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Link } from 'react-router-dom';
-import weidLogo from '@/assets/weid-logo-symbol.svg';
+import weidLogo from '@/assets/weid-logo-symbol-white.svg';
 
 const formations = [
   {
