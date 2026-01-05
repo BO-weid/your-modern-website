@@ -32,12 +32,15 @@ export const Footer = () => {
         <div className="grid md:grid-cols-2 lg:grid-cols-5 gap-12">
           {/* Brand */}
           <div className="lg:col-span-2">
-            <Link to="/" className="flex items-center mb-6">
+            <Link to="/" className="flex items-center gap-3 mb-6">
               <img 
                 src={weidLogo} 
                 alt="WeiD Logo" 
                 className="h-10"
               />
+              <span className="hidden md:inline text-2xl font-serif font-bold text-foreground">
+                Wei<span className="text-primary">D</span>
+              </span>
             </Link>
             <p className="text-foreground/60 mb-6 max-w-sm">
               Établissement d'enseignement supérieur. 
