@@ -7,7 +7,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Plus, Edit, Trash2, Search, Image, Link2, Clock, AlertCircle, CheckCircle2, Eye } from 'lucide-react';
+import { Plus, Edit, Trash2, Search, Image, Link2, Clock, AlertCircle, CheckCircle2, Eye, Calendar } from 'lucide-react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
@@ -15,6 +15,7 @@ import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import ImageUpload from '@/components/admin/ImageUpload';
 import FormationTagsSelect, { FORMATION_TAGS } from '@/components/admin/FormationTagsSelect';
+import MarkdownEditor from '@/components/admin/MarkdownEditor';
 
 const AdminBlog = () => {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
@@ -35,6 +36,7 @@ const AdminBlog = () => {
     featured_image: '',
     tags: [] as string[],
     formation_tags: [] as string[],
+    scheduled_at: '',
   });
 
   const [tagInput, setTagInput] = useState('');
@@ -53,6 +55,9 @@ const AdminBlog = () => {
         featured_image: editingPost.featured_image || '',
         tags: editingPost.tags || [],
         formation_tags: editingPost.formation_tags || [],
+        scheduled_at: editingPost.scheduled_at 
+          ? new Date(editingPost.scheduled_at).toISOString().slice(0, 16) 
+          : '',
       });
     } else {
       setFormData({
@@ -66,6 +71,7 @@ const AdminBlog = () => {
         featured_image: '',
         tags: [],
         formation_tags: [],
+        scheduled_at: '',
       });
     }
     setTagInput('');
@@ -172,17 +178,20 @@ const AdminBlog = () => {
   const createMutation = useMutation({
     mutationFn: async (post: typeof formData) => {
       const slug = post.slug || generateSlug(post.title);
+      const isScheduled = post.status === 'scheduled' && post.scheduled_at;
+      
       const { error } = await supabase.from('blog_posts').insert({
         title: post.title,
         slug,
         excerpt: post.excerpt,
         content: post.content,
-        status: post.status,
+        status: isScheduled ? 'scheduled' : post.status,
         meta_title: post.meta_title,
         meta_description: post.meta_description,
         featured_image: post.featured_image,
         tags: post.tags,
         formation_tags: post.formation_tags,
+        scheduled_at: isScheduled ? new Date(post.scheduled_at).toISOString() : null,
         published_at: post.status === 'published' ? new Date().toISOString() : null,
       });
       if (error) throw error;
@@ -199,6 +208,8 @@ const AdminBlog = () => {
 
   const updateMutation = useMutation({
     mutationFn: async (post: typeof formData & { id: string }) => {
+      const isScheduled = post.status === 'scheduled' && post.scheduled_at;
+      
       const { error } = await supabase
         .from('blog_posts')
         .update({
@@ -206,12 +217,13 @@ const AdminBlog = () => {
           slug: post.slug,
           excerpt: post.excerpt,
           content: post.content,
-          status: post.status,
+          status: isScheduled ? 'scheduled' : post.status,
           meta_title: post.meta_title,
           meta_description: post.meta_description,
           featured_image: post.featured_image,
           tags: post.tags,
           formation_tags: post.formation_tags,
+          scheduled_at: isScheduled ? new Date(post.scheduled_at).toISOString() : null,
           published_at: post.status === 'published' && !editingPost?.published_at 
             ? new Date().toISOString() 
             : editingPost?.published_at,
@@ -289,6 +301,30 @@ const AdminBlog = () => {
       .filter(Boolean);
   };
 
+  // Get status display info
+  const getStatusDisplay = (post: any) => {
+    if (post.status === 'scheduled' && post.scheduled_at) {
+      const scheduledDate = new Date(post.scheduled_at);
+      const now = new Date();
+      if (scheduledDate > now) {
+        return {
+          label: `Planifié ${scheduledDate.toLocaleDateString('fr-FR')} à ${scheduledDate.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}`,
+          className: 'bg-blue-500/10 text-blue-400'
+        };
+      }
+    }
+    switch (post.status) {
+      case 'published':
+        return { label: 'Publié', className: 'bg-green-500/10 text-green-400' };
+      case 'draft':
+        return { label: 'Brouillon', className: 'bg-yellow-500/10 text-yellow-400' };
+      case 'archived':
+        return { label: 'Archivé', className: 'bg-gray-500/10 text-gray-400' };
+      default:
+        return { label: post.status, className: 'bg-gray-500/10 text-gray-400' };
+    }
+  };
+
   return (
     <AdminLayout title="Blog" description="Gérez vos articles de blog">
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
@@ -308,10 +344,10 @@ const AdminBlog = () => {
               Nouvel article
             </Button>
           </DialogTrigger>
-          <DialogContent className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)] max-w-4xl max-h-[90vh] overflow-y-auto">
+          <DialogContent className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)] max-w-5xl max-h-[90vh] overflow-y-auto">
             <DialogHeader>
               <DialogTitle className="text-foreground font-serif flex items-center gap-3">
-                {editingPost ? 'Modifier l\'article' : 'Nouvel article'}
+                {editingPost ? "Modifier l'article" : 'Nouvel article'}
                 <span className={`text-sm font-normal ${getSeoScoreColor(seoScore.score)}`}>
                   Score SEO: {seoScore.score}%
                 </span>
@@ -385,22 +421,19 @@ const AdminBlog = () => {
                     />
                   </div>
 
-                  {/* Content */}
+                  {/* Content - Markdown Editor */}
                   <div className="space-y-2">
-                    <Label htmlFor="content" className="flex items-center justify-between">
+                    <Label className="flex items-center justify-between">
                       <span>Contenu</span>
                       <span className="text-xs text-muted-foreground flex items-center gap-1">
                         <Clock className="h-3 w-3" />
                         {readingTime} min de lecture
                       </span>
                     </Label>
-                    <Textarea 
-                      id="content" 
+                    <MarkdownEditor
                       value={formData.content}
-                      onChange={(e) => setFormData(prev => ({ ...prev, content: e.target.value }))}
-                      rows={12} 
-                      placeholder="Rédigez votre article ici... (Markdown supporté)"
-                      className="bg-[hsl(220,20%,18%)] border-[hsl(220,20%,25%)] font-mono text-sm" 
+                      onChange={(content) => setFormData(prev => ({ ...prev, content }))}
+                      placeholder="Rédigez votre article en Markdown..."
                     />
                   </div>
 
@@ -441,22 +474,48 @@ const AdminBlog = () => {
                     )}
                   </div>
 
-                  {/* Status */}
-                  <div className="space-y-2">
-                    <Label htmlFor="status">Statut</Label>
-                    <Select 
-                      value={formData.status} 
-                      onValueChange={(value) => setFormData(prev => ({ ...prev, status: value }))}
-                    >
-                      <SelectTrigger className="bg-[hsl(220,20%,18%)] border-[hsl(220,20%,25%)]">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="draft">Brouillon</SelectItem>
-                        <SelectItem value="published">Publié</SelectItem>
-                        <SelectItem value="archived">Archivé</SelectItem>
-                      </SelectContent>
-                    </Select>
+                  {/* Status and Scheduling */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="status">Statut</Label>
+                      <Select 
+                        value={formData.status} 
+                        onValueChange={(value) => setFormData(prev => ({ 
+                          ...prev, 
+                          status: value,
+                          scheduled_at: value !== 'scheduled' ? '' : prev.scheduled_at
+                        }))}
+                      >
+                        <SelectTrigger className="bg-[hsl(220,20%,18%)] border-[hsl(220,20%,25%)]">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="draft">Brouillon</SelectItem>
+                          <SelectItem value="published">Publier maintenant</SelectItem>
+                          <SelectItem value="scheduled">Planifier la publication</SelectItem>
+                          <SelectItem value="archived">Archivé</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+
+                    {/* Scheduling Date/Time */}
+                    {formData.status === 'scheduled' && (
+                      <div className="space-y-2">
+                        <Label htmlFor="scheduled_at" className="flex items-center gap-2">
+                          <Calendar className="h-4 w-4" />
+                          Date et heure de publication
+                        </Label>
+                        <Input 
+                          id="scheduled_at"
+                          type="datetime-local"
+                          value={formData.scheduled_at}
+                          onChange={(e) => setFormData(prev => ({ ...prev, scheduled_at: e.target.value }))}
+                          min={new Date().toISOString().slice(0, 16)}
+                          className="bg-[hsl(220,20%,18%)] border-[hsl(220,20%,25%)]"
+                          required={formData.status === 'scheduled'}
+                        />
+                      </div>
+                    )}
                   </div>
                 </TabsContent>
 
@@ -545,10 +604,10 @@ const AdminBlog = () => {
                         weid.fr › blog › {formData.slug || 'article'}
                       </div>
                       <div className="text-blue-700 text-lg hover:underline cursor-pointer">
-                        {formData.meta_title || formData.title || 'Titre de l\'article'}
+                        {formData.meta_title || formData.title || "Titre de l'article"}
                       </div>
                       <div className="text-sm text-gray-600 mt-1">
-                        {formData.meta_description || formData.excerpt || 'Description de l\'article qui apparaîtra dans les résultats de recherche Google...'}
+                        {formData.meta_description || formData.excerpt || "Description de l'article qui apparaîtra dans les résultats de recherche Google..."}
                       </div>
                     </div>
                   </div>
@@ -576,10 +635,10 @@ const AdminBlog = () => {
                       <div className="p-3 bg-[hsl(220,20%,18%)]">
                         <div className="text-xs text-muted-foreground uppercase">weid.fr</div>
                         <div className="font-medium mt-1 line-clamp-2">
-                          {formData.meta_title || formData.title || 'Titre de l\'article'}
+                          {formData.meta_title || formData.title || "Titre de l'article"}
                         </div>
                         <div className="text-sm text-muted-foreground mt-1 line-clamp-2">
-                          {formData.meta_description || formData.excerpt || 'Description de l\'article...'}
+                          {formData.meta_description || formData.excerpt || "Description de l'article..."}
                         </div>
                       </div>
                     </div>
@@ -591,7 +650,12 @@ const AdminBlog = () => {
                     Annuler
                   </Button>
                   <Button type="submit" disabled={createMutation.isPending || updateMutation.isPending}>
-                    {editingPost ? 'Mettre à jour' : 'Créer'}
+                    {formData.status === 'scheduled' 
+                      ? 'Planifier' 
+                      : editingPost 
+                        ? 'Mettre à jour' 
+                        : 'Créer'
+                    }
                   </Button>
                 </div>
               </form>
@@ -606,77 +670,76 @@ const AdminBlog = () => {
             <div className="p-8 text-center text-muted-foreground">Chargement...</div>
           ) : filteredPosts && filteredPosts.length > 0 ? (
             <div className="divide-y divide-[hsl(220,20%,20%)]">
-              {filteredPosts.map((post: any) => (
-                <div key={post.id} className="p-4 flex items-center gap-4 hover:bg-[hsl(220,20%,16%)]">
-                  {/* Thumbnail */}
-                  <div className="w-16 h-16 rounded-lg overflow-hidden bg-[hsl(220,20%,20%)] flex-shrink-0">
-                    {post.featured_image ? (
-                      <img 
-                        src={post.featured_image} 
-                        alt={post.title}
-                        className="w-full h-full object-cover"
-                        onError={(e) => {
-                          (e.target as HTMLImageElement).style.display = 'none';
-                        }}
-                      />
-                    ) : (
-                      <div className="w-full h-full flex items-center justify-center">
-                        <Image className="h-6 w-6 text-muted-foreground/50" />
-                      </div>
-                    )}
-                  </div>
-                  
-                  <div className="flex-1 min-w-0">
-                    <h3 className="font-medium text-foreground truncate">{post.title}</h3>
-                    <p className="text-sm text-muted-foreground truncate">/blog/{post.slug}</p>
-                    <div className="flex items-center gap-2 mt-1 flex-wrap">
-                      <span className={`text-xs px-2 py-0.5 rounded-full ${
-                        post.status === 'published' ? 'bg-green-500/10 text-green-400' :
-                        post.status === 'draft' ? 'bg-yellow-500/10 text-yellow-400' :
-                        'bg-gray-500/10 text-gray-400'
-                      }`}>
-                        {post.status === 'published' ? 'Publié' : post.status === 'draft' ? 'Brouillon' : 'Archivé'}
-                      </span>
-                      <span className="text-xs text-muted-foreground">
-                        {new Date(post.created_at).toLocaleDateString('fr-FR')}
-                      </span>
-                      {/* Formation tags */}
-                      {post.formation_tags && post.formation_tags.length > 0 && (
-                        <div className="flex gap-1">
-                          {getFormationTagLabels(post.formation_tags).map((label: any) => (
-                            <Badge key={label} variant="default" className="text-xs bg-primary/20 text-primary">
-                              {label}
-                            </Badge>
-                          ))}
-                        </div>
-                      )}
-                      {/* Category tags */}
-                      {post.tags && post.tags.length > 0 && (
-                        <div className="flex gap-1">
-                          {post.tags.slice(0, 2).map((tag: string) => (
-                            <Badge key={tag} variant="outline" className="text-xs">
-                              {tag}
-                            </Badge>
-                          ))}
-                          {post.tags.length > 2 && (
-                            <Badge variant="outline" className="text-xs">
-                              +{post.tags.length - 2}
-                            </Badge>
-                          )}
+              {filteredPosts.map((post: any) => {
+                const statusDisplay = getStatusDisplay(post);
+                return (
+                  <div key={post.id} className="p-4 flex items-center gap-4 hover:bg-[hsl(220,20%,16%)]">
+                    {/* Thumbnail */}
+                    <div className="w-16 h-16 rounded-lg overflow-hidden bg-[hsl(220,20%,20%)] flex-shrink-0">
+                      {post.featured_image ? (
+                        <img 
+                          src={post.featured_image} 
+                          alt={post.title}
+                          className="w-full h-full object-cover"
+                          onError={(e) => {
+                            (e.target as HTMLImageElement).style.display = 'none';
+                          }}
+                        />
+                      ) : (
+                        <div className="w-full h-full flex items-center justify-center">
+                          <Image className="h-6 w-6 text-muted-foreground/50" />
                         </div>
                       )}
                     </div>
+                    
+                    <div className="flex-1 min-w-0">
+                      <h3 className="font-medium text-foreground truncate">{post.title}</h3>
+                      <p className="text-sm text-muted-foreground truncate">/blog/{post.slug}</p>
+                      <div className="flex items-center gap-2 mt-1 flex-wrap">
+                        <span className={`text-xs px-2 py-0.5 rounded-full ${statusDisplay.className}`}>
+                          {statusDisplay.label}
+                        </span>
+                        <span className="text-xs text-muted-foreground">
+                          {new Date(post.created_at).toLocaleDateString('fr-FR')}
+                        </span>
+                        {/* Formation tags */}
+                        {post.formation_tags && post.formation_tags.length > 0 && (
+                          <div className="flex gap-1">
+                            {getFormationTagLabels(post.formation_tags).map((label: any) => (
+                              <Badge key={label} variant="default" className="text-xs bg-primary/20 text-primary">
+                                {label}
+                              </Badge>
+                            ))}
+                          </div>
+                        )}
+                        {/* Category tags */}
+                        {post.tags && post.tags.length > 0 && (
+                          <div className="flex gap-1">
+                            {post.tags.slice(0, 2).map((tag: string) => (
+                              <Badge key={tag} variant="outline" className="text-xs">
+                                {tag}
+                              </Badge>
+                            ))}
+                            {post.tags.length > 2 && (
+                              <Badge variant="outline" className="text-xs">
+                                +{post.tags.length - 2}
+                              </Badge>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2 ml-4">
+                      <Button size="icon" variant="ghost" onClick={() => { setEditingPost(post); setIsDialogOpen(true); }}>
+                        <Edit className="h-4 w-4" />
+                      </Button>
+                      <Button size="icon" variant="ghost" className="text-destructive" onClick={() => deleteMutation.mutate(post.id)}>
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    </div>
                   </div>
-                  <div className="flex items-center gap-2 ml-4">
-                    <Button size="icon" variant="ghost" onClick={() => { setEditingPost(post); setIsDialogOpen(true); }}>
-                      <Edit className="h-4 w-4" />
-                    </Button>
-                    <Button size="icon" variant="ghost" className="text-destructive" onClick={() => deleteMutation.mutate(post.id)}>
-                      <Trash2 className="h-4 w-4" />
-                    </Button>
-                  </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           ) : (
             <div className="p-8 text-center text-muted-foreground">Aucun article</div>
