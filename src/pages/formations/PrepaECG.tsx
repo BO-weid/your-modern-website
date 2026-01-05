@@ -7,6 +7,7 @@ import { RankingTable } from '@/components/RankingTable';
 import { PrepaECGSubNav } from '@/components/FormationSubNav';
 import { JPOBanner } from '@/components/JPOBanner';
 import { ProgrammeOfficielCTA } from '@/components/ProgrammeOfficielCTA';
+import { FormationTestimonialsSection } from '@/components/FormationTestimonialsSection';
 import { Button } from '@/components/ui/button';
 import { GraduationCap, Users, Trophy, Calendar, BookOpen, Target, CheckCircle, ArrowRight, Home, CreditCard, Shield, Lightbulb, Heart, Star, Clock, Euro, MapPin, Zap, TrendingUp } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -705,6 +706,7 @@ const PrepaECG = () => {
         </div>
       </section>
 
+      <FormationTestimonialsSection program="prepa-ecg" />
       <CampusSection />
       <CTASection />
       <Footer />
