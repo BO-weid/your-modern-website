@@ -99,12 +99,43 @@ const HebergementRestauration = () => {
               </motion.div>
             </div>
 
-            <div className="bg-primary/5 border border-primary/20 rounded-xl p-6 flex items-center gap-4">
+            <div className="bg-primary/5 border border-primary/20 rounded-xl p-6 flex items-center gap-4 mb-10">
               <MapPin className="w-8 h-8 text-primary flex-shrink-0" />
               <p className="text-foreground/80">
                 <strong>Une liste avec tous les logements accessibles</strong> pour les étudiants de WeiD est fournie dès l'inscription.
               </p>
             </div>
+
+            {/* Témoignage Aissatou */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.5, delay: 0.2 }}
+              className="bg-card border border-border rounded-2xl p-8 relative"
+            >
+              <div className="absolute -top-4 left-8">
+                <span className="text-6xl text-primary/20 font-serif">"</span>
+              </div>
+              <div className="space-y-4 text-foreground/80">
+                <p>
+                  Je recommande à 100 % le foyer dans lequel je vis aujourd'hui. Ayant vécu pendant 18 ans, à plus de 4000 km de Paris, je ne pensais vraiment pas pouvoir me sentir « chez moi » en France. Avant, c'était métro – prépa – chambre de bonne, et j'étais souvent seule et je déprimais.
+                </p>
+                <p>
+                  Depuis que je suis au foyer, tout a changé : on a 2 salles d'études, une salle de sport, des fêtes, des salles TV, un grand jardin, un Secret Santa… Je reçois même parfois un petit mot devant ma porte le matin. Les filles sont adorables, on s'entend super bien, et je me suis fait de vraies amies. On est majoritairement en prépa donc l'ambiance est plutôt studieuse et je rencontre des gens qui vivent la même chose que moi.
+                </p>
+                <p>
+                  Il y a également des propositions de mentorat pour la vie professionnelle : ma meilleure copine du foyer, qui est en master 2 à HEC, est devenue mon mentor. Grâce à elle, je me projette mieux dans l'avenir.
+                </p>
+                <p>
+                  Honnêtement, j'y vis une très belle expérience. La sœur va prioriser les étudiantes (sérieuses) qui n'ont pas leurs parents à Paris.
+                </p>
+              </div>
+              <div className="mt-6 pt-6 border-t border-border">
+                <p className="font-semibold text-foreground">Aissatou</p>
+                <p className="text-sm text-muted-foreground">Étudiante à WeiD</p>
+              </div>
+            </motion.div>
           </motion.div>
         </div>
       </section>
