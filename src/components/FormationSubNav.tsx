@@ -193,6 +193,7 @@ export const SchoolTalentsSubNav = () => (
     backLink="/#formations"
     items={[
       { label: 'Présentation', href: '/formations/school-talents' },
+      { label: 'Notre Philosophie', href: '/formations/school-talents/philosophie' },
       { label: 'Équipe pédagogique', href: '/formations/school-talents/equipe' },
       { label: 'Boursiers', href: '/boursiers?program=talents' },
     ]}
