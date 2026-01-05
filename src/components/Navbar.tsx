@@ -99,12 +99,15 @@ export const Navbar = () => {
       <nav className="container mx-auto px-6 py-4">
         <div className="flex items-center justify-between">
           {/* Logo */}
-          <Link to="/" className="flex items-center group">
+          <Link to="/" className="flex items-center gap-3 group">
             <img 
               src={weidLogo} 
               alt="WeiD Logo" 
               className="h-10 transition-transform duration-500 group-hover:scale-105"
             />
+            <span className="hidden md:inline text-2xl font-serif font-bold text-foreground">
+              Wei<span className="text-primary">D</span>
+            </span>
           </Link>
 
           {/* Desktop Navigation */}
