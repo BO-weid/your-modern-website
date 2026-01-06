@@ -259,7 +259,7 @@ export const PrepaMPSISubNav = () => (
       { label: 'Nos professeurs', href: '/formations/prepa-mpsi/professeurs' },
       { label: 'Admission', href: '/formations/prepa-mpsi/admission' },
       { label: 'Hébergement & Restauration', href: '/hebergement-restauration' },
-      { label: 'Boursiers', href: '/boursiers?program=mpsi' },
+      { label: 'Boursiers', href: '/boursiers?program=mpsi', highlighted: true },
     ]}
   />
 );
@@ -275,7 +275,7 @@ export const SchoolTalentsSubNav = () => (
       { label: 'Équipe pédagogique', href: '/formations/school-talents/equipe' },
       { label: 'Témoignages', href: '/formations/school-talents/temoignages' },
       { label: 'Admission', href: '/formations/school-talents/admission' },
-      { label: 'Boursiers', href: '/boursiers?program=talents' },
+      { label: 'Boursiers', href: '/boursiers?program=talents', highlighted: true },
     ]}
   />
 );
