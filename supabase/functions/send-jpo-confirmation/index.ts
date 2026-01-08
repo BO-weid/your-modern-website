@@ -150,14 +150,17 @@ const handler = async (req: Request): Promise<Response> => {
 
     console.log("Email sent successfully:", emailResponse);
 
+    // Initialize Supabase client
+    const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
+    const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+    const supabase = createClient(supabaseUrl, supabaseServiceKey);
+
+    let emailEventId: string | null = null;
+
     // Log email event for tracking (if contact_id provided)
     if (data.contact_id) {
       try {
-        const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
-        const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-        const supabase = createClient(supabaseUrl, supabaseServiceKey);
-
-        const { error: emailEventError } = await supabase
+        const { data: emailEvent, error: emailEventError } = await supabase
           .from("email_events")
           .insert({
             contact_id: data.contact_id,
@@ -168,16 +171,80 @@ const handler = async (req: Request): Promise<Response> => {
             resend_email_id: emailResponse.data?.id || null,
             status: "sent",
             sent_at: new Date().toISOString(),
-          });
+          })
+          .select("id")
+          .single();
 
         if (emailEventError) {
           console.error("Error recording email event:", emailEventError);
         } else {
           console.log("Email event recorded for tracking");
+          emailEventId = emailEvent?.id || null;
         }
       } catch (trackingError) {
         console.error("Error in email tracking:", trackingError);
-        // Don't fail the request if tracking fails
+      }
+
+      // Start active workflow for JPO trigger
+      try {
+        const { data: activeWorkflow } = await supabase
+          .from("email_workflows")
+          .select("id")
+          .eq("trigger_type", "jpo")
+          .eq("is_active", true)
+          .single();
+
+        if (activeWorkflow) {
+          // Get the first node (trigger node)
+          const { data: triggerNode } = await supabase
+            .from("email_workflow_nodes")
+            .select("id")
+            .eq("workflow_id", activeWorkflow.id)
+            .eq("node_type", "trigger")
+            .single();
+
+          if (triggerNode) {
+            // Create workflow execution
+            const { data: execution, error: execError } = await supabase
+              .from("email_workflow_executions")
+              .insert({
+                workflow_id: activeWorkflow.id,
+                contact_id: data.contact_id,
+                current_node_id: triggerNode.id,
+                status: "running",
+                context: {
+                  trigger_type: "jpo",
+                  program: data.programme,
+                  email_event_id: emailEventId,
+                  contact_email: data.email,
+                  contact_name: `${data.prenom} ${data.nom}`,
+                  jpo_date: data.date_jpo,
+                },
+              })
+              .select("id")
+              .single();
+
+            if (execError) {
+              console.error("Error creating workflow execution:", execError);
+            } else if (execution) {
+              console.log("Workflow execution created:", execution.id);
+              
+              // Call execute-workflow-step to start the workflow
+              const executeUrl = `${supabaseUrl}/functions/v1/execute-workflow-step`;
+              fetch(executeUrl, {
+                method: "POST",
+                headers: {
+                  "Content-Type": "application/json",
+                  "Authorization": `Bearer ${supabaseServiceKey}`,
+                },
+                body: JSON.stringify({ execution_id: execution.id }),
+              }).catch(err => console.error("Error calling execute-workflow-step:", err));
+            }
+          }
+        }
+      } catch (workflowError) {
+        console.error("Error starting workflow:", workflowError);
+        // Don't fail the request if workflow fails
       }
     }
 
