@@ -15,7 +15,11 @@ import {
   Trash2, 
   Users,
   Mail,
-  Calendar
+  Calendar,
+  TrendingUp,
+  Clock,
+  CheckCircle,
+  AlertCircle
 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
@@ -201,6 +205,63 @@ const AdminWorkflows = () => {
     },
   });
 
+  // Statistics query
+  const { data: stats } = useQuery({
+    queryKey: ['workflow-execution-stats'],
+    enabled: showExecutions,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('email_workflow_executions')
+        .select('status, started_at, completed_at');
+      
+      if (error) throw error;
+      
+      const total = data.length;
+      const completed = data.filter(e => e.status === 'completed').length;
+      const errors = data.filter(e => e.status === 'error').length;
+      const running = data.filter(e => e.status === 'running').length;
+      const waiting = data.filter(e => e.status === 'waiting').length;
+      
+      // Calculate average completion time
+      const completedWithTime = data.filter(e => e.completed_at && e.started_at);
+      let avgTimeMs = 0;
+      if (completedWithTime.length > 0) {
+        const totalTime = completedWithTime.reduce((acc, e) => {
+          return acc + (new Date(e.completed_at!).getTime() - new Date(e.started_at).getTime());
+        }, 0);
+        avgTimeMs = totalTime / completedWithTime.length;
+      }
+      
+      // Format average time
+      let avgTimeStr = '-';
+      if (avgTimeMs > 0) {
+        const hours = Math.floor(avgTimeMs / (1000 * 60 * 60));
+        const minutes = Math.floor((avgTimeMs % (1000 * 60 * 60)) / (1000 * 60));
+        if (hours > 0) {
+          avgTimeStr = `${hours}h ${minutes}min`;
+        } else if (minutes > 0) {
+          avgTimeStr = `${minutes}min`;
+        } else {
+          avgTimeStr = '< 1min';
+        }
+      }
+      
+      const successRate = total > 0 ? Math.round((completed / total) * 100) : 0;
+      const errorRate = total > 0 ? Math.round((errors / total) * 100) : 0;
+      
+      return {
+        total,
+        completed,
+        errors,
+        running,
+        waiting,
+        successRate,
+        errorRate,
+        avgTimeStr,
+      };
+    },
+  });
+
   const toggleActiveMutation = useMutation({
     mutationFn: async ({ id, is_active }: { id: string; is_active: boolean }) => {
       const { error } = await supabase
@@ -316,6 +377,50 @@ const AdminWorkflows = () => {
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
+              {/* Stats */}
+              {stats && (
+                <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
+                  <div className="p-3 bg-[hsl(220,20%,16%)] rounded-lg border border-[hsl(220,20%,25%)]">
+                    <div className="flex items-center gap-2 text-muted-foreground text-xs mb-1">
+                      <TrendingUp className="h-3.5 w-3.5" />
+                      Total
+                    </div>
+                    <div className="text-xl font-semibold">{stats.total}</div>
+                  </div>
+                  <div className="p-3 bg-green-500/10 rounded-lg border border-green-500/30">
+                    <div className="flex items-center gap-2 text-green-400 text-xs mb-1">
+                      <CheckCircle className="h-3.5 w-3.5" />
+                      Taux de réussite
+                    </div>
+                    <div className="text-xl font-semibold text-green-400">{stats.successRate}%</div>
+                    <div className="text-xs text-muted-foreground">{stats.completed} terminé{stats.completed > 1 ? 's' : ''}</div>
+                  </div>
+                  <div className="p-3 bg-destructive/10 rounded-lg border border-destructive/30">
+                    <div className="flex items-center gap-2 text-destructive text-xs mb-1">
+                      <AlertCircle className="h-3.5 w-3.5" />
+                      Taux d'erreur
+                    </div>
+                    <div className="text-xl font-semibold text-destructive">{stats.errorRate}%</div>
+                    <div className="text-xs text-muted-foreground">{stats.errors} erreur{stats.errors > 1 ? 's' : ''}</div>
+                  </div>
+                  <div className="p-3 bg-primary/10 rounded-lg border border-primary/30">
+                    <div className="flex items-center gap-2 text-primary text-xs mb-1">
+                      <Play className="h-3.5 w-3.5" />
+                      En cours
+                    </div>
+                    <div className="text-xl font-semibold text-primary">{stats.running + stats.waiting}</div>
+                    <div className="text-xs text-muted-foreground">{stats.running} actif, {stats.waiting} en attente</div>
+                  </div>
+                  <div className="p-3 bg-[hsl(220,20%,16%)] rounded-lg border border-[hsl(220,20%,25%)]">
+                    <div className="flex items-center gap-2 text-muted-foreground text-xs mb-1">
+                      <Clock className="h-3.5 w-3.5" />
+                      Temps moyen
+                    </div>
+                    <div className="text-xl font-semibold">{stats.avgTimeStr}</div>
+                  </div>
+                </div>
+              )}
+
               {/* Filters */}
               <div className="flex flex-wrap gap-3 p-3 bg-[hsl(220,20%,16%)] rounded-lg border border-[hsl(220,20%,25%)]">
                 <div className="flex items-center gap-2">
