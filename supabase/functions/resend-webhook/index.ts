@@ -125,6 +125,9 @@ const handler = async (req: Request): Promise<Response> => {
         
         if (historyError) console.error("Error inserting open history:", historyError);
         console.log("Email open recorded:", emailEvent.id, "Total opens:", newOpenCount);
+
+        // Trigger workflow executions waiting for email open
+        await triggerWorkflowsWaitingForEvent(supabase, supabaseUrl, supabaseServiceKey, emailEvent.contact_id, "email.opened", emailEvent.id);
         break;
       }
 
@@ -158,6 +161,9 @@ const handler = async (req: Request): Promise<Response> => {
         
         if (historyError) console.error("Error inserting click history:", historyError);
         console.log("Email click recorded:", emailEvent.id, "Total clicks:", newClickCount, "Link:", event.data.click?.link);
+
+        // Trigger workflow executions waiting for email click
+        await triggerWorkflowsWaitingForEvent(supabase, supabaseUrl, supabaseServiceKey, emailEvent.contact_id, "email.clicked", emailEvent.id);
         break;
       }
 
@@ -214,5 +220,60 @@ const handler = async (req: Request): Promise<Response> => {
     );
   }
 };
+
+// Helper function to trigger workflow executions waiting for email events
+async function triggerWorkflowsWaitingForEvent(
+  supabase: any,
+  supabaseUrl: string,
+  supabaseServiceKey: string,
+  contactId: string,
+  eventType: string,
+  emailEventId: string
+) {
+  try {
+    const waitingFor = eventType === "email.opened" ? "email_opened" : "email_clicked";
+    
+    // Find executions waiting for this event for this contact
+    const { data: executions, error } = await supabase
+      .from("email_workflow_executions")
+      .select("id, context")
+      .eq("contact_id", contactId)
+      .eq("status", "waiting")
+      .not("next_execution_at", "is", null);
+
+    if (error) {
+      console.error("Error finding waiting executions:", error);
+      return;
+    }
+
+    // Filter executions that are specifically waiting for this event type
+    const matchingExecutions = executions?.filter(
+      (exec: any) => exec.context?.waitingFor === waitingFor
+    ) || [];
+
+    console.log(`Found ${matchingExecutions.length} executions waiting for ${waitingFor}`);
+
+    for (const execution of matchingExecutions) {
+      // Trigger the workflow step with the event info
+      const response = await fetch(`${supabaseUrl}/functions/v1/execute-workflow-step`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${supabaseServiceKey}`,
+        },
+        body: JSON.stringify({
+          execution_id: execution.id,
+          event_type: eventType,
+          email_event_id: emailEventId,
+        }),
+      });
+
+      const result = await response.json();
+      console.log(`Triggered workflow execution ${execution.id}:`, result);
+    }
+  } catch (error) {
+    console.error("Error triggering workflows:", error);
+  }
+}
 
 serve(handler);
