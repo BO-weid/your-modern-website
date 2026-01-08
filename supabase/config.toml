@@ -47,3 +47,9 @@ verify_jwt = true
 
 [functions.delete-admin]
 verify_jwt = true
+
+[functions.execute-workflow-step]
+verify_jwt = false
+
+[functions.process-workflow-delays]
+verify_jwt = false
