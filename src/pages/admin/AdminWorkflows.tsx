@@ -833,46 +833,33 @@ const AdminWorkflows = () => {
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="trigger" className="text-foreground">Point d'entrée</Label>
+              <Label htmlFor="trigger" className="text-foreground">Déclencheur</Label>
               <Select
-                value={newWorkflow.trigger_type}
-                onValueChange={(value) => setNewWorkflow({ ...newWorkflow, trigger_type: value, trigger_program: '' })}
+                value={`${newWorkflow.trigger_type}${newWorkflow.trigger_program && newWorkflow.trigger_program !== 'all' ? `:${newWorkflow.trigger_program}` : ''}`}
+                onValueChange={(value) => {
+                  const [type, program] = value.split(':');
+                  setNewWorkflow({ ...newWorkflow, trigger_type: type, trigger_program: program || '' });
+                }}
               >
                 <SelectTrigger className="bg-[hsl(220,20%,16%)] border-[hsl(220,20%,25%)]">
-                  <SelectValue />
+                  <SelectValue placeholder="Choisir un déclencheur" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="brochure">Demande de brochure</SelectItem>
-                  <SelectItem value="jpo">Inscription JPO</SelectItem>
-                  <SelectItem value="contact">Prise de contact</SelectItem>
+                  <SelectItem value="brochure" className="font-medium">Brochure - Tous programmes</SelectItem>
+                  <SelectItem value="brochure:prepa-ecg">Brochure - Prépa ECG</SelectItem>
+                  <SelectItem value="brochure:prepa-mpsi">Brochure - Prépa MPSI</SelectItem>
+                  <SelectItem value="brochure:school-talents">Brochure - School Talents</SelectItem>
+                  <SelectItem value="jpo" className="font-medium">Inscription JPO</SelectItem>
+                  <SelectItem value="contact" className="font-medium">Contact - Tous programmes</SelectItem>
+                  <SelectItem value="contact:prepa-ecg">Contact - Prépa ECG</SelectItem>
+                  <SelectItem value="contact:prepa-mpsi">Contact - Prépa MPSI</SelectItem>
+                  <SelectItem value="contact:school-talents">Contact - School Talents</SelectItem>
                 </SelectContent>
               </Select>
+              <p className="text-xs text-muted-foreground">
+                Sélectionnez quand ce workflow doit se déclencher
+              </p>
             </div>
-            {(newWorkflow.trigger_type === 'brochure' || newWorkflow.trigger_type === 'contact') && (
-              <div className="space-y-2">
-                <Label htmlFor="trigger_program" className="text-foreground">Programme spécifique (optionnel)</Label>
-                <Select
-                  value={newWorkflow.trigger_program}
-                  onValueChange={(value) => setNewWorkflow({ ...newWorkflow, trigger_program: value })}
-                >
-                  <SelectTrigger className="bg-[hsl(220,20%,16%)] border-[hsl(220,20%,25%)]">
-                    <SelectValue placeholder="Tous les programmes" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">Tous les programmes</SelectItem>
-                    <SelectItem value="prepa-ecg">Prépa ECG</SelectItem>
-                    <SelectItem value="prepa-mpsi">Prépa MPSI</SelectItem>
-                    <SelectItem value="school-talents">School Talents</SelectItem>
-                    <SelectItem value="prepa-scientifique">Prépa Scientifique</SelectItem>
-                    <SelectItem value="programme-officiel-mpsi">Programme MPSI</SelectItem>
-                    <SelectItem value="programme-officiel-ecg">Programme ECG</SelectItem>
-                  </SelectContent>
-                </Select>
-                <p className="text-xs text-muted-foreground">
-                  Laissez vide pour déclencher sur toutes les demandes de ce type
-                </p>
-              </div>
-            )}
             <div className="space-y-2">
               <Label htmlFor="description" className="text-foreground">Description (optionnel)</Label>
               <Textarea
