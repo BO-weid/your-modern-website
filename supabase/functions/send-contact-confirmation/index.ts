@@ -188,15 +188,103 @@ const handler = async (req: Request): Promise<Response> => {
     console.log("Admin notification email sent:", adminEmailResponse);
 
     // Log email event
+    let emailEventId: string | null = null;
     if (emailResponse.data?.id) {
-      await supabase.from("email_events").insert({
+      const { data: emailEvent } = await supabase.from("email_events").insert({
         contact_id: data.contactId,
         email_type: "contact_confirmation",
         resend_email_id: emailResponse.data.id,
         recipient_email: data.email,
         subject: "Nous avons bien reçu votre message - WeiD Education",
         status: "sent",
-      });
+      }).select("id").single();
+      
+      emailEventId = emailEvent?.id || null;
+    }
+
+    // Start active workflow for contact trigger (granular matching)
+    try {
+      let activeWorkflow = null;
+      
+      // First try to find a workflow matching the specific subject/program
+      const { data: specificWorkflow } = await supabase
+        .from("email_workflows")
+        .select("id")
+        .eq("trigger_type", "contact")
+        .eq("trigger_program", data.subject)
+        .eq("is_active", true)
+        .single();
+      
+      if (specificWorkflow) {
+        activeWorkflow = specificWorkflow;
+        console.log("Found specific workflow for subject:", data.subject);
+      } else {
+        // Fallback to generic contact workflow
+        const { data: genericWorkflow } = await supabase
+          .from("email_workflows")
+          .select("id")
+          .eq("trigger_type", "contact")
+          .is("trigger_program", null)
+          .eq("is_active", true)
+          .single();
+        
+        if (genericWorkflow) {
+          activeWorkflow = genericWorkflow;
+          console.log("Found generic contact workflow");
+        }
+      }
+
+      if (activeWorkflow) {
+        // Get the first node (trigger node)
+        const { data: triggerNode } = await supabase
+          .from("email_workflow_nodes")
+          .select("id")
+          .eq("workflow_id", activeWorkflow.id)
+          .eq("node_type", "trigger")
+          .single();
+
+        if (triggerNode) {
+          // Create workflow execution
+          const { data: execution, error: execError } = await supabase
+            .from("email_workflow_executions")
+            .insert({
+              workflow_id: activeWorkflow.id,
+              contact_id: data.contactId,
+              current_node_id: triggerNode.id,
+              status: "running",
+              context: {
+                trigger_type: "contact",
+                subject: data.subject,
+                email_event_id: emailEventId,
+                contact_email: data.email,
+                contact_name: `${data.firstName} ${data.lastName}`,
+                message_preview: data.message.substring(0, 100),
+              },
+            })
+            .select("id")
+            .single();
+
+          if (execError) {
+            console.error("Error creating workflow execution:", execError);
+          } else if (execution) {
+            console.log("Workflow execution created:", execution.id);
+            
+            // Call execute-workflow-step to start the workflow
+            const executeUrl = `${supabaseUrl}/functions/v1/execute-workflow-step`;
+            fetch(executeUrl, {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                "Authorization": `Bearer ${supabaseServiceKey}`,
+              },
+              body: JSON.stringify({ execution_id: execution.id }),
+            }).catch(err => console.error("Error calling execute-workflow-step:", err));
+          }
+        }
+      }
+    } catch (workflowError) {
+      console.error("Error starting workflow:", workflowError);
+      // Don't fail the request if workflow fails
     }
 
     return new Response(

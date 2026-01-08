@@ -1,15 +1,22 @@
 import { memo } from 'react';
 import { Handle, Position, NodeProps } from '@xyflow/react';
-import { Zap, Mail, Calendar } from 'lucide-react';
+import { Zap, Mail, Calendar, Users } from 'lucide-react';
 
 interface TriggerNodeData {
   label: string;
   trigger_type: string;
+  trigger_program?: string | null;
 }
+
+const triggerIcons = {
+  brochure: Mail,
+  jpo: Calendar,
+  contact: Users,
+};
 
 const TriggerNode = memo(({ data, selected }: NodeProps) => {
   const nodeData = data as unknown as TriggerNodeData;
-  const Icon = nodeData.trigger_type === 'jpo' ? Calendar : Mail;
+  const Icon = triggerIcons[nodeData.trigger_type as keyof typeof triggerIcons] || Mail;
   
   return (
     <div className={`

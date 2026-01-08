@@ -43,29 +43,62 @@ interface Workflow {
   name: string;
   description: string | null;
   trigger_type: string;
+  trigger_program: string | null;
   is_active: boolean;
   created_at: string;
   updated_at: string;
 }
 
+interface WorkflowExecution {
+  id: string;
+  workflow_id: string;
+  contact_id: string;
+  status: string;
+  error_message: string | null;
+  started_at: string;
+  completed_at: string | null;
+  current_node_id: string | null;
+  contact?: {
+    first_name: string;
+    last_name: string;
+    email: string;
+  };
+  workflow?: {
+    name: string;
+  };
+}
+
 const triggerLabels: Record<string, string> = {
   brochure: 'Demande de brochure',
   jpo: 'Inscription JPO',
+  contact: 'Prise de contact',
 };
 
 const triggerIcons: Record<string, typeof Mail> = {
   brochure: Mail,
   jpo: Calendar,
+  contact: Users,
+};
+
+const programLabels: Record<string, string> = {
+  'prepa-ecg': 'Prépa ECG',
+  'prepa-mpsi': 'Prépa MPSI',
+  'school-talents': 'School Talents',
+  'prepa-scientifique': 'Prépa Scientifique',
+  'programme-officiel-mpsi': 'Programme MPSI',
+  'programme-officiel-ecg': 'Programme ECG',
 };
 
 const AdminWorkflows = () => {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [createDialogOpen, setCreateDialogOpen] = useState(false);
+  const [showExecutions, setShowExecutions] = useState(false);
   const [newWorkflow, setNewWorkflow] = useState({
     name: '',
     description: '',
     trigger_type: 'brochure',
+    trigger_program: '',
   });
 
   const { data: workflows, isLoading } = useQuery({
@@ -99,6 +132,38 @@ const AdminWorkflows = () => {
     },
   });
 
+  const { data: executions, isLoading: executionsLoading } = useQuery({
+    queryKey: ['workflow-executions'],
+    enabled: showExecutions,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('email_workflow_executions')
+        .select(`
+          *,
+          contact:contacts(first_name, last_name, email),
+          workflow:email_workflows(name)
+        `)
+        .order('started_at', { ascending: false })
+        .limit(50);
+      
+      if (error) throw error;
+      return data as unknown as WorkflowExecution[];
+    },
+  });
+
+  const { data: errorCount } = useQuery({
+    queryKey: ['workflow-error-count'],
+    queryFn: async () => {
+      const { count, error } = await supabase
+        .from('email_workflow_executions')
+        .select('*', { count: 'exact', head: true })
+        .eq('status', 'error');
+      
+      if (error) throw error;
+      return count || 0;
+    },
+  });
+
   const toggleActiveMutation = useMutation({
     mutationFn: async ({ id, is_active }: { id: string; is_active: boolean }) => {
       const { error } = await supabase
@@ -121,7 +186,12 @@ const AdminWorkflows = () => {
     mutationFn: async (workflow: typeof newWorkflow) => {
       const { data, error } = await supabase
         .from('email_workflows')
-        .insert([workflow])
+        .insert([{
+          name: workflow.name,
+          description: workflow.description || null,
+          trigger_type: workflow.trigger_type,
+          trigger_program: workflow.trigger_program || null,
+        }])
         .select()
         .single();
       
@@ -132,7 +202,7 @@ const AdminWorkflows = () => {
       queryClient.invalidateQueries({ queryKey: ['email-workflows'] });
       toast.success('Workflow créé');
       setCreateDialogOpen(false);
-      setNewWorkflow({ name: '', description: '', trigger_type: 'brochure' });
+      setNewWorkflow({ name: '', description: '', trigger_type: 'brochure', trigger_program: '' });
       navigate(`/admin/workflows/${data.id}`);
     },
     onError: () => {
@@ -178,12 +248,96 @@ const AdminWorkflows = () => {
                 Templates
               </Button>
             </Link>
+            <Button 
+              variant={showExecutions ? 'default' : 'outline'} 
+              onClick={() => setShowExecutions(!showExecutions)}
+              className={!showExecutions ? 'border-[hsl(220,20%,25%)]' : ''}
+            >
+              <Play className="h-4 w-4 mr-2" />
+              Exécutions
+              {(errorCount ?? 0) > 0 && (
+                <Badge variant="destructive" className="ml-2">{errorCount}</Badge>
+              )}
+            </Button>
           </div>
           <Button onClick={() => setCreateDialogOpen(true)}>
             <Plus className="h-4 w-4 mr-2" />
             Créer un workflow
           </Button>
         </div>
+
+        {/* Executions Panel */}
+        {showExecutions && (
+          <Card className="bg-[hsl(220,20%,12%)] border-[hsl(220,20%,18%)]">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Play className="h-5 w-5" />
+                Suivi des exécutions
+              </CardTitle>
+              <CardDescription>
+                Dernières 50 exécutions de workflows
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              {executionsLoading ? (
+                <div className="flex justify-center py-8">
+                  <div className="animate-spin h-6 w-6 border-2 border-primary border-t-transparent rounded-full" />
+                </div>
+              ) : executions?.length === 0 ? (
+                <p className="text-center text-muted-foreground py-8">Aucune exécution</p>
+              ) : (
+                <div className="space-y-2">
+                  {executions?.map((exec) => (
+                    <div 
+                      key={exec.id} 
+                      className={`p-4 rounded-lg border ${
+                        exec.status === 'error' 
+                          ? 'bg-destructive/10 border-destructive/30' 
+                          : exec.status === 'completed'
+                          ? 'bg-green-500/10 border-green-500/30'
+                          : 'bg-[hsl(220,20%,16%)] border-[hsl(220,20%,25%)]'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-3">
+                          <Badge variant={
+                            exec.status === 'error' ? 'destructive' :
+                            exec.status === 'completed' ? 'default' :
+                            exec.status === 'running' ? 'secondary' : 'outline'
+                          }>
+                            {exec.status === 'running' ? 'En cours' :
+                             exec.status === 'waiting' ? 'En attente' :
+                             exec.status === 'completed' ? 'Terminé' :
+                             exec.status === 'error' ? 'Erreur' : exec.status}
+                          </Badge>
+                          <span className="font-medium text-foreground">
+                            {exec.workflow?.name || 'Workflow supprimé'}
+                          </span>
+                        </div>
+                        <span className="text-xs text-muted-foreground">
+                          {new Date(exec.started_at).toLocaleString('fr-FR')}
+                        </span>
+                      </div>
+                      <div className="mt-2 flex items-center gap-4">
+                        <span className="text-sm text-muted-foreground">
+                          {exec.contact?.first_name} {exec.contact?.last_name}
+                        </span>
+                        <span className="text-xs text-muted-foreground">
+                          {exec.contact?.email}
+                        </span>
+                      </div>
+                      {exec.error_message && (
+                        <div className="mt-2 p-2 bg-destructive/20 rounded text-sm text-destructive">
+                          {exec.error_message}
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        )}
 
         {/* Workflows list */}
         {isLoading ? (
@@ -243,6 +397,11 @@ const AdminWorkflows = () => {
                             <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
                               <TriggerIcon className="h-3.5 w-3.5" />
                               {triggerLabels[workflow.trigger_type] || workflow.trigger_type}
+                              {workflow.trigger_program && (
+                                <span className="text-primary ml-1">
+                                  ({programLabels[workflow.trigger_program] || workflow.trigger_program})
+                                </span>
+                              )}
                             </div>
                             {activeContacts > 0 && (
                               <div className="flex items-center gap-1.5 text-xs text-primary">
@@ -313,7 +472,7 @@ const AdminWorkflows = () => {
               <Label htmlFor="trigger">Point d'entrée</Label>
               <Select
                 value={newWorkflow.trigger_type}
-                onValueChange={(value) => setNewWorkflow({ ...newWorkflow, trigger_type: value })}
+                onValueChange={(value) => setNewWorkflow({ ...newWorkflow, trigger_type: value, trigger_program: '' })}
               >
                 <SelectTrigger className="bg-[hsl(220,20%,16%)] border-[hsl(220,20%,25%)]">
                   <SelectValue />
@@ -321,9 +480,35 @@ const AdminWorkflows = () => {
                 <SelectContent>
                   <SelectItem value="brochure">Demande de brochure</SelectItem>
                   <SelectItem value="jpo">Inscription JPO</SelectItem>
+                  <SelectItem value="contact">Prise de contact</SelectItem>
                 </SelectContent>
               </Select>
             </div>
+            {(newWorkflow.trigger_type === 'brochure' || newWorkflow.trigger_type === 'contact') && (
+              <div className="space-y-2">
+                <Label htmlFor="trigger_program">Programme spécifique (optionnel)</Label>
+                <Select
+                  value={newWorkflow.trigger_program}
+                  onValueChange={(value) => setNewWorkflow({ ...newWorkflow, trigger_program: value })}
+                >
+                  <SelectTrigger className="bg-[hsl(220,20%,16%)] border-[hsl(220,20%,25%)]">
+                    <SelectValue placeholder="Tous les programmes" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="">Tous les programmes</SelectItem>
+                    <SelectItem value="prepa-ecg">Prépa ECG</SelectItem>
+                    <SelectItem value="prepa-mpsi">Prépa MPSI</SelectItem>
+                    <SelectItem value="school-talents">School Talents</SelectItem>
+                    <SelectItem value="prepa-scientifique">Prépa Scientifique</SelectItem>
+                    <SelectItem value="programme-officiel-mpsi">Programme MPSI</SelectItem>
+                    <SelectItem value="programme-officiel-ecg">Programme ECG</SelectItem>
+                  </SelectContent>
+                </Select>
+                <p className="text-xs text-muted-foreground">
+                  Laissez vide pour déclencher sur toutes les demandes de ce type
+                </p>
+              </div>
+            )}
             <div className="space-y-2">
               <Label htmlFor="description">Description (optionnel)</Label>
               <Textarea

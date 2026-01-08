@@ -313,14 +313,37 @@ const handler = async (req: Request): Promise<Response> => {
       console.error("Error recording email event:", emailEventError);
     }
 
-    // Start active workflow for brochure trigger
+    // Start active workflow for brochure trigger (granular matching)
     try {
-      const { data: activeWorkflow } = await supabase
+      // First try to find a workflow matching the specific program
+      let activeWorkflow = null;
+      
+      const { data: specificWorkflow } = await supabase
         .from("email_workflows")
         .select("id")
         .eq("trigger_type", "brochure")
+        .eq("trigger_program", data.program)
         .eq("is_active", true)
         .single();
+      
+      if (specificWorkflow) {
+        activeWorkflow = specificWorkflow;
+        console.log("Found specific workflow for program:", data.program);
+      } else {
+        // Fallback to generic brochure workflow (no specific program)
+        const { data: genericWorkflow } = await supabase
+          .from("email_workflows")
+          .select("id")
+          .eq("trigger_type", "brochure")
+          .is("trigger_program", null)
+          .eq("is_active", true)
+          .single();
+        
+        if (genericWorkflow) {
+          activeWorkflow = genericWorkflow;
+          console.log("Found generic brochure workflow");
+        }
+      }
 
       if (activeWorkflow) {
         // Get the first node (trigger node)

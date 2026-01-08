@@ -789,6 +789,7 @@ export type Database = {
           id: string
           is_active: boolean
           name: string
+          trigger_program: string | null
           trigger_type: string
           updated_at: string
         }
@@ -798,6 +799,7 @@ export type Database = {
           id?: string
           is_active?: boolean
           name: string
+          trigger_program?: string | null
           trigger_type: string
           updated_at?: string
         }
@@ -807,6 +809,7 @@ export type Database = {
           id?: string
           is_active?: boolean
           name?: string
+          trigger_program?: string | null
           trigger_type?: string
           updated_at?: string
         }
