@@ -13,7 +13,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
-import heroImage from '@/assets/hero-chateau.jpg';
+import heroImage from '@/assets/campus-entrance.jpg';
 
 const jpoSchema = z.object({
   civilite: z.string().min(1, "Civilité requise"),
