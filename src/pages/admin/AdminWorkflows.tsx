@@ -656,16 +656,16 @@ const AdminWorkflows = () => {
 
       {/* Create Dialog */}
       <Dialog open={createDialogOpen} onOpenChange={setCreateDialogOpen}>
-        <DialogContent className="bg-[hsl(220,20%,12%)] border-[hsl(220,20%,18%)]">
+        <DialogContent className="bg-[hsl(220,20%,12%)] border-[hsl(220,20%,18%)] text-foreground">
           <DialogHeader>
-            <DialogTitle>Créer un workflow</DialogTitle>
-            <DialogDescription>
+            <DialogTitle className="text-foreground">Créer un workflow</DialogTitle>
+            <DialogDescription className="text-muted-foreground">
               Configurez les paramètres de base de votre workflow
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-4 py-4">
             <div className="space-y-2">
-              <Label htmlFor="name">Nom du workflow</Label>
+              <Label htmlFor="name" className="text-foreground">Nom du workflow</Label>
               <Input
                 id="name"
                 value={newWorkflow.name}
@@ -675,7 +675,7 @@ const AdminWorkflows = () => {
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="trigger">Point d'entrée</Label>
+              <Label htmlFor="trigger" className="text-foreground">Point d'entrée</Label>
               <Select
                 value={newWorkflow.trigger_type}
                 onValueChange={(value) => setNewWorkflow({ ...newWorkflow, trigger_type: value, trigger_program: '' })}
@@ -692,7 +692,7 @@ const AdminWorkflows = () => {
             </div>
             {(newWorkflow.trigger_type === 'brochure' || newWorkflow.trigger_type === 'contact') && (
               <div className="space-y-2">
-                <Label htmlFor="trigger_program">Programme spécifique (optionnel)</Label>
+                <Label htmlFor="trigger_program" className="text-foreground">Programme spécifique (optionnel)</Label>
                 <Select
                   value={newWorkflow.trigger_program}
                   onValueChange={(value) => setNewWorkflow({ ...newWorkflow, trigger_program: value })}
@@ -716,7 +716,7 @@ const AdminWorkflows = () => {
               </div>
             )}
             <div className="space-y-2">
-              <Label htmlFor="description">Description (optionnel)</Label>
+              <Label htmlFor="description" className="text-foreground">Description (optionnel)</Label>
               <Textarea
                 id="description"
                 value={newWorkflow.description}
