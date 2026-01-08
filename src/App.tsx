@@ -56,6 +56,9 @@ import AdminLinkAudit from "./pages/admin/AdminLinkAudit";
 import AdminUsers from "./pages/admin/AdminUsers";
 import AdminResetPassword from "./pages/admin/AdminResetPassword";
 import AdminVideos from "./pages/admin/AdminVideos";
+import AdminWorkflows from "./pages/admin/AdminWorkflows";
+import AdminWorkflowEditor from "./pages/admin/AdminWorkflowEditor";
+import AdminEmailTemplates from "./pages/admin/AdminEmailTemplates";
 import Brochure from "./pages/Brochure";
 import PortesOuvertes from "./pages/PortesOuvertes";
 import Candidature from "./pages/Candidature";
@@ -146,6 +149,9 @@ const App = () => (
             <Route path="/admin/users" element={<AdminUsers />} />
             <Route path="/admin/reset-password" element={<AdminResetPassword />} />
             <Route path="/admin/videos" element={<AdminVideos />} />
+            <Route path="/admin/workflows" element={<AdminWorkflows />} />
+            <Route path="/admin/workflows/:id" element={<AdminWorkflowEditor />} />
+            <Route path="/admin/email-templates" element={<AdminEmailTemplates />} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
             </Routes>
