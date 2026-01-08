@@ -100,6 +100,11 @@ const AdminWorkflows = () => {
     trigger_type: 'brochure',
     trigger_program: '',
   });
+  
+  // Execution filters
+  const [statusFilter, setStatusFilter] = useState<string>('all');
+  const [workflowFilter, setWorkflowFilter] = useState<string>('all');
+  const [dateFilter, setDateFilter] = useState<string>('all');
 
   const { data: workflows, isLoading } = useQuery({
     queryKey: ['email-workflows'],
@@ -133,10 +138,10 @@ const AdminWorkflows = () => {
   });
 
   const { data: executions, isLoading: executionsLoading } = useQuery({
-    queryKey: ['workflow-executions'],
+    queryKey: ['workflow-executions', statusFilter, workflowFilter, dateFilter],
     enabled: showExecutions,
     queryFn: async () => {
-      const { data, error } = await supabase
+      let query = supabase
         .from('email_workflow_executions')
         .select(`
           *,
@@ -144,8 +149,40 @@ const AdminWorkflows = () => {
           workflow:email_workflows(name)
         `)
         .order('started_at', { ascending: false })
-        .limit(50);
+        .limit(100);
       
+      // Status filter
+      if (statusFilter !== 'all') {
+        query = query.eq('status', statusFilter);
+      }
+      
+      // Workflow filter
+      if (workflowFilter !== 'all') {
+        query = query.eq('workflow_id', workflowFilter);
+      }
+      
+      // Date filter
+      if (dateFilter !== 'all') {
+        const now = new Date();
+        let fromDate: Date;
+        
+        switch (dateFilter) {
+          case 'today':
+            fromDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+            break;
+          case 'week':
+            fromDate = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+            break;
+          case 'month':
+            fromDate = new Date(now.getFullYear(), now.getMonth(), 1);
+            break;
+          default:
+            fromDate = new Date(0);
+        }
+        query = query.gte('started_at', fromDate.toISOString());
+      }
+      
+      const { data, error } = await query;
       if (error) throw error;
       return data as unknown as WorkflowExecution[];
     },
@@ -275,16 +312,80 @@ const AdminWorkflows = () => {
                 Suivi des exécutions
               </CardTitle>
               <CardDescription>
-                Dernières 50 exécutions de workflows
+                {executions?.length || 0} exécution{(executions?.length || 0) > 1 ? 's' : ''} trouvée{(executions?.length || 0) > 1 ? 's' : ''}
               </CardDescription>
             </CardHeader>
-            <CardContent>
+            <CardContent className="space-y-4">
+              {/* Filters */}
+              <div className="flex flex-wrap gap-3 p-3 bg-[hsl(220,20%,16%)] rounded-lg border border-[hsl(220,20%,25%)]">
+                <div className="flex items-center gap-2">
+                  <Label className="text-xs text-muted-foreground whitespace-nowrap">Statut</Label>
+                  <Select value={statusFilter} onValueChange={setStatusFilter}>
+                    <SelectTrigger className="w-[130px] h-8 text-sm bg-[hsl(220,20%,12%)] border-[hsl(220,20%,25%)]">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">Tous</SelectItem>
+                      <SelectItem value="running">En cours</SelectItem>
+                      <SelectItem value="waiting">En attente</SelectItem>
+                      <SelectItem value="completed">Terminé</SelectItem>
+                      <SelectItem value="error">Erreur</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                
+                <div className="flex items-center gap-2">
+                  <Label className="text-xs text-muted-foreground whitespace-nowrap">Workflow</Label>
+                  <Select value={workflowFilter} onValueChange={setWorkflowFilter}>
+                    <SelectTrigger className="w-[180px] h-8 text-sm bg-[hsl(220,20%,12%)] border-[hsl(220,20%,25%)]">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">Tous les workflows</SelectItem>
+                      {workflows?.map((w) => (
+                        <SelectItem key={w.id} value={w.id}>{w.name}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                
+                <div className="flex items-center gap-2">
+                  <Label className="text-xs text-muted-foreground whitespace-nowrap">Période</Label>
+                  <Select value={dateFilter} onValueChange={setDateFilter}>
+                    <SelectTrigger className="w-[130px] h-8 text-sm bg-[hsl(220,20%,12%)] border-[hsl(220,20%,25%)]">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">Toutes</SelectItem>
+                      <SelectItem value="today">Aujourd'hui</SelectItem>
+                      <SelectItem value="week">7 derniers jours</SelectItem>
+                      <SelectItem value="month">Ce mois</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                
+                {(statusFilter !== 'all' || workflowFilter !== 'all' || dateFilter !== 'all') && (
+                  <Button 
+                    variant="ghost" 
+                    size="sm"
+                    className="h-8 text-xs"
+                    onClick={() => {
+                      setStatusFilter('all');
+                      setWorkflowFilter('all');
+                      setDateFilter('all');
+                    }}
+                  >
+                    Réinitialiser
+                  </Button>
+                )}
+              </div>
+
               {executionsLoading ? (
                 <div className="flex justify-center py-8">
                   <div className="animate-spin h-6 w-6 border-2 border-primary border-t-transparent rounded-full" />
                 </div>
               ) : executions?.length === 0 ? (
-                <p className="text-center text-muted-foreground py-8">Aucune exécution</p>
+                <p className="text-center text-muted-foreground py-8">Aucune exécution trouvée</p>
               ) : (
                 <div className="space-y-2">
                   {executions?.map((exec) => (
