@@ -10,8 +10,8 @@ import { StudentResultCard } from '@/components/StudentResultCard';
 import { useAllResults } from '@/hooks/useStudentResults';
 import { Trophy, ArrowRight, TrendingUp, Award, Users, Target, Star, CheckCircle, GraduationCap, Loader2, Sparkles } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import heroImage1 from '@/assets/travail/hec-etudiants.jpg';
-import heroImage2 from '@/assets/travail/hec-presentation.jpg';
+import heroImage1 from '@/assets/travail/cours-insep-classe.jpg';
+import heroImage2 from '@/assets/travail/groupe-travail-documents.jpg';
 import heroImage3 from '@/assets/gallery-amphitheater.jpg';
 
 const highlights = [
