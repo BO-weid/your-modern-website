@@ -38,7 +38,9 @@ import { Textarea } from '@/components/ui/textarea';
 import {
   Select,
   SelectContent,
+  SelectGroup,
   SelectItem,
+  SelectLabel,
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
@@ -845,15 +847,24 @@ const AdminWorkflows = () => {
                   <SelectValue placeholder="Choisir un déclencheur" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="brochure" className="font-medium">Brochure - Tous programmes</SelectItem>
-                  <SelectItem value="brochure:prepa-ecg">Brochure - Prépa ECG</SelectItem>
-                  <SelectItem value="brochure:prepa-mpsi">Brochure - Prépa MPSI</SelectItem>
-                  <SelectItem value="brochure:school-talents">Brochure - School Talents</SelectItem>
-                  <SelectItem value="jpo" className="font-medium">Inscription JPO</SelectItem>
-                  <SelectItem value="contact" className="font-medium">Contact - Tous programmes</SelectItem>
-                  <SelectItem value="contact:prepa-ecg">Contact - Prépa ECG</SelectItem>
-                  <SelectItem value="contact:prepa-mpsi">Contact - Prépa MPSI</SelectItem>
-                  <SelectItem value="contact:school-talents">Contact - School Talents</SelectItem>
+                  <SelectGroup>
+                    <SelectLabel className="text-muted-foreground">Demande de brochure</SelectLabel>
+                    <SelectItem value="brochure">Tous programmes</SelectItem>
+                    <SelectItem value="brochure:prepa-ecg">Prépa ECG</SelectItem>
+                    <SelectItem value="brochure:prepa-mpsi">Prépa MPSI</SelectItem>
+                    <SelectItem value="brochure:school-talents">School Talents</SelectItem>
+                  </SelectGroup>
+                  <SelectGroup>
+                    <SelectLabel className="text-muted-foreground">Inscription JPO</SelectLabel>
+                    <SelectItem value="jpo">Toutes les JPO</SelectItem>
+                  </SelectGroup>
+                  <SelectGroup>
+                    <SelectLabel className="text-muted-foreground">Prise de contact</SelectLabel>
+                    <SelectItem value="contact">Tous programmes</SelectItem>
+                    <SelectItem value="contact:prepa-ecg">Prépa ECG</SelectItem>
+                    <SelectItem value="contact:prepa-mpsi">Prépa MPSI</SelectItem>
+                    <SelectItem value="contact:school-talents">School Talents</SelectItem>
+                  </SelectGroup>
                 </SelectContent>
               </Select>
               <p className="text-xs text-muted-foreground">
