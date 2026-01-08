@@ -379,6 +379,83 @@ const AdminWorkflows = () => {
     },
   });
 
+  const retryAllErrorsMutation = useMutation({
+    mutationFn: async () => {
+      // Get all executions in error state
+      const { data: errorExecutions, error: fetchError } = await supabase
+        .from('email_workflow_executions')
+        .select('id, workflow_id')
+        .eq('status', 'error');
+
+      if (fetchError) throw fetchError;
+      if (!errorExecutions || errorExecutions.length === 0) {
+        throw new Error('Aucune exécution en erreur');
+      }
+
+      let successCount = 0;
+      let failCount = 0;
+
+      for (const exec of errorExecutions) {
+        try {
+          // Get the first node of the workflow
+          const { data: firstNode, error: nodeError } = await supabase
+            .from('email_workflow_nodes')
+            .select('id')
+            .eq('workflow_id', exec.workflow_id)
+            .is('parent_node_id', null)
+            .order('sort_order', { ascending: true })
+            .limit(1)
+            .single();
+
+          if (nodeError) {
+            failCount++;
+            continue;
+          }
+
+          // Update execution to restart
+          const { error: updateError } = await supabase
+            .from('email_workflow_executions')
+            .update({
+              status: 'running',
+              error_message: null,
+              current_node_id: firstNode.id,
+              next_execution_at: new Date().toISOString(),
+            })
+            .eq('id', exec.id);
+
+          if (updateError) {
+            failCount++;
+            continue;
+          }
+
+          // Call the edge function
+          await supabase.functions.invoke('execute-workflow-step', {
+            body: { executionId: exec.id },
+          });
+
+          successCount++;
+        } catch {
+          failCount++;
+        }
+      }
+
+      return { successCount, failCount, total: errorExecutions.length };
+    },
+    onSuccess: ({ successCount, failCount }) => {
+      queryClient.invalidateQueries({ queryKey: ['workflow-executions'] });
+      queryClient.invalidateQueries({ queryKey: ['workflow-execution-stats'] });
+      if (failCount === 0) {
+        toast.success(`${successCount} exécution${successCount > 1 ? 's' : ''} relancée${successCount > 1 ? 's' : ''}`);
+      } else {
+        toast.warning(`${successCount} relancée${successCount > 1 ? 's' : ''}, ${failCount} échouée${failCount > 1 ? 's' : ''}`);
+      }
+    },
+    onError: (error: Error) => {
+      console.error('Retry all error:', error);
+      toast.error(error.message || 'Erreur lors de la relance');
+    },
+  });
+
   const handleCreate = () => {
     if (!newWorkflow.name.trim()) {
       toast.error('Le nom est requis');
@@ -420,14 +497,28 @@ const AdminWorkflows = () => {
         {/* Executions Panel */}
         {showExecutions && (
           <Card className="bg-[hsl(220,20%,12%)] border-[hsl(220,20%,18%)]">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Play className="h-5 w-5" />
-                Suivi des exécutions
-              </CardTitle>
-              <CardDescription>
-                {executions?.length || 0} exécution{(executions?.length || 0) > 1 ? 's' : ''} trouvée{(executions?.length || 0) > 1 ? 's' : ''}
-              </CardDescription>
+            <CardHeader className="flex flex-row items-center justify-between">
+              <div>
+                <CardTitle className="flex items-center gap-2">
+                  <Play className="h-5 w-5" />
+                  Suivi des exécutions
+                </CardTitle>
+                <CardDescription>
+                  {executions?.length || 0} exécution{(executions?.length || 0) > 1 ? 's' : ''} trouvée{(executions?.length || 0) > 1 ? 's' : ''}
+                </CardDescription>
+              </div>
+              {stats && stats.errors > 0 && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="border-destructive/50 text-destructive hover:bg-destructive/10"
+                  onClick={() => retryAllErrorsMutation.mutate()}
+                  disabled={retryAllErrorsMutation.isPending}
+                >
+                  <RefreshCw className={`h-4 w-4 mr-2 ${retryAllErrorsMutation.isPending ? 'animate-spin' : ''}`} />
+                  {retryAllErrorsMutation.isPending ? 'Relance en cours...' : `Relancer les ${stats.errors} erreur${stats.errors > 1 ? 's' : ''}`}
+                </Button>
+              )}
             </CardHeader>
             <CardContent className="space-y-4">
               {/* Stats */}
