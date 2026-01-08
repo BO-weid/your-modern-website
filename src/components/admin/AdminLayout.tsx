@@ -24,7 +24,8 @@ import {
   Link2,
   ShieldCheck,
   ShieldX,
-  Play
+  Play,
+  GitBranch
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useState } from 'react';
@@ -42,6 +43,7 @@ const navigation = [
   { name: 'Candidatures', href: '/admin/candidatures', icon: UserCheck },
   { name: 'Stages', href: '/admin/stages', icon: CalendarDays },
   { name: 'Portes Ouvertes', href: '/admin/portes-ouvertes', icon: CalendarDays },
+  { name: 'Workflows', href: '/admin/workflows', icon: GitBranch },
   { name: 'Emails', href: '/admin/emails', icon: Mail },
   { name: 'Professeurs', href: '/admin/professeurs', icon: User },
   { name: 'Témoignages', href: '/admin/temoignages', icon: MessageSquareQuote },

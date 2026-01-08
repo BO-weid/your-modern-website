@@ -622,6 +622,196 @@ export type Database = {
           },
         ]
       }
+      email_templates: {
+        Row: {
+          category: string
+          created_at: string
+          html_content: string
+          id: string
+          name: string
+          status: string
+          subject: string
+          updated_at: string
+          variables: Json | null
+        }
+        Insert: {
+          category?: string
+          created_at?: string
+          html_content: string
+          id?: string
+          name: string
+          status?: string
+          subject: string
+          updated_at?: string
+          variables?: Json | null
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          html_content?: string
+          id?: string
+          name?: string
+          status?: string
+          subject?: string
+          updated_at?: string
+          variables?: Json | null
+        }
+        Relationships: []
+      }
+      email_workflow_executions: {
+        Row: {
+          completed_at: string | null
+          contact_id: string
+          context: Json | null
+          created_at: string
+          current_node_id: string | null
+          error_message: string | null
+          id: string
+          next_execution_at: string | null
+          started_at: string
+          status: string
+          updated_at: string
+          workflow_id: string
+        }
+        Insert: {
+          completed_at?: string | null
+          contact_id: string
+          context?: Json | null
+          created_at?: string
+          current_node_id?: string | null
+          error_message?: string | null
+          id?: string
+          next_execution_at?: string | null
+          started_at?: string
+          status?: string
+          updated_at?: string
+          workflow_id: string
+        }
+        Update: {
+          completed_at?: string | null
+          contact_id?: string
+          context?: Json | null
+          created_at?: string
+          current_node_id?: string | null
+          error_message?: string | null
+          id?: string
+          next_execution_at?: string | null
+          started_at?: string
+          status?: string
+          updated_at?: string
+          workflow_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "email_workflow_executions_contact_id_fkey"
+            columns: ["contact_id"]
+            isOneToOne: false
+            referencedRelation: "contacts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "email_workflow_executions_current_node_id_fkey"
+            columns: ["current_node_id"]
+            isOneToOne: false
+            referencedRelation: "email_workflow_nodes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "email_workflow_executions_workflow_id_fkey"
+            columns: ["workflow_id"]
+            isOneToOne: false
+            referencedRelation: "email_workflows"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      email_workflow_nodes: {
+        Row: {
+          branch_type: string | null
+          created_at: string
+          id: string
+          node_data: Json
+          node_type: string
+          parent_node_id: string | null
+          position_x: number
+          position_y: number
+          sort_order: number | null
+          updated_at: string
+          workflow_id: string
+        }
+        Insert: {
+          branch_type?: string | null
+          created_at?: string
+          id?: string
+          node_data?: Json
+          node_type: string
+          parent_node_id?: string | null
+          position_x?: number
+          position_y?: number
+          sort_order?: number | null
+          updated_at?: string
+          workflow_id: string
+        }
+        Update: {
+          branch_type?: string | null
+          created_at?: string
+          id?: string
+          node_data?: Json
+          node_type?: string
+          parent_node_id?: string | null
+          position_x?: number
+          position_y?: number
+          sort_order?: number | null
+          updated_at?: string
+          workflow_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "email_workflow_nodes_parent_node_id_fkey"
+            columns: ["parent_node_id"]
+            isOneToOne: false
+            referencedRelation: "email_workflow_nodes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "email_workflow_nodes_workflow_id_fkey"
+            columns: ["workflow_id"]
+            isOneToOne: false
+            referencedRelation: "email_workflows"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      email_workflows: {
+        Row: {
+          created_at: string
+          description: string | null
+          id: string
+          is_active: boolean
+          name: string
+          trigger_type: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_active?: boolean
+          name: string
+          trigger_type: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_active?: boolean
+          name?: string
+          trigger_type?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       enrollments: {
         Row: {
           contact_id: string
