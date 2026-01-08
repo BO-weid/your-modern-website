@@ -19,7 +19,8 @@ import {
   TrendingUp,
   Clock,
   CheckCircle,
-  AlertCircle
+  AlertCircle,
+  RefreshCw
 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
@@ -326,6 +327,58 @@ const AdminWorkflows = () => {
     },
   });
 
+  const retryExecutionMutation = useMutation({
+    mutationFn: async (executionId: string) => {
+      // Reset the execution status to running
+      const { data: execution, error: fetchError } = await supabase
+        .from('email_workflow_executions')
+        .select('workflow_id, contact_id, current_node_id')
+        .eq('id', executionId)
+        .single();
+      
+      if (fetchError) throw fetchError;
+
+      // Get the first node of the workflow to restart from beginning
+      const { data: firstNode, error: nodeError } = await supabase
+        .from('email_workflow_nodes')
+        .select('id')
+        .eq('workflow_id', execution.workflow_id)
+        .is('parent_node_id', null)
+        .order('sort_order', { ascending: true })
+        .limit(1)
+        .single();
+
+      if (nodeError) throw nodeError;
+
+      // Update execution to restart
+      const { error: updateError } = await supabase
+        .from('email_workflow_executions')
+        .update({
+          status: 'running',
+          error_message: null,
+          current_node_id: firstNode.id,
+          next_execution_at: new Date().toISOString(),
+        })
+        .eq('id', executionId);
+
+      if (updateError) throw updateError;
+
+      // Call the edge function to process immediately
+      await supabase.functions.invoke('execute-workflow-step', {
+        body: { executionId },
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['workflow-executions'] });
+      queryClient.invalidateQueries({ queryKey: ['workflow-execution-stats'] });
+      toast.success('Exécution relancée');
+    },
+    onError: (error) => {
+      console.error('Retry error:', error);
+      toast.error('Erreur lors de la relance');
+    },
+  });
+
   const handleCreate = () => {
     if (!newWorkflow.name.trim()) {
       toast.error('Le nom est requis');
@@ -520,9 +573,23 @@ const AdminWorkflows = () => {
                             {exec.workflow?.name || 'Workflow supprimé'}
                           </span>
                         </div>
-                        <span className="text-xs text-muted-foreground">
-                          {new Date(exec.started_at).toLocaleString('fr-FR')}
-                        </span>
+                        <div className="flex items-center gap-3">
+                          {exec.status === 'error' && (
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              className="border-destructive/50 text-destructive hover:bg-destructive/10"
+                              onClick={() => retryExecutionMutation.mutate(exec.id)}
+                              disabled={retryExecutionMutation.isPending}
+                            >
+                              <RefreshCw className={`h-3.5 w-3.5 mr-1.5 ${retryExecutionMutation.isPending ? 'animate-spin' : ''}`} />
+                              Relancer
+                            </Button>
+                          )}
+                          <span className="text-xs text-muted-foreground">
+                            {new Date(exec.started_at).toLocaleString('fr-FR')}
+                          </span>
+                        </div>
                       </div>
                       <div className="mt-2 flex items-center gap-4">
                         <span className="text-sm text-muted-foreground">
