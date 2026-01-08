@@ -288,7 +288,7 @@ const AdminWorkflows = () => {
           name: workflow.name,
           description: workflow.description || null,
           trigger_type: workflow.trigger_type,
-          trigger_program: workflow.trigger_program || null,
+          trigger_program: workflow.trigger_program && workflow.trigger_program !== 'all' ? workflow.trigger_program : null,
         }])
         .select()
         .single();
@@ -701,7 +701,7 @@ const AdminWorkflows = () => {
                     <SelectValue placeholder="Tous les programmes" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="">Tous les programmes</SelectItem>
+                    <SelectItem value="all">Tous les programmes</SelectItem>
                     <SelectItem value="prepa-ecg">Prépa ECG</SelectItem>
                     <SelectItem value="prepa-mpsi">Prépa MPSI</SelectItem>
                     <SelectItem value="school-talents">School Talents</SelectItem>
