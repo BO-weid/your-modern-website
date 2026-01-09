@@ -3,7 +3,7 @@ import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { CTASection } from "@/components/CTASection";
 import { Quote, Users, ShieldCheck, Sparkles, BookOpen, Heart } from "lucide-react";
-import campusStudy from "@/assets/campus-study-girl.jpg";
+import campusStudy from "@/assets/weid-students-group.jpg";
 import campusWorking from "@/assets/campus-working-1.jpg";
 import campusWorking2 from "@/assets/campus-working-2.jpg";
 import campusStudents1 from "@/assets/campus-students-1.jpg";
