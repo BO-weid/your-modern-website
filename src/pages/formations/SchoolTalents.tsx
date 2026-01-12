@@ -295,7 +295,7 @@ const SchoolTalents = () => {
       </section>
 
       {/* 1. Notre Vision - Ne rien sacrifier */}
-      <section className="py-20 md:py-28 bg-section-light-bg">
+      <section className="py-12 md:py-16 bg-section-light-bg">
         <div className="container mx-auto px-6">
           <div className="grid lg:grid-cols-2 gap-12 items-center max-w-6xl mx-auto">
             <motion.div
@@ -378,7 +378,7 @@ const SchoolTalents = () => {
       </section>
 
       {/* 2. Infos clés du programme */}
-      <section className="py-20 md:py-28 bg-section-light-bg">
+      <section className="py-12 md:py-16 bg-section-light-bg">
         <div className="container mx-auto px-6">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
@@ -422,7 +422,7 @@ const SchoolTalents = () => {
       </section>
 
       {/* 3. Une formule hybride */}
-      <section className="py-20 md:py-28">
+      <section className="py-12 md:py-16">
         <div className="container mx-auto px-6">
           <div className="grid lg:grid-cols-2 gap-12 items-center max-w-6xl mx-auto">
             <motion.div
@@ -490,7 +490,7 @@ const SchoolTalents = () => {
       </section>
 
       {/* 4. Nos étudiants - Témoignages */}
-      <section className="py-20 md:py-28 bg-section-light-bg">
+      <section className="py-12 md:py-16 bg-section-light-bg">
         <div className="container mx-auto px-6">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
@@ -537,7 +537,7 @@ const SchoolTalents = () => {
       </section>
 
       {/* 5. Trois piliers fondamentaux */}
-      <section className="py-20 md:py-28">
+      <section className="py-12 md:py-16">
         <div className="container mx-auto px-6">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
@@ -589,7 +589,7 @@ const SchoolTalents = () => {
       </section>
 
       {/* 6. Notre équipe pédagogique */}
-      <section className="py-20 md:py-28 bg-section-light-bg">
+      <section className="py-12 md:py-16 bg-section-light-bg">
         <div className="container mx-auto px-6">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
@@ -608,7 +608,7 @@ const SchoolTalents = () => {
       </section>
 
       {/* 7. Après le Bachelor */}
-      <section className="py-20 md:py-28">
+      <section className="py-12 md:py-16">
         <div className="container mx-auto px-6">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
@@ -675,7 +675,7 @@ const SchoolTalents = () => {
       </section>
 
       {/* 8. Pourquoi choisir WeiD Talents */}
-      <section className="py-20 md:py-28 bg-section-light-bg">
+      <section className="py-12 md:py-16 bg-section-light-bg">
         <div className="container mx-auto px-6">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
@@ -719,7 +719,7 @@ const SchoolTalents = () => {
       </section>
 
       {/* 9. Comment candidater */}
-      <section className="py-20 md:py-28">
+      <section className="py-12 md:py-16">
         <div className="container mx-auto px-6">
           <div className="grid lg:grid-cols-2 gap-12 items-center max-w-6xl mx-auto">
             <motion.div
@@ -809,7 +809,7 @@ const SchoolTalents = () => {
       </section>
 
       {/* 10. FAQ */}
-      <section className="py-20 md:py-28 bg-section-light-bg">
+      <section className="py-12 md:py-16 bg-section-light-bg">
         <div className="container mx-auto px-6">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
