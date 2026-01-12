@@ -378,7 +378,7 @@ const SchoolTalents = () => {
       </section>
 
       {/* 2. Infos clés du programme */}
-      <section className="py-20 md:py-28 bg-primary/5">
+      <section className="py-20 md:py-28 bg-[#1e3a5f]">
         <div className="container mx-auto px-6">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
@@ -386,8 +386,8 @@ const SchoolTalents = () => {
             viewport={{ once: true }}
             className="text-center mb-16"
           >
-            <span className="text-primary/80 text-sm font-semibold tracking-wider uppercase">Le programme</span>
-            <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-4">
+            <span className="text-white/70 text-sm font-semibold tracking-wider uppercase">Le programme</span>
+            <h2 className="text-3xl md:text-4xl font-serif font-bold text-white mt-4">
               Infos <span className="text-primary">clés</span>
             </h2>
           </motion.div>
@@ -400,20 +400,20 @@ const SchoolTalents = () => {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: index * 0.08 }}
-                className="bg-white/80 backdrop-blur-sm rounded-2xl p-4 border border-primary/10 hover:shadow-lg hover:bg-white transition-all group"
+                className="bg-white rounded-2xl p-4 shadow-lg hover:shadow-xl transition-all group"
               >
                 <div className="flex items-start gap-3">
                   <div className="flex flex-col gap-1 flex-shrink-0 mt-2">
                     {info.icons.map((Icon, i) => (
-                      <div key={i} className="w-10 h-10 rounded-xl bg-primary/15 flex items-center justify-center group-hover:bg-primary/25 transition-colors">
-                        <Icon className="w-5 h-5 text-primary" />
+                      <div key={i} className="w-10 h-10 rounded-xl bg-[#1e3a5f]/10 flex items-center justify-center group-hover:bg-[#1e3a5f]/20 transition-colors">
+                        <Icon className="w-5 h-5 text-[#1e3a5f]" />
                       </div>
                     ))}
                   </div>
                   <div className="flex-1">
-                    <p className="text-xs font-semibold text-primary/60 uppercase tracking-wider mb-1">{info.label}</p>
+                    <p className="text-xs font-semibold text-[#1e3a5f]/60 uppercase tracking-wider mb-1">{info.label}</p>
                     <p className="text-lg font-serif font-bold text-primary leading-tight">{info.value}</p>
-                    <p className="text-sm text-foreground/70 mt-1">{info.detail}</p>
+                    <p className="text-sm text-[#1e3a5f] mt-1">{info.detail}</p>
                   </div>
                 </div>
               </motion.div>
