@@ -135,13 +135,13 @@ const testimonials = [
     role: 'Athlète de 800m, cross',
     year: 'Étudiant en 1ère année',
     image: imadCourse,
-    sport: 'Course'
+    sport: 'Athlétisme'
   },
   { 
     quote: "Avec WeiD School Talents, j'ai trouvé l'équilibre parfait entre ma vie de sportive de haut niveau et mes ambitions académiques.", 
     author: 'Margaux', 
     role: 'Cavalière de niveau international',
-    year: 'Étudiante en 1ère année',
+    year: 'Étudiante en 2ème année',
     image: margauxEquitation,
     sport: 'Équitation'
   },
@@ -157,7 +157,7 @@ const testimonials = [
     quote: "WeiD School Talents me permet d'aborder avec sérénité mon double projet sportif et académique !", 
     author: 'Martin', 
     role: "Athlète de l'équipe de France de canoë-kayak",
-    year: 'Étudiant en 1ère année',
+    year: 'Étudiant en 2ème année',
     image: martinKayak,
     sport: 'Canoë-kayak'
   },
