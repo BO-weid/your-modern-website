@@ -3,7 +3,7 @@ import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { CTASection } from '@/components/CTASection';
 import { JPOBanner } from '@/components/JPOBanner';
-import { ProfessorsCarousel } from '@/components/ProfessorsCarousel';
+import { TalentsProfessorsSection } from '@/components/TalentsProfessorsSection';
 import { SchoolTalentsSubNav } from '@/components/FormationSubNav';
 import { Button } from '@/components/ui/button';
 import { 
@@ -720,21 +720,24 @@ const SchoolTalents = () => {
       </section>
 
       {/* 6. Notre équipe pédagogique */}
-      <section className="py-12 md:py-16 bg-section-light-bg">
+      <section className="py-16 md:py-24 bg-section-light-bg">
         <div className="container mx-auto px-6 md:px-10">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            className="text-center mb-16"
+            className="text-center mb-12"
           >
-            <span className="text-primary text-sm font-semibold tracking-wider uppercase">L'équipe</span>
-            <h2 className="text-3xl md:text-4xl font-serif font-bold text-section-light-fg mt-4">
+            <span className="text-primary text-sm font-semibold tracking-wider uppercase">Excellence académique</span>
+            <h2 className="text-3xl md:text-4xl font-serif font-bold text-section-light-fg mt-4 mb-4">
               Notre équipe <span className="text-primary">pédagogique</span>
             </h2>
+            <p className="text-section-light-muted max-w-2xl mx-auto">
+              Des professeurs d'exception issus des meilleures classes préparatoires et grandes écoles
+            </p>
           </motion.div>
 
-          <ProfessorsCarousel program="school-talents" />
+          <TalentsProfessorsSection />
         </div>
       </section>
 
