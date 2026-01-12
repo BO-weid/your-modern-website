@@ -66,18 +66,18 @@ const infosClés = [
   { 
     label: "FORMAT", 
     value: "Distanciel + Présentiel", 
-    detail: "5 séminaires intensifs par an",
+    detail: "Flexibilité et esprit de promotion",
     icon: Video 
   },
   { 
     label: "INNOVATION", 
     value: "1er Bachelor", 
-    detail: "Adapté aux sportifs et artistes de haut niveau",
+    detail: "Bachelor réservé aux artistes et sportifs de haut niveau",
     icon: Star 
   },
   { 
     label: "RENTRÉE", 
-    value: "Septembre 2025", 
+    value: "Septembre 2026", 
     detail: "Candidatures ouvertes",
     icon: GraduationCap 
   },
