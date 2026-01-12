@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button';
 import { 
   Users, Star, Calendar, CheckCircle, ArrowRight, 
   Video, Award, GraduationCap, Briefcase, MessageCircle, 
-  Clock, MapPin, ChevronDown
+  Clock, MapPin, ChevronDown, Monitor
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useState, useEffect } from 'react';
@@ -425,67 +425,88 @@ const SchoolTalents = () => {
 
       {/* 3. Une formule hybride */}
       <section className="py-12 md:py-16">
-        <div className="container mx-auto px-6">
-          <div className="grid lg:grid-cols-2 gap-12 items-center max-w-6xl mx-auto">
-            <motion.div
-              initial={{ opacity: 0, x: -30 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-            >
-              <span className="text-primary text-sm font-semibold tracking-wider uppercase">Pédagogie innovante</span>
-              <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-4 mb-6">
-                Une formule <span className="text-primary">hybride</span>
-              </h2>
-              <p className="text-foreground/70 leading-relaxed mb-8">
-                WeiD Talents combine cours à distance, visioconférences accessibles en replay et cinq séminaires en présentiel 
-                de trois jours dans des lieux d'exception.
-              </p>
+        <div className="container mx-auto px-6 max-w-6xl">
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="text-center mb-12"
+          >
+            <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground">
+              Une formule hybride qui <span className="text-primary">s'adapte à chacun</span>
+            </h2>
+          </motion.div>
 
-              <div className="grid grid-cols-2 gap-4">
-                <div className="glass-card rounded-2xl p-5">
-                  <Video className="w-8 h-8 text-primary mb-3" />
-                  <h3 className="font-semibold text-foreground mb-1">Cours en visioconférence</h3>
-                  <p className="text-sm text-foreground/60">4 matinées par semaine, intenses et participatifs</p>
-                </div>
-                <div className="glass-card rounded-2xl p-5">
-                  <Calendar className="w-8 h-8 text-primary mb-3" />
-                  <h3 className="font-semibold text-foreground mb-1">5 séminaires intensifs</h3>
-                  <p className="text-sm text-foreground/60">De 3 jours chacun dans des lieux d'exception</p>
-                </div>
-                <div className="glass-card rounded-2xl p-5">
-                  <Clock className="w-8 h-8 text-primary mb-3" />
-                  <h3 className="font-semibold text-foreground mb-1">Replay disponibles</h3>
-                  <p className="text-sm text-foreground/60">Rattrapez facilement un cours manqué</p>
-                </div>
-                <div className="glass-card rounded-2xl p-5">
-                  <MapPin className="w-8 h-8 text-primary mb-3" />
-                  <h3 className="font-semibold text-foreground mb-1">Lieux d'exception</h3>
-                  <p className="text-sm text-foreground/60">HEC, INSEP, base militaire...</p>
-                </div>
+          <div className="grid md:grid-cols-2 gap-12">
+            {/* Bloc Cours en visioconférence */}
+            <motion.div
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              className="text-center"
+            >
+              <div className="w-16 h-16 mx-auto mb-6 bg-primary/10 rounded-2xl flex items-center justify-center">
+                <Monitor className="w-8 h-8 text-primary" />
               </div>
+              <h3 className="text-2xl font-serif font-bold text-foreground mb-2">
+                Des cours en présence<br />ou en visioconférence
+              </h3>
+              <p className="text-primary font-semibold uppercase tracking-wide text-sm mb-6">
+                4 matinées par semaine
+              </p>
+              
+              <div className="aspect-[16/10] rounded-2xl overflow-hidden mb-6">
+                <img src={coursInsepEntraide} alt="Cours en visioconférence" className="w-full h-full object-cover" />
+              </div>
+              
+              <ul className="text-left space-y-3 text-foreground/80">
+                <li className="flex items-start gap-3">
+                  <div className="w-1.5 h-1.5 rounded-full bg-primary mt-2 flex-shrink-0" />
+                  <span>4 matinées par semaine</span>
+                </li>
+                <li className="flex items-start gap-3">
+                  <div className="w-1.5 h-1.5 rounded-full bg-primary mt-2 flex-shrink-0" />
+                  <span>Replay disponibles en cas d'absence</span>
+                </li>
+                <li className="flex items-start gap-3">
+                  <div className="w-1.5 h-1.5 rounded-full bg-primary mt-2 flex-shrink-0" />
+                  <span>Accompagnement quotidien</span>
+                </li>
+              </ul>
             </motion.div>
 
+            {/* Bloc 5 séminaires intensifs */}
             <motion.div
-              initial={{ opacity: 0, x: 30 }}
-              whileInView={{ opacity: 1, x: 0 }}
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              className="space-y-4"
+              transition={{ delay: 0.1 }}
+              className="text-center"
             >
-              <div className="relative aspect-[16/10] rounded-3xl overflow-hidden">
-                <img src={coachingIndividuel2} alt="Coaching individuel" className="w-full h-full object-cover" />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
-                <div className="absolute bottom-4 left-4">
-                  <span className="px-3 py-1 bg-white/90 rounded-full text-xs font-medium text-primary">Accompagnement personnalisé</span>
-                </div>
+              <div className="w-16 h-16 mx-auto mb-6 bg-primary/10 rounded-2xl flex items-center justify-center">
+                <Users className="w-8 h-8 text-primary" />
               </div>
-              <div className="grid grid-cols-2 gap-4">
-                <div className="relative aspect-[4/3] rounded-2xl overflow-hidden">
-                  <img src={coursInsepEntraide} alt="Entraide entre étudiants" className="w-full h-full object-cover" />
-                </div>
-                <div className="relative aspect-[4/3] rounded-2xl overflow-hidden">
-                  <img src={hecEtudiants} alt="Étudiants à HEC" className="w-full h-full object-cover" />
-                </div>
+              <h3 className="text-2xl font-serif font-bold text-foreground mb-2">
+                5 séminaires<br />intensifs annuels
+              </h3>
+              <p className="text-primary font-semibold uppercase tracking-wide text-sm mb-6">
+                De 3 jours chacun
+              </p>
+              
+              <div className="aspect-[16/10] rounded-2xl overflow-hidden mb-6">
+                <img src={hecEtudiants} alt="Séminaire intensif" className="w-full h-full object-cover" />
               </div>
+              
+              <ul className="text-left space-y-3 text-foreground/80">
+                <li className="flex items-start gap-3">
+                  <div className="w-1.5 h-1.5 rounded-full bg-primary mt-2 flex-shrink-0" />
+                  <span>Lieux d'exception : HEC, Musée du Louvre, base militaire, etc.</span>
+                </li>
+                <li className="flex items-start gap-3">
+                  <div className="w-1.5 h-1.5 rounded-full bg-primary mt-2 flex-shrink-0" />
+                  <span>Réunion de toutes les promotions pour vivre des moments inoubliables</span>
+                </li>
+              </ul>
             </motion.div>
           </div>
         </div>
