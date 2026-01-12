@@ -18,8 +18,8 @@ import francoisFillettePhoto from "@/assets/professors/francois-fillette.png";
 
 // Photos équipe de direction
 import simonChaussendePhoto from "@/assets/simon-chaussende.png";
-import davidCollePhoto from "@/assets/david-colle-new.png";
-import francoisLibertPhoto from "@/assets/francois-libert.png";
+import davidCollePhoto from "@/assets/david-colle-direction.jpg";
+import francoisLibertPhoto from "@/assets/francois-libert-new.jpg";
 
 const professorPhotos: Record<string, string> = {
   'aude-goeminne': audeGoeminnePhoto,
@@ -142,7 +142,7 @@ export const TalentsProfessorsSection = ({
                   <img 
                     src={member.photo} 
                     alt={member.name}
-                    className="w-full h-full object-cover"
+                    className="w-full h-full object-cover object-top"
                   />
                 </div>
 
