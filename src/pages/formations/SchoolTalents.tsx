@@ -295,7 +295,7 @@ const SchoolTalents = () => {
       </section>
 
       {/* 1. Notre Vision - Ne rien sacrifier */}
-      <section className="py-20 md:py-28">
+      <section className="py-20 md:py-28 bg-section-light-bg">
         <div className="container mx-auto px-6">
           <div className="grid lg:grid-cols-2 gap-12 items-center max-w-6xl mx-auto">
             <motion.div
@@ -304,14 +304,14 @@ const SchoolTalents = () => {
               viewport={{ once: true }}
             >
               <span className="text-primary text-sm font-semibold tracking-wider uppercase">Notre vision</span>
-              <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-4 mb-6">
+              <h2 className="text-3xl md:text-4xl font-serif font-bold text-section-light-fg mt-4 mb-6">
                 Ne rien <span className="text-primary">sacrifier</span>
               </h2>
-              <div className="space-y-4 text-foreground/70 leading-relaxed">
+              <div className="space-y-4 text-section-light-muted leading-relaxed">
                 <p>
                   D'un côté, l'entraînement, les répétitions, la scène, la passion qui demande tout. 
                   De l'autre, des études supérieures ambitieuses qui offrent beaucoup. 
-                  <strong className="text-foreground"> Progresser et s'accomplir dans l'un est trop souvent renoncer à l'autre.</strong> Nous agissons pour que ce ne soit plus le cas.
+                  <strong className="text-section-light-fg"> Progresser et s'accomplir dans l'un est trop souvent renoncer à l'autre.</strong> Nous agissons pour que ce ne soit plus le cas.
                 </p>
                 <p>
                   Nous croyons au contraire qu'exceller dans l'un peut être le meilleur moyen d'exceller dans l'autre. 
@@ -378,7 +378,7 @@ const SchoolTalents = () => {
       </section>
 
       {/* 2. Infos clés du programme */}
-      <section className="py-20 md:py-28 bg-section-light-bg">
+      <section className="py-20 md:py-28 bg-primary/5">
         <div className="container mx-auto px-6">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
@@ -386,8 +386,8 @@ const SchoolTalents = () => {
             viewport={{ once: true }}
             className="text-center mb-16"
           >
-            <span className="text-primary text-sm font-semibold tracking-wider uppercase">Le programme</span>
-            <h2 className="text-3xl md:text-4xl font-serif font-bold text-section-light-fg mt-4">
+            <span className="text-primary/80 text-sm font-semibold tracking-wider uppercase">Le programme</span>
+            <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-4">
               Infos <span className="text-primary">clés</span>
             </h2>
           </motion.div>
@@ -400,20 +400,20 @@ const SchoolTalents = () => {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: index * 0.08 }}
-                className="bg-white rounded-2xl p-4 border border-gray-200 hover:shadow-lg transition-shadow group"
+                className="bg-white/80 backdrop-blur-sm rounded-2xl p-4 border border-primary/10 hover:shadow-lg hover:bg-white transition-all group"
               >
                 <div className="flex items-start gap-3">
                   <div className="flex flex-col gap-1 flex-shrink-0 mt-2">
                     {info.icons.map((Icon, i) => (
-                      <div key={i} className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center group-hover:bg-primary/20 transition-colors">
+                      <div key={i} className="w-10 h-10 rounded-xl bg-primary/15 flex items-center justify-center group-hover:bg-primary/25 transition-colors">
                         <Icon className="w-5 h-5 text-primary" />
                       </div>
                     ))}
                   </div>
                   <div className="flex-1">
-                    <p className="text-xs font-semibold text-foreground/50 uppercase tracking-wider mb-1">{info.label}</p>
+                    <p className="text-xs font-semibold text-primary/60 uppercase tracking-wider mb-1">{info.label}</p>
                     <p className="text-lg font-serif font-bold text-primary leading-tight">{info.value}</p>
-                    <p className="text-sm text-section-light-muted mt-1">{info.detail}</p>
+                    <p className="text-sm text-foreground/70 mt-1">{info.detail}</p>
                   </div>
                 </div>
               </motion.div>
