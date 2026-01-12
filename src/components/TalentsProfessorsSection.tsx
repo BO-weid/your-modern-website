@@ -1,8 +1,9 @@
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import { Link } from "react-router-dom";
 import { useProfessors } from "@/hooks/useProfessors";
 import { Button } from "@/components/ui/button";
-import { ChevronRight, GraduationCap } from "lucide-react";
+import { ChevronRight, ChevronLeft, GraduationCap } from "lucide-react";
+import { useState, useEffect } from "react";
 
 // Imports statiques pour les photos des professeurs
 import audeGoeminnePhoto from "@/assets/professors/aude-goeminne.png";
@@ -32,31 +33,35 @@ const professorPhotos: Record<string, string> = {
   'francois-fillette': francoisFillettePhoto,
 };
 
-// Équipe de direction avec les descriptions fournies
+// Équipe de direction - François au centre
 const directionTeam = [
   {
     name: "Simon Chaussende",
     firstName: "Simon",
     lastName: "CHAUSSENDE",
-    role: "Directeur Général de WeiD et responsable des partenariats",
+    role: "Directeur Général de WeiD",
+    roleSubtitle: "Responsable des partenariats",
     bio: "Diplômé d'HEC et du master Innovation de Polytechnique, Simon Chaussende a participé à la Coupe de France en Open Skif et atteint un haut niveau en planche à voile dans plusieurs compétitions nationales. Aujourd'hui, il participe à de nombreux marathons, trails et triathlons en Europe. Il cultive un intérêt très marqué pour le théâtre, qu'il fréquente régulièrement, ainsi que pour l'innovation, qui demeure au cœur de son parcours académique.",
     photo: simonChaussendePhoto,
-  },
-  {
-    name: "David Colle",
-    firstName: "David",
-    lastName: "COLLE",
-    role: "Président de WeiD et responsable pédagogique",
-    bio: "Diplômé de l'Université Paris Dauphine, David Colle enseigne l'économie en classes préparatoires HEC et INSP depuis plus de 20 ans. Encore junior, il a atteint le niveau national en football mais sa préférence allait au ski alpin, qu'il pratique encore assidûment, et surtout à ses études. Passionné qu'il est de musique et de littérature, il intervient également en tant que conférencier sur des sujets qui dépassent le cadre de l'économie.",
-    photo: davidCollePhoto,
   },
   {
     name: "François Libert",
     firstName: "François",
     lastName: "LIBERT",
-    role: "Directeur du programme WeiD Talents",
+    role: "Directeur du programme",
+    roleSubtitle: "WeiD School Talents",
     bio: "Diplômé d'HEC et de Polytechnique, François Libert a pratiqué le football et le tennis à haut niveau avant de choisir de se consacrer à ses études en classe préparatoire. Passionné de sport, il continue de pratiquer du sport en compétition en football et en athlétisme. Il nourrit un vif intérêt pour l'Histoire de France, domaine dans lequel il lit de nombreux essais, ainsi que pour les questions d'éducation, en particulier les innovations pédagogiques et leur intégration concrète dans les apprentissages.",
     photo: francoisLibertPhoto,
+    isCentered: true,
+  },
+  {
+    name: "David Colle",
+    firstName: "David",
+    lastName: "COLLE",
+    role: "Président de WeiD",
+    roleSubtitle: "Responsable pédagogique",
+    bio: "Diplômé de l'Université Paris Dauphine, David Colle enseigne l'économie en classes préparatoires HEC et INSP depuis plus de 20 ans. Encore junior, il a atteint le niveau national en football mais sa préférence allait au ski alpin, qu'il pratique encore assidûment, et surtout à ses études. Passionné qu'il est de musique et de littérature, il intervient également en tant que conférencier sur des sujets qui dépassent le cadre de l'économie.",
+    photo: davidCollePhoto,
   },
 ];
 
@@ -68,6 +73,24 @@ export const TalentsProfessorsSection = ({
   linkTo = '/formations/school-talents/equipe'
 }: TalentsProfessorsSectionProps) => {
   const { data: professors, isLoading } = useProfessors('school-talents');
+  const [activeProfIndex, setActiveProfIndex] = useState(0);
+  const [activeDirectionIndex, setActiveDirectionIndex] = useState<number | null>(null);
+
+  // Filtrer les professeurs (exclure l'équipe de direction)
+  const teachingProfessors = professors?.filter(p => 
+    !['david-colle-talents'].includes(p.slug)
+  ) || [];
+
+  // Auto-rotate professors
+  useEffect(() => {
+    if (teachingProfessors.length === 0) return;
+    
+    const interval = setInterval(() => {
+      setActiveProfIndex((prev) => (prev + 1) % teachingProfessors.length);
+    }, 5000);
+
+    return () => clearInterval(interval);
+  }, [teachingProfessors.length]);
 
   if (isLoading) {
     return (
@@ -77,28 +100,31 @@ export const TalentsProfessorsSection = ({
     );
   }
 
-  // Filtrer les professeurs (exclure l'équipe de direction qui est gérée séparément)
-  const teachingProfessors = professors?.filter(p => 
-    !['david-colle-talents'].includes(p.slug)
-  ) || [];
+  const nextProf = () => {
+    setActiveProfIndex((prev) => (prev + 1) % teachingProfessors.length);
+  };
+
+  const prevProf = () => {
+    setActiveProfIndex((prev) => (prev - 1 + teachingProfessors.length) % teachingProfessors.length);
+  };
 
   return (
-    <div className="space-y-20">
+    <div className="space-y-16">
       {/* Section 1: L'équipe de direction */}
       <div>
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          className="text-center mb-12"
+          className="text-center mb-10"
         >
           <h3 className="text-2xl md:text-3xl font-serif font-bold text-section-light-fg">
             L'équipe de <span className="text-primary">direction</span>
           </h3>
         </motion.div>
 
-        <div className="bg-navy-deep rounded-3xl p-8 md:p-12">
-          <div className="grid md:grid-cols-3 gap-8 md:gap-12">
+        <div className="bg-navy-deep rounded-3xl p-6 md:p-10">
+          <div className="grid md:grid-cols-3 gap-6 md:gap-8">
             {directionTeam.map((member, index) => (
               <motion.div
                 key={member.name}
@@ -106,22 +132,13 @@ export const TalentsProfessorsSection = ({
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: index * 0.1 }}
-                className="text-center"
+                className={`text-center cursor-pointer group ${member.isCentered ? 'md:order-2' : index === 0 ? 'md:order-1' : 'md:order-3'}`}
+                onClick={() => setActiveDirectionIndex(activeDirectionIndex === index ? null : index)}
               >
-                {/* Titre avec prénom en italique et nom en gras */}
-                <div className="mb-6">
-                  <h4 className="text-xl md:text-2xl text-white">
-                    <span className="font-serif italic font-normal">{member.firstName}</span>
-                    <br />
-                    <span className="font-bold tracking-wide">{member.lastName}</span>
-                  </h4>
-                  <p className="text-primary font-medium text-sm mt-2 leading-snug">
-                    {member.role}
-                  </p>
-                </div>
-
-                {/* Photo au milieu */}
-                <div className="relative w-40 h-40 mx-auto mb-6 rounded-2xl overflow-hidden bg-white/10">
+                {/* Photo en premier - plus grande pour le centre */}
+                <div className={`relative mx-auto mb-4 rounded-2xl overflow-hidden bg-white/10 transition-transform duration-300 group-hover:scale-105 ${
+                  member.isCentered ? 'w-44 h-44 md:w-52 md:h-52' : 'w-36 h-36 md:w-44 md:h-44'
+                }`}>
                   <img 
                     src={member.photo} 
                     alt={member.name}
@@ -129,9 +146,41 @@ export const TalentsProfessorsSection = ({
                   />
                 </div>
 
-                {/* Bio en dessous */}
-                <p className="text-white/80 text-sm leading-relaxed text-justify">
-                  {member.bio}
+                {/* Nom avec prénom en italique */}
+                <div className="mb-3">
+                  <h4 className="text-lg md:text-xl text-white">
+                    <span className="font-serif italic font-normal">{member.firstName}</span>{' '}
+                    <span className="font-bold tracking-wide">{member.lastName}</span>
+                  </h4>
+                </div>
+
+                {/* Rôle mis en valeur */}
+                <div className="bg-primary/20 rounded-xl px-4 py-3 mb-4 inline-block">
+                  <p className="text-primary font-bold text-sm leading-tight">
+                    {member.role}
+                  </p>
+                  <p className="text-primary/80 text-xs mt-0.5">
+                    {member.roleSubtitle}
+                  </p>
+                </div>
+
+                {/* Bio - affichée au clic ou au hover sur desktop */}
+                <AnimatePresence>
+                  {activeDirectionIndex === index && (
+                    <motion.p
+                      initial={{ opacity: 0, height: 0 }}
+                      animate={{ opacity: 1, height: 'auto' }}
+                      exit={{ opacity: 0, height: 0 }}
+                      className="text-white/70 text-xs leading-relaxed text-justify overflow-hidden"
+                    >
+                      {member.bio}
+                    </motion.p>
+                  )}
+                </AnimatePresence>
+
+                {/* Indicateur pour voir plus */}
+                <p className="text-white/40 text-xs mt-2 group-hover:text-white/60 transition-colors">
+                  {activeDirectionIndex === index ? 'Cliquez pour réduire' : 'Cliquez pour en savoir plus'}
                 </p>
               </motion.div>
             ))}
@@ -139,67 +188,154 @@ export const TalentsProfessorsSection = ({
         </div>
       </div>
 
-      {/* Section 2: Nos professeurs */}
+      {/* Section 2: Nos professeurs - Bandeau déroulant */}
       {teachingProfessors.length > 0 && (
         <div>
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            className="text-center mb-12"
+            className="text-center mb-10"
           >
             <h3 className="text-2xl md:text-3xl font-serif font-bold text-section-light-fg">
               Nos <span className="text-primary">professeurs</span>
             </h3>
           </motion.div>
 
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 md:gap-8">
-            {teachingProfessors.map((prof, index) => (
-              <motion.div
-                key={prof.id}
-                initial={{ opacity: 0, y: 30 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: index * 0.05 }}
-                className="text-center group"
+          {/* Carousel principal */}
+          <div className="relative">
+            <div className="flex items-center gap-4 md:gap-8">
+              {/* Bouton précédent */}
+              <button
+                onClick={prevProf}
+                className="flex-shrink-0 w-10 h-10 md:w-12 md:h-12 rounded-full bg-white shadow-lg flex items-center justify-center text-section-light-fg hover:bg-primary hover:text-white transition-colors"
+                aria-label="Professeur précédent"
               >
-                {/* Nom du professeur */}
-                <h4 className="text-lg font-serif font-bold text-section-light-fg mb-3">
-                  {prof.name}
-                </h4>
+                <ChevronLeft className="w-5 h-5" />
+              </button>
 
-                {/* Photo au milieu avec fond bleu WeiD */}
-                <div className="relative aspect-[3/4] rounded-2xl overflow-hidden mb-4 bg-gradient-to-b from-navy-deep via-navy-deep/95 to-navy-deep group-hover:shadow-xl transition-shadow">
-                  {/* Motif décoratif */}
-                  <div className="absolute top-0 right-0 w-16 h-16 bg-primary/20 rounded-full blur-2xl" />
+              {/* Contenu du professeur actif */}
+              <div className="flex-1 grid md:grid-cols-2 gap-6 items-center">
+                {/* Photo avec fond bleu */}
+                <div className="relative aspect-[3/4] max-w-xs mx-auto rounded-2xl overflow-hidden bg-gradient-to-b from-navy-deep via-navy-deep/95 to-navy-deep">
+                  <div className="absolute top-0 right-0 w-20 h-20 bg-primary/20 rounded-full blur-2xl" />
+                  <div className="absolute bottom-10 left-0 w-16 h-16 bg-primary/10 rounded-full blur-xl" />
                   
+                  <AnimatePresence mode="wait">
+                    <motion.div
+                      key={activeProfIndex}
+                      initial={{ opacity: 0, scale: 0.95 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      exit={{ opacity: 0, scale: 0.95 }}
+                      transition={{ duration: 0.4 }}
+                      className="absolute inset-0"
+                    >
+                      {professorPhotos[teachingProfessors[activeProfIndex]?.slug] ? (
+                        <img 
+                          src={professorPhotos[teachingProfessors[activeProfIndex]?.slug]} 
+                          alt={teachingProfessors[activeProfIndex]?.name}
+                          className="w-full h-full object-contain object-bottom"
+                          style={{ filter: 'drop-shadow(0 10px 25px rgba(0, 0, 0, 0.3))' }}
+                        />
+                      ) : (
+                        <div className="w-full h-full flex items-center justify-center">
+                          <GraduationCap className="w-20 h-20 text-white/30" />
+                        </div>
+                      )}
+                    </motion.div>
+                  </AnimatePresence>
+
+                  {/* Badge matière */}
+                  <div className="absolute top-4 left-4 bg-primary text-white px-4 py-1.5 rounded-full text-sm font-semibold shadow-lg">
+                    {teachingProfessors[activeProfIndex]?.subject}
+                  </div>
+                </div>
+
+                {/* Infos du professeur */}
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={activeProfIndex}
+                    initial={{ opacity: 0, x: 20 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, x: -20 }}
+                    transition={{ duration: 0.4 }}
+                    className="text-center md:text-left"
+                  >
+                    <h4 className="text-2xl md:text-3xl font-serif font-bold text-section-light-fg mb-2">
+                      {teachingProfessors[activeProfIndex]?.name}
+                    </h4>
+                    <p className="text-primary font-semibold mb-4">
+                      {teachingProfessors[activeProfIndex]?.title || teachingProfessors[activeProfIndex]?.subject}
+                    </p>
+                    {teachingProfessors[activeProfIndex]?.bio && (
+                      <p className="text-section-light-muted leading-relaxed mb-4">
+                        {teachingProfessors[activeProfIndex]?.bio}
+                      </p>
+                    )}
+                    {teachingProfessors[activeProfIndex]?.qualifications && (
+                      <p className="text-section-light-muted/70 text-sm italic">
+                        {teachingProfessors[activeProfIndex]?.qualifications}
+                      </p>
+                    )}
+                  </motion.div>
+                </AnimatePresence>
+              </div>
+
+              {/* Bouton suivant */}
+              <button
+                onClick={nextProf}
+                className="flex-shrink-0 w-10 h-10 md:w-12 md:h-12 rounded-full bg-white shadow-lg flex items-center justify-center text-section-light-fg hover:bg-primary hover:text-white transition-colors"
+                aria-label="Professeur suivant"
+              >
+                <ChevronRight className="w-5 h-5" />
+              </button>
+            </div>
+
+            {/* Indicateurs de navigation */}
+            <div className="flex gap-2 justify-center mt-8">
+              {teachingProfessors.map((_, index) => (
+                <button
+                  key={index}
+                  onClick={() => setActiveProfIndex(index)}
+                  className={`h-2 rounded-full transition-all duration-500 ${
+                    index === activeProfIndex 
+                      ? 'bg-primary w-8' 
+                      : 'bg-gray-300 hover:bg-gray-400 w-2'
+                  }`}
+                  aria-label={`Voir professeur ${index + 1}`}
+                />
+              ))}
+            </div>
+
+            {/* Miniatures en bandeau */}
+            <div className="flex gap-3 justify-center mt-6 flex-wrap">
+              {teachingProfessors.map((prof, index) => (
+                <button
+                  key={prof.id}
+                  onClick={() => setActiveProfIndex(index)}
+                  className={`relative w-14 h-14 md:w-16 md:h-16 rounded-xl overflow-hidden transition-all duration-300 ${
+                    index === activeProfIndex 
+                      ? 'ring-3 ring-primary ring-offset-2 scale-110' 
+                      : 'opacity-50 hover:opacity-100 hover:scale-105'
+                  }`}
+                >
+                  <div className="absolute inset-0 bg-gradient-to-b from-navy-deep to-navy-deep/90" />
                   {professorPhotos[prof.slug] ? (
                     <img 
                       src={professorPhotos[prof.slug]} 
                       alt={prof.name}
                       className="absolute inset-0 w-full h-full object-contain object-bottom"
-                      style={{ filter: 'drop-shadow(0 5px 15px rgba(0, 0, 0, 0.3))' }}
                     />
                   ) : (
                     <div className="absolute inset-0 flex items-center justify-center">
-                      <GraduationCap className="w-16 h-16 text-white/30" />
+                      <span className="text-white/50 text-xs font-bold">
+                        {prof.name.split(' ').map(n => n[0]).join('')}
+                      </span>
                     </div>
                   )}
-
-                  {/* Badge matière */}
-                  <div className="absolute top-3 left-3 bg-primary text-white px-3 py-1 rounded-full text-xs font-semibold">
-                    {prof.subject}
-                  </div>
-                </div>
-
-                {/* Description sous la photo */}
-                {prof.bio && (
-                  <p className="text-section-light-muted text-sm leading-relaxed line-clamp-3">
-                    {prof.bio}
-                  </p>
-                )}
-              </motion.div>
-            ))}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
       )}
