@@ -372,20 +372,6 @@ const SchoolTalents = () => {
                 </blockquote>
               </div>
               
-              {/* Large image */}
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: 0.2 }}
-                className="relative aspect-[16/10] rounded-3xl overflow-hidden"
-              >
-                <img src={groupeInsepWeid} alt="Étudiants WeiD à l'INSEP" className="w-full h-full object-cover" />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
-                <div className="absolute bottom-4 left-4 right-4">
-                  <p className="text-white text-sm font-medium">Cours à l'INSEP, centre d'excellence sportive</p>
-                </div>
-              </motion.div>
             </motion.div>
           </div>
         </div>
