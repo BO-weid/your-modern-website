@@ -273,7 +273,7 @@ const SchoolTalents = () => {
             </p>
             
             <p className="text-lg text-foreground/70 leading-relaxed mb-8 max-w-3xl">
-              Le 1er Bachelor qui combine distanciel et présentiel, pensé pour les artistes et sportifs de haut niveau 
+              Le Bachelor qui combine distanciel et présentiel, pensé pour les artistes et sportifs de haut niveau 
               qui souhaitent bénéficier d'un enseignement d'excellence tout en poursuivant pleinement leur projet passion.
             </p>
             
