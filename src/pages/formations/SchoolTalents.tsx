@@ -44,11 +44,43 @@ import etudiantSourireDebout from '@/assets/travail/etudiant-sourire-debout.jpg'
 // Import photo séminaire
 import seminaireContrejour from '@/assets/seminaires/seminaire-contrejour.jpg';
 
-const stats = [
-  { value: 'RNCP 6', label: "Formation reconnue par l'État", icon: Award },
-  { value: '4 ans', label: 'Durée du Bachelor', icon: Calendar },
-  { value: '20', label: 'Élèves maximum par cours', icon: Users },
-  { value: '1er', label: 'Bachelor distanciel + présentiel', icon: Star },
+const infosClés = [
+  { 
+    label: "FORMATION", 
+    value: "Reconnue par l'État", 
+    detail: "Titre RNCP de niveau 6",
+    icon: Award 
+  },
+  { 
+    label: "DURÉE", 
+    value: "4 ans", 
+    detail: "Bachelor en Gestion & Management",
+    icon: Calendar 
+  },
+  { 
+    label: "EFFECTIF", 
+    value: "20 élèves", 
+    detail: "Maximum par cours",
+    icon: Users 
+  },
+  { 
+    label: "FORMAT", 
+    value: "Distanciel + Présentiel", 
+    detail: "5 séminaires intensifs par an",
+    icon: Video 
+  },
+  { 
+    label: "INNOVATION", 
+    value: "1er Bachelor", 
+    detail: "Adapté aux sportifs et artistes de haut niveau",
+    icon: Star 
+  },
+  { 
+    label: "RENTRÉE", 
+    value: "Septembre 2025", 
+    detail: "Candidatures ouvertes",
+    icon: GraduationCap 
+  },
 ];
 
 const piliers = [
@@ -359,26 +391,41 @@ const SchoolTalents = () => {
         </div>
       </section>
 
-      {/* 2. Éléments clés du programme - Stats */}
-      <section className="py-16 bg-section-light-bg">
+      {/* 2. Infos clés du programme */}
+      <section className="py-20 md:py-28 bg-section-light-bg">
         <div className="container mx-auto px-6">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
-            {stats.map((stat, index) => (
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="text-center mb-16"
+          >
+            <span className="text-primary text-sm font-semibold tracking-wider uppercase">Le programme</span>
+            <h2 className="text-3xl md:text-4xl font-serif font-bold text-section-light-fg mt-4">
+              Infos <span className="text-primary">clés</span>
+            </h2>
+          </motion.div>
+
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-6 max-w-5xl mx-auto">
+            {infosClés.map((info, index) => (
               <motion.div
-                key={stat.label}
+                key={info.label}
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
-                transition={{ delay: index * 0.1 }}
-                className="text-center"
+                transition={{ delay: index * 0.08 }}
+                className="bg-white rounded-2xl p-6 border border-gray-200 hover:shadow-lg transition-shadow group"
               >
-                <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-primary/10 flex items-center justify-center">
-                  <stat.icon className="w-7 h-7 text-primary" />
+                <div className="flex items-start gap-4">
+                  <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center flex-shrink-0 group-hover:bg-primary/20 transition-colors">
+                    <info.icon className="w-6 h-6 text-primary" />
+                  </div>
+                  <div className="flex-1">
+                    <p className="text-xs font-semibold text-foreground/50 uppercase tracking-wider mb-1">{info.label}</p>
+                    <p className="text-lg font-serif font-bold text-primary">{info.value}</p>
+                    <p className="text-sm text-section-light-muted mt-1">{info.detail}</p>
+                  </div>
                 </div>
-                <div className="text-3xl md:text-4xl font-serif font-bold text-primary mb-2">
-                  {stat.value}
-                </div>
-                <div className="text-section-light-muted text-sm">{stat.label}</div>
               </motion.div>
             ))}
           </div>
