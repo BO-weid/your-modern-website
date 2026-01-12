@@ -842,29 +842,29 @@ const SchoolTalents = () => {
             initial={{ opacity: 0 }}
             whileInView={{ opacity: 1 }}
             viewport={{ once: true }}
-            className="text-center mb-16"
+            className="text-center mb-12"
           >
             <h3 className="text-2xl md:text-4xl font-serif text-white mb-2">
               Exemples de <span className="text-primary font-bold italic">Secteurs & Fonctions</span>
             </h3>
-            <p className="text-white/50 text-sm">Cliquez sur un secteur pour voir les métiers</p>
+            <p className="text-white/50 text-sm">Survolez ou cliquez pour découvrir les métiers</p>
           </motion.div>
 
-          {/* Cercle SVG avec icônes */}
-          <div className="relative max-w-5xl mx-auto">
+          {/* Cercle SVG avec labels visibles */}
+          <div className="relative max-w-6xl mx-auto min-h-[500px] md:min-h-[600px]">
             {/* Le cercle central en SVG */}
-            <div className="relative flex justify-center">
+            <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
               <svg 
                 viewBox="0 0 400 400" 
-                className="w-72 h-72 md:w-96 md:h-96"
+                className="w-56 h-56 md:w-80 md:h-80"
               >
                 {/* Cercle de fond */}
                 <circle 
                   cx="200" 
                   cy="200" 
-                  r="140" 
+                  r="150" 
                   fill="none" 
-                  stroke="rgba(255,255,255,0.15)" 
+                  stroke="rgba(255,255,255,0.12)" 
                   strokeWidth="2"
                 />
                 {/* Cercle décoratif intérieur */}
@@ -873,117 +873,145 @@ const SchoolTalents = () => {
                   cy="200" 
                   r="100" 
                   fill="none" 
-                  stroke="rgba(255,255,255,0.05)" 
+                  stroke="rgba(255,255,255,0.06)" 
                   strokeWidth="1"
                   strokeDasharray="8 8"
                 />
+                {/* Cercle intérieur très petit */}
+                <circle 
+                  cx="200" 
+                  cy="200" 
+                  r="50" 
+                  fill="none" 
+                  stroke="rgba(255,255,255,0.04)" 
+                  strokeWidth="1"
+                />
               </svg>
-
-              {/* Icônes positionnées autour du cercle */}
-              {secteursCircle.map((secteur, index) => {
-                // Positions calculées pour 5 éléments sur un cercle
-                const positions = [
-                  { top: '5%', left: '50%', transform: 'translate(-50%, 0)' },      // haut
-                  { top: '30%', left: '95%', transform: 'translate(-50%, -50%)' },  // droite haut
-                  { top: '75%', left: '85%', transform: 'translate(-50%, -50%)' },  // droite bas
-                  { top: '75%', left: '15%', transform: 'translate(-50%, -50%)' },  // gauche bas
-                  { top: '30%', left: '5%', transform: 'translate(-50%, -50%)' },   // gauche haut
-                ];
-                const pos = positions[index] || positions[0];
-
-                return (
-                  <motion.button
-                    key={secteur.title}
-                    initial={{ opacity: 0, scale: 0 }}
-                    whileInView={{ opacity: 1, scale: 1 }}
-                    viewport={{ once: true }}
-                    transition={{ delay: 0.3 + index * 0.1, type: "spring", stiffness: 200 }}
-                    onClick={() => setActiveSecteur(activeSecteur === index ? null : index)}
-                    className={`absolute w-14 h-14 md:w-16 md:h-16 rounded-full flex items-center justify-center shadow-xl transition-all duration-300 ${
-                      activeSecteur === index 
-                        ? 'bg-primary scale-125 ring-4 ring-primary/30' 
-                        : 'bg-primary/80 hover:bg-primary hover:scale-110'
-                    }`}
-                    style={pos}
-                  >
-                    <secteur.icon className="w-6 h-6 md:w-7 md:h-7 text-white" />
-                  </motion.button>
-                );
-              })}
             </div>
 
-            {/* Labels des secteurs en grille sous le cercle */}
-            <div className="grid grid-cols-2 md:grid-cols-5 gap-4 mt-12">
-              {secteursCircle.map((secteur, index) => (
-                <motion.button
-                  key={secteur.title}
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: 0.4 + index * 0.08 }}
-                  onClick={() => setActiveSecteur(activeSecteur === index ? null : index)}
-                  className={`flex items-center gap-2 p-3 rounded-xl transition-all duration-300 ${
-                    activeSecteur === index 
-                      ? 'bg-primary/20 border border-primary' 
-                      : 'bg-white/5 border border-white/10 hover:bg-white/10'
-                  }`}
-                >
-                  <div className={`w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 ${
-                    activeSecteur === index ? 'bg-primary' : 'bg-primary/30'
-                  }`}>
-                    <secteur.icon className="w-4 h-4 text-white" />
-                  </div>
-                  <span className={`text-xs font-semibold uppercase tracking-wide text-left ${
-                    activeSecteur === index ? 'text-primary' : 'text-white/80'
-                  }`}>
-                    {secteur.title}
-                  </span>
-                </motion.button>
-              ))}
-            </div>
+            {/* Icônes et labels positionnés autour du cercle */}
+            {secteursCircle.map((secteur, index) => {
+              // Positions pour 5 éléments avec labels
+              const positionsData = [
+                { top: '2%', left: '50%', align: 'center' },      // haut centre
+                { top: '25%', left: '92%', align: 'left' },       // droite haut
+                { top: '72%', left: '82%', align: 'left' },       // droite bas
+                { top: '72%', left: '18%', align: 'right' },      // gauche bas
+                { top: '25%', left: '8%', align: 'right' },       // gauche haut
+              ];
+              const posData = positionsData[index] || positionsData[0];
+              const isActive = activeSecteur === index;
+              const isHovered = activeSecteur === index;
 
-            {/* Panel détail du secteur sélectionné */}
-            <AnimatePresence mode="wait">
-              {activeSecteur !== null && (
+              return (
                 <motion.div
-                  key={activeSecteur}
-                  initial={{ opacity: 0, y: 20, height: 0 }}
-                  animate={{ opacity: 1, y: 0, height: 'auto' }}
-                  exit={{ opacity: 0, y: -20, height: 0 }}
-                  transition={{ duration: 0.3 }}
-                  className="mt-8 overflow-hidden"
+                  key={secteur.title}
+                  initial={{ opacity: 0, scale: 0 }}
+                  whileInView={{ opacity: 1, scale: 1 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: 0.2 + index * 0.1, type: "spring", stiffness: 200 }}
+                  className="absolute cursor-pointer group"
+                  style={{ 
+                    top: posData.top, 
+                    left: posData.left,
+                    transform: posData.align === 'center' ? 'translateX(-50%)' : 'none'
+                  }}
+                  onMouseEnter={() => setActiveSecteur(index)}
+                  onMouseLeave={() => setActiveSecteur(null)}
+                  onClick={() => setActiveSecteur(isActive ? null : index)}
                 >
-                  <div className="bg-gradient-to-r from-primary/20 to-primary/5 rounded-2xl p-6 md:p-8 border border-primary/30">
-                    <div className="flex items-start gap-4">
-                      <div className="w-14 h-14 rounded-xl bg-primary flex items-center justify-center flex-shrink-0">
-                        {(() => {
-                          const Icon = secteursCircle[activeSecteur].icon;
-                          return <Icon className="w-7 h-7 text-white" />;
-                        })()}
-                      </div>
-                      <div className="flex-1">
-                        <h4 className="text-white font-bold text-xl mb-4">
-                          {secteursCircle[activeSecteur].title}
-                        </h4>
-                        <div className="flex flex-wrap gap-2">
-                          {secteursCircle[activeSecteur].postes.map((poste, i) => (
-                            <motion.span
-                              key={poste}
-                              initial={{ opacity: 0, scale: 0.8 }}
-                              animate={{ opacity: 1, scale: 1 }}
-                              transition={{ delay: i * 0.1 }}
-                              className="inline-block bg-white/10 text-white/90 px-4 py-2 rounded-full text-sm border border-white/10"
-                            >
-                              {poste}
-                            </motion.span>
-                          ))}
-                        </div>
-                      </div>
+                  <motion.div
+                    animate={{ 
+                      scale: isActive ? 1.1 : 1,
+                    }}
+                    transition={{ duration: 0.3 }}
+                    className={`flex items-center gap-3 ${
+                      posData.align === 'right' ? 'flex-row-reverse' : 'flex-row'
+                    } ${posData.align === 'center' ? 'flex-col' : ''}`}
+                  >
+                    {/* Icône */}
+                    <div className={`w-14 h-14 md:w-16 md:h-16 rounded-full flex items-center justify-center shadow-xl transition-all duration-300 flex-shrink-0 ${
+                      isActive 
+                        ? 'bg-primary ring-4 ring-primary/40 shadow-primary/30 shadow-2xl' 
+                        : 'bg-primary/90 group-hover:bg-primary'
+                    }`}>
+                      <secteur.icon className="w-6 h-6 md:w-7 md:h-7 text-white" />
                     </div>
-                  </div>
+
+                    {/* Label toujours visible */}
+                    <div className={`transition-all duration-300 ${
+                      posData.align === 'center' ? 'text-center mt-2' : ''
+                    } ${posData.align === 'right' ? 'text-right' : 'text-left'}`}>
+                      <p className={`text-xs md:text-sm font-bold uppercase tracking-wide transition-colors duration-300 max-w-[140px] md:max-w-[180px] ${
+                        isActive ? 'text-primary' : 'text-white'
+                      }`}>
+                        {secteur.title}
+                      </p>
+                    </div>
+                  </motion.div>
+
+                  {/* Panel des métiers au survol/clic */}
+                  <AnimatePresence>
+                    {isActive && (
+                      <motion.div
+                        initial={{ opacity: 0, y: 10, scale: 0.95 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        exit={{ opacity: 0, y: 10, scale: 0.95 }}
+                        transition={{ duration: 0.25 }}
+                        className={`absolute z-50 mt-3 ${
+                          posData.align === 'center' 
+                            ? 'left-1/2 -translate-x-1/2' 
+                            : posData.align === 'right' 
+                              ? 'right-0' 
+                              : 'left-0'
+                        }`}
+                        style={{ 
+                          minWidth: '280px',
+                          maxWidth: '320px'
+                        }}
+                      >
+                        <div className="bg-navy-deep/95 backdrop-blur-xl rounded-xl p-5 border border-primary/40 shadow-2xl shadow-primary/20">
+                          <div className="flex items-center gap-3 mb-4">
+                            <div className="w-10 h-10 rounded-lg bg-primary/20 flex items-center justify-center">
+                              <secteur.icon className="w-5 h-5 text-primary" />
+                            </div>
+                            <h4 className="text-white font-bold text-sm">
+                              {secteur.title}
+                            </h4>
+                          </div>
+                          <div className="space-y-2">
+                            {secteur.postes.map((poste, i) => (
+                              <motion.div
+                                key={poste}
+                                initial={{ opacity: 0, x: -10 }}
+                                animate={{ opacity: 1, x: 0 }}
+                                transition={{ delay: i * 0.08 }}
+                                className="flex items-start gap-2"
+                              >
+                                <ArrowRight className="w-3 h-3 text-primary mt-1 flex-shrink-0" />
+                                <span className="text-white/90 text-sm leading-tight">
+                                  {poste}
+                                </span>
+                              </motion.div>
+                            ))}
+                          </div>
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
                 </motion.div>
-              )}
-            </AnimatePresence>
+              );
+            })}
+
+            {/* Texte central du cercle */}
+            <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+              <div className="text-center">
+                <Sparkles className="w-8 h-8 text-primary/40 mx-auto mb-2" />
+                <p className="text-white/40 text-xs uppercase tracking-widest font-semibold">
+                  Bachelor<br />WeiD
+                </p>
+              </div>
+            </div>
           </div>
         </div>
       </section>
