@@ -354,7 +354,7 @@ const SchoolTalents = () => {
               viewport={{ once: true }}
               className="space-y-6"
             >
-              <div className="bg-navy rounded-3xl p-8">
+              <div className="bg-navy-deep rounded-3xl p-8">
                 <div className="flex items-start gap-4 mb-6">
                   <img 
                     src={davidColle} 
