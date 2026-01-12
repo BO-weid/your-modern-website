@@ -453,7 +453,7 @@ const SchoolTalents = () => {
                 <Monitor className="w-8 h-8 text-primary" />
               </div>
               <h3 className="text-2xl font-serif font-bold text-foreground mb-2">
-                Des cours en visioconférence<br />(possibles en présence) <span className="inline-flex items-center bg-primary text-white text-xs font-bold px-2 py-0.5 rounded-full ml-1">NEW</span>
+                Des cours en visioconférence <span className="inline-flex items-center bg-primary text-white text-xs font-bold px-2 py-0.5 rounded-full">NEW</span><br />(possibles en présence)
               </h3>
               <p className="text-primary font-semibold uppercase tracking-wide text-sm mb-6">
                 4 matinées par semaine
@@ -470,7 +470,7 @@ const SchoolTalents = () => {
                 </li>
                 <li className="flex items-start gap-3">
                   <Video className="w-5 h-5 text-primary mt-0.5 flex-shrink-0" />
-                  <span><span className="text-primary font-medium">Replay disponibles</span> en cas d'absence</span>
+                  <span><strong className="text-foreground">Replay disponibles</strong> en cas d'absence</span>
                 </li>
                 <li className="flex items-start gap-3">
                   <MessageCircle className="w-5 h-5 text-primary mt-0.5 flex-shrink-0" />
@@ -508,7 +508,7 @@ const SchoolTalents = () => {
                 </li>
                 <li className="flex items-start gap-3">
                   <Target className="w-5 h-5 text-primary mt-0.5 flex-shrink-0" />
-                  <span>Une <span className="text-primary font-medium">thématique spécifique</span> à chaque séminaire (collectif, carrière, quête de sens, performance, etc.)</span>
+                  <span>Une <strong className="text-foreground">thématique spécifique</strong> à chaque séminaire (collectif, carrière, quête de sens, performance, etc.)</span>
                 </li>
                 <li className="flex items-start gap-3">
                   <Sparkles className="w-5 h-5 text-primary mt-0.5 flex-shrink-0" />
