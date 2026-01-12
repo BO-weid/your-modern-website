@@ -399,17 +399,17 @@ const SchoolTalents = () => {
       </section>
 
       {/* 2. Infos clés du programme */}
-      <section className="py-12 md:py-16 bg-section-light-bg">
+      <section className="py-8 md:py-12 bg-section-light-bg">
         <div className="container mx-auto px-6 md:px-10">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            className="text-center mb-16"
+            className="text-center mb-12"
           >
             <span className="text-primary/80 text-sm font-semibold tracking-wider uppercase">Le programme</span>
-            <h2 className="text-3xl md:text-4xl font-serif font-bold text-section-light-fg mt-4">
-              Infos <span className="text-primary">clés</span>
+            <h2 className="text-3xl md:text-4xl font-serif font-bold text-section-light-fg mt-3">
+              Informations <span className="text-primary">clés</span>
             </h2>
           </motion.div>
 
