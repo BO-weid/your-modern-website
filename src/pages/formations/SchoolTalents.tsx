@@ -550,11 +550,10 @@ const SchoolTalents = () => {
             </h2>
           </motion.div>
 
-          {/* Carrousel principal */}
-          <div className="grid lg:grid-cols-2 gap-8 lg:gap-12 items-center mb-12">
-            {/* Image principale avec animation */}
+          {/* Carrousel principal - Image pleine largeur avec citation intégrée */}
+          <div className="max-w-5xl mx-auto mb-12">
             <motion.div 
-              className="relative aspect-[4/3] rounded-3xl overflow-hidden shadow-2xl"
+              className="relative aspect-[16/10] md:aspect-[16/9] rounded-3xl overflow-hidden shadow-2xl"
               initial={{ opacity: 0, scale: 0.95 }}
               whileInView={{ opacity: 1, scale: 1 }}
               viewport={{ once: true }}
@@ -564,7 +563,9 @@ const SchoolTalents = () => {
                   key={t.author}
                   src={t.image}
                   alt={t.author}
-                  className="absolute inset-0 w-full h-full object-cover"
+                  className={`absolute inset-0 w-full h-full object-cover ${
+                    t.author === 'Imad' ? 'object-top' : 'object-center'
+                  }`}
                   initial={{ opacity: 0, scale: 1.1 }}
                   animate={{ 
                     opacity: index === currentTestimonialIndex ? 1 : 0,
@@ -573,9 +574,11 @@ const SchoolTalents = () => {
                   transition={{ duration: 0.8, ease: "easeInOut" }}
                 />
               ))}
-              <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
               
-              {/* Badge sport sur l'image */}
+              {/* Overlay gradient pour lisibilité du texte */}
+              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
+              
+              {/* Badge sport en haut */}
               <motion.div 
                 className="absolute top-6 left-6 bg-primary text-white px-4 py-2 rounded-full font-semibold text-sm shadow-lg"
                 key={currentTestimonialIndex}
@@ -586,60 +589,46 @@ const SchoolTalents = () => {
                 {testimonials[currentTestimonialIndex].sport}
               </motion.div>
               
-              {/* Nom sur l'image */}
+              {/* Contenu en bas de l'image : nom, rôle et citation */}
               <motion.div 
-                className="absolute bottom-6 left-6 right-6"
-                key={`name-${currentTestimonialIndex}`}
+                className="absolute bottom-0 left-0 right-0 p-6 md:p-10"
+                key={`content-${currentTestimonialIndex}`}
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.2 }}
               >
-                <p className="text-white text-2xl md:text-3xl font-serif font-bold">
-                  {testimonials[currentTestimonialIndex].author}
-                </p>
-                <p className="text-white/80 text-sm md:text-base">
-                  {testimonials[currentTestimonialIndex].role}
-                </p>
+                <div className="max-w-3xl">
+                  <p className="text-white/90 text-lg md:text-xl lg:text-2xl italic leading-relaxed mb-4">
+                    "{testimonials[currentTestimonialIndex].quote}"
+                  </p>
+                  <div className="flex items-center gap-4">
+                    <div>
+                      <p className="text-white text-xl md:text-2xl font-serif font-bold">
+                        {testimonials[currentTestimonialIndex].author}
+                      </p>
+                      <p className="text-white/70 text-sm md:text-base">
+                        {testimonials[currentTestimonialIndex].role} • {testimonials[currentTestimonialIndex].year}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+                
+                {/* Indicateurs de progression */}
+                <div className="flex gap-2 mt-6">
+                  {testimonials.map((_, index) => (
+                    <button
+                      key={index}
+                      onClick={() => setCurrentTestimonialIndex(index)}
+                      className={`h-1 rounded-full transition-all duration-500 ${
+                        index === currentTestimonialIndex 
+                          ? 'bg-white w-10' 
+                          : 'bg-white/40 hover:bg-white/60 w-6'
+                      }`}
+                      aria-label={`Voir témoignage ${index + 1}`}
+                    />
+                  ))}
+                </div>
               </motion.div>
-            </motion.div>
-
-            {/* Citation et infos */}
-            <motion.div
-              initial={{ opacity: 0, x: 30 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-              className="flex flex-col justify-center"
-            >
-              <motion.div
-                key={`quote-${currentTestimonialIndex}`}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5 }}
-              >
-                <div className="text-primary text-6xl font-serif mb-4">"</div>
-                <p className="text-section-light-fg text-xl md:text-2xl leading-relaxed italic mb-6">
-                  {testimonials[currentTestimonialIndex].quote}
-                </p>
-                <p className="text-section-light-muted text-sm">
-                  {testimonials[currentTestimonialIndex].year}
-                </p>
-              </motion.div>
-
-              {/* Indicateurs de progression */}
-              <div className="flex gap-2 mt-8">
-                {testimonials.map((_, index) => (
-                  <button
-                    key={index}
-                    onClick={() => setCurrentTestimonialIndex(index)}
-                    className={`h-1.5 rounded-full transition-all duration-500 ${
-                      index === currentTestimonialIndex 
-                        ? 'bg-primary w-12' 
-                        : 'bg-gray-300 hover:bg-gray-400 w-6'
-                    }`}
-                    aria-label={`Voir témoignage ${index + 1}`}
-                  />
-                ))}
-              </div>
             </motion.div>
           </div>
 
@@ -658,7 +647,9 @@ const SchoolTalents = () => {
                 <img 
                   src={t.image} 
                   alt={t.author}
-                  className="w-full h-full object-cover"
+                  className={`w-full h-full object-cover ${
+                    t.author === 'Imad' ? 'object-top' : 'object-center'
+                  }`}
                 />
                 <div className={`absolute inset-0 transition-opacity duration-300 ${
                   index === currentTestimonialIndex 
