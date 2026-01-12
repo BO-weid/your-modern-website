@@ -146,20 +146,20 @@ export const TalentsProfessorsSection = ({
                   />
                 </div>
 
-                {/* Nom avec prénom en italique */}
+                {/* Nom sobre */}
                 <div className="mb-3">
                   <h4 className="text-lg md:text-xl text-white">
-                    <span className="font-serif italic font-normal">{member.firstName}</span>{' '}
+                    <span className="font-medium">{member.firstName}</span>{' '}
                     <span className="font-bold tracking-wide">{member.lastName}</span>
                   </h4>
                 </div>
 
-                {/* Rôle mis en valeur */}
-                <div className="bg-primary/20 rounded-xl px-4 py-3 mb-4 inline-block">
-                  <p className="text-primary font-bold text-sm leading-tight">
+                {/* Rôle - badge épuré bleu marine */}
+                <div className="bg-white/10 border border-white/20 rounded-xl px-4 py-3 mb-4 inline-block backdrop-blur-sm">
+                  <p className="text-white font-semibold text-sm leading-tight">
                     {member.role}
                   </p>
-                  <p className="text-primary/80 text-xs mt-0.5">
+                  <p className="text-white/70 text-xs mt-0.5">
                     {member.roleSubtitle}
                   </p>
                 </div>
@@ -202,24 +202,24 @@ export const TalentsProfessorsSection = ({
             </h3>
           </motion.div>
 
-          {/* Carousel principal */}
-          <div className="relative">
-            <div className="flex items-center gap-4 md:gap-8">
+          {/* Carousel principal - Photo à gauche, infos à droite */}
+          <div className="relative bg-white rounded-3xl shadow-lg p-6 md:p-10">
+            <div className="flex items-center gap-4">
               {/* Bouton précédent */}
               <button
                 onClick={prevProf}
-                className="flex-shrink-0 w-10 h-10 md:w-12 md:h-12 rounded-full bg-white shadow-lg flex items-center justify-center text-section-light-fg hover:bg-primary hover:text-white transition-colors"
+                className="flex-shrink-0 w-10 h-10 md:w-12 md:h-12 rounded-full bg-section-light shadow-md flex items-center justify-center text-section-light-fg hover:bg-primary hover:text-white transition-colors z-10"
                 aria-label="Professeur précédent"
               >
                 <ChevronLeft className="w-5 h-5" />
               </button>
 
-              {/* Contenu du professeur actif */}
-              <div className="flex-1 grid md:grid-cols-2 gap-6 items-center">
-                {/* Photo avec fond bleu */}
-                <div className="relative aspect-[3/4] max-w-xs mx-auto rounded-2xl overflow-hidden bg-gradient-to-b from-navy-deep via-navy-deep/95 to-navy-deep">
-                  <div className="absolute top-0 right-0 w-20 h-20 bg-primary/20 rounded-full blur-2xl" />
-                  <div className="absolute bottom-10 left-0 w-16 h-16 bg-primary/10 rounded-full blur-xl" />
+              {/* Contenu principal */}
+              <div className="flex-1 flex flex-col md:flex-row items-center gap-6 md:gap-10">
+                {/* Photo avec fond bleu - à gauche */}
+                <div className="relative w-40 h-52 md:w-48 md:h-64 flex-shrink-0 rounded-2xl overflow-hidden bg-gradient-to-b from-navy-deep via-navy-deep/95 to-navy-deep">
+                  <div className="absolute top-0 right-0 w-16 h-16 bg-primary/20 rounded-full blur-2xl" />
+                  <div className="absolute bottom-8 left-0 w-12 h-12 bg-primary/10 rounded-full blur-xl" />
                   
                   <AnimatePresence mode="wait">
                     <motion.div
@@ -239,19 +239,19 @@ export const TalentsProfessorsSection = ({
                         />
                       ) : (
                         <div className="w-full h-full flex items-center justify-center">
-                          <GraduationCap className="w-20 h-20 text-white/30" />
+                          <GraduationCap className="w-16 h-16 text-white/30" />
                         </div>
                       )}
                     </motion.div>
                   </AnimatePresence>
 
                   {/* Badge matière */}
-                  <div className="absolute top-4 left-4 bg-primary text-white px-4 py-1.5 rounded-full text-sm font-semibold shadow-lg">
+                  <div className="absolute top-3 left-3 bg-primary text-white px-3 py-1 rounded-full text-xs font-semibold shadow-lg">
                     {teachingProfessors[activeProfIndex]?.subject}
                   </div>
                 </div>
 
-                {/* Infos du professeur */}
+                {/* Infos du professeur - à droite */}
                 <AnimatePresence mode="wait">
                   <motion.div
                     key={activeProfIndex}
@@ -259,21 +259,21 @@ export const TalentsProfessorsSection = ({
                     animate={{ opacity: 1, x: 0 }}
                     exit={{ opacity: 0, x: -20 }}
                     transition={{ duration: 0.4 }}
-                    className="text-center md:text-left"
+                    className="flex-1 text-center md:text-left"
                   >
-                    <h4 className="text-2xl md:text-3xl font-serif font-bold text-section-light-fg mb-2">
+                    <h4 className="text-xl md:text-2xl font-serif font-bold text-section-light-fg mb-1">
                       {teachingProfessors[activeProfIndex]?.name}
                     </h4>
-                    <p className="text-primary font-semibold mb-4">
+                    <p className="text-primary font-semibold text-sm mb-3">
                       {teachingProfessors[activeProfIndex]?.title || teachingProfessors[activeProfIndex]?.subject}
                     </p>
                     {teachingProfessors[activeProfIndex]?.bio && (
-                      <p className="text-section-light-muted leading-relaxed mb-4">
+                      <p className="text-section-light-muted text-sm leading-relaxed mb-3 line-clamp-4">
                         {teachingProfessors[activeProfIndex]?.bio}
                       </p>
                     )}
                     {teachingProfessors[activeProfIndex]?.qualifications && (
-                      <p className="text-section-light-muted/70 text-sm italic">
+                      <p className="text-section-light-muted/70 text-xs italic">
                         {teachingProfessors[activeProfIndex]?.qualifications}
                       </p>
                     )}
@@ -284,7 +284,7 @@ export const TalentsProfessorsSection = ({
               {/* Bouton suivant */}
               <button
                 onClick={nextProf}
-                className="flex-shrink-0 w-10 h-10 md:w-12 md:h-12 rounded-full bg-white shadow-lg flex items-center justify-center text-section-light-fg hover:bg-primary hover:text-white transition-colors"
+                className="flex-shrink-0 w-10 h-10 md:w-12 md:h-12 rounded-full bg-section-light shadow-md flex items-center justify-center text-section-light-fg hover:bg-primary hover:text-white transition-colors z-10"
                 aria-label="Professeur suivant"
               >
                 <ChevronRight className="w-5 h-5" />

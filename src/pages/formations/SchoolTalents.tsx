@@ -732,8 +732,8 @@ const SchoolTalents = () => {
             <h2 className="text-3xl md:text-4xl font-serif font-bold text-section-light-fg mt-4 mb-4">
               Notre équipe <span className="text-primary">pédagogique</span>
             </h2>
-            <p className="text-section-light-muted max-w-2xl mx-auto">
-              Des professeurs d'exception issus des meilleures classes préparatoires et grandes écoles
+            <p className="text-section-light-muted max-w-3xl mx-auto">
+              Des professeurs d'exception : (1) agrégés et enseignants dans les meilleures classes préparatoires pour les professeurs du pilier Humanités, (2) professionnels en entreprise et experts en leur domaine pour les professeurs du pilier Business
             </p>
           </motion.div>
 
