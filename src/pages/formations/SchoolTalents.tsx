@@ -40,6 +40,8 @@ import hecIntervenant from '@/assets/travail/hec-intervenant.jpg';
 import hecEtudiants from '@/assets/travail/hec-etudiants.jpg';
 import hecPresentation from '@/assets/travail/hec-presentation.jpg';
 import etudiantSourireDebout from '@/assets/travail/etudiant-sourire-debout.jpg';
+import margauxCheval from '@/assets/talents-action/margaux-cheval.jpg';
+import evaLisaInauguration from '@/assets/talents-action/eva-lisa-inauguration.jpg';
 
 // Import photo séminaire
 import seminaireContrejour from '@/assets/seminaires/seminaire-contrejour.jpg';
@@ -332,7 +334,7 @@ const SchoolTalents = () => {
                   transition={{ delay: 0.2 }}
                   className="relative aspect-[4/3] rounded-2xl overflow-hidden"
                 >
-                  <img src={etudianteSourire} alt="Étudiante souriante" className="w-full h-full object-cover" />
+                  <img src={margauxCheval} alt="Margaux - équitation" className="w-full h-full object-cover" />
                 </motion.div>
                 <motion.div
                   initial={{ opacity: 0, scale: 0.95 }}
@@ -341,7 +343,7 @@ const SchoolTalents = () => {
                   transition={{ delay: 0.3 }}
                   className="relative aspect-[4/3] rounded-2xl overflow-hidden"
                 >
-                  <img src={etudiantSourireDebout} alt="Étudiant souriant" className="w-full h-full object-cover" />
+                  <img src={evaLisaInauguration} alt="Eva et Lisa - inauguration" className="w-full h-full object-cover" />
                 </motion.div>
               </div>
             </motion.div>
