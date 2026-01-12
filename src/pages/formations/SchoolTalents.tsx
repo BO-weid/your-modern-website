@@ -46,6 +46,10 @@ import evaLisaInauguration from '@/assets/talents-action/eva-lisa-inauguration.j
 // Import photo séminaire
 import seminaireContrejour from '@/assets/seminaires/seminaire-contrejour.jpg';
 
+// Import photos formule hybride
+import coursVisio from '@/assets/talents-action/cours-visio.jpg';
+import seminaireGroupeForce from '@/assets/talents-action/seminaire-groupe-force.jpg';
+
 const infosClés = [
   { 
     label: "FORMATION", 
@@ -456,7 +460,7 @@ const SchoolTalents = () => {
               </p>
               
               <div className="aspect-[16/10] rounded-2xl overflow-hidden mb-6">
-                <img src={coursInsepEntraide} alt="Cours en visioconférence" className="w-full h-full object-cover" />
+                <img src={coursVisio} alt="Cours en visioconférence" className="w-full h-full object-cover" />
               </div>
               
               <ul className="text-left space-y-3 text-foreground/80">
@@ -494,7 +498,7 @@ const SchoolTalents = () => {
               </p>
               
               <div className="aspect-[16/10] rounded-2xl overflow-hidden mb-6">
-                <img src={hecEtudiants} alt="Séminaire intensif" className="w-full h-full object-cover" />
+                <img src={seminaireGroupeForce} alt="Séminaire intensif" className="w-full h-full object-cover" />
               </div>
               
               <ul className="text-left space-y-3 text-foreground/80">
