@@ -9,7 +9,8 @@ import { Button } from '@/components/ui/button';
 import { 
   Users, Star, Calendar, CheckCircle, ArrowRight, 
   Video, Award, GraduationCap, Briefcase, MessageCircle, 
-  Clock, MapPin, ChevronDown, Monitor, Target, Sparkles
+  Clock, MapPin, ChevronDown, Monitor, Target, Sparkles,
+  Globe, BookOpen, Rocket
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useState, useEffect } from 'react';
@@ -186,19 +187,25 @@ const pourquoiChoisir = [
 
 const apresBachelor = [
   { 
-    title: "Poursuite à l'international", 
-    desc: "Que ce soit pour compléter leur formation dans une Université/École étrangère ou développer leur projet passion, les étudiants ayant suivi le programme WeiD Talents seront en pleine mesure d'exprimer leur potentiel de par l'ouverture d'esprit et la capacité d'adaptation qu'ils auront développées au cours de leurs quatre années de formation.",
-    footer: "Entrée dans la vie active"
+    title: "l'International", 
+    subtitle: "Poursuite à",
+    icon: Globe,
+    gradient: "from-blue-600 to-cyan-500",
+    desc: <>Que ce soit pour compléter leur formation dans une <strong>Université/École étrangère</strong> ou développer leur projet passion, les étudiants ayant suivi le programme WeiD Talents seront en pleine mesure d'exprimer leur potentiel de par l'<strong>ouverture d'esprit</strong> et la <strong>capacité d'adaptation</strong> qu'ils auront développées.</>,
   },
   { 
-    title: 'Poursuite en Master', 
-    desc: "Les étudiants ayant suivi le programme WeiD Talents possèdent les compétences et la maturité nécessaires pour intégrer des Masters dans des Grandes Écoles ou Universités. Pour les accompagner, nous proposons en dernière année de Bachelor une préparation ciblée aux examens d'entrée (GMAT, TOEFL) ainsi qu'aux entretiens d'admission.",
-    footer: "Entrée dans la vie active"
+    title: 'Master', 
+    subtitle: "Poursuite en",
+    icon: BookOpen,
+    gradient: "from-primary to-amber-500",
+    desc: <>Les étudiants possèdent les <strong>compétences</strong> et la <strong>maturité</strong> nécessaires pour intégrer des <strong>Masters dans des Grandes Écoles ou Universités</strong>. Nous proposons une préparation ciblée aux examens d'entrée (<strong>GMAT, TOEFL</strong>) ainsi qu'aux entretiens d'admission.</>,
   },
   { 
-    title: 'Entrée dans la vie active', 
-    desc: "Le Bachelor WeiD prépare également les étudiants à entrer directement dans le monde professionnel. Que ce soit pour développer leur projet passion ou rejoindre un autre secteur, ils disposent de toutes les compétences pratiques et transversales pour réussir et explorer librement leurs opportunités.",
-    footer: null
+    title: 'Vie Active', 
+    subtitle: "Entrée dans la",
+    icon: Rocket,
+    gradient: "from-emerald-500 to-teal-400",
+    desc: <>Le Bachelor WeiD prépare également les étudiants à entrer directement dans le <strong>monde professionnel</strong>. Que ce soit pour développer leur <strong>projet passion</strong> ou rejoindre un autre secteur, ils disposent de toutes les <strong>compétences pratiques et transversales</strong> pour réussir.</>,
   },
 ];
 
@@ -797,7 +804,7 @@ const SchoolTalents = () => {
             </h2>
           </motion.div>
 
-          {/* 3 parcours - Cards élégantes */}
+          {/* 3 parcours - Cards avec icônes et dégradés */}
           <div className="grid md:grid-cols-3 gap-6 mb-24">
             {apresBachelor.map((item, index) => (
               <motion.div
@@ -808,30 +815,33 @@ const SchoolTalents = () => {
                 transition={{ delay: index * 0.15, duration: 0.6 }}
                 className="group relative"
               >
-                {/* Card background avec gradient */}
-                <div className="relative bg-gradient-to-br from-white/10 to-white/5 backdrop-blur-sm rounded-2xl p-8 border border-white/10 hover:border-primary/50 transition-all duration-500 h-full flex flex-col">
-                  {/* Numéro flottant */}
-                  <div className="absolute -top-5 left-1/2 -translate-x-1/2">
-                    <div className="w-10 h-10 rounded-full bg-navy-deep border-2 border-primary flex items-center justify-center shadow-lg">
-                      <span className="text-primary font-bold">{index + 1}</span>
+                {/* Card avec gradient de fond */}
+                <div className={`relative overflow-hidden rounded-2xl p-8 border border-white/20 hover:border-white/40 transition-all duration-500 h-full flex flex-col bg-gradient-to-br ${item.gradient}`}>
+                  {/* Overlay pour lisibilité */}
+                  <div className="absolute inset-0 bg-navy-deep/60 group-hover:bg-navy-deep/50 transition-colors duration-500" />
+                  
+                  {/* Icône flottante */}
+                  <div className="absolute -top-5 left-1/2 -translate-x-1/2 z-10">
+                    <div className={`w-14 h-14 rounded-full bg-gradient-to-br ${item.gradient} flex items-center justify-center shadow-xl ring-4 ring-navy-deep`}>
+                      <item.icon className="w-7 h-7 text-white" />
                     </div>
                   </div>
                   
                   {/* Contenu */}
-                  <div className="pt-4 text-center flex-1 flex flex-col">
-                    <p className="text-primary font-semibold text-xs uppercase tracking-widest mb-2">
-                      {index === 0 ? "Poursuite à" : index === 1 ? "Poursuite en" : "Entrée dans la"}
+                  <div className="pt-6 text-center flex-1 flex flex-col relative z-10">
+                    <p className="text-white/70 font-semibold text-xs uppercase tracking-widest mb-1">
+                      {item.subtitle}
                     </p>
-                    <h3 className="text-white font-serif font-bold text-2xl mb-6">
-                      {index === 0 ? "l'International" : index === 1 ? "Master" : "Vie Active"}
+                    <h3 className="text-white font-serif font-bold text-2xl mb-5">
+                      {item.title}
                     </h3>
-                    <p className="text-white/70 text-sm leading-relaxed flex-1">
+                    <p className="text-white/80 text-sm leading-relaxed flex-1 [&>strong]:text-white [&>strong]:font-semibold">
                       {item.desc}
                     </p>
                   </div>
 
-                  {/* Effet de glow au hover */}
-                  <div className="absolute inset-0 rounded-2xl bg-primary/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
+                  {/* Effet de brillance au hover */}
+                  <div className="absolute inset-0 bg-gradient-to-t from-white/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
                 </div>
               </motion.div>
             ))}
@@ -850,58 +860,43 @@ const SchoolTalents = () => {
             <p className="text-white/50 text-sm">Survolez ou cliquez pour découvrir les métiers</p>
           </motion.div>
 
-          {/* Cercle SVG avec labels visibles */}
-          <div className="relative max-w-6xl mx-auto min-h-[500px] md:min-h-[600px]">
-            {/* Le cercle central en SVG */}
+          {/* Cercle resserré avec logo central et icônes */}
+          <div className="relative max-w-3xl mx-auto aspect-square">
+            {/* Cercle extérieur - ligne fine */}
+            <div className="absolute inset-[10%] rounded-full border border-white/20" />
+            
+            {/* Cercle central plein avec logo */}
             <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-              <svg 
-                viewBox="0 0 400 400" 
-                className="w-56 h-56 md:w-80 md:h-80"
-              >
-                {/* Cercle de fond */}
-                <circle 
-                  cx="200" 
-                  cy="200" 
-                  r="150" 
-                  fill="none" 
-                  stroke="rgba(255,255,255,0.12)" 
-                  strokeWidth="2"
-                />
-                {/* Cercle décoratif intérieur */}
-                <circle 
-                  cx="200" 
-                  cy="200" 
-                  r="100" 
-                  fill="none" 
-                  stroke="rgba(255,255,255,0.06)" 
-                  strokeWidth="1"
-                  strokeDasharray="8 8"
-                />
-                {/* Cercle intérieur très petit */}
-                <circle 
-                  cx="200" 
-                  cy="200" 
-                  r="50" 
-                  fill="none" 
-                  stroke="rgba(255,255,255,0.04)" 
-                  strokeWidth="1"
-                />
-              </svg>
+              <div className="w-32 h-32 md:w-40 md:h-40 rounded-full bg-navy-deep border-2 border-white/30 flex items-center justify-center shadow-2xl">
+                <div className="text-center">
+                  <img 
+                    src="/lovable-uploads/d1d3dd53-9255-4a2b-b5ad-2ba64279fb4d.png" 
+                    alt="WeiD Logo" 
+                    className="w-12 h-12 md:w-16 md:h-16 mx-auto mb-1 opacity-60"
+                  />
+                  <p className="text-white/60 text-xs uppercase tracking-widest font-semibold">
+                    Bachelor<br />WeiD
+                  </p>
+                </div>
+              </div>
             </div>
 
-            {/* Icônes et labels positionnés autour du cercle */}
+            {/* Icônes positionnées en cercle resserré */}
             {secteursCircle.map((secteur, index) => {
-              // Positions pour 5 éléments avec labels
-              const positionsData = [
-                { top: '2%', left: '50%', align: 'center' },      // haut centre
-                { top: '25%', left: '92%', align: 'left' },       // droite haut
-                { top: '72%', left: '82%', align: 'left' },       // droite bas
-                { top: '72%', left: '18%', align: 'right' },      // gauche bas
-                { top: '25%', left: '8%', align: 'right' },       // gauche haut
-              ];
-              const posData = positionsData[index] || positionsData[0];
+              // Positions en cercle (5 éléments = 72° entre chaque)
+              const angle = -90 + (index * 72); // Commence en haut
+              const radius = 42; // % du conteneur
+              const radian = (angle * Math.PI) / 180;
+              const x = 50 + radius * Math.cos(radian);
+              const y = 50 + radius * Math.sin(radian);
+              
               const isActive = activeSecteur === index;
-              const isHovered = activeSecteur === index;
+              
+              // Alignement du label selon la position
+              const isLeft = x < 40;
+              const isRight = x > 60;
+              const isTop = y < 35;
+              const isBottom = y > 65;
 
               return (
                 <motion.div
@@ -910,27 +905,23 @@ const SchoolTalents = () => {
                   whileInView={{ opacity: 1, scale: 1 }}
                   viewport={{ once: true }}
                   transition={{ delay: 0.2 + index * 0.1, type: "spring", stiffness: 200 }}
-                  className="absolute cursor-pointer group"
+                  className="absolute cursor-pointer group z-10"
                   style={{ 
-                    top: posData.top, 
-                    left: posData.left,
-                    transform: posData.align === 'center' ? 'translateX(-50%)' : 'none'
+                    top: `${y}%`, 
+                    left: `${x}%`,
+                    transform: 'translate(-50%, -50%)'
                   }}
                   onMouseEnter={() => setActiveSecteur(index)}
                   onMouseLeave={() => setActiveSecteur(null)}
                   onClick={() => setActiveSecteur(isActive ? null : index)}
                 >
                   <motion.div
-                    animate={{ 
-                      scale: isActive ? 1.1 : 1,
-                    }}
+                    animate={{ scale: isActive ? 1.15 : 1 }}
                     transition={{ duration: 0.3 }}
-                    className={`flex items-center gap-3 ${
-                      posData.align === 'right' ? 'flex-row-reverse' : 'flex-row'
-                    } ${posData.align === 'center' ? 'flex-col' : ''}`}
+                    className="flex flex-col items-center"
                   >
                     {/* Icône */}
-                    <div className={`w-14 h-14 md:w-16 md:h-16 rounded-full flex items-center justify-center shadow-xl transition-all duration-300 flex-shrink-0 ${
+                    <div className={`w-14 h-14 md:w-16 md:h-16 rounded-full flex items-center justify-center shadow-xl transition-all duration-300 ${
                       isActive 
                         ? 'bg-primary ring-4 ring-primary/40 shadow-primary/30 shadow-2xl' 
                         : 'bg-primary/90 group-hover:bg-primary'
@@ -939,10 +930,8 @@ const SchoolTalents = () => {
                     </div>
 
                     {/* Label toujours visible */}
-                    <div className={`transition-all duration-300 ${
-                      posData.align === 'center' ? 'text-center mt-2' : ''
-                    } ${posData.align === 'right' ? 'text-right' : 'text-left'}`}>
-                      <p className={`text-xs md:text-sm font-bold uppercase tracking-wide transition-colors duration-300 max-w-[140px] md:max-w-[180px] ${
+                    <div className={`mt-2 transition-all duration-300 text-center max-w-[120px] md:max-w-[160px]`}>
+                      <p className={`text-[10px] md:text-xs font-bold uppercase tracking-wide transition-colors duration-300 leading-tight ${
                         isActive ? 'text-primary' : 'text-white'
                       }`}>
                         {secteur.title}
@@ -958,16 +947,14 @@ const SchoolTalents = () => {
                         animate={{ opacity: 1, y: 0, scale: 1 }}
                         exit={{ opacity: 0, y: 10, scale: 0.95 }}
                         transition={{ duration: 0.25 }}
-                        className={`absolute z-50 mt-3 ${
-                          posData.align === 'center' 
-                            ? 'left-1/2 -translate-x-1/2' 
-                            : posData.align === 'right' 
-                              ? 'right-0' 
-                              : 'left-0'
+                        className={`absolute z-50 ${
+                          isTop ? 'top-full mt-2' : isBottom ? 'bottom-full mb-2' : 'top-full mt-2'
+                        } ${
+                          isLeft ? 'left-0' : isRight ? 'right-0' : 'left-1/2 -translate-x-1/2'
                         }`}
                         style={{ 
-                          minWidth: '280px',
-                          maxWidth: '320px'
+                          minWidth: '260px',
+                          maxWidth: '300px'
                         }}
                       >
                         <div className="bg-navy-deep/95 backdrop-blur-xl rounded-xl p-5 border border-primary/40 shadow-2xl shadow-primary/20">
@@ -1002,16 +989,6 @@ const SchoolTalents = () => {
                 </motion.div>
               );
             })}
-
-            {/* Texte central du cercle */}
-            <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-              <div className="text-center">
-                <Sparkles className="w-8 h-8 text-primary/40 mx-auto mb-2" />
-                <p className="text-white/40 text-xs uppercase tracking-widest font-semibold">
-                  Bachelor<br />WeiD
-                </p>
-              </div>
-            </div>
           </div>
         </div>
       </section>
