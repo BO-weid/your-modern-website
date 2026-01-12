@@ -2,18 +2,14 @@ import { motion } from 'framer-motion';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { CTASection } from '@/components/CTASection';
-import { CampusSection } from '@/components/CampusSection';
 import { JPOBanner } from '@/components/JPOBanner';
 import { ProfessorsCarousel } from '@/components/ProfessorsCarousel';
-import { TalentsGallerySection } from '@/components/TalentsGallerySection';
-import { TalentsReussitesSection } from '@/components/TalentsReussitesSection';
-import { TalentsSportsArtsSection } from '@/components/TalentsSportsArtsSection';
 import { SchoolTalentsSubNav } from '@/components/FormationSubNav';
 import { Button } from '@/components/ui/button';
 import { 
-  Music, Users, Star, Calendar, BookOpen, Palette, CheckCircle, ArrowRight, 
-  Video, Award, GraduationCap, Briefcase, Globe, MessageCircle, 
-  Target, Clock, MapPin, ChevronDown
+  Users, Star, Calendar, CheckCircle, ArrowRight, 
+  Video, Award, GraduationCap, Briefcase, MessageCircle, 
+  Clock, MapPin, ChevronDown
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useState, useEffect } from 'react';
@@ -31,16 +27,7 @@ import talentsStudent3 from '@/assets/talents-student-3.jpg';
 import davidColle from '@/assets/david-colle.png';
 import martinCornu from '@/assets/martin-cornu.png';
 
-// Import photos séminaires (uniquement celles utilisées)
-import seminaireGroupeForet from '@/assets/seminaires/seminaire-groupe-foret.jpg';
-import seminaireTeamGroupe from '@/assets/seminaires/seminaire-team-groupe.jpg';
-import seminaireLeader from '@/assets/seminaires/seminaire-leader.jpg';
-import seminaireContrejour from '@/assets/seminaires/seminaire-contrejour.jpg';
-import seminaireHecEntree from '@/assets/seminaires/seminaire-hec-entree.jpg';
-import seminaireLouvreVisite from '@/assets/seminaires/seminaire-louvre-visite.jpg';
-import seminaireMilitaireEscalade from '@/assets/seminaires/seminaire-militaire-escalade.jpg';
-
-// Import photos travail (uniquement celles utilisées)
+// Import photos travail
 import coursInsepEcran from '@/assets/travail/cours-insep-ecran.jpg';
 import coursInsepEntraide from '@/assets/travail/cours-insep-entraide.jpg';
 import coursInsepPresentation from '@/assets/travail/cours-insep-presentation.jpg';
@@ -48,17 +35,14 @@ import coachingIndividuel1 from '@/assets/travail/coaching-individuel-1.jpg';
 import coachingIndividuel2 from '@/assets/travail/coaching-individuel-2.jpg';
 import coursTableauWeid from '@/assets/travail/cours-tableau-weid.jpg';
 import groupeInsepWeid from '@/assets/travail/groupe-insep-weid.jpg';
-import groupeInsepTravail from '@/assets/travail/groupe-insep-travail.jpg';
-import coursEncadrement from '@/assets/travail/cours-encadrement.jpg';
-import travailBinome from '@/assets/travail/travail-binome.jpg';
-import coursInsepClasse from '@/assets/travail/cours-insep-classe.jpg';
 import etudianteSourire from '@/assets/travail/etudiante-sourire.jpg';
 import hecIntervenant from '@/assets/travail/hec-intervenant.jpg';
 import hecEtudiants from '@/assets/travail/hec-etudiants.jpg';
 import hecPresentation from '@/assets/travail/hec-presentation.jpg';
 import etudiantSourireDebout from '@/assets/travail/etudiant-sourire-debout.jpg';
-import groupeTravailDocuments from '@/assets/travail/groupe-travail-documents.jpg';
 
+// Import photo séminaire
+import seminaireContrejour from '@/assets/seminaires/seminaire-contrejour.jpg';
 
 const stats = [
   { value: 'RNCP 6', label: "Formation reconnue par l'État", icon: Award },
@@ -102,13 +86,6 @@ const piliers = [
     ],
     image: coursInsepPresentation,
   },
-];
-
-const cursus = [
-  { annee: '1ère année', titre: 'Bâtir', objectif: 'Assimiler des fondations intangibles tant académiques que « business »', experience: 'Expérience professionnelle ou associative de 2 mois' },
-  { annee: '2ème année', titre: "S'élever", objectif: "S'appuyer sur les fondamentaux pour se confronter au monde professionnel", experience: 'Expérience professionnelle ou associative de 2 mois' },
-  { annee: '3ème année', titre: 'Agir', objectif: 'Acquérir des compétences professionnelles avancées', experience: 'Expérience professionnelle de 2 mois' },
-  { annee: '4ème année', titre: 'Consolider', objectif: "Construire ou affiner son projet et préparer l'avenir", experience: "Préparation aux entretiens pour l'entrée en Master" },
 ];
 
 const testimonials = [
@@ -199,14 +176,6 @@ const faqs = [
   },
 ];
 
-// Images pour la section Excellence en Action (sans doublons)
-const pedagogieImages = [
-  { src: coursInsepClasse, alt: "Cours en classe à l'INSEP", caption: "Cours intensifs en petits groupes" },
-  { src: groupeInsepTravail, alt: "Travail de groupe", caption: "Entraide et collaboration" },
-  { src: travailBinome, alt: "Travail en binôme", caption: "Pédagogie participative" },
-  { src: coursEncadrement, alt: "Encadrement personnalisé", caption: "Suivi attentif" },
-];
-
 const heroImages = [heroKayak, heroEquestre, heroPiano, heroBoxe, heroVolley, heroCheval];
 
 const SchoolTalents = () => {
@@ -217,7 +186,7 @@ const SchoolTalents = () => {
   useEffect(() => {
     const interval = setInterval(() => {
       setCurrentHeroIndex((prev) => (prev + 1) % heroImages.length);
-    }, 3000); // Change every 3 seconds
+    }, 3000);
     return () => clearInterval(interval);
   }, []);
 
@@ -293,36 +262,7 @@ const SchoolTalents = () => {
         </div>
       </section>
 
-      {/* Talents Gallery - Photos en action */}
-      <TalentsGallerySection />
-
-      {/* Stats - Beige */}
-      <section className="py-16 bg-section-light-bg">
-        <div className="container mx-auto px-6">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
-            {stats.map((stat, index) => (
-              <motion.div
-                key={stat.label}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: index * 0.1 }}
-                className="text-center"
-              >
-                <div className="w-12 h-12 mx-auto mb-4 rounded-xl bg-primary/10 flex items-center justify-center">
-                  <stat.icon className="w-6 h-6 text-primary" />
-                </div>
-                <div className="text-3xl md:text-4xl font-serif font-bold text-primary mb-2">
-                  {stat.value}
-                </div>
-                <div className="text-section-light-muted text-sm">{stat.label}</div>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Notre Vision - Quote from Founder with Images */}
+      {/* 1. Notre Vision - Ne rien sacrifier */}
       <section className="py-20 md:py-28">
         <div className="container mx-auto px-6">
           <div className="grid lg:grid-cols-2 gap-12 items-center max-w-6xl mx-auto">
@@ -419,92 +359,34 @@ const SchoolTalents = () => {
         </div>
       </section>
 
-      {/* Pourquoi choisir WeiD Talents - Beige with Images */}
-      <section className="py-20 md:py-28 bg-section-light-bg">
+      {/* 2. Éléments clés du programme - Stats */}
+      <section className="py-16 bg-section-light-bg">
         <div className="container mx-auto px-6">
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="text-center mb-16"
-          >
-            <span className="text-primary text-sm font-semibold tracking-wider uppercase">Nos engagements</span>
-            <h2 className="text-3xl md:text-4xl font-serif font-bold text-section-light-fg mt-4">
-              Pourquoi choisir <span className="text-primary">WeiD Talents</span> ?
-            </h2>
-          </motion.div>
-
-          <div className="grid md:grid-cols-3 gap-8">
-            {pourquoiChoisir.map((item, index) => (
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
+            {stats.map((stat, index) => (
               <motion.div
-                key={item.title}
-                initial={{ opacity: 0, y: 30 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: index * 0.15 }}
-                className="bg-white rounded-3xl overflow-hidden hover:shadow-lg transition-shadow border border-gray-200"
-              >
-                <div className="relative aspect-[16/9] overflow-hidden">
-                  <img src={item.image} alt={item.title} className="w-full h-full object-cover" />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent" />
-                  <div className="absolute bottom-4 left-4">
-                    <div className="w-12 h-12 rounded-xl bg-white/90 flex items-center justify-center">
-                      <item.icon className="w-6 h-6 text-primary" />
-                    </div>
-                  </div>
-                </div>
-                <div className="p-6">
-                  <h3 className="text-xl font-serif font-bold text-section-light-fg mb-4">{item.title}</h3>
-                  <p className="text-section-light-muted">{item.desc}</p>
-                </div>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Excellence en Action - Photo Grid Section */}
-      <section className="py-20 md:py-28">
-        <div className="container mx-auto px-6">
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="text-center max-w-3xl mx-auto mb-12"
-          >
-            <span className="text-primary text-sm font-semibold tracking-wider uppercase">Excellence en action</span>
-            <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-4 mb-6">
-              Une pédagogie <span className="text-primary">immersive</span>
-            </h2>
-            <p className="text-foreground/70 leading-relaxed">
-              Nos étudiants bénéficient d'un accompagnement constant, de cours en petits groupes et d'une pédagogie participative 
-              qui favorise l'entraide et la progression collective.
-            </p>
-          </motion.div>
-
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4">
-            {pedagogieImages.map((img, index) => (
-              <motion.div
-                key={img.alt}
+                key={stat.label}
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: index * 0.1 }}
-                className="group relative aspect-[4/3] rounded-2xl overflow-hidden"
+                className="text-center"
               >
-                <img src={img.src} alt={img.alt} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
-                <div className="absolute bottom-0 left-0 right-0 p-4 translate-y-full group-hover:translate-y-0 transition-transform">
-                  <p className="text-white text-sm font-medium">{img.caption}</p>
+                <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-primary/10 flex items-center justify-center">
+                  <stat.icon className="w-7 h-7 text-primary" />
                 </div>
+                <div className="text-3xl md:text-4xl font-serif font-bold text-primary mb-2">
+                  {stat.value}
+                </div>
+                <div className="text-section-light-muted text-sm">{stat.label}</div>
               </motion.div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Pédagogie Hybride with Visual */}
-      <section className="py-20 md:py-28 bg-section-light-bg">
+      {/* 3. Une formule hybride */}
+      <section className="py-20 md:py-28">
         <div className="container mx-auto px-6">
           <div className="grid lg:grid-cols-2 gap-12 items-center max-w-6xl mx-auto">
             <motion.div
@@ -513,34 +395,34 @@ const SchoolTalents = () => {
               viewport={{ once: true }}
             >
               <span className="text-primary text-sm font-semibold tracking-wider uppercase">Pédagogie innovante</span>
-              <h2 className="text-3xl md:text-4xl font-serif font-bold text-section-light-fg mt-4 mb-6">
+              <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-4 mb-6">
                 Une formule <span className="text-primary">hybride</span>
               </h2>
-              <p className="text-section-light-muted leading-relaxed mb-8">
+              <p className="text-foreground/70 leading-relaxed mb-8">
                 WeiD Talents combine cours à distance, visioconférences accessibles en replay et cinq séminaires en présentiel 
                 de trois jours dans des lieux d'exception.
               </p>
 
               <div className="grid grid-cols-2 gap-4">
-                <div className="bg-white rounded-2xl p-5 border border-gray-200">
+                <div className="glass-card rounded-2xl p-5">
                   <Video className="w-8 h-8 text-primary mb-3" />
-                  <h3 className="font-semibold text-section-light-fg mb-1">Cours en visioconférence</h3>
-                  <p className="text-sm text-section-light-muted">4 matinées par semaine, intenses et participatifs</p>
+                  <h3 className="font-semibold text-foreground mb-1">Cours en visioconférence</h3>
+                  <p className="text-sm text-foreground/60">4 matinées par semaine, intenses et participatifs</p>
                 </div>
-                <div className="bg-white rounded-2xl p-5 border border-gray-200">
+                <div className="glass-card rounded-2xl p-5">
                   <Calendar className="w-8 h-8 text-primary mb-3" />
-                  <h3 className="font-semibold text-section-light-fg mb-1">5 séminaires intensifs</h3>
-                  <p className="text-sm text-section-light-muted">De 3 jours chacun dans des lieux d'exception</p>
+                  <h3 className="font-semibold text-foreground mb-1">5 séminaires intensifs</h3>
+                  <p className="text-sm text-foreground/60">De 3 jours chacun dans des lieux d'exception</p>
                 </div>
-                <div className="bg-white rounded-2xl p-5 border border-gray-200">
+                <div className="glass-card rounded-2xl p-5">
                   <Clock className="w-8 h-8 text-primary mb-3" />
-                  <h3 className="font-semibold text-section-light-fg mb-1">Replay disponibles</h3>
-                  <p className="text-sm text-section-light-muted">Rattrapez facilement un cours manqué</p>
+                  <h3 className="font-semibold text-foreground mb-1">Replay disponibles</h3>
+                  <p className="text-sm text-foreground/60">Rattrapez facilement un cours manqué</p>
                 </div>
-                <div className="bg-white rounded-2xl p-5 border border-gray-200">
+                <div className="glass-card rounded-2xl p-5">
                   <MapPin className="w-8 h-8 text-primary mb-3" />
-                  <h3 className="font-semibold text-section-light-fg mb-1">Lieux d'exception</h3>
-                  <p className="text-sm text-section-light-muted">HEC, INSEP, base militaire...</p>
+                  <h3 className="font-semibold text-foreground mb-1">Lieux d'exception</h3>
+                  <p className="text-sm text-foreground/60">HEC, INSEP, base militaire...</p>
                 </div>
               </div>
             </motion.div>
@@ -571,285 +453,7 @@ const SchoolTalents = () => {
         </div>
       </section>
 
-      {/* L'Expérience Séminaires */}
-      <section className="py-20 md:py-28">
-        <div className="container mx-auto px-6">
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="text-center max-w-3xl mx-auto mb-12"
-          >
-            <span className="text-primary text-sm font-semibold tracking-wider uppercase">Moments forts</span>
-            <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-4 mb-6">
-              L'expérience <span className="text-primary">séminaires</span>
-            </h2>
-            <p className="text-foreground/70 leading-relaxed">
-              Chaque séminaire explore une thématique spécifique (collectif, carrière, quête de sens, performance...) 
-              à travers ateliers, conférences et rencontres. Les lieux sont choisis pour enrichir l'expérience.
-            </p>
-          </motion.div>
-
-          {/* Simplified grid - 5 unique images */}
-          <div className="grid md:grid-cols-3 gap-4">
-            {/* Left column - 2 stacked */}
-            <div className="space-y-4">
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                className="relative aspect-[4/3] rounded-2xl overflow-hidden group"
-              >
-                <img src={seminaireHecEntree} alt="Séminaire HEC" className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
-                <div className="absolute bottom-4 left-4">
-                  <span className="px-3 py-1 bg-primary rounded-full text-xs font-medium text-white">HEC Paris</span>
-                </div>
-              </motion.div>
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: 0.1 }}
-                className="relative aspect-[4/3] rounded-2xl overflow-hidden group"
-              >
-                <img src={seminaireMilitaireEscalade} alt="Séminaire base militaire" className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
-                <div className="absolute bottom-4 left-4">
-                  <span className="px-3 py-1 bg-primary rounded-full text-xs font-medium text-white">Base militaire</span>
-                </div>
-              </motion.div>
-            </div>
-            
-            {/* Center column - 1 tall */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: 0.15 }}
-              className="relative aspect-[3/4] md:aspect-auto md:h-full rounded-2xl overflow-hidden group"
-            >
-              <img src={seminaireLouvreVisite} alt="Visite culturelle Louvre" className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
-              <div className="absolute bottom-4 left-4 right-4">
-                <span className="px-3 py-1 bg-primary rounded-full text-xs font-medium text-white mb-2 inline-block">Musée du Louvre</span>
-                <p className="text-white text-sm">Séminaires culturels pour développer une vision humaniste</p>
-              </div>
-            </motion.div>
-            
-            {/* Right column - 2 stacked */}
-            <div className="space-y-4">
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: 0.2 }}
-                className="relative aspect-[4/3] rounded-2xl overflow-hidden group"
-              >
-                <img src={seminaireTeamGroupe} alt="Cohésion d'équipe" className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
-                <div className="absolute bottom-4 left-4">
-                  <span className="px-3 py-1 bg-primary rounded-full text-xs font-medium text-white">Team building</span>
-                </div>
-              </motion.div>
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: 0.25 }}
-                className="relative aspect-[4/3] rounded-2xl overflow-hidden group"
-              >
-                <img src={seminaireGroupeForet} alt="Cohésion en forêt" className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
-                <div className="absolute bottom-4 left-4">
-                  <span className="px-3 py-1 bg-primary rounded-full text-xs font-medium text-white">Outdoor</span>
-                </div>
-              </motion.div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Vidéos Immersion */}
-      <section className="py-20 md:py-28 bg-secondary/30">
-        <div className="container mx-auto px-6">
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="text-center max-w-3xl mx-auto mb-12"
-          >
-            <span className="section-subheading">Immersion</span>
-            <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-4 mb-4">
-              Vivez l'expérience <span className="text-gradient">WeiD Talents</span>
-            </h2>
-            <p className="text-foreground/70">
-              Découvrez le quotidien de nos étudiants et l'atmosphère unique de nos séminaires.
-            </p>
-          </motion.div>
-
-          <div className="grid md:grid-cols-2 gap-8 max-w-5xl mx-auto">
-            {/* Vidéo Martin Cornu */}
-            <motion.div
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-            >
-              <div className="relative aspect-video rounded-2xl overflow-hidden shadow-lg mb-4">
-                <iframe
-                  src="https://www.youtube.com/embed/jzIECV8nmlE?start=46"
-                  title="Dans la peau de Martin Cornu"
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                  allowFullScreen
-                  className="absolute inset-0 w-full h-full"
-                />
-              </div>
-              <h3 className="font-semibold text-foreground text-lg">Dans la peau de Martin Cornu</h3>
-              <p className="text-primary text-sm">Athlète équipe de France de canoë-kayak</p>
-            </motion.div>
-
-            {/* Vidéo Séminaire Leadership */}
-            <motion.div
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: 0.1 }}
-            >
-              <div className="relative aspect-video rounded-2xl overflow-hidden shadow-lg mb-4">
-                <iframe
-                  src="https://www.youtube.com/embed/ILh7qzxAbwA"
-                  title="Séminaire Leadership"
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                  allowFullScreen
-                  className="absolute inset-0 w-full h-full"
-                />
-              </div>
-              <h3 className="font-semibold text-foreground text-lg">Séminaire Leadership</h3>
-              <p className="text-primary text-sm">Développer ses compétences de leader</p>
-            </motion.div>
-          </div>
-        </div>
-      </section>
-
-      {/* Équipe pédagogique Carousel */}
-      <ProfessorsCarousel program="school-talents" linkTo="/formations/school-talents/equipe" />
-
-      {/* Les trois piliers - Beige with Images */}
-      <section className="py-20 md:py-28 bg-section-light-bg">
-        <div className="container mx-auto px-6">
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="max-w-4xl mx-auto text-center mb-16"
-          >
-            <span className="text-primary text-sm font-semibold tracking-wider uppercase">Programme</span>
-            <h2 className="text-3xl md:text-4xl font-serif font-bold text-section-light-fg mt-4 mb-6">
-              Trois <span className="text-primary">piliers</span> fondamentaux
-            </h2>
-          </motion.div>
-
-          <div className="grid md:grid-cols-3 gap-8">
-            {piliers.map((pilier, index) => (
-              <motion.div
-                key={pilier.title}
-                initial={{ opacity: 0, y: 30 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: index * 0.15 }}
-                className="bg-white rounded-3xl overflow-hidden border border-gray-200"
-              >
-                <div className="relative aspect-[16/9] overflow-hidden">
-                  <img src={pilier.image} alt={pilier.title} className="w-full h-full object-cover" />
-                  <div className="absolute inset-0 bg-primary/20" />
-                </div>
-                <div className="p-8">
-                  <h3 className="text-2xl font-serif font-bold text-primary mb-4">
-                    {pilier.title}
-                  </h3>
-                  <p className="text-section-light-muted mb-6">{pilier.desc}</p>
-                  <ul className="space-y-2">
-                    {pilier.courses.map((course) => (
-                      <li key={course} className="flex items-start gap-2 text-section-light-muted text-sm">
-                        <CheckCircle className="w-4 h-4 text-primary flex-shrink-0 mt-0.5" />
-                        {course}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Cursus with Visual */}
-      <section className="py-20 md:py-28">
-        <div className="container mx-auto px-6">
-          <div className="grid lg:grid-cols-2 gap-12 items-center max-w-6xl mx-auto">
-            <motion.div
-              initial={{ opacity: 0, x: -30 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-            >
-              <span className="text-primary text-sm font-semibold tracking-wider uppercase">Parcours sur 4 ans</span>
-              <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-4 mb-8">
-                4 années pour <span className="text-primary">exceller</span>
-              </h2>
-
-              <div className="space-y-4">
-                {cursus.map((annee, index) => (
-                  <motion.div
-                    key={annee.annee}
-                    initial={{ opacity: 0, x: -20 }}
-                    whileInView={{ opacity: 1, x: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ delay: index * 0.1 }}
-                    className="glass-card rounded-2xl p-6 border-l-4 border-primary"
-                  >
-                    <div className="flex items-start gap-4">
-                      <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
-                        <span className="text-primary font-bold">{index + 1}</span>
-                      </div>
-                      <div>
-                        <div className="text-sm text-primary font-semibold">{annee.annee}</div>
-                        <h3 className="text-xl font-serif font-bold text-foreground mb-2">{annee.titre}</h3>
-                        <p className="text-foreground/70 text-sm mb-2">{annee.objectif}</p>
-                        <p className="text-foreground/50 text-xs">{annee.experience}</p>
-                      </div>
-                    </div>
-                  </motion.div>
-                ))}
-              </div>
-            </motion.div>
-
-            <motion.div
-              initial={{ opacity: 0, x: 30 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-              className="space-y-4"
-            >
-              <div className="relative aspect-[4/3] rounded-3xl overflow-hidden">
-                <img src={hecIntervenant} alt="Intervenant HEC" className="w-full h-full object-cover" />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent" />
-                <div className="absolute bottom-4 left-4 right-4">
-                  <p className="text-white text-sm font-medium">Intervenants de haut niveau issus des Grandes Écoles</p>
-                </div>
-              </div>
-              <div className="grid grid-cols-2 gap-4">
-                <div className="relative aspect-square rounded-2xl overflow-hidden">
-                  <img src={groupeTravailDocuments} alt="Travail en groupe" className="w-full h-full object-cover" />
-                </div>
-                <div className="relative aspect-square rounded-2xl overflow-hidden">
-                  <img src={seminaireLeader} alt="Leadership" className="w-full h-full object-cover" />
-                </div>
-              </div>
-            </motion.div>
-          </div>
-        </div>
-      </section>
-
-      {/* Témoignages - Beige */}
+      {/* 4. Nos étudiants - Témoignages */}
       <section className="py-20 md:py-28 bg-section-light-bg">
         <div className="container mx-auto px-6">
           <motion.div
@@ -896,10 +500,78 @@ const SchoolTalents = () => {
         </div>
       </section>
 
-      {/* Nos Réussites - Médaillés */}
-      <TalentsReussitesSection />
+      {/* 5. Trois piliers fondamentaux */}
+      <section className="py-20 md:py-28">
+        <div className="container mx-auto px-6">
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="text-center max-w-3xl mx-auto mb-16"
+          >
+            <span className="text-primary text-sm font-semibold tracking-wider uppercase">Programme académique</span>
+            <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-4 mb-6">
+              Trois piliers <span className="text-primary">fondamentaux</span>
+            </h2>
+            <p className="text-foreground/70">
+              Un programme construit autour de trois axes complémentaires pour former des talents complets et polyvalents.
+            </p>
+          </motion.div>
 
-      {/* Après le Bachelor */}
+          <div className="grid md:grid-cols-3 gap-8">
+            {piliers.map((pilier, index) => (
+              <motion.div
+                key={pilier.title}
+                initial={{ opacity: 0, y: 30 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: index * 0.15 }}
+                className="bg-card rounded-3xl overflow-hidden border border-border"
+              >
+                <div className="relative aspect-[16/9] overflow-hidden">
+                  <img src={pilier.image} alt={pilier.title} className="w-full h-full object-cover" />
+                  <div className="absolute inset-0 bg-primary/20" />
+                </div>
+                <div className="p-8">
+                  <h3 className="text-2xl font-serif font-bold text-primary mb-4">
+                    {pilier.title}
+                  </h3>
+                  <p className="text-muted-foreground mb-6">{pilier.desc}</p>
+                  <ul className="space-y-2">
+                    {pilier.courses.map((course) => (
+                      <li key={course} className="flex items-start gap-2 text-muted-foreground text-sm">
+                        <CheckCircle className="w-4 h-4 text-primary flex-shrink-0 mt-0.5" />
+                        {course}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 6. Notre équipe pédagogique */}
+      <section className="py-20 md:py-28 bg-section-light-bg">
+        <div className="container mx-auto px-6">
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="text-center mb-16"
+          >
+            <span className="text-primary text-sm font-semibold tracking-wider uppercase">L'équipe</span>
+            <h2 className="text-3xl md:text-4xl font-serif font-bold text-section-light-fg mt-4">
+              Notre équipe <span className="text-primary">pédagogique</span>
+            </h2>
+          </motion.div>
+
+          <ProfessorsCarousel program="school-talents" />
+        </div>
+      </section>
+
+      {/* 7. Après le Bachelor */}
       <section className="py-20 md:py-28">
         <div className="container mx-auto px-6">
           <motion.div
@@ -966,7 +638,7 @@ const SchoolTalents = () => {
         </div>
       </section>
 
-      {/* FAQ - Beige */}
+      {/* 8. Pourquoi choisir WeiD Talents */}
       <section className="py-20 md:py-28 bg-section-light-bg">
         <div className="container mx-auto px-6">
           <motion.div
@@ -975,41 +647,42 @@ const SchoolTalents = () => {
             viewport={{ once: true }}
             className="text-center mb-16"
           >
-            <span className="text-primary text-sm font-semibold tracking-wider uppercase">F.A.Q.</span>
+            <span className="text-primary text-sm font-semibold tracking-wider uppercase">Nos engagements</span>
             <h2 className="text-3xl md:text-4xl font-serif font-bold text-section-light-fg mt-4">
-              Foire aux <span className="text-primary">questions</span>
+              Pourquoi choisir <span className="text-primary">WeiD Talents</span> ?
             </h2>
           </motion.div>
 
-          <div className="max-w-3xl mx-auto space-y-4">
-            {faqs.map((faq, index) => (
+          <div className="grid md:grid-cols-3 gap-8">
+            {pourquoiChoisir.map((item, index) => (
               <motion.div
-                key={faq.question}
-                initial={{ opacity: 0, y: 20 }}
+                key={item.title}
+                initial={{ opacity: 0, y: 30 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
-                transition={{ delay: index * 0.1 }}
-                className="bg-white rounded-2xl overflow-hidden border border-gray-200"
+                transition={{ delay: index * 0.15 }}
+                className="bg-white rounded-3xl overflow-hidden hover:shadow-lg transition-shadow border border-gray-200"
               >
-                <button
-                  onClick={() => setOpenFaq(openFaq === index ? null : index)}
-                  className="w-full p-6 flex items-center justify-between text-left"
-                >
-                  <span className="font-semibold text-section-light-fg pr-4">{faq.question}</span>
-                  <ChevronDown className={`w-5 h-5 text-primary flex-shrink-0 transition-transform ${openFaq === index ? 'rotate-180' : ''}`} />
-                </button>
-                {openFaq === index && (
-                  <div className="px-6 pb-6">
-                    <p className="text-section-light-muted">{faq.answer}</p>
+                <div className="relative aspect-[16/9] overflow-hidden">
+                  <img src={item.image} alt={item.title} className="w-full h-full object-cover" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent" />
+                  <div className="absolute bottom-4 left-4">
+                    <div className="w-12 h-12 rounded-xl bg-white/90 flex items-center justify-center">
+                      <item.icon className="w-6 h-6 text-primary" />
+                    </div>
                   </div>
-                )}
+                </div>
+                <div className="p-6">
+                  <h3 className="text-xl font-serif font-bold text-section-light-fg mb-4">{item.title}</h3>
+                  <p className="text-section-light-muted">{item.desc}</p>
+                </div>
               </motion.div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Admission Process with Visual */}
+      {/* 9. Comment candidater */}
       <section className="py-20 md:py-28">
         <div className="container mx-auto px-6">
           <div className="grid lg:grid-cols-2 gap-12 items-center max-w-6xl mx-auto">
@@ -1099,27 +772,50 @@ const SchoolTalents = () => {
         </div>
       </section>
 
-      {/* Campus Info - Beige */}
-      <section className="py-16 bg-section-light-bg">
-        <div className="container mx-auto px-6 text-center">
+      {/* 10. FAQ */}
+      <section className="py-20 md:py-28 bg-section-light-bg">
+        <div className="container mx-auto px-6">
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: 30 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
+            className="text-center mb-16"
           >
-            <p className="text-lg font-serif text-section-light-fg mb-2">Campus WeiD</p>
-            <p className="text-section-light-muted flex items-center justify-center gap-2">
-              <MapPin className="w-4 h-4" />
-              67 Avenue Raymond Poincaré - 75016 Paris
-            </p>
+            <span className="text-primary text-sm font-semibold tracking-wider uppercase">F.A.Q.</span>
+            <h2 className="text-3xl md:text-4xl font-serif font-bold text-section-light-fg mt-4">
+              Foire aux <span className="text-primary">questions</span>
+            </h2>
           </motion.div>
+
+          <div className="max-w-3xl mx-auto space-y-4">
+            {faqs.map((faq, index) => (
+              <motion.div
+                key={faq.question}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: index * 0.1 }}
+                className="bg-white rounded-2xl overflow-hidden border border-gray-200"
+              >
+                <button
+                  onClick={() => setOpenFaq(openFaq === index ? null : index)}
+                  className="w-full p-6 flex items-center justify-between text-left"
+                >
+                  <span className="font-semibold text-section-light-fg pr-4">{faq.question}</span>
+                  <ChevronDown className={`w-5 h-5 text-primary flex-shrink-0 transition-transform ${openFaq === index ? 'rotate-180' : ''}`} />
+                </button>
+                {openFaq === index && (
+                  <div className="px-6 pb-6">
+                    <p className="text-section-light-muted">{faq.answer}</p>
+                  </div>
+                )}
+              </motion.div>
+            ))}
+          </div>
         </div>
       </section>
 
-      {/* Sports & Arts Gallery */}
-      <TalentsSportsArtsSection />
-
-      <CampusSection />
+      {/* 11. CTASection - Construisons ensemble votre avenir */}
       <CTASection />
       <Footer />
     </main>
