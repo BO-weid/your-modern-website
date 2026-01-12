@@ -354,7 +354,7 @@ const SchoolTalents = () => {
               viewport={{ once: true }}
               className="space-y-6"
             >
-              <div className="glass-card rounded-3xl p-8">
+              <div className="bg-navy rounded-3xl p-8">
                 <div className="flex items-start gap-4 mb-6">
                   <img 
                     src={davidColle} 
@@ -362,15 +362,15 @@ const SchoolTalents = () => {
                     className="w-20 h-20 rounded-full object-cover"
                   />
                   <div>
-                    <p className="font-semibold text-foreground">David Colle</p>
+                    <p className="font-semibold text-white">David Colle</p>
                     <p className="text-primary text-sm">Président et co-fondateur de WeiD</p>
-                    <p className="text-foreground/60 text-xs">Professeur d'économie</p>
+                    <p className="text-white/60 text-xs">Professeur d'économie</p>
                   </div>
                 </div>
-                <blockquote className="text-foreground/80 italic leading-relaxed">
-                  "Un Bachelor en Management unissant l'exigence de la classe préparatoire, 
-                  la professionnalisation des Grandes Écoles et des innovations permettant de faire 
-                  de chaque talent le capital d'une vie."
+                <blockquote className="text-white/90 italic leading-relaxed">
+                  "Un Bachelor en Management unissant <span className="text-primary font-medium not-italic">l'exigence</span> de la classe préparatoire, 
+                  <span className="text-primary font-medium not-italic">la professionnalisation</span> des Grandes Écoles et des innovations permettant de faire 
+                  de chaque talent le <span className="text-primary font-medium not-italic">capital d'une vie</span>."
                 </blockquote>
               </div>
               
