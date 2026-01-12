@@ -417,14 +417,14 @@ const SchoolTalents = () => {
                 className="bg-white rounded-2xl p-6 border border-gray-200 hover:shadow-lg transition-shadow group"
               >
                 <div className="flex items-start gap-4">
-                  <div className="flex gap-1 flex-shrink-0">
+                  <div className="flex gap-1 flex-shrink-0 mt-1">
                     {info.icons.map((Icon, i) => (
-                      <div key={i} className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center group-hover:bg-primary/20 transition-colors">
-                        <Icon className="w-6 h-6 text-primary" />
+                      <div key={i} className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center group-hover:bg-primary/20 transition-colors">
+                        <Icon className="w-5 h-5 text-primary" />
                       </div>
                     ))}
                   </div>
-                  <div className="flex-1 pt-0.5">
+                  <div className="flex-1">
                     <p className="text-xs font-semibold text-foreground/50 uppercase tracking-wider mb-1">{info.label}</p>
                     <p className="text-lg font-serif font-bold text-primary leading-tight">{info.value}</p>
                     <p className="text-sm text-section-light-muted mt-1">{info.detail}</p>
