@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button';
 import { 
   Users, Star, Calendar, CheckCircle, ArrowRight, 
   Video, Award, GraduationCap, Briefcase, MessageCircle, 
-  Clock, MapPin, ChevronDown, Monitor
+  Clock, MapPin, ChevronDown, Monitor, Target, Sparkles
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useState, useEffect } from 'react';
@@ -453,7 +453,7 @@ const SchoolTalents = () => {
                 <Monitor className="w-8 h-8 text-primary" />
               </div>
               <h3 className="text-2xl font-serif font-bold text-foreground mb-2">
-                Des cours en présence<br />ou en visioconférence
+                Des cours en visioconférence<br />(possibles en présence) <span className="inline-flex items-center bg-primary text-white text-xs font-bold px-2 py-0.5 rounded-full ml-1">NEW</span>
               </h3>
               <p className="text-primary font-semibold uppercase tracking-wide text-sm mb-6">
                 4 matinées par semaine
@@ -463,18 +463,18 @@ const SchoolTalents = () => {
                 <img src={coursVisio} alt="Cours en visioconférence" className="w-full h-full object-cover" />
               </div>
               
-              <ul className="text-left space-y-3 text-foreground/80">
+              <ul className="text-left space-y-4 text-foreground/80">
                 <li className="flex items-start gap-3">
-                  <div className="w-1.5 h-1.5 rounded-full bg-primary mt-2 flex-shrink-0" />
-                  <span>4 matinées par semaine</span>
+                  <Calendar className="w-5 h-5 text-primary mt-0.5 flex-shrink-0" />
+                  <span><strong className="text-foreground">4 matinées</strong> par semaine</span>
                 </li>
                 <li className="flex items-start gap-3">
-                  <div className="w-1.5 h-1.5 rounded-full bg-primary mt-2 flex-shrink-0" />
-                  <span>Replay disponibles en cas d'absence</span>
+                  <Video className="w-5 h-5 text-primary mt-0.5 flex-shrink-0" />
+                  <span><span className="text-primary font-medium">Replay disponibles</span> en cas d'absence</span>
                 </li>
                 <li className="flex items-start gap-3">
-                  <div className="w-1.5 h-1.5 rounded-full bg-primary mt-2 flex-shrink-0" />
-                  <span>Accompagnement quotidien</span>
+                  <MessageCircle className="w-5 h-5 text-primary mt-0.5 flex-shrink-0" />
+                  <span>Pensés pour la visioconférence, les cours sont <strong className="text-foreground">intenses et participatifs</strong></span>
                 </li>
               </ul>
             </motion.div>
@@ -501,14 +501,18 @@ const SchoolTalents = () => {
                 <img src={seminaireGroupeForce} alt="Séminaire intensif" className="w-full h-full object-cover" />
               </div>
               
-              <ul className="text-left space-y-3 text-foreground/80">
+              <ul className="text-left space-y-4 text-foreground/80">
                 <li className="flex items-start gap-3">
-                  <div className="w-1.5 h-1.5 rounded-full bg-primary mt-2 flex-shrink-0" />
-                  <span>Lieux d'exception : HEC, Musée du Louvre, base militaire, etc.</span>
+                  <MapPin className="w-5 h-5 text-primary mt-0.5 flex-shrink-0" />
+                  <span><strong className="text-foreground">Lieux d'exception :</strong> HEC, Musée du Louvre, base militaire, etc.</span>
                 </li>
                 <li className="flex items-start gap-3">
-                  <div className="w-1.5 h-1.5 rounded-full bg-primary mt-2 flex-shrink-0" />
-                  <span>Réunion de toutes les promotions pour vivre des moments inoubliables</span>
+                  <Target className="w-5 h-5 text-primary mt-0.5 flex-shrink-0" />
+                  <span>Une <span className="text-primary font-medium">thématique spécifique</span> à chaque séminaire (collectif, carrière, quête de sens, performance, etc.)</span>
+                </li>
+                <li className="flex items-start gap-3">
+                  <Sparkles className="w-5 h-5 text-primary mt-0.5 flex-shrink-0" />
+                  <span><strong className="text-foreground">Au programme :</strong> Ateliers, missions, conférences, rencontres, ...</span>
                 </li>
               </ul>
             </motion.div>
