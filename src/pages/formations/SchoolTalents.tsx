@@ -53,6 +53,9 @@ import seminaireContrejour from '@/assets/seminaires/seminaire-contrejour.jpg';
 import coursVisio from '@/assets/talents-action/cours-visio.jpg';
 import seminaireGroupeForce from '@/assets/talents-action/seminaire-groupe-force.jpg';
 
+// Logo WeiD Talents pour le cercle
+import logoWeidTalents from '@/assets/logo-weid-talents-blanc.png';
+
 const infosClés = [
   { 
     label: "FORMATION", 
@@ -194,7 +197,7 @@ const apresBachelor = [
     desc: <>Que ce soit pour compléter leur formation dans une <strong>Université/École étrangère</strong> ou développer leur projet passion, les étudiants ayant suivi le programme WeiD Talents seront en pleine mesure d'exprimer leur potentiel de par l'<strong>ouverture d'esprit</strong> et la <strong>capacité d'adaptation</strong> qu'ils auront développées.</>,
   },
   { 
-    title: 'Master', 
+    title: 'Master dans une Grande École', 
     subtitle: "Poursuite en",
     icon: BookOpen,
     gradient: "from-primary to-amber-500",
@@ -861,42 +864,38 @@ const SchoolTalents = () => {
           </motion.div>
 
           {/* Cercle resserré avec logo central et icônes */}
-          <div className="relative max-w-3xl mx-auto aspect-square">
-            {/* Cercle extérieur - ligne fine */}
-            <div className="absolute inset-[10%] rounded-full border border-white/20" />
+          <div className="relative max-w-2xl mx-auto" style={{ aspectRatio: '1/1' }}>
+            {/* Cercle extérieur pour les icônes - plus proche du centre */}
+            <div className="absolute rounded-full border border-white/20" style={{ inset: '18%' }} />
             
-            {/* Cercle central plein avec logo */}
+            {/* Cercle central plein avec logo WeiD Talents */}
             <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-              <div className="w-32 h-32 md:w-40 md:h-40 rounded-full bg-navy-deep border-2 border-white/30 flex items-center justify-center shadow-2xl">
-                <div className="text-center">
-                  <img 
-                    src="/lovable-uploads/d1d3dd53-9255-4a2b-b5ad-2ba64279fb4d.png" 
-                    alt="WeiD Logo" 
-                    className="w-12 h-12 md:w-16 md:h-16 mx-auto mb-1 opacity-60"
-                  />
-                  <p className="text-white/60 text-xs uppercase tracking-widest font-semibold">
-                    Bachelor<br />WeiD
-                  </p>
-                </div>
+              <div className="w-36 h-36 md:w-44 md:h-44 rounded-full bg-navy-deep border-2 border-white/30 flex items-center justify-center shadow-2xl">
+                <img 
+                  src={logoWeidTalents} 
+                  alt="Bachelor WeiD Talents" 
+                  className="w-28 h-28 md:w-36 md:h-36 object-contain"
+                />
               </div>
             </div>
 
-            {/* Icônes positionnées en cercle resserré */}
+            {/* Icônes positionnées précisément en cercle */}
             {secteursCircle.map((secteur, index) => {
-              // Positions en cercle (5 éléments = 72° entre chaque)
-              const angle = -90 + (index * 72); // Commence en haut
-              const radius = 42; // % du conteneur
+              // 5 éléments = 72° entre chaque, commence en haut (-90°)
+              const angle = -90 + (index * 72);
+              const radius = 32; // % - cercle plus resserré
               const radian = (angle * Math.PI) / 180;
+              // Position précise en pourcentage du conteneur
               const x = 50 + radius * Math.cos(radian);
               const y = 50 + radius * Math.sin(radian);
               
               const isActive = activeSecteur === index;
               
-              // Alignement du label selon la position
-              const isLeft = x < 40;
-              const isRight = x > 60;
-              const isTop = y < 35;
-              const isBottom = y > 65;
+              // Déterminer la position du panel selon l'angle
+              const isTop = angle < -45 || angle > 315;
+              const isBottom = angle > 45 && angle < 135;
+              const isLeft = angle > 135 && angle < 225;
+              const isRight = angle > -45 && angle < 45;
 
               return (
                 <motion.div
@@ -909,29 +908,29 @@ const SchoolTalents = () => {
                   style={{ 
                     top: `${y}%`, 
                     left: `${x}%`,
-                    transform: 'translate(-50%, -50%)'
                   }}
                   onMouseEnter={() => setActiveSecteur(index)}
                   onMouseLeave={() => setActiveSecteur(null)}
                   onClick={() => setActiveSecteur(isActive ? null : index)}
                 >
                   <motion.div
-                    animate={{ scale: isActive ? 1.15 : 1 }}
+                    animate={{ scale: isActive ? 1.1 : 1 }}
                     transition={{ duration: 0.3 }}
                     className="flex flex-col items-center"
+                    style={{ transform: 'translate(-50%, -50%)' }}
                   >
                     {/* Icône */}
-                    <div className={`w-14 h-14 md:w-16 md:h-16 rounded-full flex items-center justify-center shadow-xl transition-all duration-300 ${
+                    <div className={`w-12 h-12 md:w-14 md:h-14 rounded-full flex items-center justify-center shadow-xl transition-all duration-300 ${
                       isActive 
                         ? 'bg-primary ring-4 ring-primary/40 shadow-primary/30 shadow-2xl' 
                         : 'bg-primary/90 group-hover:bg-primary'
                     }`}>
-                      <secteur.icon className="w-6 h-6 md:w-7 md:h-7 text-white" />
+                      <secteur.icon className="w-5 h-5 md:w-6 md:h-6 text-white" />
                     </div>
 
                     {/* Label toujours visible */}
-                    <div className={`mt-2 transition-all duration-300 text-center max-w-[120px] md:max-w-[160px]`}>
-                      <p className={`text-[10px] md:text-xs font-bold uppercase tracking-wide transition-colors duration-300 leading-tight ${
+                    <div className="mt-2 text-center w-24 md:w-32">
+                      <p className={`text-[9px] md:text-[10px] font-bold uppercase tracking-wide transition-colors duration-300 leading-tight ${
                         isActive ? 'text-primary' : 'text-white'
                       }`}>
                         {secteur.title}
@@ -947,20 +946,22 @@ const SchoolTalents = () => {
                         animate={{ opacity: 1, y: 0, scale: 1 }}
                         exit={{ opacity: 0, y: 10, scale: 0.95 }}
                         transition={{ duration: 0.25 }}
-                        className={`absolute z-50 ${
-                          isTop ? 'top-full mt-2' : isBottom ? 'bottom-full mb-2' : 'top-full mt-2'
-                        } ${
-                          isLeft ? 'left-0' : isRight ? 'right-0' : 'left-1/2 -translate-x-1/2'
-                        }`}
+                        className="absolute z-50"
                         style={{ 
-                          minWidth: '260px',
-                          maxWidth: '300px'
+                          top: isTop || isLeft || isRight ? '100%' : 'auto',
+                          bottom: isBottom ? '100%' : 'auto',
+                          left: '50%',
+                          transform: 'translateX(-50%)',
+                          marginTop: isTop || isLeft || isRight ? '8px' : 0,
+                          marginBottom: isBottom ? '8px' : 0,
+                          minWidth: '240px',
+                          maxWidth: '280px'
                         }}
                       >
-                        <div className="bg-navy-deep/95 backdrop-blur-xl rounded-xl p-5 border border-primary/40 shadow-2xl shadow-primary/20">
-                          <div className="flex items-center gap-3 mb-4">
-                            <div className="w-10 h-10 rounded-lg bg-primary/20 flex items-center justify-center">
-                              <secteur.icon className="w-5 h-5 text-primary" />
+                        <div className="bg-navy-deep/95 backdrop-blur-xl rounded-xl p-4 border border-primary/40 shadow-2xl shadow-primary/20">
+                          <div className="flex items-center gap-3 mb-3">
+                            <div className="w-8 h-8 rounded-lg bg-primary/20 flex items-center justify-center">
+                              <secteur.icon className="w-4 h-4 text-primary" />
                             </div>
                             <h4 className="text-white font-bold text-sm">
                               {secteur.title}
@@ -976,7 +977,7 @@ const SchoolTalents = () => {
                                 className="flex items-start gap-2"
                               >
                                 <ArrowRight className="w-3 h-3 text-primary mt-1 flex-shrink-0" />
-                                <span className="text-white/90 text-sm leading-tight">
+                                <span className="text-white/90 text-xs leading-tight">
                                   {poste}
                                 </span>
                               </motion.div>
