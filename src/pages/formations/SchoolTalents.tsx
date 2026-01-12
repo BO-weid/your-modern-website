@@ -190,11 +190,37 @@ const apresBachelor = [
   { title: 'Entrée dans la vie active', desc: 'Compétences pratiques et transversales pour réussir' },
 ];
 
-const secteurs = [
-  { title: 'Entrepreneuriat', postes: ['Création de sa propre entreprise', 'Consultant indépendant', "Manager personnel d'un sportif ou artiste"] },
-  { title: 'Marketing & Communication', postes: ['Responsable marketing', 'Community manager', 'Chargé(e) de communication événementielle'] },
-  { title: 'Vente & Développement Commercial', postes: ['Business developer', 'Chargé(e) de partenariats ou sponsoring'] },
-  { title: 'Management & Administration', postes: ['Chef de projet junior', 'Responsable administratif', 'Assistant de direction'] },
+// Fonctions pour le cercle visuel
+const fonctionsCircle = [
+  { label: 'Communication', color: 'text-sky-600', position: 'top-0 left-1/2 -translate-x-1/2 -translate-y-1/2' },
+  { label: 'Management et\ngestion de produit', color: 'text-navy-deep', position: 'top-1/4 right-0 translate-x-1/2' },
+  { label: 'Conseil en organisation\net management d\'entreprise', color: 'text-primary', position: 'bottom-1/4 right-0 translate-x-1/2' },
+  { label: 'Gestion', color: 'text-sky-600', position: 'bottom-0 left-1/2 -translate-x-1/2 translate-y-1/2' },
+  { label: 'Entrepreneuriat', color: 'text-purple-600', position: 'bottom-1/4 left-0 -translate-x-1/2' },
+  { label: 'Marketing', color: 'text-primary', position: 'top-1/4 left-0 -translate-x-1/2' },
+];
+
+const secteursDetailles = [
+  { 
+    title: 'Entrepreneuriat', 
+    icon: Target,
+    postes: ['Création de sa propre entreprise', 'Consultant indépendant', "Manager personnel d'un sportif ou artiste"] 
+  },
+  { 
+    title: 'Marketing & Communication', 
+    icon: MessageCircle,
+    postes: ['Responsable marketing', 'Community manager', 'Chargé(e) de communication événementielle'] 
+  },
+  { 
+    title: 'Vente & Développement Commercial', 
+    icon: Briefcase,
+    postes: ['Business developer', 'Chargé(e) de partenariats ou sponsoring'] 
+  },
+  { 
+    title: 'Management & Administration', 
+    icon: Users,
+    postes: ['Chef de projet junior', 'Responsable administratif', 'Assistant de direction'] 
+  },
 ];
 
 const faqs = [
@@ -756,7 +782,8 @@ const SchoolTalents = () => {
             </h2>
           </motion.div>
 
-          <div className="grid md:grid-cols-3 gap-8 mb-16">
+          {/* 3 parcours principaux */}
+          <div className="grid md:grid-cols-3 gap-6 mb-20">
             {apresBachelor.map((item, index) => (
               <motion.div
                 key={item.title}
@@ -764,46 +791,105 @@ const SchoolTalents = () => {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: index * 0.1 }}
-                className="glass-card rounded-2xl p-6 text-center"
+                className="relative bg-white rounded-2xl p-6 border border-gray-200 hover:border-primary/30 hover:shadow-lg transition-all group"
               >
-                <h3 className="text-lg font-semibold text-foreground mb-2">{item.title}</h3>
-                <p className="text-foreground/60 text-sm">{item.desc}</p>
+                <div className="absolute top-4 right-4 w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center group-hover:bg-primary/20 transition-colors">
+                  <span className="text-primary font-bold">{index + 1}</span>
+                </div>
+                <h3 className="text-lg font-serif font-bold text-foreground mb-3 pr-12">{item.title}</h3>
+                <p className="text-foreground/60 text-sm leading-relaxed">{item.desc}</p>
               </motion.div>
             ))}
           </div>
 
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="text-center mb-8"
-          >
-            <h3 className="text-2xl font-serif font-semibold text-foreground">
-              Secteurs & fonctions possibles
-            </h3>
-          </motion.div>
+          {/* Section visuelle des fonctions */}
+          <div className="grid lg:grid-cols-2 gap-12 items-center">
+            {/* Cercle visuel des fonctions */}
+            <motion.div
+              initial={{ opacity: 0, scale: 0.9 }}
+              whileInView={{ opacity: 1, scale: 1 }}
+              viewport={{ once: true }}
+              className="relative"
+            >
+              <h3 className="text-sm font-semibold uppercase tracking-wider text-foreground/60 mb-8">
+                Exemple de quelques fonctions
+              </h3>
+              
+              <div className="relative w-full max-w-md mx-auto aspect-square">
+                {/* Cercle principal */}
+                <div className="absolute inset-8 rounded-full border-2 border-gray-300" />
+                
+                {/* Points et labels autour du cercle */}
+                {fonctionsCircle.map((item, index) => (
+                  <motion.div
+                    key={item.label}
+                    initial={{ opacity: 0 }}
+                    whileInView={{ opacity: 1 }}
+                    viewport={{ once: true }}
+                    transition={{ delay: 0.2 + index * 0.1 }}
+                    className={`absolute ${item.position} flex items-center gap-2`}
+                    style={{
+                      top: index === 0 ? '8%' : index === 3 ? '92%' : index === 1 ? '25%' : index === 2 ? '75%' : index === 4 ? '75%' : '25%',
+                      left: index === 0 || index === 3 ? '50%' : index === 1 || index === 2 ? '92%' : '8%',
+                      transform: `translate(${index === 0 || index === 3 ? '-50%' : index === 1 || index === 2 ? '0' : '-100%'}, ${index === 0 ? '0' : index === 3 ? '-100%' : '-50%'})`
+                    }}
+                  >
+                    {/* Point */}
+                    <div className={`w-3 h-3 rounded-full ${
+                      item.color === 'text-sky-600' ? 'bg-sky-500' : 
+                      item.color === 'text-primary' ? 'bg-primary' : 
+                      item.color === 'text-purple-600' ? 'bg-purple-600' : 'bg-navy-deep'
+                    }`} />
+                    
+                    {/* Label */}
+                    <span className={`text-sm font-medium whitespace-pre-line ${item.color} ${
+                      index === 4 || index === 5 ? 'text-right' : 'text-left'
+                    }`}>
+                      {item.label}
+                    </span>
+                  </motion.div>
+                ))}
+              </div>
+            </motion.div>
 
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {secteurs.map((secteur, index) => (
-              <motion.div
-                key={secteur.title}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: index * 0.1 }}
-                className="glass-card rounded-2xl p-6"
-              >
-                <h4 className="font-semibold text-primary mb-4 text-sm">{secteur.title}</h4>
-                <ul className="space-y-2">
-                  {secteur.postes.map((poste) => (
-                    <li key={poste} className="text-foreground/60 text-sm flex items-start gap-2">
-                      <Briefcase className="w-3 h-3 text-primary/50 flex-shrink-0 mt-1" />
-                      {poste}
-                    </li>
-                  ))}
-                </ul>
-              </motion.div>
-            ))}
+            {/* Secteurs détaillés */}
+            <motion.div
+              initial={{ opacity: 0, x: 30 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true }}
+              className="space-y-4"
+            >
+              <h3 className="text-xl font-serif font-bold text-foreground mb-6">
+                Secteurs porteurs
+              </h3>
+              
+              {secteursDetailles.map((secteur, index) => (
+                <motion.div
+                  key={secteur.title}
+                  initial={{ opacity: 0, x: 20 }}
+                  whileInView={{ opacity: 1, x: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: index * 0.1 }}
+                  className="bg-white rounded-xl p-5 border border-gray-200 hover:border-primary/30 hover:shadow-md transition-all"
+                >
+                  <div className="flex items-start gap-4">
+                    <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center flex-shrink-0">
+                      <secteur.icon className="w-5 h-5 text-primary" />
+                    </div>
+                    <div className="flex-1">
+                      <h4 className="font-semibold text-foreground mb-2">{secteur.title}</h4>
+                      <div className="flex flex-wrap gap-2">
+                        {secteur.postes.map((poste) => (
+                          <span key={poste} className="text-xs bg-gray-100 text-foreground/70 px-3 py-1 rounded-full">
+                            {poste}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                </motion.div>
+              ))}
+            </motion.div>
           </div>
         </div>
       </section>

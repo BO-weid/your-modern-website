@@ -43,16 +43,19 @@ const directionTeam = [
     roleSubtitle: "Responsable des partenariats",
     bio: "Diplômé d'HEC et du master Innovation de Polytechnique, Simon Chaussende a participé à la Coupe de France en Open Skif et atteint un haut niveau en planche à voile dans plusieurs compétitions nationales. Aujourd'hui, il participe à de nombreux marathons, trails et triathlons en Europe. Il cultive un intérêt très marqué pour le théâtre, qu'il fréquente régulièrement, ainsi que pour l'innovation, qui demeure au cœur de son parcours académique.",
     photo: simonChaussendePhoto,
+    photoPosition: "object-top",
   },
   {
     name: "François Libert",
     firstName: "François",
     lastName: "LIBERT",
-    role: "Directeur du programme",
+    role: "Directeur de l'école",
     roleSubtitle: "WeiD School Talents",
     bio: "Diplômé d'HEC et de Polytechnique, François Libert a pratiqué le football et le tennis à haut niveau avant de choisir de se consacrer à ses études en classe préparatoire. Passionné de sport, il continue de pratiquer du sport en compétition en football et en athlétisme. Il nourrit un vif intérêt pour l'Histoire de France, domaine dans lequel il lit de nombreux essais, ainsi que pour les questions d'éducation, en particulier les innovations pédagogiques et leur intégration concrète dans les apprentissages.",
     photo: francoisLibertPhoto,
     isCentered: true,
+    photoPosition: "object-[30%_15%]",
+    photoScale: "scale-110",
   },
   {
     name: "David Colle",
@@ -62,6 +65,7 @@ const directionTeam = [
     roleSubtitle: "Responsable pédagogique",
     bio: "Diplômé de l'Université Paris Dauphine, David Colle enseigne l'économie en classes préparatoires HEC et INSP depuis plus de 20 ans. Encore junior, il a atteint le niveau national en football mais sa préférence allait au ski alpin, qu'il pratique encore assidûment, et surtout à ses études. Passionné qu'il est de musique et de littérature, il intervient également en tant que conférencier sur des sujets qui dépassent le cadre de l'économie.",
     photo: davidCollePhoto,
+    photoPosition: "object-[50%_25%]",
   },
 ];
 
@@ -135,14 +139,12 @@ export const TalentsProfessorsSection = ({
                 className={`text-center cursor-pointer group ${member.isCentered ? 'md:order-2' : index === 0 ? 'md:order-1' : 'md:order-3'}`}
                 onClick={() => setActiveDirectionIndex(activeDirectionIndex === index ? null : index)}
               >
-                {/* Photo en premier - plus grande pour le centre */}
-                <div className={`relative mx-auto mb-4 rounded-2xl overflow-hidden bg-white/10 transition-transform duration-300 group-hover:scale-105 ${
-                  member.isCentered ? 'w-44 h-44 md:w-52 md:h-52' : 'w-36 h-36 md:w-44 md:h-44'
-                }`}>
+              {/* Photo en premier - dimensions uniformes */}
+                <div className="relative mx-auto mb-4 w-40 h-40 md:w-48 md:h-48 rounded-2xl overflow-hidden bg-white/10 transition-transform duration-300 group-hover:scale-105">
                   <img 
                     src={member.photo} 
                     alt={member.name}
-                    className="w-full h-full object-cover object-top"
+                    className={`w-full h-full object-cover ${member.photoPosition || 'object-top'} ${member.photoScale || ''}`}
                   />
                 </div>
 
@@ -178,10 +180,14 @@ export const TalentsProfessorsSection = ({
                   )}
                 </AnimatePresence>
 
-                {/* Indicateur pour voir plus */}
-                <p className="text-white/40 text-xs mt-2 group-hover:text-white/60 transition-colors">
-                  {activeDirectionIndex === index ? 'Cliquez pour réduire' : 'Cliquez pour en savoir plus'}
-                </p>
+                {/* Indicateur pour voir plus - plus visible */}
+                <div className={`inline-flex items-center gap-2 mt-3 px-4 py-2 rounded-full text-xs font-medium transition-all ${
+                  activeDirectionIndex === index 
+                    ? 'bg-white/20 text-white' 
+                    : 'bg-white/10 text-white/70 group-hover:bg-primary group-hover:text-white'
+                }`}>
+                  {activeDirectionIndex === index ? 'Cliquez pour réduire' : 'En savoir plus'}
+                </div>
               </motion.div>
             ))}
           </div>
