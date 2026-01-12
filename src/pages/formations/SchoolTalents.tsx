@@ -268,7 +268,7 @@ const SchoolTalents = () => {
         <div className="absolute top-20 right-0 w-96 h-96 bg-primary/20 rounded-full blur-3xl" />
         <div className="absolute bottom-0 left-0 w-72 h-72 bg-primary/10 rounded-full blur-3xl" />
         
-        <div className="container mx-auto px-6 relative z-10">
+        <div className="container mx-auto px-6 md:px-10 relative z-10">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
@@ -317,7 +317,7 @@ const SchoolTalents = () => {
 
       {/* 1. Notre Vision - Ne rien sacrifier */}
       <section className="py-12 md:py-16 bg-section-light-bg">
-        <div className="container mx-auto px-6">
+        <div className="container mx-auto px-6 md:px-10">
           <div className="grid lg:grid-cols-2 gap-12 items-center max-w-6xl mx-auto">
             <motion.div
               initial={{ opacity: 0, x: -30 }}
@@ -400,7 +400,7 @@ const SchoolTalents = () => {
 
       {/* 2. Infos clés du programme */}
       <section className="py-12 md:py-16 bg-section-light-bg">
-        <div className="container mx-auto px-6">
+        <div className="container mx-auto px-6 md:px-10">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -444,7 +444,7 @@ const SchoolTalents = () => {
 
       {/* 3. Une formule hybride */}
       <section className="py-12 md:py-16">
-        <div className="container mx-auto px-6 max-w-6xl">
+        <div className="container mx-auto px-6 md:px-10 max-w-6xl">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -452,7 +452,7 @@ const SchoolTalents = () => {
             className="text-center mb-12"
           >
             <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground">
-              Une formule hybride qui <span className="text-primary">s'adapte à chacun</span>
+              Une formule hybride qui s'adapte aux <span className="line-through text-foreground/50">contraintes</span> <span className="text-primary">envies de chacun</span>
             </h2>
           </motion.div>
 
@@ -468,7 +468,7 @@ const SchoolTalents = () => {
                 <Monitor className="w-8 h-8 text-primary" />
               </div>
               <h3 className="text-2xl font-serif font-bold text-foreground mb-2">
-                Des cours en visioconférence <span className="inline-flex items-center bg-primary text-white text-xs font-bold px-2 py-0.5 rounded-full">NEW</span><br />(possibles en présence)
+                Des cours en visioconférence<br />(possibles en présence <span className="inline-flex items-center bg-primary text-white text-xs font-bold px-2 py-0.5 rounded-full ml-1">NEW</span>)
               </h3>
               <p className="text-primary font-semibold uppercase tracking-wide text-sm mb-6">
                 4 matinées par semaine
@@ -537,7 +537,7 @@ const SchoolTalents = () => {
 
       {/* 4. Nos étudiants - Témoignages dynamiques */}
       <section className="py-16 md:py-24 bg-section-light-bg overflow-hidden">
-        <div className="container mx-auto px-6">
+        <div className="container mx-auto px-6 md:px-10">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -669,7 +669,7 @@ const SchoolTalents = () => {
 
       {/* 5. Trois piliers fondamentaux */}
       <section className="py-12 md:py-16">
-        <div className="container mx-auto px-6">
+        <div className="container mx-auto px-6 md:px-10">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -721,7 +721,7 @@ const SchoolTalents = () => {
 
       {/* 6. Notre équipe pédagogique */}
       <section className="py-12 md:py-16 bg-section-light-bg">
-        <div className="container mx-auto px-6">
+        <div className="container mx-auto px-6 md:px-10">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -740,7 +740,7 @@ const SchoolTalents = () => {
 
       {/* 7. Après le Bachelor */}
       <section className="py-12 md:py-16">
-        <div className="container mx-auto px-6">
+        <div className="container mx-auto px-6 md:px-10">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -807,7 +807,7 @@ const SchoolTalents = () => {
 
       {/* 8. Pourquoi choisir WeiD Talents */}
       <section className="py-12 md:py-16 bg-section-light-bg">
-        <div className="container mx-auto px-6">
+        <div className="container mx-auto px-6 md:px-10">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -851,7 +851,7 @@ const SchoolTalents = () => {
 
       {/* 9. Comment candidater */}
       <section className="py-12 md:py-16">
-        <div className="container mx-auto px-6">
+        <div className="container mx-auto px-6 md:px-10">
           <div className="grid lg:grid-cols-2 gap-12 items-center max-w-6xl mx-auto">
             <motion.div
               initial={{ opacity: 0, x: -30 }}
@@ -941,7 +941,7 @@ const SchoolTalents = () => {
 
       {/* 10. FAQ */}
       <section className="py-12 md:py-16 bg-section-light-bg">
-        <div className="container mx-auto px-6">
+        <div className="container mx-auto px-6 md:px-10">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
             whileInView={{ opacity: 1, y: 0 }}
