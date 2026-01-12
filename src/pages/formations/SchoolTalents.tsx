@@ -403,7 +403,7 @@ const SchoolTalents = () => {
                 className="bg-white rounded-2xl p-6 shadow-sm hover:shadow-md transition-all group"
               >
                 <div className="flex flex-col gap-3">
-                  <div className="flex flex-col gap-1">
+                  <div className="flex flex-row gap-2">
                     {info.icons.map((Icon, i) => (
                       <div key={i} className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center">
                         <Icon className="w-6 h-6 text-primary" />
