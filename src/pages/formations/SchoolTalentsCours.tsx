@@ -247,8 +247,8 @@ const SchoolTalentsCours = () => {
         </div>
       </section>
 
-      {/* 1. Les trois piliers - Style identique à SchoolTalents avec fond gris */}
-      <section className="py-12 md:py-16 bg-muted/50">
+      {/* 1. Les trois piliers - Fond beige/crème */}
+      <section className="py-12 md:py-16 bg-section-light-bg">
         <div className="container mx-auto px-6 md:px-10">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
@@ -257,10 +257,10 @@ const SchoolTalentsCours = () => {
             className="text-center max-w-3xl mx-auto mb-16"
           >
             <span className="text-primary text-sm font-semibold tracking-wider uppercase">Programme académique</span>
-            <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-4 mb-6">
+            <h2 className="text-3xl md:text-4xl font-serif font-bold text-section-light-fg mt-4 mb-6">
               Trois piliers <span className="text-primary">fondamentaux</span>
             </h2>
-            <p className="text-muted-foreground">
+            <p className="text-section-light-muted">
               Un programme construit autour de trois axes complémentaires pour former des talents complets et polyvalents.
             </p>
           </motion.div>
@@ -273,7 +273,7 @@ const SchoolTalentsCours = () => {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: index * 0.15 }}
-                className="bg-card rounded-3xl overflow-hidden border border-border"
+                className="bg-white rounded-3xl overflow-hidden shadow-lg border border-gray-100"
               >
                 <div className="relative aspect-[16/9] overflow-hidden">
                   <img src={pilier.image} alt={pilier.title} className="w-full h-full object-cover" />
@@ -283,10 +283,10 @@ const SchoolTalentsCours = () => {
                   <h3 className="text-2xl font-serif font-bold text-primary mb-4">
                     {pilier.title}
                   </h3>
-                  <p className="text-muted-foreground mb-6">{pilier.desc}</p>
+                  <p className="text-gray-600 mb-6">{pilier.desc}</p>
                   <ul className="space-y-2">
                     {pilier.courses.map((course) => (
-                      <li key={course} className="flex items-start gap-2 text-muted-foreground text-sm">
+                      <li key={course} className="flex items-start gap-2 text-gray-700 text-sm">
                         <CheckCircle className="w-4 h-4 text-primary flex-shrink-0 mt-0.5" />
                         {course}
                       </li>
@@ -533,12 +533,23 @@ const SchoolTalentsCours = () => {
       {/* CTA */}
       <section className="py-16 bg-section-light-bg">
         <div className="container mx-auto px-4 md:px-6 text-center">
-          <Button asChild size="lg" className="gap-2">
-            <a href="https://tally.so/r/meaMMO" target="_blank" rel="noopener noreferrer">
-              Télécharger le programme complet
-              <ArrowRight className="w-5 h-5" />
-            </a>
-          </Button>
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+          >
+            <Button 
+              asChild 
+              size="lg" 
+              className="gap-3 bg-primary hover:bg-primary/90 text-white font-semibold px-8 py-6 text-lg rounded-full shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105"
+            >
+              <a href="https://tally.so/r/meaMMO" target="_blank" rel="noopener noreferrer">
+                <Download className="w-5 h-5" />
+                Télécharger la brochure
+                <ArrowRight className="w-5 h-5 ml-1" />
+              </a>
+            </Button>
+          </motion.div>
         </div>
       </section>
 
