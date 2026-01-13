@@ -139,86 +139,113 @@ const SchoolTalentsPhilosophie = () => {
 
       {/* BLOC VISION - Constat vs Solution */}
       <section className="relative overflow-hidden">
-        {/* PARTIE 1: CONSTAT - Fond beige */}
-        <div className="py-16 md:py-20 bg-section-light-bg relative">
+        {/* PARTIE 1: CONSTAT - Fond blanc avec photos sur les côtés */}
+        <div className="py-20 md:py-28 bg-white relative">
           <div className="container mx-auto px-4 md:px-6">
             <div className="max-w-7xl mx-auto">
-              <div className="grid lg:grid-cols-2 gap-12 items-center">
-                {/* Texte Constat */}
+              {/* Header */}
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                className="text-center mb-12"
+              >
+                <div className="flex items-center justify-center gap-3 mb-6">
+                  <div className="w-12 h-1 bg-navy-deep rounded" />
+                  <span className="text-sm font-bold text-navy-deep uppercase tracking-widest">Le constat</span>
+                  <div className="w-12 h-1 bg-navy-deep rounded" />
+                </div>
+              </motion.div>
+
+              {/* Layout principal avec photos latérales */}
+              <div className="grid lg:grid-cols-12 gap-8 items-stretch">
+                {/* Photo gauche - Elena */}
                 <motion.div
-                  initial={{ opacity: 0, x: -30 }}
+                  initial={{ opacity: 0, x: -50 }}
                   whileInView={{ opacity: 1, x: 0 }}
                   viewport={{ once: true }}
-                  className="space-y-6"
+                  className="lg:col-span-3 hidden lg:block"
                 >
-                  <div className="flex items-center gap-2 mb-4">
-                    <div className="w-8 h-1 bg-foreground/30 rounded" />
-                    <span className="text-sm font-semibold text-foreground/60 uppercase tracking-wider">Le constat</span>
-                  </div>
-                  
-                  <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-foreground leading-tight">
-                    Un choix qui ne devrait pas exister
-                  </h2>
-                  
-                  <div className="space-y-4 text-lg text-foreground/70">
-                    <p>
-                      D'un côté, <strong className="text-foreground">l'entraînement, les répétitions, la scène</strong>, 
-                      la passion qui demande tout. De l'autre, <strong className="text-foreground">des études supérieures ambitieuses</strong> 
-                      qui offrent beaucoup.
-                    </p>
-                    <p>
-                      Progresser et s'accomplir dans l'un est trop souvent renoncer à l'autre.
-                    </p>
-                    <p className="text-xl font-medium text-foreground border-l-4 border-foreground/30 pl-4">
-                      Car si l'art et le sport font souvent les plus beaux moments d'une vie, 
-                      ils réservent aussi, parfois, leur lot de déceptions. Alors les sacrifices, 
-                      assumés dans la jeunesse, <strong>coûtent cher.</strong>
-                    </p>
+                  <div className="rounded-2xl overflow-hidden shadow-2xl h-full">
+                    <img 
+                      src={evaLisaInauguration} 
+                      alt="Eva et Lisa - Musique" 
+                      className="w-full h-full object-cover min-h-[500px]"
+                    />
                   </div>
                 </motion.div>
 
-                {/* Photos Constat - Grid dynamique */}
+                {/* Contenu central */}
                 <motion.div
-                  initial={{ opacity: 0, x: 30 }}
-                  whileInView={{ opacity: 1, x: 0 }}
+                  initial={{ opacity: 0, y: 30 }}
+                  whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
-                  transition={{ delay: 0.2 }}
-                  className="grid grid-cols-2 gap-4"
+                  className="lg:col-span-6 flex flex-col justify-center"
                 >
-                  <div className="space-y-4">
-                    <div className="rounded-2xl overflow-hidden shadow-xl">
-                      <img 
-                        src={margauxCheval} 
-                        alt="Margaux - Équitation" 
-                        className="w-full aspect-[3/4] object-cover hover:scale-105 transition-transform duration-500"
-                      />
-                    </div>
-                    <div className="rounded-2xl overflow-hidden shadow-xl">
-                      <img 
-                        src={evaLisaInauguration} 
-                        alt="Eva et Lisa - Musique" 
-                        className="w-full aspect-[4/3] object-cover hover:scale-105 transition-transform duration-500"
-                      />
-                    </div>
-                  </div>
-                  <div className="space-y-4 pt-8">
-                    <div className="rounded-2xl overflow-hidden shadow-xl">
-                      <img 
-                        src={martinKayak} 
-                        alt="Martin - Kayak" 
-                        className="w-full aspect-[3/4] object-cover hover:scale-105 transition-transform duration-500"
-                      />
-                    </div>
-                    <div className="rounded-2xl overflow-hidden shadow-xl">
-                      <img 
-                        src={melvinVolley} 
-                        alt="Melvin - Volley" 
-                        className="w-full aspect-square object-cover object-top hover:scale-105 transition-transform duration-500"
-                      />
+                  <div className="bg-background rounded-3xl p-8 md:p-12 shadow-xl border border-muted/30">
+                    <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-navy-deep leading-tight mb-8 text-center">
+                      Un choix qui ne devrait pas exister
+                    </h2>
+                    
+                    <div className="space-y-6 text-lg text-navy-deep/80">
+                      <p className="leading-relaxed">
+                        D'un côté, <strong className="text-navy-deep">l'entraînement, les répétitions, la scène</strong>, 
+                        la passion qui demande tout. De l'autre, <strong className="text-navy-deep">des études supérieures ambitieuses</strong> 
+                        qui offrent beaucoup.
+                      </p>
+                      <p className="leading-relaxed">
+                        Progresser et s'accomplir dans l'un est trop souvent renoncer à l'autre.
+                      </p>
+                      <div className="bg-navy-deep/5 rounded-xl p-6 border-l-4 border-navy-deep">
+                        <p className="text-xl font-medium text-navy-deep leading-relaxed">
+                          Car si l'art et le sport font souvent les plus beaux moments d'une vie, 
+                          ils réservent aussi, parfois, leur lot de déceptions. Alors les sacrifices, 
+                          assumés dans la jeunesse, <strong>coûtent cher.</strong>
+                        </p>
+                      </div>
                     </div>
                   </div>
                 </motion.div>
+
+                {/* Photo droite - Martin */}
+                <motion.div
+                  initial={{ opacity: 0, x: 50 }}
+                  whileInView={{ opacity: 1, x: 0 }}
+                  viewport={{ once: true }}
+                  className="lg:col-span-3 hidden lg:block"
+                >
+                  <div className="rounded-2xl overflow-hidden shadow-2xl h-full">
+                    <img 
+                      src={martinKayak} 
+                      alt="Martin - Kayak" 
+                      className="w-full h-full object-cover min-h-[500px]"
+                    />
+                  </div>
+                </motion.div>
               </div>
+
+              {/* Photos mobiles */}
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                className="lg:hidden mt-8 grid grid-cols-2 gap-4"
+              >
+                <div className="rounded-xl overflow-hidden shadow-xl">
+                  <img 
+                    src={evaLisaInauguration} 
+                    alt="Eva et Lisa - Musique" 
+                    className="w-full aspect-[3/4] object-cover"
+                  />
+                </div>
+                <div className="rounded-xl overflow-hidden shadow-xl">
+                  <img 
+                    src={martinKayak} 
+                    alt="Martin - Kayak" 
+                    className="w-full aspect-[3/4] object-cover"
+                  />
+                </div>
+              </motion.div>
             </div>
           </div>
           
@@ -229,62 +256,54 @@ const SchoolTalentsPhilosophie = () => {
             viewport={{ once: true }}
             className="absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-1/2 z-20"
           >
-            <div className="w-16 h-16 bg-navy-deep rounded-full flex items-center justify-center shadow-xl border-4 border-section-light-bg">
-              <ArrowRight className="w-6 h-6 text-white rotate-90" />
+            <div className="w-20 h-20 bg-navy-deep rounded-full flex items-center justify-center shadow-2xl border-4 border-white">
+              <ArrowRight className="w-8 h-8 text-white rotate-90" />
             </div>
           </motion.div>
         </div>
 
-        {/* PARTIE 2: SOLUTION - Fond navy */}
-        <div className="py-20 md:py-24 bg-navy-deep relative">
-          <div className="container mx-auto px-4 md:px-6">
-            <div className="max-w-7xl mx-auto">
+        {/* PARTIE 2: SOLUTION - Fond navy avec grande photo */}
+        <div className="py-24 md:py-32 bg-navy-deep relative overflow-hidden">
+          {/* Background image avec overlay */}
+          <div className="absolute inset-0">
+            <img 
+              src={inesMedaille} 
+              alt="Inès - Médaillée" 
+              className="w-full h-full object-cover opacity-20"
+            />
+            <div className="absolute inset-0 bg-gradient-to-r from-navy-deep via-navy-deep/95 to-navy-deep/80" />
+          </div>
+
+          <div className="container mx-auto px-4 md:px-6 relative z-10">
+            <div className="max-w-6xl mx-auto">
+              {/* Header */}
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                className="text-center mb-12"
+              >
+                <div className="flex items-center justify-center gap-3 mb-6">
+                  <div className="w-12 h-1 bg-primary rounded" />
+                  <span className="text-sm font-bold text-primary uppercase tracking-widest">La solution</span>
+                  <div className="w-12 h-1 bg-primary rounded" />
+                </div>
+              </motion.div>
+
+              {/* Content */}
               <div className="grid lg:grid-cols-2 gap-12 items-center">
-                {/* Photo Solution */}
+                {/* Texte */}
                 <motion.div
                   initial={{ opacity: 0, x: -30 }}
                   whileInView={{ opacity: 1, x: 0 }}
                   viewport={{ once: true }}
-                  className="order-2 lg:order-1 relative"
+                  className="space-y-8"
                 >
-                  <div className="rounded-2xl overflow-hidden shadow-2xl">
-                    <img 
-                      src={inesMedaille} 
-                      alt="Inès - Médaillée" 
-                      className="w-full aspect-[4/5] object-cover object-top"
-                    />
-                  </div>
-                  {/* Floating badge */}
-                  <motion.div
-                    initial={{ opacity: 0, scale: 0.8 }}
-                    whileInView={{ opacity: 1, scale: 1 }}
-                    viewport={{ once: true }}
-                    transition={{ delay: 0.4 }}
-                    className="absolute -bottom-4 -right-4 md:bottom-8 md:-right-8 bg-primary text-primary-foreground rounded-xl p-4 md:p-6 shadow-xl"
-                  >
-                    <p className="text-2xl md:text-3xl font-bold">4 ans</p>
-                    <p className="text-sm opacity-80">Bachelor en Management</p>
-                  </motion.div>
-                </motion.div>
-
-                {/* Texte Solution */}
-                <motion.div
-                  initial={{ opacity: 0, x: 30 }}
-                  whileInView={{ opacity: 1, x: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: 0.2 }}
-                  className="order-1 lg:order-2 space-y-6"
-                >
-                  <div className="flex items-center gap-2 mb-4">
-                    <div className="w-8 h-1 bg-primary rounded" />
-                    <span className="text-sm font-semibold text-primary uppercase tracking-wider">La solution</span>
-                  </div>
-                  
                   <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-white leading-tight">
                     Nous agissons pour que ce ne soit plus le cas
                   </h2>
                   
-                  <div className="space-y-4 text-lg text-white/70">
+                  <div className="space-y-5 text-lg text-white/80 leading-relaxed">
                     <p>
                       Nous croyons au contraire qu'<strong className="text-white">exceller dans l'un peut être 
                       le meilleur moyen d'exceller dans l'autre</strong>.
@@ -295,9 +314,19 @@ const SchoolTalentsPhilosophie = () => {
                       quête du dépassement</strong>.
                     </p>
                   </div>
+                </motion.div>
 
-                  <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-6 border border-white/10">
-                    <p className="text-xl text-white font-medium leading-relaxed">
+                {/* Citation + Signature */}
+                <motion.div
+                  initial={{ opacity: 0, x: 30 }}
+                  whileInView={{ opacity: 1, x: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: 0.2 }}
+                  className="space-y-8"
+                >
+                  <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-8 border border-white/20">
+                    <Quote className="w-10 h-10 text-primary mb-4" />
+                    <p className="text-xl md:text-2xl text-white font-medium leading-relaxed">
                       Un Bachelor en Management unissant <strong>l'exigence</strong> de la classe préparatoire, 
                       <strong> la professionnalisation</strong> des Grandes Écoles et des innovations permettant 
                       de faire de chaque talent le <strong>capital d'une vie</strong>.
@@ -305,14 +334,8 @@ const SchoolTalentsPhilosophie = () => {
                   </div>
 
                   {/* David Colle signature */}
-                  <motion.div
-                    initial={{ opacity: 0, y: 20 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ delay: 0.5 }}
-                    className="flex items-center gap-4 pt-4"
-                  >
-                    <div className="w-16 h-16 rounded-full overflow-hidden border-2 border-primary/30 shadow-lg shrink-0">
+                  <div className="flex items-center gap-5">
+                    <div className="w-20 h-20 rounded-full overflow-hidden border-3 border-primary shadow-xl shrink-0">
                       <img 
                         src={davidColle} 
                         alt="David Colle" 
@@ -320,15 +343,15 @@ const SchoolTalentsPhilosophie = () => {
                       />
                     </div>
                     <div>
-                      <p className="text-xl font-serif">
+                      <p className="text-2xl font-serif">
                         <span className="font-light text-white/80">David</span>{' '}
                         <span className="font-bold text-white">COLLE</span>
                       </p>
-                      <p className="text-white/60 text-sm">
+                      <p className="text-white/60">
                         Président et co-fondateur de WeiD
                       </p>
                     </div>
-                  </motion.div>
+                  </div>
                 </motion.div>
               </div>
             </div>
