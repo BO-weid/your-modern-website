@@ -26,10 +26,14 @@ const Brochure = () => {
         <div className="container max-w-xl mx-auto px-4 relative z-10">
           <div className="text-center mb-8">
             <h1 className="text-3xl md:text-4xl font-serif font-bold text-foreground mb-4">
-              Téléchargez notre brochure
+              {defaultProgram?.includes('programme-officiel') 
+                ? 'Téléchargez le programme officiel' 
+                : 'Téléchargez notre brochure'}
             </h1>
             <p className="text-muted-foreground">
-              Découvrez nos programmes d'excellence et notre pédagogie unique.
+              {defaultProgram?.includes('programme-officiel')
+                ? 'Le programme complet tel que défini par le Ministère.'
+                : 'Découvrez nos programmes d\'excellence et notre pédagogie unique.'}
             </p>
           </div>
 

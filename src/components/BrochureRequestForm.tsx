@@ -8,9 +8,11 @@ import { supabase } from '@/integrations/supabase/client';
 import { Loader2, CheckCircle, BookOpen } from 'lucide-react';
 
 const programs = [
-  { value: 'prepa-ecg', label: 'Prépa ECG' },
-  { value: 'school-talents', label: 'School of Talents' },
-  { value: 'prepa-scientifique', label: 'Prépa Scientifique' },
+  { value: 'prepa-ecg', label: 'Brochure Prépa ECG' },
+  { value: 'programme-officiel-ecg', label: 'Programme officiel ECG' },
+  { value: 'programme-officiel-mpsi', label: 'Programme officiel MPSI' },
+  { value: 'school-talents', label: 'Brochure School of Talents' },
+  { value: 'prepa-scientifique', label: 'Brochure Prépa Scientifique' },
 ];
 
 interface BrochureRequestFormProps {
@@ -97,6 +99,10 @@ const BrochureRequestForm = ({ defaultProgram, className }: BrochureRequestFormP
     );
   }
 
+  const isProgrammeOfficiel = formData.program?.includes('programme-officiel') || defaultProgram?.includes('programme-officiel');
+  const title = isProgrammeOfficiel ? 'Recevoir le programme officiel' : 'Recevoir la brochure';
+  const subtitle = isProgrammeOfficiel ? 'Document officiel du Ministère' : 'Gratuit et sans engagement';
+
   return (
     <div className={`bg-card border border-border rounded-xl p-6 md:p-8 ${className}`}>
       <div className="flex items-center gap-3 mb-6">
@@ -105,10 +111,10 @@ const BrochureRequestForm = ({ defaultProgram, className }: BrochureRequestFormP
         </div>
         <div>
           <h3 className="text-xl font-serif font-semibold text-foreground">
-            Recevoir la brochure
+            {title}
           </h3>
           <p className="text-sm text-muted-foreground">
-            Gratuit et sans engagement
+            {subtitle}
           </p>
         </div>
       </div>
