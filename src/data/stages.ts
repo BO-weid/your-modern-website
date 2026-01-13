@@ -81,7 +81,7 @@ export const stages: Stage[] = [
     title: 'WeiD Ascension',
     subtitle: "L'accompagnement en maths qui fait la différence",
     description: "Après avoir propulsé sa classe préparatoire ECG parmi les meilleures de France dès sa première année, WeiD va plus loin. Depuis 2022, nous rassemblons les meilleurs professeurs pour faire réussir chaque étudiant. Un programme hebdomadaire en mathématiques, en petits groupes, sur place ou à distance, renforcé par des sessions ciblées dans les autres matières.",
-    target: "Cet accompagnement complète votre formation principale et s'adresse aux étudiants de deuxième année et cubes qui visent l'excellence et veulent intégrer l'École de leurs rêves.",
+    target: "Cet accompagnement complète votre formation principale et s'adresse aux étudiants de deuxième année et khûbes qui visent l'excellence et veulent intégrer l'École de leurs rêves.",
     price: 'Sur demande',
     duration: '22 semaines',
     location: 'Présentiel ou distanciel',

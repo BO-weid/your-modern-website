@@ -46,7 +46,7 @@ const profils = [
   { title: 'Lycéens', desc: 'Élèves en classe de Terminale (option mathématiques obligatoire).' },
   { title: 'Réorientation post-bac', desc: 'Possibilité d\'intégrer la première année après une année dans une autre filière.' },
   { title: 'Admission directe', desc: 'Certains étudiants candidatent pour intégrer directement la deuxième année.' },
-  { title: 'Candidats « cubes »', desc: 'Étudiants souhaitant repasser les concours après une première tentative.' },
+  { title: 'Candidats « khûbes »', desc: 'Étudiants souhaitant repasser les concours après une première tentative.' },
 ];
 
 const PrepaECG = () => {
@@ -523,7 +523,7 @@ const PrepaECG = () => {
         </div>
       </section>
 
-      {/* Section Cube */}
+      {/* Section Khûbe */}
       <section className="py-20 md:py-28">
         <div className="container mx-auto px-6">
           <div className="grid lg:grid-cols-2 gap-16 items-center">
@@ -536,20 +536,20 @@ const PrepaECG = () => {
                 <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-primary to-gold-light flex items-center justify-center">
                   <Zap className="w-6 h-6 text-background" />
                 </div>
-                <span className="section-subheading">Année de cube</span>
+                <span className="section-subheading">Année de khûbe</span>
               </div>
               <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mb-6">
-                La classe <span className="text-gradient">Cube</span>
+                La classe <span className="text-gradient">Khûbe</span>
               </h2>
               <div className="space-y-4 text-foreground/70 leading-relaxed">
                 <p>
                   Transformer une première tentative en <strong className="text-foreground">tremplin vers l'excellence</strong>. 
-                  Notre classe cube offre un accompagnement sur-mesure pour les étudiants qui souhaitent 
+                  Notre classe khûbe offre un accompagnement sur-mesure pour les étudiants qui souhaitent 
                   retenter leur chance avec les meilleures chances de succès.
                 </p>
                 <p>
                   Avec un <strong className="text-primary">effectif limité à 15 étudiants</strong>, 
-                  notre programme cube permet un suivi personnalisé unique : diagnostic approfondi des copies, 
+                  notre programme khûbe permet un suivi personnalisé unique : diagnostic approfondi des copies, 
                   plan de progression individualisé et coaching régulier.
                 </p>
               </div>
