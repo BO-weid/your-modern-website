@@ -128,11 +128,6 @@ const PrepaMPSI = () => {
             transition={{ duration: 0.8 }}
             className="max-w-2xl"
           >
-            <div className="flex flex-wrap items-center gap-3 mb-6">
-              <div className="w-16 h-16 rounded-2xl bg-primary flex items-center justify-center">
-                <FlaskConical className="w-8 h-8 text-primary-foreground" />
-              </div>
-            </div>
             
             <h1 className="text-4xl md:text-6xl font-serif font-bold text-foreground mb-6">
               WeiD Prépa <span className="text-primary">Scientifique</span>
