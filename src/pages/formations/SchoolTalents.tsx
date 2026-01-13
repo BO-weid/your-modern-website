@@ -608,7 +608,7 @@ const SchoolTalents = () => {
           {/* Carrousel principal - Image pleine largeur avec citation intégrée */}
           <div className="max-w-5xl mx-auto mb-12">
             <motion.div 
-              className="relative aspect-[16/10] md:aspect-[16/9] rounded-3xl overflow-hidden shadow-2xl"
+              className="relative aspect-[3/4] sm:aspect-[4/3] md:aspect-[16/9] rounded-3xl overflow-hidden shadow-2xl"
               initial={{ opacity: 0, scale: 0.95 }}
               whileInView={{ opacity: 1, scale: 1 }}
               viewport={{ once: true }}
@@ -653,7 +653,7 @@ const SchoolTalents = () => {
                 transition={{ delay: 0.2 }}
               >
                 <div className="max-w-3xl">
-                  <p className="text-white/90 text-lg md:text-xl lg:text-2xl italic leading-relaxed mb-4">
+                  <p className="text-white/90 text-base md:text-xl lg:text-2xl italic leading-relaxed mb-4">
                     "{testimonials[currentTestimonialIndex].quote}"
                   </p>
                   <div className="flex items-center gap-4">
