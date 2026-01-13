@@ -87,7 +87,7 @@ const SchoolTalentsPhilosophie = () => {
       <PageHero
         images={heroImages}
         breadcrumb={{ label: 'WeiD School Talents', href: '/formations/school-talents' }}
-        title="Notre Philosophie"
+        title="Philosophie"
         subtitle="Mettre l'excellence au carré"
         centered
         minHeight="min-h-[50vh]"
@@ -139,17 +139,13 @@ const SchoolTalentsPhilosophie = () => {
               </h2>
               <div className="space-y-6 text-foreground/70 text-lg">
                 <p>
-                  La mission de WeiD School Talents est de permettre de concilier un double projet d'excellence.
+                  La mission de WeiD School Talents est de permettre de concilier un <strong className="text-foreground">double projet d'excellence</strong>.
                 </p>
                 <p>
-                  Le programme n'a pas été adapté d'un programme existant. Il a directement été pensé 
-                  pour répondre au mieux aux contraintes de nos étudiants artistes et sportifs de haut niveau.
+                  Le programme <strong className="text-foreground">n'a pas été adapté</strong> d'un programme existant. Il a directement été <strong className="text-foreground">pensé sur mesure</strong> pour répondre au mieux aux contraintes de nos étudiants artistes et sportifs de haut niveau.
                 </p>
                 <p>
-                  Pour cela, une équipe dédiée assure l'accompagnement de tous les étudiants dans leur 
-                  double projet, et ce, tout au long de leur cursus. Une communication avec les responsables 
-                  artistiques et sportifs des étudiants est mise en place dès le début de la première année 
-                  pour assurer une double réussite de l'étudiant pleine et entière.
+                  Pour cela, une <strong className="text-foreground">équipe dédiée</strong> assure l'accompagnement de tous les étudiants dans leur double projet, et ce, <strong className="text-foreground">tout au long de leur cursus</strong>. Une communication avec les responsables artistiques et sportifs des étudiants est mise en place dès le début de la première année pour assurer une double réussite de l'étudiant pleine et entière.
                 </p>
               </div>
             </motion.div>
@@ -171,10 +167,10 @@ const SchoolTalentsPhilosophie = () => {
               <span className="text-primary font-medium tracking-widest uppercase text-sm mb-4 block">
                 Le constat
               </span>
-              <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold mb-6 text-foreground">
+              <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold mb-6 text-section-light-fg">
                 Investir dans un double projet sans concession
               </h2>
-              <div className="space-y-6 text-foreground/70 text-lg">
+              <div className="space-y-6 text-section-light-muted text-lg">
                 <p>
                   Ils sont trop nombreux à devoir ou avoir dû choisir entre excellence académique et pratique sportive ou artistique de haut niveau.
                 </p>
@@ -182,7 +178,7 @@ const SchoolTalentsPhilosophie = () => {
                   Certains abandonnent une carrière dont ils se demanderont toujours si elle aurait pu être plus réussie, ou sacrifient des études qui eussent pu être brillantes.
                 </p>
                 <p>
-                  La poursuite d'une ambition repose donc dès l'origine sur un échec volontaire. Consciemment ou non, un <strong>je ne peux pas</strong> se transforme en un <strong>je ne veux pas</strong>, pouvant créer pour la suite de la carrière frustration et ressentiment.
+                  La poursuite d'une ambition repose donc dès l'origine sur un échec volontaire. Consciemment ou non, un <strong className="text-section-light-fg">je ne peux pas</strong> se transforme en un <strong className="text-section-light-fg">je ne veux pas</strong>, pouvant créer pour la suite de la carrière frustration et ressentiment.
                 </p>
               </div>
             </motion.div>
@@ -200,17 +196,6 @@ const SchoolTalentsPhilosophie = () => {
                 alt="Eva et Lisa lors de l'inauguration" 
                 className="relative rounded-2xl shadow-2xl w-full object-cover aspect-[4/3]"
               />
-              <div className="absolute -bottom-6 -left-6 bg-card border border-border rounded-xl p-6 shadow-lg">
-                <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center">
-                    <Target className="w-6 h-6 text-primary" />
-                  </div>
-                  <div>
-                    <p className="font-semibold text-foreground">Double excellence</p>
-                    <p className="text-sm text-muted-foreground">Sans compromis</p>
-                  </div>
-                </div>
-              </div>
             </motion.div>
           </div>
         </div>
