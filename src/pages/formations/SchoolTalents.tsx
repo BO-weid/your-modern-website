@@ -501,7 +501,8 @@ const SchoolTalents = () => {
             viewport={{ once: true }}
             className="text-center mb-12"
           >
-            <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground">
+            <span className="text-primary/80 text-sm font-semibold tracking-wider uppercase">La méthode pédagogique</span>
+            <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-3">
               Une formule hybride qui s'adapte aux <span className="line-through text-foreground/50">contraintes</span> <span className="text-primary">envies de chacun</span>
             </h2>
           </motion.div>
@@ -540,6 +541,10 @@ const SchoolTalents = () => {
                 <li className="flex items-start gap-3">
                   <MessageCircle className="w-5 h-5 text-primary mt-0.5 flex-shrink-0" />
                   <span>Pensés pour la visioconférence, les cours sont <strong className="text-foreground">intenses et participatifs</strong></span>
+                </li>
+                <li className="flex items-start gap-3">
+                  <MapPin className="w-5 h-5 text-primary mt-0.5 flex-shrink-0" />
+                  <span><strong className="text-foreground">Pour ceux qui le souhaitent</strong>, les cours peuvent également être suivis en présence dans notre campus à Paris <span className="inline-flex items-center bg-primary text-white text-xs font-bold px-2 py-0.5 rounded-full ml-1">NEW</span></span>
                 </li>
               </ul>
             </motion.div>
