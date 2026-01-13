@@ -69,6 +69,7 @@ const SchoolTalentsProfesseurs = () => {
       {/* Hero Section */}
       <PageHero
         images={[heroImage1, heroImage2, heroImage3]}
+        imagePositions={['center', 'left 30%', 'center']}
         breadcrumb={{ label: 'WeiD School Talents', href: '/formations/school-talents' }}
         title="Notre équipe"
         subtitle="Une équipe pluridisciplinaire au service des talents d'exception."
