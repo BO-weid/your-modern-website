@@ -1,4 +1,4 @@
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { CTASection } from '@/components/CTASection';
@@ -8,16 +8,10 @@ import { Button } from '@/components/ui/button';
 import { 
   BookOpen, Briefcase, Star, Download, ArrowRight,
   Monitor, MapPin, Calendar, Video, MessageCircle, Users,
-  Target, Sparkles, ChevronDown
+  Target, Sparkles, ChevronDown, CheckCircle
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useState, useEffect } from 'react';
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion";
 
 // Images pour le hero dynamique
 import heroKayak from '@/assets/talents-action/talents-kayak-slalom-1.jpg';
@@ -27,32 +21,53 @@ import heroBoxe from '@/assets/talents-action/talents-ines-boxe.png';
 import heroVolley from '@/assets/talents-action/talents-volley-smash.jpg';
 import heroCheval from '@/assets/talents-action/talents-elena-saut.png';
 
-// Photos travail
+// Photos travail pour les piliers
+import hecPresentation from '@/assets/travail/hec-presentation.jpg';
+import coursTableauWeid from '@/assets/travail/cours-tableau-weid.jpg';
+import coursInsepPresentation from '@/assets/travail/cours-insep-presentation.jpg';
+
+// Photos formule hybride
 import coursVisio from '@/assets/talents-action/cours-visio.jpg';
 import seminaireGroupeForce from '@/assets/talents-action/seminaire-groupe-force.jpg';
 
 const heroImages = [heroKayak, heroEquestre, heroPiano, heroBoxe, heroVolley, heroCheval];
 
-// Les trois piliers avec description développée
-const pillars = [
+// Les trois piliers avec style identique à SchoolTalents
+const piliers = [
   {
-    icon: Briefcase,
-    title: "Management",
-    color: "bg-[#1a3a5c]",
-    description: "Ce pilier reprend les acquis fondamentaux enseignés dans les meilleures Grandes Écoles de Commerce. Les cours sont dispensés par des professionnels en activité, experts dans leur domaine, garantissant un ancrage concret dans la réalité du monde de l'entreprise. L'objectif : acquérir des compétences opérationnelles et développer une vision stratégique des organisations.",
+    title: 'Management',
+    desc: 'Ce pilier reprend les acquis fondamentaux des Grandes Écoles. Les cours sont assurés par des professionnels en entreprise.',
+    courses: [
+      "L'entreprise : financement, fonctionnement & développement",
+      'Fondamentaux du marketing',
+      'Comptabilité & Data modelization',
+      "Gestion de projet & Stratégie d'entreprise",
+    ],
+    image: hecPresentation,
   },
   {
-    icon: BookOpen,
-    title: "Humanités",
-    color: "bg-[#2a4a6c]",
-    description: "Des cours exclusivement assurés par des professeurs de classe préparatoire – agrégés et expérimentés – pour acquérir une éducation interdisciplinaire rigoureuse. Ce pilier cultive l'esprit critique, la capacité d'analyse et une compréhension approfondie des grands enjeux contemporains. La rigueur intellectuelle de la prépa au service de l'épanouissement personnel.",
+    title: 'Humanités',
+    desc: "Des cours uniquement assurés par des professeurs de classe préparatoire pour acquérir une éducation interdisciplinaire rigoureuse.",
+    courses: [
+      'Mathématiques',
+      "Fondamentaux de l'économie contemporaine",
+      'Enjeux environnementaux',
+      'Global issues & geopolitics (in English)',
+      'Philosophie & littérature',
+    ],
+    image: coursTableauWeid,
   },
   {
-    icon: Star,
-    title: "Valorisation des Talents",
-    color: "bg-primary",
-    description: "Un pilier unique, conçu spécifiquement pour les artistes et sportifs de haut niveau. Il permet d'acquérir des compétences personnelles concrètes à valoriser dans toute carrière : prise de parole en public, gestion de son image, création de contenu, maîtrise des outils digitaux. Ces compétences transversales sont essentielles pour réussir sa reconversion ou développer son projet passion.",
-  }
+    title: 'Valorisation des Talents',
+    desc: 'Des compétences personnelles à valoriser dans toute carrière artistique ou sportive.',
+    courses: [
+      'Prise de parole en public & éloquence',
+      'Création de contenu',
+      "Concevoir un produit avec l'IA",
+      'Académie - Gestion de son budget personnel',
+    ],
+    image: coursInsepPresentation,
+  },
 ];
 
 // Curriculum sur 4 ans avec cours par pilier
@@ -156,6 +171,7 @@ const curriculumYears = [
 
 const SchoolTalentsCours = () => {
   const [currentHeroIndex, setCurrentHeroIndex] = useState(0);
+  const [expandedYears, setExpandedYears] = useState<number[]>([]);
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -163,6 +179,14 @@ const SchoolTalentsCours = () => {
     }, 3000);
     return () => clearInterval(interval);
   }, []);
+
+  const toggleYear = (year: number) => {
+    setExpandedYears(prev => 
+      prev.includes(year) 
+        ? prev.filter(y => y !== year)
+        : [...prev, year]
+    );
+  };
 
   return (
     <main className="min-h-screen bg-background">
@@ -223,54 +247,51 @@ const SchoolTalentsCours = () => {
         </div>
       </section>
 
-      {/* 1. Les trois piliers - Design visuel */}
-      <section className="py-16 md:py-24 bg-muted/30">
+      {/* 1. Les trois piliers - Style identique à SchoolTalents avec fond gris */}
+      <section className="py-12 md:py-16 bg-muted/50">
         <div className="container mx-auto px-6 md:px-10">
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: 30 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
-            className="text-center mb-16"
+            className="text-center max-w-3xl mx-auto mb-16"
           >
-            <span className="text-primary font-medium tracking-widest uppercase text-sm mb-4 block">
-              Programme académique
-            </span>
-            <h2 className="text-3xl md:text-4xl lg:text-5xl font-serif font-bold text-foreground mb-6">
+            <span className="text-primary text-sm font-semibold tracking-wider uppercase">Programme académique</span>
+            <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-4 mb-6">
               Trois piliers <span className="text-primary">fondamentaux</span>
             </h2>
-            <p className="text-foreground/70 max-w-3xl mx-auto text-lg">
-              Un programme construit autour de trois axes complémentaires pour former des talents complets, polyvalents et prêts à relever tous les défis.
+            <p className="text-muted-foreground">
+              Un programme construit autour de trois axes complémentaires pour former des talents complets et polyvalents.
             </p>
           </motion.div>
 
-          <div className="grid lg:grid-cols-3 gap-8 max-w-6xl mx-auto">
-            {pillars.map((pillar, index) => (
+          <div className="grid md:grid-cols-3 gap-8">
+            {piliers.map((pilier, index) => (
               <motion.div
-                key={pillar.title}
+                key={pilier.title}
                 initial={{ opacity: 0, y: 30 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
-                transition={{ duration: 0.5, delay: index * 0.15 }}
-                className="group"
+                transition={{ delay: index * 0.15 }}
+                className="bg-card rounded-3xl overflow-hidden border border-border"
               >
-                <div className="h-full bg-card border border-border rounded-2xl overflow-hidden hover:shadow-xl transition-all duration-300">
-                  {/* Header coloré */}
-                  <div className={`${pillar.color} p-6 text-center`}>
-                    <div className="w-16 h-16 mx-auto bg-white/20 rounded-2xl flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
-                      <pillar.icon className="w-8 h-8 text-white" />
-                    </div>
-                    <h3 className="text-2xl font-serif font-bold text-white uppercase tracking-wide">
-                      {pillar.title}
-                    </h3>
-                  </div>
-                  
-                  {/* Description */}
-                  <div className="p-6">
-                    <p className="text-foreground/70 leading-relaxed">
-                      {pillar.description}
-                    </p>
-                  </div>
+                <div className="relative aspect-[16/9] overflow-hidden">
+                  <img src={pilier.image} alt={pilier.title} className="w-full h-full object-cover" />
+                  <div className="absolute inset-0 bg-primary/20" />
+                </div>
+                <div className="p-8">
+                  <h3 className="text-2xl font-serif font-bold text-primary mb-4">
+                    {pilier.title}
+                  </h3>
+                  <p className="text-muted-foreground mb-6">{pilier.desc}</p>
+                  <ul className="space-y-2">
+                    {pilier.courses.map((course) => (
+                      <li key={course} className="flex items-start gap-2 text-muted-foreground text-sm">
+                        <CheckCircle className="w-4 h-4 text-primary flex-shrink-0 mt-0.5" />
+                        {course}
+                      </li>
+                    ))}
+                  </ul>
                 </div>
               </motion.div>
             ))}
@@ -278,7 +299,7 @@ const SchoolTalentsCours = () => {
         </div>
       </section>
 
-      {/* 2. Un parcours sur 4 ans - Design visuel avec accordéon */}
+      {/* 2. Un parcours sur 4 ans - Design visuel amélioré */}
       <section className="py-16 md:py-24">
         <div className="container mx-auto px-6 md:px-10">
           <motion.div
@@ -296,102 +317,117 @@ const SchoolTalentsCours = () => {
             </h2>
           </motion.div>
 
-          <div className="max-w-6xl mx-auto space-y-6">
-            <Accordion type="single" collapsible className="space-y-4">
-              {curriculumYears.map((year, index) => (
-                <AccordionItem 
-                  key={year.year} 
-                  value={`year-${year.year}`}
-                  className="border-0"
+          <div className="max-w-6xl mx-auto space-y-8">
+            {curriculumYears.map((yearData, index) => {
+              const isExpanded = expandedYears.includes(yearData.year);
+              
+              return (
+                <motion.div
+                  key={yearData.year}
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.5, delay: index * 0.1 }}
+                  className="bg-card border border-border rounded-2xl overflow-hidden shadow-lg"
                 >
-                  <motion.div
-                    initial={{ opacity: 0, y: 20 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ duration: 0.5, delay: index * 0.1 }}
-                  >
-                    <AccordionTrigger className="hover:no-underline p-0 [&[data-state=open]>div]:bg-navy-deep [&[data-state=open]>div]:text-white">
-                      <div className="w-full bg-card border border-border rounded-2xl p-6 flex items-center gap-6 transition-all duration-300 hover:shadow-lg">
-                        {/* Numéro d'année */}
-                        <div className="flex-shrink-0 w-20 h-20 bg-primary/10 rounded-xl flex flex-col items-center justify-center border-2 border-primary/30">
-                          <span className="text-3xl font-bold text-primary">{year.year}</span>
-                          <span className="text-xs font-bold text-primary uppercase">Année</span>
-                        </div>
-                        
-                        {/* Titre */}
-                        <div className="flex-1 text-left">
-                          <h3 className="text-2xl md:text-3xl font-serif font-bold uppercase tracking-wide">
-                            {year.title}
-                          </h3>
-                        </div>
-                        
-                        {/* Chevron */}
-                        <ChevronDown className="w-6 h-6 text-primary transition-transform duration-200" />
+                  {/* Header de l'année */}
+                  <div className="bg-navy-deep p-6 flex items-center gap-6">
+                    <div className="flex-shrink-0 w-20 h-20 bg-primary rounded-xl flex flex-col items-center justify-center">
+                      <span className="text-3xl font-bold text-white">{yearData.year}</span>
+                      <span className="text-xs font-bold text-white/80 uppercase">Année</span>
+                    </div>
+                    <div className="flex-1">
+                      <h3 className="text-2xl md:text-3xl font-serif font-bold text-white uppercase tracking-wide">
+                        {yearData.title}
+                      </h3>
+                    </div>
+                  </div>
+
+                  {/* Grille des 3 piliers - Toujours visible avec quelques cours */}
+                  <div className="grid md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-border bg-white">
+                    {/* Management */}
+                    <div className="p-6">
+                      <div className="bg-[#1a3a5c] text-white font-bold uppercase text-center py-3 rounded-lg mb-4 text-sm tracking-wide">
+                        Management
                       </div>
-                    </AccordionTrigger>
+                      <ul className="space-y-3">
+                        {(isExpanded ? yearData.management : yearData.management.slice(0, 3)).map((course, i) => (
+                          <li key={i} className="flex items-start gap-2 text-foreground text-sm">
+                            <span className="text-primary mt-0.5 text-lg">•</span>
+                            {course}
+                          </li>
+                        ))}
+                        {!isExpanded && yearData.management.length > 3 && (
+                          <li className="text-muted-foreground text-sm italic">
+                            + {yearData.management.length - 3} autre{yearData.management.length - 3 > 1 ? 's' : ''} cours...
+                          </li>
+                        )}
+                      </ul>
+                    </div>
                     
-                    <AccordionContent>
-                      <div className="mt-4 bg-white border border-border rounded-2xl overflow-hidden">
-                        {/* Grille des 3 piliers */}
-                        <div className="grid md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-border">
-                          {/* Management */}
-                          <div className="p-6">
-                            <div className="bg-[#1a3a5c] text-white font-bold uppercase text-center py-2 rounded-lg mb-4 text-sm tracking-wide">
-                              Management
-                            </div>
-                            <ul className="space-y-2">
-                              {year.management.map((course, i) => (
-                                <li key={i} className="flex items-start gap-2 text-foreground/70 text-sm">
-                                  <span className="text-primary mt-1">•</span>
-                                  {course}
-                                </li>
-                              ))}
-                            </ul>
-                          </div>
-                          
-                          {/* Humanités */}
-                          <div className="p-6">
-                            <div className="bg-[#2a4a6c] text-white font-bold uppercase text-center py-2 rounded-lg mb-4 text-sm tracking-wide">
-                              Humanités
-                            </div>
-                            <ul className="space-y-2">
-                              {year.humanites.map((course, i) => (
-                                <li key={i} className="flex items-start gap-2 text-foreground/70 text-sm">
-                                  <span className="text-primary mt-1">•</span>
-                                  {course}
-                                </li>
-                              ))}
-                            </ul>
-                          </div>
-                          
-                          {/* Valorisation */}
-                          <div className="p-6">
-                            <div className="bg-primary text-white font-bold uppercase text-center py-2 rounded-lg mb-4 text-sm tracking-wide">
-                              Valorisation
-                            </div>
-                            <ul className="space-y-2">
-                              {year.valorisation.map((course, i) => (
-                                <li key={i} className="flex items-start gap-2 text-foreground/70 text-sm">
-                                  <span className="text-primary mt-1">•</span>
-                                  {course}
-                                </li>
-                              ))}
-                            </ul>
-                          </div>
-                        </div>
-                        
-                        {/* Expérience requise */}
-                        <div className="bg-primary/10 border-t border-border px-6 py-4 text-center">
-                          <span className="text-primary font-bold uppercase text-sm tracking-wide">
-                            {year.experience}
-                          </span>
-                        </div>
+                    {/* Humanités */}
+                    <div className="p-6">
+                      <div className="bg-[#2a4a6c] text-white font-bold uppercase text-center py-3 rounded-lg mb-4 text-sm tracking-wide">
+                        Humanités
                       </div>
-                    </AccordionContent>
-                  </motion.div>
-                </AccordionItem>
-              ))}
-            </Accordion>
+                      <ul className="space-y-3">
+                        {(isExpanded ? yearData.humanites : yearData.humanites.slice(0, 3)).map((course, i) => (
+                          <li key={i} className="flex items-start gap-2 text-foreground text-sm">
+                            <span className="text-primary mt-0.5 text-lg">•</span>
+                            {course}
+                          </li>
+                        ))}
+                        {!isExpanded && yearData.humanites.length > 3 && (
+                          <li className="text-muted-foreground text-sm italic">
+                            + {yearData.humanites.length - 3} autre{yearData.humanites.length - 3 > 1 ? 's' : ''} cours...
+                          </li>
+                        )}
+                      </ul>
+                    </div>
+                    
+                    {/* Valorisation */}
+                    <div className="p-6">
+                      <div className="bg-primary text-white font-bold uppercase text-center py-3 rounded-lg mb-4 text-sm tracking-wide">
+                        Valorisation
+                      </div>
+                      <ul className="space-y-3">
+                        {(isExpanded ? yearData.valorisation : yearData.valorisation.slice(0, 3)).map((course, i) => (
+                          <li key={i} className="flex items-start gap-2 text-foreground text-sm">
+                            <span className="text-primary mt-0.5 text-lg">•</span>
+                            {course}
+                          </li>
+                        ))}
+                        {!isExpanded && yearData.valorisation.length > 3 && (
+                          <li className="text-muted-foreground text-sm italic">
+                            + {yearData.valorisation.length - 3} autre{yearData.valorisation.length - 3 > 1 ? 's' : ''} cours...
+                          </li>
+                        )}
+                      </ul>
+                    </div>
+                  </div>
+
+                  {/* Bouton Voir plus / moins */}
+                  {(yearData.management.length > 3 || yearData.humanites.length > 3 || yearData.valorisation.length > 3) && (
+                    <div className="bg-white border-t border-border px-6 py-3 text-center">
+                      <button
+                        onClick={() => toggleYear(yearData.year)}
+                        className="inline-flex items-center gap-2 text-primary font-semibold hover:text-primary/80 transition-colors"
+                      >
+                        {isExpanded ? 'Voir moins' : 'Voir plus'}
+                        <ChevronDown className={`w-5 h-5 transition-transform duration-300 ${isExpanded ? 'rotate-180' : ''}`} />
+                      </button>
+                    </div>
+                  )}
+                  
+                  {/* Expérience requise */}
+                  <div className="bg-primary/10 border-t border-primary/20 px-6 py-4 text-center">
+                    <span className="text-primary font-bold uppercase text-sm tracking-wide">
+                      {yearData.experience}
+                    </span>
+                  </div>
+                </motion.div>
+              );
+            })}
           </div>
         </div>
       </section>
