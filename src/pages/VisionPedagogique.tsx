@@ -22,14 +22,6 @@ const VisionPedagogique = () => {
         <div className="absolute inset-0 bg-gradient-to-b from-background/50 via-background/30 to-background" />
         
         <div className="relative z-10 container mx-auto px-6 text-center">
-          <motion.p
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-            className="text-primary font-medium mb-4"
-          >
-            WeiD
-          </motion.p>
           <motion.h1
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
