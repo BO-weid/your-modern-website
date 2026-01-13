@@ -91,7 +91,7 @@ const PrepaECG = () => {
             
             <p className="text-xl md:text-2xl text-foreground/70 leading-relaxed mb-8">
               La Classe Préparatoire ECG où étudier n'a plus la même signification. 
-              Une des meilleures de France avec <strong className="text-primary">95% d'admis au Top 8</strong> en 2024.
+              Une des meilleures de France avec <strong className="text-primary">65% d'admis au Top 5</strong> en 2024.
             </p>
             
             <div className="flex flex-wrap gap-4">
