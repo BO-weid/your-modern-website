@@ -7,7 +7,7 @@ import { SchoolTalentsSubNav } from '@/components/FormationSubNav';
 import { Button } from '@/components/ui/button';
 import { 
   Brain, Lightbulb, Users, MessageSquare, 
-  Target, Heart, Sparkles, ArrowRight, Download
+  Target, Heart, Sparkles, ArrowRight, Download, Quote, BookOpen, Compass
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useState, useEffect } from 'react';
@@ -20,8 +20,11 @@ import heroBoxe from '@/assets/talents-action/talents-ines-boxe.png';
 import heroVolley from '@/assets/talents-action/talents-volley-smash.jpg';
 import heroCheval from '@/assets/talents-action/talents-elena-saut.png';
 
-import campusStudents from '@/assets/campus-students-1.jpg';
+import seminaireInsepTravail from '@/assets/travail/seminaire-insep-travail.jpg';
 import talentsPedagogy from '@/assets/talents-pedagogy-1.jpg';
+import davidColle from '@/assets/david-colle-direction.jpg';
+import weidLogoSymbol from '@/assets/weid-logo-symbol.svg';
+import attelageDavidSimon from '@/assets/attelage-david-simon.jpg';
 
 const heroImages = [heroKayak, heroEquestre, heroPiano, heroBoxe, heroVolley, heroCheval];
 
@@ -29,31 +32,44 @@ const competences = [
   {
     icon: Brain,
     title: "L'esprit critique",
+    subtitle: "Capacité personnelle",
     description: "Savoir analyser des assertions, prendre des décisions dans un contexte de données limitées, maîtriser le raisonnement hypothético-déductif.",
-    color: "from-blue-500/20 to-blue-600/10"
+    details: "Nuancer son analyse et son propos, manier le raisonnement hypothético-déductif avec concision, prendre des décisions de manière juste et raisonnée.",
+    color: "from-blue-500 to-blue-600",
+    bgColor: "bg-blue-500/10"
   },
   {
     icon: Lightbulb,
     title: "La pensée créative",
+    subtitle: "Capacité personnelle",
     description: "Résoudre des problèmes, maîtriser les techniques de recherche et d'apprentissage, innover et concevoir.",
-    color: "from-amber-500/20 to-amber-600/10"
-  },
-  {
-    icon: Users,
-    title: "L'interaction maîtrisée",
-    description: "Négocier, convaincre et persuader. Travailler collectivement. Adopter une bonne éthique de travail. Maîtriser les enjeux sociétaux.",
-    color: "from-emerald-500/20 to-emerald-600/10"
+    details: "Rechercher une information manquante et se l'approprier, résoudre des problèmes complexes et savoir innover et penser autrement.",
+    color: "from-amber-500 to-amber-600",
+    bgColor: "bg-amber-500/10"
   },
   {
     icon: MessageSquare,
     title: "La communication efficace",
+    subtitle: "Capacité interpersonnelle",
     description: "Manier correctement la langue. Maîtriser la communication non-verbale et l'art de convaincre.",
-    color: "from-purple-500/20 to-purple-600/10"
+    details: "Utiliser efficacement le langage, maîtriser la communication non verbale.",
+    color: "from-purple-500 to-purple-600",
+    bgColor: "bg-purple-500/10"
+  },
+  {
+    icon: Users,
+    title: "L'interaction maîtrisée",
+    subtitle: "Capacité interpersonnelle",
+    description: "Négocier, convaincre et persuader. Travailler collectivement. Adopter une bonne éthique de travail.",
+    details: "Savoir étayer son propos, travailler en équipe, adopter une éthique de travail convenable et respectueuse et avoir une conscience sociale et environnementale.",
+    color: "from-emerald-500 to-emerald-600",
+    bgColor: "bg-emerald-500/10"
   }
 ];
 
 const SchoolTalentsPhilosophie = () => {
   const [currentHeroIndex, setCurrentHeroIndex] = useState(0);
+  const [activeCompetence, setActiveCompetence] = useState<number | null>(null);
 
   // Auto-rotate hero images
   useEffect(() => {
@@ -115,6 +131,90 @@ const SchoolTalentsPhilosophie = () => {
         </div>
       </section>
 
+      {/* NEW: Notre Vision Block - Inspired by David Colle screenshot */}
+      <section className="py-16 md:py-24 bg-white">
+        <div className="container mx-auto px-4 md:px-6">
+          <div className="max-w-6xl mx-auto">
+            {/* Title with compass logo */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              className="text-center mb-12"
+            >
+              <span className="text-primary font-medium tracking-widest uppercase text-sm mb-4 block">
+                Notre
+              </span>
+              <div className="flex items-center justify-center gap-2 md:gap-3">
+                <h2 className="text-5xl md:text-7xl lg:text-8xl font-black text-navy-deep tracking-tight">
+                  VISI
+                </h2>
+                <div className="w-12 h-12 md:w-16 md:h-16 lg:w-20 lg:h-20 relative">
+                  <img src={weidLogoSymbol} alt="WeiD" className="w-full h-full object-contain" />
+                </div>
+                <h2 className="text-5xl md:text-7xl lg:text-8xl font-black text-navy-deep tracking-tight">
+                  N
+                </h2>
+              </div>
+            </motion.div>
+
+            {/* Vision text content */}
+            <motion.div
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: 0.2 }}
+              className="max-w-3xl mx-auto space-y-6 text-foreground/80 text-lg leading-relaxed mb-16"
+            >
+              <p>
+                D'un côté, l'entraînement, les répétitions, la scène, la passion qui demande tout. De l'autre, des études supérieures ambitieuses qui offrent beaucoup. Progresser et s'accomplir dans l'un est trop souvent renoncer à l'autre. <strong className="text-foreground">Nous agissons pour que ce ne soit plus le cas.</strong>
+              </p>
+              <p>
+                Nous croyons au contraire qu'exceller dans l'un peut être le meilleur moyen d'exceller dans l'autre. Ne rien sacrifier de ses aptitudes intellectuelles, de ses ambitions professionnelles, c'est aussi être rassuré sur son avenir. Car si l'art et le sport font souvent les plus beaux moments d'une vie, ils réservent aussi, parfois, leur lot de déceptions. Alors les sacrifices, assumés dans la jeunesse, coûtent cher.
+              </p>
+              <p>
+                Ce n'est pourtant pas une fatalité. Artistes et sportifs partagent des qualités communes essentielles dans le monde de demain : <strong className="text-foreground">discipline de travail, goût de l'effort, soin apporté aux détails, quête du dépassement</strong>. Nous avons donc créé la formation la plus ambitieuse, adaptée et responsable qui leur est entièrement dédiée.
+              </p>
+              <p className="text-xl font-medium text-foreground">
+                Un Bachelor en Management unissant <span className="text-primary">l'exigence</span> de la classe préparatoire, <span className="text-primary">la professionnalisation</span> des Grandes Écoles et des innovations permettant de faire de chaque talent le <span className="text-primary">capital d'une vie</span>.
+              </p>
+            </motion.div>
+
+            {/* David Colle signature */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: 0.4 }}
+              className="flex flex-col md:flex-row items-center justify-center gap-6"
+            >
+              <div className="w-28 h-28 md:w-32 md:h-32 rounded-full overflow-hidden border-4 border-primary/20 shadow-lg">
+                <img 
+                  src={davidColle} 
+                  alt="David Colle" 
+                  className="w-full h-full object-cover object-top"
+                />
+              </div>
+              <div className="text-center md:text-left">
+                <p className="text-2xl md:text-3xl font-serif">
+                  <span className="font-light">David</span>{' '}
+                  <span className="font-bold text-navy-deep">COLLE</span>
+                </p>
+                <p className="text-muted-foreground text-sm mt-1">
+                  Président et co-fondateur de WeiD
+                </p>
+                <p className="text-muted-foreground text-sm">
+                  & professeur d'économie
+                </p>
+                <p className="text-primary text-sm font-medium">
+                  @WeiD Prépa & WeiD Talents
+                </p>
+              </div>
+            </motion.div>
+          </div>
+        </div>
+      </section>
+
       {/* Section: Concilier passion et ambition */}
       <section className="py-20 md:py-28 bg-muted/30">
         <div className="container mx-auto px-4 md:px-6">
@@ -157,8 +257,8 @@ const SchoolTalentsPhilosophie = () => {
             >
               <div className="absolute -inset-4 bg-gradient-to-br from-primary/20 to-primary/5 rounded-3xl blur-xl" />
               <img 
-                src={campusStudents} 
-                alt="Étudiants WeiD" 
+                src={seminaireInsepTravail} 
+                alt="Étudiants WeiD en travail collaboratif" 
                 className="relative rounded-2xl shadow-2xl w-full object-cover aspect-[4/3]"
               />
               <div className="absolute -bottom-6 -left-6 bg-card border border-border rounded-xl p-6 shadow-lg">
@@ -240,9 +340,13 @@ const SchoolTalentsPhilosophie = () => {
         </div>
       </section>
 
-      {/* Section: Les 4 compétences fondatrices */}
-      <section className="py-20 md:py-28 bg-muted/30">
-        <div className="container mx-auto px-4 md:px-6">
+      {/* NEW: Merged Competences Block - Visual and Dynamic */}
+      <section className="py-20 md:py-28 bg-navy-deep relative overflow-hidden">
+        {/* Decorative elements */}
+        <div className="absolute top-0 right-0 w-96 h-96 bg-primary/10 rounded-full blur-3xl" />
+        <div className="absolute bottom-0 left-0 w-72 h-72 bg-primary/5 rounded-full blur-3xl" />
+        
+        <div className="container mx-auto px-4 md:px-6 relative z-10">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -251,18 +355,19 @@ const SchoolTalentsPhilosophie = () => {
             className="text-center mb-16"
           >
             <span className="text-primary font-medium tracking-widest uppercase text-sm mb-4 block">
-              Notre pédagogie
+              Notre pédagogie unique
             </span>
-            <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold mb-6 text-foreground">
+            <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold mb-6 text-white">
               Les 4 compétences fondatrices
             </h2>
-            <p className="text-lg text-foreground/70 max-w-3xl mx-auto">
-              La maquette pédagogique de WeiD School Talents est conçue pour aider nos étudiants 
-              à devenir des adultes à la tête bien faite, et non bien pleine.
+            <p className="text-lg text-white/70 max-w-3xl mx-auto">
+              Inspirée de la méthode Minerva, notre maquette pédagogique forme des adultes à la tête bien faite, 
+              et non bien pleine. Chaque compétence est mise en application et évaluée tout au long du cursus.
             </p>
           </motion.div>
 
-          <div className="grid md:grid-cols-2 gap-8">
+          {/* Competences Grid - Interactive Cards */}
+          <div className="grid md:grid-cols-2 gap-6 lg:gap-8 max-w-5xl mx-auto mb-16">
             {competences.map((comp, index) => (
               <motion.div
                 key={comp.title}
@@ -270,81 +375,176 @@ const SchoolTalentsPhilosophie = () => {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ duration: 0.5, delay: index * 0.1 }}
-                className="group"
+                className="group cursor-pointer"
+                onMouseEnter={() => setActiveCompetence(index)}
+                onMouseLeave={() => setActiveCompetence(null)}
               >
-                <div className={`h-full bg-gradient-to-br ${comp.color} border border-border/50 rounded-2xl p-8 hover:shadow-xl transition-all duration-300`}>
-                  <div className="w-16 h-16 bg-primary/10 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
-                    <comp.icon className="w-8 h-8 text-primary" />
+                <div className={`relative h-full rounded-2xl overflow-hidden transition-all duration-500 ${
+                  activeCompetence === index ? 'scale-[1.02]' : ''
+                }`}>
+                  {/* Gradient background */}
+                  <div className={`absolute inset-0 bg-gradient-to-br ${comp.color} opacity-20 group-hover:opacity-30 transition-opacity`} />
+                  
+                  {/* Content */}
+                  <div className="relative p-8 bg-white/5 backdrop-blur-sm border border-white/10 rounded-2xl h-full">
+                    <div className="flex items-start gap-5">
+                      {/* Icon */}
+                      <div className={`w-16 h-16 rounded-2xl ${comp.bgColor} flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform`}>
+                        <comp.icon className="w-8 h-8 text-white" />
+                      </div>
+                      
+                      {/* Text */}
+                      <div className="flex-1">
+                        <span className="text-xs font-medium text-primary uppercase tracking-wider">
+                          {comp.subtitle}
+                        </span>
+                        <h3 className="text-xl md:text-2xl font-bold text-white mt-1 mb-3">
+                          {comp.title}
+                        </h3>
+                        <p className="text-white/70 leading-relaxed">
+                          {comp.description}
+                        </p>
+                        
+                        {/* Expanded details on hover */}
+                        <motion.div
+                          initial={{ height: 0, opacity: 0 }}
+                          animate={{ 
+                            height: activeCompetence === index ? 'auto' : 0,
+                            opacity: activeCompetence === index ? 1 : 0
+                          }}
+                          transition={{ duration: 0.3 }}
+                          className="overflow-hidden"
+                        >
+                          <p className="text-white/60 text-sm mt-4 pt-4 border-t border-white/10">
+                            {comp.details}
+                          </p>
+                        </motion.div>
+                      </div>
+                    </div>
                   </div>
-                  <h3 className="text-2xl font-bold text-foreground mb-4">{comp.title}</h3>
-                  <p className="text-foreground/70 text-lg leading-relaxed">{comp.description}</p>
                 </div>
               </motion.div>
             ))}
           </div>
-        </div>
-      </section>
 
-      {/* Section: La maîtrise des compétences */}
-      <section className="py-20 md:py-28">
-        <div className="container mx-auto px-4 md:px-6">
+          {/* CTA */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
-            className="max-w-4xl mx-auto"
+            transition={{ delay: 0.4 }}
+            className="text-center"
           >
-            <div className="text-center mb-12">
-              <span className="text-primary font-medium tracking-widest uppercase text-sm mb-4 block">
-                Une méthode innovante
-              </span>
-              <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold mb-6 text-foreground">
-                La maîtrise des compétences fondatrices
-              </h2>
-            </div>
-
-            <div className="prose prose-lg max-w-none text-foreground/70">
-              <p>
-                L'enseignement s'appuie sur des méthodes de travail innovantes et surtout adaptées 
-                aux compétences recherchées dans le monde professionnel.
-              </p>
-              <p>
-                Deux de ces compétences sont axées sur des types de capacités personnelles : 
-                <strong className="text-foreground"> la pensée critique</strong> (nuancer son analyse et son propos, 
-                manier le raisonnement hypothético-déductif avec concision, prendre des décisions de manière 
-                juste et raisonnée) et <strong className="text-foreground">la pensée créative</strong> (rechercher 
-                une information manquante et se l'approprier, résoudre des problèmes complexes et savoir innover 
-                et penser autrement).
-              </p>
-              <p>
-                Les deux autres compétences sont axées sur des types de capacités interpersonnelles : 
-                <strong className="text-foreground"> communiquer efficacement</strong> (utiliser efficacement le langage, 
-                maîtriser la communication non verbale) et <strong className="text-foreground">interagir avec les autres</strong> 
-                (savoir étayer son propos, travailler en équipe, adopter une éthique de travail convenable et 
-                respectueuse et avoir une conscience sociale et environnementale).
-              </p>
-              <p>
-                Cette approche, inspirée de la méthode mise en place par l'école Minerva aux États-Unis, 
-                a pour but de repenser la pédagogie des Grandes Écoles afin que celle-ci soit plus complète 
-                et plus transversale que la pédagogie traditionnelle.
-              </p>
-              <p>
-                Chaque compétence – et sous-compétence – est mise en application dans les différents cours 
-                du cursus afin de les rendre durables et de créer des comportements réflexes. Les cours 
-                viennent justement juger la maîtrise de ces compétences.
-              </p>
-            </div>
-
-            <div className="mt-12 text-center">
-              <Button asChild size="lg" className="gap-2">
-                <a href="https://tally.so/r/meaMMO" target="_blank" rel="noopener noreferrer">
-                  <Download className="w-5 h-5" />
-                  Télécharger le programme
-                </a>
-              </Button>
-            </div>
+            <Button asChild size="lg" className="gap-2 bg-primary hover:bg-primary/90">
+              <a href="https://tally.so/r/meaMMO" target="_blank" rel="noopener noreferrer">
+                <Download className="w-5 h-5" />
+                Télécharger le programme complet
+              </a>
+            </Button>
           </motion.div>
+        </div>
+      </section>
+
+      {/* NEW: Notre Histoire Block - Synthesized */}
+      <section className="py-20 md:py-28 bg-section-light-bg relative overflow-hidden">
+        {/* Background image */}
+        <div className="absolute right-0 top-0 w-full md:w-2/3 h-full">
+          <img 
+            src={attelageDavidSimon} 
+            alt="David Colle et Simon Chaussende" 
+            className="w-full h-full object-cover opacity-20 md:opacity-30"
+          />
+          <div className="absolute inset-0 bg-gradient-to-r from-section-light-bg via-section-light-bg/80 to-transparent" />
+        </div>
+        
+        <div className="container mx-auto px-4 md:px-6 relative z-10">
+          <div className="grid lg:grid-cols-2 gap-12 lg:gap-20 items-center">
+            <motion.div
+              initial={{ opacity: 0, x: -30 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.6 }}
+            >
+              <div className="flex items-center gap-4 mb-6">
+                <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center">
+                  <BookOpen className="w-6 h-6 text-primary" />
+                </div>
+                <span className="text-primary font-medium tracking-widest uppercase text-sm">
+                  Notre histoire
+                </span>
+              </div>
+              
+              <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold mb-6 text-section-light-fg">
+                Une philosophie du temps long
+              </h2>
+              
+              <div className="space-y-6 text-section-light-muted text-lg">
+                <p>
+                  WeiD est né de la rencontre de deux montagnards en novembre 2022. <strong className="text-section-light-fg">David Colle</strong> et <strong className="text-section-light-fg">Pierre-Henri Chappaz</strong> partagent une même conviction : les années de classe préparatoire demeurent les plus formatrices et les plus révélatrices.
+                </p>
+                <p>
+                  Une éducation forte, ce n'est pas "prendre et jeter". C'est comme un livre auquel on tient : on le conserve précieusement, on l'annote, on en relit des passages, on y revient.
+                </p>
+                <p className="font-medium text-section-light-fg">
+                  WeiD a été créé pour instaurer un <span className="text-primary">continuum</span> entre le lycée, la classe préparatoire, les Grandes Écoles et le monde professionnel – un véritable <span className="text-primary">écosystème</span> dédié à l'excellence.
+                </p>
+              </div>
+
+              <Link 
+                to="/notre-histoire" 
+                className="inline-flex items-center gap-2 mt-8 text-primary font-semibold hover:gap-3 transition-all"
+              >
+                Découvrir notre histoire complète
+                <ArrowRight className="w-5 h-5" />
+              </Link>
+            </motion.div>
+
+            {/* Key points */}
+            <motion.div
+              initial={{ opacity: 0, x: 30 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.6, delay: 0.2 }}
+              className="space-y-6"
+            >
+              {[
+                {
+                  icon: Target,
+                  title: "Exigence & Bienveillance",
+                  description: "Pousser à l'excellence et au dépassement de soi tout en étant humain et bienveillant."
+                },
+                {
+                  icon: Users,
+                  title: "Humanités, Maths, Tech",
+                  description: "Mieux articuler les Humanités, les Mathématiques, le Management et les Technologies."
+                },
+                {
+                  icon: Heart,
+                  title: "Communauté active",
+                  description: "Un écosystème rassemblant professeurs, étudiants et partenaires autour de la connaissance."
+                }
+              ].map((item, index) => (
+                <motion.div
+                  key={item.title}
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: 0.3 + index * 0.1 }}
+                  className="bg-white rounded-xl p-6 shadow-sm border border-gray-100 hover:shadow-md transition-shadow"
+                >
+                  <div className="flex items-start gap-4">
+                    <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
+                      <item.icon className="w-6 h-6 text-primary" />
+                    </div>
+                    <div>
+                      <h3 className="font-bold text-section-light-fg mb-2">{item.title}</h3>
+                      <p className="text-section-light-muted">{item.description}</p>
+                    </div>
+                  </div>
+                </motion.div>
+              ))}
+            </motion.div>
+          </div>
         </div>
       </section>
 
