@@ -1,6 +1,6 @@
 import { motion, useInView } from 'framer-motion';
 import { useRef } from 'react';
-import { ArrowRight, GraduationCap, FlaskConical, Music } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Link } from 'react-router-dom';
 import campusWorking2 from '@/assets/campus-working-2.jpg';
@@ -9,7 +9,6 @@ import talentsWeidStudents from '@/assets/talents-weid-students.png';
 
 const formations = [
   {
-    icon: GraduationCap,
     title: 'WeiD Prépa ECG',
     subtitle: 'Classes Préparatoires Économiques',
     description: 'La Classe Préparatoire ECG où étudier n\'a plus la même signification. Une des meilleures de France avec 95% d\'admis au Top 8.',
@@ -18,7 +17,6 @@ const formations = [
     image: campusWorking2,
   },
   {
-    icon: FlaskConical,
     title: 'WeiD Prépa MPSI',
     subtitle: 'Classes Préparatoires Scientifiques',
     description: 'La nouvelle Classe Préparatoire MPSI à effectifs réduits (24 étudiants) pour un accompagnement sur-mesure.',
@@ -27,7 +25,6 @@ const formations = [
     image: campusBlackboard2,
   },
   {
-    icon: Music,
     title: 'WeiD School Talents',
     subtitle: 'Bachelor Artistes & Sportifs',
     description: 'Le Bachelor d\'un nouveau genre, entièrement dédié aux artistes et sportifs de haut niveau.',
@@ -84,11 +81,6 @@ export const FormationsSection = () => {
                   </div>
 
                   <div className="p-8 flex-1 flex flex-col">
-                    {/* Icon */}
-                    <div className="w-14 h-14 rounded-2xl bg-primary flex items-center justify-center mb-6 -mt-14 relative z-10 shadow-lg">
-                      <formation.icon className="w-7 h-7 text-primary-foreground" />
-                    </div>
-
                     {/* Content */}
                     <div className="flex-1">
                       <p className="text-primary text-sm font-medium mb-2">{formation.subtitle}</p>
