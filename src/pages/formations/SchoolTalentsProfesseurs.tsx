@@ -20,9 +20,9 @@ import francoisFillettePhoto from "@/assets/professors/francois-fillette.png";
 import davidCollePhoto from "@/assets/david-colle-new.png";
 import simonChaussendePhoto from "@/assets/simon-chaussende.png";
 import francoisLibertPhoto from "@/assets/francois-libert.png";
-import heroImage1 from "@/assets/talents-weid-students.png";
-import heroImage2 from "@/assets/talents-hero.jpg";
-import heroImage3 from "@/assets/talents-pedagogy-1.jpg";
+import heroImage1 from "@/assets/talents-action/equipe-louvre-visite.jpg";
+import heroImage2 from "@/assets/talents-action/equipe-francois-cours.jpg";
+import heroImage3 from "@/assets/talents-action/equipe-hec-entree.jpg";
 
 // Mapping slug -> photo importée
 const professorPhotos: Record<string, string> = {
