@@ -130,9 +130,9 @@ const PrepaECG = () => {
             ))}
           </div>
 
-          {/* CTA Programme Officiel compact */}
+          {/* CTA Programme Officiel - simple button */}
           <div className="mt-12">
-            <ProgrammeOfficielCTA variant="compact" program="ecg" />
+            <ProgrammeOfficielCTA variant="button" program="ecg" buttonLink="/brochure?program=programme-officiel-ecg" />
           </div>
         </div>
       </section>
