@@ -209,12 +209,12 @@ export const TalentsProfessorsSection = ({
           </motion.div>
 
           {/* Carousel principal - Photo à gauche, infos à droite */}
-          <div className="relative bg-white rounded-3xl shadow-lg p-6 md:p-10">
+          <div className="relative bg-navy-deep rounded-3xl shadow-lg p-6 md:p-10">
             <div className="flex items-center gap-4">
               {/* Bouton précédent */}
               <button
                 onClick={prevProf}
-                className="flex-shrink-0 w-10 h-10 md:w-12 md:h-12 rounded-full bg-section-light shadow-md flex items-center justify-center text-section-light-fg hover:bg-primary hover:text-white transition-colors z-10"
+                className="flex-shrink-0 w-10 h-10 md:w-12 md:h-12 rounded-full bg-white/10 border border-white/20 backdrop-blur-sm flex items-center justify-center text-white hover:bg-primary hover:border-primary transition-colors z-10"
                 aria-label="Professeur précédent"
               >
                 <ChevronLeft className="w-5 h-5" />
@@ -267,19 +267,19 @@ export const TalentsProfessorsSection = ({
                     transition={{ duration: 0.4 }}
                     className="flex-1 text-center md:text-left"
                   >
-                    <h4 className="text-xl md:text-2xl font-serif font-bold text-section-light-fg mb-1">
+                    <h4 className="text-xl md:text-2xl font-serif font-bold text-white mb-1">
                       {teachingProfessors[activeProfIndex]?.name}
                     </h4>
                     <p className="text-primary font-semibold text-sm mb-3">
                       {teachingProfessors[activeProfIndex]?.title || teachingProfessors[activeProfIndex]?.subject}
                     </p>
                     {teachingProfessors[activeProfIndex]?.bio && (
-                      <p className="text-section-light-muted text-sm leading-relaxed mb-3 line-clamp-4">
+                      <p className="text-white/70 text-sm leading-relaxed mb-3 line-clamp-4">
                         {teachingProfessors[activeProfIndex]?.bio}
                       </p>
                     )}
                     {teachingProfessors[activeProfIndex]?.qualifications && (
-                      <p className="text-section-light-muted/70 text-xs italic">
+                      <p className="text-white/50 text-xs italic">
                         {teachingProfessors[activeProfIndex]?.qualifications}
                       </p>
                     )}
@@ -290,7 +290,7 @@ export const TalentsProfessorsSection = ({
               {/* Bouton suivant */}
               <button
                 onClick={nextProf}
-                className="flex-shrink-0 w-10 h-10 md:w-12 md:h-12 rounded-full bg-section-light shadow-md flex items-center justify-center text-section-light-fg hover:bg-primary hover:text-white transition-colors z-10"
+                className="flex-shrink-0 w-10 h-10 md:w-12 md:h-12 rounded-full bg-white/10 border border-white/20 backdrop-blur-sm flex items-center justify-center text-white hover:bg-primary hover:border-primary transition-colors z-10"
                 aria-label="Professeur suivant"
               >
                 <ChevronRight className="w-5 h-5" />
@@ -306,7 +306,7 @@ export const TalentsProfessorsSection = ({
                   className={`h-2 rounded-full transition-all duration-500 ${
                     index === activeProfIndex 
                       ? 'bg-primary w-8' 
-                      : 'bg-gray-300 hover:bg-gray-400 w-2'
+                      : 'bg-white/30 hover:bg-white/50 w-2'
                   }`}
                   aria-label={`Voir professeur ${index + 1}`}
                 />
