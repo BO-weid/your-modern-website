@@ -37,7 +37,7 @@ const stats = [
     description: 'Tous passent le concours',
   },
   {
-    value: 50,
+    value: 35,
     suffix: '%',
     label: 'Intégrés au Top 3',
     description: 'Moyenne sur 3 ans',
