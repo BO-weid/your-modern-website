@@ -10,6 +10,7 @@ interface PageHeroProps {
   subtitle?: string;
   description?: string;
   images: string[];
+  imagePositions?: string[];
   breadcrumb?: {
     label: string;
     href: string;
@@ -39,6 +40,7 @@ export const PageHero = ({
   subtitle,
   description,
   images,
+  imagePositions,
   breadcrumb,
   badge,
   badgeIcon,
@@ -72,6 +74,7 @@ export const PageHero = ({
             src={images[currentImageIndex]}
             alt="Hero background"
             className="w-full h-full object-cover"
+            style={{ objectPosition: imagePositions?.[currentImageIndex] || 'center' }}
             initial={{ opacity: 0, scale: 1.05 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0 }}
