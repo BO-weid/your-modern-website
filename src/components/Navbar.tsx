@@ -226,7 +226,7 @@ export const Navbar = () => {
 
           {/* CTA Buttons */}
           <div className="hidden lg:flex items-center gap-4">
-            <Button variant="outline" size="lg" asChild>
+            <Button variant="heroOutline" size="lg" asChild>
               <Link to="/contact">
                 Nous contacter
               </Link>
@@ -346,7 +346,7 @@ export const Navbar = () => {
               ))}
               
               <div className="flex flex-col gap-3 pt-4">
-                <Button variant="outline" size="lg" className="w-full" asChild>
+                <Button variant="heroOutline" size="lg" className="w-full" asChild>
                   <Link to="/contact" onClick={() => setIsMobileMenuOpen(false)}>
                     Nous contacter
                   </Link>
