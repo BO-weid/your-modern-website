@@ -50,7 +50,7 @@ export const CTASection = () => {
                 Journées Portes Ouvertes
               </Link>
             </Button>
-            <Button variant="heroOutline" size="xl" className="gap-3" asChild>
+            <Button variant="outline" size="xl" className="gap-3" asChild>
               <Link to="/contact">
                 <Mail className="w-5 h-5" />
                 Nous contacter
