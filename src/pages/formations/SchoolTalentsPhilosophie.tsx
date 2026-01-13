@@ -4,13 +4,14 @@ import { Footer } from '@/components/Footer';
 import { CTASection } from '@/components/CTASection';
 import { JPOBanner } from '@/components/JPOBanner';
 import { SchoolTalentsSubNav } from '@/components/FormationSubNav';
+import { PageHero } from '@/components/PageHero';
 import { Button } from '@/components/ui/button';
 import { 
   Brain, Lightbulb, Users, MessageSquare, 
   Target, Heart, Sparkles, ArrowRight, Download, Quote, BookOpen, Compass, Star
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 
 // Images pour le hero dynamique
 import heroKayak from '@/assets/talents-action/talents-kayak-slalom-1.jpg';
@@ -74,16 +75,7 @@ const competences = [
 ];
 
 const SchoolTalentsPhilosophie = () => {
-  const [currentHeroIndex, setCurrentHeroIndex] = useState(0);
   const [activeCompetence, setActiveCompetence] = useState<number | null>(null);
-
-  // Auto-rotate hero images
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setCurrentHeroIndex((prev) => (prev + 1) % heroImages.length);
-    }, 3000);
-    return () => clearInterval(interval);
-  }, []);
 
   return (
     <main className="min-h-screen bg-background">
@@ -91,51 +83,16 @@ const SchoolTalentsPhilosophie = () => {
       <JPOBanner />
       <SchoolTalentsSubNav />
       
-      {/* Hero Section with Dynamic Images */}
-      <section className="relative pt-32 pb-20 md:pt-40 md:pb-28 overflow-hidden">
-        <div className="absolute inset-0">
-          {heroImages.map((img, index) => (
-            <motion.img
-              key={index}
-              src={img}
-              alt={`WeiD Talents ${index + 1}`}
-              className="absolute inset-0 w-full h-full object-cover"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: index === currentHeroIndex ? 0.4 : 0 }}
-              transition={{ duration: 1.2, ease: "easeInOut" }}
-            />
-          ))}
-          <div className="absolute inset-0 bg-gradient-to-b from-background/50 via-background/70 to-background" />
-        </div>
-        <div className="absolute top-20 right-0 w-96 h-96 bg-primary/20 rounded-full blur-3xl" />
-        <div className="absolute bottom-0 left-0 w-72 h-72 bg-primary/10 rounded-full blur-3xl" />
-        
-        <div className="container mx-auto px-4 md:px-6 relative z-10">
-          <motion.div 
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8 }}
-            className="max-w-4xl mx-auto text-center"
-          >
-            <motion.span
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.2 }}
-              className="inline-block text-primary font-medium tracking-widest uppercase text-sm mb-6"
-            >
-              WeiD School Talents
-            </motion.span>
-            
-            <h1 className="text-4xl md:text-6xl lg:text-7xl font-bold mb-6 text-foreground">
-              Notre Philosophie
-            </h1>
-            
-            <p className="text-xl md:text-2xl text-primary font-medium tracking-wide">
-              Mettre l'excellence au carré
-            </p>
-          </motion.div>
-        </div>
-      </section>
+      {/* Hero Section */}
+      <PageHero
+        images={heroImages}
+        breadcrumb={{ label: 'WeiD School Talents', href: '/formations/school-talents' }}
+        title="Notre Philosophie"
+        subtitle="Mettre l'excellence au carré"
+        centered
+        minHeight="min-h-[50vh]"
+        overlayOpacity={45}
+      />
 
       {/* Section 1: Non s'adapter, repenser */}
       <section className="py-20 md:py-28">
