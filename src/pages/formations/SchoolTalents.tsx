@@ -873,8 +873,8 @@ const SchoolTalents = () => {
             {/* Cercle extérieur pour les icônes - plus proche du centre */}
             <div className="absolute rounded-full border border-white/20" style={{ inset: '18%' }} />
             
-            {/* Cercle central plein avec logo WeiD Talents */}
-            <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+            {/* Cercle central plein avec logo WeiD Talents - légèrement abaissé */}
+            <div className="absolute inset-0 flex items-center justify-center pointer-events-none" style={{ paddingTop: '4%' }}>
               <div className="w-36 h-36 md:w-44 md:h-44 rounded-full bg-navy-deep border-2 border-white/30 flex items-center justify-center shadow-2xl">
                 <img 
                   src={logoWeidTalents} 
@@ -913,6 +913,7 @@ const SchoolTalents = () => {
                   style={{ 
                     top: `${y}%`, 
                     left: `${x}%`,
+                    transform: 'translate(-50%, -50%)'
                   }}
                   onMouseEnter={() => setActiveSecteur(index)}
                   onMouseLeave={() => setActiveSecteur(null)}
@@ -922,7 +923,6 @@ const SchoolTalents = () => {
                     animate={{ scale: isActive ? 1.1 : 1 }}
                     transition={{ duration: 0.3 }}
                     className="flex flex-col items-center"
-                    style={{ transform: 'translate(-50%, -50%)' }}
                   >
                     {/* Icône */}
                     <div className={`w-12 h-12 md:w-14 md:h-14 rounded-full flex items-center justify-center shadow-xl transition-all duration-300 ${
@@ -1104,31 +1104,6 @@ const SchoolTalents = () => {
               </div>
             </motion.div>
 
-            <motion.div
-              initial={{ opacity: 0, x: 30 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-              className="relative"
-            >
-              <div className="relative aspect-[3/4] rounded-3xl overflow-hidden">
-                <img src={seminaireContrejour} alt="Étudiants WeiD" className="w-full h-full object-cover" />
-                <div className="absolute inset-0 bg-gradient-to-t from-primary/80 via-transparent to-transparent" />
-                <div className="absolute bottom-6 left-6 right-6">
-                  <p className="text-white text-xl font-serif font-bold mb-2">Rejoignez l'aventure WeiD</p>
-                  <p className="text-white/80 text-sm">Une communauté d'artistes et sportifs ambitieux</p>
-                </div>
-              </div>
-              
-              {/* Floating stats */}
-              <div className="absolute -left-4 top-1/4 glass-card rounded-xl p-4 shadow-lg">
-                <div className="text-2xl font-bold text-primary">98%</div>
-                <div className="text-xs text-foreground/60">Taux de satisfaction</div>
-              </div>
-              <div className="absolute -right-4 bottom-1/3 glass-card rounded-xl p-4 shadow-lg">
-                <div className="text-2xl font-bold text-primary">100%</div>
-                <div className="text-xs text-foreground/60">Insertion professionnelle</div>
-              </div>
-            </motion.div>
           </div>
         </div>
       </section>
