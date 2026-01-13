@@ -909,39 +909,39 @@ const SchoolTalents = () => {
                   whileInView={{ opacity: 1, scale: 1 }}
                   viewport={{ once: true }}
                   transition={{ delay: 0.2 + index * 0.1, type: "spring", stiffness: 200 }}
-                  className="absolute cursor-pointer group z-10"
-                  style={{ 
-                    top: `${y}%`, 
+                  className="absolute cursor-pointer group z-10 w-12 h-12 md:w-14 md:h-14"
+                  style={{
+                    top: `${y}%`,
                     left: `${x}%`,
-                    transform: 'translate(-50%, -50%)'
+                    transform: 'translate(-50%, -50%)',
                   }}
                   onMouseEnter={() => setActiveSecteur(index)}
                   onMouseLeave={() => setActiveSecteur(null)}
                   onClick={() => setActiveSecteur(isActive ? null : index)}
                 >
+                  {/* Icône (centrée pile sur le cercle) */}
                   <motion.div
                     animate={{ scale: isActive ? 1.1 : 1 }}
                     transition={{ duration: 0.3 }}
-                    className="flex flex-col items-center"
-                  >
-                    {/* Icône */}
-                    <div className={`w-12 h-12 md:w-14 md:h-14 rounded-full flex items-center justify-center shadow-xl transition-all duration-300 ${
-                      isActive 
-                        ? 'bg-primary ring-4 ring-primary/40 shadow-primary/30 shadow-2xl' 
+                    className={`w-full h-full rounded-full flex items-center justify-center shadow-xl transition-all duration-300 ${
+                      isActive
+                        ? 'bg-primary ring-4 ring-primary/40 shadow-primary/30 shadow-2xl'
                         : 'bg-primary/90 group-hover:bg-primary'
-                    }`}>
-                      <secteur.icon className="w-5 h-5 md:w-6 md:h-6 text-white" />
-                    </div>
-
-                    {/* Label toujours visible */}
-                    <div className="mt-2 text-center w-24 md:w-32">
-                      <p className={`text-[9px] md:text-[10px] font-bold uppercase tracking-wide transition-colors duration-300 leading-tight ${
-                        isActive ? 'text-primary' : 'text-white'
-                      }`}>
-                        {secteur.title}
-                      </p>
-                    </div>
+                    }`}
+                  >
+                    <secteur.icon className="w-5 h-5 md:w-6 md:h-6 text-white" />
                   </motion.div>
+
+                  {/* Label toujours visible (n'influence pas le centrage de l'icône) */}
+                  <div className="absolute top-full left-1/2 -translate-x-1/2 mt-3 text-center w-28 md:w-36">
+                    <p
+                      className={`text-[9px] md:text-[10px] font-bold uppercase tracking-wide transition-colors duration-300 leading-tight ${
+                        isActive ? 'text-primary' : 'text-white'
+                      }`}
+                    >
+                      {secteur.title}
+                    </p>
+                  </div>
 
                   {/* Panel des métiers au survol/clic */}
                   <AnimatePresence>
