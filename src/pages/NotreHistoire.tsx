@@ -409,8 +409,9 @@ const NotreHistoire = () => {
                   Quand il s'agit de décider d'un nom à la veille d'un lancement, alors que les idées sont trop nombreuses et qu'aucune ne semble bonne, ou que certaines font, avec le recul, éclater de rire, on se sent bien seul. Pourtant, contre vents et marées, ce sera WeiD.
                 </p>
                 
-                <blockquote className="border-l-4 border-accent pl-6 py-4 bg-accent/5 rounded-r-xl italic">
-                  « Oser, c'est perdre pied momentanément. Ne pas oser, c'est se perdre soi-même »
+                <blockquote className="border-l-4 border-accent pl-6 py-4 bg-accent/5 rounded-r-xl">
+                  <p className="italic mb-2">« Oser, c'est perdre pied momentanément. Ne pas oser, c'est se perdre soi-même »</p>
+                  <footer className="text-sm text-muted-foreground not-italic">— Kierkegaard</footer>
                 </blockquote>
                 
                 <p>
