@@ -7,7 +7,7 @@ import { SchoolTalentsSubNav } from '@/components/FormationSubNav';
 import { Button } from '@/components/ui/button';
 import { 
   Brain, Lightbulb, Users, MessageSquare, 
-  Target, Heart, Sparkles, ArrowRight, Download, Quote, BookOpen, Compass
+  Target, Heart, Sparkles, ArrowRight, Download, Quote, BookOpen, Compass, Star
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useState, useEffect } from 'react';
@@ -21,10 +21,14 @@ import heroVolley from '@/assets/talents-action/talents-volley-smash.jpg';
 import heroCheval from '@/assets/talents-action/talents-elena-saut.png';
 
 import seminaireInsepTravail from '@/assets/travail/seminaire-insep-travail.jpg';
-import talentsPedagogy from '@/assets/talents-pedagogy-1.jpg';
 import davidColle from '@/assets/david-colle-direction.jpg';
 import weidLogoSymbol from '@/assets/weid-logo-symbol.svg';
 import attelageDavidSimon from '@/assets/attelage-david-simon.jpg';
+
+// Photos pour le bloc Vision
+import margauxCheval from '@/assets/talents-action/margaux-cheval.jpg';
+import martinKayak from '@/assets/talents-action/martin-kayak.jpg';
+import pianoProfil from '@/assets/talents-action/talents-piano-profil.jpg';
 
 const heroImages = [heroKayak, heroEquestre, heroPiano, heroBoxe, heroVolley, heroCheval];
 
@@ -131,10 +135,14 @@ const SchoolTalentsPhilosophie = () => {
         </div>
       </section>
 
-      {/* NEW: Notre Vision Block - Inspired by David Colle screenshot */}
-      <section className="py-16 md:py-24 bg-white">
-        <div className="container mx-auto px-4 md:px-6">
-          <div className="max-w-6xl mx-auto">
+      {/* NEW: Notre Vision Block - With photos and better contrast */}
+      <section className="py-16 md:py-24 bg-navy-deep relative overflow-hidden">
+        {/* Decorative blurs */}
+        <div className="absolute top-0 right-0 w-96 h-96 bg-primary/20 rounded-full blur-3xl" />
+        <div className="absolute bottom-0 left-0 w-72 h-72 bg-primary/10 rounded-full blur-3xl" />
+        
+        <div className="container mx-auto px-4 md:px-6 relative z-10">
+          <div className="max-w-7xl mx-auto">
             {/* Title with compass logo */}
             <motion.div
               initial={{ opacity: 0, y: 20 }}
@@ -146,133 +154,122 @@ const SchoolTalentsPhilosophie = () => {
                 Notre
               </span>
               <div className="flex items-center justify-center gap-2 md:gap-3">
-                <h2 className="text-5xl md:text-7xl lg:text-8xl font-black text-navy-deep tracking-tight">
+                <h2 className="text-5xl md:text-7xl lg:text-8xl font-black text-white tracking-tight">
                   VISI
                 </h2>
                 <div className="w-12 h-12 md:w-16 md:h-16 lg:w-20 lg:h-20 relative">
-                  <img src={weidLogoSymbol} alt="WeiD" className="w-full h-full object-contain" />
+                  <img src={weidLogoSymbol} alt="WeiD" className="w-full h-full object-contain brightness-0 invert" />
                 </div>
-                <h2 className="text-5xl md:text-7xl lg:text-8xl font-black text-navy-deep tracking-tight">
+                <h2 className="text-5xl md:text-7xl lg:text-8xl font-black text-white tracking-tight">
                   N
                 </h2>
               </div>
             </motion.div>
 
-            {/* Vision text content */}
-            <motion.div
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: 0.2 }}
-              className="max-w-3xl mx-auto space-y-6 text-foreground/80 text-lg leading-relaxed mb-16"
-            >
-              <p>
-                D'un côté, l'entraînement, les répétitions, la scène, la passion qui demande tout. De l'autre, des études supérieures ambitieuses qui offrent beaucoup. Progresser et s'accomplir dans l'un est trop souvent renoncer à l'autre. <strong className="text-foreground">Nous agissons pour que ce ne soit plus le cas.</strong>
-              </p>
-              <p>
-                Nous croyons au contraire qu'exceller dans l'un peut être le meilleur moyen d'exceller dans l'autre. Ne rien sacrifier de ses aptitudes intellectuelles, de ses ambitions professionnelles, c'est aussi être rassuré sur son avenir. Car si l'art et le sport font souvent les plus beaux moments d'une vie, ils réservent aussi, parfois, leur lot de déceptions. Alors les sacrifices, assumés dans la jeunesse, coûtent cher.
-              </p>
-              <p>
-                Ce n'est pourtant pas une fatalité. Artistes et sportifs partagent des qualités communes essentielles dans le monde de demain : <strong className="text-foreground">discipline de travail, goût de l'effort, soin apporté aux détails, quête du dépassement</strong>. Nous avons donc créé la formation la plus ambitieuse, adaptée et responsable qui leur est entièrement dédiée.
-              </p>
-              <p className="text-xl font-medium text-foreground">
-                Un Bachelor en Management unissant <span className="text-primary">l'exigence</span> de la classe préparatoire, <span className="text-primary">la professionnalisation</span> des Grandes Écoles et des innovations permettant de faire de chaque talent le <span className="text-primary">capital d'une vie</span>.
-              </p>
-            </motion.div>
-
-            {/* David Colle signature */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: 0.4 }}
-              className="flex flex-col md:flex-row items-center justify-center gap-6"
-            >
-              <div className="w-28 h-28 md:w-32 md:h-32 rounded-full overflow-hidden border-4 border-primary/20 shadow-lg">
-                <img 
-                  src={davidColle} 
-                  alt="David Colle" 
-                  className="w-full h-full object-cover object-top"
-                />
-              </div>
-              <div className="text-center md:text-left">
-                <p className="text-2xl md:text-3xl font-serif">
-                  <span className="font-light">David</span>{' '}
-                  <span className="font-bold text-navy-deep">COLLE</span>
-                </p>
-                <p className="text-muted-foreground text-sm mt-1">
-                  Président et co-fondateur de WeiD
-                </p>
-                <p className="text-muted-foreground text-sm">
-                  & professeur d'économie
-                </p>
-                <p className="text-primary text-sm font-medium">
-                  @WeiD Prépa & WeiD Talents
-                </p>
-              </div>
-            </motion.div>
-          </div>
-        </div>
-      </section>
-
-      {/* Section: Concilier passion et ambition */}
-      <section className="py-20 md:py-28 bg-muted/30">
-        <div className="container mx-auto px-4 md:px-6">
-          <div className="grid lg:grid-cols-2 gap-12 lg:gap-20 items-center">
-            <motion.div
-              initial={{ opacity: 0, x: -30 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.6 }}
-            >
-              <span className="text-primary font-medium tracking-widest uppercase text-sm mb-4 block">
-                Notre mission
-              </span>
-              <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold mb-6 text-foreground">
-                Concilier passion et ambition
-              </h2>
-              <div className="space-y-6 text-foreground/70 text-lg">
-                <p>
-                  Ils sont trop nombreux à devoir ou avoir dû choisir entre excellence académique 
-                  et pratique sportive ou artistique de haut niveau.
-                </p>
-                <p>
-                  Certains abandonnent une carrière dont ils se demanderont toujours si elle aurait 
-                  pu être plus réussie, ou sacrifient des études qui eussent pu être brillantes.
-                </p>
-                <p className="font-medium text-foreground">
-                  La poursuite d'une ambition repose donc dès l'origine sur un échec volontaire. 
-                  Consciemment ou non, un « je ne peux pas » se transforme en un « je ne veux pas », 
-                  pouvant créer pour la suite de la carrière frustration et ressentiment.
-                </p>
-              </div>
-            </motion.div>
-
-            <motion.div
-              initial={{ opacity: 0, x: 30 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.6, delay: 0.2 }}
-              className="relative"
-            >
-              <div className="absolute -inset-4 bg-gradient-to-br from-primary/20 to-primary/5 rounded-3xl blur-xl" />
-              <img 
-                src={seminaireInsepTravail} 
-                alt="Étudiants WeiD en travail collaboratif" 
-                className="relative rounded-2xl shadow-2xl w-full object-cover aspect-[4/3]"
-              />
-              <div className="absolute -bottom-6 -left-6 bg-card border border-border rounded-xl p-6 shadow-lg">
-                <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center">
-                    <Heart className="w-6 h-6 text-primary" />
-                  </div>
-                  <div>
-                    <p className="font-semibold text-foreground">Double projet</p>
-                    <p className="text-sm text-muted-foreground">Sans concession</p>
-                  </div>
+            {/* Main content grid with photos */}
+            <div className="grid lg:grid-cols-12 gap-8 items-start">
+              {/* Left photo column */}
+              <motion.div
+                initial={{ opacity: 0, x: -30 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: 0.2 }}
+                className="hidden lg:block lg:col-span-2 space-y-4"
+              >
+                <div className="rounded-2xl overflow-hidden shadow-2xl">
+                  <img 
+                    src={margauxCheval} 
+                    alt="Margaux - Équitation" 
+                    className="w-full aspect-[3/4] object-cover"
+                  />
                 </div>
-              </div>
-            </motion.div>
+                <div className="rounded-2xl overflow-hidden shadow-2xl">
+                  <img 
+                    src={martinKayak} 
+                    alt="Martin - Kayak" 
+                    className="w-full aspect-[3/4] object-cover"
+                  />
+                </div>
+              </motion.div>
+
+              {/* Center text content */}
+              <motion.div
+                initial={{ opacity: 0, y: 30 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: 0.3 }}
+                className="lg:col-span-8 space-y-6 text-white/80 text-lg leading-relaxed"
+              >
+                <p>
+                  D'un côté, l'entraînement, les répétitions, la scène, la passion qui demande tout. De l'autre, des études supérieures ambitieuses qui offrent beaucoup. Progresser et s'accomplir dans l'un est trop souvent renoncer à l'autre. <strong className="text-white">Nous agissons pour que ce ne soit plus le cas.</strong>
+                </p>
+                <p>
+                  Nous croyons au contraire qu'exceller dans l'un peut être le meilleur moyen d'exceller dans l'autre. Ne rien sacrifier de ses aptitudes intellectuelles, de ses ambitions professionnelles, c'est aussi être rassuré sur son avenir. Car si l'art et le sport font souvent les plus beaux moments d'une vie, ils réservent aussi, parfois, leur lot de déceptions. Alors les sacrifices, assumés dans la jeunesse, coûtent cher.
+                </p>
+                <p>
+                  Ce n'est pourtant pas une fatalité. Artistes et sportifs partagent des qualités communes essentielles dans le monde de demain : <strong className="text-primary">discipline de travail, goût de l'effort, soin apporté aux détails, quête du dépassement</strong>. Nous avons donc créé la formation la plus ambitieuse, adaptée et responsable qui leur est entièrement dédiée.
+                </p>
+                <p className="text-xl font-medium text-white bg-white/5 p-6 rounded-2xl border border-white/10">
+                  Un Bachelor en Management unissant <span className="text-primary">l'exigence</span> de la classe préparatoire, <span className="text-primary">la professionnalisation</span> des Grandes Écoles et des innovations permettant de faire de chaque talent le <span className="text-primary">capital d'une vie</span>.
+                </p>
+
+                {/* David Colle signature */}
+                <motion.div
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: 0.5 }}
+                  className="flex flex-col md:flex-row items-center gap-6 pt-6"
+                >
+                  <div className="w-24 h-24 md:w-28 md:h-28 rounded-full overflow-hidden border-4 border-primary/30 shadow-lg">
+                    <img 
+                      src={davidColle} 
+                      alt="David Colle" 
+                      className="w-full h-full object-cover object-top"
+                    />
+                  </div>
+                  <div className="text-center md:text-left">
+                    <p className="text-2xl md:text-3xl font-serif">
+                      <span className="font-light text-white/80">David</span>{' '}
+                      <span className="font-bold text-white">COLLE</span>
+                    </p>
+                    <p className="text-white/60 text-sm mt-1">
+                      Président et co-fondateur de WeiD
+                    </p>
+                    <p className="text-white/60 text-sm">
+                      & professeur d'économie
+                    </p>
+                    <p className="text-primary text-sm font-medium">
+                      @WeiD Prépa & WeiD Talents
+                    </p>
+                  </div>
+                </motion.div>
+              </motion.div>
+
+              {/* Right photo column */}
+              <motion.div
+                initial={{ opacity: 0, x: 30 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: 0.2 }}
+                className="hidden lg:block lg:col-span-2 space-y-4"
+              >
+                <div className="rounded-2xl overflow-hidden shadow-2xl">
+                  <img 
+                    src={pianoProfil} 
+                    alt="Lisa - Piano" 
+                    className="w-full aspect-[3/4] object-cover"
+                  />
+                </div>
+                <div className="rounded-2xl overflow-hidden shadow-2xl">
+                  <img 
+                    src={heroVolley} 
+                    alt="Melvin - Volley" 
+                    className="w-full aspect-[3/4] object-cover"
+                  />
+                </div>
+              </motion.div>
+            </div>
           </div>
         </div>
       </section>
@@ -290,8 +287,8 @@ const SchoolTalentsPhilosophie = () => {
             >
               <div className="absolute -inset-4 bg-gradient-to-br from-primary/20 to-primary/5 rounded-3xl blur-xl" />
               <img 
-                src={talentsPedagogy} 
-                alt="Pédagogie WeiD" 
+                src={seminaireInsepTravail} 
+                alt="Étudiants WeiD Talents lors d'un séminaire" 
                 className="relative rounded-2xl shadow-2xl w-full object-cover aspect-[4/3]"
               />
               <div className="absolute -bottom-6 -right-6 bg-card border border-border rounded-xl p-6 shadow-lg">
@@ -483,10 +480,10 @@ const SchoolTalentsPhilosophie = () => {
                   WeiD est né de la rencontre de deux montagnards en novembre 2022. <strong className="text-section-light-fg">David Colle</strong> et <strong className="text-section-light-fg">Pierre-Henri Chappaz</strong> partagent une même conviction : les années de classe préparatoire demeurent les plus formatrices et les plus révélatrices.
                 </p>
                 <p>
-                  Une éducation forte, ce n'est pas "prendre et jeter". C'est comme un livre auquel on tient : on le conserve précieusement, on l'annote, on en relit des passages, on y revient.
+                  En 2024, WeiD crée <strong className="text-primary">WeiD School Talents</strong>, un Bachelor en Management entièrement dédié aux sportifs et artistes de haut niveau. Cette formation révolutionnaire permet de ne rien sacrifier : ni l'excellence académique, ni la passion.
                 </p>
                 <p className="font-medium text-section-light-fg">
-                  WeiD a été créé pour instaurer un <span className="text-primary">continuum</span> entre le lycée, la classe préparatoire, les Grandes Écoles et le monde professionnel – un véritable <span className="text-primary">écosystème</span> dédié à l'excellence.
+                  WeiD a été créé pour instaurer un <span className="text-primary">continuum</span> entre le lycée, la classe préparatoire, les Grandes Écoles et le monde professionnel – un véritable <span className="text-primary">écosystème</span> dédié à l'excellence, que l'on soit étudiant en prépa classique ou talent d'exception.
                 </p>
               </div>
 
@@ -508,6 +505,11 @@ const SchoolTalentsPhilosophie = () => {
               className="space-y-6"
             >
               {[
+                {
+                  icon: Star,
+                  title: "WeiD School Talents",
+                  description: "Un Bachelor unique dédié aux sportifs et artistes de haut niveau, alliant exigence académique et flexibilité."
+                },
                 {
                   icon: Target,
                   title: "Exigence & Bienveillance",
