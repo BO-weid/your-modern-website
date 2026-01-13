@@ -20,6 +20,8 @@ const buttonVariants = cva(
         nav: "bg-button-soft text-white font-semibold hover:bg-button-soft-hover",
         soft: "bg-button-light text-navy-deep font-medium hover:bg-button-light-hover",
         primary: "bg-primary text-primary-foreground hover:bg-primary/90 hover:shadow-lg hover:shadow-primary/20",
+        light: "border-2 border-navy-deep bg-transparent text-navy-deep font-medium hover:bg-navy-deep hover:text-white",
+        lightFilled: "bg-navy-deep text-white font-medium hover:bg-navy-deep/90 hover:shadow-lg",
       },
       size: {
         default: "h-10 px-4 py-2",
