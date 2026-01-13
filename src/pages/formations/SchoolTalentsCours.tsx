@@ -1,4 +1,4 @@
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { CTASection } from '@/components/CTASection';
@@ -6,12 +6,18 @@ import { JPOBanner } from '@/components/JPOBanner';
 import { SchoolTalentsSubNav } from '@/components/FormationSubNav';
 import { Button } from '@/components/ui/button';
 import { 
-  BookOpen, Briefcase, Star, GraduationCap, 
-  Video, Users, Calendar, Download, ArrowRight,
-  Monitor, MapPin
+  BookOpen, Briefcase, Star, Download, ArrowRight,
+  Monitor, MapPin, Calendar, Video, MessageCircle, Users,
+  Target, Sparkles, ChevronDown
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useState, useEffect } from 'react';
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
 
 // Images pour le hero dynamique
 import heroKayak from '@/assets/talents-action/talents-kayak-slalom-1.jpg';
@@ -21,59 +27,130 @@ import heroBoxe from '@/assets/talents-action/talents-ines-boxe.png';
 import heroVolley from '@/assets/talents-action/talents-volley-smash.jpg';
 import heroCheval from '@/assets/talents-action/talents-elena-saut.png';
 
-import coursInsepClasse from '@/assets/travail/cours-insep-classe.jpg';
-import seminaireTeamGroupe from '@/assets/seminaires/seminaire-team-groupe.jpg';
+// Photos travail
+import coursVisio from '@/assets/talents-action/cours-visio.jpg';
+import seminaireGroupeForce from '@/assets/talents-action/seminaire-groupe-force.jpg';
 
 const heroImages = [heroKayak, heroEquestre, heroPiano, heroBoxe, heroVolley, heroCheval];
 
+// Les trois piliers avec description développée
 const pillars = [
+  {
+    icon: Briefcase,
+    title: "Management",
+    color: "bg-[#1a3a5c]",
+    description: "Ce pilier reprend les acquis fondamentaux enseignés dans les meilleures Grandes Écoles de Commerce. Les cours sont dispensés par des professionnels en activité, experts dans leur domaine, garantissant un ancrage concret dans la réalité du monde de l'entreprise. L'objectif : acquérir des compétences opérationnelles et développer une vision stratégique des organisations.",
+  },
   {
     icon: BookOpen,
     title: "Humanités",
-    description: "Des cours assurés par des professeurs de classe préparatoire pour acquérir une éducation interdisciplinaire rigoureuse avec un accent sur les enjeux sociétaux et la pensée critique.",
-    courses: ["Géopolitique", "Économie", "Enjeux environnementaux", "Mathématiques appliquées"],
-    color: "from-blue-500/20 to-blue-600/10"
-  },
-  {
-    icon: Briefcase,
-    title: "Business",
-    description: "Le pilier Business reprend les acquis fondamentaux enseignés dans les Grandes Écoles. Ces cours sont assurés par des professionnels en entreprise pour axer le pilier sur les maîtres-mots d'excellence et professionnalisation.",
-    courses: ["Finance d'entreprise", "Stratégies et techniques de vente", "Marketing Stratégique", "Introduction pratique à l'IA"],
-    color: "from-emerald-500/20 to-emerald-600/10"
+    color: "bg-[#2a4a6c]",
+    description: "Des cours exclusivement assurés par des professeurs de classe préparatoire – agrégés et expérimentés – pour acquérir une éducation interdisciplinaire rigoureuse. Ce pilier cultive l'esprit critique, la capacité d'analyse et une compréhension approfondie des grands enjeux contemporains. La rigueur intellectuelle de la prépa au service de l'épanouissement personnel.",
   },
   {
     icon: Star,
     title: "Valorisation des Talents",
-    description: "Des compétences personnelles concrètes à valoriser dans toute carrière sportive, artistique, entrepreneuriale ou médiatique. Les cours seront dispensés par des spécialistes de leur domaine.",
-    courses: ["Prise de parole en public", "Création de contenu", "Éloquence et techniques oratoires"],
-    color: "from-amber-500/20 to-amber-600/10"
+    color: "bg-primary",
+    description: "Un pilier unique, conçu spécifiquement pour les artistes et sportifs de haut niveau. Il permet d'acquérir des compétences personnelles concrètes à valoriser dans toute carrière : prise de parole en public, gestion de son image, création de contenu, maîtrise des outils digitaux. Ces compétences transversales sont essentielles pour réussir sa reconversion ou développer son projet passion.",
   }
 ];
 
-const cursusYears = [
+// Curriculum sur 4 ans avec cours par pilier
+const curriculumYears = [
   {
     year: 1,
-    title: "Bâtir",
-    objective: "Assimiler des fondations intangibles tant académiques que « business »",
-    experience: "Professionnelle ou associative/solidaire (1-2 mois)"
+    title: "ÉDIFIER",
+    experience: "EXPÉRIENCE PROFESSIONNELLE OU ASSOCIATIVE DE 2 MOIS",
+    management: [
+      "L'entreprise : financement, fonctionnement & développement",
+      "Fondamentaux du marketing",
+      "Comptabilité",
+      "Data modelization (Excel)"
+    ],
+    humanites: [
+      "Mathématiques I",
+      "Géopolitique & géostratégie contemporaines",
+      "Fondamentaux de l'économie contemporaine",
+      "L'environnement : enjeux économiques, politiques & sociaux I",
+      "Philosophie & littérature I",
+      "Global issues & geopolitics (in English) I",
+      "Méthodes de travail & d'organisation"
+    ],
+    valorisation: [
+      "Prise de parole en public : allier connaissances, conscience de soi & éloquence",
+      "Ateliers en séminaire",
+      "Académie - Création de contenu"
+    ]
   },
   {
     year: 2,
-    title: "S'élever",
-    objective: "S'appuyer sur les fondamentaux pour se confronter au monde professionnel",
-    experience: "Professionnelle ou associative/solidaire (2 mois)"
+    title: "ÉLEVER",
+    experience: "EXPÉRIENCE PROFESSIONNELLE OU ASSOCIATIVE DE 2 MOIS",
+    management: [
+      "Gestion de projet",
+      "Stratégie d'entreprise & modèles économiques innovants",
+      "Comptabilité II"
+    ],
+    humanites: [
+      "Mathématiques II",
+      "Géopolitique & business international",
+      "Entreprendre : aspects économiques & sociétaux",
+      "Philosophie & littérature II",
+      "Global issues and geopolitics (in English) II"
+    ],
+    valorisation: [
+      "Concevoir un produit avec l'IA",
+      "Connaissance & éloquence : monter en puissance",
+      "Ateliers en séminaire",
+      "Académie - Gestion de son budget personnel"
+    ]
   },
   {
     year: 3,
-    title: "Agir",
-    objective: "Acquérir des compétences professionnelles avancées",
-    experience: "Professionnelle (2 mois) ou associative/solidaire"
+    title: "CONSOLIDER",
+    experience: "EXPÉRIENCE PROFESSIONNELLE OU ASSOCIATIVE DE 2 MOIS",
+    management: [
+      "Stratégies & techniques de vente",
+      "Finance d'entreprise & analyse financière",
+      "Management en équipe",
+      "Construire un business plan",
+      "Entrepreneuriat & innovation",
+      "Growth marketing"
+    ],
+    humanites: [
+      "Mathématiques III",
+      "Build his (her) career in business (in English) I"
+    ],
+    valorisation: [
+      "Ateliers en séminaire",
+      "Maîtrise des outils IA",
+      "Académie - Créer un évènement",
+      "Préparation au TAGE MAGE & TOEIC (optionnel)"
+    ]
   },
   {
     year: 4,
-    title: "Se projeter",
-    objective: "Construire ou affiner son projet et préparer l'avenir",
-    experience: "Professionnelle (2 mois minimum / prolongeable en stage de fin d'études)"
+    title: "SE PROJETER",
+    experience: "EXPÉRIENCE PROFESSIONNELLE DE 4 MOIS",
+    management: [
+      "Résolution de problèmes en entreprise : conflit d'intérêts, changement concurrentiel, évolution technologique",
+      "Contrôle de gestion et pilotage de la performance",
+      "Droit des contrats/sociétés",
+      "Marketing stratégique",
+      "Gestion du personnel",
+      "Data et analyse de données"
+    ],
+    humanites: [
+      "Statistiques",
+      "Philosophie & sens en entreprise",
+      "Build his (her) career in business (in English) II"
+    ],
+    valorisation: [
+      "Dossier professionnel & rapport d'activités",
+      "Ateliers en séminaire",
+      "Préparation aux évaluations nationales",
+      "Préparation aux entretiens pour l'entrée en Master (optionnel)"
+    ]
   }
 ];
 
@@ -146,43 +223,9 @@ const SchoolTalentsCours = () => {
         </div>
       </section>
 
-      {/* Intro Section */}
-      <section className="py-20 md:py-28 bg-muted/30">
-        <div className="container mx-auto px-4 md:px-6">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
-            className="max-w-4xl mx-auto text-center"
-          >
-            <h2 className="text-3xl md:text-4xl font-bold mb-8 text-foreground">
-              Les maîtres-mots : épaisseur intellectuelle et professionnalisation
-            </h2>
-            <div className="space-y-6 text-lg text-foreground/70">
-              <p>
-                Les cours enseignés au sein du programme WeiD School Talents réunissent 
-                <strong className="text-foreground"> le meilleur de la classe préparatoire</strong> et 
-                <strong className="text-foreground"> le meilleur de la Grande École</strong>.
-              </p>
-              <p>
-                Le pilier <strong className="text-foreground">Humanités</strong> – tirant son ADN de la classe préparatoire – 
-                permet d'acquérir une connaissance approfondie des enjeux contemporains et de s'approprier 
-                des méthodes de pensée et de travail dignes des meilleurs étudiants.
-              </p>
-              <p>
-                Le pilier <strong className="text-foreground">Business</strong> est inspiré du cursus des Grandes Écoles de Management 
-                mais celui-ci a été repensé pour être davantage centré sur l'acquisition de compétences 
-                concrètes et professionnalisantes.
-              </p>
-            </div>
-          </motion.div>
-        </div>
-      </section>
-
-      {/* Les trois piliers */}
-      <section className="py-20 md:py-28">
-        <div className="container mx-auto px-4 md:px-6">
+      {/* 1. Les trois piliers - Design visuel */}
+      <section className="py-16 md:py-24 bg-muted/30">
+        <div className="container mx-auto px-6 md:px-10">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -191,40 +234,42 @@ const SchoolTalentsCours = () => {
             className="text-center mb-16"
           >
             <span className="text-primary font-medium tracking-widest uppercase text-sm mb-4 block">
-              Notre programme
+              Programme académique
             </span>
-            <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-foreground">
-              Les trois piliers de la formation
+            <h2 className="text-3xl md:text-4xl lg:text-5xl font-serif font-bold text-foreground mb-6">
+              Trois piliers <span className="text-primary">fondamentaux</span>
             </h2>
+            <p className="text-foreground/70 max-w-3xl mx-auto text-lg">
+              Un programme construit autour de trois axes complémentaires pour former des talents complets, polyvalents et prêts à relever tous les défis.
+            </p>
           </motion.div>
 
-          <div className="grid lg:grid-cols-3 gap-8">
+          <div className="grid lg:grid-cols-3 gap-8 max-w-6xl mx-auto">
             {pillars.map((pillar, index) => (
               <motion.div
                 key={pillar.title}
                 initial={{ opacity: 0, y: 30 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
-                transition={{ duration: 0.5, delay: index * 0.1 }}
+                transition={{ duration: 0.5, delay: index * 0.15 }}
                 className="group"
               >
-                <div className={`h-full bg-gradient-to-br ${pillar.color} border border-border/50 rounded-2xl p-8 hover:shadow-xl transition-all duration-300`}>
-                  <div className="w-16 h-16 bg-primary/10 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
-                    <pillar.icon className="w-8 h-8 text-primary" />
+                <div className="h-full bg-card border border-border rounded-2xl overflow-hidden hover:shadow-xl transition-all duration-300">
+                  {/* Header coloré */}
+                  <div className={`${pillar.color} p-6 text-center`}>
+                    <div className="w-16 h-16 mx-auto bg-white/20 rounded-2xl flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                      <pillar.icon className="w-8 h-8 text-white" />
+                    </div>
+                    <h3 className="text-2xl font-serif font-bold text-white uppercase tracking-wide">
+                      {pillar.title}
+                    </h3>
                   </div>
-                  <h3 className="text-2xl font-bold text-foreground mb-4">{pillar.title}</h3>
-                  <p className="text-foreground/70 mb-6 leading-relaxed">{pillar.description}</p>
                   
-                  <div>
-                    <p className="font-semibold text-foreground mb-3">Exemples de cours :</p>
-                    <ul className="space-y-2">
-                      {pillar.courses.map((course) => (
-                        <li key={course} className="flex items-center gap-2 text-foreground/70">
-                          <div className="w-1.5 h-1.5 rounded-full bg-primary" />
-                          {course}
-                        </li>
-                      ))}
-                    </ul>
+                  {/* Description */}
+                  <div className="p-6">
+                    <p className="text-foreground/70 leading-relaxed">
+                      {pillar.description}
+                    </p>
                   </div>
                 </div>
               </motion.div>
@@ -233,9 +278,9 @@ const SchoolTalentsCours = () => {
         </div>
       </section>
 
-      {/* Le cursus du Bachelor */}
-      <section className="py-20 md:py-28 bg-muted/30">
-        <div className="container mx-auto px-4 md:px-6">
+      {/* 2. Un parcours sur 4 ans - Design visuel avec accordéon */}
+      <section className="py-16 md:py-24">
+        <div className="container mx-auto px-6 md:px-10">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -244,150 +289,213 @@ const SchoolTalentsCours = () => {
             className="text-center mb-16"
           >
             <span className="text-primary font-medium tracking-widest uppercase text-sm mb-4 block">
-              4 années
+              Le cursus
             </span>
-            <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-foreground">
-              Le cursus du Bachelor
+            <h2 className="text-3xl md:text-4xl lg:text-5xl font-serif font-bold text-foreground">
+              UN PARCOURS SUR <span className="text-primary italic">4 ANS</span>
             </h2>
           </motion.div>
 
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {cursusYears.map((year, index) => (
-              <motion.div
-                key={year.year}
-                initial={{ opacity: 0, y: 30 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.5, delay: index * 0.1 }}
-                className="bg-card border border-border rounded-2xl p-6 hover:shadow-lg transition-all"
-              >
-                <div className="flex items-center gap-3 mb-4">
-                  <span className="text-4xl font-bold text-primary">{year.year}</span>
-                  <div className="text-xs font-bold text-primary bg-primary/10 px-2 py-1 rounded uppercase">
-                    Année
-                  </div>
-                </div>
-                <h3 className="text-xl font-bold text-foreground mb-3">{year.title}</h3>
-                <p className="text-sm text-foreground/70 mb-4">
-                  <strong className="text-foreground">Objectif :</strong> {year.objective}
-                </p>
-                <p className="text-sm text-foreground/70">
-                  <strong className="text-foreground">Expérience :</strong> {year.experience}
-                </p>
-              </motion.div>
-            ))}
+          <div className="max-w-6xl mx-auto space-y-6">
+            <Accordion type="single" collapsible className="space-y-4">
+              {curriculumYears.map((year, index) => (
+                <AccordionItem 
+                  key={year.year} 
+                  value={`year-${year.year}`}
+                  className="border-0"
+                >
+                  <motion.div
+                    initial={{ opacity: 0, y: 20 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ duration: 0.5, delay: index * 0.1 }}
+                  >
+                    <AccordionTrigger className="hover:no-underline p-0 [&[data-state=open]>div]:bg-navy-deep [&[data-state=open]>div]:text-white">
+                      <div className="w-full bg-card border border-border rounded-2xl p-6 flex items-center gap-6 transition-all duration-300 hover:shadow-lg">
+                        {/* Numéro d'année */}
+                        <div className="flex-shrink-0 w-20 h-20 bg-primary/10 rounded-xl flex flex-col items-center justify-center border-2 border-primary/30">
+                          <span className="text-3xl font-bold text-primary">{year.year}</span>
+                          <span className="text-xs font-bold text-primary uppercase">Année</span>
+                        </div>
+                        
+                        {/* Titre */}
+                        <div className="flex-1 text-left">
+                          <h3 className="text-2xl md:text-3xl font-serif font-bold uppercase tracking-wide">
+                            {year.title}
+                          </h3>
+                        </div>
+                        
+                        {/* Chevron */}
+                        <ChevronDown className="w-6 h-6 text-primary transition-transform duration-200" />
+                      </div>
+                    </AccordionTrigger>
+                    
+                    <AccordionContent>
+                      <div className="mt-4 bg-white border border-border rounded-2xl overflow-hidden">
+                        {/* Grille des 3 piliers */}
+                        <div className="grid md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-border">
+                          {/* Management */}
+                          <div className="p-6">
+                            <div className="bg-[#1a3a5c] text-white font-bold uppercase text-center py-2 rounded-lg mb-4 text-sm tracking-wide">
+                              Management
+                            </div>
+                            <ul className="space-y-2">
+                              {year.management.map((course, i) => (
+                                <li key={i} className="flex items-start gap-2 text-foreground/70 text-sm">
+                                  <span className="text-primary mt-1">•</span>
+                                  {course}
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+                          
+                          {/* Humanités */}
+                          <div className="p-6">
+                            <div className="bg-[#2a4a6c] text-white font-bold uppercase text-center py-2 rounded-lg mb-4 text-sm tracking-wide">
+                              Humanités
+                            </div>
+                            <ul className="space-y-2">
+                              {year.humanites.map((course, i) => (
+                                <li key={i} className="flex items-start gap-2 text-foreground/70 text-sm">
+                                  <span className="text-primary mt-1">•</span>
+                                  {course}
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+                          
+                          {/* Valorisation */}
+                          <div className="p-6">
+                            <div className="bg-primary text-white font-bold uppercase text-center py-2 rounded-lg mb-4 text-sm tracking-wide">
+                              Valorisation
+                            </div>
+                            <ul className="space-y-2">
+                              {year.valorisation.map((course, i) => (
+                                <li key={i} className="flex items-start gap-2 text-foreground/70 text-sm">
+                                  <span className="text-primary mt-1">•</span>
+                                  {course}
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+                        </div>
+                        
+                        {/* Expérience requise */}
+                        <div className="bg-primary/10 border-t border-border px-6 py-4 text-center">
+                          <span className="text-primary font-bold uppercase text-sm tracking-wide">
+                            {year.experience}
+                          </span>
+                        </div>
+                      </div>
+                    </AccordionContent>
+                  </motion.div>
+                </AccordionItem>
+              ))}
+            </Accordion>
           </div>
         </div>
       </section>
 
-      {/* La méthode pédagogique */}
-      <section className="py-20 md:py-28">
-        <div className="container mx-auto px-4 md:px-6">
+      {/* 3. Une formule hybride */}
+      <section className="py-16 md:py-24 bg-muted/30">
+        <div className="container mx-auto px-6 md:px-10 max-w-6xl">
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: 30 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
-            className="text-center mb-16"
+            className="text-center mb-12"
           >
-            <span className="text-primary font-medium tracking-widest uppercase text-sm mb-4 block">
-              Innovation pédagogique
-            </span>
-            <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-foreground">
-              La méthode pédagogique
+            <span className="text-primary/80 text-sm font-semibold tracking-wider uppercase">La méthode pédagogique</span>
+            <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-3">
+              Une formule hybride qui s'adapte aux <span className="line-through text-foreground/50">contraintes</span> <span className="text-primary">envies de chacun</span>
             </h2>
           </motion.div>
 
-          <div className="grid lg:grid-cols-2 gap-12">
-            {/* Cours en visioconférence */}
+          <div className="grid md:grid-cols-2 gap-12">
+            {/* Bloc Cours en visioconférence */}
             <motion.div
-              initial={{ opacity: 0, x: -30 }}
-              whileInView={{ opacity: 1, x: 0 }}
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              transition={{ duration: 0.6 }}
-              className="bg-card border border-border rounded-2xl overflow-hidden"
+              className="text-center"
             >
-              <img 
-                src={coursInsepClasse} 
-                alt="Cours en visioconférence" 
-                className="w-full h-64 object-cover"
-              />
-              <div className="p-8">
-                <div className="flex items-center gap-3 mb-4">
-                  <div className="w-12 h-12 bg-primary/10 rounded-xl flex items-center justify-center">
-                    <Monitor className="w-6 h-6 text-primary" />
-                  </div>
-                  <h3 className="text-2xl font-bold text-foreground">Les cours en visioconférence</h3>
-                </div>
-                <div className="space-y-4 text-foreground/70">
-                  <p>
-                    Des <strong className="text-foreground">cours en visioconférence</strong> assurés par nos professeurs 
-                    4 matinées par semaine. Les cours sont également enregistrés pour permettre de les 
-                    rattraper en cas de compétition.
-                  </p>
-                  <p>
-                    Nous mettons l'accent sur les <strong className="text-foreground">interactions entre les professeurs et 
-                    les étudiants</strong>. Avec notre volonté de limiter le nombre d'étudiants maximal à vingt, 
-                    nos étudiants peuvent poser leurs questions aux professeurs.
-                  </p>
-                  <p>
-                    L'intensité est le maître-mot de nos séances de cours. Les artistes et sportifs de 
-                    haut niveau partagent ce goût de la <strong className="text-foreground">progression rapide</strong>.
-                  </p>
-                </div>
+              <div className="w-16 h-16 mx-auto mb-6 bg-primary/10 rounded-2xl flex items-center justify-center">
+                <Monitor className="w-8 h-8 text-primary" />
               </div>
+              <h3 className="text-2xl font-serif font-bold text-foreground mb-2">
+                Des cours en visioconférence<br />(possibles en présence <span className="inline-flex items-center bg-primary text-white text-xs font-bold px-2 py-0.5 rounded-full ml-1">NEW</span>)
+              </h3>
+              <p className="text-primary font-semibold uppercase tracking-wide text-sm mb-6">
+                4 matinées par semaine
+              </p>
+              
+              <div className="aspect-[16/10] rounded-2xl overflow-hidden mb-6">
+                <img src={coursVisio} alt="Cours en visioconférence" className="w-full h-full object-cover" />
+              </div>
+              
+              <ul className="text-left space-y-4 text-foreground/80">
+                <li className="flex items-start gap-3">
+                  <Calendar className="w-5 h-5 text-primary mt-0.5 flex-shrink-0" />
+                  <span><strong className="text-foreground">4 matinées</strong> par semaine</span>
+                </li>
+                <li className="flex items-start gap-3">
+                  <Video className="w-5 h-5 text-primary mt-0.5 flex-shrink-0" />
+                  <span><strong className="text-foreground">Replay disponibles</strong> en cas d'absence</span>
+                </li>
+                <li className="flex items-start gap-3">
+                  <MessageCircle className="w-5 h-5 text-primary mt-0.5 flex-shrink-0" />
+                  <span>Pensés pour la visioconférence, les cours sont <strong className="text-foreground">intenses et participatifs</strong></span>
+                </li>
+                <li className="flex items-start gap-3">
+                  <MapPin className="w-5 h-5 text-primary mt-0.5 flex-shrink-0" />
+                  <span><strong className="text-foreground">Pour ceux qui le souhaitent</strong>, les cours peuvent également être suivis en présence dans notre campus à Paris <span className="inline-flex items-center bg-primary text-white text-xs font-bold px-2 py-0.5 rounded-full ml-1">NEW</span></span>
+                </li>
+              </ul>
             </motion.div>
 
-            {/* Séminaires intensifs */}
+            {/* Bloc 5 séminaires intensifs */}
             <motion.div
-              initial={{ opacity: 0, x: 30 }}
-              whileInView={{ opacity: 1, x: 0 }}
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              transition={{ duration: 0.6, delay: 0.2 }}
-              className="bg-card border border-border rounded-2xl overflow-hidden"
+              transition={{ delay: 0.1 }}
+              className="text-center"
             >
-              <img 
-                src={seminaireTeamGroupe} 
-                alt="Séminaires intensifs" 
-                className="w-full h-64 object-cover"
-              />
-              <div className="p-8">
-                <div className="flex items-center gap-3 mb-4">
-                  <div className="w-12 h-12 bg-primary/10 rounded-xl flex items-center justify-center">
-                    <MapPin className="w-6 h-6 text-primary" />
-                  </div>
-                  <h3 className="text-2xl font-bold text-foreground">Les séminaires intensifs</h3>
-                </div>
-                <div className="space-y-4 text-foreground/70">
-                  <p>
-                    Des <strong className="text-foreground">séminaires intensifs</strong> – de 3 jours – organisés tous les 
-                    deux mois dans un nouvel environnement en France pour vivre l'expérience de l'École 
-                    autrement et tisser des liens forts au sein de la promotion.
-                  </p>
-                  <p>
-                    Les séminaires remplissent deux objectifs principaux :
-                  </p>
-                  <ul className="space-y-2">
-                    <li className="flex items-start gap-2">
-                      <div className="w-1.5 h-1.5 rounded-full bg-primary mt-2" />
-                      <span><strong className="text-foreground">Vivre l'école autrement</strong> au fil des thématiques 
-                      (collectif, carrière, quête de sens, performance...)</span>
-                    </li>
-                    <li className="flex items-start gap-2">
-                      <div className="w-1.5 h-1.5 rounded-full bg-primary mt-2" />
-                      <span><strong className="text-foreground">Tisser des liens forts</strong> au sein de la promotion 
-                      par des expériences inédites et intenses</span>
-                    </li>
-                  </ul>
-                </div>
+              <div className="w-16 h-16 mx-auto mb-6 bg-primary/10 rounded-2xl flex items-center justify-center">
+                <Users className="w-8 h-8 text-primary" />
               </div>
+              <h3 className="text-2xl font-serif font-bold text-foreground mb-2">
+                5 séminaires<br />intensifs annuels
+              </h3>
+              <p className="text-primary font-semibold uppercase tracking-wide text-sm mb-6">
+                De 3 jours chacun
+              </p>
+              
+              <div className="aspect-[16/10] rounded-2xl overflow-hidden mb-6">
+                <img src={seminaireGroupeForce} alt="Séminaire intensif" className="w-full h-full object-cover" />
+              </div>
+              
+              <ul className="text-left space-y-4 text-foreground/80">
+                <li className="flex items-start gap-3">
+                  <MapPin className="w-5 h-5 text-primary mt-0.5 flex-shrink-0" />
+                  <span><strong className="text-foreground">Lieux d'exception :</strong> HEC, Musée du Louvre, base militaire, etc.</span>
+                </li>
+                <li className="flex items-start gap-3">
+                  <Target className="w-5 h-5 text-primary mt-0.5 flex-shrink-0" />
+                  <span>Une <strong className="text-foreground">thématique spécifique</strong> à chaque séminaire (collectif, carrière, quête de sens, performance, etc.)</span>
+                </li>
+                <li className="flex items-start gap-3">
+                  <Sparkles className="w-5 h-5 text-primary mt-0.5 flex-shrink-0" />
+                  <span><strong className="text-foreground">Au programme :</strong> Ateliers, missions, conférences, rencontres, ...</span>
+                </li>
+              </ul>
             </motion.div>
           </div>
         </div>
       </section>
 
       {/* CTA */}
-      <section className="py-16 bg-muted/30">
+      <section className="py-16 bg-section-light-bg">
         <div className="container mx-auto px-4 md:px-6 text-center">
           <Button asChild size="lg" className="gap-2">
             <a href="https://tally.so/r/meaMMO" target="_blank" rel="noopener noreferrer">
