@@ -18,15 +18,20 @@ import heroImage3 from "@/assets/travail/cours-insep-classe.jpg";
 // Subject configuration for grouping and display
 const subjectConfig: Record<string, { icon: typeof Calculator; color: string; order: number }> = {
   'Mathématiques': { icon: Calculator, color: 'primary', order: 1 },
-  'Philosophie': { icon: BookOpen, color: 'accent', order: 2 },
-  'Lettres et Philosophie': { icon: BookOpen, color: 'accent', order: 3 },
-  'ESH': { icon: GraduationCap, color: 'primary', order: 4 },
-  'Géopolitique': { icon: Globe, color: 'accent', order: 5 },
-  'Anglais': { icon: Languages, color: 'primary', order: 6 },
-  'Allemand': { icon: Languages, color: 'primary', order: 7 },
-  'Espagnol': { icon: Languages, color: 'primary', order: 8 },
-  'Italien': { icon: Languages, color: 'primary', order: 9 },
-  'Chinois': { icon: Languages, color: 'primary', order: 10 },
+  'Lettres et Philosophie': { icon: BookOpen, color: 'accent', order: 2 },
+  'ESH': { icon: GraduationCap, color: 'primary', order: 3 },
+  'Géopolitique': { icon: Globe, color: 'accent', order: 4 },
+  'Anglais': { icon: Languages, color: 'primary', order: 5 },
+  'Allemand': { icon: Languages, color: 'primary', order: 6 },
+  'Espagnol': { icon: Languages, color: 'primary', order: 7 },
+  'Italien': { icon: Languages, color: 'primary', order: 8 },
+  'Chinois': { icon: Languages, color: 'primary', order: 9 },
+};
+
+// Subject merging: combine Philosophie into Lettres et Philosophie
+const mergeSubject = (subject: string | null): string => {
+  if (subject === 'Philosophie') return 'Lettres et Philosophie';
+  return subject || 'Autre';
 };
 
 // Photos mapping for professors
@@ -38,9 +43,9 @@ const PrepaECGProfesseurs = () => {
   const [selectedProfessorId, setSelectedProfessorId] = useState<string | null>(null);
   const { data: professors, isLoading } = useProfessors('prepa-ecg');
 
-  // Group professors by subject
+  // Group professors by subject (with merging)
   const groupedProfessors = professors?.reduce((acc, prof) => {
-    const subject = prof.subject || 'Autre';
+    const subject = mergeSubject(prof.subject);
     if (!acc[subject]) {
       acc[subject] = [];
     }
