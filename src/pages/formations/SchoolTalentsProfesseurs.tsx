@@ -6,6 +6,8 @@ import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { useProfessors } from "@/hooks/useProfessors";
 import { Skeleton } from "@/components/ui/skeleton";
+import { JPOBanner } from "@/components/JPOBanner";
+import { SchoolTalentsSubNav } from "@/components/FormationSubNav";
 
 // Imports statiques pour les photos des professeurs
 import audeGoeminnePhoto from "@/assets/professors/aude-goeminne.png";
@@ -65,13 +67,15 @@ const SchoolTalentsProfesseurs = () => {
   return (
     <div className="min-h-screen bg-background">
       <Navbar />
+      <JPOBanner />
+      <SchoolTalentsSubNav />
       
       {/* Hero Section */}
       <PageHero
         images={[heroImage1, heroImage2, heroImage3]}
         imagePositions={['center', 'left 30%', 'center']}
         breadcrumb={{ label: 'WeiD School Talents', href: '/formations/school-talents' }}
-        title="Notre équipe"
+        title="L'équipe pédagogique"
         subtitle="Une équipe pluridisciplinaire au service des talents d'exception."
         centered
         minHeight="min-h-[50vh]"
