@@ -828,15 +828,15 @@ const SchoolTalents = () => {
                   {/* Overlay pour lisibilité */}
                   <div className="absolute inset-0 bg-navy-deep/60 group-hover:bg-navy-deep/50 transition-colors duration-500" />
                   
-                  {/* Icône flottante */}
-                  <div className="absolute -top-5 left-1/2 -translate-x-1/2 z-10">
-                    <div className={`w-14 h-14 rounded-full bg-gradient-to-br ${item.gradient} flex items-center justify-center shadow-xl ring-4 ring-navy-deep`}>
-                      <item.icon className="w-7 h-7 text-white" />
+                  {/* Icône (abaissée pour rester visible dans la carte) */}
+                  <div className="absolute top-10 md:top-12 left-1/2 -translate-x-1/2 z-10">
+                    <div className={`w-12 h-12 md:w-14 md:h-14 rounded-full bg-gradient-to-br ${item.gradient} flex items-center justify-center shadow-xl ring-4 ring-navy-deep`}>
+                      <item.icon className="w-6 h-6 md:w-7 md:h-7 text-white" />
                     </div>
                   </div>
                   
                   {/* Contenu */}
-                  <div className="pt-6 text-center flex-1 flex flex-col relative z-10">
+                  <div className="pt-20 md:pt-24 text-center flex-1 flex flex-col relative z-10">
                     <p className="text-white/70 font-semibold text-xs uppercase tracking-widest mb-1">
                       {item.subtitle}
                     </p>
