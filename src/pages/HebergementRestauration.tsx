@@ -1,5 +1,7 @@
 import { motion } from 'framer-motion';
 import { Home, Utensils, Dumbbell, Building2, Leaf, Truck, ChefHat, MapPin, Clock, Users, Calendar, Activity, Heart } from 'lucide-react';
+import { Navbar } from '@/components/Navbar';
+import { Footer } from '@/components/Footer';
 import { PageHero } from '@/components/PageHero';
 import { CTASection } from '@/components/CTASection';
 import campusStudyRoom from '@/assets/campus-study-room.jpg';
@@ -10,6 +12,7 @@ import campusSport1 from '@/assets/campus-sport-1.png';
 const HebergementRestauration = () => {
   return (
     <div className="min-h-screen bg-background">
+      <Navbar />
       <PageHero
         title="Hébergement et Restauration"
         subtitle="Challenger, Encadrer, Préparer"
@@ -303,6 +306,7 @@ const HebergementRestauration = () => {
       </section>
 
       <CTASection />
+      <Footer />
     </div>
   );
 };
