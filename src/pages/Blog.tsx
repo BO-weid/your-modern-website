@@ -9,7 +9,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { Input } from '@/components/ui/input';
 import campusWorking1 from '@/assets/campus-working-1.jpg';
 
-const categories = ["Tous", "Actualités", "Articles pédagogiques", "Orientation"];
+const categories = ["Tous", "Articles pédagogiques", "Orientation"];
 
 const Blog = () => {
   const [activeCategory, setActiveCategory] = useState("Tous");
@@ -55,10 +55,10 @@ const Blog = () => {
             className="text-center max-w-3xl mx-auto"
           >
             <h1 className="text-4xl md:text-5xl font-serif font-bold text-foreground mb-6">
-              Actualités & Articles
+              Articles & Blog
             </h1>
             <p className="text-lg text-muted-foreground">
-              Retrouvez tous les articles écrits par nos professeurs : tant à destination des étudiants de prépa, des lycéens curieux, que de ceux qui aiment encore à s'interroger.
+              Retrouvez tous les articles écrits par nos professeurs : à destination des étudiants de prépa, des lycéens curieux, et de ceux qui aiment encore s'interroger.
             </p>
           </motion.div>
         </div>

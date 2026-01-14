@@ -863,6 +863,45 @@ export type Database = {
           },
         ]
       }
+      evenements: {
+        Row: {
+          created_at: string
+          date_evenement: string
+          id: string
+          photo: string | null
+          resume: string | null
+          slug: string
+          status: string
+          titre: string
+          type_evenement: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          date_evenement: string
+          id?: string
+          photo?: string | null
+          resume?: string | null
+          slug: string
+          status?: string
+          titre: string
+          type_evenement: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          date_evenement?: string
+          id?: string
+          photo?: string | null
+          resume?: string | null
+          slug?: string
+          status?: string
+          titre?: string
+          type_evenement?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       formations: {
         Row: {
           created_at: string

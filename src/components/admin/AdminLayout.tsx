@@ -43,6 +43,7 @@ const navigation = [
   { name: 'Candidatures', href: '/admin/candidatures', icon: UserCheck },
   { name: 'Stages', href: '/admin/stages', icon: CalendarDays },
   { name: 'Portes Ouvertes', href: '/admin/portes-ouvertes', icon: CalendarDays },
+  { name: 'Événements', href: '/admin/evenements', icon: CalendarDays },
   { name: 'Workflows', href: '/admin/workflows', icon: GitBranch },
   { name: 'Emails', href: '/admin/emails', icon: Mail },
   { name: 'Professeurs', href: '/admin/professeurs', icon: User },

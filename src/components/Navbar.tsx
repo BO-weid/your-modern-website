@@ -49,7 +49,8 @@ const quiSommesNous = [
 
 const navItems = [
   { label: 'Témoignages', href: '/temoignages' },
-  { label: 'Actualités', href: '/blog' },
+  { label: 'Actualités', href: '/actualites' },
+  { label: 'Blog', href: '/blog' },
   { label: 'Contact', href: '/contact' },
 ];
 

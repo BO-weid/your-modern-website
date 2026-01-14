@@ -27,6 +27,7 @@ import SchoolTalentsTemoignages from "./pages/formations/SchoolTalentsTemoignage
 import SchoolTalentsProfesseurs from "./pages/formations/SchoolTalentsProfesseurs";
 import Blog from "./pages/Blog";
 import BlogPost from "./pages/BlogPost";
+import Actualites from "./pages/Actualites";
 import ContactPage from "./pages/ContactPage";
 import NotreHistoire from "./pages/NotreHistoire";
 import VisionPedagogique from "./pages/VisionPedagogique";
@@ -59,6 +60,7 @@ import AdminVideos from "./pages/admin/AdminVideos";
 import AdminWorkflows from "./pages/admin/AdminWorkflows";
 import AdminWorkflowEditor from "./pages/admin/AdminWorkflowEditor";
 import AdminEmailTemplates from "./pages/admin/AdminEmailTemplates";
+import AdminEvenements from "./pages/admin/AdminEvenements";
 import Brochure from "./pages/Brochure";
 import PortesOuvertes from "./pages/PortesOuvertes";
 import Candidature from "./pages/Candidature";
@@ -107,6 +109,7 @@ const App = () => (
             <Route path="/formations/school-talents/temoignages" element={<SchoolTalentsTemoignages />} />
             <Route path="/formations/school-talents/admission" element={<SchoolTalentsAdmission />} />
             <Route path="/formations/school-talents/equipe" element={<SchoolTalentsProfesseurs />} />
+            <Route path="/actualites" element={<Actualites />} />
             <Route path="/blog" element={<Blog />} />
             <Route path="/blog/:slug" element={<BlogPost />} />
             <Route path="/contact" element={<ContactPage />} />
@@ -152,6 +155,7 @@ const App = () => (
             <Route path="/admin/workflows" element={<AdminWorkflows />} />
             <Route path="/admin/workflows/:id" element={<AdminWorkflowEditor />} />
             <Route path="/admin/email-templates" element={<AdminEmailTemplates />} />
+            <Route path="/admin/evenements" element={<AdminEvenements />} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
             </Routes>
