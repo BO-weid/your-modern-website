@@ -191,7 +191,7 @@ const SchoolTalentsCours = () => {
       <PageHero
         images={heroImages}
         breadcrumb={{ label: 'WeiD School Talents', href: '/formations/school-talents' }}
-        title="Les Cours"
+        title="Le Cursus"
         subtitle="Mettre l'excellence au carré"
         centered
         minHeight="min-h-[50vh]"
@@ -282,34 +282,34 @@ const SchoolTalentsCours = () => {
                   className="bg-card border border-border rounded-2xl overflow-hidden shadow-lg"
                 >
                   {/* Header de l'année */}
-                  <div className="bg-navy-deep p-6 flex items-center gap-6">
+                  <div className="bg-section-light-bg p-6 flex items-center gap-6 border-b border-border">
                     <div className="flex-shrink-0 w-20 h-20 bg-primary rounded-xl flex flex-col items-center justify-center">
                       <span className="text-3xl font-bold text-white">{yearData.year}</span>
                       <span className="text-xs font-bold text-white/80 uppercase">Année</span>
                     </div>
                     <div className="flex-1">
-                      <h3 className="text-2xl md:text-3xl font-serif font-bold text-white uppercase tracking-wide">
+                      <h3 className="text-2xl md:text-3xl font-serif font-bold text-navy-deep uppercase tracking-wide">
                         {yearData.title}
                       </h3>
                     </div>
                   </div>
 
                   {/* Grille des 3 piliers - Toujours visible avec quelques cours */}
-                  <div className="grid md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-border bg-white">
+                  <div className="grid md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-border bg-section-light-bg">
                     {/* Management */}
                     <div className="p-6">
-                      <div className="bg-[#1a3a5c] text-white font-bold uppercase text-center py-3 rounded-lg mb-4 text-sm tracking-wide">
+                      <div className="bg-navy-deep text-white font-bold uppercase text-center py-3 rounded-lg mb-4 text-sm tracking-wide">
                         Management
                       </div>
                       <ul className="space-y-3">
                         {(isExpanded ? yearData.management : yearData.management.slice(0, 3)).map((course, i) => (
-                          <li key={i} className="flex items-start gap-2 text-foreground text-sm">
+                          <li key={i} className="flex items-start gap-2 text-navy-deep text-sm">
                             <span className="text-primary mt-0.5 text-lg">•</span>
                             {course}
                           </li>
                         ))}
                         {!isExpanded && yearData.management.length > 3 && (
-                          <li className="text-muted-foreground text-sm italic">
+                          <li className="text-navy-deep/60 text-sm italic">
                             + {yearData.management.length - 3} autre{yearData.management.length - 3 > 1 ? 's' : ''} cours...
                           </li>
                         )}
@@ -318,18 +318,18 @@ const SchoolTalentsCours = () => {
                     
                     {/* Humanités */}
                     <div className="p-6">
-                      <div className="bg-[#2a4a6c] text-white font-bold uppercase text-center py-3 rounded-lg mb-4 text-sm tracking-wide">
+                      <div className="bg-navy-deep/80 text-white font-bold uppercase text-center py-3 rounded-lg mb-4 text-sm tracking-wide">
                         Humanités
                       </div>
                       <ul className="space-y-3">
                         {(isExpanded ? yearData.humanites : yearData.humanites.slice(0, 3)).map((course, i) => (
-                          <li key={i} className="flex items-start gap-2 text-foreground text-sm">
+                          <li key={i} className="flex items-start gap-2 text-navy-deep text-sm">
                             <span className="text-primary mt-0.5 text-lg">•</span>
                             {course}
                           </li>
                         ))}
                         {!isExpanded && yearData.humanites.length > 3 && (
-                          <li className="text-muted-foreground text-sm italic">
+                          <li className="text-navy-deep/60 text-sm italic">
                             + {yearData.humanites.length - 3} autre{yearData.humanites.length - 3 > 1 ? 's' : ''} cours...
                           </li>
                         )}
@@ -343,13 +343,13 @@ const SchoolTalentsCours = () => {
                       </div>
                       <ul className="space-y-3">
                         {(isExpanded ? yearData.valorisation : yearData.valorisation.slice(0, 3)).map((course, i) => (
-                          <li key={i} className="flex items-start gap-2 text-foreground text-sm">
+                          <li key={i} className="flex items-start gap-2 text-navy-deep text-sm">
                             <span className="text-primary mt-0.5 text-lg">•</span>
                             {course}
                           </li>
                         ))}
                         {!isExpanded && yearData.valorisation.length > 3 && (
-                          <li className="text-muted-foreground text-sm italic">
+                          <li className="text-navy-deep/60 text-sm italic">
                             + {yearData.valorisation.length - 3} autre{yearData.valorisation.length - 3 > 1 ? 's' : ''} cours...
                           </li>
                         )}
@@ -359,7 +359,7 @@ const SchoolTalentsCours = () => {
 
                   {/* Bouton Voir plus / moins */}
                   {(yearData.management.length > 3 || yearData.humanites.length > 3 || yearData.valorisation.length > 3) && (
-                    <div className="bg-white border-t border-border px-6 py-3 text-center">
+                    <div className="bg-section-light-bg border-t border-border px-6 py-3 text-center">
                       <button
                         onClick={() => toggleYear(yearData.year)}
                         className="inline-flex items-center gap-2 text-primary font-semibold hover:text-primary/80 transition-colors"

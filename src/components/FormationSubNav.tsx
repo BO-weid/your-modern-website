@@ -271,7 +271,7 @@ export const SchoolTalentsSubNav = () => (
     items={[
       { label: 'Présentation', href: '/formations/school-talents' },
       { label: 'Philosophie', href: '/formations/school-talents/philosophie' },
-      { label: 'Les Cours', href: '/formations/school-talents/cours' },
+      { label: 'Le Cursus', href: '/formations/school-talents/cours' },
       { label: 'Équipe pédagogique', href: '/formations/school-talents/equipe' },
       { label: 'Témoignages', href: '/formations/school-talents/temoignages' },
       { label: 'Admission', href: '/formations/school-talents/admission' },
