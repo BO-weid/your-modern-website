@@ -7,6 +7,8 @@ export interface InboxEmail {
   from_email: string;
   from_name: string | null;
   to_email: string;
+  recipient_email: string | null;
+  gmail_message_id: string | null;
   subject: string | null;
   body_text: string | null;
   body_html: string | null;

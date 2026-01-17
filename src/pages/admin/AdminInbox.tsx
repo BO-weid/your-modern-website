@@ -1,6 +1,8 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import AdminLayout from '@/components/admin/AdminLayout';
 import { useInboxEmails, useUpdateInboxEmail, useDeleteInboxEmail, InboxEmail } from '@/hooks/useInboxEmails';
+import { useGmailConnection } from '@/hooks/useGmailConnection';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -18,6 +20,13 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { format } from 'date-fns';
 import { fr } from 'date-fns/locale';
 import { 
@@ -32,10 +41,15 @@ import {
   RefreshCw,
   Inbox as InboxIcon,
   CheckCircle2,
-  Clock
+  Clock,
+  Link2,
+  Unlink,
+  AlertCircle,
+  Users
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { cn } from '@/lib/utils';
+import { toast } from 'sonner';
 
 const statusConfig: Record<string, { label: string; color: string; icon: React.ElementType }> = {
   unread: { label: 'Non lu', color: 'bg-blue-500/20 text-blue-400', icon: Mail },
@@ -45,16 +59,54 @@ const statusConfig: Record<string, { label: string; color: string; icon: React.E
 };
 
 const AdminInbox = () => {
+  const [searchParams] = useSearchParams();
   const [selectedTab, setSelectedTab] = useState('inbox');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedEmail, setSelectedEmail] = useState<InboxEmail | null>(null);
+  const [recipientFilter, setRecipientFilter] = useState<string>('all');
   
   const isArchived = selectedTab === 'archived';
   const { data: emails, isLoading, refetch } = useInboxEmails({ isArchived });
   const updateEmail = useUpdateInboxEmail();
   const deleteEmail = useDeleteInboxEmail();
+  
+  // Gmail connection
+  const { 
+    isConnected, 
+    connectedEmail, 
+    allConnections,
+    connectGmail, 
+    disconnectGmail, 
+    isDisconnecting,
+    isLoading: isConnectionLoading 
+  } = useGmailConnection();
+
+  // Handle OAuth callback
+  useEffect(() => {
+    const connected = searchParams.get('connected');
+    const email = searchParams.get('email');
+    const error = searchParams.get('error');
+
+    if (connected === 'true' && email) {
+      toast.success(`Gmail connecté : ${email}`);
+      // Clean URL
+      window.history.replaceState({}, '', '/admin/inbox');
+    } else if (error) {
+      toast.error(`Erreur de connexion : ${error}`);
+      window.history.replaceState({}, '', '/admin/inbox');
+    }
+  }, [searchParams]);
+
+  // Get unique recipient emails for filter
+  const recipientEmails = [...new Set(emails?.map(e => e.recipient_email).filter(Boolean) || [])];
 
   const filteredEmails = emails?.filter(email => {
+    // Recipient filter
+    if (recipientFilter !== 'all' && email.recipient_email !== recipientFilter) {
+      return false;
+    }
+
+    // Search filter
     if (!searchQuery) return true;
     const query = searchQuery.toLowerCase();
     return (
@@ -93,20 +145,118 @@ const AdminInbox = () => {
   return (
     <AdminLayout 
       title="Boîte de réception" 
-      description="Emails reçus via les alias @weid.education"
+      description="Emails reçus via Gmail - Vue partagée de l'équipe"
     >
       <div className="space-y-6">
+        {/* Gmail Connection Status */}
+        <Card className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,22%)]">
+          <CardContent className="p-4">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+              <div className="flex items-center gap-3">
+                <div className={cn(
+                  "p-2 rounded-lg",
+                  isConnected ? "bg-green-500/20" : "bg-yellow-500/20"
+                )}>
+                  {isConnected ? (
+                    <CheckCircle2 className="h-5 w-5 text-green-400" />
+                  ) : (
+                    <AlertCircle className="h-5 w-5 text-yellow-400" />
+                  )}
+                </div>
+                <div>
+                  <p className="font-medium">
+                    {isConnected ? 'Gmail connecté' : 'Gmail non connecté'}
+                  </p>
+                  {isConnected && connectedEmail && (
+                    <p className="text-sm text-muted-foreground">{connectedEmail}</p>
+                  )}
+                  {!isConnected && (
+                    <p className="text-sm text-muted-foreground">
+                      Connectez votre compte Gmail pour synchroniser vos emails
+                    </p>
+                  )}
+                </div>
+              </div>
+              
+              <div className="flex gap-2">
+                {isConnected ? (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => disconnectGmail()}
+                    disabled={isDisconnecting}
+                    className="border-destructive/50 text-destructive hover:bg-destructive/10"
+                  >
+                    <Unlink className="h-4 w-4 mr-2" />
+                    Déconnecter
+                  </Button>
+                ) : (
+                  <Button
+                    onClick={connectGmail}
+                    disabled={isConnectionLoading}
+                    className="bg-primary hover:bg-primary/90"
+                  >
+                    <Link2 className="h-4 w-4 mr-2" />
+                    Connecter Gmail
+                  </Button>
+                )}
+              </div>
+            </div>
+
+            {/* Team connections */}
+            {allConnections && allConnections.length > 0 && (
+              <div className="mt-4 pt-4 border-t border-[hsl(220,20%,22%)]">
+                <div className="flex items-center gap-2 mb-2">
+                  <Users className="h-4 w-4 text-muted-foreground" />
+                  <span className="text-sm text-muted-foreground">Comptes Gmail de l'équipe :</span>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {allConnections.map((conn) => (
+                    <Badge 
+                      key={conn.id} 
+                      variant="outline" 
+                      className="bg-[hsl(220,20%,16%)] border-[hsl(220,20%,25%)]"
+                    >
+                      <Mail className="h-3 w-3 mr-1" />
+                      {conn.email}
+                    </Badge>
+                  ))}
+                </div>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+
         {/* Header actions */}
         <div className="flex flex-col sm:flex-row gap-4 justify-between">
-          <div className="relative flex-1 max-w-md">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-            <Input
-              placeholder="Rechercher par expéditeur, objet..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-10 bg-[hsl(220,20%,14%)] border-[hsl(220,20%,22%)]"
-            />
+          <div className="flex flex-1 gap-4 max-w-2xl">
+            <div className="relative flex-1">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Input
+                placeholder="Rechercher par expéditeur, objet..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="pl-10 bg-[hsl(220,20%,14%)] border-[hsl(220,20%,22%)]"
+              />
+            </div>
+            
+            {recipientEmails.length > 1 && (
+              <Select value={recipientFilter} onValueChange={setRecipientFilter}>
+                <SelectTrigger className="w-[200px] bg-[hsl(220,20%,14%)] border-[hsl(220,20%,22%)]">
+                  <SelectValue placeholder="Tous les destinataires" />
+                </SelectTrigger>
+                <SelectContent className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,22%)]">
+                  <SelectItem value="all">Tous les destinataires</SelectItem>
+                  {recipientEmails.map((email) => (
+                    <SelectItem key={email} value={email!}>
+                      {email}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            )}
           </div>
+          
           <Button
             variant="outline"
             onClick={() => refetch()}
@@ -142,6 +292,7 @@ const AdminInbox = () => {
               onSelect={openEmailDetail}
               onArchive={handleArchive}
               onDelete={handleDelete}
+              showRecipient={recipientEmails.length > 1}
             />
           </TabsContent>
 
@@ -152,6 +303,7 @@ const AdminInbox = () => {
               onSelect={openEmailDetail}
               onArchive={handleArchive}
               onDelete={handleDelete}
+              showRecipient={recipientEmails.length > 1}
             />
           </TabsContent>
         </Tabs>
@@ -181,7 +333,7 @@ const AdminInbox = () => {
                     </div>
                     <div>
                       <span className="text-foreground font-medium">À :</span>{' '}
-                      {selectedEmail.to_email}
+                      {selectedEmail.recipient_email || selectedEmail.to_email}
                     </div>
                     <div>
                       <span className="text-foreground font-medium">Reçu :</span>{' '}
@@ -252,9 +404,10 @@ interface EmailListProps {
   onSelect: (email: InboxEmail) => void;
   onArchive: (email: InboxEmail) => void;
   onDelete: (email: InboxEmail) => void;
+  showRecipient?: boolean;
 }
 
-const EmailList = ({ emails, isLoading, onSelect, onArchive, onDelete }: EmailListProps) => {
+const EmailList = ({ emails, isLoading, onSelect, onArchive, onDelete, showRecipient }: EmailListProps) => {
   if (isLoading) {
     return (
       <Card className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,22%)]">
@@ -302,13 +455,18 @@ const EmailList = ({ emails, isLoading, onSelect, onArchive, onDelete }: EmailLi
                 </div>
                 
                 <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2 mb-1">
+                  <div className="flex items-center gap-2 mb-1 flex-wrap">
                     <span className={cn(
                       "font-medium truncate",
                       email.status === 'unread' ? "text-foreground" : "text-muted-foreground"
                     )}>
                       {email.from_name || email.from_email}
                     </span>
+                    {showRecipient && email.recipient_email && (
+                      <Badge variant="outline" className="text-xs border-[hsl(220,20%,30%)] text-muted-foreground">
+                        → {email.recipient_email.split('@')[0]}
+                      </Badge>
+                    )}
                     {email.contact && (
                       <Badge variant="outline" className="text-xs border-primary/30 text-primary">
                         <User className="h-3 w-3 mr-1" />
