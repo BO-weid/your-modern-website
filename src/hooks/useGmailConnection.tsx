@@ -4,7 +4,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { toast } from 'sonner';
 
 const SUPABASE_URL = "https://wvzpjqdhsriwyhzizind.supabase.co";
-const GMAIL_CLIENT_ID = "129494064327-qsqi5h5qbfssr0sccmbtqkhqomj0722g.apps.googleusercontent.com";
+const GMAIL_CLIENT_ID = "961161938992-nlgr2lv74dalour43hsu1flmefmeklmm.apps.googleusercontent.com";
 
 interface GmailConnection {
   id: string;
