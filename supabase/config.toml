@@ -56,3 +56,12 @@ verify_jwt = false
 
 [functions.resend-inbound]
 verify_jwt = false
+
+[functions.gmail-oauth-callback]
+verify_jwt = false
+
+[functions.gmail-push-webhook]
+verify_jwt = false
+
+[functions.gmail-setup-watch]
+verify_jwt = false

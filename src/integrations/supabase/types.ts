@@ -953,6 +953,48 @@ export type Database = {
         }
         Relationships: []
       }
+      gmail_oauth_tokens: {
+        Row: {
+          access_token: string
+          created_at: string
+          email: string
+          history_id: string | null
+          id: string
+          is_active: boolean | null
+          refresh_token: string
+          token_expiry: string
+          updated_at: string
+          user_id: string
+          watch_expiration: string | null
+        }
+        Insert: {
+          access_token: string
+          created_at?: string
+          email: string
+          history_id?: string | null
+          id?: string
+          is_active?: boolean | null
+          refresh_token: string
+          token_expiry: string
+          updated_at?: string
+          user_id: string
+          watch_expiration?: string | null
+        }
+        Update: {
+          access_token?: string
+          created_at?: string
+          email?: string
+          history_id?: string | null
+          id?: string
+          is_active?: boolean | null
+          refresh_token?: string
+          token_expiry?: string
+          updated_at?: string
+          user_id?: string
+          watch_expiration?: string | null
+        }
+        Relationships: []
+      }
       hr_applications: {
         Row: {
           comments: string | null
@@ -1015,10 +1057,12 @@ export type Database = {
           created_at: string
           from_email: string
           from_name: string | null
+          gmail_message_id: string | null
           id: string
           is_archived: boolean
           raw_payload: Json | null
           received_at: string
+          recipient_email: string | null
           replied_at: string | null
           reply_email_event_id: string | null
           resend_email_id: string | null
@@ -1035,10 +1079,12 @@ export type Database = {
           created_at?: string
           from_email: string
           from_name?: string | null
+          gmail_message_id?: string | null
           id?: string
           is_archived?: boolean
           raw_payload?: Json | null
           received_at?: string
+          recipient_email?: string | null
           replied_at?: string | null
           reply_email_event_id?: string | null
           resend_email_id?: string | null
@@ -1055,10 +1101,12 @@ export type Database = {
           created_at?: string
           from_email?: string
           from_name?: string | null
+          gmail_message_id?: string | null
           id?: string
           is_archived?: boolean
           raw_payload?: Json | null
           received_at?: string
+          recipient_email?: string | null
           replied_at?: string | null
           reply_email_event_id?: string | null
           resend_email_id?: string | null
