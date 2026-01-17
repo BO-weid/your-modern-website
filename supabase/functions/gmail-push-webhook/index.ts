@@ -232,7 +232,7 @@ serve(async (req) => {
         }
       }
 
-      // Try to match with a contact
+      // Try to match with a contact that has candidatures or interactions
       let contactId: string | null = null;
       if (fromEmail) {
         const { data: contact } = await supabase
@@ -242,12 +242,40 @@ serve(async (req) => {
           .single();
         
         if (contact) {
-          contactId = contact.id;
-          console.log("Matched contact:", contactId);
+          // Check if this contact has any candidatures
+          const { data: candidatures } = await supabase
+            .from("candidatures")
+            .select("id")
+            .eq("contact_id", contact.id)
+            .limit(1);
+          
+          // Check if this contact has any interactions
+          const { data: interactions } = await supabase
+            .from("interactions")
+            .select("id")
+            .eq("contact_id", contact.id)
+            .limit(1);
+          
+          const hasCandidature = candidatures && candidatures.length > 0;
+          const hasInteraction = interactions && interactions.length > 0;
+          
+          if (hasCandidature || hasInteraction) {
+            contactId = contact.id;
+            console.log("Matched contact with candidature/interaction:", contactId);
+          } else {
+            console.log("Contact found but no candidature/interaction, skipping email:", fromEmail);
+            continue; // Skip this email - contact has no candidature or interaction
+          }
+        } else {
+          console.log("No contact found for email, skipping:", fromEmail);
+          continue; // Skip this email - no matching contact
         }
+      } else {
+        console.log("No from email, skipping message");
+        continue; // Skip if no from email
       }
 
-      // Insert into inbox_emails
+      // Insert into inbox_emails (only for contacts with candidatures/interactions)
       const { error: insertError } = await supabase
         .from("inbox_emails")
         .insert({
