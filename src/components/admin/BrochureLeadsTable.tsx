@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
+import { useContactProfile } from '@/hooks/useContactProfile';
 
 const programLabels: Record<string, string> = {
   'prepa-ecg': 'Prépa ECG',
@@ -53,6 +54,12 @@ const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
   const [filterStatus, setFilterStatus] = useState<string>('all');
   const [filterProgram, setFilterProgram] = useState<string>('all');
   const queryClient = useQueryClient();
+  const { openContactProfile } = useContactProfile();
+
+  const handleContactClick = (contact: any) => {
+    openContactProfile(contact);
+    onContactClick?.(contact);
+  };
 
   // Fetch brochure leads with follow-up data
   const { data: brochureLeads, isLoading } = useQuery({
@@ -293,7 +300,7 @@ const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
                     <TableRow 
                       key={lead.id} 
                       className="border-[hsl(220,20%,20%)] hover:bg-[hsl(220,20%,16%)] cursor-pointer"
-                      onClick={() => contact && onContactClick?.(contact)}
+                      onClick={() => contact && handleContactClick(contact)}
                     >
                       <TableCell>
                         <div>

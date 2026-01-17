@@ -38,11 +38,28 @@ interface Contact {
   lycee_origine?: string | null;
   ville?: string | null;
   code_postal?: string | null;
-  status: string;
+  status?: string;
   notes?: string | null;
   tags?: string[] | null;
   programs_interested?: string[] | null;
-  created_at: string;
+  created_at?: string;
+  profil?: string | null;
+  date_naissance?: string | null;
+  specialites?: string[] | null;
+  lv1?: string | null;
+  lv2?: string | null;
+  source?: string | null;
+  updated_at?: string;
+  first_interaction_at?: string | null;
+  utm_source?: string | null;
+  utm_medium?: string | null;
+  utm_campaign?: string | null;
+  utm_content?: string | null;
+  fbclid?: string | null;
+  meta_campaign_id?: string | null;
+  civilite?: string | null;
+  company?: string | null;
+  discipline_artistique?: string | null;
 }
 
 interface ContactProfileSheetProps {

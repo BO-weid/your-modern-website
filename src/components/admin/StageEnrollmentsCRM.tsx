@@ -13,6 +13,7 @@ import { format } from 'date-fns';
 import { fr } from 'date-fns/locale';
 import { toast } from 'sonner';
 import { useQueryClient } from '@tanstack/react-query';
+import { useContactProfile } from '@/hooks/useContactProfile';
 
 interface StageEnrollmentsCRMProps {
   stage: Stage;
@@ -42,6 +43,7 @@ const StageEnrollmentsCRM = ({ stage }: StageEnrollmentsCRMProps) => {
   
   const queryClient = useQueryClient();
   const { data: enrollments, isLoading } = useStageEnrollments(stage.id);
+  const { openContactProfile } = useContactProfile();
 
   const filteredEnrollments = enrollments?.filter(enrollment => {
     const matchesSearch = 
@@ -255,7 +257,10 @@ const StageEnrollmentsCRM = ({ stage }: StageEnrollmentsCRMProps) => {
 
                   return (
                     <TableRow key={enrollment.id}>
-                      <TableCell>
+                      <TableCell 
+                        className="cursor-pointer hover:text-primary"
+                        onClick={() => enrollment.contact && openContactProfile(enrollment.contact)}
+                      >
                         <div>
                           <p className="font-medium">
                             {enrollment.contact?.first_name} {enrollment.contact?.last_name}

@@ -11,6 +11,7 @@ import {
   DraggableProvidedDragHandleProps,
 } from '@hello-pangea/dnd';
 import { STATUS_CONFIG, normalizeStatus, isValidStatus, type ContactStatus } from '@/lib/contactStatus';
+import { useContactProfile } from '@/hooks/useContactProfile';
 
 interface ContactWithDetails {
   id: string;
@@ -125,6 +126,12 @@ const KanbanCard = ({
 );
 
 const CRMKanbanView = ({ contacts, onContactClick, onStatusChange }: CRMKanbanViewProps) => {
+  const { openContactProfile } = useContactProfile();
+  
+  const handleContactClick = (contact: ContactWithDetails) => {
+    openContactProfile(contact);
+    onContactClick(contact);
+  };
   const contactsByStatus = useMemo(() => {
     const grouped: Record<string, ContactWithDetails[]> = {};
     STATUS_CONFIG.forEach((col) => {
@@ -200,7 +207,7 @@ const CRMKanbanView = ({ contacts, onContactClick, onStatusChange }: CRMKanbanVi
                           <div ref={provided.innerRef} {...provided.draggableProps}>
                             <KanbanCard
                               contact={contact}
-                              onClick={() => onContactClick(contact)}
+                              onClick={() => handleContactClick(contact)}
                               isDragging={snapshot.isDragging}
                               dragHandleProps={provided.dragHandleProps}
                             />
