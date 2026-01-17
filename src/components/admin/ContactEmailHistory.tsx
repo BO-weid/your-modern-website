@@ -9,7 +9,9 @@ import { format } from 'date-fns';
 import { fr } from 'date-fns/locale';
 import { Mail, Eye, MousePointer, AlertTriangle, CheckCircle, Send, Clock, Inbox, MailOpen } from 'lucide-react';
 import { useState } from 'react';
-import { useInboxEmails } from '@/hooks/useInboxEmails';
+// Note: we query inbox_emails directly here (no join) to avoid RLS/join edge cases.
+// useInboxEmails is still used in the global Inbox view.
+
 
 interface ContactEmailHistoryProps {
   contactId: string;
@@ -56,8 +58,19 @@ const ContactEmailHistory = ({ contactId }: ContactEmailHistoryProps) => {
   });
   
   // Fetch inbox emails for this contact (received emails)
-  const { data: inboxEmails, isLoading: inboxLoading } = useInboxEmails({ contactId });
-  
+  const { data: inboxEmails, isLoading: inboxLoading } = useQuery({
+    queryKey: ['contact-inbox-emails', contactId],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('inbox_emails')
+        .select('*')
+        .eq('contact_id', contactId)
+        .order('received_at', { ascending: false });
+      if (error) throw error;
+      return data;
+    },
+    enabled: !!contactId,
+  });
   // Send manual reminder mutation
   const sendReminderMutation = useMutation({
     mutationFn: async (emailEventId: string) => {
