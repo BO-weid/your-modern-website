@@ -1,22 +1,25 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { format, formatDistanceToNow, isToday, isYesterday, isSameMonth, isSameYear } from 'date-fns';
 import { fr } from 'date-fns/locale';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { 
   BookOpen, DoorOpen, GraduationCap, CalendarCheck, Mail, 
   MailOpen, Phone, MessageSquare, Clock, ArrowRightLeft,
-  Inbox, Eye, MousePointer, AlertTriangle, CheckCircle, Send
+  Inbox, Eye, MousePointer, AlertTriangle, CheckCircle, Send,
+  Plus, PhoneIncoming, PhoneOutgoing, Users, StickyNote, Video, Calendar
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import AddActivityDialog from './AddActivityDialog';
 
 interface ContactActivityTimelineProps {
   contactId: string;
   contactEmail?: string;
 }
 
-type ActivityType = 'brochure' | 'jpo' | 'candidature' | 'stage' | 'email_sent' | 'email_received' | 'contact' | 'status_change' | 'assister_cours';
+type ActivityType = 'brochure' | 'jpo' | 'candidature' | 'stage' | 'email_sent' | 'email_received' | 'contact' | 'status_change' | 'assister_cours' | 'appel_entrant' | 'appel_sortant' | 'reunion' | 'visio' | 'note' | 'rdv' | 'message';
 
 interface Activity {
   id: string;
@@ -40,9 +43,18 @@ const activityConfig: Record<ActivityType, { icon: any; iconBg: string; label: s
   contact: { icon: MessageSquare, iconBg: 'bg-gray-500', label: 'Contact' },
   status_change: { icon: ArrowRightLeft, iconBg: 'bg-orange-500', label: 'Statut' },
   assister_cours: { icon: Eye, iconBg: 'bg-indigo-500', label: 'Assister cours' },
+  appel_entrant: { icon: PhoneIncoming, iconBg: 'bg-green-500', label: 'Appel entrant' },
+  appel_sortant: { icon: PhoneOutgoing, iconBg: 'bg-blue-500', label: 'Appel sortant' },
+  reunion: { icon: Users, iconBg: 'bg-purple-500', label: 'Réunion' },
+  visio: { icon: Video, iconBg: 'bg-indigo-500', label: 'Visio' },
+  note: { icon: StickyNote, iconBg: 'bg-amber-500', label: 'Note' },
+  rdv: { icon: Calendar, iconBg: 'bg-teal-500', label: 'RDV' },
+  message: { icon: MessageSquare, iconBg: 'bg-gray-500', label: 'Message' },
 };
 
 const ContactActivityTimeline = ({ contactId, contactEmail }: ContactActivityTimelineProps) => {
+  const [addActivityOpen, setAddActivityOpen] = useState(false);
+  
   // Fetch all interactions
   const { data: interactions } = useQuery({
     queryKey: ['timeline-interactions', contactId],
@@ -157,6 +169,34 @@ const ContactActivityTimeline = ({ contactId, contactEmail }: ContactActivityTim
         type = 'assister_cours';
         title = 'Demande assister à un cours';
         subtitle = interaction.program || undefined;
+      } else if (interaction.interaction_type === 'appel_entrant') {
+        type = 'appel_entrant';
+        title = 'Appel entrant';
+        subtitle = interaction.needs_expressed || undefined;
+      } else if (interaction.interaction_type === 'appel_sortant') {
+        type = 'appel_sortant';
+        title = 'Appel sortant';
+        subtitle = interaction.needs_expressed || undefined;
+      } else if (interaction.interaction_type === 'reunion') {
+        type = 'reunion';
+        title = 'Réunion';
+        subtitle = interaction.needs_expressed || undefined;
+      } else if (interaction.interaction_type === 'visio') {
+        type = 'visio';
+        title = 'Visioconférence';
+        subtitle = interaction.needs_expressed || undefined;
+      } else if (interaction.interaction_type === 'note') {
+        type = 'note';
+        title = 'Note';
+        subtitle = undefined;
+      } else if (interaction.interaction_type === 'rdv') {
+        type = 'rdv';
+        title = 'Rendez-vous';
+        subtitle = interaction.needs_expressed || undefined;
+      } else if (interaction.interaction_type === 'message') {
+        type = 'message';
+        title = 'Message';
+        subtitle = undefined;
       }
 
       items.push({
@@ -311,15 +351,40 @@ const ContactActivityTimeline = ({ contactId, contactEmail }: ContactActivityTim
 
   if (activities.length === 0) {
     return (
-      <div className="text-center py-12 text-muted-foreground">
-        <Clock className="h-12 w-12 mx-auto mb-3 opacity-50" />
-        <p className="text-sm">Aucune activité enregistrée</p>
+      <div className="space-y-4">
+        <Button 
+          onClick={() => setAddActivityOpen(true)} 
+          className="w-full"
+          variant="outline"
+        >
+          <Plus className="h-4 w-4 mr-2" />
+          Ajouter une activité
+        </Button>
+        <div className="text-center py-12 text-muted-foreground">
+          <Clock className="h-12 w-12 mx-auto mb-3 opacity-50" />
+          <p className="text-sm">Aucune activité enregistrée</p>
+        </div>
+        <AddActivityDialog 
+          open={addActivityOpen} 
+          onOpenChange={setAddActivityOpen} 
+          contactId={contactId} 
+        />
       </div>
     );
   }
 
   return (
     <div className="space-y-6">
+      {/* Add Activity Button */}
+      <Button 
+        onClick={() => setAddActivityOpen(true)} 
+        className="w-full"
+        variant="outline"
+      >
+        <Plus className="h-4 w-4 mr-2" />
+        Ajouter une activité
+      </Button>
+
       {groupedActivities.map((group, groupIdx) => (
         <div key={group.label}>
           {/* Date group header */}
@@ -421,6 +486,13 @@ const ContactActivityTimeline = ({ contactId, contactEmail }: ContactActivityTim
           </div>
         </div>
       ))}
+
+      {/* Add Activity Dialog */}
+      <AddActivityDialog 
+        open={addActivityOpen} 
+        onOpenChange={setAddActivityOpen} 
+        contactId={contactId} 
+      />
     </div>
   );
 };
