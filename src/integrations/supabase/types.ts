@@ -1006,6 +1006,91 @@ export type Database = {
           },
         ]
       }
+      inbox_emails: {
+        Row: {
+          assigned_to: string | null
+          body_html: string | null
+          body_text: string | null
+          contact_id: string | null
+          created_at: string
+          from_email: string
+          from_name: string | null
+          id: string
+          is_archived: boolean
+          raw_payload: Json | null
+          received_at: string
+          replied_at: string | null
+          reply_email_event_id: string | null
+          resend_email_id: string | null
+          status: string
+          subject: string | null
+          to_email: string
+          updated_at: string
+        }
+        Insert: {
+          assigned_to?: string | null
+          body_html?: string | null
+          body_text?: string | null
+          contact_id?: string | null
+          created_at?: string
+          from_email: string
+          from_name?: string | null
+          id?: string
+          is_archived?: boolean
+          raw_payload?: Json | null
+          received_at?: string
+          replied_at?: string | null
+          reply_email_event_id?: string | null
+          resend_email_id?: string | null
+          status?: string
+          subject?: string | null
+          to_email: string
+          updated_at?: string
+        }
+        Update: {
+          assigned_to?: string | null
+          body_html?: string | null
+          body_text?: string | null
+          contact_id?: string | null
+          created_at?: string
+          from_email?: string
+          from_name?: string | null
+          id?: string
+          is_archived?: boolean
+          raw_payload?: Json | null
+          received_at?: string
+          replied_at?: string | null
+          reply_email_event_id?: string | null
+          resend_email_id?: string | null
+          status?: string
+          subject?: string | null
+          to_email?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "inbox_emails_assigned_to_fkey"
+            columns: ["assigned_to"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "inbox_emails_contact_id_fkey"
+            columns: ["contact_id"]
+            isOneToOne: false
+            referencedRelation: "contacts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "inbox_emails_reply_email_event_id_fkey"
+            columns: ["reply_email_event_id"]
+            isOneToOne: false
+            referencedRelation: "email_events"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       interactions: {
         Row: {
           attended: boolean | null
