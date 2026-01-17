@@ -8,10 +8,11 @@ import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { 
   Save, GraduationCap, CalendarCheck, DoorOpen, Users, 
   Flame, Thermometer, Snowflake, Phone, Mail, MapPin, School,
-  ChevronDown, ChevronUp, BookOpen
+  ChevronDown, ChevronUp, BookOpen, Clock, Bell, ListTodo
 } from 'lucide-react';
 import { format } from 'date-fns';
 import { fr } from 'date-fns/locale';
@@ -21,6 +22,9 @@ import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import ContactActivityTimeline from './ContactActivityTimeline';
 import ContactFamilySection from './ContactFamilySection';
+import ContactTasksTab from './ContactTasksTab';
+import ContactRemindersTab from './ContactRemindersTab';
+import ContactScheduledTab from './ContactScheduledTab';
 import { STATUS_CONFIG, getStatusConfig as getStatusConfigFromLib } from '@/lib/contactStatus';
 import { cn } from '@/lib/utils';
 
@@ -355,15 +359,54 @@ const ContactProfileSheet = ({ contact, open, onOpenChange }: ContactProfileShee
             </ScrollArea>
           </div>
 
-          {/* CENTER COLUMN - Activity Timeline */}
+          {/* CENTER COLUMN - Activity Timeline with Tabs */}
           <div className="flex-1 flex flex-col min-w-0">
-            <div className="p-4 border-b border-border bg-[hsl(220,20%,12%)]">
-              <h3 className="text-lg font-semibold text-foreground">Activité</h3>
-              <p className="text-sm text-muted-foreground">Historique complet des interactions</p>
-            </div>
-            <ScrollArea className="flex-1 p-4">
-              <ContactActivityTimeline contactId={contact.id} contactEmail={contact.email} />
-            </ScrollArea>
+            <Tabs defaultValue="activity" className="flex-1 flex flex-col">
+              <div className="p-4 border-b border-border bg-[hsl(220,20%,12%)]">
+                <TabsList className="grid w-full grid-cols-4 bg-[hsl(220,20%,10%)]">
+                  <TabsTrigger value="activity" className="text-xs gap-1">
+                    <Clock className="h-3 w-3" />
+                    Activité
+                  </TabsTrigger>
+                  <TabsTrigger value="tasks" className="text-xs gap-1">
+                    <ListTodo className="h-3 w-3" />
+                    Tâches
+                  </TabsTrigger>
+                  <TabsTrigger value="reminders" className="text-xs gap-1">
+                    <Bell className="h-3 w-3" />
+                    Rappels
+                  </TabsTrigger>
+                  <TabsTrigger value="scheduled" className="text-xs gap-1">
+                    <CalendarCheck className="h-3 w-3" />
+                    Planifié
+                  </TabsTrigger>
+                </TabsList>
+              </div>
+              
+              <TabsContent value="activity" className="flex-1 m-0 overflow-hidden">
+                <ScrollArea className="h-full p-4">
+                  <ContactActivityTimeline contactId={contact.id} contactEmail={contact.email} />
+                </ScrollArea>
+              </TabsContent>
+              
+              <TabsContent value="tasks" className="flex-1 m-0 overflow-hidden">
+                <ScrollArea className="h-full p-4">
+                  <ContactTasksTab contactId={contact.id} />
+                </ScrollArea>
+              </TabsContent>
+              
+              <TabsContent value="reminders" className="flex-1 m-0 overflow-hidden">
+                <ScrollArea className="h-full p-4">
+                  <ContactRemindersTab contactId={contact.id} />
+                </ScrollArea>
+              </TabsContent>
+              
+              <TabsContent value="scheduled" className="flex-1 m-0 overflow-hidden">
+                <ScrollArea className="h-full p-4">
+                  <ContactScheduledTab contactId={contact.id} />
+                </ScrollArea>
+              </TabsContent>
+            </Tabs>
           </div>
 
           {/* RIGHT COLUMN - Related Records */}

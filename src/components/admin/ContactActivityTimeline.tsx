@@ -31,6 +31,8 @@ interface Activity {
   icon: any;
   iconBg: string;
   metadata?: Record<string, any>;
+  author?: string;
+  recipient?: string;
 }
 
 const activityConfig: Record<ActivityType, { icon: any; iconBg: string; label: string }> = {
@@ -100,7 +102,7 @@ const ContactActivityTimeline = ({ contactId, contactEmail }: ContactActivityTim
     enabled: !!contactId,
   });
 
-  // Fetch email events (sent)
+  // Fetch email events (sent) with recipient info
   const { data: emailEvents } = useQuery({
     queryKey: ['timeline-emails-sent', contactId],
     queryFn: async () => {
@@ -115,13 +117,13 @@ const ContactActivityTimeline = ({ contactId, contactEmail }: ContactActivityTim
     enabled: !!contactId,
   });
 
-  // Fetch inbox emails (received)
+  // Fetch inbox emails (received) with sender info
   const { data: inboxEmails } = useQuery({
     queryKey: ['timeline-emails-received', contactId],
     queryFn: async () => {
       const { data, error } = await supabase
         .from('inbox_emails')
-        .select('*')
+        .select('*, assigned_profile:profiles!inbox_emails_assigned_to_fkey(full_name)')
         .eq('contact_id', contactId)
         .order('received_at', { ascending: false });
       if (error) throw error;
@@ -129,6 +131,7 @@ const ContactActivityTimeline = ({ contactId, contactEmail }: ContactActivityTim
     },
     enabled: !!contactId,
   });
+
 
   // Fetch activity logs (status changes)
   const { data: activityLogs } = useQuery({
@@ -263,6 +266,8 @@ const ContactActivityTimeline = ({ contactId, contactEmail }: ContactActivityTim
         date: new Date(email.sent_at || email.created_at),
         icon: activityConfig.email_sent.icon,
         iconBg: activityConfig.email_sent.iconBg,
+        author: 'Weid Prep',
+        recipient: email.recipient_email || contactEmail,
         metadata: {
           status: email.status,
           open_count: email.open_count,
@@ -273,7 +278,6 @@ const ContactActivityTimeline = ({ contactId, contactEmail }: ContactActivityTim
 
     // Add received emails
     inboxEmails?.forEach(email => {
-      // Clean up body text from encoding issues (e.g., Â characters)
       const cleanBodyText = email.body_text
         ?.replace(/Â+/g, ' ')
         .replace(/\s+/g, ' ')
@@ -289,6 +293,8 @@ const ContactActivityTimeline = ({ contactId, contactEmail }: ContactActivityTim
         date: new Date(email.received_at),
         icon: activityConfig.email_received.icon,
         iconBg: activityConfig.email_received.iconBg,
+        author: email.from_name || email.from_email,
+        recipient: email.to_email,
         metadata: {
           status: email.status,
           body_html: email.body_html,
@@ -429,6 +435,15 @@ const ContactActivityTimeline = ({ contactId, contactEmail }: ContactActivityTim
                           {activity.subtitle && (
                             <p className="text-sm text-foreground/80 mt-1">
                               {activity.subtitle}
+                            </p>
+                          )}
+
+                          {/* Author/Recipient info */}
+                          {(activity.author || activity.recipient) && (
+                            <p className="text-xs text-muted-foreground mt-1">
+                              {activity.author && <span className="font-medium">{activity.author}</span>}
+                              {activity.author && activity.recipient && ' → '}
+                              {activity.recipient && <span>{activity.recipient}</span>}
                             </p>
                           )}
                           
