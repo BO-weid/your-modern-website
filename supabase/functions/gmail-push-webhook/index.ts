@@ -168,7 +168,8 @@ serve(async (req) => {
       );
 
       if (!messageResponse.ok) {
-        console.error("Failed to fetch message:", messageId);
+        const errorText = await messageResponse.text();
+        console.error("Failed to fetch message:", messageId, "Status:", messageResponse.status, "Error:", errorText);
         continue;
       }
 
