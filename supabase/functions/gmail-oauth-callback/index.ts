@@ -59,6 +59,20 @@ serve(async (req) => {
     // Get the edge function URL for the redirect_uri
     const redirectUri = `${SUPABASE_URL}/functions/v1/gmail-oauth-callback`;
 
+    // DIAGNOSTIC LOGGING - safe partial info only
+    const clientIdSuffix = GMAIL_CLIENT_ID ? GMAIL_CLIENT_ID.slice(-12) : "NOT_SET";
+    const clientIdLength = GMAIL_CLIENT_ID ? GMAIL_CLIENT_ID.length : 0;
+    const hasClientSecret = !!GMAIL_CLIENT_SECRET;
+    const clientSecretLength = GMAIL_CLIENT_SECRET ? GMAIL_CLIENT_SECRET.length : 0;
+    
+    console.log("=== DIAGNOSTIC: OAuth Config ===");
+    console.log("Client ID suffix (last 12 chars):", clientIdSuffix);
+    console.log("Client ID length:", clientIdLength);
+    console.log("Has Client Secret:", hasClientSecret);
+    console.log("Client Secret length:", clientSecretLength);
+    console.log("Redirect URI used:", redirectUri);
+    console.log("================================");
+
     // Exchange code for tokens
     console.log("Exchanging code for tokens...");
     const tokenResponse = await fetch("https://oauth2.googleapis.com/token", {
@@ -76,7 +90,19 @@ serve(async (req) => {
     if (!tokenResponse.ok) {
       const errorText = await tokenResponse.text();
       console.error("Token exchange failed:", errorText);
-      return Response.redirect(`${redirect_url}?error=token_exchange_failed`, 302);
+      
+      // Parse error for better debugging
+      let errorDetails = "unknown";
+      try {
+        const errorJson = JSON.parse(errorText);
+        errorDetails = `${errorJson.error || ""}:${errorJson.error_description || ""}`;
+      } catch {
+        errorDetails = errorText.substring(0, 100);
+      }
+      
+      // Return more detailed error to frontend
+      const encodedDetails = encodeURIComponent(errorDetails);
+      return Response.redirect(`${redirect_url}?error=token_exchange_failed&details=${encodedDetails}`, 302);
     }
 
     const tokens = await tokenResponse.json();
