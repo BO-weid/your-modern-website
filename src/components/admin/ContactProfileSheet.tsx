@@ -349,10 +349,6 @@ const ContactProfileSheet = ({ contact, open, onOpenChange }: ContactProfileShee
 
                 {/* Family */}
                 <div className="pt-4 border-t border-border">
-                  <h4 className="text-sm font-medium text-foreground mb-3 flex items-center gap-2">
-                    <Users className="h-4 w-4" />
-                    Famille
-                  </h4>
                   <ContactFamilySection contactId={contact.id} />
                 </div>
               </div>

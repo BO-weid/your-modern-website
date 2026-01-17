@@ -233,12 +233,19 @@ const ContactActivityTimeline = ({ contactId, contactEmail }: ContactActivityTim
 
     // Add received emails
     inboxEmails?.forEach(email => {
+      // Clean up body text from encoding issues (e.g., Â characters)
+      const cleanBodyText = email.body_text
+        ?.replace(/Â+/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim()
+        .substring(0, 100) || undefined;
+      
       items.push({
         id: `email-received-${email.id}`,
         type: 'email_received',
         title: 'Email reçu',
         subtitle: email.subject || '(Sans objet)',
-        description: email.body_text?.substring(0, 100) || undefined,
+        description: cleanBodyText,
         date: new Date(email.received_at),
         icon: activityConfig.email_received.icon,
         iconBg: activityConfig.email_received.iconBg,
