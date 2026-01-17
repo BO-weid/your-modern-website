@@ -112,6 +112,19 @@ serve(async (req) => {
       expiresIn: tokens.expires_in 
     });
 
+    // Log granted scopes (helps diagnose "metadata only" tokens)
+    try {
+      const tokenInfoRes = await fetch(
+        `https://oauth2.googleapis.com/tokeninfo?access_token=${encodeURIComponent(tokens.access_token)}`
+      );
+      const tokenInfoText = await tokenInfoRes.text();
+      console.log("Tokeninfo status:", tokenInfoRes.status);
+      // tokeninfo response includes "scope" (space-separated)
+      console.log("Token scopes:", tokenInfoText);
+    } catch (e) {
+      console.warn("Failed to fetch tokeninfo:", String(e));
+    }
+
     // Get user's email from Gmail API
     console.log("Fetching user email from Gmail API...");
     const profileResponse = await fetch(

@@ -159,17 +159,52 @@ serve(async (req) => {
         continue;
       }
 
-      // Fetch message details
-      const messageResponse = await fetch(
-        `https://www.googleapis.com/gmail/v1/users/me/messages/${messageId}?format=full`,
-        {
-          headers: { Authorization: `Bearer ${accessToken}` },
-        }
-      );
+      // Fetch message details (prefer FULL for body; fallback to METADATA if token is metadata-only)
+      const fullUrl = `https://www.googleapis.com/gmail/v1/users/me/messages/${messageId}?format=full`;
+      let messageResponse = await fetch(fullUrl, {
+        headers: { Authorization: `Bearer ${accessToken}` },
+      });
 
       if (!messageResponse.ok) {
         const errorText = await messageResponse.text();
-        console.error("Failed to fetch message:", messageId, "Status:", messageResponse.status, "Error:", errorText);
+
+        // Fallback: some tokens are granted with gmail.metadata only (FULL forbidden)
+        const shouldFallbackToMetadata =
+          messageResponse.status === 403 &&
+          errorText.includes("Metadata scope doesn't allow format FULL");
+
+        if (shouldFallbackToMetadata) {
+          console.warn(
+            "FULL format forbidden with metadata-only token; retrying with format=metadata for message:",
+            messageId
+          );
+          const metaUrl = `https://www.googleapis.com/gmail/v1/users/me/messages/${messageId}?format=metadata`;
+          messageResponse = await fetch(metaUrl, {
+            headers: { Authorization: `Bearer ${accessToken}` },
+          });
+        } else {
+          console.error(
+            "Failed to fetch message:",
+            messageId,
+            "Status:",
+            messageResponse.status,
+            "Error:",
+            errorText
+          );
+          continue;
+        }
+      }
+
+      if (!messageResponse.ok) {
+        const errorText = await messageResponse.text();
+        console.error(
+          "Failed to fetch message after fallback:",
+          messageId,
+          "Status:",
+          messageResponse.status,
+          "Error:",
+          errorText
+        );
         continue;
       }
 
