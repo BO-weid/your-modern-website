@@ -15,6 +15,7 @@ import {
   Search, Eye, BookOpen, DoorOpen, Globe, Users, ArrowRight
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { useContactProfile } from '@/hooks/useContactProfile';
 
 const programLabels: Record<string, string> = {
   'prepa-ecg': 'Prépa ECG',
@@ -58,6 +59,12 @@ const CandidatureSourceView = ({ onContactClick }: CandidatureSourceViewProps) =
   const [searchTerm, setSearchTerm] = useState('');
   const [filterSource, setFilterSource] = useState<string>('all');
   const [filterJpoDate, setFilterJpoDate] = useState<string>('all');
+  const { openContactProfile } = useContactProfile();
+
+  const handleContactClick = (contact: any) => {
+    openContactProfile(contact);
+    onContactClick?.(contact);
+  };
 
   // Fetch candidatures with contact data
   const { data: candidatures, isLoading } = useQuery({
@@ -284,7 +291,7 @@ const CandidatureSourceView = ({ onContactClick }: CandidatureSourceViewProps) =
                     <TableRow 
                       key={candidature.id} 
                       className="border-[hsl(220,20%,20%)] hover:bg-[hsl(220,20%,16%)] cursor-pointer"
-                      onClick={() => contact && onContactClick?.(contact)}
+                      onClick={() => contact && handleContactClick(contact)}
                     >
                       <TableCell>
                         <div>

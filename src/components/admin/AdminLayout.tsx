@@ -2,6 +2,8 @@ import { ReactNode, useEffect } from 'react';
 import { useNavigate, Link, useLocation } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import { useAdminCheck } from '@/hooks/useAdminCheck';
+import { ContactProfileProvider, useContactProfile } from '@/hooks/useContactProfile';
+import ContactProfileSheet from '@/components/admin/ContactProfileSheet';
 import { 
   LayoutDashboard, 
   FileText, 
@@ -62,9 +64,11 @@ const navigation = [
   { name: 'Paramètres', href: '/admin/settings', icon: Settings },
 ];
 
-const AdminLayout = ({ children, title, description }: AdminLayoutProps) => {
+// Inner component that uses the contact profile context
+const AdminLayoutInner = ({ children, title, description }: AdminLayoutProps) => {
   const { user, loading: authLoading, signOut } = useAuth();
   const { isAdmin, loading: adminLoading } = useAdminCheck();
+  const { selectedContact, isOpen, closeContactProfile } = useContactProfile();
   const navigate = useNavigate();
   const location = useLocation();
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -236,7 +240,23 @@ const AdminLayout = ({ children, title, description }: AdminLayoutProps) => {
           {children}
         </main>
       </div>
+
+      {/* Global Contact Profile Sheet */}
+      <ContactProfileSheet 
+        contact={selectedContact} 
+        open={isOpen} 
+        onOpenChange={(open) => !open && closeContactProfile()} 
+      />
     </div>
+  );
+};
+
+// Wrapper component that provides the context
+const AdminLayout = (props: AdminLayoutProps) => {
+  return (
+    <ContactProfileProvider>
+      <AdminLayoutInner {...props} />
+    </ContactProfileProvider>
   );
 };
 

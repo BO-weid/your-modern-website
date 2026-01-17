@@ -10,6 +10,7 @@ import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { format, isToday, isTomorrow, differenceInDays, subDays } from 'date-fns';
 import { fr } from 'date-fns/locale';
+import { useContactProfile } from '@/hooks/useContactProfile';
 
 interface CRMDashboardProps {
   onContactClick?: (contact: any) => void;
@@ -24,6 +25,12 @@ const jpoDates = [
 ];
 
 const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
+  const { openContactProfile } = useContactProfile();
+  
+  const handleContactClick = (contact: any) => {
+    openContactProfile(contact);
+    onContactClick?.(contact);
+  };
   // Fetch brochure follow-ups
   const { data: followUps } = useQuery({
     queryKey: ['crm-dashboard-followups'],
@@ -204,7 +211,7 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
                 <div 
                   key={f.id}
                   className="text-xs flex items-center justify-between p-1.5 rounded bg-orange-500/10 cursor-pointer hover:bg-orange-500/20"
-                  onClick={() => f.contact && onContactClick?.(f.contact)}
+                  onClick={() => f.contact && handleContactClick(f.contact)}
                 >
                   <span className="text-foreground truncate">
                     {f.contact?.first_name} {f.contact?.last_name}
@@ -313,7 +320,7 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
                 <div 
                   key={lead.id}
                   className="text-xs flex items-center justify-between p-1.5 rounded bg-red-500/10 cursor-pointer hover:bg-red-500/20"
-                  onClick={() => onContactClick?.(lead)}
+                  onClick={() => handleContactClick(lead)}
                 >
                   <span className="text-foreground truncate">
                     {lead.first_name} {lead.last_name}

@@ -9,6 +9,7 @@ import { AlertTriangle, Mail, Phone, Users, ChevronDown, ChevronUp, Merge } from
 import { format } from 'date-fns';
 import { fr } from 'date-fns/locale';
 import MergeContactsDialog from './MergeContactsDialog';
+import { useContactProfile } from '@/hooks/useContactProfile';
 
 interface DuplicateGroup {
   key: string;
@@ -25,6 +26,12 @@ const DuplicateContactsSection = ({ onContactClick }: DuplicateContactsSectionPr
   const [expandedGroups, setExpandedGroups] = useState<Set<string>>(new Set());
   const [mergeDialogOpen, setMergeDialogOpen] = useState(false);
   const [selectedGroup, setSelectedGroup] = useState<DuplicateGroup | null>(null);
+  const { openContactProfile } = useContactProfile();
+
+  const handleContactClick = (contact: any) => {
+    openContactProfile(contact);
+    onContactClick?.(contact);
+  };
 
   const { data: contacts, isLoading } = useQuery({
     queryKey: ['crm-contacts-duplicates'],
@@ -214,7 +221,7 @@ const DuplicateContactsSection = ({ onContactClick }: DuplicateContactsSectionPr
                         <div
                           key={contact.id}
                           className="p-3 hover:bg-[hsl(220,20%,15%)] cursor-pointer flex items-center justify-between"
-                          onClick={() => onContactClick?.(contact)}
+                          onClick={() => handleContactClick(contact)}
                         >
                           <div>
                             <div className="flex items-center gap-2">

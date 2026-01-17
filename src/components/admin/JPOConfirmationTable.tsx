@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
+import { useContactProfile } from '@/hooks/useContactProfile';
 
 // Helper to get the school year start date
 const getSchoolYearStartDate = (): Date => {
@@ -50,6 +51,12 @@ const JPOConfirmationTable = ({ onContactClick }: JPOConfirmationTableProps) => 
   const [filterDate, setFilterDate] = useState<string>('all');
   const [filterConfirmation, setFilterConfirmation] = useState<'all' | 'confirmed' | 'pending' | 'attended'>('all');
   const queryClient = useQueryClient();
+  const { openContactProfile } = useContactProfile();
+
+  const handleContactClick = (contact: any) => {
+    openContactProfile(contact);
+    onContactClick?.(contact);
+  };
 
   // Fetch JPO registrations
   const { data: jpoRegistrations, isLoading } = useQuery({
@@ -302,7 +309,7 @@ const JPOConfirmationTable = ({ onContactClick }: JPOConfirmationTableProps) => 
                     >
                       <TableCell 
                         className="cursor-pointer"
-                        onClick={() => contact && onContactClick?.(contact)}
+                        onClick={() => contact && handleContactClick(contact)}
                       >
                         <div>
                           <p className="font-medium text-foreground">
