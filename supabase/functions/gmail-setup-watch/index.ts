@@ -86,7 +86,7 @@ serve(async (req) => {
               "Content-Type": "application/json",
             },
             body: JSON.stringify({
-              topicName: "projects/weid-education/topics/gmail-push",
+              topicName: "projects/weid-gmail-sync/topics/gmail-push",
               labelIds: ["INBOX"],
             }),
           }
