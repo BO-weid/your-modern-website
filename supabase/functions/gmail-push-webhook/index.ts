@@ -274,7 +274,7 @@ serve(async (req) => {
         const { data: contact } = await supabase
           .from("contacts")
           .select("id")
-          .eq("email", fromEmail.toLowerCase())
+          .ilike("email", fromEmail)
           .single();
         
         if (contact) {
