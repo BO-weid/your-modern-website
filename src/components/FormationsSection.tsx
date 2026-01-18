@@ -11,8 +11,8 @@ const formations = [
   {
     title: 'WeiD Prépa ECG',
     subtitle: 'Classes Préparatoires Économiques',
-    description: 'La Classe Préparatoire ECG où étudier n\'a plus la même signification. Une des meilleures de France avec 95% d\'admis au Top 8.',
-    highlight: '95% Top 8',
+    description: 'La Classe Préparatoire ECG où étudier n\'a plus la même signification. Une des meilleures de France en seulement trois ans d\'existence.',
+    highlight: '35% Top 3',
     link: '/formations/prepa-ecg',
     image: campusWorking2,
   },
