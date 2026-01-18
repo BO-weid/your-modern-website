@@ -16,9 +16,9 @@ export const CTASection = () => {
         <img 
           src={ctaBackground} 
           alt="Conférence WeiD" 
-          className="w-full h-full object-cover opacity-40"
+          className="w-full h-full object-cover opacity-50"
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-background/70 via-background/60 to-background/80" />
+        <div className="absolute inset-0 bg-gradient-to-b from-background/60 via-background/45 to-background/70" />
       </div>
       {/* Background Effects */}
       <div className="absolute inset-0 pointer-events-none">
