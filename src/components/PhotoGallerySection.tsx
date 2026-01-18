@@ -7,7 +7,6 @@ import campusSport1 from '@/assets/campus-sport-1.png';
 import campusFootball from '@/assets/campus-football.png';
 import galleryStudy from '@/assets/gallery-study.jpg';
 import galleryAmphitheater from '@/assets/gallery-amphitheater.jpg';
-import galleryGroupChateau from '@/assets/gallery-group-chateau.jpg';
 
 // Row 1 images (scrolls left)
 const row1Images = [
@@ -20,7 +19,6 @@ const row1Images = [
 // Row 2 images (scrolls right)
 const row2Images = [
   { src: campusFootball, alt: 'Football' },
-  { src: galleryGroupChateau, alt: 'Photo de groupe au château' },
 ];
 
 const MarqueeRow = ({ 
