@@ -315,7 +315,8 @@ const PrepaECG = () => {
               Assistez à nos <span className="text-gradient">cours</span>
             </h2>
             <p className="text-foreground/70">
-              Découvrez l'atmosphère de nos classes et le niveau d'excellence de notre enseignement.
+              Découvrez l'atmosphère de nos classes et le niveau d'excellence de notre enseignement.<br />
+              <span className="text-sm opacity-80">Vidéos tournées dans nos anciens locaux — les professeurs restent les mêmes.</span>
             </p>
           </motion.div>
 
