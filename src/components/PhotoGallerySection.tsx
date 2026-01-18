@@ -5,7 +5,6 @@ import { useRef } from 'react';
 import campusRunning from '@/assets/campus-running.jpg';
 import campusSport1 from '@/assets/campus-sport-1.png';
 import campusFootball from '@/assets/campus-football.png';
-import campusClassroom from '@/assets/campus-classroom.jpg';
 import galleryStudy from '@/assets/gallery-study.jpg';
 import galleryAmphitheater from '@/assets/gallery-amphitheater.jpg';
 import galleryGroupChateau from '@/assets/gallery-group-chateau.jpg';
@@ -22,7 +21,6 @@ const row1Images = [
 const row2Images = [
   { src: campusFootball, alt: 'Football' },
   { src: galleryGroupChateau, alt: 'Photo de groupe au château' },
-  { src: campusClassroom, alt: 'Salle de classe' },
 ];
 
 const MarqueeRow = ({ 
