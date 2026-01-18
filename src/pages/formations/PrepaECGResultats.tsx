@@ -16,7 +16,7 @@ import heroImage3 from '@/assets/gallery-amphitheater.jpg';
 
 const highlights = [
   { icon: Trophy, value: '35%', label: 'intégrés au Top 3' },
-  { icon: TrendingUp, value: '65%', label: 'intégrés au Top 5' },
+  { icon: TrendingUp, value: '69%', label: 'intégrés au Top 5' },
   { icon: Award, value: '95%', label: 'intégrés au Top 8' },
   { icon: Users, value: '100%', label: 'transparents sur nos résultats' },
 ];
