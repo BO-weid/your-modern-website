@@ -53,7 +53,17 @@ export const ActualitesSection = () => {
     return video.start_time ? `${baseUrl}&start=${video.start_time}` : baseUrl;
   };
 
-  if (videos.length === 0) return null;
+  const isLoading = videos.length === 0;
+
+  if (isLoading) {
+    return (
+      <section ref={ref} className="py-20 bg-muted/30">
+        <div className="container mx-auto px-4 flex justify-center">
+          <div className="w-8 h-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section ref={ref} className="py-20 bg-muted/30">
