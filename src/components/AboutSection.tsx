@@ -86,15 +86,15 @@ export const AboutSection = () => {
                 initial={{ opacity: 0, y: 30 }}
                 animate={isInView ? { opacity: 1, y: 0 } : {}}
                 transition={{ duration: 0.6, delay: 0.2 + index * 0.1 }}
-                className="bg-secondary p-6 rounded-2xl shadow-md hover:shadow-lg transition-shadow group border border-secondary"
+                className="bg-background p-6 rounded-2xl shadow-md hover:shadow-lg transition-shadow group"
               >
                 <div className="w-12 h-12 rounded-xl bg-primary/20 flex items-center justify-center mb-4 group-hover:bg-primary/30 transition-colors">
                   <value.icon className="w-6 h-6 text-primary" />
                 </div>
-                <h3 className="text-xl font-serif font-semibold text-secondary-foreground mb-2">
+                <h3 className="text-xl font-serif font-semibold text-foreground mb-2">
                   {value.title}
                 </h3>
-                <p className="text-secondary-foreground/70 text-sm leading-relaxed">
+                <p className="text-foreground/70 text-sm leading-relaxed">
                   {value.description}
                 </p>
               </motion.div>
