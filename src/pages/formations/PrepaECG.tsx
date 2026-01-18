@@ -193,13 +193,22 @@ const PrepaECG = () => {
                   ceux grâce auxquels vous apprendrez à rendre clair ce qui peut sembler complexe, et à révéler ce qu'il peut y avoir de complexe derrière ce qui paraît trop simple.
                 </p>
               </div>
-              <div className="flex gap-4 mt-8">
-                <Button className="rounded-full" asChild>
-                  <Link to="/formations/prepa-ecg/professeurs">Découvrir nos professeurs</Link>
-                </Button>
-                <Button variant="outline" className="rounded-full border-primary text-primary hover:bg-primary hover:text-primary-foreground" asChild>
-                  <Link to="/assister-cours?program=prepa-ecg">Assister à un cours</Link>
-                </Button>
+              <div className="flex flex-wrap items-center gap-3 mt-8">
+                <Link 
+                  to="/formations/prepa-ecg/professeurs" 
+                  className="text-primary font-medium hover:underline underline-offset-4 inline-flex items-center gap-1"
+                >
+                  Découvrir nos professeurs
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
+                <span className="text-section-light-muted">•</span>
+                <Link 
+                  to="/assister-cours?program=prepa-ecg" 
+                  className="text-primary font-medium hover:underline underline-offset-4 inline-flex items-center gap-1"
+                >
+                  Assister à un cours
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
               </div>
             </motion.div>
 
@@ -220,23 +229,33 @@ const PrepaECG = () => {
                   <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent" />
                 </div>
               </div>
-              <div className="bg-white rounded-3xl p-8 border border-gray-200">
-                <h3 className="text-2xl font-serif font-semibold text-section-light-fg mb-6">
-                  Les parcours de la prépa ECG
-                </h3>
-                <p className="text-section-light-muted mb-6">
-                  Chez WeiD, <strong className="text-section-light-fg">toutes les options sont proposées</strong>, toutes les combinaisons sont possibles.
-                </p>
-                <p className="text-section-light-muted mb-6">
-                  Entre ESH et HGG il est possible pour les étudiants de Terminale qui hésitent de bénéficier de nos conseils à partir de Janvier.
-                </p>
-                <p className="text-section-light-muted mb-6">
-                  Pour les étudiants de première année, dans un premier temps, il n'est pas demandé de choisir entre <strong className="text-primary">mathématiques appliquées</strong> et <strong className="text-primary">mathématiques approfondies</strong>.
-                </p>
-                <Button className="rounded-full w-full" asChild>
-                  <Link to="/brochure?program=prepa-ecg">Télécharger la brochure complète</Link>
-                </Button>
-              </div>
+              
+              {/* Card Organisation Pédagogique */}
+              <Link 
+                to="/vision-pedagogique" 
+                className="block group"
+              >
+                <div className="relative rounded-2xl overflow-hidden">
+                  <img 
+                    src={campusWorking2} 
+                    alt="Organisation pédagogique WeiD" 
+                    className="w-full h-56 object-cover transition-transform duration-500 group-hover:scale-105" 
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent" />
+                  <div className="absolute bottom-0 left-0 right-0 p-6">
+                    <h3 className="text-xl font-serif font-semibold text-white mb-2">
+                      Notre organisation pédagogique
+                    </h3>
+                    <p className="text-white/80 text-sm mb-3">
+                      Encadrement, suivi personnalisé, préparation aux oraux...
+                    </p>
+                    <span className="inline-flex items-center gap-2 text-white font-medium text-sm group-hover:gap-3 transition-all">
+                      Découvrir
+                      <ArrowRight className="w-4 h-4" />
+                    </span>
+                  </div>
+                </div>
+              </Link>
             </motion.div>
           </div>
         </div>
