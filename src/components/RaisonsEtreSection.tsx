@@ -97,7 +97,7 @@ export const RaisonsEtreSection = () => {
               <img 
                 src={wstExigenceArtSport} 
                 alt="Étudiants WeiD School Talents au musée" 
-                className="w-full h-full object-cover"
+                className="w-full h-full object-cover object-top"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-card to-transparent" />
             </div>
