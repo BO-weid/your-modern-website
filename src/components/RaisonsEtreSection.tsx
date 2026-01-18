@@ -69,7 +69,7 @@ export const RaisonsEtreSection = () => {
                 D'anciennes exigences méritent d'être défendues, de nouvelles d'être promues
               </h3>
               <div className="space-y-4 text-foreground/70 leading-relaxed">
-                <p>Nous défendons les valeurs d'exigence et d'excellence qui font la force de la classes préparatoires françaises.<strong className="text-foreground">classes préparatoires françaises</strong>.
+                <p>Nous défendons les valeurs d'exigence et d'excellence qui font la force de la classe préparatoire à la française.<strong className="text-foreground">classes préparatoires françaises</strong>.
                 </p>
                 <p>Nous ne recrutons pas des statistiques. Nous nous appuyons sur la détermination de chacun, un environnement professoral enthousiaste et stimulant, nous ne confondons pas émulation et humiliation. Nous constituons des classes à effectifs limités, préférons l'artisanat à l'usine, résistons à la tendance de produire en série des étudiants nourris au travail en kit.<strong className="text-primary">émulation</strong> et humiliation. Nous constituons des classes à effectifs limités, 
                   préférons l'artisanat à l'usine, résistons à la tendance de produire en série des étudiants nourris au travail en kit.
