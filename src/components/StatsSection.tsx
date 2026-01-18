@@ -37,12 +37,6 @@ const stats = [
     description: 'Moyenne sur 3 ans',
   },
   {
-    value: 100,
-    suffix: '%',
-    label: 'Étudiants inscrits sous WeiD',
-    description: 'Tous passent le concours',
-  },
-  {
     value: 69,
     suffix: '%',
     label: 'Intégrés au Top 5',
@@ -53,6 +47,12 @@ const stats = [
     suffix: '',
     label: 'Étudiants maximum',
     description: 'Par classe',
+  },
+  {
+    value: 100,
+    suffix: '%',
+    label: 'Étudiants inscrits sous WeiD',
+    description: 'Tous passent le concours',
   },
 ];
 
