@@ -69,7 +69,7 @@ export const FormationsSection = () => {
                     <img 
                       src={formation.image} 
                       alt={formation.title} 
-                      className={`w-full h-full object-cover transition-transform duration-700 group-hover:scale-110 ${index === 0 ? 'saturate-[0.7] brightness-[1.05]' : ''}`}
+                      className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-background to-transparent" />
                     {/* Badge */}
