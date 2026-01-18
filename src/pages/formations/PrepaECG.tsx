@@ -76,14 +76,6 @@ const PrepaECG = () => {
             className="max-w-2xl"
           >
             
-            <div className="flex items-center gap-4 mb-6">
-              <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-primary to-gold-light flex items-center justify-center">
-                <GraduationCap className="w-8 h-8 text-background" />
-              </div>
-              <span className="px-4 py-2 rounded-full text-sm font-semibold bg-gradient-to-r from-primary to-gold-light text-background">
-                Challengé, encadré, préparé
-              </span>
-            </div>
             
             <h1 className="text-4xl md:text-6xl font-serif font-bold text-foreground mb-6">
               WeiD Prépa <span className="text-gradient">ECG</span>
@@ -91,7 +83,7 @@ const PrepaECG = () => {
             
             <p className="text-xl md:text-2xl text-foreground/70 leading-relaxed mb-8">
               La Classe Préparatoire ECG où étudier n'a plus la même signification. 
-              Une des meilleures de France avec <strong className="text-primary">65% d'admis au Top 5</strong> en moyenne sur 3 ans.
+              Une des meilleures de France avec <strong className="text-primary">69% d'admis au Top 5</strong> en moyenne sur 3 ans.
             </p>
             
             <div className="flex flex-wrap gap-4">
