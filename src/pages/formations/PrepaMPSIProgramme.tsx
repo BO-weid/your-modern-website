@@ -179,7 +179,7 @@ const PrepaMPSIProgramme = () => {
               {
                 icon: Calendar,
                 title: 'Effectifs réduits',
-                desc: '24 étudiants maximum par classe pour un suivi personnalisé impossible ailleurs.',
+                desc: '28 étudiants maximum par classe pour un suivi personnalisé impossible ailleurs.',
               },
               {
                 icon: BookOpen,

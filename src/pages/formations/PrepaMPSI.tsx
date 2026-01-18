@@ -25,7 +25,7 @@ import logoCCINP from '@/assets/ecoles/logo-ccinp.png';
 import logoE3aPolytech from '@/assets/ecoles/logo-e3a-polytech.png';
 
 const stats = [
-  { value: '24', label: 'étudiants maximum par classe', icon: Users },
+  { value: '28', label: 'étudiants maximum par classe', icon: Users },
   { value: '3h', label: "d'anglais/français (vs 2h ailleurs)", icon: Globe },
   { value: '100%', label: 'transparents sur nos résultats', icon: Shield },
   { value: '24/7', label: 'accès aux locaux', icon: Clock },
@@ -620,7 +620,7 @@ const PrepaMPSI = () => {
               <li className="flex items-start gap-3">
                 <span className="text-primary mt-1">•</span>
                 <span>
-                  <strong>Des cours en effectifs réduits</strong> pour faciliter l'apprentissage et le lien avec le professeur (maximum 24 étudiants par classe).
+                  <strong>Des cours en effectifs réduits</strong> pour faciliter l'apprentissage et le lien avec le professeur (maximum 28 étudiants par classe).
                 </span>
               </li>
             </ul>
