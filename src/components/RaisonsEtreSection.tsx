@@ -1,6 +1,8 @@
 import { motion, useInView } from 'framer-motion';
 import { useRef } from 'react';
-import { Shield, Users, Lightbulb, Heart } from 'lucide-react';
+import { Shield, Users, Lightbulb, Heart, ArrowRight } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Button } from '@/components/ui/button';
 import campusBlackboard3 from '@/assets/campus-blackboard-3.jpg';
 import wstExigenceArtSport from '@/assets/wst-exigence-art-sport.jpg';
 
@@ -84,6 +86,12 @@ export const RaisonsEtreSection = () => {
                   <strong className="text-foreground"> Le privé défendant ce que fut l'esprit de service public.</strong>
                 </p>
               </div>
+              <Button variant="ghost" className="mt-6 p-0 h-auto text-primary group/btn" asChild>
+                <Link to="/vision-pedagogique">
+                  Notre vision pédagogique
+                  <ArrowRight className="w-4 h-4 ml-2 transition-transform group-hover/btn:translate-x-1" />
+                </Link>
+              </Button>
             </div>
           </motion.div>
 
@@ -121,6 +129,12 @@ export const RaisonsEtreSection = () => {
                   La véritable <strong className="text-foreground">reconnaissance d'un diplôme</strong>, c'est celle du marché du travail.
                 </p>
               </div>
+              <Button variant="ghost" className="mt-6 p-0 h-auto text-primary group/btn" asChild>
+                <Link to="/formations/school-talents">
+                  Découvrir WeiD School Talents
+                  <ArrowRight className="w-4 h-4 ml-2 transition-transform group-hover/btn:translate-x-1" />
+                </Link>
+              </Button>
             </div>
           </motion.div>
         </div>
