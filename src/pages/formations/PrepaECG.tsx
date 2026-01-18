@@ -22,7 +22,7 @@ const stats = [
   { value: '35%', label: "admis au Top 3 en moyenne sur 3 ans", icon: Trophy },
   { value: '100%', label: 'transparents sur nos résultats', icon: Target },
   { value: '50%', label: "d'étudiants par classe en moins", icon: Users },
-  { value: '95%', label: 'Admis Top 8 en 2024', icon: Calendar },
+  { value: '93%', label: "d'admis au Top 8 en moyenne sur 3 ans", icon: Calendar },
 ];
 
 const modules = [
