@@ -1,7 +1,7 @@
 import { motion, useInView } from 'framer-motion';
 import { useRef } from 'react';
 import { Award, Users, BookOpen, Target } from 'lucide-react';
-import aboutStudentsJoy from '@/assets/about-students-joy.jpg';
+import weidElevesDrone from '@/assets/weid-eleves-drone.jpg';
 
 const values = [
   {
@@ -55,10 +55,10 @@ export const AboutSection = () => {
               </p>
               
               {/* Photo intégrée au texte */}
-              <div className="relative aspect-[16/10] rounded-xl overflow-hidden my-8 shadow-lg">
+              <div className="relative aspect-[16/9] rounded-xl overflow-hidden my-8 shadow-lg">
                 <img 
-                  src={aboutStudentsJoy} 
-                  alt="Étudiants WeiD heureux lors d'un séminaire" 
+                  src={weidElevesDrone} 
+                  alt="Étudiants WeiD formant le logo sur la pelouse du domaine" 
                   className="w-full h-full object-cover object-center"
                 />
               </div>
