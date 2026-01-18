@@ -581,13 +581,19 @@ const PrepaECG = () => {
               <div className="space-y-4 text-foreground/70 leading-relaxed">
                 <p>
                   Transformer une première tentative en <strong className="text-foreground">tremplin vers l'excellence</strong>. 
-                  Notre classe khûbe offre un accompagnement sur-mesure pour les étudiants qui souhaitent 
+                  Notre classe de khûbe offre un accompagnement sur-mesure pour les étudiants qui souhaitent 
                   retenter leur chance avec les meilleures chances de succès.
                 </p>
                 <p>
                   Avec un <strong className="text-primary">effectif limité à 20 étudiants</strong>, 
-                  notre programme khûbe permet un suivi personnalisé unique : diagnostic approfondi des copies, 
+                  notre programme de khûbe permet un suivi personnalisé unique : diagnostic approfondi des copies, 
                   plan de progression individualisé et coaching régulier.
+                </p>
+                <p>
+                  <strong className="text-foreground">En 2026, WeiD repense la classe de khûbe.</strong> Certains cubent par accident, d'autres pour un niveau. 
+                  Certains cubent à cause d'un 5 en maths mais cartonnent en dissertations alors que d'autres sont assurés d'au moins 18 en maths 
+                  mais ne maîtrisent toujours pas l'épreuve de dissertation. L'un est bilingue en anglais, l'autre manque encore des bases. 
+                  Qu'ont-ils à faire ensemble dans une classe de khûbe ?
                 </p>
               </div>
               
@@ -609,7 +615,7 @@ const PrepaECG = () => {
 
               <Button size="lg" className="rounded-full" asChild>
                 <Link to="/formations/prepa-ecg/khube">
-                  Découvrir notre classe khûbe
+                  Découvrir notre classe de khûbe
                   <ArrowRight className="w-5 h-5 ml-2" />
                 </Link>
               </Button>
