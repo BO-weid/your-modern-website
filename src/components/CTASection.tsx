@@ -33,7 +33,7 @@ export const CTASection = () => {
           transition={{ duration: 0.8 }}
           className="max-w-4xl mx-auto text-center"
         >
-          <span className="section-subheading">Prêt à nous rencontrer ?</span>
+          <span className="section-subheading">Nous rencontrer</span>
           <h2 className="section-heading mt-4 mb-6">
             Construisons ensemble<br />
             <span className="text-gradient">votre avenir</span>
