@@ -35,7 +35,21 @@ export const TestimonialsSection = () => {
   }
 
   if (!testimonials?.length) {
-    return null;
+    return (
+      <section id="testimonials" className="py-24 md:py-32 bg-secondary/30" ref={ref}>
+        <div className="container mx-auto px-6">
+          <div className="text-center">
+            <span className="section-subheading">Témoignages</span>
+            <h2 className="section-heading mt-4">
+              Parents et élèves parlent de <span className="text-gradient">WeiD</span>
+            </h2>
+            <p className="mt-6 text-foreground/70">
+              Les témoignages seront bientôt affichés ici.
+            </p>
+          </div>
+        </div>
+      </section>
+    );
   }
 
   const currentTestimonial = testimonials[currentIndex];
