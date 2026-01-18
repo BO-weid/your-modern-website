@@ -67,7 +67,7 @@ export const StatsSection = () => {
         <img 
           src={campusWorking3} 
           alt="Étudiants WeiD" 
-          className="w-full h-full object-cover opacity-5"
+          className="w-full h-full object-cover opacity-15"
         />
       </div>
       {/* Background Effects */}
