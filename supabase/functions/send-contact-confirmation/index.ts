@@ -1,6 +1,7 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { Resend } from "https://esm.sh/resend@2.0.0";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { getEmailTemplate, replaceVariables } from "../_shared/email-templates.ts";
 
 const resend = new Resend(Deno.env.get("RESEND_API_KEY"));
 
@@ -28,8 +29,41 @@ const subjectLabels: Record<string, string> = {
   'autre': 'Autre',
 };
 
+// Fallback contact confirmation email content
+const FALLBACK_CONTACT_CONTENT = `
+<h2 style="color: #1a365d; margin: 0 0 20px 0; font-size: 22px;">
+  Bonjour {{firstName}},
+</h2>
+
+<p style="color: #4a5568; line-height: 1.7; margin: 0 0 20px 0;">
+  Nous avons bien reçu votre message et nous vous remercions de nous avoir contactés.
+</p>
+
+<div style="background-color: #f7fafc; border-radius: 12px; padding: 20px; margin: 25px 0;">
+  <p style="color: #718096; margin: 0 0 10px 0; font-size: 13px; text-transform: uppercase; letter-spacing: 1px;">
+    Récapitulatif de votre message
+  </p>
+  <p style="color: #2d3748; margin: 0 0 8px 0;">
+    <strong>Sujet :</strong> {{subjectLabel}}
+  </p>
+  <p style="color: #4a5568; margin: 0; line-height: 1.6; white-space: pre-wrap;">
+    {{message}}
+  </p>
+</div>
+
+<p style="color: #4a5568; line-height: 1.7; margin: 20px 0;">
+  Notre équipe s'engage à vous répondre dans les <strong>48 heures</strong>. 
+  En attendant, n'hésitez pas à consulter notre site pour plus d'informations sur nos formations.
+</p>
+
+<div style="text-align: center; margin: 30px 0;">
+  <a href="https://weid.education" style="display: inline-block; background: linear-gradient(135deg, #c9a227 0%, #d4af37 100%); color: #1a365d; padding: 14px 28px; text-decoration: none; border-radius: 8px; font-weight: 600; font-size: 14px;">
+    Visiter notre site
+  </a>
+</div>
+`;
+
 const handler = async (req: Request): Promise<Response> => {
-  // Handle CORS preflight requests
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
   }
@@ -44,7 +78,25 @@ const handler = async (req: Request): Promise<Response> => {
 
     const subjectLabel = subjectLabels[data.subject] || data.subject;
 
-    // Email HTML for the user
+    // Try to get template from database
+    const dbTemplate = await getEmailTemplate(supabase, "Confirmation de contact");
+    
+    const variables = {
+      firstName: data.firstName,
+      lastName: data.lastName,
+      subjectLabel: subjectLabel,
+      message: data.message,
+    };
+
+    let emailContent: string;
+
+    if (dbTemplate) {
+      emailContent = replaceVariables(dbTemplate.html_content, variables);
+    } else {
+      emailContent = replaceVariables(FALLBACK_CONTACT_CONTENT, variables);
+    }
+
+    // Build full email HTML
     const userEmailHtml = `
       <!DOCTYPE html>
       <html>
@@ -69,36 +121,7 @@ const handler = async (req: Request): Promise<Response> => {
                 <!-- Content -->
                 <tr>
                   <td style="padding: 40px 30px;">
-                    <h2 style="color: #1a365d; margin: 0 0 20px 0; font-size: 22px;">
-                      Bonjour ${data.firstName},
-                    </h2>
-                    
-                    <p style="color: #4a5568; line-height: 1.7; margin: 0 0 20px 0;">
-                      Nous avons bien reçu votre message et nous vous remercions de nous avoir contactés.
-                    </p>
-                    
-                    <div style="background-color: #f7fafc; border-radius: 12px; padding: 20px; margin: 25px 0;">
-                      <p style="color: #718096; margin: 0 0 10px 0; font-size: 13px; text-transform: uppercase; letter-spacing: 1px;">
-                        Récapitulatif de votre message
-                      </p>
-                      <p style="color: #2d3748; margin: 0 0 8px 0;">
-                        <strong>Sujet :</strong> ${subjectLabel}
-                      </p>
-                      <p style="color: #4a5568; margin: 0; line-height: 1.6; white-space: pre-wrap;">
-                        ${data.message}
-                      </p>
-                    </div>
-                    
-                    <p style="color: #4a5568; line-height: 1.7; margin: 20px 0;">
-                      Notre équipe s'engage à vous répondre dans les <strong>48 heures</strong>. 
-                      En attendant, n'hésitez pas à consulter notre site pour plus d'informations sur nos formations.
-                    </p>
-                    
-                    <div style="text-align: center; margin: 30px 0;">
-                      <a href="https://weid.education" style="display: inline-block; background: linear-gradient(135deg, #c9a227 0%, #d4af37 100%); color: #1a365d; padding: 14px 28px; text-decoration: none; border-radius: 8px; font-weight: 600; font-size: 14px;">
-                        Visiter notre site
-                      </a>
-                    </div>
+                    ${emailContent}
                   </td>
                 </tr>
                 
@@ -202,11 +225,10 @@ const handler = async (req: Request): Promise<Response> => {
       emailEventId = emailEvent?.id || null;
     }
 
-    // Start active workflow for contact trigger (granular matching)
+    // Start active workflow for contact trigger
     try {
       let activeWorkflow = null;
       
-      // First try to find a workflow matching the specific subject/program
       const { data: specificWorkflow } = await supabase
         .from("email_workflows")
         .select("id")
@@ -219,7 +241,6 @@ const handler = async (req: Request): Promise<Response> => {
         activeWorkflow = specificWorkflow;
         console.log("Found specific workflow for subject:", data.subject);
       } else {
-        // Fallback to generic contact workflow
         const { data: genericWorkflow } = await supabase
           .from("email_workflows")
           .select("id")
@@ -235,7 +256,6 @@ const handler = async (req: Request): Promise<Response> => {
       }
 
       if (activeWorkflow) {
-        // Get the first node (trigger node)
         const { data: triggerNode } = await supabase
           .from("email_workflow_nodes")
           .select("id")
@@ -244,7 +264,6 @@ const handler = async (req: Request): Promise<Response> => {
           .single();
 
         if (triggerNode) {
-          // Create workflow execution
           const { data: execution, error: execError } = await supabase
             .from("email_workflow_executions")
             .insert({
@@ -269,7 +288,6 @@ const handler = async (req: Request): Promise<Response> => {
           } else if (execution) {
             console.log("Workflow execution created:", execution.id);
             
-            // Call execute-workflow-step to start the workflow
             const executeUrl = `${supabaseUrl}/functions/v1/execute-workflow-step`;
             fetch(executeUrl, {
               method: "POST",
@@ -284,7 +302,6 @@ const handler = async (req: Request): Promise<Response> => {
       }
     } catch (workflowError) {
       console.error("Error starting workflow:", workflowError);
-      // Don't fail the request if workflow fails
     }
 
     return new Response(

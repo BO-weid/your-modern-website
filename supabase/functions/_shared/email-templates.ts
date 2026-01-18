@@ -1,0 +1,93 @@
+// Default email wrapper HTML
+export const getEmailWrapper = (content: string, firstName: string, civilite?: string): string => {
+  return `
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <style>
+        body { font-family: 'Georgia', serif; background-color: #f8f7f4; margin: 0; padding: 0; }
+        .container { max-width: 600px; margin: 0 auto; padding: 40px 20px; }
+        .header { text-align: center; margin-bottom: 40px; }
+        h1 { color: #1a1a2e; font-size: 28px; margin: 0; }
+        .subtitle { color: #b8860b; font-size: 14px; margin: 5px 0 0 0; }
+        .content-wrapper { background-color: #ffffff; border-radius: 12px; padding: 40px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); }
+        .greeting { color: #1a1a2e; font-size: 22px; margin: 0 0 20px 0; }
+        .content p { color: #333; font-size: 16px; line-height: 1.6; margin: 0 0 16px 0; }
+        .content ul { color: #333; font-size: 15px; line-height: 1.8; margin: 0; padding-left: 20px; }
+        .cta { text-align: center; margin: 30px 0; }
+        .button { background: linear-gradient(135deg, #c9a227 0%, #d4af37 100%); color: #1a365d !important; padding: 14px 28px; text-decoration: none; border-radius: 8px; font-weight: 600; font-size: 14px; display: inline-block; }
+        .footer { text-align: center; margin-top: 40px; padding: 20px; }
+        .footer p { color: #666; font-size: 14px; margin: 0 0 10px 0; }
+        .footer a { color: #b8860b; text-decoration: none; }
+        .footer-small { color: #999; font-size: 12px; margin: 20px 0 0 0; }
+      </style>
+    </head>
+    <body>
+      <div class="container">
+        <div class="header">
+          <h1>WeiD</h1>
+          <p class="subtitle">Institut des Vocations</p>
+        </div>
+        <div class="content-wrapper">
+          <h2 class="greeting">Bonjour ${civilite ? civilite + ' ' : ''}${firstName},</h2>
+          <div class="content">
+            ${content}
+          </div>
+          <p>À très bientôt,</p>
+          <p><strong>L'équipe WeiD</strong></p>
+        </div>
+        <div class="footer">
+          <p>
+            Des questions ? Contactez-nous à<br>
+            <a href="mailto:contact@weid.one">contact@weid.one</a>
+          </p>
+          <p class="footer-small">
+            © ${new Date().getFullYear()} WeiD - Institut des Vocations<br>
+            67 avenue Raymond Poincaré, 75017 Paris
+          </p>
+        </div>
+      </div>
+    </body>
+    </html>
+  `;
+};
+
+// Fetch template from database
+export const getEmailTemplate = async (
+  supabase: any,
+  templateName: string
+): Promise<{ subject: string; html_content: string } | null> => {
+  try {
+    const { data, error } = await supabase
+      .from('email_templates')
+      .select('subject, html_content')
+      .eq('name', templateName)
+      .eq('category', 'system')
+      .eq('status', 'active')
+      .single();
+
+    if (error || !data) {
+      console.log(`Template "${templateName}" not found in database, using fallback`);
+      return null;
+    }
+
+    return data;
+  } catch (err) {
+    console.error('Error fetching email template:', err);
+    return null;
+  }
+};
+
+// Replace template variables
+export const replaceVariables = (
+  template: string,
+  variables: Record<string, string>
+): string => {
+  let result = template;
+  for (const [key, value] of Object.entries(variables)) {
+    result = result.replace(new RegExp(`\\{\\{${key}\\}\\}`, 'g'), value || '');
+  }
+  return result;
+};
