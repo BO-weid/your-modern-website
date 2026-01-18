@@ -25,13 +25,7 @@ export const TestimonialsSection = () => {
   };
 
   if (isLoading) {
-    return (
-      <section id="testimonials" className="py-24 md:py-32 bg-secondary/30" ref={ref}>
-        <div className="container mx-auto px-6 flex justify-center">
-          <Loader2 className="w-8 h-8 animate-spin text-primary" />
-        </div>
-      </section>
-    );
+    return null;
   }
 
   if (!testimonials?.length) {
