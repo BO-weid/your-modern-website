@@ -43,7 +43,7 @@ export const HeroSection = () => {
           transition={{ duration: 0.8, delay: 0.2 }}
           className="mb-6"
         >
-          <span className="section-subheading">Établissement d'enseignement supérieur</span>
+          <span className="inline-block px-4 py-2 bg-background/30 backdrop-blur-sm rounded-full text-primary font-semibold text-sm uppercase tracking-widest drop-shadow-lg" style={{ textShadow: '0 2px 4px rgba(0,0,0,0.5)' }}>Établissement d'enseignement supérieur</span>
         </motion.div>
 
         <motion.h1
