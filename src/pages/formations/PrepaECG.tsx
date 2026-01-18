@@ -19,9 +19,9 @@ import weidStudentsGroup from '@/assets/weid-students-group.jpg';
 import majeureTech2025 from '@/assets/majeure-tech-2025.jpg';
 
 const stats = [
-  { value: '50%', label: "d'étudiants par classe en moins", icon: Users },
-  { value: '100%', label: 'de préparation aux oraux en plus', icon: Trophy },
+  { value: '35%', label: "admis au Top 3 en moyenne sur 3 ans", icon: Trophy },
   { value: '100%', label: 'transparents sur nos résultats', icon: Target },
+  { value: '50%', label: "d'étudiants par classe en moins", icon: Users },
   { value: '95%', label: 'Admis Top 8 en 2024', icon: Calendar },
 ];
 
