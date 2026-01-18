@@ -168,45 +168,6 @@ const PrepaECG = () => {
         </div>
       </section>
 
-      <section className="py-20 md:py-28">
-        <div className="container mx-auto px-6">
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="text-center max-w-3xl mx-auto mb-16"
-          >
-            <span className="section-subheading">Exigeant, stimulant, enthousiasmant</span>
-            <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-4 mb-6">
-              Pourquoi choisir <span className="text-gradient">WeiD</span> ?
-            </h2>
-          </motion.div>
-
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-16">
-            {valeurs.map((valeur, index) => (
-              <motion.div
-                key={valeur.title}
-                initial={{ opacity: 0, y: 30 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: index * 0.1 }}
-                className="glass-card p-6 rounded-2xl text-center hover-lift group"
-              >
-                <div className="w-14 h-14 mx-auto rounded-xl bg-primary/10 flex items-center justify-center mb-4 group-hover:bg-primary/20 transition-colors">
-                  <valeur.icon className="w-7 h-7 text-primary" />
-                </div>
-                <h3 className="text-lg font-serif font-semibold text-foreground mb-2">
-                  {valeur.title}
-                </h3>
-                <p className="text-foreground/60 text-sm">
-                  {valeur.subtitle}
-                </p>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </section>
-
       {/* Corps Professoral - Beige */}
       <section className="py-20 md:py-28 bg-section-light-bg">
         <div className="container mx-auto px-6">
@@ -277,6 +238,45 @@ const PrepaECG = () => {
                 </Button>
               </div>
             </motion.div>
+          </div>
+        </div>
+      </section>
+
+      <section className="py-20 md:py-28">
+        <div className="container mx-auto px-6">
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="text-center max-w-3xl mx-auto mb-16"
+          >
+            <span className="section-subheading">Exigeant, stimulant, enthousiasmant</span>
+            <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-4 mb-6">
+              Pourquoi choisir <span className="text-gradient">WeiD</span> ?
+            </h2>
+          </motion.div>
+
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-16">
+            {valeurs.map((valeur, index) => (
+              <motion.div
+                key={valeur.title}
+                initial={{ opacity: 0, y: 30 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: index * 0.1 }}
+                className="glass-card p-6 rounded-2xl text-center hover-lift group"
+              >
+                <div className="w-14 h-14 mx-auto rounded-xl bg-primary/10 flex items-center justify-center mb-4 group-hover:bg-primary/20 transition-colors">
+                  <valeur.icon className="w-7 h-7 text-primary" />
+                </div>
+                <h3 className="text-lg font-serif font-semibold text-foreground mb-2">
+                  {valeur.title}
+                </h3>
+                <p className="text-foreground/60 text-sm">
+                  {valeur.subtitle}
+                </p>
+              </motion.div>
+            ))}
           </div>
         </div>
       </section>
