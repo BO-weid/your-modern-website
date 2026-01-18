@@ -1,5 +1,8 @@
 import { motion, useInView } from 'framer-motion';
 import { useRef } from 'react';
+import { Link } from 'react-router-dom';
+import { ArrowRight } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 
 // Images for gallery rows
 import campusRunning from '@/assets/campus-running.jpg';
@@ -79,6 +82,21 @@ export const PhotoGallerySection = () => {
         className="space-y-4"
       >
         <StaticGalleryRow images={[...row1Images, ...row2Images]} />
+      </motion.div>
+
+      {/* CTA Button */}
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={isInView ? { opacity: 1, y: 0 } : {}}
+        transition={{ duration: 0.8, delay: 0.5 }}
+        className="flex justify-center mt-12"
+      >
+        <Button size="lg" className="rounded-full" asChild>
+          <Link to="/galerie">
+            Voir toutes les photos
+            <ArrowRight className="ml-2 w-5 h-5" />
+          </Link>
+        </Button>
       </motion.div>
     </section>
   );
