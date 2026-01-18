@@ -31,16 +31,16 @@ const AnimatedNumber = ({ value, suffix = '', isInView }: AnimatedNumberProps) =
 
 const stats = [
   {
-    value: 100,
-    suffix: '%',
-    label: 'Étudiants inscrits sous WeiD',
-    description: 'Tous passent le concours',
-  },
-  {
     value: 35,
     suffix: '%',
     label: 'Intégrés au Top 3',
     description: 'Moyenne sur 3 ans',
+  },
+  {
+    value: 100,
+    suffix: '%',
+    label: 'Étudiants inscrits sous WeiD',
+    description: 'Tous passent le concours',
   },
   {
     value: 100,
