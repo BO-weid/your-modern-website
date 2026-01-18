@@ -12,7 +12,7 @@ import { Button } from '@/components/ui/button';
 import { GraduationCap, Users, Trophy, Calendar, BookOpen, Target, CheckCircle, ArrowRight, Home, CreditCard, Shield, Lightbulb, Heart, Star, Clock, Euro, MapPin, Zap, TrendingUp } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { stages } from '@/data/stages';
-import campusWorking1 from '@/assets/campus-working-1.jpg';
+import etudiantesTravailBinome from '@/assets/etudiantes-travail-binome.jpg';
 import reunionProfesseurs from '@/assets/reunion-professeurs.png';
 import campusWorking2 from '@/assets/campus-working-2.jpg';
 import weidStudentsGroup from '@/assets/weid-students-group.jpg';
@@ -221,7 +221,7 @@ const PrepaECG = () => {
               {/* Photo grid */}
               <div className="grid grid-cols-2 gap-4">
                 <div className="relative h-48 rounded-2xl overflow-hidden">
-                  <img src={campusWorking1} alt="Étudiants en travail collectif" className="w-full h-full object-cover" />
+                  <img src={etudiantesTravailBinome} alt="Étudiantes en travail collaboratif" className="w-full h-full object-cover" />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent" />
                 </div>
                 <div className="relative h-48 rounded-2xl overflow-hidden">
