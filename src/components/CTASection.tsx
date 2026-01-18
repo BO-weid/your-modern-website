@@ -33,14 +33,14 @@ export const CTASection = () => {
           transition={{ duration: 0.8 }}
           className="max-w-4xl mx-auto text-center"
         >
-          <span className="section-subheading">Prêt à nous rejoindre ?</span>
+          <span className="section-subheading">Prêt à nous rencontrer ?</span>
           <h2 className="section-heading mt-4 mb-6">
             Construisons ensemble<br />
             <span className="text-gradient">votre avenir</span>
           </h2>
           <p className="text-lg text-foreground/70 mb-12 max-w-2xl mx-auto">
             Participez à nos Journées Portes Ouvertes ou prenez rendez-vous 
-            pour découvrir notre approche unique de l'enseignement.
+            pour découvrir notre vision de l'éducation.
           </p>
 
           <div className="flex flex-col sm:flex-row gap-4 justify-center mb-16">
