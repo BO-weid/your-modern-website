@@ -71,8 +71,8 @@ export const RaisonsEtreSection = () => {
               <div className="space-y-4 text-foreground/70 leading-relaxed">
                 <p>Nous défendons les valeurs d'exigence et d'excellence qui font la force de la classe préparatoire à la française.<strong className="text-foreground">classes préparatoires françaises</strong>.
                 </p>
-                <p>Nous ne recrutons pas des statistiques. Nous nous appuyons sur la détermination de chacun, un environnement professoral enthousiaste et stimulant, nous ne confondons pas émulation et humiliation. Nous constituons des classes à effectifs limités, préférons l'artisanat à l'usine, résistons à la tendance de produire en série des étudiants nourris au travail en kit.<strong className="text-primary">émulation</strong> et humiliation. Nous constituons des classes à effectifs limités, 
-                  préférons l'artisanat à l'usine, résistons à la tendance de produire en série des étudiants nourris au travail en kit.
+                <p className="font-bold text-foreground">
+                  Nous ne recrutons pas des statistiques. Nous nous appuyons sur la détermination de chacun, un environnement professoral enthousiaste et stimulant, nous ne confondons pas <strong className="text-primary">émulation</strong> et humiliation. Nous constituons des classes à effectifs limités, préférons l'artisanat à l'usine, résistons à la tendance de produire en série des étudiants nourris au travail en kit.
                 </p>
                 <p>
                   WeiD Prépa est la seule privée hors contrat à pouvoir s'honorer de n'avoir jamais eu qu'un seul nom et 
