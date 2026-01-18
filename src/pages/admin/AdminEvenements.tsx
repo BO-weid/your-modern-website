@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import AdminLayout from '@/components/admin/AdminLayout';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -7,14 +7,16 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Plus, Edit, Trash2, Search, Calendar, Eye } from 'lucide-react';
+import { Plus, Edit, Trash2, Search, Calendar, Users, Link as LinkIcon } from 'lucide-react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { Badge } from '@/components/ui/badge';
 import ImageUpload from '@/components/admin/ImageUpload';
-import { format } from 'date-fns';
+import { format, isFuture, isPast } from 'date-fns';
 import { fr } from 'date-fns/locale';
+import { Link } from 'react-router-dom';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 const TYPE_EVENEMENTS = [
   'Conférence',
@@ -25,10 +27,31 @@ const TYPE_EVENEMENTS = [
   'Autre'
 ];
 
+// Dates JPO synchronisées avec AdminPortesOuvertes
+const JPO_DATES = [
+  { value: '2026-01-10', label: 'Journée Portes Ouvertes - 10 janvier 2026' },
+  { value: '2026-03-14', label: 'Journée Portes Ouvertes - 14 mars 2026' },
+  { value: '2026-05-30', label: 'Journée Portes Ouvertes - 30 mai 2026' },
+];
+
+interface CombinedEvent {
+  id: string;
+  titre: string;
+  slug: string;
+  type_evenement: string;
+  resume: string | null;
+  photo: string | null;
+  date_evenement: string;
+  status: string;
+  isJPO: boolean;
+  registrations?: number;
+}
+
 const AdminEvenements = () => {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingEvent, setEditingEvent] = useState<any>(null);
   const [searchTerm, setSearchTerm] = useState('');
+  const [activeTab, setActiveTab] = useState('all');
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -77,7 +100,8 @@ const AdminEvenements = () => {
       .replace(/(^-|-$)/g, '');
   };
 
-  const { data: evenements, isLoading } = useQuery({
+  // Fetch custom events from evenements table
+  const { data: evenements, isLoading: isLoadingEvenements } = useQuery({
     queryKey: ['admin-evenements'],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -88,6 +112,90 @@ const AdminEvenements = () => {
       return data;
     },
   });
+
+  // Fetch JPO registrations count per date
+  const { data: jpoStats } = useQuery({
+    queryKey: ['jpo-stats'],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('interactions')
+        .select('event_date')
+        .eq('interaction_type', 'jpo');
+      if (error) throw error;
+      
+      // Count registrations per date
+      const counts: Record<string, number> = {};
+      data?.forEach(item => {
+        if (item.event_date) {
+          const dateKey = item.event_date.split('T')[0];
+          counts[dateKey] = (counts[dateKey] || 0) + 1;
+        }
+      });
+      return counts;
+    },
+  });
+
+  // Combine events: custom events + JPO dates
+  const combinedEvents = useMemo(() => {
+    const events: CombinedEvent[] = [];
+    
+    // Add JPO events
+    JPO_DATES.forEach(jpo => {
+      const jpoDate = new Date(jpo.value);
+      events.push({
+        id: `jpo-${jpo.value}`,
+        titre: jpo.label,
+        slug: `jpo-${jpo.value}`,
+        type_evenement: 'JPO',
+        resume: 'Découvrez notre campus et rencontrez nos équipes pédagogiques',
+        photo: null,
+        date_evenement: jpoDate.toISOString(),
+        status: isFuture(jpoDate) ? 'published' : 'archived',
+        isJPO: true,
+        registrations: jpoStats?.[jpo.value] || 0,
+      });
+    });
+    
+    // Add custom events
+    evenements?.forEach(event => {
+      events.push({
+        ...event,
+        isJPO: false,
+      });
+    });
+    
+    // Sort by date descending
+    return events.sort((a, b) => {
+      const dateA = new Date(a.date_evenement || 0);
+      const dateB = new Date(b.date_evenement || 0);
+      return dateB.getTime() - dateA.getTime();
+    });
+  }, [evenements, jpoStats]);
+
+  // Filter events
+  const filteredEvents = useMemo(() => {
+    let filtered = combinedEvents;
+    
+    // Filter by search
+    if (searchTerm) {
+      filtered = filtered.filter(event =>
+        event.titre.toLowerCase().includes(searchTerm.toLowerCase())
+      );
+    }
+    
+    // Filter by tab
+    if (activeTab === 'jpo') {
+      filtered = filtered.filter(e => e.isJPO);
+    } else if (activeTab === 'custom') {
+      filtered = filtered.filter(e => !e.isJPO);
+    } else if (activeTab === 'upcoming') {
+      filtered = filtered.filter(e => isFuture(new Date(e.date_evenement)));
+    } else if (activeTab === 'past') {
+      filtered = filtered.filter(e => isPast(new Date(e.date_evenement)));
+    }
+    
+    return filtered;
+  }, [combinedEvents, searchTerm, activeTab]);
 
   const createMutation = useMutation({
     mutationFn: async (event: typeof formData) => {
@@ -148,10 +256,6 @@ const AdminEvenements = () => {
     },
   });
 
-  const filteredEvenements = evenements?.filter(event =>
-    event.titre.toLowerCase().includes(searchTerm.toLowerCase())
-  );
-
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (editingEvent) {
@@ -169,7 +273,15 @@ const AdminEvenements = () => {
     }));
   };
 
-  const getStatusDisplay = (status: string) => {
+  const getStatusDisplay = (status: string, isJPO: boolean, dateEvenement: string) => {
+    if (isJPO) {
+      const eventDate = new Date(dateEvenement);
+      if (isFuture(eventDate)) {
+        return { label: 'À venir', className: 'bg-green-500/10 text-green-400' };
+      }
+      return { label: 'Passé', className: 'bg-gray-500/10 text-gray-400' };
+    }
+    
     switch (status) {
       case 'published':
         return { label: 'Publié', className: 'bg-green-500/10 text-green-400' };
@@ -181,6 +293,8 @@ const AdminEvenements = () => {
         return { label: status, className: 'bg-gray-500/10 text-gray-400' };
     }
   };
+
+  const isLoading = isLoadingEvenements;
 
   return (
     <AdminLayout title="Événements" description="Gérez vos événements et actualités">
@@ -317,15 +431,26 @@ const AdminEvenements = () => {
         </Dialog>
       </div>
 
+      {/* Tabs */}
+      <Tabs value={activeTab} onValueChange={setActiveTab} className="mb-6">
+        <TabsList className="bg-[hsl(220,20%,14%)]">
+          <TabsTrigger value="all">Tous ({combinedEvents.length})</TabsTrigger>
+          <TabsTrigger value="upcoming">À venir ({combinedEvents.filter(e => isFuture(new Date(e.date_evenement))).length})</TabsTrigger>
+          <TabsTrigger value="jpo">JPO ({combinedEvents.filter(e => e.isJPO).length})</TabsTrigger>
+          <TabsTrigger value="custom">Personnalisés ({combinedEvents.filter(e => !e.isJPO).length})</TabsTrigger>
+          <TabsTrigger value="past">Passés ({combinedEvents.filter(e => isPast(new Date(e.date_evenement))).length})</TabsTrigger>
+        </TabsList>
+      </Tabs>
+
       {/* Events list */}
       <Card className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
         <CardContent className="p-0">
           {isLoading ? (
             <div className="p-8 text-center text-muted-foreground">Chargement...</div>
-          ) : filteredEvenements && filteredEvenements.length > 0 ? (
+          ) : filteredEvents && filteredEvents.length > 0 ? (
             <div className="divide-y divide-[hsl(220,20%,20%)]">
-              {filteredEvenements.map((event) => {
-                const statusDisplay = getStatusDisplay(event.status);
+              {filteredEvents.map((event) => {
+                const statusDisplay = getStatusDisplay(event.status, event.isJPO, event.date_evenement);
                 return (
                   <div key={event.id} className="flex items-center gap-4 p-4 hover:bg-[hsl(220,20%,16%)] transition-colors">
                     {/* Image */}
@@ -341,11 +466,16 @@ const AdminEvenements = () => {
 
                     {/* Info */}
                     <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2 mb-1">
+                      <div className="flex items-center gap-2 mb-1 flex-wrap">
                         <h3 className="font-medium text-foreground truncate">{event.titre}</h3>
                         <Badge className={statusDisplay.className}>{statusDisplay.label}</Badge>
+                        {event.isJPO && (
+                          <Badge variant="outline" className="border-primary/50 text-primary">
+                            Synchronisé
+                          </Badge>
+                        )}
                       </div>
-                      <div className="flex items-center gap-4 text-sm text-muted-foreground">
+                      <div className="flex items-center gap-4 text-sm text-muted-foreground flex-wrap">
                         <span className="flex items-center gap-1">
                           <Calendar className="w-3 h-3" />
                           {event.date_evenement ? format(new Date(event.date_evenement), 'd MMM yyyy', { locale: fr }) : 'Date non définie'}
@@ -353,31 +483,53 @@ const AdminEvenements = () => {
                         <span className="px-2 py-0.5 bg-primary/10 text-primary text-xs rounded">
                           {event.type_evenement}
                         </span>
+                        {event.isJPO && event.registrations !== undefined && (
+                          <span className="flex items-center gap-1">
+                            <Users className="w-3 h-3" />
+                            {event.registrations} inscription{event.registrations !== 1 ? 's' : ''}
+                          </span>
+                        )}
                       </div>
                     </div>
 
                     {/* Actions */}
                     <div className="flex items-center gap-2">
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => { setEditingEvent(event); setIsDialogOpen(true); }}
-                        className="text-muted-foreground hover:text-foreground"
-                      >
-                        <Edit className="h-4 w-4" />
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => {
-                          if (confirm('Êtes-vous sûr de vouloir supprimer cet événement ?')) {
-                            deleteMutation.mutate(event.id);
-                          }
-                        }}
-                        className="text-muted-foreground hover:text-destructive"
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </Button>
+                      {event.isJPO ? (
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          asChild
+                          className="text-muted-foreground hover:text-foreground"
+                        >
+                          <Link to="/admin/portes-ouvertes">
+                            <LinkIcon className="h-4 w-4 mr-1" />
+                            Gérer
+                          </Link>
+                        </Button>
+                      ) : (
+                        <>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => { setEditingEvent(event); setIsDialogOpen(true); }}
+                            className="text-muted-foreground hover:text-foreground"
+                          >
+                            <Edit className="h-4 w-4" />
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => {
+                              if (confirm('Êtes-vous sûr de vouloir supprimer cet événement ?')) {
+                                deleteMutation.mutate(event.id);
+                              }
+                            }}
+                            className="text-muted-foreground hover:text-destructive"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
+                        </>
+                      )}
                     </div>
                   </div>
                 );
@@ -385,7 +537,7 @@ const AdminEvenements = () => {
             </div>
           ) : (
             <div className="p-8 text-center text-muted-foreground">
-              {searchTerm ? `Aucun événement trouvé pour "${searchTerm}"` : "Aucun événement créé"}
+              {searchTerm ? `Aucun événement trouvé pour "${searchTerm}"` : "Aucun événement dans cette catégorie"}
             </div>
           )}
         </CardContent>
