@@ -7,6 +7,7 @@ import campusSport1 from '@/assets/campus-sport-1.png';
 import campusFootball from '@/assets/campus-football.png';
 import galleryStudy from '@/assets/gallery-study.jpg';
 import galleryAmphitheater from '@/assets/gallery-amphitheater.jpg';
+import aboutStudentsJoy from '@/assets/about-students-joy.jpg';
 
 // Row 1 images (scrolls left)
 const row1Images = [
@@ -19,6 +20,7 @@ const row1Images = [
 // Row 2 images (scrolls right)
 const row2Images = [
   { src: campusFootball, alt: 'Football' },
+  { src: aboutStudentsJoy, alt: 'Étudiants WeiD lors d\'un séminaire' },
 ];
 
 const MarqueeRow = ({ 
