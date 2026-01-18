@@ -497,7 +497,7 @@ const PrepaECG = () => {
             once: true
           }} className="rounded-3xl overflow-hidden">
               <div className="relative">
-                <img src={majeureEcg2025} alt="Majeure - 2025" className="w-full h-auto rounded-2xl" />
+                <img src={majeureEcg2025} alt="Majeure - 2025" className="w-full max-h-[400px] object-cover rounded-2xl" />
                 <div className="absolute inset-0 bg-gradient-to-t from-background/80 via-transparent to-transparent rounded-2xl" />
                 <div className="absolute bottom-0 left-0 right-0 p-6">
                   <p className="text-sm text-foreground/80 mb-3">
