@@ -41,7 +41,7 @@ export const HeroSection = () => {
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, delay: 0.2 }}
-          className="mb-12"
+          className="mb-20"
         >
           <span className="text-secondary font-semibold text-sm uppercase tracking-widest drop-shadow-lg" style={{ textShadow: '0 2px 4px rgba(0,0,0,0.5)' }}>Établissement d'enseignement supérieur</span>
         </motion.div>
