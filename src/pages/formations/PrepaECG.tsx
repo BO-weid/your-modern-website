@@ -207,13 +207,11 @@ const PrepaECG = () => {
                 Le corps <span className="text-primary">professoral</span>
               </h2>
               <div className="space-y-4 text-section-light-muted leading-relaxed">
-                <p>Le corps professoral en prépa ECG est constitué sans concessions. Les professeurs ont en commun la passion de la discipline qu'ils enseignent, la capacité de la transmettre, l'enthousiasme qu'ils savent susciter, leur implication auprès des étudiants et les résultats qui ont fait leur notoriété.<strong className="text-section-light-fg">sans concessions</strong>. 
-                  Rassemblés pour leur passion de la discipline qu'ils enseignent, la capacité de la transmettre, 
-                  l'enthousiasme qu'ils savent susciter, leur implication auprès des étudiants, les résultats qui ont fait leur notoriété.
+                <p>
+                  Le corps professoral en prépa ECG est constitué sans concessions. Les professeurs ont en commun la passion de la discipline qu'ils enseignent, la capacité de la transmettre, l'enthousiasme qu'ils savent susciter, leur implication auprès des étudiants et les résultats qui ont fait leur notoriété.
                 </p>
-                <p>Des professeurs ne confondant pas émulation et humiliation. WeiD, c'est une volonté partagée de valoriser les « vrais bons » professeurs, les expérimentés comme ceux en devenir, ceux qui savent rendre clair ce qui peut sembler complexe, et révéler ce qu'il peut y avoir de complexe derrière ce qui paraît simple.<strong className="text-primary">émulation et humiliation</strong>. 
-                  WeiD, c'est une volonté partagée de valoriser les « vrais bons » professeurs, les expérimentés comme ceux en devenir, 
-                  ceux grâce auxquels vous apprendrez à rendre clair ce qui peut sembler complexe, et à révéler ce qu'il peut y avoir de complexe derrière ce qui paraît trop simple.
+                <p>
+                  Des professeurs ne confondant pas <strong className="font-semibold">émulation</strong> et humiliation. WeiD, c'est une volonté partagée de valoriser les « vrais bons » professeurs, les expérimentés comme ceux en devenir, ceux qui savent rendre clair ce qui peut sembler complexe, et révéler ce qu'il peut y avoir de complexe derrière ce qui paraît simple.
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-3 mt-8">
