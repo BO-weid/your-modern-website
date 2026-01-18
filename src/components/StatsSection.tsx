@@ -82,7 +82,7 @@ export const StatsSection = () => {
           transition={{ duration: 0.8 }}
           className="text-center mb-20"
         >
-          <span className="text-sm uppercase tracking-[0.2em] text-section-light-muted font-medium">Nos résultats</span>
+          <span className="text-sm uppercase tracking-[0.2em] text-section-light-muted font-medium">Nos résultats ECG</span>
           <h2 className="text-4xl md:text-5xl lg:text-6xl font-semibold tracking-tight text-section-light-fg mt-4">
             WeiD en <span className="text-primary">chiffres</span>
           </h2>
@@ -123,7 +123,7 @@ export const StatsSection = () => {
         >
           <Button variant="default" size="lg" asChild className="group">
             <Link to="/formations/prepa-ecg/resultats">
-              Voir tous nos résultats
+              Précision sur nos résultats
               <ArrowRight className="w-4 h-4 ml-2 transition-transform group-hover:translate-x-1" />
             </Link>
           </Button>
