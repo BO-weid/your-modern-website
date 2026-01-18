@@ -17,41 +17,56 @@ import professeurCorrectionCopies from '@/assets/professeur-correction-copies.jp
 import campusWorking2 from '@/assets/campus-working-2.jpg';
 import weidStudentsGroup from '@/assets/weid-students-group.jpg';
 import majeureTech2025 from '@/assets/majeure-tech-2025.jpg';
-
-const stats = [
-  { value: '35%', label: "admis au Top 3 en moyenne sur 3 ans", icon: Trophy },
-  { value: '100%', label: 'transparents sur nos résultats', icon: Target },
-  { value: '50%', label: "d'étudiants par classe en moins", icon: Users },
-  { value: '93%', label: "d'admis au Top 8 en moyenne sur 3 ans", icon: Calendar },
-];
-
-const modules = [
-  'Économie, Sociologie et Histoire (ESH)',
-  'Histoire-Géographie-Géopolitique (HGG)',
-  'Mathématiques approfondies',
-  'Mathématiques appliquées',
-  'Culture générale',
-  'Langues vivantes (2)',
-  'Préparation aux oraux',
-];
-
-const valeurs = [
-  { icon: Shield, title: 'Concourir pour grandir', subtitle: 'La prépa, bastion de l\'exigence' },
-  { icon: Users, title: 'Classes bien faites...', subtitle: '...non bien pleines !' },
-  { icon: Heart, title: 'Édifier, Élever, Unir', subtitle: 'Trois maîtres-mots chez WeiD' },
-  { icon: Lightbulb, title: 'Un autre état d\'esprit', subtitle: 'L\'éducation n\'est pas un marché' },
-];
-
-const profils = [
-  { title: 'Lycéens', desc: 'Élèves en classe de Terminale (option mathématiques obligatoire).' },
-  { title: 'Réorientation post-bac', desc: 'Possibilité d\'intégrer la première année après une année dans une autre filière.' },
-  { title: 'Admission directe', desc: 'Certains étudiants candidatent pour intégrer directement la deuxième année.' },
-  { title: 'Candidats « khûbes »', desc: 'Étudiants souhaitant repasser les concours après une première tentative.' },
-];
-
+const stats = [{
+  value: '35%',
+  label: "admis au Top 3 en moyenne sur 3 ans",
+  icon: Trophy
+}, {
+  value: '100%',
+  label: 'transparents sur nos résultats',
+  icon: Target
+}, {
+  value: '50%',
+  label: "d'étudiants par classe en moins",
+  icon: Users
+}, {
+  value: '93%',
+  label: "d'admis au Top 8 en moyenne sur 3 ans",
+  icon: Calendar
+}];
+const modules = ['Économie, Sociologie et Histoire (ESH)', 'Histoire-Géographie-Géopolitique (HGG)', 'Mathématiques approfondies', 'Mathématiques appliquées', 'Culture générale', 'Langues vivantes (2)', 'Préparation aux oraux'];
+const valeurs = [{
+  icon: Shield,
+  title: 'Concourir pour grandir',
+  subtitle: 'La prépa, bastion de l\'exigence'
+}, {
+  icon: Users,
+  title: 'Classes bien faites...',
+  subtitle: '...non bien pleines !'
+}, {
+  icon: Heart,
+  title: 'Édifier, Élever, Unir',
+  subtitle: 'Trois maîtres-mots chez WeiD'
+}, {
+  icon: Lightbulb,
+  title: 'Un autre état d\'esprit',
+  subtitle: 'L\'éducation n\'est pas un marché'
+}];
+const profils = [{
+  title: 'Lycéens',
+  desc: 'Élèves en classe de Terminale (option mathématiques obligatoire).'
+}, {
+  title: 'Réorientation post-bac',
+  desc: 'Possibilité d\'intégrer la première année après une année dans une autre filière.'
+}, {
+  title: 'Admission directe',
+  desc: 'Certains étudiants candidatent pour intégrer directement la deuxième année.'
+}, {
+  title: 'Candidats « khûbes »',
+  desc: 'Étudiants souhaitant repasser les concours après une première tentative.'
+}];
 const PrepaECG = () => {
-  return (
-    <main className="min-h-screen bg-background">
+  return <main className="min-h-screen bg-background">
       <Navbar />
       <JPOBanner />
       <PrepaECGSubNav />
@@ -60,21 +75,20 @@ const PrepaECG = () => {
       <section className="relative min-h-[90vh] flex items-center overflow-hidden">
         {/* Background Image */}
         <div className="absolute inset-0">
-          <img 
-            src={weidStudentsGroup} 
-            alt="Les étudiants de WeiD Prépa ECG" 
-            className="w-full h-full object-cover"
-          />
+          <img src={weidStudentsGroup} alt="Les étudiants de WeiD Prépa ECG" className="w-full h-full object-cover" />
           <div className="absolute inset-0 bg-gradient-to-r from-background/60 via-background/40 to-transparent" />
         </div>
         
         <div className="container mx-auto px-6 relative z-10 py-32">
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8 }}
-            className="max-w-2xl"
-          >
+          <motion.div initial={{
+          opacity: 0,
+          y: 30
+        }} animate={{
+          opacity: 1,
+          y: 0
+        }} transition={{
+          duration: 0.8
+        }} className="max-w-2xl">
             
             
             <h1 className="text-4xl md:text-6xl font-serif font-bold text-foreground mb-6">
@@ -102,15 +116,17 @@ const PrepaECG = () => {
       <section className="py-16 bg-section-light-bg">
         <div className="container mx-auto px-6">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
-            {stats.map((stat, index) => (
-              <motion.div
-                key={stat.label}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: index * 0.1 }}
-                className="text-center"
-              >
+            {stats.map((stat, index) => <motion.div key={stat.label} initial={{
+            opacity: 0,
+            y: 20
+          }} whileInView={{
+            opacity: 1,
+            y: 0
+          }} viewport={{
+            once: true
+          }} transition={{
+            delay: index * 0.1
+          }} className="text-center">
                 <div className="w-12 h-12 mx-auto mb-4 rounded-xl bg-primary/10 flex items-center justify-center">
                   <stat.icon className="w-6 h-6 text-primary" />
                 </div>
@@ -118,8 +134,7 @@ const PrepaECG = () => {
                   {stat.value}
                 </div>
                 <div className="text-section-light-muted text-sm">{stat.label}</div>
-              </motion.div>
-            ))}
+              </motion.div>)}
           </div>
 
           {/* CTA Programme Officiel - simple button */}
@@ -132,12 +147,15 @@ const PrepaECG = () => {
       {/* Résultats Section - Plus modeste */}
       <section className="py-20 md:py-28">
         <div className="container mx-auto px-6">
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="text-center max-w-3xl mx-auto mb-12"
-          >
+          <motion.div initial={{
+          opacity: 0,
+          y: 30
+        }} whileInView={{
+          opacity: 1,
+          y: 0
+        }} viewport={{
+          once: true
+        }} className="text-center max-w-3xl mx-auto mb-12">
             <span className="section-subheading">Nos résultats</span>
             <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-4 mb-6">
               Une prépa d'<span className="text-gradient">excellence</span>
@@ -152,12 +170,15 @@ const PrepaECG = () => {
             <RankingTable compact showTitle={false} />
           </div>
 
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="text-center mt-10"
-          >
+          <motion.div initial={{
+          opacity: 0,
+          y: 20
+        }} whileInView={{
+          opacity: 1,
+          y: 0
+        }} viewport={{
+          once: true
+        }} className="text-center mt-10">
             <Button size="lg" className="rounded-full" asChild>
               <Link to="/formations/prepa-ecg/resultats">
                 <Trophy className="w-5 h-5 mr-2" />
@@ -172,52 +193,51 @@ const PrepaECG = () => {
       <section className="py-20 md:py-28 bg-section-light-bg">
         <div className="container mx-auto px-6">
           <div className="grid lg:grid-cols-2 gap-16 items-center">
-            <motion.div
-              initial={{ opacity: 0, x: -30 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-            >
+            <motion.div initial={{
+            opacity: 0,
+            x: -30
+          }} whileInView={{
+            opacity: 1,
+            x: 0
+          }} viewport={{
+            once: true
+          }}>
               <span className="text-primary text-sm font-semibold tracking-wider uppercase">Excellence pédagogique</span>
               <h2 className="text-3xl md:text-4xl font-serif font-bold text-section-light-fg mt-4 mb-6">
                 Le corps <span className="text-primary">professoral</span>
               </h2>
               <div className="space-y-4 text-section-light-muted leading-relaxed">
-                <p>
-                  Le corps professoral en prépa ECG est constitué <strong className="text-section-light-fg">sans concessions</strong>. 
+                <p>Le corps professoral en prépa ECG est constitué sans concessions. Les professeurs ont en commun la passion de la discipline qu'ils enseignent, la capacité de la transmettre, l'enthousiasme qu'ils savent susciter, leur implication auprès des étudiants et les résultats qui ont fait leur notoriété.<strong className="text-section-light-fg">sans concessions</strong>. 
                   Rassemblés pour leur passion de la discipline qu'ils enseignent, la capacité de la transmettre, 
                   l'enthousiasme qu'ils savent susciter, leur implication auprès des étudiants, les résultats qui ont fait leur notoriété.
                 </p>
-                <p>
-                  Des professeurs ne confondant pas <strong className="text-primary">émulation et humiliation</strong>. 
+                <p>Des professeurs ne confondant pas émulation et humiliation. WeiD, c'est une volonté partagée de valoriser les « vrais bons » professeurs, les expérimentés comme ceux en devenir, ceux qui savent rendre clair ce qui peut sembler complexe, et révéler ce qu'il peut y avoir de complexe derrière ce qui paraît simple.<strong className="text-primary">émulation et humiliation</strong>. 
                   WeiD, c'est une volonté partagée de valoriser les « vrais bons » professeurs, les expérimentés comme ceux en devenir, 
                   ceux grâce auxquels vous apprendrez à rendre clair ce qui peut sembler complexe, et à révéler ce qu'il peut y avoir de complexe derrière ce qui paraît trop simple.
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-3 mt-8">
-                <Link 
-                  to="/formations/prepa-ecg/professeurs" 
-                  className="text-primary font-medium hover:underline underline-offset-4 inline-flex items-center gap-1"
-                >
+                <Link to="/formations/prepa-ecg/professeurs" className="text-primary font-medium hover:underline underline-offset-4 inline-flex items-center gap-1">
                   Découvrir nos professeurs
                   <ArrowRight className="w-4 h-4" />
                 </Link>
                 <span className="text-section-light-muted">•</span>
-                <Link 
-                  to="/assister-cours?program=prepa-ecg" 
-                  className="text-primary font-medium hover:underline underline-offset-4 inline-flex items-center gap-1"
-                >
+                <Link to="/assister-cours?program=prepa-ecg" className="text-primary font-medium hover:underline underline-offset-4 inline-flex items-center gap-1">
                   Assister à un cours
                   <ArrowRight className="w-4 h-4" />
                 </Link>
               </div>
             </motion.div>
 
-            <motion.div
-              initial={{ opacity: 0, x: 30 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-              className="space-y-6"
-            >
+            <motion.div initial={{
+            opacity: 0,
+            x: 30
+          }} whileInView={{
+            opacity: 1,
+            x: 0
+          }} viewport={{
+            once: true
+          }} className="space-y-6">
               {/* Photo grid */}
               <div className="grid grid-cols-2 gap-4">
                 <div className="relative h-48 rounded-2xl overflow-hidden">
@@ -259,18 +279,12 @@ const PrepaECG = () => {
                 </div>
                 
                 <div className="flex flex-wrap gap-3 mt-5 pt-4 border-t border-gray-100">
-                  <Link 
-                    to="/vision-pedagogique" 
-                    className="text-primary font-medium text-sm hover:underline underline-offset-4 inline-flex items-center gap-1"
-                  >
+                  <Link to="/vision-pedagogique" className="text-primary font-medium text-sm hover:underline underline-offset-4 inline-flex items-center gap-1">
                     Notre vision pédagogique
                     <ArrowRight className="w-3.5 h-3.5" />
                   </Link>
                   <span className="text-section-light-muted">•</span>
-                  <Link 
-                    to="/brochure?program=prepa-ecg" 
-                    className="text-primary font-medium text-sm hover:underline underline-offset-4 inline-flex items-center gap-1"
-                  >
+                  <Link to="/brochure?program=prepa-ecg" className="text-primary font-medium text-sm hover:underline underline-offset-4 inline-flex items-center gap-1">
                     Télécharger la brochure
                     <ArrowRight className="w-3.5 h-3.5" />
                   </Link>
@@ -283,12 +297,15 @@ const PrepaECG = () => {
 
       <section className="py-20 md:py-28">
         <div className="container mx-auto px-6">
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="text-center max-w-3xl mx-auto mb-16"
-          >
+          <motion.div initial={{
+          opacity: 0,
+          y: 30
+        }} whileInView={{
+          opacity: 1,
+          y: 0
+        }} viewport={{
+          once: true
+        }} className="text-center max-w-3xl mx-auto mb-16">
             <span className="section-subheading">Exigeant, stimulant, enthousiasmant</span>
             <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-4 mb-6">
               Pourquoi choisir <span className="text-gradient">WeiD</span> ?
@@ -296,15 +313,17 @@ const PrepaECG = () => {
           </motion.div>
 
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-16">
-            {valeurs.map((valeur, index) => (
-              <motion.div
-                key={valeur.title}
-                initial={{ opacity: 0, y: 30 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: index * 0.1 }}
-                className="glass-card p-6 rounded-2xl text-center hover-lift group"
-              >
+            {valeurs.map((valeur, index) => <motion.div key={valeur.title} initial={{
+            opacity: 0,
+            y: 30
+          }} whileInView={{
+            opacity: 1,
+            y: 0
+          }} viewport={{
+            once: true
+          }} transition={{
+            delay: index * 0.1
+          }} className="glass-card p-6 rounded-2xl text-center hover-lift group">
                 <div className="w-14 h-14 mx-auto rounded-xl bg-primary/10 flex items-center justify-center mb-4 group-hover:bg-primary/20 transition-colors">
                   <valeur.icon className="w-7 h-7 text-primary" />
                 </div>
@@ -314,8 +333,7 @@ const PrepaECG = () => {
                 <p className="text-foreground/60 text-sm">
                   {valeur.subtitle}
                 </p>
-              </motion.div>
-            ))}
+              </motion.div>)}
           </div>
         </div>
       </section>
@@ -323,12 +341,15 @@ const PrepaECG = () => {
       {/* Immersion en cours - Vidéos */}
       <section className="py-20 md:py-28">
         <div className="container mx-auto px-6">
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="text-center max-w-3xl mx-auto mb-12"
-          >
+          <motion.div initial={{
+          opacity: 0,
+          y: 30
+        }} whileInView={{
+          opacity: 1,
+          y: 0
+        }} viewport={{
+          once: true
+        }} className="text-center max-w-3xl mx-auto mb-12">
             <span className="section-subheading">Immersion</span>
             <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-4 mb-4">
               Assistez à nos <span className="text-gradient">cours</span>
@@ -340,51 +361,51 @@ const PrepaECG = () => {
 
           <div className="grid md:grid-cols-2 gap-8 max-w-5xl mx-auto mb-12">
             {/* Vidéo David Colle - ESH */}
-            <motion.div
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-            >
+            <motion.div initial={{
+            opacity: 0,
+            y: 30
+          }} whileInView={{
+            opacity: 1,
+            y: 0
+          }} viewport={{
+            once: true
+          }}>
               <div className="relative aspect-video rounded-2xl overflow-hidden shadow-lg mb-4">
-                <iframe
-                  src="https://www.youtube.com/embed/eCKxkZ7QTPA"
-                  title="Cours d'ESH avec David Colle"
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                  allowFullScreen
-                  className="absolute inset-0 w-full h-full"
-                />
+                <iframe src="https://www.youtube.com/embed/eCKxkZ7QTPA" title="Cours d'ESH avec David Colle" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen className="absolute inset-0 w-full h-full" />
               </div>
               <h3 className="font-semibold text-foreground text-lg">Cours d'ESH</h3>
               <p className="text-primary text-sm">David Colle</p>
             </motion.div>
 
             {/* Vidéo Bénédicte Ourbak - HGG */}
-            <motion.div
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: 0.1 }}
-            >
+            <motion.div initial={{
+            opacity: 0,
+            y: 30
+          }} whileInView={{
+            opacity: 1,
+            y: 0
+          }} viewport={{
+            once: true
+          }} transition={{
+            delay: 0.1
+          }}>
               <div className="relative aspect-video rounded-2xl overflow-hidden shadow-lg mb-4">
-                <iframe
-                  src="https://www.youtube.com/embed/XHbWypRsBXs"
-                  title="Cours d'HGG avec Bénédicte Ourbak"
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                  allowFullScreen
-                  className="absolute inset-0 w-full h-full"
-                />
+                <iframe src="https://www.youtube.com/embed/XHbWypRsBXs" title="Cours d'HGG avec Bénédicte Ourbak" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen className="absolute inset-0 w-full h-full" />
               </div>
               <h3 className="font-semibold text-foreground text-lg">Cours d'HGG</h3>
               <p className="text-primary text-sm">Bénédicte Ourbak</p>
             </motion.div>
           </div>
 
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="text-center"
-          >
+          <motion.div initial={{
+          opacity: 0,
+          y: 20
+        }} whileInView={{
+          opacity: 1,
+          y: 0
+        }} viewport={{
+          once: true
+        }} className="text-center">
             <Button size="lg" className="rounded-full" asChild>
               <Link to="/assister-cours?program=prepa-ecg">
                 <Calendar className="w-5 h-5 mr-2" />
@@ -399,11 +420,15 @@ const PrepaECG = () => {
       <section className="py-20 md:py-28">
         <div className="container mx-auto px-6">
           <div className="grid lg:grid-cols-2 gap-16">
-            <motion.div
-              initial={{ opacity: 0, x: -30 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-            >
+            <motion.div initial={{
+            opacity: 0,
+            x: -30
+          }} whileInView={{
+            opacity: 1,
+            x: 0
+          }} viewport={{
+            once: true
+          }}>
               <span className="section-subheading">Parcours possibles</span>
               <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-4 mb-6">
                 Tous les parcours <span className="text-gradient">disponibles</span>
@@ -413,32 +438,44 @@ const PrepaECG = () => {
               </p>
               
               <div className="grid grid-cols-2 gap-4">
-                {[
-                  { math: "Mathématiques approfondies", eco: "ESH" },
-                  { math: "Mathématiques approfondies", eco: "HGG" },
-                  { math: "Mathématiques appliquées", eco: "ESH" },
-                  { math: "Mathématiques appliquées", eco: "HGG" },
-                ].map((parcours, index) => (
-                  <motion.div
-                    key={`${parcours.math}-${parcours.eco}`}
-                    initial={{ opacity: 0, scale: 0.95 }}
-                    whileInView={{ opacity: 1, scale: 1 }}
-                    viewport={{ once: true }}
-                    transition={{ delay: index * 0.1 }}
-                    className="p-5 rounded-xl border border-primary/30 bg-secondary/30 hover:bg-secondary/50 hover:border-primary/50 transition-all text-center"
-                  >
+                {[{
+                math: "Mathématiques approfondies",
+                eco: "ESH"
+              }, {
+                math: "Mathématiques approfondies",
+                eco: "HGG"
+              }, {
+                math: "Mathématiques appliquées",
+                eco: "ESH"
+              }, {
+                math: "Mathématiques appliquées",
+                eco: "HGG"
+              }].map((parcours, index) => <motion.div key={`${parcours.math}-${parcours.eco}`} initial={{
+                opacity: 0,
+                scale: 0.95
+              }} whileInView={{
+                opacity: 1,
+                scale: 1
+              }} viewport={{
+                once: true
+              }} transition={{
+                delay: index * 0.1
+              }} className="p-5 rounded-xl border border-primary/30 bg-secondary/30 hover:bg-secondary/50 hover:border-primary/50 transition-all text-center">
                     <span className="block text-foreground font-medium">{parcours.math}</span>
                     <span className="text-primary font-bold text-lg">&amp; {parcours.eco}</span>
-                  </motion.div>
-                ))}
+                  </motion.div>)}
               </div>
             </motion.div>
 
-            <motion.div
-              initial={{ opacity: 0, x: 30 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-            >
+            <motion.div initial={{
+            opacity: 0,
+            x: 30
+          }} whileInView={{
+            opacity: 1,
+            x: 0
+          }} viewport={{
+            once: true
+          }}>
               <span className="section-subheading">Qui peut postuler ?</span>
               <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-4 mb-6">
                 Profils <span className="text-gradient">recherchés</span>
@@ -448,22 +485,23 @@ const PrepaECG = () => {
               </p>
               
               <div className="space-y-4">
-                {profils.map((profil, index) => (
-                  <motion.div
-                    key={profil.title}
-                    initial={{ opacity: 0, x: 20 }}
-                    whileInView={{ opacity: 1, x: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ delay: index * 0.1 }}
-                    className="flex items-start gap-3 p-4 rounded-xl bg-gradient-to-r from-primary/5 to-gold/5 border border-primary/10"
-                  >
+                {profils.map((profil, index) => <motion.div key={profil.title} initial={{
+                opacity: 0,
+                x: 20
+              }} whileInView={{
+                opacity: 1,
+                x: 0
+              }} viewport={{
+                once: true
+              }} transition={{
+                delay: index * 0.1
+              }} className="flex items-start gap-3 p-4 rounded-xl bg-gradient-to-r from-primary/5 to-gold/5 border border-primary/10">
                     <CheckCircle className="w-5 h-5 text-primary flex-shrink-0 mt-0.5" />
                     <div>
                       <strong className="text-foreground">{profil.title}</strong>
                       <p className="text-foreground/60 text-sm mt-1">{profil.desc}</p>
                     </div>
-                  </motion.div>
-                ))}
+                  </motion.div>)}
               </div>
             </motion.div>
           </div>
@@ -473,12 +511,15 @@ const PrepaECG = () => {
       {/* M&M's - Majeures & Mentors - Beige */}
       <section className="py-20 md:py-28 bg-section-light-bg">
         <div className="container mx-auto px-6">
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="text-center max-w-3xl mx-auto mb-12"
-          >
+          <motion.div initial={{
+          opacity: 0,
+          y: 30
+        }} whileInView={{
+          opacity: 1,
+          y: 0
+        }} viewport={{
+          once: true
+        }} className="text-center max-w-3xl mx-auto mb-12">
             <span className="text-primary text-sm font-semibold tracking-wider uppercase">Innovation pédagogique</span>
             <h2 className="text-3xl md:text-4xl font-serif font-bold text-section-light-fg mt-4 mb-6">
               M & M's : Majeures & <span className="text-primary">Mentors</span>
@@ -487,18 +528,17 @@ const PrepaECG = () => {
 
           <div className="grid lg:grid-cols-2 gap-8 max-w-6xl mx-auto">
             {/* Image avec légende */}
-            <motion.div
-              initial={{ opacity: 0, x: -30 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-              className="rounded-3xl overflow-hidden"
-            >
+            <motion.div initial={{
+            opacity: 0,
+            x: -30
+          }} whileInView={{
+            opacity: 1,
+            x: 0
+          }} viewport={{
+            once: true
+          }} className="rounded-3xl overflow-hidden">
               <div className="relative">
-                <img 
-                  src={majeureTech2025} 
-                  alt="Majeure Tech - Décembre 2025" 
-                  className="w-full h-auto rounded-2xl"
-                />
+                <img src={majeureTech2025} alt="Majeure Tech - Décembre 2025" className="w-full h-auto rounded-2xl" />
                 <div className="absolute inset-0 bg-gradient-to-t from-background/80 via-transparent to-transparent rounded-2xl" />
                 <div className="absolute bottom-0 left-0 right-0 p-6">
                   <p className="text-sm text-foreground/80 mb-3">
@@ -523,12 +563,15 @@ const PrepaECG = () => {
             </motion.div>
 
             {/* Texte */}
-            <motion.div
-              initial={{ opacity: 0, x: 30 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-              className="bg-card/80 backdrop-blur-sm rounded-3xl p-8 md:p-10 flex flex-col justify-center border border-border/30"
-            >
+            <motion.div initial={{
+            opacity: 0,
+            x: 30
+          }} whileInView={{
+            opacity: 1,
+            x: 0
+          }} viewport={{
+            once: true
+          }} className="bg-card/80 backdrop-blur-sm rounded-3xl p-8 md:p-10 flex flex-col justify-center border border-border/30">
               <p className="text-foreground/80 leading-relaxed mb-6">
                 WeiD a été la première prépa à vous permettre d'entrer chaque mois en relation avec d'anciens préparationnaires, 
                 et des professionnels dans le cadre de <strong className="text-foreground">majeures</strong> – Environnement, Droit, Finance, Entrepreneuriat, « Tech »… – 
@@ -558,11 +601,15 @@ const PrepaECG = () => {
       <section className="py-20 md:py-28">
         <div className="container mx-auto px-6">
           <div className="grid lg:grid-cols-2 gap-16 items-center">
-            <motion.div
-              initial={{ opacity: 0, x: -30 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-            >
+            <motion.div initial={{
+            opacity: 0,
+            x: -30
+          }} whileInView={{
+            opacity: 1,
+            x: 0
+          }} viewport={{
+            once: true
+          }}>
               <div className="flex items-center gap-3 mb-4">
                 <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-primary to-gold-light flex items-center justify-center">
                   <Zap className="w-6 h-6 text-background" />
@@ -609,29 +656,37 @@ const PrepaECG = () => {
               </Button>
             </motion.div>
 
-            <motion.div
-              initial={{ opacity: 0, x: 30 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-              className="glass-card rounded-3xl p-8"
-            >
+            <motion.div initial={{
+            opacity: 0,
+            x: 30
+          }} whileInView={{
+            opacity: 1,
+            x: 0
+          }} viewport={{
+            once: true
+          }} className="glass-card rounded-3xl p-8">
               <h3 className="text-xl font-serif font-semibold text-foreground mb-6">
                 Pourquoi khûber chez WeiD ?
               </h3>
               <div className="space-y-4">
-                {[
-                  { icon: Target, text: "Diagnostic approfondi de vos copies de concours" },
-                  { icon: BookOpen, text: "Programme 100% personnalisé selon vos lacunes" },
-                  { icon: Users, text: "Effectif ultra-réduit pour un suivi optimal" },
-                  { icon: TrendingUp, text: "Méthodes éprouvées avec résultats prouvés" },
-                ].map((item, index) => (
-                  <div key={index} className="flex items-center gap-3">
+                {[{
+                icon: Target,
+                text: "Diagnostic approfondi de vos copies de concours"
+              }, {
+                icon: BookOpen,
+                text: "Programme 100% personnalisé selon vos lacunes"
+              }, {
+                icon: Users,
+                text: "Effectif ultra-réduit pour un suivi optimal"
+              }, {
+                icon: TrendingUp,
+                text: "Méthodes éprouvées avec résultats prouvés"
+              }].map((item, index) => <div key={index} className="flex items-center gap-3">
                     <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center flex-shrink-0">
                       <item.icon className="w-5 h-5 text-primary" />
                     </div>
                     <span className="text-foreground/70">{item.text}</span>
-                  </div>
-                ))}
+                  </div>)}
               </div>
               <div className="mt-8 pt-6 border-t border-border">
                 <p className="text-sm text-foreground/60 mb-4">
@@ -651,12 +706,15 @@ const PrepaECG = () => {
       {/* Stages Section - Beige */}
       <section className="py-20 md:py-28 bg-section-light-bg">
         <div className="container mx-auto px-6">
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="text-center max-w-3xl mx-auto mb-12"
-          >
+          <motion.div initial={{
+          opacity: 0,
+          y: 30
+        }} whileInView={{
+          opacity: 1,
+          y: 0
+        }} viewport={{
+          once: true
+        }} className="text-center max-w-3xl mx-auto mb-12">
             <span className="text-primary text-sm font-semibold tracking-wider uppercase">Préparation complémentaire</span>
             <h2 className="text-3xl md:text-4xl font-serif font-bold text-section-light-fg mt-4 mb-6">
               Nos <span className="text-primary">Stages</span>
@@ -668,14 +726,17 @@ const PrepaECG = () => {
           </motion.div>
 
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mb-10">
-            {stages.slice(0, 3).map((stage, index) => (
-              <motion.div
-                key={stage.id}
-                initial={{ opacity: 0, y: 30 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: index * 0.1 }}
-              >
+            {stages.slice(0, 3).map((stage, index) => <motion.div key={stage.id} initial={{
+            opacity: 0,
+            y: 30
+          }} whileInView={{
+            opacity: 1,
+            y: 0
+          }} viewport={{
+            once: true
+          }} transition={{
+            delay: index * 0.1
+          }}>
                 <Link to={`/formations/prepa-ecg/stages/${stage.id}`}>
                   <div className="bg-white rounded-2xl p-6 h-full hover-lift group cursor-pointer border border-gray-200">
                     <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center mb-4 group-hover:bg-primary/20 transition-colors">
@@ -701,11 +762,18 @@ const PrepaECG = () => {
                     </div>
                   </div>
                 </Link>
-              </motion.div>
-            ))}
+              </motion.div>)}
           </div>
 
-          <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="text-center">
+          <motion.div initial={{
+          opacity: 0,
+          y: 20
+        }} whileInView={{
+          opacity: 1,
+          y: 0
+        }} viewport={{
+          once: true
+        }} className="text-center">
             <Button size="lg" className="rounded-full" asChild>
               <Link to="/formations/prepa-ecg/stages">Voir tous nos stages <ArrowRight className="w-5 h-5 ml-2" /></Link>
             </Button>
@@ -716,12 +784,15 @@ const PrepaECG = () => {
       {/* Admission */}
       <section className="py-20 md:py-28">
         <div className="container mx-auto px-6">
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="text-center max-w-3xl mx-auto mb-16"
-          >
+          <motion.div initial={{
+          opacity: 0,
+          y: 30
+        }} whileInView={{
+          opacity: 1,
+          y: 0
+        }} viewport={{
+          once: true
+        }} className="text-center max-w-3xl mx-auto mb-16">
             <span className="section-subheading">Admission</span>
             <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-4 mb-6">
               Intégrer WeiD Prépa <span className="text-gradient">ECG</span>
@@ -733,46 +804,46 @@ const PrepaECG = () => {
           </motion.div>
 
           <div className="grid md:grid-cols-3 gap-8">
-            {[
-              { 
-                icon: Target, 
-                title: 'Recruter avec discernement', 
-                desc: 'Une présélection sur dossier, un long entretien qui doit révéler votre motivation. Ici, nous ne vous faisons pas croire qu\'il suffit de payer pour réussir.' 
-              },
-              { 
-                icon: CreditCard, 
-                title: 'Être responsable financièrement', 
-                desc: 'WeiD est la première prépa privée hors contrat à avoir mis un système d\'exonération des frais de scolarité, partiel ou total s\'appuyant sur les revenus fiscaux des parents.' 
-              },
-              { 
-                icon: Home, 
-                title: 'À vos côtés pour le logement', 
-                desc: 'WeiD dispose d\'un partenariat avec une résidence étudiante et des propriétaires à proximité des locaux. 60% de nos étudiants ne sont pas parisiens.' 
-              },
-            ].map((item, index) => (
-              <motion.div
-                key={item.title}
-                initial={{ opacity: 0, y: 30 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: index * 0.15 }}
-                className="glass-card rounded-3xl p-8"
-              >
+            {[{
+            icon: Target,
+            title: 'Recruter avec discernement',
+            desc: 'Une présélection sur dossier, un long entretien qui doit révéler votre motivation. Ici, nous ne vous faisons pas croire qu\'il suffit de payer pour réussir.'
+          }, {
+            icon: CreditCard,
+            title: 'Être responsable financièrement',
+            desc: 'WeiD est la première prépa privée hors contrat à avoir mis un système d\'exonération des frais de scolarité, partiel ou total s\'appuyant sur les revenus fiscaux des parents.'
+          }, {
+            icon: Home,
+            title: 'À vos côtés pour le logement',
+            desc: 'WeiD dispose d\'un partenariat avec une résidence étudiante et des propriétaires à proximité des locaux. 60% de nos étudiants ne sont pas parisiens.'
+          }].map((item, index) => <motion.div key={item.title} initial={{
+            opacity: 0,
+            y: 30
+          }} whileInView={{
+            opacity: 1,
+            y: 0
+          }} viewport={{
+            once: true
+          }} transition={{
+            delay: index * 0.15
+          }} className="glass-card rounded-3xl p-8">
                 <div className="w-14 h-14 rounded-xl bg-primary/10 flex items-center justify-center mb-6">
                   <item.icon className="w-7 h-7 text-primary" />
                 </div>
                 <h3 className="text-xl font-semibold text-foreground mb-3">{item.title}</h3>
                 <p className="text-foreground/60">{item.desc}</p>
-              </motion.div>
-            ))}
+              </motion.div>)}
           </div>
 
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="text-center mt-12"
-          >
+          <motion.div initial={{
+          opacity: 0,
+          y: 30
+        }} whileInView={{
+          opacity: 1,
+          y: 0
+        }} viewport={{
+          once: true
+        }} className="text-center mt-12">
             <Button size="lg" className="rounded-full">
               Candidater maintenant
             </Button>
@@ -784,11 +855,15 @@ const PrepaECG = () => {
       <section className="py-20 md:py-28 bg-section-light-bg">
         <div className="container mx-auto px-6">
           <div className="max-w-4xl mx-auto text-center">
-            <motion.div
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-            >
+            <motion.div initial={{
+            opacity: 0,
+            y: 30
+          }} whileInView={{
+            opacity: 1,
+            y: 0
+          }} viewport={{
+            once: true
+          }}>
               <span className="text-primary text-sm font-semibold tracking-wider uppercase">Découvrir WeiD</span>
               <h2 className="text-3xl md:text-4xl font-serif font-bold text-section-light-fg mt-4 mb-6">
                 Se projeter en prépa : <span className="text-primary">assister à un cours</span>
@@ -816,8 +891,6 @@ const PrepaECG = () => {
       <CampusSection />
       <CTASection />
       <Footer />
-    </main>
-  );
+    </main>;
 };
-
 export default PrepaECG;
