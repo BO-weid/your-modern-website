@@ -621,49 +621,6 @@ const PrepaECG = () => {
               </Button>
             </motion.div>
 
-            <motion.div initial={{
-            opacity: 0,
-            x: 30
-          }} whileInView={{
-            opacity: 1,
-            x: 0
-          }} viewport={{
-            once: true
-          }} className="glass-card rounded-3xl p-8">
-              <h3 className="text-xl font-serif font-semibold text-foreground mb-6">
-                Pourquoi khûber chez WeiD ?
-              </h3>
-              <div className="space-y-4">
-                {[{
-                icon: Target,
-                text: "Diagnostic approfondi de vos copies de concours"
-              }, {
-                icon: BookOpen,
-                text: "Programme 100% personnalisé selon vos lacunes"
-              }, {
-                icon: Users,
-                text: "Effectif ultra-réduit pour un suivi optimal"
-              }, {
-                icon: TrendingUp,
-                text: "Méthodes éprouvées avec résultats prouvés"
-              }].map((item, index) => <div key={index} className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center flex-shrink-0">
-                      <item.icon className="w-5 h-5 text-primary" />
-                    </div>
-                    <span className="text-foreground/70">{item.text}</span>
-                  </div>)}
-              </div>
-              <div className="mt-8 pt-6 border-t border-border">
-                <p className="text-sm text-foreground/60 mb-4">
-                  Résultats 2024 : nos khûbes ont intégré HEC, ESSEC, ESCP, EM Lyon...
-                </p>
-                <Button variant="outline" className="rounded-full w-full" asChild>
-                  <Link to="/formations/prepa-ecg/khube">
-                    Voir les témoignages
-                  </Link>
-                </Button>
-              </div>
-            </motion.div>
           </div>
         </div>
       </section>
