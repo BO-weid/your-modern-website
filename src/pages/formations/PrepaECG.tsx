@@ -604,8 +604,8 @@ const PrepaECG = () => {
                   <div className="text-xs text-foreground/60">max étudiants</div>
                 </div>
                 <div className="text-center p-4 rounded-xl bg-secondary/50">
-                  <div className="text-2xl font-serif font-bold text-gradient">90%</div>
-                  <div className="text-xs text-foreground/60">progression Top 5</div>
+                  <div className="text-2xl font-serif font-bold text-gradient">+5,15</div>
+                  <div className="text-xs text-foreground/60">points gagnés en moyenne en mathématiques</div>
                 </div>
                 <div className="text-center p-4 rounded-xl bg-secondary/50">
                   <div className="text-2xl font-serif font-bold text-gradient">+3</div>
