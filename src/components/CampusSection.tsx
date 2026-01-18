@@ -7,16 +7,14 @@ import { Button } from "@/components/ui/button";
 // Campus photos for carousel
 import campusMainHall from "@/assets/campus-main-hall.jpg";
 import campusCourtyard from "@/assets/campus-courtyard.jpg";
-import campusLecture from "@/assets/campus-lecture.jpg";
-import campusEntrance from "@/assets/campus-entrance.jpg";
-import campusPiano from "@/assets/campus-piano.jpg";
+import campusCourInterieure from "@/assets/campus-cour-interieure.jpg";
+import campusExteriorSunset from "@/assets/campus-exterior-sunset.jpg";
 
 const campusImages = [
   { src: campusMainHall, alt: "Grande salle avec verrière" },
   { src: campusCourtyard, alt: "Cour intérieure" },
-  { src: campusLecture, alt: "Salle de cours" },
-  { src: campusEntrance, alt: "Hall d'entrée" },
-  { src: campusPiano, alt: "Concert de piano" },
+  { src: campusCourInterieure, alt: "Cour intérieure en hiver" },
+  { src: campusExteriorSunset, alt: "Vue extérieure au coucher du soleil" },
 ];
 
 interface CampusSectionProps {

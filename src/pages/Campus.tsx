@@ -9,21 +9,17 @@ import { MapPin, Train, Clock, Shield, TreePine, UtensilsCrossed, BookOpen, Buil
 import campusClassroom1 from "@/assets/campus-classroom-1.jpg";
 import campusClassroom2 from "@/assets/campus-classroom-2.jpg";
 import campusStudyRoom from "@/assets/campus-study-room.jpg";
-import campusEntrance from "@/assets/campus-entrance.jpg";
 import campusExteriorSunset from "@/assets/campus-exterior-sunset.jpg";
 import campusMainHall from "@/assets/campus-main-hall.jpg";
-import campusLecture from "@/assets/campus-lecture.jpg";
-import campusPiano from "@/assets/campus-piano.jpg";
 import campusCourtyard from "@/assets/campus-courtyard.jpg";
 import campusWorking1 from "@/assets/campus-working-1.jpg";
+import campusCourInterieure from "@/assets/campus-cour-interieure.jpg";
 
 const campusImages = [
   { src: campusMainHall, alt: "Grande salle avec verrière" },
   { src: campusCourtyard, alt: "Cour intérieure" },
-  { src: campusLecture, alt: "Salle de cours" },
-  { src: campusEntrance, alt: "Hall d'entrée" },
+  { src: campusCourInterieure, alt: "Cour intérieure en hiver" },
   { src: campusExteriorSunset, alt: "Vue extérieure au coucher du soleil" },
-  { src: campusPiano, alt: "Concert de piano" },
   { src: campusClassroom2, alt: "Salle de classe principale" },
   { src: campusStudyRoom, alt: "Espace d'étude" },
   { src: campusClassroom1, alt: "Salle de travail" },
@@ -263,7 +259,7 @@ const Campus = () => {
       <section className="py-20 bg-section-light-bg relative overflow-hidden">
         <div className="absolute inset-0">
           <img 
-            src={campusEntrance} 
+            src={campusCourInterieure} 
             alt="" 
             className="w-full h-full object-cover opacity-5"
           />
