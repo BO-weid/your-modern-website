@@ -6,11 +6,11 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Switch } from '@/components/ui/switch';
 import { Badge } from '@/components/ui/badge';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { 
   Plus, 
   GitBranch, 
   Play, 
-  Pause, 
   Edit, 
   Trash2, 
   Users,
@@ -20,7 +20,11 @@ import {
   Clock,
   CheckCircle,
   AlertCircle,
-  RefreshCw
+  RefreshCw,
+  MessageSquare,
+  FileText,
+  Eye,
+  Settings
 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
@@ -44,6 +48,20 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetFooter,
+  SheetHeader,
+  SheetTitle,
+} from '@/components/ui/sheet';
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
 
 interface Workflow {
   id: string;
@@ -75,6 +93,18 @@ interface WorkflowExecution {
   };
 }
 
+interface SystemWorkflow {
+  id: string;
+  name: string;
+  description: string;
+  trigger_type: string;
+  icon: typeof Mail;
+  emailSubject: string;
+  emailDescription: string;
+  edgeFunctionName: string;
+  isSystem: true;
+}
+
 const triggerLabels: Record<string, string> = {
   brochure: 'Demande de brochure',
   jpo: 'Inscription JPO',
@@ -96,11 +126,50 @@ const programLabels: Record<string, string> = {
   'programme-officiel-ecg': 'Programme ECG',
 };
 
+// System workflows that are always available
+const SYSTEM_WORKFLOWS: SystemWorkflow[] = [
+  {
+    id: 'system-brochure',
+    name: 'Téléchargement brochure',
+    description: 'Email envoyé automatiquement lors du téléchargement d\'une brochure',
+    trigger_type: 'brochure',
+    icon: FileText,
+    emailSubject: 'Votre brochure WeiD - {programme}',
+    emailDescription: 'Email de confirmation avec la brochure en pièce jointe',
+    edgeFunctionName: 'send-brochure',
+    isSystem: true,
+  },
+  {
+    id: 'system-jpo',
+    name: 'Inscription JPO',
+    description: 'Confirmation d\'inscription aux Journées Portes Ouvertes',
+    trigger_type: 'jpo',
+    icon: Calendar,
+    emailSubject: 'Confirmation d\'inscription - Journée Portes Ouvertes',
+    emailDescription: 'Email de confirmation avec récapitulatif et informations pratiques',
+    edgeFunctionName: 'send-jpo-confirmation',
+    isSystem: true,
+  },
+  {
+    id: 'system-contact',
+    name: 'Formulaire de contact',
+    description: 'Accusé de réception du message de contact',
+    trigger_type: 'contact',
+    icon: MessageSquare,
+    emailSubject: 'Nous avons bien reçu votre message - WeiD Education',
+    emailDescription: 'Email de confirmation avec récapitulatif du message',
+    edgeFunctionName: 'send-contact-confirmation',
+    isSystem: true,
+  },
+];
+
 const AdminWorkflows = () => {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const [activeTab, setActiveTab] = useState('workflows');
   const [createDialogOpen, setCreateDialogOpen] = useState(false);
   const [showExecutions, setShowExecutions] = useState(false);
+  const [selectedSystemWorkflow, setSelectedSystemWorkflow] = useState<SystemWorkflow | null>(null);
   const [newWorkflow, setNewWorkflow] = useState({
     name: '',
     description: '',
@@ -262,6 +331,33 @@ const AdminWorkflows = () => {
         errorRate,
         avgTimeStr,
       };
+    },
+  });
+
+  // Email stats for system workflows
+  const { data: emailStats } = useQuery({
+    queryKey: ['email-stats-by-type'],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('email_events')
+        .select('email_type, status')
+        .in('email_type', ['brochure', 'jpo', 'contact_confirmation']);
+      
+      if (error) throw error;
+      
+      const stats: Record<string, { sent: number; total: number }> = {};
+      data.forEach(event => {
+        const type = event.email_type === 'contact_confirmation' ? 'contact' : event.email_type;
+        if (!stats[type]) {
+          stats[type] = { sent: 0, total: 0 };
+        }
+        stats[type].total++;
+        if (event.status === 'sent' || event.status === 'delivered') {
+          stats[type].sent++;
+        }
+      });
+      
+      return stats;
     },
   });
 
@@ -471,33 +567,202 @@ const AdminWorkflows = () => {
       <div className="space-y-6">
         {/* Header */}
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-4">
-            <Link to="/admin/email-templates">
-              <Button variant="outline" className="border-[hsl(220,20%,25%)]">
+          <Tabs value={activeTab} onValueChange={setActiveTab} className="w-auto">
+            <TabsList className="bg-[hsl(220,20%,16%)]">
+              <TabsTrigger value="workflows" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
+                <GitBranch className="h-4 w-4 mr-2" />
+                Workflows
+              </TabsTrigger>
+              <TabsTrigger value="executions" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
+                <Play className="h-4 w-4 mr-2" />
+                Exécutions
+                {(errorCount ?? 0) > 0 && (
+                  <Badge variant="destructive" className="ml-2">{errorCount}</Badge>
+                )}
+              </TabsTrigger>
+              <TabsTrigger value="templates" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
                 <Mail className="h-4 w-4 mr-2" />
                 Templates
-              </Button>
-            </Link>
-            <Button 
-              variant={showExecutions ? 'default' : 'outline'} 
-              onClick={() => setShowExecutions(!showExecutions)}
-              className={!showExecutions ? 'border-[hsl(220,20%,25%)]' : ''}
-            >
-              <Play className="h-4 w-4 mr-2" />
-              Exécutions
-              {(errorCount ?? 0) > 0 && (
-                <Badge variant="destructive" className="ml-2">{errorCount}</Badge>
-              )}
-            </Button>
-          </div>
+              </TabsTrigger>
+            </TabsList>
+          </Tabs>
           <Button onClick={() => setCreateDialogOpen(true)}>
             <Plus className="h-4 w-4 mr-2" />
             Créer un workflow
           </Button>
         </div>
 
-        {/* Executions Panel */}
-        {showExecutions && (
+        {/* Workflows Tab */}
+        {activeTab === 'workflows' && (
+          <div className="space-y-8">
+            {/* System Workflows Section */}
+            <div>
+              <div className="flex items-center gap-2 mb-4">
+                <Settings className="h-5 w-5 text-primary" />
+                <h2 className="text-lg font-semibold text-foreground">Workflows système</h2>
+                <Badge variant="outline" className="ml-2">Automatiques</Badge>
+              </div>
+              <p className="text-sm text-muted-foreground mb-4">
+                Ces workflows sont déclenchés automatiquement par les actions utilisateurs sur le site.
+              </p>
+              <div className="grid gap-4 md:grid-cols-3">
+                {SYSTEM_WORKFLOWS.map((sysWorkflow) => {
+                  const Icon = sysWorkflow.icon;
+                  const stats = emailStats?.[sysWorkflow.trigger_type];
+                  
+                  return (
+                    <Card 
+                      key={sysWorkflow.id}
+                      className="bg-[hsl(220,20%,12%)] border-[hsl(220,20%,18%)] hover:border-primary/50 transition-colors cursor-pointer"
+                      onClick={() => setSelectedSystemWorkflow(sysWorkflow)}
+                    >
+                      <CardContent className="p-5">
+                        <div className="flex items-start justify-between mb-4">
+                          <div className="h-12 w-12 rounded-xl bg-primary/20 flex items-center justify-center">
+                            <Icon className="h-6 w-6 text-primary" />
+                          </div>
+                          <Badge variant="default" className="bg-green-500/20 text-green-400 border-green-500/30">
+                            Actif
+                          </Badge>
+                        </div>
+                        <h3 className="font-semibold text-foreground mb-1">{sysWorkflow.name}</h3>
+                        <p className="text-sm text-muted-foreground mb-3">{sysWorkflow.description}</p>
+                        
+                        <div className="pt-3 border-t border-[hsl(220,20%,20%)]">
+                          <div className="flex items-center justify-between text-xs">
+                            <span className="text-muted-foreground">Emails envoyés</span>
+                            <span className="font-medium text-foreground">{stats?.sent || 0}</span>
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Custom Workflows Section */}
+            <div>
+              <div className="flex items-center gap-2 mb-4">
+                <GitBranch className="h-5 w-5 text-primary" />
+                <h2 className="text-lg font-semibold text-foreground">Workflows personnalisés</h2>
+              </div>
+              <p className="text-sm text-muted-foreground mb-4">
+                Créez des séquences d'emails automatisées avec des délais et conditions.
+              </p>
+              
+              {isLoading ? (
+                <div className="flex justify-center py-12">
+                  <div className="animate-spin h-8 w-8 border-2 border-primary border-t-transparent rounded-full" />
+                </div>
+              ) : workflows?.length === 0 ? (
+                <Card className="bg-[hsl(220,20%,12%)] border-[hsl(220,20%,18%)]">
+                  <CardContent className="flex flex-col items-center justify-center py-12">
+                    <GitBranch className="h-12 w-12 text-muted-foreground mb-4" />
+                    <h3 className="text-lg font-medium text-foreground mb-2">Aucun workflow personnalisé</h3>
+                    <p className="text-muted-foreground text-center mb-4">
+                      Créez des séquences de relance automatisées
+                    </p>
+                    <Button onClick={() => setCreateDialogOpen(true)}>
+                      <Plus className="h-4 w-4 mr-2" />
+                      Créer un workflow
+                    </Button>
+                  </CardContent>
+                </Card>
+              ) : (
+                <div className="grid gap-4">
+                  {workflows?.map((workflow) => {
+                    const TriggerIcon = triggerIcons[workflow.trigger_type] || Mail;
+                    const activeContacts = executionCounts?.[workflow.id] || 0;
+                    
+                    return (
+                      <Card 
+                        key={workflow.id} 
+                        className="bg-[hsl(220,20%,12%)] border-[hsl(220,20%,18%)] hover:border-[hsl(220,20%,25%)] transition-colors"
+                      >
+                        <CardContent className="p-6">
+                          <div className="flex items-center justify-between">
+                            <div className="flex items-center gap-4">
+                              <div className={`h-12 w-12 rounded-xl flex items-center justify-center ${
+                                workflow.is_active 
+                                  ? 'bg-primary/20 text-primary' 
+                                  : 'bg-muted/20 text-muted-foreground'
+                              }`}>
+                                <GitBranch className="h-6 w-6" />
+                              </div>
+                              <div>
+                                <div className="flex items-center gap-3">
+                                  <h3 className="text-lg font-semibold text-foreground">
+                                    {workflow.name}
+                                  </h3>
+                                  <Badge variant={workflow.is_active ? 'default' : 'secondary'}>
+                                    {workflow.is_active ? 'Actif' : 'Inactif'}
+                                  </Badge>
+                                </div>
+                                {workflow.description && (
+                                  <p className="text-sm text-muted-foreground mt-1">
+                                    {workflow.description}
+                                  </p>
+                                )}
+                                <div className="flex items-center gap-4 mt-2">
+                                  <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                                    <TriggerIcon className="h-3.5 w-3.5" />
+                                    {triggerLabels[workflow.trigger_type] || workflow.trigger_type}
+                                    {workflow.trigger_program && (
+                                      <span className="text-primary ml-1">
+                                        ({programLabels[workflow.trigger_program] || workflow.trigger_program})
+                                      </span>
+                                    )}
+                                  </div>
+                                  {activeContacts > 0 && (
+                                    <div className="flex items-center gap-1.5 text-xs text-primary">
+                                      <Users className="h-3.5 w-3.5" />
+                                      {activeContacts} contact{activeContacts > 1 ? 's' : ''} en cours
+                                    </div>
+                                  )}
+                                </div>
+                              </div>
+                            </div>
+                            
+                            <div className="flex items-center gap-3">
+                              <Switch
+                                checked={workflow.is_active}
+                                onCheckedChange={(checked) => 
+                                  toggleActiveMutation.mutate({ id: workflow.id, is_active: checked })
+                                }
+                              />
+                              <Link to={`/admin/workflows/${workflow.id}`}>
+                                <Button variant="outline" size="sm" className="border-[hsl(220,20%,25%)]">
+                                  <Edit className="h-4 w-4 mr-2" />
+                                  Éditer
+                                </Button>
+                              </Link>
+                              <Button 
+                                variant="ghost" 
+                                size="icon"
+                                className="text-muted-foreground hover:text-destructive"
+                                onClick={() => {
+                                  if (confirm('Supprimer ce workflow ?')) {
+                                    deleteMutation.mutate(workflow.id);
+                                  }
+                                }}
+                              >
+                                <Trash2 className="h-4 w-4" />
+                              </Button>
+                            </div>
+                          </div>
+                        </CardContent>
+                      </Card>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* Executions Tab */}
+        {activeTab === 'executions' && (
           <Card className="bg-[hsl(220,20%,12%)] border-[hsl(220,20%,18%)]">
             <CardHeader className="flex flex-row items-center justify-between">
               <div>
@@ -631,7 +896,7 @@ const AdminWorkflows = () => {
                 )}
               </div>
 
-              {executionsLoading ? (
+              {executionsLoading || !executions ? (
                 <div className="flex justify-center py-8">
                   <div className="animate-spin h-6 w-6 border-2 border-primary border-t-transparent rounded-full" />
                 </div>
@@ -705,114 +970,161 @@ const AdminWorkflows = () => {
           </Card>
         )}
 
-        {/* Workflows list */}
-        {isLoading ? (
-          <div className="flex justify-center py-12">
-            <div className="animate-spin h-8 w-8 border-2 border-primary border-t-transparent rounded-full" />
-          </div>
-        ) : workflows?.length === 0 ? (
-          <Card className="bg-[hsl(220,20%,12%)] border-[hsl(220,20%,18%)]">
-            <CardContent className="flex flex-col items-center justify-center py-12">
-              <GitBranch className="h-12 w-12 text-muted-foreground mb-4" />
-              <h3 className="text-lg font-medium text-foreground mb-2">Aucun workflow</h3>
-              <p className="text-muted-foreground text-center mb-4">
-                Créez votre premier workflow pour automatiser vos emails
-              </p>
-              <Button onClick={() => setCreateDialogOpen(true)}>
-                <Plus className="h-4 w-4 mr-2" />
-                Créer un workflow
-              </Button>
-            </CardContent>
-          </Card>
-        ) : (
-          <div className="grid gap-4">
-            {workflows?.map((workflow) => {
-              const TriggerIcon = triggerIcons[workflow.trigger_type] || Mail;
-              const activeContacts = executionCounts?.[workflow.id] || 0;
+        {/* Templates Tab */}
+        {activeTab === 'templates' && (
+          <div className="space-y-6">
+            <Card className="bg-[hsl(220,20%,12%)] border-[hsl(220,20%,18%)]">
+              <CardContent className="p-4">
+                <p className="text-sm text-muted-foreground">
+                  <strong className="text-foreground">Variables disponibles :</strong>{' '}
+                  <code className="px-1 py-0.5 bg-muted/30 rounded text-xs">{'{{firstName}}'}</code>,{' '}
+                  <code className="px-1 py-0.5 bg-muted/30 rounded text-xs">{'{{lastName}}'}</code>,{' '}
+                  <code className="px-1 py-0.5 bg-muted/30 rounded text-xs">{'{{email}}'}</code>,{' '}
+                  <code className="px-1 py-0.5 bg-muted/30 rounded text-xs">{'{{program}}'}</code>,{' '}
+                  <code className="px-1 py-0.5 bg-muted/30 rounded text-xs">{'{{eventDate}}'}</code>
+                </p>
+              </CardContent>
+            </Card>
+
+            <div className="space-y-4">
+              <h2 className="text-lg font-semibold text-foreground flex items-center gap-2">
+                <Mail className="h-5 w-5 text-primary" />
+                Templates des workflows système
+              </h2>
               
-              return (
-                <Card 
-                  key={workflow.id} 
-                  className="bg-[hsl(220,20%,12%)] border-[hsl(220,20%,18%)] hover:border-[hsl(220,20%,25%)] transition-colors"
-                >
-                  <CardContent className="p-6">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-4">
-                        <div className={`h-12 w-12 rounded-xl flex items-center justify-center ${
-                          workflow.is_active 
-                            ? 'bg-primary/20 text-primary' 
-                            : 'bg-muted/20 text-muted-foreground'
-                        }`}>
-                          <GitBranch className="h-6 w-6" />
-                        </div>
-                        <div>
-                          <div className="flex items-center gap-3">
-                            <h3 className="text-lg font-semibold text-foreground">
-                              {workflow.name}
-                            </h3>
-                            <Badge variant={workflow.is_active ? 'default' : 'secondary'}>
-                              {workflow.is_active ? 'Actif' : 'Inactif'}
-                            </Badge>
+              <Accordion type="single" collapsible className="space-y-3">
+                {SYSTEM_WORKFLOWS.map((sysWorkflow) => {
+                  const Icon = sysWorkflow.icon;
+                  
+                  return (
+                    <AccordionItem 
+                      key={sysWorkflow.id} 
+                      value={sysWorkflow.id}
+                      className="bg-[hsl(220,20%,12%)] border border-[hsl(220,20%,18%)] rounded-lg px-4"
+                    >
+                      <AccordionTrigger className="hover:no-underline py-4">
+                        <div className="flex items-center gap-3">
+                          <div className="h-10 w-10 rounded-lg bg-primary/20 flex items-center justify-center">
+                            <Icon className="h-5 w-5 text-primary" />
                           </div>
-                          {workflow.description && (
-                            <p className="text-sm text-muted-foreground mt-1">
-                              {workflow.description}
+                          <div className="text-left">
+                            <h3 className="font-medium text-foreground">{sysWorkflow.name}</h3>
+                            <p className="text-sm text-muted-foreground">{sysWorkflow.emailSubject}</p>
+                          </div>
+                        </div>
+                      </AccordionTrigger>
+                      <AccordionContent className="pb-4">
+                        <div className="space-y-4 pt-2">
+                          <div className="p-4 bg-[hsl(220,20%,16%)] rounded-lg border border-[hsl(220,20%,25%)]">
+                            <p className="text-sm text-muted-foreground mb-2">
+                              <strong className="text-foreground">Description :</strong> {sysWorkflow.emailDescription}
                             </p>
-                          )}
-                          <div className="flex items-center gap-4 mt-2">
-                            <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                              <TriggerIcon className="h-3.5 w-3.5" />
-                              {triggerLabels[workflow.trigger_type] || workflow.trigger_type}
-                              {workflow.trigger_program && (
-                                <span className="text-primary ml-1">
-                                  ({programLabels[workflow.trigger_program] || workflow.trigger_program})
-                                </span>
-                              )}
+                            <p className="text-sm text-muted-foreground">
+                              <strong className="text-foreground">Fonction Edge :</strong>{' '}
+                              <code className="px-1 py-0.5 bg-muted/30 rounded text-xs">{sysWorkflow.edgeFunctionName}</code>
+                            </p>
+                          </div>
+                          
+                          <div className="flex items-center justify-between p-3 bg-amber-500/10 border border-amber-500/30 rounded-lg">
+                            <div className="flex items-center gap-2 text-sm text-amber-400">
+                              <AlertCircle className="h-4 w-4" />
+                              <span>Le template de cet email est défini dans le code de la fonction Edge</span>
                             </div>
-                            {activeContacts > 0 && (
-                              <div className="flex items-center gap-1.5 text-xs text-primary">
-                                <Users className="h-3.5 w-3.5" />
-                                {activeContacts} contact{activeContacts > 1 ? 's' : ''} en cours
-                              </div>
-                            )}
+                            <Button variant="outline" size="sm" className="border-amber-500/30 text-amber-400 hover:bg-amber-500/10">
+                              <Eye className="h-4 w-4 mr-2" />
+                              Voir le code
+                            </Button>
                           </div>
                         </div>
-                      </div>
-                      
-                      <div className="flex items-center gap-3">
-                        <Switch
-                          checked={workflow.is_active}
-                          onCheckedChange={(checked) => 
-                            toggleActiveMutation.mutate({ id: workflow.id, is_active: checked })
-                          }
-                        />
-                        <Link to={`/admin/workflows/${workflow.id}`}>
-                          <Button variant="outline" size="sm" className="border-[hsl(220,20%,25%)]">
-                            <Edit className="h-4 w-4 mr-2" />
-                            Éditer
-                          </Button>
-                        </Link>
-                        <Button 
-                          variant="ghost" 
-                          size="icon"
-                          className="text-muted-foreground hover:text-destructive"
-                          onClick={() => {
-                            if (confirm('Supprimer ce workflow ?')) {
-                              deleteMutation.mutate(workflow.id);
-                            }
-                          }}
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </Button>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              );
-            })}
+                      </AccordionContent>
+                    </AccordionItem>
+                  );
+                })}
+              </Accordion>
+            </div>
+
+            <div className="pt-4">
+              <Link to="/admin/email-templates">
+                <Button variant="outline" className="border-[hsl(220,20%,25%)]">
+                  <Mail className="h-4 w-4 mr-2" />
+                  Gérer les templates personnalisés
+                </Button>
+              </Link>
+            </div>
           </div>
         )}
       </div>
+
+      {/* System Workflow Detail Sheet */}
+      <Sheet open={!!selectedSystemWorkflow} onOpenChange={() => setSelectedSystemWorkflow(null)}>
+        <SheetContent className="bg-[hsl(220,20%,12%)] border-l-[hsl(220,20%,18%)] w-full sm:max-w-xl">
+          {selectedSystemWorkflow && (
+            <>
+              <SheetHeader>
+                <SheetTitle className="flex items-center gap-3">
+                  <div className="h-10 w-10 rounded-lg bg-primary/20 flex items-center justify-center">
+                    <selectedSystemWorkflow.icon className="h-5 w-5 text-primary" />
+                  </div>
+                  {selectedSystemWorkflow.name}
+                </SheetTitle>
+                <SheetDescription>
+                  {selectedSystemWorkflow.description}
+                </SheetDescription>
+              </SheetHeader>
+              
+              <div className="space-y-6 py-6">
+                <div className="space-y-4">
+                  <h3 className="font-medium text-foreground">Détails du workflow</h3>
+                  
+                  <div className="space-y-3">
+                    <div className="flex justify-between p-3 bg-[hsl(220,20%,16%)] rounded-lg">
+                      <span className="text-sm text-muted-foreground">Déclencheur</span>
+                      <span className="text-sm font-medium">{triggerLabels[selectedSystemWorkflow.trigger_type]}</span>
+                    </div>
+                    <div className="flex justify-between p-3 bg-[hsl(220,20%,16%)] rounded-lg">
+                      <span className="text-sm text-muted-foreground">Statut</span>
+                      <Badge variant="default" className="bg-green-500/20 text-green-400 border-green-500/30">
+                        Toujours actif
+                      </Badge>
+                    </div>
+                    <div className="flex justify-between p-3 bg-[hsl(220,20%,16%)] rounded-lg">
+                      <span className="text-sm text-muted-foreground">Emails envoyés</span>
+                      <span className="text-sm font-medium">{emailStats?.[selectedSystemWorkflow.trigger_type]?.sent || 0}</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="space-y-4">
+                  <h3 className="font-medium text-foreground">Email envoyé</h3>
+                  <div className="p-4 bg-[hsl(220,20%,16%)] rounded-lg border border-[hsl(220,20%,25%)] space-y-3">
+                    <div>
+                      <Label className="text-xs text-muted-foreground">Sujet</Label>
+                      <p className="text-sm font-medium">{selectedSystemWorkflow.emailSubject}</p>
+                    </div>
+                    <div>
+                      <Label className="text-xs text-muted-foreground">Description</Label>
+                      <p className="text-sm">{selectedSystemWorkflow.emailDescription}</p>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="p-4 bg-amber-500/10 border border-amber-500/30 rounded-lg">
+                  <p className="text-sm text-amber-400">
+                    <strong>Note :</strong> Ce workflow système ne peut pas être désactivé. 
+                    Pour modifier le template de l'email, contactez l'équipe technique.
+                  </p>
+                </div>
+              </div>
+
+              <SheetFooter>
+                <Button variant="outline" onClick={() => setSelectedSystemWorkflow(null)} className="border-[hsl(220,20%,25%)]">
+                  Fermer
+                </Button>
+              </SheetFooter>
+            </>
+          )}
+        </SheetContent>
+      </Sheet>
 
       {/* Create Dialog */}
       <Dialog open={createDialogOpen} onOpenChange={setCreateDialogOpen}>
@@ -844,32 +1156,26 @@ const AdminWorkflows = () => {
                 }}
               >
                 <SelectTrigger className="bg-[hsl(220,20%,16%)] border-[hsl(220,20%,25%)]">
-                  <SelectValue placeholder="Choisir un déclencheur" />
+                  <SelectValue placeholder="Sélectionner un déclencheur" />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectGroup>
-                    <SelectLabel className="text-muted-foreground">Demande de brochure</SelectLabel>
-                    <SelectItem value="brochure">Tous programmes</SelectItem>
-                    <SelectItem value="brochure:prepa-ecg">Prépa ECG</SelectItem>
-                    <SelectItem value="brochure:prepa-mpsi">Prépa MPSI</SelectItem>
-                    <SelectItem value="brochure:school-talents">School Talents</SelectItem>
+                    <SelectLabel>Demande de brochure</SelectLabel>
+                    <SelectItem value="brochure">Toute brochure</SelectItem>
+                    <SelectItem value="brochure:prepa-ecg">Brochure Prépa ECG</SelectItem>
+                    <SelectItem value="brochure:prepa-mpsi">Brochure Prépa MPSI</SelectItem>
+                    <SelectItem value="brochure:school-talents">Brochure School Talents</SelectItem>
                   </SelectGroup>
                   <SelectGroup>
-                    <SelectLabel className="text-muted-foreground">Inscription JPO</SelectLabel>
-                    <SelectItem value="jpo">Toutes les JPO</SelectItem>
+                    <SelectLabel>Inscription JPO</SelectLabel>
+                    <SelectItem value="jpo">Toute JPO</SelectItem>
                   </SelectGroup>
                   <SelectGroup>
-                    <SelectLabel className="text-muted-foreground">Prise de contact</SelectLabel>
-                    <SelectItem value="contact">Tous programmes</SelectItem>
-                    <SelectItem value="contact:prepa-ecg">Prépa ECG</SelectItem>
-                    <SelectItem value="contact:prepa-mpsi">Prépa MPSI</SelectItem>
-                    <SelectItem value="contact:school-talents">School Talents</SelectItem>
+                    <SelectLabel>Prise de contact</SelectLabel>
+                    <SelectItem value="contact">Tout contact</SelectItem>
                   </SelectGroup>
                 </SelectContent>
               </Select>
-              <p className="text-xs text-muted-foreground">
-                Sélectionnez quand ce workflow doit se déclencher
-              </p>
             </div>
             <div className="space-y-2">
               <Label htmlFor="description" className="text-foreground">Description (optionnel)</Label>
@@ -887,7 +1193,7 @@ const AdminWorkflows = () => {
               Annuler
             </Button>
             <Button onClick={handleCreate} disabled={createMutation.isPending}>
-              {createMutation.isPending ? 'Création...' : 'Créer et éditer'}
+              {createMutation.isPending ? 'Création...' : 'Créer et configurer'}
             </Button>
           </DialogFooter>
         </DialogContent>
