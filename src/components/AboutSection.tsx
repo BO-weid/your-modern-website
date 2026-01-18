@@ -55,11 +55,11 @@ export const AboutSection = () => {
               </p>
               
               {/* Photo intégrée au texte */}
-              <div className="relative h-64 rounded-xl overflow-hidden my-8 shadow-lg">
+              <div className="relative aspect-[16/10] rounded-xl overflow-hidden my-8 shadow-lg">
                 <img 
                   src={aboutStudentsJoy} 
                   alt="Étudiants WeiD heureux lors d'un séminaire" 
-                  className="w-full h-full object-cover"
+                  className="w-full h-full object-cover object-center"
                 />
               </div>
               
