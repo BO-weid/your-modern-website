@@ -14,12 +14,16 @@ import campusMainHall from "@/assets/campus-main-hall.jpg";
 import campusCourtyard from "@/assets/campus-courtyard.jpg";
 import campusWorking1 from "@/assets/campus-working-1.jpg";
 import campusCourInterieure from "@/assets/campus-cour-interieure.jpg";
+import campusAuSoir from "@/assets/campus-au-soir.jpg";
+import campusConcert from "@/assets/campus-concert.jpg";
 
 const campusImages = [
   { src: campusMainHall, alt: "Grande salle avec verrière" },
   { src: campusCourtyard, alt: "Cour intérieure" },
   { src: campusCourInterieure, alt: "Cour intérieure en hiver" },
   { src: campusExteriorSunset, alt: "Vue extérieure au coucher du soleil" },
+  { src: campusAuSoir, alt: "Campus au soir" },
+  { src: campusConcert, alt: "Concert au campus" },
   { src: campusClassroom2, alt: "Salle de classe principale" },
   { src: campusStudyRoom, alt: "Espace d'étude" },
   { src: campusClassroom1, alt: "Salle de travail" },
