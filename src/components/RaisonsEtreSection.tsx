@@ -48,28 +48,6 @@ export const RaisonsEtreSection = () => {
           </h2>
         </motion.div>
 
-        {/* Values Grid */}
-        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-16">
-          {raisons.map((raison, index) => (
-            <motion.div
-              key={raison.title}
-              initial={{ opacity: 0, y: 30 }}
-              animate={isInView ? { opacity: 1, y: 0 } : {}}
-              transition={{ duration: 0.6, delay: 0.1 + index * 0.1 }}
-              className="glass-card p-6 rounded-2xl text-center hover-lift group"
-            >
-              <div className="w-14 h-14 mx-auto rounded-xl bg-primary/10 flex items-center justify-center mb-4 group-hover:bg-primary/20 transition-colors">
-                <raison.icon className="w-7 h-7 text-primary" />
-              </div>
-              <h3 className="text-lg font-serif font-semibold text-foreground mb-2">
-                {raison.title}
-              </h3>
-              <p className="text-foreground/60 text-sm">
-                {raison.subtitle}
-              </p>
-            </motion.div>
-          ))}
-        </div>
 
         {/* Two Columns Content with Images */}
         <div className="grid lg:grid-cols-2 gap-12">

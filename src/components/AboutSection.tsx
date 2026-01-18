@@ -1,28 +1,28 @@
 import { motion, useInView } from 'framer-motion';
 import { useRef } from 'react';
-import { Award, Users, BookOpen, Target } from 'lucide-react';
+import { Shield, Users, Heart, Lightbulb } from 'lucide-react';
 import weidElevesDrone from '@/assets/weid-eleves-drone.jpg';
 
 const values = [
   {
-    icon: Award,
-    title: 'Excellence',
-    description: 'Une des meilleures prépas de France dès ses premières années d\'existence',
+    icon: Shield,
+    title: 'Concourir pour grandir',
+    description: 'La prépa, bastion de l\'exigence',
   },
   {
     icon: Users,
-    title: 'Bienveillance',
-    description: 'Émulation sans humiliation, accompagnement personnalisé',
+    title: 'Classes bien faites...',
+    description: '...non bien pleines !',
   },
   {
-    icon: BookOpen,
-    title: 'Exigence',
-    description: 'Hardskills & softskills pour former aux défis de demain',
+    icon: Heart,
+    title: 'Édifier, Élever, Unir',
+    description: 'Trois maîtres-mots chez WeiD',
   },
   {
-    icon: Target,
-    title: 'Transparence',
-    description: '100% des étudiants passent le concours sous le nom WeiD',
+    icon: Lightbulb,
+    title: 'Un autre état d\'esprit',
+    description: 'L\'éducation n\'est pas un marché',
   },
 ];
 
