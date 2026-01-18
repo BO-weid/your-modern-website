@@ -2,7 +2,7 @@ import { motion, useInView } from 'framer-motion';
 import { useRef } from 'react';
 import { Shield, Users, Lightbulb, Heart } from 'lucide-react';
 import campusBlackboard3 from '@/assets/campus-blackboard-3.jpg';
-import campusWorking4 from '@/assets/campus-working-4.jpg';
+import wstExigenceArtSport from '@/assets/wst-exigence-art-sport.jpg';
 
 const raisons = [
   {
@@ -95,8 +95,8 @@ export const RaisonsEtreSection = () => {
           >
             <div className="relative h-48">
               <img 
-                src={campusWorking4} 
-                alt="Étudiants concentrés" 
+                src={wstExigenceArtSport} 
+                alt="Étudiants WeiD School Talents au musée" 
                 className="w-full h-full object-cover"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-card to-transparent" />
