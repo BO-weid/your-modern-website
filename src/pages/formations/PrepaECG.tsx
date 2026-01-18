@@ -207,7 +207,7 @@ const PrepaECG = () => {
                 Le corps <span className="text-primary">professoral</span>
               </h2>
               <div className="space-y-4 text-section-light-muted leading-relaxed">
-                <p>Le corps professoral en prépa ECG est constitué sans concessions. Les professeurs ont en commun la passion de la discipline qu'ils enseignent, la capacité de la transmettre, l'enthousiasme qu'ils savent susciter, leur implication auprès des étudiants et les résultats qui ont fait leur notoriété.<strong className="text-section-light-fg">sans concessions</strong>. 
+                <p>Le corps professoral en prépa ECG est constitué sans concessions. Les professeurs ont en commun la passion de la discipline qu'ils enseignent, la capacité de la transmettre, l'enthousiasme qu'ils savent susciter, leur implication auprès des étudiants et les résultats qui ont fait leur notoriété.<strong className="text-section-light-fg">sans concessions</strong>. 
                   Rassemblés pour leur passion de la discipline qu'ils enseignent, la capacité de la transmettre, 
                   l'enthousiasme qu'ils savent susciter, leur implication auprès des étudiants, les résultats qui ont fait leur notoriété.
                 </p>
