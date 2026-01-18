@@ -51,8 +51,8 @@ const stats = [
   {
     value: 100,
     suffix: '%',
-    label: 'Étudiants inscrits sous WeiD',
-    description: 'Tous passent le concours',
+    label: 'Étudiants inscrits sous un seul nom.',
+    description: 'Unique dans le privé hors contrat',
   },
 ];
 
