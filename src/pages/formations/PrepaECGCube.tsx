@@ -30,7 +30,7 @@ const avantages = [
   {
     icon: Users,
     title: 'Effectif ultra-réduit',
-    description: "Maximum 15 étudiants pour garantir un suivi personnalisé et une attention individuelle de chaque professeur.",
+    description: "Maximum 20 étudiants pour garantir un suivi personnalisé et une attention individuelle de chaque professeur.",
   },
   {
     icon: Target,
@@ -131,7 +131,7 @@ const PrepaECGCube = () => {
         breadcrumb={{ label: 'Retour à la Prépa ECG', href: '/formations/prepa-ecg' }}
         badge="Année de khûbe"
         badgeIcon={<Zap className="w-8 h-8 text-background" />}
-        title="La classe"
+        title="La classe de"
         titleHighlight="Khûbe"
         subtitle="Transformer une déception en tremplin vers les meilleures écoles."
         description="Notre pédagogie spécifique pour les étudiants qui souhaitent retenter leur chance avec un accompagnement sur-mesure et des résultats prouvés."

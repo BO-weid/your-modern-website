@@ -576,7 +576,7 @@ const PrepaECG = () => {
                 <span className="section-subheading">Année de khûbe</span>
               </div>
               <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mb-6">
-                La classe <span className="text-gradient">Khûbe</span>
+                La classe de <span className="text-gradient">Khûbe</span>
               </h2>
               <div className="space-y-4 text-foreground/70 leading-relaxed">
                 <p>
@@ -585,7 +585,7 @@ const PrepaECG = () => {
                   retenter leur chance avec les meilleures chances de succès.
                 </p>
                 <p>
-                  Avec un <strong className="text-primary">effectif limité à 15 étudiants</strong>, 
+                  Avec un <strong className="text-primary">effectif limité à 20 étudiants</strong>, 
                   notre programme khûbe permet un suivi personnalisé unique : diagnostic approfondi des copies, 
                   plan de progression individualisé et coaching régulier.
                 </p>
@@ -594,7 +594,7 @@ const PrepaECG = () => {
               {/* Mini stats */}
               <div className="grid grid-cols-3 gap-4 mt-8 mb-8">
                 <div className="text-center p-4 rounded-xl bg-secondary/50">
-                  <div className="text-2xl font-serif font-bold text-gradient">15</div>
+                  <div className="text-2xl font-serif font-bold text-gradient">20</div>
                   <div className="text-xs text-foreground/60">max étudiants</div>
                 </div>
                 <div className="text-center p-4 rounded-xl bg-secondary/50">
