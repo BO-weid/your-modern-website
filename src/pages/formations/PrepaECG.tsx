@@ -585,15 +585,15 @@ const PrepaECG = () => {
                   retenter leur chance avec les meilleures chances de succès.
                 </p>
                 <p>
-                  Avec un <strong className="text-primary">effectif limité à 20 étudiants</strong>, 
-                  notre programme de khûbe permet un suivi personnalisé unique : diagnostic approfondi des copies, 
-                  plan de progression individualisé et coaching régulier.
-                </p>
-                <p>
                   <strong className="text-foreground">En 2026, WeiD repense la classe de khûbe.</strong> Certains cubent par accident, d'autres pour un niveau. 
                   Certains cubent à cause d'un 5 en maths mais cartonnent en dissertations alors que d'autres sont assurés d'au moins 18 en maths 
                   mais ne maîtrisent toujours pas l'épreuve de dissertation. L'un est bilingue en anglais, l'autre manque encore des bases. 
                   Qu'ont-ils à faire ensemble dans une classe de khûbe ?
+                </p>
+                <p>
+                  Avec un <strong className="text-primary">effectif limité à 20 étudiants</strong>, 
+                  notre programme de khûbe permet un suivi personnalisé unique : diagnostic approfondi des copies, 
+                  plan de progression individualisé et coaching régulier.
                 </p>
               </div>
               
