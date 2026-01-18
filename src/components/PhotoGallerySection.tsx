@@ -3,12 +3,10 @@ import { useRef } from 'react';
 
 // Images for gallery rows
 import campusRunning from '@/assets/campus-running.jpg';
-import campusConference from '@/assets/campus-conference.jpg';
 import campusSport1 from '@/assets/campus-sport-1.png';
 import campusFootball from '@/assets/campus-football.png';
 import campusClassroom from '@/assets/campus-classroom.jpg';
 import galleryStudy from '@/assets/gallery-study.jpg';
-import galleryClassroomWeid from '@/assets/gallery-classroom-weid.jpg';
 import galleryAmphitheater from '@/assets/gallery-amphitheater.jpg';
 import galleryGroupChateau from '@/assets/gallery-group-chateau.jpg';
 
@@ -16,14 +14,12 @@ import galleryGroupChateau from '@/assets/gallery-group-chateau.jpg';
 const row1Images = [
   { src: campusRunning, alt: 'Course matinale' },
   { src: galleryStudy, alt: 'Étude individuelle' },
-  { src: campusConference, alt: 'Conférence WeiD' },
   { src: galleryAmphitheater, alt: 'Amphithéâtre' },
   { src: campusSport1, alt: 'Sport collectif' },
 ];
 
 // Row 2 images (scrolls right)
 const row2Images = [
-  { src: galleryClassroomWeid, alt: 'Salle de classe WeiD' },
   { src: campusFootball, alt: 'Football' },
   { src: galleryGroupChateau, alt: 'Photo de groupe au château' },
   { src: campusClassroom, alt: 'Salle de classe' },
