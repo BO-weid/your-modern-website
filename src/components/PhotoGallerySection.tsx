@@ -6,24 +6,24 @@ import { Button } from '@/components/ui/button';
 
 // Images for gallery rows
 import campusRunning from '@/assets/campus-running.jpg';
-import campusSport1 from '@/assets/campus-sport-1.png';
-import campusFootball from '@/assets/campus-football.png';
 import galleryStudy from '@/assets/gallery-study.jpg';
 import galleryAmphitheater from '@/assets/gallery-amphitheater.jpg';
 import aboutStudentsJoy from '@/assets/about-students-joy.jpg';
+import majeureTech from '@/assets/majeure-tech-2025.jpg';
+import campusPiano from '@/assets/campus-piano.jpg';
+import galleryGroupChateau from '@/assets/gallery-group-chateau.jpg';
+import campusCourtyard from '@/assets/campus-courtyard.jpg';
 
-// Row 1 images (scrolls left)
-const row1Images = [
+// Gallery images - curated selection
+const galleryImages = [
   { src: campusRunning, alt: 'Course matinale' },
   { src: galleryStudy, alt: 'Étude individuelle' },
+  { src: majeureTech, alt: 'Majeure Tech' },
   { src: galleryAmphitheater, alt: 'Amphithéâtre' },
-  { src: campusSport1, alt: 'Sport collectif' },
-];
-
-// Row 2 images (scrolls right)
-const row2Images = [
-  { src: campusFootball, alt: 'Football' },
+  { src: campusPiano, alt: 'Concert de piano' },
   { src: aboutStudentsJoy, alt: 'Étudiants WeiD lors d\'un séminaire' },
+  { src: galleryGroupChateau, alt: 'Photo de groupe au château' },
+  { src: campusCourtyard, alt: 'Cour du campus' },
 ];
 
 const StaticGalleryRow = ({ 
@@ -81,7 +81,7 @@ export const PhotoGallerySection = () => {
         transition={{ duration: 0.8, delay: 0.3 }}
         className="space-y-4"
       >
-        <StaticGalleryRow images={[...row1Images, ...row2Images]} />
+        <StaticGalleryRow images={galleryImages} />
       </motion.div>
 
       {/* CTA Button */}
