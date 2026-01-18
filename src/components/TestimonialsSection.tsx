@@ -1,5 +1,5 @@
 import { motion, useInView } from 'framer-motion';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Quote, ChevronLeft, ChevronRight, ArrowRight, User } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Link } from 'react-router-dom';
@@ -11,8 +11,17 @@ export const TestimonialsSection = () => {
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true, margin: '-100px' });
   const [currentIndex, setCurrentIndex] = useState(0);
+  const [forceVisible, setForceVisible] = useState(false);
   
-  const { data: testimonials, isLoading } = useFeaturedTestimonials();
+  const { data: testimonials, isLoading, error } = useFeaturedTestimonials();
+
+  // Sécurité: si l'observer ne déclenche pas (rare), on n'affiche jamais une section vide.
+  useEffect(() => {
+    const t = window.setTimeout(() => setForceVisible(true), 1200);
+    return () => window.clearTimeout(t);
+  }, []);
+
+  const shouldAnimate = isInView || forceVisible;
 
   const nextTestimonial = () => {
     if (!testimonials?.length) return;
@@ -29,6 +38,24 @@ export const TestimonialsSection = () => {
       <section id="testimonials" className="py-24 md:py-32 bg-secondary/30">
         <div className="container mx-auto px-6 flex justify-center">
           <Loader2 className="w-8 h-8 animate-spin text-primary" />
+        </div>
+      </section>
+    );
+  }
+
+  if (error) {
+    return (
+      <section id="testimonials" className="py-24 md:py-32 bg-secondary/30" ref={ref}>
+        <div className="container mx-auto px-6">
+          <div className="text-center">
+            <span className="section-subheading">Témoignages</span>
+            <h2 className="section-heading mt-4">
+              Parents et élèves parlent de <span className="text-gradient">WeiD</span>
+            </h2>
+            <p className="mt-6 text-foreground/70">
+              Les témoignages sont temporairement indisponibles. Veuillez réessayer plus tard.
+            </p>
+          </div>
         </div>
       </section>
     );
@@ -63,7 +90,7 @@ export const TestimonialsSection = () => {
       <div className="container mx-auto px-6">
         <motion.div
           initial={{ opacity: 0, y: 30 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
+          animate={shouldAnimate ? { opacity: 1, y: 0 } : { opacity: 1, y: 0 }}
           transition={{ duration: 0.8 }}
           className="text-center mb-16"
         >
@@ -75,7 +102,7 @@ export const TestimonialsSection = () => {
 
         <motion.div
           initial={{ opacity: 0, y: 40 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
+          animate={shouldAnimate ? { opacity: 1, y: 0 } : { opacity: 1, y: 0 }}
           transition={{ duration: 0.8, delay: 0.2 }}
           className="max-w-4xl mx-auto"
         >
@@ -175,7 +202,7 @@ export const TestimonialsSection = () => {
           {/* Link to full testimonials page */}
           <motion.div
             initial={{ opacity: 0 }}
-            animate={isInView ? { opacity: 1 } : {}}
+            animate={shouldAnimate ? { opacity: 1 } : { opacity: 1 }}
             transition={{ duration: 0.8, delay: 0.4 }}
             className="text-center mt-8"
           >
