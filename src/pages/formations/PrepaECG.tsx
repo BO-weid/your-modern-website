@@ -13,7 +13,7 @@ import { GraduationCap, Users, Trophy, Calendar, BookOpen, Target, CheckCircle, 
 import { Link } from 'react-router-dom';
 import { stages } from '@/data/stages';
 import etudiantesTravailBinome from '@/assets/etudiantes-travail-binome.jpg';
-import reunionProfesseurs from '@/assets/reunion-professeurs.png';
+import professeurCorrectionCopies from '@/assets/professeur-correction-copies.jpg';
 import campusWorking2 from '@/assets/campus-working-2.jpg';
 import weidStudentsGroup from '@/assets/weid-students-group.jpg';
 import majeureTech2025 from '@/assets/majeure-tech-2025.jpg';
@@ -225,7 +225,7 @@ const PrepaECG = () => {
                   <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent" />
                 </div>
                 <div className="relative h-48 rounded-2xl overflow-hidden">
-                  <img src={reunionProfesseurs} alt="Réunion des professeurs WeiD" className="w-full h-full object-cover" />
+                  <img src={professeurCorrectionCopies} alt="Professeur corrigeant des copies" className="w-full h-full object-cover" />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent" />
                 </div>
               </div>
