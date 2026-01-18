@@ -16,7 +16,7 @@ import etudiantesTravailBinome from '@/assets/etudiantes-travail-binome.jpg';
 import professeurCorrectionCopies from '@/assets/professeur-correction-copies.jpg';
 import campusWorking2 from '@/assets/campus-working-2.jpg';
 import weidStudentsGroup from '@/assets/weid-students-group.jpg';
-import majeureTech2025 from '@/assets/majeure-tech-2025.jpg';
+import majeureEcg2025 from '@/assets/majeure-ecg-2025.jpg';
 const stats = [{
   value: '35%',
   label: "admis au Top 3 en moyenne sur 3 ans",
@@ -497,7 +497,7 @@ const PrepaECG = () => {
             once: true
           }} className="rounded-3xl overflow-hidden">
               <div className="relative">
-                <img src={majeureTech2025} alt="Majeure Tech - Décembre 2025" className="w-full h-auto rounded-2xl" />
+                <img src={majeureEcg2025} alt="Majeure - 2025" className="w-full h-auto rounded-2xl" />
                 <div className="absolute inset-0 bg-gradient-to-t from-background/80 via-transparent to-transparent rounded-2xl" />
                 <div className="absolute bottom-0 left-0 right-0 p-6">
                   <p className="text-sm text-foreground/80 mb-3">
