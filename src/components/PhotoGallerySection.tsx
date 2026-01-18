@@ -23,41 +23,27 @@ const row2Images = [
   { src: aboutStudentsJoy, alt: 'Étudiants WeiD lors d\'un séminaire' },
 ];
 
-const MarqueeRow = ({ 
+const StaticGalleryRow = ({ 
   images, 
-  direction = 'left',
-  speed = 30
 }: { 
   images: { src: string; alt: string }[];
-  direction?: 'left' | 'right';
-  speed?: number;
 }) => {
-  // Double the images for seamless loop
-  const duplicatedImages = [...images, ...images];
-  
   return (
-    <div className="relative overflow-hidden py-2">
-      <div 
-        className={`flex gap-4 ${direction === 'left' ? 'animate-marquee-left' : 'animate-marquee-right'}`}
-        style={{ 
-          animationDuration: `${speed}s`,
-        }}
-      >
-        {duplicatedImages.map((image, index) => (
-          <div
-            key={index}
-            className="relative flex-shrink-0 h-48 md:h-64 rounded-xl overflow-hidden group"
-            style={{ width: index % 3 === 0 ? '320px' : index % 3 === 1 ? '400px' : '280px' }}
-          >
-            <img
-              src={image.src}
-              alt={image.alt}
-              className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-background/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-          </div>
-        ))}
-      </div>
+    <div className="flex justify-center gap-4 px-4 flex-wrap">
+      {images.map((image, index) => (
+        <div
+          key={index}
+          className="relative flex-shrink-0 h-48 md:h-64 rounded-xl overflow-hidden group"
+          style={{ width: index % 3 === 0 ? '320px' : index % 3 === 1 ? '400px' : '280px' }}
+        >
+          <img
+            src={image.src}
+            alt={image.alt}
+            className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-background/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+        </div>
+      ))}
     </div>
   );
 };
@@ -85,18 +71,14 @@ export const PhotoGallerySection = () => {
         </motion.div>
       </div>
 
-      {/* Scrolling Gallery */}
+      {/* Static Gallery - No duplicates */}
       <motion.div
         initial={{ opacity: 0 }}
         animate={isInView ? { opacity: 1 } : {}}
         transition={{ duration: 0.8, delay: 0.3 }}
         className="space-y-4"
       >
-        {/* Row 1 - Scrolls Left */}
-        <MarqueeRow images={row1Images} direction="left" speed={35} />
-        
-        {/* Row 2 - Scrolls Right */}
-        <MarqueeRow images={row2Images} direction="right" speed={40} />
+        <StaticGalleryRow images={[...row1Images, ...row2Images]} />
       </motion.div>
     </section>
   );
