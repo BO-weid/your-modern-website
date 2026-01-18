@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
+import { Navbar } from '@/components/Navbar';
+import { Footer } from '@/components/Footer';
 import { PageHero } from '@/components/PageHero';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { X } from 'lucide-react';
@@ -213,91 +215,95 @@ const Galerie = () => {
     : allImages.filter(img => img.category === selectedCategory);
 
   return (
-    <main className="min-h-screen">
-      <PageHero
-        title="Galerie"
-        subtitle="Découvrez la vie à WeiD en images"
-        images={[weidElevesDrone]}
-        centered
-      />
+    <>
+      <Navbar />
+      <main className="min-h-screen">
+        <PageHero
+          title="Galerie"
+          subtitle="Découvrez la vie à WeiD en images"
+          images={[weidElevesDrone]}
+          centered
+        />
 
-      <section className="py-16 md:py-24 bg-background">
-        <div className="container mx-auto px-6">
-          {/* Category filters */}
-          <div className="flex flex-wrap justify-center gap-3 mb-12">
-            {categories.map((cat) => (
-              <button
-                key={cat.value}
-                onClick={() => setSelectedCategory(cat.value)}
-                className={`px-6 py-2.5 rounded-full text-sm font-medium transition-all ${
-                  selectedCategory === cat.value
-                    ? 'bg-primary text-primary-foreground shadow-lg'
-                    : 'bg-secondary text-secondary-foreground hover:bg-secondary/80'
-                }`}
-              >
-                {cat.label}
-              </button>
-            ))}
-          </div>
-
-          {/* Photo count */}
-          <p className="text-center text-muted-foreground mb-8">
-            {filteredImages.length} photo{filteredImages.length > 1 ? 's' : ''}
-          </p>
-
-          {/* Gallery grid */}
-          <div className="columns-1 sm:columns-2 lg:columns-3 xl:columns-4 gap-4">
-            {filteredImages.map((image, index) => (
-              <motion.div
-                key={`${image.src}-${index}`}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.4, delay: index * 0.02 }}
-                className="break-inside-avoid mb-4"
-              >
-                <div
-                  className="relative rounded-xl overflow-hidden cursor-pointer group"
-                  onClick={() => setSelectedImage(image)}
+        <section className="py-16 md:py-24 bg-background">
+          <div className="container mx-auto px-6">
+            {/* Category filters */}
+            <div className="flex flex-wrap justify-center gap-3 mb-12">
+              {categories.map((cat) => (
+                <button
+                  key={cat.value}
+                  onClick={() => setSelectedCategory(cat.value)}
+                  className={`px-6 py-2.5 rounded-full text-sm font-medium transition-all ${
+                    selectedCategory === cat.value
+                      ? 'bg-primary text-primary-foreground shadow-lg'
+                      : 'bg-secondary text-secondary-foreground hover:bg-secondary/80'
+                  }`}
                 >
-                  <img
-                    src={image.src}
-                    alt={image.alt}
-                    className="w-full h-auto object-cover transition-transform duration-500 group-hover:scale-105"
-                    loading="lazy"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                    <div className="absolute bottom-4 left-4 right-4">
-                      <p className="text-white text-sm font-medium">{image.alt}</p>
+                  {cat.label}
+                </button>
+              ))}
+            </div>
+
+            {/* Photo count */}
+            <p className="text-center text-muted-foreground mb-8">
+              {filteredImages.length} photo{filteredImages.length > 1 ? 's' : ''}
+            </p>
+
+            {/* Gallery grid */}
+            <div className="columns-1 sm:columns-2 lg:columns-3 xl:columns-4 gap-4">
+              {filteredImages.map((image, index) => (
+                <motion.div
+                  key={`${image.src}-${index}`}
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.4, delay: index * 0.02 }}
+                  className="break-inside-avoid mb-4"
+                >
+                  <div
+                    className="relative rounded-xl overflow-hidden cursor-pointer group"
+                    onClick={() => setSelectedImage(image)}
+                  >
+                    <img
+                      src={image.src}
+                      alt={image.alt}
+                      className="w-full h-auto object-cover transition-transform duration-500 group-hover:scale-105"
+                      loading="lazy"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                      <div className="absolute bottom-4 left-4 right-4">
+                        <p className="text-white text-sm font-medium">{image.alt}</p>
+                      </div>
                     </div>
                   </div>
-                </div>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Lightbox */}
-      <Dialog open={!!selectedImage} onOpenChange={() => setSelectedImage(null)}>
-        <DialogContent className="max-w-5xl p-0 bg-black/95 border-none">
-          <button
-            onClick={() => setSelectedImage(null)}
-            className="absolute top-4 right-4 z-10 p-2 rounded-full bg-white/10 hover:bg-white/20 transition-colors"
-          >
-            <X className="w-6 h-6 text-white" />
-          </button>
-          {selectedImage && (
-            <div className="flex items-center justify-center p-4">
-              <img
-                src={selectedImage.src}
-                alt={selectedImage.alt}
-                className="max-h-[85vh] max-w-full object-contain rounded-lg"
-              />
+                </motion.div>
+              ))}
             </div>
-          )}
-        </DialogContent>
-      </Dialog>
-    </main>
+          </div>
+        </section>
+
+        {/* Lightbox */}
+        <Dialog open={!!selectedImage} onOpenChange={() => setSelectedImage(null)}>
+          <DialogContent className="max-w-5xl p-0 bg-black/95 border-none">
+            <button
+              onClick={() => setSelectedImage(null)}
+              className="absolute top-4 right-4 z-10 p-2 rounded-full bg-white/10 hover:bg-white/20 transition-colors"
+            >
+              <X className="w-6 h-6 text-white" />
+            </button>
+            {selectedImage && (
+              <div className="flex items-center justify-center p-4">
+                <img
+                  src={selectedImage.src}
+                  alt={selectedImage.alt}
+                  className="max-h-[85vh] max-w-full object-contain rounded-lg"
+                />
+              </div>
+            )}
+          </DialogContent>
+        </Dialog>
+      </main>
+      <Footer />
+    </>
   );
 };
 
