@@ -231,31 +231,51 @@ const PrepaECG = () => {
               </div>
               
               {/* Card Organisation Pédagogique */}
-              <Link 
-                to="/vision-pedagogique" 
-                className="block group"
-              >
-                <div className="relative rounded-2xl overflow-hidden">
-                  <img 
-                    src={campusWorking2} 
-                    alt="Organisation pédagogique WeiD" 
-                    className="w-full h-56 object-cover transition-transform duration-500 group-hover:scale-105" 
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent" />
-                  <div className="absolute bottom-0 left-0 right-0 p-6">
-                    <h3 className="text-xl font-serif font-semibold text-white mb-2">
-                      Notre organisation pédagogique
+              <div className="bg-white rounded-2xl p-6 border border-gray-200 shadow-sm">
+                <div className="flex items-start gap-4 mb-4">
+                  <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center flex-shrink-0">
+                    <BookOpen className="w-5 h-5 text-primary" />
+                  </div>
+                  <div>
+                    <h3 className="text-lg font-serif font-semibold text-section-light-fg">
+                      Les parcours de la prépa ECG
                     </h3>
-                    <p className="text-white/80 text-sm mb-3">
-                      Encadrement, suivi personnalisé, préparation aux oraux...
+                    <p className="text-section-light-muted text-sm mt-1">
+                      Toutes les options, toutes les combinaisons
                     </p>
-                    <span className="inline-flex items-center gap-2 text-white font-medium text-sm group-hover:gap-3 transition-all">
-                      Découvrir
-                      <ArrowRight className="w-4 h-4" />
-                    </span>
                   </div>
                 </div>
-              </Link>
+                
+                <div className="space-y-3 text-section-light-muted text-sm leading-relaxed">
+                  <p>
+                    Chez WeiD, <strong className="text-section-light-fg">toutes les options sont proposées</strong>, toutes les combinaisons sont possibles.
+                  </p>
+                  <p>
+                    Entre ESH et HGG, il est possible pour les étudiants de Terminale qui hésitent de bénéficier de nos conseils à partir de Janvier.
+                  </p>
+                  <p>
+                    Pour les étudiants de première année, dans un premier temps, il n'est pas demandé de choisir entre <strong className="text-primary">mathématiques appliquées</strong> et <strong className="text-primary">mathématiques approfondies</strong>.
+                  </p>
+                </div>
+                
+                <div className="flex flex-wrap gap-3 mt-5 pt-4 border-t border-gray-100">
+                  <Link 
+                    to="/vision-pedagogique" 
+                    className="text-primary font-medium text-sm hover:underline underline-offset-4 inline-flex items-center gap-1"
+                  >
+                    Notre vision pédagogique
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </Link>
+                  <span className="text-section-light-muted">•</span>
+                  <Link 
+                    to="/brochure?program=prepa-ecg" 
+                    className="text-primary font-medium text-sm hover:underline underline-offset-4 inline-flex items-center gap-1"
+                  >
+                    Télécharger la brochure
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </Link>
+                </div>
+              </div>
             </motion.div>
           </div>
         </div>
