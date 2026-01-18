@@ -43,10 +43,10 @@ const stats = [
     description: 'Tous passent le concours',
   },
   {
-    value: 100,
+    value: 69,
     suffix: '%',
-    label: 'Préparation aux oraux',
-    description: 'Dès la première année',
+    label: 'Intégrés au Top 5',
+    description: 'Moyenne sur 3 ans',
   },
   {
     value: 28,
