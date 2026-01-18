@@ -3,7 +3,7 @@ import { useRef } from 'react';
 import { Calendar, Mail, Phone } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Link } from 'react-router-dom';
-import campusStudents1 from '@/assets/campus-students-1.jpg';
+import ctaBackground from '@/assets/cta-background.jpg';
 
 export const CTASection = () => {
   const ref = useRef(null);
@@ -14,11 +14,11 @@ export const CTASection = () => {
       {/* Background Image */}
       <div className="absolute inset-0">
         <img 
-          src={campusStudents1} 
-          alt="Étudiants WeiD" 
-          className="w-full h-full object-cover opacity-15"
+          src={ctaBackground} 
+          alt="Conférence WeiD" 
+          className="w-full h-full object-cover opacity-20"
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-background via-background/90 to-background" />
+        <div className="absolute inset-0 bg-gradient-to-b from-background via-background/85 to-background" />
       </div>
       {/* Background Effects */}
       <div className="absolute inset-0 pointer-events-none">
