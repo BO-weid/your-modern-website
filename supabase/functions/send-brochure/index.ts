@@ -1,6 +1,7 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { Resend } from "https://esm.sh/resend@2.0.0";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
+import { getEmailTemplate, replaceVariables, getEmailWrapper } from "../_shared/email-templates.ts";
 
 const resend = new Resend(Deno.env.get("RESEND_API_KEY"));
 
@@ -17,6 +18,42 @@ const BROCHURE_MAP: Record<string, { filename: string; displayName: string; emai
   "programme-officiel-mpsi": { filename: "programme-officiel-mpsi.pdf", displayName: "Programme Officiel MPSI", emailType: "programme-officiel" },
   "programme-officiel-ecg": { filename: "programme-officiel-ecg.pdf", displayName: "Programme Officiel ECG", emailType: "programme-officiel" },
 };
+
+// Fallback templates if not found in database
+const FALLBACK_BROCHURE_CONTENT = `
+  <div class="content">
+    <p>Merci de l'intérêt que vous portez à <strong>WeiD</strong> et à notre programme <strong>{{programDisplayName}}</strong>.</p>
+    <p>Vous trouverez en pièce jointe notre brochure qui vous permettra de découvrir :</p>
+    <ul>
+      <li>Notre pédagogie unique et personnalisée</li>
+      <li>Nos résultats exceptionnels aux concours</li>
+      <li>L'environnement d'études privilégié de notre campus</li>
+      <li>Les témoignages de nos anciens élèves</li>
+    </ul>
+  </div>
+  <div class="cta">
+    <a href="https://weid.one/contact" class="button">Nous contacter</a>
+  </div>
+  <p>N'hésitez pas à nous contacter pour toute question ou pour planifier une visite de notre campus.</p>
+`;
+
+const FALLBACK_PROGRAMME_CONTENT = `
+  <div class="content">
+    <p>Merci de l'intérêt que vous portez à la <strong>prépa MPSI de WeiD</strong>.</p>
+    <p>Vous trouverez en pièce jointe le <strong>programme officiel MPSI</strong> tel que défini par le Ministère de l'Enseignement Supérieur.</p>
+    <p>Ce document vous permettra de découvrir :</p>
+    <ul>
+      <li>Le programme complet de mathématiques, physique et chimie</li>
+      <li>Les objectifs pédagogiques de chaque discipline</li>
+      <li>L'organisation des enseignements sur les 2 années</li>
+      <li>Les compétences visées pour les concours</li>
+    </ul>
+  </div>
+  <div class="cta">
+    <a href="https://weid.one/formations/prepa-mpsi" class="button">Découvrir notre prépa MPSI</a>
+  </div>
+  <p>Chez WeiD, nous allons au-delà du programme officiel en proposant <strong>+1h de langues et de français</strong> par semaine, des <strong>classes de 24 étudiants maximum</strong> et un accompagnement personnalisé.</p>
+`;
 
 interface BrochureRequest {
   civilite?: string;
@@ -35,14 +72,12 @@ interface BrochureRequest {
 }
 
 const handler = async (req: Request): Promise<Response> => {
-  // Handle CORS preflight requests
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
   }
 
   try {
     const raw: any = await req.json();
-    // Accept both camelCase (frontend) and snake_case (edge) payloads
     const data: BrochureRequest & { firstName?: string; lastName?: string } = {
       ...raw,
       first_name: raw.first_name ?? raw.firstName,
@@ -51,7 +86,6 @@ const handler = async (req: Request): Promise<Response> => {
 
     console.log("Received brochure request:", { ...data, email: "***" });
 
-    // Validation
     if (!data.email || !data.first_name || !data.last_name || !data.program) {
       console.error("Missing required fields");
       return new Response(
@@ -60,7 +94,6 @@ const handler = async (req: Request): Promise<Response> => {
       );
     }
 
-    // Validate email format
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(data.email)) {
       console.error("Invalid email format:", data.email);
@@ -70,7 +103,6 @@ const handler = async (req: Request): Promise<Response> => {
       );
     }
 
-    // Validate program
     const brochureInfo = BROCHURE_MAP[data.program];
     if (!brochureInfo) {
       console.error("Invalid program:", data.program);
@@ -80,7 +112,6 @@ const handler = async (req: Request): Promise<Response> => {
       );
     }
 
-    // Initialize Supabase client
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
     const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
@@ -95,7 +126,6 @@ const handler = async (req: Request): Promise<Response> => {
     let contactId: string;
 
     if (existingContact) {
-      // Update existing contact
       console.log("Updating existing contact:", existingContact.id);
       const { error: updateError } = await supabase
         .from("contacts")
@@ -120,7 +150,6 @@ const handler = async (req: Request): Promise<Response> => {
       }
       contactId = existingContact.id;
     } else {
-      // Create new contact
       console.log("Creating new contact for:", data.email);
       const { data: newContact, error: insertError } = await supabase
         .from("contacts")
@@ -190,57 +219,48 @@ const handler = async (req: Request): Promise<Response> => {
       );
     }
 
-    // Convert blob to base64 (chunked to avoid call stack overflow on large files)
+    // Convert blob to base64
     const arrayBuffer = await fileData.arrayBuffer();
     const bytes = new Uint8Array(arrayBuffer);
     let binary = "";
-    const chunkSize = 0x8000; // 32KB
+    const chunkSize = 0x8000;
     for (let i = 0; i < bytes.length; i += chunkSize) {
       const chunk = bytes.subarray(i, i + chunkSize);
       binary += String.fromCharCode(...chunk);
     }
     const base64Content = btoa(binary);
 
-    // Determine email content based on type
+    // Determine template and content
     const isProgrammeOfficiel = brochureInfo.emailType === "programme-officiel";
-    const emailSubject = isProgrammeOfficiel 
-      ? `Votre Programme Officiel MPSI - WeiD` 
-      : `Votre brochure WeiD - ${brochureInfo.displayName}`;
+    const templateName = isProgrammeOfficiel ? "Téléchargement programme officiel" : "Téléchargement brochure";
+    
+    // Try to get template from database
+    const dbTemplate = await getEmailTemplate(supabase, templateName);
+    
+    const variables = {
+      firstName: data.first_name,
+      lastName: data.last_name,
+      civilite: data.civilite || '',
+      program: data.program,
+      programDisplayName: brochureInfo.displayName,
+    };
 
-    const emailContent = isProgrammeOfficiel
-      ? `
-        <div class="content">
-          <p>Merci de l'intérêt que vous portez à la <strong>prépa MPSI de WeiD</strong>.</p>
-          <p>Vous trouverez en pièce jointe le <strong>programme officiel MPSI</strong> tel que défini par le Ministère de l'Enseignement Supérieur.</p>
-          <p>Ce document vous permettra de découvrir :</p>
-          <ul>
-            <li>Le programme complet de mathématiques, physique et chimie</li>
-            <li>Les objectifs pédagogiques de chaque discipline</li>
-            <li>L'organisation des enseignements sur les 2 années</li>
-            <li>Les compétences visées pour les concours</li>
-          </ul>
-        </div>
-        <div class="cta">
-          <a href="https://weid.one/formations/prepa-mpsi" class="button">Découvrir notre prépa MPSI</a>
-        </div>
-        <p>Chez WeiD, nous allons au-delà du programme officiel en proposant <strong>+1h de langues et de français</strong> par semaine, des <strong>classes de 24 étudiants maximum</strong> et un accompagnement personnalisé.</p>
-      `
-      : `
-        <div class="content">
-          <p>Merci de l'intérêt que vous portez à <strong>WeiD</strong> et à notre programme <strong>${brochureInfo.displayName}</strong>.</p>
-          <p>Vous trouverez en pièce jointe notre brochure qui vous permettra de découvrir :</p>
-          <ul>
-            <li>Notre pédagogie unique et personnalisée</li>
-            <li>Nos résultats exceptionnels aux concours</li>
-            <li>L'environnement d'études privilégié de notre campus</li>
-            <li>Les témoignages de nos anciens élèves</li>
-          </ul>
-        </div>
-        <div class="cta">
-          <a href="https://weid.one/contact" class="button">Nous contacter</a>
-        </div>
-        <p>N'hésitez pas à nous contacter pour toute question ou pour planifier une visite de notre campus.</p>
-      `;
+    let emailSubject: string;
+    let emailContent: string;
+
+    if (dbTemplate) {
+      emailSubject = replaceVariables(dbTemplate.subject, variables);
+      emailContent = replaceVariables(dbTemplate.html_content, variables);
+    } else {
+      emailSubject = isProgrammeOfficiel 
+        ? `Votre Programme Officiel MPSI - WeiD` 
+        : `Votre brochure WeiD - ${brochureInfo.displayName}`;
+      emailContent = isProgrammeOfficiel ? FALLBACK_PROGRAMME_CONTENT : FALLBACK_BROCHURE_CONTENT;
+      emailContent = replaceVariables(emailContent, variables);
+    }
+
+    // Build full email HTML
+    const emailHtml = getEmailWrapper(emailContent, data.first_name, data.civilite);
 
     // Send email with brochure
     console.log("Sending email to:", data.email);
@@ -248,41 +268,7 @@ const handler = async (req: Request): Promise<Response> => {
       from: "WeiD <contact@weid.education>",
       to: [data.email],
       subject: emailSubject,
-      html: `
-        <!DOCTYPE html>
-        <html>
-        <head>
-          <meta charset="utf-8">
-          <style>
-            body { font-family: 'Helvetica Neue', Arial, sans-serif; line-height: 1.6; color: #333; }
-            .container { max-width: 600px; margin: 0 auto; padding: 40px 20px; }
-            .header { text-align: center; margin-bottom: 30px; }
-            .logo { font-size: 28px; font-weight: bold; color: #1a1a1a; }
-            h1 { color: #1a1a1a; font-size: 24px; margin-bottom: 20px; }
-            .content { background: #f9f9f9; padding: 30px; border-radius: 8px; margin-bottom: 30px; }
-            .cta { text-align: center; margin: 30px 0; }
-            .button { background: #c9a227; color: white; padding: 14px 28px; text-decoration: none; border-radius: 6px; font-weight: 600; display: inline-block; }
-            .footer { text-align: center; color: #666; font-size: 14px; margin-top: 40px; }
-          </style>
-        </head>
-        <body>
-          <div class="container">
-            <div class="header">
-              <div class="logo">WeiD</div>
-            </div>
-            <h1>Bonjour ${data.civilite || ""} ${data.first_name},</h1>
-            ${emailContent}
-            <p>À très bientôt,</p>
-            <p><strong>L'équipe WeiD</strong></p>
-            <div class="footer">
-              <p>WeiD - L'excellence par l'accompagnement</p>
-              <p>67 avenue Raymond Poincaré, 75017 Paris</p>
-              <p><a href="mailto:contact@weid.one" style="color: #c9a227;">contact@weid.one</a></p>
-            </div>
-          </div>
-        </body>
-        </html>
-      `,
+      html: emailHtml,
       attachments: [
         {
           filename: brochureInfo.filename,
@@ -300,7 +286,7 @@ const handler = async (req: Request): Promise<Response> => {
         contact_id: contactId,
         email_type: "brochure",
         program: data.program,
-        subject: `Votre brochure WeiD - ${brochureInfo.displayName}`,
+        subject: emailSubject,
         recipient_email: data.email,
         resend_email_id: emailResponse.data?.id || null,
         status: "sent",
@@ -313,9 +299,8 @@ const handler = async (req: Request): Promise<Response> => {
       console.error("Error recording email event:", emailEventError);
     }
 
-    // Start active workflow for brochure trigger (granular matching)
+    // Start active workflow for brochure trigger
     try {
-      // First try to find a workflow matching the specific program
       let activeWorkflow = null;
       
       const { data: specificWorkflow } = await supabase
@@ -330,7 +315,6 @@ const handler = async (req: Request): Promise<Response> => {
         activeWorkflow = specificWorkflow;
         console.log("Found specific workflow for program:", data.program);
       } else {
-        // Fallback to generic brochure workflow (no specific program)
         const { data: genericWorkflow } = await supabase
           .from("email_workflows")
           .select("id")
@@ -346,7 +330,6 @@ const handler = async (req: Request): Promise<Response> => {
       }
 
       if (activeWorkflow) {
-        // Get the first node (trigger node)
         const { data: triggerNode } = await supabase
           .from("email_workflow_nodes")
           .select("id")
@@ -355,7 +338,6 @@ const handler = async (req: Request): Promise<Response> => {
           .single();
 
         if (triggerNode) {
-          // Create workflow execution
           const { data: execution, error: execError } = await supabase
             .from("email_workflow_executions")
             .insert({
@@ -379,7 +361,6 @@ const handler = async (req: Request): Promise<Response> => {
           } else if (execution) {
             console.log("Workflow execution created:", execution.id);
             
-            // Call execute-workflow-step to start the workflow
             const executeUrl = `${supabaseUrl}/functions/v1/execute-workflow-step`;
             fetch(executeUrl, {
               method: "POST",
@@ -394,7 +375,6 @@ const handler = async (req: Request): Promise<Response> => {
       }
     } catch (workflowError) {
       console.error("Error starting workflow:", workflowError);
-      // Don't fail the request if workflow fails
     }
 
     return new Response(

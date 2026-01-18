@@ -1,6 +1,7 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { Resend } from "https://esm.sh/resend@2.0.0";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
+import { getEmailTemplate, replaceVariables } from "../_shared/email-templates.ts";
 
 const resend = new Resend(Deno.env.get("RESEND_API_KEY"));
 
@@ -18,7 +19,7 @@ interface JpoConfirmationRequest {
   date_jpo: string;
   programme: string;
   nombre_personnes: string;
-  contact_id?: string; // Optional: for email tracking
+  contact_id?: string;
 }
 
 const formatDate = (dateStr: string): string => {
@@ -42,8 +43,62 @@ const getProgramLabel = (programme: string): string => {
   return labels[programme] || programme;
 };
 
+// Fallback JPO email template
+const FALLBACK_JPO_CONTENT = `
+<h2 style="color: #1a1a2e; font-size: 24px; margin: 0 0 20px 0;">
+  {{civilite}} {{firstName}} {{lastName}},
+</h2>
+
+<p style="color: #333; font-size: 16px; line-height: 1.6; margin: 0 0 20px 0;">
+  Nous avons bien reçu votre inscription à notre <strong>Journée Portes Ouvertes</strong>.
+</p>
+
+<div style="background-color: #f8f7f4; border-radius: 8px; padding: 24px; margin: 30px 0;">
+  <h3 style="color: #1a1a2e; font-size: 18px; margin: 0 0 16px 0;">📅 Récapitulatif</h3>
+  <table style="width: 100%; border-collapse: collapse;">
+    <tr>
+      <td style="padding: 8px 0; color: #666; font-size: 14px;">Date</td>
+      <td style="padding: 8px 0; color: #1a1a2e; font-size: 14px; font-weight: bold; text-align: right;">{{eventDate}}</td>
+    </tr>
+    <tr>
+      <td style="padding: 8px 0; color: #666; font-size: 14px;">Horaire</td>
+      <td style="padding: 8px 0; color: #1a1a2e; font-size: 14px; font-weight: bold; text-align: right;">14h30 - 17h00</td>
+    </tr>
+    <tr>
+      <td style="padding: 8px 0; color: #666; font-size: 14px;">Programme</td>
+      <td style="padding: 8px 0; color: #1a1a2e; font-size: 14px; font-weight: bold; text-align: right;">{{program}}</td>
+    </tr>
+    <tr>
+      <td style="padding: 8px 0; color: #666; font-size: 14px;">Personnes</td>
+      <td style="padding: 8px 0; color: #1a1a2e; font-size: 14px; font-weight: bold; text-align: right;">{{nombrePersonnes}}</td>
+    </tr>
+  </table>
+</div>
+
+<div style="background-color: #1a1a2e; border-radius: 8px; padding: 24px; margin: 30px 0;">
+  <h3 style="color: #b8860b; font-size: 16px; margin: 0 0 12px 0;">📍 Lieu</h3>
+  <p style="color: #ffffff; font-size: 14px; line-height: 1.6; margin: 0;">
+    <strong>WeiD</strong><br>
+    67 avenue Raymond Poincaré, 75017 Paris
+  </p>
+</div>
+
+<p style="color: #333; font-size: 16px; line-height: 1.6; margin: 20px 0;">
+  Lors de cette journée, vous pourrez :
+</p>
+<ul style="color: #333; font-size: 15px; line-height: 1.8; margin: 0; padding-left: 20px;">
+  <li>Découvrir notre campus exceptionnel</li>
+  <li>Rencontrer nos professeurs et nos équipes</li>
+  <li>Échanger avec nos étudiants actuels</li>
+  <li>Assister à une présentation de nos formations</li>
+</ul>
+
+<p style="color: #333; font-size: 16px; line-height: 1.6; margin: 30px 0 0 0;">
+  Nous avons hâte de vous accueillir !
+</p>
+`;
+
 const handler = async (req: Request): Promise<Response> => {
-  // Handle CORS preflight requests
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
   }
@@ -55,109 +110,84 @@ const handler = async (req: Request): Promise<Response> => {
 
     const formattedDate = formatDate(data.date_jpo);
     const programLabel = getProgramLabel(data.programme);
-    const subject = `Confirmation d'inscription - Journée Portes Ouvertes du ${formattedDate}`;
-
-    const emailResponse = await resend.emails.send({
-      from: "WeiD <contact@weid.education>",
-      to: [data.email],
-      subject: subject,
-      html: `
-        <!DOCTYPE html>
-        <html>
-        <head>
-          <meta charset="utf-8">
-          <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        </head>
-        <body style="font-family: 'Georgia', serif; background-color: #f8f7f4; margin: 0; padding: 0;">
-          <div style="max-width: 600px; margin: 0 auto; padding: 40px 20px;">
-            <!-- Header -->
-            <div style="text-align: center; margin-bottom: 40px;">
-              <h1 style="color: #1a1a2e; font-size: 28px; margin: 0;">WeiD</h1>
-              <p style="color: #b8860b; font-size: 14px; margin: 5px 0 0 0;">Institut des Vocations</p>
-            </div>
-            
-            <!-- Main Content -->
-            <div style="background-color: #ffffff; border-radius: 12px; padding: 40px; box-shadow: 0 4px 20px rgba(0,0,0,0.08);">
-              <h2 style="color: #1a1a2e; font-size: 24px; margin: 0 0 20px 0;">
-                ${data.civilite} ${data.prenom} ${data.nom},
-              </h2>
-              
-              <p style="color: #333; font-size: 16px; line-height: 1.6; margin: 0 0 20px 0;">
-                Nous avons bien reçu votre inscription à notre <strong>Journée Portes Ouvertes</strong>.
-              </p>
-              
-              <div style="background-color: #f8f7f4; border-radius: 8px; padding: 24px; margin: 30px 0;">
-                <h3 style="color: #1a1a2e; font-size: 18px; margin: 0 0 16px 0;">📅 Récapitulatif</h3>
-                <table style="width: 100%; border-collapse: collapse;">
-                  <tr>
-                    <td style="padding: 8px 0; color: #666; font-size: 14px;">Date</td>
-                    <td style="padding: 8px 0; color: #1a1a2e; font-size: 14px; font-weight: bold; text-align: right;">${formattedDate}</td>
-                  </tr>
-                  <tr>
-                    <td style="padding: 8px 0; color: #666; font-size: 14px;">Horaire</td>
-                    <td style="padding: 8px 0; color: #1a1a2e; font-size: 14px; font-weight: bold; text-align: right;">14h30 - 17h00</td>
-                  </tr>
-                  <tr>
-                    <td style="padding: 8px 0; color: #666; font-size: 14px;">Programme</td>
-                    <td style="padding: 8px 0; color: #1a1a2e; font-size: 14px; font-weight: bold; text-align: right;">${programLabel}</td>
-                  </tr>
-                  <tr>
-                    <td style="padding: 8px 0; color: #666; font-size: 14px;">Personnes</td>
-                    <td style="padding: 8px 0; color: #1a1a2e; font-size: 14px; font-weight: bold; text-align: right;">${data.nombre_personnes}</td>
-                  </tr>
-                </table>
-              </div>
-              
-              <div style="background-color: #1a1a2e; border-radius: 8px; padding: 24px; margin: 30px 0;">
-                <h3 style="color: #b8860b; font-size: 16px; margin: 0 0 12px 0;">📍 Lieu</h3>
-                <p style="color: #ffffff; font-size: 14px; line-height: 1.6; margin: 0;">
-                  <strong>WeiD</strong><br>
-                  67 avenue Raymond Poincaré, 75017 Paris
-                </p>
-              </div>
-              
-              <p style="color: #333; font-size: 16px; line-height: 1.6; margin: 20px 0;">
-                Lors de cette journée, vous pourrez :
-              </p>
-              <ul style="color: #333; font-size: 15px; line-height: 1.8; margin: 0; padding-left: 20px;">
-                <li>Découvrir notre campus exceptionnel</li>
-                <li>Rencontrer nos professeurs et nos équipes</li>
-                <li>Échanger avec nos étudiants actuels</li>
-                <li>Assister à une présentation de nos formations</li>
-              </ul>
-              
-              <p style="color: #333; font-size: 16px; line-height: 1.6; margin: 30px 0 0 0;">
-                Nous avons hâte de vous accueillir !
-              </p>
-            </div>
-            
-            <!-- Footer -->
-            <div style="text-align: center; margin-top: 40px; padding: 20px;">
-              <p style="color: #666; font-size: 14px; margin: 0;">
-                Des questions ? Contactez-nous à<br>
-                <a href="mailto:contact@weid.one" style="color: #b8860b; text-decoration: none;">contact@weid.one</a>
-              </p>
-              <p style="color: #999; font-size: 12px; margin: 20px 0 0 0;">
-                © ${new Date().getFullYear()} WeiD - Institut des Vocations<br>
-                67 avenue Raymond Poincaré, 75017 Paris
-              </p>
-            </div>
-          </div>
-        </body>
-        </html>
-      `,
-    });
-
-    console.log("Email sent successfully:", emailResponse);
-
+    
     // Initialize Supabase client
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
     const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
+    // Try to get template from database
+    const dbTemplate = await getEmailTemplate(supabase, "Confirmation JPO");
+    
+    const variables = {
+      firstName: data.prenom,
+      lastName: data.nom,
+      civilite: data.civilite,
+      eventDate: formattedDate,
+      program: programLabel,
+      nombrePersonnes: data.nombre_personnes,
+    };
+
+    let subject: string;
+    let emailContent: string;
+
+    if (dbTemplate) {
+      subject = replaceVariables(dbTemplate.subject, variables);
+      emailContent = replaceVariables(dbTemplate.html_content, variables);
+    } else {
+      subject = `Confirmation d'inscription - Journée Portes Ouvertes du ${formattedDate}`;
+      emailContent = replaceVariables(FALLBACK_JPO_CONTENT, variables);
+    }
+
+    // Build full email HTML
+    const emailHtml = `
+      <!DOCTYPE html>
+      <html>
+      <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      </head>
+      <body style="font-family: 'Georgia', serif; background-color: #f8f7f4; margin: 0; padding: 0;">
+        <div style="max-width: 600px; margin: 0 auto; padding: 40px 20px;">
+          <!-- Header -->
+          <div style="text-align: center; margin-bottom: 40px;">
+            <h1 style="color: #1a1a2e; font-size: 28px; margin: 0;">WeiD</h1>
+            <p style="color: #b8860b; font-size: 14px; margin: 5px 0 0 0;">Institut des Vocations</p>
+          </div>
+          
+          <!-- Main Content -->
+          <div style="background-color: #ffffff; border-radius: 12px; padding: 40px; box-shadow: 0 4px 20px rgba(0,0,0,0.08);">
+            ${emailContent}
+          </div>
+          
+          <!-- Footer -->
+          <div style="text-align: center; margin-top: 40px; padding: 20px;">
+            <p style="color: #666; font-size: 14px; margin: 0;">
+              Des questions ? Contactez-nous à<br>
+              <a href="mailto:contact@weid.one" style="color: #b8860b; text-decoration: none;">contact@weid.one</a>
+            </p>
+            <p style="color: #999; font-size: 12px; margin: 20px 0 0 0;">
+              © ${new Date().getFullYear()} WeiD - Institut des Vocations<br>
+              67 avenue Raymond Poincaré, 75017 Paris
+            </p>
+          </div>
+        </div>
+      </body>
+      </html>
+    `;
+
+    const emailResponse = await resend.emails.send({
+      from: "WeiD <contact@weid.education>",
+      to: [data.email],
+      subject: subject,
+      html: emailHtml,
+    });
+
+    console.log("Email sent successfully:", emailResponse);
+
     let emailEventId: string | null = null;
 
-    // Log email event for tracking (if contact_id provided)
+    // Log email event for tracking
     if (data.contact_id) {
       try {
         const { data: emailEvent, error: emailEventError } = await supabase
@@ -195,7 +225,6 @@ const handler = async (req: Request): Promise<Response> => {
           .single();
 
         if (activeWorkflow) {
-          // Get the first node (trigger node)
           const { data: triggerNode } = await supabase
             .from("email_workflow_nodes")
             .select("id")
@@ -204,7 +233,6 @@ const handler = async (req: Request): Promise<Response> => {
             .single();
 
           if (triggerNode) {
-            // Create workflow execution
             const { data: execution, error: execError } = await supabase
               .from("email_workflow_executions")
               .insert({
@@ -229,7 +257,6 @@ const handler = async (req: Request): Promise<Response> => {
             } else if (execution) {
               console.log("Workflow execution created:", execution.id);
               
-              // Call execute-workflow-step to start the workflow
               const executeUrl = `${supabaseUrl}/functions/v1/execute-workflow-step`;
               fetch(executeUrl, {
                 method: "POST",
@@ -244,7 +271,6 @@ const handler = async (req: Request): Promise<Response> => {
         }
       } catch (workflowError) {
         console.error("Error starting workflow:", workflowError);
-        // Don't fail the request if workflow fails
       }
     }
 

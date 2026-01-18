@@ -24,7 +24,9 @@ import {
   MessageSquare,
   FileText,
   Eye,
-  Settings
+  Settings,
+  Save,
+  X
 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
@@ -103,6 +105,19 @@ interface SystemWorkflow {
   emailDescription: string;
   edgeFunctionName: string;
   isSystem: true;
+  templateName: string; // Name in email_templates table
+}
+
+interface EmailTemplate {
+  id: string;
+  name: string;
+  category: string;
+  subject: string;
+  html_content: string;
+  status: string;
+  variables: string[] | null;
+  created_at: string;
+  updated_at: string;
 }
 
 const triggerLabels: Record<string, string> = {
@@ -138,6 +153,7 @@ const SYSTEM_WORKFLOWS: SystemWorkflow[] = [
     emailDescription: 'Email de confirmation avec la brochure en pièce jointe',
     edgeFunctionName: 'send-brochure',
     isSystem: true,
+    templateName: 'Téléchargement brochure',
   },
   {
     id: 'system-jpo',
@@ -149,6 +165,7 @@ const SYSTEM_WORKFLOWS: SystemWorkflow[] = [
     emailDescription: 'Email de confirmation avec récapitulatif et informations pratiques',
     edgeFunctionName: 'send-jpo-confirmation',
     isSystem: true,
+    templateName: 'Confirmation JPO',
   },
   {
     id: 'system-contact',
@@ -160,6 +177,7 @@ const SYSTEM_WORKFLOWS: SystemWorkflow[] = [
     emailDescription: 'Email de confirmation avec récapitulatif du message',
     edgeFunctionName: 'send-contact-confirmation',
     isSystem: true,
+    templateName: 'Confirmation de contact',
   },
 ];
 
@@ -170,6 +188,9 @@ const AdminWorkflows = () => {
   const [createDialogOpen, setCreateDialogOpen] = useState(false);
   const [showExecutions, setShowExecutions] = useState(false);
   const [selectedSystemWorkflow, setSelectedSystemWorkflow] = useState<SystemWorkflow | null>(null);
+  const [editingTemplateId, setEditingTemplateId] = useState<string | null>(null);
+  const [editedSubject, setEditedSubject] = useState('');
+  const [editedHtmlContent, setEditedHtmlContent] = useState('');
   const [newWorkflow, setNewWorkflow] = useState({
     name: '',
     description: '',
@@ -181,6 +202,21 @@ const AdminWorkflows = () => {
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [workflowFilter, setWorkflowFilter] = useState<string>('all');
   const [dateFilter, setDateFilter] = useState<string>('all');
+
+  // Fetch system email templates
+  const { data: systemTemplates, isLoading: templatesLoading } = useQuery({
+    queryKey: ['system-email-templates'],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('email_templates')
+        .select('*')
+        .eq('category', 'system')
+        .order('name');
+      
+      if (error) throw error;
+      return data as EmailTemplate[];
+    },
+  });
 
   const { data: workflows, isLoading } = useQuery({
     queryKey: ['email-workflows'],
@@ -553,6 +589,47 @@ const AdminWorkflows = () => {
       toast.error(error.message || 'Erreur lors de la relance');
     },
   });
+
+  // Mutation to save email template
+  const saveTemplateMutation = useMutation({
+    mutationFn: async ({ id, subject, html_content }: { id: string; subject: string; html_content: string }) => {
+      const { error } = await supabase
+        .from('email_templates')
+        .update({ subject, html_content, updated_at: new Date().toISOString() })
+        .eq('id', id);
+      
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['system-email-templates'] });
+      toast.success('Template sauvegardé');
+      setEditingTemplateId(null);
+    },
+    onError: () => {
+      toast.error('Erreur lors de la sauvegarde');
+    },
+  });
+
+  const startEditingTemplate = (template: EmailTemplate) => {
+    setEditingTemplateId(template.id);
+    setEditedSubject(template.subject);
+    setEditedHtmlContent(template.html_content);
+  };
+
+  const cancelEditingTemplate = () => {
+    setEditingTemplateId(null);
+    setEditedSubject('');
+    setEditedHtmlContent('');
+  };
+
+  const handleSaveTemplate = () => {
+    if (!editingTemplateId) return;
+    saveTemplateMutation.mutate({
+      id: editingTemplateId,
+      subject: editedSubject,
+      html_content: editedHtmlContent,
+    });
+  };
 
   const handleCreate = () => {
     if (!newWorkflow.name.trim()) {
@@ -981,7 +1058,9 @@ const AdminWorkflows = () => {
                   <code className="px-1 py-0.5 bg-muted/30 rounded text-xs">{'{{lastName}}'}</code>,{' '}
                   <code className="px-1 py-0.5 bg-muted/30 rounded text-xs">{'{{email}}'}</code>,{' '}
                   <code className="px-1 py-0.5 bg-muted/30 rounded text-xs">{'{{program}}'}</code>,{' '}
-                  <code className="px-1 py-0.5 bg-muted/30 rounded text-xs">{'{{eventDate}}'}</code>
+                  <code className="px-1 py-0.5 bg-muted/30 rounded text-xs">{'{{eventDate}}'}</code>,{' '}
+                  <code className="px-1 py-0.5 bg-muted/30 rounded text-xs">{'{{civilite}}'}</code>,{' '}
+                  <code className="px-1 py-0.5 bg-muted/30 rounded text-xs">{'{{message}}'}</code>
                 </p>
               </CardContent>
             </Card>
@@ -992,55 +1071,110 @@ const AdminWorkflows = () => {
                 Templates des workflows système
               </h2>
               
-              <Accordion type="single" collapsible className="space-y-3">
-                {SYSTEM_WORKFLOWS.map((sysWorkflow) => {
-                  const Icon = sysWorkflow.icon;
-                  
-                  return (
-                    <AccordionItem 
-                      key={sysWorkflow.id} 
-                      value={sysWorkflow.id}
-                      className="bg-[hsl(220,20%,12%)] border border-[hsl(220,20%,18%)] rounded-lg px-4"
-                    >
-                      <AccordionTrigger className="hover:no-underline py-4">
-                        <div className="flex items-center gap-3">
-                          <div className="h-10 w-10 rounded-lg bg-primary/20 flex items-center justify-center">
-                            <Icon className="h-5 w-5 text-primary" />
-                          </div>
-                          <div className="text-left">
-                            <h3 className="font-medium text-foreground">{sysWorkflow.name}</h3>
-                            <p className="text-sm text-muted-foreground">{sysWorkflow.emailSubject}</p>
-                          </div>
-                        </div>
-                      </AccordionTrigger>
-                      <AccordionContent className="pb-4">
-                        <div className="space-y-4 pt-2">
-                          <div className="p-4 bg-[hsl(220,20%,16%)] rounded-lg border border-[hsl(220,20%,25%)]">
-                            <p className="text-sm text-muted-foreground mb-2">
-                              <strong className="text-foreground">Description :</strong> {sysWorkflow.emailDescription}
-                            </p>
-                            <p className="text-sm text-muted-foreground">
-                              <strong className="text-foreground">Fonction Edge :</strong>{' '}
-                              <code className="px-1 py-0.5 bg-muted/30 rounded text-xs">{sysWorkflow.edgeFunctionName}</code>
-                            </p>
-                          </div>
-                          
-                          <div className="flex items-center justify-between p-3 bg-amber-500/10 border border-amber-500/30 rounded-lg">
-                            <div className="flex items-center gap-2 text-sm text-amber-400">
-                              <AlertCircle className="h-4 w-4" />
-                              <span>Le template de cet email est défini dans le code de la fonction Edge</span>
+              {templatesLoading ? (
+                <div className="flex justify-center py-8">
+                  <div className="animate-spin h-6 w-6 border-2 border-primary border-t-transparent rounded-full" />
+                </div>
+              ) : (
+                <div className="space-y-4">
+                  {systemTemplates?.map((template) => {
+                    const sysWorkflow = SYSTEM_WORKFLOWS.find(sw => sw.templateName === template.name);
+                    const Icon = sysWorkflow?.icon || Mail;
+                    const isEditing = editingTemplateId === template.id;
+                    
+                    return (
+                      <Card 
+                        key={template.id}
+                        className="bg-[hsl(220,20%,12%)] border-[hsl(220,20%,18%)]"
+                      >
+                        <CardHeader className="pb-3">
+                          <div className="flex items-center justify-between">
+                            <div className="flex items-center gap-3">
+                              <div className="h-10 w-10 rounded-lg bg-primary/20 flex items-center justify-center">
+                                <Icon className="h-5 w-5 text-primary" />
+                              </div>
+                              <div>
+                                <CardTitle className="text-base">{template.name}</CardTitle>
+                                <CardDescription className="text-xs">
+                                  Dernière modification : {new Date(template.updated_at).toLocaleDateString('fr-FR')}
+                                </CardDescription>
+                              </div>
                             </div>
-                            <Button variant="outline" size="sm" className="border-amber-500/30 text-amber-400 hover:bg-amber-500/10">
-                              <Eye className="h-4 w-4 mr-2" />
-                              Voir le code
-                            </Button>
+                            {!isEditing ? (
+                              <Button 
+                                variant="outline" 
+                                size="sm" 
+                                className="border-[hsl(220,20%,25%)]"
+                                onClick={() => startEditingTemplate(template)}
+                              >
+                                <Edit className="h-4 w-4 mr-2" />
+                                Modifier
+                              </Button>
+                            ) : (
+                              <div className="flex gap-2">
+                                <Button 
+                                  variant="ghost" 
+                                  size="sm"
+                                  onClick={cancelEditingTemplate}
+                                >
+                                  <X className="h-4 w-4 mr-1" />
+                                  Annuler
+                                </Button>
+                                <Button 
+                                  size="sm"
+                                  onClick={handleSaveTemplate}
+                                  disabled={saveTemplateMutation.isPending}
+                                >
+                                  <Save className="h-4 w-4 mr-2" />
+                                  {saveTemplateMutation.isPending ? 'Sauvegarde...' : 'Sauvegarder'}
+                                </Button>
+                              </div>
+                            )}
                           </div>
-                        </div>
-                      </AccordionContent>
-                    </AccordionItem>
-                  );
-                })}
-              </Accordion>
+                        </CardHeader>
+                        <CardContent className="space-y-4">
+                          {isEditing ? (
+                            <>
+                              <div className="space-y-2">
+                                <Label className="text-sm font-medium">Sujet de l'email</Label>
+                                <Input
+                                  value={editedSubject}
+                                  onChange={(e) => setEditedSubject(e.target.value)}
+                                  className="bg-[hsl(220,20%,16%)] border-[hsl(220,20%,25%)]"
+                                />
+                              </div>
+                              <div className="space-y-2">
+                                <Label className="text-sm font-medium">Contenu HTML</Label>
+                                <Textarea
+                                  value={editedHtmlContent}
+                                  onChange={(e) => setEditedHtmlContent(e.target.value)}
+                                  className="bg-[hsl(220,20%,16%)] border-[hsl(220,20%,25%)] min-h-[300px] font-mono text-xs"
+                                />
+                              </div>
+                            </>
+                          ) : (
+                            <>
+                              <div className="p-3 bg-[hsl(220,20%,16%)] rounded-lg border border-[hsl(220,20%,25%)]">
+                                <Label className="text-xs text-muted-foreground">Sujet</Label>
+                                <p className="text-sm font-medium mt-1">{template.subject}</p>
+                              </div>
+                              <div className="space-y-2">
+                                <Label className="text-xs text-muted-foreground">Aperçu du contenu</Label>
+                                <div className="p-4 bg-white rounded-lg border border-[hsl(220,20%,25%)] max-h-[200px] overflow-auto">
+                                  <div 
+                                    className="text-sm text-gray-800"
+                                    dangerouslySetInnerHTML={{ __html: template.html_content }}
+                                  />
+                                </div>
+                              </div>
+                            </>
+                          )}
+                        </CardContent>
+                      </Card>
+                    );
+                  })}
+                </div>
+              )}
             </div>
 
             <div className="pt-4">
