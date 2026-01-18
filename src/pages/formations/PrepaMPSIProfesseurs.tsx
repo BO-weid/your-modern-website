@@ -7,9 +7,9 @@ import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { useProfessors } from "@/hooks/useProfessors";
 import { Skeleton } from "@/components/ui/skeleton";
-import heroImage1 from "@/assets/travail/cours-insep-ecran.jpg";
-import heroImage2 from "@/assets/travail/cours-insep-entraide.jpg";
-import heroImage3 from "@/assets/travail/groupe-insep-weid.jpg";
+import heroImage1 from "@/assets/campus-classroom-1.jpg";
+import heroImage2 from "@/assets/campus-working-1.jpg";
+import heroImage3 from "@/assets/gallery-classroom-weid.jpg";
 
 // Subject configuration for grouping and display
 const subjectConfig: Record<string, { icon: typeof Calculator; color: string; order: number }> = {

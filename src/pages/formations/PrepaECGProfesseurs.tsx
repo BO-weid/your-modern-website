@@ -12,8 +12,8 @@ import { useProfessors } from "@/hooks/useProfessors";
 import { Skeleton } from "@/components/ui/skeleton";
 import davidColle from "@/assets/david-colle.png";
 import heroImage1 from "@/assets/travail/cours-tableau-weid.jpg";
-import heroImage2 from "@/assets/travail/cours-insep-presentation.jpg";
-import heroImage3 from "@/assets/travail/cours-insep-classe.jpg";
+import heroImage2 from "@/assets/campus-classroom-2.jpg";
+import heroImage3 from "@/assets/campus-working-2.jpg";
 
 // Subject configuration for grouping and display
 const subjectConfig: Record<string, { icon: typeof Calculator; color: string; order: number }> = {

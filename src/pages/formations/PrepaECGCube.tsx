@@ -12,8 +12,8 @@ import {
   Star, BookOpen, MessageCircle, Clock, TrendingUp, Award, Zap, Loader2
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import coursInsepEntraide from '@/assets/travail/cours-insep-entraide.jpg';
-import groupeInsepTravail from '@/assets/travail/groupe-insep-travail.jpg';
+import campusWorking3 from '@/assets/campus-working-3.jpg';
+import campusWorking4 from '@/assets/campus-working-4.jpg';
 import heroImage1 from '@/assets/travail/cours-encadrement.jpg';
 import heroImage2 from '@/assets/travail/coaching-individuel-1.jpg';
 import heroImage3 from '@/assets/travail/travail-binome.jpg';
@@ -255,7 +255,7 @@ const PrepaECGCube = () => {
               className="relative"
             >
               <div className="relative h-80 rounded-3xl overflow-hidden mb-6">
-                <img src={coursInsepEntraide} alt="Étudiants en travail intensif" className="w-full h-full object-cover" />
+                <img src={campusWorking3} alt="Étudiants en travail intensif" className="w-full h-full object-cover" />
                 <div className="absolute inset-0 bg-gradient-to-t from-background/60 to-transparent" />
                 <p className="absolute bottom-4 left-4 text-foreground/90 font-medium">
                   Un accompagnement sur-mesure pour chaque étudiant
@@ -352,7 +352,7 @@ const PrepaECGCube = () => {
               viewport={{ once: true }}
             >
               <div className="relative h-72 rounded-3xl overflow-hidden mb-6">
-                <img src={groupeInsepTravail} alt="Cours intensif" className="w-full h-full object-cover" />
+                <img src={campusWorking4} alt="Cours intensif" className="w-full h-full object-cover" />
                 <div className="absolute inset-0 bg-gradient-to-t from-background/60 to-transparent" />
               </div>
               <div className="glass-card rounded-3xl p-8">
