@@ -115,28 +115,45 @@ const HebergementRestauration = () => {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.5, delay: 0.2 }}
-              className="bg-card border border-border rounded-2xl p-8 relative"
+              className="mt-4"
             >
-              <div className="absolute -top-4 left-8">
-                <span className="text-6xl text-primary/20 font-serif">"</span>
+              <div className="flex items-center gap-2 mb-4">
+                <span className="text-sm font-medium text-primary uppercase tracking-wider">Témoignage étudiant</span>
+                <div className="flex-1 h-px bg-primary/20"></div>
               </div>
-              <div className="space-y-4 text-foreground/80">
-                <p>
-                  Je recommande à 100 % le foyer dans lequel je vis aujourd'hui. Ayant vécu pendant 18 ans, à plus de 4000 km de Paris, je ne pensais vraiment pas pouvoir me sentir « chez moi » en France. Avant, c'était métro – prépa – chambre de bonne, et j'étais souvent seule et je déprimais.
-                </p>
-                <p>
-                  Depuis que je suis au foyer, tout a changé : on a 2 salles d'études, une salle de sport, des fêtes, des salles TV, un grand jardin, un Secret Santa… Je reçois même parfois un petit mot devant ma porte le matin. Les filles sont adorables, on s'entend super bien, et je me suis fait de vraies amies. On est majoritairement en prépa donc l'ambiance est plutôt studieuse et je rencontre des gens qui vivent la même chose que moi.
-                </p>
-                <p>
-                  Il y a également des propositions de mentorat pour la vie professionnelle : ma meilleure copine du foyer, qui est en master 2 à HEC, est devenue mon mentor. Grâce à elle, je me projette mieux dans l'avenir.
-                </p>
-                <p>
-                  Honnêtement, j'y vis une très belle expérience. La sœur va prioriser les étudiantes (sérieuses) qui n'ont pas leurs parents à Paris.
-                </p>
-              </div>
-              <div className="mt-6 pt-6 border-t border-border">
-                <p className="font-semibold text-foreground">Aissatou</p>
-                <p className="text-sm text-muted-foreground">Étudiante à WeiD</p>
+              
+              <div className="bg-gradient-to-br from-primary/5 to-primary/10 border border-primary/20 rounded-2xl p-8 relative overflow-hidden">
+                <div className="absolute top-4 right-6">
+                  <span className="text-8xl text-primary/10 font-serif leading-none">"</span>
+                </div>
+                
+                <div className="flex flex-col md:flex-row gap-6">
+                  {/* Photo placeholder - à remplacer par la vraie photo */}
+                  <div className="flex-shrink-0 flex flex-col items-center">
+                    <div className="w-20 h-20 rounded-full bg-primary/20 flex items-center justify-center border-2 border-primary/30">
+                      <Users className="w-8 h-8 text-primary/50" />
+                    </div>
+                    <div className="mt-3 text-center">
+                      <p className="font-semibold text-foreground">Aissatou</p>
+                      <p className="text-xs text-muted-foreground">Étudiante à WeiD</p>
+                    </div>
+                  </div>
+                  
+                  <div className="flex-1 space-y-3 text-foreground/80 relative z-10">
+                    <p>
+                      Je recommande à 100 % le foyer dans lequel je vis aujourd'hui. Ayant vécu pendant 18 ans, à plus de 4000 km de Paris, je ne pensais vraiment pas pouvoir me sentir « chez moi » en France. Avant, c'était métro – prépa – chambre de bonne, et j'étais souvent seule et je déprimais.
+                    </p>
+                    <p>
+                      Depuis que je suis au foyer, tout a changé : on a 2 salles d'études, une salle de sport, des fêtes, des salles TV, un grand jardin, un Secret Santa… Je reçois même parfois un petit mot devant ma porte le matin. Les filles sont adorables, on s'entend super bien, et je me suis fait de vraies amies.
+                    </p>
+                    <p>
+                      Il y a également des propositions de mentorat pour la vie professionnelle : ma meilleure copine du foyer, qui est en master 2 à HEC, est devenue mon mentor. Grâce à elle, je me projette mieux dans l'avenir.
+                    </p>
+                    <p className="font-medium text-foreground">
+                      Honnêtement, j'y vis une très belle expérience.
+                    </p>
+                  </div>
+                </div>
               </div>
             </motion.div>
           </motion.div>
