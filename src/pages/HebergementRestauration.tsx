@@ -6,8 +6,8 @@ import { PageHero } from '@/components/PageHero';
 import { CTASection } from '@/components/CTASection';
 import accueilHebergement from '@/assets/accueil-hebergement.jpg';
 import campusRunning from '@/assets/campus-running.jpg';
-import campusFootball from '@/assets/campus-football.png';
-import campusSport1 from '@/assets/campus-sport-1.png';
+import campusFootMixte1 from '@/assets/campus-foot-mixte-1.png';
+import campusFootMixte2 from '@/assets/campus-foot-mixte-2.png';
 
 const HebergementRestauration = () => {
   return (
@@ -298,8 +298,8 @@ const HebergementRestauration = () => {
             <div className="grid md:grid-cols-3 gap-4">
               {[
                 { src: campusRunning, alt: 'Étudiants en course à pied' },
-                { src: campusFootball, alt: 'Étudiants jouant au football' },
-                { src: campusSport1, alt: 'Activités sportives au campus' },
+                { src: campusFootMixte1, alt: 'Football mixte entre étudiants' },
+                { src: campusFootMixte2, alt: 'Étudiante jouant au football' },
               ].map((image, index) => (
                 <motion.div
                   key={index}
