@@ -36,7 +36,7 @@ const SeriousYearSection = () => {
           {/* Main content */}
           <div className="bg-white/5 backdrop-blur-sm rounded-3xl p-8 md:p-10 border border-white/10">
             <p className="text-lg md:text-xl text-slate-200 leading-relaxed mb-8">
-              Nous ne transigeons pas sur notre première année pour céder aux tendances des{' '}
+              Nous ne transigeons pas sur notre première année pour céder aux sirènes des{' '}
               <em className="text-primary font-medium">fast education</em> et{' '}
               <em className="text-primary font-medium">low cost</em>.
             </p>
