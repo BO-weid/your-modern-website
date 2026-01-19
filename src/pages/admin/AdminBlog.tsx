@@ -15,7 +15,7 @@ import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import ImageUpload from '@/components/admin/ImageUpload';
 import FormationTagsSelect, { FORMATION_TAGS } from '@/components/admin/FormationTagsSelect';
-import MarkdownEditor from '@/components/admin/MarkdownEditor';
+import WysiwygEditor from '@/components/admin/WysiwygEditor';
 import BlogArticlePreview from '@/components/admin/BlogArticlePreview';
 
 const AdminBlog = () => {
@@ -435,10 +435,10 @@ const AdminBlog = () => {
                         {readingTime} min de lecture
                       </span>
                     </Label>
-                    <MarkdownEditor
+                    <WysiwygEditor
                       value={formData.content}
                       onChange={(content) => setFormData(prev => ({ ...prev, content }))}
-                      placeholder="Rédigez votre article en Markdown..."
+                      placeholder="Rédigez votre article..."
                     />
                   </div>
 
