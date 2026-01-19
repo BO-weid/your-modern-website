@@ -15,7 +15,6 @@ import { Link } from 'react-router-dom';
 import { stages } from '@/data/stages';
 import etudiantesTravailBinome from '@/assets/etudiantes-travail-binome.jpg';
 import reunionProfesseurs from '@/assets/reunion-professeurs.png';
-import coachingIndividuel from '@/assets/travail/coaching-individuel-1.jpg';
 import weidStudentsGroup from '@/assets/weid-students-group.jpg';
 import majeureEcg2025 from '@/assets/majeure-ecg-2025.jpg';
 const stats = [{
@@ -634,7 +633,7 @@ const PrepaECG = () => {
             >
               <div className="relative h-96 rounded-3xl overflow-hidden">
                 <img 
-                  src={coachingIndividuel} 
+                  src={etudiantesTravailBinome} 
                   alt="Accompagnement personnalisé en classe de khûbe" 
                   className="w-full h-full object-cover" 
                 />
