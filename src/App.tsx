@@ -4,6 +4,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { ScrollToTop } from "@/components/ScrollToTop";
+import { RedirectHandler } from "@/components/RedirectHandler";
 import { AuthProvider } from "@/hooks/useAuth";
 import Layout from "@/components/Layout";
 import CookieConsent from "@/components/CookieConsent";
@@ -89,6 +90,7 @@ const App = () => (
         <Sonner />
         <BrowserRouter>
           <ScrollToTop />
+          <RedirectHandler />
           <CookieConsent />
           <Layout>
             <Routes>
