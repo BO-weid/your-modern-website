@@ -372,7 +372,7 @@ const AdminCRM = () => {
       {/* KPI Dashboard */}
       <CRMDashboard onContactClick={handleOpenProfile} />
 
-      <Tabs defaultValue="brochures" className="space-y-4">
+      <Tabs defaultValue="tous" className="space-y-4">
         <div className="flex items-center justify-between flex-wrap gap-2">
           <TabsList className="bg-[hsl(220,20%,14%)] p-1 flex-wrap">
             <TabsTrigger value="brochures" className="data-[state=active]:bg-primary">
