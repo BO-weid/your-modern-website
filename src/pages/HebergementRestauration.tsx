@@ -4,7 +4,7 @@ import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { PageHero } from '@/components/PageHero';
 import { CTASection } from '@/components/CTASection';
-import campusStudyRoom from '@/assets/campus-study-room.jpg';
+import accueilHebergement from '@/assets/accueil-hebergement.jpg';
 import campusRunning from '@/assets/campus-running.jpg';
 import campusFootball from '@/assets/campus-football.png';
 import campusSport1 from '@/assets/campus-sport-1.png';
@@ -16,7 +16,7 @@ const HebergementRestauration = () => {
       <PageHero
         title="Hébergement et Restauration"
         subtitle="Challenger, Encadrer, Préparer"
-        images={[campusStudyRoom]}
+        images={[accueilHebergement]}
         centered
       />
 
