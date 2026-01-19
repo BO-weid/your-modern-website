@@ -134,7 +134,7 @@ const PrepaMPSI = () => {
             </h1>
             
             <p className="text-xl md:text-2xl text-foreground/80 leading-relaxed mb-4">
-              <strong className="text-primary">Exigence, excellence, émulation</strong>
+              <strong className="text-primary">Former des ingénieurs : une affaire trop sérieuse pour ne pas être confiée aux meilleurs</strong>
             </p>
             
             <p className="text-lg text-foreground/70 leading-relaxed mb-8">
