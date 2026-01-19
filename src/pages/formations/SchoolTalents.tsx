@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useState, useEffect } from 'react';
+import { useTalentsTestimonials } from '@/hooks/useTalentsTestimonials';
 
 // Images pour le hero dynamique
 import heroKayak from '@/assets/talents-action/talents-kayak-slalom-1.jpg';
@@ -24,12 +25,6 @@ import heroBoxe from '@/assets/talents-action/talents-ines-boxe.png';
 import heroVolley from '@/assets/talents-action/talents-volley-smash.jpg';
 import heroCheval from '@/assets/talents-action/talents-elena-saut.png';
 import davidColle from '@/assets/david-colle.png';
-
-// Photos témoignages étudiants
-import imadCourse from '@/assets/talents-action/imad-course.jpg';
-import melvinVolley from '@/assets/talents-action/melvin-volley.jpg';
-import martinKayak from '@/assets/talents-action/martin-kayak.jpg';
-import margauxEquitation from '@/assets/talents-action/margaux-equitation.jpg';
 
 // Import photos travail
 import coursInsepEcran from '@/assets/travail/cours-insep-ecran.jpg';
@@ -133,40 +128,7 @@ const piliers = [
   },
 ];
 
-const testimonials = [
-  { 
-    quote: "Grâce à WeiD School Talents, j'ai pu accéder à un enseignement de grande qualité tout en poursuivant ma passion pour l'athlétisme !", 
-    author: 'Imad', 
-    role: 'Athlète de 800m, cross',
-    year: 'Étudiant en 1ère année',
-    image: imadCourse,
-    sport: 'Athlétisme'
-  },
-  { 
-    quote: "Avec WeiD School Talents, j'ai trouvé l'équilibre parfait entre ma vie de sportive de haut niveau et mes ambitions académiques.", 
-    author: 'Margaux', 
-    role: 'Cavalière de niveau international',
-    year: 'Étudiante en 2ème année',
-    image: margauxEquitation,
-    sport: 'Équitation'
-  },
-  { 
-    quote: "Ce que WeiD m'apporte dépasse mes attentes. Moi qui cherchais avant tout à poursuivre de bonnes études, j'ai trouvé bien plus qu'une simple école.", 
-    author: 'Melvin', 
-    role: 'Volleyeur professionnel',
-    year: 'Étudiant en 2ème année',
-    image: melvinVolley,
-    sport: 'Volleyball'
-  },
-  { 
-    quote: "WeiD School Talents me permet d'aborder avec sérénité mon double projet sportif et académique !", 
-    author: 'Martin', 
-    role: "Athlète de l'équipe de France de canoë-kayak",
-    year: 'Étudiant en 2ème année',
-    image: martinKayak,
-    sport: 'Canoë-kayak'
-  },
-];
+// Les témoignages sont maintenant chargés dynamiquement via useTalentsTestimonials
 
 const pourquoiChoisir = [
   {
@@ -278,6 +240,9 @@ const SchoolTalents = () => {
   const [currentTestimonialIndex, setCurrentTestimonialIndex] = useState(0);
   const [activeSecteur, setActiveSecteur] = useState<number | null>(null);
 
+  // Charger les témoignages dynamiquement depuis la base de données
+  const { data: testimonials = [] } = useTalentsTestimonials();
+
   // Auto-rotate hero images
   useEffect(() => {
     const interval = setInterval(() => {
@@ -288,11 +253,12 @@ const SchoolTalents = () => {
 
   // Auto-rotate testimonials
   useEffect(() => {
+    if (testimonials.length === 0) return;
     const interval = setInterval(() => {
       setCurrentTestimonialIndex((prev) => (prev + 1) % testimonials.length);
     }, 5000);
     return () => clearInterval(interval);
-  }, []);
+  }, [testimonials.length]);
 
   return (
     <main className="min-h-screen bg-background">
@@ -597,6 +563,7 @@ const SchoolTalents = () => {
       </section>
 
       {/* 4. Nos étudiants - Témoignages dynamiques */}
+      {testimonials.length > 0 && (
       <section className="py-16 md:py-24 bg-section-light-bg overflow-hidden">
         <div className="container mx-auto px-6 md:px-10">
           <motion.div
@@ -621,7 +588,7 @@ const SchoolTalents = () => {
             >
               {testimonials.map((t, index) => (
                 <motion.img
-                  key={t.author}
+                  key={t.id}
                   src={t.image}
                   alt={t.author}
                   className={`absolute inset-0 w-full h-full object-cover ${
@@ -640,6 +607,7 @@ const SchoolTalents = () => {
               <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
               
               {/* Badge sport en haut */}
+              {testimonials[currentTestimonialIndex] && (
               <motion.div 
                 className="absolute top-6 left-6 bg-primary text-white px-4 py-2 rounded-full font-semibold text-sm shadow-lg"
                 key={currentTestimonialIndex}
@@ -649,8 +617,10 @@ const SchoolTalents = () => {
               >
                 {testimonials[currentTestimonialIndex].sport}
               </motion.div>
+              )}
               
               {/* Contenu en bas de l'image : nom, rôle et citation */}
+              {testimonials[currentTestimonialIndex] && (
               <motion.div 
                 className="absolute bottom-0 left-0 right-0 p-6 md:p-10"
                 key={`content-${currentTestimonialIndex}`}
@@ -690,6 +660,7 @@ const SchoolTalents = () => {
                   ))}
                 </div>
               </motion.div>
+              )}
             </motion.div>
           </div>
 
@@ -697,7 +668,7 @@ const SchoolTalents = () => {
           <div className="grid grid-cols-4 gap-4 max-w-3xl mx-auto">
             {testimonials.map((t, index) => (
               <button
-                key={t.author}
+                key={t.id}
                 onClick={() => setCurrentTestimonialIndex(index)}
                 className={`relative aspect-square rounded-2xl overflow-hidden transition-all duration-300 ${
                   index === currentTestimonialIndex 
@@ -727,6 +698,7 @@ const SchoolTalents = () => {
           </div>
         </div>
       </section>
+      )}
 
       {/* 5. Trois piliers fondamentaux */}
       <section className="py-12 md:py-16">
