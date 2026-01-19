@@ -9,7 +9,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import campusWorking1 from '@/assets/campus-working-1.jpg';
-import campusEntrance from '@/assets/campus-entrance.jpg';
+import campusConference from '@/assets/campus-conference.jpg';
 import { format, isFuture, isPast } from 'date-fns';
 import { fr } from 'date-fns/locale';
 
@@ -140,8 +140,8 @@ const Actualites = () => {
                 >
                   <div className="aspect-[16/9] overflow-hidden">
                     <img 
-                      src={campusEntrance} 
-                      alt="Campus WeiD" 
+                      src={campusConference} 
+                      alt="Journée Portes Ouvertes WeiD"
                       className="w-full h-full object-cover"
                     />
                   </div>
