@@ -13,6 +13,7 @@ import PrepaECGResultats from "./pages/formations/PrepaECGResultats";
 import PrepaECGProfesseurs from "./pages/formations/PrepaECGProfesseurs";
 import PrepaECGCube from "./pages/formations/PrepaECGCube";
 import PrepaECGMajeures from "./pages/formations/PrepaECGMajeures";
+import PrepaECGAdmission from "./pages/formations/PrepaECGAdmission";
 import PrepaMPSI from "./pages/formations/PrepaMPSI";
 import PrepaMPSIProfesseurs from "./pages/formations/PrepaMPSIProfesseurs";
 import PrepaMPSIObjectifs from "./pages/formations/PrepaMPSIObjectifs";
@@ -96,6 +97,7 @@ const App = () => (
             <Route path="/formations/prepa-ecg/khube" element={<PrepaECGCube />} />
             <Route path="/formations/prepa-ecg/cube" element={<Navigate to="/formations/prepa-ecg/khube" replace />} />
             <Route path="/formations/prepa-ecg/majeures" element={<PrepaECGMajeures />} />
+            <Route path="/formations/prepa-ecg/admission" element={<PrepaECGAdmission />} />
             <Route path="/formations/prepa-ecg/stages" element={<StagesIndex />} />
             <Route path="/formations/prepa-ecg/stages/confirmation" element={<StageConfirmation />} />
             <Route path="/formations/prepa-ecg/stages/:slug" element={<StagePage />} />
