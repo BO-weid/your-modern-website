@@ -8,7 +8,7 @@ import { ValueAddedRankingTable } from '@/components/ValueAddedRankingTable';
 import { Button } from '@/components/ui/button';
 import { StudentResultCard } from '@/components/StudentResultCard';
 import { useAllResults } from '@/hooks/useStudentResults';
-import { Trophy, ArrowRight, TrendingUp, Award, Users, Target, Star, CheckCircle, GraduationCap, Loader2, Sparkles, UserCheck, BarChart3, Eye, BookOpen } from 'lucide-react';
+import { Trophy, ArrowRight, TrendingUp, Award, Users, Target, Star, CheckCircle, GraduationCap, Loader2, Sparkles, UserCheck, BarChart3, Eye, BookOpen, AlertTriangle, Heart, ShieldCheck, Scale } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import heroImage1 from '@/assets/campus-lecture.jpg';
 import heroImage2 from '@/assets/travail/groupe-travail-documents.jpg';
@@ -486,6 +486,139 @@ const PrepaECGResultats = () => {
               </div>
             </motion.div>
           </div>
+        </div>
+      </section>
+
+      {/* Au-delà des statistiques - Section éthique */}
+      <section className="py-20 md:py-28 bg-navy-deep text-white">
+        <div className="container mx-auto px-6">
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="text-center max-w-3xl mx-auto mb-16"
+          >
+            <span className="section-subheading text-primary">WeiD</span>
+            <h2 className="text-3xl md:text-4xl font-serif font-bold text-white mt-4 mb-6">
+              Au-delà des <span className="text-primary">statistiques</span>
+            </h2>
+          </motion.div>
+
+          {/* Statistiques globales */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="max-w-4xl mx-auto mb-16"
+          >
+            <div className="p-8 md:p-10 rounded-3xl bg-white/5 border border-white/10 backdrop-blur-sm">
+              <p className="text-xl md:text-2xl leading-relaxed text-white/90">
+                WeiD en prépa ECG c'est, en trois ans d'existence, <strong className="text-primary">34% de nos étudiants au Top 3</strong>, <strong className="text-primary">66% au Top 5</strong>, <strong className="text-primary">93% au Top 7</strong> avec des effectifs ayant été multipliés par 5,4.
+              </p>
+              <p className="mt-6 text-2xl md:text-3xl font-serif font-bold text-primary text-center">
+                Mais nos étudiants ne sont pas des statistiques.
+              </p>
+            </div>
+          </motion.div>
+
+          {/* Notre position éthique */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="max-w-4xl mx-auto mb-16"
+          >
+            <div className="p-8 rounded-2xl bg-white/5 border border-white/10">
+              <div className="flex items-center gap-4 mb-6">
+                <div className="w-12 h-12 rounded-xl bg-primary/20 flex items-center justify-center">
+                  <Scale className="w-6 h-6 text-primary" />
+                </div>
+                <h3 className="text-xl font-serif font-bold text-white">Notre position</h3>
+              </div>
+              <p className="text-white/80 leading-relaxed mb-6">
+                Pour beaucoup, la prépa est « un business de classement ».
+              </p>
+              <p className="text-white/90 leading-relaxed mb-6">
+                Pour nous, c'est de <strong className="text-primary">l'éducation</strong>. Et qui dit éducation dit <strong className="text-primary">responsabilité</strong> vis-à-vis des familles et des étudiants. Cela signifie :
+              </p>
+              <ul className="space-y-4">
+                <li className="flex items-start gap-4">
+                  <CheckCircle className="w-5 h-5 text-primary flex-shrink-0 mt-1" />
+                  <span className="text-white/80">Qu'aucun préparationnaire n'est caché dans des « sous-marques » dont les effectifs sont opaques</span>
+                </li>
+                <li className="flex items-start gap-4">
+                  <CheckCircle className="w-5 h-5 text-primary flex-shrink-0 mt-1" />
+                  <span className="text-white/80">Que nous refusons cette nouvelle pratique du privé hors contrat consistant à contraindre les moins bons 2ème année à renoncer au concours en milieu d'année avant l'inscription SIGEM</span>
+                </li>
+              </ul>
+            </div>
+          </motion.div>
+
+          {/* Ce que ne disent pas les statistiques */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="max-w-4xl mx-auto mb-16"
+          >
+            <div className="p-8 rounded-2xl bg-white/5 border border-white/10">
+              <div className="flex items-center gap-4 mb-6">
+                <div className="w-12 h-12 rounded-xl bg-primary/20 flex items-center justify-center">
+                  <AlertTriangle className="w-6 h-6 text-primary" />
+                </div>
+                <h3 className="text-xl font-serif font-bold text-white">Ce que ne disent pas les statistiques</h3>
+              </div>
+              <p className="text-white/80 leading-relaxed mb-6">
+                39 étudiants ont passé le concours en 2025. Les statistiques des journaux « d'information » ne révèlent pas :
+              </p>
+              <ul className="space-y-4">
+                <li className="flex items-start gap-4">
+                  <span className="w-2 h-2 rounded-full bg-primary flex-shrink-0 mt-2" />
+                  <span className="text-white/80">Qu'un admis à l'ESCP a finalement choisi l'ENS et est donc sorti de nos classements ECG</span>
+                </li>
+                <li className="flex items-start gap-4">
+                  <span className="w-2 h-2 rounded-full bg-primary flex-shrink-0 mt-2" />
+                  <span className="text-white/80">Que deux étudiants ont refusé une école du Top 5 pour retenter le Top 3</span>
+                </li>
+                <li className="flex items-start gap-4">
+                  <span className="w-2 h-2 rounded-full bg-primary flex-shrink-0 mt-2" />
+                  <span className="text-white/80">Qu'une étudiante n'a pu passer le concours pour raisons médicales</span>
+                </li>
+                <li className="flex items-start gap-4">
+                  <span className="w-2 h-2 rounded-full bg-primary flex-shrink-0 mt-2" />
+                  <span className="text-white/80">Que nous avons choisi d'exclure de la prépa un étudiant inscrit ayant pourtant majoré le concours blanc d'hiver, confondu pour avoir triché à une épreuve de mathématiques</span>
+                </li>
+              </ul>
+            </div>
+          </motion.div>
+
+          {/* Conclusion éthique */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="max-w-4xl mx-auto"
+          >
+            <div className="p-8 md:p-10 rounded-3xl bg-gradient-to-br from-primary/20 to-primary/5 border border-primary/30">
+              <div className="flex items-center gap-4 mb-6">
+                <div className="w-12 h-12 rounded-xl bg-primary/30 flex items-center justify-center">
+                  <Heart className="w-6 h-6 text-primary" />
+                </div>
+                <h3 className="text-xl font-serif font-bold text-white">Nos valeurs avant tout</h3>
+              </div>
+              <p className="text-white/90 leading-relaxed mb-6">
+                <strong className="text-primary">Tant pis pour les statistiques.</strong> WeiD ne transigera pas sur ses valeurs et restera fidèle à sa charte éthique.
+              </p>
+              <p className="text-white/90 leading-relaxed mb-6">
+                Elle explique sans doute qu'<strong className="text-primary">aucun étudiant n'a volontairement choisi de quitter WeiD</strong> malgré un résultat en-dessous de ses attentes au concours.
+              </p>
+              <div className="p-6 rounded-xl bg-white/10 border border-white/20 mt-6">
+                <p className="text-xl font-serif italic text-white text-center">
+                  « Le bouche-à-oreille : la publicité la moins chère pour nous, la meilleure et la moins biaisée des sources d'informations pour vous. »
+                </p>
+              </div>
+            </div>
+          </motion.div>
         </div>
       </section>
 
