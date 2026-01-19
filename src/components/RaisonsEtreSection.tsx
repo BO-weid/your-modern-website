@@ -28,8 +28,7 @@ export const RaisonsEtreSection = () => {
     once: true,
     margin: '-100px'
   });
-  return <section className="py-24 md:py-32 relative overflow-hidden" ref={ref}>
-      <div className="absolute inset-0 bg-gradient-to-b from-background via-secondary/20 to-background pointer-events-none" />
+  return <section className="py-24 md:py-32 relative overflow-hidden bg-white" ref={ref}>
       
       <div className="container mx-auto px-6 relative z-10">
         <motion.div initial={{
@@ -59,25 +58,25 @@ export const RaisonsEtreSection = () => {
         } : {}} transition={{
           duration: 0.8,
           delay: 0.3
-        }} className="glass-card rounded-3xl overflow-hidden">
+        }} className="bg-navy-deep rounded-3xl overflow-hidden">
             <div className="relative h-48">
               <img src={campusBlackboard3} alt="Cours de mathématiques" className="w-full h-full object-cover" />
-              <div className="absolute inset-0 bg-gradient-to-t from-card to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-t from-navy-deep to-transparent" />
             </div>
             <div className="p-8">
-              <h3 className="text-2xl font-serif font-semibold text-foreground mb-6">
+              <h3 className="text-2xl font-serif font-semibold text-white mb-6">
                 D'anciennes exigences méritent d'être défendues, de nouvelles d'être promues
               </h3>
-              <div className="space-y-4 text-foreground/70 leading-relaxed">
-                <p>Le corps professoral en prépa ECG est constitué <strong className="text-foreground">sans concessions</strong>. Les professeurs ont en commun la passion de la discipline qu'ils enseignent, la capacité de la transmettre, l'enthousiasme qu'ils savent susciter, leur implication auprès des étudiants et les résultats qui ont fait leur notoriété.
+              <div className="space-y-4 text-white/70 leading-relaxed">
+                <p>Le corps professoral en prépa ECG est constitué <strong className="text-white">sans concessions</strong>. Les professeurs ont en commun la passion de la discipline qu'ils enseignent, la capacité de la transmettre, l'enthousiasme qu'ils savent susciter, leur implication auprès des étudiants et les résultats qui ont fait leur notoriété.
                 </p>
                 <p>
-                  Des professeurs ne confondant pas <strong>émulation</strong> et humiliation. WeiD, c'est une volonté partagée de valoriser les « vrais bons » professeurs, les expérimentés comme ceux en devenir, ceux qui savent rendre clair ce qui peut sembler complexe, et révéler ce qu'il peut y avoir de complexe derrière ce qui paraît simple.
+                  Des professeurs ne confondant pas <strong className="text-white">émulation</strong> et humiliation. WeiD, c'est une volonté partagée de valoriser les « vrais bons » professeurs, les expérimentés comme ceux en devenir, ceux qui savent rendre clair ce qui peut sembler complexe, et révéler ce qu'il peut y avoir de complexe derrière ce qui paraît simple.
                 </p>
                 <p>
                   WeiD Prépa est la seule privée hors contrat à pouvoir s'honorer de n'avoir jamais eu qu'un seul nom et 
                   aucun candidat non déclaré au concours pour fausser les résultats communiqués dans la presse spécialisée. 
-                  <strong className="text-foreground"> Le privé défendant ce que fut l'esprit de service public.</strong>
+                  <strong className="text-white"> Le privé défendant ce que fut l'esprit de service public.</strong>
                 </p>
               </div>
               <Button variant="ghost" className="mt-6 p-0 h-auto text-primary group/btn" asChild>
@@ -98,29 +97,29 @@ export const RaisonsEtreSection = () => {
         } : {}} transition={{
           duration: 0.8,
           delay: 0.4
-        }} className="glass-card rounded-3xl overflow-hidden">
+        }} className="bg-navy-deep rounded-3xl overflow-hidden">
             <div className="relative h-48">
               <img src={wstExigenceArtSport} alt="Étudiants WeiD School Talents au musée" className="w-full h-full object-cover object-[center_35%]" />
-              <div className="absolute inset-0 bg-gradient-to-t from-card to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-t from-navy-deep to-transparent" />
             </div>
             <div className="p-8">
-              <h3 className="text-2xl font-serif font-semibold text-foreground mb-6">
+              <h3 className="text-2xl font-serif font-semibold text-white mb-6">
                 Quand l'ambition académique rencontre l'excellence artistique et sportive
               </h3>
-              <div className="space-y-4 text-foreground/70 leading-relaxed">
+              <div className="space-y-4 text-white/70 leading-relaxed">
                 <p>
                   Depuis trop longtemps, être artiste ou sportif de haut niveau suppose sacrifice d'aptitudes académiques. 
                   <strong className="text-primary"> WeiD School Talents</strong> est la formation spécialement pensée et créée pour rendre possible 
                   la pratique artistique ou sportive de haut niveau et une formation d'excellence.
                 </p>
                 <p>
-                  Un Bachelor qui combine <strong className="text-foreground">le meilleur de la classe préparatoire avec le meilleur de la Grande École</strong>, 
+                  Un Bachelor qui combine <strong className="text-white">le meilleur de la classe préparatoire avec le meilleur de la Grande École</strong>, 
                   pour mettre la même intensité dans la maîtrise d'un art et d'un sport que dans celle de compétences intellectuelles, 
                   valoriser l'inventivité, la singularité, le goût pour le dépassement de soi.
                 </p>
                 <p>
                   Le moment de vérité des compétences n'est pas à l'intégration d'une Grande École mais à sa sortie. 
-                  La véritable <strong className="text-foreground">reconnaissance d'un diplôme</strong>, c'est celle du marché du travail.
+                  La véritable <strong className="text-white">reconnaissance d'un diplôme</strong>, c'est celle du marché du travail.
                 </p>
               </div>
               <Button variant="ghost" className="mt-6 p-0 h-auto text-primary group/btn" asChild>
