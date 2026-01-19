@@ -8,7 +8,7 @@ import { ValueAddedRankingTable } from '@/components/ValueAddedRankingTable';
 import { Button } from '@/components/ui/button';
 import { StudentResultCard } from '@/components/StudentResultCard';
 import { useAllResults } from '@/hooks/useStudentResults';
-import { Trophy, ArrowRight, TrendingUp, Award, Users, Target, Star, CheckCircle, GraduationCap, Loader2, Sparkles, UserCheck, BarChart3, Eye, BookOpen, AlertTriangle, Heart, ShieldCheck, Scale } from 'lucide-react';
+import { Trophy, ArrowRight, TrendingUp, Award, Users, Target, Star, CheckCircle, GraduationCap, Loader2, Sparkles, UserCheck, BarChart3, Eye, BookOpen, AlertTriangle, Heart, ShieldCheck, Scale, UserPlus, FileText, Newspaper } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import heroImage1 from '@/assets/campus-lecture.jpg';
 import heroImage2 from '@/assets/travail/groupe-travail-documents.jpg';
@@ -483,6 +483,110 @@ const PrepaECGResultats = () => {
                   alt="Étudiants WeiD" 
                   className="w-full h-full object-cover"
                 />
+              </div>
+            </motion.div>
+          </div>
+        </div>
+      </section>
+
+      {/* Recrutement et résultats - Transparence */}
+      <section className="py-20 md:py-28 bg-section-light-bg">
+        <div className="container mx-auto px-6">
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="text-center max-w-3xl mx-auto mb-16"
+          >
+            <span className="section-subheading">Transparence</span>
+            <h2 className="text-3xl md:text-4xl font-serif font-bold text-section-light-fg mt-4 mb-6">
+              Recrutement, résultats et <span className="text-gradient">presse</span>
+            </h2>
+          </motion.div>
+
+          <div className="max-w-4xl mx-auto space-y-8">
+            {/* Le recrutement */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              className="p-8 rounded-2xl bg-white border border-border"
+            >
+              <div className="flex items-center gap-4 mb-6">
+                <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center">
+                  <UserPlus className="w-6 h-6 text-primary" />
+                </div>
+                <h3 className="text-xl font-serif font-bold text-section-light-fg">Le recrutement</h3>
+              </div>
+              <p className="text-section-light-muted leading-relaxed mb-6">
+                WeiD donne leur chance à des profils qui semblent mériter d'être <strong className="text-section-light-fg">réellement accompagnés et challengés</strong>, beaucoup de classes préparatoires ne faisant ni l'un ni l'autre et laissant à l'abandon – et s'arrangeant pour faire disparaître de leurs statistiques – les plus faibles.
+              </p>
+              <p className="text-section-light-muted leading-relaxed mb-4">
+                Cependant, le recrutement pour 2025-26 a été <strong className="text-primary">« resserré »</strong> par rapport à l'année précédente :
+              </p>
+              <ul className="space-y-4">
+                <li className="flex items-start gap-4">
+                  <CheckCircle className="w-5 h-5 text-primary flex-shrink-0 mt-1" />
+                  <span className="text-section-light-muted">En ne se fondant que sur le niveau des dossiers académiques du secondaire, <strong className="text-section-light-fg">le niveau moyen du recrutement en première année s'est élevé</strong> par rapport à l'an dernier.</span>
+                </li>
+                <li className="flex items-start gap-4">
+                  <CheckCircle className="w-5 h-5 text-primary flex-shrink-0 mt-1" />
+                  <span className="text-section-light-muted">Pour constituer notre deuxième année, nous dépendions jusqu'ici beaucoup d'un recrutement disparate en termes de classes préparatoires (plus d'une dizaine de provenances différentes). Pour la première fois en cette rentrée, <strong className="text-section-light-fg">nos classes de deuxième année sont composées à 50% environ d'étudiants qui ont fait leur première année chez nous</strong>.</span>
+                </li>
+              </ul>
+            </motion.div>
+
+            {/* Les résultats */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              className="p-8 rounded-2xl bg-white border border-border"
+            >
+              <div className="flex items-center gap-4 mb-6">
+                <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center">
+                  <FileText className="w-6 h-6 text-primary" />
+                </div>
+                <h3 className="text-xl font-serif font-bold text-section-light-fg">Les résultats</h3>
+              </div>
+              <p className="text-section-light-muted leading-relaxed mb-4">
+                L'an dernier, les résultats sur le top 3 n'ont pas été à la hauteur de l'année précédente pour plusieurs raisons :
+              </p>
+              <ul className="space-y-4">
+                <li className="flex items-start gap-4">
+                  <span className="w-2 h-2 rounded-full bg-primary flex-shrink-0 mt-2" />
+                  <span className="text-section-light-muted">L'effectif avait <strong className="text-section-light-fg">doublé en 2e/3e années</strong>, incluant plusieurs étudiants dont les profils pouvaient être dits « à risque », notamment en mathématiques où il est plus difficile de rattraper du retard.</span>
+                </li>
+                <li className="flex items-start gap-4">
+                  <span className="w-2 h-2 rounded-full bg-primary flex-shrink-0 mt-2" />
+                  <span className="text-section-light-muted">Malgré leurs et nos efforts, <strong className="text-section-light-fg">4 étudiants ont malheureusement échoué au pied du top 3</strong> alors qu'ils pouvaient y prétendre, soit 11% de nos préparationnaires.</span>
+                </li>
+              </ul>
+            </motion.div>
+
+            {/* La presse et le business des classements */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              className="p-8 rounded-2xl bg-white border border-border"
+            >
+              <div className="flex items-center gap-4 mb-6">
+                <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center">
+                  <Newspaper className="w-6 h-6 text-primary" />
+                </div>
+                <h3 className="text-xl font-serif font-bold text-section-light-fg">La presse « spécialisée » et le « business des classements »</h3>
+              </div>
+              <p className="text-section-light-muted leading-relaxed mb-6">
+                De l'aveu même des journalistes essayant de croiser les données du Ministère, de la BCE et de Sigem, <strong className="text-section-light-fg">leur exploitation est complexe et la méthodologie propre à chaque journal opaque</strong>.
+              </p>
+              <p className="text-section-light-muted leading-relaxed mb-6">
+                Informés par de nombreux acteurs depuis de nombreuses années des pratiques et du manque de transparence de nombreux acteurs – ce qui est d'ailleurs une des raisons de la création de WeiD –, les journaux ne semblent pas vouloir faire preuve d'une grande volonté à approfondir le travail d'information : <em className="text-section-light-fg">« Nous ne sommes pas un média d'investigation »</em> entendons-nous répéter.
+              </p>
+              <div className="p-6 rounded-xl bg-section-light-bg border border-border">
+                <p className="text-section-light-fg leading-relaxed italic">
+                  Et pour cause : <strong className="text-primary">« le business des classements »</strong> peut-il être transparent dès lors qu'il est possible d'acheter encarts publicitaires, publi-reportages ou encore et surtout des stands très onéreux dans les salons ?
+                </p>
               </div>
             </motion.div>
           </div>
