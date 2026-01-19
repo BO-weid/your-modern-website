@@ -8,6 +8,7 @@ import { Calendar, Clock, ArrowLeft, Share2, Facebook, Linkedin, Twitter } from 
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import BlogCTA from '@/components/BlogCTA';
+import BlogBrochureBanner from '@/components/BlogBrochureBanner';
 
 const BlogPost = () => {
   const { slug } = useParams<{ slug: string }>();
@@ -131,6 +132,9 @@ const BlogPost = () => {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5 }}
             >
+              {/* Brochure CTA Banner */}
+              <BlogBrochureBanner formationTags={post.formation_tags || []} />
+
               {/* Tags */}
               {post.tags && post.tags.length > 0 && (
                 <div className="flex flex-wrap gap-2 mb-4">
