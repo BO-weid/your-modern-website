@@ -28,7 +28,6 @@ export const getEmailWrapper = (content: string, firstName: string, civilite?: s
       <div class="container">
         <div class="header">
           <h1>WeiD</h1>
-          <p class="subtitle">Institut des Vocations</p>
         </div>
         <div class="content-wrapper">
           <h2 class="greeting">Bonjour ${civilite ? civilite + ' ' : ''}${firstName},</h2>
@@ -44,8 +43,8 @@ export const getEmailWrapper = (content: string, firstName: string, civilite?: s
             <a href="mailto:contact@weid.one">contact@weid.one</a>
           </p>
           <p class="footer-small">
-            © ${new Date().getFullYear()} WeiD - Institut des Vocations<br>
-            67 avenue Raymond Poincaré, 75017 Paris
+            © ${new Date().getFullYear()} WeiD<br>
+            67 avenue Raymond Poincaré, 75016 Paris
           </p>
         </div>
       </div>

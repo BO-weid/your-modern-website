@@ -57,6 +57,23 @@ const FALLBACK_PROGRAMME_CONTENT = `
   <p>Chez WeiD, nous allons au-delà du programme officiel en proposant <strong>+1h de langues et de français</strong> par semaine, des <strong>classes de 24 étudiants maximum</strong> et un accompagnement personnalisé.</p>
 `;
 
+const FALLBACK_COMPARATIF_SPORTIFS_CONTENT = `
+  <div class="content">
+    <p>Merci de l'intérêt que vous portez aux <strong>formations post-bac pour sportifs de haut niveau</strong>.</p>
+    <p>Vous trouverez en pièce jointe notre <strong>guide comparatif complet</strong> qui vous permettra de découvrir :</p>
+    <ul>
+      <li>Les différentes options de formations post-bac adaptées aux sportifs</li>
+      <li>Les critères de compatibilité avec le sport de haut niveau</li>
+      <li>Les coûts et durées des différentes formations</li>
+      <li>Les débouchés professionnels de chaque filière</li>
+    </ul>
+  </div>
+  <div class="cta">
+    <a href="https://weid.one/formations/school-talents" class="button">Découvrir WeiD School Talents</a>
+  </div>
+  <p>Chez WeiD School Talents, nous accompagnons les sportifs et artistes de haut niveau dans leur parcours académique avec un programme 100% compatible avec leur pratique.</p>
+`;
+
 interface BrochureRequest {
   civilite?: string;
   first_name: string;
@@ -234,7 +251,16 @@ const handler = async (req: Request): Promise<Response> => {
 
     // Determine template and content
     const isProgrammeOfficiel = brochureInfo.emailType === "programme-officiel";
-    const templateName = isProgrammeOfficiel ? "Téléchargement programme officiel" : "Téléchargement brochure";
+    const isComparatifSportifs = data.program === "comparatif-sportifs";
+    
+    let templateName: string;
+    if (isComparatifSportifs) {
+      templateName = "Téléchargement comparatif sportifs";
+    } else if (isProgrammeOfficiel) {
+      templateName = "Téléchargement programme officiel";
+    } else {
+      templateName = "Téléchargement brochure";
+    }
     
     // Try to get template from database
     const dbTemplate = await getEmailTemplate(supabase, templateName);
@@ -254,10 +280,16 @@ const handler = async (req: Request): Promise<Response> => {
       emailSubject = replaceVariables(dbTemplate.subject, variables);
       emailContent = replaceVariables(dbTemplate.html_content, variables);
     } else {
-      emailSubject = isProgrammeOfficiel 
-        ? `Votre Programme Officiel MPSI - WeiD` 
-        : `Votre brochure WeiD - ${brochureInfo.displayName}`;
-      emailContent = isProgrammeOfficiel ? FALLBACK_PROGRAMME_CONTENT : FALLBACK_BROCHURE_CONTENT;
+      if (isComparatifSportifs) {
+        emailSubject = "Votre guide : Formations post-bac pour sportifs de haut niveau";
+        emailContent = FALLBACK_COMPARATIF_SPORTIFS_CONTENT;
+      } else if (isProgrammeOfficiel) {
+        emailSubject = `Votre Programme Officiel MPSI - WeiD`;
+        emailContent = FALLBACK_PROGRAMME_CONTENT;
+      } else {
+        emailSubject = `Votre brochure WeiD - ${brochureInfo.displayName}`;
+        emailContent = FALLBACK_BROCHURE_CONTENT;
+      }
       emailContent = replaceVariables(emailContent, variables);
     }
 
