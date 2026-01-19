@@ -15,8 +15,8 @@ import heroImage3 from "@/assets/gallery-classroom-weid.jpg";
 const subjectConfig: Record<string, { icon: typeof Calculator; color: string; order: number }> = {
   'Mathématiques': { icon: Calculator, color: 'primary', order: 1 },
   'Physique': { icon: Atom, color: 'accent', order: 2 },
-  'Informatique': { icon: Code, color: 'primary', order: 3 },
-  'Chimie': { icon: Beaker, color: 'accent', order: 4 },
+  'Chimie': { icon: Beaker, color: 'accent', order: 3 },
+  'Informatique': { icon: Code, color: 'primary', order: 4 },
 };
 
 const PrepaMPSIProfesseurs = () => {
