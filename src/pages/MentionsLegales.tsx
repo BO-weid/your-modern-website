@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { Scale, Building2, Mail, Globe } from 'lucide-react';
+import { Scale, Building2, Mail, Globe, Phone } from 'lucide-react';
 
 const MentionsLegales = () => {
   return (
@@ -73,6 +73,10 @@ const MentionsLegales = () => {
                   <p className="text-foreground/70 flex items-center gap-2">
                     <Mail className="w-4 h-4 text-primary" />
                     contact@weid.education
+                  </p>
+                  <p className="text-foreground/70 flex items-center gap-2">
+                    <Phone className="w-4 h-4 text-primary" />
+                    +33 (0) 7 56 84 67 57
                   </p>
                   <p className="text-foreground/70 flex items-center gap-2">
                     <Globe className="w-4 h-4 text-primary" />
