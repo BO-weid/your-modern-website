@@ -9,7 +9,8 @@ import { supabase } from '@/integrations/supabase/client';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import campusWorking1 from '@/assets/campus-working-1.jpg';
-import campusConference from '@/assets/campus-conference.jpg';
+import jpoConference from '@/assets/jpo-conference.jpg';
+import campusBlackboard from '@/assets/campus-blackboard-1.jpg';
 import { format, isFuture, isPast } from 'date-fns';
 import { fr } from 'date-fns/locale';
 
@@ -148,7 +149,7 @@ const Actualites = () => {
                 >
                   <div className="aspect-[16/9] overflow-hidden">
                     <img 
-                      src={campusConference} 
+                      src={jpoConference} 
                       alt="Journée Portes Ouvertes WeiD"
                       className="w-full h-full object-cover"
                     />
@@ -241,6 +242,13 @@ const Actualites = () => {
                   transition={{ duration: 0.5, delay: index * 0.1 }}
                   className="bg-white rounded-xl overflow-hidden shadow-md hover:shadow-lg transition-shadow border border-border"
                 >
+                  <div className="aspect-[16/9] overflow-hidden">
+                    <img 
+                      src={campusBlackboard} 
+                      alt="Réunion d'information WeiD"
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
                   <div className="p-6">
                     <div className="flex items-center gap-2 mb-3">
                       <span className="text-xs font-medium text-white bg-navy-deep px-2 py-1 rounded-full">
