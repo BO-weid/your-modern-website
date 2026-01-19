@@ -178,7 +178,7 @@ const PrepaMPSIProfesseurs = () => {
                           )}
                           <h4 className="text-lg font-semibold text-foreground mb-1">{professor.name}</h4>
                           <p className="text-sm text-primary mb-3">{professor.title}</p>
-                          <p className="text-sm text-muted-foreground">{professor.bio}</p>
+                          <p className="text-sm text-muted-foreground" dangerouslySetInnerHTML={{ __html: professor.bio || '' }} />
                         </motion.div>
                       ))}
                     </div>
