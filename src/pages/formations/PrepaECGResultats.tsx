@@ -96,6 +96,67 @@ const PrepaECGResultats = () => {
         </div>
       </section>
 
+      {/* Engagement Section - Notre différence */}
+      <section className="py-20 md:py-28">
+        <div className="container mx-auto px-6">
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="text-center max-w-3xl mx-auto mb-16"
+          >
+            <span className="section-subheading">WeiD</span>
+            <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-4 mb-6">
+              Nos <span className="text-gradient">engagements</span>
+            </h2>
+          </motion.div>
+
+          <div className="grid md:grid-cols-2 gap-8 max-w-5xl mx-auto">
+            {[
+              {
+                icon: UserCheck,
+                title: "Nous ne recrutons pas des statistiques",
+                description: "Nous ne recrutons pas uniquement les meilleurs pour nous targuer ensuite de taux d'intégration exceptionnels. Nous recrutons des personnalités avec lesquelles nous avons envie de travailler."
+              },
+              {
+                icon: BarChart3,
+                title: "Nous ne trafiquons pas les statistiques",
+                description: "Nous sommes la seule prépa privée hors-contrat à n'avoir jamais eu et qui n'aura jamais de sous-marques pour brouiller les résultats statistiques. Nous n'empêchons pas aux moins forts de passer le concours ni ne les contraignons à s'inscrire en candidats libres pour augmenter nos résultats."
+              },
+              {
+                icon: Eye,
+                title: "Nous ne transigeons pas avec la transparence",
+                description: "Chez WeiD, pas de surprise à la rentrée quant aux effectifs de classe et aux professeurs puisque nous ne souhaitons avoir qu'une classe dans chaque filière. Chaque étudiant est logé à la même enseigne, bénéficie des mêmes professeurs, du même nombre de colles et de la même implication du corps professoral."
+              },
+              {
+                icon: BookOpen,
+                title: "Nous prenons l'instruction publique au sérieux",
+                description: "Les années de classe préparatoire sont fondamentales pour forger aux valeurs (capacités de travail, résilience, esprit critique, intégrité…) et aux compétences. Nous avons conscience de contribuer à former de futurs décideurs, pas seulement à préparer efficacement à des concours. Connaissance et compétences doivent primer sur la seule éloquence."
+              }
+            ].map((item, index) => (
+              <motion.div
+                key={item.title}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: index * 0.1 }}
+                className="p-8 rounded-2xl bg-card border border-border hover:border-primary/30 hover:shadow-lg transition-all duration-300"
+              >
+                <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center mb-6">
+                  <item.icon className="w-6 h-6 text-primary" />
+                </div>
+                <h3 className="text-xl font-serif font-bold text-foreground mb-4">
+                  {item.title}
+                </h3>
+                <p className="text-muted-foreground leading-relaxed">
+                  {item.description}
+                </p>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* Classement officiel */}
       <section className="py-20 md:py-28">
         <div className="container mx-auto px-6">
@@ -354,66 +415,6 @@ const PrepaECGResultats = () => {
         </div>
       </section>
 
-      {/* Engagement Section - Notre différence */}
-      <section className="py-20 md:py-28 bg-section-light-bg">
-        <div className="container mx-auto px-6">
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="text-center max-w-3xl mx-auto mb-16"
-          >
-            <span className="section-subheading">WeiD</span>
-            <h2 className="text-3xl md:text-4xl font-serif font-bold text-section-light-fg mt-4 mb-6">
-              Nos <span className="text-gradient">engagements</span>
-            </h2>
-          </motion.div>
-
-          <div className="grid md:grid-cols-2 gap-8 max-w-5xl mx-auto">
-            {[
-              {
-                icon: UserCheck,
-                title: "Nous ne recrutons pas des statistiques",
-                description: "Nous ne recrutons pas uniquement les meilleurs pour nous targuer ensuite de taux d'intégration exceptionnels. Nous recrutons des personnalités avec lesquelles nous avons envie de travailler."
-              },
-              {
-                icon: BarChart3,
-                title: "Nous ne trafiquons pas les statistiques",
-                description: "Nous sommes la seule prépa privée hors-contrat à n'avoir jamais eu et qui n'aura jamais de sous-marques pour brouiller les résultats statistiques. Nous n'empêchons pas aux moins forts de passer le concours ni ne les contraignons à s'inscrire en candidats libres pour augmenter nos résultats."
-              },
-              {
-                icon: Eye,
-                title: "Nous ne transigeons pas avec la transparence",
-                description: "Chez WeiD, pas de surprise à la rentrée quant aux effectifs de classe et aux professeurs puisque nous ne souhaitons avoir qu'une classe dans chaque filière. Chaque étudiant est logé à la même enseigne, bénéficie des mêmes professeurs, du même nombre de colles et de la même implication du corps professoral."
-              },
-              {
-                icon: BookOpen,
-                title: "Nous prenons l'instruction publique au sérieux",
-                description: "Les années de classe préparatoire sont fondamentales pour forger aux valeurs (capacités de travail, résilience, esprit critique, intégrité…) et aux compétences. Nous avons conscience de contribuer à former de futurs décideurs, pas seulement à préparer efficacement à des concours. Connaissance et compétences doivent primer sur la seule éloquence."
-              }
-            ].map((item, index) => (
-              <motion.div
-                key={item.title}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: index * 0.1 }}
-                className="p-8 rounded-2xl bg-white border border-border hover:border-primary/30 hover:shadow-lg transition-all duration-300"
-              >
-                <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center mb-6">
-                  <item.icon className="w-6 h-6 text-primary" />
-                </div>
-                <h3 className="text-xl font-serif font-bold text-section-light-fg mb-4">
-                  {item.title}
-                </h3>
-                <p className="text-section-light-muted leading-relaxed">
-                  {item.description}
-                </p>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </section>
 
       {/* Philosophy Section */}
       <section className="py-20 md:py-28">
