@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { format } from 'date-fns';
@@ -13,13 +13,15 @@ import { Textarea } from '@/components/ui/textarea';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Card, CardContent } from '@/components/ui/card';
+import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { 
-  Phone, Mail, Search, PhoneCall, CheckCircle2, XCircle, 
-  MessageSquare, UserCheck, UserX, Clock
+  Phone, Mail, Search, PhoneCall, CheckCircle2, 
+  MessageSquare, UserCheck, Clock, CalendarDays, Users
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { useContactProfile } from '@/hooks/useContactProfile';
+import { useEventDates } from '@/hooks/useEventDates';
 
 // Helper to get the school year start date
 const getSchoolYearStartDate = (): Date => {
@@ -34,14 +36,6 @@ const getSchoolYearStartDate = (): Date => {
 
 const schoolYearStart = getSchoolYearStartDate();
 
-// JPO dates
-const upcomingJPODates = [
-  { value: '2025-11-29', label: '29 novembre 2025' },
-  { value: '2026-01-10', label: '10 janvier 2026' },
-  { value: '2026-03-14', label: '14 mars 2026' },
-  { value: '2026-05-30', label: '30 mai 2026' },
-];
-
 interface JPOConfirmationTableProps {
   onContactClick?: (contact: any) => void;
 }
@@ -50,17 +44,21 @@ const JPOConfirmationTable = ({ onContactClick }: JPOConfirmationTableProps) => 
   const [searchTerm, setSearchTerm] = useState('');
   const [filterDate, setFilterDate] = useState<string>('all');
   const [filterConfirmation, setFilterConfirmation] = useState<'all' | 'confirmed' | 'pending' | 'attended'>('all');
+  const [eventTypeFilter, setEventTypeFilter] = useState<'all' | 'jpo' | 'reunion'>('all');
   const queryClient = useQueryClient();
   const { openContactProfile } = useContactProfile();
+  
+  // Dynamic event dates from database
+  const { data: eventDates } = useEventDates();
 
   const handleContactClick = (contact: any) => {
     openContactProfile(contact);
     onContactClick?.(contact);
   };
 
-  // Fetch JPO registrations
-  const { data: jpoRegistrations, isLoading } = useQuery({
-    queryKey: ['jpo-confirmations'],
+  // Fetch ALL event registrations (JPO + Réunions d'information)
+  const { data: allRegistrations, isLoading } = useQuery({
+    queryKey: ['event-confirmations'],
     queryFn: async () => {
       const { data, error } = await supabase
         .from('interactions')
@@ -68,13 +66,35 @@ const JPOConfirmationTable = ({ onContactClick }: JPOConfirmationTableProps) => 
           *,
           contact:contacts(*)
         `)
-        .or('interaction_type.eq.jpo,event_type.ilike.%journée portes ouvertes%,event_type.ilike.%jpo%')
+        .or('interaction_type.eq.jpo,interaction_type.eq.reunion_info,event_type.ilike.%journée portes ouvertes%,event_type.ilike.%jpo%,event_type.ilike.%réunion%')
         .gte('created_at', schoolYearStart.toISOString())
         .order('created_at', { ascending: false });
       if (error) throw error;
       return data;
     },
   });
+
+  // Determine event type for each registration
+  const registrationsWithType = useMemo(() => {
+    if (!allRegistrations) return [];
+    
+    return allRegistrations.map(reg => {
+      const isReunion = 
+        reg.interaction_type === 'reunion_info' || 
+        (reg.event_type && reg.event_type.toLowerCase().includes('réunion'));
+      
+      return {
+        ...reg,
+        eventCategory: isReunion ? 'reunion' : 'jpo',
+      };
+    });
+  }, [allRegistrations]);
+
+  // Filter by event type (JPO vs Réunion)
+  const filteredByEventType = useMemo(() => {
+    if (eventTypeFilter === 'all') return registrationsWithType;
+    return registrationsWithType.filter(reg => reg.eventCategory === eventTypeFilter);
+  }, [registrationsWithType, eventTypeFilter]);
 
   // Update confirmation mutation
   const updateConfirmationMutation = useMutation({
@@ -107,7 +127,7 @@ const JPOConfirmationTable = ({ onContactClick }: JPOConfirmationTableProps) => 
       if (error) throw error;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['jpo-confirmations'] });
+      queryClient.invalidateQueries({ queryKey: ['event-confirmations'] });
       toast.success('Mise à jour effectuée');
     },
     onError: (error) => {
@@ -117,55 +137,87 @@ const JPOConfirmationTable = ({ onContactClick }: JPOConfirmationTableProps) => 
   });
 
   // Group by date
-  const registrationsByDate = jpoRegistrations?.reduce((acc, reg) => {
-    const eventDate = reg.event_date?.split('T')[0];
-    if (eventDate) {
-      if (!acc[eventDate]) acc[eventDate] = [];
-      acc[eventDate].push(reg);
-    }
-    return acc;
-  }, {} as Record<string, any[]>) || {};
+  const registrationsByDate = useMemo(() => {
+    return filteredByEventType.reduce((acc, reg) => {
+      const eventDate = reg.event_date?.split('T')[0];
+      if (eventDate) {
+        if (!acc[eventDate]) acc[eventDate] = [];
+        acc[eventDate].push(reg);
+      }
+      return acc;
+    }, {} as Record<string, any[]>);
+  }, [filteredByEventType]);
 
   // Filter registrations
-  const filteredRegistrations = jpoRegistrations?.filter(reg => {
-    const contact = reg.contact as any;
-    const matchesSearch = 
-      contact?.first_name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      contact?.last_name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      contact?.email?.toLowerCase().includes(searchTerm.toLowerCase());
-    
-    const eventDate = reg.event_date?.split('T')[0];
-    const matchesDate = filterDate === 'all' || eventDate === filterDate;
-    
-    let matchesConfirmation = true;
-    if (filterConfirmation === 'confirmed') matchesConfirmation = reg.call_confirmed === true;
-    if (filterConfirmation === 'pending') matchesConfirmation = !reg.call_confirmed;
-    if (filterConfirmation === 'attended') matchesConfirmation = reg.attended === true;
-    
-    return matchesSearch && matchesDate && matchesConfirmation;
-  });
+  const filteredRegistrations = useMemo(() => {
+    return filteredByEventType.filter(reg => {
+      const contact = reg.contact as any;
+      const matchesSearch = 
+        contact?.first_name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        contact?.last_name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        contact?.email?.toLowerCase().includes(searchTerm.toLowerCase());
+      
+      const eventDate = reg.event_date?.split('T')[0];
+      const matchesDate = filterDate === 'all' || eventDate === filterDate;
+      
+      let matchesConfirmation = true;
+      if (filterConfirmation === 'confirmed') matchesConfirmation = reg.call_confirmed === true;
+      if (filterConfirmation === 'pending') matchesConfirmation = !reg.call_confirmed;
+      if (filterConfirmation === 'attended') matchesConfirmation = reg.attended === true;
+      
+      return matchesSearch && matchesDate && matchesConfirmation;
+    });
+  }, [filteredByEventType, searchTerm, filterDate, filterConfirmation]);
 
-  // Stats
-  const stats = {
-    total: jpoRegistrations?.length || 0,
-    confirmed: jpoRegistrations?.filter(r => r.call_confirmed).length || 0,
-    pending: jpoRegistrations?.filter(r => !r.call_confirmed).length || 0,
-    attended: jpoRegistrations?.filter(r => r.attended).length || 0,
-  };
+  // Stats for current event type filter
+  const stats = useMemo(() => ({
+    total: filteredByEventType.length,
+    confirmed: filteredByEventType.filter(r => r.call_confirmed).length,
+    pending: filteredByEventType.filter(r => !r.call_confirmed).length,
+    attended: filteredByEventType.filter(r => r.attended).length,
+    jpoCount: registrationsWithType.filter(r => r.eventCategory === 'jpo').length,
+    reunionCount: registrationsWithType.filter(r => r.eventCategory === 'reunion').length,
+  }), [filteredByEventType, registrationsWithType]);
 
-  // Stats by date
-  const statsByDate = upcomingJPODates.reduce((acc, date) => {
-    const regs = registrationsByDate[date.value] || [];
-    acc[date.value] = {
-      total: regs.length,
-      confirmed: regs.filter(r => r.call_confirmed).length,
-      attended: regs.filter(r => r.attended).length,
-    };
-    return acc;
-  }, {} as Record<string, { total: number; confirmed: number; attended: number }>);
+  // Dynamically compute stats by date
+  const allEventDates = useMemo(() => {
+    return eventDates?.all || [];
+  }, [eventDates]);
+
+  const statsByDate = useMemo(() => {
+    return allEventDates.reduce((acc, date) => {
+      const regs = registrationsByDate[date.date_evenement] || [];
+      acc[date.date_evenement] = {
+        total: regs.length,
+        confirmed: regs.filter(r => r.call_confirmed).length,
+        attended: regs.filter(r => r.attended).length,
+        eventType: date.event_type,
+        label: date.label,
+      };
+      return acc;
+    }, {} as Record<string, { total: number; confirmed: number; attended: number; eventType: string; label: string }>);
+  }, [allEventDates, registrationsByDate]);
 
   return (
     <div className="space-y-4">
+      {/* Event Type Tabs */}
+      <Tabs value={eventTypeFilter} onValueChange={(v) => setEventTypeFilter(v as 'all' | 'jpo' | 'reunion')}>
+        <TabsList className="bg-[hsl(220,20%,14%)]">
+          <TabsTrigger value="all" className="data-[state=active]:bg-primary">
+            <CalendarDays className="h-4 w-4 mr-2" />
+            Tous ({registrationsWithType.length})
+          </TabsTrigger>
+          <TabsTrigger value="jpo" className="data-[state=active]:bg-orange-500">
+            <Users className="h-4 w-4 mr-2" />
+            JPO ({stats.jpoCount})
+          </TabsTrigger>
+          <TabsTrigger value="reunion" className="data-[state=active]:bg-blue-500">
+            <CalendarDays className="h-4 w-4 mr-2" />
+            Réunions info ({stats.reunionCount})
+          </TabsTrigger>
+        </TabsList>
+      </Tabs>
+
       {/* Stats Cards */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         <Card className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
@@ -194,7 +246,7 @@ const JPOConfirmationTable = ({ onContactClick }: JPOConfirmationTableProps) => 
         </Card>
       </div>
 
-      {/* JPO Date Pills */}
+      {/* Event Date Pills - now dynamic */}
       <div className="flex flex-wrap items-center gap-2">
         <Button
           size="sm"
@@ -204,16 +256,22 @@ const JPOConfirmationTable = ({ onContactClick }: JPOConfirmationTableProps) => 
         >
           Toutes ({stats.total})
         </Button>
-        {upcomingJPODates.map(date => {
-          const dateStats = statsByDate[date.value];
+        {allEventDates
+          .filter(date => eventTypeFilter === 'all' || date.event_type === (eventTypeFilter === 'reunion' ? 'reunion_info' : 'jpo'))
+          .map(date => {
+          const dateStats = statsByDate[date.date_evenement];
+          const isJPO = date.event_type === 'jpo';
           return (
             <Button
-              key={date.value}
+              key={date.date_evenement}
               size="sm"
-              variant={filterDate === date.value ? 'default' : 'outline'}
-              onClick={() => setFilterDate(date.value)}
-              className="h-8"
+              variant={filterDate === date.date_evenement ? 'default' : 'outline'}
+              onClick={() => setFilterDate(date.date_evenement)}
+              className={cn("h-8", filterDate === date.date_evenement && (isJPO ? 'bg-orange-500 hover:bg-orange-600' : 'bg-blue-500 hover:bg-blue-600'))}
             >
+              <Badge variant="outline" className={cn("mr-2 text-[10px] px-1 py-0", isJPO ? "border-orange-400 text-orange-400" : "border-blue-400 text-blue-400")}>
+                {isJPO ? 'JPO' : 'Réunion'}
+              </Badge>
               {date.label} ({dateStats?.total || 0})
               {dateStats && dateStats.confirmed > 0 && (
                 <Badge className="ml-2 bg-green-500/20 text-green-400 text-[10px]">
@@ -282,7 +340,8 @@ const JPOConfirmationTable = ({ onContactClick }: JPOConfirmationTableProps) => 
             <TableHeader>
               <TableRow className="border-[hsl(220,20%,20%)] hover:bg-transparent">
                 <TableHead className="text-muted-foreground">Contact</TableHead>
-                <TableHead className="text-muted-foreground">Date JPO</TableHead>
+                <TableHead className="text-muted-foreground">Type</TableHead>
+                <TableHead className="text-muted-foreground">Date</TableHead>
                 <TableHead className="text-muted-foreground">Programme</TableHead>
                 <TableHead className="text-muted-foreground text-center">Confirmé par appel</TableHead>
                 <TableHead className="text-muted-foreground text-center">A assisté</TableHead>
@@ -292,7 +351,7 @@ const JPOConfirmationTable = ({ onContactClick }: JPOConfirmationTableProps) => 
             <TableBody>
               {isLoading ? (
                 <TableRow>
-                  <TableCell colSpan={6} className="text-center py-8 text-muted-foreground">
+                  <TableCell colSpan={7} className="text-center py-8 text-muted-foreground">
                     Chargement...
                   </TableCell>
                 </TableRow>
@@ -300,7 +359,8 @@ const JPOConfirmationTable = ({ onContactClick }: JPOConfirmationTableProps) => 
                 filteredRegistrations.map((reg: any) => {
                   const contact = reg.contact;
                   const eventDate = reg.event_date?.split('T')[0];
-                  const jpoDateInfo = upcomingJPODates.find(d => d.value === eventDate);
+                  const dateInfo = allEventDates.find(d => d.date_evenement === eventDate);
+                  const isJPO = reg.eventCategory === 'jpo';
 
                   return (
                     <TableRow 
@@ -335,8 +395,21 @@ const JPOConfirmationTable = ({ onContactClick }: JPOConfirmationTableProps) => 
                         </div>
                       </TableCell>
                       <TableCell>
+                        <Badge 
+                          variant="outline" 
+                          className={cn(
+                            "text-[10px]",
+                            isJPO 
+                              ? "border-orange-400 text-orange-400 bg-orange-500/10" 
+                              : "border-blue-400 text-blue-400 bg-blue-500/10"
+                          )}
+                        >
+                          {isJPO ? 'JPO' : 'Réunion info'}
+                        </Badge>
+                      </TableCell>
+                      <TableCell>
                         <Badge variant="outline" className="text-xs">
-                          {jpoDateInfo?.label || eventDate || '—'}
+                          {dateInfo?.label || eventDate || '—'}
                         </Badge>
                       </TableCell>
                       <TableCell>
@@ -418,8 +491,8 @@ const JPOConfirmationTable = ({ onContactClick }: JPOConfirmationTableProps) => 
                 })
               ) : (
                 <TableRow>
-                  <TableCell colSpan={6} className="text-center py-8 text-muted-foreground">
-                    Aucune inscription JPO
+                  <TableCell colSpan={7} className="text-center py-8 text-muted-foreground">
+                    Aucune inscription aux événements
                   </TableCell>
                 </TableRow>
               )}

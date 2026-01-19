@@ -4,28 +4,21 @@ import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
 import { 
   Phone, CalendarCheck, TrendingUp, Flame, 
-  AlertCircle, Users, ArrowRight, Clock
+  Users, ArrowRight, Clock, CalendarDays
 } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import { format, isToday, isTomorrow, differenceInDays, subDays } from 'date-fns';
-import { fr } from 'date-fns/locale';
+import { isToday, isTomorrow, differenceInDays, subDays } from 'date-fns';
 import { useContactProfile } from '@/hooks/useContactProfile';
+import { useEventDates } from '@/hooks/useEventDates';
 
 interface CRMDashboardProps {
   onContactClick?: (contact: any) => void;
 }
 
-// JPO dates for tracking
-const jpoDates = [
-  { value: '2025-11-29', label: '29 nov' },
-  { value: '2026-01-10', label: '10 jan' },
-  { value: '2026-03-14', label: '14 mars' },
-  { value: '2026-05-30', label: '30 mai' },
-];
-
 const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
   const { openContactProfile } = useContactProfile();
+  const { data: eventDates } = useEventDates();
   
   const handleContactClick = (contact: any) => {
     openContactProfile(contact);
@@ -48,14 +41,14 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
     },
   });
 
-  // Fetch JPO registrations with confirmation status
-  const { data: jpoRegistrations } = useQuery({
-    queryKey: ['crm-dashboard-jpo'],
+  // Fetch ALL event registrations (JPO + Réunions d'information)
+  const { data: allEventRegistrations } = useQuery({
+    queryKey: ['crm-dashboard-events'],
     queryFn: async () => {
       const { data, error } = await supabase
         .from('interactions')
         .select('*, contact:contacts(*)')
-        .or('interaction_type.eq.jpo,event_type.ilike.%journée portes ouvertes%,event_type.ilike.%jpo%')
+        .or('interaction_type.eq.jpo,interaction_type.eq.reunion_info,event_type.ilike.%journée portes ouvertes%,event_type.ilike.%jpo%,event_type.ilike.%réunion%')
         .gte('created_at', new Date(new Date().getFullYear(), 8, 1).toISOString());
       if (error) throw error;
       return data;
@@ -133,18 +126,48 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
       return isTomorrow(new Date(f.next_follow_up_date));
     }) || [];
 
-    // JPO confirmation rates by date
-    const jpoStats = jpoDates.map(date => {
-      const registrations = jpoRegistrations?.filter(r => 
-        r.event_date?.split('T')[0] === date.value
-      ) || [];
+    // Split registrations by type
+    const jpoRegistrations = allEventRegistrations?.filter(r => 
+      r.interaction_type === 'jpo' || 
+      (r.event_type && !r.event_type.toLowerCase().includes('réunion'))
+    ) || [];
+    
+    const reunionRegistrations = allEventRegistrations?.filter(r => 
+      r.interaction_type === 'reunion_info' || 
+      (r.event_type && r.event_type.toLowerCase().includes('réunion'))
+    ) || [];
+
+    // JPO confirmation rates by date (dynamic from eventDates)
+    const jpoStats = (eventDates?.jpo || []).map(date => {
+      const registrations = jpoRegistrations.filter(r => 
+        r.event_date?.split('T')[0] === date.date_evenement
+      );
       const confirmed = registrations.filter(r => r.call_confirmed).length;
       const total = registrations.length;
       return {
-        ...date,
+        value: date.date_evenement,
+        label: date.label.split(' ')[0] + ' ' + date.label.split(' ')[1]?.substring(0, 3),
         total,
         confirmed,
         rate: total > 0 ? Math.round((confirmed / total) * 100) : 0,
+        eventType: 'jpo' as const,
+      };
+    }).filter(d => d.total > 0);
+
+    // Reunion confirmation rates by date
+    const reunionStats = (eventDates?.reunions || []).map(date => {
+      const registrations = reunionRegistrations.filter(r => 
+        r.event_date?.split('T')[0] === date.date_evenement
+      );
+      const confirmed = registrations.filter(r => r.call_confirmed).length;
+      const total = registrations.length;
+      return {
+        value: date.date_evenement,
+        label: date.label.split(' ')[0] + ' ' + date.label.split(' ')[1]?.substring(0, 3),
+        total,
+        confirmed,
+        rate: total > 0 ? Math.round((confirmed / total) * 100) : 0,
+        eventType: 'reunion' as const,
       };
     }).filter(d => d.total > 0);
 
@@ -177,12 +200,15 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
       todayFollowUps,
       tomorrowFollowUps,
       jpoStats,
+      reunionStats,
+      totalJpo: jpoRegistrations.length,
+      totalReunions: reunionRegistrations.length,
       conversionRate,
       candidaturesFromBrochure,
       totalBrochures,
       hotLeads,
     };
-  }, [followUps, jpoRegistrations, brochureInteractions, candidatures, emailEvents, contacts]);
+  }, [followUps, allEventRegistrations, eventDates, brochureInteractions, candidatures, emailEvents, contacts]);
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
@@ -242,8 +268,8 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
       <Card className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
         <CardHeader className="pb-2">
           <CardTitle className="text-sm font-medium text-muted-foreground flex items-center gap-2">
-            <CalendarCheck className="h-4 w-4 text-blue-400" />
-            Confirmations JPO
+            <CalendarCheck className="h-4 w-4 text-orange-400" />
+            Confirmations JPO ({kpis.totalJpo})
           </CardTitle>
         </CardHeader>
         <CardContent>
@@ -266,6 +292,38 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
             </div>
           ) : (
             <p className="text-sm text-muted-foreground">Aucune JPO programmée</p>
+          )}
+        </CardContent>
+      </Card>
+
+      {/* Taux confirmation Réunions d'info */}
+      <Card className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
+        <CardHeader className="pb-2">
+          <CardTitle className="text-sm font-medium text-muted-foreground flex items-center gap-2">
+            <CalendarDays className="h-4 w-4 text-blue-400" />
+            Réunions d'info ({kpis.totalReunions})
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          {kpis.reunionStats.length > 0 ? (
+            <div className="space-y-2">
+              {kpis.reunionStats.map(stat => (
+                <div key={stat.value} className="space-y-1">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="text-muted-foreground">{stat.label}</span>
+                    <span className="text-foreground font-medium">
+                      {stat.confirmed}/{stat.total} ({stat.rate}%)
+                    </span>
+                  </div>
+                  <Progress 
+                    value={stat.rate} 
+                    className="h-1.5 [&>*]:bg-blue-400"
+                  />
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p className="text-sm text-muted-foreground">Aucune réunion programmée</p>
           )}
         </CardContent>
       </Card>
