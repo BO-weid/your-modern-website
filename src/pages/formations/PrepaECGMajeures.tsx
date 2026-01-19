@@ -20,6 +20,7 @@ import {
 import heroImage1 from '@/assets/travail/hec-presentation.jpg';
 import heroImage2 from '@/assets/travail/hec-intervenant.jpg';
 import heroImage3 from '@/assets/majeure-tech-2025.jpg';
+import majeureMistral from '@/assets/majeure-mistral-ia.png';
 
 const majeures = [
   { 
@@ -271,6 +272,75 @@ const PrepaECGMajeures = () => {
                 </div>
               </motion.div>
             ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Section Majeure Tech - Mistral */}
+      <section className="py-20 md:py-28">
+        <div className="container mx-auto px-6">
+          <div className="grid lg:grid-cols-2 gap-12 items-center max-w-6xl mx-auto">
+            <motion.div
+              initial={{ opacity: 0, x: -30 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true }}
+              className="rounded-3xl overflow-hidden"
+            >
+              <div className="relative">
+                <img 
+                  src={majeureMistral} 
+                  alt="Majeure Tech - Mistral AI" 
+                  className="w-full object-cover rounded-2xl aspect-square" 
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-background/80 via-transparent to-transparent rounded-2xl" />
+                <div className="absolute bottom-0 left-0 right-0 p-6">
+                  <p className="text-sm text-foreground/80 mb-3">
+                    <strong className="text-primary">Majeure Tech</strong> — Décembre 2025
+                  </p>
+                  <div className="flex items-center gap-4 flex-wrap">
+                    <span className="text-xs text-foreground/60 uppercase tracking-wider">Animée par</span>
+                    <div className="flex items-center gap-3 flex-wrap">
+                      <span className="px-3 py-1.5 bg-background/50 backdrop-blur-sm rounded-full text-sm font-semibold text-foreground border border-primary/20">
+                        Mistral AI
+                      </span>
+                      <span className="px-3 py-1.5 bg-background/50 backdrop-blur-sm rounded-full text-sm font-semibold text-foreground border border-primary/20">
+                        Joko
+                      </span>
+                      <span className="px-3 py-1.5 bg-background/50 backdrop-blur-sm rounded-full text-sm font-semibold text-foreground border border-primary/20">
+                        Dust
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </motion.div>
+
+            <motion.div
+              initial={{ opacity: 0, x: 30 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true }}
+            >
+              <span className="section-subheading">En images</span>
+              <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-4 mb-6">
+                La <span className="text-gradient">Majeure Tech</span> en action
+              </h2>
+              <div className="space-y-4 text-foreground/70 leading-relaxed">
+                <p>
+                  En décembre 2025, nos étudiants ont eu l'honneur d'accueillir des professionnels issus 
+                  de trois des startups françaises les plus innovantes : <strong className="text-foreground">Mistral AI</strong>, 
+                  <strong className="text-foreground"> Joko</strong> et <strong className="text-foreground"> Dust</strong>.
+                </p>
+                <p>
+                  Ces interventions ont permis de découvrir les coulisses de l'intelligence artificielle, 
+                  les défis de l'entrepreneuriat tech en France, et les opportunités de carrière dans 
+                  un secteur en pleine transformation.
+                </p>
+                <p>
+                  Un exemple concret de ce que les <strong className="text-primary">Majeures WeiD</strong> peuvent 
+                  vous apporter : des rencontres inspirantes avec des acteurs qui façonnent l'avenir.
+                </p>
+              </div>
+            </motion.div>
           </div>
         </div>
       </section>
