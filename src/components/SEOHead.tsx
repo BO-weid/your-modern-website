@@ -13,7 +13,7 @@ export const SEOHead = ({
   title, 
   description, 
   canonical,
-  ogImage = 'https://weid.education/og-image.jpg',
+  ogImage = 'https://weid.education/og-image.png',
   keywords,
   structuredData
 }: SEOHeadProps) => {
@@ -141,7 +141,7 @@ export const schoolTalentsStructuredData = {
   "alternateName": "WeiD Talents",
   "description": "Bachelor en Management pour sportifs et artistes de haut niveau",
   "url": "https://weid.education/formations/weid-school-talents",
-  "logo": "https://weid.education/og-image.jpg",
+  "logo": "https://weid.education/og-image.png",
   "address": {
     "@type": "PostalAddress",
     "streetAddress": "67 avenue Raymond Poincaré",
