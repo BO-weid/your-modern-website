@@ -625,6 +625,22 @@ const PrepaECG = () => {
               </Button>
             </motion.div>
 
+            {/* Image à droite */}
+            <motion.div
+              initial={{ opacity: 0, x: 30 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true }}
+              className="relative"
+            >
+              <div className="relative h-96 rounded-3xl overflow-hidden">
+                <img 
+                  src={campusWorking2} 
+                  alt="Accompagnement personnalisé en classe de khûbe" 
+                  className="w-full h-full object-cover" 
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-background/40 to-transparent" />
+              </div>
+            </motion.div>
           </div>
         </div>
       </section>
