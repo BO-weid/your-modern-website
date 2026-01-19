@@ -38,7 +38,7 @@ const stats = [{
 const modules = ['Économie, Sociologie et Histoire (ESH)', 'Histoire-Géographie-Géopolitique (HGG)', 'Mathématiques approfondies', 'Mathématiques appliquées', 'Culture générale', 'Langues vivantes (2)', 'Préparation aux oraux'];
 const valeurs = [{
   icon: Shield,
-  title: 'Des étudiants respectés',
+  title: 'Concourir pour grandir',
   subtitle: 'La prépa, bastion de l\'exigence'
 }, {
   icon: Users,
@@ -51,7 +51,7 @@ const valeurs = [{
 }, {
   icon: Lightbulb,
   title: 'Un autre état d\'esprit',
-  subtitle: 'L\'éducation n\'est pas un business'
+  subtitle: 'L\'éducation n\'est pas un marché'
 }];
 const profils = [{
   title: 'Lycéens',

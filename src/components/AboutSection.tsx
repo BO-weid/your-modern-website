@@ -1,30 +1,6 @@
 import { motion, useInView } from 'framer-motion';
 import { useRef } from 'react';
-import { Shield, Users, Heart, Lightbulb } from 'lucide-react';
 import weidElevesDrone from '@/assets/weid-eleves-drone.jpg';
-
-const values = [
-  {
-    icon: Shield,
-    title: 'Concourir pour grandir',
-    description: 'La prépa, bastion de l\'exigence',
-  },
-  {
-    icon: Users,
-    title: 'Classes bien faites...',
-    description: '...non bien pleines !',
-  },
-  {
-    icon: Heart,
-    title: 'Édifier, Élever, Unir',
-    description: 'Trois maîtres-mots chez WeiD',
-  },
-  {
-    icon: Lightbulb,
-    title: 'Un autre état d\'esprit',
-    description: 'L\'éducation n\'est pas un marché',
-  },
-];
 
 export const AboutSection = () => {
   const ref = useRef(null);
@@ -36,18 +12,19 @@ export const AboutSection = () => {
       <div className="absolute top-0 right-0 w-1/2 h-full bg-gradient-to-l from-primary/5 to-transparent pointer-events-none" />
       
       <div className="container mx-auto px-6">
-        <div className="grid lg:grid-cols-2 gap-16 items-center">
-          {/* Left Content with integrated photo */}
+        <div className="max-w-4xl mx-auto">
+          {/* Content */}
           <motion.div
-            initial={{ opacity: 0, x: -50 }}
-            animate={isInView ? { opacity: 1, x: 0 } : {}}
+            initial={{ opacity: 0, y: 30 }}
+            animate={isInView ? { opacity: 1, y: 0 } : {}}
             transition={{ duration: 0.8 }}
+            className="text-center"
           >
             <span className="text-sm uppercase tracking-[0.2em] text-section-light-muted font-medium">À propos</span>
             <h2 className="text-4xl md:text-5xl lg:text-6xl font-semibold tracking-tight text-section-light-fg mt-4 mb-6">
               Qui sommes-<span className="text-primary">nous</span> ?
             </h2>
-            <div className="space-y-6 text-section-light-muted">
+            <div className="space-y-6 text-section-light-muted text-left">
               <p className="text-lg leading-relaxed">
                 <strong className="text-section-light-fg">WeiD</strong> – le plus ancien terme pour désigner la « connaissance », 
                 est un établissement d'enseignement supérieur qui a fait de sa <strong className="text-section-light-fg">classe préparatoire aux Grandes Écoles</strong> de Commerce 
@@ -77,29 +54,6 @@ export const AboutSection = () => {
               </p>
             </div>
           </motion.div>
-
-          {/* Right Content - Values Grid */}
-          <div className="grid sm:grid-cols-2 gap-6">
-            {values.map((value, index) => (
-              <motion.div
-                key={value.title}
-                initial={{ opacity: 0, y: 30 }}
-                animate={isInView ? { opacity: 1, y: 0 } : {}}
-                transition={{ duration: 0.6, delay: 0.2 + index * 0.1 }}
-                className="bg-background p-6 rounded-2xl shadow-md hover:shadow-lg transition-shadow group"
-              >
-                <div className="w-12 h-12 rounded-xl bg-primary/20 flex items-center justify-center mb-4 group-hover:bg-primary/30 transition-colors">
-                  <value.icon className="w-6 h-6 text-primary" />
-                </div>
-                <h3 className="text-xl font-serif font-semibold text-foreground mb-2">
-                  {value.title}
-                </h3>
-                <p className="text-foreground/70 text-sm leading-relaxed">
-                  {value.description}
-                </p>
-              </motion.div>
-            ))}
-          </div>
         </div>
       </div>
     </section>
