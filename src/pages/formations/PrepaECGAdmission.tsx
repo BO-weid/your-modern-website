@@ -252,28 +252,28 @@ const PrepaECGAdmission = () => {
               Tarifs <span className="text-primary">2025-2026</span>
             </h2>
             
-            <div className="bg-white rounded-3xl p-8 md:p-12 border border-border shadow-lg">
+            <div className="bg-section-light-bg rounded-3xl p-8 md:p-12 border border-border shadow-lg">
               <div className="flex items-center justify-center gap-2 mb-4">
                 <Euro className="w-8 h-8 text-primary" />
                 <span className="text-5xl md:text-6xl font-serif font-bold text-primary">15 750</span>
-                <span className="text-2xl text-foreground/60">€/an</span>
+                <span className="text-2xl text-section-light-fg">€/an</span>
               </div>
-              <p className="text-foreground/60 mb-8">
+              <p className="text-section-light-muted mb-8">
                 Frais de scolarité annuels (hors hébergement et restauration)
               </p>
               
-              <div className="bg-primary/5 rounded-2xl p-6 mb-8 text-left">
-                <h4 className="font-semibold text-foreground mb-3 flex items-center gap-2">
+              <div className="bg-white rounded-2xl p-6 mb-8 text-left border border-border">
+                <h4 className="font-semibold text-section-light-fg mb-3 flex items-center gap-2">
                   <Euro className="w-5 h-5 text-primary" />
                   Système de bourses WeiD
                 </h4>
-                <p className="text-foreground/60 text-sm mb-4">
-                  WeiD propose un système de bourses <strong className="text-foreground">plus large que les critères CROUS</strong>. 
+                <p className="text-section-light-muted text-sm mb-4">
+                  WeiD propose un système de bourses <strong className="text-primary">plus large que les critères CROUS</strong>. 
                   Nous étudions chaque situation individuellement pour que le coût ne soit jamais un obstacle.
                 </p>
                 <ul className="space-y-2">
                   {['Bourses sur critères sociaux élargis', 'Possibilité de paiement échelonné', 'Étude personnalisée de chaque dossier'].map((item, i) => (
-                    <li key={i} className="flex items-center gap-2 text-sm text-foreground/60">
+                    <li key={i} className="flex items-center gap-2 text-sm text-section-light-muted">
                       <CheckCircle className="w-4 h-4 text-primary flex-shrink-0" />
                       {item}
                     </li>
