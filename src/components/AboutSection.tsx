@@ -26,7 +26,7 @@ export const AboutSection = () => {
             </h2>
             <div className="space-y-6 text-section-light-muted text-left">
               <p className="text-lg leading-relaxed">
-                <strong className="text-section-light-fg">WeiD</strong> est un établissement d'enseignement supérieur qui a fait de sa <strong className="text-section-light-fg">classe préparatoire aux Grandes Écoles</strong> de Commerce 
+                <strong className="text-section-light-fg">WeiD</strong> est un groupe d'enseignement supérieur qui a fait de sa <strong className="text-section-light-fg">classe préparatoire aux Grandes Écoles</strong> de Commerce 
                 une des meilleures de France dès ses premières années d'existence.
               </p>
               
