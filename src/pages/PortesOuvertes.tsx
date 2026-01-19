@@ -30,9 +30,17 @@ const jpoSchema = z.object({
 type JpoFormData = z.infer<typeof jpoSchema>;
 
 const jpoeDates = [
-  { value: '2026-01-10', label: 'Samedi 10 janvier 2026', time: '14h30 - 17h' },
-  { value: '2026-03-14', label: 'Samedi 14 mars 2026', time: '14h30 - 17h' },
-  { value: '2026-05-30', label: 'Samedi 30 mai 2026', time: '14h30 - 17h' },
+  { value: '2026-01-10', label: 'Samedi 10 janvier 2026', time: '14h30 - 17h', type: 'jpo' },
+  { value: '2026-03-14', label: 'Samedi 14 mars 2026', time: '14h30 - 17h', type: 'jpo' },
+  { value: '2026-05-30', label: 'Samedi 30 mai 2026', time: '14h30 - 17h', type: 'jpo' },
+];
+
+const reunionDates = [
+  { value: '2026-02-18', label: 'Mercredi 18 février 2026', time: '18h30 - 19h30', type: 'reunion_info' },
+  { value: '2026-04-15', label: 'Mercredi 15 avril 2026', time: '18h30 - 19h30', type: 'reunion_info' },
+  { value: '2026-06-10', label: 'Mercredi 10 juin 2026', time: '18h30 - 19h30', type: 'reunion_info' },
+  { value: '2026-06-17', label: 'Mercredi 17 juin 2026', time: '18h30 - 19h30', type: 'reunion_info' },
+  { value: '2026-06-23', label: 'Mardi 23 juin 2026', time: '18h30 - 19h30', type: 'reunion_info' },
 ];
 
 const programmes = [
@@ -172,13 +180,16 @@ const PortesOuvertes = () => {
           </div>
         </section>
 
-        {/* Dates Section */}
+        {/* JPO Dates Section */}
         <section className="py-16 bg-card/50">
           <div className="container mx-auto px-4">
-            <div className="max-w-4xl mx-auto">
-              <h2 className="text-2xl font-serif font-semibold text-center mb-8">
-                Choisissez votre date
+            <div className="max-w-5xl mx-auto">
+              <h2 className="text-2xl font-serif font-semibold text-center mb-2">
+                Journées Portes Ouvertes
               </h2>
+              <p className="text-center text-muted-foreground mb-8">
+                Durée : 2h30 — Rencontrez professeurs et étudiants, visitez le campus
+              </p>
               <div className="grid md:grid-cols-3 gap-4">
                 {jpoeDates.map((date, index) => (
                   <motion.button
@@ -211,6 +222,64 @@ const PortesOuvertes = () => {
                   </motion.button>
                 ))}
               </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Reunion d'information Section */}
+        <section className="py-16 bg-section-light-bg border-y border-border">
+          <div className="container mx-auto px-4">
+            <div className="max-w-5xl mx-auto">
+              <div className="text-center mb-8">
+                <h2 className="text-2xl font-serif font-semibold mb-2">
+                  Réunions d'information
+                </h2>
+                <p className="text-muted-foreground mb-4">
+                  Format hybride : présentiel + retransmission en ligne
+                </p>
+                <div className="inline-flex items-center gap-2 bg-primary/10 border border-primary/20 rounded-full px-4 py-2 text-sm">
+                  <Users className="w-4 h-4 text-primary" />
+                  <span>Format allégé (~1h) — Idéal pour une première prise de contact</span>
+                </div>
+              </div>
+              <div className="grid md:grid-cols-3 lg:grid-cols-5 gap-4">
+                {reunionDates.map((date, index) => (
+                  <motion.button
+                    key={date.value}
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: index * 0.05 }}
+                    onClick={() => {
+                      setSelectedDate(date.value);
+                      form.setValue('date_jpo', date.value);
+                    }}
+                    className={`p-4 rounded-xl border-2 transition-all duration-300 text-left ${
+                      selectedDate === date.value
+                        ? 'border-primary bg-primary/10 shadow-lg'
+                        : 'border-border bg-card hover:border-primary/50'
+                    }`}
+                  >
+                    <div className="flex items-center gap-2 mb-2">
+                      <Users className={`w-5 h-5 ${selectedDate === date.value ? 'text-primary' : 'text-muted-foreground'}`} />
+                      <span className="text-xs font-medium text-primary bg-primary/10 px-2 py-0.5 rounded">Hybride</span>
+                    </div>
+                    <p className="font-medium text-sm">{date.label}</p>
+                    <p className="text-muted-foreground flex items-center gap-1 mt-1 text-xs">
+                      <Clock className="w-3 h-3" />
+                      {date.time}
+                    </p>
+                    {selectedDate === date.value && (
+                      <div className="mt-2 flex items-center text-primary text-xs font-medium">
+                        <CheckCircle2 className="w-3 h-3 mr-1" />
+                        Sélectionné
+                      </div>
+                    )}
+                  </motion.button>
+                ))}
+              </div>
+              <p className="text-center text-sm text-muted-foreground mt-6">
+                Moins de professeurs et d'étudiants qu'aux JPO, mais retransmission en ligne pour ceux qui ne peuvent pas se déplacer.
+              </p>
             </div>
           </div>
         </section>
