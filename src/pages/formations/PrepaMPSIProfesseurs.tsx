@@ -2,7 +2,7 @@ import { motion } from "framer-motion";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { PageHero } from "@/components/PageHero";
-import { GraduationCap, Atom, Calculator, Code, Beaker } from "lucide-react";
+import { GraduationCap, Atom, Calculator, Code, BookOpen, Languages } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { useProfessors } from "@/hooks/useProfessors";
@@ -14,9 +14,10 @@ import heroImage3 from "@/assets/gallery-classroom-weid.jpg";
 // Subject configuration for grouping and display
 const subjectConfig: Record<string, { icon: typeof Calculator; color: string; order: number }> = {
   'Mathématiques': { icon: Calculator, color: 'primary', order: 1 },
-  'Physique': { icon: Atom, color: 'accent', order: 2 },
-  'Chimie': { icon: Beaker, color: 'accent', order: 3 },
-  'Informatique': { icon: Code, color: 'primary', order: 4 },
+  'Physique-Chimie': { icon: Atom, color: 'accent', order: 2 },
+  'Informatique': { icon: Code, color: 'primary', order: 3 },
+  'Anglais': { icon: Languages, color: 'accent', order: 4 },
+  'Lettres et Philosophie': { icon: BookOpen, color: 'primary', order: 5 },
 };
 
 const PrepaMPSIProfesseurs = () => {
