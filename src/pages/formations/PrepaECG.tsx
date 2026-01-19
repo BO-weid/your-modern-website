@@ -76,7 +76,7 @@ const PrepaECG = () => {
       <section className="relative min-h-[90vh] flex items-center overflow-hidden">
         {/* Background Image */}
         <div className="absolute inset-0">
-          <img src={weidStudentsGroup} alt="Les étudiants de WeiD Prépa ECG" className="w-full h-full object-cover object-[center_25%]" />
+          <img src={weidStudentsGroup} alt="Les étudiants de WeiD Prépa ECG" className="w-full h-full object-cover object-[center_15%]" />
           <div className="absolute inset-0 bg-gradient-to-r from-background/60 via-background/40 to-transparent" />
         </div>
         
