@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
@@ -28,6 +29,8 @@ const BrochureRequestForm = ({ defaultProgram, className }: BrochureRequestFormP
     firstName: '',
     lastName: '',
     email: '',
+    phone: '',
+    comments: '',
     program: defaultProgram || '',
   });
   const { toast } = useToast();
@@ -35,10 +38,10 @@ const BrochureRequestForm = ({ defaultProgram, className }: BrochureRequestFormP
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
-    if (!formData.firstName || !formData.lastName || !formData.email || !formData.program) {
+    if (!formData.firstName || !formData.lastName || !formData.email || !formData.phone || !formData.program) {
       toast({
         title: 'Erreur',
-        description: 'Veuillez remplir tous les champs',
+        description: 'Veuillez remplir tous les champs obligatoires',
         variant: 'destructive',
       });
       return;
@@ -52,6 +55,8 @@ const BrochureRequestForm = ({ defaultProgram, className }: BrochureRequestFormP
           first_name: formData.firstName,
           last_name: formData.lastName,
           email: formData.email,
+          phone: formData.phone,
+          comments: formData.comments,
           program: formData.program,
         },
       });
@@ -91,7 +96,7 @@ const BrochureRequestForm = ({ defaultProgram, className }: BrochureRequestFormP
           variant="outline"
           onClick={() => {
             setIsSuccess(false);
-            setFormData({ firstName: '', lastName: '', email: '', program: defaultProgram || '' });
+            setFormData({ firstName: '', lastName: '', email: '', phone: '', comments: '', program: defaultProgram || '' });
           }}
         >
           Demander une autre brochure
@@ -144,16 +149,29 @@ const BrochureRequestForm = ({ defaultProgram, className }: BrochureRequestFormP
           </div>
         </div>
 
-        <div className="space-y-2">
-          <Label htmlFor="email">Email *</Label>
-          <Input
-            id="email"
-            type="email"
-            value={formData.email}
-            onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-            placeholder="votre@email.com"
-            required
-          />
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="space-y-2">
+            <Label htmlFor="email">Email *</Label>
+            <Input
+              id="email"
+              type="email"
+              value={formData.email}
+              onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+              placeholder="votre@email.com"
+              required
+            />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="phone">Téléphone *</Label>
+            <Input
+              id="phone"
+              type="tel"
+              value={formData.phone}
+              onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+              placeholder="06 12 34 56 78"
+              required
+            />
+          </div>
         </div>
 
         <div className="space-y-2">
@@ -173,6 +191,17 @@ const BrochureRequestForm = ({ defaultProgram, className }: BrochureRequestFormP
               ))}
             </SelectContent>
           </Select>
+        </div>
+
+        <div className="space-y-2">
+          <Label htmlFor="comments">Commentaires (optionnel)</Label>
+          <Textarea
+            id="comments"
+            value={formData.comments}
+            onChange={(e) => setFormData({ ...formData, comments: e.target.value })}
+            placeholder="Avez-vous des questions ou des précisions à apporter ?"
+            rows={3}
+          />
         </div>
 
         <Button type="submit" className="w-full" disabled={isLoading}>

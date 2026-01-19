@@ -80,6 +80,7 @@ interface BrochureRequest {
   last_name: string;
   email: string;
   phone?: string;
+  comments?: string;
   program: string;
   profil?: string;
   classe?: string;
@@ -211,6 +212,7 @@ const handler = async (req: Request): Promise<Response> => {
         interaction_type: "brochure",
         program: data.program,
         form_source: "website",
+        comments: data.comments || null,
         utm_source: data.utm_source || null,
         utm_medium: data.utm_medium || null,
         utm_campaign: data.utm_campaign || null,
@@ -320,8 +322,10 @@ const handler = async (req: Request): Promise<Response> => {
       email: data.email,
       program: data.program,
       details: {
+        'Téléphone': data.phone || 'Non renseigné',
         'Source': data.utm_source || 'Direct',
-        'Profil': data.profil || 'Non spécifié'
+        'Profil': data.profil || 'Non spécifié',
+        'Commentaires': data.comments || 'Aucun'
       }
     }).catch(err => console.error("Slack notification error:", err));
 
