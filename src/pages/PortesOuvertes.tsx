@@ -109,6 +109,10 @@ const PortesOuvertes = () => {
       // Get UTM params from URL
       const urlParams = new URLSearchParams(window.location.search);
 
+      const selectedMeta = allAvailableDates.find(d => d.value === data.date_jpo);
+      const eventType = selectedMeta?.type === 'reunion_info' ? 'reunion_info' : 'portes-ouvertes';
+      const eventTime = selectedMeta?.time;
+
       const { data: res, error } = await supabase.functions.invoke('submit-jpo-registration', {
         body: {
           civilite: data.civilite,
@@ -119,6 +123,8 @@ const PortesOuvertes = () => {
           programme: data.programme,
           date_jpo: data.date_jpo,
           nombre_personnes: data.nombre_personnes,
+          event_type: eventType,
+          event_time: eventTime,
           source: data.source || undefined,
           utm_source: urlParams.get('utm_source'),
           utm_medium: urlParams.get('utm_medium'),
