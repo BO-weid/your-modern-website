@@ -13,6 +13,7 @@ const programs = [
   { value: 'programme-officiel-mpsi', label: 'Programme officiel MPSI' },
   { value: 'school-talents', label: 'Brochure School of Talents' },
   { value: 'prepa-scientifique', label: 'Brochure Prépa Scientifique' },
+  { value: 'comparatif-sportifs', label: 'Comparatif formations sportifs de haut niveau' },
 ];
 
 interface BrochureRequestFormProps {

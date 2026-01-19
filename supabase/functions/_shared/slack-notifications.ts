@@ -26,6 +26,7 @@ const PROGRAM_CATEGORIES: Record<string, FormationCategory> = {
   'WeiD School Talents': 'talents',
   'School Talents': 'talents',
   'School of Talents': 'talents',
+  'comparatif-sportifs': 'talents',
 };
 
 /**
