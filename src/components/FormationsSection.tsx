@@ -29,7 +29,7 @@ const formations = [
     subtitle: 'Bachelor Artistes & Sportifs',
     description: 'Le Bachelor d\'un nouveau genre, entièrement dédié aux artistes et sportifs de haut niveau.',
     highlight: 'L\'école',
-    link: '/formations/school-talents',
+    link: '/formations/weid-school-talents',
     image: talentsWeidStudents,
   },
 ];

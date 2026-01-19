@@ -5,6 +5,7 @@ import { CTASection } from '@/components/CTASection';
 import { JPOBanner } from '@/components/JPOBanner';
 import { TalentsProfessorsSection } from '@/components/TalentsProfessorsSection';
 import { SchoolTalentsSubNav } from '@/components/FormationSubNav';
+import { SEOHead, schoolTalentsSEO, schoolTalentsStructuredData } from '@/components/SEOHead';
 import { Button } from '@/components/ui/button';
 import { 
   Users, Star, Calendar, CheckCircle, ArrowRight, 
@@ -295,6 +296,11 @@ const SchoolTalents = () => {
 
   return (
     <main className="min-h-screen bg-background">
+      <SEOHead 
+        {...schoolTalentsSEO.presentation}
+        canonical="https://weid.education/formations/weid-school-talents"
+        structuredData={schoolTalentsStructuredData}
+      />
       <Navbar />
       <JPOBanner />
       <SchoolTalentsSubNav />
