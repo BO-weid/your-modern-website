@@ -2,6 +2,7 @@ import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { Resend } from "https://esm.sh/resend@2.0.0";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
 import { getEmailTemplate, replaceVariables, getEmailWrapper } from "../_shared/email-templates.ts";
+import { sendSlackNotification } from "../_shared/slack-notifications.ts";
 
 const resend = new Resend(Deno.env.get("RESEND_API_KEY"));
 
@@ -278,6 +279,22 @@ const handler = async (req: Request): Promise<Response> => {
     });
 
     console.log("Email sent successfully:", emailResponse);
+
+    // Send Slack notification (best effort)
+    const slackWebhook = Deno.env.get("SLACK_WEBHOOK_BROCHURE");
+    if (slackWebhook) {
+      sendSlackNotification({
+        webhookUrl: slackWebhook,
+        leadType: 'brochure',
+        contactName: `${data.first_name} ${data.last_name}`,
+        email: data.email,
+        program: brochureInfo.displayName,
+        details: {
+          'Source': data.utm_source || 'Direct',
+          'Profil': data.profil || 'Non spécifié'
+        }
+      }).catch(err => console.error("Slack notification error:", err));
+    }
 
     // Record email event
     const { data: emailEvent, error: emailEventError } = await supabase

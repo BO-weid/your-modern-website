@@ -1,6 +1,7 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.48.1";
 import { Resend } from "https://esm.sh/resend@2.0.0";
+import { sendSlackNotification } from "../_shared/slack-notifications.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -307,6 +308,23 @@ const handler = async (req: Request): Promise<Response> => {
 
       emailId = emailResponse.data?.id || null;
       console.log("JPO confirmation email sent:", emailId);
+
+      // Send Slack notification (best effort)
+      const slackWebhook = Deno.env.get("SLACK_WEBHOOK_JPO");
+      if (slackWebhook) {
+        sendSlackNotification({
+          webhookUrl: slackWebhook,
+          leadType: 'jpo',
+          contactName: `${data.civilite} ${data.prenom} ${data.nom}`,
+          email: data.email,
+          program: programLabel,
+          details: {
+            'Date': formattedDate,
+            'Personnes': data.nombre_personnes,
+            'Téléphone': data.telephone
+          }
+        }).catch(err => console.error("Slack notification error:", err));
+      }
 
       // Log email event for tracking
       const { error: emailEventError } = await supabase
