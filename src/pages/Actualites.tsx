@@ -1,14 +1,16 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { motion } from 'framer-motion';
-import { Calendar, MapPin, ArrowRight, Search } from 'lucide-react';
+import { Calendar, MapPin, ArrowRight, Search, Clock, Users, CalendarDays } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
 import campusWorking1 from '@/assets/campus-working-1.jpg';
-import { format } from 'date-fns';
+import campusEntrance from '@/assets/campus-entrance.jpg';
+import { format, isFuture, isPast } from 'date-fns';
 import { fr } from 'date-fns/locale';
 
 const typeEvenements = ["Tous", "Conférence", "JPO", "Remise de diplômes", "Séminaire", "Événement sportif", "Autre"];
@@ -17,7 +19,22 @@ const Actualites = () => {
   const [activeType, setActiveType] = useState("Tous");
   const [searchTerm, setSearchTerm] = useState('');
 
-  const { data: evenements, isLoading } = useQuery({
+  // Fetch JPO dates from database
+  const { data: jpoDates, isLoading: isLoadingJpo } = useQuery({
+    queryKey: ['jpo-dates'],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('jpo_dates')
+        .select('*')
+        .eq('is_active', true)
+        .order('date_evenement', { ascending: true });
+      if (error) throw error;
+      return data;
+    },
+  });
+
+  // Fetch events from evenements table
+  const { data: evenements, isLoading: isLoadingEvents } = useQuery({
     queryKey: ['evenements'],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -30,6 +47,35 @@ const Actualites = () => {
     },
   });
 
+  // Filter upcoming JPO dates
+  const upcomingJpoDates = useMemo(() => {
+    return jpoDates?.filter(jpo => {
+      const eventDate = new Date(jpo.date_evenement);
+      return isFuture(eventDate) || eventDate.toDateString() === new Date().toDateString();
+    }) || [];
+  }, [jpoDates]);
+
+  // Get event type label
+  const getEventTypeLabel = (type: string) => {
+    switch (type) {
+      case 'jpo': return 'Journée Portes Ouvertes';
+      case 'reunion_info': return 'Réunion d\'information';
+      case 'assister_cours': return 'Assister à un cours';
+      default: return type;
+    }
+  };
+
+  // Get program label
+  const getProgramLabel = (program: string | null) => {
+    switch (program) {
+      case 'prepa-ecg': return 'Prépa ECG';
+      case 'prepa-mpsi': return 'Prépa MPSI';
+      case 'school-talents': return 'School Talents';
+      case 'tous': return 'Tous les programmes';
+      default: return '';
+    }
+  };
+
   // Filter events by type and search term
   const filteredEvenements = evenements?.filter(event => {
     const matchesType = activeType === "Tous" || event.type_evenement === activeType;
@@ -37,6 +83,8 @@ const Actualites = () => {
       (event.resume && event.resume.toLowerCase().includes(searchTerm.toLowerCase()));
     return matchesType && matchesSearch;
   });
+
+  const isLoading = isLoadingJpo || isLoadingEvents;
 
   return (
     <main className="min-h-screen bg-background">
@@ -65,9 +113,99 @@ const Actualites = () => {
         </div>
       </section>
 
+      {/* Upcoming JPO Section */}
+      {upcomingJpoDates.length > 0 && (
+        <section className="py-12 bg-navy-deep">
+          <div className="container mx-auto px-6">
+            <div className="flex items-center justify-between mb-8">
+              <div>
+                <h2 className="text-2xl md:text-3xl font-serif font-bold text-white mb-2">
+                  Prochaines Journées Portes Ouvertes
+                </h2>
+                <p className="text-white/70">
+                  Venez découvrir notre campus et rencontrer nos équipes
+                </p>
+              </div>
+              <CalendarDays className="w-12 h-12 text-primary hidden md:block" />
+            </div>
+
+            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {upcomingJpoDates.map((jpo, index) => (
+                <motion.div
+                  key={jpo.id}
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.5, delay: index * 0.1 }}
+                  className="bg-white rounded-xl overflow-hidden shadow-lg hover:shadow-xl transition-shadow"
+                >
+                  <div className="aspect-[16/9] overflow-hidden">
+                    <img 
+                      src={campusEntrance} 
+                      alt="Campus WeiD" 
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                  <div className="p-6">
+                    <div className="flex items-center gap-2 mb-3">
+                      <span className="text-xs font-medium text-white bg-primary px-2 py-1 rounded-full">
+                        {getEventTypeLabel(jpo.event_type)}
+                      </span>
+                      {jpo.program && jpo.program !== 'tous' && (
+                        <span className="text-xs font-medium text-navy-deep bg-navy-deep/10 px-2 py-1 rounded-full">
+                          {getProgramLabel(jpo.program)}
+                        </span>
+                      )}
+                    </div>
+                    
+                    <h3 className="text-xl font-semibold text-navy-deep mb-4">
+                      {format(new Date(jpo.date_evenement), 'EEEE d MMMM yyyy', { locale: fr })}
+                    </h3>
+                    
+                    <div className="space-y-2 mb-4">
+                      <div className="flex items-center gap-2 text-sm text-gray-600">
+                        <Clock className="w-4 h-4 text-primary" />
+                        <span>{jpo.heure_debut} - {jpo.heure_fin}</span>
+                      </div>
+                      <div className="flex items-start gap-2 text-sm text-gray-600">
+                        <MapPin className="w-4 h-4 text-primary shrink-0 mt-0.5" />
+                        <span>{jpo.lieu}</span>
+                      </div>
+                    </div>
+
+                    {jpo.description && (
+                      <p className="text-sm text-gray-500 mb-4 line-clamp-2">
+                        {jpo.description}
+                      </p>
+                    )}
+
+                    <Link to="/portes-ouvertes">
+                      <Button className="w-full" variant="default">
+                        S'inscrire
+                        <ArrowRight className="w-4 h-4 ml-2" />
+                      </Button>
+                    </Link>
+                  </div>
+                </motion.div>
+              ))}
+            </div>
+
+            <div className="text-center mt-8">
+              <Link to="/portes-ouvertes">
+                <Button variant="outline" className="bg-transparent border-white text-white hover:bg-white/10">
+                  Voir toutes les dates et s'inscrire
+                  <ArrowRight className="w-4 h-4 ml-2" />
+                </Button>
+              </Link>
+            </div>
+          </div>
+        </section>
+      )}
+
       {/* Search and Filters */}
       <section className="py-8 border-b border-gray-200 bg-section-light-bg">
         <div className="container mx-auto px-6">
+          <h2 className="text-xl font-semibold text-center mb-6">Autres événements</h2>
+          
           {/* Search */}
           <div className="max-w-md mx-auto mb-6">
             <div className="relative">
@@ -76,7 +214,7 @@ const Actualites = () => {
                 placeholder="Rechercher un événement..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="pl-10"
+                className="pl-10 bg-white"
               />
             </div>
           </div>
@@ -89,8 +227,8 @@ const Actualites = () => {
                 onClick={() => setActiveType(type)}
                 className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${
                   type === activeType
-                    ? "bg-primary text-primary-foreground"
-                    : "bg-white text-gray-600 hover:bg-primary/10 hover:text-primary border border-gray-200"
+                    ? "bg-navy-deep text-white"
+                    : "bg-white text-gray-600 hover:bg-navy-deep/10 hover:text-navy-deep border border-gray-200"
                 }`}
               >
                 {type}
@@ -177,11 +315,17 @@ const Actualites = () => {
             </div>
           ) : (
             <div className="text-center py-12">
+              <div className="w-16 h-16 bg-muted rounded-full flex items-center justify-center mx-auto mb-4">
+                <Calendar className="w-8 h-8 text-muted-foreground" />
+              </div>
               <p className="text-muted-foreground text-lg">
                 {searchTerm 
                   ? `Aucun événement trouvé pour "${searchTerm}"`
                   : "Aucun événement publié pour le moment"
                 }
+              </p>
+              <p className="text-muted-foreground mt-2">
+                Consultez nos prochaines Journées Portes Ouvertes ci-dessus !
               </p>
             </div>
           )}

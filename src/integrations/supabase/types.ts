@@ -1381,6 +1381,51 @@ export type Database = {
           },
         ]
       }
+      jpo_dates: {
+        Row: {
+          created_at: string
+          date_evenement: string
+          description: string | null
+          event_type: string
+          heure_debut: string | null
+          heure_fin: string | null
+          id: string
+          is_active: boolean | null
+          lieu: string | null
+          max_participants: number | null
+          program: string | null
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          date_evenement: string
+          description?: string | null
+          event_type?: string
+          heure_debut?: string | null
+          heure_fin?: string | null
+          id?: string
+          is_active?: boolean | null
+          lieu?: string | null
+          max_participants?: number | null
+          program?: string | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          date_evenement?: string
+          description?: string | null
+          event_type?: string
+          heure_debut?: string | null
+          heure_fin?: string | null
+          id?: string
+          is_active?: boolean | null
+          lieu?: string | null
+          max_participants?: number | null
+          program?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       pages: {
         Row: {
           content: string | null
