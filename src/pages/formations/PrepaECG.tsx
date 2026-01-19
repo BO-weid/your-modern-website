@@ -9,10 +9,12 @@ import { PrepaECGSubNav } from '@/components/FormationSubNav';
 import { JPOBanner } from '@/components/JPOBanner';
 import { ProgrammeOfficielCTA } from '@/components/ProgrammeOfficielCTA';
 import { FormationTestimonialsSection } from '@/components/FormationTestimonialsSection';
+import { StudentResultCard } from '@/components/StudentResultCard';
 import { Button } from '@/components/ui/button';
 import { GraduationCap, Users, Trophy, Calendar, BookOpen, Target, CheckCircle, ArrowRight, Home, CreditCard, Shield, Lightbulb, Heart, Star, Clock, Euro, MapPin, Zap, TrendingUp } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { stages } from '@/data/stages';
+import { useCarreResults } from '@/hooks/useStudentResults';
 import galleryClassroomWeid from '@/assets/gallery-classroom-weid.jpg';
 import etudiantesTravailBinome from '@/assets/etudiantes-travail-binome.jpg';
 import reunionProfesseurs from '@/assets/reunion-professeurs.png';
@@ -67,6 +69,9 @@ const profils = [{
   desc: 'Étudiants souhaitant repasser les concours après une première tentative.'
 }];
 const PrepaECG = () => {
+  const { data: carreResults = [] } = useCarreResults(true);
+  const featuredResults = carreResults.slice(0, 3);
+
   return <main className="min-h-screen bg-background">
       <Navbar />
       <JPOBanner />
@@ -828,6 +833,56 @@ const PrepaECG = () => {
           </div>
         </div>
       </section>
+
+      {/* Résultats individuels */}
+      {featuredResults.length > 0 && (
+        <section className="py-20 md:py-28 bg-navy-deep">
+          <div className="container mx-auto px-6">
+            <motion.div
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              className="text-center mb-12"
+            >
+              <span className="text-primary text-sm font-semibold tracking-wider uppercase">Nos étudiants</span>
+              <h2 className="text-3xl md:text-4xl font-serif font-bold text-white mt-4 mb-6">
+                Quelques <span className="text-gradient">résultats individuels</span>
+              </h2>
+              <p className="text-white/70 max-w-2xl mx-auto">
+                Découvrez les parcours de nos étudiants et leurs résultats aux concours.
+              </p>
+            </motion.div>
+
+            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
+              {featuredResults.map((student, index) => (
+                <motion.div
+                  key={student.id}
+                  initial={{ opacity: 0, y: 30 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: index * 0.1 }}
+                >
+                  <StudentResultCard student={student} />
+                </motion.div>
+              ))}
+            </div>
+
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              className="text-center"
+            >
+              <Button size="lg" className="rounded-full" asChild>
+                <Link to="/formations/prepa-ecg/resultats">
+                  Voir tous nos résultats
+                  <ArrowRight className="ml-2 w-4 h-4" />
+                </Link>
+              </Button>
+            </motion.div>
+          </div>
+        </section>
+      )}
 
       <FormationTestimonialsSection program="prepa-ecg" />
       <CampusSection />
