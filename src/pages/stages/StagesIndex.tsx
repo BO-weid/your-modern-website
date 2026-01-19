@@ -2,6 +2,7 @@ import { motion } from 'framer-motion';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { PageHero } from '@/components/PageHero';
+import { PrepaECGSubNav } from '@/components/FormationSubNav';
 import { Button } from '@/components/ui/button';
 import { GraduationCap, ArrowRight, Calendar, Euro, Clock, MapPin, Loader2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -30,6 +31,8 @@ const StagesIndex = () => {
         minHeight="min-h-[50vh]"
         overlayOpacity={45}
       />
+
+      <PrepaECGSubNav />
 
       {/* Stages Grid */}
       <section className="py-20 md:py-28">
