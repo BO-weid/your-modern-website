@@ -7,7 +7,6 @@ import { Button } from '@/components/ui/button';
 // Images for gallery rows
 import campusRunning from '@/assets/campus-running.jpg';
 import galleryStudy from '@/assets/gallery-study.jpg';
-import galleryAmphitheater from '@/assets/gallery-amphitheater.jpg';
 import aboutStudentsJoy from '@/assets/about-students-joy.jpg';
 import majeureTech from '@/assets/majeure-tech-2025.jpg';
 import campusPiano from '@/assets/campus-piano.jpg';
@@ -19,7 +18,6 @@ const galleryImages = [
   { src: campusRunning, alt: 'Course matinale' },
   { src: galleryStudy, alt: 'Étude individuelle' },
   { src: majeureTech, alt: 'Majeure Tech' },
-  { src: galleryAmphitheater, alt: 'Amphithéâtre' },
   { src: campusPiano, alt: 'Concert de piano' },
   { src: aboutStudentsJoy, alt: 'Étudiants WeiD lors d\'un séminaire' },
   { src: galleryGroupChateau, alt: 'Photo de groupe au château' },
