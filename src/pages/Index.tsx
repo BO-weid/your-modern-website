@@ -20,9 +20,9 @@ const Index = () => {
       <VideoSection />
       <FormationsSection />
       <PhotoGallerySection />
-      <StatsSection />
       <RaisonsEtreSection />
       <TestimonialsSection />
+      <StatsSection />
       <ActualitesSection />
       <CTASection />
       <Footer />
