@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import BlogCTA from '@/components/BlogCTA';
 import BlogBrochureBanner from '@/components/BlogBrochureBanner';
+import { markdownToHtml } from '@/lib/markdownToHtml';
 
 const BlogPost = () => {
   const { slug } = useParams<{ slug: string }>();
@@ -188,13 +189,10 @@ const BlogPost = () => {
               )}
 
               {/* Content */}
-              <div className="prose prose-lg max-w-none dark:prose-invert prose-headings:font-serif prose-headings:text-foreground prose-p:text-foreground/80 prose-a:text-primary prose-strong:text-foreground">
-                {post.content?.split('\n').map((paragraph: string, index: number) => (
-                  paragraph.trim() && (
-                    <p key={index}>{paragraph}</p>
-                  )
-                ))}
-              </div>
+              <div 
+                className="prose prose-lg max-w-none dark:prose-invert"
+                dangerouslySetInnerHTML={{ __html: markdownToHtml(post.content || '') }}
+              />
 
               {/* Share buttons */}
               <div className="flex items-center gap-4 mt-12 pt-8 border-t border-border">
