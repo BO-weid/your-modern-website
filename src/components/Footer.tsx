@@ -1,4 +1,4 @@
-import { Instagram, Linkedin, Youtube, MapPin, Facebook } from 'lucide-react';
+import { Instagram, Linkedin, MapPin, Facebook, Phone } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import weidLogo from '@/assets/weid-logo-symbol-white.svg';
 
@@ -46,10 +46,14 @@ export const Footer = () => {
               Établissement d'enseignement supérieur. 
               Une éducation académiquement ambitieuse, humainement respectueuse, socialement responsable.
             </p>
-            <div className="flex items-center gap-2 text-foreground/60 mb-4">
+            <div className="flex items-center gap-2 text-foreground/60 mb-2">
               <MapPin className="w-4 h-4 text-primary" />
               <span className="text-sm">67, avenue Raymond Poincaré, 75116 Paris</span>
             </div>
+            <a href="tel:+33756846757" className="flex items-center gap-2 text-foreground/60 hover:text-primary transition-colors mb-4">
+              <Phone className="w-4 h-4 text-primary" />
+              <span className="text-sm">+33 (0) 7 56 84 67 57</span>
+            </a>
             <div className="flex gap-4">
               <a href="https://www.instagram.com/weid.education/" target="_blank" rel="noopener noreferrer" className="w-10 h-10 rounded-full bg-secondary flex items-center justify-center text-foreground/60 hover:text-primary hover:bg-primary/10 transition-colors">
                 <Instagram className="w-5 h-5" />
