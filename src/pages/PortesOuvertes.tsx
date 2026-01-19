@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Calendar, Users, MapPin, Clock, CheckCircle2, ChevronRight } from 'lucide-react';
+import { isFuture, isToday, parseISO } from 'date-fns';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { Navbar } from '@/components/Navbar';
@@ -63,6 +64,29 @@ const PortesOuvertes = () => {
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
+
+  // Helper to check if a date is in the future or today
+  const isDateAvailable = (dateString: string) => {
+    const date = parseISO(dateString);
+    return isFuture(date) || isToday(date);
+  };
+
+  // Filter available dates
+  const availableJpoDates = useMemo(() => 
+    jpoeDates.filter(d => isDateAvailable(d.value)), 
+    []
+  );
+  
+  const availableReunionDates = useMemo(() => 
+    reunionDates.filter(d => isDateAvailable(d.value)), 
+    []
+  );
+
+  // Combine all available dates for the form
+  const allAvailableDates = useMemo(() => [
+    ...availableJpoDates.map(d => ({ ...d, typeLabel: 'JPO' })),
+    ...availableReunionDates.map(d => ({ ...d, typeLabel: 'Réunion info' }))
+  ].sort((a, b) => a.value.localeCompare(b.value)), [availableJpoDates, availableReunionDates]);
 
   const form = useForm<JpoFormData>({
     resolver: zodResolver(jpoSchema),
@@ -191,36 +215,49 @@ const PortesOuvertes = () => {
                 Durée : 2h30 — Rencontrez professeurs et étudiants, visitez le campus
               </p>
               <div className="grid md:grid-cols-3 gap-4">
-                {jpoeDates.map((date, index) => (
-                  <motion.button
-                    key={date.value}
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: index * 0.1 }}
-                    onClick={() => {
-                      setSelectedDate(date.value);
-                      form.setValue('date_jpo', date.value);
-                    }}
-                    className={`p-6 rounded-xl border-2 transition-all duration-300 text-left ${
-                      selectedDate === date.value
-                        ? 'border-primary bg-primary/10 shadow-lg'
-                        : 'border-border bg-card hover:border-primary/50'
-                    }`}
-                  >
-                    <Calendar className={`w-8 h-8 mb-3 ${selectedDate === date.value ? 'text-primary' : 'text-muted-foreground'}`} />
-                    <p className="font-semibold text-lg">{date.label}</p>
-                    <p className="text-muted-foreground flex items-center gap-2 mt-2">
-                      <Clock className="w-4 h-4" />
-                      {date.time}
-                    </p>
-                    {selectedDate === date.value && (
-                      <div className="mt-3 flex items-center text-primary text-sm font-medium">
-                        <CheckCircle2 className="w-4 h-4 mr-1" />
-                        Sélectionné
-                      </div>
-                    )}
-                  </motion.button>
-                ))}
+                {jpoeDates.map((date, index) => {
+                  const isPast = !isDateAvailable(date.value);
+                  return (
+                    <motion.button
+                      key={date.value}
+                      initial={{ opacity: 0, y: 20 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: index * 0.1 }}
+                      onClick={() => {
+                        if (!isPast) {
+                          setSelectedDate(date.value);
+                          form.setValue('date_jpo', date.value);
+                        }
+                      }}
+                      disabled={isPast}
+                      className={`p-6 rounded-xl border-2 transition-all duration-300 text-left ${
+                        isPast
+                          ? 'border-border bg-muted opacity-50 cursor-not-allowed'
+                          : selectedDate === date.value
+                            ? 'border-primary bg-primary/10 shadow-lg'
+                            : 'border-border bg-card hover:border-primary/50'
+                      }`}
+                    >
+                      <Calendar className={`w-8 h-8 mb-3 ${isPast ? 'text-muted-foreground' : selectedDate === date.value ? 'text-primary' : 'text-muted-foreground'}`} />
+                      <p className="font-semibold text-lg">{date.label}</p>
+                      <p className="text-muted-foreground flex items-center gap-2 mt-2">
+                        <Clock className="w-4 h-4" />
+                        {date.time}
+                      </p>
+                      {isPast && (
+                        <div className="mt-3 text-muted-foreground text-sm">
+                          Date passée
+                        </div>
+                      )}
+                      {!isPast && selectedDate === date.value && (
+                        <div className="mt-3 flex items-center text-primary text-sm font-medium">
+                          <CheckCircle2 className="w-4 h-4 mr-1" />
+                          Sélectionné
+                        </div>
+                      )}
+                    </motion.button>
+                  );
+                })}
               </div>
             </div>
           </div>
@@ -231,53 +268,66 @@ const PortesOuvertes = () => {
           <div className="container mx-auto px-4">
             <div className="max-w-5xl mx-auto">
               <div className="text-center mb-8">
-                <h2 className="text-2xl font-serif font-semibold mb-2">
+                <h2 className="text-2xl font-serif font-semibold text-navy-deep mb-2">
                   Réunions d'information
                 </h2>
-                <p className="text-muted-foreground mb-4">
+                <p className="text-gray-600 mb-4">
                   Format hybride : présentiel + retransmission en ligne
                 </p>
-                <div className="inline-flex items-center gap-2 bg-primary/10 border border-primary/20 rounded-full px-4 py-2 text-sm">
+                <div className="inline-flex items-center gap-2 bg-primary/10 border border-primary/20 rounded-full px-4 py-2 text-sm text-navy-deep">
                   <Users className="w-4 h-4 text-primary" />
                   <span>Format allégé (~1h) — Idéal pour une première prise de contact</span>
                 </div>
               </div>
               <div className="grid md:grid-cols-3 lg:grid-cols-5 gap-4">
-                {reunionDates.map((date, index) => (
-                  <motion.button
-                    key={date.value}
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: index * 0.05 }}
-                    onClick={() => {
-                      setSelectedDate(date.value);
-                      form.setValue('date_jpo', date.value);
-                    }}
-                    className={`p-4 rounded-xl border-2 transition-all duration-300 text-left ${
-                      selectedDate === date.value
-                        ? 'border-primary bg-primary/10 shadow-lg'
-                        : 'border-border bg-card hover:border-primary/50'
-                    }`}
-                  >
-                    <div className="flex items-center gap-2 mb-2">
-                      <Users className={`w-5 h-5 ${selectedDate === date.value ? 'text-primary' : 'text-muted-foreground'}`} />
-                      <span className="text-xs font-medium text-primary bg-primary/10 px-2 py-0.5 rounded">Hybride</span>
-                    </div>
-                    <p className="font-medium text-sm">{date.label}</p>
-                    <p className="text-muted-foreground flex items-center gap-1 mt-1 text-xs">
-                      <Clock className="w-3 h-3" />
-                      {date.time}
-                    </p>
-                    {selectedDate === date.value && (
-                      <div className="mt-2 flex items-center text-primary text-xs font-medium">
-                        <CheckCircle2 className="w-3 h-3 mr-1" />
-                        Sélectionné
+                {reunionDates.map((date, index) => {
+                  const isPast = !isDateAvailable(date.value);
+                  return (
+                    <motion.button
+                      key={date.value}
+                      initial={{ opacity: 0, y: 20 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: index * 0.05 }}
+                      onClick={() => {
+                        if (!isPast) {
+                          setSelectedDate(date.value);
+                          form.setValue('date_jpo', date.value);
+                        }
+                      }}
+                      disabled={isPast}
+                      className={`p-4 rounded-xl border-2 transition-all duration-300 text-left ${
+                        isPast
+                          ? 'border-border bg-muted opacity-50 cursor-not-allowed'
+                          : selectedDate === date.value
+                            ? 'border-primary bg-primary/10 shadow-lg'
+                            : 'border-border bg-card hover:border-primary/50'
+                      }`}
+                    >
+                      <div className="flex items-center gap-2 mb-2">
+                        <Users className={`w-5 h-5 ${isPast ? 'text-muted-foreground' : selectedDate === date.value ? 'text-primary' : 'text-muted-foreground'}`} />
+                        <span className="text-xs font-medium text-primary bg-primary/10 px-2 py-0.5 rounded">Hybride</span>
                       </div>
-                    )}
-                  </motion.button>
-                ))}
+                      <p className="font-medium text-sm">{date.label}</p>
+                      <p className="text-muted-foreground flex items-center gap-1 mt-1 text-xs">
+                        <Clock className="w-3 h-3" />
+                        {date.time}
+                      </p>
+                      {isPast && (
+                        <div className="mt-2 text-muted-foreground text-xs">
+                          Date passée
+                        </div>
+                      )}
+                      {!isPast && selectedDate === date.value && (
+                        <div className="mt-2 flex items-center text-primary text-xs font-medium">
+                          <CheckCircle2 className="w-3 h-3 mr-1" />
+                          Sélectionné
+                        </div>
+                      )}
+                    </motion.button>
+                  );
+                })}
               </div>
-              <p className="text-center text-sm text-muted-foreground mt-6">
+              <p className="text-center text-sm text-gray-600 mt-6">
                 Moins de professeurs et d'étudiants qu'aux JPO, mais retransmission en ligne pour ceux qui ne peuvent pas se déplacer.
               </p>
             </div>
@@ -404,14 +454,14 @@ const PortesOuvertes = () => {
                       )}
                     />
 
-                    {/* Date JPO (hidden if selected above) */}
+                    {/* Date JPO ou Réunion (hidden if selected above) */}
                     {!selectedDate && (
                       <FormField
                         control={form.control}
                         name="date_jpo"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel>Date de la JPO *</FormLabel>
+                            <FormLabel>Date de l'événement *</FormLabel>
                             <Select onValueChange={(val) => {
                               field.onChange(val);
                               setSelectedDate(val);
@@ -422,9 +472,9 @@ const PortesOuvertes = () => {
                                 </SelectTrigger>
                               </FormControl>
                               <SelectContent>
-                                {jpoeDates.map((date) => (
+                                {allAvailableDates.map((date) => (
                                   <SelectItem key={date.value} value={date.value}>
-                                    {date.label}
+                                    [{date.typeLabel}] {date.label}
                                   </SelectItem>
                                 ))}
                               </SelectContent>
