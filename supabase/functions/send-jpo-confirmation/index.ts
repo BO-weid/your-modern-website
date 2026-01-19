@@ -53,33 +53,33 @@ const FALLBACK_JPO_CONTENT = `
   Nous avons bien reçu votre inscription à notre <strong>Journée Portes Ouvertes</strong>.
 </p>
 
-<div style="background-color: #f8f7f4; border-radius: 8px; padding: 24px; margin: 30px 0;">
-  <h3 style="color: #1a1a2e; font-size: 18px; margin: 0 0 16px 0;">📅 Récapitulatif</h3>
+<div style="background-color: #1a1a2e; border-radius: 8px; padding: 24px; margin: 30px 0;">
+  <h3 style="color: #b8860b; font-size: 14px; letter-spacing: 1px; margin: 0 0 16px 0; text-transform: uppercase;">🗓 Votre rendez-vous</h3>
   <table style="width: 100%; border-collapse: collapse;">
     <tr>
-      <td style="padding: 8px 0; color: #666; font-size: 14px;">Date</td>
-      <td style="padding: 8px 0; color: #1a1a2e; font-size: 14px; font-weight: bold; text-align: right;">{{eventDate}}</td>
+      <td style="padding: 10px 0; color: #ffffff; font-size: 14px; border-bottom: 1px solid rgba(255,255,255,0.1);">Date</td>
+      <td style="padding: 10px 0; color: #b8860b; font-size: 14px; font-weight: bold; text-align: right; border-bottom: 1px solid rgba(255,255,255,0.1);">{{eventDate}}</td>
     </tr>
     <tr>
-      <td style="padding: 8px 0; color: #666; font-size: 14px;">Horaire</td>
-      <td style="padding: 8px 0; color: #1a1a2e; font-size: 14px; font-weight: bold; text-align: right;">14h30 - 17h00</td>
+      <td style="padding: 10px 0; color: #ffffff; font-size: 14px; border-bottom: 1px solid rgba(255,255,255,0.1);">Horaire</td>
+      <td style="padding: 10px 0; color: #b8860b; font-size: 14px; font-weight: bold; text-align: right; border-bottom: 1px solid rgba(255,255,255,0.1);">14h30 - 17h00</td>
     </tr>
     <tr>
-      <td style="padding: 8px 0; color: #666; font-size: 14px;">Programme</td>
-      <td style="padding: 8px 0; color: #1a1a2e; font-size: 14px; font-weight: bold; text-align: right;">{{program}}</td>
+      <td style="padding: 10px 0; color: #ffffff; font-size: 14px; border-bottom: 1px solid rgba(255,255,255,0.1);">Programme</td>
+      <td style="padding: 10px 0; color: #b8860b; font-size: 14px; font-weight: bold; text-align: right; border-bottom: 1px solid rgba(255,255,255,0.1);">{{program}}</td>
     </tr>
     <tr>
-      <td style="padding: 8px 0; color: #666; font-size: 14px;">Personnes</td>
-      <td style="padding: 8px 0; color: #1a1a2e; font-size: 14px; font-weight: bold; text-align: right;">{{nombrePersonnes}}</td>
+      <td style="padding: 10px 0; color: #ffffff; font-size: 14px;">Personnes</td>
+      <td style="padding: 10px 0; color: #b8860b; font-size: 14px; font-weight: bold; text-align: right;">{{nombrePersonnes}}</td>
     </tr>
   </table>
 </div>
 
-<div style="background-color: #1a1a2e; border-radius: 8px; padding: 24px; margin: 30px 0;">
-  <h3 style="color: #b8860b; font-size: 16px; margin: 0 0 12px 0;">📍 Lieu</h3>
-  <p style="color: #ffffff; font-size: 14px; line-height: 1.6; margin: 0;">
+<div style="background-color: #f8f7f4; border-left: 4px solid #b8860b; border-radius: 4px; padding: 20px; margin: 30px 0;">
+  <h3 style="color: #b8860b; font-size: 14px; letter-spacing: 1px; margin: 0 0 12px 0; text-transform: uppercase;">📍 Lieu de l'événement</h3>
+  <p style="color: #1a1a2e; font-size: 14px; line-height: 1.6; margin: 0;">
     <strong>WeiD</strong><br>
-    67 avenue Raymond Poincaré, 75017 Paris
+    67 avenue Raymond Poincaré, 75016 Paris
   </p>
 </div>
 
@@ -152,7 +152,6 @@ const handler = async (req: Request): Promise<Response> => {
           <!-- Header -->
           <div style="text-align: center; margin-bottom: 40px;">
             <h1 style="color: #1a1a2e; font-size: 28px; margin: 0;">WeiD</h1>
-            <p style="color: #b8860b; font-size: 14px; margin: 5px 0 0 0;">Institut des Vocations</p>
           </div>
           
           <!-- Main Content -->
@@ -164,11 +163,11 @@ const handler = async (req: Request): Promise<Response> => {
           <div style="text-align: center; margin-top: 40px; padding: 20px;">
             <p style="color: #666; font-size: 14px; margin: 0;">
               Des questions ? Contactez-nous à<br>
-              <a href="mailto:contact@weid.one" style="color: #b8860b; text-decoration: none;">contact@weid.one</a>
+              <a href="mailto:contact@weid.education" style="color: #b8860b; text-decoration: none;">contact@weid.education</a>
             </p>
             <p style="color: #999; font-size: 12px; margin: 20px 0 0 0;">
-              © ${new Date().getFullYear()} WeiD - Institut des Vocations<br>
-              67 avenue Raymond Poincaré, 75017 Paris
+              © ${new Date().getFullYear()} WeiD<br>
+              67 avenue Raymond Poincaré, 75016 Paris
             </p>
           </div>
         </div>
