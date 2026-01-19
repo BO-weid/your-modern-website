@@ -804,7 +804,7 @@ const PrepaECG = () => {
                 <Button size="lg" className="rounded-full">
                   S'inscrire en auditeur libre
                 </Button>
-                <Button size="lg" variant="outline" className="rounded-full border-foreground/30 text-foreground hover:bg-foreground hover:text-background">
+                <Button size="lg" variant="outline" className="rounded-full border-section-light-fg text-section-light-fg hover:bg-section-light-fg hover:text-section-light-bg">
                   Être rappelé
                 </Button>
               </div>
