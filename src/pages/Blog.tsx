@@ -135,55 +135,56 @@ const Blog = () => {
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.5, delay: index * 0.1 }}
-                  className="group bg-card rounded-xl overflow-hidden border border-border hover:border-primary/50 transition-all duration-300"
                 >
-                  <div className="aspect-video overflow-hidden bg-muted">
-                    {article.featured_image ? (
-                      <img
-                        src={article.featured_image}
-                        alt={article.title}
-                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                      />
-                    ) : (
-                      <div className="w-full h-full flex items-center justify-center text-muted-foreground">
-                        <span className="text-4xl font-serif">{article.title.charAt(0)}</span>
-                      </div>
-                    )}
-                  </div>
-                  <div className="p-6">
-                    <div className="flex items-center gap-3 mb-3 flex-wrap">
-                      {article.tags && article.tags[0] && (
-                        <span className="text-xs font-medium text-primary bg-primary/10 px-2 py-1 rounded">
-                          {article.tags[0]}
-                        </span>
-                      )}
-                      {article.published_at && (
-                        <span className="text-xs text-muted-foreground flex items-center gap-1">
-                          <Calendar size={12} />
-                          {new Date(article.published_at).toLocaleDateString('fr-FR', {
-                            day: 'numeric',
-                            month: 'long',
-                            year: 'numeric',
-                          })}
-                        </span>
+                  <Link
+                    to={`/blog/${article.slug}`}
+                    className="group block bg-card rounded-xl overflow-hidden border border-border hover:border-primary/50 transition-all duration-300 h-full cursor-pointer"
+                  >
+                    <div className="aspect-video overflow-hidden bg-muted">
+                      {article.featured_image ? (
+                        <img
+                          src={article.featured_image}
+                          alt={article.title}
+                          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                        />
+                      ) : (
+                        <div className="w-full h-full flex items-center justify-center text-muted-foreground">
+                          <span className="text-4xl font-serif">{article.title.charAt(0)}</span>
+                        </div>
                       )}
                     </div>
-                    <h3 className="text-lg font-semibold text-foreground mb-2 group-hover:text-primary transition-colors line-clamp-2">
-                      {article.title}
-                    </h3>
-                    {article.excerpt && (
-                      <p className="text-sm text-muted-foreground mb-4 line-clamp-3">
-                        {article.excerpt}
-                      </p>
-                    )}
-                    <Link
-                      to={`/blog/${article.slug}`}
-                      className="inline-flex items-center gap-2 text-sm font-medium text-primary hover:gap-3 transition-all"
-                    >
-                      Lire la suite
-                      <ArrowRight size={16} />
-                    </Link>
-                  </div>
+                    <div className="p-6">
+                      <div className="flex items-center gap-3 mb-3 flex-wrap">
+                        {article.tags && article.tags[0] && (
+                          <span className="text-xs font-medium text-primary bg-primary/10 px-2 py-1 rounded">
+                            {article.tags[0]}
+                          </span>
+                        )}
+                        {article.published_at && (
+                          <span className="text-xs text-muted-foreground flex items-center gap-1">
+                            <Calendar size={12} />
+                            {new Date(article.published_at).toLocaleDateString('fr-FR', {
+                              day: 'numeric',
+                              month: 'long',
+                              year: 'numeric',
+                            })}
+                          </span>
+                        )}
+                      </div>
+                      <h3 className="text-lg font-semibold text-foreground mb-2 group-hover:text-primary transition-colors line-clamp-2">
+                        {article.title}
+                      </h3>
+                      {article.excerpt && (
+                        <p className="text-sm text-muted-foreground mb-4 line-clamp-3">
+                          {article.excerpt}
+                        </p>
+                      )}
+                      <span className="inline-flex items-center gap-2 text-sm font-medium text-primary group-hover:gap-3 transition-all">
+                        Lire la suite
+                        <ArrowRight size={16} />
+                      </span>
+                    </div>
+                  </Link>
                 </motion.article>
               ))}
             </div>
