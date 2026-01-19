@@ -7,6 +7,7 @@ import { JPOBanner } from '@/components/JPOBanner';
 import { PrepaMPSISubNav } from '@/components/FormationSubNav';
 import { ProgrammeOfficielCTA } from '@/components/ProgrammeOfficielCTA';
 import { RankingTable } from '@/components/RankingTable';
+import { SeriousYearSection } from '@/components/SeriousYearSection';
 import { Button } from '@/components/ui/button';
 import { FlaskConical, Users, Calendar, BookOpen, Target, CheckCircle, ArrowRight, Shield, Heart, Lightbulb, GraduationCap, Clock, Euro, Atom, Brain, Cpu, Globe, Zap, Star, Building2, TrendingUp } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -251,6 +252,9 @@ const PrepaMPSI = () => {
           </div>
         </div>
       </section>
+
+      {/* Le sérieux d'une première année */}
+      <SeriousYearSection />
 
       {/* Pourquoi choisir WeiD */}
       <section className="py-20 md:py-28">

@@ -4,6 +4,7 @@ import { Footer } from '@/components/Footer';
 import { CTASection } from '@/components/CTASection';
 import { CampusSection } from '@/components/CampusSection';
 import { RankingTable } from '@/components/RankingTable';
+import { SeriousYearSection } from '@/components/SeriousYearSection';
 import { PrepaECGSubNav } from '@/components/FormationSubNav';
 import { JPOBanner } from '@/components/JPOBanner';
 import { ProgrammeOfficielCTA } from '@/components/ProgrammeOfficielCTA';
@@ -188,6 +189,9 @@ const PrepaECG = () => {
           </motion.div>
         </div>
       </section>
+
+      {/* Le sérieux d'une première année */}
+      <SeriousYearSection />
 
       {/* Corps Professoral - Beige */}
       <section className="py-20 md:py-28 bg-section-light-bg">
