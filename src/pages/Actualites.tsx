@@ -216,10 +216,10 @@ const Actualites = () => {
           <div className="container mx-auto px-6">
             <div className="flex items-center justify-between mb-8">
               <div>
-                <h2 className="text-2xl md:text-3xl font-serif font-bold text-foreground mb-2">
+                <h2 className="text-2xl md:text-3xl font-serif font-bold text-navy-deep mb-2">
                   Réunions d'information
                 </h2>
-                <p className="text-muted-foreground">
+                <p className="text-gray-600">
                   Format hybride : en présentiel et retransmission en ligne
                 </p>
               </div>
@@ -228,7 +228,7 @@ const Actualites = () => {
 
             {/* Info banner */}
             <div className="bg-primary/10 border border-primary/20 rounded-xl p-4 mb-8">
-              <p className="text-sm text-foreground">
+              <p className="text-sm text-navy-deep">
                 <strong>Format allégé et hybride</strong> — Durée : environ 1 heure. Moins de professeurs et d'étudiants présents qu'aux JPO, mais idéal pour une première prise de contact ou des questions rapides. <strong>Retransmission en ligne</strong> pour ceux qui ne peuvent pas se déplacer.
               </p>
             </div>
