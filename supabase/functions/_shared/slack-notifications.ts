@@ -1,10 +1,66 @@
 /**
  * Slack Notifications Utility
  * Sends formatted notifications to Slack via Incoming Webhooks
+ * Routes to different channels based on formation category
  */
 
+type FormationCategory = 'prepa' | 'talents' | 'general';
+
+// Mapping des programmes vers catégories
+const PROGRAM_CATEGORIES: Record<string, FormationCategory> = {
+  // Prépa ECG
+  'prepa-ecg': 'prepa',
+  'WeiD Prépa ECG': 'prepa',
+  'programme-officiel-ecg': 'prepa',
+  'Prépa ECG': 'prepa',
+  
+  // Prépa MPSI
+  'prepa-mpsi': 'prepa',
+  'prepa-scientifique': 'prepa',
+  'WeiD Prépa MPSI/MP2I': 'prepa',
+  'programme-officiel-mpsi': 'prepa',
+  'Prépa MPSI': 'prepa',
+  
+  // School Talents
+  'school-talents': 'talents',
+  'WeiD School Talents': 'talents',
+  'School Talents': 'talents',
+  'School of Talents': 'talents',
+};
+
+/**
+ * Get the appropriate Slack webhook URL based on program category
+ */
+export function getSlackWebhookForProgram(program?: string): string | null {
+  if (!program) {
+    return Deno.env.get("SLACK_WEBHOOK_GENERAL") || null;
+  }
+  
+  const category = PROGRAM_CATEGORIES[program] || 'general';
+  
+  const webhooks: Record<FormationCategory, string | undefined> = {
+    prepa: Deno.env.get("SLACK_WEBHOOK_PREPA"),
+    talents: Deno.env.get("SLACK_WEBHOOK_TALENTS"),
+    general: Deno.env.get("SLACK_WEBHOOK_GENERAL"),
+  };
+  
+  return webhooks[category] || null;
+}
+
+/**
+ * Get a category badge for display in Slack messages
+ */
+export function getCategoryBadge(program?: string): string {
+  if (!program) return '📋 Général';
+  const category = PROGRAM_CATEGORIES[program] || 'general';
+  switch (category) {
+    case 'prepa': return '📚 Prépa';
+    case 'talents': return '🌟 School Talents';
+    default: return '📋 Général';
+  }
+}
+
 interface SlackNotificationPayload {
-  webhookUrl: string;
   leadType: 'brochure' | 'jpo' | 'candidature' | 'contact';
   contactName: string;
   email: string;
@@ -14,6 +70,13 @@ interface SlackNotificationPayload {
 
 export async function sendSlackNotification(payload: SlackNotificationPayload): Promise<boolean> {
   try {
+    const webhookUrl = getSlackWebhookForProgram(payload.program);
+    
+    if (!webhookUrl) {
+      console.log('No Slack webhook configured for program:', payload.program);
+      return false;
+    }
+
     const emoji: Record<string, string> = {
       brochure: '📄',
       jpo: '🏫',
@@ -34,6 +97,8 @@ export async function sendSlackNotification(payload: SlackNotificationPayload): 
       candidature: '#9b59b6',
       contact: '#f39c12'
     };
+
+    const categoryBadge = getCategoryBadge(payload.program);
 
     const fields: Array<{ type: string; text: string }> = [
       { 
@@ -79,7 +144,7 @@ export async function sendSlackNotification(payload: SlackNotificationPayload): 
           type: 'header',
           text: {
             type: 'plain_text',
-            text: `${emoji[payload.leadType]} ${title[payload.leadType]}`,
+            text: `${categoryBadge} | ${emoji[payload.leadType]} ${title[payload.leadType]}`,
             emoji: true
           }
         },
@@ -112,7 +177,7 @@ export async function sendSlackNotification(payload: SlackNotificationPayload): 
       }]
     };
 
-    const response = await fetch(payload.webhookUrl, {
+    const response = await fetch(webhookUrl, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(slackMessage)
@@ -123,7 +188,7 @@ export async function sendSlackNotification(payload: SlackNotificationPayload): 
       return false;
     }
 
-    console.log('Slack notification sent successfully for:', payload.leadType);
+    console.log('Slack notification sent successfully for:', payload.leadType, '| Category:', categoryBadge);
     return true;
   } catch (error) {
     console.error('Error sending Slack notification:', error);
