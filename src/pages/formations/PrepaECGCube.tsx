@@ -139,6 +139,7 @@ const PrepaECGCube = () => {
         secondaryAction={{ label: 'Être rappelé', href: 'https://calendly.com/simon-chaussende/rdv', external: true }}
         minHeight="min-h-[55vh]"
         overlayOpacity={45}
+        centered
       />
 
       {/* Stats rapides */}

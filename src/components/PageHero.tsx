@@ -120,7 +120,7 @@ export const PageHero = ({
 
           {/* Badge */}
           {badge && (
-            <div className="flex items-center gap-4 mb-6 mt-4">
+            <div className={`flex items-center gap-4 mb-6 mt-4 ${centered ? 'justify-center' : ''}`}>
               {badgeIcon && (
                 <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-primary to-gold-light flex items-center justify-center">
                   {badgeIcon}
