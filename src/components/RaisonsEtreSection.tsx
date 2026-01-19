@@ -40,8 +40,8 @@ export const RaisonsEtreSection = () => {
       } : {}} transition={{
         duration: 0.8
       }} className="text-center mb-16">
-          <span className="section-subheading">Réagir et agir</span>
-          <h2 className="section-heading mt-4">
+          <span className="text-sm uppercase tracking-[0.2em] text-primary font-medium">Réagir et agir</span>
+          <h2 className="text-4xl md:text-5xl lg:text-6xl font-serif font-semibold tracking-tight text-navy-deep mt-4">
             Nos raisons <span className="text-gradient">d'être</span>
           </h2>
         </motion.div>
