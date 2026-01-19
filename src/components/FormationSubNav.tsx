@@ -232,7 +232,7 @@ export const PrepaECGSubNav = () => (
       { label: 'Nos résultats', href: '/formations/prepa-ecg/resultats' },
       { label: 'Nos professeurs', href: '/formations/prepa-ecg/professeurs' },
       { label: 'Admission', href: '/formations/prepa-ecg/admission' },
-      { label: 'Classe Khûbe', href: '/formations/prepa-ecg/khube' },
+      { label: 'Classe de khûbe', href: '/formations/prepa-ecg/khube' },
       { label: 'Hébergement & Restauration', href: '/hebergement-restauration' },
       { label: 'Majeures', href: '/formations/prepa-ecg/majeures', highlighted: true, hideOnSmallScreen: true },
       { label: 'Boursiers', href: '/boursiers?program=ecg', highlighted: true, hideOnSmallScreen: true },
