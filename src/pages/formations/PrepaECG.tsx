@@ -605,7 +605,7 @@ const PrepaECG = () => {
               <div className="grid grid-cols-3 gap-4 mt-8 mb-8">
                 <div className="text-center p-4 rounded-xl bg-secondary/50">
                   <div className="text-2xl font-serif font-bold text-gradient">20</div>
-                  <div className="text-xs text-foreground/60">max étudiants</div>
+                  <div className="text-xs text-foreground/60">étudiants maximum</div>
                 </div>
                 <div className="text-center p-4 rounded-xl bg-secondary/50">
                   <div className="text-2xl font-serif font-bold text-gradient">+5,15</div>
