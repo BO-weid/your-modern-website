@@ -16,7 +16,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { 
   Phone, Mail, Search, PhoneCall, CheckCircle2, 
-  MessageSquare, UserCheck, Clock, CalendarDays, Users
+  MessageSquare, UserCheck, Clock, CalendarDays, Users, GraduationCap, BookOpen
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
@@ -44,7 +44,7 @@ const JPOConfirmationTable = ({ onContactClick }: JPOConfirmationTableProps) => 
   const [searchTerm, setSearchTerm] = useState('');
   const [filterDate, setFilterDate] = useState<string>('all');
   const [filterConfirmation, setFilterConfirmation] = useState<'all' | 'confirmed' | 'pending' | 'attended'>('all');
-  const [eventTypeFilter, setEventTypeFilter] = useState<'all' | 'jpo' | 'reunion'>('all');
+  const [eventTypeFilter, setEventTypeFilter] = useState<'all' | 'jpo' | 'reunion' | 'assister_cours'>('all');
   const queryClient = useQueryClient();
   const { openContactProfile } = useContactProfile();
   
@@ -56,7 +56,7 @@ const JPOConfirmationTable = ({ onContactClick }: JPOConfirmationTableProps) => 
     onContactClick?.(contact);
   };
 
-  // Fetch ALL event registrations (JPO + Réunions d'information)
+  // Fetch ALL event registrations (JPO + Réunions d'information + Assister à un cours)
   const { data: allRegistrations, isLoading } = useQuery({
     queryKey: ['event-confirmations'],
     queryFn: async () => {
@@ -66,7 +66,7 @@ const JPOConfirmationTable = ({ onContactClick }: JPOConfirmationTableProps) => 
           *,
           contact:contacts(*)
         `)
-        .or('interaction_type.eq.jpo,interaction_type.eq.reunion_info,event_type.ilike.%journée portes ouvertes%,event_type.ilike.%jpo%,event_type.ilike.%réunion%')
+        .or('interaction_type.eq.jpo,interaction_type.eq.reunion_info,interaction_type.eq.assister_cours,event_type.ilike.%journée portes ouvertes%,event_type.ilike.%jpo%,event_type.ilike.%réunion%')
         .gte('created_at', schoolYearStart.toISOString())
         .order('created_at', { ascending: false });
       if (error) throw error;
@@ -79,18 +79,23 @@ const JPOConfirmationTable = ({ onContactClick }: JPOConfirmationTableProps) => 
     if (!allRegistrations) return [];
     
     return allRegistrations.map(reg => {
+      const isAssisterCours = reg.interaction_type === 'assister_cours';
       const isReunion = 
         reg.interaction_type === 'reunion_info' || 
         (reg.event_type && reg.event_type.toLowerCase().includes('réunion'));
       
+      let eventCategory = 'jpo';
+      if (isAssisterCours) eventCategory = 'assister_cours';
+      else if (isReunion) eventCategory = 'reunion';
+      
       return {
         ...reg,
-        eventCategory: isReunion ? 'reunion' : 'jpo',
+        eventCategory,
       };
     });
   }, [allRegistrations]);
 
-  // Filter by event type (JPO vs Réunion)
+  // Filter by event type (JPO vs Réunion vs Assister à un cours)
   const filteredByEventType = useMemo(() => {
     if (eventTypeFilter === 'all') return registrationsWithType;
     return registrationsWithType.filter(reg => reg.eventCategory === eventTypeFilter);
@@ -177,6 +182,7 @@ const JPOConfirmationTable = ({ onContactClick }: JPOConfirmationTableProps) => 
     attended: filteredByEventType.filter(r => r.attended).length,
     jpoCount: registrationsWithType.filter(r => r.eventCategory === 'jpo').length,
     reunionCount: registrationsWithType.filter(r => r.eventCategory === 'reunion').length,
+    assisterCoursCount: registrationsWithType.filter(r => r.eventCategory === 'assister_cours').length,
   }), [filteredByEventType, registrationsWithType]);
 
   // Dynamically compute stats by date
@@ -201,7 +207,7 @@ const JPOConfirmationTable = ({ onContactClick }: JPOConfirmationTableProps) => 
   return (
     <div className="space-y-4">
       {/* Event Type Tabs */}
-      <Tabs value={eventTypeFilter} onValueChange={(v) => setEventTypeFilter(v as 'all' | 'jpo' | 'reunion')}>
+      <Tabs value={eventTypeFilter} onValueChange={(v) => setEventTypeFilter(v as 'all' | 'jpo' | 'reunion' | 'assister_cours')}>
         <TabsList className="bg-[hsl(220,20%,14%)]">
           <TabsTrigger value="all" className="data-[state=active]:bg-primary">
             <CalendarDays className="h-4 w-4 mr-2" />
@@ -214,6 +220,10 @@ const JPOConfirmationTable = ({ onContactClick }: JPOConfirmationTableProps) => 
           <TabsTrigger value="reunion" className="data-[state=active]:bg-blue-500">
             <CalendarDays className="h-4 w-4 mr-2" />
             Réunions info ({stats.reunionCount})
+          </TabsTrigger>
+          <TabsTrigger value="assister_cours" className="data-[state=active]:bg-purple-500">
+            <GraduationCap className="h-4 w-4 mr-2" />
+            Assister cours ({stats.assisterCoursCount})
           </TabsTrigger>
         </TabsList>
       </Tabs>
@@ -399,12 +409,14 @@ const JPOConfirmationTable = ({ onContactClick }: JPOConfirmationTableProps) => 
                           variant="outline" 
                           className={cn(
                             "text-[10px]",
-                            isJPO 
+                            reg.eventCategory === 'jpo' 
                               ? "border-orange-400 text-orange-400 bg-orange-500/10" 
+                              : reg.eventCategory === 'assister_cours'
+                              ? "border-purple-400 text-purple-400 bg-purple-500/10"
                               : "border-blue-400 text-blue-400 bg-blue-500/10"
                           )}
                         >
-                          {isJPO ? 'JPO' : 'Réunion info'}
+                          {reg.eventCategory === 'jpo' ? 'JPO' : reg.eventCategory === 'assister_cours' ? 'Assister cours' : 'Réunion info'}
                         </Badge>
                       </TableCell>
                       <TableCell>
