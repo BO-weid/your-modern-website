@@ -1,11 +1,11 @@
-import { useState, useRef, useCallback } from 'react';
+import { useState, useRef, useCallback, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { 
   Bold, Italic, Heading1, Heading2, Heading3, 
   List, ListOrdered, Quote, Link2, Image, 
-  Table, Code, Eye, Edit3, Loader2
+  Table, Code, Loader2, Columns, Maximize2, Quote as QuoteIcon,
+  ListTree
 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
@@ -14,17 +14,18 @@ interface MarkdownEditorProps {
   value: string;
   onChange: (value: string) => void;
   placeholder?: string;
+  splitView?: boolean;
 }
 
-const MarkdownEditor = ({ value, onChange, placeholder }: MarkdownEditorProps) => {
-  const [activeTab, setActiveTab] = useState<'edit' | 'preview'>('edit');
+const MarkdownEditor = ({ value, onChange, placeholder, splitView: initialSplitView = true }: MarkdownEditorProps) => {
+  const [splitView, setSplitView] = useState(initialSplitView);
   const [isUploading, setIsUploading] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
 
-  // Insert text at cursor position
-  const insertAtCursor = useCallback((before: string, after: string = '', placeholder: string = '') => {
+  // Insert text at cursor position - improved for headings
+  const insertAtCursor = useCallback((before: string, after: string = '', placeholder: string = '', isBlockElement: boolean = false) => {
     const textarea = textareaRef.current;
     if (!textarea) return;
 
@@ -32,9 +33,33 @@ const MarkdownEditor = ({ value, onChange, placeholder }: MarkdownEditorProps) =
     const end = textarea.selectionEnd;
     const selectedText = value.substring(start, end) || placeholder;
     
+    // For block elements (headings, lists, quotes), handle line breaks intelligently
+    let prefix = '';
+    let suffix = '';
+    
+    if (isBlockElement) {
+      // Check if we're at the start of a line
+      const textBeforeCursor = value.substring(0, start);
+      const lastNewlineIndex = textBeforeCursor.lastIndexOf('\n');
+      const isAtLineStart = lastNewlineIndex === start - 1 || start === 0;
+      const isEmptyLine = lastNewlineIndex === start - 1 && (lastNewlineIndex === -1 || textBeforeCursor[lastNewlineIndex - 1] === '\n');
+      
+      // Only add newline before if not at line start and there's content before
+      if (!isAtLineStart && start > 0) {
+        prefix = '\n';
+        // Add extra newline if previous line has content
+        if (!isEmptyLine && textBeforeCursor.trim().length > 0) {
+          prefix = '\n\n';
+        }
+      }
+      
+      // Remove any trailing \n from the before string as we handle it ourselves
+      before = before.replace(/^\n+/, '');
+    }
+    
     const newValue = 
       value.substring(0, start) + 
-      before + selectedText + after + 
+      prefix + before + selectedText + after + suffix +
       value.substring(end);
     
     onChange(newValue);
@@ -42,7 +67,7 @@ const MarkdownEditor = ({ value, onChange, placeholder }: MarkdownEditorProps) =
     // Set cursor position after insertion
     setTimeout(() => {
       textarea.focus();
-      const newCursorPos = start + before.length + selectedText.length;
+      const newCursorPos = start + prefix.length + before.length + selectedText.length;
       textarea.setSelectionRange(newCursorPos, newCursorPos);
     }, 0);
   }, [value, onChange]);
@@ -65,39 +90,49 @@ const MarkdownEditor = ({ value, onChange, placeholder }: MarkdownEditorProps) =
     { 
       icon: Heading1, 
       label: 'Titre 1', 
-      action: () => insertAtCursor('\n# ', '\n', 'Titre principal') 
+      action: () => insertAtCursor('# ', '', 'Titre principal', true),
+      shortcut: 'Ctrl+1'
     },
     { 
       icon: Heading2, 
       label: 'Titre 2', 
-      action: () => insertAtCursor('\n## ', '\n', 'Sous-titre') 
+      action: () => insertAtCursor('## ', '', 'Sous-titre', true),
+      shortcut: 'Ctrl+2'
     },
     { 
       icon: Heading3, 
       label: 'Titre 3', 
-      action: () => insertAtCursor('\n### ', '\n', 'Section') 
+      action: () => insertAtCursor('### ', '', 'Section', true),
+      shortcut: 'Ctrl+3'
     },
     { type: 'separator' as const },
     { 
       icon: List, 
       label: 'Liste à puces', 
-      action: () => insertAtCursor('\n- ', '\n', 'Élément de liste') 
+      action: () => insertAtCursor('- ', '', 'Élément de liste', true),
+      shortcut: 'Ctrl+Shift+L'
     },
     { 
       icon: ListOrdered, 
       label: 'Liste numérotée', 
-      action: () => insertAtCursor('\n1. ', '\n', 'Élément de liste') 
+      action: () => insertAtCursor('1. ', '', 'Élément de liste', true)
     },
     { 
       icon: Quote, 
       label: 'Citation', 
-      action: () => insertAtCursor('\n> ', '\n', 'Citation') 
+      action: () => insertAtCursor('> ', '', 'Citation', true)
+    },
+    { 
+      icon: QuoteIcon, 
+      label: 'Citation mise en avant', 
+      action: () => insertAtCursor('> **💡 ', '**', 'Citation mise en avant', true)
     },
     { type: 'separator' as const },
     { 
       icon: Link2, 
       label: 'Lien', 
-      action: () => insertAtCursor('[', '](https://exemple.com)', 'texte du lien') 
+      action: () => insertAtCursor('[', '](https://exemple.com)', 'texte du lien'),
+      shortcut: 'Ctrl+K'
     },
     { 
       icon: Image, 
@@ -109,15 +144,21 @@ const MarkdownEditor = ({ value, onChange, placeholder }: MarkdownEditorProps) =
       icon: Table, 
       label: 'Tableau', 
       action: () => insertAtCursor(
-        '\n| Colonne 1 | Colonne 2 | Colonne 3 |\n|-----------|-----------|----------|\n| Cellule 1 | Cellule 2 | Cellule 3 |\n| Cellule 4 | Cellule 5 | Cellule 6 |\n',
+        '| Colonne 1 | Colonne 2 | Colonne 3 |\n|-----------|-----------|----------|\n| Cellule 1 | Cellule 2 | Cellule 3 |\n| Cellule 4 | Cellule 5 | Cellule 6 |',
         '',
-        ''
+        '',
+        true
       ) 
     },
     { 
       icon: Code, 
       label: 'Code', 
       action: () => insertAtCursor('`', '`', 'code') 
+    },
+    {
+      icon: ListTree,
+      label: 'Table des matières',
+      action: () => insertAtCursor('## Sommaire\n\n1. [Introduction](#introduction)\n2. [Développement](#développement)\n3. [Conclusion](#conclusion)', '', '', true)
     },
   ];
 
@@ -167,7 +208,7 @@ const MarkdownEditor = ({ value, onChange, placeholder }: MarkdownEditorProps) =
         .getPublicUrl(data.path);
 
       // Insert image markdown at cursor
-      insertAtCursor(`\n![`, `](${urlData.publicUrl})\n`, 'Description de l\'image');
+      insertAtCursor(`![`, `](${urlData.publicUrl})`, 'Description de l\'image', true);
 
       toast({
         title: 'Image uploadée',
@@ -188,7 +229,7 @@ const MarkdownEditor = ({ value, onChange, placeholder }: MarkdownEditorProps) =
     }
   };
 
-  // Handle keyboard shortcuts
+  // Handle keyboard shortcuts - extended
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.ctrlKey || e.metaKey) {
       switch (e.key.toLowerCase()) {
@@ -204,46 +245,65 @@ const MarkdownEditor = ({ value, onChange, placeholder }: MarkdownEditorProps) =
           e.preventDefault();
           insertAtCursor('[', '](https://)', 'texte du lien');
           break;
+        case '1':
+          e.preventDefault();
+          insertAtCursor('# ', '', 'Titre principal', true);
+          break;
+        case '2':
+          e.preventDefault();
+          insertAtCursor('## ', '', 'Sous-titre', true);
+          break;
+        case '3':
+          e.preventDefault();
+          insertAtCursor('### ', '', 'Section', true);
+          break;
+        case 'l':
+          if (e.shiftKey) {
+            e.preventDefault();
+            insertAtCursor('- ', '', 'Élément de liste', true);
+          }
+          break;
       }
     }
   };
 
-  // Render markdown preview
+  // Render markdown preview - improved
   const renderPreview = () => {
     if (!value.trim()) {
       return (
         <div className="text-muted-foreground italic">
-          Aucun contenu à prévisualiser
+          L'aperçu apparaîtra ici...
         </div>
       );
     }
 
-    // Simple markdown to HTML conversion
+    // Enhanced markdown to HTML conversion
     let html = value
       // Escape HTML
       .replace(/&/g, '&amp;')
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;')
       // Headers
-      .replace(/^### (.+)$/gm, '<h3 class="text-lg font-semibold mt-4 mb-2">$1</h3>')
-      .replace(/^## (.+)$/gm, '<h2 class="text-xl font-semibold mt-6 mb-3">$1</h2>')
-      .replace(/^# (.+)$/gm, '<h1 class="text-2xl font-bold mt-8 mb-4">$1</h1>')
+      .replace(/^### (.+)$/gm, '<h3 class="text-lg font-semibold mt-4 mb-2 font-serif text-foreground">$1</h3>')
+      .replace(/^## (.+)$/gm, '<h2 class="text-xl font-semibold mt-6 mb-3 font-serif text-foreground">$1</h2>')
+      .replace(/^# (.+)$/gm, '<h1 class="text-2xl font-bold mt-8 mb-4 font-serif text-foreground">$1</h1>')
       // Bold and italic
       .replace(/\*\*\*(.+?)\*\*\*/g, '<strong><em>$1</em></strong>')
-      .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+      .replace(/\*\*(.+?)\*\*/g, '<strong class="text-foreground">$1</strong>')
       .replace(/\*(.+?)\*/g, '<em>$1</em>')
       // Code
-      .replace(/`(.+?)`/g, '<code class="bg-muted px-1 py-0.5 rounded text-sm">$1</code>')
+      .replace(/`(.+?)`/g, '<code class="bg-muted px-1 py-0.5 rounded text-sm font-mono">$1</code>')
       // Links
-      .replace(/\[(.+?)\]\((.+?)\)/g, '<a href="$2" class="text-primary underline" target="_blank">$1</a>')
+      .replace(/\[(.+?)\]\((.+?)\)/g, '<a href="$2" class="text-primary underline hover:no-underline" target="_blank">$1</a>')
       // Images
-      .replace(/!\[(.+?)\]\((.+?)\)/g, '<img src="$2" alt="$1" class="rounded-lg my-4 max-w-full" />')
-      // Blockquotes
-      .replace(/^> (.+)$/gm, '<blockquote class="border-l-4 border-primary pl-4 italic my-4">$1</blockquote>')
+      .replace(/!\[(.+?)\]\((.+?)\)/g, '<img src="$2" alt="$1" class="rounded-lg my-4 max-w-full shadow-md" />')
+      // Blockquotes - with special styling for highlighted quotes
+      .replace(/^&gt; \*\*💡 (.+?)\*\*$/gm, '<div class="border-l-4 border-primary bg-primary/10 pl-4 py-3 my-4 rounded-r-lg"><span class="text-lg">💡</span> <strong class="text-foreground">$1</strong></div>')
+      .replace(/^&gt; (.+)$/gm, '<blockquote class="border-l-4 border-primary/50 pl-4 italic my-4 text-muted-foreground">$1</blockquote>')
       // Unordered lists
-      .replace(/^- (.+)$/gm, '<li class="ml-4">$1</li>')
+      .replace(/^- (.+)$/gm, '<li class="ml-4 list-disc text-foreground/80">$1</li>')
       // Ordered lists
-      .replace(/^\d+\. (.+)$/gm, '<li class="ml-4 list-decimal">$1</li>')
+      .replace(/^\d+\. (.+)$/gm, '<li class="ml-4 list-decimal text-foreground/80">$1</li>')
       // Tables
       .replace(/\|(.+)\|/g, (match, content) => {
         const cells = content.split('|').map((cell: string) => cell.trim());
@@ -254,22 +314,26 @@ const MarkdownEditor = ({ value, onChange, placeholder }: MarkdownEditorProps) =
         return `<tr>${cellsHtml}</tr>`;
       })
       // Paragraphs
-      .replace(/\n\n/g, '</p><p class="my-3">')
+      .replace(/\n\n/g, '</p><p class="my-3 text-foreground/80">')
       .replace(/\n/g, '<br />');
 
     // Wrap in paragraph
-    html = `<p class="my-3">${html}</p>`;
+    html = `<p class="my-3 text-foreground/80">${html}</p>`;
 
     // Clean up empty elements
-    html = html.replace(/<p class="my-3"><\/p>/g, '');
-    html = html.replace(/<p class="my-3"><br \/>/g, '<p class="my-3">');
+    html = html.replace(/<p class="my-3 text-foreground\/80"><\/p>/g, '');
+    html = html.replace(/<p class="my-3 text-foreground\/80"><br \/>/g, '<p class="my-3 text-foreground/80">');
 
     // Wrap tables
     html = html.replace(/(<tr>.*?<\/tr>)+/gs, '<table class="w-full border-collapse my-4">$&</table>');
 
+    // Wrap consecutive list items in ul
+    html = html.replace(/(<li class="ml-4 list-disc[^>]*>.*?<\/li>\s*)+/gs, '<ul class="my-3 space-y-1">$&</ul>');
+    html = html.replace(/(<li class="ml-4 list-decimal[^>]*>.*?<\/li>\s*)+/gs, '<ol class="my-3 space-y-1">$&</ol>');
+
     return (
       <div 
-        className="prose prose-sm max-w-none dark:prose-invert text-foreground"
+        className="prose prose-sm max-w-none dark:prose-invert"
         dangerouslySetInnerHTML={{ __html: html }}
       />
     );
@@ -321,34 +385,23 @@ const MarkdownEditor = ({ value, onChange, placeholder }: MarkdownEditorProps) =
 
         <div className="flex-1" />
 
-        {/* Edit/Preview toggle */}
-        <div className="flex items-center gap-1 bg-[hsl(220,20%,12%)] rounded-md p-0.5">
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            onClick={() => setActiveTab('edit')}
-            className={`h-7 px-2 ${activeTab === 'edit' ? 'bg-[hsl(220,20%,22%)]' : ''}`}
-          >
-            <Edit3 className="h-3 w-3 mr-1" />
-            Éditer
-          </Button>
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            onClick={() => setActiveTab('preview')}
-            className={`h-7 px-2 ${activeTab === 'preview' ? 'bg-[hsl(220,20%,22%)]' : ''}`}
-          >
-            <Eye className="h-3 w-3 mr-1" />
-            Aperçu
-          </Button>
-        </div>
+        {/* Split view toggle */}
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          onClick={() => setSplitView(!splitView)}
+          className={`h-8 px-2 ${splitView ? 'bg-[hsl(220,20%,22%)]' : ''}`}
+          title={splitView ? 'Vue simple' : 'Vue côte à côte'}
+        >
+          {splitView ? <Maximize2 className="h-4 w-4" /> : <Columns className="h-4 w-4" />}
+        </Button>
       </div>
 
       {/* Content area */}
-      <div className="min-h-[400px]">
-        {activeTab === 'edit' ? (
+      <div className={`${splitView ? 'grid grid-cols-2 divide-x divide-[hsl(220,20%,25%)]' : ''}`}>
+        {/* Editor */}
+        <div className={splitView ? '' : ''}>
           <Textarea
             ref={textareaRef}
             value={value}
@@ -357,8 +410,11 @@ const MarkdownEditor = ({ value, onChange, placeholder }: MarkdownEditorProps) =
             placeholder={placeholder || "Rédigez votre article en Markdown...\n\n# Titre principal\n\nVotre contenu ici..."}
             className="min-h-[400px] border-0 rounded-none resize-none bg-[hsl(220,20%,18%)] font-mono text-sm focus-visible:ring-0 focus-visible:ring-offset-0"
           />
-        ) : (
-          <div className="p-4 min-h-[400px] bg-[hsl(220,20%,18%)] overflow-auto">
+        </div>
+
+        {/* Preview (shown in split view) */}
+        {splitView && (
+          <div className="p-4 min-h-[400px] bg-[hsl(220,20%,14%)] overflow-auto">
             {renderPreview()}
           </div>
         )}
@@ -366,7 +422,7 @@ const MarkdownEditor = ({ value, onChange, placeholder }: MarkdownEditorProps) =
 
       {/* Help text */}
       <div className="px-3 py-2 bg-[hsl(220,20%,12%)] border-t border-[hsl(220,20%,25%)] text-xs text-muted-foreground">
-        <span className="font-medium">Raccourcis :</span> Ctrl+B (gras) • Ctrl+I (italique) • Ctrl+K (lien)
+        <span className="font-medium">Raccourcis :</span> Ctrl+B (gras) • Ctrl+I (italique) • Ctrl+K (lien) • Ctrl+1/2/3 (titres) • Ctrl+Shift+L (liste)
       </div>
     </div>
   );

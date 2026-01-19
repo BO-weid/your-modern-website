@@ -7,7 +7,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Plus, Edit, Trash2, Search, Image, Link2, Clock, AlertCircle, CheckCircle2, Eye, Calendar } from 'lucide-react';
+import { Plus, Edit, Trash2, Search, Image, Link2, Clock, AlertCircle, CheckCircle2, Eye, Calendar, FileText } from 'lucide-react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
@@ -16,6 +16,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import ImageUpload from '@/components/admin/ImageUpload';
 import FormationTagsSelect, { FORMATION_TAGS } from '@/components/admin/FormationTagsSelect';
 import MarkdownEditor from '@/components/admin/MarkdownEditor';
+import BlogArticlePreview from '@/components/admin/BlogArticlePreview';
 
 const AdminBlog = () => {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
@@ -355,10 +356,14 @@ const AdminBlog = () => {
             </DialogHeader>
             
             <Tabs defaultValue="content" className="w-full">
-              <TabsList className="grid w-full grid-cols-3 bg-[hsl(220,20%,18%)]">
+              <TabsList className="grid w-full grid-cols-4 bg-[hsl(220,20%,18%)]">
                 <TabsTrigger value="content">Contenu</TabsTrigger>
                 <TabsTrigger value="seo">SEO</TabsTrigger>
-                <TabsTrigger value="preview">Aperçu</TabsTrigger>
+                <TabsTrigger value="preview">Google/Social</TabsTrigger>
+                <TabsTrigger value="article" className="flex items-center gap-1">
+                  <FileText className="h-3 w-3" />
+                  Article
+                </TabsTrigger>
               </TabsList>
               
               <form onSubmit={handleSubmit}>
@@ -643,6 +648,19 @@ const AdminBlog = () => {
                       </div>
                     </div>
                   </div>
+                </TabsContent>
+
+                {/* Article Preview Tab - Full article rendering */}
+                <TabsContent value="article" className="mt-4">
+                  <div className="border border-[hsl(220,20%,25%)] rounded-xl overflow-hidden max-h-[600px] overflow-y-auto">
+                    <BlogArticlePreview 
+                      formData={formData}
+                      readingTime={readingTime}
+                    />
+                  </div>
+                  <p className="text-xs text-muted-foreground mt-2 text-center">
+                    Aperçu fidèle de l'article tel qu'il apparaîtra sur le site
+                  </p>
                 </TabsContent>
 
                 <div className="flex justify-end gap-2 pt-6 border-t border-[hsl(220,20%,20%)] mt-6">
