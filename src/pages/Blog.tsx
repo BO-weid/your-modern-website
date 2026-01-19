@@ -1,15 +1,53 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { motion } from 'framer-motion';
-import { Calendar, ArrowRight, Search } from 'lucide-react';
+import { Calendar, ArrowRight, Search, GraduationCap, FlaskConical, Music, BookOpen, Lightbulb } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { Input } from '@/components/ui/input';
 import campusWorking1 from '@/assets/campus-working-1.jpg';
 
-const categories = ["Tous", "Articles pédagogiques", "Orientation"];
+// Blog categories with icons and colors
+const BLOG_CATEGORIES = [
+  { 
+    id: "Tous", 
+    label: "Tous les articles", 
+    icon: BookOpen,
+    color: "bg-gray-100 text-gray-700 border-gray-200"
+  },
+  { 
+    id: "Prépa ECG", 
+    label: "Prépa ECG", 
+    icon: GraduationCap,
+    color: "bg-blue-50 text-blue-700 border-blue-200"
+  },
+  { 
+    id: "Prépa Scientifique", 
+    label: "Prépa Scientifique", 
+    icon: FlaskConical,
+    color: "bg-purple-50 text-purple-700 border-purple-200"
+  },
+  { 
+    id: "School Talents", 
+    label: "School Talents", 
+    icon: Music,
+    color: "bg-orange-50 text-orange-700 border-orange-200"
+  },
+  { 
+    id: "Méthodologie", 
+    label: "Méthodologie", 
+    icon: BookOpen,
+    color: "bg-green-50 text-green-700 border-green-200"
+  },
+  { 
+    id: "Culture & Réflexion", 
+    label: "Culture & Réflexion", 
+    icon: Lightbulb,
+    color: "bg-amber-50 text-amber-700 border-amber-200"
+  },
+];
 
 const Blog = () => {
   const [activeCategory, setActiveCategory] = useState("Tous");
@@ -28,14 +66,34 @@ const Blog = () => {
     },
   });
 
+  // Count articles per category
+  const categoryCounts = useMemo(() => {
+    const counts: Record<string, number> = { "Tous": articles?.length || 0 };
+    
+    BLOG_CATEGORIES.forEach(cat => {
+      if (cat.id !== "Tous") {
+        counts[cat.id] = articles?.filter(a => a.tags?.includes(cat.id)).length || 0;
+      }
+    });
+    
+    return counts;
+  }, [articles]);
+
   // Filter articles by category and search term
-  const filteredArticles = articles?.filter(article => {
-    const matchesCategory = activeCategory === "Tous" || 
-      (article.tags && article.tags.includes(activeCategory));
-    const matchesSearch = article.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      (article.excerpt && article.excerpt.toLowerCase().includes(searchTerm.toLowerCase()));
-    return matchesCategory && matchesSearch;
-  });
+  const filteredArticles = useMemo(() => {
+    return articles?.filter(article => {
+      const matchesCategory = activeCategory === "Tous" || 
+        (article.tags && article.tags.includes(activeCategory));
+      const matchesSearch = article.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (article.excerpt && article.excerpt.toLowerCase().includes(searchTerm.toLowerCase()));
+      return matchesCategory && matchesSearch;
+    });
+  }, [articles, activeCategory, searchTerm]);
+
+  // Get category info for display
+  const getCategoryInfo = (categoryId: string) => {
+    return BLOG_CATEGORIES.find(c => c.id === categoryId) || BLOG_CATEGORIES[0];
+  };
 
   return (
     <main className="min-h-screen bg-background">
@@ -65,7 +123,7 @@ const Blog = () => {
       </section>
 
       {/* Search and Categories */}
-      <section className="py-8 border-b border-gray-200 bg-section-light-bg">
+      <section className="py-8 border-b border-gray-200 bg-section-light-bg sticky top-[var(--jpo-banner-offset,0px)] z-30">
         <div className="container mx-auto px-6">
           {/* Search */}
           <div className="max-w-md mx-auto mb-6">
@@ -75,26 +133,38 @@ const Blog = () => {
                 placeholder="Rechercher un article..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="pl-10"
+                className="pl-10 bg-white"
               />
             </div>
           </div>
           
-          {/* Categories */}
-          <div className="flex flex-wrap gap-3 justify-center">
-            {categories.map((category) => (
-              <button
-                key={category}
-                onClick={() => setActiveCategory(category)}
-                className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${
-                  category === activeCategory
-                    ? "bg-primary text-primary-foreground"
-                    : "bg-white text-gray-600 hover:bg-primary/10 hover:text-primary border border-gray-200"
-                }`}
-              >
-                {category}
-              </button>
-            ))}
+          {/* Categories with icons and counts */}
+          <div className="flex flex-wrap gap-2 justify-center">
+            {BLOG_CATEGORIES.map((category) => {
+              const Icon = category.icon;
+              const count = categoryCounts[category.id] || 0;
+              const isActive = category.id === activeCategory;
+              
+              return (
+                <button
+                  key={category.id}
+                  onClick={() => setActiveCategory(category.id)}
+                  className={`flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium transition-all duration-200 border ${
+                    isActive
+                      ? "bg-navy-deep text-white border-navy-deep shadow-md"
+                      : `${category.color} hover:shadow-sm`
+                  }`}
+                >
+                  <Icon size={16} />
+                  <span>{category.label}</span>
+                  <span className={`text-xs px-1.5 py-0.5 rounded-full ${
+                    isActive ? "bg-white/20" : "bg-white/80"
+                  }`}>
+                    {count}
+                  </span>
+                </button>
+              );
+            })}
           </div>
         </div>
       </section>
@@ -110,6 +180,17 @@ const Blog = () => {
         </div>
         
         <div className="container mx-auto px-6 relative z-10">
+          {/* Results count */}
+          {!isLoading && filteredArticles && (
+            <div className="mb-8 text-center">
+              <p className="text-muted-foreground">
+                {filteredArticles.length} article{filteredArticles.length > 1 ? 's' : ''} 
+                {activeCategory !== "Tous" && ` dans "${activeCategory}"`}
+                {searchTerm && ` pour "${searchTerm}"`}
+              </p>
+            </div>
+          )}
+
           {isLoading ? (
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
               {[1, 2, 3, 4, 5, 6].map((i) => (
@@ -129,64 +210,68 @@ const Blog = () => {
             </div>
           ) : filteredArticles && filteredArticles.length > 0 ? (
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-              {filteredArticles.map((article, index) => (
-                <motion.article
-                  key={article.id}
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.5, delay: index * 0.1 }}
-                >
-                  <Link
-                    to={`/blog/${article.slug}`}
-                    className="group block bg-card rounded-xl overflow-hidden border border-border hover:border-primary/50 transition-all duration-300 h-full cursor-pointer"
+              {filteredArticles.map((article, index) => {
+                const categoryInfo = getCategoryInfo(article.tags?.[0] || "Tous");
+                
+                return (
+                  <motion.article
+                    key={article.id}
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.5, delay: Math.min(index * 0.05, 0.3) }}
                   >
-                    <div className="aspect-video overflow-hidden bg-muted">
-                      {article.featured_image ? (
-                        <img
-                          src={article.featured_image}
-                          alt={article.title}
-                          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                        />
-                      ) : (
-                        <div className="w-full h-full flex items-center justify-center text-muted-foreground">
-                          <span className="text-4xl font-serif">{article.title.charAt(0)}</span>
-                        </div>
-                      )}
-                    </div>
-                    <div className="p-6">
-                      <div className="flex items-center gap-3 mb-3 flex-wrap">
-                        {article.tags && article.tags[0] && (
-                          <span className="text-xs font-medium text-primary bg-primary/10 px-2 py-1 rounded">
-                            {article.tags[0]}
-                          </span>
-                        )}
-                        {article.published_at && (
-                          <span className="text-xs text-muted-foreground flex items-center gap-1">
-                            <Calendar size={12} />
-                            {new Date(article.published_at).toLocaleDateString('fr-FR', {
-                              day: 'numeric',
-                              month: 'long',
-                              year: 'numeric',
-                            })}
-                          </span>
+                    <Link
+                      to={`/blog/${article.slug}`}
+                      className="group block bg-card rounded-xl overflow-hidden border border-border hover:border-primary/50 transition-all duration-300 h-full cursor-pointer shadow-sm hover:shadow-md"
+                    >
+                      <div className="aspect-video overflow-hidden bg-muted">
+                        {article.featured_image ? (
+                          <img
+                            src={article.featured_image}
+                            alt={article.title}
+                            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                          />
+                        ) : (
+                          <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-navy-deep/10 to-primary/10">
+                            <span className="text-5xl font-serif text-navy-deep/30">{article.title.charAt(0)}</span>
+                          </div>
                         )}
                       </div>
-                      <h3 className="text-lg font-semibold text-foreground mb-2 group-hover:text-primary transition-colors line-clamp-2">
-                        {article.title}
-                      </h3>
-                      {article.excerpt && (
-                        <p className="text-sm text-muted-foreground mb-4 line-clamp-3">
-                          {article.excerpt}
-                        </p>
-                      )}
-                      <span className="inline-flex items-center gap-2 text-sm font-medium text-primary group-hover:gap-3 transition-all">
-                        Lire la suite
-                        <ArrowRight size={16} />
-                      </span>
-                    </div>
-                  </Link>
-                </motion.article>
-              ))}
+                      <div className="p-6">
+                        <div className="flex items-center gap-3 mb-3 flex-wrap">
+                          {article.tags && article.tags[0] && (
+                            <span className={`text-xs font-medium px-2 py-1 rounded-full border ${categoryInfo.color}`}>
+                              {article.tags[0]}
+                            </span>
+                          )}
+                          {article.published_at && (
+                            <span className="text-xs text-muted-foreground flex items-center gap-1">
+                              <Calendar size={12} />
+                              {new Date(article.published_at).toLocaleDateString('fr-FR', {
+                                day: 'numeric',
+                                month: 'long',
+                                year: 'numeric',
+                              })}
+                            </span>
+                          )}
+                        </div>
+                        <h3 className="text-lg font-semibold text-foreground mb-2 group-hover:text-primary transition-colors line-clamp-2">
+                          {article.title}
+                        </h3>
+                        {article.excerpt && (
+                          <p className="text-sm text-muted-foreground mb-4 line-clamp-3">
+                            {article.excerpt}
+                          </p>
+                        )}
+                        <span className="inline-flex items-center gap-2 text-sm font-medium text-primary group-hover:gap-3 transition-all">
+                          Lire la suite
+                          <ArrowRight size={16} />
+                        </span>
+                      </div>
+                    </Link>
+                  </motion.article>
+                );
+              })}
             </div>
           ) : (
             <div className="text-center py-12">
