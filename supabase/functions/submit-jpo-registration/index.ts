@@ -309,22 +309,18 @@ const handler = async (req: Request): Promise<Response> => {
       emailId = emailResponse.data?.id || null;
       console.log("JPO confirmation email sent:", emailId);
 
-      // Send Slack notification (best effort)
-      const slackWebhook = Deno.env.get("SLACK_WEBHOOK_JPO");
-      if (slackWebhook) {
-        sendSlackNotification({
-          webhookUrl: slackWebhook,
-          leadType: 'jpo',
-          contactName: `${data.civilite} ${data.prenom} ${data.nom}`,
-          email: data.email,
-          program: programLabel,
-          details: {
-            'Date': formattedDate,
-            'Personnes': data.nombre_personnes,
-            'Téléphone': data.telephone
-          }
-        }).catch(err => console.error("Slack notification error:", err));
-      }
+      // Send Slack notification (best effort - auto-routes to correct channel)
+      sendSlackNotification({
+        leadType: 'jpo',
+        contactName: `${data.civilite} ${data.prenom} ${data.nom}`,
+        email: data.email,
+        program: data.programme,
+        details: {
+          'Date': formattedDate,
+          'Personnes': data.nombre_personnes,
+          'Téléphone': data.telephone
+        }
+      }).catch(err => console.error("Slack notification error:", err));
 
       // Log email event for tracking
       const { error: emailEventError } = await supabase

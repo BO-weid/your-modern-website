@@ -280,21 +280,17 @@ const handler = async (req: Request): Promise<Response> => {
 
     console.log("Email sent successfully:", emailResponse);
 
-    // Send Slack notification (best effort)
-    const slackWebhook = Deno.env.get("SLACK_WEBHOOK_BROCHURE");
-    if (slackWebhook) {
-      sendSlackNotification({
-        webhookUrl: slackWebhook,
-        leadType: 'brochure',
-        contactName: `${data.first_name} ${data.last_name}`,
-        email: data.email,
-        program: brochureInfo.displayName,
-        details: {
-          'Source': data.utm_source || 'Direct',
-          'Profil': data.profil || 'Non spécifié'
-        }
-      }).catch(err => console.error("Slack notification error:", err));
-    }
+    // Send Slack notification (best effort - auto-routes to correct channel)
+    sendSlackNotification({
+      leadType: 'brochure',
+      contactName: `${data.first_name} ${data.last_name}`,
+      email: data.email,
+      program: data.program,
+      details: {
+        'Source': data.utm_source || 'Direct',
+        'Profil': data.profil || 'Non spécifié'
+      }
+    }).catch(err => console.error("Slack notification error:", err));
 
     // Record email event
     const { data: emailEvent, error: emailEventError } = await supabase

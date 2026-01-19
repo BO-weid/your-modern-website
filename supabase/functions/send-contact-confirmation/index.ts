@@ -211,20 +211,17 @@ const handler = async (req: Request): Promise<Response> => {
 
     console.log("Admin notification email sent:", adminEmailResponse);
 
-    // Send Slack notification (best effort)
-    const slackWebhook = Deno.env.get("SLACK_WEBHOOK_CONTACT");
-    if (slackWebhook) {
-      sendSlackNotification({
-        webhookUrl: slackWebhook,
-        leadType: 'contact',
-        contactName: `${data.firstName} ${data.lastName}`,
-        email: data.email,
-        details: {
-          'Sujet': subjectLabel,
-          'Message': data.message.substring(0, 100) + (data.message.length > 100 ? '...' : '')
-        }
-      }).catch(err => console.error("Slack notification error:", err));
-    }
+    // Send Slack notification (best effort - auto-routes to correct channel based on subject)
+    sendSlackNotification({
+      leadType: 'contact',
+      contactName: `${data.firstName} ${data.lastName}`,
+      email: data.email,
+      program: data.subject, // Used for routing (prepa-ecg, school-talents, etc.)
+      details: {
+        'Sujet': subjectLabel,
+        'Message': data.message.substring(0, 100) + (data.message.length > 100 ? '...' : '')
+      }
+    }).catch(err => console.error("Slack notification error:", err));
 
     // Log email event
     let emailEventId: string | null = null;
