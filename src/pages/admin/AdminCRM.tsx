@@ -10,7 +10,7 @@ import { Calendar } from '@/components/ui/calendar';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { 
   Search, Mail, Phone, Users, GraduationCap, BookOpen, CalendarCheck,
-  Eye, LayoutGrid, List, DoorOpen, History, CalendarIcon, X, AlertTriangle
+  Eye, LayoutGrid, List, CalendarDays, History, CalendarIcon, X, AlertTriangle
 } from 'lucide-react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -380,8 +380,8 @@ const AdminCRM = () => {
               Brochures
             </TabsTrigger>
             <TabsTrigger value="jpo" className="data-[state=active]:bg-primary">
-              <DoorOpen className="h-4 w-4 mr-2" />
-              JPO
+              <CalendarDays className="h-4 w-4 mr-2" />
+              Événements
             </TabsTrigger>
             <TabsTrigger value="candidatures" className="data-[state=active]:bg-primary">
               <GraduationCap className="h-4 w-4 mr-2" />
