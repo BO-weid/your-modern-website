@@ -2,7 +2,7 @@ import { motion } from "framer-motion";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { CTASection } from "@/components/CTASection";
-import { Quote, Users, ShieldCheck, Sparkles, BookOpen, Heart } from "lucide-react";
+import { Quote, Users, ShieldCheck, Sparkles, BookOpen, Heart, Target, CheckCircle } from "lucide-react";
 import campusStudy from "@/assets/weid-students-group.jpg";
 import campusWorking from "@/assets/campus-working-1.jpg";
 import campusWorking2 from "@/assets/campus-working-2.jpg";
@@ -237,6 +237,98 @@ const VisionPedagogique = () => {
                   Nous jugeons votre capacité à réussir et votre motivation autant que vos résultats antérieurs.
                 </p>
               </div>
+            </motion.div>
+          </div>
+        </div>
+      </section>
+
+      {/* Section 3: Un certain rapport au savoir */}
+      <section className="py-20 bg-section-light-bg relative overflow-hidden">
+        <div className="container mx-auto px-6 relative z-10">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="text-center mb-16"
+          >
+            <h2 className="text-3xl md:text-4xl font-serif font-bold text-section-light-fg mb-4">
+              Un certain rapport au <span className="text-primary">savoir</span>
+            </h2>
+          </motion.div>
+
+          <div className="max-w-4xl mx-auto">
+            {/* Introduction - Promesse honnête */}
+            <motion.div
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              className="bg-white rounded-2xl p-8 border border-border mb-12"
+            >
+              <div className="flex items-center gap-3 mb-6">
+                <div className="w-14 h-14 bg-primary/10 rounded-xl flex items-center justify-center">
+                  <Target className="w-7 h-7 text-primary" />
+                </div>
+                <h3 className="text-xl font-serif font-bold text-section-light-fg">
+                  Nous ne vous promettons pas la lune
+                </h3>
+              </div>
+              <p className="text-section-light-muted leading-relaxed text-lg">
+                Et ne vous cachons pas sous terre. Nous ne garantissons pas HEC ni l'X : nous nous assurons que vous aurez <strong className="text-section-light-fg">la meilleure école possible selon vos capacités</strong>.
+              </p>
+            </motion.div>
+
+            {/* Ce que la prépa est pour nous */}
+            <motion.div
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              className="mb-12"
+            >
+              <div className="bg-primary/5 border border-primary/20 rounded-2xl p-8 mb-8">
+                <p className="text-section-light-muted leading-relaxed mb-4">
+                  Pour certains, la prépa c'est « marche ou crève ». Pour d'autres, apprends par cœur et tais-toi. Pour d'autres encore, fonds-toi dans le moule et renie-toi.
+                </p>
+                <p className="text-section-light-fg font-semibold text-lg">
+                  Pour nous, c'est :
+                </p>
+              </div>
+
+              <div className="grid md:grid-cols-2 gap-4">
+                {[
+                  "Comprends ce que tu racontes",
+                  "Maîtrise ta manière de l'écrire et de le dire",
+                  "Tes soft skills ne feront pas illusion longtemps",
+                  "La compétence fait l'éloquence et non l'inverse",
+                  "La confiance en soi n'est pas un moyen, c'est le résultat d'un travail",
+                  "Prends ce que tu fais au sérieux sans te prendre au sérieux",
+                  "Cultive tes intérêts artistiques, culturels et sportifs",
+                ].map((principe, index) => (
+                  <motion.div
+                    key={index}
+                    initial={{ opacity: 0, x: -20 }}
+                    whileInView={{ opacity: 1, x: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ delay: index * 0.05 }}
+                    className="flex items-start gap-3 bg-white rounded-xl p-4 border border-border"
+                  >
+                    <CheckCircle className="w-5 h-5 text-primary flex-shrink-0 mt-0.5" />
+                    <p className="text-section-light-fg font-medium">{principe}</p>
+                  </motion.div>
+                ))}
+              </div>
+            </motion.div>
+
+            {/* Notre responsabilité */}
+            <motion.div
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              className="bg-white rounded-2xl p-8 border border-border text-center"
+            >
+              <Quote className="w-10 h-10 text-primary/40 mx-auto mb-4" />
+              <p className="text-section-light-fg font-serif text-xl leading-relaxed italic">
+                "Chez WeiD, nous traitons un programme, pas uniquement des sujets ayant des chances de tomber : nous considérons avoir une responsabilité quant au niveau des étudiants qui seront diplômés d'une Grande École."
+              </p>
             </motion.div>
           </div>
         </div>
