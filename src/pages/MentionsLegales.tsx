@@ -43,19 +43,22 @@ const MentionsLegales = () => {
               </div>
               <div className="bg-card border border-border rounded-xl p-6 space-y-3">
                 <p className="text-foreground/80">
-                  <strong>WeiD Education</strong>
+                  <strong>WeiD Education SAS</strong>
                 </p>
                 <p className="text-foreground/70">
                   Société par Actions Simplifiée (SAS)
                 </p>
                 <p className="text-foreground/70">
-                  Capital social : 100 000 €
+                  Capital social : <span className="text-primary font-medium">[À COMPLÉTER]</span> €
                 </p>
                 <p className="text-foreground/70">
-                  RCS Paris : 901 234 567
+                  RCS Paris : <span className="text-primary font-medium">[À COMPLÉTER]</span>
                 </p>
                 <p className="text-foreground/70">
-                  N° TVA intracommunautaire : FR 12 901234567
+                  N° TVA intracommunautaire : <span className="text-primary font-medium">[À COMPLÉTER]</span>
+                </p>
+                <p className="text-foreground/70">
+                  SIRET : <span className="text-primary font-medium">[À COMPLÉTER]</span>
                 </p>
                 <div className="pt-4 border-t border-border space-y-2">
                   <p className="text-foreground/70 flex items-center gap-2">
@@ -64,7 +67,7 @@ const MentionsLegales = () => {
                   </p>
                   <p className="text-foreground/70 flex items-center gap-2">
                     <Phone className="w-4 h-4 text-primary" />
-                    01 XX XX XX XX
+                    <span className="text-primary font-medium">[À COMPLÉTER]</span>
                   </p>
                   <p className="text-foreground/70 flex items-center gap-2">
                     <Globe className="w-4 h-4 text-primary" />
