@@ -13,6 +13,7 @@ import { Button } from '@/components/ui/button';
 import { GraduationCap, Users, Trophy, Calendar, BookOpen, Target, CheckCircle, ArrowRight, Home, CreditCard, Shield, Lightbulb, Heart, Star, Clock, Euro, MapPin, Zap, TrendingUp } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { stages } from '@/data/stages';
+import galleryClassroomWeid from '@/assets/gallery-classroom-weid.jpg';
 import etudiantesTravailBinome from '@/assets/etudiantes-travail-binome.jpg';
 import reunionProfesseurs from '@/assets/reunion-professeurs.png';
 import weidStudentsGroup from '@/assets/weid-students-group.jpg';
@@ -633,7 +634,7 @@ const PrepaECG = () => {
             >
               <div className="relative h-96 rounded-3xl overflow-hidden">
                 <img 
-                  src={etudiantesTravailBinome} 
+                  src={galleryClassroomWeid} 
                   alt="Accompagnement personnalisé en classe de khûbe" 
                   className="w-full h-full object-cover" 
                 />
