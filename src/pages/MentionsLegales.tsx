@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { Scale, Building2, Mail, Phone, Globe } from 'lucide-react';
+import { Scale, Building2, Mail, Globe } from 'lucide-react';
 
 const MentionsLegales = () => {
   return (
@@ -49,25 +49,30 @@ const MentionsLegales = () => {
                   Société par Actions Simplifiée (SAS)
                 </p>
                 <p className="text-foreground/70">
-                  Capital social : <span className="text-primary font-medium">[À COMPLÉTER]</span> €
+                  Date de création : 8 juin 2022
                 </p>
                 <p className="text-foreground/70">
-                  RCS Paris : <span className="text-primary font-medium">[À COMPLÉTER]</span>
+                  SIREN : 914 277 355
                 </p>
                 <p className="text-foreground/70">
-                  N° TVA intracommunautaire : <span className="text-primary font-medium">[À COMPLÉTER]</span>
+                  SIRET : 914 277 355 00022
                 </p>
                 <p className="text-foreground/70">
-                  SIRET : <span className="text-primary font-medium">[À COMPLÉTER]</span>
+                  RCS Paris B 914 277 355
+                </p>
+                <p className="text-foreground/70">
+                  N° TVA intracommunautaire : FR34 914 277 355
+                </p>
+                <p className="text-foreground/70">
+                  Code NAF : 8542Z – Enseignement supérieur
+                </p>
+                <p className="text-foreground/70">
+                  Numéro UAI : 0756414P
                 </p>
                 <div className="pt-4 border-t border-border space-y-2">
                   <p className="text-foreground/70 flex items-center gap-2">
                     <Mail className="w-4 h-4 text-primary" />
                     contact@weid.education
-                  </p>
-                  <p className="text-foreground/70 flex items-center gap-2">
-                    <Phone className="w-4 h-4 text-primary" />
-                    <span className="text-primary font-medium">[À COMPLÉTER]</span>
                   </p>
                   <p className="text-foreground/70 flex items-center gap-2">
                     <Globe className="w-4 h-4 text-primary" />
