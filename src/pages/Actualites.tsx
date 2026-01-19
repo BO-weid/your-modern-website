@@ -51,7 +51,15 @@ const Actualites = () => {
   const upcomingJpoDates = useMemo(() => {
     return jpoDates?.filter(jpo => {
       const eventDate = new Date(jpo.date_evenement);
-      return isFuture(eventDate) || eventDate.toDateString() === new Date().toDateString();
+      return (isFuture(eventDate) || eventDate.toDateString() === new Date().toDateString()) && jpo.event_type === 'jpo';
+    }) || [];
+  }, [jpoDates]);
+
+  // Filter upcoming reunion info dates
+  const upcomingReunionDates = useMemo(() => {
+    return jpoDates?.filter(jpo => {
+      const eventDate = new Date(jpo.date_evenement);
+      return (isFuture(eventDate) || eventDate.toDateString() === new Date().toDateString()) && jpo.event_type === 'reunion_info';
     }) || [];
   }, [jpoDates]);
 
@@ -196,6 +204,77 @@ const Actualites = () => {
                   <ArrowRight className="w-4 h-4 ml-2" />
                 </Button>
               </Link>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* Upcoming Reunion Info Section */}
+      {upcomingReunionDates.length > 0 && (
+        <section className="py-12 bg-section-light-bg border-y border-border">
+          <div className="container mx-auto px-6">
+            <div className="flex items-center justify-between mb-8">
+              <div>
+                <h2 className="text-2xl md:text-3xl font-serif font-bold text-foreground mb-2">
+                  Réunions d'information
+                </h2>
+                <p className="text-muted-foreground">
+                  Format hybride : en présentiel et retransmission en ligne
+                </p>
+              </div>
+              <Users className="w-12 h-12 text-primary hidden md:block" />
+            </div>
+
+            {/* Info banner */}
+            <div className="bg-primary/10 border border-primary/20 rounded-xl p-4 mb-8">
+              <p className="text-sm text-foreground">
+                <strong>Format allégé et hybride</strong> — Durée : environ 1 heure. Moins de professeurs et d'étudiants présents qu'aux JPO, mais idéal pour une première prise de contact ou des questions rapides. <strong>Retransmission en ligne</strong> pour ceux qui ne peuvent pas se déplacer.
+              </p>
+            </div>
+
+            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {upcomingReunionDates.map((reunion, index) => (
+                <motion.div
+                  key={reunion.id}
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.5, delay: index * 0.1 }}
+                  className="bg-white rounded-xl overflow-hidden shadow-md hover:shadow-lg transition-shadow border border-border"
+                >
+                  <div className="p-6">
+                    <div className="flex items-center gap-2 mb-3">
+                      <span className="text-xs font-medium text-white bg-navy-deep px-2 py-1 rounded-full">
+                        Réunion d'information
+                      </span>
+                      <span className="text-xs font-medium text-primary bg-primary/10 px-2 py-1 rounded-full">
+                        Hybride
+                      </span>
+                    </div>
+                    
+                    <h3 className="text-xl font-semibold text-navy-deep mb-4">
+                      {format(new Date(reunion.date_evenement), 'EEEE d MMMM yyyy', { locale: fr })}
+                    </h3>
+                    
+                    <div className="space-y-2 mb-4">
+                      <div className="flex items-center gap-2 text-sm text-gray-600">
+                        <Clock className="w-4 h-4 text-primary" />
+                        <span>{reunion.heure_debut} - {reunion.heure_fin}</span>
+                      </div>
+                      <div className="flex items-start gap-2 text-sm text-gray-600">
+                        <MapPin className="w-4 h-4 text-primary shrink-0 mt-0.5" />
+                        <span>{reunion.lieu}</span>
+                      </div>
+                    </div>
+
+                    <Link to="/portes-ouvertes">
+                      <Button className="w-full" variant="default">
+                        S'inscrire
+                        <ArrowRight className="w-4 h-4 ml-2" />
+                      </Button>
+                    </Link>
+                  </div>
+                </motion.div>
+              ))}
             </div>
           </div>
         </section>

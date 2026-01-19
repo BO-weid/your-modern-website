@@ -1,0 +1,8 @@
+-- Insert reunion d'information dates for Prepa ECG/MPSI
+INSERT INTO jpo_dates (event_type, program, date_evenement, heure_debut, heure_fin, lieu, description, is_active)
+VALUES
+  ('reunion_info', 'prepa', '2026-02-18', '18h30', '19h30', 'Campus WeiD - 67 avenue Raymond Poincaré, 75016 Paris + Visioconférence', 'Réunion d''information hybride pour les Prépas ECG et MPSI. Format allégé avec retransmission en ligne pour ceux qui ne peuvent pas se déplacer.', true),
+  ('reunion_info', 'prepa', '2026-04-15', '18h30', '19h30', 'Campus WeiD - 67 avenue Raymond Poincaré, 75016 Paris + Visioconférence', 'Réunion d''information hybride pour les Prépas ECG et MPSI. Format allégé avec retransmission en ligne pour ceux qui ne peuvent pas se déplacer.', true),
+  ('reunion_info', 'prepa', '2026-06-10', '18h30', '19h30', 'Campus WeiD - 67 avenue Raymond Poincaré, 75016 Paris + Visioconférence', 'Réunion d''information hybride pour les Prépas ECG et MPSI. Format allégé avec retransmission en ligne pour ceux qui ne peuvent pas se déplacer.', true),
+  ('reunion_info', 'prepa', '2026-06-17', '18h30', '19h30', 'Campus WeiD - 67 avenue Raymond Poincaré, 75016 Paris + Visioconférence', 'Réunion d''information hybride pour les Prépas ECG et MPSI. Format allégé avec retransmission en ligne pour ceux qui ne peuvent pas se déplacer.', true),
+  ('reunion_info', 'prepa', '2026-06-23', '18h30', '19h30', 'Campus WeiD - 67 avenue Raymond Poincaré, 75016 Paris + Visioconférence', 'Réunion d''information hybride pour les Prépas ECG et MPSI. Format allégé avec retransmission en ligne pour ceux qui ne peuvent pas se déplacer.', true);

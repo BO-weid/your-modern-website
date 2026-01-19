@@ -29,9 +29,18 @@ const TYPE_EVENEMENTS = [
 
 // Dates JPO synchronisées avec AdminPortesOuvertes
 const JPO_DATES = [
-  { value: '2026-01-10', label: 'Journée Portes Ouvertes - 10 janvier 2026' },
-  { value: '2026-03-14', label: 'Journée Portes Ouvertes - 14 mars 2026' },
-  { value: '2026-05-30', label: 'Journée Portes Ouvertes - 30 mai 2026' },
+  { value: '2026-01-10', label: 'Journée Portes Ouvertes - 10 janvier 2026', type: 'jpo' },
+  { value: '2026-03-14', label: 'Journée Portes Ouvertes - 14 mars 2026', type: 'jpo' },
+  { value: '2026-05-30', label: 'Journée Portes Ouvertes - 30 mai 2026', type: 'jpo' },
+];
+
+// Dates Réunions d'information hybrides
+const REUNION_DATES = [
+  { value: '2026-02-18', label: 'Réunion d\'information - 18 février 2026 (18h30)', type: 'reunion_info' },
+  { value: '2026-04-15', label: 'Réunion d\'information - 15 avril 2026 (18h30)', type: 'reunion_info' },
+  { value: '2026-06-10', label: 'Réunion d\'information - 10 juin 2026 (18h30)', type: 'reunion_info' },
+  { value: '2026-06-17', label: 'Réunion d\'information - 17 juin 2026 (18h30)', type: 'reunion_info' },
+  { value: '2026-06-23', label: 'Réunion d\'information - 23 juin 2026 (18h30)', type: 'reunion_info' },
 ];
 
 interface CombinedEvent {
@@ -135,7 +144,7 @@ const AdminEvenements = () => {
     },
   });
 
-  // Combine events: custom events + JPO dates
+  // Combine events: custom events + JPO dates + Reunion dates
   const combinedEvents = useMemo(() => {
     const events: CombinedEvent[] = [];
     
@@ -153,6 +162,23 @@ const AdminEvenements = () => {
         status: isFuture(jpoDate) ? 'published' : 'archived',
         isJPO: true,
         registrations: jpoStats?.[jpo.value] || 0,
+      });
+    });
+
+    // Add Reunion d'information events
+    REUNION_DATES.forEach(reunion => {
+      const reunionDate = new Date(reunion.value);
+      events.push({
+        id: `reunion-${reunion.value}`,
+        titre: reunion.label,
+        slug: `reunion-${reunion.value}`,
+        type_evenement: 'Réunion info',
+        resume: 'Réunion d\'information hybride (présentiel + visioconférence) pour les Prépas ECG et MPSI',
+        photo: null,
+        date_evenement: reunionDate.toISOString(),
+        status: isFuture(reunionDate) ? 'published' : 'archived',
+        isJPO: true, // Using isJPO flag to indicate it's a managed event
+        registrations: jpoStats?.[reunion.value] || 0,
       });
     });
     
