@@ -293,10 +293,10 @@ const MarkdownEditor = ({ value, onChange, placeholder, splitView: initialSplitV
       .replace(/\*(.+?)\*/g, '<em>$1</em>')
       // Code
       .replace(/`(.+?)`/g, '<code class="bg-muted px-1 py-0.5 rounded text-sm font-mono">$1</code>')
+      // Images - MUST be processed BEFORE links
+      .replace(/!\[([^\]]*)\]\(([^)]+)\)/g, '<img src="$2" alt="$1" class="rounded-lg my-4 max-w-full shadow-md" />')
       // Links
-      .replace(/\[(.+?)\]\((.+?)\)/g, '<a href="$2" class="text-primary underline hover:no-underline" target="_blank">$1</a>')
-      // Images
-      .replace(/!\[(.+?)\]\((.+?)\)/g, '<img src="$2" alt="$1" class="rounded-lg my-4 max-w-full shadow-md" />')
+      .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" class="text-primary underline hover:no-underline" target="_blank">$1</a>')
       // Blockquotes - with special styling for highlighted quotes
       .replace(/^&gt; \*\*💡 (.+?)\*\*$/gm, '<div class="border-l-4 border-primary bg-primary/10 pl-4 py-3 my-4 rounded-r-lg"><span class="text-lg">💡</span> <strong class="text-foreground">$1</strong></div>')
       .replace(/^&gt; (.+)$/gm, '<blockquote class="border-l-4 border-primary/50 pl-4 italic my-4 text-muted-foreground">$1</blockquote>')
