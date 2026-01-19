@@ -494,6 +494,7 @@ export type Database = {
       }
       contacts: {
         Row: {
+          assigned_to: string | null
           civilite: string | null
           classe: string | null
           code_postal: string | null
@@ -527,6 +528,7 @@ export type Database = {
           ville: string | null
         }
         Insert: {
+          assigned_to?: string | null
           civilite?: string | null
           classe?: string | null
           code_postal?: string | null
@@ -560,6 +562,7 @@ export type Database = {
           ville?: string | null
         }
         Update: {
+          assigned_to?: string | null
           civilite?: string | null
           classe?: string | null
           code_postal?: string | null
