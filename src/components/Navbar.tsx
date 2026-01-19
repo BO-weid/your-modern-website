@@ -30,11 +30,11 @@ const formations = [
   },
   {
     label: 'WeiD School Talents',
-    href: '/formations/school-talents',
+    href: '/formations/weid-school-talents',
     description: 'Bachelor pour artistes & sportifs de haut niveau',
     subItems: [
-      { label: 'Présentation', href: '/formations/school-talents' },
-      { label: 'Équipe pédagogique', href: '/formations/school-talents/equipe' },
+      { label: 'Présentation', href: '/formations/weid-school-talents' },
+      { label: 'Équipe pédagogique', href: '/formations/weid-school-talents/equipe' },
     ]
   },
 ];

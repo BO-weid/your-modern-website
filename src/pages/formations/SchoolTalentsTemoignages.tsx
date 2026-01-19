@@ -5,6 +5,7 @@ import { CTASection } from '@/components/CTASection';
 import { JPOBanner } from '@/components/JPOBanner';
 import { SchoolTalentsSubNav } from '@/components/FormationSubNav';
 import { PageHero } from '@/components/PageHero';
+import { SEOHead, schoolTalentsSEO, schoolTalentsStructuredData } from '@/components/SEOHead';
 import { Button } from '@/components/ui/button';
 import { Quote, Play, Star, GraduationCap, ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -56,6 +57,11 @@ const SchoolTalentsTemoignages = () => {
 
   return (
     <main className="min-h-screen bg-background">
+      <SEOHead 
+        {...schoolTalentsSEO.temoignages}
+        canonical="https://weid.education/formations/weid-school-talents/temoignages"
+        structuredData={schoolTalentsStructuredData}
+      />
       <Navbar />
       <JPOBanner />
       <SchoolTalentsSubNav />
@@ -63,7 +69,7 @@ const SchoolTalentsTemoignages = () => {
       {/* Hero Section */}
       <PageHero
         images={heroImages}
-        breadcrumb={{ label: 'WeiD School Talents', href: '/formations/school-talents' }}
+        breadcrumb={{ label: 'WeiD School Talents', href: '/formations/weid-school-talents' }}
         title="Témoignages"
         subtitle="Ils ont vécu l'expérience WeiD Talents"
         centered

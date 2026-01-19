@@ -22,8 +22,12 @@ const BROCHURE_CONFIG: Record<string, {
     label: 'Prépa MPSI',
     brochureUrl: '/brochure?program=mpsi',
   },
+  'weid-school-talents': {
+    label: 'WeiD School Talents',
+    brochureUrl: '/brochure?program=talents',
+  },
   'school-talents': {
-    label: 'School Talents',
+    label: 'WeiD School Talents',
     brochureUrl: '/brochure?program=talents',
   },
 };

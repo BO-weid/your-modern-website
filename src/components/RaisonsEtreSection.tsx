@@ -124,7 +124,7 @@ export const RaisonsEtreSection = () => {
                 </p>
               </div>
               <Button variant="ghost" className="mt-6 p-0 h-auto text-primary group/btn" asChild>
-                <Link to="/formations/school-talents">
+                <Link to="/formations/weid-school-talents">
                   Découvrir WeiD School Talents
                   <ArrowRight className="w-4 h-4 ml-2 transition-transform group-hover/btn:translate-x-1" />
                 </Link>

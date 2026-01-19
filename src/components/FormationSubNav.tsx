@@ -270,12 +270,12 @@ export const SchoolTalentsSubNav = () => (
     title="WeiD School Talents"
     backLink="/#formations"
     items={[
-      { label: 'Présentation', href: '/formations/school-talents' },
-      { label: 'Philosophie', href: '/formations/school-talents/philosophie' },
-      { label: 'Le Cursus', href: '/formations/school-talents/cours' },
-      { label: 'Équipe pédagogique', href: '/formations/school-talents/equipe' },
-      { label: 'Témoignages', href: '/formations/school-talents/temoignages' },
-      { label: 'Admission', href: '/formations/school-talents/admission' },
+      { label: 'Présentation', href: '/formations/weid-school-talents' },
+      { label: 'Philosophie', href: '/formations/weid-school-talents/philosophie' },
+      { label: 'Le Cursus', href: '/formations/weid-school-talents/cursus' },
+      { label: 'Équipe pédagogique', href: '/formations/weid-school-talents/equipe' },
+      { label: 'Témoignages', href: '/formations/weid-school-talents/temoignages' },
+      { label: 'Admission', href: '/formations/weid-school-talents/admission' },
       { label: 'Boursiers', href: '/boursiers?program=talents', highlighted: true },
     ]}
   />

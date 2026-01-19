@@ -2,6 +2,7 @@ import { motion } from "framer-motion";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { PageHero } from "@/components/PageHero";
+import { SEOHead, schoolTalentsSEO, schoolTalentsStructuredData } from "@/components/SEOHead";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { useProfessors } from "@/hooks/useProfessors";
@@ -66,6 +67,11 @@ const SchoolTalentsProfesseurs = () => {
 
   return (
     <div className="min-h-screen bg-background">
+      <SEOHead 
+        {...schoolTalentsSEO.equipe}
+        canonical="https://weid.education/formations/weid-school-talents/equipe"
+        structuredData={schoolTalentsStructuredData}
+      />
       <Navbar />
       <JPOBanner />
       <SchoolTalentsSubNav />
@@ -74,7 +80,7 @@ const SchoolTalentsProfesseurs = () => {
       <PageHero
         images={[heroImage1, heroImage2, heroImage3]}
         imagePositions={['center', 'left 30%', 'center']}
-        breadcrumb={{ label: 'WeiD School Talents', href: '/formations/school-talents' }}
+        breadcrumb={{ label: 'WeiD School Talents', href: '/formations/weid-school-talents' }}
         title="L'équipe pédagogique"
         subtitle="Une équipe pluridisciplinaire au service des talents d'exception."
         centered

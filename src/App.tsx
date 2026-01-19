@@ -108,12 +108,21 @@ const App = () => (
             <Route path="/formations/prepa-mpsi/programme-officiel" element={<PrepaMPSIProgrammeOfficiel />} />
             <Route path="/formations/prepa-mpsi/admission" element={<PrepaMPSIAdmission />} />
             <Route path="/formations/prepa-mpsi/equipe" element={<PrepaMPSIProfesseurs />} />
-            <Route path="/formations/school-talents" element={<SchoolTalents />} />
-            <Route path="/formations/school-talents/philosophie" element={<SchoolTalentsPhilosophie />} />
-            <Route path="/formations/school-talents/cours" element={<SchoolTalentsCours />} />
-            <Route path="/formations/school-talents/temoignages" element={<SchoolTalentsTemoignages />} />
-            <Route path="/formations/school-talents/admission" element={<SchoolTalentsAdmission />} />
-            <Route path="/formations/school-talents/equipe" element={<SchoolTalentsProfesseurs />} />
+            {/* WeiD School Talents - New SEO-optimized URLs */}
+            <Route path="/formations/weid-school-talents" element={<SchoolTalents />} />
+            <Route path="/formations/weid-school-talents/philosophie" element={<SchoolTalentsPhilosophie />} />
+            <Route path="/formations/weid-school-talents/cursus" element={<SchoolTalentsCours />} />
+            <Route path="/formations/weid-school-talents/temoignages" element={<SchoolTalentsTemoignages />} />
+            <Route path="/formations/weid-school-talents/admission" element={<SchoolTalentsAdmission />} />
+            <Route path="/formations/weid-school-talents/equipe" element={<SchoolTalentsProfesseurs />} />
+            
+            {/* 301 Redirects from old URLs to new SEO-optimized URLs */}
+            <Route path="/formations/school-talents" element={<Navigate to="/formations/weid-school-talents" replace />} />
+            <Route path="/formations/school-talents/philosophie" element={<Navigate to="/formations/weid-school-talents/philosophie" replace />} />
+            <Route path="/formations/school-talents/cours" element={<Navigate to="/formations/weid-school-talents/cursus" replace />} />
+            <Route path="/formations/school-talents/temoignages" element={<Navigate to="/formations/weid-school-talents/temoignages" replace />} />
+            <Route path="/formations/school-talents/admission" element={<Navigate to="/formations/weid-school-talents/admission" replace />} />
+            <Route path="/formations/school-talents/equipe" element={<Navigate to="/formations/weid-school-talents/equipe" replace />} />
             <Route path="/actualites" element={<Actualites />} />
             <Route path="/blog" element={<Blog />} />
             <Route path="/blog/:slug" element={<BlogPost />} />

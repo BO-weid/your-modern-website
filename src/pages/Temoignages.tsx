@@ -491,7 +491,7 @@ const Temoignages = () => {
               className="text-center mt-12"
             >
               <Button size="lg" asChild className="rounded-full">
-                <a href="/formations/school-talents">
+                <a href="/formations/weid-school-talents">
                   Découvrir WeiD Talents
                 </a>
               </Button>
