@@ -32,6 +32,8 @@ const BlogArticlePreview = ({ formData, readingTime }: BlogArticlePreviewProps) 
       .replace(/&/g, '&amp;')
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;')
+      // Images - MUST be processed BEFORE links (because ![text](url) contains [text](url))
+      .replace(/!\[([^\]]*)\]\(([^)]+)\)/g, '<figure class="my-8"><img src="$2" alt="$1" class="rounded-xl w-full shadow-lg" /><figcaption class="text-center text-sm text-muted-foreground mt-3">$1</figcaption></figure>')
       // Headers
       .replace(/^### (.+)$/gm, '<h3 class="text-xl font-semibold mt-8 mb-4 font-serif text-foreground">$1</h3>')
       .replace(/^## (.+)$/gm, '<h2 class="text-2xl font-semibold mt-10 mb-5 font-serif text-foreground">$1</h2>')
@@ -43,9 +45,7 @@ const BlogArticlePreview = ({ formData, readingTime }: BlogArticlePreviewProps) 
       // Code
       .replace(/`(.+?)`/g, '<code class="bg-muted px-1.5 py-0.5 rounded text-sm font-mono">$1</code>')
       // Links
-      .replace(/\[(.+?)\]\((.+?)\)/g, '<a href="$2" class="text-primary underline hover:no-underline" target="_blank">$1</a>')
-      // Images
-      .replace(/!\[(.+?)\]\((.+?)\)/g, '<figure class="my-8"><img src="$2" alt="$1" class="rounded-xl w-full shadow-lg" /><figcaption class="text-center text-sm text-muted-foreground mt-3">$1</figcaption></figure>')
+      .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" class="text-primary underline hover:no-underline" target="_blank">$1</a>')
       // Blockquotes - with special styling for highlighted quotes
       .replace(/^&gt; \*\*💡 (.+?)\*\*$/gm, '<div class="border-l-4 border-primary bg-primary/10 pl-6 py-4 my-6 rounded-r-xl"><span class="text-xl">💡</span> <strong class="text-foreground text-lg">$1</strong></div>')
       .replace(/^&gt; (.+)$/gm, '<blockquote class="border-l-4 border-primary/50 pl-6 italic my-6 text-lg text-muted-foreground">$1</blockquote>')
