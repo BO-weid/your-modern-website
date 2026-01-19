@@ -42,15 +42,22 @@ export const useTalentsTestimonials = () => {
       }
 
       // Transformer les données pour correspondre au format attendu
-      return (data || []).map((t) => ({
-        id: t.id,
-        author: t.author_first_name,
-        quote: t.quote,
-        role: t.role || '',
-        year: t.year || '',
-        sport: t.school_integrated || '', // On utilise school_integrated pour stocker le sport
-        image: t.photo_url || localImageMap[t.author_first_name] || '',
-      })) as TalentsTestimonial[];
+      // Priorité: image locale importée > photo_url de la BDD (si c'est une URL valide)
+      return (data || []).map((t) => {
+        // Utiliser l'image locale si disponible, sinon utiliser photo_url uniquement si c'est une URL http
+        const localImage = localImageMap[t.author_first_name];
+        const isValidUrl = t.photo_url?.startsWith('http');
+        
+        return {
+          id: t.id,
+          author: t.author_first_name,
+          quote: t.quote,
+          role: t.role || '',
+          year: t.year || '',
+          sport: t.school_integrated || '', // On utilise school_integrated pour stocker le sport
+          image: localImage || (isValidUrl ? t.photo_url : '') || '',
+        };
+      }) as TalentsTestimonial[];
     },
     staleTime: 5 * 60 * 1000, // 5 minutes
   });
