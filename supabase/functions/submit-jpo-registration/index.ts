@@ -25,6 +25,10 @@ interface JpoRegistrationRequest {
   programme: string;
   date_jpo: string;
   nombre_personnes: string;
+  // Permet de différencier une JPO d'une réunion d'information (utilisé pour l'email + CRM)
+  event_type?: "portes-ouvertes" | "reunion_info";
+  // Ex: "14h30 - 17h00" ou "18h30 - 19h30"
+  event_time?: string;
   source?: string;
   utm_source?: string | null;
   utm_medium?: string | null;
@@ -48,6 +52,12 @@ const validate = (payload: any): { ok: true; data: JpoRegistrationRequest } | { 
   const nombre_personnes = safeString(payload?.nombre_personnes) || "1";
   const source = payload?.source ? safeString(payload.source) : undefined;
 
+  const event_type_raw = safeString(payload?.event_type);
+  const event_type = (event_type_raw === "reunion_info" ? "reunion_info" : "portes-ouvertes") as
+    | "portes-ouvertes"
+    | "reunion_info";
+  const event_time = payload?.event_time ? safeString(payload.event_time) : undefined;
+
   if (!civilite) return { ok: false, error: "Civilité requise" };
   if (prenom.length < 2 || prenom.length > 50) return { ok: false, error: "Prénom invalide" };
   if (nom.length < 2 || nom.length > 50) return { ok: false, error: "Nom invalide" };
@@ -67,6 +77,8 @@ const validate = (payload: any): { ok: true; data: JpoRegistrationRequest } | { 
       programme,
       date_jpo,
       nombre_personnes,
+      event_type,
+      event_time,
       source,
       utm_source: payload?.utm_source ?? null,
       utm_medium: payload?.utm_medium ?? null,
@@ -165,15 +177,17 @@ const handler = async (req: Request): Promise<Response> => {
     }
 
     // 2) Create interaction
+    const interactionEventType = data.event_type === "reunion_info" ? "reunion_info" : "portes-ouvertes";
+
     const { error: interactionErr } = await supabase
       .from("interactions")
       .insert({
         contact_id: contactId,
         interaction_type: "jpo",
-        event_type: "portes-ouvertes",
+        event_type: interactionEventType,
         event_date: data.date_jpo,
         program: data.programme,
-        form_source: "portes-ouvertes",
+        form_source: interactionEventType,
         comments: `Nombre de personnes: ${data.nombre_personnes}`,
         needs_expressed: data.source ? `Source: ${data.source}` : null,
         utm_source: data.utm_source,
@@ -190,7 +204,32 @@ const handler = async (req: Request): Promise<Response> => {
     try {
       const formattedDate = formatDate(data.date_jpo);
       const programLabel = getProgramLabel(data.programme);
-      const subject = `Confirmation d'inscription - Journée Portes Ouvertes du ${formattedDate}`;
+      const isReunion = data.event_type === "reunion_info";
+      const eventLabel = isReunion ? "Réunion d'information" : "Journée Portes Ouvertes";
+      const horaire = data.event_time || (isReunion ? "18h30 - 19h30" : "14h30 - 17h00");
+
+      const subject = `Confirmation d'inscription - ${eventLabel} du ${formattedDate}`;
+
+      const introText = isReunion
+        ? `Nous avons bien reçu votre inscription à notre <strong>réunion d'information</strong>.<br/>
+           Un <strong>lien de connexion</strong> vous sera communiqué <strong>avant le début de la réunion</strong>.`
+        : `Nous avons bien reçu votre inscription à notre <strong>Journée Portes Ouvertes</strong>.<br/>
+           Nous avons hâte de vous accueillir !`;
+
+      const programmeTitle = isReunion ? "Au programme de cette réunion :" : "Au programme de cette journée :";
+
+      const bulletItems = isReunion
+        ? `
+          <li>Présentation de WeiD et de nos formations</li>
+          <li>Questions / réponses</li>
+          <li>Informations pratiques (candidature, rythme, campus)</li>
+        `
+        : `
+          <li>Visite guidée de notre campus d'exception</li>
+          <li>Rencontre avec nos professeurs</li>
+          <li>Échanges avec nos étudiants actuels</li>
+          <li>Présentation de nos formations</li>
+        `;
 
       const emailResponse = await resend.emails.send({
         from: "WeiD <contact@weid.education>",
@@ -229,8 +268,7 @@ const handler = async (req: Request): Promise<Response> => {
                 </h2>
                 
                 <p style="color: #444; font-size: 16px; line-height: 1.7; margin: 0 0 32px 0; text-align: center;">
-                  Nous avons bien reçu votre inscription à notre <strong>Journée Portes Ouvertes</strong>.<br/>
-                  Nous avons hâte de vous accueillir !
+                  ${introText}
                 </p>
                 
                 <!-- Event Details Box -->
@@ -239,19 +277,19 @@ const handler = async (req: Request): Promise<Response> => {
                   
                   <table style="width: 100%; border-collapse: collapse;">
                     <tr>
-                      <td style="padding: 12px 0; color: rgba(255,255,255,0.7); font-size: 14px; border-bottom: 1px solid rgba(255,255,255,0.1);">Date</td>
-                      <td style="padding: 12px 0; color: #ffffff; font-size: 15px; font-weight: bold; text-align: right; border-bottom: 1px solid rgba(255,255,255,0.1);">${formattedDate}</td>
+                      <td style="padding: 12px 0; color: rgba(255,255,255,0.8); font-size: 14px; border-bottom: 1px solid rgba(255,255,255,0.12);">Date</td>
+                      <td style="padding: 12px 0; color: #ffffff; font-size: 15px; font-weight: bold; text-align: right; border-bottom: 1px solid rgba(255,255,255,0.12);">${formattedDate}</td>
                     </tr>
                     <tr>
-                      <td style="padding: 12px 0; color: rgba(255,255,255,0.7); font-size: 14px; border-bottom: 1px solid rgba(255,255,255,0.1);">Horaire</td>
-                      <td style="padding: 12px 0; color: #ffffff; font-size: 15px; font-weight: bold; text-align: right; border-bottom: 1px solid rgba(255,255,255,0.1);">14h30 - 17h00</td>
+                      <td style="padding: 12px 0; color: rgba(255,255,255,0.8); font-size: 14px; border-bottom: 1px solid rgba(255,255,255,0.12);">Horaire</td>
+                      <td style="padding: 12px 0; color: #ffffff; font-size: 15px; font-weight: bold; text-align: right; border-bottom: 1px solid rgba(255,255,255,0.12);">${horaire}</td>
                     </tr>
                     <tr>
-                      <td style="padding: 12px 0; color: rgba(255,255,255,0.7); font-size: 14px; border-bottom: 1px solid rgba(255,255,255,0.1);">Programme</td>
-                      <td style="padding: 12px 0; color: #ffffff; font-size: 15px; font-weight: bold; text-align: right; border-bottom: 1px solid rgba(255,255,255,0.1);">${programLabel}</td>
+                      <td style="padding: 12px 0; color: rgba(255,255,255,0.8); font-size: 14px; border-bottom: 1px solid rgba(255,255,255,0.12);">Programme</td>
+                      <td style="padding: 12px 0; color: #ffffff; font-size: 15px; font-weight: bold; text-align: right; border-bottom: 1px solid rgba(255,255,255,0.12);">${programLabel}</td>
                     </tr>
                     <tr>
-                      <td style="padding: 12px 0; color: rgba(255,255,255,0.7); font-size: 14px;">Personnes</td>
+                      <td style="padding: 12px 0; color: rgba(255,255,255,0.8); font-size: 14px;">Personnes</td>
                       <td style="padding: 12px 0; color: #ffffff; font-size: 15px; font-weight: bold; text-align: right;">${data.nombre_personnes}</td>
                     </tr>
                   </table>
@@ -261,17 +299,14 @@ const handler = async (req: Request): Promise<Response> => {
                 <div style="background-color: #f8f7f4; border-radius: 12px; padding: 24px; margin: 32px 0; border-left: 4px solid #d4a853;">
                   <h3 style="color: #1a1a2e; font-size: 14px; margin: 0 0 12px 0; letter-spacing: 1px; text-transform: uppercase;">📍 Lieu de l'événement</h3>
                   <p style="color: #1a1a2e; font-size: 16px; margin: 0; font-weight: bold;">WeiD</p>
-                  <p style="color: #666; font-size: 14px; margin: 4px 0 0 0;">67 avenue Raymond Poincaré, 75017 Paris</p>
+                  <p style="color: #666; font-size: 14px; margin: 4px 0 0 0;">67 avenue Raymond Poincaré, 75016 Paris</p>
                 </div>
                 
                 <!-- What to Expect -->
                 <div style="margin: 32px 0;">
-                  <h3 style="color: #1a1a2e; font-size: 16px; margin: 0 0 16px 0; font-family: 'Georgia', serif;">Au programme de cette journée :</h3>
+                  <h3 style="color: #1a1a2e; font-size: 16px; margin: 0 0 16px 0; font-family: 'Georgia', serif;">${programmeTitle}</h3>
                   <ul style="color: #444; font-size: 15px; line-height: 2; margin: 0; padding-left: 20px;">
-                    <li>Visite guidée de notre campus d'exception</li>
-                    <li>Rencontre avec nos professeurs</li>
-                    <li>Échanges avec nos étudiants actuels</li>
-                    <li>Présentation de nos formations</li>
+                    ${bulletItems}
                   </ul>
                 </div>
                 
@@ -291,12 +326,12 @@ const handler = async (req: Request): Promise<Response> => {
                 <p style="color: #888; font-size: 14px; margin: 0 0 8px 0;">
                   Des questions ? Contactez-nous
                 </p>
-                <a href="mailto:contact@weid.one" style="color: #d4a853; text-decoration: none; font-weight: bold;">contact@weid.one</a>
+                <a href="mailto:contact@weid.education" style="color: #d4a853; text-decoration: none; font-weight: bold;">contact@weid.education</a>
                 
                 <div style="margin-top: 24px; padding-top: 24px; border-top: 1px solid #ddd;">
                   <p style="color: #999; font-size: 12px; margin: 0;">
                     © ${new Date().getFullYear()} WeiD - Groupe d'enseignement supérieur<br/>
-                    67 avenue Raymond Poincaré, 75017 Paris
+                    67 avenue Raymond Poincaré, 75016 Paris
                   </p>
                 </div>
               </div>
@@ -318,7 +353,8 @@ const handler = async (req: Request): Promise<Response> => {
         details: {
           'Date': formattedDate,
           'Personnes': data.nombre_personnes,
-          'Téléphone': data.telephone
+          'Téléphone': data.telephone,
+          'Type': eventLabel,
         }
       }).catch(err => console.error("Slack notification error:", err));
 
