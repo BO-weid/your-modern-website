@@ -71,20 +71,6 @@ const SeriousYearSection = () => {
               ))}
             </div>
 
-            {/* Additional note */}
-            <motion.div
-              initial={{ opacity: 0 }}
-              whileInView={{ opacity: 1 }}
-              viewport={{ once: true }}
-              className="mt-8 pt-8 border-t border-white/10"
-            >
-              <div className="flex items-start gap-3">
-                <CheckCircle className="w-5 h-5 text-primary flex-shrink-0 mt-0.5" />
-                <p className="text-slate-300 text-sm">
-                  <strong className="text-white">Début d'année anticipé</strong> : une semaine dédiée à un séminaire d'intégration et des cours de méthodologie pour bien démarrer l'année.
-                </p>
-              </div>
-            </motion.div>
           </div>
         </motion.div>
       </div>
