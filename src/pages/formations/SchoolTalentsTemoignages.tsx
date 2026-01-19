@@ -10,7 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Quote, Play, Star, GraduationCap, ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useState } from 'react';
-import { usePublicTestimonials } from '@/hooks/useTestimonials';
+import { useTalentsTestimonials } from '@/hooks/useTalentsTestimonials';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 
@@ -27,13 +27,8 @@ const heroImages = [heroKayak, heroEquestre, heroPiano, heroBoxe, heroVolley, he
 const SchoolTalentsTemoignages = () => {
   const [selectedVideo, setSelectedVideo] = useState<string | null>(null);
 
-  // Fetch testimonials for talents program
-  const { data: testimonials, isLoading: testimonialsLoading } = usePublicTestimonials({ 
-    program: 'talents' 
-  });
-
-  // Fetch all testimonials if none specific to talents
-  const { data: allTestimonials } = usePublicTestimonials();
+  // Fetch testimonials for talents program with local image support
+  const { data: testimonials = [], isLoading: testimonialsLoading } = useTalentsTestimonials();
 
   // Fetch videos related to WeiD Talents
   const { data: videos } = useQuery({
@@ -51,9 +46,6 @@ const SchoolTalentsTemoignages = () => {
       return data;
     }
   });
-
-  // Use talents testimonials or fallback to general ones
-  const displayTestimonials = testimonials?.length ? testimonials : allTestimonials?.slice(0, 6);
 
   return (
     <main className="min-h-screen bg-background">
@@ -157,9 +149,9 @@ const SchoolTalentsTemoignages = () => {
             <div className="text-center py-12">
               <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto"></div>
             </div>
-          ) : displayTestimonials && displayTestimonials.length > 0 ? (
+          ) : testimonials && testimonials.length > 0 ? (
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-              {displayTestimonials.map((testimonial, index) => (
+              {testimonials.map((testimonial, index) => (
                 <motion.div
                   key={testimonial.id}
                   initial={{ opacity: 0, y: 30 }}
@@ -173,28 +165,28 @@ const SchoolTalentsTemoignages = () => {
                     "{testimonial.quote}"
                   </p>
                   <div className="flex items-center gap-4">
-                    {testimonial.photo_url ? (
+                    {testimonial.image ? (
                       <img
-                        src={testimonial.photo_url}
-                        alt={`${testimonial.author_first_name} ${testimonial.author_last_name}`}
+                        src={testimonial.image}
+                        alt={testimonial.author}
                         className="w-14 h-14 rounded-full object-cover"
                       />
                     ) : (
                       <div className="w-14 h-14 rounded-full bg-primary/10 flex items-center justify-center">
                         <span className="text-xl font-bold text-primary">
-                          {testimonial.author_first_name.charAt(0)}
+                          {testimonial.author.charAt(0)}
                         </span>
                       </div>
                     )}
                     <div>
                       <p className="font-semibold text-foreground">
-                        {testimonial.author_first_name} {testimonial.author_last_name}
+                        {testimonial.author}
                       </p>
                       {testimonial.role && (
                         <p className="text-sm text-foreground/70">{testimonial.role}</p>
                       )}
-                      {testimonial.school_integrated && (
-                        <p className="text-sm text-primary">{testimonial.school_integrated}</p>
+                      {testimonial.sport && (
+                        <p className="text-sm text-primary">{testimonial.sport}</p>
                       )}
                     </div>
                   </div>

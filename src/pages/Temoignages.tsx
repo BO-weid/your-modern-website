@@ -7,6 +7,7 @@ import { CTASection } from "@/components/CTASection";
 import { TestimonialCard } from "@/components/TestimonialCard";
 import { Button } from "@/components/ui/button";
 import { usePublicTestimonials } from "@/hooks/useTestimonials";
+import { useTalentsTestimonials } from "@/hooks/useTalentsTestimonials";
 import { GraduationCap, Users, Star, ChevronDown, Loader2 } from "lucide-react";
 import { getTestimonialPhoto } from "@/lib/testimonialPhotos";
 import campusStudents1 from "@/assets/campus-students-1.jpg";
@@ -21,6 +22,9 @@ const Temoignages = () => {
   // Fetch testimonials from Supabase
   const { data: allTestimonials, isLoading } = usePublicTestimonials();
   
+  // Fetch talents testimonials with local image support
+  const { data: talentsTestimonialsData = [], isLoading: talentsLoading } = useTalentsTestimonials();
+  
   // Filter testimonials by category and program
   const studentTestimonials = allTestimonials?.filter(
     t => t.category === 'student' && t.program === 'prepa-ecg' && !t.professor_id
@@ -32,10 +36,6 @@ const Temoignages = () => {
   
   const professorTestimonials = allTestimonials?.filter(
     t => t.professor_id !== null
-  ) || [];
-  
-  const talentsTestimonials = allTestimonials?.filter(
-    t => t.category === 'talent' || t.program === 'school-talents'
   ) || [];
 
   useEffect(() => {
@@ -127,7 +127,7 @@ const Temoignages = () => {
       </section>
 
       {/* Loading State */}
-      {isLoading && (
+      {(isLoading || talentsLoading) && (
         <section className="py-20 flex justify-center">
           <Loader2 className="w-8 h-8 animate-spin text-primary" />
         </section>
@@ -382,7 +382,7 @@ const Temoignages = () => {
       )}
 
       {/* WeiD Talents Section - Beige */}
-      {!isLoading && activeProgram === 'talents' && (
+      {!isLoading && !talentsLoading && activeProgram === 'talents' && (
         <section id="talents-section" className="py-20 bg-section-light-bg relative overflow-hidden">
           <div className="absolute inset-0">
             <img 
@@ -437,50 +437,48 @@ const Temoignages = () => {
               </div>
             </motion.div>
 
-            {talentsTestimonials.length === 0 ? (
+            {talentsTestimonialsData.length === 0 ? (
               <p className="text-center text-muted-foreground">Aucun témoignage disponible.</p>
             ) : (
               <div className="grid md:grid-cols-2 gap-8">
-                {talentsTestimonials.map((testimonial, index) => {
-                  const authorName = `${testimonial.author_first_name} ${testimonial.author_last_name}`;
-                  const photoUrl = testimonial.photo_url?.startsWith('http') 
-                    ? testimonial.photo_url 
-                    : getTestimonialPhoto(testimonial.author_first_name, testimonial.author_last_name);
-                  
-                  return (
-                    <motion.div
-                      key={testimonial.id}
-                      initial={{ opacity: 0, y: 20 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: index * 0.1 }}
-                      className="bg-white rounded-2xl p-8 hover:shadow-lg transition-all duration-300 border border-gray-200"
-                    >
-                      <div className="flex items-start gap-4 mb-6">
-                        {photoUrl ? (
-                          <img 
-                            src={photoUrl} 
-                            alt={authorName}
-                            className="w-16 h-16 rounded-full object-cover border-2 border-primary/20"
-                          />
-                        ) : (
-                          <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center">
-                            <span className="text-lg font-medium text-primary">
-                              {testimonial.author_first_name[0]}{testimonial.author_last_name[0]}
-                            </span>
-                          </div>
-                        )}
-                        <div>
-                          <p className="font-semibold text-gray-900 text-lg">{authorName}</p>
-                          <p className="text-primary text-sm">{testimonial.role}</p>
-                          <p className="text-gray-500 text-xs">{testimonial.year}</p>
+                {talentsTestimonialsData.map((testimonial, index) => (
+                  <motion.div
+                    key={testimonial.id}
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: index * 0.1 }}
+                    className="bg-white rounded-2xl p-8 hover:shadow-lg transition-all duration-300 border border-gray-200"
+                  >
+                    <div className="flex items-start gap-4 mb-6">
+                      {testimonial.image ? (
+                        <img 
+                          src={testimonial.image} 
+                          alt={testimonial.author}
+                          className="w-16 h-16 rounded-full object-cover border-2 border-primary/20"
+                        />
+                      ) : (
+                        <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center">
+                          <span className="text-lg font-medium text-primary">
+                            {testimonial.author[0]}
+                          </span>
                         </div>
+                      )}
+                      <div>
+                        <p className="font-semibold text-gray-900 text-lg">{testimonial.author}</p>
+                        <p className="text-primary text-sm">{testimonial.role}</p>
+                        <p className="text-gray-500 text-xs">{testimonial.year}</p>
+                        {testimonial.sport && (
+                          <span className="inline-block mt-1 px-2 py-0.5 bg-primary/10 text-primary text-xs rounded-full">
+                            {testimonial.sport}
+                          </span>
+                        )}
                       </div>
-                      <blockquote className="text-gray-700 italic text-lg leading-relaxed">
-                        "{testimonial.quote}"
-                      </blockquote>
-                    </motion.div>
-                  );
-                })}
+                    </div>
+                    <blockquote className="text-gray-700 italic text-lg leading-relaxed">
+                      "{testimonial.quote}"
+                    </blockquote>
+                  </motion.div>
+                ))}
               </div>
             )}
 
