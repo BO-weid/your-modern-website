@@ -6,8 +6,31 @@ import { JPOBanner } from '@/components/JPOBanner';
 import { PrepaMPSISubNav } from '@/components/FormationSubNav';
 import { PageHero } from '@/components/PageHero';
 import { Button } from '@/components/ui/button';
-import { FileText, Users, Calculator, MessageSquare, CheckCircle, ArrowRight, Calendar, BookOpen, Euro, AlertCircle, Clock, GraduationCap } from 'lucide-react';
+import { FileText, Users, Calculator, MessageSquare, CheckCircle, ArrowRight, Calendar, BookOpen, Euro, AlertCircle, Clock, GraduationCap, Building, UserCheck, FileCheck } from 'lucide-react';
 import { Link } from 'react-router-dom';
+
+const justificationsCoût = [
+  {
+    icon: Users,
+    title: 'Effectifs réduits',
+    description: 'Des effectifs de classe volontairement réduits pour privilégier l\'efficacité pédagogique et l\'implication personnelle, non le chiffre d\'affaires et la rentabilité.',
+  },
+  {
+    icon: UserCheck,
+    title: 'Rémunération des professeurs',
+    description: 'La rémunération des professeurs et non une administration pléthorique (à ce jour constituée de 4 personnes seulement).',
+  },
+  {
+    icon: FileCheck,
+    title: 'Correction des copies',
+    description: 'Un taux de rémunération élevé des copies, garantissant des corrections de qualité et des retours détaillés.',
+  },
+  {
+    icon: Building,
+    title: 'Campus autonome',
+    description: 'Un campus tout à fait autonome, sécurisé, doté d\'un grand espace de travail, accessible 24/24h et 7/7j.',
+  },
+];
 import weidStudentsGroup from '@/assets/weid-students-group.jpg';
 
 const etapes = [
@@ -320,6 +343,46 @@ const PrepaMPSIAdmission = () => {
               </div>
             </div>
           </motion.div>
+        </div>
+      </section>
+
+      {/* Justification du coût */}
+      <section className="py-20 md:py-28 bg-section-light-bg">
+        <div className="container mx-auto px-6">
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="text-center max-w-3xl mx-auto mb-12"
+          >
+            <span className="text-primary text-sm font-semibold tracking-wider uppercase">Notre engagement</span>
+            <h2 className="text-3xl md:text-4xl font-serif font-bold text-section-light-fg mt-4 mb-6">
+              Le coût d'une prépa privée <span className="text-primary">se justifie</span>
+            </h2>
+          </motion.div>
+
+          <div className="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
+            {justificationsCoût.map((item, index) => (
+              <motion.div
+                key={item.title}
+                initial={{ opacity: 0, y: 30 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: index * 0.1 }}
+                className="bg-white rounded-2xl p-6 border border-border"
+              >
+                <div className="flex items-start gap-4">
+                  <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center flex-shrink-0">
+                    <item.icon className="w-6 h-6 text-primary" />
+                  </div>
+                  <div>
+                    <h3 className="font-serif font-bold text-section-light-fg mb-2">{item.title}</h3>
+                    <p className="text-section-light-muted text-sm">{item.description}</p>
+                  </div>
+                </div>
+              </motion.div>
+            ))}
+          </div>
         </div>
       </section>
 
