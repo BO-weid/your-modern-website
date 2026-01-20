@@ -47,7 +47,7 @@ const VisionPedagogique = () => {
           <img 
             src={campusStudents1} 
             alt="" 
-            className="w-full h-full object-cover opacity-10"
+            className="w-full h-full object-cover opacity-15"
           />
         </div>
         
