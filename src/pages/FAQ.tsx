@@ -4,7 +4,7 @@ import { Navbar } from '@/components/Navbar';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Button } from '@/components/ui/button';
 import { Link } from 'react-router-dom';
-import campusStudents from '@/assets/campus-students-1.jpg';
+import faqHero from '@/assets/faq-hero.jpg';
 
 const faqItems = [
   {
@@ -109,11 +109,11 @@ const FAQ = () => {
       <Navbar />
       
       <PageHero
-        title="Questions"
-        titleHighlight="Fréquentes"
+        title="FAQ"
+        titleHighlight="Prépa ECG"
         subtitle="Renseigner, enseigner"
         description="Toutes les réponses à vos questions sur la classe préparatoire et l'accompagnement WeiD."
-        images={[campusStudents]}
+        images={[faqHero]}
         primaryAction={{
           label: "Nous contacter",
           href: "/contact"
