@@ -558,7 +558,7 @@ const PrepaECG = () => {
       </section>
 
       {/* Section Khûbe */}
-      <section className="py-20 md:py-28">
+      <section className="py-20 md:py-28 bg-navy-deep">
         <div className="container mx-auto px-6">
           <div className="grid lg:grid-cols-2 gap-16 items-center">
             <motion.div initial={{
@@ -570,56 +570,53 @@ const PrepaECG = () => {
           }} viewport={{
             once: true
           }}>
-              <div className="flex items-center gap-3 mb-4">
-                <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-primary to-gold-light flex items-center justify-center">
-                  <Zap className="w-6 h-6 text-background" />
+              <div className="bg-white rounded-2xl p-8 md:p-10">
+                <span className="text-primary uppercase tracking-wider text-sm font-medium">Année de khûbe</span>
+                <h2 className="text-3xl md:text-4xl font-serif font-bold text-navy-deep mt-4 mb-6">
+                  La classe de <span className="text-primary">Khûbe</span>
+                </h2>
+                <div className="space-y-4 text-navy-deep/80 leading-relaxed">
+                  <p>
+                    Transformer une première tentative en <strong className="text-navy-deep">tremplin vers l'excellence</strong>. 
+                    Notre classe de khûbe offre un accompagnement sur-mesure pour les étudiants qui souhaitent 
+                    retenter leur chance avec les meilleures chances de succès.
+                  </p>
+                  <p>
+                    <strong className="text-navy-deep">En 2026, WeiD repense la classe de khûbe.</strong> Certains cubent par accident, d'autres pour un niveau. 
+                    Certains cubent à cause d'un 5 en maths mais cartonnent en dissertations alors que d'autres sont assurés d'au moins 18 en maths 
+                    mais ne maîtrisent toujours pas l'épreuve de dissertation. L'un est bilingue en anglais, l'autre manque encore des bases. 
+                    Qu'ont-ils à faire ensemble dans une classe de khûbe ?
+                  </p>
+                  <p>
+                    Avec un <strong className="text-primary">effectif limité à 20 étudiants</strong>, 
+                    notre programme de khûbe permet un suivi personnalisé unique : diagnostic approfondi des copies, 
+                    plan de progression individualisé et coaching régulier.
+                  </p>
                 </div>
-                <span className="section-subheading">Année de khûbe</span>
-              </div>
-              <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mb-6">
-                La classe de <span className="text-gradient">Khûbe</span>
-              </h2>
-              <div className="space-y-4 text-foreground/70 leading-relaxed">
-                <p>
-                  Transformer une première tentative en <strong className="text-foreground">tremplin vers l'excellence</strong>. 
-                  Notre classe de khûbe offre un accompagnement sur-mesure pour les étudiants qui souhaitent 
-                  retenter leur chance avec les meilleures chances de succès.
-                </p>
-                <p>
-                  <strong className="text-foreground">En 2026, WeiD repense la classe de khûbe.</strong> Certains cubent par accident, d'autres pour un niveau. 
-                  Certains cubent à cause d'un 5 en maths mais cartonnent en dissertations alors que d'autres sont assurés d'au moins 18 en maths 
-                  mais ne maîtrisent toujours pas l'épreuve de dissertation. L'un est bilingue en anglais, l'autre manque encore des bases. 
-                  Qu'ont-ils à faire ensemble dans une classe de khûbe ?
-                </p>
-                <p>
-                  Avec un <strong className="text-primary">effectif limité à 20 étudiants</strong>, 
-                  notre programme de khûbe permet un suivi personnalisé unique : diagnostic approfondi des copies, 
-                  plan de progression individualisé et coaching régulier.
-                </p>
-              </div>
-              
-              {/* Mini stats */}
-              <div className="grid grid-cols-3 gap-4 mt-8 mb-8">
-                <div className="text-center p-4 rounded-xl bg-secondary/50">
-                  <div className="text-2xl font-serif font-bold text-gradient">20</div>
-                  <div className="text-xs text-foreground/60">étudiants maximum</div>
+                
+                {/* Mini stats */}
+                <div className="grid grid-cols-3 gap-4 mt-8 mb-8">
+                  <div className="text-center p-4 rounded-xl bg-navy-deep/5">
+                    <div className="text-2xl font-serif font-bold text-primary">20</div>
+                    <div className="text-xs text-navy-deep/60">étudiants maximum</div>
+                  </div>
+                  <div className="text-center p-4 rounded-xl bg-navy-deep/5">
+                    <div className="text-2xl font-serif font-bold text-primary">+5,15</div>
+                    <div className="text-xs text-navy-deep/60">points gagnés en moyenne en mathématiques</div>
+                  </div>
+                  <div className="text-center p-4 rounded-xl bg-navy-deep/5">
+                    <div className="text-2xl font-serif font-bold text-primary">+3</div>
+                    <div className="text-xs text-navy-deep/60">rangs gagnés</div>
+                  </div>
                 </div>
-                <div className="text-center p-4 rounded-xl bg-secondary/50">
-                  <div className="text-2xl font-serif font-bold text-gradient">+5,15</div>
-                  <div className="text-xs text-foreground/60">points gagnés en moyenne en mathématiques</div>
-                </div>
-                <div className="text-center p-4 rounded-xl bg-secondary/50">
-                  <div className="text-2xl font-serif font-bold text-gradient">+3</div>
-                  <div className="text-xs text-foreground/60">rangs gagnés</div>
-                </div>
-              </div>
 
-              <Button size="lg" className="rounded-full" asChild>
-                <Link to="/formations/prepa-ecg/khube">
-                  Découvrir notre classe de khûbe
-                  <ArrowRight className="w-5 h-5 ml-2" />
-                </Link>
-              </Button>
+                <Button size="lg" className="rounded-full bg-navy-deep hover:bg-navy-deep/90 text-white" asChild>
+                  <Link to="/formations/prepa-ecg/khube">
+                    Découvrir notre classe de khûbe
+                    <ArrowRight className="w-5 h-5 ml-2" />
+                  </Link>
+                </Button>
+              </div>
             </motion.div>
 
             {/* Image à droite */}
