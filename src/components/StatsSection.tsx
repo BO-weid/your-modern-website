@@ -79,7 +79,7 @@ export const StatsSection = () => {
           className="text-center mb-8"
         >
           <h2 className="text-2xl md:text-3xl font-semibold tracking-tight text-section-light-fg">
-            WeiD en <span className="text-primary">chiffres</span>
+            WeiD Prépa en <span className="text-primary">chiffres</span>
           </h2>
         </motion.div>
 
