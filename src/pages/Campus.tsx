@@ -1,9 +1,8 @@
 import { motion } from "framer-motion";
-import { useState, useEffect } from "react";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { CTASection } from "@/components/CTASection";
-import { MapPin, Train, Clock, Shield, TreePine, UtensilsCrossed, BookOpen, Building, ChevronLeft, ChevronRight } from "lucide-react";
+import { MapPin, Train, Clock, Shield, TreePine, UtensilsCrossed, BookOpen, Building } from "lucide-react";
 
 // Campus photos
 import campusClassroom1 from "@/assets/campus-classroom-1.jpg";
@@ -17,40 +16,20 @@ import campusCourInterieure from "@/assets/campus-cour-interieure.jpg";
 import campusAuSoir from "@/assets/campus-au-soir.jpg";
 import campusConcert from "@/assets/campus-concert.jpg";
 
-const campusImages = [
+// Hero image
+const heroImage = campusAuSoir;
+
+// Gallery images for "Nos espaces" section
+const galleryImages = [
   { src: campusMainHall, alt: "Grande salle avec verrière" },
   { src: campusCourtyard, alt: "Cour intérieure" },
   { src: campusCourInterieure, alt: "Cour intérieure en hiver" },
-  { src: campusAuSoir, alt: "Campus au soir" },
   { src: campusConcert, alt: "Concert au campus" },
   { src: campusClassroom2, alt: "Salle de classe principale" },
   { src: campusStudyRoom, alt: "Espace d'étude" },
-  { src: campusClassroom1, alt: "Salle de travail" },
 ];
 
 const Campus = () => {
-  const [currentSlide, setCurrentSlide] = useState(0);
-
-  // Auto-advance carousel
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setCurrentSlide((prev) => (prev + 1) % campusImages.length);
-    }, 5000);
-    return () => clearInterval(interval);
-  }, []);
-
-  const goToSlide = (index: number) => {
-    setCurrentSlide(index);
-  };
-
-  const goToPrev = () => {
-    setCurrentSlide((prev) => (prev - 1 + campusImages.length) % campusImages.length);
-  };
-
-  const goToNext = () => {
-    setCurrentSlide((prev) => (prev + 1) % campusImages.length);
-  };
-
   const facilities = [
     {
       icon: Clock,
@@ -88,58 +67,17 @@ const Campus = () => {
     <div className="min-h-screen bg-background">
       <Navbar />
       
-      {/* Hero Section with Carousel - Navy Blue */}
+      {/* Hero Section - Static Image */}
       <section className="relative min-h-[80vh] flex items-center justify-center overflow-hidden pt-20 bg-background">
-        {/* Background Carousel */}
+        {/* Background Image */}
         <div className="absolute inset-0">
-          {campusImages.map((image, index) => (
-            <div
-              key={image.alt}
-              className={`absolute inset-0 transition-opacity duration-1000 ${
-                index === currentSlide ? "opacity-100" : "opacity-0"
-              }`}
-            >
-              <img
-                src={image.src}
-                alt={image.alt}
-                className="w-full h-full object-cover"
-              />
-            </div>
-          ))}
+          <img
+            src={heroImage}
+            alt="Campus WeiD au soir"
+            className="w-full h-full object-cover"
+          />
         </div>
         <div className="absolute inset-0 bg-gradient-to-b from-background/50 via-background/30 to-background" />
-        
-        {/* Navigation Arrows */}
-        <button
-          onClick={goToPrev}
-          className="absolute left-4 top-1/2 -translate-y-1/2 z-20 w-12 h-12 bg-background/30 hover:bg-background/50 backdrop-blur-sm rounded-full flex items-center justify-center transition-all"
-          aria-label="Image précédente"
-        >
-          <ChevronLeft className="w-6 h-6 text-foreground" />
-        </button>
-        <button
-          onClick={goToNext}
-          className="absolute right-4 top-1/2 -translate-y-1/2 z-20 w-12 h-12 bg-background/30 hover:bg-background/50 backdrop-blur-sm rounded-full flex items-center justify-center transition-all"
-          aria-label="Image suivante"
-        >
-          <ChevronRight className="w-6 h-6 text-foreground" />
-        </button>
-
-        {/* Dots Indicator */}
-        <div className="absolute bottom-8 left-1/2 -translate-x-1/2 z-20 flex gap-2">
-          {campusImages.map((_, index) => (
-            <button
-              key={index}
-              onClick={() => goToSlide(index)}
-              className={`w-2 h-2 rounded-full transition-all ${
-                index === currentSlide
-                  ? "bg-primary w-6"
-                  : "bg-foreground/30 hover:bg-foreground/50"
-              }`}
-              aria-label={`Aller à l'image ${index + 1}`}
-            />
-          ))}
-        </div>
         
         <div className="relative z-10 container mx-auto px-6 text-center">
           <motion.h1
@@ -233,7 +171,7 @@ const Campus = () => {
           </motion.div>
 
           <div className="grid md:grid-cols-3 gap-4">
-            {campusImages.slice(0, 6).map((image, index) => (
+            {galleryImages.map((image, index) => (
               <motion.div
                 key={image.alt}
                 initial={{ opacity: 0, scale: 0.95 }}
