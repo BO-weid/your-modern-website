@@ -25,72 +25,145 @@ import logoCentraleSupelec from '@/assets/ecoles/logo-centralesupelec.png';
 import logoMinesPonts from '@/assets/ecoles/logo-mines-ponts.png';
 import logoCCINP from '@/assets/ecoles/logo-ccinp.png';
 import logoE3aPolytech from '@/assets/ecoles/logo-e3a-polytech.png';
-
-const stats = [
-  { value: '28', label: 'étudiants maximum par classe', icon: Users },
-  { value: '3h', label: "d'anglais/français (vs 2h ailleurs)", icon: Globe },
-  { value: '100%', label: 'transparents sur nos résultats', icon: Shield },
-  { value: '24/7', label: 'accès aux locaux', icon: Clock },
-];
-
-const valeurs = [
-  { icon: Shield, title: 'Concourir pour grandir', subtitle: 'La prépa, bastion de l\'exigence' },
-  { icon: Users, title: 'Classes bien faites...', subtitle: '...non bien pleines !' },
-  { icon: Heart, title: 'Édifier, Élever, Unir', subtitle: 'Trois maîtres-mots chez WeiD' },
-  { icon: Lightbulb, title: 'Un autre état d\'esprit', subtitle: 'L\'éducation n\'est pas un marché' },
-];
-
-const ecolesCibles = [
-  { name: 'Polytechnique', subtitle: 'X', logo: logoPolytechnique },
-  { name: 'ENS', subtitle: 'Ulm, Lyon, Saclay, Rennes', logo: logoENS },
-  { name: 'Centrale-Supélec', subtitle: 'Concours Centrale', logo: logoCentraleSupelec },
-  { name: 'Mines-Ponts', subtitle: '28 écoles', logo: logoMinesPonts },
-  { name: 'CCINP', subtitle: '70 écoles', logo: logoCCINP },
-  { name: 'E3A-Polytech', subtitle: '69 écoles', logo: logoE3aPolytech },
-];
+const stats = [{
+  value: '28',
+  label: 'étudiants maximum par classe',
+  icon: Users
+}, {
+  value: '3h',
+  label: "d'anglais/français (vs 2h ailleurs)",
+  icon: Globe
+}, {
+  value: '100%',
+  label: 'transparents sur nos résultats',
+  icon: Shield
+}, {
+  value: '24/7',
+  label: 'accès aux locaux',
+  icon: Clock
+}];
+const valeurs = [{
+  icon: Shield,
+  title: 'Concourir pour grandir',
+  subtitle: 'La prépa, bastion de l\'exigence'
+}, {
+  icon: Users,
+  title: 'Classes bien faites...',
+  subtitle: '...non bien pleines !'
+}, {
+  icon: Heart,
+  title: 'Édifier, Élever, Unir',
+  subtitle: 'Trois maîtres-mots chez WeiD'
+}, {
+  icon: Lightbulb,
+  title: 'Un autre état d\'esprit',
+  subtitle: 'L\'éducation n\'est pas un marché'
+}];
+const ecolesCibles = [{
+  name: 'Polytechnique',
+  subtitle: 'X',
+  logo: logoPolytechnique
+}, {
+  name: 'ENS',
+  subtitle: 'Ulm, Lyon, Saclay, Rennes',
+  logo: logoENS
+}, {
+  name: 'Centrale-Supélec',
+  subtitle: 'Concours Centrale',
+  logo: logoCentraleSupelec
+}, {
+  name: 'Mines-Ponts',
+  subtitle: '28 écoles',
+  logo: logoMinesPonts
+}, {
+  name: 'CCINP',
+  subtitle: '70 écoles',
+  logo: logoCCINP
+}, {
+  name: 'E3A-Polytech',
+  subtitle: '69 écoles',
+  logo: logoE3aPolytech
+}];
 
 // Grille emploi du temps visuelle
 const emploiDuTempsGrid = {
   jours: ['LUNDI', 'MARDI', 'MERCREDI', 'JEUDI', 'VENDREDI'],
   horaires: ['8:00', '12:15', '14:00', '18:00'],
   cours: [
-    // Lundi
-    [
-      { nom: 'DEVOIR SUR TABLE', rowSpan: 2 },
-      { nom: 'Français-Philosophie', rowSpan: 1 },
-      { nom: 'Anglais', rowSpan: 1 },
-    ],
-    // Mardi
-    [
-      { nom: 'Mathématiques', rowSpan: 1 },
-      { nom: 'Mathématiques', rowSpan: 1 },
-      { nom: 'Informatique', rowSpan: 1 },
-      { nom: 'Khôlles', rowSpan: 1 },
-    ],
-    // Mercredi
-    [
-      { nom: 'Mathématiques', rowSpan: 1 },
-      { nom: 'Mathématiques', rowSpan: 1 },
-      { nom: 'Physique', rowSpan: 1 },
-      { nom: 'Khôlles', rowSpan: 1 },
-    ],
-    // Jeudi
-    [
-      { nom: 'Chimie TP', rowSpan: 1 },
-      { nom: 'Physique TP', rowSpan: 1 },
-      { nom: 'Informatique', rowSpan: 1 },
-      { nom: 'Physique', rowSpan: 1 },
-      { nom: 'Chimie', rowSpan: 1 },
-      { nom: 'Rdv pédagogiques', rowSpan: 1, small: true },
-    ],
-    // Vendredi
-    [
-      { nom: 'Mathématiques', rowSpan: 1 },
-      { nom: 'Mathématiques', rowSpan: 1 },
-      { nom: 'Sciences Industrielles', rowSpan: 1 },
-      { nom: 'Anglais', rowSpan: 1 },
-    ],
-  ],
+  // Lundi
+  [{
+    nom: 'DEVOIR SUR TABLE',
+    rowSpan: 2
+  }, {
+    nom: 'Français-Philosophie',
+    rowSpan: 1
+  }, {
+    nom: 'Anglais',
+    rowSpan: 1
+  }],
+  // Mardi
+  [{
+    nom: 'Mathématiques',
+    rowSpan: 1
+  }, {
+    nom: 'Mathématiques',
+    rowSpan: 1
+  }, {
+    nom: 'Informatique',
+    rowSpan: 1
+  }, {
+    nom: 'Khôlles',
+    rowSpan: 1
+  }],
+  // Mercredi
+  [{
+    nom: 'Mathématiques',
+    rowSpan: 1
+  }, {
+    nom: 'Mathématiques',
+    rowSpan: 1
+  }, {
+    nom: 'Physique',
+    rowSpan: 1
+  }, {
+    nom: 'Khôlles',
+    rowSpan: 1
+  }],
+  // Jeudi
+  [{
+    nom: 'Chimie TP',
+    rowSpan: 1
+  }, {
+    nom: 'Physique TP',
+    rowSpan: 1
+  }, {
+    nom: 'Informatique',
+    rowSpan: 1
+  }, {
+    nom: 'Physique',
+    rowSpan: 1
+  }, {
+    nom: 'Chimie',
+    rowSpan: 1
+  }, {
+    nom: 'Rdv pédagogiques',
+    rowSpan: 1,
+    small: true
+  }],
+  // Vendredi
+  [{
+    nom: 'Mathématiques',
+    rowSpan: 1
+  }, {
+    nom: 'Mathématiques',
+    rowSpan: 1
+  }, {
+    nom: 'Sciences Industrielles',
+    rowSpan: 1
+  }, {
+    nom: 'Anglais',
+    rowSpan: 1
+  }]]
 };
 
 // Mapping des établissements d'origine des professeurs
@@ -100,12 +173,14 @@ const professorEstablishments: Record<string, string> = {
   'Catherine Velay': 'Louis Le Grand',
   'Daniel Sadoun': 'Saint-Louis',
   'Axel Delmotte': 'WeiD',
-  'Samy Sissaid': 'Polytechnique',
+  'Samy Sissaid': 'Polytechnique'
 };
-
 const PrepaMPSI = () => {
-  const { data: professors, isLoading: isLoadingProfessors } = useProfessors('prepa-mpsi');
-  
+  const {
+    data: professors,
+    isLoading: isLoadingProfessors
+  } = useProfessors('prepa-mpsi');
+
   // Réordonner pour mettre Philippe Gallic et Catherine Velay en premier
   const featuredProfessors = (() => {
     if (!professors) return [];
@@ -114,9 +189,7 @@ const PrepaMPSI = () => {
     const others = professors.filter(p => !priorityNames.includes(p.name));
     return [...priority, ...others].slice(0, 4);
   })();
-
-  return (
-    <main className="min-h-screen bg-background">
+  return <main className="min-h-screen bg-background">
       <Navbar />
       <JPOBanner />
       <PrepaMPSISubNav />
@@ -124,21 +197,20 @@ const PrepaMPSI = () => {
       {/* Hero Section */}
       <section className="relative min-h-[90vh] flex items-center overflow-hidden">
         <div className="absolute inset-0">
-          <img 
-            src={weidStudentsGroup} 
-            alt="Les étudiants de WeiD Prépa Scientifique" 
-            className="w-full h-full object-cover"
-          />
+          <img src={weidStudentsGroup} alt="Les étudiants de WeiD Prépa Scientifique" className="w-full h-full object-cover" />
           <div className="absolute inset-0 bg-gradient-to-r from-background/80 via-background/50 to-transparent" />
         </div>
         
         <div className="container mx-auto px-6 relative z-10 py-32">
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8 }}
-            className="max-w-2xl"
-          >
+          <motion.div initial={{
+          opacity: 0,
+          y: 30
+        }} animate={{
+          opacity: 1,
+          y: 0
+        }} transition={{
+          duration: 0.8
+        }} className="max-w-2xl">
             
             <h1 className="text-4xl md:text-6xl font-serif font-bold text-foreground mb-6">
               WeiD Prépa <span className="text-primary">Scientifique</span>
@@ -165,15 +237,17 @@ const PrepaMPSI = () => {
       <section className="py-16 bg-section-light-bg">
         <div className="container mx-auto px-6">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
-            {stats.map((stat, index) => (
-              <motion.div
-                key={stat.label}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: index * 0.1 }}
-                className="text-center"
-              >
+            {stats.map((stat, index) => <motion.div key={stat.label} initial={{
+            opacity: 0,
+            y: 20
+          }} whileInView={{
+            opacity: 1,
+            y: 0
+          }} viewport={{
+            once: true
+          }} transition={{
+            delay: index * 0.1
+          }} className="text-center">
                 <div className="w-12 h-12 mx-auto mb-4 rounded-xl bg-primary/10 flex items-center justify-center">
                   <stat.icon className="w-6 h-6 text-primary" />
                 </div>
@@ -181,8 +255,7 @@ const PrepaMPSI = () => {
                   {stat.value}
                 </div>
                 <div className="text-section-light-muted text-sm">{stat.label}</div>
-              </motion.div>
-            ))}
+              </motion.div>)}
           </div>
 
           {/* CTA Programme Officiel - bouton seulement */}
@@ -195,12 +268,15 @@ const PrepaMPSI = () => {
       {/* Section Fondements */}
       <section className="py-16 md:py-20">
         <div className="container mx-auto px-6">
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="max-w-4xl mx-auto"
-          >
+          <motion.div initial={{
+          opacity: 0,
+          y: 30
+        }} whileInView={{
+          opacity: 1,
+          y: 0
+        }} viewport={{
+          once: true
+        }} className="max-w-4xl mx-auto">
             <div className="relative">
               <div className="absolute -left-4 top-0 bottom-0 w-1 bg-gradient-to-b from-primary via-primary/50 to-transparent rounded-full" />
               <div className="pl-8 space-y-6">
@@ -224,17 +300,20 @@ const PrepaMPSI = () => {
         
         <div className="container mx-auto px-6 relative z-10">
           <div className="grid lg:grid-cols-2 gap-12 items-center">
-            <motion.div
-              initial={{ opacity: 0, x: -30 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-            >
+            <motion.div initial={{
+            opacity: 0,
+            x: -30
+          }} whileInView={{
+            opacity: 1,
+            x: 0
+          }} viewport={{
+            once: true
+          }}>
               <span className="text-primary text-sm font-semibold tracking-wider uppercase">Une méthode qui a fait ses preuves</span>
               <h2 className="text-3xl md:text-4xl font-serif font-bold text-white mt-4 mb-6">
                 De l'ECG à la <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-amber-400">MPSI</span>
               </h2>
-              <p className="text-slate-300 leading-relaxed mb-6">
-                En seulement quelques années, WeiD Prépa s'est imposée comme <strong className="text-white">une des meilleures prépas ECG de France</strong> en valeur ajoutée selon le classement du Figaro Étudiant. Selon <strong className="text-white">Major Prépa</strong>, un média spécialisé, nous sommes également la prépa avec <strong className="text-white">le plus de progression</strong> entre les résultats en terminale et les résultats au concours. Cette réussite exceptionnelle repose sur notre pédagogie unique, notre accompagnement individualisé et l'excellence de notre corps professoral.
+              <p className="text-slate-300 leading-relaxed mb-6">En seulement quelques années, WeiD Prépa s'est imposée comme une des meilleures prépas ECG de France. Selon Major Prépa, un média spécialisé, nous sommes également la prépa avec le plus de progression entre les résultats en terminale et les résultats au concours. Cette réussite exceptionnelle repose sur notre pédagogie unique, notre accompagnement individualisé et l'excellence de notre corps professoral.<strong className="text-white">une des meilleures prépas ECG de France</strong> en valeur ajoutée selon le classement du Figaro Étudiant. Selon <strong className="text-white">Major Prépa</strong>, un média spécialisé, nous sommes également la prépa avec <strong className="text-white">le plus de progression</strong> entre les résultats en terminale et les résultats au concours. Cette réussite exceptionnelle repose sur notre pédagogie unique, notre accompagnement individualisé et l'excellence de notre corps professoral.
               </p>
               <p className="text-slate-300 leading-relaxed mb-8">
                 <strong className="text-white">Ces mêmes principes fondateurs</strong> sont désormais appliqués à notre prépa scientifique MPSI, avec la même ambition d'excellence.
@@ -247,12 +326,15 @@ const PrepaMPSI = () => {
               </Button>
             </motion.div>
 
-            <motion.div
-              initial={{ opacity: 0, x: 30 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-              className="relative"
-            >
+            <motion.div initial={{
+            opacity: 0,
+            x: 30
+          }} whileInView={{
+            opacity: 1,
+            x: 0
+          }} viewport={{
+            once: true
+          }} className="relative">
               <RankingTable compact showTitle={false} />
             </motion.div>
           </div>
@@ -265,12 +347,15 @@ const PrepaMPSI = () => {
       {/* Pourquoi choisir WeiD */}
       <section className="py-20 md:py-28">
         <div className="container mx-auto px-6">
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="text-center max-w-3xl mx-auto mb-16"
-          >
+          <motion.div initial={{
+          opacity: 0,
+          y: 30
+        }} whileInView={{
+          opacity: 1,
+          y: 0
+        }} viewport={{
+          once: true
+        }} className="text-center max-w-3xl mx-auto mb-16">
             <span className="text-primary text-sm font-semibold tracking-wider uppercase">Exigeant, stimulant, enthousiasmant</span>
             <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-4 mb-6">
               Pourquoi choisir <span className="text-primary">WeiD</span> ?
@@ -278,15 +363,17 @@ const PrepaMPSI = () => {
           </motion.div>
 
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {valeurs.map((valeur, index) => (
-              <motion.div
-                key={valeur.title}
-                initial={{ opacity: 0, y: 30 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: index * 0.1 }}
-                className="glass-card p-6 rounded-2xl text-center hover-lift group"
-              >
+            {valeurs.map((valeur, index) => <motion.div key={valeur.title} initial={{
+            opacity: 0,
+            y: 30
+          }} whileInView={{
+            opacity: 1,
+            y: 0
+          }} viewport={{
+            once: true
+          }} transition={{
+            delay: index * 0.1
+          }} className="glass-card p-6 rounded-2xl text-center hover-lift group">
                 <div className="w-14 h-14 mx-auto rounded-xl bg-primary/10 flex items-center justify-center mb-4 group-hover:bg-primary/20 transition-colors">
                   <valeur.icon className="w-7 h-7 text-primary" />
                 </div>
@@ -296,8 +383,7 @@ const PrepaMPSI = () => {
                 <p className="text-foreground/60 text-sm">
                   {valeur.subtitle}
                 </p>
-              </motion.div>
-            ))}
+              </motion.div>)}
           </div>
         </div>
       </section>
@@ -305,12 +391,15 @@ const PrepaMPSI = () => {
       {/* Écoles Cibles */}
       <section className="py-20 md:py-28 bg-section-light-bg">
         <div className="container mx-auto px-6">
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="text-center max-w-3xl mx-auto mb-16"
-          >
+          <motion.div initial={{
+          opacity: 0,
+          y: 30
+        }} whileInView={{
+          opacity: 1,
+          y: 0
+        }} viewport={{
+          once: true
+        }} className="text-center max-w-3xl mx-auto mb-16">
             <span className="text-primary text-sm font-semibold tracking-wider uppercase">Vos ambitions</span>
             <h2 className="text-3xl md:text-4xl font-serif font-bold text-section-light-fg mt-4 mb-6">
               Les <span className="text-primary">écoles cibles</span>
@@ -322,34 +411,34 @@ const PrepaMPSI = () => {
           </motion.div>
 
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 max-w-5xl mx-auto">
-            {ecolesCibles.map((ecole, index) => (
-              <motion.div
-                key={ecole.name}
-                initial={{ opacity: 0, y: 30 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: index * 0.1 }}
-                className="bg-white rounded-2xl p-6 border border-border hover:border-primary/30 transition-all group flex flex-col items-center text-center"
-              >
+            {ecolesCibles.map((ecole, index) => <motion.div key={ecole.name} initial={{
+            opacity: 0,
+            y: 30
+          }} whileInView={{
+            opacity: 1,
+            y: 0
+          }} viewport={{
+            once: true
+          }} transition={{
+            delay: index * 0.1
+          }} className="bg-white rounded-2xl p-6 border border-border hover:border-primary/30 transition-all group flex flex-col items-center text-center">
                 <div className="h-20 flex items-center justify-center mb-4 group-hover:scale-105 transition-transform">
-                  <img 
-                    src={ecole.logo} 
-                    alt={`Logo ${ecole.name}`}
-                    className="max-h-20 max-w-[140px] object-contain"
-                  />
+                  <img src={ecole.logo} alt={`Logo ${ecole.name}`} className="max-h-20 max-w-[140px] object-contain" />
                 </div>
                 <h3 className="text-xl font-serif font-bold text-section-light-fg mb-1">{ecole.name}</h3>
                 <p className="text-primary text-sm font-medium">{ecole.subtitle}</p>
-              </motion.div>
-            ))}
+              </motion.div>)}
           </div>
 
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="text-center mt-10"
-          >
+          <motion.div initial={{
+          opacity: 0,
+          y: 20
+        }} whileInView={{
+          opacity: 1,
+          y: 0
+        }} viewport={{
+          once: true
+        }} className="text-center mt-10">
             <Button size="lg" className="rounded-full" asChild>
               <Link to="/formations/prepa-mpsi/objectifs">
                 <Target className="w-5 h-5 mr-2" />
@@ -364,38 +453,50 @@ const PrepaMPSI = () => {
       <section className="py-24 md:py-32 relative overflow-hidden">
         {/* Background Image */}
         <div className="absolute inset-0">
-          <img 
-            src={jpoConference} 
-            alt="Conférence WeiD" 
-            className="w-full h-full object-cover"
-          />
+          <img src={jpoConference} alt="Conférence WeiD" className="w-full h-full object-cover" />
           <div className="absolute inset-0 bg-navy-deep/50" />
         </div>
         
         {/* Animated glow effect */}
-        <motion.div
-          initial={{ opacity: 0, scale: 0.8 }}
-          whileInView={{ opacity: 1, scale: 1 }}
-          viewport={{ once: true }}
-          transition={{ duration: 1, ease: "easeOut" }}
-          className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[400px] bg-primary/20 rounded-full blur-3xl"
-        />
+        <motion.div initial={{
+        opacity: 0,
+        scale: 0.8
+      }} whileInView={{
+        opacity: 1,
+        scale: 1
+      }} viewport={{
+        once: true
+      }} transition={{
+        duration: 1,
+        ease: "easeOut"
+      }} className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[400px] bg-primary/20 rounded-full blur-3xl" />
         
         <div className="container mx-auto px-6 relative z-10">
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
-            className="text-center"
-          >
-            <motion.p 
-              initial={{ opacity: 0, y: 20, scale: 0.95 }}
-              whileInView={{ opacity: 1, y: 0, scale: 1 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.8, delay: 0.2 }}
-              className="text-2xl md:text-4xl lg:text-5xl font-serif font-bold text-white leading-tight max-w-4xl mx-auto drop-shadow-lg"
-            >
+          <motion.div initial={{
+          opacity: 0,
+          y: 30
+        }} whileInView={{
+          opacity: 1,
+          y: 0
+        }} viewport={{
+          once: true
+        }} transition={{
+          duration: 0.6
+        }} className="text-center">
+            <motion.p initial={{
+            opacity: 0,
+            y: 20,
+            scale: 0.95
+          }} whileInView={{
+            opacity: 1,
+            y: 0,
+            scale: 1
+          }} viewport={{
+            once: true
+          }} transition={{
+            duration: 0.8,
+            delay: 0.2
+          }} className="text-2xl md:text-4xl lg:text-5xl font-serif font-bold text-white leading-tight max-w-4xl mx-auto drop-shadow-lg">
               Former des ingénieurs : une affaire trop sérieuse pour ne pas être confiée aux <span className="text-primary">meilleurs</span>
             </motion.p>
           </motion.div>
@@ -406,12 +507,15 @@ const PrepaMPSI = () => {
       <section className="py-20 md:py-28 bg-white">
         <div className="container mx-auto px-6">
           <div className="grid lg:grid-cols-2 gap-16 items-start">
-            <motion.div
-              initial={{ opacity: 0, x: -30 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-              className="bg-navy-deep rounded-3xl p-8 md:p-10"
-            >
+            <motion.div initial={{
+            opacity: 0,
+            x: -30
+          }} whileInView={{
+            opacity: 1,
+            x: 0
+          }} viewport={{
+            once: true
+          }} className="bg-navy-deep rounded-3xl p-8 md:p-10">
               <span className="text-primary text-sm font-semibold tracking-wider uppercase">Excellence pédagogique</span>
               <h2 className="text-3xl md:text-4xl font-serif font-bold text-white mt-4 mb-6">
                 Le corps <span className="text-primary">professoral</span>
@@ -429,52 +533,39 @@ const PrepaMPSI = () => {
               </div>
             </motion.div>
 
-            <motion.div
-              initial={{ opacity: 0, x: 30 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-              className="space-y-6"
-            >
-              {isLoadingProfessors ? (
-                <div className="grid grid-cols-2 gap-4">
-                  {[1, 2, 3, 4].map((i) => (
-                    <Skeleton key={i} className="h-40 rounded-2xl" />
-                  ))}
-                </div>
-              ) : featuredProfessors.length > 0 ? (
-                <div className="grid grid-cols-2 gap-4">
-                  {featuredProfessors.map((professor, index) => (
-                    <motion.div
-                      key={professor.id}
-                      initial={{ opacity: 0, y: 20 }}
-                      whileInView={{ opacity: 1, y: 0 }}
-                      viewport={{ once: true }}
-                      transition={{ delay: index * 0.1 }}
-                      className="bg-navy-deep rounded-2xl p-4 text-center group hover:bg-navy-deep/90 transition-all relative"
-                    >
-                      {professorEstablishments[professor.name] && (
-                        <div className="absolute -top-2 -right-2 bg-primary text-primary-foreground text-[10px] font-semibold px-2 py-0.5 rounded-full shadow-md">
+            <motion.div initial={{
+            opacity: 0,
+            x: 30
+          }} whileInView={{
+            opacity: 1,
+            x: 0
+          }} viewport={{
+            once: true
+          }} className="space-y-6">
+              {isLoadingProfessors ? <div className="grid grid-cols-2 gap-4">
+                  {[1, 2, 3, 4].map(i => <Skeleton key={i} className="h-40 rounded-2xl" />)}
+                </div> : featuredProfessors.length > 0 ? <div className="grid grid-cols-2 gap-4">
+                  {featuredProfessors.map((professor, index) => <motion.div key={professor.id} initial={{
+                opacity: 0,
+                y: 20
+              }} whileInView={{
+                opacity: 1,
+                y: 0
+              }} viewport={{
+                once: true
+              }} transition={{
+                delay: index * 0.1
+              }} className="bg-navy-deep rounded-2xl p-4 text-center group hover:bg-navy-deep/90 transition-all relative">
+                      {professorEstablishments[professor.name] && <div className="absolute -top-2 -right-2 bg-primary text-primary-foreground text-[10px] font-semibold px-2 py-0.5 rounded-full shadow-md">
                           {professorEstablishments[professor.name]}
-                        </div>
-                      )}
-                      {professor.photo_url ? (
-                        <img 
-                          src={professor.photo_url} 
-                          alt={professor.name}
-                          className="w-16 h-16 rounded-full object-cover mx-auto mb-3 group-hover:scale-105 transition-transform"
-                        />
-                      ) : (
-                        <div className="w-16 h-16 rounded-full bg-white/10 flex items-center justify-center mx-auto mb-3 group-hover:scale-105 transition-transform">
+                        </div>}
+                      {professor.photo_url ? <img src={professor.photo_url} alt={professor.name} className="w-16 h-16 rounded-full object-cover mx-auto mb-3 group-hover:scale-105 transition-transform" /> : <div className="w-16 h-16 rounded-full bg-white/10 flex items-center justify-center mx-auto mb-3 group-hover:scale-105 transition-transform">
                           <GraduationCap className="w-8 h-8 text-primary" />
-                        </div>
-                      )}
+                        </div>}
                       <h4 className="font-semibold text-white text-sm">{professor.name}</h4>
                       <p className="text-xs text-primary">{professor.subject}</p>
-                    </motion.div>
-                  ))}
-                </div>
-              ) : (
-                <div className="bg-navy-deep rounded-3xl p-8">
+                    </motion.div>)}
+                </div> : <div className="bg-navy-deep rounded-3xl p-8">
                   <h3 className="text-2xl font-serif font-semibold text-white mb-6">
                     Les mathématiques
                   </h3>
@@ -483,8 +574,7 @@ const PrepaMPSI = () => {
                     Philippe Gallic a enseigné la quasi totalité de sa carrière en classes préparatoires, d'abord en filière HEC puis en filière scientifique, 
                     au total plus d'une vingtaine d'années au <strong className="text-primary">lycée Henri IV</strong>.
                   </p>
-                </div>
-              )}
+                </div>}
               
               {/* CTA dans la colonne des professeurs */}
               <Button className="w-full rounded-full bg-gradient-to-r from-primary to-amber-500 hover:from-primary/90 hover:to-amber-500/90" asChild>
@@ -502,21 +592,20 @@ const PrepaMPSI = () => {
       <section className="py-20 md:py-28 relative overflow-hidden">
         {/* Background image */}
         <div className="absolute inset-0">
-          <img 
-            src={weidStudentsGroup} 
-            alt="Étudiants WeiD" 
-            className="w-full h-full object-cover"
-          />
+          <img src={weidStudentsGroup} alt="Étudiants WeiD" className="w-full h-full object-cover" />
           <div className="absolute inset-0 bg-slate-900/70" />
         </div>
         
         <div className="container mx-auto px-6 relative z-10">
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="text-center max-w-3xl mx-auto mb-12"
-          >
+          <motion.div initial={{
+          opacity: 0,
+          y: 30
+        }} whileInView={{
+          opacity: 1,
+          y: 0
+        }} viewport={{
+          once: true
+        }} className="text-center max-w-3xl mx-auto mb-12">
             <span className="text-primary text-sm font-semibold tracking-wider uppercase">Organisation</span>
             <h2 className="text-3xl md:text-4xl font-serif font-bold text-white mt-4 mb-6">
               L'emploi du temps <span className="text-primary">type</span>
@@ -533,17 +622,17 @@ const PrepaMPSI = () => {
               {/* Headers des jours */}
               <div className="grid grid-cols-[60px_repeat(5,1fr)] gap-2 mb-4">
                 <div></div>
-                {emploiDuTempsGrid.jours.map((jour) => (
-                  <motion.div
-                    key={jour}
-                    initial={{ opacity: 0, y: -10 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }}
-                    className="bg-primary text-primary-foreground font-bold text-center py-3 px-4 rounded-full text-sm"
-                  >
+                {emploiDuTempsGrid.jours.map(jour => <motion.div key={jour} initial={{
+                opacity: 0,
+                y: -10
+              }} whileInView={{
+                opacity: 1,
+                y: 0
+              }} viewport={{
+                once: true
+              }} className="bg-primary text-primary-foreground font-bold text-center py-3 px-4 rounded-full text-sm">
                     {jour}
-                  </motion.div>
-                ))}
+                  </motion.div>)}
               </div>
 
               {/* Grille des cours */}
@@ -551,35 +640,123 @@ const PrepaMPSI = () => {
                 {/* Colonne horaires + cours */}
                 {/* 8:00 - Matin 1 */}
                 <div className="text-white/70 text-sm font-medium py-2">8:00</div>
-                <motion.div initial={{ opacity: 0, scale: 0.95 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} className="bg-gradient-to-br from-amber-50 to-orange-50 rounded-xl p-4 row-span-2 flex items-center justify-center text-center border border-amber-200/50 shadow-sm">
+                <motion.div initial={{
+                opacity: 0,
+                scale: 0.95
+              }} whileInView={{
+                opacity: 1,
+                scale: 1
+              }} viewport={{
+                once: true
+              }} className="bg-gradient-to-br from-amber-50 to-orange-50 rounded-xl p-4 row-span-2 flex items-center justify-center text-center border border-amber-200/50 shadow-sm">
                   <span className="font-semibold text-primary text-sm">DEVOIR SUR TABLE</span>
                 </motion.div>
-                <motion.div initial={{ opacity: 0, scale: 0.95 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} transition={{ delay: 0.05 }} className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-xl p-3 flex items-center justify-center text-center border border-blue-200/50 shadow-sm">
+                <motion.div initial={{
+                opacity: 0,
+                scale: 0.95
+              }} whileInView={{
+                opacity: 1,
+                scale: 1
+              }} viewport={{
+                once: true
+              }} transition={{
+                delay: 0.05
+              }} className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-xl p-3 flex items-center justify-center text-center border border-blue-200/50 shadow-sm">
                   <span className="font-medium text-primary text-sm">Mathématiques</span>
                 </motion.div>
-                <motion.div initial={{ opacity: 0, scale: 0.95 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} transition={{ delay: 0.1 }} className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-xl p-3 flex items-center justify-center text-center border border-blue-200/50 shadow-sm">
+                <motion.div initial={{
+                opacity: 0,
+                scale: 0.95
+              }} whileInView={{
+                opacity: 1,
+                scale: 1
+              }} viewport={{
+                once: true
+              }} transition={{
+                delay: 0.1
+              }} className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-xl p-3 flex items-center justify-center text-center border border-blue-200/50 shadow-sm">
                   <span className="font-medium text-primary text-sm">Mathématiques</span>
                 </motion.div>
-                <motion.div initial={{ opacity: 0, scale: 0.95 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} transition={{ delay: 0.15 }} className="bg-gradient-to-br from-emerald-50 to-teal-50 rounded-xl p-2 flex items-center justify-center text-center border border-emerald-200/50 shadow-sm">
+                <motion.div initial={{
+                opacity: 0,
+                scale: 0.95
+              }} whileInView={{
+                opacity: 1,
+                scale: 1
+              }} viewport={{
+                once: true
+              }} transition={{
+                delay: 0.15
+              }} className="bg-gradient-to-br from-emerald-50 to-teal-50 rounded-xl p-2 flex items-center justify-center text-center border border-emerald-200/50 shadow-sm">
                   <span className="font-medium text-primary text-xs">Chimie TP</span>
                 </motion.div>
-                <motion.div initial={{ opacity: 0, scale: 0.95 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} transition={{ delay: 0.2 }} className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-xl p-3 flex items-center justify-center text-center border border-blue-200/50 shadow-sm">
+                <motion.div initial={{
+                opacity: 0,
+                scale: 0.95
+              }} whileInView={{
+                opacity: 1,
+                scale: 1
+              }} viewport={{
+                once: true
+              }} transition={{
+                delay: 0.2
+              }} className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-xl p-3 flex items-center justify-center text-center border border-blue-200/50 shadow-sm">
                   <span className="font-medium text-primary text-sm">Mathématiques</span>
                 </motion.div>
 
                 {/* Matin 2 */}
                 <div></div>
                 {/* Lundi span continue */}
-                <motion.div initial={{ opacity: 0, scale: 0.95 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} transition={{ delay: 0.25 }} className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-xl p-3 flex items-center justify-center text-center border border-blue-200/50 shadow-sm">
+                <motion.div initial={{
+                opacity: 0,
+                scale: 0.95
+              }} whileInView={{
+                opacity: 1,
+                scale: 1
+              }} viewport={{
+                once: true
+              }} transition={{
+                delay: 0.25
+              }} className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-xl p-3 flex items-center justify-center text-center border border-blue-200/50 shadow-sm">
                   <span className="font-medium text-primary text-sm">Mathématiques</span>
                 </motion.div>
-                <motion.div initial={{ opacity: 0, scale: 0.95 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} transition={{ delay: 0.3 }} className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-xl p-3 flex items-center justify-center text-center border border-blue-200/50 shadow-sm">
+                <motion.div initial={{
+                opacity: 0,
+                scale: 0.95
+              }} whileInView={{
+                opacity: 1,
+                scale: 1
+              }} viewport={{
+                once: true
+              }} transition={{
+                delay: 0.3
+              }} className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-xl p-3 flex items-center justify-center text-center border border-blue-200/50 shadow-sm">
                   <span className="font-medium text-primary text-sm">Mathématiques</span>
                 </motion.div>
-                <motion.div initial={{ opacity: 0, scale: 0.95 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} transition={{ delay: 0.35 }} className="bg-gradient-to-br from-emerald-50 to-teal-50 rounded-xl p-2 flex items-center justify-center text-center border border-emerald-200/50 shadow-sm">
+                <motion.div initial={{
+                opacity: 0,
+                scale: 0.95
+              }} whileInView={{
+                opacity: 1,
+                scale: 1
+              }} viewport={{
+                once: true
+              }} transition={{
+                delay: 0.35
+              }} className="bg-gradient-to-br from-emerald-50 to-teal-50 rounded-xl p-2 flex items-center justify-center text-center border border-emerald-200/50 shadow-sm">
                   <span className="font-medium text-primary text-xs">Physique TP</span>
                 </motion.div>
-                <motion.div initial={{ opacity: 0, scale: 0.95 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} transition={{ delay: 0.4 }} className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-xl p-3 flex items-center justify-center text-center border border-blue-200/50 shadow-sm">
+                <motion.div initial={{
+                opacity: 0,
+                scale: 0.95
+              }} whileInView={{
+                opacity: 1,
+                scale: 1
+              }} viewport={{
+                once: true
+              }} transition={{
+                delay: 0.4
+              }} className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-xl p-3 flex items-center justify-center text-center border border-blue-200/50 shadow-sm">
                   <span className="font-medium text-primary text-sm">Mathématiques</span>
                 </motion.div>
 
@@ -589,37 +766,137 @@ const PrepaMPSI = () => {
 
                 {/* 14:00 - Après-midi 1 */}
                 <div className="text-white/70 text-sm font-medium py-2">14:00</div>
-                <motion.div initial={{ opacity: 0, scale: 0.95 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} transition={{ delay: 0.45 }} className="bg-gradient-to-br from-rose-50 to-pink-50 rounded-xl p-3 flex items-center justify-center text-center border border-rose-200/50 shadow-sm">
+                <motion.div initial={{
+                opacity: 0,
+                scale: 0.95
+              }} whileInView={{
+                opacity: 1,
+                scale: 1
+              }} viewport={{
+                once: true
+              }} transition={{
+                delay: 0.45
+              }} className="bg-gradient-to-br from-rose-50 to-pink-50 rounded-xl p-3 flex items-center justify-center text-center border border-rose-200/50 shadow-sm">
                   <span className="font-medium text-primary text-xs">Français-Philosophie</span>
                 </motion.div>
-                <motion.div initial={{ opacity: 0, scale: 0.95 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} transition={{ delay: 0.5 }} className="bg-gradient-to-br from-slate-50 to-gray-100 rounded-xl p-3 flex items-center justify-center text-center border border-slate-200/50 shadow-sm">
+                <motion.div initial={{
+                opacity: 0,
+                scale: 0.95
+              }} whileInView={{
+                opacity: 1,
+                scale: 1
+              }} viewport={{
+                once: true
+              }} transition={{
+                delay: 0.5
+              }} className="bg-gradient-to-br from-slate-50 to-gray-100 rounded-xl p-3 flex items-center justify-center text-center border border-slate-200/50 shadow-sm">
                   <span className="font-medium text-primary text-sm">Informatique</span>
                 </motion.div>
-                <motion.div initial={{ opacity: 0, scale: 0.95 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} transition={{ delay: 0.55 }} className="bg-gradient-to-br from-emerald-50 to-teal-50 rounded-xl p-3 flex items-center justify-center text-center border border-emerald-200/50 shadow-sm">
+                <motion.div initial={{
+                opacity: 0,
+                scale: 0.95
+              }} whileInView={{
+                opacity: 1,
+                scale: 1
+              }} viewport={{
+                once: true
+              }} transition={{
+                delay: 0.55
+              }} className="bg-gradient-to-br from-emerald-50 to-teal-50 rounded-xl p-3 flex items-center justify-center text-center border border-emerald-200/50 shadow-sm">
                   <span className="font-medium text-primary text-sm">Physique</span>
                 </motion.div>
-                <motion.div initial={{ opacity: 0, scale: 0.95 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} transition={{ delay: 0.6 }} className="bg-gradient-to-br from-slate-50 to-gray-100 rounded-xl p-2 flex items-center justify-center text-center border border-slate-200/50 shadow-sm">
+                <motion.div initial={{
+                opacity: 0,
+                scale: 0.95
+              }} whileInView={{
+                opacity: 1,
+                scale: 1
+              }} viewport={{
+                once: true
+              }} transition={{
+                delay: 0.6
+              }} className="bg-gradient-to-br from-slate-50 to-gray-100 rounded-xl p-2 flex items-center justify-center text-center border border-slate-200/50 shadow-sm">
                   <span className="font-medium text-primary text-xs">Informatique</span>
                 </motion.div>
-                <motion.div initial={{ opacity: 0, scale: 0.95 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} transition={{ delay: 0.65 }} className="bg-gradient-to-br from-slate-50 to-gray-100 rounded-xl p-3 flex items-center justify-center text-center border border-slate-200/50 shadow-sm">
+                <motion.div initial={{
+                opacity: 0,
+                scale: 0.95
+              }} whileInView={{
+                opacity: 1,
+                scale: 1
+              }} viewport={{
+                once: true
+              }} transition={{
+                delay: 0.65
+              }} className="bg-gradient-to-br from-slate-50 to-gray-100 rounded-xl p-3 flex items-center justify-center text-center border border-slate-200/50 shadow-sm">
                   <span className="font-medium text-primary text-xs">Sciences Industrielles</span>
                 </motion.div>
 
                 {/* Après-midi 2 */}
                 <div></div>
-                <motion.div initial={{ opacity: 0, scale: 0.95 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} transition={{ delay: 0.7 }} className="bg-gradient-to-br from-violet-50 to-purple-50 rounded-xl p-3 flex items-center justify-center text-center border border-violet-200/50 shadow-sm">
+                <motion.div initial={{
+                opacity: 0,
+                scale: 0.95
+              }} whileInView={{
+                opacity: 1,
+                scale: 1
+              }} viewport={{
+                once: true
+              }} transition={{
+                delay: 0.7
+              }} className="bg-gradient-to-br from-violet-50 to-purple-50 rounded-xl p-3 flex items-center justify-center text-center border border-violet-200/50 shadow-sm">
                   <span className="font-medium text-primary text-sm">Anglais</span>
                 </motion.div>
-                <motion.div initial={{ opacity: 0, scale: 0.95 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} transition={{ delay: 0.75 }} className="bg-gradient-to-br from-amber-50 to-orange-50 rounded-xl p-3 flex items-center justify-center text-center border border-amber-200/50 shadow-sm">
+                <motion.div initial={{
+                opacity: 0,
+                scale: 0.95
+              }} whileInView={{
+                opacity: 1,
+                scale: 1
+              }} viewport={{
+                once: true
+              }} transition={{
+                delay: 0.75
+              }} className="bg-gradient-to-br from-amber-50 to-orange-50 rounded-xl p-3 flex items-center justify-center text-center border border-amber-200/50 shadow-sm">
                   <span className="font-medium text-primary text-sm">Khôlles</span>
                 </motion.div>
-                <motion.div initial={{ opacity: 0, scale: 0.95 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} transition={{ delay: 0.8 }} className="bg-gradient-to-br from-amber-50 to-orange-50 rounded-xl p-3 flex items-center justify-center text-center border border-amber-200/50 shadow-sm">
+                <motion.div initial={{
+                opacity: 0,
+                scale: 0.95
+              }} whileInView={{
+                opacity: 1,
+                scale: 1
+              }} viewport={{
+                once: true
+              }} transition={{
+                delay: 0.8
+              }} className="bg-gradient-to-br from-amber-50 to-orange-50 rounded-xl p-3 flex items-center justify-center text-center border border-amber-200/50 shadow-sm">
                   <span className="font-medium text-primary text-sm">Khôlles</span>
                 </motion.div>
-                <motion.div initial={{ opacity: 0, scale: 0.95 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} transition={{ delay: 0.85 }} className="bg-gradient-to-br from-emerald-50 to-teal-50 rounded-xl p-2 flex items-center justify-center text-center border border-emerald-200/50 shadow-sm">
+                <motion.div initial={{
+                opacity: 0,
+                scale: 0.95
+              }} whileInView={{
+                opacity: 1,
+                scale: 1
+              }} viewport={{
+                once: true
+              }} transition={{
+                delay: 0.85
+              }} className="bg-gradient-to-br from-emerald-50 to-teal-50 rounded-xl p-2 flex items-center justify-center text-center border border-emerald-200/50 shadow-sm">
                   <span className="font-medium text-primary text-xs">Physique</span>
                 </motion.div>
-                <motion.div initial={{ opacity: 0, scale: 0.95 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} transition={{ delay: 0.9 }} className="bg-gradient-to-br from-violet-50 to-purple-50 rounded-xl p-3 flex items-center justify-center text-center border border-violet-200/50 shadow-sm">
+                <motion.div initial={{
+                opacity: 0,
+                scale: 0.95
+              }} whileInView={{
+                opacity: 1,
+                scale: 1
+              }} viewport={{
+                once: true
+              }} transition={{
+                delay: 0.9
+              }} className="bg-gradient-to-br from-violet-50 to-purple-50 rounded-xl p-3 flex items-center justify-center text-center border border-violet-200/50 shadow-sm">
                   <span className="font-medium text-primary text-sm">Anglais</span>
                 </motion.div>
 
@@ -628,7 +905,17 @@ const PrepaMPSI = () => {
                 <div></div>
                 <div></div>
                 <div></div>
-                <motion.div initial={{ opacity: 0, scale: 0.95 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} transition={{ delay: 0.95 }} className="bg-gradient-to-br from-emerald-50 to-teal-50 rounded-xl p-2 flex flex-col items-center justify-center text-center border border-emerald-200/50 shadow-sm">
+                <motion.div initial={{
+                opacity: 0,
+                scale: 0.95
+              }} whileInView={{
+                opacity: 1,
+                scale: 1
+              }} viewport={{
+                once: true
+              }} transition={{
+                delay: 0.95
+              }} className="bg-gradient-to-br from-emerald-50 to-teal-50 rounded-xl p-2 flex flex-col items-center justify-center text-center border border-emerald-200/50 shadow-sm">
                   <span className="font-medium text-primary text-[10px]">Chimie</span>
                 </motion.div>
                 <div></div>
@@ -638,7 +925,17 @@ const PrepaMPSI = () => {
                 <div></div>
                 <div></div>
                 <div></div>
-                <motion.div initial={{ opacity: 0, scale: 0.95 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} transition={{ delay: 1 }} className="bg-gold/20 backdrop-blur-sm rounded-xl p-2 flex items-center justify-center text-center border border-gold/30">
+                <motion.div initial={{
+                opacity: 0,
+                scale: 0.95
+              }} whileInView={{
+                opacity: 1,
+                scale: 1
+              }} viewport={{
+                once: true
+              }} transition={{
+                delay: 1
+              }} className="bg-gold/20 backdrop-blur-sm rounded-xl p-2 flex items-center justify-center text-center border border-gold/30">
                   <span className="font-medium text-primary text-[10px]">Rdv pédagogiques individuels</span>
                 </motion.div>
                 <div></div>
@@ -647,12 +944,15 @@ const PrepaMPSI = () => {
           </div>
 
           {/* Spécificités */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="mt-12 max-w-4xl mx-auto"
-          >
+          <motion.div initial={{
+          opacity: 0,
+          y: 20
+        }} whileInView={{
+          opacity: 1,
+          y: 0
+        }} viewport={{
+          once: true
+        }} className="mt-12 max-w-4xl mx-auto">
             <h3 className="text-xl md:text-2xl font-serif font-bold text-primary mb-6 italic">
               LES SPÉCIFICITÉS DE NOTRE EMPLOI DU TEMPS :
             </h3>
@@ -679,12 +979,15 @@ const PrepaMPSI = () => {
           </motion.div>
 
           {/* Note */}
-          <motion.p
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="text-center text-foreground/50 text-sm mt-8 max-w-4xl mx-auto"
-          >
+          <motion.p initial={{
+          opacity: 0,
+          y: 20
+        }} whileInView={{
+          opacity: 1,
+          y: 0
+        }} viewport={{
+          once: true
+        }} className="text-center text-foreground/50 text-sm mt-8 max-w-4xl mx-auto">
             *L'emploi du temps des khôlles peut varier d'une semaine à l'autre (certaines sont entre 12:15 et 14:00). 
             Par ailleurs, la répartition des cours peut être amenée à évoluer à la marge. 
             Cette configuration est surtout là pour donner une idée plus précise du volume horaire type.
@@ -696,11 +999,15 @@ const PrepaMPSI = () => {
       <section className="py-20 md:py-28">
         <div className="container mx-auto px-6">
           <div className="grid lg:grid-cols-2 gap-16 items-center">
-            <motion.div
-              initial={{ opacity: 0, x: -30 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-            >
+            <motion.div initial={{
+            opacity: 0,
+            x: -30
+          }} whileInView={{
+            opacity: 1,
+            x: 0
+          }} viewport={{
+            once: true
+          }}>
               <span className="text-primary text-sm font-semibold tracking-wider uppercase">Notre filière</span>
               <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-4 mb-6">
                 Le parcours <span className="text-primary">MPSI → MP</span>
@@ -735,16 +1042,16 @@ const PrepaMPSI = () => {
               </div>
             </motion.div>
 
-            <motion.div
-              initial={{ opacity: 0, x: 30 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-            >
-              <img 
-                src={campusClassroom} 
-                alt="Salle de classe WeiD" 
-                className="rounded-3xl shadow-xl"
-              />
+            <motion.div initial={{
+            opacity: 0,
+            x: 30
+          }} whileInView={{
+            opacity: 1,
+            x: 0
+          }} viewport={{
+            once: true
+          }}>
+              <img src={campusClassroom} alt="Salle de classe WeiD" className="rounded-3xl shadow-xl" />
             </motion.div>
           </div>
         </div>
@@ -754,12 +1061,15 @@ const PrepaMPSI = () => {
       <section className="py-20 md:py-28 bg-section-light-bg">
         <div className="container mx-auto px-6">
           <div className="grid md:grid-cols-2 gap-12">
-            <motion.div
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              className="bg-white rounded-3xl p-8 border border-border"
-            >
+            <motion.div initial={{
+            opacity: 0,
+            y: 30
+          }} whileInView={{
+            opacity: 1,
+            y: 0
+          }} viewport={{
+            once: true
+          }} className="bg-white rounded-3xl p-8 border border-border">
               <div className="w-14 h-14 rounded-2xl bg-primary/10 flex items-center justify-center mb-6">
                 <BookOpen className="w-7 h-7 text-primary" />
               </div>
@@ -771,22 +1081,24 @@ const PrepaMPSI = () => {
                 Chaque semaine, vous passerez plusieurs khôlles dans les matières principales.
               </p>
               <ul className="space-y-3">
-                {['Khôlles garanties pour tous', 'Préparation intensive aux oraux', 'Feedback personnalisé immédiat'].map((item, i) => (
-                  <li key={i} className="flex items-center gap-3 text-section-light-muted">
+                {['Khôlles garanties pour tous', 'Préparation intensive aux oraux', 'Feedback personnalisé immédiat'].map((item, i) => <li key={i} className="flex items-center gap-3 text-section-light-muted">
                     <CheckCircle className="w-5 h-5 text-primary flex-shrink-0" />
                     {item}
-                  </li>
-                ))}
+                  </li>)}
               </ul>
             </motion.div>
 
-            <motion.div
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: 0.1 }}
-              className="bg-white rounded-3xl p-8 border border-border"
-            >
+            <motion.div initial={{
+            opacity: 0,
+            y: 30
+          }} whileInView={{
+            opacity: 1,
+            y: 0
+          }} viewport={{
+            once: true
+          }} transition={{
+            delay: 0.1
+          }} className="bg-white rounded-3xl p-8 border border-border">
               <div className="w-14 h-14 rounded-2xl bg-primary/10 flex items-center justify-center mb-6">
                 <Target className="w-7 h-7 text-primary" />
               </div>
@@ -798,12 +1110,10 @@ const PrepaMPSI = () => {
                 pour maximiser sa progression et atteindre ses objectifs.
               </p>
               <ul className="space-y-3">
-                {['RDV pédagogiques individuels hebdomadaires', 'Reprises individualisées des copies', 'Coaching orientation et concours'].map((item, i) => (
-                  <li key={i} className="flex items-center gap-3 text-section-light-muted">
+                {['RDV pédagogiques individuels hebdomadaires', 'Reprises individualisées des copies', 'Coaching orientation et concours'].map((item, i) => <li key={i} className="flex items-center gap-3 text-section-light-muted">
                     <CheckCircle className="w-5 h-5 text-primary flex-shrink-0" />
                     {item}
-                  </li>
-                ))}
+                  </li>)}
               </ul>
             </motion.div>
           </div>
@@ -813,8 +1123,6 @@ const PrepaMPSI = () => {
       <CampusSection />
       <CTASection />
       <Footer />
-    </main>
-  );
+    </main>;
 };
-
 export default PrepaMPSI;
