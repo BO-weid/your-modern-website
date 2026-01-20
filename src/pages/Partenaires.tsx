@@ -207,9 +207,9 @@ const Partenaires = () => {
 
                 {/* Link */}
                 <Button 
-                  variant="outline" 
+                  variant="lightFilled" 
                   size="sm" 
-                  className="rounded-full w-full group-hover:bg-primary group-hover:text-primary-foreground transition-colors"
+                  className="rounded-full w-full"
                   asChild
                 >
                   <a href={partner.website} target="_blank" rel="noopener noreferrer">
