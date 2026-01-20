@@ -1,0 +1,1 @@
+UPDATE testimonials SET sort_order = -1, updated_at = now() WHERE id = 'a31a8b97-a3c5-4810-8527-f4354225090e';
