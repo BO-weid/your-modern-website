@@ -3,7 +3,7 @@ import { useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { ArrowRight } from 'lucide-react';
-import brochuresFan from '@/assets/brochures-fan-transparent.png';
+import brochuresFan from '@/assets/brochures-fan-beige.jpg';
 
 export const BrochuresSection = () => {
   const ref = useRef(null);
@@ -28,7 +28,8 @@ export const BrochuresSection = () => {
   return (
     <section 
       ref={ref}
-      className="py-20 md:py-28 overflow-hidden bg-section-light-bg"
+      className="py-20 md:py-28 overflow-hidden"
+      style={{ backgroundColor: '#EDE4D3' }}
     >
       <div className="container mx-auto px-6">
         <div className="max-w-6xl mx-auto">
@@ -46,7 +47,7 @@ export const BrochuresSection = () => {
               <img 
                 src={brochuresFan} 
                 alt="Brochures des programmes WeiD" 
-                className="w-80 md:w-[500px] transition-transform duration-300 hover:scale-110"
+                className="w-80 md:w-[500px] transition-transform duration-300 hover:scale-110 rounded-lg"
               />
             </motion.div>
 
