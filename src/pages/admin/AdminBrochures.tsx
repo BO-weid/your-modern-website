@@ -11,7 +11,7 @@ import { fr } from 'date-fns/locale';
 
 const programLabels: Record<string, string> = {
   'prepa-ecg': 'Prépa ECG',
-  'school-talents': 'School of Talents',
+  'school-talents': 'WeiD School Talents',
   'prepa-scientifique': 'Prépa Scientifique',
 };
 

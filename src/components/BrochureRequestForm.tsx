@@ -12,7 +12,7 @@ const programs = [
   { value: 'prepa-ecg', label: 'Brochure Prépa ECG' },
   { value: 'programme-officiel-ecg', label: 'Programme officiel ECG' },
   { value: 'programme-officiel-mpsi', label: 'Programme officiel MPSI' },
-  { value: 'school-talents', label: 'Brochure School of Talents' },
+  { value: 'school-talents', label: 'Brochure WeiD School Talents' },
   { value: 'prepa-scientifique', label: 'Brochure Prépa Scientifique' },
   { value: 'comparatif-sportifs', label: 'Comparatif formations sportifs de haut niveau' },
 ];

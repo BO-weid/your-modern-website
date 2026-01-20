@@ -24,7 +24,7 @@ import { useContactProfile } from '@/hooks/useContactProfile';
 
 const programLabels: Record<string, string> = {
   'prepa-ecg': 'Prépa ECG',
-  'school-talents': 'School of Talents',
+  'school-talents': 'WeiD School Talents',
   'prepa-scientifique': 'Prépa Scientifique',
   'programme-officiel-mpsi': 'Programme MPSI',
   'programme-officiel-ecg': 'Programme ECG',
