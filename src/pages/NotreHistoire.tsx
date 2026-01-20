@@ -135,12 +135,12 @@ const NotreHistoire = () => {
         </div>
       </section>
 
-      {/* La Rencontre - Beige avec photo intégrée en fond */}
-      <section className="py-24 bg-section-light-bg relative overflow-hidden">
-        {/* Image décorative flottante sur le côté */}
-        <div className="absolute right-0 top-1/2 -translate-y-1/2 w-2/3 md:w-1/2 h-[70%] md:h-[90%]">
-          <img src={inaugurationWeid} alt="Inauguration WeiD" className="w-full h-full object-cover opacity-60 md:opacity-70 rounded-l-3xl" />
-          <div className="absolute inset-0 bg-gradient-to-r from-section-light-bg via-section-light-bg/20 to-transparent" />
+      {/* La Rencontre - Photo en fond avec overlay sombre */}
+      <section className="py-24 relative overflow-hidden">
+        {/* Image en fond plein */}
+        <div className="absolute inset-0">
+          <img src={inaugurationWeid} alt="Inauguration WeiD" className="w-full h-full object-cover" />
+          <div className="absolute inset-0 bg-navy-deep/70" />
         </div>
         
         <div className="container mx-auto px-4 relative z-10">
@@ -152,22 +152,22 @@ const NotreHistoire = () => {
               className="mb-16"
             >
               <div className="flex items-center gap-4 mb-8">
-                <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center">
+                <div className="w-12 h-12 rounded-full bg-primary/20 flex items-center justify-center">
                   <Users className="w-6 h-6 text-primary" />
                 </div>
-                <h2 className="text-3xl md:text-4xl font-serif font-bold text-section-light-fg">La rencontre</h2>
+                <h2 className="text-3xl md:text-4xl font-serif font-bold text-white">La rencontre</h2>
               </div>
               
-              <div className="prose prose-lg max-w-none text-section-light-muted space-y-6">
+              <div className="prose prose-lg max-w-none text-white/90 space-y-6">
                 <p>
-                  C'est la rencontre de deux montagnards en novembre 2022. <strong className="text-section-light-fg">David Colle</strong> et <strong className="text-section-light-fg">Pierre-Henri Chappaz</strong> (Associé-gérant de Rothschild & Co, ESSEC) dînent ensemble pendant plus de trois heures et découvrent que leurs vues convergent sur l'éducation, le travail, et la culture.
+                  C'est la rencontre de deux montagnards en novembre 2022. <strong className="text-white">David Colle</strong> et <strong className="text-white">Pierre-Henri Chappaz</strong> (Associé-gérant de Rothschild & Co, ESSEC) dînent ensemble pendant plus de trois heures et découvrent que leurs vues convergent sur l'éducation, le travail, et la culture.
                 </p>
                 
                 <p>
                   Un grand nombre d'entreprises et d'institutions peinent à recruter de « très bons profils », disposant à la fois de compétences, de goût de l'effort, d'esprit critique et de hauteur de vue attendus. Les années de classe préparatoire demeurent les plus formatrices, les plus révélatrices de capacités de travail et d'agilité intellectuelle. Des formations d'excellence peuvent et doivent s'appuyer sur les forces propres à la classe préparatoire à la française. L'éducation est en train de devenir un commerce fondé sur l'inquiétude grandissante des familles et trop d'offres éducatives vendent du rêve que la réalité ne confirme pas.
                 </p>
                 
-                <p className="italic text-section-light-fg/80">
+                <p className="italic text-white/80">
                   Rendez-vous est pris pour un pitch deck du projet un mois plus tard.
                 </p>
               </div>
