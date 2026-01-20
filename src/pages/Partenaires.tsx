@@ -16,6 +16,7 @@ import logoForbes from "@/assets/partners/logo-forbes.png";
 import logoTonavenir from "@/assets/partners/logo-tonavenir.png";
 import logoFigaroEtudiant from "@/assets/partners/logo-figaro-etudiant.png";
 import logoAzimut from "@/assets/partners/logo-azimut.png";
+import logoBernardins from "@/assets/partners/logo-bernardins.png";
 
 // Background images
 import campusWorking1 from "@/assets/campus-working-1.jpg";
@@ -88,6 +89,12 @@ const partners: Partner[] = [
     description: "AZIMUT informe et conseille les parents qui souhaitent accompagner leurs enfants dans leurs projets d'orientation.",
     logo: logoAzimut,
     website: "https://azimut-orientation.com/"
+  },
+  {
+    name: "Collège des Bernardins",
+    description: "En partenariat avec le Collège des Bernardins, nous organisons des cycles de conférences en géopolitique et en économie tout au long de l'année, accessibles à nos étudiants.",
+    logo: logoBernardins,
+    website: "https://www.collegedesbernardins.fr/"
   }
 ];
 
