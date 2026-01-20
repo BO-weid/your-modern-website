@@ -188,7 +188,8 @@ const ContactPage = () => {
                     <h3 className="font-semibold text-foreground mb-1">Adresse</h3>
                     <p className="text-muted-foreground">
                       WeiD Education<br />
-                      Île-de-France, France
+                      67, avenue Raymond Poincaré<br />
+                      75116 Paris, France
                     </p>
                   </div>
                 </div>
@@ -199,8 +200,8 @@ const ContactPage = () => {
                   </div>
                   <div>
                     <h3 className="font-semibold text-foreground mb-1">Email</h3>
-                    <a href="mailto:contact@weid.education" className="text-primary hover:underline">
-                      contact@weid.education
+                    <a href="mailto:contact@weid.one" className="text-primary hover:underline">
+                      contact@weid.one
                     </a>
                   </div>
                 </div>
