@@ -235,7 +235,7 @@ const Actionnaires = () => {
             className="max-w-3xl mx-auto text-center"
           >
             <h1 className="font-display text-4xl md:text-5xl lg:text-6xl font-bold text-foreground mb-6">
-              Notre Équipe
+              Les actionnaires
             </h1>
             <p className="text-lg text-muted-foreground leading-relaxed">
               WeiD réunit des professionnels d'exception, animés par une vision commune : 
