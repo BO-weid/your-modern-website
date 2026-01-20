@@ -10,6 +10,7 @@ import { Badge } from '@/components/ui/badge';
 import BlogCTA from '@/components/BlogCTA';
 import BlogBrochureBanner from '@/components/BlogBrochureBanner';
 import { markdownToHtml } from '@/lib/markdownToHtml';
+import blogDefaultImage from '@/assets/blog-default-image.jpg';
 
 const BlogPost = () => {
   const { slug } = useParams<{ slug: string }>();
@@ -249,15 +250,13 @@ const BlogPost = () => {
                   to={`/blog/${relatedPost.slug}`}
                   className="group bg-card rounded-xl overflow-hidden border border-border hover:border-primary/50 transition-all"
                 >
-                  {relatedPost.featured_image && (
-                    <div className="aspect-video overflow-hidden">
-                      <img
-                        src={relatedPost.featured_image}
-                        alt={relatedPost.title}
-                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                      />
-                    </div>
-                  )}
+                  <div className="aspect-video overflow-hidden">
+                    <img
+                      src={relatedPost.featured_image || blogDefaultImage}
+                      alt={relatedPost.title}
+                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    />
+                  </div>
                   <div className="p-4">
                     <h3 className="font-semibold text-foreground group-hover:text-primary transition-colors line-clamp-2">
                       {relatedPost.title}
