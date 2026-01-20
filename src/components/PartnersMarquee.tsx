@@ -1,4 +1,30 @@
-import partnersBanner from "@/assets/partners/partners-banner.png";
+import logoZeneduc from "@/assets/partners/logo-zeneduc.png";
+import logoPuf from "@/assets/partners/logo-puf.webp";
+import logoYoufirst from "@/assets/partners/logo-youfirst.jpg";
+import logoArticle1 from "@/assets/partners/logo-article1.png";
+import logoAvekapeti from "@/assets/partners/logo-avekapeti.png";
+import logoPourleco from "@/assets/partners/logo-pourleco.png";
+import logoForbes from "@/assets/partners/logo-forbes.png";
+import logoTonavenir from "@/assets/partners/logo-tonavenir.png";
+import logoFigaroEtudiant from "@/assets/partners/logo-figaro-etudiant.png";
+import logoAzimut from "@/assets/partners/logo-azimut.png";
+import logoBernardins from "@/assets/partners/logo-bernardins.png";
+import logoPianissimes from "@/assets/partners/logo-pianissimes.png";
+
+const partners = [
+  { name: "Collège des Bernardins", logo: logoBernardins },
+  { name: "Les Pianissimes", logo: logoPianissimes },
+  { name: "PUF", logo: logoPuf },
+  { name: "Youfirst Campus", logo: logoYoufirst },
+  { name: "Article 1", logo: logoArticle1 },
+  { name: "Avekapeti", logo: logoAvekapeti },
+  { name: "Pour l'Eco", logo: logoPourleco },
+  { name: "Forbes", logo: logoForbes },
+  { name: "Tonavenir", logo: logoTonavenir },
+  { name: "Le Figaro Étudiant", logo: logoFigaroEtudiant },
+  { name: "AZIMUT", logo: logoAzimut },
+  { name: "Zeneduc", logo: logoZeneduc },
+];
 
 export const PartnersMarquee = () => {
   return (
@@ -16,18 +42,46 @@ export const PartnersMarquee = () => {
         
         {/* Scrolling container */}
         <div className="flex animate-marquee-fast">
-          {/* First set of banner */}
-          <img
-            src={partnersBanner}
-            alt="Nos partenaires"
-            className="h-12 w-auto object-contain flex-shrink-0"
-          />
-          {/* Duplicate for seamless loop */}
-          <img
-            src={partnersBanner}
-            alt="Nos partenaires"
-            className="h-12 w-auto object-contain flex-shrink-0 ml-16"
-          />
+          {/* First set of logos */}
+          {partners.map((partner, index) => (
+            <div
+              key={`first-${index}`}
+              className="flex-shrink-0 mx-8 flex items-center justify-center h-10"
+            >
+              <img
+                src={partner.logo}
+                alt={partner.name}
+                className="h-8 max-w-[120px] w-auto object-contain"
+                style={{ 
+                  filter: 'brightness(0) invert(1)',
+                  opacity: 0.85
+                }}
+                onError={(e) => {
+                  (e.target as HTMLImageElement).style.display = 'none';
+                }}
+              />
+            </div>
+          ))}
+          {/* Duplicate set for seamless loop */}
+          {partners.map((partner, index) => (
+            <div
+              key={`second-${index}`}
+              className="flex-shrink-0 mx-8 flex items-center justify-center h-10"
+            >
+              <img
+                src={partner.logo}
+                alt={partner.name}
+                className="h-8 max-w-[120px] w-auto object-contain"
+                style={{ 
+                  filter: 'brightness(0) invert(1)',
+                  opacity: 0.85
+                }}
+                onError={(e) => {
+                  (e.target as HTMLImageElement).style.display = 'none';
+                }}
+              />
+            </div>
+          ))}
         </div>
       </div>
     </section>
