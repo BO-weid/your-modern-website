@@ -1,7 +1,7 @@
 import { motion } from "framer-motion";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
-import { Quote, Users, BookOpen, Target, Heart, Sparkles } from "lucide-react";
+import { Quote } from "lucide-react";
 import campusWorking1 from "@/assets/campus-working-1.jpg";
 import campusWorking2 from "@/assets/campus-working-2.jpg";
 import inaugurationWeid from "@/assets/inauguration-weid.jpg";
@@ -151,12 +151,7 @@ const NotreHistoire = () => {
               viewport={{ once: true }}
               className="mb-16"
             >
-              <div className="flex items-center gap-4 mb-8">
-                <div className="w-12 h-12 rounded-full bg-primary/20 flex items-center justify-center">
-                  <Users className="w-6 h-6 text-primary" />
-                </div>
-                <h2 className="text-3xl md:text-4xl font-serif font-bold text-white">La rencontre</h2>
-              </div>
+              <h2 className="text-3xl md:text-4xl font-serif font-bold text-white mb-8">La rencontre</h2>
               
               <div className="prose prose-lg max-w-none text-white/90 space-y-6">
                 <p>
@@ -191,12 +186,7 @@ const NotreHistoire = () => {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
             >
-              <div className="flex items-center gap-4 mb-8">
-                <div className="w-12 h-12 rounded-full bg-accent/10 flex items-center justify-center">
-                  <BookOpen className="w-6 h-6 text-accent" />
-                </div>
-                <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground">Une philosophie</h2>
-              </div>
+              <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mb-8">Une philosophie</h2>
               
               <div className="prose prose-lg max-w-none text-muted-foreground space-y-6">
                 <p>
@@ -238,12 +228,7 @@ const NotreHistoire = () => {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
             >
-              <div className="flex items-center gap-4 mb-8">
-                <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center">
-                  <Target className="w-6 h-6 text-primary" />
-                </div>
-                <h2 className="text-3xl md:text-4xl font-serif font-bold text-section-light-fg">L'attelage</h2>
-              </div>
+              <h2 className="text-3xl md:text-4xl font-serif font-bold text-section-light-fg mb-8">L'attelage</h2>
               
               <div className="prose prose-lg max-w-none text-section-light-muted space-y-6">
                 <p>
@@ -282,12 +267,7 @@ const NotreHistoire = () => {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
             >
-              <div className="flex items-center gap-4 mb-8">
-                <div className="w-12 h-12 rounded-full bg-accent/10 flex items-center justify-center">
-                  <Heart className="w-6 h-6 text-accent" />
-                </div>
-                <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground">Donner envie</h2>
-              </div>
+              <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mb-8">Donner envie</h2>
               
               <div className="prose prose-lg max-w-none text-muted-foreground space-y-6">
                 <p>
@@ -340,12 +320,7 @@ const NotreHistoire = () => {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
             >
-              <div className="flex items-center gap-4 mb-8">
-                <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center">
-                  <Sparkles className="w-6 h-6 text-primary" />
-                </div>
-                <h2 className="text-3xl md:text-4xl font-serif font-bold text-section-light-fg">Affinités électives</h2>
-              </div>
+              <h2 className="text-3xl md:text-4xl font-serif font-bold text-section-light-fg mb-8">Affinités électives</h2>
               
               <div className="prose prose-lg max-w-none text-section-light-muted space-y-6">
                 <p>
@@ -384,12 +359,7 @@ const NotreHistoire = () => {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
             >
-              <div className="flex items-center gap-4 mb-8">
-                <div className="w-12 h-12 rounded-full bg-accent/10 flex items-center justify-center">
-                  <Quote className="w-6 h-6 text-accent" />
-                </div>
-                <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground">Le nom</h2>
-              </div>
+              <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mb-8">Le nom</h2>
               
               <div className="prose prose-lg max-w-none text-muted-foreground space-y-6">
                 <p>
