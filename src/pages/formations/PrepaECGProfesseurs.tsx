@@ -95,39 +95,39 @@ const PrepaECGProfesseurs = () => {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
             >
-              <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mb-8">Un état d'esprit</h2>
+              <h2 className="text-3xl md:text-4xl font-serif font-bold text-navy-deep mb-8">Un état d'esprit</h2>
               
-              <div className="prose prose-lg max-w-none text-muted-foreground space-y-6">
+              <div className="prose prose-lg max-w-none text-navy-deep/80 space-y-6">
                 <p>
-                  <strong className="text-foreground">WeiD se structure, pédagogiquement, en collèges.</strong> Les professeurs de chaque discipline échangent, déterminent en équipe ce qui est le plus efficace pour leur discipline, ce qu'il est bon de conserver, ce qu'il est bon de faire évoluer.
+                  <strong className="text-navy-deep">WeiD se structure, pédagogiquement, en collèges.</strong> Les professeurs de chaque discipline échangent, déterminent en équipe ce qui est le plus efficace pour leur discipline, ce qu'il est bon de conserver, ce qu'il est bon de faire évoluer.
                 </p>
                 
                 <p>
-                  Les professeurs, sélectionnés pour leur <strong className="text-foreground">savoir-faire</strong>, leur <strong className="text-foreground">implication</strong> auprès des étudiants et la <strong className="text-foreground">reconnaissance</strong> dont ils bénéficient auprès d'anciens intégrés, déterminent, conjointement avec David Colle, les orientations pédagogiques.
+                  Les professeurs, sélectionnés pour leur <strong className="text-navy-deep">savoir-faire</strong>, leur <strong className="text-navy-deep">implication</strong> auprès des étudiants et la <strong className="text-navy-deep">reconnaissance</strong> dont ils bénéficient auprès d'anciens intégrés, déterminent, conjointement avec David Colle, les orientations pédagogiques.
                 </p>
                 
-                <div className="bg-background rounded-2xl p-8 border border-border/50 mt-8">
-                  <h3 className="text-xl font-semibold text-foreground mb-4">Les spécificités WeiD sont le fruit des échanges avec les professeurs</h3>
-                  <ul className="space-y-4 text-muted-foreground">
+                <div className="bg-navy-deep rounded-2xl p-8 border border-border/50 mt-8">
+                  <h3 className="text-xl font-semibold text-white mb-4">Les spécificités WeiD sont le fruit des échanges avec les professeurs</h3>
+                  <ul className="space-y-4 text-white/80">
                     <li className="flex gap-3">
                       <span className="text-primary font-bold">•</span>
-                      <span>La possibilité en <strong className="text-foreground">mathématiques première année</strong> de bénéficier d'un enseignement unique maths appro et appli (12h possibles)</span>
+                      <span>La possibilité en <strong className="text-white">mathématiques première année</strong> de bénéficier d'un enseignement unique maths appro et appli (12h possibles)</span>
                     </li>
                     <li className="flex gap-3">
                       <span className="text-primary font-bold">•</span>
-                      <span>Une approche novatrice du suivi personnalisé en <strong className="text-foreground">Anglais</strong> et en particulier de l'oral</span>
+                      <span>Une approche novatrice du suivi personnalisé en <strong className="text-white">Anglais</strong> et en particulier de l'oral</span>
                     </li>
                     <li className="flex gap-3">
                       <span className="text-primary font-bold">•</span>
-                      <span>Une flexibilité en <strong className="text-foreground">lettres et philosophie</strong> : 6, 7 ou 8 heures par semaine selon les thèmes abordés</span>
+                      <span>Une flexibilité en <strong className="text-white">lettres et philosophie</strong> : 6, 7 ou 8 heures par semaine selon les thèmes abordés</span>
                     </li>
                     <li className="flex gap-3">
                       <span className="text-primary font-bold">•</span>
-                      <span>Une nouvelle approche du cours <strong className="text-foreground">d'économie, sociologie, histoire</strong> en trois temps</span>
+                      <span>Une nouvelle approche du cours <strong className="text-white">d'économie, sociologie, histoire</strong> en trois temps</span>
                     </li>
                     <li className="flex gap-3">
                       <span className="text-primary font-bold">•</span>
-                      <span>La possibilité de choisir une <strong className="text-foreground">Majeure</strong> (environnement, tech, droit, finance, luxe…)</span>
+                      <span>La possibilité de choisir une <strong className="text-white">Majeure</strong> (environnement, tech, droit, finance, luxe…)</span>
                     </li>
                   </ul>
                 </div>
@@ -146,8 +146,8 @@ const PrepaECGProfesseurs = () => {
             viewport={{ once: true }}
             className="text-center mb-16"
           >
-            <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mb-4">Les Collèges</h2>
-            <p className="text-muted-foreground text-lg">Des professeurs sélectionnés pour leur savoir-faire et leur implication</p>
+            <h2 className="text-3xl md:text-4xl font-serif font-bold text-navy-deep mb-4">Les Collèges</h2>
+            <p className="text-navy-deep/70 text-lg">Des professeurs sélectionnés pour leur savoir-faire et leur implication</p>
           </motion.div>
           
           {isLoading ? (
@@ -183,7 +183,7 @@ const PrepaECGProfesseurs = () => {
                       <div className={`w-14 h-14 rounded-xl bg-${config.color}/10 flex items-center justify-center`}>
                         <Icon className={`w-7 h-7 text-${config.color}`} />
                       </div>
-                      <h3 className="text-2xl md:text-3xl font-serif font-bold text-foreground">{subject}</h3>
+                      <h3 className="text-2xl md:text-3xl font-serif font-bold text-navy-deep">{subject}</h3>
                     </div>
                     
                     <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -241,7 +241,7 @@ const PrepaECGProfesseurs = () => {
                     <div className="w-14 h-14 rounded-xl bg-primary/10 flex items-center justify-center">
                       <Languages className="w-7 h-7 text-primary" />
                     </div>
-                    <h3 className="text-2xl md:text-3xl font-serif font-bold text-foreground">Langues</h3>
+                    <h3 className="text-2xl md:text-3xl font-serif font-bold text-navy-deep">Langues</h3>
                   </div>
                   
                   <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -299,15 +299,15 @@ const PrepaECGProfesseurs = () => {
               initial={{ opacity: 0, y: 30 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              className="bg-background rounded-2xl p-8 border border-border/50"
+              className="bg-navy-deep rounded-2xl p-8 border border-border/50"
             >
               <div className="flex items-center gap-4 mb-6">
-                <div className="w-12 h-12 rounded-xl bg-accent/10 flex items-center justify-center">
-                  <Globe className="w-6 h-6 text-accent" />
+                <div className="w-12 h-12 rounded-xl bg-white/10 flex items-center justify-center">
+                  <Globe className="w-6 h-6 text-primary" />
                 </div>
-                <h3 className="text-xl font-semibold text-foreground">Langues rares</h3>
+                <h3 className="text-xl font-semibold text-white">Langues rares</h3>
               </div>
-              <p className="text-muted-foreground">
+              <p className="text-white/80">
                 WeiD offre également la possibilité de suivre des cours de langues rares (arabe, chinois, hébreu, japonais, portugais, russe…). 
                 Pour toute demande spécifique, n'hésitez pas à nous contacter à{" "}
                 <a href="mailto:contact@weid.fr" className="text-primary hover:underline">contact@weid.fr</a>.
@@ -328,10 +328,10 @@ const PrepaECGProfesseurs = () => {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
           >
-            <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mb-6">
+            <h2 className="text-3xl md:text-4xl font-serif font-bold text-navy-deep mb-6">
               Rejoignez l'excellence WeiD
             </h2>
-            <p className="text-muted-foreground text-lg mb-8 max-w-2xl mx-auto">
+            <p className="text-navy-deep/70 text-lg mb-8 max-w-2xl mx-auto">
               Bénéficiez d'un enseignement d'exception dispensé par les meilleurs professeurs de France.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
