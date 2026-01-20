@@ -70,14 +70,9 @@ const VisionPedagogique = () => {
               viewport={{ once: true }}
               className="space-y-6"
             >
-              <div className="flex items-center gap-3 mb-4">
-                <div className="w-12 h-12 bg-primary/10 rounded-xl flex items-center justify-center">
-                  <BookOpen className="w-6 h-6 text-primary" />
-                </div>
-                <h3 className="text-xl font-serif font-bold text-section-light-fg">
-                  La "prépa" : défendre ce qui doit l'être, penser ce qui doit être
-                </h3>
-              </div>
+              <h3 className="text-xl font-serif font-bold text-section-light-fg mb-4">
+                La "prépa" : défendre ce qui doit l'être, penser ce qui doit être
+              </h3>
               <p className="text-section-light-muted leading-relaxed">
                 Depuis quelques années, des tendances se dessinent dans l'éducation et la classe préparatoire en particulier : dissertations « en kit », clonage d'exercices mathématiques vite oubliés, <em>name dropping</em> tenant lieu de vernis culturel, apprentissage mécanique se substituant à l'esprit critique – <em>kritikē</em> en grec, qui signifie « art de discerner »…
               </p>
@@ -100,19 +95,13 @@ const VisionPedagogique = () => {
               viewport={{ once: true }}
               className="space-y-6"
             >
-              <div className="flex items-center gap-3 mb-4">
-                <div className="w-12 h-12 bg-primary/10 rounded-xl flex items-center justify-center">
-                  <Sparkles className="w-6 h-6 text-primary" />
-                </div>
-                <h3 className="text-xl font-serif font-bold text-section-light-fg">
-                  L'éloquence fondée sur les connaissances
-                </h3>
-              </div>
+              <h3 className="text-xl font-serif font-bold text-section-light-fg mb-4">
+                L'éloquence fondée sur les connaissances
+              </h3>
               <p className="text-section-light-muted leading-relaxed">
                 On trouve de tout aujourd'hui, même des coachs <em>de vie</em>... Il est bon de travailler l'éloquence mais elle est, telle un palais du grand Canal de Venise, peu de choses sans des fondations solides. Les connaissances font l'éloquence et non l'inverse.
               </p>
               <div className="bg-white rounded-xl p-6 border border-gray-200">
-                <Quote className="w-8 h-8 text-primary/60 mb-3" />
                 <p className="text-gray-900 font-serif text-lg italic">
                   "L'éloquence sans la connaissance, c'est du vent. Fondée sur la connaissance, c'est du tonnerre."
                 </p>
