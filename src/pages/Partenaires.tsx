@@ -18,6 +18,7 @@ import logoFigaroEtudiant from "@/assets/partners/logo-figaro-etudiant.png";
 import logoAzimut from "@/assets/partners/logo-azimut.png";
 import logoBernardins from "@/assets/partners/logo-bernardins.png";
 import logoPianissimes from "@/assets/partners/logo-pianissimes.png";
+import logoSorbonne from "@/assets/partners/logo-sorbonne.png";
 
 // Background images
 import campusWorking1 from "@/assets/campus-working-1.jpg";
@@ -31,6 +32,12 @@ interface Partner {
 }
 
 const partners: Partner[] = [
+  {
+    name: "Université Paris 1 Panthéon-Sorbonne",
+    description: "En partenariat avec l'Université Paris 1 Panthéon-Sorbonne, nous organisons un cycle annuel de conférences de philosophie, offrant à nos étudiants un accès privilégié à la réflexion académique de haut niveau.",
+    logo: logoSorbonne,
+    website: "https://www.sorbonne-universite.fr/"
+  },
   {
     name: "Collège des Bernardins",
     description: "En partenariat avec le Collège des Bernardins, nous organisons des cycles de conférences en géopolitique et en économie tout au long de l'année, accessibles à nos étudiants.",
