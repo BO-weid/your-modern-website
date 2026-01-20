@@ -301,13 +301,13 @@ const NotreHistoire = () => {
           >
             {/* Texte dans encart bleu - 2/3 */}
             <div className="bg-navy-deep rounded-2xl p-8 md:p-10 flex flex-col justify-center md:col-span-2">
-              <h2 className="text-3xl md:text-4xl font-serif font-bold text-white mb-6">Affinités électives</h2>
+              <h2 className="text-3xl md:text-4xl font-serif font-bold text-primary mb-6">Affinités électives</h2>
               <div className="prose prose-lg max-w-none text-white/90 space-y-4">
                 <p>
                   Certains professeurs ronronnent, d'autres détonnent. Nul besoin de préciser ceux qu'on aime… Une des raisons d'être de WeiD est de défendre, promouvoir, valoriser uniquement ceux qui marquent les esprits et passionnent, ceux qui transmettent mais aussi inspirent.
                 </p>
                 <p>
-                  J'ai immédiatement pu compter sur le soutien de professeurs « légendaires » dans leur discipline : <strong className="text-white">Daniel Saadoun</strong> et <strong className="text-white">Jacques Malet</strong>, professeurs de philosophie et de mathématiques, anciens concepteurs de sujets de l'ENA ou d'HEC, <strong className="text-white">Charlotte Audiard</strong> et <strong className="text-white">Axel Delmotte</strong> pour la langue de Shakespeare, ou encore sur certains aux côtés desquels j'avais pu envoyer des cohortes d'étudiants sur les campus d'HEC, de l'ESSEC, l'ESCP...
+                  J'ai immédiatement pu compter sur le soutien de professeurs « légendaires » dans leur discipline : <strong className="text-white">Daniel Saadoun</strong> et <strong className="text-white">Jacques Malet</strong>, professeurs de philosophie et de mathématiques, anciens concepteurs de sujets de l'ENA ou d'HEC, <strong className="text-white">Charlotte Audiard</strong> et <strong className="text-white">Axel Delmotte</strong> pour la langue de Shakespeare, <strong className="text-white">Jean-François Cailleux</strong> pour celle de Goethe, ou encore <strong className="text-white">Alban Moreau</strong> et <strong className="text-white">Blaise Bachofen</strong> étant certains aux côtés desquels j'avais pu envoyer des cohortes d'étudiants sur les campus d'HEC, de l'ESSEC, l'ESCP...
                 </p>
                 <p>
                   Toute bonne équipe associe l'expérience à la fougue, surtout quand celle-ci est déterminée et partage les mêmes valeurs quant à l'éducation.
