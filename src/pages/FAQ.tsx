@@ -114,6 +114,7 @@ const FAQ = () => {
         subtitle="Renseigner, enseigner"
         description="Toutes les réponses à vos questions sur la classe préparatoire et l'accompagnement WeiD."
         images={[faqHero]}
+        imagePositions={['center 25%']}
         primaryAction={{
           label: "Nous contacter",
           href: "/contact"
