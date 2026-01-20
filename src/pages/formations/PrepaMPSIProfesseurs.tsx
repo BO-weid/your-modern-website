@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { useProfessors } from "@/hooks/useProfessors";
 import { Skeleton } from "@/components/ui/skeleton";
 import heroImage from "@/assets/reunion-professeurs.png";
+import danielSaadounPhoto from "@/assets/professors/daniel-saadoun.jpg";
 
 // Subject configuration for grouping and display
 const subjectConfig: Record<string, { icon: typeof Calculator; color: string; order: number }> = {
@@ -17,6 +18,11 @@ const subjectConfig: Record<string, { icon: typeof Calculator; color: string; or
   'Informatique': { icon: Code, color: 'primary', order: 3 },
   'Anglais': { icon: Languages, color: 'accent', order: 4 },
   'Lettres et Philosophie': { icon: BookOpen, color: 'primary', order: 5 },
+};
+
+// Local photo overrides for professors
+const professorPhotoOverrides: Record<string, string> = {
+  'Daniel Saadoun': danielSaadounPhoto,
 };
 
 const PrepaMPSIProfesseurs = () => {
@@ -164,9 +170,9 @@ const PrepaMPSIProfesseurs = () => {
                           transition={{ delay: index * 0.05 }}
                           className="bg-card rounded-2xl p-6 border border-border/50 hover:border-primary/30 transition-all duration-300 hover:shadow-lg group"
                         >
-                          {professor.photo_url ? (
+                          {(professorPhotoOverrides[professor.name] || professor.photo_url) ? (
                             <img 
-                              src={professor.photo_url} 
+                              src={professorPhotoOverrides[professor.name] || professor.photo_url} 
                               alt={professor.name}
                               className="w-16 h-16 rounded-full object-cover mb-4 group-hover:scale-105 transition-transform"
                             />
