@@ -226,7 +226,7 @@ const PrepaECGCube = () => {
             >
               <span className="section-subheading">Notre philosophie</span>
               <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-4 mb-6">
-                Le khûbe : une <span className="text-gradient">opportunité</span>, pas un échec
+                La khûbe : une <span className="text-gradient">opportunité</span>, pas un échec
               </h2>
               <div className="space-y-4 text-foreground/70 leading-relaxed">
                 <p>
