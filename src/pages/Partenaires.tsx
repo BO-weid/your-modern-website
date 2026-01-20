@@ -17,6 +17,7 @@ import logoTonavenir from "@/assets/partners/logo-tonavenir.png";
 import logoFigaroEtudiant from "@/assets/partners/logo-figaro-etudiant.png";
 import logoAzimut from "@/assets/partners/logo-azimut.png";
 import logoBernardins from "@/assets/partners/logo-bernardins.png";
+import logoPianissimes from "@/assets/partners/logo-pianissimes.png";
 
 // Background images
 import campusWorking1 from "@/assets/campus-working-1.jpg";
@@ -35,6 +36,12 @@ const partners: Partner[] = [
     description: "En partenariat avec le Collège des Bernardins, nous organisons des cycles de conférences en géopolitique et en économie tout au long de l'année, accessibles à nos étudiants.",
     logo: logoBernardins,
     website: "https://www.collegedesbernardins.fr/"
+  },
+  {
+    name: "Les Pianissimes",
+    description: "Association qui organise des concerts et festivals pour mettre en lumière de jeunes artistes. Dans le cadre de WeiD School Talents, nous collaborons pour valoriser nos pianistes.",
+    logo: logoPianissimes,
+    website: "https://www.pianissimes.org/"
   },
   {
     name: "PUF",
