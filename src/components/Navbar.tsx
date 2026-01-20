@@ -103,7 +103,7 @@ export const Navbar = () => {
           {/* Logo */}
           <Link to="/" className="group flex items-center gap-2 md:gap-3">
             <img 
-              src={logoColor} 
+              src={isScrolled ? logoWhite : logoColor} 
               alt="WeiD" 
               className="h-8 w-8 md:h-10 md:w-10 transition-transform duration-300 group-hover:scale-110"
             />
