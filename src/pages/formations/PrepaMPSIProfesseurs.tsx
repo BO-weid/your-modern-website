@@ -12,9 +12,9 @@ import heroImage from "@/assets/reunion-professeurs.png";
 import danielSaadounPhoto from "@/assets/professors/daniel-saadoun.jpg";
 import axelDelmottePhoto from "@/assets/professors/axel-delmotte.png";
 import samySissaidPhoto from "@/assets/professors/samy-sissaid.png";
-import pierreMusicPhoto from "@/assets/professors/pierre-music.png";
-import catherineMusicPhoto from "@/assets/professors/catherine-music.png";
-import danMusicPhoto from "@/assets/professors/dan-music.png";
+import pierreRizkallahPhoto from "@/assets/professors/pierre-rizkallah.png";
+import catherineVelayPhoto from "@/assets/professors/catherine-velay.png";
+import danSarfatiPhoto from "@/assets/professors/dan-sarfati.png";
 
 // Subject configuration for grouping and display
 const subjectConfig: Record<string, { icon: typeof Calculator; color: string; order: number }> = {
@@ -30,9 +30,9 @@ const professorPhotoOverrides: Record<string, string> = {
   'Daniel Saadoun': danielSaadounPhoto,
   'Axel Delmotte': axelDelmottePhoto,
   'Samy Sissaid': samySissaidPhoto,
-  'Pierre Music': pierreMusicPhoto,
-  'Catherine Music': catherineMusicPhoto,
-  'Dan Music': danMusicPhoto,
+  'Pierre Rizkallah': pierreRizkallahPhoto,
+  'Catherine Velay': catherineVelayPhoto,
+  'Dan Sarfati': danSarfatiPhoto,
 };
 
 const PrepaMPSIProfesseurs = () => {
