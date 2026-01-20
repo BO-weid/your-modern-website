@@ -238,6 +238,7 @@ const Galerie = () => {
           title="Galerie"
           subtitle="Découvrez la vie à WeiD en images"
           images={[weidElevesDrone]}
+          imagePositions={['center 70%']}
           centered
         />
 
