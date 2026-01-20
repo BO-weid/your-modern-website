@@ -8,7 +8,7 @@ import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import campusWorking1 from '@/assets/campus-working-1.jpg';
+import etudiantsClasseHero from '@/assets/etudiants-classe-hero.jpg';
 import jpoConference from '@/assets/jpo-conference.jpg';
 import reunionInformation from '@/assets/reunion-information.jpg';
 import { format, isFuture, isPast } from 'date-fns';
@@ -102,7 +102,7 @@ const Actualites = () => {
       {/* Hero Section */}
       <section className="pt-32 pb-16 bg-background relative overflow-hidden">
         <div className="absolute inset-0">
-          <img src={campusWorking1} alt="" className="w-full h-full object-cover" />
+          <img src={etudiantsClasseHero} alt="" className="w-full h-full object-cover" />
           <div className="absolute inset-0 bg-gradient-to-b from-background/50 via-background/40 to-background" />
         </div>
         <div className="container mx-auto px-6 relative z-10">
@@ -329,7 +329,7 @@ const Actualites = () => {
       <section className="py-16 bg-background relative overflow-hidden">
         <div className="absolute inset-0">
           <img 
-            src={campusWorking1} 
+            src={etudiantsClasseHero}
             alt="" 
             className="w-full h-full object-cover opacity-5"
           />
