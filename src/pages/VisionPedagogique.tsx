@@ -309,7 +309,6 @@ const VisionPedagogique = () => {
               viewport={{ once: true }}
               className="bg-white rounded-2xl p-8 border border-border text-center"
             >
-              <Quote className="w-10 h-10 text-primary/40 mx-auto mb-4" />
               <p className="text-section-light-fg font-serif text-xl leading-relaxed italic">
                 "Chez WeiD, nous traitons un programme, pas uniquement des sujets ayant des chances de tomber : nous considérons avoir une responsabilité quant au niveau des étudiants qui seront diplômés d'une Grande École."
               </p>
