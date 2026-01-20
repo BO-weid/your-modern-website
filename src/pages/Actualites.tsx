@@ -10,7 +10,7 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import campusWorking1 from '@/assets/campus-working-1.jpg';
 import jpoConference from '@/assets/jpo-conference.jpg';
-import campusBlackboard from '@/assets/campus-blackboard-1.jpg';
+import reunionInformation from '@/assets/reunion-information.jpg';
 import { format, isFuture, isPast } from 'date-fns';
 import { fr } from 'date-fns/locale';
 
@@ -244,7 +244,7 @@ const Actualites = () => {
                 >
                   <div className="aspect-[16/9] overflow-hidden">
                     <img 
-                      src={campusBlackboard} 
+                      src={reunionInformation} 
                       alt="Réunion d'information WeiD"
                       className="w-full h-full object-cover"
                     />
