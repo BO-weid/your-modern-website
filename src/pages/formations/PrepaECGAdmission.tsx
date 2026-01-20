@@ -312,7 +312,7 @@ const PrepaECGAdmission = () => {
           >
             <span className="text-primary text-sm font-semibold tracking-wider uppercase">Notre engagement</span>
             <h2 className="text-3xl md:text-4xl font-serif font-bold text-section-light-fg mt-4 mb-6">
-              Le coût d'une prépa privée <span className="text-primary">se justifie</span>
+              Le prix du sérieux <span className="text-primary">se justifie</span>
             </h2>
           </motion.div>
 
