@@ -17,7 +17,7 @@ import { stages } from '@/data/stages';
 import { useCarreResults } from '@/hooks/useStudentResults';
 import galleryClassroomWeid from '@/assets/gallery-classroom-weid.jpg';
 import etudiantesTravailBinome from '@/assets/etudiantes-travail-binome.jpg';
-import reunionProfesseurs from '@/assets/reunion-professeurs.png';
+import reunionProfesseursEcg from '@/assets/reunion-professeurs-ecg.jpg';
 import weidStudentsGroup from '@/assets/weid-students-group.jpg';
 import majeureEcg2025 from '@/assets/majeure-ecg-2025.jpg';
 const stats = [{
@@ -245,19 +245,12 @@ const PrepaECG = () => {
             x: 0
           }} viewport={{
             once: true
-          }} className="space-y-6">
-              {/* Photo grid */}
-              <div className="grid grid-cols-2 gap-4">
-                <div className="relative h-48 rounded-2xl overflow-hidden">
-                  <img src={etudiantesTravailBinome} alt="Étudiantes en travail collaboratif" className="w-full h-full object-cover" />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent" />
-                </div>
-                <div className="relative h-48 rounded-2xl overflow-hidden">
-                  <img src={reunionProfesseurs} alt="Réunion de professeurs au campus" className="w-full h-full object-cover" />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent" />
-                </div>
+          }} className="flex items-center justify-center">
+              {/* Photo unique */}
+              <div className="relative w-full rounded-2xl overflow-hidden">
+                <img src={reunionProfesseursEcg} alt="Réunion de professeurs au campus WeiD" className="w-full h-auto object-cover rounded-2xl" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent" />
               </div>
-              
             </motion.div>
           </div>
         </div>
