@@ -13,6 +13,7 @@ import etudianteMontagneWeid from "@/assets/etudiante-montagne-weid.jpg";
 import weidStudentsGroup from "@/assets/weid-students-group.jpg";
 import footWeidLogo from "@/assets/foot-weid-logo.png";
 import campusConference from "@/assets/campus-conference.jpg";
+import affinitesConference from "@/assets/affinites-conference.jpg";
 import campusLecture from "@/assets/campus-lecture.jpg";
 import etudiantsJambvilleTemple from "@/assets/etudiants-jambville-temple.jpg";
 import pierreHenriChappaz from "@/assets/shareholders/pierre-henri-chappaz.jpeg";
@@ -320,7 +321,7 @@ const NotreHistoire = () => {
             
             {/* Photo - 1/3 */}
             <div className="rounded-2xl overflow-hidden min-h-[300px]">
-              <img src={campusConference} alt="Conférence WeiD" className="w-full h-full object-cover" />
+              <img src={affinitesConference} alt="Conférence WeiD" className="w-full h-full object-cover object-center" />
             </div>
           </motion.div>
         </div>
