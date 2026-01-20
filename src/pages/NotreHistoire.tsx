@@ -269,17 +269,31 @@ const NotreHistoire = () => {
                   Nous nous étions donné 3 ans pour conduire WeiD à apparaître comme une classe préparatoire qui compte, c'est-à-dire sérieuse, très efficace pour faire progresser des préparationnaires qui n'auraient pas nécessairement un passé académique remarquable, et au sein de laquelle l'état d'esprit est le bon. <strong className="text-navy-deep">Nous l'avons fait en 2 ans.</strong>
                 </p>
                 <p className="text-xl font-serif text-navy-deep text-center py-4">
-                  Comment résumer un état d'esprit ? En deux mots : <strong className="text-primary">donner envie</strong>.
+                  Comment résumer un état d'esprit ?
                 </p>
                 <p>
                   Donner envie à des professeurs d'exercer leur métier, à des étudiants de progresser chaque jour. Donner envie à chacun d'œuvrer au mieux et dans une même direction. Quand j'entends que « le mieux est l'ennemi du bien », je réponds « certes mais ça reste mieux ».
                 </p>
                 <p>
-                  Depuis le départ chez WeiD, j'entends les professeurs partager leurs sentiments sur les étudiants, sur leurs lectures, sur des pièces de théâtre ou des films, des compétitions sportives. Peu voire pas du tout sur des considérations administratives. Pour les professeurs, une bonne administration doit ressembler non à une cage d'acier mais à une brume automnale.
+                  Depuis le départ chez WeiD, j'entends les professeurs partager leurs sentiments sur les étudiants, sur leurs lectures, sur des pièces de théâtre, des concerts, des films ou des compétitions sportives. Peu voire pas du tout sur des considérations administratives. Pour les professeurs, une bonne administration doit ressembler non à une cage d'acier mais à une brume automnale.
                 </p>
-                <div className="flex flex-wrap gap-3 justify-center pt-4 not-prose">
-                  {["Détermination", "Curiosité", "Enthousiasme"].map((word, index) => (
-                    <span key={index} className="px-4 py-2 bg-navy-deep/10 rounded-lg text-navy-deep font-semibold">{word}</span>
+                <div className="flex flex-wrap gap-4 justify-center pt-6 not-prose">
+                  {[
+                    { word: "Détermination", color: "bg-gradient-to-r from-primary to-orange-400" },
+                    { word: "Curiosité", color: "bg-gradient-to-r from-navy-deep to-blue-700" },
+                    { word: "Enthousiasme", color: "bg-gradient-to-r from-emerald-600 to-teal-500" }
+                  ].map((item, index) => (
+                    <motion.span 
+                      key={index} 
+                      initial={{ opacity: 0, scale: 0.8 }}
+                      whileInView={{ opacity: 1, scale: 1 }}
+                      viewport={{ once: true }}
+                      transition={{ delay: index * 0.15, duration: 0.4 }}
+                      whileHover={{ scale: 1.05, y: -2 }}
+                      className={`px-6 py-3 ${item.color} rounded-xl text-white font-bold text-lg shadow-lg cursor-default`}
+                    >
+                      {item.word}
+                    </motion.span>
                   ))}
                 </div>
                 <p className="text-sm text-gray-500 italic text-center">
