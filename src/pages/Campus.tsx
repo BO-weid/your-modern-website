@@ -176,16 +176,16 @@ const Campus = () => {
             </p>
           </motion.div>
 
-          <div className="grid md:grid-cols-3 gap-4">
+          <div className="grid md:grid-cols-3 gap-4 auto-rows-[250px]">
             {galleryImages.map((image, index) => (
               <motion.div
                 key={image.alt}
                 initial={{ opacity: 0, scale: 0.95 }}
                 whileInView={{ opacity: 1, scale: 1 }}
                 viewport={{ once: true }}
-                transition={{ delay: index * 0.1 }}
+                transition={{ delay: index * 0.05 }}
                 className={`relative rounded-2xl overflow-hidden group cursor-pointer ${
-                  index === 0 ? "md:col-span-2 md:row-span-2 aspect-square md:aspect-auto" : "aspect-video"
+                  index === 0 ? "md:col-span-2 md:row-span-2" : ""
                 }`}
               >
                 <img
