@@ -1,34 +1,8 @@
-import logoZeneduc from "@/assets/partners/logo-zeneduc.png";
-import logoPuf from "@/assets/partners/logo-puf.webp";
-import logoYoufirst from "@/assets/partners/logo-youfirst.jpg";
-import logoArticle1 from "@/assets/partners/logo-article1.png";
-import logoAvekapeti from "@/assets/partners/logo-avekapeti.png";
-import logoPourleco from "@/assets/partners/logo-pourleco.png";
-import logoForbes from "@/assets/partners/logo-forbes.png";
-import logoTonavenir from "@/assets/partners/logo-tonavenir.png";
-import logoFigaroEtudiant from "@/assets/partners/logo-figaro-etudiant.png";
-import logoAzimut from "@/assets/partners/logo-azimut.png";
-import logoBernardins from "@/assets/partners/logo-bernardins.png";
-import logoPianissimes from "@/assets/partners/logo-pianissimes.png";
-
-const partners = [
-  { name: "Collège des Bernardins", logo: logoBernardins },
-  { name: "Les Pianissimes", logo: logoPianissimes },
-  { name: "PUF", logo: logoPuf },
-  { name: "Youfirst Campus", logo: logoYoufirst },
-  { name: "Article 1", logo: logoArticle1 },
-  { name: "Avekapeti", logo: logoAvekapeti },
-  { name: "Pour l'Eco", logo: logoPourleco },
-  { name: "Forbes", logo: logoForbes },
-  { name: "Tonavenir", logo: logoTonavenir },
-  { name: "Le Figaro Étudiant", logo: logoFigaroEtudiant },
-  { name: "AZIMUT", logo: logoAzimut },
-  { name: "Zeneduc", logo: logoZeneduc },
-];
+import partnersBanner from "@/assets/partners/partners-banner.png";
 
 export const PartnersMarquee = () => {
   return (
-    <section className="py-8 bg-navy-deep overflow-hidden">
+    <section className="py-6 bg-navy-deep overflow-hidden">
       <div className="container mx-auto px-6 mb-4">
         <h3 className="text-center text-white/80 text-sm font-medium tracking-wide uppercase">
           Ils nous font confiance
@@ -42,32 +16,18 @@ export const PartnersMarquee = () => {
         
         {/* Scrolling container */}
         <div className="flex animate-marquee-fast">
-          {/* First set of logos */}
-          {partners.map((partner, index) => (
-            <div
-              key={`first-${index}`}
-              className="flex-shrink-0 mx-8 flex items-center justify-center"
-            >
-              <img
-                src={partner.logo}
-                alt={partner.name}
-                className="h-8 w-auto object-contain brightness-0 invert opacity-80 hover:opacity-100 transition-opacity"
-              />
-            </div>
-          ))}
-          {/* Duplicate set for seamless loop */}
-          {partners.map((partner, index) => (
-            <div
-              key={`second-${index}`}
-              className="flex-shrink-0 mx-8 flex items-center justify-center"
-            >
-              <img
-                src={partner.logo}
-                alt={partner.name}
-                className="h-8 w-auto object-contain brightness-0 invert opacity-80 hover:opacity-100 transition-opacity"
-              />
-            </div>
-          ))}
+          {/* First set of banner */}
+          <img
+            src={partnersBanner}
+            alt="Nos partenaires"
+            className="h-12 w-auto object-contain flex-shrink-0"
+          />
+          {/* Duplicate for seamless loop */}
+          <img
+            src={partnersBanner}
+            alt="Nos partenaires"
+            className="h-12 w-auto object-contain flex-shrink-0 ml-16"
+          />
         </div>
       </div>
     </section>
