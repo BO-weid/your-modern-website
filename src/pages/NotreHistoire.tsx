@@ -272,7 +272,7 @@ const NotreHistoire = () => {
                   Comment résumer un état d'esprit ?
                 </p>
                 <p>
-                  Donner envie à des professeurs d'exercer leur métier, à des étudiants de progresser chaque jour. Donner envie à chacun d'œuvrer au mieux et dans une même direction. Quand j'entends que « le mieux est l'ennemi du bien », je réponds « certes mais ça reste mieux ».
+                  Donner envie à des professeurs d'exercer leur métier, à des étudiants de progresser chaque jour. Donner envie à chacun d'œuvrer au mieux et dans une même direction.
                 </p>
                 <p>
                   Depuis le départ chez WeiD, j'entends les professeurs partager leurs sentiments sur les étudiants, sur leurs lectures, sur des pièces de théâtre, des concerts, des films ou des compétitions sportives. Peu voire pas du tout sur des considérations administratives. Pour les professeurs, une bonne administration doit ressembler non à une cage d'acier mais à une brume automnale.
