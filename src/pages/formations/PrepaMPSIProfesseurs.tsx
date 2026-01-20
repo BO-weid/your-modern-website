@@ -73,31 +73,32 @@ const PrepaMPSIProfesseurs = () => {
       <PrepaMPSISubNav />
 
       {/* Approche pédagogique */}
-      <section className="py-20 bg-card/50">
+      <section className="py-20 bg-white">
         <div className="container mx-auto px-4">
           <div className="max-w-4xl mx-auto">
             <motion.div
               initial={{ opacity: 0, y: 30 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
+              className="bg-navy-deep rounded-3xl p-8 md:p-10"
             >
-              <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mb-8">Notre approche</h2>
+              <h2 className="text-3xl md:text-4xl font-serif font-bold text-white mb-8">Notre approche</h2>
               
-              <div className="prose prose-lg max-w-none text-muted-foreground space-y-6">
+              <div className="prose prose-lg max-w-none text-white/80 space-y-6">
                 <p>
                   La prépa scientifique WeiD bénéficie de la même philosophie que la prépa ECG : 
-                  <strong className="text-foreground"> des effectifs réduits</strong>, 
-                  <strong className="text-foreground"> un suivi personnalisé</strong> et 
-                  <strong className="text-foreground"> des professeurs d'exception</strong>.
+                  <strong className="text-white"> des effectifs réduits</strong>, 
+                  <strong className="text-white"> un suivi personnalisé</strong> et 
+                  <strong className="text-white"> des professeurs d'exception</strong>.
                 </p>
                 
                 <p>
                   Nos professeurs sont sélectionnés pour leur capacité à transmettre leur passion, leur rigueur pédagogique et leur engagement envers chaque étudiant.
                 </p>
                 
-                <div className="bg-background rounded-2xl p-8 border border-border/50 mt-8">
-                  <h3 className="text-xl font-semibold text-foreground mb-4">Les atouts de notre équipe</h3>
-                  <ul className="space-y-4 text-muted-foreground">
+                <div className="bg-white/10 rounded-2xl p-8 mt-8">
+                  <h3 className="text-xl font-semibold text-white mb-4">Les atouts de notre équipe</h3>
+                  <ul className="space-y-4 text-white/80">
                     <li className="flex gap-3">
                       <span className="text-primary font-bold">•</span>
                       <span>Des professeurs issus des meilleures formations françaises</span>
@@ -123,7 +124,7 @@ const PrepaMPSIProfesseurs = () => {
       </section>
 
       {/* Les Professeurs */}
-      <section className="py-20 bg-background">
+      <section className="py-20 bg-white">
         <div className="container mx-auto px-4">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
@@ -131,7 +132,7 @@ const PrepaMPSIProfesseurs = () => {
             viewport={{ once: true }}
             className="text-center mb-16"
           >
-            <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mb-4">Nos professeurs</h2>
+            <h2 className="text-3xl md:text-4xl font-serif font-bold text-navy-deep mb-4">Nos professeurs</h2>
             <p className="text-muted-foreground text-lg">L'excellence au service de votre réussite</p>
           </motion.div>
           
@@ -164,10 +165,10 @@ const PrepaMPSIProfesseurs = () => {
                     transition={{ delay: collegeIndex * 0.1 }}
                   >
                     <div className="flex items-center gap-4 mb-8">
-                      <div className={`w-14 h-14 rounded-xl bg-${config.color}/10 flex items-center justify-center`}>
-                        <Icon className={`w-7 h-7 text-${config.color}`} />
+                      <div className="w-14 h-14 rounded-xl bg-navy-deep/10 flex items-center justify-center">
+                        <Icon className="w-7 h-7 text-navy-deep" />
                       </div>
-                      <h3 className="text-2xl md:text-3xl font-serif font-bold text-foreground">{subject}</h3>
+                      <h3 className="text-2xl md:text-3xl font-serif font-bold text-navy-deep">{subject}</h3>
                     </div>
                     
                     <div className="grid md:grid-cols-2 gap-6">
@@ -178,7 +179,7 @@ const PrepaMPSIProfesseurs = () => {
                           whileInView={{ opacity: 1, y: 0 }}
                           viewport={{ once: true }}
                           transition={{ delay: index * 0.05 }}
-                          className="bg-card rounded-2xl p-6 border border-border/50 hover:border-primary/30 transition-all duration-300 hover:shadow-lg group"
+                          className="bg-navy-deep rounded-2xl p-6 hover:bg-navy-deep/90 transition-all duration-300 hover:shadow-lg group"
                         >
                           {(professorPhotoOverrides[professor.name] || professor.photo_url) ? (
                             <img 
@@ -187,15 +188,15 @@ const PrepaMPSIProfesseurs = () => {
                               className="w-16 h-16 rounded-full object-cover mb-4 group-hover:scale-105 transition-transform"
                             />
                           ) : (
-                            <div className="w-16 h-16 rounded-full bg-gradient-to-br from-primary/20 to-accent/20 flex items-center justify-center mb-4 group-hover:scale-105 transition-transform">
-                              <span className="text-2xl font-serif font-bold text-primary">
+                            <div className="w-16 h-16 rounded-full bg-white/10 flex items-center justify-center mb-4 group-hover:scale-105 transition-transform">
+                              <span className="text-2xl font-serif font-bold text-white">
                                 {professor.name.split(' ').map(n => n[0]).join('')}
                               </span>
                             </div>
                           )}
-                          <h4 className="text-lg font-semibold text-foreground mb-1">{professor.name}</h4>
+                          <h4 className="text-lg font-semibold text-white mb-1">{professor.name}</h4>
                           <p className="text-sm text-primary mb-3">{professor.title}</p>
-                          <p className="text-sm text-muted-foreground" dangerouslySetInnerHTML={{ __html: professor.bio || '' }} />
+                          <p className="text-sm text-white/80" dangerouslySetInnerHTML={{ __html: professor.bio || '' }} />
                         </motion.div>
                       ))}
                     </div>
@@ -217,14 +218,14 @@ const PrepaMPSIProfesseurs = () => {
       </section>
 
       {/* CTA */}
-      <section className="py-20 bg-card/50">
+      <section className="py-20 bg-section-light-bg">
         <div className="container mx-auto px-4 text-center">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
           >
-            <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mb-6">
+            <h2 className="text-3xl md:text-4xl font-serif font-bold text-navy-deep mb-6">
               Rejoignez la prépa scientifique WeiD
             </h2>
             <p className="text-muted-foreground text-lg mb-8 max-w-2xl mx-auto">
