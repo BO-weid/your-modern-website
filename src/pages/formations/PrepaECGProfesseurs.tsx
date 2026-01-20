@@ -27,6 +27,7 @@ import anneGaelle from "@/assets/professors/anne-gaelle.png";
 import timotheeGautier from "@/assets/professors/timothee-gautier.png";
 import antoineDesjonqueres from "@/assets/professors/antoine-desjonqueres.png";
 import reneDeNicolay from "@/assets/professors/rene-de-nicolay.png";
+import edwigeSuaudeau from "@/assets/professors/edwige-suaudeau.png";
 import heroImage1 from "@/assets/travail/cours-tableau-weid.jpg";
 import heroImage2 from "@/assets/campus-classroom-2.jpg";
 import heroImage3 from "@/assets/campus-working-2.jpg";
@@ -68,6 +69,7 @@ const professorPhotos: Record<string, string> = {
   'timothee-gautier': timotheeGautier,
   'antoine-desjonqueres': antoineDesjonqueres,
   'rene-de-nicolay': reneDeNicolay,
+  'edwige-suaudeau': edwigeSuaudeau,
 };
 
 const PrepaECGProfesseurs = () => {
