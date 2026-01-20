@@ -268,7 +268,18 @@ export const useFeaturedTestimonials = (excludeTalents: boolean = false) => {
         throw error;
       }
 
-      return data as Testimonial[];
+      // Reorder to put Adrien Hajeri first
+      const testimonials = data as Testimonial[];
+      const adrienIndex = testimonials.findIndex(
+        t => t.author_first_name === 'Adrien' && t.author_last_name === 'Hajeri'
+      );
+      
+      if (adrienIndex > 0) {
+        const [adrien] = testimonials.splice(adrienIndex, 1);
+        testimonials.unshift(adrien);
+      }
+
+      return testimonials;
     },
   });
 };
