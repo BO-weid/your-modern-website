@@ -15,10 +15,10 @@ import campusConcert from "@/assets/campus-concert.jpg";
 const campusImages = [
   { src: campusMainHall, alt: "Grande salle avec verrière" },
   { src: campusCourtyard, alt: "Cour intérieure" },
-  { src: campusCourInterieure, alt: "Cour intérieure en hiver" },
   { src: campusExteriorSunset, alt: "Vue extérieure au coucher du soleil" },
-  { src: campusAuSoir, alt: "Campus au soir" },
+  { src: campusCourInterieure, alt: "Cour intérieure en hiver" },
   { src: campusConcert, alt: "Concert au campus" },
+  { src: campusAuSoir, alt: "Campus au soir" },
 ];
 
 interface CampusSectionProps {
