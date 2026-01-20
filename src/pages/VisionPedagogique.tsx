@@ -152,7 +152,7 @@ const VisionPedagogique = () => {
                   Nos étudiants ne sont pas des statistiques
                 </h3>
               </div>
-              <div className="space-y-4 text-muted-foreground leading-relaxed">
+              <div className="space-y-4 text-white leading-relaxed">
                 <p>
                   L'éducation tend à devenir un marché sur lequel une tendance se dessine malheureusement depuis trop longtemps : profiter, au moyen de désinformation publicitaire et de classements trafiqués, de l'anxiété des parents quant à la réussite de leurs enfants et de la fébrilité des étudiants devant des choix qui engagent leur avenir.
                 </p>
@@ -190,7 +190,7 @@ const VisionPedagogique = () => {
                   La confiance, non en mots... mais en actes
                 </h3>
               </div>
-              <div className="space-y-4 text-muted-foreground leading-relaxed">
+              <div className="space-y-4 text-white leading-relaxed">
                 <p>
                   La réussite dans le secondaire puis dans le supérieur suppose une préparation exigeante mais stimulante. Elle suppose aussi de la <strong className="text-foreground">confiance</strong> : en soi comme aux autres. Avant de s'engager dans des études longues, il faut avoir conscience qu'il s'agit d'un investissement : or, il faut savoir dans quoi.
                 </p>
