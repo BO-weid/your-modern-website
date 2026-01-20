@@ -218,26 +218,26 @@ const PrepaMPSIProfesseurs = () => {
       </section>
 
       {/* CTA */}
-      <section className="py-20 bg-section-light-bg">
+      <section className="py-20 bg-navy-deep">
         <div className="container mx-auto px-4 text-center">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
           >
-            <h2 className="text-3xl md:text-4xl font-serif font-bold text-navy-deep mb-6">
+            <h2 className="text-3xl md:text-4xl font-serif font-bold text-white mb-6">
               Rejoignez la prépa scientifique WeiD
             </h2>
-            <p className="text-muted-foreground text-lg mb-8 max-w-2xl mx-auto">
+            <p className="text-white/80 text-lg mb-8 max-w-2xl mx-auto">
               Bénéficiez d'un accompagnement d'excellence pour intégrer les meilleures écoles d'ingénieurs.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Button size="xl" asChild>
+              <Button size="xl" className="bg-white text-navy-deep hover:bg-white/90" asChild>
                 <Link to="/candidature">
                   Candidater maintenant
                 </Link>
               </Button>
-              <Button variant="outline" size="xl" asChild>
+              <Button size="xl" className="bg-transparent border-2 border-white text-white hover:bg-white/10" asChild>
                 <Link to="/formations/prepa-mpsi">
                   Découvrir la formation
                 </Link>
