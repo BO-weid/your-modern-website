@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 interface PageHeroProps {
   title: string;
   titleHighlight?: string;
-  subtitle?: string;
+  subtitle?: React.ReactNode;
   description?: string;
   images: string[];
   imagePositions?: string[];
