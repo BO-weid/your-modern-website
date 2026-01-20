@@ -146,7 +146,7 @@ const NotreHistoire = () => {
           >
             {/* Texte dans encart bleu - 2/3 */}
             <div className="bg-navy-deep rounded-2xl p-8 md:p-10 flex flex-col justify-center md:col-span-2">
-              <h2 className="text-3xl md:text-4xl font-serif font-bold text-white mb-6">La rencontre</h2>
+              <h2 className="text-3xl md:text-4xl font-serif font-bold text-primary mb-6">La rencontre</h2>
               <div className="prose prose-lg max-w-none text-white/90 space-y-4">
                 <p>
                   C'est la rencontre de deux montagnards en novembre 2022. <strong className="text-white">David Colle</strong> et <strong className="text-white">Pierre-Henri Chappaz</strong> (Associé-gérant de Rothschild & Co, ESSEC) dînent ensemble pendant plus de trois heures et découvrent que leurs vues convergent sur l'éducation, le travail, et la culture.
@@ -219,7 +219,7 @@ const NotreHistoire = () => {
           >
             {/* Texte dans encart bleu - 2/3 */}
             <div className="bg-navy-deep rounded-2xl p-8 md:p-10 flex flex-col justify-center md:col-span-2">
-              <h2 className="text-3xl md:text-4xl font-serif font-bold text-white mb-6">Une philosophie</h2>
+              <h2 className="text-3xl md:text-4xl font-serif font-bold text-primary mb-6">Une philosophie</h2>
               <div className="prose prose-lg max-w-none text-white/90 space-y-4">
                 <p>
                   Une <strong className="text-white">philosophie du temps long</strong> : une éducation forte, ce n'est pas "prendre et jeter". L'éducation est comme un livre auquel on tient. On le conserve précieusement, on l'annote, on en relit des passages, on y revient.
