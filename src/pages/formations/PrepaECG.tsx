@@ -443,7 +443,7 @@ const PrepaECG = () => {
                 Profils <span className="text-gradient">recherchés</span>
               </h2>
               <p className="text-foreground/70 leading-relaxed mb-8">
-                WeiD recrute des étudiants déterminés, avec une volonté de se dépasser et une curiosité intellectuelle.
+                Nous recrutons des étudiants dont la volonté de se dépasser s'allie à une forte curiosité intellectuelle.
               </p>
               
               <div className="space-y-4">
