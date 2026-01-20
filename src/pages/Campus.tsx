@@ -156,7 +156,7 @@ const Campus = () => {
             transition={{ duration: 0.8, delay: 0.2 }}
             className="text-xl text-muted-foreground max-w-3xl mx-auto"
           >
-            Un cadre d'exception au cœur du 16ème arrondissement de Paris
+            Un cadre atypique au cœur du 16ème arrondissement de Paris
           </motion.p>
         </div>
       </section>
