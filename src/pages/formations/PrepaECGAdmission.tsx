@@ -16,7 +16,11 @@ const etapes = [
     icon: FileText,
     title: 'Constitution du dossier',
     description: 'Envoyez votre dossier complet pour examen par notre équipe pédagogique.',
-    details: ['5 bulletins de 1ère et Terminale', '2 copies de contrôle (maths + économie ou histoire-géo)', 'Lettre de motivation', 'CV (facultatif)'],
+    details: [
+      '5 bulletins de 1ère et Terminale', 
+      '2 copies de devoir sur table réalisées en condition d\'examen (1 de philosophie + 1 de SES ou HGGSP)', 
+      'Lettre de motivation (facultative, rédigée par le candidat uniquement)'
+    ],
   },
   {
     numero: 2,
