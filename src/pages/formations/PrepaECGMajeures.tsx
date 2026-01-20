@@ -299,13 +299,13 @@ const PrepaECGMajeures = () => {
                   </p>
                   <div className="flex items-center gap-3 flex-wrap">
                     <span className="text-xs text-foreground/60 uppercase tracking-wider">Animée par</span>
-                    <span className="px-4 py-2 bg-background/50 backdrop-blur-sm rounded-full text-base font-bold text-foreground border border-primary/20">
+                    <span className="px-5 py-2.5 bg-background/50 backdrop-blur-sm rounded-full text-lg md:text-xl font-bold text-foreground border border-primary/20">
                       Mistral AI
                     </span>
-                    <span className="px-4 py-2 bg-background/50 backdrop-blur-sm rounded-full text-base font-bold text-foreground border border-primary/20">
+                    <span className="px-5 py-2.5 bg-background/50 backdrop-blur-sm rounded-full text-lg md:text-xl font-bold text-foreground border border-primary/20">
                       Joko
                     </span>
-                    <span className="px-4 py-2 bg-background/50 backdrop-blur-sm rounded-full text-base font-bold text-foreground border border-primary/20">
+                    <span className="px-5 py-2.5 bg-background/50 backdrop-blur-sm rounded-full text-lg md:text-xl font-bold text-foreground border border-primary/20">
                       Dust
                     </span>
                   </div>
