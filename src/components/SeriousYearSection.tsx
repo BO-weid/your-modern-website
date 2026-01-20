@@ -1,13 +1,27 @@
 import { motion } from 'framer-motion';
-import { Calendar, CheckCircle, Mountain, BookOpen, Users } from 'lucide-react';
+import { Calendar, CheckCircle, Mountain, BookOpen, Users, MessageSquare } from 'lucide-react';
 
-const SeriousYearSection = () => {
-  const highlights = [
+interface SeriousYearSectionProps {
+  variant?: 'ecg' | 'mpsi';
+}
+
+const SeriousYearSection = ({ variant = 'ecg' }: SeriousYearSectionProps) => {
+  const ecgHighlights = [
     { icon: Calendar, value: '28', label: 'semaines de cours réellement assurés' },
     { icon: Mountain, value: '1', label: 'semaine hybride « ski/montagne-étude »' },
     { icon: BookOpen, value: '5', label: 'concours blancs (précédés d\'une semaine « blanche » de révision assistée)' },
     { icon: Users, value: '+1', label: 'semaine de séminaire d\'intégration et cours de méthodologie' },
   ];
+
+  const mpsiHighlights = [
+    { icon: Calendar, value: '32', label: 'semaines de cours réellement assurés' },
+    { icon: Mountain, value: '1', label: 'semaine hybride « ski/montagne-étude »' },
+    { icon: BookOpen, value: '2', label: 'concours blancs (précédés d\'une semaine « blanche » de révision assistée)' },
+    { icon: MessageSquare, value: '2', label: 'khôlles par semaine en moyenne' },
+    { icon: Users, value: '+1', label: 'semaine de séminaire d\'intégration et cours de méthodologie' },
+  ];
+
+  const highlights = variant === 'mpsi' ? mpsiHighlights : ecgHighlights;
 
   return (
     <section className="py-20 md:py-28 bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 relative overflow-hidden">

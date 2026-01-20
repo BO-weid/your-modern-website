@@ -333,7 +333,7 @@ const PrepaMPSI = () => {
       </section>
 
       {/* Le sérieux d'une première année */}
-      <SeriousYearSection />
+      <SeriousYearSection variant="mpsi" />
 
       {/* Pourquoi choisir WeiD */}
       <section className="py-20 md:py-28">
