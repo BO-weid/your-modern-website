@@ -46,6 +46,7 @@ const quiSommesNous = [
   { label: 'Le campus WeiD', href: '/campus' },
   { label: 'Hébergement & Restauration', href: '/hebergement-restauration' },
   { label: 'Les partenaires', href: '/partenaires' },
+  { label: 'Galerie photo', href: '/galerie' },
 ];
 
 const navItems = [
