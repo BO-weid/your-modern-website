@@ -69,9 +69,10 @@ const profils = [{
   desc: 'Étudiants souhaitant repasser les concours après une première tentative.'
 }];
 const PrepaECG = () => {
-  const { data: carreResults = [] } = useCarreResults(true);
+  const {
+    data: carreResults = []
+  } = useCarreResults(true);
   const featuredResults = carreResults.slice(0, 3);
-
   return <main className="min-h-screen bg-background">
       <Navbar />
       <JPOBanner />
@@ -166,10 +167,7 @@ const PrepaECG = () => {
             <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-4 mb-6">
               Une prépa d'<span className="text-gradient">excellence</span>
             </h2>
-            <p className="text-foreground/70 leading-relaxed mb-8">
-              WeiD Prépa s'est imposée en 3 ans parmi les meilleures classes préparatoires de France 
-              avec des résultats remarquables aux concours des Grandes Écoles de Commerce.
-            </p>
+            <p className="text-foreground/70 leading-relaxed mb-8">WeiD Prépa s'est imposée en trois ans parmi les meilleures classes préparatoires de France avec des résultats remarquables aux concours des Grandes Écoles de Commerce.</p>
           </motion.div>
 
           <div className="max-w-4xl mx-auto">
@@ -634,18 +632,17 @@ const PrepaECG = () => {
             </motion.div>
 
             {/* Image à droite */}
-            <motion.div
-              initial={{ opacity: 0, x: 30 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-              className="relative"
-            >
+            <motion.div initial={{
+            opacity: 0,
+            x: 30
+          }} whileInView={{
+            opacity: 1,
+            x: 0
+          }} viewport={{
+            once: true
+          }} className="relative">
               <div className="relative h-96 rounded-3xl overflow-hidden">
-                <img 
-                  src={galleryClassroomWeid} 
-                  alt="Accompagnement personnalisé en classe de khûbe" 
-                  className="w-full h-full object-cover" 
-                />
+                <img src={galleryClassroomWeid} alt="Accompagnement personnalisé en classe de khûbe" className="w-full h-full object-cover" />
                 <div className="absolute inset-0 bg-gradient-to-t from-background/40 to-transparent" />
               </div>
             </motion.div>
@@ -838,15 +835,17 @@ const PrepaECG = () => {
       </section>
 
       {/* Résultats individuels */}
-      {featuredResults.length > 0 && (
-        <section className="py-20 md:py-28 bg-navy-deep">
+      {featuredResults.length > 0 && <section className="py-20 md:py-28 bg-navy-deep">
           <div className="container mx-auto px-6">
-            <motion.div
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              className="text-center mb-12"
-            >
+            <motion.div initial={{
+          opacity: 0,
+          y: 30
+        }} whileInView={{
+          opacity: 1,
+          y: 0
+        }} viewport={{
+          once: true
+        }} className="text-center mb-12">
               <span className="text-primary text-sm font-semibold tracking-wider uppercase">Nos étudiants</span>
               <h2 className="text-3xl md:text-4xl font-serif font-bold text-white mt-4 mb-6">
                 Quelques <span className="text-gradient">résultats individuels</span>
@@ -857,25 +856,30 @@ const PrepaECG = () => {
             </motion.div>
 
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
-              {featuredResults.map((student, index) => (
-                <motion.div
-                  key={student.id}
-                  initial={{ opacity: 0, y: 30 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: index * 0.1 }}
-                >
+              {featuredResults.map((student, index) => <motion.div key={student.id} initial={{
+            opacity: 0,
+            y: 30
+          }} whileInView={{
+            opacity: 1,
+            y: 0
+          }} viewport={{
+            once: true
+          }} transition={{
+            delay: index * 0.1
+          }}>
                   <StudentResultCard student={student} />
-                </motion.div>
-              ))}
+                </motion.div>)}
             </div>
 
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              className="text-center"
-            >
+            <motion.div initial={{
+          opacity: 0,
+          y: 20
+        }} whileInView={{
+          opacity: 1,
+          y: 0
+        }} viewport={{
+          once: true
+        }} className="text-center">
               <Button size="lg" className="rounded-full" asChild>
                 <Link to="/formations/prepa-ecg/resultats">
                   Voir tous nos résultats
@@ -884,8 +888,7 @@ const PrepaECG = () => {
               </Button>
             </motion.div>
           </div>
-        </section>
-      )}
+        </section>}
 
       <FormationTestimonialsSection program="prepa-ecg" />
       <CampusSection />
