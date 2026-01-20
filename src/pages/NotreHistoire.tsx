@@ -105,7 +105,7 @@ const NotreHistoire = () => {
       {/* Hero Section */}
       <section className="relative min-h-[60vh] flex items-center justify-center bg-background overflow-hidden">
         <div className="absolute inset-0">
-          <img src={etudianteMontagneWeid} alt="Étudiante WeiD face aux montagnes" className="w-full h-full object-cover" />
+          <img src={inaugurationWeid} alt="Inauguration WeiD" className="w-full h-full object-cover" />
           <div className="absolute inset-0 bg-gradient-to-b from-background/40 via-background/20 to-background/80" />
         </div>
         <div className="container mx-auto px-4 py-32 text-center relative z-10">
@@ -162,7 +162,7 @@ const NotreHistoire = () => {
             
             {/* Photo - 1/3 */}
             <div className="rounded-2xl overflow-hidden min-h-[300px]">
-              <img src={inaugurationWeid} alt="Inauguration WeiD" className="w-full h-full object-cover" />
+              <img src={etudianteMontagneWeid} alt="Étudiante WeiD face aux montagnes" className="w-full h-full object-cover" />
             </div>
           </motion.div>
         </div>
