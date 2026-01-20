@@ -310,7 +310,7 @@ const VisionPedagogique = () => {
               className="bg-white rounded-2xl p-8 border border-border text-center"
             >
               <p className="text-section-light-fg font-serif text-xl leading-relaxed italic">
-                "Chez WeiD, nous traitons un programme, pas uniquement des sujets ayant des chances de tomber : nous considérons avoir une responsabilité quant au niveau des étudiants qui seront diplômés d'une Grande École."
+                "Chez WeiD, nous traitons un programme, pas uniquement des sujets ayant des chances de tomber. Nous considérons avoir une responsabilité quant au niveau des étudiants qui seront diplômés d'une Grande École."
               </p>
             </motion.div>
           </div>
