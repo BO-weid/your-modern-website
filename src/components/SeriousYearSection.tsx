@@ -68,16 +68,16 @@ const SeriousYearSection = ({ variant = 'ecg' }: SeriousYearSectionProps) => {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                   transition={{ delay: index * 0.1 }}
-                  className="flex items-start gap-4 p-4 rounded-xl bg-white/5 hover:bg-white/10 transition-colors"
+                  className="flex items-start gap-4 p-4 rounded-xl bg-white shadow-sm hover:shadow-md transition-shadow"
                 >
                   <div className="flex-shrink-0 w-12 h-12 rounded-xl bg-gradient-to-br from-primary/20 to-amber-500/20 flex items-center justify-center">
                     <item.icon className="w-6 h-6 text-primary" />
                   </div>
                   <div>
-                    <span className="text-2xl md:text-3xl font-serif font-bold text-white">
+                    <span className="text-2xl md:text-3xl font-serif font-bold text-navy-deep">
                       {item.value}
                     </span>
-                    <p className="text-slate-300 text-sm mt-1">
+                    <p className="text-slate-600 text-sm mt-1">
                       {item.label}
                     </p>
                   </div>
