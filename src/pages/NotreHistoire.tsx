@@ -168,7 +168,7 @@ const NotreHistoire = () => {
         </div>
       </section>
 
-      {/* Une Philosophie - Fond sombre, photo à gauche, encart blanc à droite */}
+      {/* L'attelage - Fond sombre, photo à gauche, encart blanc à droite */}
       <section className="py-24 bg-navy-deep">
         <div className="container mx-auto px-4">
           <motion.div
@@ -179,24 +179,24 @@ const NotreHistoire = () => {
           >
             {/* Photo - 1/3 */}
             <div className="rounded-2xl overflow-hidden order-2 md:order-1 min-h-[300px]">
-              <img src={campusLecture} alt="Cours à WeiD" className="w-full h-full object-cover" />
+              <img src={attelageDavidSimon} alt="David Colle et Simon Chaussende" className="w-full h-full object-cover" />
             </div>
             
             {/* Texte dans encart blanc - 2/3 */}
             <div className="bg-white rounded-2xl p-8 md:p-10 order-1 md:order-2 flex flex-col justify-center md:col-span-2">
-              <h2 className="text-3xl md:text-4xl font-serif font-bold text-navy-deep mb-6">Une philosophie</h2>
+              <h2 className="text-3xl md:text-4xl font-serif font-bold text-navy-deep mb-6">L'attelage</h2>
               <div className="prose prose-lg max-w-none text-gray-700 space-y-4">
                 <p>
-                  Une <strong className="text-navy-deep">philosophie du temps long</strong> : une éducation forte, ce n'est pas "prendre et jeter". L'éducation est comme un livre auquel on tient. On le conserve précieusement, on l'annote, on en relit des passages, on y revient.
+                  <strong className="text-navy-deep">Simon Chaussende</strong> a été un de mes plus brillants étudiants en classe préparatoire HEC. Nous avions au moment de son intégration partagé nos sentiments sur l'éducation, la classe préparatoire et les Grandes Écoles. Son sérieux ne l'avait pas empêché d'être élu président du Bureau des élèves d'HEC, ce qui demande quelques qualités charismatiques et politiques pour bien dialoguer avec l'administration, à la suite de quoi il a pu obtenir un double diplôme HEC-X.
+                </p>
+                <blockquote className="border-l-4 border-primary pl-4 py-2 bg-gray-50 rounded-r-lg">
+                  <p className="italic mb-1">Notre <strong className="text-navy-deep">credo</strong> au lancement tenait en quelques mots : si nous pouvons faire mieux, nous devons faire mieux.</p>
+                </blockquote>
+                <p>
+                  Nous avons donc créé WeiD en 6 mois : « ce n'est pas le nombre qui compte mais l'énergie qu'une idée vient mobiliser » (Stefan Zweig).
                 </p>
                 <p>
-                  Concernant la classe préparatoire, WeiD a été initialement créé pour instaurer un <strong className="text-navy-deep">continuum</strong> entre le lycée, la classe préparatoire, les Grandes Écoles et le monde professionnel. Au-delà de la classe préparatoire, WeiD devra être une communauté active et un véritable <strong className="text-navy-deep">écosystème</strong> rassemblant professeurs, les diverses promotions d'étudiants et tous ceux qui vont y participer à promouvoir la connaissance dont WeiD tire son nom.
-                </p>
-                <p>
-                  Nous considérons qu'il est de notre <strong className="text-navy-deep">devoir</strong> d'œuvrer, dans une société, à rendre rentable ce qui est durable et durable ce qui est rentable. Nous voulons aussi combattre dans l'éducation française le fossé qui sépare le public du privé, et perpétuer, dans l'éducation en général ce qui doit l'être : l'exigence vis-à-vis de la connaissance, du travail, de la rigueur, mais avec cette part essentielle dévolue au doute et l'esprit critique.
-                </p>
-                <p>
-                  Ainsi, WeiD a pour mission de mieux articuler dans les formations les <strong className="text-navy-deep">Humanités</strong>, nécessaires à appréhender le monde économique, social, politique, les <strong className="text-navy-deep">Mathématiques</strong>, les disciplines professionnalisantes conditionnant un <strong className="text-navy-deep">Management</strong> efficace et responsable et la maîtrise des <strong className="text-navy-deep">Technologies</strong> et des opportunités qu'elles offrent.
+                  De moi, je dirai peu de choses. Des phrases, inspirées d'auteurs que j'aime, auxquelles je tiens pour WeiD : « ce qu'on dit, on le sait déjà », « prendre au sérieux ce qu'on fait, non ce qu'on est », « prendre garde au plus grand danger qui soit : laisser la vie nous devenir quotidienne », « avoir conscience de ce qu'on doit aux autres et de ce qu'on doit à soi-même ». Et que quand j'entends « c'est comme ça que ça se fait », je réponds, « peu importe si ce n'est pas ainsi que je veux le faire ».
                 </p>
               </div>
             </div>
@@ -204,7 +204,7 @@ const NotreHistoire = () => {
         </div>
       </section>
 
-      {/* L'attelage - Fond clair, encart bleu à gauche, photo à droite */}
+      {/* Une Philosophie - Fond clair, encart bleu à gauche, photo à droite */}
       <section className="py-24 bg-section-light-bg">
         <div className="container mx-auto px-4">
           <motion.div
@@ -215,26 +215,26 @@ const NotreHistoire = () => {
           >
             {/* Texte dans encart bleu - 2/3 */}
             <div className="bg-navy-deep rounded-2xl p-8 md:p-10 flex flex-col justify-center md:col-span-2">
-              <h2 className="text-3xl md:text-4xl font-serif font-bold text-white mb-6">L'attelage</h2>
+              <h2 className="text-3xl md:text-4xl font-serif font-bold text-white mb-6">Une philosophie</h2>
               <div className="prose prose-lg max-w-none text-white/90 space-y-4">
                 <p>
-                  <strong className="text-white">Simon Chaussende</strong> a été un de mes plus brillants étudiants en classe préparatoire HEC. Nous avions au moment de son intégration partagé nos sentiments sur l'éducation, la classe préparatoire et les Grandes Écoles. Son sérieux ne l'avait pas empêché d'être élu président du Bureau des élèves d'HEC, ce qui demande quelques qualités charismatiques et politiques pour bien dialoguer avec l'administration, à la suite de quoi il a pu obtenir un double diplôme HEC-X.
-                </p>
-                <blockquote className="border-l-4 border-primary pl-4 py-2 italic text-white/80">
-                  Notre <strong className="text-white">credo</strong> au lancement tenait en quelques mots : si nous pouvons faire mieux, nous devons faire mieux.
-                </blockquote>
-                <p>
-                  Nous avons donc créé WeiD en 6 mois : « ce n'est pas le nombre qui compte mais l'énergie qu'une idée vient mobiliser » (Stefan Zweig).
+                  Une <strong className="text-white">philosophie du temps long</strong> : une éducation forte, ce n'est pas "prendre et jeter". L'éducation est comme un livre auquel on tient. On le conserve précieusement, on l'annote, on en relit des passages, on y revient.
                 </p>
                 <p>
-                  De moi, je dirai peu de choses. Des phrases, inspirées d'auteurs que j'aime, auxquelles je tiens pour WeiD : « ce qu'on dit, on le sait déjà », « prendre au sérieux ce qu'on fait, non ce qu'on est », « prendre garde au plus grand danger qui soit : laisser la vie nous devenir quotidienne », « avoir conscience de ce qu'on doit aux autres et de ce qu'on doit à soi-même ». Et que quand j'entends « c'est comme ça que ça se fait », je réponds, « peu importe si ce n'est pas ainsi que je veux le faire ».
+                  Concernant la classe préparatoire, WeiD a été initialement créé pour instaurer un <strong className="text-white">continuum</strong> entre le lycée, la classe préparatoire, les Grandes Écoles et le monde professionnel. Au-delà de la classe préparatoire, WeiD devra être une communauté active et un véritable <strong className="text-white">écosystème</strong> rassemblant professeurs, les diverses promotions d'étudiants et tous ceux qui vont y participer à promouvoir la connaissance dont WeiD tire son nom.
+                </p>
+                <p>
+                  Nous considérons qu'il est de notre <strong className="text-white">devoir</strong> d'œuvrer, dans une société, à rendre rentable ce qui est durable et durable ce qui est rentable. Nous voulons aussi combattre dans l'éducation française le fossé qui sépare le public du privé, et perpétuer, dans l'éducation en général ce qui doit l'être : l'exigence vis-à-vis de la connaissance, du travail, de la rigueur, mais avec cette part essentielle dévolue au doute et l'esprit critique.
+                </p>
+                <p>
+                  Ainsi, WeiD a pour mission de mieux articuler dans les formations les <strong className="text-white">Humanités</strong>, nécessaires à appréhender le monde économique, social, politique, les <strong className="text-white">Mathématiques</strong>, les disciplines professionnalisantes conditionnant un <strong className="text-white">Management</strong> efficace et responsable et la maîtrise des <strong className="text-white">Technologies</strong> et des opportunités qu'elles offrent.
                 </p>
               </div>
             </div>
             
             {/* Photo - 1/3 */}
             <div className="rounded-2xl overflow-hidden min-h-[300px]">
-              <img src={attelageDavidSimon} alt="David Colle et Simon Chaussende" className="w-full h-full object-cover" />
+              <img src={campusLecture} alt="Cours à WeiD" className="w-full h-full object-cover" />
             </div>
           </motion.div>
         </div>
