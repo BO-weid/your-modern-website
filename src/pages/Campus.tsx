@@ -284,7 +284,7 @@ const Campus = () => {
                 </h2>
               </div>
               <p className="text-section-light-muted mb-6 leading-relaxed">
-                Le campus WeiD est idéalement situé au <strong className="text-section-light-fg">67, avenue Raymond Poincaré</strong> dans le prestigieux 16ème arrondissement de Paris. À quelques pas du Trocadéro et de la Tour Eiffel, notre établissement offre un cadre exceptionnel propice à la concentration et à l'excellence académique.
+                Le campus WeiD est idéalement situé au <strong className="text-section-light-fg">67, avenue Raymond Poincaré</strong> dans le 16ème arrondissement de Paris. À quelques pas du Trocadéro et de la Tour Eiffel, notre établissement offre un cadre exceptionnel propice à la concentration et à l'excellence académique.
               </p>
               <div className="bg-white rounded-xl p-6 border border-gray-200 mb-6">
                 <h4 className="font-semibold text-gray-900 mb-4 flex items-center gap-2">
@@ -292,12 +292,12 @@ const Campus = () => {
                   Accès transports
                 </h4>
                 <ul className="space-y-2 text-gray-600">
-                  <li>• <strong>Métro ligne 2</strong> - Victor Hugo (5 min à pied)</li>
-                  <li>• <strong>Métro ligne 6</strong> - Trocadéro (10 min à pied)</li>
+                  <li>• <strong>Métro ligne 2</strong> - Victor Hugo (3 min à pied)</li>
+                  <li>• <strong>Métro ligne 6</strong> - Trocadéro (6 min à pied)</li>
                   <li>• <strong>Métro ligne 9</strong> - Rue de la Pompe (8 min à pied)</li>
+                  <li>• <strong>RER A / Métro ligne 1</strong> - Charles de Gaulle Étoile (11 min à pied)</li>
                   <li>• <strong>RER C</strong> - Avenue Foch (12 min à pied)</li>
                   <li>• <strong>Bus</strong> 22, 30, 32, 63, 82</li>
-                  <li>• <strong>Station Vélib'</strong> à proximité immédiate</li>
                 </ul>
               </div>
               <div className="bg-primary/5 border border-primary/20 rounded-xl p-4">
