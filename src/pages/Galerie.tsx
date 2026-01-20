@@ -35,7 +35,7 @@ import galleryClassroomWeid from '@/assets/gallery-classroom-weid.jpg';
 import aboutStudentsJoy from '@/assets/about-students-joy.jpg';
 import weidElevesDrone from '@/assets/weid-eleves-drone.jpg';
 import weidStudentsGroup from '@/assets/weid-students-group.jpg';
-import heroChateau from '@/assets/hero-chateau.jpg';
+
 import heroStudents from '@/assets/hero-students.jpg';
 import etudiantsGroupeJambville from '@/assets/gallery/etudiants-groupe-jambville.jpg';
 import inaugurationRuban from '@/assets/gallery/inauguration-ruban.jpg';
@@ -117,7 +117,7 @@ interface GalleryImage {
 const allImages: GalleryImage[] = [
   // Campus
   { src: weidElevesDrone, alt: 'Étudiants WeiD formant le logo', category: 'campus' },
-  { src: heroChateau, alt: 'Le château WeiD', category: 'campus' },
+  
   { src: heroStudents, alt: 'Étudiants WeiD', category: 'campus' },
   { src: weidStudentsGroup, alt: 'Groupe d\'étudiants WeiD', category: 'campus' },
   { src: galleryGroupChateau, alt: 'Photo de groupe devant le château', category: 'campus' },
