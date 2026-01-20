@@ -21,7 +21,6 @@ const campusImages = [
   { src: campusMainHall, alt: "Grande salle avec verrière" },
   { src: campusCourtyard, alt: "Cour intérieure" },
   { src: campusCourInterieure, alt: "Cour intérieure en hiver" },
-  { src: campusExteriorSunset, alt: "Vue extérieure au coucher du soleil" },
   { src: campusAuSoir, alt: "Campus au soir" },
   { src: campusConcert, alt: "Concert au campus" },
   { src: campusClassroom2, alt: "Salle de classe principale" },
