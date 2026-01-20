@@ -8,7 +8,7 @@ import { PageHero } from '@/components/PageHero';
 import { Button } from '@/components/ui/button';
 import { Star, Brain, Building2, TrendingUp, Zap, GraduationCap, Target, ArrowRight, CheckCircle, Lightbulb, Atom } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import weidStudentsGroup from '@/assets/weid-students-group.jpg';
+import coursTableauWeid from '@/assets/travail/cours-tableau-weid.jpg';
 
 const concours = [
   {
@@ -94,9 +94,9 @@ const PrepaMPSIObjectifs = () => {
 
       <PageHero
         title="Les grandes écoles d'ingénieurs"
-        subtitle="Objectifs & Écoles cibles"
+        subtitle={<><span className="text-primary">Objectifs & Écoles cibles</span></>}
         description="La prépa MPSI est la voie royale vers les plus prestigieuses écoles d'ingénieurs françaises. Découvrez les concours accessibles et les écoles que vous pourrez intégrer."
-        images={[weidStudentsGroup]}
+        images={[coursTableauWeid]}
         primaryAction={{ label: "Candidater", href: "/candidature?program=prepa-mpsi" }}
         secondaryAction={{ label: "Notre programme", href: "/formations/prepa-mpsi/programme" }}
         breadcrumb={{ label: "Prépa MPSI", href: "/formations/prepa-mpsi" }}
