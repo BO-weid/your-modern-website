@@ -8,6 +8,7 @@ import campusStudents1 from "@/assets/campus-students-1.jpg";
 import campusStudents2 from "@/assets/campus-students-2.jpg";
 import simonChaussende from "@/assets/simon-chaussende.png";
 import attelageDavidSimon from "@/assets/attelage-david-simon.jpg";
+import etudianteMontagneWeid from "@/assets/etudiante-montagne-weid.jpg";
 import weidStudentsGroup from "@/assets/weid-students-group.jpg";
 import campusConference from "@/assets/campus-conference.jpg";
 import campusLecture from "@/assets/campus-lecture.jpg";
@@ -103,7 +104,7 @@ const NotreHistoire = () => {
       {/* Hero Section - Bleu marine */}
       <section className="relative min-h-[60vh] flex items-center justify-center bg-background overflow-hidden">
         <div className="absolute inset-0">
-          <img src={attelageDavidSimon} alt="David Colle et Simon Chaussende" className="w-full h-full object-cover" />
+          <img src={etudianteMontagneWeid} alt="Étudiante WeiD face aux montagnes" className="w-full h-full object-cover" />
           <div className="absolute inset-0 bg-gradient-to-b from-background/60 via-background/40 to-background" />
         </div>
         <div className="container mx-auto px-4 py-32 text-center relative z-10">
