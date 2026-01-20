@@ -37,6 +37,9 @@ import weidElevesDrone from '@/assets/weid-eleves-drone.jpg';
 import weidStudentsGroup from '@/assets/weid-students-group.jpg';
 import heroChateau from '@/assets/hero-chateau.jpg';
 import heroStudents from '@/assets/hero-students.jpg';
+import etudiantsGroupeJambville from '@/assets/gallery/etudiants-groupe-jambville.jpg';
+import inaugurationRuban from '@/assets/gallery/inauguration-ruban.jpg';
+import etudiantsOrangeScene from '@/assets/gallery/etudiants-orange-scene.jpg';
 
 // Séminaires
 import seminaireContrejour from '@/assets/seminaires/seminaire-contrejour.jpg';
@@ -120,6 +123,9 @@ const allImages: GalleryImage[] = [
   { src: campusSport1, alt: 'Sport collectif', category: 'campus' },
   { src: campusFootball, alt: 'Football', category: 'campus' },
   { src: aboutStudentsJoy, alt: 'Joie des étudiants', category: 'campus' },
+  { src: etudiantsGroupeJambville, alt: 'Groupe d\'étudiants à Jambville', category: 'seminaires' },
+  { src: inaugurationRuban, alt: 'Inauguration - Coupure du ruban', category: 'campus' },
+  { src: etudiantsOrangeScene, alt: 'Étudiants sur scène en orange', category: 'seminaires' },
   
   // Séminaires
   { src: seminaireTeamDomaine, alt: 'Équipe au domaine', category: 'seminaires' },
