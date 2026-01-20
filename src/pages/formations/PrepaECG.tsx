@@ -167,7 +167,7 @@ const PrepaECG = () => {
               Une prépa d'<span className="text-gradient">excellence</span>
             </h2>
             <p className="text-foreground/70 leading-relaxed mb-8">
-              WeiD Prépa s'est imposée parmi les meilleures classes préparatoires de France 
+              WeiD Prépa s'est imposée en 3 ans parmi les meilleures classes préparatoires de France 
               avec des résultats remarquables aux concours des Grandes Écoles de Commerce.
             </p>
           </motion.div>
