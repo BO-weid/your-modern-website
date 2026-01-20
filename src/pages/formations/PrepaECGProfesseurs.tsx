@@ -14,6 +14,13 @@ import { Skeleton } from "@/components/ui/skeleton";
 import davidColle from "@/assets/david-colle.png";
 import benedicteOurbak from "@/assets/professors/benedicte-ourbak.png";
 import jeanBaptisteChaniot from "@/assets/professors/jean-baptiste-chaniot.png";
+import francoisRatte from "@/assets/professors/francois-ratte.png";
+import charlotteAudiard from "@/assets/professors/charlotte-audiard.png";
+import jaimeAvilaMartinez from "@/assets/professors/jaime-avila-martinez.png";
+import auroreBoni from "@/assets/professors/aurore-boni.png";
+import danielSaadoun from "@/assets/professors/daniel-saadoun.png";
+import blaiseBachofen from "@/assets/professors/blaise-bachofen.png";
+import julietteDeDieuleveult from "@/assets/professors/juliette-de-dieuleveult.png";
 import heroImage1 from "@/assets/travail/cours-tableau-weid.jpg";
 import heroImage2 from "@/assets/campus-classroom-2.jpg";
 import heroImage3 from "@/assets/campus-working-2.jpg";
@@ -42,6 +49,13 @@ const professorPhotos: Record<string, string> = {
   'david-colle': davidColle,
   'benedicte-ourbak': benedicteOurbak,
   'jean-baptiste-chaniot': jeanBaptisteChaniot,
+  'francois-ratte': francoisRatte,
+  'charlotte-audiard': charlotteAudiard,
+  'jaime-avila-martinez': jaimeAvilaMartinez,
+  'aurore-boni': auroreBoni,
+  'daniel-saadoun': danielSaadoun,
+  'blaise-bachofen': blaiseBachofen,
+  'juliette-de-dieuleveult': julietteDeDieuleveult,
 };
 
 const PrepaECGProfesseurs = () => {
