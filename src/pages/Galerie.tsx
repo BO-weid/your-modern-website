@@ -46,6 +46,7 @@ import conferenceAgora from '@/assets/gallery/conference-agora.jpg';
 import agoraPianoVide from '@/assets/gallery/agora-piano-vide.jpg';
 import terrasseNeige from '@/assets/gallery/terrasse-neige.jpg';
 import inaugurationRubanCoupe from '@/assets/gallery/inauguration-ruban-coupe.jpg';
+import etudiantsJambvilleLarge from '@/assets/gallery/etudiants-jambville-large.jpg';
 
 // Séminaires
 import seminaireContrejour from '@/assets/seminaires/seminaire-contrejour.jpg';
@@ -130,6 +131,7 @@ const allImages: GalleryImage[] = [
   { src: campusFootball, alt: 'Football', category: 'campus' },
   { src: aboutStudentsJoy, alt: 'Joie des étudiants', category: 'campus' },
   { src: etudiantsGroupeJambville, alt: 'Groupe d\'étudiants à Jambville', category: 'seminaires' },
+  { src: etudiantsJambvilleLarge, alt: 'Rassemblement des étudiants à Jambville', category: 'seminaires' },
   { src: inaugurationRuban, alt: 'Inauguration - Coupure du ruban', category: 'campus' },
   { src: etudiantsOrangeScene, alt: 'Étudiants sur scène en orange', category: 'seminaires' },
   { src: concertPaulPiano, alt: 'Concert de piano dans l\'Agora', category: 'campus' },
