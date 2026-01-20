@@ -11,7 +11,7 @@ import simonChaussende from "@/assets/simon-chaussende.png";
 import attelageConference from "@/assets/attelage-conference.jpg";
 import etudianteMontagneWeid from "@/assets/etudiante-montagne-weid.jpg";
 import weidStudentsGroup from "@/assets/weid-students-group.jpg";
-import footWeidLogo from "@/assets/foot-weid-logo.png";
+import weidHoodieLogo from "@/assets/weid-hoodie-logo.jpg";
 import campusConference from "@/assets/campus-conference.jpg";
 import affinitesConference from "@/assets/affinites-conference.jpg";
 import campusLecture from "@/assets/campus-lecture.jpg";
@@ -338,7 +338,7 @@ const NotreHistoire = () => {
           >
             {/* Photo - 1/3 */}
             <div className="rounded-2xl overflow-hidden order-2 md:order-1 min-h-[300px]">
-              <img src={footWeidLogo} alt="T-shirt WeiD avec logo" className="w-full h-full object-cover object-[60%_center]" />
+              <img src={weidHoodieLogo} alt="Sweat WeiD avec logo" className="w-full h-full object-cover object-center" />
             </div>
             
             {/* Texte dans encart blanc - 2/3 */}
