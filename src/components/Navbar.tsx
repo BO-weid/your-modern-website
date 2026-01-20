@@ -25,7 +25,6 @@ const formations = [
     subItems: [
       { label: 'Présentation', href: '/formations/prepa-mpsi' },
       { label: 'Équipe pédagogique', href: '/formations/prepa-mpsi/equipe' },
-      { label: 'FAQ', href: '/faq' },
     ]
   },
   {
