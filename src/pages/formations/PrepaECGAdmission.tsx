@@ -33,14 +33,14 @@ const etapes = [
     numero: 3,
     icon: Calculator,
     title: 'Test de mathématiques',
-    description: 'Un test de 1h30 pour évaluer vos compétences et votre potentiel.',
+    description: 'Un test de 1h30 pour évaluer vos compétences et votre potentiel, au-delà de votre moyenne.',
     details: ['Durée : 1h30', 'Programme de Terminale spé maths', 'Exercices variés', 'Pas de piège, juste des maths'],
   },
   {
     numero: 4,
     icon: MessageSquare,
     title: 'Entretien de motivation',
-    description: 'Un échange de 45min à 1h pour mieux vous connaître et vous présenter WeiD.',
+    description: 'Un échange de 45min à 1h pour mieux vous connaître, car WeiD recrute des personnalités.',
     details: ['Présentation de votre parcours', 'Vos motivations pour la prépa', 'Vos objectifs et ambitions', 'Questions libres'],
   },
   {
