@@ -4,6 +4,7 @@ import { Footer } from "@/components/Footer";
 import { Quote, Users, BookOpen, Target, Heart, Sparkles } from "lucide-react";
 import campusWorking1 from "@/assets/campus-working-1.jpg";
 import campusWorking2 from "@/assets/campus-working-2.jpg";
+import inaugurationWeid from "@/assets/inauguration-weid.jpg";
 import campusStudents1 from "@/assets/campus-students-1.jpg";
 import campusStudents2 from "@/assets/campus-students-2.jpg";
 import simonChaussende from "@/assets/simon-chaussende.png";
@@ -138,7 +139,7 @@ const NotreHistoire = () => {
       <section className="py-24 bg-section-light-bg relative overflow-hidden">
         {/* Image décorative flottante sur le côté */}
         <div className="absolute right-0 top-1/2 -translate-y-1/2 w-2/3 md:w-1/2 h-[70%] md:h-[90%]">
-          <img src={campusWorking1} alt="" className="w-full h-full object-cover opacity-60 md:opacity-70 rounded-l-3xl" />
+          <img src={inaugurationWeid} alt="Inauguration WeiD" className="w-full h-full object-cover opacity-60 md:opacity-70 rounded-l-3xl" />
           <div className="absolute inset-0 bg-gradient-to-r from-section-light-bg via-section-light-bg/20 to-transparent" />
         </div>
         
@@ -162,24 +163,9 @@ const NotreHistoire = () => {
                   C'est la rencontre de deux montagnards en novembre 2022. <strong className="text-section-light-fg">David Colle</strong> et <strong className="text-section-light-fg">Pierre-Henri Chappaz</strong> (Associé-gérant de Rothschild & Co, ESSEC) dînent ensemble pendant plus de trois heures et découvrent que leurs vues convergent sur l'éducation, le travail, et la culture.
                 </p>
                 
-                <div className="bg-white rounded-2xl p-8 space-y-6 border border-gray-200 shadow-sm">
-                  <div className="flex gap-4">
-                    <span className="text-primary font-bold text-lg">1.</span>
-                    <p className="m-0">Un grand nombre d'entreprises et d'institutions peinent à recruter de « très bons profils », disposant à la fois de compétences, de goût de l'effort, d'esprit critique et de hauteur de vue attendus.</p>
-                  </div>
-                  <div className="flex gap-4">
-                    <span className="text-primary font-bold text-lg">2.</span>
-                    <p className="m-0">Les années de classe préparatoire demeurent les plus formatrices, les plus révélatrices de capacités de travail et d'agilité intellectuelle.</p>
-                  </div>
-                  <div className="flex gap-4">
-                    <span className="text-primary font-bold text-lg">3.</span>
-                    <p className="m-0">Des formations d'excellence peuvent et doivent s'appuyer sur les forces propres à la classe préparatoire à la française.</p>
-                  </div>
-                  <div className="flex gap-4">
-                    <span className="text-primary font-bold text-lg">4.</span>
-                    <p className="m-0">L'éducation est en train de devenir un commerce fondé sur l'inquiétude grandissante des familles et trop d'offres éducatives vendent du rêve que la réalité ne confirme pas.</p>
-                  </div>
-                </div>
+                <p>
+                  Un grand nombre d'entreprises et d'institutions peinent à recruter de « très bons profils », disposant à la fois de compétences, de goût de l'effort, d'esprit critique et de hauteur de vue attendus. Les années de classe préparatoire demeurent les plus formatrices, les plus révélatrices de capacités de travail et d'agilité intellectuelle. Des formations d'excellence peuvent et doivent s'appuyer sur les forces propres à la classe préparatoire à la française. L'éducation est en train de devenir un commerce fondé sur l'inquiétude grandissante des familles et trop d'offres éducatives vendent du rêve que la réalité ne confirme pas.
+                </p>
                 
                 <p className="italic text-section-light-fg/80">
                   Rendez-vous est pris pour un pitch deck du projet un mois plus tard.
