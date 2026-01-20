@@ -1,6 +1,6 @@
 import { Instagram, Linkedin, MapPin, Facebook, Phone } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import weidLogo from '@/assets/weid-logo-symbol-color.png';
+import weidLogoWhite from '@/assets/weid-logo-symbol-transparent-white.png';
 
 const footerLinks = {
   formations: [
@@ -32,13 +32,13 @@ export const Footer = () => {
         <div className="grid md:grid-cols-2 lg:grid-cols-5 gap-12">
           {/* Brand */}
           <div className="lg:col-span-2">
-            <Link to="/" className="flex items-center gap-3 mb-6">
+            <Link to="/" className="group flex items-center gap-3 mb-6">
               <img 
-                src={weidLogo} 
+                src={weidLogoWhite} 
                 alt="WeiD Logo" 
-                className="h-10"
+                className="h-10 w-10 transition-transform duration-300 group-hover:scale-110"
               />
-              <span className="hidden md:inline text-2xl font-serif font-bold text-foreground">
+              <span className="hidden md:inline text-2xl font-serif font-bold text-foreground transition-colors duration-300 group-hover:text-primary group-hover:drop-shadow-[0_0_12px_rgba(224,121,43,0.3)]">
                 WeiD
               </span>
             </Link>
