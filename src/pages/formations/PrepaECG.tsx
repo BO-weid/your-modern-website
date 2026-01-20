@@ -396,7 +396,7 @@ const PrepaECG = () => {
                 Tous les parcours <span className="text-gradient">disponibles</span>
               </h2>
               <p className="text-foreground/70 leading-relaxed mb-8">
-                Chez WeiD, <strong className="text-foreground">toutes les options sont proposées</strong>, toutes les combinaisons sont possibles.
+                <strong className="text-foreground">Toutes les options sont proposées</strong>, toutes les combinaisons sont possibles.
               </p>
               
               <div className="grid grid-cols-2 gap-4">
