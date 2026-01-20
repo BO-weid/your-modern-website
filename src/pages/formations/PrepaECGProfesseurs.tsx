@@ -12,6 +12,8 @@ import { Button } from "@/components/ui/button";
 import { useProfessors } from "@/hooks/useProfessors";
 import { Skeleton } from "@/components/ui/skeleton";
 import davidColle from "@/assets/david-colle.png";
+import benedicteOurbak from "@/assets/professors/benedicte-ourbak.png";
+import jeanBaptisteChaniot from "@/assets/professors/jean-baptiste-chaniot.png";
 import heroImage1 from "@/assets/travail/cours-tableau-weid.jpg";
 import heroImage2 from "@/assets/campus-classroom-2.jpg";
 import heroImage3 from "@/assets/campus-working-2.jpg";
@@ -38,6 +40,8 @@ const mergeSubject = (subject: string | null): string => {
 // Photos mapping for professors
 const professorPhotos: Record<string, string> = {
   'david-colle': davidColle,
+  'benedicte-ourbak': benedicteOurbak,
+  'jean-baptiste-chaniot': jeanBaptisteChaniot,
 };
 
 const PrepaECGProfesseurs = () => {
