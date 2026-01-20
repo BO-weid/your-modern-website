@@ -2,14 +2,13 @@ import { motion } from "framer-motion";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { PageHero } from "@/components/PageHero";
+import { PrepaMPSISubNav } from "@/components/FormationSubNav";
 import { GraduationCap, Atom, Calculator, Code, BookOpen, Languages } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { useProfessors } from "@/hooks/useProfessors";
 import { Skeleton } from "@/components/ui/skeleton";
-import heroImage1 from "@/assets/campus-classroom-1.jpg";
-import heroImage2 from "@/assets/campus-working-1.jpg";
-import heroImage3 from "@/assets/gallery-classroom-weid.jpg";
+import heroImage from "@/assets/reunion-professeurs.png";
 
 // Subject configuration for grouping and display
 const subjectConfig: Record<string, { icon: typeof Calculator; color: string; order: number }> = {
@@ -46,14 +45,16 @@ const PrepaMPSIProfesseurs = () => {
       
       {/* Hero Section */}
       <PageHero
-        images={[heroImage1, heroImage2, heroImage3]}
+        images={[heroImage]}
         breadcrumb={{ label: 'WeiD Prépa MPSI', href: '/formations/prepa-mpsi' }}
-        title="L'équipe pédagogique"
+        title="L'équipe pédagogique scientifique"
         subtitle="Des professeurs passionnés et expérimentés pour vous accompagner vers les meilleures écoles d'ingénieurs."
         centered
         minHeight="min-h-[50vh]"
         overlayOpacity={45}
       />
+      
+      <PrepaMPSISubNav />
 
       {/* Approche pédagogique */}
       <section className="py-20 bg-card/50">
