@@ -16,6 +16,14 @@ import campusCourInterieure from "@/assets/campus-cour-interieure.jpg";
 import campusAuSoir from "@/assets/campus-au-soir.jpg";
 import campusConcert from "@/assets/campus-concert.jpg";
 
+// New gallery photos
+import concertPaulPiano from "@/assets/gallery/concert-paul-piano.jpg";
+import etudiantsNeigeFenetre from "@/assets/gallery/etudiants-neige-fenetre.jpg";
+import conferenceAgora from "@/assets/gallery/conference-agora.jpg";
+import agoraPianoVide from "@/assets/gallery/agora-piano-vide.jpg";
+import terrasseNeige from "@/assets/gallery/terrasse-neige.jpg";
+import inaugurationRubanCoupe from "@/assets/gallery/inauguration-ruban-coupe.jpg";
+
 // Hero image
 const heroImage = campusAuSoir;
 
@@ -23,10 +31,13 @@ const heroImage = campusAuSoir;
 const galleryImages = [
   { src: campusMainHall, alt: "Grande salle avec verrière" },
   { src: campusCourtyard, alt: "Cour intérieure" },
+  { src: agoraPianoVide, alt: "L'Agora avec le piano" },
+  { src: conferenceAgora, alt: "Conférence dans l'Agora" },
+  { src: concertPaulPiano, alt: "Concert de piano" },
+  { src: etudiantsNeigeFenetre, alt: "Étudiants vus depuis la cour sous la neige" },
+  { src: terrasseNeige, alt: "Terrasse sous la neige" },
+  { src: inaugurationRubanCoupe, alt: "Inauguration - Coupure du ruban" },
   { src: campusCourInterieure, alt: "Cour intérieure en hiver" },
-  { src: campusConcert, alt: "Concert au campus" },
-  { src: campusClassroom2, alt: "Salle de classe principale" },
-  { src: campusStudyRoom, alt: "Espace d'étude" },
 ];
 
 const Campus = () => {
