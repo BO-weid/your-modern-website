@@ -121,19 +121,19 @@ const FAQ = () => {
         }}
       />
 
-      <section className="py-16 md:py-24">
+      <section className="py-16 md:py-24 bg-white">
         <div className="container mx-auto px-6 max-w-4xl">
           <Accordion type="single" collapsible className="space-y-4">
             {faqItems.map((item, index) => (
               <AccordionItem 
                 key={index} 
                 value={`item-${index}`}
-                className="bg-card border border-border rounded-lg px-6"
+                className="bg-navy-deep border border-navy-deep/20 rounded-lg px-6"
               >
-                <AccordionTrigger className="text-left font-serif text-lg hover:no-underline">
+                <AccordionTrigger className="text-left font-serif text-lg hover:no-underline text-white">
                   {item.question}
                 </AccordionTrigger>
-                <AccordionContent className="text-foreground/70 whitespace-pre-line leading-relaxed">
+                <AccordionContent className="text-white/70 whitespace-pre-line leading-relaxed">
                   {item.answer}
                 </AccordionContent>
               </AccordionItem>
