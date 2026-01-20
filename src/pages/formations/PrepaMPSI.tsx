@@ -100,6 +100,7 @@ const professorEstablishments: Record<string, string> = {
   'Catherine Velay': 'Louis Le Grand',
   'Daniel Sadoun': 'Saint-Louis',
   'Axel Delmotte': 'WeiD',
+  'Samy Sissaid': 'Polytechnique',
 };
 
 const PrepaMPSI = () => {
