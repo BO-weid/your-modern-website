@@ -23,6 +23,7 @@ import blaiseBachofen from "@/assets/professors/blaise-bachofen.png";
 import julietteDeDieuleveult from "@/assets/professors/juliette-de-dieuleveult.png";
 import axelDelomotte from "@/assets/professors/axel-delomotte.png";
 import kangWang from "@/assets/professors/kang-wang.png";
+import anneGaelle from "@/assets/professors/anne-gaelle.png";
 import heroImage1 from "@/assets/travail/cours-tableau-weid.jpg";
 import heroImage2 from "@/assets/campus-classroom-2.jpg";
 import heroImage3 from "@/assets/campus-working-2.jpg";
@@ -60,6 +61,7 @@ const professorPhotos: Record<string, string> = {
   'juliette-de-dieuleveult': julietteDeDieuleveult,
   'axel-delomotte': axelDelomotte,
   'kang-wang': kangWang,
+  'anne-gaelle': anneGaelle,
 };
 
 const PrepaECGProfesseurs = () => {
