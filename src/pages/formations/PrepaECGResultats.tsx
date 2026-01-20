@@ -10,9 +10,7 @@ import { StudentResultCard } from '@/components/StudentResultCard';
 import { useAllResults } from '@/hooks/useStudentResults';
 import { Trophy, ArrowRight, TrendingUp, Award, Users, Target, Star, CheckCircle, GraduationCap, Loader2, Sparkles, UserCheck, BarChart3, Eye, BookOpen, AlertTriangle, Heart, ShieldCheck, Scale, UserPlus, FileText, Newspaper } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import heroImage1 from '@/assets/campus-lecture.jpg';
-import heroImage2 from '@/assets/travail/groupe-travail-documents.jpg';
-import heroImage3 from '@/assets/gallery-amphitheater.jpg';
+import heroImage from '@/assets/concours-blanc-weid.jpg';
 
 const highlights = [
   { icon: Trophy, value: '35%', label: 'intégrés au Top 3' },
@@ -35,9 +33,9 @@ const PrepaECGResultats = () => {
     <main className="min-h-screen bg-background">
       <Navbar />
       
-      {/* Hero Section */}
       <PageHero
-        images={[heroImage1, heroImage2, heroImage3]}
+        images={[heroImage]}
+        imagePositions={['center 65%']}
         breadcrumb={{ label: 'Retour à WeiD Prépa ECG', href: '/formations/prepa-ecg' }}
         subheading="WEID"
         title="WeiD Prépa : nos"
@@ -479,7 +477,7 @@ const PrepaECGResultats = () => {
             >
               <div className="relative h-96 rounded-3xl overflow-hidden">
                 <img 
-                  src={heroImage1} 
+                  src={heroImage} 
                   alt="Étudiants WeiD" 
                   className="w-full h-full object-cover"
                 />
