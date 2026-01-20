@@ -187,14 +187,14 @@ const NotreHistoire = () => {
               <h2 className="text-3xl md:text-4xl font-serif font-bold text-navy-deep mb-6">L'attelage</h2>
               <div className="prose prose-lg max-w-none text-gray-700 space-y-4">
                 <p>
+                  Nous avons donc créé WeiD en 6 mois : « ce n'est pas le nombre qui compte mais l'énergie qu'une idée vient mobiliser » (Stefan Zweig).
+                </p>
+                <p>
                   <strong className="text-navy-deep">Simon Chaussende</strong> a été un de mes plus brillants étudiants en classe préparatoire HEC. Nous avions au moment de son intégration partagé nos sentiments sur l'éducation, la classe préparatoire et les Grandes Écoles. Son sérieux ne l'avait pas empêché d'être élu président du Bureau des élèves d'HEC, ce qui demande quelques qualités charismatiques et politiques pour bien dialoguer avec l'administration, à la suite de quoi il a pu obtenir un double diplôme HEC-X.
                 </p>
                 <blockquote className="border-l-4 border-primary pl-4 py-2 bg-gray-50 rounded-r-lg">
                   <p className="italic mb-1">Notre <strong className="text-navy-deep">credo</strong> au lancement tenait en quelques mots : si nous pouvons faire mieux, nous devons faire mieux.</p>
                 </blockquote>
-                <p>
-                  Nous avons donc créé WeiD en 6 mois : « ce n'est pas le nombre qui compte mais l'énergie qu'une idée vient mobiliser » (Stefan Zweig).
-                </p>
                 <p>
                   De moi, je dirai peu de choses. Des phrases, inspirées d'auteurs que j'aime, auxquelles je tiens pour WeiD : « ce qu'on dit, on le sait déjà », « prendre au sérieux ce qu'on fait, non ce qu'on est », « prendre garde au plus grand danger qui soit : laisser la vie nous devenir quotidienne », « avoir conscience de ce qu'on doit aux autres et de ce qu'on doit à soi-même ». Et que quand j'entends « c'est comme ça que ça se fait », je réponds, « peu importe si ce n'est pas ainsi que je veux le faire ».
                 </p>
