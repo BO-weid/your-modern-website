@@ -502,23 +502,21 @@ const PrepaECG = () => {
               <div className="relative">
                 <img src={majeureEcg2025} alt="Majeure - 2025" className="w-full max-h-[400px] object-cover rounded-2xl" />
                 <div className="absolute inset-0 bg-gradient-to-t from-background/80 via-transparent to-transparent rounded-2xl" />
-                <div className="absolute bottom-0 left-0 right-0 p-6">
-                  <p className="text-sm text-foreground/80 mb-3">
-                    <strong className="text-primary">Majeure Tech</strong> — Décembre 2025
+                <div className="absolute bottom-0 left-0 right-0 p-6 flex items-end justify-between">
+                  <p className="text-sm text-foreground/80">
+                    <strong className="text-primary">Majeure Tech</strong> — 2025
                   </p>
-                  <div className="flex items-center gap-4 flex-wrap">
+                  <div className="flex items-center gap-3">
                     <span className="text-xs text-foreground/60 uppercase tracking-wider">Animée par</span>
-                    <div className="flex items-center gap-3">
-                      <span className="px-3 py-1.5 bg-background/50 backdrop-blur-sm rounded-full text-sm font-semibold text-foreground border border-primary/20">
-                        Mistral AI
-                      </span>
-                      <span className="px-3 py-1.5 bg-background/50 backdrop-blur-sm rounded-full text-sm font-semibold text-foreground border border-primary/20">
-                        Joko
-                      </span>
-                      <span className="px-3 py-1.5 bg-background/50 backdrop-blur-sm rounded-full text-sm font-semibold text-foreground border border-primary/20">
-                        Dust
-                      </span>
-                    </div>
+                    <span className="px-4 py-2 bg-background/50 backdrop-blur-sm rounded-full text-base font-bold text-foreground border border-primary/20">
+                      Mistral AI
+                    </span>
+                    <span className="px-4 py-2 bg-background/50 backdrop-blur-sm rounded-full text-base font-bold text-foreground border border-primary/20">
+                      Joko
+                    </span>
+                    <span className="px-4 py-2 bg-background/50 backdrop-blur-sm rounded-full text-base font-bold text-foreground border border-primary/20">
+                      Dust
+                    </span>
                   </div>
                 </div>
               </div>
