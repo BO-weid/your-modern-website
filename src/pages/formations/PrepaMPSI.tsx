@@ -360,7 +360,7 @@ const PrepaMPSI = () => {
             alt="Conférence WeiD" 
             className="w-full h-full object-cover"
           />
-          <div className="absolute inset-0 bg-navy-deep/80" />
+          <div className="absolute inset-0 bg-navy-deep/50" />
         </div>
         
         {/* Animated glow effect */}
