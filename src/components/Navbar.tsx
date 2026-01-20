@@ -4,7 +4,7 @@ import { Menu, X, ChevronDown, Trophy } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Link } from 'react-router-dom';
 import logoColor from '@/assets/weid-logo-symbol-color.png';
-import logoDarkBg from '@/assets/weid-logo-symbol-dark-bg.png';
+import logoWhiteTransparent from '@/assets/weid-logo-symbol-transparent-white.png';
 
 
 const formations = [
@@ -103,7 +103,7 @@ export const Navbar = () => {
           {/* Logo */}
           <Link to="/" className="group flex items-center gap-2 md:gap-3">
             <img 
-              src={isScrolled ? logoDarkBg : logoColor} 
+              src={isScrolled ? logoWhiteTransparent : logoColor} 
               alt="WeiD" 
               className="h-8 w-8 md:h-10 md:w-10 transition-transform duration-300 group-hover:scale-110"
             />
