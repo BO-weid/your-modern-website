@@ -350,6 +350,37 @@ const PrepaMPSI = () => {
         </div>
       </section>
 
+      {/* Bandeau Citation */}
+      <section className="py-16 md:py-20 bg-navy-deep relative overflow-hidden">
+        <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxnIGZpbGw9IiNmZmYiIGZpbGwtb3BhY2l0eT0iMC4wMyI+PGNpcmNsZSBjeD0iMzAiIGN5PSIzMCIgcj0iMiIvPjwvZz48L2c+PC9zdmc+')] opacity-50" />
+        <motion.div
+          initial={{ opacity: 0, scale: 0.95 }}
+          whileInView={{ opacity: 1, scale: 1 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.8, ease: "easeOut" }}
+          className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-primary/10 rounded-full blur-3xl"
+        />
+        <div className="container mx-auto px-6 relative z-10">
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.6 }}
+            className="text-center"
+          >
+            <motion.p 
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.8, delay: 0.2 }}
+              className="text-2xl md:text-4xl lg:text-5xl font-serif font-bold text-white leading-tight max-w-4xl mx-auto"
+            >
+              Former des ingénieurs : une affaire trop sérieuse pour ne pas être confiée aux <span className="text-primary">meilleurs</span>
+            </motion.p>
+          </motion.div>
+        </div>
+      </section>
+
       {/* Corps Professoral */}
       <section className="py-20 md:py-28">
         <div className="container mx-auto px-6">
@@ -363,9 +394,6 @@ const PrepaMPSI = () => {
               <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-4 mb-6">
                 Le corps <span className="text-primary">professoral</span>
               </h2>
-              <p className="text-xl md:text-2xl text-foreground/80 leading-relaxed mb-6">
-                <strong className="text-primary">Former des ingénieurs : une affaire trop sérieuse pour ne pas être confiée aux meilleurs</strong>
-              </p>
               <div className="space-y-4 text-foreground/70 leading-relaxed">
                 <p>
                   Pour sa première année d'existence, le corps professoral en prépa scientifique est constitué <strong className="text-foreground">sans concessions</strong>. 
