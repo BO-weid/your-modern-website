@@ -238,14 +238,16 @@ const PrepaMPSIObjectifs = () => {
                   Elles nous apprennent à abstraire, à modéliser, à démontrer.
                 </p>
                 <p>
-                  La prépa scientifique n'est pas qu'une préparation aux concours. C'est une <strong className="text-primary not-italic">formation de l'esprit</strong> 
-                  qui vous accompagnera toute votre vie.
+                  La prépa scientifique n'est pas qu'une préparation aux concours. C'est une <strong className="text-primary not-italic">formation de l'esprit</strong> qui vous accompagnera toute votre vie.
                 </p>
                 <p>
                   Chez WeiD, nous croyons que les sciences doivent être enseignées avec passion, 
                   car c'est cette passion qui fait la différence entre un étudiant qui subit et un étudiant qui <strong className="text-foreground not-italic">s'épanouit</strong>. »
                 </p>
               </blockquote>
+              <p className="mt-6 text-right text-foreground/60 text-sm">
+                — David Colle, Directeur de l'établissement
+              </p>
             </div>
           </motion.div>
         </div>
