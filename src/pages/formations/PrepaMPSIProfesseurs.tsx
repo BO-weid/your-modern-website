@@ -82,7 +82,7 @@ const PrepaMPSIProfesseurs = () => {
               viewport={{ once: true }}
               className="bg-navy-deep rounded-3xl p-8 md:p-10"
             >
-              <h2 className="text-3xl md:text-4xl font-serif font-bold text-white mb-8">Notre approche</h2>
+              <h2 className="text-3xl md:text-4xl font-serif font-bold text-primary mb-8">Notre approche</h2>
               
               <div className="prose prose-lg max-w-none text-white/80 space-y-6">
                 <p>
