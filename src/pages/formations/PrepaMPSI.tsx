@@ -14,6 +14,7 @@ import { Link } from 'react-router-dom';
 import weidStudentsGroup from '@/assets/weid-students-group.jpg';
 import campusWorking3 from '@/assets/campus-working-3.jpg';
 import campusClassroom from '@/assets/campus-classroom.jpg';
+import etudiantesTravailBinome from '@/assets/etudiantes-travail-binome.jpg';
 import jpoConference from '@/assets/jpo-conference.jpg';
 import { useProfessors } from '@/hooks/useProfessors';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -1042,7 +1043,7 @@ const PrepaMPSI = () => {
           }} viewport={{
             once: true
           }}>
-              <img src={campusClassroom} alt="Salle de classe WeiD" className="rounded-3xl shadow-xl" />
+              <img src={etudiantesTravailBinome} alt="Étudiants travaillant devant un tableau blanc" className="rounded-3xl shadow-xl" />
             </motion.div>
           </div>
         </div>
