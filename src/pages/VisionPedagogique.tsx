@@ -120,11 +120,6 @@ const VisionPedagogique = () => {
               <p className="text-section-light-muted leading-relaxed">
                 Pour apprendre à mieux se connaître, assumer le peu d'expériences vécues, savoir transmettre les meilleures informations sur elles et sur vous, apprendre à gagner en sérénité, lucidité, savoir diriger et rediriger un entretien, nous préparons sur le long terme.
               </p>
-              <img
-                src={campusWorking}
-                alt="Étudiants WeiD en cours"
-                className="rounded-2xl shadow-xl w-full mt-6 object-cover"
-              />
             </motion.div>
           </div>
         </div>
