@@ -242,6 +242,33 @@ export const usePublicTestimonials = (filters?: Omit<TestimonialFilters, 'status
   return useTestimonials({ ...filters, status: 'active' });
 };
 
-export const useFeaturedTestimonials = () => {
-  return useTestimonials({ featured: true, status: 'active' });
+export const useFeaturedTestimonials = (excludeTalents: boolean = false) => {
+  return useQuery({
+    queryKey: ['testimonials', 'featured', excludeTalents],
+    queryFn: async () => {
+      let query = supabase
+        .from('testimonials')
+        .select(`
+          *,
+          professor:professors(id, name, photo_url, subject)
+        `)
+        .eq('featured', true)
+        .eq('status', 'active')
+        .order('sort_order', { ascending: true })
+        .order('created_at', { ascending: false });
+
+      if (excludeTalents) {
+        query = query.neq('program', 'talents');
+      }
+
+      const { data, error } = await query;
+
+      if (error) {
+        console.error('Error fetching featured testimonials:', error);
+        throw error;
+      }
+
+      return data as Testimonial[];
+    },
+  });
 };
