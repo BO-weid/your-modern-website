@@ -14,6 +14,7 @@ import { Link } from 'react-router-dom';
 import weidStudentsGroup from '@/assets/weid-students-group.jpg';
 import campusWorking3 from '@/assets/campus-working-3.jpg';
 import campusClassroom from '@/assets/campus-classroom.jpg';
+import jpoConference from '@/assets/jpo-conference.jpg';
 import { useProfessors } from '@/hooks/useProfessors';
 import { Skeleton } from '@/components/ui/skeleton';
 
@@ -351,15 +352,26 @@ const PrepaMPSI = () => {
       </section>
 
       {/* Bandeau Citation */}
-      <section className="py-16 md:py-20 bg-navy-deep relative overflow-hidden">
-        <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxnIGZpbGw9IiNmZmYiIGZpbGwtb3BhY2l0eT0iMC4wMyI+PGNpcmNsZSBjeD0iMzAiIGN5PSIzMCIgcj0iMiIvPjwvZz48L2c+PC9zdmc+')] opacity-50" />
+      <section className="py-24 md:py-32 relative overflow-hidden">
+        {/* Background Image */}
+        <div className="absolute inset-0">
+          <img 
+            src={jpoConference} 
+            alt="Conférence WeiD" 
+            className="w-full h-full object-cover"
+          />
+          <div className="absolute inset-0 bg-navy-deep/80" />
+        </div>
+        
+        {/* Animated glow effect */}
         <motion.div
-          initial={{ opacity: 0, scale: 0.95 }}
+          initial={{ opacity: 0, scale: 0.8 }}
           whileInView={{ opacity: 1, scale: 1 }}
           viewport={{ once: true }}
-          transition={{ duration: 0.8, ease: "easeOut" }}
-          className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-primary/10 rounded-full blur-3xl"
+          transition={{ duration: 1, ease: "easeOut" }}
+          className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[400px] bg-primary/20 rounded-full blur-3xl"
         />
+        
         <div className="container mx-auto px-6 relative z-10">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
@@ -369,11 +381,11 @@ const PrepaMPSI = () => {
             className="text-center"
           >
             <motion.p 
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
+              initial={{ opacity: 0, y: 20, scale: 0.95 }}
+              whileInView={{ opacity: 1, y: 0, scale: 1 }}
               viewport={{ once: true }}
               transition={{ duration: 0.8, delay: 0.2 }}
-              className="text-2xl md:text-4xl lg:text-5xl font-serif font-bold text-white leading-tight max-w-4xl mx-auto"
+              className="text-2xl md:text-4xl lg:text-5xl font-serif font-bold text-white leading-tight max-w-4xl mx-auto drop-shadow-lg"
             >
               Former des ingénieurs : une affaire trop sérieuse pour ne pas être confiée aux <span className="text-primary">meilleurs</span>
             </motion.p>
