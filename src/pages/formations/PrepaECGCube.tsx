@@ -14,9 +14,7 @@ import {
 import { Link } from 'react-router-dom';
 import campusWorking3 from '@/assets/campus-working-3.jpg';
 import campusWorking4 from '@/assets/campus-working-4.jpg';
-import heroImage1 from '@/assets/travail/cours-encadrement.jpg';
-import heroImage2 from '@/assets/travail/coaching-individuel-1.jpg';
-import heroImage3 from '@/assets/travail/travail-binome.jpg';
+import mathematiquesTableauVert from '@/assets/mathematiques-tableau-vert.jpg';
 
 const resultats = [
   { ecole: 'HEC Paris', admis: 3, icon: '🏆' },
@@ -127,7 +125,7 @@ const PrepaECGCube = () => {
       
       {/* Hero Section */}
       <PageHero
-        images={[heroImage1, heroImage2, heroImage3]}
+        images={[mathematiquesTableauVert]}
         breadcrumb={{ label: 'Retour à la Prépa ECG', href: '/formations/prepa-ecg' }}
         badge="Année de khûbe"
         badgeIcon={<Zap className="w-8 h-8 text-background" />}
