@@ -1,0 +1,6 @@
+-- Update Samy Sissaid's bio to highlight institutions
+UPDATE public.professors 
+SET 
+  bio = 'Samy Sisaid est diplômé de l''<strong class="text-primary">École polytechnique</strong> et de l''École des Mines de Paris, et a été associé de recherche à <strong class="text-primary">Harvard</strong> et à l''Université de Californie à <strong class="text-primary">Berkeley</strong>. Son parcours scientifique et technologique l''a conduit à travailler dans des domaines variés, de la physique à la biologie en passant par le numérique, en France comme à l''international. Engagé de longue date pour l''enseignement supérieur, il a notamment présidé le programme « Une Grande école, pourquoi pas moi ? » puis piloté le lancement du premier master exécutif en ligne de l''ESSEC dédié à la transformation numérique. Il a ensuite contribué au développement de l''École de biologie industrielle avant de rejoindre la préfecture de l''Isère comme Sous-préfet à la Relance et à la Résilience, où il a œuvré en faveur de la transition écologique, de la compétitivité industrielle et numérique et du développement territorial. Il est nommé directeur général d''Epitech en mai 2024 et enseigne l''informatique et les sciences de l''ingénieur à WeiD',
+  updated_at = now()
+WHERE id = '2fc96791-37df-4649-b16a-170f01bd3c0a';
