@@ -10,7 +10,7 @@ import { Calendar } from '@/components/ui/calendar';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { 
   Search, Mail, Phone, Users, GraduationCap, BookOpen, CalendarCheck,
-  Eye, LayoutGrid, List, CalendarDays, History, CalendarIcon, X, AlertTriangle
+  Eye, LayoutGrid, List, CalendarDays, History, CalendarIcon, X, AlertTriangle, Briefcase
 } from 'lucide-react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -24,6 +24,7 @@ import JPOConfirmationTable from '@/components/admin/JPOConfirmationTable';
 import CandidatureSourceView from '@/components/admin/CandidatureSourceView';
 import CRMDashboard from '@/components/admin/CRMDashboard';
 import DuplicateContactsSection from '@/components/admin/DuplicateContactsSection';
+import HRApplicationsTable from '@/components/admin/HRApplicationsTable';
 import { toast } from 'sonner';
 import { 
   STATUS_CONFIG, 
@@ -395,6 +396,10 @@ const AdminCRM = () => {
               <CalendarCheck className="h-4 w-4 mr-2" />
               Stages ({stats.stageEnrollments})
             </TabsTrigger>
+            <TabsTrigger value="recrutement" className="data-[state=active]:bg-primary">
+              <Briefcase className="h-4 w-4 mr-2" />
+              Recrutement
+            </TabsTrigger>
             <TabsTrigger value="annee_precedente" className="data-[state=active]:bg-gray-600">
               <History className="h-4 w-4 mr-2" />
               Année préc. ({stats.previousYear})
@@ -551,6 +556,11 @@ const AdminCRM = () => {
               )}
             </CardContent>
           </Card>
+        </TabsContent>
+
+        {/* Recrutement / Candidatures RH */}
+        <TabsContent value="recrutement">
+          <HRApplicationsTable onContactClick={handleOpenProfile} />
         </TabsContent>
 
         {/* Année Précédente */}
