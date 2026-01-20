@@ -5,16 +5,11 @@ import { CTASection } from "@/components/CTASection";
 import { MapPin, Train, Clock, Shield, TreePine, UtensilsCrossed, BookOpen, Building } from "lucide-react";
 
 // Campus photos
-import campusClassroom1 from "@/assets/campus-classroom-1.jpg";
-import campusClassroom2 from "@/assets/campus-classroom-2.jpg";
-import campusStudyRoom from "@/assets/campus-study-room.jpg";
-import campusExteriorSunset from "@/assets/campus-exterior-sunset.jpg";
 import campusMainHall from "@/assets/campus-main-hall.jpg";
 import campusCourtyard from "@/assets/campus-courtyard.jpg";
 import campusWorking1 from "@/assets/campus-working-1.jpg";
 import campusCourInterieure from "@/assets/campus-cour-interieure.jpg";
 import campusAuSoir from "@/assets/campus-au-soir.jpg";
-import campusConcert from "@/assets/campus-concert.jpg";
 
 // New gallery photos
 import concertPaulPiano from "@/assets/gallery/concert-paul-piano.jpg";
