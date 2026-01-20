@@ -43,7 +43,7 @@ const SeriousYearSection = ({ variant = 'ecg' }: SeriousYearSectionProps) => {
               Notre engagement
             </span>
             <h2 className="text-3xl md:text-4xl font-serif font-bold text-white mt-4 mb-6">
-              Le sérieux d'une <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-amber-400">première année</span>
+              La première année est une <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-amber-400">affaire sérieuse.</span>
             </h2>
           </div>
 
