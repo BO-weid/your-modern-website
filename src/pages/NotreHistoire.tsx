@@ -8,7 +8,7 @@ import inaugurationWeid from "@/assets/inauguration-weid.jpg";
 import campusStudents1 from "@/assets/campus-students-1.jpg";
 import campusStudents2 from "@/assets/campus-students-2.jpg";
 import simonChaussende from "@/assets/simon-chaussende.png";
-import attelageDavidSimon from "@/assets/attelage-david-simon.jpg";
+import attelageConference from "@/assets/attelage-conference.jpg";
 import etudianteMontagneWeid from "@/assets/etudiante-montagne-weid.jpg";
 import weidStudentsGroup from "@/assets/weid-students-group.jpg";
 import campusConference from "@/assets/campus-conference.jpg";
@@ -179,7 +179,7 @@ const NotreHistoire = () => {
           >
             {/* Photo - 1/3 */}
             <div className="rounded-2xl overflow-hidden order-2 md:order-1 min-h-[300px]">
-              <img src={attelageDavidSimon} alt="David Colle et Simon Chaussende" className="w-full h-full object-cover" />
+              <img src={attelageConference} alt="Conférence WeiD" className="w-full h-full object-cover" />
             </div>
             
             {/* Texte dans encart blanc - 2/3 */}
