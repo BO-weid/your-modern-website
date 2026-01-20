@@ -1,29 +1,25 @@
-import logoZeneduc from "@/assets/partners/logo-zeneduc.png";
-import logoPuf from "@/assets/partners/logo-puf.webp";
-import logoYoufirst from "@/assets/partners/logo-youfirst.jpg";
-import logoArticle1 from "@/assets/partners/logo-article1.png";
-import logoAvekapeti from "@/assets/partners/logo-avekapeti.png";
-import logoPourleco from "@/assets/partners/logo-pourleco.png";
-import logoForbes from "@/assets/partners/logo-forbes.png";
-import logoTonavenir from "@/assets/partners/logo-tonavenir.png";
-import logoFigaroEtudiant from "@/assets/partners/logo-figaro-etudiant.png";
-import logoAzimut from "@/assets/partners/logo-azimut.png";
-import logoBernardins from "@/assets/partners/logo-bernardins.png";
-import logoPianissimes from "@/assets/partners/logo-pianissimes.png";
+import logoMisterPrepa from "@/assets/partners/logo-mister-prepa.png";
+import logoPge from "@/assets/partners/logo-pge.png";
+import logoForbes from "@/assets/partners/logo-forbes-white.png";
+import logoArticle1 from "@/assets/partners/logo-article1-white.png";
+import logoPolytechnique from "@/assets/partners/logo-polytechnique.png";
+import logoTonavenir from "@/assets/partners/logo-tonavenir-white.png";
+import logoBusinessCool from "@/assets/partners/logo-business-cool.png";
+import logoPourleco from "@/assets/partners/logo-pourleco-white.png";
+import logoHecParis from "@/assets/partners/logo-hec-paris.png";
+import logoPuf from "@/assets/partners/logo-puf-white.png";
 
 const partners = [
-  { name: "Collège des Bernardins", logo: logoBernardins },
-  { name: "Les Pianissimes", logo: logoPianissimes },
-  { name: "PUF", logo: logoPuf },
-  { name: "Youfirst Campus", logo: logoYoufirst },
-  { name: "Article 1", logo: logoArticle1 },
-  { name: "Avekapeti", logo: logoAvekapeti },
-  { name: "Pour l'Eco", logo: logoPourleco },
+  { name: "Mister Prépa", logo: logoMisterPrepa },
+  { name: "Planète Grandes Écoles", logo: logoPge },
   { name: "Forbes", logo: logoForbes },
+  { name: "Article 1", logo: logoArticle1 },
+  { name: "École Polytechnique", logo: logoPolytechnique },
   { name: "Tonavenir", logo: logoTonavenir },
-  { name: "Le Figaro Étudiant", logo: logoFigaroEtudiant },
-  { name: "AZIMUT", logo: logoAzimut },
-  { name: "Zeneduc", logo: logoZeneduc },
+  { name: "Business Cool", logo: logoBusinessCool },
+  { name: "Pour l'Éco", logo: logoPourleco },
+  { name: "HEC Paris", logo: logoHecParis },
+  { name: "PUF", logo: logoPuf },
 ];
 
 export const PartnersMarquee = () => {
@@ -46,19 +42,12 @@ export const PartnersMarquee = () => {
           {partners.map((partner, index) => (
             <div
               key={`first-${index}`}
-              className="flex-shrink-0 mx-8 flex items-center justify-center h-10"
+              className="flex-shrink-0 mx-6 flex items-center justify-center h-12"
             >
               <img
                 src={partner.logo}
                 alt={partner.name}
-                className="h-8 max-w-[120px] w-auto object-contain"
-                style={{ 
-                  filter: 'brightness(0) invert(1)',
-                  opacity: 0.85
-                }}
-                onError={(e) => {
-                  (e.target as HTMLImageElement).style.display = 'none';
-                }}
+                className="h-10 w-auto object-contain"
               />
             </div>
           ))}
@@ -66,19 +55,12 @@ export const PartnersMarquee = () => {
           {partners.map((partner, index) => (
             <div
               key={`second-${index}`}
-              className="flex-shrink-0 mx-8 flex items-center justify-center h-10"
+              className="flex-shrink-0 mx-6 flex items-center justify-center h-12"
             >
               <img
                 src={partner.logo}
                 alt={partner.name}
-                className="h-8 max-w-[120px] w-auto object-contain"
-                style={{ 
-                  filter: 'brightness(0) invert(1)',
-                  opacity: 0.85
-                }}
-                onError={(e) => {
-                  (e.target as HTMLImageElement).style.display = 'none';
-                }}
+                className="h-10 w-auto object-contain"
               />
             </div>
           ))}
