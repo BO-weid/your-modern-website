@@ -22,7 +22,7 @@ import logoSorbonne from "@/assets/partners/logo-sorbonne.png";
 
 // Background images
 import campusWorking1 from "@/assets/campus-working-1.jpg";
-import campusStudents1 from "@/assets/campus-students-1.jpg";
+import partenariatsHero from "@/assets/partenariats-hero.jpg";
 
 interface Partner {
   name: string;
@@ -120,7 +120,7 @@ const Partenaires = () => {
       {/* Hero Section - Navy Blue */}
       <section className="relative min-h-[50vh] flex items-center justify-center overflow-hidden pt-20 bg-background">
         <div className="absolute inset-0">
-          <img src={campusStudents1} alt="" className="w-full h-full object-cover" />
+          <img src={partenariatsHero} alt="" className="w-full h-full object-cover" />
           <div className="absolute inset-0 bg-gradient-to-b from-background/50 via-background/40 to-background" />
         </div>
         
@@ -156,7 +156,7 @@ const Partenaires = () => {
         {/* Background photo */}
         <div className="absolute inset-0">
           <img 
-            src={campusStudents1} 
+            src={partenariatsHero} 
             alt="" 
             className="w-full h-full object-cover opacity-5"
           />
