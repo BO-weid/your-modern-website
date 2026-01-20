@@ -154,8 +154,8 @@ const NotreHistoire = () => {
                 <p>
                   Un grand nombre d'entreprises et d'institutions peinent à recruter de « très bons profils », disposant à la fois de compétences, de goût de l'effort, d'esprit critique et de hauteur de vue attendus. Les années de classe préparatoire demeurent les plus formatrices, les plus révélatrices de capacités de travail et d'agilité intellectuelle. Des formations d'excellence peuvent et doivent s'appuyer sur les forces propres à la classe préparatoire à la française. L'éducation est en train de devenir un commerce fondé sur l'inquiétude grandissante des familles et trop d'offres éducatives vendent du rêve que la réalité ne confirme pas.
                 </p>
-                <p className="italic text-white/80">
-                  Rendez-vous est pris pour un pitch deck du projet un mois plus tard.
+                <p className="text-white/80">
+                  Rendez-vous est pris pour un pitch deck du projet en décembre.
                 </p>
               </div>
             </div>
