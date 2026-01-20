@@ -39,7 +39,7 @@ const stats = [{
   label: 'transparents sur nos résultats',
   icon: Shield
 }, {
-  value: '24/7',
+  value: <>24<span className="text-lg align-super">H</span>/7<span className="text-lg align-super">J</span></>,
   label: 'accès aux locaux',
   icon: Clock
 }];
