@@ -1,0 +1,15 @@
+-- Update Tania Sanchez's bio to highlight epistemology specialty
+UPDATE public.professors 
+SET 
+  bio = 'Tania Sanchez est professeure agrégée de philosophie et enseigne la philosophie au lycée, tout en préparant les étudiants de classes préparatoires commerciales à l''oral de culture générale. Auteure de 100 sujets pour réussir l''oral de culture générale publié aux éditions Bréal en 2021 et du Cahier d''exercices pour mieux comprendre l''actualité publié chez Studyrama en 2022, elle allie exigence académique, clarté conceptuelle et ancrage dans les enjeux contemporains. Conférencière pour Philonomist, elle intervient également auprès d''institutions et d''entreprises pour développer la réflexion philosophique et la capacité d''analyse. <strong class="text-primary">Spécialiste de l''épistémologie des sciences</strong>, du risque et de l''incertitude, elle accorde une place centrale à la philosophie comme outil structurant de la culture générale. À WeiD School Talents, elle accompagne les étudiants dans l''acquisition d''une culture intellectuelle solide et transversale, essentielle pour affiner leur jugement, nourrir leur réflexion et donner de la profondeur à leurs parcours académiques et professionnels.',
+  updated_at = now()
+WHERE id = 'fa650b9d-c8e0-42ca-9ecb-82d78ffcd214';
+
+-- Update Pierre Rizkallah's bio to highlight institutions
+UPDATE public.professors 
+SET 
+  bio = 'Pierre Rizkallah est docteur en physique, diplômé de Sorbonne Université, après un parcours académique d''excellence. Ancien élève de l''<strong class="text-primary">École normale supérieure</strong> (ENS PSL), où il a suivi un master en physique statistique, il est également diplômé de l''<strong class="text-primary">École polytechnique</strong>, qu''il a intégrée à l''issue de sa scolarité en classes préparatoires au <strong class="text-primary">lycée Sainte-Geneviève</strong>. Il a poursuivi ses travaux de recherche en physique mathématique et statistique dans un cadre international, notamment lors d''un séjour de recherche à l''Université McGill au Canada, et ses publications scientifiques sont référencées dans des revues académiques spécialisées.
+
+Parallèlement à son activité de recherche, Pierre Rizkallah a développé une solide expérience d''enseignement. Il a enseigné les mathématiques et la physique dans l''enseignement supérieur à Sorbonne Université en tant que chargé de missions d''enseignement entre 2020 et 2023, et est intervenu comme examinateur oral en physique-chimie au lycée Sainte-Geneviève. Son parcours, à la fois académique et pédagogique, lui confère une connaissance fine des exigences intellectuelles et méthodologiques des classes préparatoires scientifiques, en particulier de la filière MPSI, qu''il met au service d''un enseignement rigoureux, structuré et exigeant, directement orienté vers la réussite aux concours.',
+  updated_at = now()
+WHERE id = '12dfcb70-a933-4a93-98c7-87d7a5fb9bc4';
