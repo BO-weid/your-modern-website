@@ -257,7 +257,7 @@ const PrepaECGCube = () => {
                 <img src={campusWorking3} alt="Étudiants en travail intensif" className="w-full h-full object-cover" />
                 <div className="absolute inset-0 bg-gradient-to-t from-background/60 to-transparent" />
                 <p className="absolute bottom-4 left-4 text-foreground/90 font-medium">
-                  Un accompagnement sur-mesure pour chaque étudiant
+                  Étudiants de deuxième et troisième année lors du concours blanc de rentrée
                 </p>
               </div>
             </motion.div>
