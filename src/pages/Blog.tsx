@@ -8,6 +8,7 @@ import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { Input } from '@/components/ui/input';
 import campusWorking1 from '@/assets/campus-working-1.jpg';
+import blogDefaultImage from '@/assets/blog-default-image.jpg';
 
 // Blog categories with icons and colors
 const BLOG_CATEGORIES = [
@@ -225,17 +226,11 @@ const Blog = () => {
                       className="group block bg-card rounded-xl overflow-hidden border border-border hover:border-primary/50 transition-all duration-300 h-full cursor-pointer shadow-sm hover:shadow-md"
                     >
                       <div className="aspect-video overflow-hidden bg-muted">
-                        {article.featured_image ? (
-                          <img
-                            src={article.featured_image}
-                            alt={article.title}
-                            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                          />
-                        ) : (
-                          <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-navy-deep/10 to-primary/10">
-                            <span className="text-5xl font-serif text-navy-deep/30">{article.title.charAt(0)}</span>
-                          </div>
-                        )}
+                        <img
+                          src={article.featured_image || blogDefaultImage}
+                          alt={article.title}
+                          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                        />
                       </div>
                       <div className="p-6">
                         <div className="flex items-center gap-3 mb-3 flex-wrap">
