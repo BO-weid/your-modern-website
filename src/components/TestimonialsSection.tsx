@@ -13,7 +13,7 @@ export const TestimonialsSection = () => {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [forceVisible, setForceVisible] = useState(false);
   
-  const { data: testimonials, isLoading, error } = useFeaturedTestimonials();
+  const { data: testimonials, isLoading, error } = useFeaturedTestimonials(true);
 
   // Sécurité: si l'observer ne déclenche pas (rare), on n'affiche jamais une section vide.
   useEffect(() => {
