@@ -246,7 +246,7 @@ const Actualites = () => {
                     <img 
                       src={reunionInformation} 
                       alt="Réunion d'information WeiD"
-                      className="w-full h-full object-cover"
+                      className="w-full h-full object-cover object-[center_30%]"
                     />
                   </div>
                   <div className="p-6">
