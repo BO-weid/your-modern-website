@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { PageHero } from "@/components/PageHero";
+import { PrepaECGSubNav } from "@/components/FormationSubNav";
 import { ProfessorTestimonialsSection } from "@/components/ProfessorTestimonialsSection";
 import { ProfessorModal } from "@/components/ProfessorModal";
 import { GraduationCap, BookOpen, Globe, Calculator, Languages, Trophy, MessageSquareQuote } from "lucide-react";
@@ -74,12 +75,13 @@ const PrepaECGProfesseurs = () => {
         images={[heroImage1, heroImage2, heroImage3]}
         breadcrumb={{ label: 'WeiD Prépa ECG', href: '/formations/prepa-ecg' }}
         title="Le corps professoral"
-        subtitle="Découvrez les professeurs WeiD, issus des meilleures prépas et Grandes Écoles de France."
+        subtitle="Nos découvrir les professeurs, issus des meilleures prépas et Grandes Écoles de France."
         centered
         minHeight="min-h-[50vh]"
         overlayOpacity={45}
       />
 
+      <PrepaECGSubNav />
       {/* État d'esprit */}
       <section className="py-20 bg-card/50">
         <div className="container mx-auto px-4">
