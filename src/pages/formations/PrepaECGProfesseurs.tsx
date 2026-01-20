@@ -83,7 +83,7 @@ const PrepaECGProfesseurs = () => {
 
       <PrepaECGSubNav />
       {/* État d'esprit */}
-      <section className="py-20 bg-card/50">
+      <section className="py-20 bg-white">
         <div className="container mx-auto px-4">
           <div className="max-w-4xl mx-auto">
             <motion.div
@@ -134,7 +134,7 @@ const PrepaECGProfesseurs = () => {
       </section>
 
       {/* Les Collèges */}
-      <section className="py-20 bg-background">
+      <section className="py-20 bg-white">
         <div className="container mx-auto px-4">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
@@ -192,7 +192,7 @@ const PrepaECGProfesseurs = () => {
                             whileInView={{ opacity: 1, y: 0 }}
                             viewport={{ once: true }}
                             transition={{ delay: index * 0.05 }}
-                            className="bg-card rounded-2xl p-6 border border-border/50 hover:border-primary/30 transition-all duration-300 hover:shadow-lg group"
+                            className="bg-navy-deep rounded-2xl p-6 border border-border/50 hover:border-primary/30 transition-all duration-300 hover:shadow-lg group"
                           >
                             {photoUrl ? (
                               <img 
@@ -207,13 +207,13 @@ const PrepaECGProfesseurs = () => {
                                 </span>
                               </div>
                             )}
-                            <h4 className="text-lg font-semibold text-foreground mb-1">{professor.name}</h4>
+                            <h4 className="text-lg font-semibold text-white mb-1">{professor.name}</h4>
                             <p className="text-sm text-primary mb-3">{professor.title}</p>
-                            <p className="text-sm text-muted-foreground line-clamp-4">{professor.bio}</p>
+                            <p className="text-sm text-white/70 line-clamp-4">{professor.bio}</p>
                             
                             <button
                               onClick={() => setSelectedProfessorId(professor.id)}
-                              className="mt-4 flex items-center gap-2 text-sm text-primary hover:underline"
+                              className="mt-4 flex items-center gap-2 text-sm text-white hover:text-primary hover:underline"
                             >
                               <MessageSquareQuote className="w-4 h-4" />
                               Voir les témoignages
@@ -250,7 +250,7 @@ const PrepaECGProfesseurs = () => {
                           whileInView={{ opacity: 1, y: 0 }}
                           viewport={{ once: true }}
                           transition={{ delay: index * 0.05 }}
-                          className="bg-card rounded-2xl p-6 border border-border/50 hover:border-primary/30 transition-all duration-300 hover:shadow-lg group"
+                          className="bg-navy-deep rounded-2xl p-6 border border-border/50 hover:border-primary/30 transition-all duration-300 hover:shadow-lg group"
                         >
                           {photoUrl ? (
                             <img 
@@ -265,13 +265,13 @@ const PrepaECGProfesseurs = () => {
                               </span>
                             </div>
                           )}
-                          <h4 className="text-lg font-semibold text-foreground mb-1">{professor.name}</h4>
+                          <h4 className="text-lg font-semibold text-white mb-1">{professor.name}</h4>
                           <p className="text-sm text-primary mb-3">{professor.title}</p>
-                          <p className="text-sm text-muted-foreground line-clamp-4">{professor.bio}</p>
+                          <p className="text-sm text-white/70 line-clamp-4">{professor.bio}</p>
                           
                           <button
                             onClick={() => setSelectedProfessorId(professor.id)}
-                            className="mt-4 flex items-center gap-2 text-sm text-primary hover:underline"
+                            className="mt-4 flex items-center gap-2 text-sm text-white hover:text-primary hover:underline"
                           >
                             <MessageSquareQuote className="w-4 h-4" />
                             Voir les témoignages
@@ -288,7 +288,7 @@ const PrepaECGProfesseurs = () => {
       </section>
 
       {/* Langues rares */}
-      <section className="py-16 bg-card/50">
+      <section className="py-16 bg-white">
         <div className="container mx-auto px-4">
           <div className="max-w-4xl mx-auto">
             <motion.div
@@ -317,7 +317,7 @@ const PrepaECGProfesseurs = () => {
       <ProfessorTestimonialsSection />
 
       {/* CTA */}
-      <section className="py-20 bg-card/50">
+      <section className="py-20 bg-white">
         <div className="container mx-auto px-4 text-center">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
