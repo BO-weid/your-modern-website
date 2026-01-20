@@ -211,28 +211,31 @@ const PrepaECG = () => {
           }} viewport={{
             once: true
           }}>
-              <span className="text-primary text-sm font-semibold tracking-wider uppercase">Excellence pédagogique</span>
-              <h2 className="text-3xl md:text-4xl font-serif font-bold text-section-light-fg mt-4 mb-6">
-                Le corps <span className="text-primary">professoral</span>
-              </h2>
-              <div className="space-y-4 text-section-light-muted leading-relaxed">
-                <p>
-                  Le corps professoral en prépa ECG est constitué sans concessions. Les professeurs ont en commun la passion de la discipline qu'ils enseignent, la capacité de la transmettre, l'enthousiasme qu'ils savent susciter, leur implication auprès des étudiants et les résultats qui ont fait leur notoriété.
-                </p>
-                <p>
-                  Des professeurs ne confondant pas <span className="font-semibold text-inherit">émulation</span> <span className="text-inherit">et humiliation</span>. WeiD, c'est une volonté partagée de valoriser les « vrais bons » professeurs, les expérimentés comme ceux en devenir, ceux qui savent rendre clair ce qui peut sembler complexe, et révéler ce qu'il peut y avoir de complexe derrière ce qui paraît simple.
-                </p>
-              </div>
-              <div className="flex flex-wrap items-center gap-3 mt-8">
-                <Link to="/formations/prepa-ecg/professeurs" className="text-primary font-medium hover:underline underline-offset-4 inline-flex items-center gap-1">
-                  Découvrir nos professeurs
-                  <ArrowRight className="w-4 h-4" />
-                </Link>
-                <span className="text-section-light-muted">•</span>
-                <Link to="/assister-cours?program=prepa-ecg" className="text-primary font-medium hover:underline underline-offset-4 inline-flex items-center gap-1">
-                  Assister à un cours
-                  <ArrowRight className="w-4 h-4" />
-                </Link>
+              {/* Encart bleu marine */}
+              <div className="bg-navy-deep rounded-2xl p-8 md:p-10">
+                <span className="text-primary text-sm font-semibold tracking-wider uppercase">Excellence pédagogique</span>
+                <h2 className="text-3xl md:text-4xl font-serif font-bold text-white mt-4 mb-6">
+                  Le corps <span className="text-primary">professoral</span>
+                </h2>
+                <div className="space-y-4 text-white/80 leading-relaxed">
+                  <p>
+                    Le corps professoral en prépa ECG est constitué sans concessions. Les professeurs ont en commun la passion de la discipline qu'ils enseignent, la capacité de la transmettre, l'enthousiasme qu'ils savent susciter, leur implication auprès des étudiants et les résultats qui ont fait leur notoriété.
+                  </p>
+                  <p>
+                    Des professeurs ne confondant pas <span className="font-semibold text-white">émulation</span> <span className="text-white/80">et humiliation</span>. WeiD, c'est une volonté partagée de valoriser les « vrais bons » professeurs, les expérimentés comme ceux en devenir, ceux qui savent rendre clair ce qui peut sembler complexe, et révéler ce qu'il peut y avoir de complexe derrière ce qui paraît simple.
+                  </p>
+                </div>
+                <div className="flex flex-wrap items-center gap-3 mt-8">
+                  <Link to="/formations/prepa-ecg/professeurs" className="text-primary font-medium hover:underline underline-offset-4 inline-flex items-center gap-1">
+                    Découvrir nos professeurs
+                    <ArrowRight className="w-4 h-4" />
+                  </Link>
+                  <span className="text-white/40">•</span>
+                  <Link to="/assister-cours?program=prepa-ecg" className="text-primary font-medium hover:underline underline-offset-4 inline-flex items-center gap-1">
+                    Assister à un cours
+                    <ArrowRight className="w-4 h-4" />
+                  </Link>
+                </div>
               </div>
             </motion.div>
 
