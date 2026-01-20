@@ -1,6 +1,6 @@
 import { Instagram, Linkedin, MapPin, Facebook, Phone } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import weidLogo from '@/assets/weid-logo-symbol-white.svg';
+import weidLogo from '@/assets/weid-logo-symbol-color.png';
 
 const footerLinks = {
   formations: [
