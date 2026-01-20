@@ -16,7 +16,7 @@ import heroImage3 from '@/assets/gallery-amphitheater.jpg';
 
 const highlights = [
   { icon: Trophy, value: '35%', label: 'intégrés au Top 3' },
-  { icon: TrendingUp, value: '69%', label: 'intégrés au Top 5' },
+  { icon: TrendingUp, value: '65%', label: 'intégrés au Top 5' },
   { icon: Award, value: '95%', label: 'intégrés au Top 8' },
   { icon: Users, value: '100%', label: 'transparents sur nos résultats' },
 ];
@@ -617,7 +617,7 @@ const PrepaECGResultats = () => {
           >
             <div className="p-8 md:p-10 rounded-3xl bg-white/5 border border-white/10 backdrop-blur-sm">
               <p className="text-xl md:text-2xl leading-relaxed text-white/90">
-                WeiD en prépa ECG c'est, en trois ans d'existence, <strong className="text-primary">35% de nos étudiants au Top 3</strong>, <strong className="text-primary">69% au Top 5</strong>, <strong className="text-primary">95% au Top 8</strong> avec des effectifs ayant été multipliés par 5,4.
+                WeiD en prépa ECG c'est, en trois ans d'existence, <strong className="text-primary">35% de nos étudiants au Top 3</strong>, <strong className="text-primary">65% au Top 5</strong>, <strong className="text-primary">95% au Top 8</strong> avec des effectifs ayant été multipliés par 5,4.
               </p>
               <p className="mt-6 text-2xl md:text-3xl font-serif font-bold text-primary text-center">
                 Mais nos étudiants ne sont pas des statistiques.
