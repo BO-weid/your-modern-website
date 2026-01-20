@@ -134,10 +134,6 @@ const PrepaMPSI = () => {
               WeiD Prépa <span className="text-primary">Scientifique</span>
             </h1>
             
-            <p className="text-xl md:text-2xl text-foreground/80 leading-relaxed mb-4">
-              <strong className="text-primary">Former des ingénieurs : une affaire trop sérieuse pour ne pas être confiée aux meilleurs</strong>
-            </p>
-            
             <p className="text-lg text-foreground/70 leading-relaxed mb-8">
               Après avoir fait de sa classe préparatoire commerciale l'une des meilleures de France dès la première année d'existence, 
               WeiD a rassemblé les professeurs les plus expérimentés pour sa classe prépa scientifique MPSI.
@@ -367,6 +363,9 @@ const PrepaMPSI = () => {
               <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-4 mb-6">
                 Le corps <span className="text-primary">professoral</span>
               </h2>
+              <p className="text-xl md:text-2xl text-foreground/80 leading-relaxed mb-6">
+                <strong className="text-primary">Former des ingénieurs : une affaire trop sérieuse pour ne pas être confiée aux meilleurs</strong>
+              </p>
               <div className="space-y-4 text-foreground/70 leading-relaxed">
                 <p>
                   Pour sa première année d'existence, le corps professoral en prépa scientifique est constitué <strong className="text-foreground">sans concessions</strong>. 
