@@ -31,10 +31,10 @@ interface Partner {
 
 const partners: Partner[] = [
   {
-    name: "Zeneduc",
-    description: "Des méthodes uniques pour développer vos compétences et gagner en confiance en vous. Parce qu'un apprentissage réussi passe par une meilleure connaissance de soi, Zeneduc réinvente la formation.",
-    logo: logoZeneduc,
-    website: "https://www.zeneduc.com/"
+    name: "Collège des Bernardins",
+    description: "En partenariat avec le Collège des Bernardins, nous organisons des cycles de conférences en géopolitique et en économie tout au long de l'année, accessibles à nos étudiants.",
+    logo: logoBernardins,
+    website: "https://www.collegedesbernardins.fr/"
   },
   {
     name: "PUF",
@@ -91,10 +91,10 @@ const partners: Partner[] = [
     website: "https://azimut-orientation.com/"
   },
   {
-    name: "Collège des Bernardins",
-    description: "En partenariat avec le Collège des Bernardins, nous organisons des cycles de conférences en géopolitique et en économie tout au long de l'année, accessibles à nos étudiants.",
-    logo: logoBernardins,
-    website: "https://www.collegedesbernardins.fr/"
+    name: "Zeneduc",
+    description: "Des méthodes uniques pour développer vos compétences et gagner en confiance en vous. Parce qu'un apprentissage réussi passe par une meilleure connaissance de soi, Zeneduc réinvente la formation.",
+    logo: logoZeneduc,
+    website: "https://www.zeneduc.com/"
   }
 ];
 
