@@ -160,7 +160,7 @@ export const CampusSection = ({ variant = "full" }: CampusSectionProps) => {
               Un campus, <span className="text-primary">une âme</span>
             </h2>
             <p className="text-muted-foreground mb-8">
-              Le cadre idéal pour travailler dans les meilleures conditions, au cœur du 16ème arrondissement de Paris.
+              Un cadre atypique, idéal, silencieux en plein cœur de Paris.
             </p>
 
             <div className="grid sm:grid-cols-2 gap-3 mb-8">
