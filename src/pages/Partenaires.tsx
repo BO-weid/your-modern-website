@@ -34,7 +34,7 @@ interface Partner {
 const partners: Partner[] = [
   {
     name: "Université Paris 1 Panthéon-Sorbonne",
-    description: "En partenariat avec l'Université Paris 1 Panthéon-Sorbonne, nous organisons un cycle annuel de conférences de philosophie, offrant à nos étudiants un accès privilégié à la réflexion académique de haut niveau.",
+    description: "En partenariat avec l'Université Paris 1 Panthéon-Sorbonne, nous participons à un cycle annuel de conférences de philosophie, offrant à nos étudiants un accès privilégié à la réflexion.",
     logo: logoSorbonne,
     website: "https://www.sorbonne-universite.fr/"
   },
