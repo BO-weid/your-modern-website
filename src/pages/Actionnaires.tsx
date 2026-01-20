@@ -1,6 +1,9 @@
 import { useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { User, Linkedin } from 'lucide-react';
+import { Navbar } from '@/components/Navbar';
+import { Footer } from '@/components/Footer';
+import JPOBanner from '@/components/JPOBanner';
 
 // Import available photos
 import davidCollePhoto from '@/assets/david-colle-new.png';
@@ -225,6 +228,8 @@ const Actionnaires = () => {
 
   return (
     <>
+      <JPOBanner />
+      <Navbar />
       {/* Hero Section */}
       <section className="pt-32 pb-16 bg-gradient-to-b from-secondary/30 to-background">
         <div className="container mx-auto px-4">
@@ -297,6 +302,7 @@ const Actionnaires = () => {
           </div>
         </div>
       </section>
+      <Footer />
     </>
   );
 };
