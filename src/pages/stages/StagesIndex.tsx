@@ -35,7 +35,7 @@ const StagesIndex = () => {
       <PrepaECGSubNav />
 
       {/* Stages Grid */}
-      <section className="py-20 md:py-28">
+      <section className="py-20 md:py-28 bg-white">
         <div className="container mx-auto px-6">
           {isLoading ? (
             <div className="flex items-center justify-center py-20">
@@ -56,12 +56,12 @@ const StagesIndex = () => {
                   transition={{ delay: index * 0.1 }}
                 >
                   <Link to={`/formations/prepa-ecg/stages/${stage.slug}`}>
-                    <div className="glass-card rounded-2xl p-8 h-full hover-lift group cursor-pointer">
-                      <div className="w-14 h-14 rounded-xl bg-primary/10 flex items-center justify-center mb-6 group-hover:bg-primary/20 transition-colors">
+                    <div className="bg-navy-deep rounded-2xl p-8 h-full hover-lift group cursor-pointer shadow-xl border border-navy-deep/50">
+                      <div className="w-14 h-14 rounded-xl bg-primary/20 flex items-center justify-center mb-6 group-hover:bg-primary/30 transition-colors">
                         <GraduationCap className="w-7 h-7 text-primary" />
                       </div>
                       
-                      <h3 className="text-2xl font-serif font-bold text-foreground mb-2 group-hover:text-primary transition-colors">
+                      <h3 className="text-2xl font-serif font-bold text-white mb-2 group-hover:text-primary transition-colors">
                         {stage.title}
                       </h3>
                       
@@ -69,24 +69,24 @@ const StagesIndex = () => {
                         {stage.subtitle}
                       </p>
                       
-                      <p className="text-foreground/60 mb-6 line-clamp-3">
+                      <p className="text-white/70 mb-6 line-clamp-3">
                         {stage.description}
                       </p>
                       
                       <div className="space-y-2 mb-6">
-                        <div className="flex items-center gap-2 text-sm text-foreground/70">
+                        <div className="flex items-center gap-2 text-sm text-white/80">
                           <Euro className="w-4 h-4 text-primary" />
                           <span>{stage.price_on_request ? 'Sur demande' : stage.price_display || (stage.price_cents ? `${stage.price_cents / 100}€` : 'Non défini')}</span>
                         </div>
-                        <div className="flex items-center gap-2 text-sm text-foreground/70">
+                        <div className="flex items-center gap-2 text-sm text-white/80">
                           <Clock className="w-4 h-4 text-primary" />
                           <span>{stage.duration || 'Non défini'}</span>
                         </div>
-                        <div className="flex items-center gap-2 text-sm text-foreground/70">
+                        <div className="flex items-center gap-2 text-sm text-white/80">
                           <Calendar className="w-4 h-4 text-primary" />
                           <span>{stage.dates_text || 'Non défini'}</span>
                         </div>
-                        <div className="flex items-center gap-2 text-sm text-foreground/70">
+                        <div className="flex items-center gap-2 text-sm text-white/80">
                           <MapPin className="w-4 h-4 text-primary" />
                           <span className="truncate">{stage.location || 'Non défini'}</span>
                         </div>
