@@ -229,7 +229,7 @@ const Blog = () => {
                         <img
                           src={article.featured_image || blogDefaultImage}
                           alt={article.title}
-                          className={`w-full h-full object-cover transition-transform duration-500 group-hover:scale-105 ${!article.featured_image ? 'object-[center_35%]' : ''}`}
+                          className={`w-full h-full object-cover transition-transform duration-500 group-hover:scale-105 ${!article.featured_image ? 'object-[center_65%]' : ''}`}
                         />
                       </div>
                       <div className="p-6">

@@ -254,7 +254,7 @@ const BlogPost = () => {
                     <img
                       src={relatedPost.featured_image || blogDefaultImage}
                       alt={relatedPost.title}
-                      className={`w-full h-full object-cover transition-transform duration-500 group-hover:scale-105 ${!relatedPost.featured_image ? 'object-[center_35%]' : ''}`}
+                      className={`w-full h-full object-cover transition-transform duration-500 group-hover:scale-105 ${!relatedPost.featured_image ? 'object-[center_65%]' : ''}`}
                     />
                   </div>
                   <div className="p-4">
