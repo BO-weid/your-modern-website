@@ -39,7 +39,7 @@ export const FormationsSection = () => {
   const isInView = useInView(ref, { once: true, margin: '-100px' });
 
   return (
-    <section id="formations" className="py-24 md:py-32 bg-secondary/30" ref={ref}>
+    <section id="formations" className="py-24 md:py-32 bg-navy-deep" ref={ref}>
       <div className="container mx-auto px-6">
         <motion.div
           initial={{ opacity: 0, y: 30 }}
@@ -47,9 +47,9 @@ export const FormationsSection = () => {
           transition={{ duration: 0.8 }}
           className="text-center mb-16"
         >
-          <span className="section-subheading">Un temps d'avance</span>
-          <h2 className="section-heading mt-4">
-            Nos <span className="text-gradient">Formations</span>
+          <span className="text-sm uppercase tracking-[0.2em] text-white/60 font-medium">Un temps d'avance</span>
+          <h2 className="text-4xl md:text-5xl lg:text-6xl font-serif font-semibold tracking-tight text-white mt-4">
+            Nos <span className="text-primary">Formations</span>
           </h2>
         </motion.div>
 
@@ -63,7 +63,7 @@ export const FormationsSection = () => {
               className="group relative"
             >
               <Link to={formation.link} className="block h-full">
-                <div className="glass-card rounded-3xl h-full flex flex-col hover-lift overflow-hidden">
+                <div className="bg-section-light-bg rounded-3xl h-full flex flex-col hover-lift overflow-hidden shadow-lg">
                   {/* Image */}
                   <div className="relative h-48 overflow-hidden">
                     <img 
@@ -71,7 +71,7 @@ export const FormationsSection = () => {
                       alt={formation.title} 
                       className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-background to-transparent" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-section-light-bg to-transparent" />
                     {/* Badge */}
                     <div className="absolute top-4 right-4">
                       <span className="px-3 py-1 rounded-full text-xs font-semibold bg-primary text-primary-foreground">
@@ -84,10 +84,10 @@ export const FormationsSection = () => {
                     {/* Content */}
                     <div className="flex-1">
                       <p className="text-primary text-sm font-medium mb-2">{formation.subtitle}</p>
-                      <h3 className="text-2xl font-serif font-semibold text-foreground mb-4">
+                      <h3 className="text-2xl font-serif font-semibold text-navy-deep mb-4">
                         {formation.title}
                       </h3>
-                      <p className="text-foreground/60 leading-relaxed mb-6">
+                      <p className="text-navy-deep/70 leading-relaxed mb-6">
                         {formation.description}
                       </p>
                     </div>
