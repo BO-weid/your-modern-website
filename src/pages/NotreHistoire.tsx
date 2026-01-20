@@ -142,10 +142,10 @@ const NotreHistoire = () => {
             initial={{ opacity: 0, y: 30 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            className="grid md:grid-cols-2 gap-8 items-stretch"
+            className="grid md:grid-cols-3 gap-8 items-stretch"
           >
-            {/* Texte dans encart bleu */}
-            <div className="bg-navy-deep rounded-2xl p-8 md:p-10 flex flex-col justify-center">
+            {/* Texte dans encart bleu - 2/3 */}
+            <div className="bg-navy-deep rounded-2xl p-8 md:p-10 flex flex-col justify-center md:col-span-2">
               <h2 className="text-3xl md:text-4xl font-serif font-bold text-white mb-6">La rencontre</h2>
               <div className="prose prose-lg max-w-none text-white/90 space-y-4">
                 <p>
@@ -160,8 +160,8 @@ const NotreHistoire = () => {
               </div>
             </div>
             
-            {/* Photo */}
-            <div className="rounded-2xl overflow-hidden">
+            {/* Photo - 1/3 */}
+            <div className="rounded-2xl overflow-hidden min-h-[300px]">
               <img src={inaugurationWeid} alt="Inauguration WeiD" className="w-full h-full object-cover" />
             </div>
           </motion.div>
@@ -175,15 +175,15 @@ const NotreHistoire = () => {
             initial={{ opacity: 0, y: 30 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            className="grid md:grid-cols-2 gap-8 items-stretch"
+            className="grid md:grid-cols-3 gap-8 items-stretch"
           >
-            {/* Photo */}
-            <div className="rounded-2xl overflow-hidden order-2 md:order-1">
+            {/* Photo - 1/3 */}
+            <div className="rounded-2xl overflow-hidden order-2 md:order-1 min-h-[300px]">
               <img src={campusLecture} alt="Cours à WeiD" className="w-full h-full object-cover" />
             </div>
             
-            {/* Texte dans encart blanc */}
-            <div className="bg-white rounded-2xl p-8 md:p-10 order-1 md:order-2 flex flex-col justify-center">
+            {/* Texte dans encart blanc - 2/3 */}
+            <div className="bg-white rounded-2xl p-8 md:p-10 order-1 md:order-2 flex flex-col justify-center md:col-span-2">
               <h2 className="text-3xl md:text-4xl font-serif font-bold text-navy-deep mb-6">Une philosophie</h2>
               <div className="prose prose-lg max-w-none text-gray-700 space-y-4">
                 <p>
@@ -211,10 +211,10 @@ const NotreHistoire = () => {
             initial={{ opacity: 0, y: 30 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            className="grid md:grid-cols-2 gap-8 items-stretch"
+            className="grid md:grid-cols-3 gap-8 items-stretch"
           >
-            {/* Texte dans encart bleu */}
-            <div className="bg-navy-deep rounded-2xl p-8 md:p-10 flex flex-col justify-center">
+            {/* Texte dans encart bleu - 2/3 */}
+            <div className="bg-navy-deep rounded-2xl p-8 md:p-10 flex flex-col justify-center md:col-span-2">
               <h2 className="text-3xl md:text-4xl font-serif font-bold text-white mb-6">L'attelage</h2>
               <div className="prose prose-lg max-w-none text-white/90 space-y-4">
                 <p>
@@ -232,8 +232,8 @@ const NotreHistoire = () => {
               </div>
             </div>
             
-            {/* Photo */}
-            <div className="rounded-2xl overflow-hidden">
+            {/* Photo - 1/3 */}
+            <div className="rounded-2xl overflow-hidden min-h-[300px]">
               <img src={attelageDavidSimon} alt="David Colle et Simon Chaussende" className="w-full h-full object-cover" />
             </div>
           </motion.div>
@@ -247,15 +247,15 @@ const NotreHistoire = () => {
             initial={{ opacity: 0, y: 30 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            className="grid md:grid-cols-2 gap-8 items-stretch"
+            className="grid md:grid-cols-3 gap-8 items-stretch"
           >
-            {/* Photo */}
-            <div className="rounded-2xl overflow-hidden order-2 md:order-1">
+            {/* Photo - 1/3 */}
+            <div className="rounded-2xl overflow-hidden order-2 md:order-1 min-h-[300px]">
               <img src={campusStudents2} alt="Étudiants WeiD" className="w-full h-full object-cover" />
             </div>
             
-            {/* Texte dans encart blanc */}
-            <div className="bg-white rounded-2xl p-8 md:p-10 order-1 md:order-2 flex flex-col justify-center">
+            {/* Texte dans encart blanc - 2/3 */}
+            <div className="bg-white rounded-2xl p-8 md:p-10 order-1 md:order-2 flex flex-col justify-center md:col-span-2">
               <h2 className="text-3xl md:text-4xl font-serif font-bold text-navy-deep mb-6">Donner envie</h2>
               <div className="prose prose-lg max-w-none text-gray-700 space-y-4">
                 <p>
@@ -291,10 +291,10 @@ const NotreHistoire = () => {
             initial={{ opacity: 0, y: 30 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            className="grid md:grid-cols-2 gap-8 items-stretch"
+            className="grid md:grid-cols-3 gap-8 items-stretch"
           >
-            {/* Texte dans encart bleu */}
-            <div className="bg-navy-deep rounded-2xl p-8 md:p-10 flex flex-col justify-center">
+            {/* Texte dans encart bleu - 2/3 */}
+            <div className="bg-navy-deep rounded-2xl p-8 md:p-10 flex flex-col justify-center md:col-span-2">
               <h2 className="text-3xl md:text-4xl font-serif font-bold text-white mb-6">Affinités électives</h2>
               <div className="prose prose-lg max-w-none text-white/90 space-y-4">
                 <p>
@@ -312,8 +312,8 @@ const NotreHistoire = () => {
               </div>
             </div>
             
-            {/* Photo */}
-            <div className="rounded-2xl overflow-hidden">
+            {/* Photo - 1/3 */}
+            <div className="rounded-2xl overflow-hidden min-h-[300px]">
               <img src={campusConference} alt="Conférence WeiD" className="w-full h-full object-cover" />
             </div>
           </motion.div>
@@ -327,15 +327,15 @@ const NotreHistoire = () => {
             initial={{ opacity: 0, y: 30 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            className="grid md:grid-cols-2 gap-8 items-stretch"
+            className="grid md:grid-cols-3 gap-8 items-stretch"
           >
-            {/* Photo */}
-            <div className="rounded-2xl overflow-hidden order-2 md:order-1">
+            {/* Photo - 1/3 */}
+            <div className="rounded-2xl overflow-hidden order-2 md:order-1 min-h-[300px]">
               <img src={weidStudentsGroup} alt="Étudiants WeiD" className="w-full h-full object-cover" />
             </div>
             
-            {/* Texte dans encart blanc */}
-            <div className="bg-white rounded-2xl p-8 md:p-10 order-1 md:order-2 flex flex-col justify-center">
+            {/* Texte dans encart blanc - 2/3 */}
+            <div className="bg-white rounded-2xl p-8 md:p-10 order-1 md:order-2 flex flex-col justify-center md:col-span-2">
               <h2 className="text-3xl md:text-4xl font-serif font-bold text-navy-deep mb-6">Le nom</h2>
               <div className="prose prose-lg max-w-none text-gray-700 space-y-4">
                 <p>
