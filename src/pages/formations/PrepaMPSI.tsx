@@ -104,7 +104,15 @@ const professorEstablishments: Record<string, string> = {
 
 const PrepaMPSI = () => {
   const { data: professors, isLoading: isLoadingProfessors } = useProfessors('prepa-mpsi');
-  const featuredProfessors = professors?.slice(0, 4) || [];
+  
+  // Réordonner pour mettre Philippe Gallic et Catherine Velay en premier
+  const featuredProfessors = (() => {
+    if (!professors) return [];
+    const priorityNames = ['Philippe Gallic', 'Catherine Velay'];
+    const priority = professors.filter(p => priorityNames.includes(p.name));
+    const others = professors.filter(p => !priorityNames.includes(p.name));
+    return [...priority, ...others].slice(0, 4);
+  })();
 
   return (
     <main className="min-h-screen bg-background">
