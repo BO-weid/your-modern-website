@@ -6,10 +6,11 @@ import { PageHero } from "@/components/PageHero";
 import { PrepaECGSubNav } from "@/components/FormationSubNav";
 import { ProfessorTestimonialsSection } from "@/components/ProfessorTestimonialsSection";
 import { ProfessorModal } from "@/components/ProfessorModal";
-import { GraduationCap, BookOpen, Globe, Calculator, Languages, Trophy, MessageSquareQuote } from "lucide-react";
+import { CTASection } from "@/components/CTASection";
+import { GraduationCap, BookOpen, Globe, Calculator, Languages, Trophy, MessageSquareQuote, Calendar, ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { useProfessors } from "@/hooks/useProfessors";
+import { useProfessors, useProfessorTestimonials } from "@/hooks/useProfessors";
 import { Skeleton } from "@/components/ui/skeleton";
 import davidColle from "@/assets/david-colle.png";
 import benedicteOurbak from "@/assets/professors/benedicte-ourbak.png";
@@ -77,6 +78,15 @@ const professorPhotos: Record<string, string> = {
 const PrepaECGProfesseurs = () => {
   const [selectedProfessorId, setSelectedProfessorId] = useState<string | null>(null);
   const { data: professors, isLoading } = useProfessors('prepa-ecg');
+  const { data: allTestimonials } = useProfessorTestimonials();
+
+  // Create a set of professor IDs that have testimonials
+  const professorsWithTestimonials = new Set(
+    allTestimonials?.map(t => t.professor_id) || []
+  );
+
+  // Check if there are any testimonials to display
+  const hasTestimonials = allTestimonials && allTestimonials.length > 0;
 
   // Group professors by subject (with merging)
   const groupedProfessors = professors?.reduce((acc, prof) => {
@@ -109,7 +119,7 @@ const PrepaECGProfesseurs = () => {
         images={[heroImage1, heroImage2, heroImage3]}
         breadcrumb={{ label: 'WeiD Prépa ECG', href: '/formations/prepa-ecg' }}
         title="Le corps professoral"
-        subtitle="Nos découvrir les professeurs, issus des meilleures prépas et Grandes Écoles de France."
+        subtitle="Découvrir nos professeurs : une équipe constituée sans concession."
         centered
         minHeight="min-h-[50vh]"
         overlayOpacity={45}
@@ -219,6 +229,8 @@ const PrepaECGProfesseurs = () => {
                     <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
                       {profs.map((professor, index) => {
                         const photoUrl = professorPhotos[professor.slug] || professor.photo_url;
+                        const hasTestimonialsForProf = professorsWithTestimonials.has(professor.id);
+                        
                         return (
                           <motion.div
                             key={professor.id}
@@ -245,13 +257,15 @@ const PrepaECGProfesseurs = () => {
                             <p className="text-sm text-primary mb-3">{professor.title}</p>
                             <p className="text-sm text-white/70 line-clamp-4">{professor.bio}</p>
                             
-                            <button
-                              onClick={() => setSelectedProfessorId(professor.id)}
-                              className="mt-4 flex items-center gap-2 text-sm text-white hover:text-primary hover:underline"
-                            >
-                              <MessageSquareQuote className="w-4 h-4" />
-                              Voir les témoignages
-                            </button>
+                            {hasTestimonialsForProf && (
+                              <button
+                                onClick={() => setSelectedProfessorId(professor.id)}
+                                className="mt-4 flex items-center gap-2 text-sm text-white hover:text-primary hover:underline"
+                              >
+                                <MessageSquareQuote className="w-4 h-4" />
+                                Voir les témoignages
+                              </button>
+                            )}
                           </motion.div>
                         );
                       })}
@@ -277,6 +291,8 @@ const PrepaECGProfesseurs = () => {
                   <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
                     {presentLanguages.flatMap(lang => groupedProfessors[lang] || []).map((professor, index) => {
                       const photoUrl = professorPhotos[professor.slug] || professor.photo_url;
+                      const hasTestimonialsForProf = professorsWithTestimonials.has(professor.id);
+                      
                       return (
                         <motion.div
                           key={professor.id}
@@ -303,13 +319,15 @@ const PrepaECGProfesseurs = () => {
                           <p className="text-sm text-primary mb-3">{professor.title}</p>
                           <p className="text-sm text-white/70 line-clamp-4">{professor.bio}</p>
                           
-                          <button
-                            onClick={() => setSelectedProfessorId(professor.id)}
-                            className="mt-4 flex items-center gap-2 text-sm text-white hover:text-primary hover:underline"
-                          >
-                            <MessageSquareQuote className="w-4 h-4" />
-                            Voir les témoignages
-                          </button>
+                          {hasTestimonialsForProf && (
+                            <button
+                              onClick={() => setSelectedProfessorId(professor.id)}
+                              className="mt-4 flex items-center gap-2 text-sm text-white hover:text-primary hover:underline"
+                            >
+                              <MessageSquareQuote className="w-4 h-4" />
+                              Voir les témoignages
+                            </button>
+                          )}
                         </motion.div>
                       );
                     })}
@@ -347,8 +365,43 @@ const PrepaECGProfesseurs = () => {
         </div>
       </section>
 
-      {/* Professor Testimonials */}
-      <ProfessorTestimonialsSection />
+      {/* Professor Testimonials - Only show if there are testimonials */}
+      {hasTestimonials && <ProfessorTestimonialsSection />}
+
+      {/* Section JPO */}
+      <section className="py-20 md:py-28 bg-navy-deep">
+        <div className="container mx-auto px-6">
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="text-center max-w-3xl mx-auto"
+          >
+            <span className="text-primary text-sm font-semibold tracking-wider uppercase">Nous rencontrer</span>
+            <h2 className="text-3xl md:text-4xl font-serif font-bold text-white mt-4 mb-6">
+              Journées Portes <span className="text-primary">Ouvertes</span>
+            </h2>
+            <p className="text-white/70 leading-relaxed mb-8">
+              Venez rencontrer nos professeurs et découvrir notre pédagogie lors de nos Journées Portes Ouvertes. 
+              L'occasion idéale pour poser vos questions et vous projeter dans votre future formation.
+            </p>
+            <div className="flex flex-col sm:flex-row gap-4 justify-center">
+              <Button size="lg" className="rounded-full bg-primary hover:bg-primary/90 text-primary-foreground" asChild>
+                <Link to="/portes-ouvertes">
+                  <Calendar className="w-5 h-5 mr-2" />
+                  S'inscrire à une JPO
+                </Link>
+              </Button>
+              <Button size="lg" variant="outline" className="rounded-full border-white text-white hover:bg-white hover:text-navy-deep" asChild>
+                <Link to="/assister-cours?program=prepa-ecg">
+                  Assister à un cours
+                  <ArrowRight className="w-5 h-5 ml-2" />
+                </Link>
+              </Button>
+            </div>
+          </motion.div>
+        </div>
+      </section>
 
       {/* CTA */}
       <section className="py-20 bg-white">
