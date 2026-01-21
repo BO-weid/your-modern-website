@@ -640,7 +640,7 @@ const PrepaECGResultats = () => {
               </p>
               <div className="p-6 rounded-xl bg-section-light-bg border border-border">
                 <p className="text-section-light-fg leading-relaxed italic">
-                  Et pour cause : <strong className="text-primary">« le business des classements »</strong> peut-il être transparent dès lors qu'il est possible d'acheter encarts publicitaires, publi-reportages ou encore et surtout des stands très onéreux dans les salons ?
+                  <strong className="text-primary">« le business des classements »</strong> pourrait-il être influencé, dans le cas du privé hors-contrat par les encarts publicitaires, publi-reportages ou encore et surtout d'onéreux stands sur les salons ?
                 </p>
               </div>
             </motion.div>
