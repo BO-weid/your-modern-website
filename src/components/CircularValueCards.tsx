@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { LucideIcon } from 'lucide-react';
+import { LucideIcon, ChevronDown } from 'lucide-react';
 import logoWeidWhite from '@/assets/weid-logo-white.svg';
 
 interface CardData {
@@ -17,7 +17,7 @@ export const CircularValueCards = ({ cards }: CircularValueCardsProps) => {
   // Default to first item (Notre état d'esprit) visible on load
   const [activeIndex, setActiveIndex] = useState<number>(0);
 
-  // Circle dimensions
+  // Circle dimensions for desktop
   const containerSize = 380;
   const orbitRadius = 130;
   const iconSize = 48;
@@ -35,9 +35,8 @@ export const CircularValueCards = ({ cards }: CircularValueCardsProps) => {
   ];
 
   // Target coordinates for the icon in text panel (relative to SVG viewBox)
-  // The text panel icon is at the start of the right column
-  const textPanelIconX = containerSize + 80; // Gap + some padding to reach the icon
-  const textPanelIconY = center - 10; // Vertically centered with the icon
+  const textPanelIconX = containerSize + 80;
+  const textPanelIconY = center - 10;
 
   // Generate curved path from icon to text panel icon (following the orbit)
   const getConnectionPath = (index: number) => {
@@ -45,39 +44,117 @@ export const CircularValueCards = ({ cards }: CircularValueCardsProps) => {
     const endX = textPanelIconX;
     const endY = textPanelIconY;
     
-    // Different paths for each cardinal position
     switch (index) {
-      case 0: // North - curve smoothly right to the icon
-        return `M ${pos.x} ${pos.y} 
-                C ${pos.x + 80} ${pos.y}, ${endX - 60} ${endY - 40}, ${endX} ${endY}`;
-      case 1: // East - gentle curve to the icon
-        return `M ${pos.x} ${pos.y} 
-                C ${pos.x + 60} ${pos.y}, ${endX - 40} ${endY + 20}, ${endX} ${endY}`;
-      case 2: // South - follow arc right then curve up to icon
-        return `M ${pos.x} ${pos.y} 
-                A ${orbitRadius} ${orbitRadius} 0 0 0 ${center + orbitRadius} ${center}
-                C ${containerSize + 20} ${center}, ${endX - 30} ${endY + 30}, ${endX} ${endY}`;
-      case 3: // West - follow arc up, then curve right to icon
-        return `M ${pos.x} ${pos.y} 
-                A ${orbitRadius} ${orbitRadius} 0 0 1 ${center} ${center - orbitRadius}
-                C ${center + 80} ${center - orbitRadius}, ${endX - 60} ${endY - 30}, ${endX} ${endY}`;
+      case 0:
+        return `M ${pos.x} ${pos.y} C ${pos.x + 80} ${pos.y}, ${endX - 60} ${endY - 40}, ${endX} ${endY}`;
+      case 1:
+        return `M ${pos.x} ${pos.y} C ${pos.x + 60} ${pos.y}, ${endX - 40} ${endY + 20}, ${endX} ${endY}`;
+      case 2:
+        return `M ${pos.x} ${pos.y} A ${orbitRadius} ${orbitRadius} 0 0 0 ${center + orbitRadius} ${center} C ${containerSize + 20} ${center}, ${endX - 30} ${endY + 30}, ${endX} ${endY}`;
+      case 3:
+        return `M ${pos.x} ${pos.y} A ${orbitRadius} ${orbitRadius} 0 0 1 ${center} ${center - orbitRadius} C ${center + 80} ${center - orbitRadius}, ${endX - 60} ${endY - 30}, ${endX} ${endY}`;
       default:
         return `M ${pos.x} ${pos.y} L ${endX} ${endY}`;
     }
   };
 
+  // Mobile accordion toggle
+  const handleMobileToggle = (index: number) => {
+    setActiveIndex(activeIndex === index ? index : index);
+  };
+
   return (
-    <div className="relative bg-navy-deep rounded-3xl py-12 md:py-16">
-      <div className="container mx-auto px-6">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-16 items-center max-w-5xl mx-auto">
-          
+    <div className="relative bg-navy-deep rounded-3xl py-10 md:py-16">
+      <div className="container mx-auto px-4 md:px-6">
+        
+        {/* Mobile Version - Accordion Cards */}
+        <div className="lg:hidden space-y-3">
+          {/* Header with logo */}
+          <div className="flex items-center justify-center gap-3 mb-6">
+            <div className="w-12 h-12 rounded-full border border-white/20 bg-navy-deep flex items-center justify-center">
+              <img src={logoWeidWhite} alt="WeiD" className="w-7 h-auto opacity-85" />
+            </div>
+            <span className="text-white/60 text-sm font-serif">Nos valeurs</span>
+          </div>
+
+          {/* Accordion cards */}
+          {cards.slice(0, 4).map((card, index) => {
+            const Icon = card.icon;
+            const isActive = activeIndex === index;
+
+            return (
+              <motion.div
+                key={card.title}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: index * 0.1, duration: 0.4 }}
+              >
+                <button
+                  onClick={() => handleMobileToggle(index)}
+                  className={`w-full text-left rounded-2xl transition-all duration-300 ${
+                    isActive 
+                      ? 'bg-primary/10 border-primary/30' 
+                      : 'bg-white/5 border-white/10 hover:bg-white/10'
+                  } border p-4`}
+                >
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                      <div 
+                        className={`w-10 h-10 rounded-full flex items-center justify-center transition-colors duration-300 ${
+                          isActive ? 'bg-primary' : 'bg-white/10'
+                        }`}
+                      >
+                        <Icon className="w-5 h-5 text-white" strokeWidth={1.5} />
+                      </div>
+                      <span className={`font-serif font-medium transition-colors duration-300 ${
+                        isActive ? 'text-primary' : 'text-white/90'
+                      }`}>
+                        {card.title}
+                      </span>
+                    </div>
+                    <motion.div
+                      animate={{ rotate: isActive ? 180 : 0 }}
+                      transition={{ duration: 0.3 }}
+                    >
+                      <ChevronDown className={`w-5 h-5 transition-colors duration-300 ${
+                        isActive ? 'text-primary' : 'text-white/50'
+                      }`} />
+                    </motion.div>
+                  </div>
+                </button>
+
+                <AnimatePresence>
+                  {isActive && (
+                    <motion.div
+                      initial={{ height: 0, opacity: 0 }}
+                      animate={{ height: 'auto', opacity: 1 }}
+                      exit={{ height: 0, opacity: 0 }}
+                      transition={{ duration: 0.3, ease: 'easeInOut' }}
+                      className="overflow-hidden"
+                    >
+                      <div className="pt-4 pb-2 px-2">
+                        <div className="text-white/70 text-sm leading-relaxed space-y-3 [&_ul]:space-y-1.5 [&_ul]:pl-4 [&_ul]:list-disc [&_li]:text-white/65 [&_li]:text-sm">
+                          {card.content}
+                        </div>
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </motion.div>
+            );
+          })}
+        </div>
+
+        {/* Desktop Version - Circular Layout */}
+        <div className="hidden lg:grid grid-cols-2 gap-16 items-center max-w-5xl mx-auto">
           {/* Circular layout */}
           <div className="flex justify-center">
             <div 
               className="relative"
               style={{ width: containerSize, height: containerSize }}
             >
-              {/* Outer orbit ring - centered, passing through icons */}
+              {/* Outer orbit ring */}
               <div 
                 className="absolute rounded-full border border-white/15"
                 style={{
@@ -109,7 +186,7 @@ export const CircularValueCards = ({ cards }: CircularValueCardsProps) => {
                 />
               </motion.div>
 
-              {/* Connection path SVG - curved line following the orbit */}
+              {/* Connection path SVG */}
               <svg 
                 className="absolute inset-0 pointer-events-none"
                 style={{ width: containerSize + 120, height: containerSize, zIndex: 5 }}
@@ -139,16 +216,15 @@ export const CircularValueCards = ({ cards }: CircularValueCardsProps) => {
                 const pos = positions[index];
                 const isActive = activeIndex === index;
 
-                // Title positioning based on cardinal direction
                 const getTitleStyle = () => {
                   switch (index) {
-                    case 0: // North - title above
+                    case 0:
                       return { bottom: iconSize + 12, left: '50%', transform: 'translateX(-50%)' };
-                    case 1: // East - title to the right
+                    case 1:
                       return { top: '50%', left: iconSize + 12, transform: 'translateY(-50%)' };
-                    case 2: // South - title below
+                    case 2:
                       return { top: iconSize + 12, left: '50%', transform: 'translateX(-50%)' };
-                    case 3: // West - title to the left
+                    case 3:
                       return { top: '50%', right: iconSize + 12, transform: 'translateY(-50%)' };
                     default:
                       return {};
@@ -171,7 +247,6 @@ export const CircularValueCards = ({ cards }: CircularValueCardsProps) => {
                     }}
                     onMouseEnter={() => setActiveIndex(index)}
                   >
-                    {/* Icon button */}
                     <motion.div
                       animate={{
                         scale: isActive ? 1.15 : 1,
@@ -184,7 +259,6 @@ export const CircularValueCards = ({ cards }: CircularValueCardsProps) => {
                       <Icon className="w-5 h-5 text-white/90" strokeWidth={1.5} />
                     </motion.div>
                     
-                    {/* Title positioned outside the orbit */}
                     <motion.p
                       className="text-white/80 font-serif text-xs text-center whitespace-nowrap font-medium absolute"
                       style={getTitleStyle()}
