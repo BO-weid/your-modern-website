@@ -179,7 +179,8 @@ const PrepaECGResultats = () => {
               },
               {
                 year: '2023-24',
-                label: 'Un grand cru',
+                label: 'Un bon cru',
+                highlight: 'objectif atteint pour notre deuxième année',
                 stats: [
                   { value: '50%', label: 'au top 3' },
                   { value: '70%', label: 'au top 5' },
