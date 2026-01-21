@@ -34,25 +34,44 @@ export const CircularValueCards = ({ cards }: CircularValueCardsProps) => {
     { x: center - orbitRadius, y: center }, // West (left)
   ];
 
-  // Target coordinates for the icon in text panel (relative to SVG viewBox)
-  const textPanelIconX = containerSize + 80;
-  const textPanelIconY = center - 10;
+  // Target coordinates for the icon in text panel
+  // Needs to reach across the gap to the text panel's icon
+  const textPanelIconX = containerSize + 140; // Extended to reach the icon
+  const textPanelIconY = center - 20; // Aligned with title icon
 
-  // Generate curved path from icon to text panel icon (following the orbit)
+  // Outer radius for paths that go around the circle
+  const outerRadius = orbitRadius + 60; // Path goes outside the orbit
+
+  // Generate curved path from icon to text panel icon (going AROUND the circle, not through it)
   const getConnectionPath = (index: number) => {
     const pos = positions[index];
     const endX = textPanelIconX;
     const endY = textPanelIconY;
     
     switch (index) {
-      case 0:
-        return `M ${pos.x} ${pos.y} C ${pos.x + 80} ${pos.y}, ${endX - 60} ${endY - 40}, ${endX} ${endY}`;
-      case 1:
-        return `M ${pos.x} ${pos.y} C ${pos.x + 60} ${pos.y}, ${endX - 40} ${endY + 20}, ${endX} ${endY}`;
-      case 2:
-        return `M ${pos.x} ${pos.y} A ${orbitRadius} ${orbitRadius} 0 0 0 ${center + orbitRadius} ${center} C ${containerSize + 20} ${center}, ${endX - 30} ${endY + 30}, ${endX} ${endY}`;
-      case 3:
-        return `M ${pos.x} ${pos.y} A ${orbitRadius} ${orbitRadius} 0 0 1 ${center} ${center - orbitRadius} C ${center + 80} ${center - orbitRadius}, ${endX - 60} ${endY - 30}, ${endX} ${endY}`;
+      case 0: // North - direct curve to the right
+        return `M ${pos.x} ${pos.y} 
+                C ${pos.x + 100} ${pos.y - 20}, ${endX - 80} ${endY - 60}, ${endX} ${endY}`;
+      
+      case 1: // East - gentle curve upward then right
+        return `M ${pos.x} ${pos.y} 
+                C ${pos.x + 40} ${pos.y - 40}, ${endX - 60} ${endY + 40}, ${endX} ${endY}`;
+      
+      case 2: // South - go around the right side (outside the circle), then up to icon
+        const southControlY = center + outerRadius + 40;
+        const rightEdgeX = center + outerRadius + 20;
+        return `M ${pos.x} ${pos.y} 
+                C ${pos.x + 60} ${southControlY}, ${rightEdgeX} ${southControlY}, ${rightEdgeX} ${center}
+                C ${rightEdgeX} ${center - 60}, ${endX - 40} ${endY + 60}, ${endX} ${endY}`;
+      
+      case 3: // West - go around the top (outside the circle), then right to icon
+        const topControlY = center - outerRadius - 30;
+        const topRightX = center + orbitRadius + 40;
+        return `M ${pos.x} ${pos.y} 
+                C ${pos.x - 40} ${pos.y - 60}, ${center - 60} ${topControlY}, ${center} ${topControlY}
+                C ${center + 80} ${topControlY}, ${topRightX} ${topControlY + 40}, ${topRightX} ${center - orbitRadius + 20}
+                C ${topRightX + 60} ${center - 40}, ${endX - 60} ${endY - 40}, ${endX} ${endY}`;
+      
       default:
         return `M ${pos.x} ${pos.y} L ${endX} ${endY}`;
     }
@@ -186,10 +205,16 @@ export const CircularValueCards = ({ cards }: CircularValueCardsProps) => {
                 />
               </motion.div>
 
-              {/* Connection path SVG */}
+              {/* Connection path SVG - extended viewBox to contain all paths */}
               <svg 
-                className="absolute inset-0 pointer-events-none"
-                style={{ width: containerSize + 120, height: containerSize, zIndex: 5 }}
+                className="absolute pointer-events-none"
+                style={{ 
+                  width: containerSize + 200, 
+                  height: containerSize + 100,
+                  top: -50,
+                  left: 0,
+                  zIndex: 5 
+                }}
                 overflow="visible"
               >
                 <AnimatePresence>
