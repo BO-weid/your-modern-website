@@ -19,7 +19,7 @@ const typeEvenements = ["Tous", "Réunion info", "Conférence", "Concert", "Sém
 const Actualites = () => {
   const [activeType, setActiveType] = useState("Tous");
   const [searchTerm, setSearchTerm] = useState('');
-  const [showPastEvents, setShowPastEvents] = useState(false);
+  // Past events are now always visible
 
   // Fetch JPO dates from database
   const { data: jpoDates, isLoading: isLoadingJpo } = useQuery({
@@ -125,6 +125,9 @@ const Actualites = () => {
       date_evenement: jpo.date_evenement,
       heure_debut: jpo.heure_debut,
       heure_fin: jpo.heure_fin,
+      lieu: jpo.lieu,
+      description: jpo.description,
+      photo: null as string | null,
     })) || [];
 
     // Past custom events
@@ -137,8 +140,11 @@ const Actualites = () => {
       titre: event.titre,
       type_evenement: event.type_evenement,
       date_evenement: event.date_evenement,
-      heure_debut: null,
-      heure_fin: null,
+      heure_debut: null as string | null,
+      heure_fin: null as string | null,
+      lieu: null as string | null,
+      description: event.resume,
+      photo: event.photo,
     })) || [];
 
     // Combine and sort by date (most recent first)
@@ -477,59 +483,87 @@ const Actualites = () => {
                   </p>
                 </div>
               </div>
-              <Button 
-                variant="outline" 
-                onClick={() => setShowPastEvents(!showPastEvents)}
-                className="shrink-0"
-              >
-                {showPastEvents ? 'Masquer' : 'Afficher'}
-                <ArrowRight className={`w-4 h-4 ml-2 transition-transform ${showPastEvents ? 'rotate-90' : ''}`} />
-              </Button>
             </div>
 
-            {showPastEvents && (
-              <motion.div
-                initial={{ opacity: 0, height: 0 }}
-                animate={{ opacity: 1, height: 'auto' }}
-                exit={{ opacity: 0, height: 0 }}
-                transition={{ duration: 0.3 }}
-              >
-                <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4">
-                  {allPastEvents.map((event, index) => (
-                    <motion.div
-                      key={`${event.type}-${event.id}`}
-                      initial={{ opacity: 0, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ duration: 0.3, delay: index * 0.05 }}
-                      className="bg-card rounded-lg p-4 border border-border"
-                    >
-                      <div className="flex items-center gap-2 mb-2">
-                        <span className={`text-xs font-medium px-2 py-0.5 rounded-full ${
-                          event.type === 'jpo' 
-                            ? 'bg-primary/10 text-primary' 
-                            : event.type === 'reunion_info'
-                            ? 'bg-navy-deep/10 text-navy-deep'
-                            : 'bg-muted text-muted-foreground'
-                        }`}>
-                          {event.type_evenement}
-                        </span>
+            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {allPastEvents.map((event, index) => (
+                <motion.div
+                  key={`${event.type}-${event.id}`}
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.5, delay: index * 0.1 }}
+                  className="bg-white rounded-xl overflow-hidden shadow-md hover:shadow-lg transition-shadow border border-border"
+                >
+                  <div className="aspect-[16/9] overflow-hidden">
+                    {event.photo ? (
+                      <img 
+                        src={event.photo} 
+                        alt={event.titre}
+                        className="w-full h-full object-cover"
+                      />
+                    ) : event.type === 'jpo' ? (
+                      <img 
+                        src={jpoConference} 
+                        alt="Journée Portes Ouvertes WeiD"
+                        className="w-full h-full object-cover"
+                      />
+                    ) : event.type === 'reunion_info' ? (
+                      <img 
+                        src={reunionInformation} 
+                        alt="Réunion d'information WeiD"
+                        className="w-full h-full object-cover object-[center_30%]"
+                      />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center bg-primary/10 text-primary">
+                        {getEventTypeIcon(event.type_evenement)}
                       </div>
-                      <p className="font-medium text-foreground">
-                        {event.titre}
-                      </p>
-                      <p className="text-sm text-muted-foreground mt-1">
-                        {format(new Date(event.date_evenement), 'd MMMM yyyy', { locale: fr })}
-                      </p>
+                    )}
+                  </div>
+                  <div className="p-6">
+                    <div className="flex items-center gap-2 mb-3 flex-wrap">
+                      <span className={`text-xs font-medium px-2 py-1 rounded-full ${
+                        event.type === 'jpo' 
+                          ? 'bg-primary text-white' 
+                          : event.type === 'reunion_info'
+                          ? 'bg-navy-deep text-white'
+                          : 'bg-primary text-white'
+                      }`}>
+                        {event.type_evenement}
+                      </span>
+                    </div>
+                    
+                    <h3 className="text-xl font-semibold text-navy-deep mb-2">
+                      {event.titre}
+                    </h3>
+                    
+                    <p className="text-lg font-medium text-gray-700 mb-3">
+                      {format(new Date(event.date_evenement), 'EEEE d MMMM yyyy', { locale: fr })}
+                    </p>
+                    
+                    <div className="space-y-2 mb-4">
                       {event.heure_debut && (
-                        <p className="text-xs text-muted-foreground mt-1">
-                          {event.heure_debut}{event.heure_fin ? ` - ${event.heure_fin}` : ''}
-                        </p>
+                        <div className="flex items-center gap-2 text-sm text-gray-600">
+                          <Clock className="w-4 h-4 text-primary" />
+                          <span>{event.heure_debut}{event.heure_fin ? ` - ${event.heure_fin}` : ''}</span>
+                        </div>
                       )}
-                    </motion.div>
-                  ))}
-                </div>
-              </motion.div>
-            )}
+                      {event.lieu && (
+                        <div className="flex items-start gap-2 text-sm text-gray-600">
+                          <MapPin className="w-4 h-4 text-primary shrink-0 mt-0.5" />
+                          <span>{event.lieu}</span>
+                        </div>
+                      )}
+                    </div>
+
+                    {event.description && (
+                      <p className="text-sm text-gray-500 line-clamp-2">
+                        {event.description}
+                      </p>
+                    )}
+                  </div>
+                </motion.div>
+              ))}
+            </div>
           </div>
         </section>
       )}
