@@ -440,121 +440,94 @@ const PrepaECGResultats = () => {
         </div>
       </section>
 
-      {/* Mathématiques Approfondies Results */}
-      <section className="py-20 md:py-28 bg-background">
-        <div className="container mx-auto px-6">
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="text-center max-w-3xl mx-auto mb-16"
-          >
-            <span className="section-subheading">Admissibilité 2024</span>
-            <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-4 mb-6">
-              Épreuve de <span className="text-gradient">mathématiques approfondies</span>
-            </h2>
-          </motion.div>
-
-          {/* Main Score - Hero style */}
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
-            whileInView={{ opacity: 1, scale: 1 }}
-            viewport={{ once: true }}
-            className="max-w-4xl mx-auto mb-16"
-          >
-            <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-primary/20 via-primary/10 to-transparent border border-primary/20 p-8 md:p-12">
-              <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-primary/10 via-transparent to-transparent" />
-              <div className="relative flex flex-col md:flex-row items-center justify-center gap-6 md:gap-10">
-                <motion.span 
-                  initial={{ scale: 0.8, opacity: 0 }}
-                  whileInView={{ scale: 1, opacity: 1 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: 0.2, type: "spring", stiffness: 100 }}
-                  className="text-7xl md:text-9xl font-serif font-bold text-primary drop-shadow-lg"
-                >
-                  18,35<span className="text-3xl md:text-5xl">/20</span>
-                </motion.span>
-                <div className="text-center md:text-left">
-                  <p className="text-2xl md:text-3xl font-semibold text-primary mb-1">de moyenne générale</p>
-                  <p className="text-foreground/60 text-lg">toutes écoles confondues</p>
-                </div>
-              </div>
-            </div>
-          </motion.div>
-
-          {/* Breakdown Stats - Cards style */}
-          <div className="grid md:grid-cols-3 gap-8 max-w-4xl mx-auto">
-            {[
-              { value: "18,3", label: "moyenne des étudiants", sublabel: "en 2e année", delay: 0.1 },
-              { value: "19", label: "moyenne des étudiants", sublabel: "à l'épreuve d'HEC", delay: 0.2 },
-              { value: "18,5", label: "moyenne des étudiants", sublabel: "de cube", delay: 0.3 },
-            ].map((stat, index) => (
-              <motion.div
-                key={stat.sublabel}
-                initial={{ opacity: 0, y: 30 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: stat.delay }}
-                className="group"
-              >
-                <div className="relative p-8 rounded-2xl bg-card border border-border hover:border-primary/50 transition-all duration-300 text-center hover-lift">
-                  <div className="absolute inset-0 rounded-2xl bg-gradient-to-br from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
-                  <span className="relative text-5xl md:text-6xl font-serif font-bold text-primary block mb-4">
-                    {stat.value}<span className="text-2xl md:text-3xl">/20</span>
-                  </span>
-                  <p className="relative text-foreground/70 text-sm">
-                    {stat.label}<br />
-                    <span className="font-semibold text-foreground">{stat.sublabel}</span>
-                  </p>
-                </div>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Global Progressions for Khûbe students */}
+      {/* Mathématiques et Progressions - Section fusionnée */}
       <section className="py-20 md:py-28 bg-section-light-bg">
         <div className="container mx-auto px-6">
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="text-center max-w-3xl mx-auto mb-12"
-          >
-            <span className="section-subheading">Khûbe (3ème année)</span>
-            <h2 className="text-3xl md:text-4xl font-serif font-bold text-section-light-fg mt-4 mb-6">
-              Progressions <span className="text-gradient">moyennes</span>
-            </h2>
-          </motion.div>
+          <div className="grid lg:grid-cols-2 gap-12 max-w-7xl mx-auto">
+            {/* Colonne gauche - Mathématiques Approfondies */}
+            <motion.div
+              initial={{ opacity: 0, x: -30 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true }}
+            >
+              <span className="section-subheading">Admissibilité 2024</span>
+              <h2 className="text-2xl md:text-3xl font-serif font-bold text-section-light-fg mt-4 mb-8">
+                Épreuve de <span className="text-gradient">mathématiques approfondies</span>
+              </h2>
 
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="max-w-4xl mx-auto"
-          >
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
-              {globalProgressions.map((prog, index) => (
-                <motion.div
-                  key={prog.label}
-                  initial={{ opacity: 0, scale: 0.9 }}
-                  whileInView={{ opacity: 1, scale: 1 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: index * 0.1 }}
-                  className="p-6 rounded-2xl bg-white border border-border text-center hover:shadow-lg transition-shadow"
-                >
-                  <div className="text-3xl md:text-4xl font-serif font-bold text-primary">
-                    {prog.value}
+              {/* Main Score */}
+              <div className="relative overflow-hidden rounded-2xl bg-navy-deep border border-border p-6 md:p-8 mb-6">
+                <div className="flex flex-col md:flex-row items-center justify-center gap-4 md:gap-6">
+                  <span className="text-5xl md:text-7xl font-serif font-bold text-primary drop-shadow-lg">
+                    18,35<span className="text-2xl md:text-3xl">/20</span>
+                  </span>
+                  <div className="text-center md:text-left">
+                    <p className="text-xl md:text-2xl font-semibold text-primary mb-1">de moyenne générale</p>
+                    <p className="text-white/60 text-sm">toutes écoles confondues</p>
                   </div>
-                  <div className="text-2xl md:text-3xl font-serif font-bold text-primary mb-3">
-                    points
-                  </div>
-                  <div className="text-sm text-section-light-muted">{prog.label}</div>
-                </motion.div>
-              ))}
-            </div>
-          </motion.div>
+                </div>
+              </div>
+
+              {/* Breakdown Stats */}
+              <div className="grid grid-cols-3 gap-4">
+                {[
+                  { value: "18,3", sublabel: "en 2e année" },
+                  { value: "19", sublabel: "à l'épreuve d'HEC" },
+                  { value: "18,5", sublabel: "de cube" },
+                ].map((stat, index) => (
+                  <motion.div
+                    key={stat.sublabel}
+                    initial={{ opacity: 0, y: 20 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ delay: index * 0.1 }}
+                    className="p-4 rounded-xl bg-navy-deep border border-border text-center"
+                  >
+                    <span className="text-2xl md:text-3xl font-serif font-bold text-primary block mb-1">
+                      {stat.value}<span className="text-base md:text-lg">/20</span>
+                    </span>
+                    <p className="text-white/70 text-xs">
+                      moyenne des étudiants<br />
+                      <span className="font-semibold text-white/90">{stat.sublabel}</span>
+                    </p>
+                  </motion.div>
+                ))}
+              </div>
+            </motion.div>
+
+            {/* Colonne droite - Progressions moyennes */}
+            <motion.div
+              initial={{ opacity: 0, x: 30 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true }}
+            >
+              <span className="section-subheading">Khûbe (3ème année)</span>
+              <h2 className="text-2xl md:text-3xl font-serif font-bold text-section-light-fg mt-4 mb-8">
+                Progressions <span className="text-gradient">moyennes</span>
+              </h2>
+
+              <div className="grid grid-cols-2 gap-4">
+                {globalProgressions.map((prog, index) => (
+                  <motion.div
+                    key={prog.label}
+                    initial={{ opacity: 0, scale: 0.9 }}
+                    whileInView={{ opacity: 1, scale: 1 }}
+                    viewport={{ once: true }}
+                    transition={{ delay: index * 0.1 }}
+                    className="p-6 rounded-2xl bg-white border border-border text-center hover:shadow-lg transition-shadow"
+                  >
+                    <div className="text-3xl md:text-4xl font-serif font-bold text-primary">
+                      {prog.value}
+                    </div>
+                    <div className="text-xl md:text-2xl font-serif font-bold text-primary mb-2">
+                      points
+                    </div>
+                    <div className="text-sm text-section-light-muted">{prog.label}</div>
+                  </motion.div>
+                ))}
+              </div>
+            </motion.div>
+          </div>
         </div>
       </section>
 
