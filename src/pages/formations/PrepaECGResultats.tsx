@@ -266,7 +266,7 @@ const PrepaECGResultats = () => {
                 {/* Résumé intégrant les statistiques */}
                 <div className="mb-6 p-4 rounded-xl bg-primary/5 border border-primary/20">
                   <p className="text-white leading-relaxed">
-                    Cette année, sur 39 étudiants qui ont passé le concours, <strong className="text-primary">21%</strong> ont intégré le top 3 (HEC, ESSEC, ESCP), <strong className="text-primary">51%</strong> le top 5 et <strong className="text-primary">87%</strong> le top 8.
+                    Cette année, sur 39 étudiants qui ont passé le concours, <strong className="text-primary">21%</strong> ont intégré le top 3 (HEC, ESSEC, ESCP), <strong className="text-primary">51%</strong> le top 5 et <strong className="text-primary">87%</strong> le top 8. À la différence de l'année précédente, parmi ceux qui pouvaient être pressentis pour un top 3, 4 d'entre eux ont malheureusement échoué au pied du podium.
                   </p>
                 </div>
 
@@ -283,9 +283,6 @@ const PrepaECGResultats = () => {
                     <li>Deux étudiants ont refusé une école du Top 5 pour retenter le Top 3</li>
                     <li>L'effectif avait doublé en 2<sup>e</sup>/3<sup>e</sup> années, incluant 13 bizuths provenant d'autres classes préparatoires désireux de nous rejoindre, dont la majorité affectés par un programme de première année très incomplètement traité et des difficultés notables en mathématiques</li>
                   </ul>
-                  <p>
-                    À la différence de l'année précédente, parmi ceux qui pouvaient être pressentis pour un top 3, 4 d'entre eux ont malheureusement échoué au pied du podium.
-                  </p>
                 </div>
 
                 {/* Bandeau Tricheurs */}
