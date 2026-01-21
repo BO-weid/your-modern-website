@@ -11,11 +11,15 @@ import {
   Users, Star, Calendar, CheckCircle, ArrowRight, 
   Video, Award, GraduationCap, Briefcase, MessageCircle, 
   Clock, MapPin, ChevronDown, Monitor, Target, Sparkles,
-  Globe, BookOpen, Rocket
+  Globe, BookOpen, Rocket, Music
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useState, useEffect } from 'react';
 import { useTalentsTestimonials } from '@/hooks/useTalentsTestimonials';
+import { useQuery } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
+import { format } from 'date-fns';
+import { fr } from 'date-fns/locale';
 
 // Images pour le hero dynamique
 import heroKayak from '@/assets/talents-action/talents-kayak-slalom-1.jpg';
@@ -1087,7 +1091,10 @@ const SchoolTalents = () => {
         </div>
       </section>
 
-      {/* 10. FAQ */}
+      {/* 10. Nous mettons en lumière les artistes */}
+      <ArtistEventsSection />
+
+      {/* 11. FAQ */}
       <section className="py-12 md:py-16 bg-section-light-bg">
         <div className="container mx-auto px-6 md:px-10">
           <motion.div
@@ -1130,10 +1137,104 @@ const SchoolTalents = () => {
         </div>
       </section>
 
-      {/* 11. CTASection - Construisons ensemble votre avenir */}
+      {/* 12. CTASection - Construisons ensemble votre avenir */}
       <CTASection />
       <Footer />
     </main>
+  );
+};
+
+// Component for artist events section
+const ArtistEventsSection = () => {
+  const { data: artistEvents = [], isLoading } = useQuery({
+    queryKey: ['artist-events'],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('evenements')
+        .select('id, titre, type_evenement, date_evenement, resume, photo, slug')
+        .in('type_evenement', ['Concert', 'Répétition'])
+        .eq('status', 'published')
+        .order('date_evenement', { ascending: false });
+
+      if (error) throw error;
+      return data || [];
+    },
+  });
+
+  if (isLoading || artistEvents.length === 0) return null;
+
+  return (
+    <section className="py-12 md:py-16">
+      <div className="container mx-auto px-6 md:px-10">
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          className="text-center mb-12"
+        >
+          <span className="text-primary text-sm font-semibold tracking-wider uppercase">Événements artistiques</span>
+          <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-4">
+            Nous mettons en lumière les <span className="text-primary">artistes</span>
+          </h2>
+          <p className="text-foreground/70 mt-4 max-w-2xl mx-auto">
+            Le Campus WeiD accueille régulièrement des artistes de renom pour des concerts et répétitions exceptionnels.
+          </p>
+        </motion.div>
+
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+          {artistEvents.map((event, index) => (
+            <motion.div
+              key={event.id}
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: index * 0.1 }}
+              className="bg-card rounded-3xl overflow-hidden hover:shadow-xl transition-all duration-300 border border-border group"
+            >
+              <div className="relative aspect-[16/10] overflow-hidden">
+                {event.photo ? (
+                  <img 
+                    src={event.photo} 
+                    alt={event.titre} 
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" 
+                  />
+                ) : (
+                  <div className="w-full h-full bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center">
+                    <Music className="w-16 h-16 text-primary/40" />
+                  </div>
+                )}
+                <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
+                <div className="absolute top-4 left-4">
+                  <span className={`px-3 py-1 rounded-full text-xs font-semibold ${
+                    event.type_evenement === 'Concert' 
+                      ? 'bg-primary text-primary-foreground' 
+                      : 'bg-amber-500 text-white'
+                  }`}>
+                    {event.type_evenement}
+                  </span>
+                </div>
+                <div className="absolute bottom-4 left-4 right-4">
+                  <div className="flex items-center gap-2 text-white/90 text-sm">
+                    <Calendar className="w-4 h-4" />
+                    <span>{format(new Date(event.date_evenement), 'd MMMM yyyy', { locale: fr })}</span>
+                  </div>
+                </div>
+              </div>
+              <div className="p-6">
+                <h3 className="text-lg font-serif font-bold text-card-foreground mb-3 line-clamp-2">
+                  {event.titre}
+                </h3>
+                {event.resume && (
+                  <p className="text-muted-foreground text-sm line-clamp-3">
+                    {event.resume}
+                  </p>
+                )}
+              </div>
+            </motion.div>
+          ))}
+        </div>
+      </div>
+    </section>
   );
 };
 
