@@ -282,16 +282,14 @@ const PrepaECGResultats = () => {
                     <li>Un admis à l'ESCP a finalement choisi l'ENS et est donc sorti de nos classements ECG</li>
                     <li>Deux étudiants ont refusé une école du Top 5 pour retenter le Top 3</li>
                     <li>L'effectif avait doublé en 2<sup>e</sup>/3<sup>e</sup> années, incluant 13 bizuths provenant d'autres classes préparatoires désireux de nous rejoindre, dont la majorité affectés par un programme de première année très incomplètement traité et des difficultés notables en mathématiques</li>
+                    <li>Nous avons eu le courage de renvoyer de la classe préparatoire un étudiant pris en situation de triche à un concours blanc et en avons informé SIGEM comme la presse. Cela n'a pas été pris en considération et son échec au concours pèse sur nos statistiques</li>
                   </ul>
                 </div>
 
                 {/* Bandeau Tricheurs */}
-                <div className="mt-8 p-6 rounded-xl bg-primary/5 border border-primary/20">
-                  <h4 className="text-lg font-serif font-bold mb-4">
-                    <span className="text-primary">Tricheurs, allez voir ailleurs</span> <span className="text-white">!</span>
-                  </h4>
-                  <p className="text-white/80 leading-relaxed">
-                    Nous avons eu le courage de renvoyer de la classe préparatoire un étudiant pris en situation de triche à un concours blanc et en avons informé SIGEM comme la presse. Cela n'a pas été pris en considération et son échec au concours pèse sur nos statistiques. Formidable incitation à ne rien dévoiler des pratiques croissantes dans le supérieur en général. <strong className="text-white">Nous n'y céderons pas.</strong>
+                <div className="mt-6 p-4 rounded-xl bg-primary/20 border border-primary/30 text-center">
+                  <p className="text-lg font-serif font-bold">
+                    <span className="text-primary">Tricheurs, allez voir ailleurs</span> <span className="text-white">! Nous n'y céderons pas.</span>
                   </p>
                 </div>
 
