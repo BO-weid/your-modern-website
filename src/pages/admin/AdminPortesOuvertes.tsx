@@ -1,5 +1,5 @@
 import { useState, useMemo } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import AdminLayout from '@/components/admin/AdminLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -7,18 +7,28 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Calendar, Users, Download, Mail, Phone, Filter, RefreshCw } from 'lucide-react';
+import { Calendar, Users, Download, Mail, Phone, Filter, RefreshCw, ToggleLeft, ToggleRight } from 'lucide-react';
 import { format } from 'date-fns';
 import { fr } from 'date-fns/locale';
-
-const jpoeDates = [
-  { value: '2026-01-10', label: 'Samedi 10 janvier 2026' },
-  { value: '2026-03-14', label: 'Samedi 14 mars 2026' },
-  { value: '2026-05-30', label: 'Samedi 30 mai 2026' },
-];
+import { useToast } from '@/hooks/use-toast';
 
 const AdminPortesOuvertes = () => {
   const [selectedDate, setSelectedDate] = useState<string>('all');
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+
+  // Fetch all JPO dates from database
+  const { data: jpoDates } = useQuery({
+    queryKey: ['admin-jpo-dates'],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('jpo_dates')
+        .select('*')
+        .order('date_evenement', { ascending: true });
+      if (error) throw error;
+      return data;
+    },
+  });
 
   // Fetch JPO interactions with contact info
   const { data: jpoRegistrations, isLoading, refetch } = useQuery({
@@ -51,7 +61,35 @@ const AdminPortesOuvertes = () => {
     },
   });
 
-  // Filter by date
+  // Toggle allow_registration mutation
+  const toggleRegistrationMutation = useMutation({
+    mutationFn: async ({ id, allow_registration }: { id: string; allow_registration: boolean }) => {
+      const { error } = await supabase
+        .from('jpo_dates')
+        .update({ allow_registration })
+        .eq('id', id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['admin-jpo-dates'] });
+      toast({ title: 'Paramètre mis à jour' });
+    },
+    onError: (error: any) => {
+      toast({ variant: 'destructive', title: 'Erreur', description: error.message });
+    },
+  });
+
+  // Get unique dates for filter dropdown
+  const uniqueDates = useMemo(() => {
+    if (!jpoDates) return [];
+    return jpoDates.map(jpo => ({
+      value: jpo.date_evenement,
+      label: format(new Date(jpo.date_evenement), 'EEEE d MMMM yyyy', { locale: fr }),
+      event_type: jpo.event_type,
+    }));
+  }, [jpoDates]);
+
+  // Filter registrations by date
   const filteredRegistrations = useMemo(() => {
     if (!jpoRegistrations) return [];
     if (selectedDate === 'all') return jpoRegistrations;
@@ -60,13 +98,14 @@ const AdminPortesOuvertes = () => {
 
   // Stats per date
   const statsByDate = useMemo(() => {
-    if (!jpoRegistrations) return {};
+    if (!jpoRegistrations || !jpoDates) return {};
     const stats: Record<string, number> = {};
-    jpoeDates.forEach(d => {
-      stats[d.value] = jpoRegistrations.filter(r => r.event_date?.startsWith(d.value)).length;
+    jpoDates.forEach(jpo => {
+      const dateStr = jpo.date_evenement;
+      stats[dateStr] = jpoRegistrations.filter(r => r.event_date?.startsWith(dateStr)).length;
     });
     return stats;
-  }, [jpoRegistrations]);
+  }, [jpoRegistrations, jpoDates]);
 
   // Export CSV
   const exportCSV = () => {
@@ -110,10 +149,18 @@ const AdminPortesOuvertes = () => {
     return program ? labels[program] || program : '-';
   };
 
+  const getEventTypeLabel = (eventType: string) => {
+    switch (eventType) {
+      case 'jpo': return 'JPO';
+      case 'reunion_info': return 'Réunion info';
+      default: return eventType;
+    }
+  };
+
   return (
-    <AdminLayout title="Portes Ouvertes" description="Gérez les inscriptions aux JPO">
+    <AdminLayout title="Portes Ouvertes" description="Gérez les inscriptions aux JPO et réunions d'information">
       {/* Stats cards */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
         <Card className="bg-card border-border">
           <CardContent className="p-4">
             <div className="flex items-center gap-3">
@@ -127,22 +174,74 @@ const AdminPortesOuvertes = () => {
             </div>
           </CardContent>
         </Card>
-        {jpoeDates.map(date => (
-          <Card key={date.value} className="bg-card border-border">
+        {jpoDates?.slice(0, 3).map(jpo => (
+          <Card key={jpo.id} className="bg-card border-border">
             <CardContent className="p-4">
               <div className="flex items-center gap-3">
                 <div className="p-2 bg-secondary rounded-lg">
                   <Calendar className="h-5 w-5 text-primary" />
                 </div>
                 <div>
-                  <p className="text-2xl font-bold">{statsByDate[date.value] || 0}</p>
-                  <p className="text-sm text-muted-foreground">{format(new Date(date.value), 'dd MMM', { locale: fr })}</p>
+                  <p className="text-2xl font-bold">{statsByDate[jpo.date_evenement] || 0}</p>
+                  <p className="text-sm text-muted-foreground">
+                    {format(new Date(jpo.date_evenement), 'dd MMM', { locale: fr })}
+                  </p>
                 </div>
               </div>
             </CardContent>
           </Card>
         ))}
       </div>
+
+      {/* JPO Dates Management */}
+      <Card className="bg-card border-border mb-6">
+        <CardHeader>
+          <CardTitle className="text-lg font-semibold">Gestion des dates</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="space-y-3">
+            {jpoDates?.map(jpo => (
+              <div 
+                key={jpo.id} 
+                className="flex items-center justify-between p-4 bg-muted/50 rounded-lg"
+              >
+                <div className="flex items-center gap-4">
+                  <Badge variant={jpo.event_type === 'jpo' ? 'default' : 'secondary'}>
+                    {getEventTypeLabel(jpo.event_type)}
+                  </Badge>
+                  <div>
+                    <p className="font-medium">
+                      {format(new Date(jpo.date_evenement), 'EEEE d MMMM yyyy', { locale: fr })}
+                    </p>
+                    <p className="text-sm text-muted-foreground">
+                      {jpo.heure_debut} - {jpo.heure_fin} • {statsByDate[jpo.date_evenement] || 0} inscription(s)
+                    </p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-4">
+                  <div className="flex items-center gap-2">
+                    <span className="text-sm text-muted-foreground">Inscription ouverte</span>
+                    <button
+                      onClick={() => toggleRegistrationMutation.mutate({ 
+                        id: jpo.id, 
+                        allow_registration: !jpo.allow_registration 
+                      })}
+                      className="text-primary hover:opacity-80 transition-opacity"
+                      disabled={toggleRegistrationMutation.isPending}
+                    >
+                      {jpo.allow_registration ? (
+                        <ToggleRight className="h-8 w-8" />
+                      ) : (
+                        <ToggleLeft className="h-8 w-8 text-muted-foreground" />
+                      )}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </CardContent>
+      </Card>
 
       {/* Filters and actions */}
       <Card className="bg-card border-border mb-6">
@@ -152,14 +251,14 @@ const AdminPortesOuvertes = () => {
               <div className="flex items-center gap-2">
                 <Filter className="h-4 w-4 text-muted-foreground" />
                 <Select value={selectedDate} onValueChange={setSelectedDate}>
-                  <SelectTrigger className="w-[200px]">
+                  <SelectTrigger className="w-[280px]">
                     <SelectValue placeholder="Filtrer par date" />
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="all">Toutes les dates</SelectItem>
-                    {jpoeDates.map(date => (
+                    {uniqueDates.map(date => (
                       <SelectItem key={date.value} value={date.value}>
-                        {date.label}
+                        {date.label} ({getEventTypeLabel(date.event_type)})
                       </SelectItem>
                     ))}
                   </SelectContent>

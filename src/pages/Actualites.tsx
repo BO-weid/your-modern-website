@@ -2,7 +2,7 @@ import { useState, useMemo } from 'react';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { motion } from 'framer-motion';
-import { Calendar, MapPin, ArrowRight, Search, Clock, Users, CalendarDays, History, Music } from 'lucide-react';
+import { Calendar, MapPin, ArrowRight, Search, Clock, Users, CalendarDays, History, Music, Video } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -11,10 +11,10 @@ import { Button } from '@/components/ui/button';
 import etudiantsClasseHero from '@/assets/etudiants-classe-hero.jpg';
 import jpoConference from '@/assets/jpo-conference.jpg';
 import reunionInformation from '@/assets/reunion-information.jpg';
-import { format, isFuture, isPast } from 'date-fns';
+import { format, isFuture, isPast, isToday } from 'date-fns';
 import { fr } from 'date-fns/locale';
 
-const typeEvenements = ["Tous", "Conférence", "Concert", "JPO", "Remise de diplômes", "Séminaire", "Événement sportif", "Autre"];
+const typeEvenements = ["Tous", "Réunion info", "Conférence", "Concert", "Séminaire", "Remise de diplômes", "Événement sportif", "Autre"];
 
 const Actualites = () => {
   const [activeType, setActiveType] = useState("Tous");
@@ -43,35 +43,109 @@ const Actualites = () => {
         .from('evenements')
         .select('*')
         .eq('status', 'published')
-        .order('date_evenement', { ascending: false });
+        .order('date_evenement', { ascending: true });
       if (error) throw error;
       return data;
     },
   });
 
-  // Filter upcoming JPO dates
+  // Filter upcoming JPO dates only (not reunion_info)
   const upcomingJpoDates = useMemo(() => {
     return jpoDates?.filter(jpo => {
       const eventDate = new Date(jpo.date_evenement);
-      return (isFuture(eventDate) || eventDate.toDateString() === new Date().toDateString()) && jpo.event_type === 'jpo';
+      return (isFuture(eventDate) || isToday(eventDate)) && jpo.event_type === 'jpo';
     }) || [];
   }, [jpoDates]);
 
-  // Filter upcoming reunion info dates
-  const upcomingReunionDates = useMemo(() => {
-    return jpoDates?.filter(jpo => {
+  // All upcoming events (reunions + custom events) - Section 2
+  const upcomingAllEvents = useMemo(() => {
+    // Réunions d'information
+    const reunions = jpoDates?.filter(jpo => {
       const eventDate = new Date(jpo.date_evenement);
-      return (isFuture(eventDate) || eventDate.toDateString() === new Date().toDateString()) && jpo.event_type === 'reunion_info';
-    }) || [];
-  }, [jpoDates]);
+      return (isFuture(eventDate) || isToday(eventDate)) && jpo.event_type === 'reunion_info';
+    }).map(jpo => ({
+      id: jpo.id,
+      type: 'reunion' as const,
+      titre: `Réunion d'information`,
+      type_evenement: 'Réunion info',
+      date_evenement: jpo.date_evenement,
+      heure_debut: jpo.heure_debut,
+      heure_fin: jpo.heure_fin,
+      lieu: jpo.lieu,
+      description: jpo.description,
+      photo: null,
+      allow_registration: jpo.allow_registration,
+    })) || [];
 
-  // Filter past JPO/reunion dates
-  const pastJpoDates = useMemo(() => {
-    return jpoDates?.filter(jpo => {
+    // Custom events from evenements table (future only)
+    const events = evenements?.filter(event => {
+      const eventDate = new Date(event.date_evenement);
+      return isFuture(eventDate) || isToday(eventDate);
+    }).map(event => ({
+      id: event.id,
+      type: 'custom' as const,
+      titre: event.titre,
+      type_evenement: event.type_evenement,
+      date_evenement: event.date_evenement,
+      heure_debut: null,
+      heure_fin: null,
+      lieu: null,
+      description: event.resume,
+      photo: event.photo,
+      allow_registration: event.allow_registration,
+    })) || [];
+
+    // Combine and sort by date
+    return [...reunions, ...events].sort((a, b) => 
+      new Date(a.date_evenement).getTime() - new Date(b.date_evenement).getTime()
+    );
+  }, [jpoDates, evenements]);
+
+  // Filter upcoming events by type and search
+  const filteredUpcomingEvents = useMemo(() => {
+    return upcomingAllEvents.filter(event => {
+      const matchesType = activeType === "Tous" || event.type_evenement === activeType;
+      const matchesSearch = event.titre.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (event.description && event.description.toLowerCase().includes(searchTerm.toLowerCase()));
+      return matchesType && matchesSearch;
+    });
+  }, [upcomingAllEvents, activeType, searchTerm]);
+
+  // All past events (JPO + reunions + custom) - Section 3
+  const allPastEvents = useMemo(() => {
+    // Past JPO
+    const pastJpo = jpoDates?.filter(jpo => {
       const eventDate = new Date(jpo.date_evenement);
-      return isPast(eventDate) && eventDate.toDateString() !== new Date().toDateString();
-    }).sort((a, b) => new Date(b.date_evenement).getTime() - new Date(a.date_evenement).getTime()) || [];
-  }, [jpoDates]);
+      return isPast(eventDate) && !isToday(eventDate);
+    }).map(jpo => ({
+      id: jpo.id,
+      type: jpo.event_type as 'jpo' | 'reunion_info',
+      titre: jpo.event_type === 'jpo' ? 'Journée Portes Ouvertes' : `Réunion d'information`,
+      type_evenement: jpo.event_type === 'jpo' ? 'JPO' : 'Réunion info',
+      date_evenement: jpo.date_evenement,
+      heure_debut: jpo.heure_debut,
+      heure_fin: jpo.heure_fin,
+    })) || [];
+
+    // Past custom events
+    const pastEvents = evenements?.filter(event => {
+      const eventDate = new Date(event.date_evenement);
+      return isPast(eventDate) && !isToday(eventDate);
+    }).map(event => ({
+      id: event.id,
+      type: 'custom' as const,
+      titre: event.titre,
+      type_evenement: event.type_evenement,
+      date_evenement: event.date_evenement,
+      heure_debut: null,
+      heure_fin: null,
+    })) || [];
+
+    // Combine and sort by date (most recent first)
+    return [...pastJpo, ...pastEvents].sort((a, b) => 
+      new Date(b.date_evenement).getTime() - new Date(a.date_evenement).getTime()
+    );
+  }, [jpoDates, evenements]);
 
   // Get event type label
   const getEventTypeLabel = (type: string) => {
@@ -94,13 +168,14 @@ const Actualites = () => {
     }
   };
 
-  // Filter events by type and search term
-  const filteredEvenements = evenements?.filter(event => {
-    const matchesType = activeType === "Tous" || event.type_evenement === activeType;
-    const matchesSearch = event.titre.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      (event.resume && event.resume.toLowerCase().includes(searchTerm.toLowerCase()));
-    return matchesType && matchesSearch;
-  });
+  // Get icon for event type
+  const getEventTypeIcon = (type: string) => {
+    switch (type) {
+      case 'Concert': return <Music className="w-4 h-4" />;
+      case 'Réunion info': return <Video className="w-4 h-4" />;
+      default: return <Calendar className="w-4 h-4" />;
+    }
+  };
 
   const isLoading = isLoadingJpo || isLoadingEvents;
 
@@ -131,7 +206,7 @@ const Actualites = () => {
         </div>
       </section>
 
-      {/* Upcoming JPO Section */}
+      {/* Section 1: Upcoming JPO Only */}
       {upcomingJpoDates.length > 0 && (
         <section className="py-12 bg-navy-deep">
           <div className="container mx-auto px-6">
@@ -196,12 +271,14 @@ const Actualites = () => {
                       </p>
                     )}
 
-                    <Link to="/portes-ouvertes">
-                      <Button className="w-full" variant="default">
-                        S'inscrire
-                        <ArrowRight className="w-4 h-4 ml-2" />
-                      </Button>
-                    </Link>
+                    {jpo.allow_registration && (
+                      <Link to="/portes-ouvertes">
+                        <Button className="w-full" variant="default">
+                          S'inscrire
+                          <ArrowRight className="w-4 h-4 ml-2" />
+                        </Button>
+                      </Link>
+                    )}
                   </div>
                 </motion.div>
               ))}
@@ -219,136 +296,59 @@ const Actualites = () => {
         </section>
       )}
 
-      {/* Upcoming Reunion Info Section */}
-      {upcomingReunionDates.length > 0 && (
-        <section className="py-12 bg-section-light-bg border-y border-border">
-          <div className="container mx-auto px-6">
-            <div className="flex items-center justify-between mb-8">
-              <div>
-                <h2 className="text-2xl md:text-3xl font-serif font-bold text-navy-deep mb-2">
-                  Réunions d'information
-                </h2>
-                <p className="text-gray-600">
-                  Format hybride : en présentiel et retransmission en ligne
-                </p>
-              </div>
-              <Users className="w-12 h-12 text-primary hidden md:block" />
-            </div>
-
-            {/* Info banner */}
-            <div className="bg-primary/10 border border-primary/20 rounded-xl p-4 mb-8">
-              <p className="text-sm text-navy-deep">
-                <strong>Format allégé et hybride</strong> — Durée : environ 1 heure. Moins de professeurs et d'étudiants présents qu'aux JPO, mais idéal pour une première prise de contact ou des questions rapides. <strong>Retransmission en ligne</strong> pour ceux qui ne peuvent pas se déplacer.
+      {/* Section 2: All Upcoming Events (Reunions + Custom Events) */}
+      <section className="py-12 bg-section-light-bg border-y border-border">
+        <div className="container mx-auto px-6">
+          <div className="flex items-center justify-between mb-8">
+            <div>
+              <h2 className="text-2xl md:text-3xl font-serif font-bold text-navy-deep mb-2">
+                Prochains événements
+              </h2>
+              <p className="text-gray-600">
+                Réunions d'information, conférences, concerts et autres événements
               </p>
             </div>
+            <Users className="w-12 h-12 text-primary hidden md:block" />
+          </div>
 
-            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {upcomingReunionDates.map((reunion, index) => (
-                <motion.div
-                  key={reunion.id}
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.5, delay: index * 0.1 }}
-                  className="bg-white rounded-xl overflow-hidden shadow-md hover:shadow-lg transition-shadow border border-border"
+          {/* Search and Filters */}
+          <div className="mb-8">
+            {/* Search */}
+            <div className="max-w-md mx-auto mb-6">
+              <div className="relative">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                <Input
+                  placeholder="Rechercher un événement..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  className="pl-10 bg-white"
+                />
+              </div>
+            </div>
+            
+            {/* Type filters */}
+            <div className="flex flex-wrap gap-3 justify-center">
+              {typeEvenements.map((type) => (
+                <button
+                  key={type}
+                  onClick={() => setActiveType(type)}
+                  className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${
+                    type === activeType
+                      ? "bg-navy-deep text-white"
+                      : "bg-white text-gray-600 hover:bg-navy-deep/10 hover:text-navy-deep border border-gray-200"
+                  }`}
                 >
-                  <div className="aspect-[16/9] overflow-hidden">
-                    <img 
-                      src={reunionInformation} 
-                      alt="Réunion d'information WeiD"
-                      className="w-full h-full object-cover object-[center_30%]"
-                    />
-                  </div>
-                  <div className="p-6">
-                    <div className="flex items-center gap-2 mb-3">
-                      <span className="text-xs font-medium text-white bg-navy-deep px-2 py-1 rounded-full">
-                        Réunion d'information
-                      </span>
-                      <span className="text-xs font-medium text-primary bg-primary/10 px-2 py-1 rounded-full">
-                        Hybride
-                      </span>
-                    </div>
-                    
-                    <h3 className="text-xl font-semibold text-navy-deep mb-4">
-                      {format(new Date(reunion.date_evenement), 'EEEE d MMMM yyyy', { locale: fr })}
-                    </h3>
-                    
-                    <div className="space-y-2 mb-4">
-                      <div className="flex items-center gap-2 text-sm text-gray-600">
-                        <Clock className="w-4 h-4 text-primary" />
-                        <span>{reunion.heure_debut} - {reunion.heure_fin}</span>
-                      </div>
-                      <div className="flex items-start gap-2 text-sm text-gray-600">
-                        <MapPin className="w-4 h-4 text-primary shrink-0 mt-0.5" />
-                        <span>{reunion.lieu}</span>
-                      </div>
-                    </div>
-
-                    <Link to="/portes-ouvertes">
-                      <Button className="w-full" variant="default">
-                        S'inscrire
-                        <ArrowRight className="w-4 h-4 ml-2" />
-                      </Button>
-                    </Link>
-                  </div>
-                </motion.div>
+                  {type}
+                </button>
               ))}
             </div>
           </div>
-        </section>
-      )}
 
-      {/* Search and Filters */}
-      <section className="py-8 border-b border-gray-200 bg-section-light-bg">
-        <div className="container mx-auto px-6">
-          <h2 className="text-xl font-semibold text-center mb-6">Autres événements</h2>
-          
-          {/* Search */}
-          <div className="max-w-md mx-auto mb-6">
-            <div className="relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              <Input
-                placeholder="Rechercher un événement..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="pl-10 bg-white"
-              />
-            </div>
-          </div>
-          
-          {/* Type filters */}
-          <div className="flex flex-wrap gap-3 justify-center">
-            {typeEvenements.map((type) => (
-              <button
-                key={type}
-                onClick={() => setActiveType(type)}
-                className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${
-                  type === activeType
-                    ? "bg-navy-deep text-white"
-                    : "bg-white text-gray-600 hover:bg-navy-deep/10 hover:text-navy-deep border border-gray-200"
-                }`}
-              >
-                {type}
-              </button>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Events Grid */}
-      <section className="py-16 bg-background relative overflow-hidden">
-        <div className="absolute inset-0">
-          <img 
-            src={etudiantsClasseHero}
-            alt="" 
-            className="w-full h-full object-cover opacity-5"
-          />
-        </div>
-        
-        <div className="container mx-auto px-6 relative z-10">
+          {/* Events Grid */}
           {isLoading ? (
-            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-              {[1, 2, 3, 4, 5, 6].map((i) => (
-                <div key={i} className="bg-card rounded-xl overflow-hidden border border-border animate-pulse">
+            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {[1, 2, 3].map((i) => (
+                <div key={i} className="bg-white rounded-xl overflow-hidden border border-border animate-pulse">
                   <div className="aspect-video bg-muted" />
                   <div className="p-6 space-y-3">
                     <div className="flex gap-2">
@@ -357,56 +357,92 @@ const Actualites = () => {
                     </div>
                     <div className="h-6 bg-muted rounded w-3/4" />
                     <div className="h-4 bg-muted rounded" />
-                    <div className="h-4 bg-muted rounded w-2/3" />
                   </div>
                 </div>
               ))}
             </div>
-          ) : filteredEvenements && filteredEvenements.length > 0 ? (
-            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-              {filteredEvenements.map((event, index) => (
-                <motion.article
+          ) : filteredUpcomingEvents.length > 0 ? (
+            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {filteredUpcomingEvents.map((event, index) => (
+                <motion.div
                   key={event.id}
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.5, delay: index * 0.1 }}
-                  className="group bg-card rounded-xl overflow-hidden border border-border hover:border-primary/50 transition-all duration-300"
+                  className="bg-white rounded-xl overflow-hidden shadow-md hover:shadow-lg transition-shadow border border-border"
                 >
-                  <div className="aspect-video overflow-hidden bg-muted">
+                  <div className="aspect-[16/9] overflow-hidden">
                     {event.photo ? (
-                      <img
-                        src={event.photo}
+                      <img 
+                        src={event.photo} 
                         alt={event.titre}
-                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                        className="w-full h-full object-cover"
+                      />
+                    ) : event.type === 'reunion' ? (
+                      <img 
+                        src={reunionInformation} 
+                        alt="Réunion d'information WeiD"
+                        className="w-full h-full object-cover object-[center_30%]"
                       />
                     ) : (
                       <div className="w-full h-full flex items-center justify-center bg-primary/10 text-primary">
-                        <Calendar className="w-12 h-12" />
+                        {getEventTypeIcon(event.type_evenement)}
                       </div>
                     )}
                   </div>
                   <div className="p-6">
-                    <div className="flex items-center gap-3 mb-3 flex-wrap">
-                      <span className="text-xs font-medium text-primary bg-primary/10 px-2 py-1 rounded">
+                    <div className="flex items-center gap-2 mb-3 flex-wrap">
+                      <span className={`text-xs font-medium text-white px-2 py-1 rounded-full ${
+                        event.type === 'reunion' ? 'bg-navy-deep' : 'bg-primary'
+                      }`}>
                         {event.type_evenement}
                       </span>
-                      {event.date_evenement && (
-                        <span className="text-xs text-muted-foreground flex items-center gap-1">
-                          <Calendar size={12} />
-                          {format(new Date(event.date_evenement), 'd MMMM yyyy', { locale: fr })}
+                      {event.type === 'reunion' && (
+                        <span className="text-xs font-medium text-primary bg-primary/10 px-2 py-1 rounded-full">
+                          Hybride
                         </span>
                       )}
                     </div>
-                    <h3 className="text-lg font-semibold text-foreground mb-2 group-hover:text-primary transition-colors line-clamp-2">
+                    
+                    <h3 className="text-xl font-semibold text-navy-deep mb-2">
                       {event.titre}
                     </h3>
-                    {event.resume && (
-                      <p className="text-sm text-muted-foreground mb-4 line-clamp-3">
-                        {event.resume}
+                    
+                    <p className="text-lg font-medium text-gray-700 mb-3">
+                      {format(new Date(event.date_evenement), 'EEEE d MMMM yyyy', { locale: fr })}
+                    </p>
+                    
+                    <div className="space-y-2 mb-4">
+                      {event.heure_debut && (
+                        <div className="flex items-center gap-2 text-sm text-gray-600">
+                          <Clock className="w-4 h-4 text-primary" />
+                          <span>{event.heure_debut}{event.heure_fin ? ` - ${event.heure_fin}` : ''}</span>
+                        </div>
+                      )}
+                      {event.lieu && (
+                        <div className="flex items-start gap-2 text-sm text-gray-600">
+                          <MapPin className="w-4 h-4 text-primary shrink-0 mt-0.5" />
+                          <span>{event.lieu}</span>
+                        </div>
+                      )}
+                    </div>
+
+                    {event.description && (
+                      <p className="text-sm text-gray-500 mb-4 line-clamp-2">
+                        {event.description}
                       </p>
                     )}
+
+                    {event.allow_registration && (
+                      <Link to={event.type === 'reunion' ? "/portes-ouvertes" : "#"}>
+                        <Button className="w-full" variant="default">
+                          S'inscrire
+                          <ArrowRight className="w-4 h-4 ml-2" />
+                        </Button>
+                      </Link>
+                    )}
                   </div>
-                </motion.article>
+                </motion.div>
               ))}
             </div>
           ) : (
@@ -417,30 +453,27 @@ const Actualites = () => {
               <p className="text-muted-foreground text-lg">
                 {searchTerm 
                   ? `Aucun événement trouvé pour "${searchTerm}"`
-                  : "Aucun événement publié pour le moment"
+                  : "Aucun événement à venir pour le moment"
                 }
-              </p>
-              <p className="text-muted-foreground mt-2">
-                Consultez nos prochaines Journées Portes Ouvertes ci-dessus !
               </p>
             </div>
           )}
         </div>
       </section>
 
-      {/* Past Events Section */}
-      {pastJpoDates.length > 0 && (
-        <section className="py-12 bg-section-light-bg border-t border-border">
+      {/* Section 3: Past Events */}
+      {allPastEvents.length > 0 && (
+        <section className="py-12 bg-background border-t border-border">
           <div className="container mx-auto px-6">
             <div className="flex items-center justify-between mb-8">
               <div className="flex items-center gap-4">
                 <History className="w-8 h-8 text-muted-foreground" />
                 <div>
-                  <h2 className="text-2xl font-serif font-bold text-section-light-fg">
+                  <h2 className="text-2xl font-serif font-bold text-foreground">
                     Événements passés
                   </h2>
                   <p className="text-muted-foreground text-sm">
-                    Retrouvez nos événements précédents
+                    Retrouvez nos événements précédents ({allPastEvents.length})
                   </p>
                 </div>
               </div>
@@ -462,31 +495,36 @@ const Actualites = () => {
                 transition={{ duration: 0.3 }}
               >
                 <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4">
-                  {pastJpoDates.map((event, index) => (
+                  {allPastEvents.map((event, index) => (
                     <motion.div
-                      key={event.id}
+                      key={`${event.type}-${event.id}`}
                       initial={{ opacity: 0, y: 10 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ duration: 0.3, delay: index * 0.05 }}
-                      className="bg-white/80 rounded-lg p-4 border border-border"
+                      className="bg-card rounded-lg p-4 border border-border"
                     >
                       <div className="flex items-center gap-2 mb-2">
                         <span className={`text-xs font-medium px-2 py-0.5 rounded-full ${
-                          event.event_type === 'jpo' 
+                          event.type === 'jpo' 
                             ? 'bg-primary/10 text-primary' 
-                            : event.event_type === 'reunion_info'
+                            : event.type === 'reunion_info'
                             ? 'bg-navy-deep/10 text-navy-deep'
                             : 'bg-muted text-muted-foreground'
                         }`}>
-                          {getEventTypeLabel(event.event_type)}
+                          {event.type_evenement}
                         </span>
                       </div>
-                      <p className="font-medium text-section-light-fg">
-                        {format(new Date(event.date_evenement), 'd MMMM yyyy', { locale: fr })}
+                      <p className="font-medium text-foreground">
+                        {event.titre}
                       </p>
                       <p className="text-sm text-muted-foreground mt-1">
-                        {event.heure_debut} - {event.heure_fin}
+                        {format(new Date(event.date_evenement), 'd MMMM yyyy', { locale: fr })}
                       </p>
+                      {event.heure_debut && (
+                        <p className="text-xs text-muted-foreground mt-1">
+                          {event.heure_debut}{event.heure_fin ? ` - ${event.heure_fin}` : ''}
+                        </p>
+                      )}
                     </motion.div>
                   ))}
                 </div>
