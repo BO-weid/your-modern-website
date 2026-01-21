@@ -308,14 +308,23 @@ const PrepaECGResultats = () => {
                       Le recrutement a été resserré...
                     </p>
                     
-                    <div>
-                      <p className="font-semibold text-foreground mb-1">De nouveaux visages dans l'équipe pédagogique :</p>
-                      <ul className="list-disc list-inside space-y-0.5 ml-2 text-sm">
-                        <li>Jean-Baptiste Chaniot en ESH</li>
-                        <li>Timothée Gautier et Antoine Desjonquères</li>
-                        <li>Bénédicte Ourbak pour les TD d'HGG avant son grand retour</li>
-                        <li>Aurore Boni en Philosophie</li>
-                      </ul>
+                    <div className="flex items-start justify-between gap-6">
+                      <div>
+                        <p className="font-semibold text-foreground mb-1">De nouveaux visages dans l'équipe pédagogique :</p>
+                        <ul className="list-disc list-inside space-y-0.5 ml-2 text-sm">
+                          <li>Jean-Baptiste Chaniot en ESH</li>
+                          <li>Timothée Gautier et Antoine Desjonquères en Lettres et Philosophie</li>
+                          <li>Bénédicte Ourbak pour les TD d'HGG avant son grand retour</li>
+                          <li>Aurore Boni en Philosophie</li>
+                        </ul>
+                      </div>
+                      <Link 
+                        to="/formations/prepa-ecg/equipe-pedagogique"
+                        className="flex-shrink-0 inline-flex items-center gap-2 text-sm text-primary hover:text-primary/80 transition-colors whitespace-nowrap"
+                      >
+                        Découvrir l'équipe
+                        <ArrowRight className="h-4 w-4" />
+                      </Link>
                     </div>
                     
                     <p>
