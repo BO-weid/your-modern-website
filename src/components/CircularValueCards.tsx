@@ -14,11 +14,12 @@ interface CircularValueCardsProps {
 }
 
 export const CircularValueCards = ({ cards }: CircularValueCardsProps) => {
-  const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
+  // Default to first item (Notre état d'esprit) visible on load
+  const [activeIndex, setActiveIndex] = useState<number>(0);
 
   // Circle dimensions
-  const containerSize = 340;
-  const orbitRadius = 120; // Distance from center to icon center
+  const containerSize = 380;
+  const orbitRadius = 130;
   const iconSize = 48;
   const centerLogoSize = 90;
   
@@ -32,6 +33,18 @@ export const CircularValueCards = ({ cards }: CircularValueCardsProps) => {
     { x: center, y: center + orbitRadius }, // South (bottom)
     { x: center - orbitRadius, y: center }, // West (left)
   ];
+
+  // Connection line endpoint (right side of diagram, towards text panel)
+  const getLineEndpoint = (index: number) => {
+    const pos = positions[index];
+    // Line goes from icon position towards right edge
+    return {
+      startX: pos.x + iconSize / 2,
+      startY: pos.y,
+      endX: containerSize + 40,
+      endY: center,
+    };
+  };
 
   return (
     <div className="relative bg-navy-deep rounded-3xl py-12 md:py-16">
@@ -76,11 +89,52 @@ export const CircularValueCards = ({ cards }: CircularValueCardsProps) => {
                 />
               </motion.div>
 
+              {/* Connection line SVG */}
+              <svg 
+                className="absolute inset-0 pointer-events-none z-5"
+                style={{ width: containerSize + 60, height: containerSize }}
+              >
+                <AnimatePresence>
+                  {activeIndex !== null && (
+                    <motion.line
+                      key={activeIndex}
+                      x1={positions[activeIndex].x}
+                      y1={positions[activeIndex].y}
+                      x2={containerSize + 20}
+                      y2={center}
+                      stroke="hsl(var(--primary))"
+                      strokeWidth={2}
+                      strokeDasharray="4 4"
+                      initial={{ pathLength: 0, opacity: 0 }}
+                      animate={{ pathLength: 1, opacity: 0.6 }}
+                      exit={{ pathLength: 0, opacity: 0 }}
+                      transition={{ duration: 0.3 }}
+                    />
+                  )}
+                </AnimatePresence>
+              </svg>
+
               {/* Orbital items at N, E, S, W */}
               {cards.slice(0, 4).map((card, index) => {
                 const Icon = card.icon;
                 const pos = positions[index];
-                const isHovered = hoveredIndex === index;
+                const isActive = activeIndex === index;
+
+                // Title positioning based on cardinal direction
+                const getTitleStyle = () => {
+                  switch (index) {
+                    case 0: // North - title above
+                      return { bottom: iconSize + 12, left: '50%', transform: 'translateX(-50%)' };
+                    case 1: // East - title to the right
+                      return { top: '50%', left: iconSize + 12, transform: 'translateY(-50%)' };
+                    case 2: // South - title below
+                      return { top: iconSize + 12, left: '50%', transform: 'translateX(-50%)' };
+                    case 3: // West - title to the left
+                      return { top: '50%', right: iconSize + 12, transform: 'translateY(-50%)' };
+                    default:
+                      return {};
+                  }
+                };
 
                 return (
                   <motion.div
@@ -89,20 +143,20 @@ export const CircularValueCards = ({ cards }: CircularValueCardsProps) => {
                     whileInView={{ opacity: 1, scale: 1 }}
                     viewport={{ once: true }}
                     transition={{ delay: 0.2 + index * 0.1, duration: 0.4 }}
-                    className="absolute z-20 flex flex-col items-center cursor-pointer"
+                    className="absolute z-20 flex items-center justify-center cursor-pointer"
                     style={{
                       top: pos.y - iconSize / 2,
                       left: pos.x - iconSize / 2,
                       width: iconSize,
+                      height: iconSize,
                     }}
-                    onMouseEnter={() => setHoveredIndex(index)}
-                    onMouseLeave={() => setHoveredIndex(null)}
+                    onMouseEnter={() => setActiveIndex(index)}
                   >
                     {/* Icon button */}
                     <motion.div
                       animate={{
-                        scale: isHovered ? 1.15 : 1,
-                        backgroundColor: isHovered ? 'hsl(var(--primary))' : 'hsl(220 20% 25%)',
+                        scale: isActive ? 1.15 : 1,
+                        backgroundColor: isActive ? 'hsl(var(--primary))' : 'hsl(220 20% 25%)',
                       }}
                       transition={{ duration: 0.2 }}
                       className="rounded-full flex items-center justify-center border border-white/20 shadow-lg"
@@ -113,14 +167,9 @@ export const CircularValueCards = ({ cards }: CircularValueCardsProps) => {
                     
                     {/* Title positioned outside the orbit */}
                     <motion.p
-                      className="text-white/80 font-serif text-xs text-center mt-2 whitespace-nowrap font-medium absolute"
-                      style={{
-                        top: index === 0 ? -24 : index === 2 ? iconSize + 8 : '50%',
-                        left: index === 3 ? -8 : index === 1 ? iconSize + 8 : '50%',
-                        transform: index === 0 || index === 2 ? 'translateX(-50%)' : 'translateY(-50%)',
-                        whiteSpace: 'nowrap',
-                      }}
-                      animate={{ color: isHovered ? 'hsl(var(--primary))' : 'rgba(255,255,255,0.8)' }}
+                      className="text-white/80 font-serif text-xs text-center whitespace-nowrap font-medium absolute"
+                      style={getTitleStyle()}
+                      animate={{ color: isActive ? 'hsl(var(--primary))' : 'rgba(255,255,255,0.8)' }}
                       transition={{ duration: 0.2 }}
                     >
                       {card.title}
@@ -134,9 +183,9 @@ export const CircularValueCards = ({ cards }: CircularValueCardsProps) => {
           {/* Text panel */}
           <div className="min-h-[180px] flex items-start">
             <AnimatePresence mode="wait">
-              {hoveredIndex !== null && cards[hoveredIndex] ? (
+              {activeIndex !== null && cards[activeIndex] ? (
                 <motion.div
-                  key={hoveredIndex}
+                  key={activeIndex}
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -10 }}
@@ -145,7 +194,7 @@ export const CircularValueCards = ({ cards }: CircularValueCardsProps) => {
                 >
                   <div className="flex items-center gap-3 mb-4">
                     {(() => {
-                      const Icon = cards[hoveredIndex].icon;
+                      const Icon = cards[activeIndex].icon;
                       return (
                         <div className="w-9 h-9 rounded-lg bg-primary/20 flex items-center justify-center flex-shrink-0">
                           <Icon className="w-4 h-4 text-primary" strokeWidth={1.5} />
@@ -153,24 +202,14 @@ export const CircularValueCards = ({ cards }: CircularValueCardsProps) => {
                       );
                     })()}
                     <h3 className="text-lg font-serif font-semibold text-white">
-                      {cards[hoveredIndex].title}
+                      {cards[activeIndex].title}
                     </h3>
                   </div>
                   <div className="text-white/70 text-sm leading-relaxed space-y-3 [&_ul]:space-y-1.5 [&_ul]:pl-4 [&_ul]:list-disc [&_li]:text-white/65 [&_li]:text-sm">
-                    {cards[hoveredIndex].content}
+                    {cards[activeIndex].content}
                   </div>
                 </motion.div>
-              ) : (
-                <motion.p
-                  key="placeholder"
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  className="text-white/35 text-sm italic"
-                >
-                  Survolez un élément pour en savoir plus
-                </motion.p>
-              )}
+              ) : null}
             </AnimatePresence>
           </div>
         </div>
