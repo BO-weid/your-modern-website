@@ -229,8 +229,8 @@ export const PrepaECGSubNav = () => (
           { label: 'Summer School', href: '/formations/prepa-ecg/stages/summer-school' },
         ]
       },
-      { label: 'Nos résultats', href: '/formations/prepa-ecg/resultats' },
       { label: 'Nos professeurs', href: '/formations/prepa-ecg/professeurs' },
+      { label: 'Nos résultats', href: '/formations/prepa-ecg/resultats' },
       { label: 'Admission', href: '/formations/prepa-ecg/admission' },
       { label: 'Classe de khûbe', href: '/formations/prepa-ecg/khube' },
       { label: 'Hébergement & Restauration', href: '/hebergement-restauration' },
