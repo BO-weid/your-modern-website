@@ -34,16 +34,31 @@ export const CircularValueCards = ({ cards }: CircularValueCardsProps) => {
     { x: center - orbitRadius, y: center }, // West (left)
   ];
 
-  // Connection line endpoint (right side of diagram, towards text panel)
-  const getLineEndpoint = (index: number) => {
+  // Generate curved path from icon to text panel (following the orbit)
+  const getConnectionPath = (index: number) => {
     const pos = positions[index];
-    // Line goes from icon position towards right edge
-    return {
-      startX: pos.x + iconSize / 2,
-      startY: pos.y,
-      endX: containerSize + 40,
-      endY: center,
-    };
+    const endX = containerSize + 40;
+    const endY = 40; // Top of text panel
+    
+    // Different paths for each cardinal position
+    switch (index) {
+      case 0: // North - curve right and down
+        return `M ${pos.x} ${pos.y} 
+                C ${pos.x + 60} ${pos.y}, ${containerSize} ${pos.y}, ${endX} ${endY}`;
+      case 1: // East - curve up and right
+        return `M ${pos.x} ${pos.y} 
+                C ${pos.x + 40} ${pos.y - 60}, ${endX} ${pos.y - 80}, ${endX} ${endY}`;
+      case 2: // South - follow arc right then up
+        return `M ${pos.x} ${pos.y} 
+                A ${orbitRadius} ${orbitRadius} 0 0 0 ${center + orbitRadius} ${center}
+                C ${containerSize} ${center - 40}, ${endX} ${center - 60}, ${endX} ${endY}`;
+      case 3: // West - follow arc up, then right
+        return `M ${pos.x} ${pos.y} 
+                A ${orbitRadius} ${orbitRadius} 0 0 1 ${center} ${center - orbitRadius}
+                C ${center + 60} ${center - orbitRadius - 20}, ${endX - 40} ${endY + 20}, ${endX} ${endY}`;
+      default:
+        return `M ${pos.x} ${pos.y} L ${endX} ${endY}`;
+    }
   };
 
   return (
@@ -89,26 +104,25 @@ export const CircularValueCards = ({ cards }: CircularValueCardsProps) => {
                 />
               </motion.div>
 
-              {/* Connection line SVG */}
+              {/* Connection path SVG - curved line following the orbit */}
               <svg 
-                className="absolute inset-0 pointer-events-none z-5"
-                style={{ width: containerSize + 60, height: containerSize }}
+                className="absolute inset-0 pointer-events-none"
+                style={{ width: containerSize + 60, height: containerSize, zIndex: 5 }}
+                overflow="visible"
               >
                 <AnimatePresence>
                   {activeIndex !== null && (
-                    <motion.line
+                    <motion.path
                       key={activeIndex}
-                      x1={positions[activeIndex].x}
-                      y1={positions[activeIndex].y}
-                      x2={containerSize + 20}
-                      y2={center}
+                      d={getConnectionPath(activeIndex)}
+                      fill="none"
                       stroke="hsl(var(--primary))"
                       strokeWidth={2}
-                      strokeDasharray="4 4"
+                      strokeDasharray="6 4"
                       initial={{ pathLength: 0, opacity: 0 }}
-                      animate={{ pathLength: 1, opacity: 0.6 }}
+                      animate={{ pathLength: 1, opacity: 0.7 }}
                       exit={{ pathLength: 0, opacity: 0 }}
-                      transition={{ duration: 0.3 }}
+                      transition={{ duration: 0.5, ease: "easeOut" }}
                     />
                   )}
                 </AnimatePresence>
