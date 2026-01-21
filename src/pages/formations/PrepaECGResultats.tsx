@@ -8,9 +8,10 @@ import { ValueAddedRankingTable } from '@/components/ValueAddedRankingTable';
 import { Button } from '@/components/ui/button';
 import { StudentResultCard } from '@/components/StudentResultCard';
 import { useAllResults } from '@/hooks/useStudentResults';
-import { Trophy, ArrowRight, TrendingUp, Award, Users, Target, Star, CheckCircle, GraduationCap, Loader2, Sparkles, UserCheck, BarChart3, Eye, BookOpen, AlertTriangle, Heart, ShieldCheck, Scale, UserPlus, FileText, Newspaper } from 'lucide-react';
+import { Trophy, ArrowRight, TrendingUp, Award, Users, Target, Star, CheckCircle, GraduationCap, Loader2, Sparkles, UserCheck, BarChart3, Eye, BookOpen, AlertTriangle, Heart, ShieldCheck, Scale, UserPlus, FileText, Newspaper, Download } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import heroImage from '@/assets/concours-blanc-weid.jpg';
+import RankingsDownloadDialog from '@/components/RankingsDownloadDialog';
 
 const highlights = [
   { icon: Trophy, value: '35%', label: 'intégrés au Top 3' },
@@ -378,6 +379,16 @@ const PrepaECGResultats = () => {
             <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-4 mb-4">
               WeiD parmi les <span className="text-gradient">meilleures prépas</span> de France
             </h2>
+            <div className="mt-6">
+              <RankingsDownloadDialog 
+                trigger={
+                  <Button variant="outline" className="rounded-full">
+                    <Download className="w-4 h-4 mr-2" />
+                    Télécharger les classements en PDF
+                  </Button>
+                }
+              />
+            </div>
           </motion.div>
 
           {/* Two columns on desktop */}
