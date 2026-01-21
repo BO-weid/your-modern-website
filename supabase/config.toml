@@ -16,10 +16,10 @@ verify_jwt = false
 verify_jwt = false
 
 [functions.refund-stage-enrollment]
-verify_jwt = false
+verify_jwt = true
 
 [functions.delete-jpo-interactions]
-verify_jwt = false
+verify_jwt = true
 
 [functions.send-jpo-confirmation]
 verify_jwt = false
