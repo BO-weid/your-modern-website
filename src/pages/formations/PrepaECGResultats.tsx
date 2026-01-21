@@ -310,7 +310,7 @@ const PrepaECGResultats = () => {
                     
                     <div className="flex items-center justify-between gap-6">
                       <div>
-                        <p className="font-semibold text-foreground mb-1">De nouveaux visages dans l'équipe pédagogique :</p>
+                        <p className="font-semibold text-foreground mb-1">De nouveaux visages dans l'équipe pédagogique de deuxième année :</p>
                         <ul className="list-disc list-inside space-y-0.5 ml-2 text-sm">
                           <li>Jean-Baptiste Chaniot en ESH</li>
                           <li>Timothée Gautier et Antoine Desjonquères en Lettres et Philosophie</li>
