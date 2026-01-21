@@ -256,6 +256,55 @@ const PrepaECGResultats = () => {
         </div>
       </section>
 
+      {/* Bandeau 2025-2026 */}
+      <section className="py-16">
+        <div className="container mx-auto px-6">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="max-w-5xl mx-auto"
+          >
+            <div className="p-8 rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-transparent border-2 border-primary/30">
+              <div className="flex flex-col md:flex-row md:items-start gap-6">
+                <div className="flex-shrink-0">
+                  <span className="text-3xl md:text-4xl font-serif font-bold text-primary">2025-26</span>
+                </div>
+                <div className="flex-1">
+                  <h3 className="text-2xl font-serif font-bold text-foreground mb-6">
+                    Des changements majeurs
+                  </h3>
+                  
+                  <div className="space-y-4 text-muted-foreground leading-relaxed">
+                    <p className="text-lg">
+                      Pour la première fois, <strong className="text-foreground">près de 50% de ceux qui vont passer le concours ont été formés intégralement chez WeiD.</strong>
+                    </p>
+                    
+                    <p>
+                      Le recrutement a été resserré...
+                    </p>
+                    
+                    <div className="pt-2">
+                      <p className="font-semibold text-foreground mb-2">De nouveaux visages :</p>
+                      <ul className="list-disc list-inside space-y-1 ml-2">
+                        <li>Jean-Baptiste Chaniot en ESH</li>
+                        <li>Timothée Gautier et Antoine Desjonquères</li>
+                        <li>Bénédicte Ourbak pour les TD d'HGG avant son grand retour</li>
+                        <li>Aurore Boni en Philosophie</li>
+                      </ul>
+                    </div>
+                    
+                    <p className="pt-2">
+                      <strong className="text-foreground">Tutorats méthodologiques</strong> par Simon et François (HEC-X)
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </motion.div>
+        </div>
+      </section>
+
       {/* Classement officiel */}
       <section className="py-20 md:py-28">
         <div className="container mx-auto px-6">
