@@ -322,7 +322,8 @@ const PrepaECGResultats = () => {
                       <strong className="text-foreground">Tutorats méthodologiques</strong> par Simon et François (HEC-X)
                     </p>
 
-                    <p className="mt-4 pt-4 border-t border-border/50">
+                    <p className="mt-4 pt-4 border-t border-border/50 flex items-start gap-2">
+                      <Target className="h-4 w-4 text-primary mt-0.5 flex-shrink-0" />
                       <strong className="text-primary">L'objectif pour cette année est très clairement de revenir au résultat de la promotion 2023-2024, avec 50% d'intégration au top 3.</strong>
                     </p>
                   </div>
