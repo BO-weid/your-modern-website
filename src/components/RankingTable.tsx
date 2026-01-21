@@ -77,20 +77,20 @@ export const RankingTable = ({ compact = false, showTitle = true }: RankingTable
         className="rounded-2xl overflow-hidden border border-border bg-card shadow-xl"
       >
         <div className="overflow-x-auto">
-          <table className="w-full">
+          <table className="w-full text-sm">
             <thead>
               <tr className="bg-muted/50 border-b border-border">
-                <th className="px-3 md:px-4 py-4 text-center text-foreground font-semibold w-16">
+                <th className="px-2 py-2 text-center text-foreground font-semibold w-12">
                   Rang
                 </th>
-                <th className="px-3 md:px-4 py-4 text-center text-foreground font-semibold w-24">
-                  Évolution
+                <th className="px-2 py-2 text-center text-foreground font-semibold w-16">
+                  Évol.
                 </th>
-                <th className="px-4 md:px-6 py-4 text-center text-foreground font-semibold">
+                <th className="px-3 py-2 text-left text-foreground font-semibold">
                   Établissement
                 </th>
-                <th className="px-3 md:px-4 py-4 text-center text-foreground font-semibold w-24">
-                  Score<br />SIGEM
+                <th className="px-2 py-2 text-center text-foreground font-semibold w-16">
+                  Score
                 </th>
               </tr>
             </thead>
@@ -106,16 +106,16 @@ export const RankingTable = ({ compact = false, showTitle = true }: RankingTable
                         : 'bg-muted/20'
                   }`}
                 >
-                  <td className={`px-3 md:px-4 py-3 text-center ${item.highlight ? 'font-bold text-foreground' : 'text-foreground'}`}>
+                  <td className={`px-2 py-2 text-center ${item.highlight ? 'font-bold text-foreground' : 'text-foreground'}`}>
                     {item.rank}
                   </td>
-                  <td className="px-3 md:px-4 py-3 text-center text-foreground">
+                  <td className="px-2 py-2 text-center text-foreground">
                     <EvolutionCell evolution={item.evolution} />
                   </td>
-                  <td className={`px-4 md:px-6 py-3 text-center ${item.highlight ? 'font-bold text-foreground' : 'text-foreground'}`}>
+                  <td className={`px-3 py-2 text-left text-xs ${item.highlight ? 'font-bold text-foreground' : 'text-foreground'}`}>
                     {item.name}
                   </td>
-                  <td className={`px-3 md:px-4 py-3 text-center ${item.highlight ? 'font-bold text-primary text-lg' : 'text-foreground font-medium'}`}>
+                  <td className={`px-2 py-2 text-center ${item.highlight ? 'font-bold text-primary' : 'text-foreground font-medium'}`}>
                     {item.score}
                   </td>
                 </tr>
