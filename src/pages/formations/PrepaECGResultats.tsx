@@ -186,15 +186,6 @@ const PrepaECGResultats = () => {
                   { value: '95%', label: 'au top 8' },
                 ],
               },
-              {
-                year: '2024-25',
-                label: 'Une année de transition',
-                stats: [
-                  { value: '21%', label: 'au top 3' },
-                  { value: '51%', label: 'au top 5' },
-                  { value: '87%', label: 'au top 8' },
-                ],
-              },
             ].map((item, index) => (
               <motion.div
                 key={item.year}
