@@ -225,57 +225,83 @@ const PrepaECGResultats = () => {
                 </div>
               </motion.div>
             ))}
+
+            {/* 2024-25 : Ce que les statistiques ne disent pas - Bloc fusionné */}
+            <motion.div
+              initial={{ opacity: 0, x: -20 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: 0.3 }}
+              className="rounded-2xl bg-card border border-border overflow-hidden"
+            >
+              {/* En-tête style bandeau année */}
+              <div className="flex flex-col md:flex-row md:items-center gap-4 md:gap-8 p-6 border-b border-border/50">
+                <div className="flex-shrink-0">
+                  <span className="text-2xl md:text-3xl font-serif font-bold text-primary">2024-25</span>
+                </div>
+                <div className="flex-1">
+                  <span className="text-lg font-semibold text-foreground">Une année de transition</span>
+                </div>
+                <div className="flex flex-wrap gap-4 md:gap-6">
+                  <div className="text-center">
+                    <span className="text-xl md:text-2xl font-bold text-primary">21%</span>
+                    <span className="text-sm text-muted-foreground ml-1">au top 3</span>
+                  </div>
+                  <div className="text-center">
+                    <span className="text-xl md:text-2xl font-bold text-primary">51%</span>
+                    <span className="text-sm text-muted-foreground ml-1">au top 5</span>
+                  </div>
+                  <div className="text-center">
+                    <span className="text-xl md:text-2xl font-bold text-primary">87%</span>
+                    <span className="text-sm text-muted-foreground ml-1">au top 8</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Contenu détaillé */}
+              <div className="p-8">
+                <h3 className="text-xl font-serif font-bold text-foreground mb-6 flex items-center gap-2">
+                  <span className="text-primary">*</span> Ce que les statistiques ne disent pas
+                </h3>
+
+                {/* Résumé intégrant les statistiques */}
+                <div className="mb-6 p-4 rounded-xl bg-primary/5 border border-primary/20">
+                  <p className="text-foreground leading-relaxed">
+                    Cette année, <strong className="text-primary">21%</strong> de nos étudiants ont intégré le top 3 (HEC, ESSEC, ESCP), <strong className="text-primary">51%</strong> le top 5 et <strong className="text-primary">87%</strong> une Parisienne ou assimilée.
+                  </p>
+                </div>
+                
+                <div className="space-y-4 text-muted-foreground leading-relaxed">
+                  <p>
+                    Nos effectifs étant limités, les cas particuliers ont eu leur importance au concours 2025.
+                  </p>
+                  <p>
+                    L'effectif avait doublé en 2<sup>e</sup>/3<sup>e</sup> années, incluant 13 bizuths provenant d'autres classes préparatoires désireux de nous rejoindre, dont la majorité affectés par un programme de première année très incomplètement traité et des difficultés notables en mathématiques.
+                  </p>
+                  <p>
+                    À la différence de l'année précédente, parmi ceux qui pouvaient être pressentis pour un top 3, 4 d'entre eux ont malheureusement échoué au pied du podium.
+                  </p>
+                </div>
+
+                {/* Bandeau Tricheurs */}
+                <div className="mt-8 p-6 rounded-xl bg-primary/5 border border-primary/20">
+                  <h4 className="text-lg font-serif font-bold text-foreground mb-4">
+                    Tricheurs, allez voir ailleurs !
+                  </h4>
+                  <p className="text-muted-foreground leading-relaxed">
+                    Nous avons le courage de renvoyer de la classe préparatoire un étudiant pris en situation de triche à un concours blanc et en informons SIGEM comme la presse, ce n'est pas pris en considération. Son échec au concours pèse sur nos statistiques. Formidable incitation à ne rien dévoiler des pratiques croissantes dans le supérieur en général. <strong className="text-foreground">Nous n'y céderons pas.</strong>
+                  </p>
+                </div>
+
+                {/* Note sur les profils fragiles */}
+                <div className="mt-6 p-6 rounded-xl bg-muted/50 border border-border">
+                  <p className="text-muted-foreground leading-relaxed">
+                    Nous avions admis en deuxième année de classe préparatoire deux étudiants au profil psychologique fragile qui ont, malgré nos et leurs efforts, renoncé au concours (l'une aux écrits, l'autre aux oraux). Elles sont considérées, statistiquement, comme des « échecs ». <strong className="text-foreground">Elles ne le sont pas pour nous, ni d'ailleurs pour leurs parents.</strong> Leur expérience en classe préparatoire sera irremplaçable et fondatrice.
+                  </p>
+                </div>
+              </div>
+            </motion.div>
           </div>
-
-          {/* Ce que les statistiques ne disent pas */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="mt-8 max-w-5xl mx-auto"
-          >
-            <div className="p-8 rounded-2xl bg-card border border-border">
-              <h3 className="text-xl font-serif font-bold text-foreground mb-6 flex items-center gap-2">
-                <span className="text-primary">*</span> Ce que les statistiques ne disent pas
-              </h3>
-
-              {/* Résumé intégrant les statistiques */}
-              <div className="mb-6 p-4 rounded-xl bg-primary/5 border border-primary/20">
-                <p className="text-foreground leading-relaxed">
-                  Cette année, <strong className="text-primary">21%</strong> de nos étudiants ont intégré le top 3 (HEC, ESSEC, ESCP), <strong className="text-primary">51%</strong> le top 5 et <strong className="text-primary">87%</strong> une Parisienne ou assimilée.
-                </p>
-              </div>
-              
-              <div className="space-y-4 text-muted-foreground leading-relaxed">
-                <p>
-                  Nos effectifs étant limités, les cas particuliers ont eu leur importance au concours 2025.
-                </p>
-                <p>
-                  L'effectif avait doublé en 2<sup>e</sup>/3<sup>e</sup> années, incluant 13 bizuths provenant d'autres classes préparatoires désireux de nous rejoindre, dont la majorité affectés par un programme de première année très incomplètement traité et des difficultés notables en mathématiques.
-                </p>
-                <p>
-                  À la différence de l'année précédente, parmi ceux qui pouvaient être pressentis pour un top 3, 4 d'entre eux ont malheureusement échoué au pied du podium.
-                </p>
-              </div>
-
-              {/* Bandeau Tricheurs */}
-              <div className="mt-8 p-6 rounded-xl bg-primary/5 border border-primary/20">
-                <h4 className="text-lg font-serif font-bold text-foreground mb-4">
-                  Tricheurs, allez voir ailleurs !
-                </h4>
-                <p className="text-muted-foreground leading-relaxed">
-                  Nous avons le courage de renvoyer de la classe préparatoire un étudiant pris en situation de triche à un concours blanc et en informons SIGEM comme la presse, ce n'est pas pris en considération. Son échec au concours pèse sur nos statistiques. Formidable incitation à ne rien dévoiler des pratiques croissantes dans le supérieur en général. <strong className="text-foreground">Nous n'y céderons pas.</strong>
-                </p>
-              </div>
-
-              {/* Note sur les profils fragiles */}
-              <div className="mt-6 p-6 rounded-xl bg-muted/50 border border-border">
-                <p className="text-muted-foreground leading-relaxed">
-                  Nous avions admis en deuxième année de classe préparatoire deux étudiants au profil psychologique fragile qui ont, malgré nos et leurs efforts, renoncé au concours (l'une aux écrits, l'autre aux oraux). Elles sont considérées, statistiquement, comme des « échecs ». <strong className="text-foreground">Elles ne le sont pas pour nous, ni d'ailleurs pour leurs parents.</strong> Leur expérience en classe préparatoire sera irremplaçable et fondatrice.
-                </p>
-              </div>
-            </div>
-          </motion.div>
 
           {/* Bandeau 2025-2026 */}
           <motion.div
