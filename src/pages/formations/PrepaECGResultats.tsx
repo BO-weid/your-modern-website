@@ -118,12 +118,18 @@ const PrepaECGResultats = () => {
               {
                 icon: UserCheck,
                 title: "Nous ne recrutons pas des statistiques",
-                description: "Nous ne recrutons pas uniquement les meilleurs pour nous targuer ensuite de taux d'intégration exceptionnels. Nous recrutons des personnalités avec lesquelles nous avons envie de travailler."
+                description: "Nous ne recrutons pas uniquement les meilleurs pour nous targuer ensuite de taux d'intégration exceptionnels. Nous recrutons des personnalités avec lesquelles nous avons envie de travailler.",
+                bullets: null
               },
               {
                 icon: BarChart3,
                 title: "Nous ne trafiquons pas les statistiques",
-                description: "Nous sommes la seule prépa privée hors-contrat à n'avoir jamais eu et qui n'aura jamais de sous-marques pour brouiller les résultats statistiques. Nous n'empêchons pas aux moins forts de passer le concours ni ne les contraignons à s'inscrire en candidats libres pour augmenter nos résultats."
+                description: null,
+                bullets: [
+                  "Nous sommes la seule prépa privée hors-contrat à n'avoir jamais eu et qui n'aura jamais de sous-marques pour brouiller les résultats statistiques.",
+                  "Nous n'empêchons pas aux moins forts de passer le concours ni ne les contraignons à s'inscrire en candidats libres pour augmenter nos résultats.",
+                  "Nous refusons cette nouvelle pratique du privé hors contrat consistant à contraindre les moins bons 2ème année à renoncer au concours en milieu d'année avant l'inscription SIGEM."
+                ]
               }
             ].map((item, index) => (
               <motion.div
@@ -140,9 +146,21 @@ const PrepaECGResultats = () => {
                 <h3 className="text-xl font-serif font-bold text-white mb-4">
                   {item.title}
                 </h3>
-                <p className="text-white/80 leading-relaxed">
-                  {item.description}
-                </p>
+                {item.description && (
+                  <p className="text-white/80 leading-relaxed">
+                    {item.description}
+                  </p>
+                )}
+                {item.bullets && (
+                  <ul className="space-y-3 text-white/80">
+                    {item.bullets.map((bullet, i) => (
+                      <li key={i} className="flex items-start gap-3">
+                        <span className="w-1.5 h-1.5 rounded-full bg-primary mt-2 flex-shrink-0" />
+                        <span className="leading-relaxed">{bullet}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </motion.div>
             ))}
           </div>
