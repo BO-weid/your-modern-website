@@ -9,7 +9,7 @@ import { PrepaECGSubNav } from '@/components/FormationSubNav';
 import { JPOBanner } from '@/components/JPOBanner';
 import { ProgrammeOfficielCTA } from '@/components/ProgrammeOfficielCTA';
 import { StudentResultCard } from '@/components/StudentResultCard';
-import { ExpandableFlipCards } from '@/components/ExpandableFlipCards';
+import { CircularValueCards } from '@/components/CircularValueCards';
 import { Button } from '@/components/ui/button';
 import { GraduationCap, Users, Trophy, Calendar, BookOpen, Target, CheckCircle, ArrowRight, Home, CreditCard, Shield, Lightbulb, Heart, Star, Clock, Euro, MapPin, Zap, TrendingUp, Sparkles } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -208,7 +208,7 @@ const PrepaECG = () => {
             </h2>
           </motion.div>
 
-          <ExpandableFlipCards cards={valeurs} />
+          <CircularValueCards cards={valeurs} />
         </div>
       </section>
 
