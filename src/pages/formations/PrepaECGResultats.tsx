@@ -120,16 +120,6 @@ const PrepaECGResultats = () => {
                 icon: BarChart3,
                 title: "Nous ne trafiquons pas les statistiques",
                 description: "Nous sommes la seule prépa privée hors-contrat à n'avoir jamais eu et qui n'aura jamais de sous-marques pour brouiller les résultats statistiques. Nous n'empêchons pas aux moins forts de passer le concours ni ne les contraignons à s'inscrire en candidats libres pour augmenter nos résultats."
-              },
-              {
-                icon: Eye,
-                title: "Nous ne transigeons pas avec la transparence",
-                description: "Chez WeiD, pas de surprise à la rentrée quant aux effectifs de classe et aux professeurs puisque nous ne souhaitons avoir qu'une classe dans chaque filière. Chaque étudiant est logé à la même enseigne, bénéficie des mêmes professeurs, du même nombre de colles et de la même implication du corps professoral."
-              },
-              {
-                icon: BookOpen,
-                title: "Nous prenons l'instruction publique au sérieux",
-                description: "Les années de classe préparatoire sont fondamentales pour forger aux valeurs (capacités de travail, résilience, esprit critique, intégrité…) et aux compétences. Nous avons conscience de contribuer à former de futurs décideurs, pas seulement à préparer efficacement à des concours. Connaissance et compétences doivent primer sur la seule éloquence."
               }
             ].map((item, index) => (
               <motion.div
