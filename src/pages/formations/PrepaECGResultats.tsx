@@ -233,20 +233,6 @@ const PrepaECGResultats = () => {
                 <div className="flex-1">
                   <span className="text-lg font-semibold text-foreground">Une année de transition</span>
                 </div>
-                <div className="flex flex-wrap gap-4 md:gap-6">
-                  <div className="text-center">
-                    <span className="text-xl md:text-2xl font-bold text-primary">21%</span>
-                    <span className="text-sm text-muted-foreground ml-1">au top 3</span>
-                  </div>
-                  <div className="text-center">
-                    <span className="text-xl md:text-2xl font-bold text-primary">51%</span>
-                    <span className="text-sm text-muted-foreground ml-1">au top 5</span>
-                  </div>
-                  <div className="text-center">
-                    <span className="text-xl md:text-2xl font-bold text-primary">87%</span>
-                    <span className="text-sm text-muted-foreground ml-1">au top 8</span>
-                  </div>
-                </div>
               </div>
 
               {/* Contenu détaillé */}
