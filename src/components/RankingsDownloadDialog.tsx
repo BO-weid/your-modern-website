@@ -13,6 +13,7 @@ import {
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 import { Loader2, CheckCircle, Download, FileText } from 'lucide-react';
+import { generateRankingsPdf } from '@/utils/generateRankingsPdf';
 
 interface RankingsDownloadDialogProps {
   trigger?: React.ReactNode;
@@ -84,15 +85,9 @@ const RankingsDownloadDialog = ({ trigger, className }: RankingsDownloadDialogPr
         description: 'Votre téléchargement va commencer automatiquement.',
       });
 
-      // Trigger download after short delay
+      // Generate and download PDF
       setTimeout(() => {
-        const link = document.createElement('a');
-        link.href = 'https://wvzpjqdhsriwyhzizind.supabase.co/storage/v1/object/public/brochures/classements-weid-2025.pdf';
-        link.download = 'classements-weid-2025.pdf';
-        link.target = '_blank';
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
+        generateRankingsPdf();
       }, 500);
 
     } catch (error: any) {
@@ -138,16 +133,9 @@ const RankingsDownloadDialog = ({ trigger, className }: RankingsDownloadDialogPr
               Si le téléchargement ne démarre pas automatiquement, cliquez sur le bouton ci-dessous.
             </DialogDescription>
             <div className="flex flex-col gap-3">
-              <Button asChild>
-                <a 
-                  href="https://wvzpjqdhsriwyhzizind.supabase.co/storage/v1/object/public/brochures/classements-weid-2025.pdf"
-                  download="classements-weid-2025.pdf"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <Download className="w-4 h-4 mr-2" />
-                  Télécharger le PDF
-                </a>
+              <Button onClick={() => generateRankingsPdf()}>
+                <Download className="w-4 h-4 mr-2" />
+                Télécharger le PDF
               </Button>
               <Button variant="ghost" onClick={handleClose}>
                 Fermer
