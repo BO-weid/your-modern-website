@@ -54,7 +54,7 @@ const bourseTypes = [
   },
   {
     icon: Award,
-    title: "Excellence académique et/ou sportive",
+    title: "Mérite académique, sportif ou artistique",
     description: "Ce volet est réservé aux candidats démontrant un niveau d'excellence remarquable. Par exemple, être inscrit sur des listes officielles ou avoir participé à des compétitions internationales permet de débloquer ce complément de bourse."
   }
 ];
@@ -203,13 +203,21 @@ const SchoolTalentsAdmission = () => {
               transition={{ duration: 0.5 }}
               className="bg-gradient-to-br from-primary/10 to-primary/5 border border-primary/20 rounded-2xl p-8 md:p-12 text-center mb-12"
             >
-              <div className="flex items-center justify-center gap-2 mb-4">
-                <Euro className="w-8 h-8 text-primary" />
-                <span className="text-5xl md:text-6xl font-bold text-foreground">12 000€</span>
+              <div className="flex items-center justify-center gap-2 mb-6">
+                <span className="text-5xl md:text-6xl font-bold text-foreground">7 500€</span>
               </div>
-              <p className="text-lg text-foreground/70">
-                Plafond maximal des frais de scolarité au sein de WeiD School Talents
-              </p>
+              <h3 className="text-xl font-semibold text-foreground mb-4">
+                Montant moyen des frais de scolarité annuels – WeiD School Talents
+              </h3>
+              <div className="text-left max-w-2xl mx-auto space-y-4 text-foreground/70">
+                <p>
+                  Les frais de scolarité affichés correspondent à un montant moyen, et ce choix est volontaire.
+                  WeiD School Talents applique une politique tarifaire progressive et personnalisée, fondée sur l'accès équitable à la formation.
+                </p>
+                <p>
+                  Concrètement, les frais annuels peuvent varier de <strong className="text-foreground">1 000 € à 12 000 €</strong>, en fonction des bourses attribuées à chaque étudiant, elles-mêmes déterminées selon des critères sociaux et de mérite académique, sportif ou artistique.
+                </p>
+              </div>
             </motion.div>
 
             {/* Intro bourses */}
