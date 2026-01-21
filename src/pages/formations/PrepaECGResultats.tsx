@@ -237,18 +237,18 @@ const PrepaECGResultats = () => {
 
               {/* Contenu détaillé */}
               <div className="p-8">
-                <h3 className="text-xl font-serif font-bold text-foreground mb-6 flex items-center gap-2">
+                <h3 className="text-xl font-serif font-bold text-white mb-6 flex items-center gap-2">
                   <span className="text-primary">*</span> Ce que les statistiques ne disent pas
                 </h3>
 
                 {/* Résumé intégrant les statistiques */}
                 <div className="mb-6 p-4 rounded-xl bg-primary/5 border border-primary/20">
-                  <p className="text-foreground leading-relaxed">
+                  <p className="text-white leading-relaxed">
                     Cette année, <strong className="text-primary">21%</strong> de nos étudiants ont intégré le top 3 (HEC, ESSEC, ESCP), <strong className="text-primary">51%</strong> le top 5 et <strong className="text-primary">87%</strong> une Parisienne ou assimilée.
                   </p>
                 </div>
                 
-                <div className="space-y-4 text-muted-foreground leading-relaxed">
+                <div className="space-y-4 text-white/80 leading-relaxed">
                   <p>
                     Nos effectifs étant limités, les cas particuliers ont eu leur importance au concours 2025.
                   </p>
@@ -262,18 +262,18 @@ const PrepaECGResultats = () => {
 
                 {/* Bandeau Tricheurs */}
                 <div className="mt-8 p-6 rounded-xl bg-primary/5 border border-primary/20">
-                  <h4 className="text-lg font-serif font-bold text-foreground mb-4">
+                  <h4 className="text-lg font-serif font-bold text-white mb-4">
                     Tricheurs, allez voir ailleurs !
                   </h4>
-                  <p className="text-muted-foreground leading-relaxed">
-                    Nous avons le courage de renvoyer de la classe préparatoire un étudiant pris en situation de triche à un concours blanc et en informons SIGEM comme la presse, ce n'est pas pris en considération. Son échec au concours pèse sur nos statistiques. Formidable incitation à ne rien dévoiler des pratiques croissantes dans le supérieur en général. <strong className="text-foreground">Nous n'y céderons pas.</strong>
+                  <p className="text-white/80 leading-relaxed">
+                    Nous avons le courage de renvoyer de la classe préparatoire un étudiant pris en situation de triche à un concours blanc et en informons SIGEM comme la presse, ce n'est pas pris en considération. Son échec au concours pèse sur nos statistiques. Formidable incitation à ne rien dévoiler des pratiques croissantes dans le supérieur en général. <strong className="text-white">Nous n'y céderons pas.</strong>
                   </p>
                 </div>
 
                 {/* Note sur les profils fragiles */}
-                <div className="mt-6 p-6 rounded-xl bg-muted/50 border border-border">
-                  <p className="text-muted-foreground leading-relaxed">
-                    Nous avions admis en deuxième année de classe préparatoire deux étudiants au profil psychologique fragile qui ont, malgré nos et leurs efforts, renoncé au concours (l'une aux écrits, l'autre aux oraux). Elles sont considérées, statistiquement, comme des « échecs ». <strong className="text-foreground">Elles ne le sont pas pour nous, ni d'ailleurs pour leurs parents.</strong> Leur expérience en classe préparatoire sera irremplaçable et fondatrice.
+                <div className="mt-6 p-6 rounded-xl bg-white/5 border border-white/10">
+                  <p className="text-white/80 leading-relaxed">
+                    Nous avions admis en deuxième année de classe préparatoire deux étudiants au profil psychologique fragile qui ont, malgré nos et leurs efforts, renoncé au concours (l'une aux écrits, l'autre aux oraux). Elles sont considérées, statistiquement, comme des « échecs ». <strong className="text-white">Elles ne le sont pas pour nous, ni d'ailleurs pour leurs parents.</strong> Leur expérience en classe préparatoire sera irremplaçable et fondatrice.
                   </p>
                 </div>
               </div>
