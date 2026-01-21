@@ -104,9 +104,13 @@ const PrepaECGResultats = () => {
             className="text-center max-w-3xl mx-auto mb-16"
           >
             <span className="section-subheading">WeiD</span>
-            <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-4 mb-6">
+            <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-4 mb-4">
               Nos <span className="text-gradient">engagements</span>
             </h2>
+            <p className="text-muted-foreground text-lg leading-relaxed">
+              Pour beaucoup, la prépa est « un business de classement ».<br />
+              Pour nous, c'est de l'éducation. Et qui dit éducation dit responsabilité vis-à-vis des familles et des étudiants.
+            </p>
           </motion.div>
 
           <div className="grid md:grid-cols-2 gap-8 max-w-5xl mx-auto">
