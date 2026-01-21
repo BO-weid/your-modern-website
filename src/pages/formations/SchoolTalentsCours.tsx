@@ -309,9 +309,9 @@ const SchoolTalentsCours = () => {
                       </div>
                       <ul className="space-y-3">
                         {(isExpanded ? yearData.management : yearData.management.slice(0, 3)).map((course, i) => (
-                          <li key={i} className="flex items-start gap-2 text-navy-deep text-sm">
-                            <span className="text-primary mt-0.5 text-lg">•</span>
-                            {course}
+                          <li key={i} className="flex items-baseline gap-3 text-navy-deep text-sm">
+                            <span className="text-primary text-lg leading-none">•</span>
+                            <span>{course}</span>
                           </li>
                         ))}
                         {!isExpanded && yearData.management.length > 3 && (
@@ -329,9 +329,9 @@ const SchoolTalentsCours = () => {
                       </div>
                       <ul className="space-y-3">
                         {(isExpanded ? yearData.humanites : yearData.humanites.slice(0, 3)).map((course, i) => (
-                          <li key={i} className="flex items-start gap-2 text-navy-deep text-sm">
-                            <span className="text-primary mt-0.5 text-lg">•</span>
-                            {course}
+                          <li key={i} className="flex items-baseline gap-3 text-navy-deep text-sm">
+                            <span className="text-primary text-lg leading-none">•</span>
+                            <span>{course}</span>
                           </li>
                         ))}
                         {!isExpanded && yearData.humanites.length > 3 && (
@@ -349,9 +349,9 @@ const SchoolTalentsCours = () => {
                       </div>
                       <ul className="space-y-3">
                         {(isExpanded ? yearData.valorisation : yearData.valorisation.slice(0, 3)).map((course, i) => (
-                          <li key={i} className="flex items-start gap-2 text-navy-deep text-sm">
-                            <span className="text-primary mt-0.5 text-lg">•</span>
-                            {course}
+                          <li key={i} className="flex items-baseline gap-3 text-navy-deep text-sm">
+                            <span className="text-primary text-lg leading-none">•</span>
+                            <span>{course}</span>
                           </li>
                         ))}
                         {!isExpanded && yearData.valorisation.length > 3 && (
