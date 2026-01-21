@@ -274,7 +274,7 @@ const PrepaECGResultats = () => {
                 {/* Note sur les profils fragiles */}
                 <div className="mt-6 p-6 rounded-xl bg-white/5 border border-white/10">
                   <p className="text-white/80 leading-relaxed">
-                    Nous avions admis en deuxième année de classe préparatoire deux étudiants au profil psychologique fragile qui ont, malgré nos et leurs efforts, renoncé au concours (l'une aux écrits, l'autre aux oraux). Elles sont considérées, statistiquement, comme des « échecs ». <strong className="text-white">Elles ne le sont pas pour nous, ni d'ailleurs pour leurs parents.</strong> Leur expérience en classe préparatoire sera irremplaçable et fondatrice.
+                    Nous avions admis en deuxième année de classe préparatoire deux étudiants au profil psychologique particulièrement fragile qui ont, malgré nos et leurs efforts, renoncé au concours (l'une longtemps avant les écrits, l'autre ne s'est pas présentée aux oraux). Elles sont, statistiquement, des « échecs » mais ne le sont pas pour nous, ni pour leurs parents : leur expérience en classe préparatoire sera irremplaçable et fondatrice.
                   </p>
                 </div>
               </div>
