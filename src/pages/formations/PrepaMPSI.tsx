@@ -8,8 +8,9 @@ import { PrepaMPSISubNav } from '@/components/FormationSubNav';
 import { ProgrammeOfficielCTA } from '@/components/ProgrammeOfficielCTA';
 import { RankingTable } from '@/components/RankingTable';
 import { SeriousYearSection } from '@/components/SeriousYearSection';
+import { WhyChooseWeidSection } from '@/components/WhyChooseWeidSection';
 import { Button } from '@/components/ui/button';
-import { FlaskConical, Users, Calendar, BookOpen, Target, CheckCircle, ArrowRight, Shield, Heart, Lightbulb, GraduationCap, Clock, Euro, Atom, Brain, Cpu, Globe, Zap, Star, Building2, TrendingUp } from 'lucide-react';
+import { FlaskConical, Users, Calendar, BookOpen, Target, CheckCircle, ArrowRight, Shield, GraduationCap, Clock, Euro, Atom, Brain, Cpu, Globe, Zap, Star, Building2, TrendingUp } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import weidStudentsGroup from '@/assets/weid-students-group.jpg';
 import campusWorking3 from '@/assets/campus-working-3.jpg';
@@ -42,23 +43,6 @@ const stats = [{
   value: <>24<span className="text-lg align-super">H</span>/7<span className="text-lg align-super">J</span></>,
   label: 'accès aux locaux',
   icon: Clock
-}];
-const valeurs = [{
-  icon: Shield,
-  title: 'Concourir pour grandir',
-  subtitle: 'La prépa, bastion de l\'exigence'
-}, {
-  icon: Users,
-  title: 'Classes bien faites...',
-  subtitle: '...non bien pleines !'
-}, {
-  icon: Heart,
-  title: 'Édifier, Élever, Unir',
-  subtitle: 'Trois maîtres-mots chez WeiD'
-}, {
-  icon: Lightbulb,
-  title: 'Un autre état d\'esprit',
-  subtitle: 'L\'éducation n\'est pas un marché'
 }];
 const ecolesCibles = [{
   name: 'Polytechnique',
@@ -337,48 +321,7 @@ const PrepaMPSI = () => {
       <SeriousYearSection variant="mpsi" />
 
       {/* Pourquoi choisir WeiD */}
-      <section className="py-20 md:py-28">
-        <div className="container mx-auto px-6">
-          <motion.div initial={{
-          opacity: 0,
-          y: 30
-        }} whileInView={{
-          opacity: 1,
-          y: 0
-        }} viewport={{
-          once: true
-        }} className="text-center max-w-3xl mx-auto mb-16">
-            <span className="text-primary text-sm font-semibold tracking-wider uppercase">Exigeant, stimulant, enthousiasmant</span>
-            <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-4 mb-6">
-              Pourquoi choisir <span className="text-primary">WeiD</span> ?
-            </h2>
-          </motion.div>
-
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {valeurs.map((valeur, index) => <motion.div key={valeur.title} initial={{
-            opacity: 0,
-            y: 30
-          }} whileInView={{
-            opacity: 1,
-            y: 0
-          }} viewport={{
-            once: true
-          }} transition={{
-            delay: index * 0.1
-          }} className="glass-card p-6 rounded-2xl text-center hover-lift group">
-                <div className="w-14 h-14 mx-auto rounded-xl bg-primary/10 flex items-center justify-center mb-4 group-hover:bg-primary/20 transition-colors">
-                  <valeur.icon className="w-7 h-7 text-primary" />
-                </div>
-                <h3 className="text-lg font-serif font-semibold text-foreground mb-2">
-                  {valeur.title}
-                </h3>
-                <p className="text-foreground/60 text-sm">
-                  {valeur.subtitle}
-                </p>
-              </motion.div>)}
-          </div>
-        </div>
-      </section>
+      <WhyChooseWeidSection variant="mpsi" />
 
       {/* Écoles Cibles */}
       <section className="py-20 md:py-28 bg-section-light-bg">
