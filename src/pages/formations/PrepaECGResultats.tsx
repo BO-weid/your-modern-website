@@ -305,7 +305,7 @@ const PrepaECGResultats = () => {
                     </p>
                     
                     <p>
-                      Le recrutement a été resserré...
+                      Le recrutement a été resserré.
                     </p>
                     
                     <div className="flex items-center justify-between gap-6">
