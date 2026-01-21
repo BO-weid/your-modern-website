@@ -9,7 +9,7 @@ import { SEOHead, schoolTalentsSEO, schoolTalentsStructuredData } from '@/compon
 import { Button } from '@/components/ui/button';
 import { Quote, Play, Star, GraduationCap, ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useTalentsTestimonials } from '@/hooks/useTalentsTestimonials';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -26,9 +26,19 @@ const heroImages = [heroKayak, heroEquestre, heroPiano, heroBoxe, heroVolley, he
 
 const SchoolTalentsTemoignages = () => {
   const [selectedVideo, setSelectedVideo] = useState<string | null>(null);
+  const [currentTestimonialIndex, setCurrentTestimonialIndex] = useState(0);
 
   // Fetch testimonials for talents program with local image support
   const { data: testimonials = [], isLoading: testimonialsLoading } = useTalentsTestimonials();
+
+  // Auto-rotate testimonials
+  useEffect(() => {
+    if (testimonials.length === 0) return;
+    const interval = setInterval(() => {
+      setCurrentTestimonialIndex((prev) => (prev + 1) % testimonials.length);
+    }, 6000);
+    return () => clearInterval(interval);
+  }, [testimonials.length]);
 
   // Fetch videos related to WeiD Talents
   const { data: videos } = useQuery({
@@ -68,6 +78,144 @@ const SchoolTalentsTemoignages = () => {
         minHeight="min-h-[50vh]"
         overlayOpacity={45}
       />
+
+      {/* Nos étudiants - Carrousel principal */}
+      {testimonials.length > 0 && (
+      <section className="py-16 md:py-24 bg-section-light-bg overflow-hidden">
+        <div className="container mx-auto px-6 md:px-10">
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="text-center mb-12"
+          >
+            <span className="text-primary text-sm font-semibold tracking-wider uppercase">Ils témoignent</span>
+            <h2 className="text-3xl md:text-4xl font-serif font-bold text-section-light-fg mt-4">
+              Nos <span className="text-primary">étudiants</span>
+            </h2>
+          </motion.div>
+
+          {/* Carrousel principal - Image pleine largeur avec citation intégrée */}
+          <div className="max-w-5xl mx-auto mb-12">
+            <motion.div 
+              className="relative aspect-[3/4] sm:aspect-[4/3] md:aspect-[16/9] rounded-3xl overflow-hidden shadow-2xl"
+              initial={{ opacity: 0, scale: 0.95 }}
+              whileInView={{ opacity: 1, scale: 1 }}
+              viewport={{ once: true }}
+            >
+              {testimonials.map((t, index) => (
+                <motion.img
+                  key={t.id}
+                  src={t.image}
+                  alt={t.author}
+                  className={`absolute inset-0 w-full h-full object-cover ${
+                    t.author === 'Imad' ? 'object-top' : 'object-center'
+                  }`}
+                  initial={{ opacity: 0, scale: 1.1 }}
+                  animate={{ 
+                    opacity: index === currentTestimonialIndex ? 1 : 0,
+                    scale: index === currentTestimonialIndex ? 1 : 1.1
+                  }}
+                  transition={{ duration: 0.8, ease: "easeInOut" }}
+                />
+              ))}
+              
+              {/* Overlay gradient pour lisibilité du texte */}
+              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
+              
+              {/* Badge sport en haut */}
+              {testimonials[currentTestimonialIndex] && (
+              <motion.div 
+                className="absolute top-6 left-6 bg-primary text-white px-4 py-2 rounded-full font-semibold text-sm shadow-lg"
+                key={currentTestimonialIndex}
+                initial={{ opacity: 0, x: -20 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: 0.3 }}
+              >
+                {testimonials[currentTestimonialIndex].sport}
+              </motion.div>
+              )}
+              
+              {/* Contenu en bas de l'image : nom, rôle et citation */}
+              {testimonials[currentTestimonialIndex] && (
+              <motion.div 
+                className="absolute bottom-0 left-0 right-0 p-6 md:p-10"
+                key={`content-${currentTestimonialIndex}`}
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.2 }}
+              >
+                <div className="max-w-3xl">
+                  <p className="text-white/90 text-base md:text-xl lg:text-2xl italic leading-relaxed mb-4">
+                    "{testimonials[currentTestimonialIndex].quote}"
+                  </p>
+                  <div className="flex items-center gap-4">
+                    <div>
+                      <p className="text-white text-xl md:text-2xl font-serif font-bold">
+                        {testimonials[currentTestimonialIndex].author}
+                      </p>
+                      <p className="text-white/70 text-sm md:text-base">
+                        {testimonials[currentTestimonialIndex].role} • {testimonials[currentTestimonialIndex].year}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+                
+                {/* Indicateurs de progression */}
+                <div className="flex gap-2 mt-6">
+                  {testimonials.map((_, index) => (
+                    <button
+                      key={index}
+                      onClick={() => setCurrentTestimonialIndex(index)}
+                      className={`h-1 rounded-full transition-all duration-500 ${
+                        index === currentTestimonialIndex 
+                          ? 'bg-white w-10' 
+                          : 'bg-white/40 hover:bg-white/60 w-6'
+                      }`}
+                      aria-label={`Voir témoignage ${index + 1}`}
+                    />
+                  ))}
+                </div>
+              </motion.div>
+              )}
+            </motion.div>
+          </div>
+
+          {/* Miniatures cliquables */}
+          <div className="grid grid-cols-4 gap-4 max-w-3xl mx-auto">
+            {testimonials.map((t, index) => (
+              <button
+                key={t.id}
+                onClick={() => setCurrentTestimonialIndex(index)}
+                className={`relative aspect-square rounded-2xl overflow-hidden transition-all duration-300 ${
+                  index === currentTestimonialIndex 
+                    ? 'ring-4 ring-primary ring-offset-2 scale-105' 
+                    : 'opacity-60 hover:opacity-100 hover:scale-102'
+                }`}
+              >
+                <img 
+                  src={t.image} 
+                  alt={t.author}
+                  className={`w-full h-full object-cover ${
+                    t.author === 'Imad' ? 'object-top' : 'object-center'
+                  }`}
+                />
+                <div className={`absolute inset-0 transition-opacity duration-300 ${
+                  index === currentTestimonialIndex 
+                    ? 'bg-transparent' 
+                    : 'bg-black/20'
+                }`} />
+                <div className="absolute bottom-2 left-2 right-2">
+                  <p className="text-white text-xs font-semibold truncate drop-shadow-lg">
+                    {t.author}
+                  </p>
+                </div>
+              </button>
+            ))}
+          </div>
+        </div>
+      </section>
+      )}
 
       {/* Video Testimonials Section */}
       {videos && videos.length > 0 && (
