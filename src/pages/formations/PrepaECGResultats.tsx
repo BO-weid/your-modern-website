@@ -282,21 +282,15 @@ const PrepaECGResultats = () => {
                     <li>Un admis à l'ESCP a finalement choisi l'ENS et est donc sorti de nos classements ECG</li>
                     <li>Deux étudiants ont refusé une école du Top 5 pour retenter le Top 3</li>
                     <li>L'effectif avait doublé en 2<sup>e</sup>/3<sup>e</sup> années, incluant 13 bizuths provenant d'autres classes préparatoires désireux de nous rejoindre, dont la majorité affectés par un programme de première année très incomplètement traité et des difficultés notables en mathématiques</li>
-                    <li>Nous avons eu le courage de renvoyer de la classe préparatoire un étudiant pris en situation de triche à un concours blanc et en avons informé SIGEM comme la presse. Cela n'a pas été pris en considération et son échec au concours pèse sur nos statistiques</li>
+                    <li>Nous avons eu le courage de renvoyer de la classe préparatoire un étudiant pris en situation de triche à un concours blanc et en avons informé SIGEM comme la presse. Cela n'a pas été pris en considération et son échec au concours pèse sur nos statistiques. <strong className="text-white">Nous n'y céderons pas.</strong></li>
+                    <li>Nous avions admis en deuxième année de classe préparatoire deux étudiants au profil psychologique particulièrement fragile qui ont, malgré nos et leurs efforts, renoncé au concours (l'une longtemps avant les écrits, l'autre ne s'est pas présentée aux oraux). Elles sont, statistiquement, des « échecs » mais ne le sont pas pour nous, ni pour leurs parents : leur expérience en classe préparatoire sera irremplaçable et fondatrice</li>
                   </ul>
                 </div>
 
                 {/* Bandeau Tricheurs */}
                 <div className="mt-6 p-4 rounded-xl bg-primary/20 border border-primary/30 text-center">
                   <p className="text-lg font-serif font-bold">
-                    <span className="text-primary">Tricheurs, allez voir ailleurs</span> <span className="text-white">! Nous n'y céderons pas.</span>
-                  </p>
-                </div>
-
-                {/* Note sur les profils fragiles */}
-                <div className="mt-6 p-6 rounded-xl bg-white/5 border border-white/10">
-                  <p className="text-white/80 leading-relaxed">
-                    Nous avions admis en deuxième année de classe préparatoire deux étudiants au profil psychologique particulièrement fragile qui ont, malgré nos et leurs efforts, renoncé au concours (l'une longtemps avant les écrits, l'autre ne s'est pas présentée aux oraux). Elles sont, statistiquement, des « échecs » mais ne le sont pas pour nous, ni pour leurs parents : leur expérience en classe préparatoire sera irremplaçable et fondatrice.
+                    <span className="text-primary">Tricheurs, allez voir ailleurs</span> <span className="text-white">!</span>
                   </p>
                 </div>
               </div>
