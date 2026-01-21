@@ -108,7 +108,7 @@ const PrepaECGResultats = () => {
             <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-4 mb-4">
               Nos <span className="text-gradient">engagements</span>
             </h2>
-            <p className="text-muted-foreground text-lg leading-relaxed">
+            <p className="text-white text-lg leading-relaxed">
               Pour beaucoup, la prépa est « un business de classement ».<br />
               Pour nous, c'est de l'éducation. Et qui dit éducation dit responsabilité vis-à-vis des familles et des étudiants.
             </p>
