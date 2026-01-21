@@ -1027,6 +1027,7 @@ export type Database = {
       }
       evenements: {
         Row: {
+          allow_registration: boolean
           created_at: string
           date_evenement: string
           id: string
@@ -1039,6 +1040,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          allow_registration?: boolean
           created_at?: string
           date_evenement: string
           id?: string
@@ -1051,6 +1053,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          allow_registration?: boolean
           created_at?: string
           date_evenement?: string
           id?: string
@@ -1386,6 +1389,7 @@ export type Database = {
       }
       jpo_dates: {
         Row: {
+          allow_registration: boolean
           created_at: string
           date_evenement: string
           description: string | null
@@ -1400,6 +1404,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          allow_registration?: boolean
           created_at?: string
           date_evenement: string
           description?: string | null
@@ -1414,6 +1419,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          allow_registration?: boolean
           created_at?: string
           date_evenement?: string
           description?: string | null

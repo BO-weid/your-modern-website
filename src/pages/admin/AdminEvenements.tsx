@@ -20,6 +20,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 const TYPE_EVENEMENTS = [
   'Conférence',
+  'Concert',
   'JPO',
   'Remise de diplômes',
   'Séminaire',
@@ -72,6 +73,7 @@ const AdminEvenements = () => {
     photo: '',
     date_evenement: '',
     status: 'draft',
+    allow_registration: false,
   });
 
   useEffect(() => {
@@ -86,6 +88,7 @@ const AdminEvenements = () => {
           ? new Date(editingEvent.date_evenement).toISOString().slice(0, 16)
           : '',
         status: editingEvent.status || 'draft',
+        allow_registration: editingEvent.allow_registration || false,
       });
     } else {
       setFormData({
@@ -96,6 +99,7 @@ const AdminEvenements = () => {
         photo: '',
         date_evenement: '',
         status: 'draft',
+        allow_registration: false,
       });
     }
   }, [editingEvent, isDialogOpen]);
@@ -234,6 +238,7 @@ const AdminEvenements = () => {
         photo: event.photo,
         date_evenement: event.date_evenement ? new Date(event.date_evenement).toISOString() : null,
         status: event.status,
+        allow_registration: event.allow_registration,
       });
       if (error) throw error;
     },
@@ -259,6 +264,7 @@ const AdminEvenements = () => {
           photo: event.photo,
           date_evenement: event.date_evenement ? new Date(event.date_evenement).toISOString() : null,
           status: event.status,
+          allow_registration: event.allow_registration,
         })
         .eq('id', event.id);
       if (error) throw error;
@@ -442,6 +448,29 @@ const AdminEvenements = () => {
                     <SelectItem value="archived">Archivé</SelectItem>
                   </SelectContent>
                 </Select>
+              </div>
+
+              {/* Allow Registration Toggle */}
+              <div className="flex items-center justify-between p-4 bg-[hsl(220,20%,18%)] rounded-lg border border-[hsl(220,20%,25%)]">
+                <div>
+                  <Label className="text-foreground">Inscription ouverte</Label>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    Affiche un bouton "S'inscrire" sur l'événement côté public
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setFormData(prev => ({ ...prev, allow_registration: !prev.allow_registration }))}
+                  className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
+                    formData.allow_registration ? 'bg-primary' : 'bg-gray-600'
+                  }`}
+                >
+                  <span
+                    className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
+                      formData.allow_registration ? 'translate-x-6' : 'translate-x-1'
+                    }`}
+                  />
+                </button>
               </div>
 
               <div className="flex gap-3 pt-4">
