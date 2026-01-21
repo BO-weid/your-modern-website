@@ -262,18 +262,17 @@ const PrepaECGResultats = () => {
                 </div>
               </div>
 
-              {/* Contenu détaillé */}
               <div className="p-8">
-                <h3 className="text-xl font-serif font-bold text-white mb-6 flex items-center gap-2">
-                  <span className="text-primary">*</span> Ce que les statistiques ne disent pas
-                </h3>
-
                 {/* Résumé intégrant les statistiques */}
                 <div className="mb-6 p-4 rounded-xl bg-primary/5 border border-primary/20">
                   <p className="text-white leading-relaxed">
                     Cette année, sur 39 étudiants qui ont passé le concours, <strong className="text-primary">21%</strong> ont intégré le top 3 (HEC, ESSEC, ESCP), <strong className="text-primary">51%</strong> le top 5 et <strong className="text-primary">87%</strong> le top 8.
                   </p>
                 </div>
+
+                <h3 className="text-xl font-serif font-bold text-white mb-6 flex items-center gap-2">
+                  <span className="text-primary">*</span> Ce que les statistiques ne disent pas
+                </h3>
                 
                 <div className="space-y-4 text-white/80 leading-relaxed">
                   <p>
