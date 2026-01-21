@@ -34,28 +34,33 @@ export const CircularValueCards = ({ cards }: CircularValueCardsProps) => {
     { x: center - orbitRadius, y: center }, // West (left)
   ];
 
-  // Generate curved path from icon to text panel (following the orbit)
+  // Target coordinates for the icon in text panel (relative to SVG viewBox)
+  // The text panel icon is at the start of the right column
+  const textPanelIconX = containerSize + 80; // Gap + some padding to reach the icon
+  const textPanelIconY = center - 10; // Vertically centered with the icon
+
+  // Generate curved path from icon to text panel icon (following the orbit)
   const getConnectionPath = (index: number) => {
     const pos = positions[index];
-    const endX = containerSize + 40;
-    const endY = 40; // Top of text panel
+    const endX = textPanelIconX;
+    const endY = textPanelIconY;
     
     // Different paths for each cardinal position
     switch (index) {
-      case 0: // North - curve right and down
+      case 0: // North - curve smoothly right to the icon
         return `M ${pos.x} ${pos.y} 
-                C ${pos.x + 60} ${pos.y}, ${containerSize} ${pos.y}, ${endX} ${endY}`;
-      case 1: // East - curve up and right
+                C ${pos.x + 80} ${pos.y}, ${endX - 60} ${endY - 40}, ${endX} ${endY}`;
+      case 1: // East - gentle curve to the icon
         return `M ${pos.x} ${pos.y} 
-                C ${pos.x + 40} ${pos.y - 60}, ${endX} ${pos.y - 80}, ${endX} ${endY}`;
-      case 2: // South - follow arc right then up
+                C ${pos.x + 60} ${pos.y}, ${endX - 40} ${endY + 20}, ${endX} ${endY}`;
+      case 2: // South - follow arc right then curve up to icon
         return `M ${pos.x} ${pos.y} 
                 A ${orbitRadius} ${orbitRadius} 0 0 0 ${center + orbitRadius} ${center}
-                C ${containerSize} ${center - 40}, ${endX} ${center - 60}, ${endX} ${endY}`;
-      case 3: // West - follow arc up, then right
+                C ${containerSize + 20} ${center}, ${endX - 30} ${endY + 30}, ${endX} ${endY}`;
+      case 3: // West - follow arc up, then curve right to icon
         return `M ${pos.x} ${pos.y} 
                 A ${orbitRadius} ${orbitRadius} 0 0 1 ${center} ${center - orbitRadius}
-                C ${center + 60} ${center - orbitRadius - 20}, ${endX - 40} ${endY + 20}, ${endX} ${endY}`;
+                C ${center + 80} ${center - orbitRadius}, ${endX - 60} ${endY - 30}, ${endX} ${endY}`;
       default:
         return `M ${pos.x} ${pos.y} L ${endX} ${endY}`;
     }
@@ -107,7 +112,7 @@ export const CircularValueCards = ({ cards }: CircularValueCardsProps) => {
               {/* Connection path SVG - curved line following the orbit */}
               <svg 
                 className="absolute inset-0 pointer-events-none"
-                style={{ width: containerSize + 60, height: containerSize, zIndex: 5 }}
+                style={{ width: containerSize + 120, height: containerSize, zIndex: 5 }}
                 overflow="visible"
               >
                 <AnimatePresence>
