@@ -14,7 +14,7 @@ import {
   Globe, BookOpen, Rocket, Music
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useTalentsTestimonials } from '@/hooks/useTalentsTestimonials';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -1144,8 +1144,12 @@ const SchoolTalents = () => {
   );
 };
 
-// Component for artist events section
+// Component for artist events section with horizontal scroll
 const ArtistEventsSection = () => {
+  const scrollRef = React.useRef<HTMLDivElement>(null);
+  const [canScrollLeft, setCanScrollLeft] = React.useState(false);
+  const [canScrollRight, setCanScrollRight] = React.useState(true);
+
   const { data: artistEvents = [], isLoading } = useQuery({
     queryKey: ['artist-events'],
     queryFn: async () => {
@@ -1161,35 +1165,95 @@ const ArtistEventsSection = () => {
     },
   });
 
+  const checkScroll = () => {
+    if (scrollRef.current) {
+      const { scrollLeft, scrollWidth, clientWidth } = scrollRef.current;
+      setCanScrollLeft(scrollLeft > 0);
+      setCanScrollRight(scrollLeft < scrollWidth - clientWidth - 10);
+    }
+  };
+
+  const scroll = (direction: 'left' | 'right') => {
+    if (scrollRef.current) {
+      const scrollAmount = 350;
+      scrollRef.current.scrollBy({
+        left: direction === 'left' ? -scrollAmount : scrollAmount,
+        behavior: 'smooth'
+      });
+    }
+  };
+
+  React.useEffect(() => {
+    checkScroll();
+    const ref = scrollRef.current;
+    if (ref) {
+      ref.addEventListener('scroll', checkScroll);
+      return () => ref.removeEventListener('scroll', checkScroll);
+    }
+  }, [artistEvents]);
+
   if (isLoading || artistEvents.length === 0) return null;
 
   return (
-    <section className="py-12 md:py-16">
+    <section className="py-12 md:py-16 bg-section-light-bg border-t border-border/50">
       <div className="container mx-auto px-6 md:px-10">
         <motion.div
           initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          className="text-center mb-12"
+          className="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-8"
         >
-          <span className="text-primary text-sm font-semibold tracking-wider uppercase">Événements artistiques</span>
-          <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-4">
-            Nous mettons en lumière les <span className="text-primary">artistes</span>
-          </h2>
-          <p className="text-foreground/70 mt-4 max-w-2xl mx-auto">
-            Le Campus WeiD accueille régulièrement des artistes de renom pour des concerts et répétitions exceptionnels.
-          </p>
+          <div>
+            <span className="text-primary text-sm font-semibold tracking-wider uppercase">Événements artistiques</span>
+            <h2 className="text-3xl md:text-4xl font-serif font-bold text-section-light-fg mt-4">
+              Nous mettons en lumière les <span className="text-primary">artistes</span>
+            </h2>
+            <p className="text-section-light-muted mt-3 max-w-xl">
+              Le Campus WeiD accueille régulièrement des artistes de renom pour des concerts et répétitions exceptionnels.
+            </p>
+          </div>
+          
+          {/* Navigation arrows */}
+          <div className="flex gap-2">
+            <button
+              onClick={() => scroll('left')}
+              disabled={!canScrollLeft}
+              className={`w-10 h-10 rounded-full border flex items-center justify-center transition-all ${
+                canScrollLeft 
+                  ? 'border-primary text-primary hover:bg-primary hover:text-white' 
+                  : 'border-gray-300 text-gray-300 cursor-not-allowed'
+              }`}
+            >
+              <ArrowRight className="w-5 h-5 rotate-180" />
+            </button>
+            <button
+              onClick={() => scroll('right')}
+              disabled={!canScrollRight}
+              className={`w-10 h-10 rounded-full border flex items-center justify-center transition-all ${
+                canScrollRight 
+                  ? 'border-primary text-primary hover:bg-primary hover:text-white' 
+                  : 'border-gray-300 text-gray-300 cursor-not-allowed'
+              }`}
+            >
+              <ArrowRight className="w-5 h-5" />
+            </button>
+          </div>
         </motion.div>
 
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+        {/* Horizontal scroll container */}
+        <div 
+          ref={scrollRef}
+          className="flex gap-6 overflow-x-auto scrollbar-hide pb-4 -mx-6 px-6 md:-mx-10 md:px-10 snap-x snap-mandatory"
+          style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
+        >
           {artistEvents.map((event, index) => (
             <motion.div
               key={event.id}
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
+              initial={{ opacity: 0, x: 30 }}
+              whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true }}
               transition={{ delay: index * 0.1 }}
-              className="bg-card rounded-3xl overflow-hidden hover:shadow-xl transition-all duration-300 border border-border group"
+              className="flex-shrink-0 w-[300px] md:w-[340px] bg-white rounded-2xl overflow-hidden hover:shadow-xl transition-all duration-300 border border-gray-200 group snap-start"
             >
               <div className="relative aspect-[16/10] overflow-hidden">
                 {event.photo ? (
@@ -1200,12 +1264,12 @@ const ArtistEventsSection = () => {
                   />
                 ) : (
                   <div className="w-full h-full bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center">
-                    <Music className="w-16 h-16 text-primary/40" />
+                    <Music className="w-12 h-12 text-primary/40" />
                   </div>
                 )}
                 <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
-                <div className="absolute top-4 left-4">
-                  <span className={`px-3 py-1 rounded-full text-xs font-semibold ${
+                <div className="absolute top-3 left-3">
+                  <span className={`px-2.5 py-1 rounded-full text-xs font-semibold ${
                     event.type_evenement === 'Concert' 
                       ? 'bg-primary text-primary-foreground' 
                       : 'bg-amber-500 text-white'
@@ -1213,19 +1277,19 @@ const ArtistEventsSection = () => {
                     {event.type_evenement}
                   </span>
                 </div>
-                <div className="absolute bottom-4 left-4 right-4">
+                <div className="absolute bottom-3 left-3 right-3">
                   <div className="flex items-center gap-2 text-white/90 text-sm">
                     <Calendar className="w-4 h-4" />
                     <span>{format(new Date(event.date_evenement), 'd MMMM yyyy', { locale: fr })}</span>
                   </div>
                 </div>
               </div>
-              <div className="p-6">
-                <h3 className="text-lg font-serif font-bold text-card-foreground mb-3 line-clamp-2">
+              <div className="p-5">
+                <h3 className="text-base font-serif font-bold text-section-light-fg mb-2 line-clamp-2">
                   {event.titre}
                 </h3>
                 {event.resume && (
-                  <p className="text-muted-foreground text-sm line-clamp-3">
+                  <p className="text-section-light-muted text-sm line-clamp-2">
                     {event.resume}
                   </p>
                 )}
