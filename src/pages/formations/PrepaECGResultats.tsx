@@ -613,69 +613,11 @@ const PrepaECGResultats = () => {
           >
             <span className="section-subheading">Transparence</span>
             <h2 className="text-3xl md:text-4xl font-serif font-bold text-section-light-fg mt-4 mb-6">
-              Recrutement, résultats et <span className="text-gradient">presse</span>
+              La <span className="text-gradient">presse</span>
             </h2>
           </motion.div>
 
           <div className="max-w-4xl mx-auto space-y-8">
-            {/* Le recrutement */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              className="p-8 rounded-2xl bg-white border border-border"
-            >
-              <div className="flex items-center gap-4 mb-6">
-                <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center">
-                  <UserPlus className="w-6 h-6 text-primary" />
-                </div>
-                <h3 className="text-xl font-serif font-bold text-section-light-fg">Le recrutement</h3>
-              </div>
-              <p className="text-section-light-muted leading-relaxed mb-6">
-                WeiD donne leur chance à des profils qui semblent mériter d'être <strong className="text-section-light-fg">réellement accompagnés et challengés</strong>, beaucoup de classes préparatoires ne faisant ni l'un ni l'autre et laissant à l'abandon – et s'arrangeant pour faire disparaître de leurs statistiques – les plus faibles.
-              </p>
-              <p className="text-section-light-muted leading-relaxed mb-4">
-                Cependant, le recrutement pour 2025-26 a été <strong className="text-primary">« resserré »</strong> par rapport à l'année précédente :
-              </p>
-              <ul className="space-y-4">
-                <li className="flex items-start gap-4">
-                  <CheckCircle className="w-5 h-5 text-primary flex-shrink-0 mt-1" />
-                  <span className="text-section-light-muted">En ne se fondant que sur le niveau des dossiers académiques du secondaire, <strong className="text-section-light-fg">le niveau moyen du recrutement en première année s'est élevé</strong> par rapport à l'an dernier.</span>
-                </li>
-                <li className="flex items-start gap-4">
-                  <CheckCircle className="w-5 h-5 text-primary flex-shrink-0 mt-1" />
-                  <span className="text-section-light-muted">Pour constituer notre deuxième année, nous dépendions jusqu'ici beaucoup d'un recrutement disparate en termes de classes préparatoires (plus d'une dizaine de provenances différentes). Pour la première fois en cette rentrée, <strong className="text-section-light-fg">nos classes de deuxième année sont composées à 50% environ d'étudiants qui ont fait leur première année chez nous</strong>.</span>
-                </li>
-              </ul>
-            </motion.div>
-
-            {/* Les résultats */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              className="p-8 rounded-2xl bg-white border border-border"
-            >
-              <div className="flex items-center gap-4 mb-6">
-                <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center">
-                  <FileText className="w-6 h-6 text-primary" />
-                </div>
-                <h3 className="text-xl font-serif font-bold text-section-light-fg">Les résultats</h3>
-              </div>
-              <p className="text-section-light-muted leading-relaxed mb-4">
-                L'an dernier, les résultats sur le top 3 n'ont pas été à la hauteur de l'année précédente pour plusieurs raisons :
-              </p>
-              <ul className="space-y-4">
-                <li className="flex items-start gap-4">
-                  <span className="w-2 h-2 rounded-full bg-primary flex-shrink-0 mt-2" />
-                  <span className="text-section-light-muted">L'effectif avait <strong className="text-section-light-fg">doublé en 2e/3e années</strong>, incluant plusieurs étudiants dont les profils pouvaient être dits « à risque », notamment en mathématiques où il est plus difficile de rattraper du retard.</span>
-                </li>
-                <li className="flex items-start gap-4">
-                  <span className="w-2 h-2 rounded-full bg-primary flex-shrink-0 mt-2" />
-                  <span className="text-section-light-muted">Malgré leurs et nos efforts, <strong className="text-section-light-fg">4 étudiants ont malheureusement échoué au pied du top 3</strong> alors qu'ils pouvaient y prétendre, soit 11% de nos préparationnaires.</span>
-                </li>
-              </ul>
-            </motion.div>
 
             {/* La presse et le business des classements */}
             <motion.div
