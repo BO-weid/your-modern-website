@@ -133,10 +133,10 @@ const PrepaECGResultats = () => {
                 <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center mb-6">
                   <item.icon className="w-6 h-6 text-primary" />
                 </div>
-                <h3 className="text-xl font-serif font-bold text-foreground mb-4">
+                <h3 className="text-xl font-serif font-bold text-white mb-4">
                   {item.title}
                 </h3>
-                <p className="text-muted-foreground leading-relaxed">
+                <p className="text-white/80 leading-relaxed">
                   {item.description}
                 </p>
               </motion.div>
