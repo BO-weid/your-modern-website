@@ -110,7 +110,7 @@ const PrepaECGResultats = () => {
             </h2>
             <p className="text-white text-lg leading-relaxed">
               Pour beaucoup, la prépa est « un business de classement ».<br />
-              Pour nous, c'est de l'éducation. Et qui dit éducation dit responsabilité vis-à-vis des familles et des étudiants.
+              Pour nous, c'est de l'éducation. Et qui dit éducation dit responsabilité vis-à-vis des étudiants et leurs familles.
             </p>
           </motion.div>
 
