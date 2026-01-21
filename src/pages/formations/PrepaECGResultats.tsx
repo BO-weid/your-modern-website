@@ -347,92 +347,75 @@ const PrepaECGResultats = () => {
         </div>
       </section>
 
-      {/* Classement officiel */}
-      <section className="py-20 md:py-28">
+      {/* Classements côte à côte */}
+      <section className="py-16 md:py-24">
         <div className="container mx-auto px-6">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            className="text-center max-w-3xl mx-auto mb-12"
+            className="text-center max-w-4xl mx-auto mb-10"
           >
-            <span className="section-subheading">Classement officiel</span>
-            <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-4 mb-6">
+            <span className="section-subheading">Classements 2025</span>
+            <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-4 mb-4">
               WeiD parmi les <span className="text-gradient">meilleures prépas</span> de France
             </h2>
           </motion.div>
 
-          <div className="max-w-5xl mx-auto">
-            <RankingTable />
+          {/* Two columns on desktop */}
+          <div className="grid lg:grid-cols-2 gap-8 max-w-7xl mx-auto">
+            {/* Classement officiel */}
+            <div>
+              <h3 className="text-xl font-serif font-bold text-foreground mb-4 text-center">
+                Classement officiel <span className="text-primary">SIGEM</span>
+              </h3>
+              <RankingTable compact showTitle={false} />
+              <div className="mt-4 text-center">
+                <div className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-primary/10 border border-primary/20">
+                  <Star className="w-4 h-4 text-primary" />
+                  <span className="text-sm font-semibold text-foreground">
+                    WeiD : <span className="text-primary">9ème</span> (+6 places)
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            {/* Classement Major Prépa */}
+            <div>
+              <h3 className="text-xl font-serif font-bold text-foreground mb-4 text-center">
+                Classement <span className="text-primary">Major-Prépa</span> (progression)
+              </h3>
+              <ValueAddedRankingTable compact showTitle={false} />
+              <div className="mt-4 text-center">
+                <div className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gold/10 border border-gold/20">
+                  <Sparkles className="w-4 h-4 text-gold" />
+                  <span className="text-sm font-semibold text-foreground">
+                    WeiD : <span className="text-primary">1ère</span> pour la progression
+                  </span>
+                </div>
+              </div>
+            </div>
           </div>
 
-          {/* Badge highlight */}
-          <motion.div
-            initial={{ opacity: 0, scale: 0.9 }}
-            whileInView={{ opacity: 1, scale: 1 }}
+          {/* Légende Major Prépa */}
+          <motion.p
+            initial={{ opacity: 0 }}
+            whileInView={{ opacity: 1 }}
             viewport={{ once: true }}
-            className="mt-12 text-center"
+            className="text-muted-foreground text-sm leading-relaxed text-center max-w-3xl mx-auto mt-8"
           >
-            <div className="inline-flex items-center gap-3 px-6 py-4 rounded-2xl bg-gradient-to-r from-primary/20 to-gold/20 border border-primary/30">
-              <Star className="w-6 h-6 text-primary" />
-              <span className="text-lg font-semibold text-foreground">
-                WeiD Prépa : <span className="text-primary">9ème</span> au classement SIGEM 2025 (+6 places)
-              </span>
-              <Star className="w-6 h-6 text-primary" />
-            </div>
-          </motion.div>
-        </div>
-      </section>
-
-      {/* Classement Valeur Ajoutée */}
-      <section className="py-20 md:py-28 bg-section-light-bg">
-        <div className="container mx-auto px-6">
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="text-center max-w-3xl mx-auto mb-12"
-          >
-            <span className="section-subheading">Classement Major-Prépa 2025</span>
-            <h2 className="text-3xl md:text-4xl font-serif font-bold text-section-light-fg mt-4 mb-6">
-              WeiD, <span className="text-gradient">1ère prépa de France</span> pour la progression
-            </h2>
-            <p className="text-section-light-muted leading-relaxed">
-              Selon le{' '}
-              <a 
-                href="https://major-prepa.com/classement/classement-2025-progression-bac-concours-prepas-ecg/" 
-                target="_blank" 
-                rel="noopener noreferrer"
-                className="text-primary hover:underline font-medium"
-              >
-                classement Major-Prépa 2025
-              </a>
-              , média de référence des classes préparatoires, le <strong className="text-section-light-fg">Rang Moyen Initial (RMI)</strong> correspond au niveau des étudiants à la sortie du lycée, 
-              et le <strong className="text-section-light-fg">Rang Moyen Final (RMF)</strong> traduit les performances aux concours de ces mêmes 
-              étudiants deux ans plus tard. Le <strong className="text-section-light-fg">bonus/malus boursiers (B/M boursiers)</strong> valorise 
-              les établissements où l'ouverture sociale est plus importante que la moyenne nationale.
-            </p>
-          </motion.div>
-
-          <div className="max-w-5xl mx-auto">
-            <ValueAddedRankingTable showTitle={false} />
-          </div>
-
-          {/* Badge highlight */}
-          <motion.div
-            initial={{ opacity: 0, scale: 0.9 }}
-            whileInView={{ opacity: 1, scale: 1 }}
-            viewport={{ once: true }}
-            className="mt-12 text-center"
-          >
-            <div className="inline-flex items-center gap-3 px-6 py-4 rounded-2xl bg-gradient-to-r from-gold/20 to-primary/20 border border-gold/30">
-              <Sparkles className="w-6 h-6 text-gold" />
-              <span className="text-lg font-semibold text-section-light-fg">
-                WeiD Prépa : <span className="text-primary">1ère</span> au classement valeur ajoutée 2025
-              </span>
-              <Sparkles className="w-6 h-6 text-gold" />
-            </div>
-          </motion.div>
+            Selon le{' '}
+            <a 
+              href="https://major-prepa.com/classement/classement-2025-progression-bac-concours-prepas-ecg/" 
+              target="_blank" 
+              rel="noopener noreferrer"
+              className="text-primary hover:underline font-medium"
+            >
+              classement Major-Prépa 2025
+            </a>
+            , le <strong>RMI</strong> correspond au niveau des étudiants à la sortie du lycée, 
+            le <strong>RMF</strong> traduit les performances aux concours.
+          </motion.p>
         </div>
       </section>
 

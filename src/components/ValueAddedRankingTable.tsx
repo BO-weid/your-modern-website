@@ -69,17 +69,16 @@ export const ValueAddedRankingTable = ({ compact = false, showTitle = true }: Va
         </h3>
       )}
       
-      <div className="rounded-2xl border border-border overflow-hidden bg-card">
+      <div className="rounded-xl border border-border overflow-hidden bg-card">
         <div className="overflow-x-auto">
-          <Table>
+          <Table className="text-sm">
             <TableHeader>
               <TableRow className="bg-muted/50">
-                <TableHead className="w-16 text-center font-semibold">Rang</TableHead>
-                <TableHead className="font-semibold">Établissement</TableHead>
-                <TableHead className="w-24 text-center font-semibold">Note</TableHead>
-                <TableHead className="w-20 text-center font-semibold hidden md:table-cell">RMI</TableHead>
-                <TableHead className="w-20 text-center font-semibold hidden md:table-cell">RMF</TableHead>
-                <TableHead className="w-28 text-center font-semibold hidden sm:table-cell">B/M Boursiers</TableHead>
+                <TableHead className="w-12 text-center font-semibold px-2 py-2">Rang</TableHead>
+                <TableHead className="font-semibold px-2 py-2 text-left">Établissement</TableHead>
+                <TableHead className="w-16 text-center font-semibold px-2 py-2">Note</TableHead>
+                <TableHead className="w-14 text-center font-semibold hidden lg:table-cell px-2 py-2">RMI</TableHead>
+                <TableHead className="w-14 text-center font-semibold hidden lg:table-cell px-2 py-2">RMF</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -89,7 +88,7 @@ export const ValueAddedRankingTable = ({ compact = false, showTitle = true }: Va
                   initial={{ opacity: 0, x: -10 }}
                   whileInView={{ opacity: 1, x: 0 }}
                   viewport={{ once: true }}
-                  transition={{ delay: index * 0.03 }}
+                  transition={{ delay: index * 0.02 }}
                   className={`
                     border-b border-border last:border-0 transition-colors
                     ${row.highlight 
@@ -98,9 +97,9 @@ export const ValueAddedRankingTable = ({ compact = false, showTitle = true }: Va
                     }
                   `}
                 >
-                  <TableCell className="text-center">
+                  <TableCell className="text-center px-2 py-2">
                     <span className={`
-                      inline-flex items-center justify-center w-8 h-8 rounded-full text-sm font-bold
+                      inline-flex items-center justify-center w-6 h-6 rounded-full text-xs font-bold
                       ${row.highlight 
                         ? 'bg-primary text-primary-foreground' 
                         : row.rank <= 3 
@@ -111,27 +110,23 @@ export const ValueAddedRankingTable = ({ compact = false, showTitle = true }: Va
                       {row.rank}
                     </span>
                   </TableCell>
-                  <TableCell>
-                    <span className={`font-medium ${row.highlight ? 'text-primary font-semibold' : 'text-foreground'}`}>
+                  <TableCell className="px-2 py-2">
+                    <span className={`text-xs ${row.highlight ? 'text-primary font-semibold' : 'text-foreground'}`}>
                       {row.name}
                     </span>
                   </TableCell>
-                  <TableCell className="text-center">
-                    <span className={`font-bold ${row.highlight ? 'text-primary text-lg' : 'text-foreground'}`}>
+                  <TableCell className="text-center px-2 py-2">
+                    <span className={`font-bold ${row.highlight ? 'text-primary' : 'text-foreground'}`}>
                       {row.note.toFixed(1)}
                     </span>
-                    <span className="text-muted-foreground text-xs">/100</span>
                   </TableCell>
-                  <TableCell className="text-center hidden md:table-cell text-muted-foreground">
+                  <TableCell className="text-center hidden lg:table-cell px-2 py-2 text-muted-foreground text-xs">
                     {row.rmi.toLocaleString()}
                   </TableCell>
-                  <TableCell className="text-center hidden md:table-cell">
-                    <span className={row.highlight ? 'font-semibold text-primary' : 'text-muted-foreground'}>
+                  <TableCell className="text-center hidden lg:table-cell px-2 py-2">
+                    <span className={`text-xs ${row.highlight ? 'font-semibold text-primary' : 'text-muted-foreground'}`}>
                       {row.rmf.toLocaleString()}
                     </span>
-                  </TableCell>
-                  <TableCell className="text-center hidden sm:table-cell">
-                    <BoursiersCell value={row.bmBoursiers} />
                   </TableCell>
                 </motion.tr>
               ))}
