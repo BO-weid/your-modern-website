@@ -636,7 +636,7 @@ const PrepaECGResultats = () => {
                 De l'aveu même des journalistes essayant de croiser les données du Ministère, de la BCE et de Sigem, <strong className="text-section-light-fg">leur exploitation est complexe et la méthodologie propre à chaque journal opaque</strong>.
               </p>
               <p className="text-section-light-muted leading-relaxed mb-6">
-                Informés par de nombreux acteurs depuis de nombreuses années des pratiques et du manque de transparence de nombreux acteurs – ce qui est d'ailleurs une des raisons de la création de WeiD –, les journaux ne semblent pas vouloir faire preuve d'une grande volonté à approfondir le travail d'information : <em className="text-section-light-fg">« Nous ne sommes pas un média d'investigation »</em> entendons-nous répéter.
+                Informés par de nombreux acteurs depuis de nombreuses années des pratiques et du manque de transparence de nombreux acteurs – ce qui est d'ailleurs une des raisons de la création de WeiD –, les journaux ne semblent pas vouloir faire preuve d'une grande volonté à approfondir le travail d'information : <span className="text-section-light-fg">« Nous ne sommes pas un média d'investigation »</span> entendons-nous répéter.
               </p>
               <div className="p-6 rounded-xl bg-section-light-bg border border-border">
                 <p className="text-section-light-fg leading-relaxed italic">
