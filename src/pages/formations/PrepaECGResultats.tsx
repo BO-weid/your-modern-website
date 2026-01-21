@@ -668,21 +668,6 @@ const PrepaECGResultats = () => {
           </motion.div>
 
           {/* Statistiques globales */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="max-w-4xl mx-auto mb-16"
-          >
-            <div className="p-8 md:p-10 rounded-3xl bg-white/5 border border-white/10 backdrop-blur-sm">
-              <p className="text-xl md:text-2xl leading-relaxed text-white/90">
-                WeiD en prépa ECG c'est, en trois ans d'existence, <strong className="text-primary">35% de nos étudiants au Top 3</strong>, <strong className="text-primary">65% au Top 5</strong>, <strong className="text-primary">95% au Top 8</strong> avec des effectifs ayant été multipliés par 5,4.
-              </p>
-              <p className="mt-6 text-2xl md:text-3xl font-serif font-bold text-primary text-center">
-                Mais nos étudiants ne sont pas des statistiques.
-              </p>
-            </div>
-          </motion.div>
 
           {/* Notre position éthique */}
           <motion.div
