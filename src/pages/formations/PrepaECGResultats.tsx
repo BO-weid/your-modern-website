@@ -38,9 +38,9 @@ const PrepaECGResultats = () => {
         imagePositions={['center 65%']}
         breadcrumb={{ label: 'Retour à WeiD Prépa ECG', href: '/formations/prepa-ecg' }}
         subheading="WEID"
-        title="WeiD Prépa : nos"
+        title="Nos"
         titleHighlight="résultats"
-        subtitle="Nos étudiants ne sont pas des statistiques."
+        subtitle="WeiD Prépa : nos étudiants ne sont pas des statistiques."
         centered
         minHeight="min-h-[50vh]"
         overlayOpacity={45}
