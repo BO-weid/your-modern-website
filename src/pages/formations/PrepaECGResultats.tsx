@@ -267,7 +267,7 @@ const PrepaECGResultats = () => {
                     <span className="text-primary">Tricheurs, allez voir ailleurs</span> <span className="text-white">!</span>
                   </h4>
                   <p className="text-white/80 leading-relaxed">
-                    Nous avons eu le courage de renvoyer de la classe préparatoire un étudiant pris en situation de triche à un concours blanc et en avons informé SIGEM comme la presse, ce n'est pas pris en considération et son échec au concours pèse sur nos statistiques. Formidable incitation à ne rien dévoiler des pratiques croissantes dans le supérieur en général. <strong className="text-white">Nous n'y céderons pas.</strong>
+                    Nous avons eu le courage de renvoyer de la classe préparatoire un étudiant pris en situation de triche à un concours blanc et en avons informé SIGEM comme la presse. Cela n'a pas été pris en considération et son échec au concours pèse sur nos statistiques. Formidable incitation à ne rien dévoiler des pratiques croissantes dans le supérieur en général. <strong className="text-white">Nous n'y céderons pas.</strong>
                   </p>
                 </div>
 
