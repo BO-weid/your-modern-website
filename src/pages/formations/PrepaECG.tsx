@@ -9,8 +9,9 @@ import { PrepaECGSubNav } from '@/components/FormationSubNav';
 import { JPOBanner } from '@/components/JPOBanner';
 import { ProgrammeOfficielCTA } from '@/components/ProgrammeOfficielCTA';
 import { StudentResultCard } from '@/components/StudentResultCard';
+import { FlipCard } from '@/components/FlipCard';
 import { Button } from '@/components/ui/button';
-import { GraduationCap, Users, Trophy, Calendar, BookOpen, Target, CheckCircle, ArrowRight, Home, CreditCard, Shield, Lightbulb, Heart, Star, Clock, Euro, MapPin, Zap, TrendingUp } from 'lucide-react';
+import { GraduationCap, Users, Trophy, Calendar, BookOpen, Target, CheckCircle, ArrowRight, Home, CreditCard, Shield, Lightbulb, Heart, Star, Clock, Euro, MapPin, Zap, TrendingUp, Sparkles } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { stages } from '@/data/stages';
 import { useCarreResults } from '@/hooks/useStudentResults';
@@ -39,21 +40,54 @@ const stats = [{
 }];
 
 const valeurs = [{
-  icon: Shield,
-  title: 'Concourir pour grandir',
-  subtitle: 'La prépa, bastion de l\'exigence'
+  icon: Sparkles,
+  title: 'Notre état d\'esprit',
+  content: (
+    <>
+      <p>Pour certains, la prépa c'est « marche ou crève », apprends par cœur et ne pose pas de questions, fonds-toi dans le moule.</p>
+      <p>Nous ne confondons pas émulation et humiliation. Nous nous appuyons sur un environnement enthousiaste et stimulant, préférons l'artisanat à l'usine, résistons à la tendance de produire en série des étudiants en kit et nourris aux seuls « par cœur » et softskills.</p>
+      <p className="font-medium text-foreground">Pour nous, la prépa c'est :</p>
+      <ul className="list-disc list-inside space-y-1 pl-2">
+        <li>Comprends ce que tu dis</li>
+        <li>Maîtrise ta manière de l'écrire et de le dire</li>
+        <li>Tes soft skills ne feront pas illusion longtemps</li>
+        <li>La compétence fait l'éloquence et non l'inverse</li>
+        <li>La confiance en soi n'est pas un moyen, c'est le résultat d'un travail</li>
+        <li>Cultive tes intérêts artistiques, culturels, sportifs et ta singularité</li>
+        <li>Prends ce que tu fais au sérieux sans te prendre au sérieux</li>
+      </ul>
+      <p>Un cours est là pour permettre de cadrer, développer et autonomiser une pensée, d'accroître l'agilité intellectuelle, de gagner en confiance pour aborder quelque sujet de concours que ce soit.</p>
+      <p>Notre campus est pour cela un lieu de travail, de préparation à des concours mais aussi d'échanges interdisciplinaires.</p>
+    </>
+  )
+}, {
+  icon: Target,
+  title: 'Notre recrutement',
+  content: (
+    <>
+      <p>Nous ne recrutons pas uniquement les meilleurs dossiers pour nous targuer ensuite de taux d'intégration exceptionnels.</p>
+      <p>Après examen minutieux du dossier, nous recrutons avec discernement des personnalités ambitieuses qui nous séduisent au terme d'un entretien (évidemment gratuit) de près d'une heure.</p>
+      <p>Qui dit éducation dit aussi responsabilité vis-à-vis des familles et des étudiants : chez WeiD, aucun préparationnaire ne se voit dissimulé dans des « sous-marques » aux effectifs incertains, ne se voit contraint de dissimuler sa classe préparatoire ou interdire de passer le concours pour élever artificiellement les résultats.</p>
+    </>
+  )
 }, {
   icon: Users,
-  title: 'Classes bien faites...',
-  subtitle: '...non bien pleines !'
+  title: 'Nos effectifs',
+  content: (
+    <>
+      <p>Pas de mauvaise surprise à la rentrée chez WeiD quant aux effectifs (limités à 28 par classe) et aux professeurs annoncés (puisque nous n'avons qu'une classe dans chaque filière.)</p>
+      <p>À l'heure du déclin marqué du niveau des bacheliers, il nous paraît essentiel de limiter les effectifs de classe pour que chaque étudiant, ses faiblesses et ses forces, soit connu d'un professeur, bénéficie de corrections de copies attentives à chaque erreur, de préparations orales plus respectueuses d'une singularité.</p>
+    </>
+  )
 }, {
-  icon: Heart,
-  title: 'Édifier, Élever, Unir',
-  subtitle: 'Trois maîtres-mots chez WeiD'
-}, {
-  icon: Lightbulb,
-  title: 'Un autre état d\'esprit',
-  subtitle: 'L\'éducation n\'est pas un marché'
+  icon: BookOpen,
+  title: 'Notre rapport au savoir',
+  content: (
+    <>
+      <p>Chez WeiD, nous traitons un programme, pas uniquement des sujets ayant des chances de « tomber » à un concours : nous considérons avoir une responsabilité quant au niveau des étudiants qui seront diplômés d'une Grande École.</p>
+      <p>Nous œuvrons à forger aux valeurs (capacités de travail, résilience, esprit critique, intégrité…) et aux compétences nécessaires pour relever les défis de demain.</p>
+    </>
+  )
 }];
 
 const profils = [{
@@ -176,27 +210,13 @@ const PrepaECG = () => {
 
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-16">
             {valeurs.map((valeur, index) => (
-              <motion.div key={valeur.title} initial={{
-                opacity: 0,
-                y: 30
-              }} whileInView={{
-                opacity: 1,
-                y: 0
-              }} viewport={{
-                once: true
-              }} transition={{
-                delay: index * 0.1
-              }} className="glass-card p-6 rounded-2xl text-center hover-lift group">
-                <div className="w-14 h-14 mx-auto rounded-xl bg-primary/10 flex items-center justify-center mb-4 group-hover:bg-primary/20 transition-colors">
-                  <valeur.icon className="w-7 h-7 text-primary" />
-                </div>
-                <h3 className="text-lg font-serif font-semibold text-foreground mb-2">
-                  {valeur.title}
-                </h3>
-                <p className="text-foreground/60 text-sm">
-                  {valeur.subtitle}
-                </p>
-              </motion.div>
+              <FlipCard
+                key={valeur.title}
+                icon={valeur.icon}
+                title={valeur.title}
+                content={valeur.content}
+                index={index}
+              />
             ))}
           </div>
         </div>
