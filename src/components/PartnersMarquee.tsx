@@ -8,6 +8,7 @@ import logoBusinessCool from "@/assets/partners/logo-business-cool.png";
 import logoPourleco from "@/assets/partners/logo-pourleco-white.png";
 import logoHecParis from "@/assets/partners/logo-hec-paris.png";
 import logoPuf from "@/assets/partners/logo-puf-white.png";
+import logoEliteAthletes from "@/assets/partners/logo-elite-athletes.png";
 
 const partners = [
   { name: "Mister Prépa", logo: logoMisterPrepa },
@@ -20,6 +21,7 @@ const partners = [
   { name: "Pour l'Éco", logo: logoPourleco },
   { name: "HEC Paris", logo: logoHecParis },
   { name: "PUF", logo: logoPuf },
+  { name: "Elite Athletes", logo: logoEliteAthletes },
 ];
 
 export const PartnersMarquee = () => {
