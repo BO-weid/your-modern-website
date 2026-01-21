@@ -245,7 +245,7 @@ const PrepaECGResultats = () => {
                 {/* Résumé intégrant les statistiques */}
                 <div className="mb-6 p-4 rounded-xl bg-primary/5 border border-primary/20">
                   <p className="text-white leading-relaxed">
-                    Cette année, <strong className="text-primary">21%</strong> de nos étudiants ont intégré le top 3 (HEC, ESSEC, ESCP), <strong className="text-primary">51%</strong> le top 5 et <strong className="text-primary">87%</strong> une Parisienne ou assimilée.
+                    Cette année, <strong className="text-primary">21%</strong> de nos étudiants ont intégré le top 3 (HEC, ESSEC, ESCP), <strong className="text-primary">51%</strong> le top 5 et <strong className="text-primary">87%</strong> le top 8.
                   </p>
                 </div>
                 
