@@ -2,7 +2,7 @@ import { useState, useMemo } from 'react';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { motion } from 'framer-motion';
-import { Calendar, MapPin, ArrowRight, Search, Clock, Users, CalendarDays } from 'lucide-react';
+import { Calendar, MapPin, ArrowRight, Search, Clock, Users, CalendarDays, History, Music } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -14,11 +14,12 @@ import reunionInformation from '@/assets/reunion-information.jpg';
 import { format, isFuture, isPast } from 'date-fns';
 import { fr } from 'date-fns/locale';
 
-const typeEvenements = ["Tous", "Conférence", "JPO", "Remise de diplômes", "Séminaire", "Événement sportif", "Autre"];
+const typeEvenements = ["Tous", "Conférence", "Concert", "JPO", "Remise de diplômes", "Séminaire", "Événement sportif", "Autre"];
 
 const Actualites = () => {
   const [activeType, setActiveType] = useState("Tous");
   const [searchTerm, setSearchTerm] = useState('');
+  const [showPastEvents, setShowPastEvents] = useState(false);
 
   // Fetch JPO dates from database
   const { data: jpoDates, isLoading: isLoadingJpo } = useQuery({
@@ -62,6 +63,14 @@ const Actualites = () => {
       const eventDate = new Date(jpo.date_evenement);
       return (isFuture(eventDate) || eventDate.toDateString() === new Date().toDateString()) && jpo.event_type === 'reunion_info';
     }) || [];
+  }, [jpoDates]);
+
+  // Filter past JPO/reunion dates
+  const pastJpoDates = useMemo(() => {
+    return jpoDates?.filter(jpo => {
+      const eventDate = new Date(jpo.date_evenement);
+      return isPast(eventDate) && eventDate.toDateString() !== new Date().toDateString();
+    }).sort((a, b) => new Date(b.date_evenement).getTime() - new Date(a.date_evenement).getTime()) || [];
   }, [jpoDates]);
 
   // Get event type label
@@ -418,6 +427,74 @@ const Actualites = () => {
           )}
         </div>
       </section>
+
+      {/* Past Events Section */}
+      {pastJpoDates.length > 0 && (
+        <section className="py-12 bg-section-light-bg border-t border-border">
+          <div className="container mx-auto px-6">
+            <div className="flex items-center justify-between mb-8">
+              <div className="flex items-center gap-4">
+                <History className="w-8 h-8 text-muted-foreground" />
+                <div>
+                  <h2 className="text-2xl font-serif font-bold text-section-light-fg">
+                    Événements passés
+                  </h2>
+                  <p className="text-muted-foreground text-sm">
+                    Retrouvez nos événements précédents
+                  </p>
+                </div>
+              </div>
+              <Button 
+                variant="outline" 
+                onClick={() => setShowPastEvents(!showPastEvents)}
+                className="shrink-0"
+              >
+                {showPastEvents ? 'Masquer' : 'Afficher'}
+                <ArrowRight className={`w-4 h-4 ml-2 transition-transform ${showPastEvents ? 'rotate-90' : ''}`} />
+              </Button>
+            </div>
+
+            {showPastEvents && (
+              <motion.div
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: 'auto' }}
+                exit={{ opacity: 0, height: 0 }}
+                transition={{ duration: 0.3 }}
+              >
+                <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4">
+                  {pastJpoDates.map((event, index) => (
+                    <motion.div
+                      key={event.id}
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.3, delay: index * 0.05 }}
+                      className="bg-white/80 rounded-lg p-4 border border-border"
+                    >
+                      <div className="flex items-center gap-2 mb-2">
+                        <span className={`text-xs font-medium px-2 py-0.5 rounded-full ${
+                          event.event_type === 'jpo' 
+                            ? 'bg-primary/10 text-primary' 
+                            : event.event_type === 'reunion_info'
+                            ? 'bg-navy-deep/10 text-navy-deep'
+                            : 'bg-muted text-muted-foreground'
+                        }`}>
+                          {getEventTypeLabel(event.event_type)}
+                        </span>
+                      </div>
+                      <p className="font-medium text-section-light-fg">
+                        {format(new Date(event.date_evenement), 'd MMMM yyyy', { locale: fr })}
+                      </p>
+                      <p className="text-sm text-muted-foreground mt-1">
+                        {event.heure_debut} - {event.heure_fin}
+                      </p>
+                    </motion.div>
+                  ))}
+                </div>
+              </motion.div>
+            )}
+          </div>
+        </section>
+      )}
 
       <Footer />
     </main>
