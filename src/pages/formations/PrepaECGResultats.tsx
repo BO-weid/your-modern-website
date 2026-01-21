@@ -242,13 +242,6 @@ const PrepaECGResultats = () => {
                   <span className="text-primary">*</span> Ce que les statistiques ne disent pas
                 </h3>
 
-                {/* Résumé intégrant les statistiques */}
-                <div className="mb-6 p-4 rounded-xl bg-primary/5 border border-primary/20">
-                  <p className="text-white leading-relaxed">
-                    Cette année, <strong className="text-primary">21%</strong> de nos étudiants ont intégré le top 3 (HEC, ESSEC, ESCP), <strong className="text-primary">51%</strong> le top 5 et <strong className="text-primary">87%</strong> une Parisienne ou assimilée.
-                  </p>
-                </div>
-                
                 <div className="space-y-4 text-white/80 leading-relaxed">
                   <p>
                     Nos effectifs étant limités, les cas particuliers ont eu leur importance au concours 2025.
