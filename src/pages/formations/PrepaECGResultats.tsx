@@ -619,9 +619,8 @@ const PrepaECGResultats = () => {
             viewport={{ once: true }}
             className="text-center max-w-3xl mx-auto mb-16"
           >
-            <span className="section-subheading">Transparence</span>
             <h2 className="text-3xl md:text-4xl font-serif font-bold text-section-light-fg mt-4 mb-6">
-              La <span className="text-gradient">presse</span>
+              <span className="text-gradient">Transparence</span> ?
             </h2>
           </motion.div>
 
@@ -641,14 +640,14 @@ const PrepaECGResultats = () => {
                 <h3 className="text-xl font-serif font-bold text-section-light-fg">La presse « spécialisée » et le « business des classements »</h3>
               </div>
               <p className="text-section-light-muted leading-relaxed mb-6">
-                De l'aveu même des journalistes essayant de croiser les données du Ministère, de la BCE et de Sigem, <strong className="text-section-light-fg">leur exploitation est complexe et la méthodologie propre à chaque journal opaque</strong>.
+                De l'aveu même des journalistes essayant de croiser les données du Ministère, de la BCE et de Sigem, <strong className="text-section-light-fg">leur exploitation est complexe concernant le privé hors-contrat</strong>. Il nous apparaît par ailleurs que <strong className="text-section-light-fg">la méthodologie propre à chaque journal opaque</strong> : un pourcentage est un pourcentage et ne devrait pas varier d'un journal à l'autre.
               </p>
               <p className="text-section-light-muted leading-relaxed mb-6">
-                Informés par de nombreux acteurs depuis de nombreuses années des pratiques et du manque de transparence de nombreux acteurs – ce qui est d'ailleurs une des raisons de la création de WeiD –, les journaux ne semblent pas vouloir faire preuve d'une grande volonté à approfondir le travail d'information : <span className="text-section-light-fg">« Nous ne sommes pas un média d'investigation »</span> entendons-nous répéter.
+                Informés par de nombreux acteurs depuis de nombreuses années des pratiques et du manque de transparence de nombreux acteurs du privé hors-contrat – ce qui est d'ailleurs une des raisons de la création de WeiD –, les journaux ne semblent pas vouloir faire preuve d'une grande volonté à approfondir le travail d'information : <strong className="text-section-light-fg">« Nous ne sommes pas un média d'investigation »</strong> entendons-nous répéter.
               </p>
               <div className="p-6 rounded-xl bg-section-light-bg border border-border">
                 <p className="text-section-light-fg leading-relaxed italic">
-                  <strong className="text-primary">« le business des classements »</strong> pourrait-il être influencé, dans le cas du privé hors-contrat par les encarts publicitaires, publi-reportages ou encore et surtout d'onéreux stands sur les salons ?
+                  Encarts publicitaires, publi-reportages ou encore et surtout d'onéreux stands sur les salons y seraient-ils pour quelque chose ?
                 </p>
               </div>
             </motion.div>
