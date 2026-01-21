@@ -340,10 +340,10 @@ const SchoolTalents = () => {
       {/* 1. Notre Vision - Ne rien sacrifier */}
       <section className="py-12 md:py-16 bg-section-light-bg">
         <div className="container mx-auto px-6 md:px-10">
-          <div className="grid lg:grid-cols-2 gap-12 items-center max-w-6xl mx-auto">
+          <div className="max-w-4xl mx-auto">
             <motion.div
-              initial={{ opacity: 0, x: -30 }}
-              whileInView={{ opacity: 1, x: 0 }}
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
             >
               <span className="text-primary text-sm font-semibold tracking-wider uppercase">Notre vision</span>
@@ -366,7 +366,7 @@ const SchoolTalents = () => {
                 </p>
               </div>
               
-              {/* Image grid under text */}
+              {/* Photos grid */}
               <div className="grid grid-cols-2 gap-4 mt-8">
                 <motion.div
                   initial={{ opacity: 0, scale: 0.95 }}
@@ -387,34 +387,35 @@ const SchoolTalents = () => {
                   <img src={evaLisaInauguration} alt="Eva et Lisa - inauguration" className="w-full h-full object-cover" />
                 </motion.div>
               </div>
-            </motion.div>
 
-            <motion.div
-              initial={{ opacity: 0, x: 30 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-              className="space-y-6"
-            >
-              <div className="bg-navy-deep rounded-3xl p-8">
-                <div className="flex items-start gap-4 mb-6">
-                  <img 
-                    src={davidColle} 
-                    alt="David Colle" 
-                    className="w-20 h-20 rounded-full object-cover"
-                  />
-                  <div>
-                    <p className="font-semibold text-white">David Colle</p>
-                    <p className="text-primary text-sm">Président et co-fondateur de WeiD</p>
-                    <p className="text-white/60 text-xs">Professeur d'économie</p>
+              {/* David Colle quote - below photos */}
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: 0.4 }}
+                className="mt-8"
+              >
+                <div className="bg-navy-deep rounded-3xl p-8">
+                  <div className="flex items-start gap-4 mb-6">
+                    <img 
+                      src={davidColle} 
+                      alt="David Colle" 
+                      className="w-20 h-20 rounded-full object-cover"
+                    />
+                    <div>
+                      <p className="font-semibold text-white">David Colle</p>
+                      <p className="text-primary text-sm">Président et co-fondateur de WeiD</p>
+                      <p className="text-white/60 text-xs">Professeur d'économie</p>
+                    </div>
                   </div>
+                  <blockquote className="text-white/90 italic leading-relaxed">
+                    "Un Bachelor en Management unissant <span className="text-primary font-medium not-italic">l'exigence</span> de la classe préparatoire, 
+                    <span className="text-primary font-medium not-italic">la professionnalisation</span> des Grandes Écoles et des innovations permettant de faire 
+                    de chaque talent le <span className="text-primary font-medium not-italic">capital d'une vie</span>."
+                  </blockquote>
                 </div>
-                <blockquote className="text-white/90 italic leading-relaxed">
-                  "Un Bachelor en Management unissant <span className="text-primary font-medium not-italic">l'exigence</span> de la classe préparatoire, 
-                  <span className="text-primary font-medium not-italic">la professionnalisation</span> des Grandes Écoles et des innovations permettant de faire 
-                  de chaque talent le <span className="text-primary font-medium not-italic">capital d'une vie</span>."
-                </blockquote>
-              </div>
-              
+              </motion.div>
             </motion.div>
           </div>
         </div>
