@@ -253,30 +253,27 @@ const PrepaECGResultats = () => {
               </div>
             </div>
           </motion.div>
-        </div>
-      </section>
 
-      {/* Bandeau 2025-2026 */}
-      <section className="py-16">
-        <div className="container mx-auto px-6">
+          {/* Bandeau 2025-2026 */}
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
+            initial={{ opacity: 0, x: -20 }}
+            whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
-            className="max-w-5xl mx-auto"
+            transition={{ delay: 0.3 }}
+            className="mt-4 max-w-5xl mx-auto"
           >
-            <div className="p-8 rounded-2xl bg-gradient-to-br from-primary/10 via-primary/5 to-transparent border-2 border-primary/30">
-              <div className="flex flex-col md:flex-row md:items-start gap-6">
+            <div className="p-6 rounded-2xl bg-card border border-border hover:border-primary/30 transition-all duration-300">
+              <div className="flex flex-col md:flex-row md:items-start gap-4 md:gap-8">
                 <div className="flex-shrink-0">
-                  <span className="text-3xl md:text-4xl font-serif font-bold text-primary">2025-26</span>
+                  <span className="text-2xl md:text-3xl font-serif font-bold text-primary">2025-26</span>
                 </div>
                 <div className="flex-1">
-                  <h3 className="text-2xl font-serif font-bold text-foreground mb-6">
+                  <span className="text-lg font-semibold text-foreground">
                     Des changements majeurs
-                  </h3>
+                  </span>
                   
-                  <div className="space-y-4 text-muted-foreground leading-relaxed">
-                    <p className="text-lg">
+                  <div className="mt-4 space-y-3 text-muted-foreground leading-relaxed">
+                    <p>
                       Pour la première fois, <strong className="text-foreground">près de 50% de ceux qui vont passer le concours ont été formés intégralement chez WeiD.</strong>
                     </p>
                     
@@ -284,9 +281,9 @@ const PrepaECGResultats = () => {
                       Le recrutement a été resserré...
                     </p>
                     
-                    <div className="pt-2">
-                      <p className="font-semibold text-foreground mb-2">De nouveaux visages :</p>
-                      <ul className="list-disc list-inside space-y-1 ml-2">
+                    <div>
+                      <p className="font-semibold text-foreground mb-1">De nouveaux visages :</p>
+                      <ul className="list-disc list-inside space-y-0.5 ml-2 text-sm">
                         <li>Jean-Baptiste Chaniot en ESH</li>
                         <li>Timothée Gautier et Antoine Desjonquères</li>
                         <li>Bénédicte Ourbak pour les TD d'HGG avant son grand retour</li>
@@ -294,7 +291,7 @@ const PrepaECGResultats = () => {
                       </ul>
                     </div>
                     
-                    <p className="pt-2">
+                    <p>
                       <strong className="text-foreground">Tutorats méthodologiques</strong> par Simon et François (HEC-X)
                     </p>
                   </div>
