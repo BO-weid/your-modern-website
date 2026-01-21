@@ -64,7 +64,7 @@ export const RankingTable = ({ compact = false, showTitle = true }: RankingTable
           className="text-center mb-8"
         >
           <h3 className="text-3xl md:text-4xl font-serif font-bold text-foreground mb-2">
-            Classement ECG <span className="text-gradient">2025</span>
+            Classement ECG <span className="text-gradient">2023/2024</span>
           </h3>
           <p className="text-primary font-semibold text-lg">Score SIGEM</p>
         </motion.div>
