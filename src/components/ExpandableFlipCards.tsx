@@ -47,10 +47,10 @@ export const ExpandableFlipCards = ({ cards }: ExpandableFlipCardsProps) => {
               key={card.title}
               initial={{ opacity: 0, y: 40 }}
               animate={isInView ? { 
-                opacity: isOther ? 0.4 : 1, 
+                opacity: isOther ? 0.3 : 1, 
                 y: 0,
-                scale: isHovered ? 1.03 : isOther ? 0.92 : 1,
-                filter: isOther ? 'blur(1px)' : 'blur(0px)',
+                scale: isOther ? 0.85 : 1,
+                filter: isOther ? 'blur(2px)' : 'blur(0px)',
               } : { opacity: 0, y: 40 }}
               transition={{ 
                 delay: isInView && !hasHover ? index * 0.12 : 0,
@@ -59,11 +59,14 @@ export const ExpandableFlipCards = ({ cards }: ExpandableFlipCardsProps) => {
               }}
               onMouseEnter={() => setHoveredIndex(index)}
               onMouseLeave={() => setHoveredIndex(null)}
-              className={`cursor-pointer relative ${isHovered ? 'z-20' : 'z-10'}`}
+              className={`cursor-pointer relative ${isHovered ? 'z-20 lg:col-span-2' : 'z-10'}`}
+              style={{
+                gridColumn: isHovered ? 'span 2' : 'span 1',
+              }}
             >
               <motion.div
                 animate={{
-                  height: isHovered ? 'auto' : isOther ? 100 : 260,
+                  height: isHovered ? 'auto' : isOther ? 80 : 260,
                 }}
                 transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
                 className={`
