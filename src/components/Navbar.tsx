@@ -1,6 +1,6 @@
 import { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Menu, X, ChevronDown, Trophy } from 'lucide-react';
+import { Menu, X, ChevronDown } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Link } from 'react-router-dom';
 import logoColor from '@/assets/weid-logo-symbol-color.png';
@@ -14,8 +14,8 @@ const formations = [
     description: 'Classe préparatoire aux Grandes Écoles de Commerce',
     subItems: [
       { label: 'Présentation', href: '/formations/prepa-ecg' },
-      { label: 'Nos résultats', href: '/formations/prepa-ecg/resultats', highlight: true },
       { label: 'Équipe pédagogique', href: '/formations/prepa-ecg/professeurs' },
+      { label: 'Nos résultats', href: '/formations/prepa-ecg/resultats' },
       { label: 'FAQ', href: '/faq' },
     ],
     hasStages: true
@@ -150,13 +150,8 @@ export const Navbar = () => {
                               <Link
                                 key={subItem.href}
                                 to={subItem.href}
-                                className={`block text-sm transition-colors py-1 ${
-                                  subItem.highlight 
-                                    ? 'text-primary font-semibold hover:text-primary/80' 
-                                    : 'text-muted-foreground hover:text-primary'
-                                }`}
+                                className="block text-sm text-muted-foreground hover:text-primary transition-colors py-1"
                               >
-                                {subItem.highlight && <Trophy className="w-3 h-3 inline mr-1" />}
                                 {subItem.label}
                               </Link>
                             ))}
