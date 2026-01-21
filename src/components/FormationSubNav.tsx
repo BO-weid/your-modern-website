@@ -272,7 +272,7 @@ export const SchoolTalentsSubNav = () => (
     items={[
       { label: 'Présentation', href: '/formations/weid-school-talents' },
       { label: 'Philosophie', href: '/formations/weid-school-talents/philosophie' },
-      { label: 'Le Cursus', href: '/formations/weid-school-talents/cursus' },
+      { label: 'Cursus', href: '/formations/weid-school-talents/cursus' },
       { label: 'Équipe pédagogique', href: '/formations/weid-school-talents/equipe' },
       { label: 'Témoignages', href: '/formations/weid-school-talents/temoignages' },
       { label: 'Admission', href: '/formations/weid-school-talents/admission' },
