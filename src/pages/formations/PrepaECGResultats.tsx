@@ -395,9 +395,12 @@ const PrepaECGResultats = () => {
           <div className="grid lg:grid-cols-2 gap-8 max-w-7xl mx-auto">
             {/* Classement officiel */}
             <div>
-              <h3 className="text-xl font-serif font-bold text-foreground mb-4 text-center">
-                Classement officiel <span className="text-primary">SIGEM</span>
+              <h3 className="text-xl font-serif font-bold text-foreground mb-2 text-center">
+                Classement officiel <span className="text-primary">SIGEM 2023-2024</span>
               </h3>
+              <p className="text-sm text-muted-foreground text-center mb-4">
+                Top 20 des prépas ECG selon le score SIGEM
+              </p>
               <RankingTable compact showTitle={false} />
               <div className="mt-4 text-center">
                 <div className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-primary/10 border border-primary/20">
@@ -411,9 +414,12 @@ const PrepaECGResultats = () => {
 
             {/* Classement Major Prépa */}
             <div>
-              <h3 className="text-xl font-serif font-bold text-foreground mb-4 text-center">
+              <h3 className="text-xl font-serif font-bold text-foreground mb-2 text-center">
                 Classement <span className="text-primary">Major-Prépa</span> (progression)
               </h3>
+              <p className="text-sm text-muted-foreground text-center mb-4">
+                Top 12 des prépas ECG selon la valeur ajoutée 2025. La note mesure la progression entre le niveau des étudiants à l'entrée (RMI) et leurs résultats aux concours (RMF).
+              </p>
               <ValueAddedRankingTable compact showTitle={false} />
               <div className="mt-4 text-center">
                 <div className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gold/10 border border-gold/20">
