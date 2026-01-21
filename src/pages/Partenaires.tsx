@@ -19,6 +19,7 @@ import logoAzimut from "@/assets/partners/logo-azimut.png";
 import logoBernardins from "@/assets/partners/logo-bernardins.png";
 import logoPianissimes from "@/assets/partners/logo-pianissimes.png";
 import logoSorbonne from "@/assets/partners/logo-sorbonne.png";
+import logoEliteAthletes from "@/assets/partners/logo-elite-athletes.png";
 
 // Background images
 import campusWorking1 from "@/assets/campus-working-1.jpg";
@@ -49,6 +50,12 @@ const partners: Partner[] = [
     description: "Association qui organise des concerts et festivals pour mettre en lumière de jeunes artistes. Dans le cadre de WeiD School Talents, nous collaborons pour valoriser nos pianistes.",
     logo: logoPianissimes,
     website: "https://www.pianissimes.org/"
+  },
+  {
+    name: "Elite Athletes",
+    description: "Ce partenariat ouvre concrètement aux étudiants de WeiD School Talents un accès privilégié aux universités américaines par Elite Athletes, grâce à un dispositif structuré et lisible. Cela se traduit notamment par un parcours spécifique qui sera proposé sur la dernière année du cursus Bachelor afin de préparer les étudiants qui le souhaitent aux standards académiques pour intégrer une université américaine en Master.",
+    logo: logoEliteAthletes,
+    website: "https://www.eliteathletes.fr/"
   },
   {
     name: "PUF",
