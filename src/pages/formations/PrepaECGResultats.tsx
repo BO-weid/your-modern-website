@@ -619,8 +619,9 @@ const PrepaECGResultats = () => {
             viewport={{ once: true }}
             className="text-center max-w-3xl mx-auto mb-16"
           >
+            <span className="section-subheading">Transparence ?</span>
             <h2 className="text-3xl md:text-4xl font-serif font-bold text-section-light-fg mt-4 mb-6">
-              <span className="text-gradient">Transparence</span> ?
+              La <span className="text-gradient">presse</span>
             </h2>
           </motion.div>
 
