@@ -142,6 +142,23 @@ const PrepaECGResultats = () => {
               </motion.div>
             ))}
           </div>
+
+          {/* La Charte Banner */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="mt-12 max-w-5xl mx-auto"
+          >
+            <div className="p-8 rounded-2xl bg-card border border-border">
+              <h3 className="text-xl font-serif font-bold text-white mb-4">
+                La charte
+              </h3>
+              <p className="text-white/80 leading-relaxed">
+                Le média Major Prépa a mis en place une charte « de bonne conduite » pour les prépas privées hors contrat. Elle prône une plus grande transparence des résultats et prévoit notamment de ne pas contraindre à faire redoubler une première année à plus de 10% des effectifs. Sur les six existantes deux prépas privées hors-contrat seulement ont accepté de la signer… <strong className="text-white">et nous sommes seuls à l'avoir respectée.</strong>
+              </p>
+            </div>
+          </motion.div>
         </div>
       </section>
 
