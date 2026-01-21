@@ -86,10 +86,10 @@ export const CircularValueCards = ({ cards }: CircularValueCardsProps) => {
                 L ${endX} ${endY}`;
       
       case 3: // West - go left, then up around top, then right to target
-        // Path: from icon → left → up → right across top → down → right to target
+        // Path: from icon → left → up → right across top → down to target level → right to target
         const west_leftX = pos.x - 50;
         const west_topY = center - orbitRadius - 60;
-        const west_rightX = center + orbitRadius + 70;
+        const west_rightX = endX; // Go directly to target X position
         return `M ${pos.x} ${pos.y} 
                 L ${west_leftX + cornerRadius} ${pos.y}
                 Q ${west_leftX} ${pos.y} ${west_leftX} ${pos.y - cornerRadius}
@@ -97,8 +97,6 @@ export const CircularValueCards = ({ cards }: CircularValueCardsProps) => {
                 Q ${west_leftX} ${west_topY} ${west_leftX + cornerRadius} ${west_topY}
                 L ${west_rightX - cornerRadius} ${west_topY}
                 Q ${west_rightX} ${west_topY} ${west_rightX} ${west_topY + cornerRadius}
-                L ${west_rightX} ${endY + cornerRadius}
-                Q ${west_rightX} ${endY} ${west_rightX + cornerRadius} ${endY}
                 L ${endX} ${endY}`;
       
       default:
