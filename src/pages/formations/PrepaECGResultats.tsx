@@ -277,8 +277,12 @@ const PrepaECGResultats = () => {
                 
                 <div className="space-y-4 text-white/80 leading-relaxed">
                   <p>
-                    Nos effectifs étant limités, les cas particuliers ont eu leur importance au concours 2025.
+                    Nos effectifs étant limités, les cas particuliers ont eu leur importance au concours 2025 :
                   </p>
+                  <ul className="list-disc list-inside ml-4 space-y-2">
+                    <li>Un admis à l'ESCP a finalement choisi l'ENS et est donc sorti de nos classements ECG</li>
+                    <li>Deux étudiants ont refusé une école du Top 5 pour retenter le Top 3</li>
+                  </ul>
                   <p>
                     L'effectif avait doublé en 2<sup>e</sup>/3<sup>e</sup> années, incluant 13 bizuths provenant d'autres classes préparatoires désireux de nous rejoindre, dont la majorité affectés par un programme de première année très incomplètement traité et des difficultés notables en mathématiques.
                   </p>
