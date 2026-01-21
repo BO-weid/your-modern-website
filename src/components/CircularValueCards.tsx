@@ -39,7 +39,7 @@ export const CircularValueCards = ({ cards }: CircularValueCardsProps) => {
   // Icon is 36px (w-9), positioned at start of text panel
   const textPanelGap = 64; // gap-16 = 64px
   const textPanelIconSize = 36;
-  const endX = containerSize + textPanelGap - 8; // End at the left border of the text panel
+  const endX = containerSize + textPanelGap + 16; // End exactly at the left border of the text panel
   const endY = center - 40; // Aligned with middle of the text panel border
 
   // Corner radius for rounded corners
