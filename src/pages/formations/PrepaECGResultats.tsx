@@ -145,6 +145,74 @@ const PrepaECGResultats = () => {
         </div>
       </section>
 
+      {/* Résultats par année */}
+      <section className="py-16 bg-section-light-bg">
+        <div className="container mx-auto px-6">
+          <div className="flex flex-col gap-4 max-w-5xl mx-auto">
+            {[
+              {
+                year: '2022-23',
+                label: 'Une année de lancement',
+                highlight: 'un recrutement en juillet',
+                stats: [
+                  { value: '31%', label: 'au top 3' },
+                  { value: '69%', label: 'au top 5' },
+                  { value: '100%', label: 'au top 8' },
+                ],
+              },
+              {
+                year: '2023-24',
+                label: 'Un grand cru',
+                stats: [
+                  { value: '50%', label: 'au top 3' },
+                  { value: '70%', label: 'au top 5' },
+                  { value: '95%', label: 'au top 8' },
+                ],
+              },
+              {
+                year: '2024-25',
+                label: 'Une année de transition',
+                asterisk: true,
+                stats: [
+                  { value: '21%', label: 'au top 3' },
+                  { value: '51%', label: 'au top 5' },
+                  { value: '87%', label: 'au top 8' },
+                ],
+              },
+            ].map((item, index) => (
+              <motion.div
+                key={item.year}
+                initial={{ opacity: 0, x: -20 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: index * 0.1 }}
+                className="flex flex-col md:flex-row md:items-center gap-4 md:gap-8 p-6 rounded-2xl bg-card border border-border hover:border-primary/30 transition-all duration-300"
+              >
+                <div className="flex-shrink-0">
+                  <span className="text-2xl md:text-3xl font-serif font-bold text-primary">{item.year}</span>
+                </div>
+                <div className="flex-1">
+                  <span className="text-lg font-semibold text-foreground">
+                    {item.label}{item.asterisk && ' *'}
+                  </span>
+                  {item.highlight && (
+                    <span className="text-muted-foreground"> : {item.highlight}</span>
+                  )}
+                </div>
+                <div className="flex flex-wrap gap-4 md:gap-6">
+                  {item.stats.map((stat) => (
+                    <div key={stat.label} className="text-center">
+                      <span className="text-xl md:text-2xl font-bold text-primary">{stat.value}</span>
+                      <span className="text-sm text-muted-foreground ml-1">{stat.label}</span>
+                    </div>
+                  ))}
+                </div>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* Classement officiel */}
       <section className="py-20 md:py-28">
         <div className="container mx-auto px-6">
