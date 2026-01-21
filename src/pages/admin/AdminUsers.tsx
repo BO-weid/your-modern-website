@@ -10,7 +10,7 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
-import { Loader2, UserPlus, Trash2, Mail, Shield, Users } from 'lucide-react';
+import { Loader2, UserPlus, Trash2, Mail, Shield, Users, KeyRound } from 'lucide-react';
 
 interface AdminUser {
   user_id: string;
@@ -26,6 +26,8 @@ const AdminUsers = () => {
   const [inviteFullName, setInviteFullName] = useState('');
   const [inviting, setInviting] = useState(false);
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [resetDialogOpen, setResetDialogOpen] = useState(false);
+  const [resettingPasswords, setResettingPasswords] = useState(false);
   const { user } = useAuth();
   const { toast } = useToast();
 
@@ -141,6 +143,36 @@ const AdminUsers = () => {
     }
   };
 
+  const handleResetAllPasswords = async () => {
+    setResettingPasswords(true);
+
+    try {
+      const { data, error } = await supabase.functions.invoke('reset-all-admin-passwords');
+
+      if (error) throw error;
+
+      if (data?.error) {
+        throw new Error(data.error);
+      }
+
+      toast({
+        title: 'Emails envoyés',
+        description: `${data.sent} email(s) de réinitialisation envoyé(s) sur ${data.total} administrateur(s)`,
+      });
+
+      setResetDialogOpen(false);
+    } catch (error: any) {
+      console.error('Error resetting passwords:', error);
+      toast({
+        variant: 'destructive',
+        title: 'Erreur',
+        description: error.message || 'Impossible d\'envoyer les emails de réinitialisation',
+      });
+    } finally {
+      setResettingPasswords(false);
+    }
+  };
+
   return (
     <AdminLayout title="Gestion des administrateurs" description="Inviter et gérer les accès administrateur">
       <div className="space-y-6">
@@ -174,13 +206,45 @@ const AdminUsers = () => {
               <CardTitle className="text-foreground">Liste des administrateurs</CardTitle>
               <CardDescription>Tous les utilisateurs ayant accès à l'espace admin</CardDescription>
             </div>
-            <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-              <DialogTrigger asChild>
-                <Button>
-                  <UserPlus className="h-4 w-4 mr-2" />
-                  Inviter un admin
-                </Button>
-              </DialogTrigger>
+            <div className="flex gap-2">
+              <AlertDialog open={resetDialogOpen} onOpenChange={setResetDialogOpen}>
+                <AlertDialogTrigger asChild>
+                  <Button variant="outline">
+                    <KeyRound className="h-4 w-4 mr-2" />
+                    Réinitialiser tous les mots de passe
+                  </Button>
+                </AlertDialogTrigger>
+                <AlertDialogContent className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
+                  <AlertDialogHeader>
+                    <AlertDialogTitle className="text-foreground">Réinitialiser tous les mots de passe ?</AlertDialogTitle>
+                    <AlertDialogDescription>
+                      Un email sera envoyé à tous les {admins.length} administrateur(s) leur demandant de créer un nouveau mot de passe. Cette action est recommandée pour des raisons de sécurité.
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel className="bg-transparent border-[hsl(220,20%,25%)] text-foreground hover:bg-[hsl(220,20%,18%)]">
+                      Annuler
+                    </AlertDialogCancel>
+                    <AlertDialogAction
+                      onClick={handleResetAllPasswords}
+                      disabled={resettingPasswords}
+                      className="bg-primary hover:bg-primary/90"
+                    >
+                      {resettingPasswords && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
+                      <Mail className="h-4 w-4 mr-2" />
+                      Envoyer les emails
+                    </AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
+
+              <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+                <DialogTrigger asChild>
+                  <Button>
+                    <UserPlus className="h-4 w-4 mr-2" />
+                    Inviter un admin
+                  </Button>
+                </DialogTrigger>
               <DialogContent className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
                 <DialogHeader>
                   <DialogTitle className="text-foreground">Inviter un administrateur</DialogTitle>
@@ -221,7 +285,8 @@ const AdminUsers = () => {
                   </DialogFooter>
                 </form>
               </DialogContent>
-            </Dialog>
+              </Dialog>
+            </div>
           </CardHeader>
           <CardContent>
             {loading ? (
