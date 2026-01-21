@@ -646,11 +646,9 @@ const PrepaECGResultats = () => {
               <p className="text-section-light-muted leading-relaxed mb-6">
                 Informés par de nombreux acteurs depuis de nombreuses années des pratiques et du manque de transparence de nombreux acteurs du privé hors-contrat – ce qui est d'ailleurs une des raisons de la création de WeiD –, les journaux ne semblent pas vouloir faire preuve d'une grande volonté à approfondir le travail d'information : <strong className="text-section-light-fg">« Nous ne sommes pas un média d'investigation »</strong> entendons-nous répéter.
               </p>
-              <div className="p-6 rounded-xl bg-section-light-bg border border-border">
-                <p className="text-section-light-fg leading-relaxed italic">
-                  Encarts publicitaires, publi-reportages ou encore et surtout d'onéreux stands sur les salons y seraient-ils pour quelque chose ?
-                </p>
-              </div>
+              <p className="text-section-light-muted leading-relaxed">
+                Encarts publicitaires, publi-reportages ou encore et surtout d'onéreux stands sur les salons y seraient-ils pour quelque chose ?
+              </p>
             </motion.div>
           </div>
         </div>
