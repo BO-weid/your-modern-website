@@ -16,10 +16,10 @@ verify_jwt = false
 verify_jwt = false
 
 [functions.refund-stage-enrollment]
-verify_jwt = true
+verify_jwt = false
 
 [functions.delete-jpo-interactions]
-verify_jwt = true
+verify_jwt = false
 
 [functions.send-jpo-confirmation]
 verify_jwt = false
@@ -43,10 +43,10 @@ verify_jwt = false
 verify_jwt = false
 
 [functions.invite-admin]
-verify_jwt = true
+verify_jwt = false
 
 [functions.delete-admin]
-verify_jwt = true
+verify_jwt = false
 
 [functions.execute-workflow-step]
 verify_jwt = false
@@ -64,4 +64,7 @@ verify_jwt = false
 verify_jwt = false
 
 [functions.gmail-setup-watch]
+verify_jwt = false
+
+[functions.reset-all-admin-passwords]
 verify_jwt = false
