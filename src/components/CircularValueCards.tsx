@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { LucideIcon } from 'lucide-react';
-import logoWeidWhite from '@/assets/logo-weid-white.svg';
+import logoWeidWhite from '@/assets/weid-logo-white.svg';
 
 interface CardData {
   icon: LucideIcon;
