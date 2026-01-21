@@ -39,8 +39,8 @@ export const CircularValueCards = ({ cards }: CircularValueCardsProps) => {
   // Icon is 36px (w-9), positioned at start of text panel
   const textPanelGap = 64; // gap-16 = 64px
   const textPanelIconSize = 36;
-  const endX = containerSize + textPanelGap + textPanelIconSize / 2; // Center of the target icon
-  const endY = center - 65; // Aligned with title icon vertical position
+  const endX = containerSize + textPanelGap - 8; // End at the left border of the text panel
+  const endY = center - 40; // Aligned with middle of the text panel border
 
   // Corner radius for rounded corners
   const cornerRadius = 12;
@@ -327,7 +327,7 @@ export const CircularValueCards = ({ cards }: CircularValueCardsProps) => {
             </div>
           </div>
 
-          {/* Text panel */}
+          {/* Text panel with orange border */}
           <div className="min-h-[180px] flex items-start">
             <AnimatePresence mode="wait">
               {activeIndex !== null && cards[activeIndex] ? (
@@ -337,7 +337,7 @@ export const CircularValueCards = ({ cards }: CircularValueCardsProps) => {
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -10 }}
                   transition={{ duration: 0.25, ease: "easeOut" }}
-                  className="w-full"
+                  className="w-full border-l-2 border-primary/60 pl-6 py-4"
                 >
                   <div className="flex items-center gap-3 mb-4">
                     {(() => {
