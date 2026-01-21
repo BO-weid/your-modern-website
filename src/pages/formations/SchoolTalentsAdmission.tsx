@@ -40,7 +40,7 @@ const processSteps = [
     title: "Test d'admission suivi d'un entretien",
     icon: ClipboardCheck,
     items: [
-      "Si le dossier est retenu, le candidat sera invité à passer un test écrit d'une durée de 1h30",
+      "Si le dossier est retenu, le candidat sera invité à passer un test écrit en ligne d'une durée de 2h",
       "Ce test sera suivi d'un entretien individuel d'une heure avec deux membres de l'équipe pédagogique"
     ]
   }
@@ -211,11 +211,11 @@ const SchoolTalentsAdmission = () => {
               </h3>
               <div className="text-left max-w-2xl mx-auto space-y-4 text-foreground/70">
                 <p>
-                  Les frais de scolarité affichés correspondent à un montant moyen, et ce choix est volontaire.
-                  WeiD School Talents applique une politique tarifaire progressive et personnalisée, fondée sur l'accès équitable à la formation.
+                  Les frais de scolarité affichés correspondent à un montant moyen, et <strong className="text-foreground">ce choix est volontaire</strong>.
+                  WeiD School Talents applique une politique tarifaire progressive et personnalisée, <strong className="text-foreground">fondée sur l'accès équitable à la formation</strong>.
                 </p>
                 <p>
-                  Concrètement, les frais annuels peuvent varier de <strong className="text-foreground">1 000 € à 12 000 €</strong>, en fonction des bourses attribuées à chaque étudiant, elles-mêmes déterminées selon des critères sociaux et de mérite académique, sportif ou artistique.
+                  Concrètement, les frais annuels peuvent varier de <strong className="text-foreground">1 000 € à 12 000 €</strong>, en fonction des bourses attribuées à chaque étudiant, elles-mêmes déterminées selon des <strong className="text-foreground">critères sociaux</strong> et de <strong className="text-foreground">mérite académique</strong>, <strong className="text-foreground">sportif</strong> ou <strong className="text-foreground">artistique</strong>.
                 </p>
               </div>
             </motion.div>
