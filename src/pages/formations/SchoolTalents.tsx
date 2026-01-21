@@ -1149,6 +1149,7 @@ const ArtistEventsSection = () => {
   const scrollRef = React.useRef<HTMLDivElement>(null);
   const [canScrollLeft, setCanScrollLeft] = React.useState(false);
   const [canScrollRight, setCanScrollRight] = React.useState(true);
+  const [isPaused, setIsPaused] = React.useState(false);
 
   const { data: artistEvents = [], isLoading } = useQuery({
     queryKey: ['artist-events'],
@@ -1182,6 +1183,28 @@ const ArtistEventsSection = () => {
       });
     }
   };
+
+  // Auto-scroll effect
+  React.useEffect(() => {
+    if (isPaused || artistEvents.length <= 1) return;
+
+    const interval = setInterval(() => {
+      if (scrollRef.current) {
+        const { scrollLeft, scrollWidth, clientWidth } = scrollRef.current;
+        const isAtEnd = scrollLeft >= scrollWidth - clientWidth - 10;
+        
+        if (isAtEnd) {
+          // Reset to beginning
+          scrollRef.current.scrollTo({ left: 0, behavior: 'smooth' });
+        } else {
+          // Scroll right
+          scrollRef.current.scrollBy({ left: 350, behavior: 'smooth' });
+        }
+      }
+    }, 4000);
+
+    return () => clearInterval(interval);
+  }, [isPaused, artistEvents.length]);
 
   React.useEffect(() => {
     checkScroll();
@@ -1243,6 +1266,10 @@ const ArtistEventsSection = () => {
         {/* Horizontal scroll container */}
         <div 
           ref={scrollRef}
+          onMouseEnter={() => setIsPaused(true)}
+          onMouseLeave={() => setIsPaused(false)}
+          onTouchStart={() => setIsPaused(true)}
+          onTouchEnd={() => setIsPaused(false)}
           className="flex gap-6 overflow-x-auto scrollbar-hide pb-4 -mx-6 px-6 md:-mx-10 md:px-10 snap-x snap-mandatory"
           style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
         >
