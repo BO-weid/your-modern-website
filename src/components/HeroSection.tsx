@@ -52,9 +52,9 @@ export const HeroSection = () => {
           transition={{ duration: 0.8, delay: 0.4 }}
           className="text-4xl md:text-6xl lg:text-7xl xl:text-8xl font-serif font-semibold text-foreground leading-tight mb-8"
         >
-          Prendre l'éducation
+          Le monde change,
           <br />
-          <span className="text-foreground">au sérieux</span>
+          <span className="text-foreground">l'éducation aussi</span>
         </motion.h1>
 
 
