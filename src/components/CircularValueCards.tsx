@@ -16,35 +16,53 @@ interface CircularValueCardsProps {
 export const CircularValueCards = ({ cards }: CircularValueCardsProps) => {
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
 
+  // Circle dimensions
+  const containerSize = 340;
+  const orbitRadius = 120; // Distance from center to icon center
+  const iconSize = 48;
+  const centerLogoSize = 90;
+  
+  // Calculate center point
+  const center = containerSize / 2;
+
+  // Positions: North, East, South, West
+  const positions = [
+    { x: center, y: center - orbitRadius }, // North (top)
+    { x: center + orbitRadius, y: center }, // East (right)
+    { x: center, y: center + orbitRadius }, // South (bottom)
+    { x: center - orbitRadius, y: center }, // West (left)
+  ];
+
   return (
     <div className="relative bg-navy-deep rounded-3xl py-12 md:py-16">
       <div className="container mx-auto px-6">
-        {/* Two-column layout */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-16 items-center max-w-5xl mx-auto">
           
           {/* Circular layout */}
           <div className="flex justify-center">
-            <div className="relative" style={{ width: '320px', height: '320px' }}>
-              {/* Outer orbit ring */}
+            <div 
+              className="relative"
+              style={{ width: containerSize, height: containerSize }}
+            >
+              {/* Outer orbit ring - centered, passing through icons */}
               <div 
                 className="absolute rounded-full border border-white/15"
-                style={{ 
-                  top: '24px', 
-                  left: '24px', 
-                  right: '24px', 
-                  bottom: '24px' 
+                style={{
+                  top: center - orbitRadius,
+                  left: center - orbitRadius,
+                  width: orbitRadius * 2,
+                  height: orbitRadius * 2,
                 }}
               />
               
-              {/* Inner circle with logo - perfectly centered */}
+              {/* Center logo */}
               <motion.div 
                 className="absolute rounded-full border border-white/20 bg-navy-deep flex items-center justify-center z-10"
                 style={{
-                  top: '50%',
-                  left: '50%',
-                  transform: 'translate(-50%, -50%)',
-                  width: '100px',
-                  height: '100px',
+                  top: center - centerLogoSize / 2,
+                  left: center - centerLogoSize / 2,
+                  width: centerLogoSize,
+                  height: centerLogoSize,
                 }}
                 initial={{ scale: 0.8, opacity: 0 }}
                 whileInView={{ scale: 1, opacity: 1 }}
@@ -54,49 +72,66 @@ export const CircularValueCards = ({ cards }: CircularValueCardsProps) => {
                 <img 
                   src={logoWeidWhite} 
                   alt="WeiD" 
-                  className="w-14 h-auto opacity-85"
+                  className="w-12 h-auto opacity-85"
                 />
               </motion.div>
 
-              {/* Top item */}
-              <OrbitalItem
-                card={cards[0]}
-                index={0}
-                isHovered={hoveredIndex === 0}
-                onHover={setHoveredIndex}
-                style={{ top: '0', left: '50%', transform: 'translateX(-50%)' }}
-              />
+              {/* Orbital items at N, E, S, W */}
+              {cards.slice(0, 4).map((card, index) => {
+                const Icon = card.icon;
+                const pos = positions[index];
+                const isHovered = hoveredIndex === index;
 
-              {/* Right item */}
-              <OrbitalItem
-                card={cards[1]}
-                index={1}
-                isHovered={hoveredIndex === 1}
-                onHover={setHoveredIndex}
-                style={{ top: '50%', right: '0', transform: 'translateY(-50%)' }}
-              />
-
-              {/* Bottom item */}
-              <OrbitalItem
-                card={cards[2]}
-                index={2}
-                isHovered={hoveredIndex === 2}
-                onHover={setHoveredIndex}
-                style={{ bottom: '0', left: '50%', transform: 'translateX(-50%)' }}
-              />
-
-              {/* Left item */}
-              <OrbitalItem
-                card={cards[3]}
-                index={3}
-                isHovered={hoveredIndex === 3}
-                onHover={setHoveredIndex}
-                style={{ top: '50%', left: '0', transform: 'translateY(-50%)' }}
-              />
+                return (
+                  <motion.div
+                    key={card.title}
+                    initial={{ opacity: 0, scale: 0 }}
+                    whileInView={{ opacity: 1, scale: 1 }}
+                    viewport={{ once: true }}
+                    transition={{ delay: 0.2 + index * 0.1, duration: 0.4 }}
+                    className="absolute z-20 flex flex-col items-center cursor-pointer"
+                    style={{
+                      top: pos.y - iconSize / 2,
+                      left: pos.x - iconSize / 2,
+                      width: iconSize,
+                    }}
+                    onMouseEnter={() => setHoveredIndex(index)}
+                    onMouseLeave={() => setHoveredIndex(null)}
+                  >
+                    {/* Icon button */}
+                    <motion.div
+                      animate={{
+                        scale: isHovered ? 1.15 : 1,
+                        backgroundColor: isHovered ? 'hsl(var(--primary))' : 'hsl(220 20% 25%)',
+                      }}
+                      transition={{ duration: 0.2 }}
+                      className="rounded-full flex items-center justify-center border border-white/20 shadow-lg"
+                      style={{ width: iconSize, height: iconSize }}
+                    >
+                      <Icon className="w-5 h-5 text-white/90" strokeWidth={1.5} />
+                    </motion.div>
+                    
+                    {/* Title positioned outside the orbit */}
+                    <motion.p
+                      className="text-white/80 font-serif text-xs text-center mt-2 whitespace-nowrap font-medium absolute"
+                      style={{
+                        top: index === 0 ? -24 : index === 2 ? iconSize + 8 : '50%',
+                        left: index === 3 ? -8 : index === 1 ? iconSize + 8 : '50%',
+                        transform: index === 0 || index === 2 ? 'translateX(-50%)' : 'translateY(-50%)',
+                        whiteSpace: 'nowrap',
+                      }}
+                      animate={{ color: isHovered ? 'hsl(var(--primary))' : 'rgba(255,255,255,0.8)' }}
+                      transition={{ duration: 0.2 }}
+                    >
+                      {card.title}
+                    </motion.p>
+                  </motion.div>
+                );
+              })}
             </div>
           </div>
 
-          {/* Text panel - right column */}
+          {/* Text panel */}
           <div className="min-h-[180px] flex items-start">
             <AnimatePresence mode="wait">
               {hoveredIndex !== null && cards[hoveredIndex] ? (
@@ -141,52 +176,5 @@ export const CircularValueCards = ({ cards }: CircularValueCardsProps) => {
         </div>
       </div>
     </div>
-  );
-};
-
-// Separate component for orbital items
-interface OrbitalItemProps {
-  card: CardData;
-  index: number;
-  isHovered: boolean;
-  onHover: (index: number | null) => void;
-  style: React.CSSProperties;
-}
-
-const OrbitalItem = ({ card, index, isHovered, onHover, style }: OrbitalItemProps) => {
-  const Icon = card.icon;
-  
-  return (
-    <motion.div
-      initial={{ opacity: 0, scale: 0 }}
-      whileInView={{ opacity: 1, scale: 1 }}
-      viewport={{ once: true }}
-      transition={{ delay: 0.2 + index * 0.1, duration: 0.4 }}
-      className="absolute z-20 flex flex-col items-center cursor-pointer"
-      style={style}
-      onMouseEnter={() => onHover(index)}
-      onMouseLeave={() => onHover(null)}
-    >
-      {/* Icon button */}
-      <motion.div
-        animate={{
-          scale: isHovered ? 1.15 : 1,
-          backgroundColor: isHovered ? 'hsl(var(--primary))' : 'hsl(220 20% 25%)',
-        }}
-        transition={{ duration: 0.2 }}
-        className="w-12 h-12 rounded-full flex items-center justify-center border border-white/20 shadow-lg"
-      >
-        <Icon className="w-5 h-5 text-white/90" strokeWidth={1.5} />
-      </motion.div>
-      
-      {/* Title */}
-      <motion.p
-        className="text-white/80 font-serif text-xs text-center mt-2 whitespace-nowrap font-medium"
-        animate={{ color: isHovered ? 'hsl(var(--primary))' : 'rgba(255,255,255,0.8)' }}
-        transition={{ duration: 0.2 }}
-      >
-        {card.title}
-      </motion.p>
-    </motion.div>
   );
 };
