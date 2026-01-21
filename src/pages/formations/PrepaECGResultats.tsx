@@ -309,7 +309,7 @@ const PrepaECGResultats = () => {
                     </p>
                     
                     <div>
-                      <p className="font-semibold text-foreground mb-1">De nouveaux visages :</p>
+                      <p className="font-semibold text-foreground mb-1">De nouveaux visages dans l'équipe pédagogique :</p>
                       <ul className="list-disc list-inside space-y-0.5 ml-2 text-sm">
                         <li>Jean-Baptiste Chaniot en ESH</li>
                         <li>Timothée Gautier et Antoine Desjonquères</li>
@@ -319,7 +319,7 @@ const PrepaECGResultats = () => {
                     </div>
                     
                     <p>
-                      <strong className="text-foreground">Tutorats méthodologiques</strong> par Simon et François (HEC-X)
+                      <strong className="text-foreground">Tutorats méthodologiques</strong> renforcés par Simon Chaussende (X-HEC) et François Libert (X-HEC)
                     </p>
 
                     <p className="mt-4 pt-4 border-t border-border/50 flex items-start gap-2">
