@@ -186,6 +186,15 @@ const PrepaECGResultats = () => {
                   { value: '95%', label: 'au top 8' },
                 ],
               },
+              {
+                year: '2024-25',
+                label: 'Une année de transition',
+                stats: [
+                  { value: '21%', label: 'au top 3' },
+                  { value: '51%', label: 'au top 5' },
+                  { value: '87%', label: 'au top 8' },
+                ],
+              },
             ].map((item, index) => (
               <motion.div
                 key={item.year}
@@ -218,7 +227,7 @@ const PrepaECGResultats = () => {
             ))}
           </div>
 
-          {/* 2024-2025 : une année de transition - Section fusionnée */}
+          {/* Ce que les statistiques ne disent pas */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -226,17 +235,14 @@ const PrepaECGResultats = () => {
             className="mt-8 max-w-5xl mx-auto"
           >
             <div className="p-8 rounded-2xl bg-card border border-border">
-              <h3 className="text-2xl md:text-3xl font-serif font-bold text-foreground mb-2">
-                2024-2025 : une année de transition
+              <h3 className="text-xl font-serif font-bold text-foreground mb-6 flex items-center gap-2">
+                <span className="text-primary">*</span> Ce que les statistiques ne disent pas
               </h3>
-              <p className="text-xl font-serif text-primary mb-6">
-                Ce que les statistiques ne disent pas
-              </p>
 
-              {/* Explication littérale des statistiques */}
+              {/* Résumé intégrant les statistiques */}
               <div className="mb-6 p-4 rounded-xl bg-primary/5 border border-primary/20">
                 <p className="text-foreground leading-relaxed">
-                  <strong className="text-primary">21% au top 3</strong> signifie qu'un étudiant sur cinq a intégré HEC, ESSEC ou ESCP. <strong className="text-primary">51% au top 5</strong> indique que plus de la moitié a rejoint l'une des cinq meilleures écoles de commerce. <strong className="text-primary">87% au top 8</strong> montre que presque neuf étudiants sur dix ont intégré une Parisienne ou assimilée.
+                  Cette année, <strong className="text-primary">21%</strong> de nos étudiants ont intégré le top 3 (HEC, ESSEC, ESCP), <strong className="text-primary">51%</strong> le top 5 et <strong className="text-primary">87%</strong> une Parisienne ou assimilée.
                 </p>
               </div>
               
