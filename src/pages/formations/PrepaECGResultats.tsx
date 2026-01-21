@@ -643,11 +643,8 @@ const PrepaECGResultats = () => {
               <p className="text-section-light-muted leading-relaxed mb-6">
                 De l'aveu même des journalistes essayant de croiser les données du Ministère, de la BCE et de Sigem, <strong className="text-section-light-fg">leur exploitation est complexe concernant le privé hors-contrat</strong>. Il nous apparaît par ailleurs que <strong className="text-section-light-fg">la méthodologie propre à chaque journal opaque</strong> : un pourcentage est un pourcentage et ne devrait pas varier d'un journal à l'autre.
               </p>
-              <p className="text-section-light-muted leading-relaxed mb-6">
-                Informés par de nombreux acteurs depuis de nombreuses années des pratiques et du manque de transparence de nombreux acteurs du privé hors-contrat – ce qui est d'ailleurs une des raisons de la création de WeiD –, les journaux ne semblent pas vouloir faire preuve d'une grande volonté à approfondir le travail d'information : <strong className="text-section-light-fg">« Nous ne sommes pas un média d'investigation »</strong> entendons-nous répéter.
-              </p>
               <p className="text-section-light-muted leading-relaxed">
-                Encarts publicitaires, publi-reportages ou encore et surtout d'onéreux stands sur les salons y seraient-ils pour quelque chose ?
+                Informés par de nombreux acteurs depuis de nombreuses années des pratiques et du manque de transparence de nombreux acteurs du privé hors-contrat – ce qui est d'ailleurs une des raisons de la création de WeiD –, les journaux ne semblent pas vouloir faire preuve d'une grande volonté à approfondir le travail d'information : <strong className="text-section-light-fg">« Nous ne sommes pas un média d'investigation »</strong> entendons-nous répéter. Encarts publicitaires, publi-reportages ou encore et surtout d'onéreux stands sur les salons y seraient-ils pour quelque chose ?
               </p>
             </motion.div>
           </div>
