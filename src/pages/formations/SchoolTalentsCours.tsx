@@ -197,7 +197,7 @@ const SchoolTalentsCours = () => {
       <PageHero
         images={heroImages}
         breadcrumb={{ label: 'WeiD School Talents', href: '/formations/weid-school-talents' }}
-        title="Le Cursus"
+        title="Cursus"
         subtitle="Mettre l'excellence au carré"
         centered
         minHeight="min-h-[50vh]"
