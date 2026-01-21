@@ -276,7 +276,6 @@ export const SchoolTalentsSubNav = () => (
       { label: 'Équipe pédagogique', href: '/formations/weid-school-talents/equipe' },
       { label: 'Témoignages', href: '/formations/weid-school-talents/temoignages' },
       { label: 'Admission', href: '/formations/weid-school-talents/admission' },
-      { label: 'Boursiers', href: '/boursiers?program=talents', highlighted: true },
     ]}
   />
 );
