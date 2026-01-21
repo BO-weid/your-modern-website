@@ -34,43 +34,72 @@ export const CircularValueCards = ({ cards }: CircularValueCardsProps) => {
     { x: center - orbitRadius, y: center }, // West (left)
   ];
 
-  // Target coordinates for the icon in text panel
-  // Needs to reach across the gap to the text panel's icon
-  const textPanelIconX = containerSize + 140; // Extended to reach the icon
-  const textPanelIconY = center - 20; // Aligned with title icon
+  // Target coordinates for the icon in text panel (centered on the 36px icon)
+  // The text panel starts at containerSize + gap (approx 64px gap from grid)
+  // Icon is 36px (w-9), positioned at start of text panel
+  const textPanelGap = 64; // gap-16 = 64px
+  const textPanelIconSize = 36;
+  const endX = containerSize + textPanelGap + textPanelIconSize / 2; // Center of the target icon
+  const endY = center - 65; // Aligned with title icon vertical position
 
-  // Outer radius for paths that go around the circle
-  const outerRadius = orbitRadius + 60; // Path goes outside the orbit
+  // Corner radius for rounded corners
+  const cornerRadius = 12;
 
-  // Generate curved path from icon to text panel icon (going AROUND the circle, not through it)
+  // Generate right-angle path with rounded corners from orbital icon to text panel icon
   const getConnectionPath = (index: number) => {
     const pos = positions[index];
-    const endX = textPanelIconX;
-    const endY = textPanelIconY;
+    
+    // All paths end at the same point: the text panel icon
+    // Use right-angle segments with rounded corners (arcs)
     
     switch (index) {
-      case 0: // North - direct curve to the right
+      case 0: // North - go right, then down to target
+        // Path: from icon → right → down to target
+        const north_turnX = endX;
+        const north_turnY = pos.y;
         return `M ${pos.x} ${pos.y} 
-                C ${pos.x + 100} ${pos.y - 20}, ${endX - 80} ${endY - 60}, ${endX} ${endY}`;
+                L ${north_turnX - cornerRadius} ${pos.y}
+                Q ${north_turnX} ${pos.y} ${north_turnX} ${pos.y + cornerRadius}
+                L ${endX} ${endY}`;
       
-      case 1: // East - gentle curve upward then right
+      case 1: // East - go right, then up to target
+        // Path: from icon → right → up to target
+        const east_midX = pos.x + 40;
         return `M ${pos.x} ${pos.y} 
-                C ${pos.x + 40} ${pos.y - 40}, ${endX - 60} ${endY + 40}, ${endX} ${endY}`;
+                L ${east_midX - cornerRadius} ${pos.y}
+                Q ${east_midX} ${pos.y} ${east_midX} ${pos.y - cornerRadius}
+                L ${east_midX} ${endY + cornerRadius}
+                Q ${east_midX} ${endY} ${east_midX + cornerRadius} ${endY}
+                L ${endX} ${endY}`;
       
-      case 2: // South - go around the right side (outside the circle), then up to icon
-        const southControlY = center + outerRadius + 40;
-        const rightEdgeX = center + outerRadius + 20;
+      case 2: // South - go down, then right around bottom, then up, then right to target
+        // Path: from icon → down → right → up → right to target
+        const south_bottomY = pos.y + 50;
+        const south_rightX = center + orbitRadius + 70;
         return `M ${pos.x} ${pos.y} 
-                C ${pos.x + 60} ${southControlY}, ${rightEdgeX} ${southControlY}, ${rightEdgeX} ${center}
-                C ${rightEdgeX} ${center - 60}, ${endX - 40} ${endY + 60}, ${endX} ${endY}`;
+                L ${pos.x} ${south_bottomY - cornerRadius}
+                Q ${pos.x} ${south_bottomY} ${pos.x + cornerRadius} ${south_bottomY}
+                L ${south_rightX - cornerRadius} ${south_bottomY}
+                Q ${south_rightX} ${south_bottomY} ${south_rightX} ${south_bottomY - cornerRadius}
+                L ${south_rightX} ${endY + cornerRadius}
+                Q ${south_rightX} ${endY} ${south_rightX + cornerRadius} ${endY}
+                L ${endX} ${endY}`;
       
-      case 3: // West - go around the top (outside the circle), then right to icon
-        const topControlY = center - outerRadius - 30;
-        const topRightX = center + orbitRadius + 40;
+      case 3: // West - go left, then up around top, then right to target
+        // Path: from icon → left → up → right across top → down → right to target
+        const west_leftX = pos.x - 50;
+        const west_topY = center - orbitRadius - 60;
+        const west_rightX = center + orbitRadius + 70;
         return `M ${pos.x} ${pos.y} 
-                C ${pos.x - 40} ${pos.y - 60}, ${center - 60} ${topControlY}, ${center} ${topControlY}
-                C ${center + 80} ${topControlY}, ${topRightX} ${topControlY + 40}, ${topRightX} ${center - orbitRadius + 20}
-                C ${topRightX + 60} ${center - 40}, ${endX - 60} ${endY - 40}, ${endX} ${endY}`;
+                L ${west_leftX + cornerRadius} ${pos.y}
+                Q ${west_leftX} ${pos.y} ${west_leftX} ${pos.y - cornerRadius}
+                L ${west_leftX} ${west_topY + cornerRadius}
+                Q ${west_leftX} ${west_topY} ${west_leftX + cornerRadius} ${west_topY}
+                L ${west_rightX - cornerRadius} ${west_topY}
+                Q ${west_rightX} ${west_topY} ${west_rightX} ${west_topY + cornerRadius}
+                L ${west_rightX} ${endY + cornerRadius}
+                Q ${west_rightX} ${endY} ${west_rightX + cornerRadius} ${endY}
+                L ${endX} ${endY}`;
       
       default:
         return `M ${pos.x} ${pos.y} L ${endX} ${endY}`;
@@ -209,12 +238,13 @@ export const CircularValueCards = ({ cards }: CircularValueCardsProps) => {
               <svg 
                 className="absolute pointer-events-none"
                 style={{ 
-                  width: containerSize + 200, 
-                  height: containerSize + 100,
-                  top: -50,
-                  left: 0,
+                  width: containerSize + 180, 
+                  height: containerSize + 140,
+                  top: -70,
+                  left: -60,
                   zIndex: 5 
                 }}
+                viewBox={`-60 -70 ${containerSize + 180} ${containerSize + 140}`}
                 overflow="visible"
               >
                 <AnimatePresence>
@@ -225,11 +255,12 @@ export const CircularValueCards = ({ cards }: CircularValueCardsProps) => {
                       fill="none"
                       stroke="hsl(var(--primary))"
                       strokeWidth={2}
-                      strokeDasharray="6 4"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
                       initial={{ pathLength: 0, opacity: 0 }}
-                      animate={{ pathLength: 1, opacity: 0.7 }}
+                      animate={{ pathLength: 1, opacity: 0.8 }}
                       exit={{ pathLength: 0, opacity: 0 }}
-                      transition={{ duration: 0.5, ease: "easeOut" }}
+                      transition={{ duration: 0.4, ease: "easeOut" }}
                     />
                   )}
                 </AnimatePresence>
