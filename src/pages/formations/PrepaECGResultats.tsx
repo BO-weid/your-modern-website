@@ -109,7 +109,7 @@ const PrepaECGResultats = () => {
               Nos <span className="text-gradient">engagements</span>
             </h2>
             <p className="text-white text-lg leading-relaxed">
-              Pour beaucoup, la prépa est « un business de classement ».<br />
+              Pour certains, la prépa est « un business de classement ».<br />
               Pour nous, c'est de l'éducation. Et qui dit éducation dit responsabilité vis-à-vis des étudiants et leurs familles.
             </p>
           </motion.div>
@@ -127,7 +127,7 @@ const PrepaECGResultats = () => {
               },
               {
                 icon: BarChart3,
-                title: "Nous ne trafiquons pas les statistiques",
+                title: "Nous ne faussons pas les statistiques",
                 description: null,
                 bullets: [
                   "Nous sommes la seule prépa privée hors-contrat à n'avoir jamais eu et qui n'aura jamais de sous-marques pour brouiller les résultats statistiques.",
