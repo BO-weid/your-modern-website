@@ -210,6 +210,49 @@ const PrepaECGResultats = () => {
               </motion.div>
             ))}
           </div>
+
+          {/* Asterisk explanation */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="mt-8 max-w-5xl mx-auto"
+          >
+            <div className="p-8 rounded-2xl bg-card border border-border">
+              <h3 className="text-xl font-serif font-bold text-foreground mb-6 flex items-center gap-2">
+                <span className="text-primary">*</span> Ce que les statistiques ne disent pas
+              </h3>
+              
+              <div className="space-y-4 text-muted-foreground leading-relaxed">
+                <p>
+                  Nos effectifs étant limités, les cas particuliers ont eu leur importance au concours 2025.
+                </p>
+                <p>
+                  L'effectif avait doublé en 2<sup>e</sup>/3<sup>e</sup> années, incluant 13 bizuths provenant d'autres classes préparatoires désireux de nous rejoindre, dont la majorité affectés par un programme de première année très incomplètement traité et des difficultés notables en mathématiques.
+                </p>
+                <p>
+                  À la différence de l'année précédente, parmi ceux qui pouvaient être pressentis pour un top 3, 4 d'entre eux ont malheureusement échoué au pied du podium.
+                </p>
+              </div>
+
+              {/* Bandeau Tricheurs */}
+              <div className="mt-8 p-6 rounded-xl bg-primary/5 border border-primary/20">
+                <h4 className="text-lg font-serif font-bold text-foreground mb-4">
+                  Tricheurs, allez voir ailleurs !
+                </h4>
+                <p className="text-muted-foreground leading-relaxed">
+                  Nous avons le courage de renvoyer de la classe préparatoire un étudiant pris en situation de triche à un concours blanc et en informons SIGEM comme la presse, ce n'est pas pris en considération. Son échec au concours pèse sur nos statistiques. Formidable incitation à ne rien dévoiler des pratiques croissantes dans le supérieur en général. <strong className="text-foreground">Nous n'y céderons pas.</strong>
+                </p>
+              </div>
+
+              {/* Note sur les profils fragiles */}
+              <div className="mt-6 p-6 rounded-xl bg-muted/50 border border-border">
+                <p className="text-muted-foreground leading-relaxed">
+                  Nous avions admis en deuxième année de classe préparatoire deux étudiants au profil psychologique fragile qui ont, malgré nos et leurs efforts, renoncé au concours (l'une aux écrits, l'autre aux oraux). Elles sont considérées, statistiquement, comme des « échecs ». <strong className="text-foreground">Elles ne le sont pas pour nous, ni d'ailleurs pour leurs parents.</strong> Leur expérience en classe préparatoire sera irremplaçable et fondatrice.
+                </p>
+              </div>
+            </div>
+          </motion.div>
         </div>
       </section>
 
