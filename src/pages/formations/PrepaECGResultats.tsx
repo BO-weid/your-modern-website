@@ -119,8 +119,11 @@ const PrepaECGResultats = () => {
               {
                 icon: UserCheck,
                 title: "Nous ne recrutons pas des statistiques",
-                description: "Nous ne recrutons pas uniquement les meilleurs pour nous targuer ensuite de taux d'intégration exceptionnels. Nous recrutons des personnalités avec lesquelles nous avons envie de travailler.",
-                bullets: null
+                description: null,
+                bullets: [
+                  "Nous ne recrutons pas uniquement les meilleurs pour nous targuer ensuite de taux d'intégration exceptionnels. Nous recrutons des personnalités avec lesquelles nous avons envie de travailler.",
+                  "Nous ne transigeons pas sur notre première année pour céder aux sirènes des fast education et low cost. Il s'agit d'une vraie première année de 28 semaines de cours, avec 2 khôlles hebdomadaires pour chaque étudiant, de DST chaque semaine et 5 concours blancs."
+                ]
               },
               {
                 icon: BarChart3,
