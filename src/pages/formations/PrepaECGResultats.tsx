@@ -231,7 +231,7 @@ const PrepaECGResultats = () => {
                   <span className="text-2xl md:text-3xl font-serif font-bold text-primary">2024-25</span>
                 </div>
                 <div className="flex-1">
-                  <span className="text-lg font-semibold text-foreground">Une année de transition</span>
+                  <span className="text-lg font-semibold text-foreground">Une année de transition *</span>
                 </div>
               </div>
 
