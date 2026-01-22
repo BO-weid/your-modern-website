@@ -233,6 +233,13 @@ const PortesOuvertes = () => {
                         if (!isPast) {
                           setSelectedDate(date.value);
                           form.setValue('date_jpo', date.value);
+                          // Scroll to registration form
+                          setTimeout(() => {
+                            document.getElementById('formulaire-inscription')?.scrollIntoView({ 
+                              behavior: 'smooth',
+                              block: 'start'
+                            });
+                          }, 100);
                         }
                       }}
                       disabled={isPast}
@@ -298,6 +305,13 @@ const PortesOuvertes = () => {
                         if (!isPast) {
                           setSelectedDate(date.value);
                           form.setValue('date_jpo', date.value);
+                          // Scroll to registration form
+                          setTimeout(() => {
+                            document.getElementById('formulaire-inscription')?.scrollIntoView({ 
+                              behavior: 'smooth',
+                              block: 'start'
+                            });
+                          }, 100);
                         }
                       }}
                       disabled={isPast}
@@ -341,7 +355,7 @@ const PortesOuvertes = () => {
         </section>
 
         {/* Form Section */}
-        <section className="py-16">
+        <section id="formulaire-inscription" className="py-16 scroll-mt-24">
           <div className="container mx-auto px-4">
             <div className="max-w-2xl mx-auto">
               <div className="glass-card rounded-2xl p-8">
