@@ -51,9 +51,14 @@ const specialites = [
   'Autre',
 ];
 
-const majeures = [
+// Options ECG - ESH/HGG (for all ECG candidates)
+const optionsEcg = [
   { value: 'esh', label: 'ESH (Économie, Sociologie, Histoire)' },
   { value: 'hgg', label: 'HGG (Histoire, Géographie, Géopolitique)' },
+];
+
+// Options Maths (only for 2nd year / khûbe ECG candidates)
+const optionsMaths = [
   { value: 'maths-approfondies', label: 'Mathématiques approfondies' },
   { value: 'maths-appliquees', label: 'Mathématiques appliquées' },
 ];
@@ -830,24 +835,47 @@ const Candidature = () => {
                     </div>
                   </div>
 
-                  {/* ECG majeures */}
+                  {/* ECG options */}
                   {formData.program === 'prepa-ecg' && (
-                    <div>
-                      <Label className="mb-3 block">Majeures envisagées</Label>
-                      <div className="grid sm:grid-cols-2 gap-3">
-                        {majeures.map(m => (
-                          <div key={m.value} className="flex items-center gap-2">
-                            <Checkbox
-                              id={m.value}
-                              checked={formData.majeuresChoisies.includes(m.value)}
-                              onCheckedChange={() => handleMajeureToggle(m.value)}
-                            />
-                            <label htmlFor={m.value} className="text-sm text-foreground cursor-pointer">
-                              {m.label}
-                            </label>
-                          </div>
-                        ))}
+                    <div className="space-y-4">
+                      <div>
+                        <Label className="mb-3 block">Options envisagées</Label>
+                        <div className="grid sm:grid-cols-2 gap-3">
+                          {optionsEcg.map(m => (
+                            <div key={m.value} className="flex items-center gap-2">
+                              <Checkbox
+                                id={m.value}
+                                checked={formData.majeuresChoisies.includes(m.value)}
+                                onCheckedChange={() => handleMajeureToggle(m.value)}
+                              />
+                              <label htmlFor={m.value} className="text-sm text-foreground cursor-pointer">
+                                {m.label}
+                              </label>
+                            </div>
+                          ))}
+                        </div>
                       </div>
+                      
+                      {/* Maths options only for 2nd year or khûbe */}
+                      {(formData.niveau === 'bac+1' || formData.niveau === 'bac+2' || formData.niveau === 'cube') && (
+                        <div>
+                          <Label className="mb-3 block">Option mathématiques</Label>
+                          <div className="grid sm:grid-cols-2 gap-3">
+                            {optionsMaths.map(m => (
+                              <div key={m.value} className="flex items-center gap-2">
+                                <Checkbox
+                                  id={m.value}
+                                  checked={formData.majeuresChoisies.includes(m.value)}
+                                  onCheckedChange={() => handleMajeureToggle(m.value)}
+                                />
+                                <label htmlFor={m.value} className="text-sm text-foreground cursor-pointer">
+                                  {m.label}
+                                </label>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      )}
                     </div>
                   )}
 
