@@ -3,7 +3,7 @@ import { motion } from 'framer-motion';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Calendar, Users, MapPin, Clock, CheckCircle2, ChevronRight } from 'lucide-react';
+import { Calendar, Users, MapPin, Clock, CheckCircle2, ChevronRight, Video, GraduationCap } from 'lucide-react';
 import { isFuture, isToday, parseISO } from 'date-fns';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
@@ -11,9 +11,10 @@ import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { Checkbox } from '@/components/ui/checkbox';
+import { useEventDates, EventDate } from '@/hooks/useEventDates';
 import heroImage from '@/assets/jpo-conference.jpg';
 
 const jpoSchema = z.object({
@@ -30,18 +31,10 @@ const jpoSchema = z.object({
 
 type JpoFormData = z.infer<typeof jpoSchema>;
 
-const jpoeDates = [
-  { value: '2026-01-10', label: 'Samedi 10 janvier 2026', time: '14h30 - 17h', type: 'jpo' },
-  { value: '2026-03-14', label: 'Samedi 14 mars 2026', time: '14h30 - 17h', type: 'jpo' },
-  { value: '2026-05-30', label: 'Samedi 30 mai 2026', time: '14h30 - 17h', type: 'jpo' },
-];
-
-const reunionDates = [
-  { value: '2026-02-18', label: 'Mercredi 18 février 2026', time: '18h30 - 19h30', type: 'reunion_info' },
-  { value: '2026-04-15', label: 'Mercredi 15 avril 2026', time: '18h30 - 19h30', type: 'reunion_info' },
-  { value: '2026-06-10', label: 'Mercredi 10 juin 2026', time: '18h30 - 19h30', type: 'reunion_info' },
-  { value: '2026-06-17', label: 'Mercredi 17 juin 2026', time: '18h30 - 19h30', type: 'reunion_info' },
-  { value: '2026-06-23', label: 'Mardi 23 juin 2026', time: '18h30 - 19h30', type: 'reunion_info' },
+const programOptions = [
+  { id: 'prepa-ecg', label: 'WeiD Prépa ECG', description: 'Classe préparatoire économique et commerciale' },
+  { id: 'prepa-mpsi', label: 'WeiD Prépa MPSI', description: 'Classe préparatoire scientifique' },
+  { id: 'school-talents', label: 'WeiD School Talents', description: 'École des artistes de haut niveau' },
 ];
 
 const programmes = [
@@ -64,6 +57,9 @@ const PortesOuvertes = () => {
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
+  const [selectedPrograms, setSelectedPrograms] = useState<string[]>([]);
+
+  const { data: eventDates, isLoading: isLoadingDates } = useEventDates();
 
   // Helper to check if a date is in the future or today
   const isDateAvailable = (dateString: string) => {
@@ -71,22 +67,43 @@ const PortesOuvertes = () => {
     return isFuture(date) || isToday(date);
   };
 
+  // Logic to show/hide sections based on program selection
+  const showJPO = selectedPrograms.length > 0;
+  const showReunionInfo = selectedPrograms.some(p => ['prepa-ecg', 'prepa-mpsi'].includes(p));
+  const showWebinaires = selectedPrograms.includes('school-talents');
+
   // Filter available dates
   const availableJpoDates = useMemo(() => 
-    jpoeDates.filter(d => isDateAvailable(d.value)), 
-    []
+    (eventDates?.jpo || []).filter(d => isDateAvailable(d.date_evenement)), 
+    [eventDates?.jpo]
   );
   
   const availableReunionDates = useMemo(() => 
-    reunionDates.filter(d => isDateAvailable(d.value)), 
-    []
+    (eventDates?.reunions || []).filter(d => isDateAvailable(d.date_evenement)), 
+    [eventDates?.reunions]
   );
 
-  // Combine all available dates for the form
-  const allAvailableDates = useMemo(() => [
-    ...availableJpoDates.map(d => ({ ...d, typeLabel: 'JPO' })),
-    ...availableReunionDates.map(d => ({ ...d, typeLabel: 'Réunion info' }))
-  ].sort((a, b) => a.value.localeCompare(b.value)), [availableJpoDates, availableReunionDates]);
+  const availableWebinaireDates = useMemo(() => 
+    (eventDates?.webinaires || []).filter(d => isDateAvailable(d.date_evenement)), 
+    [eventDates?.webinaires]
+  );
+
+  // Combine available dates based on selected programs
+  const allAvailableDates = useMemo(() => {
+    const dates: (EventDate & { typeLabel: string })[] = [];
+    
+    if (showJPO) {
+      dates.push(...availableJpoDates);
+    }
+    if (showReunionInfo) {
+      dates.push(...availableReunionDates);
+    }
+    if (showWebinaires) {
+      dates.push(...availableWebinaireDates);
+    }
+    
+    return dates.sort((a, b) => a.date_evenement.localeCompare(b.date_evenement));
+  }, [showJPO, showReunionInfo, showWebinaires, availableJpoDates, availableReunionDates, availableWebinaireDates]);
 
   const form = useForm<JpoFormData>({
     resolver: zodResolver(jpoSchema),
@@ -103,14 +120,53 @@ const PortesOuvertes = () => {
     },
   });
 
+  // Auto-fill program if only one is selected
+  useMemo(() => {
+    if (selectedPrograms.length === 1) {
+      form.setValue('programme', selectedPrograms[0]);
+    } else if (selectedPrograms.length > 1) {
+      form.setValue('programme', 'tous');
+    }
+  }, [selectedPrograms, form]);
+
+  const handleProgramToggle = (programId: string) => {
+    setSelectedPrograms(prev => {
+      if (prev.includes(programId)) {
+        return prev.filter(p => p !== programId);
+      } else {
+        return [...prev, programId];
+      }
+    });
+    // Reset selected date when programs change
+    setSelectedDate(null);
+    form.setValue('date_jpo', '');
+  };
+
+  const handleDateClick = (date: EventDate) => {
+    setSelectedDate(date.date_evenement);
+    form.setValue('date_jpo', date.date_evenement);
+    // Scroll to registration form
+    setTimeout(() => {
+      document.getElementById('formulaire-inscription')?.scrollIntoView({ 
+        behavior: 'smooth',
+        block: 'start'
+      });
+    }, 100);
+  };
+
   const onSubmit = async (data: JpoFormData) => {
     setIsLoading(true);
     try {
       // Get UTM params from URL
       const urlParams = new URLSearchParams(window.location.search);
 
-      const selectedMeta = allAvailableDates.find(d => d.value === data.date_jpo);
-      const eventType = selectedMeta?.type === 'reunion_info' ? 'reunion_info' : 'portes-ouvertes';
+      const selectedMeta = allAvailableDates.find(d => d.date_evenement === data.date_jpo);
+      let eventType = 'portes-ouvertes';
+      if (selectedMeta?.event_type === 'reunion_info') {
+        eventType = 'reunion_info';
+      } else if (selectedMeta?.event_type === 'webinaire') {
+        eventType = 'webinaire';
+      }
       const eventTime = selectedMeta?.time;
 
       const { data: res, error } = await supabase.functions.invoke('submit-jpo-registration', {
@@ -163,7 +219,7 @@ const PortesOuvertes = () => {
               </div>
               <h1 className="text-4xl font-serif font-bold mb-4">Inscription confirmée !</h1>
               <p className="text-muted-foreground text-lg mb-8">
-                Merci pour votre inscription à notre Journée Portes Ouvertes. 
+                Merci pour votre inscription. 
                 Vous recevrez un email de confirmation avec toutes les informations pratiques.
               </p>
               <Button onClick={() => window.location.href = '/'}>
@@ -210,291 +266,373 @@ const PortesOuvertes = () => {
           </div>
         </section>
 
-        {/* JPO Dates Section */}
+        {/* Program Selection Section */}
         <section className="py-16 bg-card/50">
           <div className="container mx-auto px-4">
-            <div className="max-w-5xl mx-auto">
-              <h2 className="text-2xl font-serif font-semibold text-center mb-2">
-                Journées Portes Ouvertes
-              </h2>
-              <p className="text-center text-muted-foreground mb-8">
-                Durée : 2h30 — Rencontrez professeurs et étudiants, visitez le campus
-              </p>
+            <div className="max-w-4xl mx-auto">
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="text-center mb-8"
+              >
+                <h2 className="text-2xl font-serif font-semibold mb-2">
+                  Quelles formations vous intéressent ?
+                </h2>
+                <p className="text-muted-foreground">
+                  Sélectionnez une ou plusieurs formations pour voir les événements disponibles
+                </p>
+              </motion.div>
+
               <div className="grid md:grid-cols-3 gap-4">
-                {jpoeDates.map((date, index) => {
-                  const isPast = !isDateAvailable(date.value);
-                  return (
-                    <motion.button
-                      key={date.value}
-                      initial={{ opacity: 0, y: 20 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: index * 0.1 }}
-                      onClick={() => {
-                        if (!isPast) {
-                          setSelectedDate(date.value);
-                          form.setValue('date_jpo', date.value);
-                          // Scroll to registration form
-                          setTimeout(() => {
-                            document.getElementById('formulaire-inscription')?.scrollIntoView({ 
-                              behavior: 'smooth',
-                              block: 'start'
-                            });
-                          }, 100);
-                        }
-                      }}
-                      disabled={isPast}
-                      className={`p-6 rounded-xl border-2 transition-all duration-300 text-left ${
-                        isPast
-                          ? 'border-border bg-muted opacity-50 cursor-not-allowed'
-                          : selectedDate === date.value
-                            ? 'border-primary bg-primary/10 shadow-lg'
-                            : 'border-border bg-card hover:border-primary/50'
-                      }`}
-                    >
-                      <Calendar className={`w-8 h-8 mb-3 ${isPast ? 'text-muted-foreground' : selectedDate === date.value ? 'text-primary' : 'text-muted-foreground'}`} />
-                      <p className="font-semibold text-lg">{date.label}</p>
-                      <p className="text-muted-foreground flex items-center gap-2 mt-2">
-                        <Clock className="w-4 h-4" />
-                        {date.time}
-                      </p>
-                      {isPast && (
-                        <div className="mt-3 text-muted-foreground text-sm">
-                          Date passée
-                        </div>
-                      )}
-                      {!isPast && selectedDate === date.value && (
-                        <div className="mt-3 flex items-center text-primary text-sm font-medium">
-                          <CheckCircle2 className="w-4 h-4 mr-1" />
-                          Sélectionné
-                        </div>
-                      )}
-                    </motion.button>
-                  );
-                })}
+                {programOptions.map((program, index) => (
+                  <motion.button
+                    key={program.id}
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: index * 0.1 }}
+                    onClick={() => handleProgramToggle(program.id)}
+                    className={`p-6 rounded-xl border-2 transition-all duration-300 text-left ${
+                      selectedPrograms.includes(program.id)
+                        ? 'border-primary bg-primary/10 shadow-lg'
+                        : 'border-border bg-card hover:border-primary/50'
+                    }`}
+                  >
+                    <div className="flex items-start gap-3">
+                      <Checkbox 
+                        checked={selectedPrograms.includes(program.id)}
+                        className="mt-1"
+                      />
+                      <div>
+                        <p className="font-semibold text-lg">{program.label}</p>
+                        <p className="text-muted-foreground text-sm mt-1">{program.description}</p>
+                      </div>
+                    </div>
+                  </motion.button>
+                ))}
               </div>
+
+              {selectedPrograms.length === 0 && (
+                <motion.p
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  className="text-center text-muted-foreground mt-6"
+                >
+                  👆 Cliquez sur une ou plusieurs formations pour commencer
+                </motion.p>
+              )}
             </div>
           </div>
         </section>
 
-        {/* Reunion d'information Section */}
-        <section className="py-16 bg-section-light-bg border-y border-border">
-          <div className="container mx-auto px-4">
-            <div className="max-w-5xl mx-auto">
-              <div className="text-center mb-8">
-                <h2 className="text-2xl font-serif font-semibold text-navy-deep mb-2">
-                  Réunions d'information
-                </h2>
-                <p className="text-gray-600 mb-4">
-                  Format hybride : présentiel + retransmission en ligne
-                </p>
-                <div className="inline-flex items-center gap-2 bg-primary/10 border border-primary/20 rounded-full px-4 py-2 text-sm text-navy-deep">
-                  <Users className="w-4 h-4 text-primary" />
-                  <span>Format allégé (~1h) — Idéal pour une première prise de contact</span>
+        {/* JPO Dates Section - Shown for all programs */}
+        {showJPO && (
+          <motion.section 
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: 'auto' }}
+            className="py-16 bg-section-light-bg border-y border-border"
+          >
+            <div className="container mx-auto px-4">
+              <div className="max-w-5xl mx-auto">
+                <div className="text-center mb-8">
+                  <h2 className="text-2xl font-serif font-semibold mb-2">
+                    Journées Portes Ouvertes
+                  </h2>
+                  <p className="text-muted-foreground mb-4">
+                    Durée : 2h30 — Rencontrez professeurs et étudiants, visitez le campus
+                  </p>
+                  <div className="inline-flex items-center gap-2 bg-primary/10 border border-primary/20 rounded-full px-4 py-2 text-sm">
+                    <GraduationCap className="w-4 h-4 text-primary" />
+                    <span>Toutes les formations : WeiD Prépa ECG, WeiD Prépa MPSI et WeiD School Talents</span>
+                  </div>
                 </div>
-              </div>
-              <div className="grid md:grid-cols-3 lg:grid-cols-5 gap-4">
-                {reunionDates.map((date, index) => {
-                  const isPast = !isDateAvailable(date.value);
-                  return (
-                    <motion.button
-                      key={date.value}
-                      initial={{ opacity: 0, y: 20 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: index * 0.05 }}
-                      onClick={() => {
-                        if (!isPast) {
-                          setSelectedDate(date.value);
-                          form.setValue('date_jpo', date.value);
-                          // Scroll to registration form
-                          setTimeout(() => {
-                            document.getElementById('formulaire-inscription')?.scrollIntoView({ 
-                              behavior: 'smooth',
-                              block: 'start'
-                            });
-                          }, 100);
-                        }
-                      }}
-                      disabled={isPast}
-                      className={`p-4 rounded-xl border-2 transition-all duration-300 text-left ${
-                        isPast
-                          ? 'border-border bg-muted opacity-50 cursor-not-allowed'
-                          : selectedDate === date.value
+                
+                {isLoadingDates ? (
+                  <div className="flex justify-center py-8">
+                    <span className="animate-spin h-8 w-8 border-2 border-primary border-t-transparent rounded-full" />
+                  </div>
+                ) : (
+                  <div className="grid md:grid-cols-3 gap-4">
+                    {availableJpoDates.map((date, index) => (
+                      <motion.button
+                        key={date.id}
+                        initial={{ opacity: 0, y: 20 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ delay: index * 0.1 }}
+                        onClick={() => handleDateClick(date)}
+                        className={`p-6 rounded-xl border-2 transition-all duration-300 text-left ${
+                          selectedDate === date.date_evenement
                             ? 'border-primary bg-primary/10 shadow-lg'
                             : 'border-border bg-card hover:border-primary/50'
-                      }`}
-                    >
-                      <div className="flex items-center gap-2 mb-2">
-                        <Users className={`w-5 h-5 ${isPast ? 'text-muted-foreground' : selectedDate === date.value ? 'text-primary' : 'text-muted-foreground'}`} />
-                        <span className="text-xs font-medium text-primary bg-primary/10 px-2 py-0.5 rounded">Hybride</span>
-                      </div>
-                      <p className="font-medium text-sm">{date.label}</p>
-                      <p className="text-muted-foreground flex items-center gap-1 mt-1 text-xs">
-                        <Clock className="w-3 h-3" />
-                        {date.time}
-                      </p>
-                      {isPast && (
-                        <div className="mt-2 text-muted-foreground text-xs">
-                          Date passée
-                        </div>
-                      )}
-                      {!isPast && selectedDate === date.value && (
-                        <div className="mt-2 flex items-center text-primary text-xs font-medium">
-                          <CheckCircle2 className="w-3 h-3 mr-1" />
-                          Sélectionné
-                        </div>
-                      )}
-                    </motion.button>
-                  );
-                })}
+                        }`}
+                      >
+                        <Calendar className={`w-8 h-8 mb-3 ${selectedDate === date.date_evenement ? 'text-primary' : 'text-muted-foreground'}`} />
+                        <p className="font-semibold text-lg">{date.label}</p>
+                        <p className="text-muted-foreground flex items-center gap-2 mt-2">
+                          <Clock className="w-4 h-4" />
+                          {date.time || '14h30 - 17h'}
+                        </p>
+                        {selectedDate === date.date_evenement && (
+                          <div className="mt-3 flex items-center text-primary text-sm font-medium">
+                            <CheckCircle2 className="w-4 h-4 mr-1" />
+                            Sélectionné
+                          </div>
+                        )}
+                      </motion.button>
+                    ))}
+                  </div>
+                )}
               </div>
-              <p className="text-center text-sm text-gray-600 mt-6">
-                Moins de professeurs et d'étudiants qu'aux JPO, mais retransmission en ligne pour ceux qui ne peuvent pas se déplacer.
-              </p>
             </div>
-          </div>
-        </section>
+          </motion.section>
+        )}
+
+        {/* Reunion d'information Section - Only for Prépa ECG and MPSI */}
+        {showReunionInfo && (
+          <motion.section 
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: 'auto' }}
+            className="py-16 bg-card/50"
+          >
+            <div className="container mx-auto px-4">
+              <div className="max-w-5xl mx-auto">
+                <div className="text-center mb-8">
+                  <h2 className="text-2xl font-serif font-semibold text-navy-deep mb-2">
+                    Réunions d'information
+                  </h2>
+                  <p className="text-gray-600 mb-4">
+                    Format hybride : présentiel + retransmission en ligne
+                  </p>
+                  <div className="inline-flex items-center gap-2 bg-amber-100 border border-amber-200 rounded-full px-4 py-2 text-sm text-amber-800">
+                    <Users className="w-4 h-4" />
+                    <span>Concerne uniquement les classes préparatoires ECG et MPSI</span>
+                  </div>
+                </div>
+                
+                {isLoadingDates ? (
+                  <div className="flex justify-center py-8">
+                    <span className="animate-spin h-8 w-8 border-2 border-primary border-t-transparent rounded-full" />
+                  </div>
+                ) : (
+                  <div className="grid md:grid-cols-3 lg:grid-cols-4 gap-4">
+                    {availableReunionDates.map((date, index) => (
+                      <motion.button
+                        key={date.id}
+                        initial={{ opacity: 0, y: 20 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ delay: index * 0.05 }}
+                        onClick={() => handleDateClick(date)}
+                        className={`p-4 rounded-xl border-2 transition-all duration-300 text-left ${
+                          selectedDate === date.date_evenement
+                            ? 'border-primary bg-primary/10 shadow-lg'
+                            : 'border-border bg-card hover:border-primary/50'
+                        }`}
+                      >
+                        <div className="flex items-center gap-2 mb-2">
+                          <Users className={`w-5 h-5 ${selectedDate === date.date_evenement ? 'text-primary' : 'text-muted-foreground'}`} />
+                          <span className="text-xs font-medium text-primary bg-primary/10 px-2 py-0.5 rounded">Hybride</span>
+                        </div>
+                        <p className="font-medium text-sm">{date.label}</p>
+                        <p className="text-muted-foreground flex items-center gap-1 mt-1 text-xs">
+                          <Clock className="w-3 h-3" />
+                          {date.time || '18h30 - 19h30'}
+                        </p>
+                        {selectedDate === date.date_evenement && (
+                          <div className="mt-2 flex items-center text-primary text-xs font-medium">
+                            <CheckCircle2 className="w-3 h-3 mr-1" />
+                            Sélectionné
+                          </div>
+                        )}
+                      </motion.button>
+                    ))}
+                  </div>
+                )}
+                <p className="text-center text-sm text-gray-600 mt-6">
+                  Format allégé (~1h) — Idéal pour une première prise de contact
+                </p>
+              </div>
+            </div>
+          </motion.section>
+        )}
+
+        {/* Webinaires Section - Only for School Talents */}
+        {showWebinaires && (
+          <motion.section 
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: 'auto' }}
+            className="py-16 bg-gradient-to-b from-purple-50 to-background border-y border-purple-100"
+          >
+            <div className="container mx-auto px-4">
+              <div className="max-w-5xl mx-auto">
+                <div className="text-center mb-8">
+                  <h2 className="text-2xl font-serif font-semibold mb-2">
+                    Webinaires en ligne
+                  </h2>
+                  <p className="text-muted-foreground mb-4">
+                    Format 100% en ligne (~1h) — Présentation du cursus WeiD School Talents
+                  </p>
+                  <div className="inline-flex items-center gap-2 bg-purple-100 border border-purple-200 rounded-full px-4 py-2 text-sm text-purple-800">
+                    <Video className="w-4 h-4" />
+                    <span>Exclusif WeiD School Talents</span>
+                  </div>
+                </div>
+                
+                {isLoadingDates ? (
+                  <div className="flex justify-center py-8">
+                    <span className="animate-spin h-8 w-8 border-2 border-primary border-t-transparent rounded-full" />
+                  </div>
+                ) : availableWebinaireDates.length > 0 ? (
+                  <div className="grid md:grid-cols-3 gap-4">
+                    {availableWebinaireDates.map((date, index) => (
+                      <motion.button
+                        key={date.id}
+                        initial={{ opacity: 0, y: 20 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ delay: index * 0.1 }}
+                        onClick={() => handleDateClick(date)}
+                        className={`p-6 rounded-xl border-2 transition-all duration-300 text-left ${
+                          selectedDate === date.date_evenement
+                            ? 'border-purple-500 bg-purple-100 shadow-lg'
+                            : 'border-purple-200 bg-white hover:border-purple-400'
+                        }`}
+                      >
+                        <Video className={`w-8 h-8 mb-3 ${selectedDate === date.date_evenement ? 'text-purple-600' : 'text-purple-400'}`} />
+                        <p className="font-semibold text-lg">{date.label}</p>
+                        <p className="text-muted-foreground flex items-center gap-2 mt-2">
+                          <Clock className="w-4 h-4" />
+                          {date.time || '14h - 15h'}
+                        </p>
+                        {selectedDate === date.date_evenement && (
+                          <div className="mt-3 flex items-center text-purple-600 text-sm font-medium">
+                            <CheckCircle2 className="w-4 h-4 mr-1" />
+                            Sélectionné
+                          </div>
+                        )}
+                      </motion.button>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="text-center py-8 text-muted-foreground">
+                    <Video className="w-12 h-12 mx-auto mb-4 opacity-50" />
+                    <p>Les prochaines dates de webinaires seront bientôt annoncées.</p>
+                  </div>
+                )}
+              </div>
+            </div>
+          </motion.section>
+        )}
 
         {/* Form Section */}
-        <section id="formulaire-inscription" className="py-16 scroll-mt-24">
-          <div className="container mx-auto px-4">
-            <div className="max-w-2xl mx-auto">
-              <div className="glass-card rounded-2xl p-8">
-                <h2 className="text-2xl font-serif font-semibold mb-6">
-                  Formulaire d'inscription
-                </h2>
-                
-                <Form {...form}>
-                  <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-                    {/* Civilité */}
-                    <FormField
-                      control={form.control}
-                      name="civilite"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Civilité *</FormLabel>
-                          <Select onValueChange={field.onChange} value={field.value}>
-                            <FormControl>
-                              <SelectTrigger>
-                                <SelectValue placeholder="Sélectionnez" />
-                              </SelectTrigger>
-                            </FormControl>
-                            <SelectContent>
-                              <SelectItem value="M">M.</SelectItem>
-                              <SelectItem value="Mme">Mme</SelectItem>
-                            </SelectContent>
-                          </Select>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-
-                    {/* Nom / Prénom */}
-                    <div className="grid md:grid-cols-2 gap-4">
+        {showJPO && (
+          <section id="formulaire-inscription" className="py-16 scroll-mt-24">
+            <div className="container mx-auto px-4">
+              <div className="max-w-2xl mx-auto">
+                <div className="glass-card rounded-2xl p-8">
+                  <h2 className="text-2xl font-serif font-semibold mb-6">
+                    Formulaire d'inscription
+                  </h2>
+                  
+                  <Form {...form}>
+                    <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+                      {/* Civilité */}
                       <FormField
                         control={form.control}
-                        name="prenom"
+                        name="civilite"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel>Prénom *</FormLabel>
-                            <FormControl>
-                              <Input placeholder="Votre prénom" {...field} />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                      <FormField
-                        control={form.control}
-                        name="nom"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Nom *</FormLabel>
-                            <FormControl>
-                              <Input placeholder="Votre nom" {...field} />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                    </div>
-
-                    {/* Email / Téléphone */}
-                    <div className="grid md:grid-cols-2 gap-4">
-                      <FormField
-                        control={form.control}
-                        name="email"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Email *</FormLabel>
-                            <FormControl>
-                              <Input type="email" placeholder="votre@email.com" {...field} />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                      <FormField
-                        control={form.control}
-                        name="telephone"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Téléphone *</FormLabel>
-                            <FormControl>
-                              <Input type="tel" placeholder="06 00 00 00 00" {...field} />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                    </div>
-
-                    {/* Programme */}
-                    <FormField
-                      control={form.control}
-                      name="programme"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Programme d'intérêt *</FormLabel>
-                          <Select onValueChange={field.onChange} value={field.value}>
-                            <FormControl>
-                              <SelectTrigger>
-                                <SelectValue placeholder="Sélectionnez un programme" />
-                              </SelectTrigger>
-                            </FormControl>
-                            <SelectContent>
-                              {programmes.map((prog) => (
-                                <SelectItem key={prog.value} value={prog.value}>
-                                  {prog.label}
-                                </SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-
-                    {/* Date JPO ou Réunion (hidden if selected above) */}
-                    {!selectedDate && (
-                      <FormField
-                        control={form.control}
-                        name="date_jpo"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Date de l'événement *</FormLabel>
-                            <Select onValueChange={(val) => {
-                              field.onChange(val);
-                              setSelectedDate(val);
-                            }} value={field.value}>
+                            <FormLabel>Civilité *</FormLabel>
+                            <Select onValueChange={field.onChange} value={field.value}>
                               <FormControl>
                                 <SelectTrigger>
-                                  <SelectValue placeholder="Sélectionnez une date" />
+                                  <SelectValue placeholder="Sélectionnez" />
                                 </SelectTrigger>
                               </FormControl>
                               <SelectContent>
-                                {allAvailableDates.map((date) => (
-                                  <SelectItem key={date.value} value={date.value}>
-                                    [{date.typeLabel}] {date.label}
+                                <SelectItem value="M">M.</SelectItem>
+                                <SelectItem value="Mme">Mme</SelectItem>
+                              </SelectContent>
+                            </Select>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+
+                      {/* Nom / Prénom */}
+                      <div className="grid md:grid-cols-2 gap-4">
+                        <FormField
+                          control={form.control}
+                          name="prenom"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Prénom *</FormLabel>
+                              <FormControl>
+                                <Input placeholder="Votre prénom" {...field} />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                        <FormField
+                          control={form.control}
+                          name="nom"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Nom *</FormLabel>
+                              <FormControl>
+                                <Input placeholder="Votre nom" {...field} />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                      </div>
+
+                      {/* Email / Téléphone */}
+                      <div className="grid md:grid-cols-2 gap-4">
+                        <FormField
+                          control={form.control}
+                          name="email"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Email *</FormLabel>
+                              <FormControl>
+                                <Input type="email" placeholder="votre@email.com" {...field} />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                        <FormField
+                          control={form.control}
+                          name="telephone"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Téléphone *</FormLabel>
+                              <FormControl>
+                                <Input type="tel" placeholder="06 00 00 00 00" {...field} />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                      </div>
+
+                      {/* Programme */}
+                      <FormField
+                        control={form.control}
+                        name="programme"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Programme d'intérêt *</FormLabel>
+                            <Select onValueChange={field.onChange} value={field.value}>
+                              <FormControl>
+                                <SelectTrigger>
+                                  <SelectValue placeholder="Sélectionnez un programme" />
+                                </SelectTrigger>
+                              </FormControl>
+                              <SelectContent>
+                                {programmes.map((prog) => (
+                                  <SelectItem key={prog.value} value={prog.value}>
+                                    {prog.label}
                                   </SelectItem>
                                 ))}
                               </SelectContent>
@@ -503,103 +641,154 @@ const PortesOuvertes = () => {
                           </FormItem>
                         )}
                       />
-                    )}
 
-                    {/* Nombre de personnes */}
-                    <FormField
-                      control={form.control}
-                      name="nombre_personnes"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Nombre de personnes (vous inclus)</FormLabel>
-                          <Select onValueChange={field.onChange} value={field.value}>
-                            <FormControl>
-                              <SelectTrigger>
-                                <SelectValue />
-                              </SelectTrigger>
-                            </FormControl>
-                            <SelectContent>
-                              {[1, 2, 3, 4, 5].map((num) => (
-                                <SelectItem key={num} value={num.toString()}>
-                                  {num} personne{num > 1 ? 's' : ''}
-                                </SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
-                          <FormMessage />
-                        </FormItem>
+                      {/* Date JPO ou Réunion (hidden if selected above) */}
+                      {!selectedDate && (
+                        <FormField
+                          control={form.control}
+                          name="date_jpo"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Date de l'événement *</FormLabel>
+                              <Select onValueChange={(val) => {
+                                field.onChange(val);
+                                setSelectedDate(val);
+                              }} value={field.value}>
+                                <FormControl>
+                                  <SelectTrigger>
+                                    <SelectValue placeholder="Sélectionnez une date" />
+                                  </SelectTrigger>
+                                </FormControl>
+                                <SelectContent>
+                                  {allAvailableDates.map((date) => (
+                                    <SelectItem key={date.id} value={date.date_evenement}>
+                                      [{date.typeLabel}] {date.label}
+                                    </SelectItem>
+                                  ))}
+                                </SelectContent>
+                              </Select>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
                       )}
-                    />
 
-                    {/* Source */}
-                    <FormField
-                      control={form.control}
-                      name="source"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Comment avez-vous connu WeiD ?</FormLabel>
-                          <Select onValueChange={field.onChange} value={field.value}>
-                            <FormControl>
-                              <SelectTrigger>
-                                <SelectValue placeholder="Sélectionnez (optionnel)" />
-                              </SelectTrigger>
-                            </FormControl>
-                            <SelectContent>
-                              {sources.map((src) => (
-                                <SelectItem key={src.value} value={src.value}>
-                                  {src.label}
-                                </SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
-                          <FormMessage />
-                        </FormItem>
+                      {/* Selected date display */}
+                      {selectedDate && (
+                        <div className="p-4 bg-primary/10 border border-primary/20 rounded-lg">
+                          <p className="text-sm font-medium text-primary mb-1">Date sélectionnée</p>
+                          <p className="font-semibold">
+                            {allAvailableDates.find(d => d.date_evenement === selectedDate)?.label}
+                          </p>
+                          <button 
+                            type="button" 
+                            onClick={() => {
+                              setSelectedDate(null);
+                              form.setValue('date_jpo', '');
+                            }}
+                            className="text-sm text-primary underline mt-2"
+                          >
+                            Changer de date
+                          </button>
+                        </div>
                       )}
-                    />
 
-                    <Button 
-                      type="submit" 
-                      size="lg" 
-                      className="w-full"
-                      disabled={isLoading || !selectedDate}
-                    >
-                      {isLoading ? (
-                        <span className="flex items-center gap-2">
-                          <span className="animate-spin h-4 w-4 border-2 border-current border-t-transparent rounded-full" />
-                          Inscription en cours...
-                        </span>
-                      ) : (
-                        <span className="flex items-center gap-2">
-                          Confirmer mon inscription
-                          <ChevronRight className="w-4 h-4" />
-                        </span>
-                      )}
-                    </Button>
-                  </form>
-                </Form>
-              </div>
+                      {/* Nombre de personnes */}
+                      <FormField
+                        control={form.control}
+                        name="nombre_personnes"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Nombre de personnes (vous inclus)</FormLabel>
+                            <Select onValueChange={field.onChange} value={field.value}>
+                              <FormControl>
+                                <SelectTrigger>
+                                  <SelectValue />
+                                </SelectTrigger>
+                              </FormControl>
+                              <SelectContent>
+                                {[1, 2, 3, 4, 5].map((num) => (
+                                  <SelectItem key={num} value={num.toString()}>
+                                    {num} personne{num > 1 ? 's' : ''}
+                                  </SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
 
-              {/* Info cards */}
-              <div className="grid md:grid-cols-2 gap-4 mt-8">
-                <div className="glass-card rounded-xl p-6">
-                  <MapPin className="w-6 h-6 text-primary mb-3" />
-                  <h3 className="font-semibold mb-2">Adresse</h3>
-                  <p className="text-muted-foreground text-sm">
-                    Campus WeiD<br />
-                    67 avenue Raymond Poincaré, 75116 Paris
-                  </p>
+                      {/* Source */}
+                      <FormField
+                        control={form.control}
+                        name="source"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Comment avez-vous connu WeiD ?</FormLabel>
+                            <Select onValueChange={field.onChange} value={field.value}>
+                              <FormControl>
+                                <SelectTrigger>
+                                  <SelectValue placeholder="Sélectionnez (optionnel)" />
+                                </SelectTrigger>
+                              </FormControl>
+                              <SelectContent>
+                                {sources.map((src) => (
+                                  <SelectItem key={src.value} value={src.value}>
+                                    {src.label}
+                                  </SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+
+                      <Button 
+                        type="submit" 
+                        size="lg" 
+                        className="w-full"
+                        disabled={isLoading || !selectedDate}
+                      >
+                        {isLoading ? (
+                          <span className="flex items-center gap-2">
+                            <span className="animate-spin h-4 w-4 border-2 border-current border-t-transparent rounded-full" />
+                            Inscription en cours...
+                          </span>
+                        ) : (
+                          <span className="flex items-center gap-2">
+                            Confirmer mon inscription
+                            <ChevronRight className="w-4 h-4" />
+                          </span>
+                        )}
+                      </Button>
+                    </form>
+                  </Form>
                 </div>
-                <div className="glass-card rounded-xl p-6">
-                  <Users className="w-6 h-6 text-primary mb-3" />
-                  <h3 className="font-semibold mb-2">Au programme</h3>
-                  <p className="text-muted-foreground text-sm">
-                    Visite du campus, rencontre avec les professeurs, présentation des formations
-                  </p>
+
+                {/* Info cards */}
+                <div className="grid md:grid-cols-2 gap-4 mt-8">
+                  <div className="glass-card rounded-xl p-6">
+                    <MapPin className="w-6 h-6 text-primary mb-3" />
+                    <h3 className="font-semibold mb-2">Adresse</h3>
+                    <p className="text-muted-foreground text-sm">
+                      Campus WeiD<br />
+                      67 avenue Raymond Poincaré, 75116 Paris
+                    </p>
+                  </div>
+                  <div className="glass-card rounded-xl p-6">
+                    <Users className="w-6 h-6 text-primary mb-3" />
+                    <h3 className="font-semibold mb-2">Au programme</h3>
+                    <p className="text-muted-foreground text-sm">
+                      Visite du campus, rencontre avec les professeurs, présentation des formations
+                    </p>
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
-        </section>
+          </section>
+        )}
       </main>
       <Footer />
     </div>
