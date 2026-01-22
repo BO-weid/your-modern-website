@@ -1265,10 +1265,10 @@ const Candidature = () => {
                     </div>
                   </div>
 
-                  {/* CV - Optional for all */}
+                  {/* CV for Prépa / Lettres de recommandation for School Talents */}
                   <div>
                     <Label className="mb-3 block">
-                      CV {isSchoolTalents ? '(CV artistique/sportif recommandé)' : '(optionnel)'}
+                      {isSchoolTalents ? 'Lettres de recommandation (optionnel)' : 'CV (optionnel)'}
                     </Label>
                     <div className="border-2 border-dashed border-border rounded-xl p-6 text-center">
                       <Input
@@ -1283,7 +1283,7 @@ const Candidature = () => {
                       />
                       <Button type="button" variant="outline" size="sm" asChild>
                         <label htmlFor="cv" className="cursor-pointer">
-                          Sélectionner votre CV
+                          {isSchoolTalents ? 'Sélectionner vos lettres' : 'Sélectionner votre CV'}
                         </label>
                       </Button>
                       {files.cv && (
