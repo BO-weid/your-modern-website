@@ -130,7 +130,13 @@ const Candidature = () => {
     discipline: '',
     niveauPratique: '',
     heuresPratiqueSemaine: '',
-    objectifsProfessionnels: '',
+    // School Talents motivation questions
+    motivationWeid: '',
+    equilibreEtudesPratique: '',
+    enseignementDebutant: '',
+    objectifsDiscipline: '',
+    objectifsAcademiques: '',
+    qualiteAtout: '',
     // Parent info (Step 4)
     parent1Civilite: '',
     parent1Prenom: '',
@@ -248,7 +254,7 @@ const Candidature = () => {
               discipline_artistique: formData.discipline || null,
               niveau_pratique: formData.niveauPratique || null,
               heures_pratique_semaine: formData.heuresPratiqueSemaine ? parseInt(formData.heuresPratiqueSemaine) : null,
-              objectifs_professionnels: formData.objectifsProfessionnels || null,
+              objectifs_professionnels: formData.objectifsDiscipline || null,
               status: 'en_cours',
               // submitted_at is null = partial candidature
             })
@@ -276,7 +282,7 @@ const Candidature = () => {
             discipline_artistique: formData.discipline || null,
             niveau_pratique: formData.niveauPratique || null,
             heures_pratique_semaine: formData.heuresPratiqueSemaine ? parseInt(formData.heuresPratiqueSemaine) : null,
-            objectifs_professionnels: formData.objectifsProfessionnels || null,
+            objectifs_professionnels: formData.objectifsDiscipline || null,
           })
           .eq('id', candidatureId);
 
@@ -434,7 +440,7 @@ const Candidature = () => {
             discipline_artistique: formData.discipline || null,
             niveau_pratique: formData.niveauPratique || null,
             heures_pratique_semaine: formData.heuresPratiqueSemaine ? parseInt(formData.heuresPratiqueSemaine) : null,
-            objectifs_professionnels: formData.objectifsProfessionnels || null,
+            objectifs_professionnels: formData.objectifsDiscipline || null,
             status: 'complete',
             submitted_at: new Date().toISOString(),
           })
@@ -460,7 +466,7 @@ const Candidature = () => {
             discipline_artistique: formData.discipline || null,
             niveau_pratique: formData.niveauPratique || null,
             heures_pratique_semaine: formData.heuresPratiqueSemaine ? parseInt(formData.heuresPratiqueSemaine) : null,
-            objectifs_professionnels: formData.objectifsProfessionnels || null,
+            objectifs_professionnels: formData.objectifsDiscipline || null,
             status: 'complete',
             submitted_at: new Date().toISOString(),
           })
@@ -1070,17 +1076,87 @@ const Candidature = () => {
                     </div>
                   </div>
 
-                  {/* Objectives */}
-                  <div>
-                    <Label htmlFor="objectifsProfessionnels">Vos objectifs professionnels *</Label>
-                    <Textarea
-                      id="objectifsProfessionnels"
-                      value={formData.objectifsProfessionnels}
-                      onChange={e => handleInputChange('objectifsProfessionnels', e.target.value)}
-                      placeholder="Décrivez vos objectifs dans votre discipline et comment vous envisagez de concilier études et pratique..."
-                      rows={5}
-                      required
-                    />
+                  {/* Questions motivationnelles School Talents */}
+                  <div className="pt-4 border-t border-border space-y-5">
+                    <h3 className="text-lg font-medium text-foreground">Questions de motivation</h3>
+                    
+                    <div>
+                      <Label htmlFor="motivationWeid">
+                        Expliquez en quelques phrases pourquoi vous souhaitez rejoindre WeiD School Talents ? *
+                      </Label>
+                      <Textarea
+                        id="motivationWeid"
+                        value={formData.motivationWeid}
+                        onChange={e => handleInputChange('motivationWeid', e.target.value)}
+                        rows={3}
+                        required
+                      />
+                    </div>
+
+                    <div>
+                      <Label htmlFor="equilibreEtudesPratique">
+                        Comment gérez-vous actuellement l'équilibre entre vos études et vos engagements sportifs ou artistiques ? *
+                      </Label>
+                      <Textarea
+                        id="equilibreEtudesPratique"
+                        value={formData.equilibreEtudesPratique}
+                        onChange={e => handleInputChange('equilibreEtudesPratique', e.target.value)}
+                        rows={3}
+                        required
+                      />
+                    </div>
+
+                    <div>
+                      <Label htmlFor="enseignementDebutant">
+                        Si vous deviez enseigner une chose que vous avez apprise dans votre parcours sportif ou artistique à un jeune débutant, quelle serait-elle et pourquoi ? *
+                      </Label>
+                      <Textarea
+                        id="enseignementDebutant"
+                        value={formData.enseignementDebutant}
+                        onChange={e => handleInputChange('enseignementDebutant', e.target.value)}
+                        rows={3}
+                        required
+                      />
+                    </div>
+
+                    <div>
+                      <Label htmlFor="objectifsDiscipline">
+                        Quels sont vos objectifs à court et à long terme dans votre discipline sportive ou artistique ? *
+                      </Label>
+                      <Textarea
+                        id="objectifsDiscipline"
+                        value={formData.objectifsDiscipline}
+                        onChange={e => handleInputChange('objectifsDiscipline', e.target.value)}
+                        rows={3}
+                        required
+                      />
+                    </div>
+
+                    <div>
+                      <Label htmlFor="objectifsAcademiques">
+                        Quels sont vos objectifs académiques ? *
+                      </Label>
+                      <Textarea
+                        id="objectifsAcademiques"
+                        value={formData.objectifsAcademiques}
+                        onChange={e => handleInputChange('objectifsAcademiques', e.target.value)}
+                        rows={3}
+                        required
+                      />
+                    </div>
+
+                    <div>
+                      <Label htmlFor="qualiteAtout">
+                        Quelle qualité exploitez-vous dans la pratique de votre activité artistique ou sportive qui pourrait, selon vous, constituer un atout dans votre parcours professionnel ? *
+                      </Label>
+                      <Textarea
+                        id="qualiteAtout"
+                        value={formData.qualiteAtout}
+                        onChange={e => handleInputChange('qualiteAtout', e.target.value)}
+                        rows={3}
+                        required
+                      />
+                    </div>
                   </div>
 
                   <div className="flex justify-between">
