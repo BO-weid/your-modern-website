@@ -46,10 +46,24 @@ const formatDateLabel = (dateStr: string): string => {
 
 const formatTime = (heureDebut: string | null, heureFin: string | null): string => {
   if (!heureDebut || !heureFin) return '';
+  
   const formatHeure = (h: string) => {
-    const [hours, minutes] = h.split(':');
-    return minutes === '00' ? `${parseInt(hours)}h` : `${parseInt(hours)}h${minutes}`;
+    if (!h) return '';
+    
+    // If already in "14h30" format, return as-is
+    if (h.includes('h')) return h;
+    
+    // Convert "14:30" format to "14h30"
+    if (h.includes(':')) {
+      const parts = h.split(':');
+      const hours = parts[0] || '0';
+      const minutes = parts[1] || '00';
+      return minutes === '00' ? `${parseInt(hours)}h` : `${parseInt(hours)}h${minutes}`;
+    }
+    
+    return h;
   };
+  
   return `${formatHeure(heureDebut)} - ${formatHeure(heureFin)}`;
 };
 
