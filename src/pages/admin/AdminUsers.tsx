@@ -7,6 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
@@ -360,19 +361,26 @@ const AdminUsers = () => {
                       <TableCell className="text-right">
                         <div className="flex items-center justify-end gap-1">
                           {/* Reset password button */}
-                          <Button 
-                            variant="ghost" 
-                            size="sm" 
-                            className="text-muted-foreground hover:text-primary hover:bg-primary/10"
-                            onClick={() => handleResetSinglePassword(admin)}
-                            disabled={resettingUserId === admin.user_id}
-                          >
-                            {resettingUserId === admin.user_id ? (
-                              <Loader2 className="h-4 w-4 animate-spin" />
-                            ) : (
-                              <KeyRound className="h-4 w-4" />
-                            )}
-                          </Button>
+                          <Tooltip>
+                            <TooltipTrigger asChild>
+                              <Button 
+                                variant="ghost" 
+                                size="sm" 
+                                className="text-primary hover:text-primary hover:bg-primary/10"
+                                onClick={() => handleResetSinglePassword(admin)}
+                                disabled={resettingUserId === admin.user_id}
+                              >
+                                {resettingUserId === admin.user_id ? (
+                                  <Loader2 className="h-4 w-4 animate-spin" />
+                                ) : (
+                                  <KeyRound className="h-4 w-4" />
+                                )}
+                              </Button>
+                            </TooltipTrigger>
+                            <TooltipContent>
+                              <p>Réinitialiser le mot de passe</p>
+                            </TooltipContent>
+                          </Tooltip>
 
                           {/* Delete button - only for other admins */}
                           {admin.user_id !== user?.id && (
