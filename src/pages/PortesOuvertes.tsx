@@ -275,10 +275,10 @@ const PortesOuvertes = () => {
                 animate={{ opacity: 1, y: 0 }}
                 className="text-center mb-8"
               >
-                <h2 className="text-2xl font-serif font-semibold mb-2">
+                <h2 className="text-2xl font-serif font-semibold mb-2 text-navy-deep">
                   Quelles formations vous intéressent ?
                 </h2>
-                <p className="text-muted-foreground">
+                <p className="text-gray-600">
                   Sélectionnez une ou plusieurs formations pour voir les événements disponibles
                 </p>
               </motion.div>
@@ -294,7 +294,7 @@ const PortesOuvertes = () => {
                     className={`p-6 rounded-xl border-2 transition-all duration-300 text-left ${
                       selectedPrograms.includes(program.id)
                         ? 'border-primary bg-primary/10 shadow-lg'
-                        : 'border-border bg-card hover:border-primary/50'
+                        : 'border-border bg-white hover:border-primary/50'
                     }`}
                   >
                     <div className="flex items-start gap-3">
@@ -303,8 +303,8 @@ const PortesOuvertes = () => {
                         className="mt-1"
                       />
                       <div>
-                        <p className="font-semibold text-lg">{program.label}</p>
-                        <p className="text-muted-foreground text-sm mt-1">{program.description}</p>
+                        <p className="font-semibold text-lg text-navy-deep">{program.label}</p>
+                        <p className="text-gray-600 text-sm mt-1">{program.description}</p>
                       </div>
                     </div>
                   </motion.button>
@@ -334,13 +334,13 @@ const PortesOuvertes = () => {
             <div className="container mx-auto px-4">
               <div className="max-w-5xl mx-auto">
                 <div className="text-center mb-8">
-                  <h2 className="text-2xl font-serif font-semibold mb-2">
+                  <h2 className="text-2xl font-serif font-semibold mb-2 text-navy-deep">
                     Journées Portes Ouvertes
                   </h2>
-                  <p className="text-muted-foreground mb-4">
+                  <p className="text-gray-600 mb-4">
                     Durée : 2h30 — Rencontrez professeurs et étudiants, visitez le campus
                   </p>
-                  <div className="inline-flex items-center gap-2 bg-primary/10 border border-primary/20 rounded-full px-4 py-2 text-sm">
+                  <div className="inline-flex items-center gap-2 bg-primary/10 border border-primary/20 rounded-full px-4 py-2 text-sm text-navy-deep">
                     <GraduationCap className="w-4 h-4 text-primary" />
                     <span>Toutes les formations : WeiD Prépa ECG, WeiD Prépa MPSI et WeiD School Talents</span>
                   </div>
@@ -362,12 +362,12 @@ const PortesOuvertes = () => {
                         className={`p-6 rounded-xl border-2 transition-all duration-300 text-left ${
                           selectedDate === date.date_evenement
                             ? 'border-primary bg-primary/10 shadow-lg'
-                            : 'border-border bg-card hover:border-primary/50'
+                            : 'border-border bg-white hover:border-primary/50'
                         }`}
                       >
-                        <Calendar className={`w-8 h-8 mb-3 ${selectedDate === date.date_evenement ? 'text-primary' : 'text-muted-foreground'}`} />
-                        <p className="font-semibold text-lg">{date.label}</p>
-                        <p className="text-muted-foreground flex items-center gap-2 mt-2">
+                        <Calendar className={`w-8 h-8 mb-3 ${selectedDate === date.date_evenement ? 'text-primary' : 'text-navy-deep'}`} />
+                        <p className="font-semibold text-lg text-navy-deep">{date.label}</p>
+                        <p className="text-gray-600 flex items-center gap-2 mt-2">
                           <Clock className="w-4 h-4" />
                           {date.time || '14h30 - 17h'}
                         </p>
@@ -424,15 +424,15 @@ const PortesOuvertes = () => {
                         className={`p-4 rounded-xl border-2 transition-all duration-300 text-left ${
                           selectedDate === date.date_evenement
                             ? 'border-primary bg-primary/10 shadow-lg'
-                            : 'border-border bg-card hover:border-primary/50'
+                            : 'border-border bg-white hover:border-primary/50'
                         }`}
                       >
                         <div className="flex items-center gap-2 mb-2">
-                          <Users className={`w-5 h-5 ${selectedDate === date.date_evenement ? 'text-primary' : 'text-muted-foreground'}`} />
+                          <Users className={`w-5 h-5 ${selectedDate === date.date_evenement ? 'text-primary' : 'text-navy-deep'}`} />
                           <span className="text-xs font-medium text-primary bg-primary/10 px-2 py-0.5 rounded">Hybride</span>
                         </div>
-                        <p className="font-medium text-sm">{date.label}</p>
-                        <p className="text-muted-foreground flex items-center gap-1 mt-1 text-xs">
+                        <p className="font-medium text-sm text-navy-deep">{date.label}</p>
+                        <p className="text-gray-600 flex items-center gap-1 mt-1 text-xs">
                           <Clock className="w-3 h-3" />
                           {date.time || '18h30 - 19h30'}
                         </p>
@@ -464,10 +464,10 @@ const PortesOuvertes = () => {
             <div className="container mx-auto px-4">
               <div className="max-w-5xl mx-auto">
                 <div className="text-center mb-8">
-                  <h2 className="text-2xl font-serif font-semibold mb-2">
+                  <h2 className="text-2xl font-serif font-semibold mb-2 text-purple-900">
                     Webinaires en ligne
                   </h2>
-                  <p className="text-muted-foreground mb-4">
+                  <p className="text-gray-600 mb-4">
                     Format 100% en ligne (~1h) — Présentation du cursus WeiD School Talents
                   </p>
                   <div className="inline-flex items-center gap-2 bg-purple-100 border border-purple-200 rounded-full px-4 py-2 text-sm text-purple-800">
@@ -496,8 +496,8 @@ const PortesOuvertes = () => {
                         }`}
                       >
                         <Video className={`w-8 h-8 mb-3 ${selectedDate === date.date_evenement ? 'text-purple-600' : 'text-purple-400'}`} />
-                        <p className="font-semibold text-lg">{date.label}</p>
-                        <p className="text-muted-foreground flex items-center gap-2 mt-2">
+                        <p className="font-semibold text-lg text-purple-900">{date.label}</p>
+                        <p className="text-gray-600 flex items-center gap-2 mt-2">
                           <Clock className="w-4 h-4" />
                           {date.time || '14h - 15h'}
                         </p>
@@ -511,7 +511,7 @@ const PortesOuvertes = () => {
                     ))}
                   </div>
                 ) : (
-                  <div className="text-center py-8 text-muted-foreground">
+                  <div className="text-center py-8 text-gray-500">
                     <Video className="w-12 h-12 mx-auto mb-4 opacity-50" />
                     <p>Les prochaines dates de webinaires seront bientôt annoncées.</p>
                   </div>
