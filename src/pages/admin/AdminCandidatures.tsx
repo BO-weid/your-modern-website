@@ -16,7 +16,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { 
   FileText, Calendar, Search, ExternalLink, GripVertical, 
   Settings2, ChevronDown, Phone, Mail, MapPin, School, 
-  MessageSquare, Clock, User
+  MessageSquare, Clock, User, CheckCircle, AlertCircle, Palette, Trophy
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { format } from 'date-fns';
@@ -86,6 +86,7 @@ const AdminCandidatures = () => {
   const queryClient = useQueryClient();
   const [searchTerm, setSearchTerm] = useState('');
   const [filterProgram, setFilterProgram] = useState<string>('all');
+  const [filterType, setFilterType] = useState<'all' | 'complete' | 'partial'>('all');
   const [selectedCandidature, setSelectedCandidature] = useState<any>(null);
   const [notes, setNotes] = useState('');
   const [visibleStatuses, setVisibleStatuses] = useState<CandidatureStatus[]>(() => {
@@ -230,8 +231,17 @@ const AdminCandidatures = () => {
     
     const matchesProgram = filterProgram === 'all' || c.program === filterProgram || c.program?.includes(filterProgram);
     
-    return matchesSearch && matchesProgram;
+    // Filter by submission type (complete vs partial)
+    const matchesType = filterType === 'all' || 
+      (filterType === 'complete' && c.submitted_at !== null) ||
+      (filterType === 'partial' && c.submitted_at === null);
+    
+    return matchesSearch && matchesProgram && matchesType;
   });
+
+  // Count partial candidatures
+  const partialCount = candidatures?.filter(c => c.submitted_at === null).length || 0;
+  const completeCount = candidatures?.filter(c => c.submitted_at !== null).length || 0;
 
   const getCandidaturesByStatus = (status: CandidatureStatus) => {
     return filteredCandidatures?.filter(c => c.status === status) || [];
@@ -286,79 +296,110 @@ const AdminCandidatures = () => {
   return (
     <AdminLayout title="Candidatures" description="Gérez les candidatures aux formations">
       {/* Filters */}
-      <div className="flex flex-col sm:flex-row gap-4 mb-6">
-        <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-          <Input
-            placeholder="Rechercher par nom ou email..."
-            value={searchTerm}
-            onChange={e => setSearchTerm(e.target.value)}
-            className="pl-10 bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]"
-          />
+      <div className="flex flex-col gap-4 mb-6">
+        {/* Type filter tabs */}
+        <div className="flex gap-2">
+          <Button
+            variant={filterType === 'all' ? 'default' : 'outline'}
+            size="sm"
+            onClick={() => setFilterType('all')}
+          >
+            Toutes ({candidatures?.length || 0})
+          </Button>
+          <Button
+            variant={filterType === 'complete' ? 'default' : 'outline'}
+            size="sm"
+            onClick={() => setFilterType('complete')}
+            className="gap-2"
+          >
+            <CheckCircle className="w-4 h-4" />
+            Complètes ({completeCount})
+          </Button>
+          <Button
+            variant={filterType === 'partial' ? 'default' : 'outline'}
+            size="sm"
+            onClick={() => setFilterType('partial')}
+            className="gap-2"
+          >
+            <AlertCircle className="w-4 h-4" />
+            Partielles ({partialCount})
+          </Button>
         </div>
-        <Select value={filterProgram} onValueChange={setFilterProgram}>
-          <SelectTrigger className="w-48 bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
-            <SelectValue placeholder="Programme" />
-          </SelectTrigger>
-          <SelectContent className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
-            <SelectItem value="all">Tous les programmes</SelectItem>
-            <SelectItem value="ECG">Prépa ECG</SelectItem>
-            <SelectItem value="MPSI">Prépa MPSI</SelectItem>
-            <SelectItem value="Talents">School Talents</SelectItem>
-          </SelectContent>
-        </Select>
 
-        {/* Column visibility toggle */}
-        <Popover>
-          <PopoverTrigger asChild>
-            <Button variant="outline" className="gap-2">
-              <Settings2 className="h-4 w-4" />
-              Colonnes ({visibleStatuses.length})
-            </Button>
-          </PopoverTrigger>
-          <PopoverContent className="w-80 bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]" align="end">
-            <div className="space-y-2">
-              <h4 className="font-medium text-sm text-foreground mb-3">Colonnes visibles</h4>
-              <ScrollArea className="h-[400px] pr-4">
-                {allStatuses.map(status => (
-                  <div key={status.id} className="flex items-center space-x-2 py-1.5">
-                    <Checkbox
-                      id={status.id}
-                      checked={visibleStatuses.includes(status.id)}
-                      onCheckedChange={() => toggleStatusVisibility(status.id)}
-                    />
-                    <label
-                      htmlFor={status.id}
-                      className="text-sm flex-1 cursor-pointer"
-                    >
-                      <span className={`inline-flex items-center px-2 py-0.5 rounded text-xs ${status.color}`}>
-                        {status.label}
-                      </span>
-                    </label>
-                  </div>
-                ))}
-              </ScrollArea>
-              <div className="flex gap-2 pt-2 border-t border-[hsl(220,20%,20%)]">
-                <Button 
-                  variant="outline" 
-                  size="sm" 
-                  className="flex-1"
-                  onClick={() => setVisibleStatuses(defaultVisibleStatuses)}
-                >
-                  Par défaut
-                </Button>
-                <Button 
-                  variant="outline" 
-                  size="sm" 
-                  className="flex-1"
-                  onClick={() => setVisibleStatuses(allStatuses.map(s => s.id))}
-                >
-                  Tout afficher
-                </Button>
+        <div className="flex flex-col sm:flex-row gap-4">
+          <div className="relative flex-1">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Input
+              placeholder="Rechercher par nom ou email..."
+              value={searchTerm}
+              onChange={e => setSearchTerm(e.target.value)}
+              className="pl-10 bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]"
+            />
+          </div>
+          <Select value={filterProgram} onValueChange={setFilterProgram}>
+            <SelectTrigger className="w-48 bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
+              <SelectValue placeholder="Programme" />
+            </SelectTrigger>
+            <SelectContent className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
+              <SelectItem value="all">Tous les programmes</SelectItem>
+              <SelectItem value="ECG">Prépa ECG</SelectItem>
+              <SelectItem value="MPSI">Prépa MPSI</SelectItem>
+              <SelectItem value="Talents">School Talents</SelectItem>
+            </SelectContent>
+          </Select>
+
+          {/* Column visibility toggle */}
+          <Popover>
+            <PopoverTrigger asChild>
+              <Button variant="outline" className="gap-2">
+                <Settings2 className="h-4 w-4" />
+                Colonnes ({visibleStatuses.length})
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent className="w-80 bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]" align="end">
+              <div className="space-y-2">
+                <h4 className="font-medium text-sm text-foreground mb-3">Colonnes visibles</h4>
+                <ScrollArea className="h-[400px] pr-4">
+                  {allStatuses.map(status => (
+                    <div key={status.id} className="flex items-center space-x-2 py-1.5">
+                      <Checkbox
+                        id={status.id}
+                        checked={visibleStatuses.includes(status.id)}
+                        onCheckedChange={() => toggleStatusVisibility(status.id)}
+                      />
+                      <label
+                        htmlFor={status.id}
+                        className="text-sm flex-1 cursor-pointer"
+                      >
+                        <span className={`inline-flex items-center px-2 py-0.5 rounded text-xs ${status.color}`}>
+                          {status.label}
+                        </span>
+                      </label>
+                    </div>
+                  ))}
+                </ScrollArea>
+                <div className="flex gap-2 pt-2 border-t border-[hsl(220,20%,20%)]">
+                  <Button 
+                    variant="outline" 
+                    size="sm" 
+                    className="flex-1"
+                    onClick={() => setVisibleStatuses(defaultVisibleStatuses)}
+                  >
+                    Par défaut
+                  </Button>
+                  <Button 
+                    variant="outline" 
+                    size="sm" 
+                    className="flex-1"
+                    onClick={() => setVisibleStatuses(allStatuses.map(s => s.id))}
+                  >
+                    Tout afficher
+                  </Button>
+                </div>
               </div>
-            </div>
-          </PopoverContent>
-        </Popover>
+            </PopoverContent>
+          </Popover>
+        </div>
       </div>
 
       {/* Kanban Board */}
@@ -401,10 +442,24 @@ const AdminCandidatures = () => {
                       </div>
                     </div>
                     
-                    <div className="flex items-center gap-2 mt-2">
+                    <div className="flex items-center gap-2 mt-2 flex-wrap">
                       <Badge variant="outline" className="text-xs">
                         {programLabels[candidature.program] || candidature.program}
                       </Badge>
+                      {!candidature.submitted_at && (
+                        <Badge className="bg-amber-500/20 text-amber-400 text-xs">
+                          Partielle
+                        </Badge>
+                      )}
+                      {candidature.profil_type && (
+                        <Badge variant="secondary" className="text-xs gap-1">
+                          {candidature.profil_type === 'artistique' ? (
+                            <><Palette className="w-3 h-3" /> Artiste</>
+                          ) : (
+                            <><Trophy className="w-3 h-3" /> Sportif</>
+                          )}
+                        </Badge>
+                      )}
                     </div>
                     
                     <div className="flex items-center justify-between mt-2">
@@ -558,6 +613,16 @@ const AdminCandidatures = () => {
                       <p className="text-xs text-muted-foreground">Niveau</p>
                       <p className="text-foreground">{selectedCandidature.niveau || selectedCandidature.contacts?.classe || '-'}</p>
                     </div>
+                    <div>
+                      <p className="text-xs text-muted-foreground">Étape du formulaire</p>
+                      <p className="text-foreground">{selectedCandidature.current_step || 1} / 4</p>
+                    </div>
+                    <div>
+                      <p className="text-xs text-muted-foreground">Statut soumission</p>
+                      <p className={`${selectedCandidature.submitted_at ? 'text-green-400' : 'text-amber-400'}`}>
+                        {selectedCandidature.submitted_at ? 'Complète' : 'Partielle'}
+                      </p>
+                    </div>
                     {selectedCandidature.contacts?.lv1 && (
                       <div>
                         <p className="text-xs text-muted-foreground">LV1</p>
@@ -578,6 +643,45 @@ const AdminCandidatures = () => {
                     )}
                   </div>
                 </div>
+
+                {/* School Talents specific info */}
+                {selectedCandidature.profil_type && (
+                  <div className="space-y-3">
+                    <h4 className="font-medium text-foreground flex items-center gap-2">
+                      {selectedCandidature.profil_type === 'artistique' ? (
+                        <><Palette className="w-4 h-4" /> Profil Artistique</>
+                      ) : (
+                        <><Trophy className="w-4 h-4" /> Profil Sportif</>
+                      )}
+                    </h4>
+                    <div className="grid sm:grid-cols-2 gap-4 bg-[hsl(220,20%,16%)] p-4 rounded-lg">
+                      {selectedCandidature.discipline_artistique && (
+                        <div>
+                          <p className="text-xs text-muted-foreground">Discipline</p>
+                          <p className="text-foreground">{selectedCandidature.discipline_artistique}</p>
+                        </div>
+                      )}
+                      {selectedCandidature.niveau_pratique && (
+                        <div>
+                          <p className="text-xs text-muted-foreground">Niveau de pratique</p>
+                          <p className="text-foreground">{selectedCandidature.niveau_pratique}</p>
+                        </div>
+                      )}
+                      {selectedCandidature.heures_pratique_semaine && (
+                        <div>
+                          <p className="text-xs text-muted-foreground">Heures / semaine</p>
+                          <p className="text-foreground">{selectedCandidature.heures_pratique_semaine}h</p>
+                        </div>
+                      )}
+                      {selectedCandidature.objectifs_professionnels && (
+                        <div className="sm:col-span-2">
+                          <p className="text-xs text-muted-foreground">Objectifs professionnels</p>
+                          <p className="text-foreground text-sm whitespace-pre-wrap">{selectedCandidature.objectifs_professionnels}</p>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                )}
 
                 {/* Parents */}
                 {parents && parents.length > 0 && (
