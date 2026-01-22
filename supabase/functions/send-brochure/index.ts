@@ -14,15 +14,15 @@ const corsHeaders = {
 // Mapping programme -> fichier brochure
 const BROCHURE_MAP: Record<string, { filename: string; displayName: string; emailType?: string }> = {
   "prepa-ecg": { filename: "brochure-prepa-ecg.pdf", displayName: "Prépa ECG" },
-  "school-talents": { filename: "brochure-school-talents.pdf", displayName: "School of Talents" },
+  "school-talents": { filename: "Brochure_WeiD_School_Talents.pdf", displayName: "WeiD School Talents" },
   "prepa-scientifique": { filename: "brochure-prepa-scientifique.pdf", displayName: "Prépa Scientifique" },
   "programme-officiel-mpsi": { filename: "programme-officiel-mpsi.pdf", displayName: "Programme Officiel MPSI", emailType: "programme-officiel" },
   "programme-officiel-ecg": { filename: "programme-officiel-ecg.pdf", displayName: "Programme Officiel ECG", emailType: "programme-officiel" },
   "comparatif-sportifs": { filename: "comparatif-formations-sportifs.pdf", displayName: "Comparatif formations sportifs de haut niveau" },
 };
 
-// Fallback templates if not found in database
-const FALLBACK_BROCHURE_CONTENT = `
+// Fallback templates for Prépa programs
+const FALLBACK_PREPA_BROCHURE_CONTENT = `
   <div class="content">
     <p>Merci de l'intérêt que vous portez à <strong>WeiD</strong> et à notre programme <strong>{{programDisplayName}}</strong>.</p>
     <p>Vous trouverez en pièce jointe notre brochure qui vous permettra de découvrir :</p>
@@ -37,6 +37,32 @@ const FALLBACK_BROCHURE_CONTENT = `
     <a href="https://weid.one/contact" class="button">Nous contacter</a>
   </div>
   <p>N'hésitez pas à nous contacter pour toute question ou pour planifier une visite de notre campus.</p>
+`;
+
+// Fallback templates for School Talents
+const FALLBACK_SCHOOL_TALENTS_BROCHURE_CONTENT = `
+  <div class="content">
+    <p>Merci de l'intérêt que vous portez à <strong>WeiD School Talents</strong>.</p>
+    <p>Vous trouverez en pièce jointe notre brochure qui vous permettra de découvrir :</p>
+    <ul>
+      <li>Notre méthode pédagogique pour permettre de concilier sport/art et études ambitieuses</li>
+      <li>Le détail du cursus sur 4 ans</li>
+      <li>Les débouchés à la sortie du Bachelor</li>
+      <li>Les témoignages de nos étudiants</li>
+    </ul>
+  </div>
+  <div class="content" style="margin-top: 24px;">
+    <p>Si vous souhaitez des informations complémentaires sur le programme Talents, deux options sont possibles :</p>
+    <ol>
+      <li>Vous inscrire à notre prochaine <strong>Journée Portes Ouvertes</strong> dans notre campus à Paris</li>
+      <li>Vous inscrire à notre prochaine <strong>réunion d'information en ligne</strong> (en visioconférence avec session de Q&A en live)</li>
+    </ol>
+    <div class="cta">
+      <a href="https://weid.education/jpo" class="button">S'inscrire à une JPO</a>
+    </div>
+    <p style="margin-top: 16px;">Vous pouvez également solliciter un rendez-vous téléphonique avec <strong>François Libert</strong>, directeur de l'école, en lui écrivant un mail précisant l'objet de votre demande : <a href="mailto:francois.libert@weid.one">francois.libert@weid.one</a></p>
+  </div>
+  <p>Bien cordialement,<br/>L'équipe de WeiD School Talents</p>
 `;
 
 const FALLBACK_PROGRAMME_CONTENT = `
@@ -254,12 +280,15 @@ const handler = async (req: Request): Promise<Response> => {
     // Determine template and content
     const isProgrammeOfficiel = brochureInfo.emailType === "programme-officiel";
     const isComparatifSportifs = data.program === "comparatif-sportifs";
+    const isSchoolTalents = data.program === "school-talents";
     
     let templateName: string;
     if (isComparatifSportifs) {
       templateName = "Téléchargement comparatif sportifs";
     } else if (isProgrammeOfficiel) {
       templateName = "Téléchargement programme officiel";
+    } else if (isSchoolTalents) {
+      templateName = "Téléchargement brochure School Talents";
     } else {
       templateName = "Téléchargement brochure";
     }
@@ -288,15 +317,18 @@ const handler = async (req: Request): Promise<Response> => {
       } else if (isProgrammeOfficiel) {
         emailSubject = `Votre Programme Officiel MPSI - WeiD`;
         emailContent = FALLBACK_PROGRAMME_CONTENT;
+      } else if (isSchoolTalents) {
+        emailSubject = `Votre brochure WeiD School Talents`;
+        emailContent = FALLBACK_SCHOOL_TALENTS_BROCHURE_CONTENT;
       } else {
         emailSubject = `Votre brochure WeiD - ${brochureInfo.displayName}`;
-        emailContent = FALLBACK_BROCHURE_CONTENT;
+        emailContent = FALLBACK_PREPA_BROCHURE_CONTENT;
       }
       emailContent = replaceVariables(emailContent, variables);
     }
 
-    // Build full email HTML
-    const emailHtml = getEmailWrapper(emailContent, data.first_name, data.civilite);
+    // Build full email HTML - no firstName for School Talents (just "Bonjour")
+    const emailHtml = getEmailWrapper(emailContent, isSchoolTalents ? '' : data.first_name, isSchoolTalents ? '' : data.civilite);
 
     // Send email with brochure
     console.log("Sending email to:", data.email);
