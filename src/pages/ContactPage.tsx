@@ -240,7 +240,7 @@ const ContactPage = () => {
                     <Calendar className="w-5 h-5 text-primary" />
                     <span className="text-foreground">Journées Portes Ouvertes</span>
                   </Link>
-                  <Link to="/reunion-information" className="flex items-center gap-3 p-3 rounded-lg bg-secondary/50 hover:bg-secondary transition-colors">
+                  <Link to="/portes-ouvertes" className="flex items-center gap-3 p-3 rounded-lg bg-secondary/50 hover:bg-secondary transition-colors">
                     <Video className="w-5 h-5 text-primary" />
                     <span className="text-foreground">Réunion d'information en ligne</span>
                   </Link>
