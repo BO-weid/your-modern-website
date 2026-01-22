@@ -146,11 +146,19 @@ const Candidature = () => {
   });
 
   const [files, setFiles] = useState<{
-    bulletins: File[];
+    bulletin1: File | null;
+    bulletin2: File | null;
+    bulletin3: File | null;
+    bulletin4: File | null;
+    bulletin5: File | null;
     cv: File | null;
     lettreMotivation: File | null;
   }>({
-    bulletins: [],
+    bulletin1: null,
+    bulletin2: null,
+    bulletin3: null,
+    bulletin4: null,
+    bulletin5: null,
     cv: null,
     lettreMotivation: null,
   });
@@ -408,7 +416,9 @@ const Candidature = () => {
       let cvUrl: string | null = null;
       let lettreUrl: string | null = null;
 
-      for (const bulletin of files.bulletins) {
+      // Upload individual bulletins
+      const bulletinFiles = [files.bulletin1, files.bulletin2, files.bulletin3, files.bulletin4, files.bulletin5].filter(Boolean) as File[];
+      for (const bulletin of bulletinFiles) {
         const url = await uploadFile(bulletin, 'bulletins');
         bulletinsUrls.push(url);
       }
@@ -1184,32 +1194,46 @@ const Candidature = () => {
                     <Label className="mb-3 block">
                       Bulletins scolaires (5 derniers bulletins) *
                     </Label>
-                    <div className="border-2 border-dashed border-border rounded-xl p-6 text-center">
-                      <Upload className="w-8 h-8 mx-auto mb-3 text-muted-foreground" />
-                      <p className="text-sm text-muted-foreground mb-3">
-                        Glissez vos bulletins ici ou cliquez pour sélectionner
-                      </p>
-                      <Input
-                        type="file"
-                        multiple
-                        accept=".pdf,.jpg,.jpeg,.png"
-                        onChange={e => setFiles(prev => ({
-                          ...prev,
-                          bulletins: Array.from(e.target.files || []),
-                        }))}
-                        className="hidden"
-                        id="bulletins"
-                      />
-                      <Button type="button" variant="outline" size="sm" asChild>
-                        <label htmlFor="bulletins" className="cursor-pointer">
-                          Sélectionner des fichiers
-                        </label>
-                      </Button>
-                      {files.bulletins.length > 0 && (
-                        <p className="mt-3 text-sm text-primary">
-                          {files.bulletins.length} fichier(s) sélectionné(s)
-                        </p>
-                      )}
+                    <div className="grid gap-3">
+                      {[1, 2, 3, 4, 5].map((num) => {
+                        const bulletinKey = `bulletin${num}` as keyof typeof files;
+                        const bulletinLabels = [
+                          'Bulletin 1 (Terminale - 1er trimestre ou semestre)',
+                          'Bulletin 2 (Terminale - 2e trimestre ou Première - 3e)',
+                          'Bulletin 3 (Première - 2e trimestre)',
+                          'Bulletin 4 (Première - 1er trimestre)',
+                          'Bulletin 5 (Seconde - 3e trimestre)',
+                        ];
+                        return (
+                          <div key={num} className="border-2 border-dashed border-border rounded-xl p-4 text-center">
+                            <div className="flex items-center justify-between gap-4">
+                              <span className="text-sm text-muted-foreground text-left flex-1">
+                                {bulletinLabels[num - 1]}
+                              </span>
+                              <Input
+                                type="file"
+                                accept=".pdf,.jpg,.jpeg,.png"
+                                onChange={e => setFiles(prev => ({
+                                  ...prev,
+                                  [bulletinKey]: e.target.files?.[0] || null,
+                                }))}
+                                className="hidden"
+                                id={`bulletin-${num}`}
+                              />
+                              <Button type="button" variant="outline" size="sm" asChild className="shrink-0">
+                                <label htmlFor={`bulletin-${num}`} className="cursor-pointer">
+                                  {files[bulletinKey] ? 'Changer' : 'Sélectionner'}
+                                </label>
+                              </Button>
+                            </div>
+                            {files[bulletinKey] && (
+                              <p className="mt-2 text-sm text-primary text-left">
+                                ✓ {(files[bulletinKey] as File).name}
+                              </p>
+                            )}
+                          </div>
+                        );
+                      })}
                     </div>
                   </div>
 
