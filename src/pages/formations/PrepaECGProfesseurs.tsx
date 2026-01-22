@@ -256,7 +256,7 @@ const PrepaECGProfesseurs = () => {
                             )}
                             <h4 className="text-lg font-semibold text-white mb-1">{professor.name}</h4>
                             <p className="text-sm text-primary mb-3">{professor.title}</p>
-                            <p className="text-sm text-white/70 line-clamp-4">{professor.bio}</p>
+                            <p className="text-sm text-white/70 line-clamp-4" dangerouslySetInnerHTML={{ __html: professor.bio || '' }} />
                             
                             <div className="mt-4 flex items-center gap-2 text-sm text-white/60 group-hover:text-primary transition-colors">
                               {hasTestimonialsForProf ? (
@@ -323,7 +323,7 @@ const PrepaECGProfesseurs = () => {
                           )}
                           <h4 className="text-lg font-semibold text-white mb-1">{professor.name}</h4>
                           <p className="text-sm text-primary mb-3">{professor.title}</p>
-                          <p className="text-sm text-white/70 line-clamp-4">{professor.bio}</p>
+                          <p className="text-sm text-white/70 line-clamp-4" dangerouslySetInnerHTML={{ __html: professor.bio || '' }} />
                           
                           <div className="mt-4 flex items-center gap-2 text-sm text-white/60 group-hover:text-primary transition-colors">
                             {hasTestimonialsForProf ? (
