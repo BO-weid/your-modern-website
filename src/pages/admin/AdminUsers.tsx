@@ -28,6 +28,7 @@ const AdminUsers = () => {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [resetDialogOpen, setResetDialogOpen] = useState(false);
   const [resettingPasswords, setResettingPasswords] = useState(false);
+  const [resettingUserId, setResettingUserId] = useState<string | null>(null);
   const { user } = useAuth();
   const { toast } = useToast();
 
@@ -170,6 +171,40 @@ const AdminUsers = () => {
       });
     } finally {
       setResettingPasswords(false);
+    }
+  };
+
+  const handleResetSinglePassword = async (admin: AdminUser) => {
+    setResettingUserId(admin.user_id);
+
+    try {
+      const { data, error } = await supabase.functions.invoke('reset-admin-password', {
+        body: { 
+          userId: admin.user_id, 
+          email: admin.email, 
+          fullName: admin.full_name 
+        },
+      });
+
+      if (error) throw error;
+
+      if (data?.error) {
+        throw new Error(data.error);
+      }
+
+      toast({
+        title: 'Email envoyé',
+        description: `Un email de réinitialisation a été envoyé à ${admin.email}`,
+      });
+    } catch (error: any) {
+      console.error('Error resetting password:', error);
+      toast({
+        variant: 'destructive',
+        title: 'Erreur',
+        description: error.message || 'Impossible d\'envoyer l\'email de réinitialisation',
+      });
+    } finally {
+      setResettingUserId(null);
     }
   };
 
@@ -323,34 +358,52 @@ const AdminUsers = () => {
                         {new Date(admin.created_at).toLocaleDateString('fr-FR')}
                       </TableCell>
                       <TableCell className="text-right">
-                        {admin.user_id !== user?.id && (
-                          <AlertDialog>
-                            <AlertDialogTrigger asChild>
-                              <Button variant="ghost" size="sm" className="text-destructive hover:text-destructive hover:bg-destructive/10">
-                                <Trash2 className="h-4 w-4" />
-                              </Button>
-                            </AlertDialogTrigger>
-                            <AlertDialogContent className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
-                              <AlertDialogHeader>
-                                <AlertDialogTitle className="text-foreground">Supprimer cet administrateur ?</AlertDialogTitle>
-                                <AlertDialogDescription>
-                                  {admin.email} n'aura plus accès à l'espace d'administration. Cette action est irréversible.
-                                </AlertDialogDescription>
-                              </AlertDialogHeader>
-                              <AlertDialogFooter>
-                                <AlertDialogCancel className="bg-transparent border-[hsl(220,20%,25%)] text-foreground hover:bg-[hsl(220,20%,18%)]">
-                                  Annuler
-                                </AlertDialogCancel>
-                                <AlertDialogAction
-                                  onClick={() => handleDeleteAdmin(admin.user_id, admin.email)}
-                                  className="bg-destructive hover:bg-destructive/90"
-                                >
-                                  Supprimer
-                                </AlertDialogAction>
-                              </AlertDialogFooter>
-                            </AlertDialogContent>
-                          </AlertDialog>
-                        )}
+                        <div className="flex items-center justify-end gap-1">
+                          {/* Reset password button */}
+                          <Button 
+                            variant="ghost" 
+                            size="sm" 
+                            className="text-muted-foreground hover:text-primary hover:bg-primary/10"
+                            onClick={() => handleResetSinglePassword(admin)}
+                            disabled={resettingUserId === admin.user_id}
+                          >
+                            {resettingUserId === admin.user_id ? (
+                              <Loader2 className="h-4 w-4 animate-spin" />
+                            ) : (
+                              <KeyRound className="h-4 w-4" />
+                            )}
+                          </Button>
+
+                          {/* Delete button - only for other admins */}
+                          {admin.user_id !== user?.id && (
+                            <AlertDialog>
+                              <AlertDialogTrigger asChild>
+                                <Button variant="ghost" size="sm" className="text-destructive hover:text-destructive hover:bg-destructive/10">
+                                  <Trash2 className="h-4 w-4" />
+                                </Button>
+                              </AlertDialogTrigger>
+                              <AlertDialogContent className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
+                                <AlertDialogHeader>
+                                  <AlertDialogTitle className="text-foreground">Supprimer cet administrateur ?</AlertDialogTitle>
+                                  <AlertDialogDescription>
+                                    {admin.email} n'aura plus accès à l'espace d'administration. Cette action est irréversible.
+                                  </AlertDialogDescription>
+                                </AlertDialogHeader>
+                                <AlertDialogFooter>
+                                  <AlertDialogCancel className="bg-transparent border-[hsl(220,20%,25%)] text-foreground hover:bg-[hsl(220,20%,18%)]">
+                                    Annuler
+                                  </AlertDialogCancel>
+                                  <AlertDialogAction
+                                    onClick={() => handleDeleteAdmin(admin.user_id, admin.email)}
+                                    className="bg-destructive hover:bg-destructive/90"
+                                  >
+                                    Supprimer
+                                  </AlertDialogAction>
+                                </AlertDialogFooter>
+                              </AlertDialogContent>
+                            </AlertDialog>
+                          )}
+                        </div>
                       </TableCell>
                     </TableRow>
                   ))}

@@ -68,3 +68,6 @@ verify_jwt = false
 
 [functions.reset-all-admin-passwords]
 verify_jwt = false
+
+[functions.reset-admin-password]
+verify_jwt = false
