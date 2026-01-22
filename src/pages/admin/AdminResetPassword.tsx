@@ -20,7 +20,9 @@ const AdminResetPassword = () => {
 
     try {
       const { error } = await supabase.auth.resetPasswordForEmail(email, {
-        redirectTo: `${window.location.origin}/admin/login`,
+        // Always force the production domain for password recovery links.
+        // Using window.location.origin would generate localhost links when running locally.
+        redirectTo: `https://weid.education/admin/update-password`,
       });
 
       if (error) throw error;
