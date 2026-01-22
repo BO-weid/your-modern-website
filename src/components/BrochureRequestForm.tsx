@@ -8,6 +8,19 @@ import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 import { Loader2, CheckCircle, BookOpen } from 'lucide-react';
 
+// Mapping programme -> fichier brochure (synchronisé avec l'Edge Function)
+const BROCHURE_FILES: Record<string, string> = {
+  'prepa-ecg': 'brochure-prepa-ecg.pdf',
+  'school-talents': 'Brochure_WeiD_School_Talents.pdf',
+  'prepa-scientifique': 'brochure-prepa-scientifique.pdf',
+  'programme-officiel-mpsi': 'programme-officiel-mpsi.pdf',
+  'programme-officiel-ecg': 'programme-officiel-ecg.pdf',
+  'comparatif-sportifs': 'comparatif-formations-sportifs.pdf',
+};
+
+// URL de base du storage Supabase
+const STORAGE_URL = 'https://wvzpjqdhsriwyhzizind.supabase.co/storage/v1/object/public/brochures';
+
 const programs = [
   { value: 'prepa-ecg', label: 'Brochure Prépa ECG' },
   { value: 'programme-officiel-ecg', label: 'Programme officiel ECG' },
@@ -62,6 +75,12 @@ const BrochureRequestForm = ({ defaultProgram, className }: BrochureRequestFormP
       });
 
       if (error) throw error;
+
+      // Ouvrir la brochure dans un nouvel onglet
+      const filename = BROCHURE_FILES[formData.program];
+      if (filename) {
+        window.open(`${STORAGE_URL}/${filename}`, '_blank');
+      }
 
       setIsSuccess(true);
       toast({
