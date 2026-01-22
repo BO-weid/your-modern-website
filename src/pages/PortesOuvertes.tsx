@@ -267,7 +267,7 @@ const PortesOuvertes = () => {
         </section>
 
         {/* Program Selection Section */}
-        <section className="py-16 bg-card/50">
+        <section className="py-16 bg-navy-deep">
           <div className="container mx-auto px-4">
             <div className="max-w-4xl mx-auto">
               <motion.div
@@ -275,10 +275,10 @@ const PortesOuvertes = () => {
                 animate={{ opacity: 1, y: 0 }}
                 className="text-center mb-8"
               >
-                <h2 className="text-2xl font-serif font-semibold mb-2 text-navy-deep">
+                <h2 className="text-2xl font-serif font-semibold mb-2 text-white">
                   Quelles formations vous intéressent ?
                 </h2>
-                <p className="text-gray-600">
+                <p className="text-white/80">
                   Sélectionnez une ou plusieurs formations pour voir les événements disponibles
                 </p>
               </motion.div>
@@ -293,18 +293,18 @@ const PortesOuvertes = () => {
                     onClick={() => handleProgramToggle(program.id)}
                     className={`p-6 rounded-xl border-2 transition-all duration-300 text-left ${
                       selectedPrograms.includes(program.id)
-                        ? 'border-primary bg-primary/10 shadow-lg'
-                        : 'border-border bg-white hover:border-primary/50'
+                        ? 'border-primary bg-navy-deep/80 shadow-lg'
+                        : 'border-primary/50 bg-navy-deep/50 hover:border-primary'
                     }`}
                   >
                     <div className="flex items-start gap-3">
                       <Checkbox 
                         checked={selectedPrograms.includes(program.id)}
-                        className="mt-1"
+                        className="mt-1 border-white data-[state=checked]:bg-primary data-[state=checked]:border-primary"
                       />
                       <div>
-                        <p className="font-semibold text-lg text-navy-deep">{program.label}</p>
-                        <p className="text-gray-600 text-sm mt-1">{program.description}</p>
+                        <p className="font-semibold text-lg text-primary">{program.label}</p>
+                        <p className="text-white/80 text-sm mt-1">{program.description}</p>
                       </div>
                     </div>
                   </motion.button>
@@ -315,7 +315,7 @@ const PortesOuvertes = () => {
                 <motion.p
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
-                  className="text-center text-muted-foreground mt-6"
+                  className="text-center text-white/70 mt-6"
                 >
                   👆 Cliquez sur une ou plusieurs formations pour commencer
                 </motion.p>
@@ -391,15 +391,15 @@ const PortesOuvertes = () => {
           <motion.section 
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: 'auto' }}
-            className="py-16 bg-card/50"
+            className="py-16 bg-navy-deep"
           >
             <div className="container mx-auto px-4">
               <div className="max-w-5xl mx-auto">
                 <div className="text-center mb-8">
-                  <h2 className="text-2xl font-serif font-semibold text-navy-deep mb-2">
+                  <h2 className="text-2xl font-serif font-semibold text-white mb-2">
                     Réunions d'information
                   </h2>
-                  <p className="text-gray-600 mb-4">
+                  <p className="text-white/80 mb-4">
                     Format hybride : présentiel + retransmission en ligne
                   </p>
                   <div className="inline-flex items-center gap-2 bg-amber-100 border border-amber-200 rounded-full px-4 py-2 text-sm text-amber-800">
@@ -423,16 +423,16 @@ const PortesOuvertes = () => {
                         onClick={() => handleDateClick(date)}
                         className={`p-4 rounded-xl border-2 transition-all duration-300 text-left ${
                           selectedDate === date.date_evenement
-                            ? 'border-primary bg-primary/10 shadow-lg'
-                            : 'border-border bg-white hover:border-primary/50'
+                            ? 'border-primary bg-navy-deep/80 shadow-lg'
+                            : 'border-primary/50 bg-white hover:border-primary'
                         }`}
                       >
                         <div className="flex items-center gap-2 mb-2">
                           <Users className={`w-5 h-5 ${selectedDate === date.date_evenement ? 'text-primary' : 'text-navy-deep'}`} />
                           <span className="text-xs font-medium text-primary bg-primary/10 px-2 py-0.5 rounded">Hybride</span>
                         </div>
-                        <p className="font-medium text-sm text-navy-deep">{date.label}</p>
-                        <p className="text-gray-600 flex items-center gap-1 mt-1 text-xs">
+                        <p className={`font-medium text-sm ${selectedDate === date.date_evenement ? 'text-white' : 'text-navy-deep'}`}>{date.label}</p>
+                        <p className={`flex items-center gap-1 mt-1 text-xs ${selectedDate === date.date_evenement ? 'text-white/80' : 'text-gray-600'}`}>
                           <Clock className="w-3 h-3" />
                           {date.time || '18h30 - 19h30'}
                         </p>
@@ -446,7 +446,7 @@ const PortesOuvertes = () => {
                     ))}
                   </div>
                 )}
-                <p className="text-center text-sm text-gray-600 mt-6">
+                <p className="text-center text-sm text-white/70 mt-6">
                   Format allégé (~1h) — Idéal pour une première prise de contact
                 </p>
               </div>
