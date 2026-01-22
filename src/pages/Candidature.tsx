@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { motion } from 'framer-motion';
@@ -8,24 +8,35 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Checkbox } from '@/components/ui/checkbox';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
-import { GraduationCap, Upload, CheckCircle, User, School, FileText, Users } from 'lucide-react';
+import { GraduationCap, Upload, CheckCircle, User, School, FileText, Users, Sparkles, BookOpen, Palette, Trophy } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
 import weidStudentsGroup from '@/assets/weid-students-group.jpg';
 
+// Programs configuration
 const programs = [
-  { value: 'prepa-ecg', label: 'WeiD Prépa ECG' },
-  { value: 'prepa-mpsi', label: 'WeiD Prépa MPSI' },
-  { value: 'school-talents', label: 'WeiD School Talents' },
+  { value: 'prepa-ecg', label: 'WeiD Prépa ECG', icon: BookOpen, type: 'prepa' },
+  { value: 'prepa-mpsi', label: 'WeiD Prépa MPSI', icon: BookOpen, type: 'prepa' },
+  { value: 'school-talents', label: 'WeiD School Talents', icon: Sparkles, type: 'talents' },
 ];
 
-const niveaux = [
-  { value: 'terminale', label: 'Terminale' },
-  { value: 'bac+1', label: 'Bac+1 (réorientation)' },
-  { value: 'bac+2', label: 'Bac+2 (admission directe 2ème année)' },
-  { value: 'cube', label: 'Candidat khûbe' },
-];
+// Niveaux dynamiques par type de programme
+const niveauxByProgram = {
+  prepa: [
+    { value: 'terminale', label: 'Terminale' },
+    { value: 'bac+1', label: 'Bac+1 (réorientation)' },
+    { value: 'bac+2', label: 'Bac+2 (admission directe 2ème année)' },
+    { value: 'cube', label: 'Candidat khûbe' },
+  ],
+  talents: [
+    { value: 'terminale', label: 'Terminale (Bac en cours)' },
+    { value: 'bac-obtenu', label: 'Baccalauréat obtenu' },
+    { value: 'bac+1', label: 'Bac+1 (intégration en 2ème année)' },
+    { value: 'bac+2', label: 'Bac+2 (intégration en 3ème année)' },
+  ],
+};
 
 const specialites = [
   'Mathématiques',
@@ -47,22 +58,64 @@ const majeures = [
   { value: 'maths-appliquees', label: 'Mathématiques appliquées' },
 ];
 
+const disciplinesArtistiques = [
+  'Danse classique',
+  'Danse contemporaine',
+  'Musique - Piano',
+  'Musique - Violon',
+  'Musique - Chant',
+  'Musique - Autre instrument',
+  'Théâtre',
+  'Arts plastiques',
+  'Cinéma',
+  'Autre discipline artistique',
+];
+
+const disciplinesSportives = [
+  'Tennis',
+  'Football',
+  'Basketball',
+  'Natation',
+  'Athlétisme',
+  'Équitation',
+  'Golf',
+  'Gymnastique',
+  'Sports de combat',
+  'Autre discipline sportive',
+];
+
+const niveauxPratique = [
+  { value: 'loisir', label: 'Loisir' },
+  { value: 'competition-regionale', label: 'Compétition régionale' },
+  { value: 'competition-nationale', label: 'Compétition nationale' },
+  { value: 'haut-niveau', label: 'Haut niveau / International' },
+  { value: 'conservatoire', label: 'Conservatoire (arts)' },
+  { value: 'professionnel', label: 'Formation professionnelle' },
+];
+
 const Candidature = () => {
   const [searchParams] = useSearchParams();
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [step, setStep] = useState(1);
+  const [step, setStep] = useState(0); // 0 = choix du programme
   const [isSuccess, setIsSuccess] = useState(false);
+  const [candidatureId, setCandidatureId] = useState<string | null>(null);
+  const [contactId, setContactId] = useState<string | null>(null);
+  
+  const initialProgram = searchParams.get('program') || '';
   
   const [formData, setFormData] = useState({
-    // Personal info
+    // Program choice (Step 0)
+    program: initialProgram,
+    // Personal info (Step 1)
     civilite: '',
     prenom: '',
     nom: '',
     email: '',
     telephone: '',
     dateNaissance: '',
-    // Education
+    niveau: '',
+    // Education (Step 2)
     lycee: '',
     ville: '',
     codePostal: '',
@@ -70,13 +123,15 @@ const Candidature = () => {
     specialitesChoisies: [] as string[],
     lv1: '',
     lv2: '',
-    // Program
-    program: searchParams.get('program') || '',
-    niveau: '',
     majeuresChoisies: [] as string[],
-    // Motivation
     motivation: '',
-    // Parent info
+    // School Talents specific (Step 2 for talents)
+    profilType: '' as 'artistique' | 'sportif' | '',
+    discipline: '',
+    niveauPratique: '',
+    heuresPratiqueSemaine: '',
+    objectifsProfessionnels: '',
+    // Parent info (Step 4)
     parent1Civilite: '',
     parent1Prenom: '',
     parent1Nom: '',
@@ -93,6 +148,20 @@ const Candidature = () => {
     cv: null,
     lettreMotivation: null,
   });
+
+  // Get program type
+  const getProgramType = () => {
+    const program = programs.find(p => p.value === formData.program);
+    return program?.type || 'prepa';
+  };
+
+  const isSchoolTalents = formData.program === 'school-talents';
+
+  // Get niveaux for current program
+  const getNiveaux = () => {
+    const type = getProgramType();
+    return niveauxByProgram[type as keyof typeof niveauxByProgram] || niveauxByProgram.prepa;
+  };
 
   const handleInputChange = (field: string, value: string) => {
     setFormData(prev => ({ ...prev, [field]: value }));
@@ -114,6 +183,136 @@ const Candidature = () => {
         ? prev.majeuresChoisies.filter(m => m !== maj)
         : [...prev.majeuresChoisies, maj],
     }));
+  };
+
+  // Save partial candidature
+  const savePartialCandidature = useCallback(async (currentStep: number) => {
+    try {
+      // Get UTM params
+      const urlParams = new URLSearchParams(window.location.search);
+      const utmSource = urlParams.get('utm_source');
+      const utmMedium = urlParams.get('utm_medium');
+      const utmCampaign = urlParams.get('utm_campaign');
+      const utmContent = urlParams.get('utm_content');
+
+      // Create or update contact
+      if (!contactId && formData.email) {
+        const { data: contact, error: contactError } = await supabase
+          .from('contacts')
+          .insert({
+            civilite: formData.civilite || null,
+            first_name: formData.prenom || 'Inconnu',
+            last_name: formData.nom || 'Inconnu',
+            email: formData.email,
+            phone: formData.telephone || null,
+            date_naissance: formData.dateNaissance || null,
+            lycee_origine: formData.lycee || null,
+            ville: formData.ville || null,
+            code_postal: formData.codePostal || null,
+            classe: formData.classe || null,
+            specialites: formData.specialitesChoisies.length > 0 ? formData.specialitesChoisies : null,
+            lv1: formData.lv1 || null,
+            lv2: formData.lv2 || null,
+            programs_interested: formData.program ? [formData.program] : null,
+            profil: 'candidat',
+            source: 'candidature',
+            discipline_artistique: formData.discipline || null,
+            utm_source: utmSource,
+            utm_medium: utmMedium,
+            utm_campaign: utmCampaign,
+            utm_content: utmContent,
+          })
+          .select()
+          .single();
+
+        if (contactError) {
+          console.error('Error creating contact:', contactError);
+          return;
+        }
+        
+        setContactId(contact.id);
+
+        // Create candidature
+        if (formData.program) {
+          const { data: newCandidature, error: candidatureError } = await supabase
+            .from('candidatures')
+            .insert({
+              contact_id: contact.id,
+              program: formData.program,
+              niveau: formData.niveau || null,
+              majeures: formData.majeuresChoisies.length > 0 ? formData.majeuresChoisies : null,
+              specialites: formData.specialitesChoisies.length > 0 ? formData.specialitesChoisies : null,
+              motivation: formData.motivation || null,
+              current_step: currentStep,
+              profil_type: formData.profilType || null,
+              discipline_artistique: formData.discipline || null,
+              niveau_pratique: formData.niveauPratique || null,
+              heures_pratique_semaine: formData.heuresPratiqueSemaine ? parseInt(formData.heuresPratiqueSemaine) : null,
+              objectifs_professionnels: formData.objectifsProfessionnels || null,
+              status: 'en_cours',
+              // submitted_at is null = partial candidature
+            })
+            .select()
+            .single();
+
+          if (candidatureError) {
+            console.error('Error creating candidature:', candidatureError);
+            return;
+          }
+
+          setCandidatureId(newCandidature.id);
+        }
+      } else if (candidatureId) {
+        // Update existing candidature
+        await supabase
+          .from('candidatures')
+          .update({
+            niveau: formData.niveau || null,
+            majeures: formData.majeuresChoisies.length > 0 ? formData.majeuresChoisies : null,
+            specialites: formData.specialitesChoisies.length > 0 ? formData.specialitesChoisies : null,
+            motivation: formData.motivation || null,
+            current_step: currentStep,
+            profil_type: formData.profilType || null,
+            discipline_artistique: formData.discipline || null,
+            niveau_pratique: formData.niveauPratique || null,
+            heures_pratique_semaine: formData.heuresPratiqueSemaine ? parseInt(formData.heuresPratiqueSemaine) : null,
+            objectifs_professionnels: formData.objectifsProfessionnels || null,
+          })
+          .eq('id', candidatureId);
+
+        // Update contact too
+        if (contactId) {
+          await supabase
+            .from('contacts')
+            .update({
+              civilite: formData.civilite || null,
+              first_name: formData.prenom || 'Inconnu',
+              last_name: formData.nom || 'Inconnu',
+              phone: formData.telephone || null,
+              date_naissance: formData.dateNaissance || null,
+              lycee_origine: formData.lycee || null,
+              ville: formData.ville || null,
+              code_postal: formData.codePostal || null,
+              classe: formData.classe || null,
+              specialites: formData.specialitesChoisies.length > 0 ? formData.specialitesChoisies : null,
+              lv1: formData.lv1 || null,
+              lv2: formData.lv2 || null,
+              discipline_artistique: formData.discipline || null,
+            })
+            .eq('id', contactId);
+        }
+      }
+    } catch (error) {
+      console.error('Error saving partial candidature:', error);
+    }
+  }, [contactId, candidatureId, formData]);
+
+  // Save on step change
+  const handleStepChange = async (newStep: number) => {
+    if (newStep > step && step >= 1) {
+      await savePartialCandidature(newStep);
+    }
+    setStep(newStep);
   };
 
   const uploadFile = async (file: File, folder: string) => {
@@ -141,35 +340,62 @@ const Candidature = () => {
       const utmCampaign = urlParams.get('utm_campaign');
       const utmContent = urlParams.get('utm_content');
 
-      // Create or find contact
-      const { data: contact, error: contactError } = await supabase
-        .from('contacts')
-        .insert({
-          civilite: formData.civilite,
-          first_name: formData.prenom,
-          last_name: formData.nom,
-          email: formData.email,
-          phone: formData.telephone,
-          date_naissance: formData.dateNaissance || null,
-          lycee_origine: formData.lycee,
-          ville: formData.ville,
-          code_postal: formData.codePostal,
-          classe: formData.classe,
-          specialites: formData.specialitesChoisies,
-          lv1: formData.lv1,
-          lv2: formData.lv2,
-          programs_interested: [formData.program],
-          profil: 'candidat',
-          source: 'candidature',
-          utm_source: utmSource,
-          utm_medium: utmMedium,
-          utm_campaign: utmCampaign,
-          utm_content: utmContent,
-        })
-        .select()
-        .single();
+      let finalContactId = contactId;
+      let finalCandidatureId = candidatureId;
 
-      if (contactError) throw contactError;
+      // Create or update contact if not exists
+      if (!finalContactId) {
+        const { data: contact, error: contactError } = await supabase
+          .from('contacts')
+          .insert({
+            civilite: formData.civilite,
+            first_name: formData.prenom,
+            last_name: formData.nom,
+            email: formData.email,
+            phone: formData.telephone,
+            date_naissance: formData.dateNaissance || null,
+            lycee_origine: formData.lycee,
+            ville: formData.ville,
+            code_postal: formData.codePostal,
+            classe: formData.classe,
+            specialites: formData.specialitesChoisies,
+            lv1: formData.lv1,
+            lv2: formData.lv2,
+            programs_interested: [formData.program],
+            profil: 'candidat',
+            source: 'candidature',
+            discipline_artistique: formData.discipline || null,
+            utm_source: utmSource,
+            utm_medium: utmMedium,
+            utm_campaign: utmCampaign,
+            utm_content: utmContent,
+          })
+          .select()
+          .single();
+
+        if (contactError) throw contactError;
+        finalContactId = contact.id;
+      } else {
+        // Update existing contact
+        await supabase
+          .from('contacts')
+          .update({
+            civilite: formData.civilite,
+            first_name: formData.prenom,
+            last_name: formData.nom,
+            phone: formData.telephone,
+            date_naissance: formData.dateNaissance || null,
+            lycee_origine: formData.lycee,
+            ville: formData.ville,
+            code_postal: formData.codePostal,
+            classe: formData.classe,
+            specialites: formData.specialitesChoisies,
+            lv1: formData.lv1,
+            lv2: formData.lv2,
+            discipline_artistique: formData.discipline || null,
+          })
+          .eq('id', finalContactId);
+      }
 
       // Upload files
       let bulletinsUrls: string[] = [];
@@ -189,22 +415,12 @@ const Candidature = () => {
         lettreUrl = await uploadFile(files.lettreMotivation, 'lettres');
       }
 
-      // Create candidature
-      const { data: candidature, error: candidatureError } = await supabase
-        .from('candidatures')
-        .select()
-        .eq('contact_id', contact.id)
-        .eq('program', formData.program)
-        .maybeSingle();
-
-      if (candidatureError) throw candidatureError;
-
-      // Insert only if candidature doesn't exist (unique constraint)
-      if (!candidature) {
-        const { error: insertError } = await supabase
+      // Create or update candidature
+      if (!finalCandidatureId) {
+        const { data: newCandidature, error: insertError } = await supabase
           .from('candidatures')
           .insert({
-            contact_id: contact.id,
+            contact_id: finalContactId,
             program: formData.program,
             niveau: formData.niveau,
             majeures: formData.majeuresChoisies,
@@ -213,16 +429,50 @@ const Candidature = () => {
             bulletins_urls: bulletinsUrls,
             cv_url: cvUrl,
             lettre_motivation_url: lettreUrl,
-            status: 'en_cours',
-          });
+            current_step: 4,
+            profil_type: formData.profilType || null,
+            discipline_artistique: formData.discipline || null,
+            niveau_pratique: formData.niveauPratique || null,
+            heures_pratique_semaine: formData.heuresPratiqueSemaine ? parseInt(formData.heuresPratiqueSemaine) : null,
+            objectifs_professionnels: formData.objectifsProfessionnels || null,
+            status: 'complete',
+            submitted_at: new Date().toISOString(),
+          })
+          .select()
+          .single();
 
         if (insertError) throw insertError;
+        finalCandidatureId = newCandidature.id;
+      } else {
+        // Update existing candidature with final submission
+        const { error: updateError } = await supabase
+          .from('candidatures')
+          .update({
+            niveau: formData.niveau,
+            majeures: formData.majeuresChoisies,
+            specialites: formData.specialitesChoisies,
+            motivation: formData.motivation,
+            bulletins_urls: bulletinsUrls.length > 0 ? bulletinsUrls : undefined,
+            cv_url: cvUrl || undefined,
+            lettre_motivation_url: lettreUrl || undefined,
+            current_step: 4,
+            profil_type: formData.profilType || null,
+            discipline_artistique: formData.discipline || null,
+            niveau_pratique: formData.niveauPratique || null,
+            heures_pratique_semaine: formData.heuresPratiqueSemaine ? parseInt(formData.heuresPratiqueSemaine) : null,
+            objectifs_professionnels: formData.objectifsProfessionnels || null,
+            status: 'complete',
+            submitted_at: new Date().toISOString(),
+          })
+          .eq('id', finalCandidatureId);
+
+        if (updateError) throw updateError;
       }
 
       // Create parent record
       if (formData.parent1Email) {
         await supabase.from('parents').insert({
-          contact_id: contact.id,
+          contact_id: finalContactId,
           civilite: formData.parent1Civilite,
           prenom: formData.parent1Prenom,
           nom: formData.parent1Nom,
@@ -232,12 +482,12 @@ const Candidature = () => {
         });
       }
 
-      // Send confirmation email (this also logs the interaction and email event)
+      // Send confirmation email
       try {
         await supabase.functions.invoke('send-candidature-confirmation', {
           body: {
-            contactId: contact.id,
-            candidatureId: candidature?.id || 'new',
+            contactId: finalContactId,
+            candidatureId: finalCandidatureId,
             email: formData.email,
             firstName: formData.prenom,
             lastName: formData.nom,
@@ -247,7 +497,6 @@ const Candidature = () => {
         });
       } catch (emailError) {
         console.error('Error sending confirmation email:', emailError);
-        // Don't throw - candidature is still successful even if email fails
       }
 
       setIsSuccess(true);
@@ -266,6 +515,13 @@ const Candidature = () => {
       setIsSubmitting(false);
     }
   };
+
+  // If program is already set in URL, skip to step 1
+  useEffect(() => {
+    if (initialProgram && programs.some(p => p.value === initialProgram)) {
+      setStep(1);
+    }
+  }, [initialProgram]);
 
   if (isSuccess) {
     return (
@@ -299,13 +555,102 @@ const Candidature = () => {
     );
   }
 
+  // Step 0: Program selection
+  if (step === 0) {
+    return (
+      <main className="min-h-screen bg-background">
+        <Navbar />
+        
+        <section className="relative min-h-screen flex flex-col overflow-hidden">
+          <div className="absolute inset-0">
+            <img 
+              src={weidStudentsGroup} 
+              alt="Les étudiants de WeiD" 
+              className="w-full h-full object-cover"
+            />
+            <div className="absolute inset-0 bg-gradient-to-r from-background/80 via-background/60 to-background/40" />
+          </div>
+
+          <div className="container mx-auto px-6 relative z-10 pt-32 pb-20 flex-1 flex flex-col justify-center">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="text-center max-w-3xl mx-auto mb-12"
+            >
+              <div className="w-16 h-16 mx-auto mb-6 rounded-2xl bg-primary/10 flex items-center justify-center backdrop-blur-sm">
+                <GraduationCap className="w-8 h-8 text-primary" />
+              </div>
+              <h1 className="text-4xl md:text-5xl font-serif font-bold text-foreground mb-4">
+                Candidater à WeiD
+              </h1>
+              <p className="text-lg text-foreground/80">
+                Choisissez le programme qui correspond à votre projet d'études
+              </p>
+            </motion.div>
+
+            <div className="grid md:grid-cols-3 gap-6 max-w-4xl mx-auto">
+              {programs.map((program, i) => {
+                const Icon = program.icon;
+                return (
+                  <motion.button
+                    key={program.value}
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: i * 0.1 }}
+                    onClick={() => {
+                      handleInputChange('program', program.value);
+                      setStep(1);
+                    }}
+                    className="group glass-card rounded-2xl p-8 text-left hover:border-primary/50 transition-all hover:scale-[1.02] backdrop-blur-md"
+                  >
+                    <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center mb-4 group-hover:bg-primary/20 transition-colors">
+                      <Icon className="w-6 h-6 text-primary" />
+                    </div>
+                    <h3 className="text-xl font-serif font-bold text-foreground mb-2">
+                      {program.label}
+                    </h3>
+                    <p className="text-sm text-muted-foreground">
+                      {program.type === 'prepa' 
+                        ? 'Classes préparatoires aux grandes écoles'
+                        : 'Bachelor pour artistes et sportifs de haut niveau'}
+                    </p>
+                  </motion.button>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
+        <Footer />
+      </main>
+    );
+  }
+
+  // Get step configuration based on program
+  const getSteps = () => {
+    if (isSchoolTalents) {
+      return [
+        { num: 1, label: 'Informations', icon: User },
+        { num: 2, label: 'Profil', icon: formData.profilType === 'sportif' ? Trophy : Palette },
+        { num: 3, label: 'Documents', icon: FileText },
+        { num: 4, label: 'Parents', icon: Users },
+      ];
+    }
+    return [
+      { num: 1, label: 'Informations', icon: User },
+      { num: 2, label: 'Parcours', icon: School },
+      { num: 3, label: 'Documents', icon: FileText },
+      { num: 4, label: 'Parents', icon: Users },
+    ];
+  };
+
+  const steps = getSteps();
+
   return (
     <main className="min-h-screen bg-background">
       <Navbar />
       
-      {/* Hero with Background */}
       <section className="relative min-h-screen flex flex-col overflow-hidden">
-        {/* Background Image */}
         <div className="absolute inset-0">
           <img 
             src={weidStudentsGroup} 
@@ -325,11 +670,10 @@ const Candidature = () => {
               <GraduationCap className="w-8 h-8 text-primary" />
             </div>
             <h1 className="text-4xl md:text-5xl font-serif font-bold text-foreground mb-4">
-              Candidater à WeiD
+              Candidature {programs.find(p => p.value === formData.program)?.label}
             </h1>
             <p className="text-lg text-foreground/80">
-              Complétez ce formulaire pour soumettre votre candidature. 
-              Notre équipe l'examinera avec attention.
+              Complétez ce formulaire pour soumettre votre candidature.
             </p>
           </motion.div>
         </div>
@@ -338,15 +682,10 @@ const Candidature = () => {
         <div className="container mx-auto px-6 relative z-10 pb-8">
           <div className="max-w-3xl mx-auto">
             <div className="flex items-center justify-between">
-              {[
-                { num: 1, label: 'Informations', icon: User },
-                { num: 2, label: 'Parcours', icon: School },
-                { num: 3, label: 'Documents', icon: FileText },
-                { num: 4, label: 'Parents', icon: Users },
-              ].map((s, i) => (
+              {steps.map((s, i) => (
                 <div key={s.num} className="flex items-center">
                   <button
-                    onClick={() => step > s.num && setStep(s.num)}
+                    onClick={() => step > s.num && handleStepChange(s.num)}
                     className={`flex flex-col items-center ${step >= s.num ? 'text-primary' : 'text-muted-foreground'}`}
                   >
                     <div className={`w-10 h-10 rounded-full flex items-center justify-center mb-2 backdrop-blur-sm ${
@@ -356,7 +695,7 @@ const Candidature = () => {
                     </div>
                     <span className="text-xs hidden sm:block">{s.label}</span>
                   </button>
-                  {i < 3 && (
+                  {i < steps.length - 1 && (
                     <div className={`w-12 sm:w-24 h-0.5 mx-2 ${step > s.num ? 'bg-primary' : 'bg-secondary/80'}`} />
                   )}
                 </div>
@@ -374,11 +713,26 @@ const Candidature = () => {
               animate={{ opacity: 1, x: 0 }}
               className="glass-card rounded-2xl p-8 backdrop-blur-md"
             >
+              {/* Step 1: Personal Info */}
               {step === 1 && (
                 <div className="space-y-6">
-                  <h2 className="text-2xl font-serif font-bold text-foreground mb-6">
-                    Informations personnelles
-                  </h2>
+                  <div className="flex items-center justify-between mb-6">
+                    <h2 className="text-2xl font-serif font-bold text-foreground">
+                      Informations personnelles
+                    </h2>
+                    <Button 
+                      type="button" 
+                      variant="ghost" 
+                      size="sm"
+                      onClick={() => {
+                        handleInputChange('program', '');
+                        handleInputChange('niveau', '');
+                        setStep(0);
+                      }}
+                    >
+                      Changer de programme
+                    </Button>
+                  </div>
                   
                   <div className="grid sm:grid-cols-3 gap-4">
                     <div>
@@ -434,34 +788,22 @@ const Candidature = () => {
                     </div>
                   </div>
 
-                  <div>
-                    <Label htmlFor="dateNaissance">Date de naissance</Label>
-                    <Input
-                      id="dateNaissance"
-                      type="date"
-                      value={formData.dateNaissance}
-                      onChange={e => handleInputChange('dateNaissance', e.target.value)}
-                    />
-                  </div>
-
                   <div className="grid sm:grid-cols-2 gap-4">
                     <div>
-                      <Label htmlFor="program">Programme souhaité *</Label>
-                      <Select value={formData.program} onValueChange={v => handleInputChange('program', v)}>
-                        <SelectTrigger><SelectValue placeholder="Choisir un programme" /></SelectTrigger>
-                        <SelectContent>
-                          {programs.map(p => (
-                            <SelectItem key={p.value} value={p.value}>{p.label}</SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
+                      <Label htmlFor="dateNaissance">Date de naissance</Label>
+                      <Input
+                        id="dateNaissance"
+                        type="date"
+                        value={formData.dateNaissance}
+                        onChange={e => handleInputChange('dateNaissance', e.target.value)}
+                      />
                     </div>
                     <div>
-                      <Label htmlFor="niveau">Niveau *</Label>
+                      <Label htmlFor="niveau">Niveau d'études actuel *</Label>
                       <Select value={formData.niveau} onValueChange={v => handleInputChange('niveau', v)}>
-                        <SelectTrigger><SelectValue placeholder="Choisir" /></SelectTrigger>
+                        <SelectTrigger><SelectValue placeholder="Choisir votre niveau" /></SelectTrigger>
                         <SelectContent>
-                          {niveaux.map(n => (
+                          {getNiveaux().map(n => (
                             <SelectItem key={n.value} value={n.value}>{n.label}</SelectItem>
                           ))}
                         </SelectContent>
@@ -469,6 +811,7 @@ const Candidature = () => {
                     </div>
                   </div>
 
+                  {/* ECG majeures */}
                   {formData.program === 'prepa-ecg' && (
                     <div>
                       <Label className="mb-3 block">Majeures envisagées</Label>
@@ -490,14 +833,15 @@ const Candidature = () => {
                   )}
 
                   <div className="flex justify-end">
-                    <Button type="button" onClick={() => setStep(2)}>
+                    <Button type="button" onClick={() => handleStepChange(2)}>
                       Continuer
                     </Button>
                   </div>
                 </div>
               )}
 
-              {step === 2 && (
+              {/* Step 2: Education / Profile */}
+              {step === 2 && !isSchoolTalents && (
                 <div className="space-y-6">
                   <h2 className="text-2xl font-serif font-bold text-foreground mb-6">
                     Parcours scolaire
@@ -593,16 +937,164 @@ const Candidature = () => {
                   </div>
 
                   <div className="flex justify-between">
-                    <Button type="button" variant="outline" onClick={() => setStep(1)}>
+                    <Button type="button" variant="outline" onClick={() => handleStepChange(1)}>
                       Retour
                     </Button>
-                    <Button type="button" onClick={() => setStep(3)}>
+                    <Button type="button" onClick={() => handleStepChange(3)}>
                       Continuer
                     </Button>
                   </div>
                 </div>
               )}
 
+              {/* Step 2: School Talents Profile */}
+              {step === 2 && isSchoolTalents && (
+                <div className="space-y-6">
+                  <h2 className="text-2xl font-serif font-bold text-foreground mb-6">
+                    Votre profil artistique ou sportif
+                  </h2>
+
+                  {/* Profile type selection */}
+                  <div>
+                    <Label className="mb-3 block">Vous êtes *</Label>
+                    <RadioGroup 
+                      value={formData.profilType} 
+                      onValueChange={v => {
+                        handleInputChange('profilType', v);
+                        handleInputChange('discipline', ''); // Reset discipline
+                      }}
+                      className="grid grid-cols-2 gap-4"
+                    >
+                      <Label
+                        htmlFor="artistique"
+                        className={`flex items-center gap-4 p-4 rounded-xl border-2 cursor-pointer transition-all ${
+                          formData.profilType === 'artistique' 
+                            ? 'border-primary bg-primary/10' 
+                            : 'border-border hover:border-primary/50'
+                        }`}
+                      >
+                        <RadioGroupItem value="artistique" id="artistique" />
+                        <div className="flex items-center gap-3">
+                          <Palette className="w-6 h-6 text-primary" />
+                          <div>
+                            <p className="font-medium text-foreground">Artiste</p>
+                            <p className="text-xs text-muted-foreground">Danse, musique, théâtre...</p>
+                          </div>
+                        </div>
+                      </Label>
+                      <Label
+                        htmlFor="sportif"
+                        className={`flex items-center gap-4 p-4 rounded-xl border-2 cursor-pointer transition-all ${
+                          formData.profilType === 'sportif' 
+                            ? 'border-primary bg-primary/10' 
+                            : 'border-border hover:border-primary/50'
+                        }`}
+                      >
+                        <RadioGroupItem value="sportif" id="sportif" />
+                        <div className="flex items-center gap-3">
+                          <Trophy className="w-6 h-6 text-primary" />
+                          <div>
+                            <p className="font-medium text-foreground">Sportif</p>
+                            <p className="text-xs text-muted-foreground">Tennis, football, golf...</p>
+                          </div>
+                        </div>
+                      </Label>
+                    </RadioGroup>
+                  </div>
+
+                  {/* Discipline selection */}
+                  {formData.profilType && (
+                    <div>
+                      <Label htmlFor="discipline">Votre discipline *</Label>
+                      <Select value={formData.discipline} onValueChange={v => handleInputChange('discipline', v)}>
+                        <SelectTrigger><SelectValue placeholder="Choisir votre discipline" /></SelectTrigger>
+                        <SelectContent>
+                          {(formData.profilType === 'artistique' ? disciplinesArtistiques : disciplinesSportives).map(d => (
+                            <SelectItem key={d} value={d}>{d}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  )}
+
+                  {/* Practice level */}
+                  {formData.profilType && (
+                    <div className="grid sm:grid-cols-2 gap-4">
+                      <div>
+                        <Label htmlFor="niveauPratique">Niveau actuel *</Label>
+                        <Select value={formData.niveauPratique} onValueChange={v => handleInputChange('niveauPratique', v)}>
+                          <SelectTrigger><SelectValue placeholder="Choisir" /></SelectTrigger>
+                          <SelectContent>
+                            {niveauxPratique.map(n => (
+                              <SelectItem key={n.value} value={n.value}>{n.label}</SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      <div>
+                        <Label htmlFor="heuresPratiqueSemaine">Heures de pratique / semaine</Label>
+                        <Input
+                          id="heuresPratiqueSemaine"
+                          type="number"
+                          min="0"
+                          max="60"
+                          value={formData.heuresPratiqueSemaine}
+                          onChange={e => handleInputChange('heuresPratiqueSemaine', e.target.value)}
+                          placeholder="Ex: 15"
+                        />
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Education info for School Talents */}
+                  <div className="pt-4 border-t border-border">
+                    <h3 className="text-lg font-medium text-foreground mb-4">Informations scolaires</h3>
+                    
+                    <div className="grid sm:grid-cols-2 gap-4">
+                      <div>
+                        <Label htmlFor="lycee">Lycée d'origine</Label>
+                        <Input
+                          id="lycee"
+                          value={formData.lycee}
+                          onChange={e => handleInputChange('lycee', e.target.value)}
+                        />
+                      </div>
+                      <div>
+                        <Label htmlFor="ville">Ville</Label>
+                        <Input
+                          id="ville"
+                          value={formData.ville}
+                          onChange={e => handleInputChange('ville', e.target.value)}
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Objectives */}
+                  <div>
+                    <Label htmlFor="objectifsProfessionnels">Vos objectifs professionnels *</Label>
+                    <Textarea
+                      id="objectifsProfessionnels"
+                      value={formData.objectifsProfessionnels}
+                      onChange={e => handleInputChange('objectifsProfessionnels', e.target.value)}
+                      placeholder="Décrivez vos objectifs dans votre discipline et comment vous envisagez de concilier études et pratique..."
+                      rows={5}
+                      required
+                    />
+                  </div>
+
+                  <div className="flex justify-between">
+                    <Button type="button" variant="outline" onClick={() => handleStepChange(1)}>
+                      Retour
+                    </Button>
+                    <Button type="button" onClick={() => handleStepChange(3)}>
+                      Continuer
+                    </Button>
+                  </div>
+                </div>
+              )}
+
+              {/* Step 3: Documents */}
               {step === 3 && (
                 <div className="space-y-6">
                   <h2 className="text-2xl font-serif font-bold text-foreground mb-6">
@@ -610,7 +1102,9 @@ const Candidature = () => {
                   </h2>
 
                   <div>
-                    <Label className="mb-3 block">Bulletins scolaires</Label>
+                    <Label className="mb-3 block">
+                      Bulletins scolaires (5 derniers bulletins) *
+                    </Label>
                     <div className="border-2 border-dashed border-border rounded-xl p-6 text-center">
                       <Upload className="w-8 h-8 mx-auto mb-3 text-muted-foreground" />
                       <p className="text-sm text-muted-foreground mb-3">
@@ -640,8 +1134,11 @@ const Candidature = () => {
                     </div>
                   </div>
 
+                  {/* CV - Optional for all */}
                   <div>
-                    <Label className="mb-3 block">CV (optionnel)</Label>
+                    <Label className="mb-3 block">
+                      CV {isSchoolTalents ? '(CV artistique/sportif recommandé)' : '(optionnel)'}
+                    </Label>
                     <div className="border-2 border-dashed border-border rounded-xl p-6 text-center">
                       <Input
                         type="file"
@@ -664,41 +1161,45 @@ const Candidature = () => {
                     </div>
                   </div>
 
-                  <div>
-                    <Label className="mb-3 block">Lettre de motivation (optionnel)</Label>
-                    <div className="border-2 border-dashed border-border rounded-xl p-6 text-center">
-                      <Input
-                        type="file"
-                        accept=".pdf,.doc,.docx"
-                        onChange={e => setFiles(prev => ({
-                          ...prev,
-                          lettreMotivation: e.target.files?.[0] || null,
-                        }))}
-                        className="hidden"
-                        id="lettre"
-                      />
-                      <Button type="button" variant="outline" size="sm" asChild>
-                        <label htmlFor="lettre" className="cursor-pointer">
-                          Sélectionner votre lettre
-                        </label>
-                      </Button>
-                      {files.lettreMotivation && (
-                        <p className="mt-3 text-sm text-primary">{files.lettreMotivation.name}</p>
-                      )}
+                  {/* Lettre de motivation - Only for Prépa */}
+                  {!isSchoolTalents && (
+                    <div>
+                      <Label className="mb-3 block">Lettre de motivation (optionnel)</Label>
+                      <div className="border-2 border-dashed border-border rounded-xl p-6 text-center">
+                        <Input
+                          type="file"
+                          accept=".pdf,.doc,.docx"
+                          onChange={e => setFiles(prev => ({
+                            ...prev,
+                            lettreMotivation: e.target.files?.[0] || null,
+                          }))}
+                          className="hidden"
+                          id="lettre"
+                        />
+                        <Button type="button" variant="outline" size="sm" asChild>
+                          <label htmlFor="lettre" className="cursor-pointer">
+                            Sélectionner votre lettre
+                          </label>
+                        </Button>
+                        {files.lettreMotivation && (
+                          <p className="mt-3 text-sm text-primary">{files.lettreMotivation.name}</p>
+                        )}
+                      </div>
                     </div>
-                  </div>
+                  )}
 
                   <div className="flex justify-between">
-                    <Button type="button" variant="outline" onClick={() => setStep(2)}>
+                    <Button type="button" variant="outline" onClick={() => handleStepChange(2)}>
                       Retour
                     </Button>
-                    <Button type="button" onClick={() => setStep(4)}>
+                    <Button type="button" onClick={() => handleStepChange(4)}>
                       Continuer
                     </Button>
                   </div>
                 </div>
               )}
 
+              {/* Step 4: Parents */}
               {step === 4 && (
                 <div className="space-y-6">
                   <h2 className="text-2xl font-serif font-bold text-foreground mb-6">
@@ -760,7 +1261,7 @@ const Candidature = () => {
                   </div>
 
                   <div className="flex justify-between pt-4">
-                    <Button type="button" variant="outline" onClick={() => setStep(3)}>
+                    <Button type="button" variant="outline" onClick={() => handleStepChange(3)}>
                       Retour
                     </Button>
                     <Button type="submit" disabled={isSubmitting}>

@@ -172,13 +172,20 @@ export type Database = {
           contact_id: string
           copies_bac_urls: string[] | null
           created_at: string | null
+          current_step: number | null
           cv_url: string | null
+          discipline_artistique: string | null
+          heures_pratique_semaine: number | null
           id: string
           lettre_motivation_url: string | null
           majeures: string[] | null
           motivation: string | null
           niveau: string | null
+          niveau_pratique: string | null
           notes_admin: string | null
+          objectifs_professionnels: string | null
+          profil_details: string | null
+          profil_type: string | null
           program: string
           source_interaction_id: string | null
           source_type: string | null
@@ -193,13 +200,20 @@ export type Database = {
           contact_id: string
           copies_bac_urls?: string[] | null
           created_at?: string | null
+          current_step?: number | null
           cv_url?: string | null
+          discipline_artistique?: string | null
+          heures_pratique_semaine?: number | null
           id?: string
           lettre_motivation_url?: string | null
           majeures?: string[] | null
           motivation?: string | null
           niveau?: string | null
+          niveau_pratique?: string | null
           notes_admin?: string | null
+          objectifs_professionnels?: string | null
+          profil_details?: string | null
+          profil_type?: string | null
           program: string
           source_interaction_id?: string | null
           source_type?: string | null
@@ -214,13 +228,20 @@ export type Database = {
           contact_id?: string
           copies_bac_urls?: string[] | null
           created_at?: string | null
+          current_step?: number | null
           cv_url?: string | null
+          discipline_artistique?: string | null
+          heures_pratique_semaine?: number | null
           id?: string
           lettre_motivation_url?: string | null
           majeures?: string[] | null
           motivation?: string | null
           niveau?: string | null
+          niveau_pratique?: string | null
           notes_admin?: string | null
+          objectifs_professionnels?: string | null
+          profil_details?: string | null
+          profil_type?: string | null
           program?: string
           source_interaction_id?: string | null
           source_type?: string | null
