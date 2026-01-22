@@ -59,6 +59,8 @@ import AdminTemoignages from "./pages/admin/AdminTemoignages";
 import AdminLinkAudit from "./pages/admin/AdminLinkAudit";
 import AdminUsers from "./pages/admin/AdminUsers";
 import AdminResetPassword from "./pages/admin/AdminResetPassword";
+import AdminSetPassword from "./pages/admin/AdminSetPassword";
+import AdminUpdatePassword from "./pages/admin/AdminUpdatePassword";
 import AdminVideos from "./pages/admin/AdminVideos";
 import AdminWorkflows from "./pages/admin/AdminWorkflows";
 import AdminWorkflowEditor from "./pages/admin/AdminWorkflowEditor";
@@ -170,6 +172,8 @@ const App = () => (
             <Route path="/admin/audit-liens" element={<AdminLinkAudit />} />
             <Route path="/admin/users" element={<AdminUsers />} />
             <Route path="/admin/reset-password" element={<AdminResetPassword />} />
+            <Route path="/admin/set-password" element={<AdminSetPassword />} />
+            <Route path="/admin/update-password" element={<AdminUpdatePassword />} />
             <Route path="/admin/videos" element={<AdminVideos />} />
             <Route path="/admin/workflows" element={<AdminWorkflows />} />
             <Route path="/admin/workflows/:id" element={<AdminWorkflowEditor />} />
