@@ -49,6 +49,8 @@ export const PartnersMarquee = () => {
               <img
                 src={partner.logo}
                 alt={partner.name}
+                loading="lazy"
+                decoding="async"
                 className="h-10 w-auto object-contain"
               />
             </div>
@@ -62,6 +64,8 @@ export const PartnersMarquee = () => {
               <img
                 src={partner.logo}
                 alt={partner.name}
+                loading="lazy"
+                decoding="async"
                 className="h-10 w-auto object-contain"
               />
             </div>
