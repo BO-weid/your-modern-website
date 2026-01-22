@@ -231,14 +231,15 @@ const PrepaECGProfesseurs = () => {
                         const photoUrl = professorPhotos[professor.slug] || professor.photo_url;
                         const hasTestimonialsForProf = professorsWithTestimonials.has(professor.id);
                         
-                        return (
+                          return (
                           <motion.div
                             key={professor.id}
                             initial={{ opacity: 0, y: 20 }}
                             whileInView={{ opacity: 1, y: 0 }}
                             viewport={{ once: true }}
                             transition={{ delay: index * 0.05 }}
-                            className="bg-navy-deep rounded-2xl p-6 border border-border/50 hover:border-primary/30 transition-all duration-300 hover:shadow-lg group"
+                            onClick={() => setSelectedProfessorId(professor.id)}
+                            className="bg-navy-deep rounded-2xl p-6 border border-border/50 hover:border-primary/30 transition-all duration-300 hover:shadow-lg group cursor-pointer"
                           >
                             {photoUrl ? (
                               <img 
@@ -257,15 +258,19 @@ const PrepaECGProfesseurs = () => {
                             <p className="text-sm text-primary mb-3">{professor.title}</p>
                             <p className="text-sm text-white/70 line-clamp-4">{professor.bio}</p>
                             
-                            {hasTestimonialsForProf && (
-                              <button
-                                onClick={() => setSelectedProfessorId(professor.id)}
-                                className="mt-4 flex items-center gap-2 text-sm text-white hover:text-primary hover:underline"
-                              >
-                                <MessageSquareQuote className="w-4 h-4" />
-                                Voir les témoignages
-                              </button>
-                            )}
+                            <div className="mt-4 flex items-center gap-2 text-sm text-white/60 group-hover:text-primary transition-colors">
+                              {hasTestimonialsForProf ? (
+                                <>
+                                  <MessageSquareQuote className="w-4 h-4" />
+                                  Voir la bio & témoignages
+                                </>
+                              ) : (
+                                <>
+                                  <BookOpen className="w-4 h-4" />
+                                  Voir la biographie complète
+                                </>
+                              )}
+                            </div>
                           </motion.div>
                         );
                       })}
@@ -300,7 +305,8 @@ const PrepaECGProfesseurs = () => {
                           whileInView={{ opacity: 1, y: 0 }}
                           viewport={{ once: true }}
                           transition={{ delay: index * 0.05 }}
-                          className="bg-navy-deep rounded-2xl p-6 border border-border/50 hover:border-primary/30 transition-all duration-300 hover:shadow-lg group"
+                          onClick={() => setSelectedProfessorId(professor.id)}
+                          className="bg-navy-deep rounded-2xl p-6 border border-border/50 hover:border-primary/30 transition-all duration-300 hover:shadow-lg group cursor-pointer"
                         >
                           {photoUrl ? (
                             <img 
@@ -319,15 +325,19 @@ const PrepaECGProfesseurs = () => {
                           <p className="text-sm text-primary mb-3">{professor.title}</p>
                           <p className="text-sm text-white/70 line-clamp-4">{professor.bio}</p>
                           
-                          {hasTestimonialsForProf && (
-                            <button
-                              onClick={() => setSelectedProfessorId(professor.id)}
-                              className="mt-4 flex items-center gap-2 text-sm text-white hover:text-primary hover:underline"
-                            >
-                              <MessageSquareQuote className="w-4 h-4" />
-                              Voir les témoignages
-                            </button>
-                          )}
+                          <div className="mt-4 flex items-center gap-2 text-sm text-white/60 group-hover:text-primary transition-colors">
+                            {hasTestimonialsForProf ? (
+                              <>
+                                <MessageSquareQuote className="w-4 h-4" />
+                                Voir la bio & témoignages
+                              </>
+                            ) : (
+                              <>
+                                <Languages className="w-4 h-4" />
+                                Voir la biographie complète
+                              </>
+                            )}
+                          </div>
                         </motion.div>
                       );
                     })}
