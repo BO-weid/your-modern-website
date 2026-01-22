@@ -49,7 +49,10 @@ export const ProfessorModal = ({ professorId, open, onOpenChange }: ProfessorMod
             {/* Bio */}
             {professor.bio && (
               <div className="mt-4">
-                <p className="text-foreground/80 leading-relaxed">{professor.bio}</p>
+                <div 
+                  className="text-foreground/80 leading-relaxed prose prose-sm max-w-none dark:prose-invert"
+                  dangerouslySetInnerHTML={{ __html: professor.bio }}
+                />
               </div>
             )}
 
