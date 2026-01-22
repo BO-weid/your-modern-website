@@ -7,6 +7,9 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
+// Production domain - ALWAYS use this for all links
+const PRODUCTION_DOMAIN = "https://weid.education";
+
 interface AdminUser {
   user_id: string;
   email: string;
@@ -97,7 +100,7 @@ serve(async (req) => {
     console.log(`Found ${admins.length} admins to send reset emails to`);
 
     const results: EmailResult[] = [];
-    const siteUrl = "https://weid.education";
+    const redirectTo = `${PRODUCTION_DOMAIN}/admin/update-password`;
 
     // Send reset email to each admin
     for (const admin of admins) {
@@ -107,7 +110,7 @@ serve(async (req) => {
           type: "recovery",
           email: admin.email,
           options: {
-            redirectTo: `${siteUrl}/admin/reset-password`,
+            redirectTo: redirectTo,
           },
         });
 
@@ -117,11 +120,31 @@ serve(async (req) => {
           continue;
         }
 
-        const recoveryLink = linkData.properties?.action_link;
+        let recoveryLink = linkData.properties?.action_link;
         if (!recoveryLink) {
           console.error(`No recovery link generated for ${admin.email}`);
           results.push({ email: admin.email, status: "failed", error: "No recovery link generated" });
           continue;
+        }
+
+        // Fix the recovery link to use the correct Supabase URL structure
+        try {
+          const url = new URL(recoveryLink);
+          const token = url.searchParams.get('token');
+          const type = url.searchParams.get('type');
+          
+          if (token && type) {
+            // Construct the proper Supabase verification URL
+            const supabaseAuthUrl = `${supabaseUrl}/auth/v1/verify`;
+            const properUrl = new URL(supabaseAuthUrl);
+            properUrl.searchParams.set('token', token);
+            properUrl.searchParams.set('type', type);
+            properUrl.searchParams.set('redirect_to', redirectTo);
+            recoveryLink = properUrl.toString();
+            console.log(`Fixed recovery link for ${admin.email}`);
+          }
+        } catch (urlError) {
+          console.log(`Using original recovery link for ${admin.email}, URL parsing failed:`, urlError);
         }
 
         // Get first name for personalization
@@ -225,9 +248,10 @@ serve(async (req) => {
           console.log(`Reset email sent to ${admin.email}`);
           results.push({ email: admin.email, status: "sent" });
         }
-      } catch (error: any) {
+      } catch (error: unknown) {
         console.error(`Error processing ${admin.email}:`, error);
-        results.push({ email: admin.email, status: "failed", error: error.message });
+        const errorMsg = error instanceof Error ? error.message : "Unknown error";
+        results.push({ email: admin.email, status: "failed", error: errorMsg });
       }
     }
 
@@ -246,10 +270,11 @@ serve(async (req) => {
       }),
       { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("Error in reset-all-admin-passwords:", error);
+    const errorMsg = error instanceof Error ? error.message : "Unknown error";
     return new Response(
-      JSON.stringify({ error: error.message }),
+      JSON.stringify({ error: errorMsg }),
       { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   }

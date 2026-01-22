@@ -6,6 +6,9 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
+// Production domain - ALWAYS use this for all links
+const PRODUCTION_DOMAIN = "https://weid.education";
+
 interface ResetPasswordRequest {
   userId: string;
   email: string;
@@ -61,8 +64,8 @@ serve(async (req) => {
     const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const adminClient = createClient(supabaseUrl, supabaseServiceKey);
 
-    // Generate recovery link
-    const redirectTo = "https://weid.education/admin/update-password";
+    // Generate recovery link with proper redirect
+    const redirectTo = `${PRODUCTION_DOMAIN}/admin/update-password`;
     const { data: linkData, error: linkError } = await adminClient.auth.admin.generateLink({
       type: "recovery",
       email: email,
@@ -79,12 +82,37 @@ serve(async (req) => {
       );
     }
 
-    const recoveryLink = linkData.properties?.action_link;
+    // Get the action link and fix the domain
+    let recoveryLink = linkData.properties?.action_link;
     if (!recoveryLink) {
       return new Response(
         JSON.stringify({ error: "No recovery link generated" }),
         { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
+    }
+
+    // Fix the recovery link to use the correct Supabase URL structure
+    // The generated link might have localhost, we need to construct it correctly
+    // Extract the token and type from the generated link and rebuild with production domain
+    try {
+      const url = new URL(recoveryLink);
+      const token = url.searchParams.get('token');
+      const type = url.searchParams.get('type');
+      
+      if (token && type) {
+        // Construct the proper Supabase verification URL
+        // Format: {SUPABASE_URL}/auth/v1/verify?token=...&type=...&redirect_to=...
+        const supabaseAuthUrl = `${supabaseUrl}/auth/v1/verify`;
+        const properUrl = new URL(supabaseAuthUrl);
+        properUrl.searchParams.set('token', token);
+        properUrl.searchParams.set('type', type);
+        properUrl.searchParams.set('redirect_to', redirectTo);
+        recoveryLink = properUrl.toString();
+        console.log("Fixed recovery link constructed");
+      }
+    } catch (urlError) {
+      console.log("Using original recovery link, URL parsing failed:", urlError);
+      // Keep the original link if parsing fails
     }
 
     console.log(`Recovery link generated for ${email}`);
