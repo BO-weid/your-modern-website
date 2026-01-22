@@ -218,6 +218,23 @@ const handler = async (req: Request): Promise<Response> => {
 
       const programmeTitle = isReunion ? "Au programme de cette réunion :" : "Au programme de cette journée :";
 
+      const locationHtml = isReunion
+        ? `
+          <div style="background-color: #f8f7f4; border-radius: 12px; padding: 24px; margin: 32px 0; border-left: 4px solid #d4a853;">
+            <h3 style="color: #1a1a2e; font-size: 14px; margin: 0 0 12px 0; letter-spacing: 1px; text-transform: uppercase;">📍 Lieu de l'événement</h3>
+            <p style="color: #1a1a2e; font-size: 16px; margin: 0; font-weight: bold;">Format hybride</p>
+            <p style="color: #666; font-size: 14px; margin: 6px 0 0 0;">Présentiel : WeiD, 67 avenue Raymond Poincaré, 75016 Paris</p>
+            <p style="color: #666; font-size: 14px; margin: 6px 0 0 0;"><strong>En ligne :</strong> un <strong>lien de connexion</strong> vous sera envoyé <strong>avant le début de la réunion</strong>.</p>
+          </div>
+        `
+        : `
+          <div style="background-color: #f8f7f4; border-radius: 12px; padding: 24px; margin: 32px 0; border-left: 4px solid #d4a853;">
+            <h3 style="color: #1a1a2e; font-size: 14px; margin: 0 0 12px 0; letter-spacing: 1px; text-transform: uppercase;">📍 Lieu de l'événement</h3>
+            <p style="color: #1a1a2e; font-size: 16px; margin: 0; font-weight: bold;">WeiD</p>
+            <p style="color: #666; font-size: 14px; margin: 4px 0 0 0;">67 avenue Raymond Poincaré, 75016 Paris</p>
+          </div>
+        `;
+
       const bulletItems = isReunion
         ? `
           <li>Présentation de WeiD et de nos formations</li>
@@ -277,30 +294,25 @@ const handler = async (req: Request): Promise<Response> => {
                   
                   <table style="width: 100%; border-collapse: collapse;">
                     <tr>
-                      <td style="padding: 12px 0; color: rgba(255,255,255,0.8); font-size: 14px; border-bottom: 1px solid rgba(255,255,255,0.12);">Date</td>
-                      <td style="padding: 12px 0; color: #ffffff; font-size: 15px; font-weight: bold; text-align: right; border-bottom: 1px solid rgba(255,255,255,0.12);">${formattedDate}</td>
+                      <td style="padding: 12px 0; color: rgba(255,255,255,0.92) !important; font-size: 14px; border-bottom: 1px solid rgba(255,255,255,0.12);">Date</td>
+                      <td style="padding: 12px 0; color: #ffffff !important; font-size: 15px; font-weight: bold; text-align: right; border-bottom: 1px solid rgba(255,255,255,0.12);">${formattedDate}</td>
                     </tr>
                     <tr>
-                      <td style="padding: 12px 0; color: rgba(255,255,255,0.8); font-size: 14px; border-bottom: 1px solid rgba(255,255,255,0.12);">Horaire</td>
-                      <td style="padding: 12px 0; color: #ffffff; font-size: 15px; font-weight: bold; text-align: right; border-bottom: 1px solid rgba(255,255,255,0.12);">${horaire}</td>
+                      <td style="padding: 12px 0; color: rgba(255,255,255,0.92) !important; font-size: 14px; border-bottom: 1px solid rgba(255,255,255,0.12);">Horaire</td>
+                      <td style="padding: 12px 0; color: #ffffff !important; font-size: 15px; font-weight: bold; text-align: right; border-bottom: 1px solid rgba(255,255,255,0.12);">${horaire}</td>
                     </tr>
                     <tr>
-                      <td style="padding: 12px 0; color: rgba(255,255,255,0.8); font-size: 14px; border-bottom: 1px solid rgba(255,255,255,0.12);">Programme</td>
-                      <td style="padding: 12px 0; color: #ffffff; font-size: 15px; font-weight: bold; text-align: right; border-bottom: 1px solid rgba(255,255,255,0.12);">${programLabel}</td>
+                      <td style="padding: 12px 0; color: rgba(255,255,255,0.92) !important; font-size: 14px; border-bottom: 1px solid rgba(255,255,255,0.12);">Programme</td>
+                      <td style="padding: 12px 0; color: #ffffff !important; font-size: 15px; font-weight: bold; text-align: right; border-bottom: 1px solid rgba(255,255,255,0.12);">${programLabel}</td>
                     </tr>
                     <tr>
-                      <td style="padding: 12px 0; color: rgba(255,255,255,0.8); font-size: 14px;">Personnes</td>
-                      <td style="padding: 12px 0; color: #ffffff; font-size: 15px; font-weight: bold; text-align: right;">${data.nombre_personnes}</td>
+                      <td style="padding: 12px 0; color: rgba(255,255,255,0.92) !important; font-size: 14px;">Personnes</td>
+                      <td style="padding: 12px 0; color: #ffffff !important; font-size: 15px; font-weight: bold; text-align: right;">${data.nombre_personnes}</td>
                     </tr>
                   </table>
                 </div>
                 
-                <!-- Location Card -->
-                <div style="background-color: #f8f7f4; border-radius: 12px; padding: 24px; margin: 32px 0; border-left: 4px solid #d4a853;">
-                  <h3 style="color: #1a1a2e; font-size: 14px; margin: 0 0 12px 0; letter-spacing: 1px; text-transform: uppercase;">📍 Lieu de l'événement</h3>
-                  <p style="color: #1a1a2e; font-size: 16px; margin: 0; font-weight: bold;">WeiD</p>
-                  <p style="color: #666; font-size: 14px; margin: 4px 0 0 0;">67 avenue Raymond Poincaré, 75016 Paris</p>
-                </div>
+                ${locationHtml}
                 
                 <!-- What to Expect -->
                 <div style="margin: 32px 0;">
