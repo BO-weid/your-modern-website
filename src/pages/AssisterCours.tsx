@@ -59,38 +59,37 @@ const AssisterCours = () => {
       const utmSource = urlParams.get('utm_source');
       const utmMedium = urlParams.get('utm_medium');
       const utmCampaign = urlParams.get('utm_campaign');
+      const utmContent = urlParams.get('utm_content');
+      const fbclid = urlParams.get('fbclid');
 
-      // Create or update contact
-      const { data: contact, error: contactError } = await supabase
-        .from('contacts')
-        .insert({
+      // Call Edge Function
+      const { data, error } = await supabase.functions.invoke('submit-assister-cours', {
+        body: {
           civilite: formData.civilite,
-          first_name: formData.prenom,
-          last_name: formData.nom,
+          prenom: formData.prenom,
+          nom: formData.nom,
           email: formData.email,
-          phone: formData.telephone,
+          telephone: formData.telephone,
           classe: formData.classe,
-          programs_interested: [formData.program],
-          source: 'assister_cours',
+          program: formData.program,
+          dates_souhaitees: formData.datesSouhaitees,
+          commentaire: formData.commentaires,
           utm_source: utmSource,
           utm_medium: utmMedium,
           utm_campaign: utmCampaign,
-        })
-        .select()
-        .single();
-
-      if (contactError) throw contactError;
-
-      // Create interaction
-      await supabase.from('interactions').insert({
-        contact_id: contact.id,
-        interaction_type: 'assister_cours',
-        program: formData.program,
-        comments: formData.datesSouhaitees ? `Dates souhaitées: ${formData.datesSouhaitees}. ${formData.commentaires}` : formData.commentaires,
-        utm_source: utmSource,
-        utm_medium: utmMedium,
-        utm_campaign: utmCampaign,
+          utm_content: utmContent,
+          fbclid: fbclid,
+        },
       });
+
+      if (error) {
+        console.error('Edge function error:', error);
+        throw error;
+      }
+
+      if (!data?.success) {
+        throw new Error(data?.error || 'Une erreur est survenue');
+      }
 
       setIsSuccess(true);
       toast({

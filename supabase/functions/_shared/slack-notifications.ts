@@ -62,7 +62,7 @@ export function getCategoryBadge(program?: string): string {
 }
 
 interface SlackNotificationPayload {
-  leadType: 'brochure' | 'jpo' | 'candidature' | 'contact';
+  leadType: 'brochure' | 'jpo' | 'candidature' | 'contact' | 'assister_cours';
   contactName: string;
   email: string;
   program?: string;
@@ -82,21 +82,24 @@ export async function sendSlackNotification(payload: SlackNotificationPayload): 
       brochure: '📄',
       jpo: '🏫',
       candidature: '🎓',
-      contact: '💬'
+      contact: '💬',
+      assister_cours: '📖'
     };
 
     const title: Record<string, string> = {
       brochure: 'Nouveau téléchargement de brochure',
       jpo: 'Nouvelle inscription JPO',
       candidature: 'Nouvelle candidature',
-      contact: 'Nouveau message de contact'
+      contact: 'Nouveau message de contact',
+      assister_cours: 'Nouvelle demande d\'assister à un cours'
     };
 
     const color: Record<string, string> = {
       brochure: '#3498db',
       jpo: '#2ecc71',
       candidature: '#9b59b6',
-      contact: '#f39c12'
+      contact: '#f39c12',
+      assister_cours: '#8e44ad'
     };
 
     const categoryBadge = getCategoryBadge(payload.program);
@@ -113,9 +116,14 @@ export async function sendSlackNotification(payload: SlackNotificationPayload): 
     ];
 
     if (payload.program) {
+      const programLabels: Record<string, string> = {
+        'prepa-ecg': 'WeiD Prépa ECG',
+        'prepa-mpsi': 'WeiD Prépa MPSI',
+        'school-talents': 'WeiD School Talents',
+      };
       fields.push({ 
         type: 'mrkdwn', 
-        text: `*Programme:*\n${payload.program}` 
+        text: `*Programme:*\n${programLabels[payload.program] || payload.program}` 
       });
     }
 
