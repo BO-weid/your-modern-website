@@ -100,7 +100,7 @@ export const PhotoGallerySection = () => {
         transition={{ duration: 0.8, delay: 0.3 }}
         className="space-y-4"
       >
-        <MarqueeRow images={galleryImages} direction="left" speed={15} />
+        <MarqueeRow images={galleryImages} direction="left" speed={8} />
       </motion.div>
 
       {/* CTA Button */}
