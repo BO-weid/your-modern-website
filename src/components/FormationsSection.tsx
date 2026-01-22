@@ -68,7 +68,9 @@ export const FormationsSection = () => {
                   <div className="relative h-48 overflow-hidden">
                     <img 
                       src={formation.image} 
-                      alt={formation.title} 
+                      alt={formation.title}
+                      loading="lazy"
+                      decoding="async"
                       className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-section-light-bg to-transparent" />
