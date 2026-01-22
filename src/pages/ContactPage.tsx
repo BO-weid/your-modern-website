@@ -10,7 +10,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
-import { Mail, Phone, MapPin, Clock, CheckCircle, Calendar } from 'lucide-react';
+import { Mail, Phone, MapPin, Clock, CheckCircle, Calendar, Video } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import weidStudentsGroup from '@/assets/weid-students-group.jpg';
 import heroImage1 from '@/assets/campus-entrance.jpg';
@@ -239,6 +239,10 @@ const ContactPage = () => {
                   <Link to="/portes-ouvertes" className="flex items-center gap-3 p-3 rounded-lg bg-secondary/50 hover:bg-secondary transition-colors">
                     <Calendar className="w-5 h-5 text-primary" />
                     <span className="text-foreground">Journées Portes Ouvertes</span>
+                  </Link>
+                  <Link to="/reunion-information" className="flex items-center gap-3 p-3 rounded-lg bg-secondary/50 hover:bg-secondary transition-colors">
+                    <Video className="w-5 h-5 text-primary" />
+                    <span className="text-foreground">Réunion d'information en ligne</span>
                   </Link>
                   <Link to="/candidature" className="flex items-center gap-3 p-3 rounded-lg bg-secondary/50 hover:bg-secondary transition-colors">
                     <Mail className="w-5 h-5 text-primary" />
