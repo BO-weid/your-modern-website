@@ -16,7 +16,8 @@ import { supabase } from '@/integrations/supabase/client';
 import { 
   FileText, Calendar, Search, ExternalLink, GripVertical, 
   Settings2, ChevronDown, Phone, Mail, MapPin, School, 
-  MessageSquare, Clock, User, CheckCircle, AlertCircle, Palette, Trophy
+  MessageSquare, Clock, User, CheckCircle, AlertCircle, Palette, Trophy,
+  Upload, Plus, Trash2
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { format } from 'date-fns';
@@ -222,6 +223,60 @@ const AdminCandidatures = () => {
       toast({ title: 'Notes enregistrées' });
     },
   });
+
+  const [isUploadingDoc, setIsUploadingDoc] = useState(false);
+
+  // Upload additional document
+  const handleAdditionalDocUpload = async (file: File, docType: 'bulletin' | 'cv' | 'lettre' | 'autre') => {
+    if (!selectedCandidature) return;
+    
+    setIsUploadingDoc(true);
+    try {
+      const fileExt = file.name.split('.').pop();
+      const fileName = `${selectedCandidature.id}/${docType}-admin-${Date.now()}.${fileExt}`;
+      
+      const { error: uploadError } = await supabase.storage
+        .from('candidatures-documents')
+        .upload(fileName, file);
+      
+      if (uploadError) throw uploadError;
+
+      // Update candidature with new document URL
+      if (docType === 'bulletin') {
+        const currentBulletins = selectedCandidature.bulletins_urls || [];
+        await supabase
+          .from('candidatures')
+          .update({ bulletins_urls: [...currentBulletins, fileName] })
+          .eq('id', selectedCandidature.id);
+      } else if (docType === 'cv') {
+        await supabase
+          .from('candidatures')
+          .update({ cv_url: fileName })
+          .eq('id', selectedCandidature.id);
+      } else if (docType === 'lettre') {
+        await supabase
+          .from('candidatures')
+          .update({ lettre_motivation_url: fileName })
+          .eq('id', selectedCandidature.id);
+      }
+
+      queryClient.invalidateQueries({ queryKey: ['admin-candidatures'] });
+      toast({ title: 'Document ajouté avec succès' });
+      
+      // Refresh selected candidature
+      const { data: refreshed } = await supabase
+        .from('candidatures')
+        .select(`*, contacts (*)`)
+        .eq('id', selectedCandidature.id)
+        .single();
+      if (refreshed) setSelectedCandidature(refreshed);
+      
+    } catch (error: any) {
+      toast({ title: 'Erreur', description: error.message, variant: 'destructive' });
+    } finally {
+      setIsUploadingDoc(false);
+    }
+  };
 
   const filteredCandidatures = candidatures?.filter(c => {
     const matchesSearch = searchTerm === '' || 
@@ -841,6 +896,78 @@ const AdminCandidatures = () => {
                     Aucun document disponible
                   </div>
                 )}
+
+                {/* Add additional documents */}
+                <div className="space-y-3 pt-4 border-t border-[hsl(220,20%,20%)]">
+                  <h4 className="font-medium text-foreground flex items-center gap-2">
+                    <Plus className="w-4 h-4" /> Ajouter un document
+                  </h4>
+                  <p className="text-xs text-muted-foreground">
+                    Ajoutez des documents reçus par d'autres canaux (email, courrier, etc.)
+                  </p>
+                  <div className="grid sm:grid-cols-2 gap-3">
+                    <div className="border-2 border-dashed border-[hsl(220,20%,25%)] rounded-lg p-4 text-center hover:border-primary/50 transition-colors">
+                      <Input
+                        type="file"
+                        accept=".pdf,.jpg,.jpeg,.png"
+                        onChange={e => {
+                          const file = e.target.files?.[0];
+                          if (file) handleAdditionalDocUpload(file, 'bulletin');
+                          e.target.value = '';
+                        }}
+                        className="hidden"
+                        id="add-bulletin"
+                        disabled={isUploadingDoc}
+                      />
+                      <label htmlFor="add-bulletin" className="cursor-pointer block">
+                        <Upload className="w-5 h-5 mx-auto mb-2 text-muted-foreground" />
+                        <span className="text-sm text-foreground">Bulletin scolaire</span>
+                      </label>
+                    </div>
+                    <div className="border-2 border-dashed border-[hsl(220,20%,25%)] rounded-lg p-4 text-center hover:border-primary/50 transition-colors">
+                      <Input
+                        type="file"
+                        accept=".pdf,.doc,.docx"
+                        onChange={e => {
+                          const file = e.target.files?.[0];
+                          if (file) handleAdditionalDocUpload(file, 'cv');
+                          e.target.value = '';
+                        }}
+                        className="hidden"
+                        id="add-cv"
+                        disabled={isUploadingDoc}
+                      />
+                      <label htmlFor="add-cv" className="cursor-pointer block">
+                        <Upload className="w-5 h-5 mx-auto mb-2 text-muted-foreground" />
+                        <span className="text-sm text-foreground">CV</span>
+                      </label>
+                    </div>
+                    <div className="border-2 border-dashed border-[hsl(220,20%,25%)] rounded-lg p-4 text-center hover:border-primary/50 transition-colors">
+                      <Input
+                        type="file"
+                        accept=".pdf,.doc,.docx"
+                        onChange={e => {
+                          const file = e.target.files?.[0];
+                          if (file) handleAdditionalDocUpload(file, 'lettre');
+                          e.target.value = '';
+                        }}
+                        className="hidden"
+                        id="add-lettre"
+                        disabled={isUploadingDoc}
+                      />
+                      <label htmlFor="add-lettre" className="cursor-pointer block">
+                        <Upload className="w-5 h-5 mx-auto mb-2 text-muted-foreground" />
+                        <span className="text-sm text-foreground">Lettre de motivation</span>
+                      </label>
+                    </div>
+                  </div>
+                  {isUploadingDoc && (
+                    <div className="text-center text-sm text-muted-foreground">
+                      <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-primary inline-block mr-2"></div>
+                      Upload en cours...
+                    </div>
+                  )}
+                </div>
               </TabsContent>
 
               {/* Tab: Historique */}
