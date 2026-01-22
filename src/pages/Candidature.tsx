@@ -592,6 +592,9 @@ const Candidature = () => {
               <p className="text-lg text-foreground/80">
                 Choisissez le programme qui correspond à votre projet d'études
               </p>
+              <p className="text-sm text-foreground/60 mt-4 max-w-xl mx-auto">
+                💡 Si vous hésitez entre WeiD Prépa ECG et WeiD Prépa MPSI, mentionnez-le en commentaire de votre candidature plutôt que de soumettre deux candidatures distinctes.
+              </p>
             </motion.div>
 
             <div className="grid md:grid-cols-3 gap-6 max-w-4xl mx-auto">
