@@ -204,123 +204,77 @@ const Candidature = () => {
     }));
   };
 
-  // Save partial candidature
+  // Save partial candidature via Edge Function
   const savePartialCandidature = useCallback(async (currentStep: number) => {
+    if (!formData.email || !formData.program) return;
+    
     try {
       // Get UTM params
       const urlParams = new URLSearchParams(window.location.search);
-      const utmSource = urlParams.get('utm_source');
-      const utmMedium = urlParams.get('utm_medium');
-      const utmCampaign = urlParams.get('utm_campaign');
-      const utmContent = urlParams.get('utm_content');
+      
+      const { data, error } = await supabase.functions.invoke('submit-candidature', {
+        body: {
+          // Personal info
+          civilite: formData.civilite,
+          prenom: formData.prenom,
+          nom: formData.nom,
+          email: formData.email,
+          telephone: formData.telephone,
+          dateNaissance: formData.dateNaissance,
+          niveau: formData.niveau,
+          
+          // Education
+          lycee: formData.lycee,
+          ville: formData.ville,
+          codePostal: formData.codePostal,
+          classe: formData.classe,
+          specialitesChoisies: formData.specialitesChoisies,
+          lv1: formData.lv1,
+          lv2: formData.lv2,
+          majeuresChoisies: formData.majeuresChoisies,
+          motivation: formData.motivation,
+          
+          // Program
+          program: formData.program,
+          
+          // School Talents specific
+          profilType: formData.profilType,
+          discipline: formData.discipline,
+          niveauPratique: formData.niveauPratique,
+          heuresPratiqueSemaine: formData.heuresPratiqueSemaine,
+          objectifsDiscipline: formData.objectifsDiscipline,
+          
+          // UTM params
+          utm_params: {
+            utm_source: urlParams.get('utm_source'),
+            utm_medium: urlParams.get('utm_medium'),
+            utm_campaign: urlParams.get('utm_campaign'),
+            utm_content: urlParams.get('utm_content'),
+          },
+          
+          // Control flags
+          isPartial: true,
+          currentStep,
+          
+          // Existing IDs
+          existingContactId: contactId,
+          existingCandidatureId: candidatureId,
+        },
+      });
 
-      // Create or update contact
-      if (!contactId && formData.email) {
-        const { data: contact, error: contactError } = await supabase
-          .from('contacts')
-          .insert({
-            civilite: formData.civilite || null,
-            first_name: formData.prenom || 'Inconnu',
-            last_name: formData.nom || 'Inconnu',
-            email: formData.email,
-            phone: formData.telephone || null,
-            date_naissance: formData.dateNaissance || null,
-            lycee_origine: formData.lycee || null,
-            ville: formData.ville || null,
-            code_postal: formData.codePostal || null,
-            classe: formData.classe || null,
-            specialites: formData.specialitesChoisies.length > 0 ? formData.specialitesChoisies : null,
-            lv1: formData.lv1 || null,
-            lv2: formData.lv2 || null,
-            programs_interested: formData.program ? [formData.program] : null,
-            profil: 'candidat',
-            source: 'candidature',
-            discipline_artistique: formData.discipline || null,
-            utm_source: utmSource,
-            utm_medium: utmMedium,
-            utm_campaign: utmCampaign,
-            utm_content: utmContent,
-          })
-          .select()
-          .single();
-
-        if (contactError) {
-          console.error('Error creating contact:', contactError);
-          return;
-        }
-        
-        setContactId(contact.id);
-
-        // Create candidature
-        if (formData.program) {
-          const { data: newCandidature, error: candidatureError } = await supabase
-            .from('candidatures')
-            .insert({
-              contact_id: contact.id,
-              program: formData.program,
-              niveau: formData.niveau || null,
-              majeures: formData.majeuresChoisies.length > 0 ? formData.majeuresChoisies : null,
-              specialites: formData.specialitesChoisies.length > 0 ? formData.specialitesChoisies : null,
-              motivation: formData.motivation || null,
-              current_step: currentStep,
-              profil_type: formData.profilType || null,
-              discipline_artistique: formData.discipline || null,
-              niveau_pratique: formData.niveauPratique || null,
-              heures_pratique_semaine: formData.heuresPratiqueSemaine ? parseInt(formData.heuresPratiqueSemaine) : null,
-              objectifs_professionnels: formData.objectifsDiscipline || null,
-              status: 'en_cours',
-              // submitted_at is null = partial candidature
-            })
-            .select()
-            .single();
-
-          if (candidatureError) {
-            console.error('Error creating candidature:', candidatureError);
-            return;
-          }
-
-          setCandidatureId(newCandidature.id);
-        }
-      } else if (candidatureId) {
-        // Update existing candidature
-        await supabase
-          .from('candidatures')
-          .update({
-            niveau: formData.niveau || null,
-            majeures: formData.majeuresChoisies.length > 0 ? formData.majeuresChoisies : null,
-            specialites: formData.specialitesChoisies.length > 0 ? formData.specialitesChoisies : null,
-            motivation: formData.motivation || null,
-            current_step: currentStep,
-            profil_type: formData.profilType || null,
-            discipline_artistique: formData.discipline || null,
-            niveau_pratique: formData.niveauPratique || null,
-            heures_pratique_semaine: formData.heuresPratiqueSemaine ? parseInt(formData.heuresPratiqueSemaine) : null,
-            objectifs_professionnels: formData.objectifsDiscipline || null,
-          })
-          .eq('id', candidatureId);
-
-        // Update contact too
-        if (contactId) {
-          await supabase
-            .from('contacts')
-            .update({
-              civilite: formData.civilite || null,
-              first_name: formData.prenom || 'Inconnu',
-              last_name: formData.nom || 'Inconnu',
-              phone: formData.telephone || null,
-              date_naissance: formData.dateNaissance || null,
-              lycee_origine: formData.lycee || null,
-              ville: formData.ville || null,
-              code_postal: formData.codePostal || null,
-              classe: formData.classe || null,
-              specialites: formData.specialitesChoisies.length > 0 ? formData.specialitesChoisies : null,
-              lv1: formData.lv1 || null,
-              lv2: formData.lv2 || null,
-              discipline_artistique: formData.discipline || null,
-            })
-            .eq('id', contactId);
-        }
+      if (error) {
+        console.error('Error saving partial candidature:', error);
+        return;
       }
+
+      if (data?.contactId) {
+        setContactId(data.contactId);
+      }
+      if (data?.candidatureId) {
+        setCandidatureId(data.candidatureId);
+      }
+      
+      console.log('Partial candidature saved:', data);
     } catch (error) {
       console.error('Error saving partial candidature:', error);
     }
@@ -354,69 +308,8 @@ const Candidature = () => {
     try {
       // Get UTM params
       const urlParams = new URLSearchParams(window.location.search);
-      const utmSource = urlParams.get('utm_source');
-      const utmMedium = urlParams.get('utm_medium');
-      const utmCampaign = urlParams.get('utm_campaign');
-      const utmContent = urlParams.get('utm_content');
 
-      let finalContactId = contactId;
-      let finalCandidatureId = candidatureId;
-
-      // Create or update contact if not exists
-      if (!finalContactId) {
-        const { data: contact, error: contactError } = await supabase
-          .from('contacts')
-          .insert({
-            civilite: formData.civilite,
-            first_name: formData.prenom,
-            last_name: formData.nom,
-            email: formData.email,
-            phone: formData.telephone,
-            date_naissance: formData.dateNaissance || null,
-            lycee_origine: formData.lycee,
-            ville: formData.ville,
-            code_postal: formData.codePostal,
-            classe: formData.classe,
-            specialites: formData.specialitesChoisies,
-            lv1: formData.lv1,
-            lv2: formData.lv2,
-            programs_interested: [formData.program],
-            profil: 'candidat',
-            source: 'candidature',
-            discipline_artistique: formData.discipline || null,
-            utm_source: utmSource,
-            utm_medium: utmMedium,
-            utm_campaign: utmCampaign,
-            utm_content: utmContent,
-          })
-          .select()
-          .single();
-
-        if (contactError) throw contactError;
-        finalContactId = contact.id;
-      } else {
-        // Update existing contact
-        await supabase
-          .from('contacts')
-          .update({
-            civilite: formData.civilite,
-            first_name: formData.prenom,
-            last_name: formData.nom,
-            phone: formData.telephone,
-            date_naissance: formData.dateNaissance || null,
-            lycee_origine: formData.lycee,
-            ville: formData.ville,
-            code_postal: formData.codePostal,
-            classe: formData.classe,
-            specialites: formData.specialitesChoisies,
-            lv1: formData.lv1,
-            lv2: formData.lv2,
-            discipline_artistique: formData.discipline || null,
-          })
-          .eq('id', finalContactId);
-      }
-
-      // Upload files
+      // Upload files first (storage still works with anonymous uploads)
       let bulletinsUrls: string[] = [];
       let cvUrl: string | null = null;
       let lettreUrl: string | null = null;
@@ -436,88 +329,80 @@ const Candidature = () => {
         lettreUrl = await uploadFile(files.lettreMotivation, 'lettres');
       }
 
-      // Create or update candidature
-      if (!finalCandidatureId) {
-        const { data: newCandidature, error: insertError } = await supabase
-          .from('candidatures')
-          .insert({
-            contact_id: finalContactId,
-            program: formData.program,
-            niveau: formData.niveau,
-            majeures: formData.majeuresChoisies,
-            specialites: formData.specialitesChoisies,
-            motivation: formData.motivation,
-            bulletins_urls: bulletinsUrls,
-            cv_url: cvUrl,
-            lettre_motivation_url: lettreUrl,
-            current_step: 4,
-            profil_type: formData.profilType || null,
-            discipline_artistique: formData.discipline || null,
-            niveau_pratique: formData.niveauPratique || null,
-            heures_pratique_semaine: formData.heuresPratiqueSemaine ? parseInt(formData.heuresPratiqueSemaine) : null,
-            objectifs_professionnels: formData.objectifsDiscipline || null,
-            status: 'complete',
-            submitted_at: new Date().toISOString(),
-          })
-          .select()
-          .single();
-
-        if (insertError) throw insertError;
-        finalCandidatureId = newCandidature.id;
-      } else {
-        // Update existing candidature with final submission
-        const { error: updateError } = await supabase
-          .from('candidatures')
-          .update({
-            niveau: formData.niveau,
-            majeures: formData.majeuresChoisies,
-            specialites: formData.specialitesChoisies,
-            motivation: formData.motivation,
-            bulletins_urls: bulletinsUrls.length > 0 ? bulletinsUrls : undefined,
-            cv_url: cvUrl || undefined,
-            lettre_motivation_url: lettreUrl || undefined,
-            current_step: 4,
-            profil_type: formData.profilType || null,
-            discipline_artistique: formData.discipline || null,
-            niveau_pratique: formData.niveauPratique || null,
-            heures_pratique_semaine: formData.heuresPratiqueSemaine ? parseInt(formData.heuresPratiqueSemaine) : null,
-            objectifs_professionnels: formData.objectifsDiscipline || null,
-            status: 'complete',
-            submitted_at: new Date().toISOString(),
-          })
-          .eq('id', finalCandidatureId);
-
-        if (updateError) throw updateError;
-      }
-
-      // Create parent record
-      if (formData.parent1Email) {
-        await supabase.from('parents').insert({
-          contact_id: finalContactId,
-          civilite: formData.parent1Civilite,
-          prenom: formData.parent1Prenom,
-          nom: formData.parent1Nom,
-          email: formData.parent1Email,
-          telephone: formData.parent1Telephone,
-          relation: 'parent1',
-        });
-      }
-
-      // Send confirmation email
-      try {
-        await supabase.functions.invoke('send-candidature-confirmation', {
-          body: {
-            contactId: finalContactId,
-            candidatureId: finalCandidatureId,
-            email: formData.email,
-            firstName: formData.prenom,
-            lastName: formData.nom,
-            program: formData.program,
-            niveau: formData.niveau,
+      // Submit candidature via Edge Function
+      const { data, error } = await supabase.functions.invoke('submit-candidature', {
+        body: {
+          // Personal info
+          civilite: formData.civilite,
+          prenom: formData.prenom,
+          nom: formData.nom,
+          email: formData.email,
+          telephone: formData.telephone,
+          dateNaissance: formData.dateNaissance,
+          niveau: formData.niveau,
+          
+          // Education
+          lycee: formData.lycee,
+          ville: formData.ville,
+          codePostal: formData.codePostal,
+          classe: formData.classe,
+          specialitesChoisies: formData.specialitesChoisies,
+          lv1: formData.lv1,
+          lv2: formData.lv2,
+          majeuresChoisies: formData.majeuresChoisies,
+          motivation: formData.motivation,
+          
+          // Program
+          program: formData.program,
+          
+          // School Talents specific
+          profilType: formData.profilType,
+          discipline: formData.discipline,
+          niveauPratique: formData.niveauPratique,
+          heuresPratiqueSemaine: formData.heuresPratiqueSemaine,
+          objectifsDiscipline: formData.objectifsDiscipline,
+          
+          // Parent info
+          parent1: formData.parent1Email ? {
+            civilite: formData.parent1Civilite,
+            prenom: formData.parent1Prenom,
+            nom: formData.parent1Nom,
+            email: formData.parent1Email,
+            telephone: formData.parent1Telephone,
+          } : undefined,
+          
+          // Files (already uploaded paths)
+          files: {
+            bulletinsUrls: bulletinsUrls.length > 0 ? bulletinsUrls : undefined,
+            cvUrl: cvUrl || undefined,
+            lettreUrl: lettreUrl || undefined,
           },
-        });
-      } catch (emailError) {
-        console.error('Error sending confirmation email:', emailError);
+          
+          // UTM params
+          utm_params: {
+            utm_source: urlParams.get('utm_source'),
+            utm_medium: urlParams.get('utm_medium'),
+            utm_campaign: urlParams.get('utm_campaign'),
+            utm_content: urlParams.get('utm_content'),
+          },
+          
+          // Control flags
+          isPartial: false,
+          currentStep: 4,
+          
+          // Existing IDs
+          existingContactId: contactId,
+          existingCandidatureId: candidatureId,
+        },
+      });
+
+      if (error) {
+        console.error('Edge function error:', error);
+        throw new Error(error.message || 'Erreur lors de l\'envoi de la candidature');
+      }
+
+      if (data?.error) {
+        throw new Error(data.error);
       }
 
       setIsSuccess(true);
@@ -529,7 +414,7 @@ const Candidature = () => {
       console.error('Error submitting candidature:', error);
       toast({
         title: "Erreur",
-        description: "Une erreur est survenue lors de l'envoi de votre candidature.",
+        description: error instanceof Error ? error.message : "Une erreur est survenue lors de l'envoi de votre candidature.",
         variant: "destructive",
       });
     } finally {
