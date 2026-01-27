@@ -9,10 +9,11 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { Textarea } from '@/components/ui/textarea';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import { Briefcase, FileText, Calendar, Search, ExternalLink, GripVertical } from 'lucide-react';
+import { Briefcase, FileText, Calendar, Search, ExternalLink, GripVertical, Plus } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { format } from 'date-fns';
 import { fr } from 'date-fns/locale';
+import AddHRApplicationDialog from '@/components/admin/AddHRApplicationDialog';
 
 type HRStatus = 'nouveau' | 'en_review' | 'entretien_planifie' | 'entretien_passe' | 'accepte' | 'refuse' | 'archive';
 
@@ -31,6 +32,9 @@ const positionLabels: Record<string, string> = {
   'professeur-culture-generale': 'Prof. Culture G.',
   'professeur-langues': 'Prof. Langues',
   'administratif': 'Administratif',
+  'professeur': 'Professeur',
+  'caller': 'Caller',
+  'admin': 'Membre Admin',
   'autre': 'Autre',
 };
 
@@ -40,6 +44,7 @@ const AdminRecrutement = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedApplication, setSelectedApplication] = useState<any>(null);
   const [notes, setNotes] = useState('');
+  const [showAddDialog, setShowAddDialog] = useState(false);
 
   const { data: applications, isLoading } = useQuery({
     queryKey: ['admin-hr-applications'],
@@ -154,6 +159,10 @@ const AdminRecrutement = () => {
             className="pl-10 bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]"
           />
         </div>
+        <Button onClick={() => setShowAddDialog(true)}>
+          <Plus className="w-4 h-4 mr-2" />
+          Ajouter
+        </Button>
       </div>
 
       {/* Kanban Board */}
@@ -325,6 +334,12 @@ const AdminRecrutement = () => {
           )}
         </DialogContent>
       </Dialog>
+
+      {/* Add Application Dialog */}
+      <AddHRApplicationDialog 
+        open={showAddDialog} 
+        onOpenChange={setShowAddDialog} 
+      />
     </AdminLayout>
   );
 };
