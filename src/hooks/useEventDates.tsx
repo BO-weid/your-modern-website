@@ -40,8 +40,10 @@ const fallbackWebinaireDates: EventDate[] = [
 
 const formatDateLabel = (dateStr: string): string => {
   const date = new Date(dateStr);
-  const options: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'long', year: 'numeric' };
-  return date.toLocaleDateString('fr-FR', options);
+  const options: Intl.DateTimeFormatOptions = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' };
+  const formatted = date.toLocaleDateString('fr-FR', options);
+  // Capitalize first letter
+  return formatted.charAt(0).toUpperCase() + formatted.slice(1);
 };
 
 const formatTime = (heureDebut: string | null, heureFin: string | null): string => {
