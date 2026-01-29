@@ -1,6 +1,6 @@
 import { format, formatDistanceToNow } from 'date-fns';
 import { fr } from 'date-fns/locale';
-import { Mail, Phone, User, Clock, AlertCircle, ExternalLink } from 'lucide-react';
+import { Mail, Phone, User, Clock, AlertCircle, ExternalLink, CalendarIcon, RotateCcw } from 'lucide-react';
 import {
   Table,
   TableBody,
@@ -12,6 +12,17 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Calendar } from '@/components/ui/calendar';
+import { cn } from '@/lib/utils';
+import type { DatePreset } from '@/pages/admin/AdminCandidatures';
 
 interface PartialCandidature {
   id: string;
@@ -31,13 +42,40 @@ interface PartialCandidaturesTableProps {
   candidatures: PartialCandidature[];
   onCandidatureClick: (candidature: PartialCandidature) => void;
   programLabels: Record<string, string>;
+  datePreset: DatePreset;
+  dateFrom: Date;
+  dateTo: Date;
+  onDatePresetChange: (preset: DatePreset) => void;
+  onDateFromChange: (date: Date | undefined) => void;
+  onDateToChange: (date: Date | undefined) => void;
+  onResetDateFilters: () => void;
 }
+
+const presetLabels: Record<DatePreset, string> = {
+  '7days': '7 derniers jours',
+  '30days': '30 derniers jours',
+  'thisMonth': 'Ce mois-ci',
+  'all': 'Toutes les dates',
+};
 
 const PartialCandidaturesTable = ({
   candidatures,
   onCandidatureClick,
   programLabels,
+  datePreset,
+  dateFrom,
+  dateTo,
+  onDatePresetChange,
+  onDateFromChange,
+  onDateToChange,
+  onResetDateFilters,
 }: PartialCandidaturesTableProps) => {
+  // Filter candidatures by date range
+  const filteredCandidatures = candidatures.filter((c) => {
+    const createdAt = new Date(c.created_at);
+    return createdAt >= dateFrom && createdAt <= dateTo;
+  });
+
   const getStepLabel = (step: number | null) => {
     const currentStep = step || 1;
     return `${currentStep}/4`;
@@ -61,134 +99,219 @@ const PartialCandidaturesTable = ({
     window.location.href = `tel:${phone}`;
   };
 
-  if (candidatures.length === 0) {
-    return (
-      <Card className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
-        <CardContent className="flex flex-col items-center justify-center py-12">
-          <AlertCircle className="h-12 w-12 text-muted-foreground mb-4" />
-          <p className="text-muted-foreground text-center">
-            Aucune candidature partielle trouvée
-          </p>
-        </CardContent>
-      </Card>
-    );
-  }
-
   return (
     <Card className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
       <CardHeader className="pb-3">
-        <CardTitle className="text-lg flex items-center gap-2">
-          <AlertCircle className="h-5 w-5 text-amber-400" />
-          Candidatures partielles ({candidatures.length})
-        </CardTitle>
-        <p className="text-sm text-muted-foreground">
-          Candidats ayant commencé une candidature sans la finaliser
-        </p>
+        <div className="flex flex-col gap-4">
+          <div className="flex items-center justify-between">
+            <CardTitle className="text-lg flex items-center gap-2">
+              <AlertCircle className="h-5 w-5 text-amber-400" />
+              Candidatures partielles ({filteredCandidatures.length})
+            </CardTitle>
+          </div>
+          <p className="text-sm text-muted-foreground">
+            Candidats ayant commencé une candidature sans la finaliser
+          </p>
+          
+          {/* Date filters */}
+          <div className="flex flex-wrap items-center gap-3 pt-2 border-t border-[hsl(220,20%,20%)]">
+            <span className="text-sm text-muted-foreground">Période :</span>
+            
+            {/* Preset dropdown */}
+            <Select value={datePreset} onValueChange={(value) => onDatePresetChange(value as DatePreset)}>
+              <SelectTrigger className="w-[180px] h-9 bg-[hsl(220,20%,18%)] border-[hsl(220,20%,25%)]">
+                <SelectValue placeholder="Sélectionner une période" />
+              </SelectTrigger>
+              <SelectContent className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
+                <SelectItem value="7days">{presetLabels['7days']}</SelectItem>
+                <SelectItem value="30days">{presetLabels['30days']}</SelectItem>
+                <SelectItem value="thisMonth">{presetLabels['thisMonth']}</SelectItem>
+                <SelectItem value="all">{presetLabels['all']}</SelectItem>
+              </SelectContent>
+            </Select>
+
+            <span className="text-sm text-muted-foreground">Du :</span>
+            
+            {/* Date from picker */}
+            <Popover>
+              <PopoverTrigger asChild>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className={cn(
+                    "h-9 justify-start text-left font-normal bg-[hsl(220,20%,18%)] border-[hsl(220,20%,25%)]",
+                    !dateFrom && "text-muted-foreground"
+                  )}
+                >
+                  <CalendarIcon className="mr-2 h-4 w-4" />
+                  {dateFrom ? format(dateFrom, 'd MMM yyyy', { locale: fr }) : <span>Choisir</span>}
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent className="w-auto p-0 bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]" align="start">
+                <Calendar
+                  mode="single"
+                  selected={dateFrom}
+                  onSelect={onDateFromChange}
+                  initialFocus
+                  className="pointer-events-auto"
+                />
+              </PopoverContent>
+            </Popover>
+
+            <span className="text-sm text-muted-foreground">Au :</span>
+            
+            {/* Date to picker */}
+            <Popover>
+              <PopoverTrigger asChild>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className={cn(
+                    "h-9 justify-start text-left font-normal bg-[hsl(220,20%,18%)] border-[hsl(220,20%,25%)]",
+                    !dateTo && "text-muted-foreground"
+                  )}
+                >
+                  <CalendarIcon className="mr-2 h-4 w-4" />
+                  {dateTo ? format(dateTo, 'd MMM yyyy', { locale: fr }) : <span>Choisir</span>}
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent className="w-auto p-0 bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]" align="start">
+                <Calendar
+                  mode="single"
+                  selected={dateTo}
+                  onSelect={onDateToChange}
+                  initialFocus
+                  className="pointer-events-auto"
+                />
+              </PopoverContent>
+            </Popover>
+
+            {/* Reset button */}
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={onResetDateFilters}
+              className="h-9 gap-1 text-muted-foreground hover:text-foreground"
+            >
+              <RotateCcw className="h-4 w-4" />
+              Réinitialiser
+            </Button>
+          </div>
+        </div>
       </CardHeader>
       <CardContent>
-        <div className="rounded-md border border-[hsl(220,20%,20%)]">
-          <Table>
-            <TableHeader>
-              <TableRow className="border-[hsl(220,20%,20%)] hover:bg-transparent">
-                <TableHead className="text-muted-foreground">Candidat</TableHead>
-                <TableHead className="text-muted-foreground">Contact</TableHead>
-                <TableHead className="text-muted-foreground">Programme</TableHead>
-                <TableHead className="text-muted-foreground text-center">Étape</TableHead>
-                <TableHead className="text-muted-foreground">Date</TableHead>
-                <TableHead className="text-muted-foreground text-right">Actions</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {candidatures.map((candidature) => (
-                <TableRow
-                  key={candidature.id}
-                  className="border-[hsl(220,20%,20%)] cursor-pointer hover:bg-[hsl(220,20%,18%)]"
-                  onClick={() => onCandidatureClick(candidature)}
-                >
-                  <TableCell>
-                    <div className="flex items-center gap-2">
-                      <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center">
-                        <User className="h-4 w-4 text-primary" />
-                      </div>
-                      <div>
-                        <p className="font-medium text-foreground">
-                          {candidature.contacts?.first_name} {candidature.contacts?.last_name}
-                        </p>
-                        <p className="text-xs text-muted-foreground truncate max-w-[180px]">
-                          {candidature.contacts?.email}
-                        </p>
-                      </div>
-                    </div>
-                  </TableCell>
-                  <TableCell>
-                    <div className="flex items-center gap-1">
-                      {candidature.contacts?.email && (
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          className="h-7 w-7 p-0"
-                          onClick={(e) => handleEmailClick(e, candidature.contacts!.email)}
-                          title="Envoyer un email"
-                        >
-                          <Mail className="h-4 w-4 text-muted-foreground hover:text-primary" />
-                        </Button>
-                      )}
-                      {candidature.contacts?.phone && (
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          className="h-7 w-7 p-0"
-                          onClick={(e) => handlePhoneClick(e, candidature.contacts!.phone!)}
-                          title="Appeler"
-                        >
-                          <Phone className="h-4 w-4 text-muted-foreground hover:text-primary" />
-                        </Button>
-                      )}
-                    </div>
-                  </TableCell>
-                  <TableCell>
-                    <Badge variant="outline" className="text-xs">
-                      {programLabels[candidature.program] || candidature.program}
-                    </Badge>
-                  </TableCell>
-                  <TableCell className="text-center">
-                    <Badge className={`text-xs ${getStepColor(candidature.current_step)}`}>
-                      {getStepLabel(candidature.current_step)}
-                    </Badge>
-                  </TableCell>
-                  <TableCell>
-                    <div className="flex flex-col">
-                      <span className="text-sm">
-                        {format(new Date(candidature.created_at), 'dd MMM yyyy', { locale: fr })}
-                      </span>
-                      <span className="text-xs text-muted-foreground flex items-center gap-1">
-                        <Clock className="h-3 w-3" />
-                        {formatDistanceToNow(new Date(candidature.created_at), { 
-                          addSuffix: true, 
-                          locale: fr 
-                        })}
-                      </span>
-                    </div>
-                  </TableCell>
-                  <TableCell className="text-right">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="gap-1"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onCandidatureClick(candidature);
-                      }}
-                    >
-                      <ExternalLink className="h-3 w-3" />
-                      Détails
-                    </Button>
-                  </TableCell>
+        {filteredCandidatures.length === 0 ? (
+          <div className="flex flex-col items-center justify-center py-12">
+            <AlertCircle className="h-12 w-12 text-muted-foreground mb-4" />
+            <p className="text-muted-foreground text-center">
+              Aucune candidature partielle trouvée pour cette période
+            </p>
+          </div>
+        ) : (
+          <div className="rounded-md border border-[hsl(220,20%,20%)]">
+            <Table>
+              <TableHeader>
+                <TableRow className="border-[hsl(220,20%,20%)] hover:bg-transparent">
+                  <TableHead className="text-muted-foreground">Candidat</TableHead>
+                  <TableHead className="text-muted-foreground">Contact</TableHead>
+                  <TableHead className="text-muted-foreground">Programme</TableHead>
+                  <TableHead className="text-muted-foreground text-center">Étape</TableHead>
+                  <TableHead className="text-muted-foreground">Date</TableHead>
+                  <TableHead className="text-muted-foreground text-right">Actions</TableHead>
                 </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
+              </TableHeader>
+              <TableBody>
+                {filteredCandidatures.map((candidature) => (
+                  <TableRow
+                    key={candidature.id}
+                    className="border-[hsl(220,20%,20%)] cursor-pointer hover:bg-[hsl(220,20%,18%)]"
+                    onClick={() => onCandidatureClick(candidature)}
+                  >
+                    <TableCell>
+                      <div className="flex items-center gap-2">
+                        <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center">
+                          <User className="h-4 w-4 text-primary" />
+                        </div>
+                        <div>
+                          <p className="font-medium text-foreground">
+                            {candidature.contacts?.first_name} {candidature.contacts?.last_name}
+                          </p>
+                          <p className="text-xs text-muted-foreground truncate max-w-[180px]">
+                            {candidature.contacts?.email}
+                          </p>
+                        </div>
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      <div className="flex items-center gap-1">
+                        {candidature.contacts?.email && (
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            className="h-7 w-7 p-0"
+                            onClick={(e) => handleEmailClick(e, candidature.contacts!.email)}
+                            title="Envoyer un email"
+                          >
+                            <Mail className="h-4 w-4 text-muted-foreground hover:text-primary" />
+                          </Button>
+                        )}
+                        {candidature.contacts?.phone && (
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            className="h-7 w-7 p-0"
+                            onClick={(e) => handlePhoneClick(e, candidature.contacts!.phone!)}
+                            title="Appeler"
+                          >
+                            <Phone className="h-4 w-4 text-muted-foreground hover:text-primary" />
+                          </Button>
+                        )}
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      <Badge variant="outline" className="text-xs">
+                        {programLabels[candidature.program] || candidature.program}
+                      </Badge>
+                    </TableCell>
+                    <TableCell className="text-center">
+                      <Badge className={`text-xs ${getStepColor(candidature.current_step)}`}>
+                        {getStepLabel(candidature.current_step)}
+                      </Badge>
+                    </TableCell>
+                    <TableCell>
+                      <div className="flex flex-col">
+                        <span className="text-sm">
+                          {format(new Date(candidature.created_at), 'dd MMM yyyy', { locale: fr })}
+                        </span>
+                        <span className="text-xs text-muted-foreground flex items-center gap-1">
+                          <Clock className="h-3 w-3" />
+                          {formatDistanceToNow(new Date(candidature.created_at), { 
+                            addSuffix: true, 
+                            locale: fr 
+                          })}
+                        </span>
+                      </div>
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="gap-1"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onCandidatureClick(candidature);
+                        }}
+                      >
+                        <ExternalLink className="h-3 w-3" />
+                        Détails
+                      </Button>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+        )}
       </CardContent>
     </Card>
   );
