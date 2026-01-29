@@ -1,81 +1,78 @@
 
 
-## Modifications de la page Portes Ouvertes
+## Ajout du bouton "JPO et Réunions d'informations"
 
 ### Objectif
 
-Apporter trois types de modifications :
-1. **Corriger la description de WeiD School Talents** dans le filtre de programmes
-2. **Rendre la colonne droite dynamique** selon le programme sélectionné
-3. **Corriger le label du dropdown** de "School Talents" à "WeiD School Talents"
+Ajouter un troisième bouton d'appel à l'action dans la barre de navigation, entre "Nous contacter" et "Candidater", qui dirige vers la page Portes Ouvertes.
 
 ---
 
-### 1. Correction de la description WeiD School Talents
+### Modifications
 
-**Fichier** : `src/pages/PortesOuvertes.tsx` (ligne 37)
+#### Fichier : `src/components/Navbar.tsx`
 
-| Avant | Après |
-|-------|-------|
-| `'École des artistes de haut niveau'` | `'Bachelor en management pour artistes et sportifs de haut niveau'` |
+**1. Desktop - Section CTA (lignes 222-234)**
+
+Ajouter le bouton "JPO et Réunions d'informations" entre les deux boutons existants :
+
+| Position | Bouton actuel | Action |
+|----------|---------------|--------|
+| 1 | Nous contacter | Conserver |
+| 2 | *Nouveau* | Ajouter "JPO et Réunions d'informations" |
+| 3 | Candidater | Conserver |
+
+Le nouveau bouton utilisera un variant différent pour le distinguer visuellement (par exemple `variant="secondary"` ou un style avec icône Calendar).
+
+**2. Mobile - Section CTA (lignes 256-268)**
+
+Ajouter le même bouton dans le menu mobile, en respectant la structure existante.
 
 ---
 
-### 2. Correction du label dans le dropdown
+### Structure du code
 
-**Fichier** : `src/pages/PortesOuvertes.tsx` (ligne 43)
-
-| Avant | Après |
-|-------|-------|
-| `label: 'School Talents'` | `label: 'WeiD School Talents'` |
-
----
-
-### 3. Colonne droite dynamique selon le programme
-
-Actuellement la colonne droite affiche toujours les webinaires (School Talents). Elle doit s'adapter :
-
-| Programme sélectionné | Contenu de la colonne droite |
-|-----------------------|------------------------------|
-| WeiD School Talents | Réunions d'information en ligne (style violet) |
-| Prépa ECG ou MPSI | Réunions hybrides (style ambre) |
-| Les deux | Afficher les deux types |
-
-**Structure du rendu conditionnel** :
-
+**Desktop :**
 ```typescript
-{/* Colonne droite - Contenu dynamique */}
-<div className="rounded-2xl p-6 md:p-8 border ...">
-  
-  {/* Webinaires pour School Talents */}
-  {showWebinaires && (
-    <div>
-      <Video className="text-purple-600" />
-      <span>EN LIGNE</span>
-      <h3>Réunions d'information en ligne</h3>
-      <span>Exclusif WeiD School Talents</span>
-      {/* Dates webinaires */}
-    </div>
-  )}
-  
-  {/* Réunions hybrides pour Prépa */}
-  {showReunionInfo && (
-    <div>
-      <Users className="text-amber-600" />
-      <span>FORMAT HYBRIDE</span>
-      <h3>Réunions d'information</h3>
-      <span>Prépa ECG & MPSI</span>
-      {/* Dates réunions */}
-    </div>
-  )}
+<div className="hidden lg:flex items-center gap-4">
+  <Button variant="outline" size="lg" asChild>
+    <Link to="/contact">Nous contacter</Link>
+  </Button>
+  <Button variant="secondary" size="lg" className="gap-2" asChild>
+    <Link to="/portes-ouvertes">
+      <Calendar className="w-4 h-4" />
+      JPO & Réunions d'info
+    </Link>
+  </Button>
+  <Button variant="nav" size="lg" asChild>
+    <Link to="/candidature">Candidater</Link>
+  </Button>
+</div>
+```
+
+**Mobile :**
+```typescript
+<div className="flex flex-col gap-3 pb-4 mb-2 border-b border-border/50">
+  <Button variant="outline" size="lg" className="w-full" asChild>
+    <Link to="/contact">Nous contacter</Link>
+  </Button>
+  <Button variant="secondary" size="lg" className="w-full gap-2" asChild>
+    <Link to="/portes-ouvertes">
+      <Calendar className="w-4 h-4" />
+      JPO & Réunions d'info
+    </Link>
+  </Button>
+  <Button variant="nav" size="lg" className="w-full" asChild>
+    <Link to="/candidature">Candidater</Link>
+  </Button>
 </div>
 ```
 
 ---
 
-### 4. Suppression de la section séparée
+### Import à ajouter
 
-La section "Réunions d'information hybrides" actuellement affichée en dessous (lignes 477-548) sera supprimée car son contenu est intégré dans la colonne droite dynamique.
+Ajouter `Calendar` aux imports de lucide-react (ligne 3).
 
 ---
 
@@ -83,14 +80,14 @@ La section "Réunions d'information hybrides" actuellement affichée en dessous 
 
 | Fichier | Modifications |
 |---------|---------------|
-| `src/pages/PortesOuvertes.tsx` | Description, label dropdown, colonne droite dynamique, suppression section séparée |
+| `src/components/Navbar.tsx` | Import Calendar, ajout bouton desktop et mobile |
 
 ---
 
 ### Résultat attendu
 
-- Le filtre WeiD School Talents affiche "Bachelor en management pour artistes et sportifs de haut niveau"
-- Le dropdown affiche "WeiD School Talents" au lieu de "School Talents"
-- Pour Prépa ECG/MPSI : la colonne droite affiche les réunions hybrides (ambre)
-- Pour School Talents : la colonne droite affiche les webinaires (violet)
+Les trois boutons apparaîtront côte à côte (desktop) ou empilés (mobile) :
+1. **Nous contacter** - Style outline
+2. **JPO & Réunions d'info** - Style secondaire avec icône calendrier
+3. **Candidater** - Style nav (principal)
 
