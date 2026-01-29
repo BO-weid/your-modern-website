@@ -175,18 +175,24 @@ export type Database = {
           current_step: number | null
           cv_url: string | null
           discipline_artistique: string | null
+          enseignement_debutant: string | null
+          equilibre_etudes_pratique: string | null
           heures_pratique_semaine: number | null
           id: string
           lettre_motivation_url: string | null
           majeures: string[] | null
           motivation: string | null
+          motivation_weid: string | null
           niveau: string | null
           niveau_pratique: string | null
           notes_admin: string | null
+          objectifs_academiques: string | null
+          objectifs_discipline: string | null
           objectifs_professionnels: string | null
           profil_details: string | null
           profil_type: string | null
           program: string
+          qualite_atout: string | null
           source_interaction_id: string | null
           source_type: string | null
           specialites: string[] | null
@@ -203,18 +209,24 @@ export type Database = {
           current_step?: number | null
           cv_url?: string | null
           discipline_artistique?: string | null
+          enseignement_debutant?: string | null
+          equilibre_etudes_pratique?: string | null
           heures_pratique_semaine?: number | null
           id?: string
           lettre_motivation_url?: string | null
           majeures?: string[] | null
           motivation?: string | null
+          motivation_weid?: string | null
           niveau?: string | null
           niveau_pratique?: string | null
           notes_admin?: string | null
+          objectifs_academiques?: string | null
+          objectifs_discipline?: string | null
           objectifs_professionnels?: string | null
           profil_details?: string | null
           profil_type?: string | null
           program: string
+          qualite_atout?: string | null
           source_interaction_id?: string | null
           source_type?: string | null
           specialites?: string[] | null
@@ -231,18 +243,24 @@ export type Database = {
           current_step?: number | null
           cv_url?: string | null
           discipline_artistique?: string | null
+          enseignement_debutant?: string | null
+          equilibre_etudes_pratique?: string | null
           heures_pratique_semaine?: number | null
           id?: string
           lettre_motivation_url?: string | null
           majeures?: string[] | null
           motivation?: string | null
+          motivation_weid?: string | null
           niveau?: string | null
           niveau_pratique?: string | null
           notes_admin?: string | null
+          objectifs_academiques?: string | null
+          objectifs_discipline?: string | null
           objectifs_professionnels?: string | null
           profil_details?: string | null
           profil_type?: string | null
           program?: string
+          qualite_atout?: string | null
           source_interaction_id?: string | null
           source_type?: string | null
           specialites?: string[] | null

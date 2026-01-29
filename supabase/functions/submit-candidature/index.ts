@@ -45,6 +45,13 @@ interface CandidatureRequest {
   heuresPratiqueSemaine?: string;
   objectifsDiscipline?: string;
   
+  // School Talents motivation questions
+  motivationWeid?: string;
+  equilibreEtudesPratique?: string;
+  enseignementDebutant?: string;
+  objectifsAcademiques?: string;
+  qualiteAtout?: string;
+  
   // Parent info
   parent1?: ParentInfo;
   
@@ -234,6 +241,13 @@ const handler = async (req: Request): Promise<Response> => {
       bulletins_urls: data.files?.bulletinsUrls?.length ? data.files.bulletinsUrls : null,
       cv_url: data.files?.cvUrl || null,
       lettre_motivation_url: data.files?.lettreUrl || null,
+      // School Talents motivation fields
+      motivation_weid: data.motivationWeid || null,
+      equilibre_etudes_pratique: data.equilibreEtudesPratique || null,
+      enseignement_debutant: data.enseignementDebutant || null,
+      objectifs_discipline: data.objectifsDiscipline || null,
+      objectifs_academiques: data.objectifsAcademiques || null,
+      qualite_atout: data.qualiteAtout || null,
     };
 
     if (!candidatureId) {
