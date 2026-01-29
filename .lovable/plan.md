@@ -1,80 +1,64 @@
 
-## Correction du CTA WeiD School Talents
 
-### Probleme identifie
+## Modification du formulaire de candidature WeiD School Talents
 
-Le bloc CTA "Pret a rejoindre WeiD School Talents ?" (visible sur la capture d'ecran) utilise un lien externe Tally (`tally.so/r/wMXOW8`) au lieu du lien interne `/candidature?program=school-talents`. De plus, ce bloc n'est pas present sur toutes les pages de la section WeiD School Talents.
+### Changements a implementer
 
-### Etat actuel des pages WeiD School Talents
+#### 1. Champ discipline en texte libre
+Remplacer le Select par un Input texte libre.
 
-| Page | CTA specifique present ? | Lien Candidater |
-|------|-------------------------|-----------------|
-| SchoolTalents.tsx (principale) | Non | - |
-| SchoolTalentsAdmission.tsx | Oui | tally.so (incorrect) |
-| SchoolTalentsCours.tsx | Non (CTASection generique) | - |
-| SchoolTalentsPhilosophie.tsx | Non (CTASection generique) | - |
-| SchoolTalentsProfesseurs.tsx | Non | - |
-| SchoolTalentsTemoignages.tsx | Oui (variante) | /candidature (correct) |
+**Avant** : `[Choisir votre discipline ▼]`
 
-### Solution proposee
+**Apres** : `[Saisissez votre discipline (ex: Tennis, Piano, Danse contemporaine...)]`
 
-1. **Creer un composant reutilisable** `SchoolTalentsCTA.tsx` qui encapsule le bloc CTA specifique a WeiD School Talents avec :
-   - Icone GraduationCap
-   - Titre "Pret a rejoindre WeiD School Talents ?"
-   - Sous-titre descriptif
-   - Bouton "Candidater" pointant vers `/candidature?program=school-talents`
-   - Bouton "En savoir plus sur les bourses" pointant vers `/boursiers?program=talents`
+#### 2. Tous les champs obligatoires (sauf lettres de recommandation)
+Ajout d'asterisques (*) a tous les labels des champs obligatoires :
+- Etape 1 : civilite, prenom, nom, email, telephone, niveau
+- Etape 2 : profilType, discipline, niveauPratique, heuresPratiqueSemaine, lycee, ville + les 6 questions de motivation
+- Etape 3 : les 5 bulletins scolaires
 
-2. **Ajouter ce composant** a la fin de chaque page WeiD School Talents, juste avant `<Footer />` :
-   - SchoolTalents.tsx
-   - SchoolTalentsAdmission.tsx (remplacer le bloc existant)
-   - SchoolTalentsCours.tsx (remplacer CTASection par le nouveau composant)
-   - SchoolTalentsPhilosophie.tsx (remplacer CTASection par le nouveau composant)
-   - SchoolTalentsProfesseurs.tsx (ajouter avant Footer)
-   - SchoolTalentsTemoignages.tsx (remplacer le CTA existant pour uniformite)
+#### 3. Textareas 4x plus grands
+Les 6 questions de motivation passent de `rows={3}` a `rows={12}`.
 
-### Nouveau composant SchoolTalentsCTA
+#### 4. Simplification des libelles (uniquement la premiere question)
+Seule la premiere question de motivation sera simplifiee :
 
-Emplacement : `src/components/SchoolTalentsCTA.tsx`
+| Question | Avant | Apres |
+|----------|-------|-------|
+| 1. Motivation WeiD | "Expliquez en quelques phrases pourquoi vous souhaitez rejoindre WeiD School Talents ?" | "Expliquez pourquoi vous souhaitez rejoindre WeiD School Talents ? *" |
+| 2. Equilibre | (inchange) | "Comment gerez-vous actuellement l'equilibre entre vos etudes et vos engagements sportifs ou artistiques ? *" |
+| 3. Enseignement | (inchange) | "Si vous deviez enseigner une chose que vous avez apprise dans votre parcours sportif ou artistique a un jeune debutant, quelle serait-elle et pourquoi ? *" |
+| 4. Objectifs discipline | (inchange) | "Quels sont vos objectifs a court et a long terme dans votre discipline sportive ou artistique ? *" |
+| 5. Objectifs academiques | (inchange) | "Quels sont vos objectifs academiques ? *" |
+| 6. Qualite/Atout | (inchange) | "Quelle qualite exploitez-vous dans la pratique de votre activite artistique ou sportive qui pourrait, selon vous, constituer un atout dans votre parcours professionnel ? *" |
 
-Structure :
+#### 5. Validation a la soumission avec message d'erreur detaille
+Fonction `validateSchoolTalentsForm()` qui verifie tous les champs obligatoires et affiche une liste des elements manquants.
+
+**Message d'erreur exemple** :
 ```text
-+------------------------------------------------------------------+
-|                    [Icone GraduationCap]                         |
-|                                                                  |
-|           Pret a rejoindre WeiD School Talents ?                 |
-|                                                                  |
-|    Deposez votre candidature des maintenant et commencez         |
-|           votre parcours vers l'excellence.                      |
-|                                                                  |
-|  [Candidater ->]        [En savoir plus sur les bourses]         |
-+------------------------------------------------------------------+
+Veuillez completer les champs suivants :
+- Discipline
+- Heures de pratique / semaine
+- Bulletin 3
+- Objectifs academiques
 ```
 
-- Fond : `bg-muted/30` (coherent avec les sections existantes)
-- Bouton principal : lien interne `/candidature?program=school-talents`
-- Bouton secondaire : lien interne `/boursiers?program=talents`
-
-### Autres corrections de liens Tally
-
-En parallele, corriger les liens de telechargement de brochure qui pointent vers Tally :
-- SchoolTalentsPhilosophie.tsx ligne 306 : remplacer par `/brochure?program=school-talents`
-- SchoolTalentsCours.tsx ligne 503 : remplacer par `/brochure?program=school-talents`
-
-### Fichiers a modifier
+### Fichier a modifier
 
 | Fichier | Modification |
 |---------|--------------|
-| `src/components/SchoolTalentsCTA.tsx` | Creer le nouveau composant |
-| `src/pages/formations/SchoolTalents.tsx` | Ajouter le composant avant Footer |
-| `src/pages/formations/SchoolTalentsAdmission.tsx` | Remplacer le bloc CTA par le composant |
-| `src/pages/formations/SchoolTalentsCours.tsx` | Remplacer CTASection + corriger lien brochure |
-| `src/pages/formations/SchoolTalentsPhilosophie.tsx` | Remplacer CTASection + corriger lien brochure |
-| `src/pages/formations/SchoolTalentsProfesseurs.tsx` | Ajouter le composant avant Footer |
-| `src/pages/formations/SchoolTalentsTemoignages.tsx` | Remplacer le CTA par le composant |
+| `src/pages/Candidature.tsx` | Toutes les modifications ci-dessus |
 
-### Resultat attendu
+### Resume des modifications
 
-- Toutes les pages WeiD School Talents affichent le meme bloc CTA en fin de page
-- Le bouton "Candidater" redirige vers le formulaire interne `/candidature?program=school-talents`
-- Coherence visuelle et fonctionnelle sur l'ensemble de la section
+| Element | Avant | Apres |
+|---------|-------|-------|
+| Champ discipline | Select avec liste | Input texte libre |
+| Textareas motivation | 3 lignes | 12 lignes |
+| Libelle question 1 | "Expliquez en quelques phrases..." | "Expliquez pourquoi..." |
+| Libelles questions 2-6 | Inchanges | Inchanges (avec asterisque) |
+| Asterisques | Partiels | Sur tous les champs obligatoires |
+| Validation | Basique | Liste detaillee des champs manquants |
+| Lettres recommandation | Optionnel | Reste optionnel (seule exception) |
+
