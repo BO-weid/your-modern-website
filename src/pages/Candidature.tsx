@@ -382,6 +382,7 @@ const Candidature = () => {
     if (!formData.nom?.trim()) errors.push('Nom');
     if (!formData.email?.trim()) errors.push('Email');
     if (!formData.telephone?.trim()) errors.push('Téléphone');
+    if (!formData.dateNaissance?.trim()) errors.push('Date de naissance');
     if (!formData.niveau) errors.push('Niveau d\'études');
     
     // Step 2 - Profile (School Talents specific)
@@ -406,6 +407,13 @@ const Candidature = () => {
     if (!files.bulletin3) errors.push('Bulletin 3');
     if (!files.bulletin4) errors.push('Bulletin 4');
     if (!files.bulletin5) errors.push('Bulletin 5');
+    
+    // Step 4 - Parent/Legal representative (all required)
+    if (!formData.parent1Civilite) errors.push('Civilité du représentant légal');
+    if (!formData.parent1Prenom?.trim()) errors.push('Prénom du représentant légal');
+    if (!formData.parent1Nom?.trim()) errors.push('Nom du représentant légal');
+    if (!formData.parent1Email?.trim()) errors.push('Email du représentant légal');
+    if (!formData.parent1Telephone?.trim()) errors.push('Téléphone du représentant légal');
     
     return errors;
   };
@@ -829,12 +837,13 @@ const Candidature = () => {
 
                   <div className="grid sm:grid-cols-2 gap-4">
                     <div>
-                      <Label htmlFor="dateNaissance">Date de naissance</Label>
+                      <Label htmlFor="dateNaissance">Date de naissance *</Label>
                       <Input
                         id="dateNaissance"
                         type="date"
                         value={formData.dateNaissance}
                         onChange={e => handleInputChange('dateNaissance', e.target.value)}
+                        required
                       />
                     </div>
                     <div>
@@ -1351,13 +1360,19 @@ const Candidature = () => {
                     Informations du représentant légal
                   </h2>
 
-                  <p className="text-muted-foreground text-sm mb-4">
-                    Ces informations sont optionnelles mais nous permettent de mieux accompagner votre candidature.
-                  </p>
+                  {isSchoolTalents ? (
+                    <p className="text-muted-foreground text-sm mb-4">
+                      Ces informations sont obligatoires pour les candidatures WeiD School Talents.
+                    </p>
+                  ) : (
+                    <p className="text-muted-foreground text-sm mb-4">
+                      Ces informations sont optionnelles mais nous permettent de mieux accompagner votre candidature.
+                    </p>
+                  )}
 
                   <div className="grid sm:grid-cols-3 gap-4">
                     <div>
-                      <Label htmlFor="parent1Civilite">Civilité</Label>
+                      <Label htmlFor="parent1Civilite">Civilité {isSchoolTalents && '*'}</Label>
                       <Select value={formData.parent1Civilite} onValueChange={v => handleInputChange('parent1Civilite', v)}>
                         <SelectTrigger><SelectValue placeholder="Choisir" /></SelectTrigger>
                         <SelectContent>
@@ -1367,40 +1382,44 @@ const Candidature = () => {
                       </Select>
                     </div>
                     <div>
-                      <Label htmlFor="parent1Prenom">Prénom</Label>
+                      <Label htmlFor="parent1Prenom">Prénom {isSchoolTalents && '*'}</Label>
                       <Input
                         id="parent1Prenom"
                         value={formData.parent1Prenom}
                         onChange={e => handleInputChange('parent1Prenom', e.target.value)}
+                        required={isSchoolTalents}
                       />
                     </div>
                     <div>
-                      <Label htmlFor="parent1Nom">Nom</Label>
+                      <Label htmlFor="parent1Nom">Nom {isSchoolTalents && '*'}</Label>
                       <Input
                         id="parent1Nom"
                         value={formData.parent1Nom}
                         onChange={e => handleInputChange('parent1Nom', e.target.value)}
+                        required={isSchoolTalents}
                       />
                     </div>
                   </div>
 
                   <div className="grid sm:grid-cols-2 gap-4">
                     <div>
-                      <Label htmlFor="parent1Email">Email</Label>
+                      <Label htmlFor="parent1Email">Email {isSchoolTalents && '*'}</Label>
                       <Input
                         id="parent1Email"
                         type="email"
                         value={formData.parent1Email}
                         onChange={e => handleInputChange('parent1Email', e.target.value)}
+                        required={isSchoolTalents}
                       />
                     </div>
                     <div>
-                      <Label htmlFor="parent1Telephone">Téléphone</Label>
+                      <Label htmlFor="parent1Telephone">Téléphone {isSchoolTalents && '*'}</Label>
                       <Input
                         id="parent1Telephone"
                         type="tel"
                         value={formData.parent1Telephone}
                         onChange={e => handleInputChange('parent1Telephone', e.target.value)}
+                        required={isSchoolTalents}
                       />
                     </div>
                   </div>
