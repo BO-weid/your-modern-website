@@ -34,13 +34,13 @@ type JpoFormData = z.infer<typeof jpoSchema>;
 const programOptions = [
   { id: 'prepa-ecg', label: 'WeiD Prépa ECG', description: 'Classe préparatoire économique et commerciale' },
   { id: 'prepa-mpsi', label: 'WeiD Prépa MPSI', description: 'Classe préparatoire scientifique' },
-  { id: 'school-talents', label: 'WeiD School Talents', description: 'École des artistes de haut niveau' },
+  { id: 'school-talents', label: 'WeiD School Talents', description: 'Bachelor en management pour artistes et sportifs de haut niveau' },
 ];
 
 const programmes = [
   { value: 'prepa-ecg', label: 'Prépa ECG' },
   { value: 'prepa-mpsi', label: 'Prépa MPSI' },
-  { value: 'school-talents', label: 'School Talents' },
+  { value: 'school-talents', label: 'WeiD School Talents' },
   { value: 'tous', label: 'Tous les programmes' },
 ];
 
@@ -402,69 +402,153 @@ const PortesOuvertes = () => {
                     )}
                   </div>
 
-                  {/* Colonne droite - EN LIGNE (Réunions d'information) */}
-                  <div className="bg-purple-50 rounded-2xl p-6 md:p-8 border border-purple-100">
-                    <div className="flex items-center gap-2 mb-4">
-                      <Video className="w-5 h-5 text-purple-600" />
-                      <span className="text-sm font-semibold text-purple-600 uppercase tracking-wide">
-                        En ligne
-                      </span>
-                    </div>
-                    <h3 className="text-xl font-serif font-semibold text-purple-900 mb-2">
-                      Réunions d'information en ligne
-                    </h3>
-                    <div className="text-gray-600 mb-4 space-y-2 text-sm">
-                      <p>
-                        Au cours de ces réunions, le directeur de l'école, accompagné d'un étudiant, présente les fondamentaux du Bachelor : philosophie, pédagogie, cours, admission, débouchés…
-                      </p>
-                      <p>
-                        La présentation est suivie d'un temps d'échange pour répondre à vos questions.
-                      </p>
-                    </div>
-                    <div className="inline-flex items-center gap-2 bg-purple-100 border border-purple-200 rounded-full px-3 py-1.5 text-xs text-purple-800 mb-6">
-                      <Video className="w-3.5 h-3.5" />
-                      <span>Exclusif WeiD School Talents</span>
-                    </div>
+                  {/* Colonne droite - Contenu dynamique selon le programme */}
+                  <div className={`rounded-2xl p-6 md:p-8 border ${
+                    showWebinaires && !showReunionInfo 
+                      ? 'bg-purple-50 border-purple-100' 
+                      : showReunionInfo && !showWebinaires 
+                        ? 'bg-amber-50 border-amber-100' 
+                        : 'bg-gradient-to-b from-purple-50 to-amber-50 border-purple-100'
+                  }`}>
+                    
+                    {/* Webinaires pour School Talents */}
+                    {showWebinaires && (
+                      <div className={showReunionInfo ? 'mb-8 pb-8 border-b border-purple-200' : ''}>
+                        <div className="flex items-center gap-2 mb-4">
+                          <Video className="w-5 h-5 text-purple-600" />
+                          <span className="text-sm font-semibold text-purple-600 uppercase tracking-wide">
+                            En ligne
+                          </span>
+                        </div>
+                        <h3 className="text-xl font-serif font-semibold text-purple-900 mb-2">
+                          Réunions d'information en ligne
+                        </h3>
+                        <div className="text-gray-600 mb-4 space-y-2 text-sm">
+                          <p>
+                            Au cours de ces réunions, le directeur de l'école, accompagné d'un étudiant, présente les fondamentaux du Bachelor : philosophie, pédagogie, cours, admission, débouchés…
+                          </p>
+                          <p>
+                            La présentation est suivie d'un temps d'échange pour répondre à vos questions.
+                          </p>
+                        </div>
+                        <div className="inline-flex items-center gap-2 bg-purple-100 border border-purple-200 rounded-full px-3 py-1.5 text-xs text-purple-800 mb-6">
+                          <Video className="w-3.5 h-3.5" />
+                          <span>Exclusif WeiD School Talents</span>
+                        </div>
 
-                    {isLoadingDates ? (
-                      <div className="flex justify-center py-8">
-                        <span className="animate-spin h-6 w-6 border-2 border-purple-500 border-t-transparent rounded-full" />
+                        {isLoadingDates ? (
+                          <div className="flex justify-center py-8">
+                            <span className="animate-spin h-6 w-6 border-2 border-purple-500 border-t-transparent rounded-full" />
+                          </div>
+                        ) : availableWebinaireDates.length > 0 ? (
+                          <div className="grid gap-3">
+                            {availableWebinaireDates.map((date, index) => (
+                              <motion.button
+                                key={date.id}
+                                initial={{ opacity: 0, y: 10 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                transition={{ delay: index * 0.05 }}
+                                onClick={() => handleDateClick(date)}
+                                className={`p-4 rounded-xl border-2 transition-all duration-300 text-left ${
+                                  selectedDate === date.date_evenement
+                                    ? 'border-purple-500 bg-purple-100 shadow-md'
+                                    : 'border-purple-200 bg-white hover:border-purple-400'
+                                }`}
+                              >
+                                <div className="flex items-center gap-3">
+                                  <Video className={`w-6 h-6 flex-shrink-0 ${selectedDate === date.date_evenement ? 'text-purple-600' : 'text-purple-400'}`} />
+                                  <div className="flex-1 min-w-0">
+                                    <p className="font-semibold text-purple-900">{date.label}</p>
+                                    <p className="text-gray-600 text-sm flex items-center gap-1 mt-0.5">
+                                      <Clock className="w-3.5 h-3.5" />
+                                      {date.time || '18h - 19h'}
+                                    </p>
+                                  </div>
+                                  {selectedDate === date.date_evenement && (
+                                    <CheckCircle2 className="w-5 h-5 text-purple-600 flex-shrink-0" />
+                                  )}
+                                </div>
+                              </motion.button>
+                            ))}
+                          </div>
+                        ) : (
+                          <div className="text-center py-6 text-gray-500">
+                            <Video className="w-10 h-10 mx-auto mb-3 opacity-50" />
+                            <p className="text-sm">Les prochaines dates seront bientôt annoncées.</p>
+                          </div>
+                        )}
                       </div>
-                    ) : availableWebinaireDates.length > 0 ? (
-                      <div className="grid gap-3">
-                        {availableWebinaireDates.map((date, index) => (
-                          <motion.button
-                            key={date.id}
-                            initial={{ opacity: 0, y: 10 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ delay: index * 0.05 }}
-                            onClick={() => handleDateClick(date)}
-                            className={`p-4 rounded-xl border-2 transition-all duration-300 text-left ${
-                              selectedDate === date.date_evenement
-                                ? 'border-purple-500 bg-purple-100 shadow-md'
-                                : 'border-purple-200 bg-white hover:border-purple-400'
-                            }`}
-                          >
-                            <div className="flex items-center gap-3">
-                              <Video className={`w-6 h-6 flex-shrink-0 ${selectedDate === date.date_evenement ? 'text-purple-600' : 'text-purple-400'}`} />
-                              <div className="flex-1 min-w-0">
-                                <p className="font-semibold text-purple-900">{date.label}</p>
-                                <p className="text-gray-600 text-sm flex items-center gap-1 mt-0.5">
-                                  <Clock className="w-3.5 h-3.5" />
-                                  {date.time || '18h - 19h'}
-                                </p>
-                              </div>
-                              {selectedDate === date.date_evenement && (
-                                <CheckCircle2 className="w-5 h-5 text-purple-600 flex-shrink-0" />
-                              )}
-                            </div>
-                          </motion.button>
-                        ))}
+                    )}
+
+                    {/* Réunions hybrides pour Prépa ECG/MPSI */}
+                    {showReunionInfo && (
+                      <div>
+                        <div className="flex items-center gap-2 mb-4">
+                          <Users className="w-5 h-5 text-amber-600" />
+                          <span className="text-sm font-semibold text-amber-600 uppercase tracking-wide">
+                            Format hybride
+                          </span>
+                        </div>
+                        <h3 className="text-xl font-serif font-semibold text-amber-900 mb-2">
+                          Réunions d'information
+                        </h3>
+                        <p className="text-gray-600 mb-4 text-sm">
+                          Format allégé (~1h) en présentiel + retransmission en ligne. Idéal pour une première prise de contact.
+                        </p>
+                        <div className="inline-flex items-center gap-2 bg-amber-100 border border-amber-200 rounded-full px-3 py-1.5 text-xs text-amber-800 mb-6">
+                          <Users className="w-3.5 h-3.5" />
+                          <span>Prépa ECG & MPSI</span>
+                        </div>
+
+                        {isLoadingDates ? (
+                          <div className="flex justify-center py-8">
+                            <span className="animate-spin h-6 w-6 border-2 border-amber-500 border-t-transparent rounded-full" />
+                          </div>
+                        ) : availableReunionDates.length > 0 ? (
+                          <div className="grid gap-3">
+                            {availableReunionDates.map((date, index) => (
+                              <motion.button
+                                key={date.id}
+                                initial={{ opacity: 0, y: 10 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                transition={{ delay: index * 0.05 }}
+                                onClick={() => handleDateClick(date)}
+                                className={`p-4 rounded-xl border-2 transition-all duration-300 text-left ${
+                                  selectedDate === date.date_evenement
+                                    ? 'border-amber-500 bg-amber-100 shadow-md'
+                                    : 'border-amber-200 bg-white hover:border-amber-400'
+                                }`}
+                              >
+                                <div className="flex items-center gap-3">
+                                  <Users className={`w-6 h-6 flex-shrink-0 ${selectedDate === date.date_evenement ? 'text-amber-600' : 'text-amber-400'}`} />
+                                  <div className="flex-1 min-w-0">
+                                    <p className="font-semibold text-amber-900">{date.label}</p>
+                                    <p className="text-gray-600 text-sm flex items-center gap-1 mt-0.5">
+                                      <Clock className="w-3.5 h-3.5" />
+                                      {date.time || '18h30 - 19h30'}
+                                    </p>
+                                  </div>
+                                  {selectedDate === date.date_evenement && (
+                                    <CheckCircle2 className="w-5 h-5 text-amber-600 flex-shrink-0" />
+                                  )}
+                                </div>
+                              </motion.button>
+                            ))}
+                          </div>
+                        ) : (
+                          <div className="text-center py-6 text-gray-500">
+                            <Users className="w-10 h-10 mx-auto mb-3 opacity-50" />
+                            <p className="text-sm">Les prochaines dates seront bientôt annoncées.</p>
+                          </div>
+                        )}
                       </div>
-                    ) : (
-                      <div className="text-center py-6 text-gray-500">
-                        <Video className="w-10 h-10 mx-auto mb-3 opacity-50" />
-                        <p className="text-sm">Les prochaines dates seront bientôt annoncées.</p>
+                    )}
+
+                    {/* Message si aucun programme spécifique */}
+                    {!showWebinaires && !showReunionInfo && (
+                      <div className="text-center py-8 text-gray-500">
+                        <Calendar className="w-10 h-10 mx-auto mb-3 opacity-50" />
+                        <p className="text-sm">Sélectionnez un programme pour voir les événements disponibles</p>
                       </div>
                     )}
                   </div>
@@ -474,78 +558,6 @@ const PortesOuvertes = () => {
           </motion.section>
         )}
 
-        {/* Reunion d'information Section - Only for Prépa ECG and MPSI */}
-        {showReunionInfo && (
-          <motion.section 
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: 'auto' }}
-            className="py-16 bg-navy-deep"
-          >
-            <div className="container mx-auto px-4">
-              <div className="max-w-5xl mx-auto">
-                <div className="text-center mb-8">
-                  <h2 className="text-2xl font-serif font-semibold text-white mb-2">
-                    Réunions d'information
-                  </h2>
-                  <p className="text-white/80 mb-4">
-                    Format hybride : présentiel + retransmission en ligne
-                  </p>
-                  <div className="inline-flex items-center gap-2 bg-amber-100 border border-amber-200 rounded-full px-4 py-2 text-sm text-amber-800">
-                    <Users className="w-4 h-4" />
-                    <span>Concerne uniquement les classes préparatoires ECG et MPSI</span>
-                  </div>
-                </div>
-                
-                {isLoadingDates ? (
-                  <div className="flex justify-center py-8">
-                    <span className="animate-spin h-8 w-8 border-2 border-primary border-t-transparent rounded-full" />
-                  </div>
-                ) : availableReunionDates.length > 0 ? (
-                  <div className="grid md:grid-cols-3 lg:grid-cols-4 gap-4">
-                    {availableReunionDates.map((date, index) => (
-                      <motion.button
-                        key={date.id}
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: index * 0.05 }}
-                        onClick={() => handleDateClick(date)}
-                        className={`p-4 rounded-xl border-2 transition-all duration-300 text-left ${
-                          selectedDate === date.date_evenement
-                            ? 'border-primary bg-navy-deep/80 shadow-lg'
-                            : 'border-primary/50 bg-white hover:border-primary'
-                        }`}
-                      >
-                        <div className="flex items-center gap-2 mb-2">
-                          <Users className={`w-5 h-5 ${selectedDate === date.date_evenement ? 'text-primary' : 'text-navy-deep'}`} />
-                          <span className="text-xs font-medium text-primary bg-primary/10 px-2 py-0.5 rounded">Hybride</span>
-                        </div>
-                        <p className={`font-medium text-sm ${selectedDate === date.date_evenement ? 'text-white' : 'text-navy-deep'}`}>{date.label}</p>
-                        <p className={`flex items-center gap-1 mt-1 text-xs ${selectedDate === date.date_evenement ? 'text-white/80' : 'text-gray-600'}`}>
-                          <Clock className="w-3 h-3" />
-                          {date.time || '18h30 - 19h30'}
-                        </p>
-                        {selectedDate === date.date_evenement && (
-                          <div className="mt-2 flex items-center text-primary text-xs font-medium">
-                            <CheckCircle2 className="w-3 h-3 mr-1" />
-                            Sélectionné
-                          </div>
-                        )}
-                      </motion.button>
-                    ))}
-                  </div>
-                ) : (
-                  <div className="text-center py-8 text-white/70">
-                    <Users className="w-10 h-10 mx-auto mb-3 opacity-50" />
-                    <p className="text-sm">Les prochaines dates seront bientôt annoncées.</p>
-                  </div>
-                )}
-                <p className="text-center text-sm text-white/70 mt-6">
-                  Format allégé (~1h) — Idéal pour une première prise de contact
-                </p>
-              </div>
-            </div>
-          </motion.section>
-        )}
 
         {/* Form Section */}
         {showJPO && (
