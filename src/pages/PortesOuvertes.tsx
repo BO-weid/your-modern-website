@@ -465,11 +465,16 @@ const PortesOuvertes = () => {
               <div className="max-w-5xl mx-auto">
                 <div className="text-center mb-8">
                   <h2 className="text-2xl font-serif font-semibold mb-2 text-purple-900">
-                    Webinaires en ligne
+                    Réunions d'information en ligne
                   </h2>
-                  <p className="text-gray-600 mb-4">
-                    Format 100% en ligne (~1h) — Présentation du cursus WeiD School Talents
-                  </p>
+                  <div className="max-w-2xl mx-auto text-gray-600 mb-6 space-y-3">
+                    <p>
+                      Au cours de ces réunions d'information, le directeur de l'école, accompagné d'un étudiant, présente les fondamentaux du Bachelor : philosophie de l'école, méthode pédagogique, contenus des cours, modalités d'admission, débouchés professionnels, etc.
+                    </p>
+                    <p>
+                      La présentation est suivie d'un temps d'échange dédié aux questions, afin de répondre précisément à vos interrogations sur le programme.
+                    </p>
+                  </div>
                   <div className="inline-flex items-center gap-2 bg-purple-100 border border-purple-200 rounded-full px-4 py-2 text-sm text-purple-800">
                     <Video className="w-4 h-4" />
                     <span>Exclusif WeiD School Talents</span>
@@ -513,7 +518,7 @@ const PortesOuvertes = () => {
                 ) : (
                   <div className="text-center py-8 text-gray-500">
                     <Video className="w-12 h-12 mx-auto mb-4 opacity-50" />
-                    <p>Les prochaines dates de webinaires seront bientôt annoncées.</p>
+                    <p>Les prochaines dates de réunions d'information seront bientôt annoncées.</p>
                   </div>
                 )}
               </div>
