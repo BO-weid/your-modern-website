@@ -1,0 +1,197 @@
+import { format, formatDistanceToNow } from 'date-fns';
+import { fr } from 'date-fns/locale';
+import { Mail, Phone, User, Clock, AlertCircle, ExternalLink } from 'lucide-react';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+
+interface PartialCandidature {
+  id: string;
+  program: string;
+  current_step: number | null;
+  created_at: string;
+  contacts: {
+    id: string;
+    first_name: string;
+    last_name: string;
+    email: string;
+    phone?: string;
+  } | null;
+}
+
+interface PartialCandidaturesTableProps {
+  candidatures: PartialCandidature[];
+  onCandidatureClick: (candidature: PartialCandidature) => void;
+  programLabels: Record<string, string>;
+}
+
+const PartialCandidaturesTable = ({
+  candidatures,
+  onCandidatureClick,
+  programLabels,
+}: PartialCandidaturesTableProps) => {
+  const getStepLabel = (step: number | null) => {
+    const currentStep = step || 1;
+    return `${currentStep}/4`;
+  };
+
+  const getStepColor = (step: number | null) => {
+    const currentStep = step || 1;
+    if (currentStep === 1) return 'bg-red-500/20 text-red-400';
+    if (currentStep === 2) return 'bg-orange-500/20 text-orange-400';
+    if (currentStep === 3) return 'bg-yellow-500/20 text-yellow-400';
+    return 'bg-green-500/20 text-green-400';
+  };
+
+  const handleEmailClick = (e: React.MouseEvent, email: string) => {
+    e.stopPropagation();
+    window.location.href = `mailto:${email}?subject=Votre candidature WeiD&body=Bonjour,%0A%0ANous avons remarqué que vous avez commencé une candidature sur notre site. Souhaitez-vous la finaliser ?%0A%0ACordialement,%0AL'équipe WeiD`;
+  };
+
+  const handlePhoneClick = (e: React.MouseEvent, phone: string) => {
+    e.stopPropagation();
+    window.location.href = `tel:${phone}`;
+  };
+
+  if (candidatures.length === 0) {
+    return (
+      <Card className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
+        <CardContent className="flex flex-col items-center justify-center py-12">
+          <AlertCircle className="h-12 w-12 text-muted-foreground mb-4" />
+          <p className="text-muted-foreground text-center">
+            Aucune candidature partielle trouvée
+          </p>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  return (
+    <Card className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
+      <CardHeader className="pb-3">
+        <CardTitle className="text-lg flex items-center gap-2">
+          <AlertCircle className="h-5 w-5 text-amber-400" />
+          Candidatures partielles ({candidatures.length})
+        </CardTitle>
+        <p className="text-sm text-muted-foreground">
+          Candidats ayant commencé une candidature sans la finaliser
+        </p>
+      </CardHeader>
+      <CardContent>
+        <div className="rounded-md border border-[hsl(220,20%,20%)]">
+          <Table>
+            <TableHeader>
+              <TableRow className="border-[hsl(220,20%,20%)] hover:bg-transparent">
+                <TableHead className="text-muted-foreground">Candidat</TableHead>
+                <TableHead className="text-muted-foreground">Contact</TableHead>
+                <TableHead className="text-muted-foreground">Programme</TableHead>
+                <TableHead className="text-muted-foreground text-center">Étape</TableHead>
+                <TableHead className="text-muted-foreground">Date</TableHead>
+                <TableHead className="text-muted-foreground text-right">Actions</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {candidatures.map((candidature) => (
+                <TableRow
+                  key={candidature.id}
+                  className="border-[hsl(220,20%,20%)] cursor-pointer hover:bg-[hsl(220,20%,18%)]"
+                  onClick={() => onCandidatureClick(candidature)}
+                >
+                  <TableCell>
+                    <div className="flex items-center gap-2">
+                      <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center">
+                        <User className="h-4 w-4 text-primary" />
+                      </div>
+                      <div>
+                        <p className="font-medium text-foreground">
+                          {candidature.contacts?.first_name} {candidature.contacts?.last_name}
+                        </p>
+                        <p className="text-xs text-muted-foreground truncate max-w-[180px]">
+                          {candidature.contacts?.email}
+                        </p>
+                      </div>
+                    </div>
+                  </TableCell>
+                  <TableCell>
+                    <div className="flex items-center gap-1">
+                      {candidature.contacts?.email && (
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="h-7 w-7 p-0"
+                          onClick={(e) => handleEmailClick(e, candidature.contacts!.email)}
+                          title="Envoyer un email"
+                        >
+                          <Mail className="h-4 w-4 text-muted-foreground hover:text-primary" />
+                        </Button>
+                      )}
+                      {candidature.contacts?.phone && (
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="h-7 w-7 p-0"
+                          onClick={(e) => handlePhoneClick(e, candidature.contacts!.phone!)}
+                          title="Appeler"
+                        >
+                          <Phone className="h-4 w-4 text-muted-foreground hover:text-primary" />
+                        </Button>
+                      )}
+                    </div>
+                  </TableCell>
+                  <TableCell>
+                    <Badge variant="outline" className="text-xs">
+                      {programLabels[candidature.program] || candidature.program}
+                    </Badge>
+                  </TableCell>
+                  <TableCell className="text-center">
+                    <Badge className={`text-xs ${getStepColor(candidature.current_step)}`}>
+                      {getStepLabel(candidature.current_step)}
+                    </Badge>
+                  </TableCell>
+                  <TableCell>
+                    <div className="flex flex-col">
+                      <span className="text-sm">
+                        {format(new Date(candidature.created_at), 'dd MMM yyyy', { locale: fr })}
+                      </span>
+                      <span className="text-xs text-muted-foreground flex items-center gap-1">
+                        <Clock className="h-3 w-3" />
+                        {formatDistanceToNow(new Date(candidature.created_at), { 
+                          addSuffix: true, 
+                          locale: fr 
+                        })}
+                      </span>
+                    </div>
+                  </TableCell>
+                  <TableCell className="text-right">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="gap-1"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onCandidatureClick(candidature);
+                      }}
+                    >
+                      <ExternalLink className="h-3 w-3" />
+                      Détails
+                    </Button>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </div>
+      </CardContent>
+    </Card>
+  );
+};
+
+export default PartialCandidaturesTable;

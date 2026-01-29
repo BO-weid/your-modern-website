@@ -22,6 +22,7 @@ import {
 import { useToast } from '@/hooks/use-toast';
 import { format } from 'date-fns';
 import { fr } from 'date-fns/locale';
+import PartialCandidaturesTable from '@/components/admin/PartialCandidaturesTable';
 
 type CandidatureStatus = 
   | 'en_cours' | 'complete' | 'en_review' | 'entretien_planifie' | 'entretien_passe' 
@@ -457,23 +458,31 @@ const AdminCandidatures = () => {
         </div>
       </div>
 
-      {/* Kanban Board */}
-      <div className="flex gap-4 overflow-x-auto pb-4">
-        {visibleColumns.map(column => (
-          <div
-            key={column.id}
-            className="flex-shrink-0 w-[280px]"
-            onDrop={e => handleDrop(e, column.id)}
-            onDragOver={handleDragOver}
-          >
-            <div className="flex items-center justify-between mb-3">
-              <h3 className="font-semibold text-foreground text-sm">{column.label}</h3>
-              <Badge className={column.color}>
-                {getCandidaturesByStatus(column.id).length}
-              </Badge>
-            </div>
-            
-            <div className="space-y-3 min-h-[400px] max-h-[calc(100vh-280px)] overflow-y-auto p-2 rounded-lg bg-[hsl(220,20%,12%)] border border-[hsl(220,20%,18%)]">
+      {/* Partial Candidatures Table View */}
+      {filterType === 'partial' ? (
+        <PartialCandidaturesTable
+          candidatures={filteredCandidatures || []}
+          onCandidatureClick={openCandidatureDetail}
+          programLabels={programLabels}
+        />
+      ) : (
+        /* Kanban Board */
+        <div className="flex gap-4 overflow-x-auto pb-4">
+          {visibleColumns.map(column => (
+            <div
+              key={column.id}
+              className="flex-shrink-0 w-[280px]"
+              onDrop={e => handleDrop(e, column.id)}
+              onDragOver={handleDragOver}
+            >
+              <div className="flex items-center justify-between mb-3">
+                <h3 className="font-semibold text-foreground text-sm">{column.label}</h3>
+                <Badge className={column.color}>
+                  {getCandidaturesByStatus(column.id).length}
+                </Badge>
+              </div>
+              
+              <div className="space-y-3 min-h-[400px] max-h-[calc(100vh-280px)] overflow-y-auto p-2 rounded-lg bg-[hsl(220,20%,12%)] border border-[hsl(220,20%,18%)]">
               {getCandidaturesByStatus(column.id).map(candidature => (
                 <Card
                   key={candidature.id}
@@ -568,8 +577,8 @@ const AdminCandidatures = () => {
             </div>
           </div>
         ))}
-      </div>
-
+        </div>
+      )}
       {/* Detail Sheet */}
       <Sheet open={!!selectedCandidature} onOpenChange={() => setSelectedCandidature(null)}>
         <SheetContent className="w-full sm:max-w-2xl bg-[hsl(220,20%,12%)] border-[hsl(220,20%,18%)] overflow-y-auto">
