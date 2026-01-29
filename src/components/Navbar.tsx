@@ -220,16 +220,11 @@ export const Navbar = () => {
           </div>
 
           {/* CTA Buttons */}
-          <div className="hidden lg:flex items-center gap-4">
-            <Button variant="outline" size="lg" asChild>
-              <Link to="/contact">
-                Nous contacter
-              </Link>
-            </Button>
+          <div className="hidden lg:flex items-center gap-3">
             <Button variant="secondary" size="lg" className="gap-2" asChild>
               <Link to="/portes-ouvertes">
                 <Calendar className="w-4 h-4" />
-                JPO & Réunions d'info
+                Nous rencontrer
               </Link>
             </Button>
             <Button variant="nav" size="lg" asChild>
@@ -261,15 +256,10 @@ export const Navbar = () => {
             <div className="container mx-auto px-6 py-6 flex flex-col gap-2">
               {/* CTA Buttons - En haut du menu mobile */}
               <div className="flex flex-col gap-3 pb-4 mb-2 border-b border-border/50">
-                <Button variant="outline" size="lg" className="w-full" asChild>
-                  <Link to="/contact" onClick={() => setIsMobileMenuOpen(false)}>
-                    Nous contacter
-                  </Link>
-                </Button>
                 <Button variant="secondary" size="lg" className="w-full gap-2" asChild>
                   <Link to="/portes-ouvertes" onClick={() => setIsMobileMenuOpen(false)}>
                     <Calendar className="w-4 h-4" />
-                    JPO & Réunions d'info
+                    Nous rencontrer
                   </Link>
                 </Button>
                 <Button variant="nav" size="lg" className="w-full" asChild>
