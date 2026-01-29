@@ -429,10 +429,24 @@ const Candidature = () => {
     if (!formData.email?.trim()) errors.push('Email');
     if (!formData.telephone?.trim()) errors.push('Téléphone');
     if (!formData.niveau) errors.push('Niveau d\'études');
+    if (!formData.dateNaissance?.trim()) errors.push('Date de naissance');
     
     // Step 2 - Education (required)
     if (!formData.lycee?.trim()) errors.push('Lycée d\'origine');
     if (!formData.ville?.trim()) errors.push('Ville');
+    if (!formData.codePostal?.trim()) errors.push('Code postal');
+    if (!formData.classe?.trim()) errors.push('Classe actuelle');
+    if (!formData.lv1?.trim()) errors.push('LV1');
+    if (!formData.lv2?.trim()) errors.push('LV2');
+    if (formData.specialitesChoisies.length === 0) errors.push('Spécialités (min. 1)');
+    if (!formData.motivation?.trim()) errors.push('Motivation');
+    
+    // Step 3 - Documents (5 bulletins required)
+    if (!files.bulletin1) errors.push('Bulletin 1');
+    if (!files.bulletin2) errors.push('Bulletin 2');
+    if (!files.bulletin3) errors.push('Bulletin 3');
+    if (!files.bulletin4) errors.push('Bulletin 4');
+    if (!files.bulletin5) errors.push('Bulletin 5');
     
     // Step 4 - Legal representative (required)
     if (!formData.parent1Civilite) errors.push('Civilité du représentant légal');
@@ -961,55 +975,60 @@ const Candidature = () => {
 
                   <div className="grid sm:grid-cols-3 gap-4">
                     <div className="sm:col-span-2">
-                      <Label htmlFor="ville">Ville</Label>
+                      <Label htmlFor="ville">Ville *</Label>
                       <Input
                         id="ville"
                         value={formData.ville}
                         onChange={e => handleInputChange('ville', e.target.value)}
+                        required
                       />
                     </div>
                     <div>
-                      <Label htmlFor="codePostal">Code postal</Label>
+                      <Label htmlFor="codePostal">Code postal *</Label>
                       <Input
                         id="codePostal"
                         value={formData.codePostal}
                         onChange={e => handleInputChange('codePostal', e.target.value)}
+                        required
                       />
                     </div>
                   </div>
 
                   <div className="grid sm:grid-cols-3 gap-4">
                     <div>
-                      <Label htmlFor="classe">Classe actuelle</Label>
+                      <Label htmlFor="classe">Classe actuelle *</Label>
                       <Input
                         id="classe"
                         value={formData.classe}
                         onChange={e => handleInputChange('classe', e.target.value)}
                         placeholder="Ex: Terminale"
+                        required
                       />
                     </div>
                     <div>
-                      <Label htmlFor="lv1">LV1</Label>
+                      <Label htmlFor="lv1">LV1 *</Label>
                       <Input
                         id="lv1"
                         value={formData.lv1}
                         onChange={e => handleInputChange('lv1', e.target.value)}
                         placeholder="Ex: Anglais"
+                        required
                       />
                     </div>
                     <div>
-                      <Label htmlFor="lv2">LV2</Label>
+                      <Label htmlFor="lv2">LV2 *</Label>
                       <Input
                         id="lv2"
                         value={formData.lv2}
                         onChange={e => handleInputChange('lv2', e.target.value)}
                         placeholder="Ex: Espagnol"
+                        required
                       />
                     </div>
                   </div>
 
                   <div>
-                    <Label className="mb-3 block">Spécialités suivies en Terminale</Label>
+                    <Label className="mb-3 block">Spécialités suivies en Terminale *</Label>
                     <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-3">
                       {specialites.map(spec => (
                         <div key={spec} className="flex items-center gap-2">
