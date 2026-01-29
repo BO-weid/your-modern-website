@@ -20,9 +20,11 @@ import {
   Upload, Plus, Trash2
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { format } from 'date-fns';
+import { format, subDays, startOfMonth, startOfDay, endOfDay } from 'date-fns';
 import { fr } from 'date-fns/locale';
 import PartialCandidaturesTable from '@/components/admin/PartialCandidaturesTable';
+
+export type DatePreset = '7days' | '30days' | 'thisMonth' | 'all';
 
 type CandidatureStatus = 
   | 'en_cours' | 'complete' | 'en_review' | 'entretien_planifie' | 'entretien_passe' 
@@ -96,10 +98,57 @@ const AdminCandidatures = () => {
     return saved ? JSON.parse(saved) : defaultVisibleStatuses;
   });
 
+  // Date filter states for partial candidatures
+  const [datePreset, setDatePreset] = useState<DatePreset>('7days');
+  const [dateFrom, setDateFrom] = useState<Date>(() => startOfDay(subDays(new Date(), 7)));
+  const [dateTo, setDateTo] = useState<Date>(() => endOfDay(new Date()));
+
   // Save visible statuses to localStorage
   useEffect(() => {
     localStorage.setItem('candidatures-visible-statuses', JSON.stringify(visibleStatuses));
   }, [visibleStatuses]);
+
+  // Update dates when preset changes
+  const handleDatePresetChange = (preset: DatePreset) => {
+    setDatePreset(preset);
+    const now = new Date();
+    switch (preset) {
+      case '7days':
+        setDateFrom(startOfDay(subDays(now, 7)));
+        setDateTo(endOfDay(now));
+        break;
+      case '30days':
+        setDateFrom(startOfDay(subDays(now, 30)));
+        setDateTo(endOfDay(now));
+        break;
+      case 'thisMonth':
+        setDateFrom(startOfDay(startOfMonth(now)));
+        setDateTo(endOfDay(now));
+        break;
+      case 'all':
+        setDateFrom(new Date(2020, 0, 1));
+        setDateTo(endOfDay(now));
+        break;
+    }
+  };
+
+  const handleDateFromChange = (date: Date | undefined) => {
+    if (date) {
+      setDateFrom(startOfDay(date));
+      setDatePreset('all'); // Reset preset when manually changing dates
+    }
+  };
+
+  const handleDateToChange = (date: Date | undefined) => {
+    if (date) {
+      setDateTo(endOfDay(date));
+      setDatePreset('all'); // Reset preset when manually changing dates
+    }
+  };
+
+  const resetDateFilters = () => {
+    handleDatePresetChange('7days');
+  };
 
   const { data: candidatures, isLoading } = useQuery({
     queryKey: ['admin-candidatures'],
@@ -464,6 +513,13 @@ const AdminCandidatures = () => {
           candidatures={filteredCandidatures || []}
           onCandidatureClick={openCandidatureDetail}
           programLabels={programLabels}
+          datePreset={datePreset}
+          dateFrom={dateFrom}
+          dateTo={dateTo}
+          onDatePresetChange={handleDatePresetChange}
+          onDateFromChange={handleDateFromChange}
+          onDateToChange={handleDateToChange}
+          onResetDateFilters={resetDateFilters}
         />
       ) : (
         /* Kanban Board */
