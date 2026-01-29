@@ -418,20 +418,44 @@ const Candidature = () => {
     return errors;
   };
 
+  // Validation function for Prépa forms (ECG/MPSI)
+  const validatePrepaForm = (): string[] => {
+    const errors: string[] = [];
+    
+    // Step 1 - Personal info (required for all)
+    if (!formData.civilite) errors.push('Civilité');
+    if (!formData.prenom?.trim()) errors.push('Prénom');
+    if (!formData.nom?.trim()) errors.push('Nom');
+    if (!formData.email?.trim()) errors.push('Email');
+    if (!formData.telephone?.trim()) errors.push('Téléphone');
+    if (!formData.niveau) errors.push('Niveau d\'études');
+    
+    // Step 2 - Education (required)
+    if (!formData.lycee?.trim()) errors.push('Lycée d\'origine');
+    if (!formData.ville?.trim()) errors.push('Ville');
+    
+    return errors;
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
-    // Validate School Talents form before submission
+    // Validate form before submission based on program type
+    let validationErrors: string[] = [];
+    
     if (isSchoolTalents) {
-      const validationErrors = validateSchoolTalentsForm();
-      if (validationErrors.length > 0) {
-        toast({
-          title: "Candidature incomplète",
-          description: `Veuillez compléter les champs suivants :\n- ${validationErrors.join('\n- ')}`,
-          variant: "destructive",
-        });
-        return;
-      }
+      validationErrors = validateSchoolTalentsForm();
+    } else {
+      validationErrors = validatePrepaForm();
+    }
+    
+    if (validationErrors.length > 0) {
+      toast({
+        title: "Candidature incomplète",
+        description: `Veuillez compléter les champs suivants :\n- ${validationErrors.join('\n- ')}`,
+        variant: "destructive",
+      });
+      return;
     }
     
     setIsSubmitting(true);
