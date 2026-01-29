@@ -1,62 +1,80 @@
 
+## Correction du CTA WeiD School Talents
 
-## Améliorer la visibilité des candidatures partielles avec filtre par date
+### Probleme identifie
 
-### Constat rassurant
+Le bloc CTA "Pret a rejoindre WeiD School Talents ?" (visible sur la capture d'ecran) utilise un lien externe Tally (`tally.so/r/wMXOW8`) au lieu du lien interne `/candidature?program=school-talents`. De plus, ce bloc n'est pas present sur toutes les pages de la section WeiD School Talents.
 
-Les données des candidatures partielles ne sont **pas perdues**. Le système de sauvegarde partielle a correctement enregistré :
-- Les informations de contact (nom, email, téléphone)
-- Le programme choisi
-- Le niveau d'études
-- L'étape à laquelle le candidat s'est arrêté
+### Etat actuel des pages WeiD School Talents
 
-### Ce qui manque dans l'interface actuelle
+| Page | CTA specifique present ? | Lien Candidater |
+|------|-------------------------|-----------------|
+| SchoolTalents.tsx (principale) | Non | - |
+| SchoolTalentsAdmission.tsx | Oui | tally.so (incorrect) |
+| SchoolTalentsCours.tsx | Non (CTASection generique) | - |
+| SchoolTalentsPhilosophie.tsx | Non (CTASection generique) | - |
+| SchoolTalentsProfesseurs.tsx | Non | - |
+| SchoolTalentsTemoignages.tsx | Oui (variante) | /candidature (correct) |
 
-La vue "Candidatures partielles" existe mais ne permet pas de filtrer par période. Pour retrouver facilement les candidatures de la semaine dernière, nous allons ajouter un sélecteur de dates.
+### Solution proposee
 
-### Interface proposée
+1. **Creer un composant reutilisable** `SchoolTalentsCTA.tsx` qui encapsule le bloc CTA specifique a WeiD School Talents avec :
+   - Icone GraduationCap
+   - Titre "Pret a rejoindre WeiD School Talents ?"
+   - Sous-titre descriptif
+   - Bouton "Candidater" pointant vers `/candidature?program=school-talents`
+   - Bouton "En savoir plus sur les bourses" pointant vers `/boursiers?program=talents`
 
+2. **Ajouter ce composant** a la fin de chaque page WeiD School Talents, juste avant `<Footer />` :
+   - SchoolTalents.tsx
+   - SchoolTalentsAdmission.tsx (remplacer le bloc existant)
+   - SchoolTalentsCours.tsx (remplacer CTASection par le nouveau composant)
+   - SchoolTalentsPhilosophie.tsx (remplacer CTASection par le nouveau composant)
+   - SchoolTalentsProfesseurs.tsx (ajouter avant Footer)
+   - SchoolTalentsTemoignages.tsx (remplacer le CTA existant pour uniformite)
+
+### Nouveau composant SchoolTalentsCTA
+
+Emplacement : `src/components/SchoolTalentsCTA.tsx`
+
+Structure :
 ```text
 +------------------------------------------------------------------+
-| CANDIDATURES PARTIELLES (6)                                      |
-|------------------------------------------------------------------|
-| Période: [7 derniers jours ▼]  Du: [22 jan] Au: [29 jan]  [Reset]|
-|------------------------------------------------------------------|
-| Candidat       | Contact          | Programme      | Étape | Date |
-|----------------|------------------|-----------------| -----|------|
-| François Libert| 0677...          | School Talents | 2/4  | 28 jan|
-| Jacques Test   | 0652...          | Prépa MPSI     | 2/4  | 26 jan|
-| Simon Chaussende| 0652...         | Prépa ECG      | 2/4  | 26 jan|
+|                    [Icone GraduationCap]                         |
+|                                                                  |
+|           Pret a rejoindre WeiD School Talents ?                 |
+|                                                                  |
+|    Deposez votre candidature des maintenant et commencez         |
+|           votre parcours vers l'excellence.                      |
+|                                                                  |
+|  [Candidater ->]        [En savoir plus sur les bourses]         |
 +------------------------------------------------------------------+
 ```
 
-### Modifications techniques
+- Fond : `bg-muted/30` (coherent avec les sections existantes)
+- Bouton principal : lien interne `/candidature?program=school-talents`
+- Bouton secondaire : lien interne `/boursiers?program=talents`
 
-**Fichier 1** : `src/pages/admin/AdminCandidatures.tsx`
-- Ajouter les états pour le filtrage par date : `dateFrom`, `dateTo`, `datePreset`
-- Modifier la logique de filtrage pour inclure la plage de dates
-- Passer les props de filtre au composant `PartialCandidaturesTable`
+### Autres corrections de liens Tally
 
-**Fichier 2** : `src/components/admin/PartialCandidaturesTable.tsx`
-- Ajouter une barre de filtres dans le header avec :
-  - Un dropdown de raccourcis (7 jours, 30 jours, ce mois, toutes)
-  - Deux sélecteurs de date (début/fin)
-  - Un bouton réinitialiser
-- Utiliser les composants `Popover` + `Calendar` existants avec `pointer-events-auto`
+En parallele, corriger les liens de telechargement de brochure qui pointent vers Tally :
+- SchoolTalentsPhilosophie.tsx ligne 306 : remplacer par `/brochure?program=school-talents`
+- SchoolTalentsCours.tsx ligne 503 : remplacer par `/brochure?program=school-talents`
 
-### Raccourcis de période disponibles
-
-| Raccourci | Description |
-|-----------|-------------|
-| 7 derniers jours | Par défaut, répond à votre besoin actuel |
-| 30 derniers jours | Pour une vue plus large |
-| Ce mois-ci | Mois en cours |
-| Toutes les dates | Sans restriction |
-
-### Fichiers concernés
+### Fichiers a modifier
 
 | Fichier | Modification |
 |---------|--------------|
-| `src/pages/admin/AdminCandidatures.tsx` | États de dates, logique de filtrage |
-| `src/components/admin/PartialCandidaturesTable.tsx` | Interface de sélection de dates |
+| `src/components/SchoolTalentsCTA.tsx` | Creer le nouveau composant |
+| `src/pages/formations/SchoolTalents.tsx` | Ajouter le composant avant Footer |
+| `src/pages/formations/SchoolTalentsAdmission.tsx` | Remplacer le bloc CTA par le composant |
+| `src/pages/formations/SchoolTalentsCours.tsx` | Remplacer CTASection + corriger lien brochure |
+| `src/pages/formations/SchoolTalentsPhilosophie.tsx` | Remplacer CTASection + corriger lien brochure |
+| `src/pages/formations/SchoolTalentsProfesseurs.tsx` | Ajouter le composant avant Footer |
+| `src/pages/formations/SchoolTalentsTemoignages.tsx` | Remplacer le CTA par le composant |
 
+### Resultat attendu
+
+- Toutes les pages WeiD School Talents affichent le meme bloc CTA en fin de page
+- Le bouton "Candidater" redirige vers le formulaire interne `/candidature?program=school-talents`
+- Coherence visuelle et fonctionnelle sur l'ensemble de la section
