@@ -1,37 +1,55 @@
 
-## Ajout des webinaires WeiD School Talents 2026
 
-### Dates a ajouter
+## Plan de correction du processus de candidature School Talents
 
-| Date | Jour | Horaire |
-|------|------|---------|
-| 4 mars 2026 | Mercredi | 18h - 19h |
-| 22 avril 2026 | Mercredi | 18h - 19h |
-| 26 mai 2026 | Mardi | 18h - 19h |
+### Probleme identifie
 
-### Action technique
+Les candidatures WeiD School Talents echouent car 6 questions motivationnelles sont collectees par le formulaire mais ne sont pas enregistrees dans la base de donnees.
 
-Insertion de 3 nouvelles lignes dans la table `jpo_dates` avec :
+**Donnees concernees :**
+- Pourquoi rejoindre WeiD School Talents (`motivation_weid`)
+- Equilibre etudes/pratique (`equilibre_etudes_pratique`)
+- Enseignement a un debutant (`enseignement_debutant`)
+- Objectifs dans la discipline (`objectifs_discipline`)
+- Objectifs academiques (`objectifs_academiques`)
+- Qualite atout professionnel (`qualite_atout`)
 
-- **event_type** : `webinaire`
-- **program** : `school-talents`
-- **heure_debut** : `18:00`
-- **heure_fin** : `19:00`
-- **lieu** : En ligne (Webinaire)
-- **description** : Webinaire de presentation WeiD School Talents
-- **is_active** : `true`
-- **allow_registration** : `true`
+### Solution en 2 parties
 
-### Fichiers a modifier
+#### Partie 1 : Migration base de donnees
 
-| Fichier | Action |
-|---------|--------|
-| Table `jpo_dates` | Insertion de 3 lignes via SQL |
-| `src/hooks/useEventDates.tsx` | Mise a jour des fallback dates (facultatif, car la DB sera utilisee) |
+Ajouter les 6 colonnes manquantes dans la table `candidatures` :
 
-### Resultat attendu
+```text
++-----------------------------+---------+
+| Nouvelle colonne            | Type    |
++-----------------------------+---------+
+| motivation_weid             | text    |
+| equilibre_etudes_pratique   | text    |
+| enseignement_debutant       | text    |
+| objectifs_discipline        | text    |
+| objectifs_academiques       | text    |
+| qualite_atout               | text    |
++-----------------------------+---------+
+```
 
-Les trois webinaires apparaitront automatiquement :
-- Sur la page Portes Ouvertes pour les utilisateurs ayant selectionne "WeiD School Talents"
-- Dans le formulaire d'inscription aux evenements
-- Dans le CRM des inscriptions evenements cote admin
+#### Partie 2 : Mise a jour de l'Edge Function
+
+Modifier `supabase/functions/submit-candidature/index.ts` pour :
+
+1. Ajouter les 6 champs dans l'interface `CandidatureRequest`
+2. Inclure ces champs dans l'objet `candidatureData` envoye a la base de donnees
+
+### Impact
+
+Apres correction :
+- Les candidats School Talents pourront completer leur candidature
+- Les 6 questions de motivation seront enregistrees
+- Les candidatures bloquees pourront etre resoumises
+
+### Tests a effectuer
+
+1. Soumettre une candidature complete School Talents
+2. Verifier que les 6 reponses apparaissent dans la base de donnees
+3. Confirmer la reception de l'email de confirmation
+
