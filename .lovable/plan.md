@@ -1,55 +1,73 @@
 
 
-## Plan de correction du processus de candidature School Talents
+## Audit du processus de candidature WeiD Prepa
 
-### Probleme identifie
+### Resultat des tests
 
-Les candidatures WeiD School Talents echouent car 6 questions motivationnelles sont collectees par le formulaire mais ne sont pas enregistrees dans la base de donnees.
+J'ai effectue des tests complets sur les deux programmes Prepa (ECG et MPSI). Voici les resultats :
 
-**Donnees concernees :**
-- Pourquoi rejoindre WeiD School Talents (`motivation_weid`)
-- Equilibre etudes/pratique (`equilibre_etudes_pratique`)
-- Enseignement a un debutant (`enseignement_debutant`)
-- Objectifs dans la discipline (`objectifs_discipline`)
-- Objectifs academiques (`objectifs_academiques`)
-- Qualite atout professionnel (`qualite_atout`)
+| Test | Programme | Resultat |
+|------|-----------|----------|
+| Submission API | prepa-ecg | OK |
+| Submission API | prepa-mpsi | OK |
+| Enregistrement DB | prepa-ecg | OK |
+| Enregistrement DB | prepa-mpsi | OK |
+| Email confirmation | prepa-ecg | OK |
+| Email confirmation | prepa-mpsi | OK |
+| Notification Slack | prepa-ecg | OK |
 
-### Solution en 2 parties
+### Conclusion pour WeiD Prepa
 
-#### Partie 1 : Migration base de donnees
+Le processus de candidature WeiD Prepa (ECG et MPSI) fonctionne correctement :
+- Les donnees sont enregistrees dans la base de donnees
+- Les emails de confirmation sont envoyes aux candidats et aux administrateurs
+- Les notifications Slack sont envoyees
 
-Ajouter les 6 colonnes manquantes dans la table `candidatures` :
+### Probleme identifie (School Talents uniquement)
+
+En revanche, j'ai identifie un probleme critique pour **WeiD School Talents** :
+
+5 champs de motivation collectes dans le formulaire ne sont **pas transmis** au backend :
+
+| Champ frontend | Colonne DB | Statut |
+|----------------|------------|--------|
+| `motivationWeid` | `motivation_weid` | Non envoye |
+| `equilibreEtudesPratique` | `equilibre_etudes_pratique` | Non envoye |
+| `enseignementDebutant` | `enseignement_debutant` | Non envoye |
+| `objectifsAcademiques` | `objectifs_academiques` | Non envoye |
+| `qualiteAtout` | `qualite_atout` | Non envoye |
+
+Cela explique pourquoi certaines candidatures School Talents restent bloquees a l'etape 2.
+
+### Correction necessaire
+
+Modifier `src/pages/Candidature.tsx` pour ajouter les 5 champs manquants dans :
+1. `savePartialCandidature()` (lignes 215-263)
+2. `handleSubmit()` (lignes 333-396)
+
+### Details techniques
+
+Ajouter apres la ligne `objectifsDiscipline: formData.objectifsDiscipline,` dans les deux fonctions :
 
 ```text
-+-----------------------------+---------+
-| Nouvelle colonne            | Type    |
-+-----------------------------+---------+
-| motivation_weid             | text    |
-| equilibre_etudes_pratique   | text    |
-| enseignement_debutant       | text    |
-| objectifs_discipline        | text    |
-| objectifs_academiques       | text    |
-| qualite_atout               | text    |
-+-----------------------------+---------+
+// School Talents motivation questions
+motivationWeid: formData.motivationWeid,
+equilibreEtudesPratique: formData.equilibreEtudesPratique,
+enseignementDebutant: formData.enseignementDebutant,
+objectifsAcademiques: formData.objectifsAcademiques,
+qualiteAtout: formData.qualiteAtout,
 ```
 
-#### Partie 2 : Mise a jour de l'Edge Function
+### Fichiers a modifier
 
-Modifier `supabase/functions/submit-candidature/index.ts` pour :
+| Fichier | Modification |
+|---------|--------------|
+| `src/pages/Candidature.tsx` | Ajouter les 5 champs dans savePartialCandidature et handleSubmit |
 
-1. Ajouter les 6 champs dans l'interface `CandidatureRequest`
-2. Inclure ces champs dans l'objet `candidatureData` envoye a la base de donnees
-
-### Impact
+### Tests de validation
 
 Apres correction :
-- Les candidats School Talents pourront completer leur candidature
-- Les 6 questions de motivation seront enregistrees
-- Les candidatures bloquees pourront etre resoumises
-
-### Tests a effectuer
-
-1. Soumettre une candidature complete School Talents
-2. Verifier que les 6 reponses apparaissent dans la base de donnees
+1. Soumettre une candidature School Talents complete
+2. Verifier que les 6 reponses de motivation apparaissent dans la base de donnees
 3. Confirmer la reception de l'email de confirmation
 
