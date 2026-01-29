@@ -1,7 +1,7 @@
 import { motion, AnimatePresence } from 'framer-motion';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
-import { CTASection } from '@/components/CTASection';
+import { SchoolTalentsCTA } from '@/components/SchoolTalentsCTA';
 import { JPOBanner } from '@/components/JPOBanner';
 import { TalentsProfessorsSection } from '@/components/TalentsProfessorsSection';
 import { SchoolTalentsSubNav } from '@/components/FormationSubNav';
@@ -1137,8 +1137,8 @@ const SchoolTalents = () => {
         </div>
       </section>
 
-      {/* 12. CTASection - Construisons ensemble votre avenir */}
-      <CTASection />
+      {/* 12. CTA School Talents - Candidater */}
+      <SchoolTalentsCTA />
       <Footer />
     </main>
   );

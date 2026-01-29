@@ -1,7 +1,7 @@
 import { motion } from 'framer-motion';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
-import { CTASection } from '@/components/CTASection';
+import { SchoolTalentsCTA } from '@/components/SchoolTalentsCTA';
 import { JPOBanner } from '@/components/JPOBanner';
 import { SchoolTalentsSubNav } from '@/components/FormationSubNav';
 import { PageHero } from '@/components/PageHero';
@@ -487,7 +487,7 @@ const SchoolTalentsCours = () => {
         </div>
       </section>
 
-      {/* CTA */}
+      {/* CTA Brochure */}
       <section className="py-16 bg-section-light-bg">
         <div className="container mx-auto px-4 md:px-6 text-center">
           <motion.div
@@ -500,17 +500,17 @@ const SchoolTalentsCours = () => {
               size="lg" 
               className="gap-3 bg-primary hover:bg-primary/90 text-white font-semibold px-8 py-6 text-lg rounded-full shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105"
             >
-              <a href="https://tally.so/r/meaMMO" target="_blank" rel="noopener noreferrer">
+              <Link to="/brochure?program=school-talents">
                 <Download className="w-5 h-5" />
                 Télécharger la brochure
                 <ArrowRight className="w-5 h-5 ml-1" />
-              </a>
+              </Link>
             </Button>
           </motion.div>
         </div>
       </section>
 
-      <CTASection />
+      <SchoolTalentsCTA />
       <Footer />
     </main>
   );

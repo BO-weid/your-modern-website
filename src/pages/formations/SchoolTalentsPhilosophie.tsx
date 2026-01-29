@@ -1,7 +1,7 @@
 import { motion } from 'framer-motion';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
-import { CTASection } from '@/components/CTASection';
+import { SchoolTalentsCTA } from '@/components/SchoolTalentsCTA';
 import { JPOBanner } from '@/components/JPOBanner';
 import { SchoolTalentsSubNav } from '@/components/FormationSubNav';
 import { PageHero } from '@/components/PageHero';
@@ -303,10 +303,10 @@ const SchoolTalentsPhilosophie = () => {
             className="text-center"
           >
             <Button asChild size="lg" className="gap-2 bg-primary hover:bg-primary/90">
-              <a href="https://tally.so/r/meaMMO" target="_blank" rel="noopener noreferrer">
+              <Link to="/brochure?program=school-talents">
                 <Download className="w-5 h-5" />
                 Télécharger le programme complet
-              </a>
+              </Link>
             </Button>
           </motion.div>
         </div>
@@ -420,7 +420,7 @@ const SchoolTalentsPhilosophie = () => {
         </div>
       </section>
 
-      <CTASection />
+      <SchoolTalentsCTA />
       <Footer />
     </main>
   );

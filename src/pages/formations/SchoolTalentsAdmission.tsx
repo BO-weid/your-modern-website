@@ -1,13 +1,13 @@
 import { motion } from 'framer-motion';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
-import { CTASection } from '@/components/CTASection';
+import { SchoolTalentsCTA } from '@/components/SchoolTalentsCTA';
 import { JPOBanner } from '@/components/JPOBanner';
 import { SchoolTalentsSubNav } from '@/components/FormationSubNav';
 import { PageHero } from '@/components/PageHero';
 import { SEOHead, schoolTalentsSEO, schoolTalentsStructuredData } from '@/components/SEOHead';
 import { Button } from '@/components/ui/button';
-import { 
+import {
   FileText, Users, ClipboardCheck, GraduationCap, 
   Euro, Award, Heart, ArrowRight, Download, CheckCircle2
 } from 'lucide-react';
@@ -269,41 +269,7 @@ const SchoolTalentsAdmission = () => {
         </div>
       </section>
 
-      {/* CTA Section */}
-      <section className="py-20 md:py-28 bg-muted/30">
-        <div className="container mx-auto px-4 md:px-6">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
-            className="max-w-3xl mx-auto text-center"
-          >
-            <GraduationCap className="w-16 h-16 text-primary mx-auto mb-6" />
-            <h2 className="text-3xl md:text-4xl font-bold mb-6 text-foreground">
-              Prêt à rejoindre WeiD School Talents ?
-            </h2>
-            <p className="text-lg text-foreground/70 mb-8">
-              Déposez votre candidature dès maintenant et commencez votre parcours vers l'excellence.
-            </p>
-            <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Button asChild size="lg" className="gap-2">
-                <a href="https://tally.so/r/wMXOW8" target="_blank" rel="noopener noreferrer">
-                  Candidater
-                  <ArrowRight className="w-5 h-5" />
-                </a>
-              </Button>
-              <Button asChild size="lg" variant="outline">
-                <Link to="/boursiers?program=talents">
-                  En savoir plus sur les bourses
-                </Link>
-              </Button>
-            </div>
-          </motion.div>
-        </div>
-      </section>
-
-      <CTASection />
+      <SchoolTalentsCTA />
       <Footer />
     </main>
   );

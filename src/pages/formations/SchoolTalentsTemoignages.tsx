@@ -1,13 +1,13 @@
 import { motion } from 'framer-motion';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
-import { CTASection } from '@/components/CTASection';
+import { SchoolTalentsCTA } from '@/components/SchoolTalentsCTA';
 import { JPOBanner } from '@/components/JPOBanner';
 import { SchoolTalentsSubNav } from '@/components/FormationSubNav';
 import { PageHero } from '@/components/PageHero';
 import { SEOHead, schoolTalentsSEO, schoolTalentsStructuredData } from '@/components/SEOHead';
 import { Button } from '@/components/ui/button';
-import { Quote, Play, Star, GraduationCap, ArrowRight } from 'lucide-react';
+import { Quote, Play, Star, ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useState, useEffect } from 'react';
 import { useTalentsTestimonials } from '@/hooks/useTalentsTestimonials';
@@ -276,39 +276,7 @@ const SchoolTalentsTemoignages = () => {
       )}
 
 
-      {/* CTA Section */}
-      <section className="py-20 md:py-28 bg-muted/30">
-        <div className="container mx-auto px-4 md:px-6">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
-            className="max-w-3xl mx-auto text-center"
-          >
-            <Star className="w-16 h-16 text-primary mx-auto mb-6" />
-            <h2 className="text-3xl md:text-4xl font-bold mb-6 text-foreground">
-              Rejoignez l'aventure WeiD Talents
-            </h2>
-            <p className="text-lg text-foreground/70 mb-8">
-              Comme eux, conciliez votre passion sportive ou artistique avec une formation d'excellence.
-            </p>
-            <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Button asChild size="lg" className="gap-2">
-                <Link to="/candidature">
-                  Candidater maintenant
-                  <ArrowRight className="w-5 h-5" />
-                </Link>
-              </Button>
-              <Button asChild size="lg" variant="outline">
-                <Link to="/formations/school-talents">
-                  Découvrir la formation
-                </Link>
-              </Button>
-            </div>
-          </motion.div>
-        </div>
-      </section>
+      <SchoolTalentsCTA />
 
       {/* Video Modal */}
       {selectedVideo && (
@@ -344,7 +312,6 @@ const SchoolTalentsTemoignages = () => {
         </motion.div>
       )}
 
-      <CTASection />
       <Footer />
     </main>
   );
