@@ -6,6 +6,7 @@ import { SEOHead, schoolTalentsSEO, schoolTalentsStructuredData } from "@/compon
 import { TalentsProfessorsSection } from "@/components/TalentsProfessorsSection";
 import { JPOBanner } from "@/components/JPOBanner";
 import { SchoolTalentsSubNav } from "@/components/FormationSubNav";
+import { SchoolTalentsCTA } from "@/components/SchoolTalentsCTA";
 
 import heroImage1 from "@/assets/talents-action/equipe-louvre-visite.jpg";
 import heroImage2 from "@/assets/talents-action/equipe-francois-cours.jpg";
@@ -124,6 +125,7 @@ const SchoolTalentsProfesseurs = () => {
         </div>
       </section>
 
+      <SchoolTalentsCTA />
       <Footer />
     </div>
   );
