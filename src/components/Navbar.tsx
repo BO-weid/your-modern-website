@@ -1,6 +1,6 @@
 import { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Menu, X, ChevronDown } from 'lucide-react';
+import { Menu, X, ChevronDown, Calendar } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Link } from 'react-router-dom';
 import logoColor from '@/assets/weid-logo-symbol-color.png';
@@ -226,6 +226,12 @@ export const Navbar = () => {
                 Nous contacter
               </Link>
             </Button>
+            <Button variant="secondary" size="lg" className="gap-2" asChild>
+              <Link to="/portes-ouvertes">
+                <Calendar className="w-4 h-4" />
+                JPO & Réunions d'info
+              </Link>
+            </Button>
             <Button variant="nav" size="lg" asChild>
               <Link to="/candidature">
                 Candidater
@@ -258,6 +264,12 @@ export const Navbar = () => {
                 <Button variant="outline" size="lg" className="w-full" asChild>
                   <Link to="/contact" onClick={() => setIsMobileMenuOpen(false)}>
                     Nous contacter
+                  </Link>
+                </Button>
+                <Button variant="secondary" size="lg" className="w-full gap-2" asChild>
+                  <Link to="/portes-ouvertes" onClick={() => setIsMobileMenuOpen(false)}>
+                    <Calendar className="w-4 h-4" />
+                    JPO & Réunions d'info
                   </Link>
                 </Button>
                 <Button variant="nav" size="lg" className="w-full" asChild>
