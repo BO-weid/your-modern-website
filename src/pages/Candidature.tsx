@@ -294,16 +294,81 @@ const Candidature = () => {
     setStep(newStep);
   };
 
+  // Helper to extract human-readable error messages
+  const getHumanError = (err: unknown): string => {
+    if (err && typeof err === 'object') {
+      if ('message' in err && typeof (err as { message: unknown }).message === 'string') {
+        return (err as { message: string }).message;
+      }
+      if ('error' in err && typeof (err as { error: unknown }).error === 'string') {
+        return (err as { error: string }).error;
+      }
+      try {
+        const stringified = JSON.stringify(err);
+        if (stringified !== '{}') return stringified;
+      } catch {
+        // Ignore stringify errors
+      }
+    }
+    if (typeof err === 'string') return err;
+    return "Une erreur est survenue lors de l'envoi de votre candidature.";
+  };
+
+  // Get content type from file extension (fixes iOS Safari issue where file.type can be empty)
+  const getContentType = (file: File): string => {
+    const ext = file.name.split('.').pop()?.toLowerCase();
+    const mimeTypes: Record<string, string> = {
+      'pdf': 'application/pdf',
+      'jpg': 'image/jpeg',
+      'jpeg': 'image/jpeg',
+      'png': 'image/png',
+      'webp': 'image/webp',
+    };
+    return mimeTypes[ext || ''] || file.type || 'application/octet-stream';
+  };
+
+  // Validate file before upload
+  const validateFile = (file: File): { valid: boolean; error?: string } => {
+    const maxSize = 20 * 1024 * 1024; // 20MB
+    const allowedExtensions = ['pdf', 'jpg', 'jpeg', 'png', 'webp'];
+    const ext = file.name.split('.').pop()?.toLowerCase();
+
+    if (file.size > maxSize) {
+      return { valid: false, error: `Le fichier "${file.name}" est trop volumineux (max 20 Mo).` };
+    }
+
+    if (!ext || !allowedExtensions.includes(ext)) {
+      return { valid: false, error: `Le fichier "${file.name}" n'est pas au format autorisé (PDF, JPG, PNG).` };
+    }
+
+    return { valid: true };
+  };
+
   const uploadFile = async (file: File, folder: string) => {
-    const fileExt = file.name.split('.').pop();
+    // Validate file first
+    const validation = validateFile(file);
+    if (!validation.valid) {
+      throw new Error(validation.error);
+    }
+
+    const fileExt = file.name.split('.').pop()?.toLowerCase();
     const fileName = `${Date.now()}-${Math.random().toString(36).substring(7)}.${fileExt}`;
     const filePath = `${folder}/${fileName}`;
 
+    // Force contentType to fix iOS Safari issue
+    const contentType = getContentType(file);
+
     const { error } = await supabase.storage
       .from('candidatures-documents')
-      .upload(filePath, file);
+      .upload(filePath, file, {
+        contentType,
+        upsert: false,
+      });
 
-    if (error) throw error;
+    if (error) {
+      console.error('Upload error:', error);
+      throw new Error(`Échec de l'envoi du fichier "${file.name}": ${error.message}`);
+    }
     return filePath;
   };
 
@@ -424,9 +489,10 @@ const Candidature = () => {
       });
     } catch (error) {
       console.error('Error submitting candidature:', error);
+      const errorMessage = getHumanError(error);
       toast({
         title: "Erreur",
-        description: error instanceof Error ? error.message : "Une erreur est survenue lors de l'envoi de votre candidature.",
+        description: errorMessage,
         variant: "destructive",
       });
     } finally {
