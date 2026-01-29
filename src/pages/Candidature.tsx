@@ -372,8 +372,60 @@ const Candidature = () => {
     return filePath;
   };
 
+  // Validation function for School Talents form
+  const validateSchoolTalentsForm = (): string[] => {
+    const errors: string[] = [];
+    
+    // Step 1 - Personal info
+    if (!formData.civilite) errors.push('Civilité');
+    if (!formData.prenom?.trim()) errors.push('Prénom');
+    if (!formData.nom?.trim()) errors.push('Nom');
+    if (!formData.email?.trim()) errors.push('Email');
+    if (!formData.telephone?.trim()) errors.push('Téléphone');
+    if (!formData.niveau) errors.push('Niveau d\'études');
+    
+    // Step 2 - Profile (School Talents specific)
+    if (!formData.profilType) errors.push('Profil (Artiste/Sportif)');
+    if (!formData.discipline?.trim()) errors.push('Discipline');
+    if (!formData.niveauPratique) errors.push('Niveau de pratique');
+    if (!formData.heuresPratiqueSemaine?.trim()) errors.push('Heures de pratique / semaine');
+    if (!formData.lycee?.trim()) errors.push('Lycée d\'origine');
+    if (!formData.ville?.trim()) errors.push('Ville');
+    
+    // Step 2 - Motivation questions
+    if (!formData.motivationWeid?.trim()) errors.push('Motivation WeiD School Talents');
+    if (!formData.equilibreEtudesPratique?.trim()) errors.push('Équilibre études/pratique');
+    if (!formData.enseignementDebutant?.trim()) errors.push('Enseignement à un débutant');
+    if (!formData.objectifsDiscipline?.trim()) errors.push('Objectifs dans la discipline');
+    if (!formData.objectifsAcademiques?.trim()) errors.push('Objectifs académiques');
+    if (!formData.qualiteAtout?.trim()) errors.push('Qualité/atout professionnel');
+    
+    // Step 3 - Documents (5 bulletins required)
+    if (!files.bulletin1) errors.push('Bulletin 1');
+    if (!files.bulletin2) errors.push('Bulletin 2');
+    if (!files.bulletin3) errors.push('Bulletin 3');
+    if (!files.bulletin4) errors.push('Bulletin 4');
+    if (!files.bulletin5) errors.push('Bulletin 5');
+    
+    return errors;
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    
+    // Validate School Talents form before submission
+    if (isSchoolTalents) {
+      const validationErrors = validateSchoolTalentsForm();
+      if (validationErrors.length > 0) {
+        toast({
+          title: "Candidature incomplète",
+          description: `Veuillez compléter les champs suivants :\n- ${validationErrors.join('\n- ')}`,
+          variant: "destructive",
+        });
+        return;
+      }
+    }
+    
     setIsSubmitting(true);
 
     try {
@@ -1012,18 +1064,17 @@ const Candidature = () => {
                     </RadioGroup>
                   </div>
 
-                  {/* Discipline selection */}
+                  {/* Discipline selection - Free text input */}
                   {formData.profilType && (
                     <div>
                       <Label htmlFor="discipline">Votre discipline *</Label>
-                      <Select value={formData.discipline} onValueChange={v => handleInputChange('discipline', v)}>
-                        <SelectTrigger><SelectValue placeholder="Choisir votre discipline" /></SelectTrigger>
-                        <SelectContent>
-                          {(formData.profilType === 'artistique' ? disciplinesArtistiques : disciplinesSportives).map(d => (
-                            <SelectItem key={d} value={d}>{d}</SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
+                      <Input
+                        id="discipline"
+                        value={formData.discipline}
+                        onChange={e => handleInputChange('discipline', e.target.value)}
+                        placeholder="Ex: Tennis, Piano, Danse contemporaine..."
+                        required
+                      />
                     </div>
                   )}
 
@@ -1042,7 +1093,7 @@ const Candidature = () => {
                         </Select>
                       </div>
                       <div>
-                        <Label htmlFor="heuresPratiqueSemaine">Heures de pratique / semaine</Label>
+                        <Label htmlFor="heuresPratiqueSemaine">Heures de pratique / semaine *</Label>
                         <Input
                           id="heuresPratiqueSemaine"
                           type="number"
@@ -1062,7 +1113,7 @@ const Candidature = () => {
                     
                     <div className="grid sm:grid-cols-2 gap-4">
                       <div>
-                        <Label htmlFor="lycee">Lycée d'origine</Label>
+                        <Label htmlFor="lycee">Lycée d'origine *</Label>
                         <Input
                           id="lycee"
                           value={formData.lycee}
@@ -1070,7 +1121,7 @@ const Candidature = () => {
                         />
                       </div>
                       <div>
-                        <Label htmlFor="ville">Ville</Label>
+                        <Label htmlFor="ville">Ville *</Label>
                         <Input
                           id="ville"
                           value={formData.ville}
@@ -1086,13 +1137,13 @@ const Candidature = () => {
                     
                     <div>
                       <Label htmlFor="motivationWeid">
-                        Expliquez en quelques phrases pourquoi vous souhaitez rejoindre WeiD School Talents ? *
+                        Expliquez pourquoi vous souhaitez rejoindre WeiD School Talents ? *
                       </Label>
                       <Textarea
                         id="motivationWeid"
                         value={formData.motivationWeid}
                         onChange={e => handleInputChange('motivationWeid', e.target.value)}
-                        rows={3}
+                        rows={12}
                         required
                       />
                     </div>
@@ -1105,7 +1156,7 @@ const Candidature = () => {
                         id="equilibreEtudesPratique"
                         value={formData.equilibreEtudesPratique}
                         onChange={e => handleInputChange('equilibreEtudesPratique', e.target.value)}
-                        rows={3}
+                        rows={12}
                         required
                       />
                     </div>
@@ -1118,7 +1169,7 @@ const Candidature = () => {
                         id="enseignementDebutant"
                         value={formData.enseignementDebutant}
                         onChange={e => handleInputChange('enseignementDebutant', e.target.value)}
-                        rows={3}
+                        rows={12}
                         required
                       />
                     </div>
@@ -1131,7 +1182,7 @@ const Candidature = () => {
                         id="objectifsDiscipline"
                         value={formData.objectifsDiscipline}
                         onChange={e => handleInputChange('objectifsDiscipline', e.target.value)}
-                        rows={3}
+                        rows={12}
                         required
                       />
                     </div>
@@ -1144,7 +1195,7 @@ const Candidature = () => {
                         id="objectifsAcademiques"
                         value={formData.objectifsAcademiques}
                         onChange={e => handleInputChange('objectifsAcademiques', e.target.value)}
-                        rows={3}
+                        rows={12}
                         required
                       />
                     </div>
@@ -1157,7 +1208,7 @@ const Candidature = () => {
                         id="qualiteAtout"
                         value={formData.qualiteAtout}
                         onChange={e => handleInputChange('qualiteAtout', e.target.value)}
-                        rows={3}
+                        rows={12}
                         required
                       />
                     </div>
@@ -1189,11 +1240,11 @@ const Candidature = () => {
                       {[1, 2, 3, 4, 5].map((num) => {
                         const bulletinKey = `bulletin${num}` as keyof typeof files;
                         const bulletinLabels = [
-                          'Bulletin 1 (Terminale - 1er trimestre ou semestre)',
-                          'Bulletin 2 (Terminale - 2e trimestre ou Première - 3e)',
-                          'Bulletin 3 (Première - 2e trimestre)',
-                          'Bulletin 4 (Première - 1er trimestre)',
-                          'Bulletin 5 (Seconde - 3e trimestre)',
+                          'Bulletin 1 (Terminale - 1er trimestre ou semestre) *',
+                          'Bulletin 2 (Terminale - 2e trimestre ou Première - 3e) *',
+                          'Bulletin 3 (Première - 2e trimestre) *',
+                          'Bulletin 4 (Première - 1er trimestre) *',
+                          'Bulletin 5 (Seconde - 3e trimestre) *',
                         ];
                         return (
                           <div key={num} className="border-2 border-dashed border-border rounded-xl p-4 text-center">
