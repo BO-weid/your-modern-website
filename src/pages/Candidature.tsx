@@ -243,6 +243,12 @@ const Candidature = () => {
           niveauPratique: formData.niveauPratique,
           heuresPratiqueSemaine: formData.heuresPratiqueSemaine,
           objectifsDiscipline: formData.objectifsDiscipline,
+          // School Talents motivation questions
+          motivationWeid: formData.motivationWeid,
+          equilibreEtudesPratique: formData.equilibreEtudesPratique,
+          enseignementDebutant: formData.enseignementDebutant,
+          objectifsAcademiques: formData.objectifsAcademiques,
+          qualiteAtout: formData.qualiteAtout,
           
           // UTM params
           utm_params: {
@@ -361,6 +367,12 @@ const Candidature = () => {
           niveauPratique: formData.niveauPratique,
           heuresPratiqueSemaine: formData.heuresPratiqueSemaine,
           objectifsDiscipline: formData.objectifsDiscipline,
+          // School Talents motivation questions
+          motivationWeid: formData.motivationWeid,
+          equilibreEtudesPratique: formData.equilibreEtudesPratique,
+          enseignementDebutant: formData.enseignementDebutant,
+          objectifsAcademiques: formData.objectifsAcademiques,
+          qualiteAtout: formData.qualiteAtout,
           
           // Parent info
           parent1: formData.parent1Email ? {
