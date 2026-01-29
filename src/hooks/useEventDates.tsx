@@ -34,8 +34,8 @@ const fallbackReunionDates: EventDate[] = [
 ];
 
 const fallbackWebinaireDates: EventDate[] = [
-  { id: 'webinaire-1', date_evenement: '2025-02-15', event_type: 'webinaire', description: null, heure_debut: '14:00', heure_fin: '15:00', lieu: null, program: 'school-talents', is_active: true, max_participants: null, label: '15 février 2025', typeLabel: 'Webinaire', time: '14h - 15h' },
-  { id: 'webinaire-2', date_evenement: '2025-03-08', event_type: 'webinaire', description: null, heure_debut: '14:00', heure_fin: '15:00', lieu: null, program: 'school-talents', is_active: true, max_participants: null, label: '8 mars 2025', typeLabel: 'Webinaire', time: '14h - 15h' },
+  { id: 'webinaire-1', date_evenement: '2025-02-15', event_type: 'webinaire', description: null, heure_debut: '14:00', heure_fin: '15:00', lieu: null, program: 'school-talents', is_active: true, max_participants: null, label: '15 février 2025', typeLabel: 'Réunion info en ligne', time: '14h - 15h' },
+  { id: 'webinaire-2', date_evenement: '2025-03-08', event_type: 'webinaire', description: null, heure_debut: '14:00', heure_fin: '15:00', lieu: null, program: 'school-talents', is_active: true, max_participants: null, label: '8 mars 2025', typeLabel: 'Réunion info en ligne', time: '14h - 15h' },
 ];
 
 const formatDateLabel = (dateStr: string): string => {
@@ -74,7 +74,7 @@ const getTypeLabel = (eventType: string): string => {
     case 'reunion_info':
       return 'Réunion info';
     case 'webinaire':
-      return 'Webinaire';
+      return 'Réunion info en ligne';
     default:
       return eventType;
   }
