@@ -1,73 +1,67 @@
 
 
-## Audit du processus de candidature WeiD Prepa
+## Plan d'amelioration de la visibilite des candidatures partielles
 
-### Resultat des tests
+### Probleme identifie
 
-J'ai effectue des tests complets sur les deux programmes Prepa (ECG et MPSI). Voici les resultats :
+Les candidatures partielles existent dans la base de donnees mais peuvent ne pas etre visibles dans le portail admin pour deux raisons :
 
-| Test | Programme | Resultat |
-|------|-----------|----------|
-| Submission API | prepa-ecg | OK |
-| Submission API | prepa-mpsi | OK |
-| Enregistrement DB | prepa-ecg | OK |
-| Enregistrement DB | prepa-mpsi | OK |
-| Email confirmation | prepa-ecg | OK |
-| Email confirmation | prepa-mpsi | OK |
-| Notification Slack | prepa-ecg | OK |
+1. **Colonnes masquees** : Les preferences de colonnes sont stockees dans le navigateur (`localStorage`). Si la colonne "En cours" a ete masquee, les candidatures partielles n'apparaissent pas.
 
-### Conclusion pour WeiD Prepa
+2. **Interface Kanban inadaptee** : Le tableau Kanban est optimise pour le suivi des candidatures completes, pas pour identifier les abandons.
 
-Le processus de candidature WeiD Prepa (ECG et MPSI) fonctionne correctement :
-- Les donnees sont enregistrees dans la base de donnees
-- Les emails de confirmation sont envoyes aux candidats et aux administrateurs
-- Les notifications Slack sont envoyees
+### Donnees actuelles
 
-### Probleme identifie (School Talents uniquement)
+| Candidat | Programme | Etape | Date | Statut |
+|----------|-----------|-------|------|--------|
+| Francois Libert | School Talents | 2/4 | 28 jan | Partielle |
+| Francois Libert | School Talents | 2/4 | 26 jan | Partielle |
+| Jacques Test | Prepa MPSI | 2/4 | 26 jan | Partielle |
+| Simon Chaussende | Prepa ECG | 2/4 | 26 jan | Partielle |
 
-En revanche, j'ai identifie un probleme critique pour **WeiD School Talents** :
+### Solution proposee
 
-5 champs de motivation collectes dans le formulaire ne sont **pas transmis** au backend :
-
-| Champ frontend | Colonne DB | Statut |
-|----------------|------------|--------|
-| `motivationWeid` | `motivation_weid` | Non envoye |
-| `equilibreEtudesPratique` | `equilibre_etudes_pratique` | Non envoye |
-| `enseignementDebutant` | `enseignement_debutant` | Non envoye |
-| `objectifsAcademiques` | `objectifs_academiques` | Non envoye |
-| `qualiteAtout` | `qualite_atout` | Non envoye |
-
-Cela explique pourquoi certaines candidatures School Talents restent bloquees a l'etape 2.
-
-### Correction necessaire
-
-Modifier `src/pages/Candidature.tsx` pour ajouter les 5 champs manquants dans :
-1. `savePartialCandidature()` (lignes 215-263)
-2. `handleSubmit()` (lignes 333-396)
-
-### Details techniques
-
-Ajouter apres la ligne `objectifsDiscipline: formData.objectifsDiscipline,` dans les deux fonctions :
+Ajouter un **nouvel onglet "Candidatures partielles"** avec une vue tableau dediee qui affiche :
 
 ```text
-// School Talents motivation questions
-motivationWeid: formData.motivationWeid,
-equilibreEtudesPratique: formData.equilibreEtudesPratique,
-enseignementDebutant: formData.enseignementDebutant,
-objectifsAcademiques: formData.objectifsAcademiques,
-qualiteAtout: formData.qualiteAtout,
++------------------------------------------------------------------+
+| CANDIDATURES PARTIELLES (4)                                      |
++------------------------------------------------------------------+
+| Nom          | Email              | Programme    | Etape | Date   |
+|--------------|--------------------|--------------| ------|--------|
+| F. Libert    | francois@...       | School Tal.  | 2/4   | 28 jan |
+| J. Test      | simon@...          | Prepa MPSI   | 2/4   | 26 jan |
++------------------------------------------------------------------+
 ```
 
-### Fichiers a modifier
+### Modifications techniques
 
-| Fichier | Modification |
-|---------|--------------|
-| `src/pages/Candidature.tsx` | Ajouter les 5 champs dans savePartialCandidature et handleSubmit |
+**Fichier** : `src/pages/admin/AdminCandidatures.tsx`
 
-### Tests de validation
+1. **Ameliorer le filtre "Partielles"** :
+   - Quand le filtre "Partielles" est actif, afficher une vue tableau au lieu du Kanban
+   - Inclure : nom, email, telephone, programme, etape actuelle, date de creation
+   - Ajouter un bouton "Relancer" pour contacter le candidat
 
-Apres correction :
-1. Soumettre une candidature School Talents complete
-2. Verifier que les 6 reponses de motivation apparaissent dans la base de donnees
-3. Confirmer la reception de l'email de confirmation
+2. **Ajouter des informations sur l'etape** :
+   - Afficher "Etape X/4" pour indiquer ou le candidat s'est arrete
+   - Afficher le temps ecoule depuis le debut de la candidature
+
+3. **Forcer la visibilite** :
+   - Quand on clique sur "Partielles", la colonne "En cours" devient automatiquement visible
+
+### Details d'implementation
+
+La vue tableau pour les candidatures partielles affichera :
+- Informations de contact (nom, email, telephone)
+- Programme concerne
+- Progression (etape actuelle sur 4)
+- Date de creation et temps ecoule
+- Actions rapides (voir details, envoyer un email de relance)
+
+### Impact attendu
+
+- Visibilite immediate de toutes les candidatures partielles
+- Identification rapide des candidats a relancer
+- Interface adaptee au suivi des abandons
 
