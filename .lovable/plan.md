@@ -1,78 +1,76 @@
 
 
-## Repositionnement des boutons CTA dans le menu mobile
+## Rendre les informations du representant legal obligatoires pour WeiD Prepa
 
-### Probleme identifie
+### Modifications a effectuer
 
-Dans le menu mobile (visible sur la capture d'ecran), les boutons "Nous contacter" et "Candidater" sont places tout en bas du menu, apres toutes les sections de navigation. L'utilisateur doit faire defiler pour les voir.
+#### 1. Mettre a jour la fonction `validatePrepaForm()` (lignes 421-438)
 
-### Solution proposee
+Ajouter la verification des 5 champs du representant legal :
+- Civilite du representant
+- Prenom du representant
+- Nom du representant
+- Email du representant
+- Telephone du representant
 
-Deplacer les boutons CTA en haut du menu mobile, juste apres l'ouverture du menu, avant les sections "Formations", "A propos", etc.
-
-**Structure actuelle du menu mobile** :
-```text
-+----------------------------------+
-| Formations                       |
-|   - WeiD Prepa ECG              |
-|   - WeiD Prepa MPSI             |
-|   - WeiD School Talents         |
-+----------------------------------+
-| A propos                         |
-|   - Notre Histoire              |
-|   - Vision pedagogique          |
-|   - Campus WeiD                 |
-|   - Hebergement & Restauration  |
-|   - Les partenaires             |
-|   - Galerie photo               |
-+----------------------------------+
-| Temoignages                      |
-| Actualites                       |
-| Blog                             |
-| Contact                          |
-+----------------------------------+
-| [Nous contacter]                 |  <-- Actuellement en bas
-| [Candidater]                     |
-+----------------------------------+
+```typescript
+// Ajouter dans validatePrepaForm() avant le return
+// Step 4 - Legal representative (required)
+if (!formData.parent1Civilite) errors.push('Civilité du représentant légal');
+if (!formData.parent1Prenom?.trim()) errors.push('Prénom du représentant légal');
+if (!formData.parent1Nom?.trim()) errors.push('Nom du représentant légal');
+if (!formData.parent1Email?.trim()) errors.push('Email du représentant légal');
+if (!formData.parent1Telephone?.trim()) errors.push('Téléphone du représentant légal');
 ```
 
-**Nouvelle structure proposee** :
+#### 2. Mettre a jour le texte descriptif (lignes 1391-1394)
+
+Remplacer le texte indiquant que les informations sont optionnelles par un texte obligatoire :
+
+**Avant** :
 ```text
-+----------------------------------+
-| [Nous contacter]                 |  <-- Deplaces en haut
-| [Candidater]                     |
-+----------------------------------+
-| Formations                       |
-|   - WeiD Prepa ECG              |
-|   - WeiD Prepa MPSI             |
-|   - WeiD School Talents         |
-+----------------------------------+
-| A propos                         |
-|   - Notre Histoire              |
-|   - ...                         |
-+----------------------------------+
-| Temoignages                      |
-| Actualites                       |
-| Blog                             |
-| Contact                          |
-+----------------------------------+
+Ces informations sont optionnelles mais nous permettent de mieux accompagner votre candidature.
 ```
 
-### Modification technique
+**Apres** :
+```text
+Ces informations sont obligatoires.
+```
 
-Fichier : `src/pages/Navbar.tsx`
+#### 3. Ajouter les asterisques aux labels (lignes 1399-1447)
 
-Deplacer le bloc des boutons CTA (lignes 343-354) au debut du contenu du menu mobile, juste apres l'ouverture du conteneur (ligne 255).
+Modifier les labels pour afficher l'asterisque dans tous les cas (pas seulement pour School Talents) :
 
-Le code sera reorganise ainsi :
-1. Boutons CTA en premier (avec `pb-4 mb-2 border-b border-border/50` pour la separation)
-2. Section Formations
-3. Section A propos
-4. Autres liens de navigation
+| Ligne | Avant | Apres |
+|-------|-------|-------|
+| 1399 | `Civilité {isSchoolTalents && '*'}` | `Civilité *` |
+| 1409 | `Prénom {isSchoolTalents && '*'}` | `Prénom *` |
+| 1418 | `Nom {isSchoolTalents && '*'}` | `Nom *` |
+| 1430 | `Email {isSchoolTalents && '*'}` | `Email *` |
+| 1440 | `Téléphone {isSchoolTalents && '*'}` | `Téléphone *` |
+
+#### 4. Mettre a jour les attributs `required` des inputs
+
+Supprimer la condition `required={isSchoolTalents}` et la remplacer par `required` pour tous les champs du representant legal.
+
+### Fichier modifie
+
+| Fichier | Modifications |
+|---------|---------------|
+| `src/pages/Candidature.tsx` | Validation + UI des champs parent |
 
 ### Resultat attendu
 
-- Les boutons "Nous contacter" et "Candidater" seront immediatement visibles a l'ouverture du menu mobile
-- L'utilisateur n'aura plus besoin de faire defiler pour acceder aux actions principales
-- Coherence sur toutes les tailles d'ecran (tablette et telephone)
+Si un candidat Prepa (ECG ou MPSI) soumet sa candidature sans remplir les informations du representant legal, un message d'erreur s'affichera :
+
+```text
+Candidature incomplète
+
+Veuillez compléter les champs suivants :
+- Civilité du représentant légal
+- Prénom du représentant légal
+- Nom du représentant légal
+- Email du représentant légal
+- Téléphone du représentant légal
+```
 
