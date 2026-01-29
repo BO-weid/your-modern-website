@@ -253,6 +253,20 @@ export const Navbar = () => {
             className="lg:hidden bg-background border-t border-border max-h-[80vh] overflow-y-auto"
           >
             <div className="container mx-auto px-6 py-6 flex flex-col gap-2">
+              {/* CTA Buttons - En haut du menu mobile */}
+              <div className="flex flex-col gap-3 pb-4 mb-2 border-b border-border/50">
+                <Button variant="outline" size="lg" className="w-full" asChild>
+                  <Link to="/contact" onClick={() => setIsMobileMenuOpen(false)}>
+                    Nous contacter
+                  </Link>
+                </Button>
+                <Button variant="nav" size="lg" className="w-full" asChild>
+                  <Link to="/candidature" onClick={() => setIsMobileMenuOpen(false)}>
+                    Candidater
+                  </Link>
+                </Button>
+              </div>
+
               {/* Mobile Formations */}
               <div className="border-b border-border/50 pb-4 mb-2">
                 <p className="text-xs text-muted-foreground uppercase tracking-wider mb-3">Formations</p>
@@ -339,19 +353,6 @@ export const Navbar = () => {
                   {item.label}
                 </Link>
               ))}
-              
-              <div className="flex flex-col gap-3 pt-4">
-                <Button variant="outline" size="lg" className="w-full" asChild>
-                  <Link to="/contact" onClick={() => setIsMobileMenuOpen(false)}>
-                    Nous contacter
-                  </Link>
-                </Button>
-                <Button variant="nav" size="lg" className="w-full" asChild>
-                  <Link to="/candidature" onClick={() => setIsMobileMenuOpen(false)}>
-                    Candidater
-                  </Link>
-                </Button>
-              </div>
             </div>
           </motion.div>
         )}
