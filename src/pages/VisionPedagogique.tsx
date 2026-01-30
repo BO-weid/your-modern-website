@@ -213,7 +213,7 @@ const VisionPedagogique = () => {
                   <div className="flex items-start gap-3">
                     <ShieldCheck className="w-5 h-5 text-primary mt-0.5 flex-shrink-0" />
                     <p className="text-sm">
-                      <strong className="text-foreground">Préparation intense :</strong> L'assurance d'une préparation intense et efficace, pour vos preuves écrites comme orales, avec l'engagement des meilleures équipes.
+                      <strong className="text-foreground">Préparation intense :</strong> L'assurance d'une préparation intense et efficace, pour vos épreuves écrites comme orales, avec l'engagement des meilleures équipes.
                     </p>
                   </div>
                 </div>
