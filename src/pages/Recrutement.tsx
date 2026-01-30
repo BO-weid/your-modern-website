@@ -45,6 +45,22 @@ const Recrutement = () => {
     setFormData(prev => ({ ...prev, [field]: value }));
   };
 
+  const validateForm = (): string[] => {
+    const errors: string[] = [];
+    
+    if (!formData.civilite) errors.push('Civilité');
+    if (!formData.prenom.trim()) errors.push('Prénom');
+    if (!formData.nom.trim()) errors.push('Nom');
+    if (!formData.email.trim()) errors.push('Email');
+    if (!formData.telephone.trim()) errors.push('Téléphone');
+    if (!formData.positionType) errors.push('Poste souhaité');
+    if (!formData.qualifications.trim()) errors.push('Qualifications');
+    if (!formData.motivation.trim()) errors.push('Motivation');
+    if (!cvFile) errors.push('CV');
+    
+    return errors;
+  };
+
   const uploadFile = async (file: File) => {
     const fileExt = file.name.split('.').pop();
     const fileName = `${Date.now()}-${Math.random().toString(36).substring(7)}.${fileExt}`;
@@ -60,6 +76,17 @@ const Recrutement = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    
+    const validationErrors = validateForm();
+    if (validationErrors.length > 0) {
+      toast({
+        title: "Champs manquants",
+        description: `Veuillez remplir : ${validationErrors.join(', ')}`,
+        variant: "destructive",
+      });
+      return;
+    }
+    
     setIsSubmitting(true);
 
     try {
@@ -227,7 +254,6 @@ const Recrutement = () => {
                     id="prenom"
                     value={formData.prenom}
                     onChange={e => handleInputChange('prenom', e.target.value)}
-                    required
                   />
                 </div>
                 <div>
@@ -236,7 +262,6 @@ const Recrutement = () => {
                     id="nom"
                     value={formData.nom}
                     onChange={e => handleInputChange('nom', e.target.value)}
-                    required
                   />
                 </div>
               </div>
@@ -249,7 +274,6 @@ const Recrutement = () => {
                     type="email"
                     value={formData.email}
                     onChange={e => handleInputChange('email', e.target.value)}
-                    required
                   />
                 </div>
                 <div>
@@ -259,7 +283,6 @@ const Recrutement = () => {
                     type="tel"
                     value={formData.telephone}
                     onChange={e => handleInputChange('telephone', e.target.value)}
-                    required
                   />
                 </div>
               </div>
@@ -284,7 +307,6 @@ const Recrutement = () => {
                   onChange={e => handleInputChange('qualifications', e.target.value)}
                   placeholder="Décrivez vos diplômes, certifications et expériences pertinentes..."
                   rows={4}
-                  required
                 />
               </div>
 
@@ -296,7 +318,6 @@ const Recrutement = () => {
                   onChange={e => handleInputChange('motivation', e.target.value)}
                   placeholder="Pourquoi souhaitez-vous rejoindre WeiD ?"
                   rows={4}
-                  required
                 />
               </div>
 
@@ -310,9 +331,8 @@ const Recrutement = () => {
                     onChange={e => setCvFile(e.target.files?.[0] || null)}
                     className="hidden"
                     id="cv"
-                    required
                   />
-                  <Button type="button" variant="outline" size="sm" asChild>
+                  <Button type="button" variant="outline" size="sm" className="whitespace-nowrap" asChild>
                     <label htmlFor="cv" className="cursor-pointer">
                       Sélectionner votre CV
                     </label>
