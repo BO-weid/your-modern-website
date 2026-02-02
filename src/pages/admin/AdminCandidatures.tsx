@@ -334,7 +334,9 @@ const AdminCandidatures = () => {
       c.contacts?.last_name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
       c.contacts?.email?.toLowerCase().includes(searchTerm.toLowerCase());
     
-    const matchesProgram = filterProgram === 'all' || c.program === filterProgram || c.program?.includes(filterProgram);
+    const matchesProgram = filterProgram === 'all' || 
+      c.program?.toLowerCase() === filterProgram.toLowerCase() || 
+      c.program?.toLowerCase().includes(filterProgram.toLowerCase());
     
     // Filter by submission type (complete vs partial)
     const matchesType = filterType === 'all' || 
@@ -449,7 +451,7 @@ const AdminCandidatures = () => {
               <SelectItem value="all">Tous les programmes</SelectItem>
               <SelectItem value="ECG">Prépa ECG</SelectItem>
               <SelectItem value="MPSI">Prépa MPSI</SelectItem>
-              <SelectItem value="Talents">School Talents</SelectItem>
+              <SelectItem value="school-talents">School Talents</SelectItem>
             </SelectContent>
           </Select>
 
