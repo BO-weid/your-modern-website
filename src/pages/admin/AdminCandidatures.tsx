@@ -774,95 +774,71 @@ const AdminCandidatures = () => {
                         <><Trophy className="w-4 h-4" /> Profil Sportif</>
                       )}
                     </h4>
-                    <div className="grid sm:grid-cols-2 gap-4 bg-[hsl(220,20%,16%)] p-4 rounded-lg">
-                      {selectedCandidature.discipline_artistique && (
+                    <div className="space-y-4 bg-[hsl(220,20%,16%)] p-4 rounded-lg">
+                      {/* Infos de base */}
+                      <div className="grid sm:grid-cols-2 gap-4">
                         <div>
                           <p className="text-xs text-muted-foreground">Discipline</p>
-                          <p className="text-foreground">{selectedCandidature.discipline_artistique}</p>
+                          <p className="text-foreground">{selectedCandidature.discipline_artistique || "Non renseigné"}</p>
                         </div>
-                      )}
-                      {selectedCandidature.niveau_pratique && (
                         <div>
                           <p className="text-xs text-muted-foreground">Niveau de pratique</p>
-                          <p className="text-foreground">{selectedCandidature.niveau_pratique}</p>
+                          <p className="text-foreground">{selectedCandidature.niveau_pratique || "Non renseigné"}</p>
                         </div>
-                      )}
-                      {selectedCandidature.heures_pratique_semaine && (
                         <div>
                           <p className="text-xs text-muted-foreground">Heures / semaine</p>
-                          <p className="text-foreground">{selectedCandidature.heures_pratique_semaine}h</p>
+                          <p className="text-foreground">{selectedCandidature.heures_pratique_semaine ? `${selectedCandidature.heures_pratique_semaine}h` : "Non renseigné"}</p>
                         </div>
-                      )}
-                      {selectedCandidature.objectifs_professionnels && (
                         <div className="sm:col-span-2">
                           <p className="text-xs text-muted-foreground">Objectifs professionnels</p>
-                          <p className="text-foreground text-sm whitespace-pre-wrap">{selectedCandidature.objectifs_professionnels}</p>
+                          <p className="text-foreground text-sm whitespace-pre-wrap">{selectedCandidature.objectifs_professionnels || "Non renseigné"}</p>
                         </div>
-                      )}
-                    </div>
-                  </div>
-                )}
+                      </div>
 
-                {/* Double Projet - 6 Questions (School Talents) */}
-                {(selectedCandidature.motivation_weid || 
-                  selectedCandidature.equilibre_etudes_pratique || 
-                  selectedCandidature.enseignement_debutant ||
-                  selectedCandidature.objectifs_discipline ||
-                  selectedCandidature.objectifs_academiques ||
-                  selectedCandidature.qualite_atout) && (
-                  <div className="space-y-3">
-                    <h4 className="font-medium text-foreground flex items-center gap-2">
-                      <MessageSquare className="w-4 h-4" /> Double Projet - Questions Motivationnelles
-                    </h4>
-                    <div className="space-y-4 bg-[hsl(220,20%,16%)] p-4 rounded-lg">
-                      {selectedCandidature.motivation_weid && (
-                        <div>
-                          <p className="text-xs text-muted-foreground mb-1">Pourquoi WeiD ?</p>
-                          <p className="text-foreground text-sm whitespace-pre-wrap">
-                            {selectedCandidature.motivation_weid}
-                          </p>
+                      {/* Séparateur + Questions Double Projet */}
+                      <div className="border-t border-white/10 pt-4 mt-4">
+                        <p className="text-xs text-muted-foreground uppercase tracking-wider mb-3">
+                          Questions Double Projet
+                        </p>
+                        <div className="space-y-4">
+                          <div>
+                            <p className="text-xs text-muted-foreground mb-1">Pourquoi WeiD ?</p>
+                            <p className="text-foreground text-sm whitespace-pre-wrap">
+                              {selectedCandidature.motivation_weid || "Non renseigné"}
+                            </p>
+                          </div>
+                          <div>
+                            <p className="text-xs text-muted-foreground mb-1">Équilibre études/pratique</p>
+                            <p className="text-foreground text-sm whitespace-pre-wrap">
+                              {selectedCandidature.equilibre_etudes_pratique || "Non renseigné"}
+                            </p>
+                          </div>
+                          <div>
+                            <p className="text-xs text-muted-foreground mb-1">Enseignement débutant</p>
+                            <p className="text-foreground text-sm whitespace-pre-wrap">
+                              {selectedCandidature.enseignement_debutant || "Non renseigné"}
+                            </p>
+                          </div>
+                          <div>
+                            <p className="text-xs text-muted-foreground mb-1">Objectifs dans la discipline</p>
+                            <p className="text-foreground text-sm whitespace-pre-wrap">
+                              {selectedCandidature.objectifs_discipline || "Non renseigné"}
+                            </p>
+                          </div>
+                          <div>
+                            <p className="text-xs text-muted-foreground mb-1">Objectifs académiques</p>
+                            <p className="text-foreground text-sm whitespace-pre-wrap">
+                              {selectedCandidature.objectifs_academiques || "Non renseigné"}
+                            </p>
+                          </div>
+                          <div>
+                            <p className="text-xs text-muted-foreground mb-1">Qualité / Atout principal</p>
+                            <p className="text-foreground text-sm whitespace-pre-wrap">
+                              {selectedCandidature.qualite_atout || "Non renseigné"}
+                            </p>
+                          </div>
                         </div>
-                      )}
-                      {selectedCandidature.equilibre_etudes_pratique && (
-                        <div>
-                          <p className="text-xs text-muted-foreground mb-1">Équilibre études/pratique</p>
-                          <p className="text-foreground text-sm whitespace-pre-wrap">
-                            {selectedCandidature.equilibre_etudes_pratique}
-                          </p>
-                        </div>
-                      )}
-                      {selectedCandidature.enseignement_debutant && (
-                        <div>
-                          <p className="text-xs text-muted-foreground mb-1">Enseignement débutant</p>
-                          <p className="text-foreground text-sm whitespace-pre-wrap">
-                            {selectedCandidature.enseignement_debutant}
-                          </p>
-                        </div>
-                      )}
-                      {selectedCandidature.objectifs_discipline && (
-                        <div>
-                          <p className="text-xs text-muted-foreground mb-1">Objectifs dans la discipline</p>
-                          <p className="text-foreground text-sm whitespace-pre-wrap">
-                            {selectedCandidature.objectifs_discipline}
-                          </p>
-                        </div>
-                      )}
-                      {selectedCandidature.objectifs_academiques && (
-                        <div>
-                          <p className="text-xs text-muted-foreground mb-1">Objectifs académiques</p>
-                          <p className="text-foreground text-sm whitespace-pre-wrap">
-                            {selectedCandidature.objectifs_academiques}
-                          </p>
-                        </div>
-                      )}
-                      {selectedCandidature.qualite_atout && (
-                        <div>
-                          <p className="text-xs text-muted-foreground mb-1">Qualité / Atout principal</p>
-                          <p className="text-foreground text-sm whitespace-pre-wrap">
-                            {selectedCandidature.qualite_atout}
-                          </p>
-                        </div>
-                      )}
+                      </div>
                     </div>
                   </div>
                 )}
