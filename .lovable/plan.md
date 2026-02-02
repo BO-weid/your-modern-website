@@ -1,75 +1,210 @@
 
 
-## Correction du bug de filtrage des candidatures WeiD School Talents
+## Plan d'implementation : Gestion complete des candidatures
 
-### Problème identifié
+### Analyse de la situation actuelle
 
-Les candidatures WeiD School Talents ne s'affichent pas car le filtre ne fonctionne pas correctement.
+Apres analyse du code, voici les fonctionnalites **deja implementees** :
 
-**Valeurs en base de données pour le champ `program`** :
-| Valeur | Nombre |
-|--------|--------|
-| `prepa-ecg` | 14 |
-| `WeiD Prépa ECG` | 12 |
-| `prepa-mpsi` | 6 |
-| `school-talents` | 6 |
-| `WeiD Prépa MPSI/MP2I` | 3 |
+| Fonctionnalite | Etat actuel |
+|----------------|-------------|
+| Modifier le statut | Fonctionne via Select dans le panel detail (onglet Infos) |
+| Ajouter des documents | Fonctionne via upload dans l'onglet Documents |
+| Modifier les notes | Fonctionne dans l'onglet Notes |
+| Supprimer une candidature | **Non implemente** |
+| Supprimer des documents individuels | **Non implemente** |
+| Modifier les informations du candidat | **Non implemente** |
 
-**Problème** : Le filtre utilise la valeur `"Talents"` qui ne correspond pas a `"school-talents"` car :
-- `"school-talents"` ne contient pas `"Talents"` (sensible a la casse)
-- La comparaison echoue
+Les policies RLS permettent deja aux admins de supprimer et modifier les candidatures (`Admins can manage candidatures` avec `cmd: ALL`).
 
 ---
 
-### Solution
+### Fonctionnalites a implementer
 
-Modifier la logique de filtrage pour utiliser une comparaison insensible a la casse et matcher correctement toutes les variantes.
+#### 1. Suppression de candidature
 
-#### Fichier : `src/pages/admin/AdminCandidatures.tsx`
+Ajout d'un bouton de suppression dans le panel de detail avec confirmation.
 
-**Modification 1 : Mettre a jour la valeur du filtre Select (ligne 452)**
+**Fichier** : `src/pages/admin/AdminCandidatures.tsx`
 
-Changer la valeur du filtre pour matcher les variantes existantes :
+**Modifications** :
+- Importer `AlertDialog` de shadcn/ui
+- Ajouter une mutation `deleteCandidatureMutation` utilisant Supabase pour supprimer l'enregistrement
+- Supprimer egalement les fichiers associes dans le storage (`candidatures-documents`)
+- Ajouter un bouton "Supprimer" avec confirmation dans le header du Sheet
 
-```typescript
-// Avant
-<SelectItem value="Talents">School Talents</SelectItem>
-
-// Apres
-<SelectItem value="school-talents">School Talents</SelectItem>
+```text
+┌────────────────────────────────────────┐
+│  [Nom Candidat]               [🗑️]     │
+│                                        │
+│  Etes-vous sur de vouloir supprimer   │
+│  cette candidature ? Cette action     │
+│  est irreversible.                     │
+│                                        │
+│         [Annuler] [Supprimer]          │
+└────────────────────────────────────────┘
 ```
 
-**Modification 2 : Ameliorer la logique de filtrage (ligne 337)**
+#### 2. Suppression de documents individuels
 
-Rendre la comparaison insensible a la casse pour matcher toutes les variantes :
+Ajout de boutons de suppression a cote de chaque document dans l'onglet Documents.
 
-```typescript
-// Avant
-const matchesProgram = filterProgram === 'all' || 
-  c.program === filterProgram || 
-  c.program?.includes(filterProgram);
+**Fichier** : `src/pages/admin/AdminCandidatures.tsx`
 
-// Apres
-const matchesProgram = filterProgram === 'all' || 
-  c.program?.toLowerCase() === filterProgram.toLowerCase() || 
-  c.program?.toLowerCase().includes(filterProgram.toLowerCase());
+**Modifications** :
+- Ajouter une mutation `deleteDocumentMutation` 
+- Supprimer le fichier du storage Supabase
+- Mettre a jour l'array `bulletins_urls` ou `copies_bac_urls` dans la candidature
+- Ajouter une icone poubelle a cote de chaque document
+
+```text
+[📄 Bulletin 1] [👁️ Voir] [🗑️ Supprimer]
+[📄 Bulletin 2] [👁️ Voir] [🗑️ Supprimer]
 ```
 
+#### 3. Modification des informations du candidat
+
+Ajout d'un mode edition dans l'onglet Infos permettant de modifier les champs cles.
+
+**Fichier** : `src/pages/admin/AdminCandidatures.tsx`
+
+**Modifications** :
+- Ajouter un state `isEditing` pour basculer en mode edition
+- Creer des inputs editables pour les champs : `first_name`, `last_name`, `email`, `phone`, `ville`, `code_postal`, `lycee_origine`
+- Ajouter une mutation pour mettre a jour la table `contacts`
+- Bouton "Modifier" / "Enregistrer" dans l'en-tete de la section Coordonnees
+
 ---
 
-### Tableau recapitulatif des correspondances apres correction
-
-| Filtre selectionne | Valeurs matchees en base |
-|--------------------|--------------------------|
-| `ecg` | `prepa-ecg`, `WeiD Prépa ECG` |
-| `mpsi` | `prepa-mpsi`, `WeiD Prépa MPSI/MP2I` |
-| `school-talents` | `school-talents` |
-
----
-
-### Fichier a modifier
+### Recapitulatif des modifications
 
 | Fichier | Modifications |
 |---------|---------------|
-| `src/pages/admin/AdminCandidatures.tsx` | Corriger la valeur du filtre et la logique de comparaison |
+| `src/pages/admin/AdminCandidatures.tsx` | Ajouter suppression candidature, suppression documents, edition contact |
+
+### Details techniques
+
+**Mutation suppression candidature** :
+```typescript
+const deleteCandidatureMutation = useMutation({
+  mutationFn: async (id: string) => {
+    // 1. Supprimer les fichiers du storage
+    const { data: candidature } = await supabase
+      .from('candidatures')
+      .select('bulletins_urls, copies_bac_urls, cv_url, lettre_motivation_url')
+      .eq('id', id)
+      .single();
+    
+    // Supprimer chaque fichier du bucket
+    const filesToDelete = [
+      ...(candidature?.bulletins_urls || []),
+      ...(candidature?.copies_bac_urls || []),
+      candidature?.cv_url,
+      candidature?.lettre_motivation_url,
+    ].filter(Boolean);
+    
+    if (filesToDelete.length > 0) {
+      await supabase.storage
+        .from('candidatures-documents')
+        .remove(filesToDelete);
+    }
+    
+    // 2. Supprimer la candidature
+    const { error } = await supabase
+      .from('candidatures')
+      .delete()
+      .eq('id', id);
+    if (error) throw error;
+  },
+  onSuccess: () => {
+    queryClient.invalidateQueries({ queryKey: ['admin-candidatures'] });
+    setSelectedCandidature(null);
+    toast({ title: 'Candidature supprimee' });
+  },
+});
+```
+
+**Mutation suppression document** :
+```typescript
+const deleteDocumentMutation = useMutation({
+  mutationFn: async ({ 
+    candidatureId, 
+    docType, 
+    docPath, 
+    index 
+  }: { 
+    candidatureId: string; 
+    docType: 'bulletin' | 'copie_bac' | 'cv' | 'lettre'; 
+    docPath: string;
+    index?: number;
+  }) => {
+    // 1. Supprimer du storage (si pas URL externe)
+    if (!docPath.startsWith('http')) {
+      await supabase.storage
+        .from('candidatures-documents')
+        .remove([docPath]);
+    }
+    
+    // 2. Mettre a jour la candidature
+    if (docType === 'bulletin') {
+      const current = selectedCandidature.bulletins_urls || [];
+      const updated = current.filter((_: string, i: number) => i !== index);
+      await supabase
+        .from('candidatures')
+        .update({ bulletins_urls: updated })
+        .eq('id', candidatureId);
+    } else if (docType === 'cv') {
+      await supabase
+        .from('candidatures')
+        .update({ cv_url: null })
+        .eq('id', candidatureId);
+    }
+    // ... etc pour les autres types
+  },
+});
+```
+
+**Edition contact** :
+```typescript
+const updateContactMutation = useMutation({
+  mutationFn: async ({ 
+    contactId, 
+    data 
+  }: { 
+    contactId: string; 
+    data: Partial<Contact>; 
+  }) => {
+    const { error } = await supabase
+      .from('contacts')
+      .update(data)
+      .eq('id', contactId);
+    if (error) throw error;
+  },
+  onSuccess: () => {
+    queryClient.invalidateQueries({ queryKey: ['admin-candidatures'] });
+    toast({ title: 'Contact mis a jour' });
+  },
+});
+```
+
+---
+
+### Interface utilisateur finale
+
+Apres implementation, le panel de detail aura :
+
+1. **En-tete** : Nom du candidat + bouton Supprimer (avec confirmation)
+
+2. **Onglet Infos** :
+   - Select pour changer le statut (deja present)
+   - Section Coordonnees avec bouton "Modifier" pour activer le mode edition
+   - Champs editables en mode edition
+
+3. **Onglet Documents** :
+   - Liste des documents avec boutons Voir et Supprimer pour chacun
+   - Section pour ajouter des documents (deja presente)
+
+4. **Onglet Historique** : Inchange
+
+5. **Onglet Notes** : Inchange
 
