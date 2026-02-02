@@ -4,6 +4,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Textarea } from '@/components/ui/textarea';
@@ -11,19 +12,29 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Checkbox } from '@/components/ui/checkbox';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from '@/components/ui/alert-dialog';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { 
   FileText, Calendar, Search, ExternalLink, GripVertical, 
   Settings2, ChevronDown, Phone, Mail, MapPin, School, 
   MessageSquare, Clock, User, CheckCircle, AlertCircle, Palette, Trophy,
-  Upload, Plus, Trash2
+  Upload, Plus, Trash2, Pencil, Save, X
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { format, subDays, startOfMonth, startOfDay, endOfDay } from 'date-fns';
 import { fr } from 'date-fns/locale';
 import PartialCandidaturesTable from '@/components/admin/PartialCandidaturesTable';
-
 export type DatePreset = '7days' | '30days' | 'thisMonth' | 'all';
 
 type CandidatureStatus = 
@@ -97,6 +108,29 @@ const AdminCandidatures = () => {
     const saved = localStorage.getItem('candidatures-visible-statuses');
     return saved ? JSON.parse(saved) : defaultVisibleStatuses;
   });
+
+  // Edit mode state for contact info
+  const [isEditingContact, setIsEditingContact] = useState(false);
+  const [editedContact, setEditedContact] = useState<{
+    first_name: string;
+    last_name: string;
+    email: string;
+    phone: string;
+    ville: string;
+    code_postal: string;
+    lycee_origine: string;
+  }>({
+    first_name: '',
+    last_name: '',
+    email: '',
+    phone: '',
+    ville: '',
+    code_postal: '',
+    lycee_origine: '',
+  });
+
+  // Delete confirmation state
+  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
 
   // Date filter states for partial candidatures
   const [datePreset, setDatePreset] = useState<DatePreset>('7days');
@@ -274,6 +308,164 @@ const AdminCandidatures = () => {
     },
   });
 
+  // Delete candidature mutation
+  const deleteCandidatureMutation = useMutation({
+    mutationFn: async (id: string) => {
+      // 1. Get candidature to find associated files
+      const { data: candidature, error: fetchError } = await supabase
+        .from('candidatures')
+        .select('bulletins_urls, copies_bac_urls, cv_url, lettre_motivation_url')
+        .eq('id', id)
+        .single();
+      
+      if (fetchError) throw fetchError;
+      
+      // 2. Collect all files to delete (only storage paths, not external URLs)
+      const filesToDelete = [
+        ...(candidature?.bulletins_urls || []),
+        ...(candidature?.copies_bac_urls || []),
+        candidature?.cv_url,
+        candidature?.lettre_motivation_url,
+      ].filter((path): path is string => Boolean(path) && !path.startsWith('http'));
+      
+      // 3. Delete files from storage
+      if (filesToDelete.length > 0) {
+        await supabase.storage
+          .from('candidatures-documents')
+          .remove(filesToDelete);
+      }
+      
+      // 4. Delete candidature record
+      const { error } = await supabase
+        .from('candidatures')
+        .delete()
+        .eq('id', id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['admin-candidatures'] });
+      setSelectedCandidature(null);
+      setIsDeleteDialogOpen(false);
+      toast({ title: 'Candidature supprimée' });
+    },
+    onError: (error: any) => {
+      toast({ title: 'Erreur', description: error.message, variant: 'destructive' });
+    },
+  });
+
+  // Delete document mutation
+  const deleteDocumentMutation = useMutation({
+    mutationFn: async ({ 
+      candidatureId, 
+      docType, 
+      docPath, 
+      index 
+    }: { 
+      candidatureId: string; 
+      docType: 'bulletin' | 'copie_bac' | 'cv' | 'lettre'; 
+      docPath: string;
+      index?: number;
+    }) => {
+      // 1. Delete from storage if it's a storage path (not external URL)
+      if (!docPath.startsWith('http')) {
+        await supabase.storage
+          .from('candidatures-documents')
+          .remove([docPath]);
+      }
+      
+      // 2. Update candidature record
+      if (docType === 'bulletin') {
+        const current = selectedCandidature?.bulletins_urls || [];
+        const updated = current.filter((_: string, i: number) => i !== index);
+        const { error } = await supabase
+          .from('candidatures')
+          .update({ bulletins_urls: updated })
+          .eq('id', candidatureId);
+        if (error) throw error;
+      } else if (docType === 'copie_bac') {
+        const current = selectedCandidature?.copies_bac_urls || [];
+        const updated = current.filter((_: string, i: number) => i !== index);
+        const { error } = await supabase
+          .from('candidatures')
+          .update({ copies_bac_urls: updated })
+          .eq('id', candidatureId);
+        if (error) throw error;
+      } else if (docType === 'cv') {
+        const { error } = await supabase
+          .from('candidatures')
+          .update({ cv_url: null })
+          .eq('id', candidatureId);
+        if (error) throw error;
+      } else if (docType === 'lettre') {
+        const { error } = await supabase
+          .from('candidatures')
+          .update({ lettre_motivation_url: null })
+          .eq('id', candidatureId);
+        if (error) throw error;
+      }
+    },
+    onSuccess: async () => {
+      queryClient.invalidateQueries({ queryKey: ['admin-candidatures'] });
+      toast({ title: 'Document supprimé' });
+      
+      // Refresh selected candidature
+      if (selectedCandidature) {
+        const { data: refreshed } = await supabase
+          .from('candidatures')
+          .select(`*, contacts (*)`)
+          .eq('id', selectedCandidature.id)
+          .single();
+        if (refreshed) setSelectedCandidature(refreshed);
+      }
+    },
+    onError: (error: any) => {
+      toast({ title: 'Erreur', description: error.message, variant: 'destructive' });
+    },
+  });
+
+  // Update contact mutation
+  const updateContactMutation = useMutation({
+    mutationFn: async ({ 
+      contactId, 
+      data 
+    }: { 
+      contactId: string; 
+      data: Partial<{
+        first_name: string;
+        last_name: string;
+        email: string;
+        phone: string;
+        ville: string;
+        code_postal: string;
+        lycee_origine: string;
+      }>; 
+    }) => {
+      const { error } = await supabase
+        .from('contacts')
+        .update(data)
+        .eq('id', contactId);
+      if (error) throw error;
+    },
+    onSuccess: async () => {
+      queryClient.invalidateQueries({ queryKey: ['admin-candidatures'] });
+      setIsEditingContact(false);
+      toast({ title: 'Contact mis à jour' });
+      
+      // Refresh selected candidature
+      if (selectedCandidature) {
+        const { data: refreshed } = await supabase
+          .from('candidatures')
+          .select(`*, contacts (*)`)
+          .eq('id', selectedCandidature.id)
+          .single();
+        if (refreshed) setSelectedCandidature(refreshed);
+      }
+    },
+    onError: (error: any) => {
+      toast({ title: 'Erreur', description: error.message, variant: 'destructive' });
+    },
+  });
+
   const [isUploadingDoc, setIsUploadingDoc] = useState(false);
 
   // Upload additional document
@@ -371,6 +563,56 @@ const AdminCandidatures = () => {
   const openCandidatureDetail = (candidature: any) => {
     setSelectedCandidature(candidature);
     setNotes(candidature.notes_admin || '');
+    setIsEditingContact(false);
+    // Initialize edited contact from candidature
+    setEditedContact({
+      first_name: candidature.contacts?.first_name || '',
+      last_name: candidature.contacts?.last_name || '',
+      email: candidature.contacts?.email || '',
+      phone: candidature.contacts?.phone || '',
+      ville: candidature.contacts?.ville || '',
+      code_postal: candidature.contacts?.code_postal || '',
+      lycee_origine: candidature.contacts?.lycee_origine || '',
+    });
+  };
+
+  const startEditingContact = () => {
+    if (selectedCandidature?.contacts) {
+      setEditedContact({
+        first_name: selectedCandidature.contacts.first_name || '',
+        last_name: selectedCandidature.contacts.last_name || '',
+        email: selectedCandidature.contacts.email || '',
+        phone: selectedCandidature.contacts.phone || '',
+        ville: selectedCandidature.contacts.ville || '',
+        code_postal: selectedCandidature.contacts.code_postal || '',
+        lycee_origine: selectedCandidature.contacts.lycee_origine || '',
+      });
+      setIsEditingContact(true);
+    }
+  };
+
+  const saveContactEdits = () => {
+    if (selectedCandidature?.contacts?.id) {
+      updateContactMutation.mutate({
+        contactId: selectedCandidature.contacts.id,
+        data: editedContact,
+      });
+    }
+  };
+
+  const cancelEditingContact = () => {
+    setIsEditingContact(false);
+    if (selectedCandidature?.contacts) {
+      setEditedContact({
+        first_name: selectedCandidature.contacts.first_name || '',
+        last_name: selectedCandidature.contacts.last_name || '',
+        email: selectedCandidature.contacts.email || '',
+        phone: selectedCandidature.contacts.phone || '',
+        ville: selectedCandidature.contacts.ville || '',
+        code_postal: selectedCandidature.contacts.code_postal || '',
+        lycee_origine: selectedCandidature.contacts.lycee_origine || '',
+      });
+    }
   };
 
   const getDocumentUrl = async (path: string) => {
@@ -640,10 +882,39 @@ const AdminCandidatures = () => {
       {/* Detail Sheet */}
       <Sheet open={!!selectedCandidature} onOpenChange={() => setSelectedCandidature(null)}>
         <SheetContent className="w-full sm:max-w-2xl bg-[hsl(220,20%,12%)] border-[hsl(220,20%,18%)] overflow-y-auto">
-          <SheetHeader>
+          <SheetHeader className="flex flex-row items-center justify-between pr-8">
             <SheetTitle className="text-foreground font-serif text-xl">
               {selectedCandidature?.contacts?.first_name} {selectedCandidature?.contacts?.last_name}
             </SheetTitle>
+            <AlertDialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
+              <AlertDialogTrigger asChild>
+                <Button variant="destructive" size="sm" className="gap-2">
+                  <Trash2 className="w-4 h-4" />
+                  Supprimer
+                </Button>
+              </AlertDialogTrigger>
+              <AlertDialogContent className="bg-[hsl(220,20%,12%)] border-[hsl(220,20%,18%)]">
+                <AlertDialogHeader>
+                  <AlertDialogTitle className="text-foreground">Supprimer cette candidature ?</AlertDialogTitle>
+                  <AlertDialogDescription>
+                    Cette action est irréversible. La candidature de {selectedCandidature?.contacts?.first_name} {selectedCandidature?.contacts?.last_name} 
+                    ainsi que tous les documents associés seront définitivement supprimés.
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel className="bg-[hsl(220,20%,16%)] border-[hsl(220,20%,22%)] hover:bg-[hsl(220,20%,20%)]">
+                    Annuler
+                  </AlertDialogCancel>
+                  <AlertDialogAction
+                    className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                    onClick={() => deleteCandidatureMutation.mutate(selectedCandidature.id)}
+                    disabled={deleteCandidatureMutation.isPending}
+                  >
+                    {deleteCandidatureMutation.isPending ? 'Suppression...' : 'Supprimer'}
+                  </AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
           </SheetHeader>
           
           {selectedCandidature && (
@@ -688,39 +959,137 @@ const AdminCandidatures = () => {
 
                 {/* Contact Info */}
                 <div className="space-y-3">
-                  <h4 className="font-medium text-foreground flex items-center gap-2">
-                    <User className="w-4 h-4" /> Coordonnées
-                  </h4>
-                  <div className="grid gap-3 bg-[hsl(220,20%,16%)] p-4 rounded-lg">
-                    <div className="flex items-center gap-3">
-                      <Mail className="w-4 h-4 text-muted-foreground" />
-                      <a href={`mailto:${selectedCandidature.contacts?.email}`} className="text-primary hover:underline">
-                        {selectedCandidature.contacts?.email}
-                      </a>
-                    </div>
-                    {selectedCandidature.contacts?.phone && (
-                      <div className="flex items-center gap-3">
-                        <Phone className="w-4 h-4 text-muted-foreground" />
-                        <a href={`tel:${selectedCandidature.contacts.phone}`} className="text-foreground">
-                          {selectedCandidature.contacts.phone}
-                        </a>
-                      </div>
-                    )}
-                    {selectedCandidature.contacts?.ville && (
-                      <div className="flex items-center gap-3">
-                        <MapPin className="w-4 h-4 text-muted-foreground" />
-                        <span className="text-foreground">
-                          {selectedCandidature.contacts.code_postal} {selectedCandidature.contacts.ville}
-                        </span>
-                      </div>
-                    )}
-                    {selectedCandidature.contacts?.lycee_origine && (
-                      <div className="flex items-center gap-3">
-                        <School className="w-4 h-4 text-muted-foreground" />
-                        <span className="text-foreground">{selectedCandidature.contacts.lycee_origine}</span>
+                  <div className="flex items-center justify-between">
+                    <h4 className="font-medium text-foreground flex items-center gap-2">
+                      <User className="w-4 h-4" /> Coordonnées
+                    </h4>
+                    {!isEditingContact ? (
+                      <Button variant="outline" size="sm" onClick={startEditingContact} className="gap-2">
+                        <Pencil className="w-3 h-3" />
+                        Modifier
+                      </Button>
+                    ) : (
+                      <div className="flex gap-2">
+                        <Button variant="outline" size="sm" onClick={cancelEditingContact} className="gap-2">
+                          <X className="w-3 h-3" />
+                          Annuler
+                        </Button>
+                        <Button 
+                          size="sm" 
+                          onClick={saveContactEdits} 
+                          disabled={updateContactMutation.isPending}
+                          className="gap-2"
+                        >
+                          <Save className="w-3 h-3" />
+                          {updateContactMutation.isPending ? 'Enregistrement...' : 'Enregistrer'}
+                        </Button>
                       </div>
                     )}
                   </div>
+                  
+                  {isEditingContact ? (
+                    <div className="grid gap-4 bg-[hsl(220,20%,16%)] p-4 rounded-lg">
+                      <div className="grid sm:grid-cols-2 gap-4">
+                        <div className="space-y-2">
+                          <Label htmlFor="edit-first-name">Prénom</Label>
+                          <Input
+                            id="edit-first-name"
+                            value={editedContact.first_name}
+                            onChange={e => setEditedContact(prev => ({ ...prev, first_name: e.target.value }))}
+                            className="bg-[hsl(220,20%,12%)] border-[hsl(220,20%,22%)]"
+                          />
+                        </div>
+                        <div className="space-y-2">
+                          <Label htmlFor="edit-last-name">Nom</Label>
+                          <Input
+                            id="edit-last-name"
+                            value={editedContact.last_name}
+                            onChange={e => setEditedContact(prev => ({ ...prev, last_name: e.target.value }))}
+                            className="bg-[hsl(220,20%,12%)] border-[hsl(220,20%,22%)]"
+                          />
+                        </div>
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="edit-email">Email</Label>
+                        <Input
+                          id="edit-email"
+                          type="email"
+                          value={editedContact.email}
+                          onChange={e => setEditedContact(prev => ({ ...prev, email: e.target.value }))}
+                          className="bg-[hsl(220,20%,12%)] border-[hsl(220,20%,22%)]"
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="edit-phone">Téléphone</Label>
+                        <Input
+                          id="edit-phone"
+                          value={editedContact.phone}
+                          onChange={e => setEditedContact(prev => ({ ...prev, phone: e.target.value }))}
+                          className="bg-[hsl(220,20%,12%)] border-[hsl(220,20%,22%)]"
+                        />
+                      </div>
+                      <div className="grid sm:grid-cols-2 gap-4">
+                        <div className="space-y-2">
+                          <Label htmlFor="edit-code-postal">Code postal</Label>
+                          <Input
+                            id="edit-code-postal"
+                            value={editedContact.code_postal}
+                            onChange={e => setEditedContact(prev => ({ ...prev, code_postal: e.target.value }))}
+                            className="bg-[hsl(220,20%,12%)] border-[hsl(220,20%,22%)]"
+                          />
+                        </div>
+                        <div className="space-y-2">
+                          <Label htmlFor="edit-ville">Ville</Label>
+                          <Input
+                            id="edit-ville"
+                            value={editedContact.ville}
+                            onChange={e => setEditedContact(prev => ({ ...prev, ville: e.target.value }))}
+                            className="bg-[hsl(220,20%,12%)] border-[hsl(220,20%,22%)]"
+                          />
+                        </div>
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="edit-lycee">Lycée d'origine</Label>
+                        <Input
+                          id="edit-lycee"
+                          value={editedContact.lycee_origine}
+                          onChange={e => setEditedContact(prev => ({ ...prev, lycee_origine: e.target.value }))}
+                          className="bg-[hsl(220,20%,12%)] border-[hsl(220,20%,22%)]"
+                        />
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="grid gap-3 bg-[hsl(220,20%,16%)] p-4 rounded-lg">
+                      <div className="flex items-center gap-3">
+                        <Mail className="w-4 h-4 text-muted-foreground" />
+                        <a href={`mailto:${selectedCandidature.contacts?.email}`} className="text-primary hover:underline">
+                          {selectedCandidature.contacts?.email}
+                        </a>
+                      </div>
+                      {selectedCandidature.contacts?.phone && (
+                        <div className="flex items-center gap-3">
+                          <Phone className="w-4 h-4 text-muted-foreground" />
+                          <a href={`tel:${selectedCandidature.contacts.phone}`} className="text-foreground">
+                            {selectedCandidature.contacts.phone}
+                          </a>
+                        </div>
+                      )}
+                      {selectedCandidature.contacts?.ville && (
+                        <div className="flex items-center gap-3">
+                          <MapPin className="w-4 h-4 text-muted-foreground" />
+                          <span className="text-foreground">
+                            {selectedCandidature.contacts.code_postal} {selectedCandidature.contacts.ville}
+                          </span>
+                        </div>
+                      )}
+                      {selectedCandidature.contacts?.lycee_origine && (
+                        <div className="flex items-center gap-3">
+                          <School className="w-4 h-4 text-muted-foreground" />
+                          <span className="text-foreground">{selectedCandidature.contacts.lycee_origine}</span>
+                        </div>
+                      )}
+                    </div>
+                  )}
                 </div>
 
                 {/* Formation Info */}
@@ -894,23 +1263,38 @@ const AdminCandidatures = () => {
                       {selectedCandidature.bulletins_urls.map((url: string, i: number) => {
                         const isFullUrl = url.startsWith('http');
                         return (
-                          <Button
-                            key={i}
-                            variant="outline"
-                            className="justify-start h-auto py-3"
-                            onClick={async () => {
-                              if (isFullUrl) {
-                                window.open(url, '_blank');
-                              } else {
-                                const signedUrl = await getDocumentUrl(url);
-                                if (signedUrl) window.open(signedUrl, '_blank');
-                              }
-                            }}
-                          >
-                            <FileText className="w-4 h-4 mr-3 flex-shrink-0" />
-                            <span className="flex-1 text-left">Bulletin {i + 1}</span>
-                            <ExternalLink className="w-4 h-4 ml-2" />
-                          </Button>
+                          <div key={i} className="flex items-center gap-2">
+                            <Button
+                              variant="outline"
+                              className="justify-start h-auto py-3 flex-1"
+                              onClick={async () => {
+                                if (isFullUrl) {
+                                  window.open(url, '_blank');
+                                } else {
+                                  const signedUrl = await getDocumentUrl(url);
+                                  if (signedUrl) window.open(signedUrl, '_blank');
+                                }
+                              }}
+                            >
+                              <FileText className="w-4 h-4 mr-3 flex-shrink-0" />
+                              <span className="flex-1 text-left">Bulletin {i + 1}</span>
+                              <ExternalLink className="w-4 h-4 ml-2" />
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="text-destructive hover:bg-destructive/10"
+                              onClick={() => deleteDocumentMutation.mutate({
+                                candidatureId: selectedCandidature.id,
+                                docType: 'bulletin',
+                                docPath: url,
+                                index: i,
+                              })}
+                              disabled={deleteDocumentMutation.isPending}
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </Button>
+                          </div>
                         );
                       })}
                     </div>
@@ -925,23 +1309,38 @@ const AdminCandidatures = () => {
                       {selectedCandidature.copies_bac_urls.map((url: string, i: number) => {
                         const isFullUrl = url.startsWith('http');
                         return (
-                          <Button
-                            key={i}
-                            variant="outline"
-                            className="justify-start h-auto py-3"
-                            onClick={async () => {
-                              if (isFullUrl) {
-                                window.open(url, '_blank');
-                              } else {
-                                const signedUrl = await getDocumentUrl(url);
-                                if (signedUrl) window.open(signedUrl, '_blank');
-                              }
-                            }}
-                          >
-                            <FileText className="w-4 h-4 mr-3 flex-shrink-0" />
-                            <span className="flex-1 text-left">Copie {i + 1}</span>
-                            <ExternalLink className="w-4 h-4 ml-2" />
-                          </Button>
+                          <div key={i} className="flex items-center gap-2">
+                            <Button
+                              variant="outline"
+                              className="justify-start h-auto py-3 flex-1"
+                              onClick={async () => {
+                                if (isFullUrl) {
+                                  window.open(url, '_blank');
+                                } else {
+                                  const signedUrl = await getDocumentUrl(url);
+                                  if (signedUrl) window.open(signedUrl, '_blank');
+                                }
+                              }}
+                            >
+                              <FileText className="w-4 h-4 mr-3 flex-shrink-0" />
+                              <span className="flex-1 text-left">Copie {i + 1}</span>
+                              <ExternalLink className="w-4 h-4 ml-2" />
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="text-destructive hover:bg-destructive/10"
+                              onClick={() => deleteDocumentMutation.mutate({
+                                candidatureId: selectedCandidature.id,
+                                docType: 'copie_bac',
+                                docPath: url,
+                                index: i,
+                              })}
+                              disabled={deleteDocumentMutation.isPending}
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </Button>
+                          </div>
                         );
                       })}
                     </div>
@@ -954,42 +1353,72 @@ const AdminCandidatures = () => {
                     <h4 className="font-medium text-foreground">Autres documents</h4>
                     <div className="grid gap-2">
                       {selectedCandidature.cv_url && (
-                        <Button
-                          variant="outline"
-                          className="justify-start h-auto py-3"
-                          onClick={async () => {
-                            const url = selectedCandidature.cv_url;
-                            if (url.startsWith('http')) {
-                              window.open(url, '_blank');
-                            } else {
-                              const signedUrl = await getDocumentUrl(url);
-                              if (signedUrl) window.open(signedUrl, '_blank');
-                            }
-                          }}
-                        >
-                          <FileText className="w-4 h-4 mr-3 flex-shrink-0" />
-                          <span className="flex-1 text-left">CV</span>
-                          <ExternalLink className="w-4 h-4 ml-2" />
-                        </Button>
+                        <div className="flex items-center gap-2">
+                          <Button
+                            variant="outline"
+                            className="justify-start h-auto py-3 flex-1"
+                            onClick={async () => {
+                              const url = selectedCandidature.cv_url;
+                              if (url.startsWith('http')) {
+                                window.open(url, '_blank');
+                              } else {
+                                const signedUrl = await getDocumentUrl(url);
+                                if (signedUrl) window.open(signedUrl, '_blank');
+                              }
+                            }}
+                          >
+                            <FileText className="w-4 h-4 mr-3 flex-shrink-0" />
+                            <span className="flex-1 text-left">CV</span>
+                            <ExternalLink className="w-4 h-4 ml-2" />
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="text-destructive hover:bg-destructive/10"
+                            onClick={() => deleteDocumentMutation.mutate({
+                              candidatureId: selectedCandidature.id,
+                              docType: 'cv',
+                              docPath: selectedCandidature.cv_url,
+                            })}
+                            disabled={deleteDocumentMutation.isPending}
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </Button>
+                        </div>
                       )}
                       {selectedCandidature.lettre_motivation_url && (
-                        <Button
-                          variant="outline"
-                          className="justify-start h-auto py-3"
-                          onClick={async () => {
-                            const url = selectedCandidature.lettre_motivation_url;
-                            if (url.startsWith('http')) {
-                              window.open(url, '_blank');
-                            } else {
-                              const signedUrl = await getDocumentUrl(url);
-                              if (signedUrl) window.open(signedUrl, '_blank');
-                            }
-                          }}
-                        >
-                          <FileText className="w-4 h-4 mr-3 flex-shrink-0" />
-                          <span className="flex-1 text-left">Lettre de motivation</span>
-                          <ExternalLink className="w-4 h-4 ml-2" />
-                        </Button>
+                        <div className="flex items-center gap-2">
+                          <Button
+                            variant="outline"
+                            className="justify-start h-auto py-3 flex-1"
+                            onClick={async () => {
+                              const url = selectedCandidature.lettre_motivation_url;
+                              if (url.startsWith('http')) {
+                                window.open(url, '_blank');
+                              } else {
+                                const signedUrl = await getDocumentUrl(url);
+                                if (signedUrl) window.open(signedUrl, '_blank');
+                              }
+                            }}
+                          >
+                            <FileText className="w-4 h-4 mr-3 flex-shrink-0" />
+                            <span className="flex-1 text-left">Lettre de motivation</span>
+                            <ExternalLink className="w-4 h-4 ml-2" />
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="text-destructive hover:bg-destructive/10"
+                            onClick={() => deleteDocumentMutation.mutate({
+                              candidatureId: selectedCandidature.id,
+                              docType: 'lettre',
+                              docPath: selectedCandidature.lettre_motivation_url,
+                            })}
+                            disabled={deleteDocumentMutation.isPending}
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </Button>
+                        </div>
                       )}
                     </div>
                   </div>
