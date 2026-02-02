@@ -244,7 +244,7 @@ const PrepaECG = () => {
                   </p>
                   <div className="flex items-center gap-3">
                     <span className="text-xs text-foreground/60 uppercase tracking-wider">Animée par</span>
-                    <span className="px-5 py-2.5 bg-background/50 backdrop-blur-sm rounded-full text-lg md:text-xl font-bold text-foreground border border-primary/20">
+                    <span className="px-5 py-2.5 bg-background/50 backdrop-blur-sm rounded-full text-lg md:text-xl font-bold text-foreground border border-primary/20 whitespace-nowrap">
                       Mistral AI
                     </span>
                     <span className="px-5 py-2.5 bg-background/50 backdrop-blur-sm rounded-full text-lg md:text-xl font-bold text-foreground border border-primary/20">
