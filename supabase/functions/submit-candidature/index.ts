@@ -59,8 +59,8 @@ interface CandidatureRequest {
   // Files (already uploaded paths)
   files?: {
     bulletinsUrls?: string[];
-    cvUrl?: string;
-    lettreUrl?: string;
+    copiesUrls?: string[];
+    documentComplementaireUrl?: string;
   };
   
   // UTM params
@@ -240,8 +240,9 @@ const handler = async (req: Request): Promise<Response> => {
       status: data.isPartial ? 'en_cours' : 'complete',
       submitted_at: data.isPartial ? null : new Date().toISOString(),
       bulletins_urls: data.files?.bulletinsUrls?.length ? data.files.bulletinsUrls : null,
-      cv_url: data.files?.cvUrl || null,
-      lettre_motivation_url: data.files?.lettreUrl || null,
+      cv_url: data.files?.documentComplementaireUrl || null,
+      lettre_motivation_url: null,
+      copies_bac_urls: data.files?.copiesUrls?.length ? data.files.copiesUrls : null,
       // School Talents motivation fields
       motivation_weid: data.motivationWeid || null,
       equilibre_etudes_pratique: data.equilibreEtudesPratique || null,

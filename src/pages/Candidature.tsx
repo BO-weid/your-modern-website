@@ -156,17 +156,38 @@ const Candidature = () => {
     bulletin3: File | null;
     bulletin4: File | null;
     bulletin5: File | null;
-    cv: File | null;
-    lettreMotivation: File | null;
+    copie1: File | null;
+    copie2: File | null;
+    documentComplementaire: File | null;
   }>({
     bulletin1: null,
     bulletin2: null,
     bulletin3: null,
     bulletin4: null,
     bulletin5: null,
-    cv: null,
-    lettreMotivation: null,
+    copie1: null,
+    copie2: null,
+    documentComplementaire: null,
   });
+
+  // Get required copies based on program
+  const getRequiredCopies = () => {
+    if (formData.program === 'prepa-ecg') {
+      return [
+        { key: 'copie1', label: 'Copie de Philosophie' },
+        { key: 'copie2', label: "Copie de SES ou d'HGG (selon votre option de Terminale)" },
+      ];
+    }
+    
+    if (formData.program === 'prepa-mpsi') {
+      return [
+        { key: 'copie1', label: 'Copie de Philosophie' },
+        { key: 'copie2', label: 'Copie de Mathématiques' },
+      ];
+    }
+    
+    return []; // School Talents : pas de copies
+  };
 
   // Get program type
   const getProgramType = () => {
@@ -448,6 +469,14 @@ const Candidature = () => {
     if (!files.bulletin4) errors.push('Bulletin 4');
     if (!files.bulletin5) errors.push('Bulletin 5');
     
+    // Step 3 - Required copies for ECG/MPSI
+    const requiredCopies = getRequiredCopies();
+    for (const copy of requiredCopies) {
+      if (!files[copy.key as keyof typeof files]) {
+        errors.push(copy.label);
+      }
+    }
+    
     // Step 4 - Legal representative (required)
     if (!formData.parent1Civilite) errors.push('Civilité du représentant légal');
     if (!formData.parent1Prenom?.trim()) errors.push('Prénom du représentant légal');
@@ -487,8 +516,8 @@ const Candidature = () => {
 
       // Upload files first (storage still works with anonymous uploads)
       let bulletinsUrls: string[] = [];
-      let cvUrl: string | null = null;
-      let lettreUrl: string | null = null;
+      let copiesUrls: string[] = [];
+      let documentComplementaireUrl: string | null = null;
 
       // Upload individual bulletins
       const bulletinFiles = [files.bulletin1, files.bulletin2, files.bulletin3, files.bulletin4, files.bulletin5].filter(Boolean) as File[];
@@ -497,12 +526,19 @@ const Candidature = () => {
         bulletinsUrls.push(url);
       }
 
-      if (files.cv) {
-        cvUrl = await uploadFile(files.cv, 'cv');
+      // Upload copies (ECG/MPSI)
+      if (files.copie1) {
+        const url = await uploadFile(files.copie1, 'copies');
+        copiesUrls.push(url);
+      }
+      if (files.copie2) {
+        const url = await uploadFile(files.copie2, 'copies');
+        copiesUrls.push(url);
       }
 
-      if (files.lettreMotivation) {
-        lettreUrl = await uploadFile(files.lettreMotivation, 'lettres');
+      // Upload optional document
+      if (files.documentComplementaire) {
+        documentComplementaireUrl = await uploadFile(files.documentComplementaire, 'documents');
       }
 
       // Submit candidature via Edge Function
@@ -556,8 +592,8 @@ const Candidature = () => {
           // Files (already uploaded paths)
           files: {
             bulletinsUrls: bulletinsUrls.length > 0 ? bulletinsUrls : undefined,
-            cvUrl: cvUrl || undefined,
-            lettreUrl: lettreUrl || undefined,
+            copiesUrls: copiesUrls.length > 0 ? copiesUrls : undefined,
+            documentComplementaireUrl: documentComplementaireUrl || undefined,
           },
           
           // UTM params
@@ -1338,59 +1374,80 @@ const Candidature = () => {
                     </div>
                   </div>
 
-                  {/* CV for Prépa / Lettres de recommandation for School Talents */}
+                  {/* Copies section - Only for ECG/MPSI */}
+                  {!isSchoolTalents && getRequiredCopies().length > 0 && (
+                    <div>
+                      <Label className="mb-3 block">
+                        Copies requises *
+                      </Label>
+                      <div className="grid gap-3">
+                        {getRequiredCopies().map((copy) => {
+                          const copyKey = copy.key as keyof typeof files;
+                          return (
+                            <div key={copy.key} className="border-2 border-dashed border-border rounded-xl p-4 text-center">
+                              <div className="flex items-center justify-between gap-4">
+                                <span className="text-sm text-muted-foreground text-left flex-1">
+                                  {copy.label} *
+                                </span>
+                                <Input
+                                  type="file"
+                                  accept=".pdf,.jpg,.jpeg,.png"
+                                  onChange={e => setFiles(prev => ({
+                                    ...prev,
+                                    [copyKey]: e.target.files?.[0] || null,
+                                  }))}
+                                  className="hidden"
+                                  id={copy.key}
+                                />
+                                <Button type="button" variant="outline" size="sm" asChild className="shrink-0">
+                                  <label htmlFor={copy.key} className="cursor-pointer">
+                                    {files[copyKey] ? 'Changer' : 'Sélectionner'}
+                                  </label>
+                                </Button>
+                              </div>
+                              {files[copyKey] && (
+                                <p className="mt-2 text-sm text-primary text-left">
+                                  ✓ {(files[copyKey] as File).name}
+                                </p>
+                              )}
+                            </div>
+                          );
+                        })}
+                      </div>
+                      {formData.program === 'prepa-ecg' && (
+                        <p className="mt-3 text-sm text-muted-foreground italic">
+                          ℹ️ Si vous n'avez pas de copie de SES ou d'HGG, ajoutez une deuxième copie de philosophie.
+                        </p>
+                      )}
+                    </div>
+                  )}
+
+                  {/* Document complémentaire - Optional for all */}
                   <div>
                     <Label className="mb-3 block">
-                      {isSchoolTalents ? 'Lettres de recommandation (optionnel)' : 'CV (optionnel)'}
+                      {isSchoolTalents ? 'Lettres de recommandation (optionnel)' : 'Document complémentaire (optionnel)'}
                     </Label>
                     <div className="border-2 border-dashed border-border rounded-xl p-6 text-center">
                       <Input
                         type="file"
-                        accept=".pdf,.doc,.docx"
+                        accept=".pdf,.jpg,.jpeg,.png"
                         onChange={e => setFiles(prev => ({
                           ...prev,
-                          cv: e.target.files?.[0] || null,
+                          documentComplementaire: e.target.files?.[0] || null,
                         }))}
                         className="hidden"
-                        id="cv"
+                        id="documentComplementaire"
                       />
                       <Button type="button" variant="outline" size="sm" asChild>
-                        <label htmlFor="cv" className="cursor-pointer">
-                          {isSchoolTalents ? 'Sélectionner vos lettres' : 'Sélectionner votre CV'}
+                        <label htmlFor="documentComplementaire" className="cursor-pointer">
+                          {isSchoolTalents ? 'Sélectionner vos lettres' : 'Sélectionner un document'}
                         </label>
                       </Button>
-                      {files.cv && (
-                        <p className="mt-3 text-sm text-primary">{files.cv.name}</p>
+                      {files.documentComplementaire && (
+                        <p className="mt-3 text-sm text-primary">{files.documentComplementaire.name}</p>
                       )}
                     </div>
                   </div>
-
-                  {/* Lettre de motivation - Only for Prépa */}
-                  {!isSchoolTalents && (
-                    <div>
-                      <Label className="mb-3 block">Lettre de motivation (optionnel)</Label>
-                      <div className="border-2 border-dashed border-border rounded-xl p-6 text-center">
-                        <Input
-                          type="file"
-                          accept=".pdf,.doc,.docx"
-                          onChange={e => setFiles(prev => ({
-                            ...prev,
-                            lettreMotivation: e.target.files?.[0] || null,
-                          }))}
-                          className="hidden"
-                          id="lettre"
-                        />
-                        <Button type="button" variant="outline" size="sm" asChild>
-                          <label htmlFor="lettre" className="cursor-pointer">
-                            Sélectionner votre lettre
-                          </label>
-                        </Button>
-                        {files.lettreMotivation && (
-                          <p className="mt-3 text-sm text-primary">{files.lettreMotivation.name}</p>
-                        )}
-                      </div>
-                    </div>
-                  )}
 
                   <div className="flex justify-between">
                     <Button type="button" variant="outline" onClick={() => handleStepChange(2)}>
