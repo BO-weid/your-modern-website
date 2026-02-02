@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import AdminLayout from '@/components/admin/AdminLayout';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -23,13 +23,14 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
+import { DragDropContext, Droppable, Draggable, DropResult } from '@hello-pangea/dnd';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { 
   FileText, Calendar, Search, ExternalLink, GripVertical, 
   Settings2, ChevronDown, Phone, Mail, MapPin, School, 
   MessageSquare, Clock, User, CheckCircle, AlertCircle, Palette, Trophy,
-  Upload, Plus, Trash2, Pencil, Save, X
+  Upload, Plus, Trash2, Pencil, Save, X, Move
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { format, subDays, startOfMonth, startOfDay, endOfDay } from 'date-fns';
@@ -109,6 +110,19 @@ const AdminCandidatures = () => {
     return saved ? JSON.parse(saved) : defaultVisibleStatuses;
   });
 
+  // Column order state - persisted to localStorage
+  const [columnOrder, setColumnOrder] = useState<CandidatureStatus[]>(() => {
+    const saved = localStorage.getItem('candidatures-column-order');
+    if (saved) {
+      try {
+        return JSON.parse(saved);
+      } catch {
+        return [];
+      }
+    }
+    return [];
+  });
+
   // Edit mode state for contact info
   const [isEditingContact, setIsEditingContact] = useState(false);
   const [editedContact, setEditedContact] = useState<{
@@ -141,6 +155,13 @@ const AdminCandidatures = () => {
   useEffect(() => {
     localStorage.setItem('candidatures-visible-statuses', JSON.stringify(visibleStatuses));
   }, [visibleStatuses]);
+
+  // Save column order to localStorage
+  useEffect(() => {
+    if (columnOrder.length > 0) {
+      localStorage.setItem('candidatures-column-order', JSON.stringify(columnOrder));
+    }
+  }, [columnOrder]);
 
   // Update dates when preset changes
   const handleDatePresetChange = (preset: DatePreset) => {
@@ -546,19 +567,6 @@ const AdminCandidatures = () => {
     return filteredCandidatures?.filter(c => c.status === status) || [];
   };
 
-  const handleDragStart = (e: React.DragEvent, candidature: any) => {
-    e.dataTransfer.setData('candidatureId', candidature.id);
-  };
-
-  const handleDrop = (e: React.DragEvent, status: CandidatureStatus) => {
-    e.preventDefault();
-    const candidatureId = e.dataTransfer.getData('candidatureId');
-    updateStatusMutation.mutate({ id: candidatureId, status });
-  };
-
-  const handleDragOver = (e: React.DragEvent) => {
-    e.preventDefault();
-  };
 
   const openCandidatureDetail = (candidature: any) => {
     setSelectedCandidature(candidature);
@@ -630,7 +638,52 @@ const AdminCandidatures = () => {
     );
   };
 
-  const visibleColumns = allStatuses.filter(s => visibleStatuses.includes(s.id));
+  // Get ordered visible columns
+  const getOrderedVisibleColumns = useCallback(() => {
+    const visibleStatusSet = new Set(visibleStatuses);
+    const visible = allStatuses.filter(s => visibleStatusSet.has(s.id));
+    
+    // If we have a saved column order, use it to sort
+    if (columnOrder.length > 0) {
+      const orderMap = new Map(columnOrder.map((id, index) => [id, index]));
+      return [...visible].sort((a, b) => {
+        const orderA = orderMap.get(a.id) ?? Infinity;
+        const orderB = orderMap.get(b.id) ?? Infinity;
+        return orderA - orderB;
+      });
+    }
+    
+    return visible;
+  }, [visibleStatuses, columnOrder]);
+
+  const visibleColumns = getOrderedVisibleColumns();
+
+  // Handle column drag end
+  const handleColumnDragEnd = useCallback((result: DropResult) => {
+    const { destination, source, type } = result;
+
+    // Dropped outside the list or no movement
+    if (!destination || (destination.index === source.index)) {
+      return;
+    }
+
+    // Handle column reordering
+    if (type === 'COLUMN') {
+      const newColumns = Array.from(visibleColumns);
+      const [removed] = newColumns.splice(source.index, 1);
+      newColumns.splice(destination.index, 0, removed);
+      
+      // Save the new order
+      setColumnOrder(newColumns.map(col => col.id));
+    }
+    
+    // Handle card drag between columns (change status)
+    if (type === 'CARD') {
+      const candidatureId = result.draggableId.replace('card-', '');
+      const newStatus = destination.droppableId.replace('column-', '') as CandidatureStatus;
+      updateStatusMutation.mutate({ id: candidatureId, status: newStatus });
+    }
+  }, [visibleColumns, updateStatusMutation]);
 
   if (isLoading) {
     return (
@@ -766,118 +819,161 @@ const AdminCandidatures = () => {
           onResetDateFilters={resetDateFilters}
         />
       ) : (
-        /* Kanban Board */
-        <div className="flex gap-4 overflow-x-auto pb-4">
-          {visibleColumns.map(column => (
-            <div
-              key={column.id}
-              className="flex-shrink-0 w-[280px]"
-              onDrop={e => handleDrop(e, column.id)}
-              onDragOver={handleDragOver}
-            >
-              <div className="flex items-center justify-between mb-3">
-                <h3 className="font-semibold text-foreground text-sm">{column.label}</h3>
-                <Badge className={column.color}>
-                  {getCandidaturesByStatus(column.id).length}
-                </Badge>
-              </div>
-              
-              <div className="space-y-3 min-h-[400px] max-h-[calc(100vh-280px)] overflow-y-auto p-2 rounded-lg bg-[hsl(220,20%,12%)] border border-[hsl(220,20%,18%)]">
-              {getCandidaturesByStatus(column.id).map(candidature => (
-                <Card
-                  key={candidature.id}
-                  draggable
-                  onDragStart={e => handleDragStart(e, candidature)}
-                  className="bg-[hsl(220,20%,16%)] border-[hsl(220,20%,22%)] cursor-pointer hover:border-primary/50 transition-colors"
-                >
-                  <CardContent className="p-3">
-                    <div 
-                      className="flex items-start gap-2 mb-2"
-                      onClick={() => openCandidatureDetail(candidature)}
-                    >
-                      <GripVertical className="w-4 h-4 text-muted-foreground cursor-grab mt-1 flex-shrink-0" />
-                      <div className="flex-1 min-w-0">
-                        <p className="font-medium text-foreground text-sm truncate">
-                          {candidature.contacts?.first_name} {candidature.contacts?.last_name}
-                        </p>
-                        <p className="text-xs text-muted-foreground truncate">
-                          {candidature.contacts?.email}
-                        </p>
-                      </div>
-                    </div>
-                    
-                    <div className="flex items-center gap-2 mt-2 flex-wrap">
-                      <Badge variant="outline" className="text-xs">
-                        {programLabels[candidature.program] || candidature.program}
-                      </Badge>
-                      {!candidature.submitted_at && (
-                        <Badge className="bg-amber-500/20 text-amber-400 text-xs">
-                          Partielle
-                        </Badge>
-                      )}
-                      {candidature.profil_type && (
-                        <Badge variant="secondary" className="text-xs gap-1">
-                          {candidature.profil_type === 'artistique' ? (
-                            <><Palette className="w-3 h-3" /> Artiste</>
-                          ) : (
-                            <><Trophy className="w-3 h-3" /> Sportif</>
-                          )}
-                        </Badge>
-                      )}
-                    </div>
-                    
-                    <div className="flex items-center justify-between mt-2">
-                      <div className="flex items-center gap-1 text-xs text-muted-foreground">
-                        <Calendar className="w-3 h-3" />
-                        {format(new Date(candidature.created_at), 'dd MMM', { locale: fr })}
-                      </div>
-                      
-                      {/* Status dropdown on card */}
-                      <Popover>
-                        <PopoverTrigger asChild onClick={e => e.stopPropagation()}>
-                          <Button variant="ghost" size="sm" className="h-6 px-2 text-xs gap-1">
-                            <ChevronDown className="w-3 h-3" />
-                          </Button>
-                        </PopoverTrigger>
-                        <PopoverContent 
-                          className="w-64 p-2 bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]" 
-                          align="end"
-                          onClick={e => e.stopPropagation()}
+        /* Kanban Board with Drag & Drop */
+        <DragDropContext onDragEnd={handleColumnDragEnd}>
+          <Droppable droppableId="kanban-columns" direction="horizontal" type="COLUMN">
+            {(provided) => (
+              <div
+                ref={provided.innerRef}
+                {...provided.droppableProps}
+                className="flex gap-4 overflow-x-auto pb-4"
+              >
+                {visibleColumns.map((column, columnIndex) => (
+                  <Draggable key={column.id} draggableId={`column-${column.id}`} index={columnIndex}>
+                    {(provided, snapshot) => (
+                      <div
+                        ref={provided.innerRef}
+                        {...provided.draggableProps}
+                        className={`flex-shrink-0 w-[280px] ${snapshot.isDragging ? 'opacity-90' : ''}`}
+                      >
+                        <div 
+                          className="flex items-center justify-between mb-3 cursor-grab active:cursor-grabbing"
+                          {...provided.dragHandleProps}
                         >
-                          <ScrollArea className="h-[300px]">
-                            {allStatuses.map(status => (
-                              <button
-                                key={status.id}
-                                className={`w-full text-left px-2 py-1.5 rounded text-sm hover:bg-[hsl(220,20%,20%)] ${
-                                  candidature.status === status.id ? 'bg-[hsl(220,20%,20%)]' : ''
-                                }`}
-                                onClick={() => {
-                                  updateStatusMutation.mutate({ id: candidature.id, status: status.id });
-                                }}
-                              >
-                                <span className={`inline-flex items-center px-2 py-0.5 rounded text-xs ${status.color}`}>
-                                  {status.label}
-                                </span>
-                              </button>
-                            ))}
-                          </ScrollArea>
-                        </PopoverContent>
-                      </Popover>
-                    </div>
-                    
-                    {(candidature.bulletins_urls?.length > 0 || candidature.copies_bac_urls?.length > 0) && (
-                      <div className="flex items-center gap-1 mt-2 text-xs text-primary">
-                        <FileText className="w-3 h-3" />
-                        {(candidature.bulletins_urls?.length || 0) + (candidature.copies_bac_urls?.length || 0)} doc(s)
+                          <div className="flex items-center gap-2">
+                            <Move className="w-4 h-4 text-muted-foreground" />
+                            <h3 className="font-semibold text-foreground text-sm">{column.label}</h3>
+                          </div>
+                          <Badge className={column.color}>
+                            {getCandidaturesByStatus(column.id).length}
+                          </Badge>
+                        </div>
+                        
+                        <Droppable droppableId={`column-${column.id}`} type="CARD">
+                          {(provided, snapshot) => (
+                            <div
+                              ref={provided.innerRef}
+                              {...provided.droppableProps}
+                              className={`space-y-3 min-h-[400px] max-h-[calc(100vh-280px)] overflow-y-auto p-2 rounded-lg border transition-colors ${
+                                snapshot.isDraggingOver 
+                                  ? 'bg-[hsl(220,20%,16%)] border-primary/50' 
+                                  : 'bg-[hsl(220,20%,12%)] border-[hsl(220,20%,18%)]'
+                              }`}
+                            >
+                              {getCandidaturesByStatus(column.id).map((candidature, cardIndex) => (
+                                <Draggable 
+                                  key={candidature.id} 
+                                  draggableId={`card-${candidature.id}`} 
+                                  index={cardIndex}
+                                >
+                                  {(provided, snapshot) => (
+                                    <Card
+                                      ref={provided.innerRef}
+                                      {...provided.draggableProps}
+                                      {...provided.dragHandleProps}
+                                      className={`bg-[hsl(220,20%,16%)] border-[hsl(220,20%,22%)] cursor-pointer hover:border-primary/50 transition-colors ${
+                                        snapshot.isDragging ? 'shadow-lg rotate-2' : ''
+                                      }`}
+                                    >
+                                      <CardContent className="p-3">
+                                        <div 
+                                          className="flex items-start gap-2 mb-2"
+                                          onClick={() => openCandidatureDetail(candidature)}
+                                        >
+                                          <GripVertical className="w-4 h-4 text-muted-foreground cursor-grab mt-1 flex-shrink-0" />
+                                          <div className="flex-1 min-w-0">
+                                            <p className="font-medium text-foreground text-sm truncate">
+                                              {candidature.contacts?.first_name} {candidature.contacts?.last_name}
+                                            </p>
+                                            <p className="text-xs text-muted-foreground truncate">
+                                              {candidature.contacts?.email}
+                                            </p>
+                                          </div>
+                                        </div>
+                                        
+                                        <div className="flex items-center gap-2 mt-2 flex-wrap">
+                                          <Badge variant="outline" className="text-xs">
+                                            {programLabels[candidature.program] || candidature.program}
+                                          </Badge>
+                                          {!candidature.submitted_at && (
+                                            <Badge className="bg-amber-500/20 text-amber-400 text-xs">
+                                              Partielle
+                                            </Badge>
+                                          )}
+                                          {candidature.profil_type && (
+                                            <Badge variant="secondary" className="text-xs gap-1">
+                                              {candidature.profil_type === 'artistique' ? (
+                                                <><Palette className="w-3 h-3" /> Artiste</>
+                                              ) : (
+                                                <><Trophy className="w-3 h-3" /> Sportif</>
+                                              )}
+                                            </Badge>
+                                          )}
+                                        </div>
+                                        
+                                        <div className="flex items-center justify-between mt-2">
+                                          <div className="flex items-center gap-1 text-xs text-muted-foreground">
+                                            <Calendar className="w-3 h-3" />
+                                            {format(new Date(candidature.created_at), 'dd MMM', { locale: fr })}
+                                          </div>
+                                          
+                                          {/* Status dropdown on card */}
+                                          <Popover>
+                                            <PopoverTrigger asChild onClick={e => e.stopPropagation()}>
+                                              <Button variant="ghost" size="sm" className="h-6 px-2 text-xs gap-1">
+                                                <ChevronDown className="w-3 h-3" />
+                                              </Button>
+                                            </PopoverTrigger>
+                                            <PopoverContent 
+                                              className="w-64 p-2 bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]" 
+                                              align="end"
+                                              onClick={e => e.stopPropagation()}
+                                            >
+                                              <ScrollArea className="h-[300px]">
+                                                {allStatuses.map(status => (
+                                                  <button
+                                                    key={status.id}
+                                                    className={`w-full text-left px-2 py-1.5 rounded text-sm hover:bg-[hsl(220,20%,20%)] ${
+                                                      candidature.status === status.id ? 'bg-[hsl(220,20%,20%)]' : ''
+                                                    }`}
+                                                    onClick={() => {
+                                                      updateStatusMutation.mutate({ id: candidature.id, status: status.id });
+                                                    }}
+                                                  >
+                                                    <span className={`inline-flex items-center px-2 py-0.5 rounded text-xs ${status.color}`}>
+                                                      {status.label}
+                                                    </span>
+                                                  </button>
+                                                ))}
+                                              </ScrollArea>
+                                            </PopoverContent>
+                                          </Popover>
+                                        </div>
+                                        
+                                        {(candidature.bulletins_urls?.length > 0 || candidature.copies_bac_urls?.length > 0) && (
+                                          <div className="flex items-center gap-1 mt-2 text-xs text-primary">
+                                            <FileText className="w-3 h-3" />
+                                            {(candidature.bulletins_urls?.length || 0) + (candidature.copies_bac_urls?.length || 0)} doc(s)
+                                          </div>
+                                        )}
+                                      </CardContent>
+                                    </Card>
+                                  )}
+                                </Draggable>
+                              ))}
+                              {provided.placeholder}
+                            </div>
+                          )}
+                        </Droppable>
                       </div>
                     )}
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
-          </div>
-        ))}
-        </div>
+                  </Draggable>
+                ))}
+                {provided.placeholder}
+              </div>
+            )}
+          </Droppable>
+        </DragDropContext>
       )}
       {/* Detail Sheet */}
       <Sheet open={!!selectedCandidature} onOpenChange={() => setSelectedCandidature(null)}>
