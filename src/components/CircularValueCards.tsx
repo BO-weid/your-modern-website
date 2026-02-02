@@ -215,10 +215,11 @@ export const CircularValueCards = ({ cards }: CircularValueCardsProps) => {
               <motion.div 
                 className="absolute rounded-full border border-white/20 bg-navy-deep flex items-center justify-center z-10"
                 style={{
-                  top: center - centerLogoSize / 2,
-                  left: center - centerLogoSize / 2,
+                  top: center,
+                  left: center,
                   width: centerLogoSize,
                   height: centerLogoSize,
+                  transform: 'translate(-50%, -50%)',
                 }}
                 initial={{ scale: 0.8, opacity: 0 }}
                 whileInView={{ scale: 1, opacity: 1 }}
