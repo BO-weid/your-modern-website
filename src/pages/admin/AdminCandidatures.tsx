@@ -803,6 +803,70 @@ const AdminCandidatures = () => {
                   </div>
                 )}
 
+                {/* Double Projet - 6 Questions (School Talents) */}
+                {(selectedCandidature.motivation_weid || 
+                  selectedCandidature.equilibre_etudes_pratique || 
+                  selectedCandidature.enseignement_debutant ||
+                  selectedCandidature.objectifs_discipline ||
+                  selectedCandidature.objectifs_academiques ||
+                  selectedCandidature.qualite_atout) && (
+                  <div className="space-y-3">
+                    <h4 className="font-medium text-foreground flex items-center gap-2">
+                      <MessageSquare className="w-4 h-4" /> Double Projet - Questions Motivationnelles
+                    </h4>
+                    <div className="space-y-4 bg-[hsl(220,20%,16%)] p-4 rounded-lg">
+                      {selectedCandidature.motivation_weid && (
+                        <div>
+                          <p className="text-xs text-muted-foreground mb-1">Pourquoi WeiD ?</p>
+                          <p className="text-foreground text-sm whitespace-pre-wrap">
+                            {selectedCandidature.motivation_weid}
+                          </p>
+                        </div>
+                      )}
+                      {selectedCandidature.equilibre_etudes_pratique && (
+                        <div>
+                          <p className="text-xs text-muted-foreground mb-1">Équilibre études/pratique</p>
+                          <p className="text-foreground text-sm whitespace-pre-wrap">
+                            {selectedCandidature.equilibre_etudes_pratique}
+                          </p>
+                        </div>
+                      )}
+                      {selectedCandidature.enseignement_debutant && (
+                        <div>
+                          <p className="text-xs text-muted-foreground mb-1">Enseignement débutant</p>
+                          <p className="text-foreground text-sm whitespace-pre-wrap">
+                            {selectedCandidature.enseignement_debutant}
+                          </p>
+                        </div>
+                      )}
+                      {selectedCandidature.objectifs_discipline && (
+                        <div>
+                          <p className="text-xs text-muted-foreground mb-1">Objectifs dans la discipline</p>
+                          <p className="text-foreground text-sm whitespace-pre-wrap">
+                            {selectedCandidature.objectifs_discipline}
+                          </p>
+                        </div>
+                      )}
+                      {selectedCandidature.objectifs_academiques && (
+                        <div>
+                          <p className="text-xs text-muted-foreground mb-1">Objectifs académiques</p>
+                          <p className="text-foreground text-sm whitespace-pre-wrap">
+                            {selectedCandidature.objectifs_academiques}
+                          </p>
+                        </div>
+                      )}
+                      {selectedCandidature.qualite_atout && (
+                        <div>
+                          <p className="text-xs text-muted-foreground mb-1">Qualité / Atout principal</p>
+                          <p className="text-foreground text-sm whitespace-pre-wrap">
+                            {selectedCandidature.qualite_atout}
+                          </p>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                )}
+
                 {/* Parents */}
                 {parents && parents.length > 0 && (
                   <div className="space-y-3">
