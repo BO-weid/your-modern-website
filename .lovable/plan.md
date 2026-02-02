@@ -1,109 +1,124 @@
 
-## Plan de corrections pour le module Recrutement
+## Affichage des 6 questions du double projet dans l'admin Candidatures
 
 ### Contexte
 
-Vous avez signalé deux points :
-1. **Création de profil recrutement depuis l'admin** - Cette fonctionnalité existe déjà via le bouton "Ajouter" qui ouvre le dialogue `AddHRApplicationDialog`
-2. **Bug dans le formulaire de recrutement public** - Plusieurs problèmes de validation identifiés
+Dans la vue détaillée d'une candidature (onglet "Infos"), seuls quelques champs sont affichés pour les profils School Talents. Les 6 questions motivationnelles sur le double projet du candidat ne sont pas visibles actuellement.
 
 ---
 
-### Problèmes identifiés dans le formulaire public
+### Champs manquants à afficher
 
-| Problème | Impact |
-|----------|--------|
-| L'attribut `required` sur l'input CV caché ne fonctionne pas | Le formulaire peut être soumis sans CV |
-| Les champs Select (Civilité, Poste) ne sont pas validés | Soumission possible avec des valeurs vides |
-| Aucune validation JavaScript avant soumission | Erreurs silencieuses côté serveur |
+| Champ base de données | Libellé à afficher |
+|----------------------|-------------------|
+| `motivation_weid` | Motivation WeiD |
+| `equilibre_etudes_pratique` | Équilibre études/pratique |
+| `enseignement_debutant` | Enseignement débutant |
+| `objectifs_discipline` | Objectifs dans la discipline |
+| `objectifs_academiques` | Objectifs académiques |
+| `qualite_atout` | Qualité / Atout principal |
 
 ---
 
-### Modifications à effectuer
+### Modifications
 
-#### Fichier : `src/pages/Recrutement.tsx`
+#### Fichier : `src/pages/admin/AdminCandidatures.tsx`
 
-**1. Ajouter une validation complète avant soumission** (lignes 61-125)
+**1. Ajouter une nouvelle section "Double Projet" dans l'onglet Infos**
 
-Créer une fonction `validateForm()` qui vérifie tous les champs requis :
+Après la section "Profil Sportif/Artistique" (ligne ~803), ajouter une section dédiée aux 6 questions motivationnelles :
 
 ```typescript
-const validateForm = (): string[] => {
-  const errors: string[] = [];
-  
-  if (!formData.civilite) errors.push('Civilité');
-  if (!formData.prenom.trim()) errors.push('Prénom');
-  if (!formData.nom.trim()) errors.push('Nom');
-  if (!formData.email.trim()) errors.push('Email');
-  if (!formData.telephone.trim()) errors.push('Téléphone');
-  if (!formData.positionType) errors.push('Poste souhaité');
-  if (!formData.qualifications.trim()) errors.push('Qualifications');
-  if (!formData.motivation.trim()) errors.push('Motivation');
-  if (!cvFile) errors.push('CV');
-  
-  return errors;
-};
-```
-
-**2. Modifier `handleSubmit` pour valider avant l'envoi**
-
-```typescript
-const handleSubmit = async (e: React.FormEvent) => {
-  e.preventDefault();
-  
-  const validationErrors = validateForm();
-  if (validationErrors.length > 0) {
-    toast({
-      title: "Champs manquants",
-      description: `Veuillez remplir : ${validationErrors.join(', ')}`,
-      variant: "destructive",
-    });
-    return;
-  }
-  
-  setIsSubmitting(true);
-  // ... reste du code
-};
-```
-
-**3. Retirer l'attribut `required` des inputs**
-
-Puisque la validation se fait maintenant en JavaScript, retirer les attributs `required` des inputs pour éviter les conflits et améliorer l'expérience utilisateur avec des messages d'erreur personnalisés.
-
-**4. Améliorer l'affichage du bouton de sélection CV**
-
-S'assurer que le texte du bouton est entièrement visible :
-
-```typescript
-<Button type="button" variant="outline" size="sm" className="whitespace-nowrap" asChild>
-  <label htmlFor="cv" className="cursor-pointer">
-    Sélectionner votre CV
-  </label>
-</Button>
+{/* Double Projet - 6 Questions (School Talents) */}
+{(selectedCandidature.motivation_weid || 
+  selectedCandidature.equilibre_etudes_pratique || 
+  selectedCandidature.enseignement_debutant ||
+  selectedCandidature.objectifs_discipline ||
+  selectedCandidature.objectifs_academiques ||
+  selectedCandidature.qualite_atout) && (
+  <div className="space-y-3">
+    <h4 className="font-medium text-foreground flex items-center gap-2">
+      <MessageSquare className="w-4 h-4" /> Double Projet - Questions Motivationnelles
+    </h4>
+    <div className="space-y-4 bg-[hsl(220,20%,16%)] p-4 rounded-lg">
+      {selectedCandidature.motivation_weid && (
+        <div>
+          <p className="text-xs text-muted-foreground mb-1">Pourquoi WeiD ?</p>
+          <p className="text-foreground text-sm whitespace-pre-wrap">
+            {selectedCandidature.motivation_weid}
+          </p>
+        </div>
+      )}
+      {selectedCandidature.equilibre_etudes_pratique && (
+        <div>
+          <p className="text-xs text-muted-foreground mb-1">Équilibre études/pratique</p>
+          <p className="text-foreground text-sm whitespace-pre-wrap">
+            {selectedCandidature.equilibre_etudes_pratique}
+          </p>
+        </div>
+      )}
+      {selectedCandidature.enseignement_debutant && (
+        <div>
+          <p className="text-xs text-muted-foreground mb-1">Enseignement débutant</p>
+          <p className="text-foreground text-sm whitespace-pre-wrap">
+            {selectedCandidature.enseignement_debutant}
+          </p>
+        </div>
+      )}
+      {selectedCandidature.objectifs_discipline && (
+        <div>
+          <p className="text-xs text-muted-foreground mb-1">Objectifs dans la discipline</p>
+          <p className="text-foreground text-sm whitespace-pre-wrap">
+            {selectedCandidature.objectifs_discipline}
+          </p>
+        </div>
+      )}
+      {selectedCandidature.objectifs_academiques && (
+        <div>
+          <p className="text-xs text-muted-foreground mb-1">Objectifs académiques</p>
+          <p className="text-foreground text-sm whitespace-pre-wrap">
+            {selectedCandidature.objectifs_academiques}
+          </p>
+        </div>
+      )}
+      {selectedCandidature.qualite_atout && (
+        <div>
+          <p className="text-xs text-muted-foreground mb-1">Qualité / Atout principal</p>
+          <p className="text-foreground text-sm whitespace-pre-wrap">
+            {selectedCandidature.qualite_atout}
+          </p>
+        </div>
+      )}
+    </div>
+  </div>
+)}
 ```
 
 ---
 
-### Concernant la création depuis l'admin
+### Emplacement dans le code
 
-La fonctionnalité existe déjà et fonctionne :
-- Bouton "Ajouter" visible dans `/admin/recrutement` (ligne 162-165)
-- Dialogue complet `AddHRApplicationDialog` avec tous les champs
+La nouvelle section sera ajoutée après la section "Profil Sportif/Artistique" (ligne ~803) et avant la section "Parents" (ligne ~806).
 
-Si vous souhaitez des améliorations au dialogue existant, précisez les modifications souhaitées.
-
----
-
-### Résumé des fichiers à modifier
-
-| Fichier | Modifications |
-|---------|---------------|
-| `src/pages/Recrutement.tsx` | Ajouter validation JavaScript, retirer `required`, améliorer UX |
+Ordre des sections dans l'onglet "Infos" :
+1. Statut actuel
+2. Coordonnées
+3. Formation
+4. Profil Sportif/Artistique
+5. **Double Projet - Questions Motivationnelles** (NOUVEAU)
+6. Parents / Responsables légaux
+7. Motivation (générale)
 
 ---
 
 ### Résultat attendu
 
-- Le formulaire affiche un message d'erreur clair listant tous les champs manquants
-- Impossible de soumettre sans avoir rempli tous les champs obligatoires
-- Meilleure expérience utilisateur avec feedback visuel
+Lorsqu'un administrateur consulte une candidature School Talents, il verra désormais une section dédiée affichant les 6 réponses aux questions motivationnelles, chacune avec son libellé explicite et le texte complet de la réponse.
+
+---
+
+### Fichier à modifier
+
+| Fichier | Modifications |
+|---------|---------------|
+| `src/pages/admin/AdminCandidatures.tsx` | Ajouter section "Double Projet" avec les 6 champs |
