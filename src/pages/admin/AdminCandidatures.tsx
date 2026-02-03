@@ -528,6 +528,40 @@ const AdminCandidatures = () => {
     },
   });
 
+  // Update interview date mutation
+  const updateInterviewDateMutation = useMutation({
+    mutationFn: async ({ 
+      candidatureId, 
+      interviewDate 
+    }: { 
+      candidatureId: string; 
+      interviewDate: string | null;
+    }) => {
+      const { error } = await supabase
+        .from('candidatures')
+        .update({ interview_date: interviewDate } as any)
+        .eq('id', candidatureId);
+      if (error) throw error;
+    },
+    onSuccess: async () => {
+      queryClient.invalidateQueries({ queryKey: ['admin-candidatures'] });
+      toast({ title: 'Date d\'entretien mise à jour' });
+      
+      // Refresh selected candidature
+      if (selectedCandidature) {
+        const { data: refreshed } = await supabase
+          .from('candidatures')
+          .select(`*, contacts (*)`)
+          .eq('id', selectedCandidature.id)
+          .single();
+        if (refreshed) setSelectedCandidature(refreshed);
+      }
+    },
+    onError: (error: any) => {
+      toast({ title: 'Erreur', description: error.message, variant: 'destructive' });
+    },
+  });
+
   const [isUploadingDoc, setIsUploadingDoc] = useState(false);
 
   // Upload additional document
@@ -955,6 +989,14 @@ const AdminCandidatures = () => {
                                           )}
                                         </div>
                                         
+                                        {/* Interview date display */}
+                                        {(candidature as any).interview_date && (
+                                          <div className="flex items-center gap-1.5 mt-2 text-violet-400 text-xs">
+                                            <MessageSquare className="w-3 h-3" />
+                                            Entretien fixé le {format(new Date((candidature as any).interview_date), 'dd MMMM', { locale: fr })}
+                                          </div>
+                                        )}
+                                        
                                         <div className="flex items-center justify-between mt-2">
                                           <div className="flex items-center gap-1 text-xs text-muted-foreground">
                                             <Calendar className="w-3 h-3" />
@@ -1372,6 +1414,67 @@ const AdminCandidatures = () => {
                           <p className="text-xs text-muted-foreground">Définissez d'abord une date de test</p>
                         )}
                       </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Entretien */}
+                <div className="space-y-3">
+                  <h4 className="font-medium text-foreground flex items-center gap-2">
+                    <MessageSquare className="w-4 h-4" /> Entretien
+                  </h4>
+                  <div className="bg-[hsl(220,20%,16%)] p-4 rounded-lg">
+                    <div className="space-y-2">
+                      <Label className="text-xs text-muted-foreground">Date de l'entretien</Label>
+                      <Popover>
+                        <PopoverTrigger asChild>
+                          <Button
+                            variant="outline"
+                            className="w-full justify-start text-left font-normal bg-[hsl(220,20%,12%)] border-[hsl(220,20%,22%)]"
+                          >
+                            <Calendar className="mr-2 h-4 w-4" />
+                            {(selectedCandidature as any).interview_date 
+                              ? format(new Date((selectedCandidature as any).interview_date), 'dd MMMM yyyy', { locale: fr })
+                              : 'Sélectionner une date'
+                            }
+                          </Button>
+                        </PopoverTrigger>
+                        <PopoverContent className="w-auto p-0 bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]" align="start">
+                          <CalendarComponent
+                            mode="single"
+                            selected={(selectedCandidature as any).interview_date ? new Date((selectedCandidature as any).interview_date) : undefined}
+                            onSelect={(date) => {
+                              if (date) {
+                                updateInterviewDateMutation.mutate({
+                                  candidatureId: selectedCandidature.id,
+                                  interviewDate: date.toISOString(),
+                                });
+                              }
+                            }}
+                            initialFocus
+                            locale={fr}
+                            className="pointer-events-auto"
+                          />
+                          {(selectedCandidature as any).interview_date && (
+                            <div className="p-2 border-t border-[hsl(220,20%,20%)]">
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                className="w-full text-destructive hover:text-destructive"
+                                onClick={() => {
+                                  updateInterviewDateMutation.mutate({
+                                    candidatureId: selectedCandidature.id,
+                                    interviewDate: null,
+                                  });
+                                }}
+                              >
+                                <X className="w-4 h-4 mr-2" />
+                                Supprimer la date
+                              </Button>
+                            </div>
+                          )}
+                        </PopoverContent>
+                      </Popover>
                     </div>
                   </div>
                 </div>
