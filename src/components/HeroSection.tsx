@@ -2,18 +2,38 @@ import { motion } from 'framer-motion';
 import { ChevronDown } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Link } from 'react-router-dom';
+import { useIsMobile } from '@/hooks/use-mobile';
 import heroImage from '@/assets/hero-students.jpg';
 
+const YOUTUBE_VIDEO_ID = 'no3VS8la0SU';
+
 export const HeroSection = () => {
+  const isMobile = useIsMobile();
+
   return (
     <section className="relative min-h-screen flex items-center justify-center overflow-hidden">
-      {/* Background Image */}
+      {/* Background Video/Image */}
       <div className="absolute inset-0">
+        {/* Fallback Image (visible pendant le chargement ou sur mobile) */}
         <img
           src={heroImage}
           alt="Campus WeiD - Château historique au coucher du soleil"
           className="w-full h-full object-cover"
         />
+        
+        {/* YouTube Video Background (desktop only) */}
+        {!isMobile && (
+          <div className="absolute inset-0 overflow-hidden">
+            <iframe
+              src={`https://www.youtube.com/embed/${YOUTUBE_VIDEO_ID}?autoplay=1&mute=1&loop=1&playlist=${YOUTUBE_VIDEO_ID}&controls=0&showinfo=0&rel=0&modestbranding=1&playsinline=1&disablekb=1&fs=0&iv_load_policy=3`}
+              className="absolute top-1/2 left-1/2 w-[177.78vh] min-w-full h-[56.25vw] min-h-full -translate-x-1/2 -translate-y-1/2 pointer-events-none"
+              allow="autoplay; encrypted-media"
+              loading="lazy"
+              title="Vidéo de fond Campus WeiD"
+            />
+          </div>
+        )}
+        
         {/* Gradient Overlay */}
         <div 
           className="absolute inset-0"
