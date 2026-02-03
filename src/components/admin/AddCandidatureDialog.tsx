@@ -42,6 +42,18 @@ const AddCandidatureDialog = ({ onSuccess }: AddCandidatureDialogProps) => {
     notes_admin: '',
   });
 
+  // Legal representative state
+  const [parentData, setParentData] = useState({
+    civilite: '',
+    prenom: '',
+    nom: '',
+    email: '',
+    telephone: '',
+    code_postal: '',
+    ville: '',
+    relation: '',
+  });
+
   // Files state
   const [bulletins, setBulletins] = useState<File[]>([]);
   const [copies, setCopies] = useState<File[]>([]);
@@ -59,6 +71,16 @@ const AddCandidatureDialog = ({ onSuccess }: AddCandidatureDialogProps) => {
       program: 'prepa-ecg',
       niveau: '',
       notes_admin: '',
+    });
+    setParentData({
+      civilite: '',
+      prenom: '',
+      nom: '',
+      email: '',
+      telephone: '',
+      code_postal: '',
+      ville: '',
+      relation: '',
     });
     setBulletins([]);
     setCopies([]);
@@ -188,6 +210,24 @@ const AddCandidatureDialog = ({ onSuccess }: AddCandidatureDialogProps) => {
             cv_url: cvUrl,
           })
           .eq('id', candidatureId);
+      }
+
+      // 7. Create parent record if data provided
+      const hasParentData = parentData.prenom || parentData.nom || parentData.email || parentData.telephone;
+      if (hasParentData) {
+        await supabase
+          .from('parents')
+          .insert({
+            contact_id: contactId,
+            civilite: parentData.civilite || null,
+            prenom: parentData.prenom || null,
+            nom: parentData.nom || null,
+            email: parentData.email || null,
+            telephone: parentData.telephone || null,
+            code_postal: parentData.code_postal || null,
+            ville: parentData.ville || null,
+            relation: parentData.relation || null,
+          });
       }
 
       return candidatureId;
@@ -374,6 +414,104 @@ const AddCandidatureDialog = ({ onSuccess }: AddCandidatureDialogProps) => {
                   onChange={e => setFormData(prev => ({ ...prev, niveau: e.target.value }))}
                   className="bg-[hsl(220,20%,16%)] border-[hsl(220,20%,22%)]"
                 />
+              </div>
+            </div>
+          </div>
+
+          {/* Responsable légal */}
+          <div className="space-y-4">
+            <h4 className="font-medium text-foreground">Responsable légal (optionnel)</h4>
+            <div className="grid sm:grid-cols-3 gap-4">
+              <div className="space-y-2">
+                <Label htmlFor="parent_civilite">Civilité</Label>
+                <Select 
+                  value={parentData.civilite} 
+                  onValueChange={v => setParentData(prev => ({ ...prev, civilite: v }))}
+                >
+                  <SelectTrigger className="bg-[hsl(220,20%,16%)] border-[hsl(220,20%,22%)]">
+                    <SelectValue placeholder="Sélectionner" />
+                  </SelectTrigger>
+                  <SelectContent className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
+                    <SelectItem value="M.">M.</SelectItem>
+                    <SelectItem value="Mme">Mme</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="parent_prenom">Prénom</Label>
+                <Input
+                  id="parent_prenom"
+                  value={parentData.prenom}
+                  onChange={e => setParentData(prev => ({ ...prev, prenom: e.target.value }))}
+                  className="bg-[hsl(220,20%,16%)] border-[hsl(220,20%,22%)]"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="parent_nom">Nom</Label>
+                <Input
+                  id="parent_nom"
+                  value={parentData.nom}
+                  onChange={e => setParentData(prev => ({ ...prev, nom: e.target.value }))}
+                  className="bg-[hsl(220,20%,16%)] border-[hsl(220,20%,22%)]"
+                />
+              </div>
+            </div>
+            <div className="grid sm:grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label htmlFor="parent_email">Email</Label>
+                <Input
+                  id="parent_email"
+                  type="email"
+                  value={parentData.email}
+                  onChange={e => setParentData(prev => ({ ...prev, email: e.target.value }))}
+                  className="bg-[hsl(220,20%,16%)] border-[hsl(220,20%,22%)]"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="parent_telephone">Téléphone</Label>
+                <Input
+                  id="parent_telephone"
+                  value={parentData.telephone}
+                  onChange={e => setParentData(prev => ({ ...prev, telephone: e.target.value }))}
+                  className="bg-[hsl(220,20%,16%)] border-[hsl(220,20%,22%)]"
+                />
+              </div>
+            </div>
+            <div className="grid sm:grid-cols-3 gap-4">
+              <div className="space-y-2">
+                <Label htmlFor="parent_code_postal">Code postal</Label>
+                <Input
+                  id="parent_code_postal"
+                  value={parentData.code_postal}
+                  onChange={e => setParentData(prev => ({ ...prev, code_postal: e.target.value }))}
+                  className="bg-[hsl(220,20%,16%)] border-[hsl(220,20%,22%)]"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="parent_ville">Ville</Label>
+                <Input
+                  id="parent_ville"
+                  value={parentData.ville}
+                  onChange={e => setParentData(prev => ({ ...prev, ville: e.target.value }))}
+                  className="bg-[hsl(220,20%,16%)] border-[hsl(220,20%,22%)]"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="parent_relation">Relation</Label>
+                <Select 
+                  value={parentData.relation} 
+                  onValueChange={v => setParentData(prev => ({ ...prev, relation: v }))}
+                >
+                  <SelectTrigger className="bg-[hsl(220,20%,16%)] border-[hsl(220,20%,22%)]">
+                    <SelectValue placeholder="Sélectionner" />
+                  </SelectTrigger>
+                  <SelectContent className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
+                    <SelectItem value="pere">Père</SelectItem>
+                    <SelectItem value="mere">Mère</SelectItem>
+                    <SelectItem value="tuteur">Tuteur</SelectItem>
+                    <SelectItem value="autre">Autre</SelectItem>
+                  </SelectContent>
+                </Select>
               </div>
             </div>
           </div>
