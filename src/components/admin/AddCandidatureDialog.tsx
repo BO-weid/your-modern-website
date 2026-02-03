@@ -125,7 +125,7 @@ const AddCandidatureDialog = ({ onSuccess }: AddCandidatureDialogProps) => {
             code_postal: formData.code_postal || null,
             lycee_origine: formData.lycee_origine || null,
             source: 'admin_manual',
-            status: 'candidat',
+            status: 'qualified',
           })
           .select('id')
           .single();
