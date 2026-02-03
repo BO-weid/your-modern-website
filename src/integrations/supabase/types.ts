@@ -199,6 +199,8 @@ export type Database = {
           status: Database["public"]["Enums"]["candidature_status"] | null
           submitted_at: string | null
           tally_submission_id: string | null
+          test_maths_date: string | null
+          test_maths_passed: boolean | null
           updated_at: string | null
         }
         Insert: {
@@ -233,6 +235,8 @@ export type Database = {
           status?: Database["public"]["Enums"]["candidature_status"] | null
           submitted_at?: string | null
           tally_submission_id?: string | null
+          test_maths_date?: string | null
+          test_maths_passed?: boolean | null
           updated_at?: string | null
         }
         Update: {
@@ -267,6 +271,8 @@ export type Database = {
           status?: Database["public"]["Enums"]["candidature_status"] | null
           submitted_at?: string | null
           tally_submission_id?: string | null
+          test_maths_date?: string | null
+          test_maths_passed?: boolean | null
           updated_at?: string | null
         }
         Relationships: [
