@@ -12,6 +12,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Checkbox } from '@/components/ui/checkbox';
+import { Calendar as CalendarComponent } from '@/components/ui/calendar';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -30,12 +31,13 @@ import {
   FileText, Calendar, Search, ExternalLink, GripVertical, 
   Settings2, ChevronDown, Phone, Mail, MapPin, School, 
   MessageSquare, Clock, User, CheckCircle, AlertCircle, Palette, Trophy,
-  Upload, Plus, Trash2, Pencil, Save, X, Move
+  Upload, Plus, Trash2, Pencil, Save, X, Move, GraduationCap
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { format, subDays, startOfMonth, startOfDay, endOfDay } from 'date-fns';
 import { fr } from 'date-fns/locale';
 import PartialCandidaturesTable from '@/components/admin/PartialCandidaturesTable';
+import AddCandidatureDialog from '@/components/admin/AddCandidatureDialog';
 export type DatePreset = '7days' | '30days' | 'thisMonth' | 'all';
 
 type CandidatureStatus = 
@@ -487,6 +489,45 @@ const AdminCandidatures = () => {
     },
   });
 
+  // Update math test mutation
+  const updateMathTestMutation = useMutation({
+    mutationFn: async ({ 
+      candidatureId, 
+      testDate, 
+      testPassed 
+    }: { 
+      candidatureId: string; 
+      testDate: string | null;
+      testPassed: boolean | null;
+    }) => {
+      const { error } = await supabase
+        .from('candidatures')
+        .update({ 
+          test_maths_date: testDate,
+          test_maths_passed: testPassed,
+        })
+        .eq('id', candidatureId);
+      if (error) throw error;
+    },
+    onSuccess: async () => {
+      queryClient.invalidateQueries({ queryKey: ['admin-candidatures'] });
+      toast({ title: 'Test de maths mis à jour' });
+      
+      // Refresh selected candidature
+      if (selectedCandidature) {
+        const { data: refreshed } = await supabase
+          .from('candidatures')
+          .select(`*, contacts (*)`)
+          .eq('id', selectedCandidature.id)
+          .single();
+        if (refreshed) setSelectedCandidature(refreshed);
+      }
+    },
+    onError: (error: any) => {
+      toast({ title: 'Erreur', description: error.message, variant: 'destructive' });
+    },
+  });
+
   const [isUploadingDoc, setIsUploadingDoc] = useState(false);
 
   // Upload additional document
@@ -699,33 +740,36 @@ const AdminCandidatures = () => {
     <AdminLayout title="Candidatures" description="Gérez les candidatures aux formations">
       {/* Filters */}
       <div className="flex flex-col gap-4 mb-6">
-        {/* Type filter tabs */}
-        <div className="flex gap-2">
-          <Button
-            variant={filterType === 'all' ? 'default' : 'outline'}
-            size="sm"
-            onClick={() => setFilterType('all')}
-          >
-            Toutes ({candidatures?.length || 0})
-          </Button>
-          <Button
-            variant={filterType === 'complete' ? 'default' : 'outline'}
-            size="sm"
-            onClick={() => setFilterType('complete')}
-            className="gap-2"
-          >
-            <CheckCircle className="w-4 h-4" />
-            Complètes ({completeCount})
-          </Button>
-          <Button
-            variant={filterType === 'partial' ? 'default' : 'outline'}
-            size="sm"
-            onClick={() => setFilterType('partial')}
-            className="gap-2"
-          >
-            <AlertCircle className="w-4 h-4" />
-            Partielles ({partialCount})
-          </Button>
+        {/* Type filter tabs + Add button */}
+        <div className="flex items-center justify-between">
+          <div className="flex gap-2">
+            <Button
+              variant={filterType === 'all' ? 'default' : 'outline'}
+              size="sm"
+              onClick={() => setFilterType('all')}
+            >
+              Toutes ({candidatures?.length || 0})
+            </Button>
+            <Button
+              variant={filterType === 'complete' ? 'default' : 'outline'}
+              size="sm"
+              onClick={() => setFilterType('complete')}
+              className="gap-2"
+            >
+              <CheckCircle className="w-4 h-4" />
+              Complètes ({completeCount})
+            </Button>
+            <Button
+              variant={filterType === 'partial' ? 'default' : 'outline'}
+              size="sm"
+              onClick={() => setFilterType('partial')}
+              className="gap-2"
+            >
+              <AlertCircle className="w-4 h-4" />
+              Partielles ({partialCount})
+            </Button>
+          </div>
+          <AddCandidatureDialog />
         </div>
 
         <div className="flex flex-col sm:flex-row gap-4">
@@ -1228,6 +1272,107 @@ const AdminCandidatures = () => {
                         <p className="text-foreground">{selectedCandidature.contacts.specialites.join(', ')}</p>
                       </div>
                     )}
+                  </div>
+                </div>
+
+                {/* Test de Mathématiques */}
+                <div className="space-y-3">
+                  <h4 className="font-medium text-foreground flex items-center gap-2">
+                    <GraduationCap className="w-4 h-4" /> Test de Mathématiques
+                  </h4>
+                  <div className="bg-[hsl(220,20%,16%)] p-4 rounded-lg space-y-4">
+                    <div className="grid sm:grid-cols-2 gap-4">
+                      <div className="space-y-2">
+                        <Label className="text-xs text-muted-foreground">Date du test</Label>
+                        <Popover>
+                          <PopoverTrigger asChild>
+                            <Button
+                              variant="outline"
+                              className="w-full justify-start text-left font-normal bg-[hsl(220,20%,12%)] border-[hsl(220,20%,22%)]"
+                            >
+                              <Calendar className="mr-2 h-4 w-4" />
+                              {selectedCandidature.test_maths_date 
+                                ? format(new Date(selectedCandidature.test_maths_date), 'dd MMMM yyyy', { locale: fr })
+                                : 'Sélectionner une date'
+                              }
+                            </Button>
+                          </PopoverTrigger>
+                          <PopoverContent className="w-auto p-0 bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]" align="start">
+                            <CalendarComponent
+                              mode="single"
+                              selected={selectedCandidature.test_maths_date ? new Date(selectedCandidature.test_maths_date) : undefined}
+                              onSelect={(date) => {
+                                if (date) {
+                                  updateMathTestMutation.mutate({
+                                    candidatureId: selectedCandidature.id,
+                                    testDate: date.toISOString(),
+                                    testPassed: selectedCandidature.test_maths_passed ?? null,
+                                  });
+                                }
+                              }}
+                              initialFocus
+                              locale={fr}
+                            />
+                            {selectedCandidature.test_maths_date && (
+                              <div className="p-2 border-t border-[hsl(220,20%,20%)]">
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
+                                  className="w-full text-destructive hover:text-destructive"
+                                  onClick={() => {
+                                    updateMathTestMutation.mutate({
+                                      candidatureId: selectedCandidature.id,
+                                      testDate: null,
+                                      testPassed: null,
+                                    });
+                                  }}
+                                >
+                                  <X className="w-4 h-4 mr-2" />
+                                  Supprimer la date
+                                </Button>
+                              </div>
+                            )}
+                          </PopoverContent>
+                        </Popover>
+                      </div>
+                      <div className="space-y-2">
+                        <Label className="text-xs text-muted-foreground">Résultat</Label>
+                        <Select 
+                          value={selectedCandidature.test_maths_passed === true ? 'passed' : selectedCandidature.test_maths_passed === false ? 'failed' : 'pending'}
+                          onValueChange={(v) => {
+                            const testPassed = v === 'passed' ? true : v === 'failed' ? false : null;
+                            updateMathTestMutation.mutate({
+                              candidatureId: selectedCandidature.id,
+                              testDate: selectedCandidature.test_maths_date || null,
+                              testPassed,
+                            });
+                          }}
+                          disabled={!selectedCandidature.test_maths_date}
+                        >
+                          <SelectTrigger className="bg-[hsl(220,20%,12%)] border-[hsl(220,20%,22%)]">
+                            <SelectValue placeholder="Non évalué" />
+                          </SelectTrigger>
+                          <SelectContent className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
+                            <SelectItem value="pending">En attente</SelectItem>
+                            <SelectItem value="passed">
+                              <span className="flex items-center gap-2">
+                                <CheckCircle className="w-4 h-4 text-green-500" />
+                                Réussi
+                              </span>
+                            </SelectItem>
+                            <SelectItem value="failed">
+                              <span className="flex items-center gap-2">
+                                <X className="w-4 h-4 text-red-500" />
+                                Non réussi
+                              </span>
+                            </SelectItem>
+                          </SelectContent>
+                        </Select>
+                        {!selectedCandidature.test_maths_date && (
+                          <p className="text-xs text-muted-foreground">Définissez d'abord une date de test</p>
+                        )}
+                      </div>
+                    </div>
                   </div>
                 </div>
 
