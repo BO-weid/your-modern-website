@@ -1,152 +1,152 @@
 
-# Plan d'ajout de la date d'entretien
+# Plan d'ajout d'une vidéo de fond dans le Hero
 
 ## Objectif
 
-Ajouter un champ "date d'entretien" (`interview_date`) aux candidatures, visible :
-1. Sur chaque carte du Kanban, sous le badge programme, avec le texte "Entretien fixé le [date]"
-2. Dans le panneau de détail de la candidature, avec un sélecteur de date similaire au test de maths
+Remplacer l'image statique du hero par une vidéo en boucle silencieuse, tout en conservant d'excellentes performances de chargement.
+
+---
+
+## Approche recommandée : YouTube en fond (non répertoriée)
+
+L'hébergement sur YouTube en "non répertorié" est la **meilleure solution** pour votre cas :
+
+| Critère | YouTube (recommandé) | Fichier auto-hébergé |
+|---------|---------------------|---------------------|
+| Performance | Excellent (CDN mondial) | Variable (dépend du serveur) |
+| Coût | Gratuit | Espace de stockage utilisé |
+| Temps de chargement | Optimisé automatiquement | Peut être lourd (10-50 Mo) |
+| Qualité adaptative | Oui (auto selon connexion) | Non |
+| Simplicité | Un lien suffit | Conversion + upload |
+
+---
+
+## Fonctionnement technique
+
+### Structure du code
+
+```text
+┌─────────────────────────────────────────────────────┐
+│ HeroSection                                         │
+│ ┌─────────────────────────────────────────────────┐ │
+│ │ 1. Image de fallback (poster)                   │ │ ← Affichée pendant le chargement
+│ │    hero-students.jpg (conservée)                │ │
+│ ├─────────────────────────────────────────────────┤ │
+│ │ 2. YouTube iFrame (fond)                        │ │ ← Démarre automatiquement
+│ │    - autoplay, mute, loop                       │ │
+│ │    - controls=0, showinfo=0                     │ │
+│ │    - pointer-events: none                       │ │
+│ └─────────────────────────────────────────────────┘ │
+│ ┌─────────────────────────────────────────────────┐ │
+│ │ 3. Overlay gradient (inchangé)                  │ │ │
+│ └─────────────────────────────────────────────────┘ │
+│ ┌─────────────────────────────────────────────────┐ │
+│ │ 4. Contenu (titre, boutons)                     │ │ │
+│ └─────────────────────────────────────────────────┘ │
+└─────────────────────────────────────────────────────┘
+```
+
+### Paramètres YouTube pour fond de vidéo
+
+```
+?autoplay=1        → Lecture automatique
+&mute=1            → Sans son (requis pour autoplay)
+&loop=1            → Boucle infinie
+&playlist=VIDEO_ID → Requis pour loop
+&controls=0        → Pas de contrôles
+&showinfo=0        → Pas d'infos
+&rel=0             → Pas de suggestions
+&modestbranding=1  → Logo YouTube minimal
+&playsinline=1     → Lecture inline sur mobile
+```
+
+---
+
+## Stratégie de performance
+
+1. **Image poster conservée** : L'image actuelle `hero-students.jpg` reste visible jusqu'à ce que la vidéo soit prête
+2. **Chargement différé** : La vidéo YouTube se charge après le contenu critique
+3. **Fallback automatique** : Si la vidéo ne charge pas (connexion lente, mobile économie données), l'image reste visible
+4. **Pas d'impact sur LCP** : L'image apparaît instantanément, la vidéo prend le relais progressivement
 
 ---
 
 ## Étapes d'implémentation
 
-### Étape 1 : Ajouter la colonne en base de données
+### Étape 1 : Préparer la vidéo YouTube
 
-Créer une nouvelle colonne `interview_date` dans la table `candidatures` :
+**Action requise de votre part :**
+1. Télécharger votre vidéo sur YouTube
+2. Définir la visibilité sur "Non répertoriée"
+3. Me fournir l'ID de la vidéo (11 caractères après `v=` dans l'URL)
 
-```sql
-ALTER TABLE candidatures 
-ADD COLUMN interview_date TIMESTAMP WITH TIME ZONE;
-```
+### Étape 2 : Modifier HeroSection.tsx
 
----
-
-### Étape 2 : Régénérer les types TypeScript
-
-Mettre à jour `src/integrations/supabase/types.ts` pour inclure le nouveau champ :
-
-```typescript
-// Dans Row, Insert et Update de candidatures
-interview_date: string | null
-```
-
----
-
-### Étape 3 : Ajouter l'affichage sur les cartes Kanban
-
-Modifier le composant de carte dans `AdminCandidatures.tsx` pour afficher la date d'entretien si elle existe :
-
-```text
-┌─────────────────────────────────┐
-│ :: Quentin Tran                 │
-│    quentintran186@gmail.com     │
-│                                 │
-│    [Prépa ECG] [Artiste]        │
-│    📅 Entretien fixé le 12 fév. │ ← NOUVEAU
-│                                 │
-│    📅 03 févr.              ▼   │
-└─────────────────────────────────┘
-```
-
-Conditions d'affichage :
-- Afficher uniquement si `interview_date` n'est pas null
-- Texte : "Entretien fixé le" + date formatée (ex: "12 février")
-- Icône : MessageSquare (icône d'entretien déjà utilisée ailleurs)
-- Style : texte violet pour correspondre au statut "Entretien fixé"
-
----
-
-### Étape 4 : Ajouter le sélecteur dans le panneau de détail
-
-Ajouter une section "Entretien" dans le panneau latéral de détail, juste après ou avant la section "Test de Mathématiques" :
-
-| Champ | Type | Description |
-|-------|------|-------------|
-| Date de l'entretien | Date Picker | Sélecteur de date avec calendrier |
-| Bouton supprimer | Action | Permet de supprimer la date |
-
-Le style sera identique au sélecteur de date du test de maths pour garder une cohérence visuelle.
-
----
-
-### Étape 5 : Créer la mutation de mise à jour
-
-Ajouter une nouvelle mutation `updateInterviewDateMutation` similaire à `updateMathTestMutation` :
-
-```typescript
-const updateInterviewDateMutation = useMutation({
-  mutationFn: async ({ 
-    candidatureId, 
-    interviewDate 
-  }: { 
-    candidatureId: string; 
-    interviewDate: string | null;
-  }) => {
-    const { error } = await supabase
-      .from('candidatures')
-      .update({ interview_date: interviewDate })
-      .eq('id', candidatureId);
-    if (error) throw error;
-  },
-  // ... callbacks similaires
-});
-```
-
----
-
-## Résumé des fichiers à modifier
-
-| Action | Fichier |
-|--------|---------|
-| Migration SQL | Base de données (via Cloud SQL) |
-| Modifier | `src/integrations/supabase/types.ts` |
-| Modifier | `src/pages/admin/AdminCandidatures.tsx` |
-
----
-
-## Détails techniques
-
-### Affichage sur la carte (lignes ~938-956 de AdminCandidatures.tsx)
-
-Après les badges existants, ajouter :
+Remplacer le code de l'image de fond par :
 
 ```tsx
-{candidature.interview_date && (
-  <div className="flex items-center gap-1.5 mt-2 text-violet-400 text-xs">
-    <MessageSquare className="w-3 h-3" />
-    Entretien fixé le {format(new Date(candidature.interview_date), 'dd MMMM', { locale: fr })}
+{/* Background Video */}
+<div className="absolute inset-0">
+  {/* Fallback Image (visible pendant le chargement) */}
+  <img
+    src={heroImage}
+    alt="Campus WeiD"
+    className="w-full h-full object-cover"
+  />
+  
+  {/* YouTube Video Background */}
+  <div className="absolute inset-0 overflow-hidden">
+    <iframe
+      src="https://www.youtube.com/embed/VOTRE_VIDEO_ID?autoplay=1&mute=1&loop=1&playlist=VOTRE_VIDEO_ID&controls=0&showinfo=0&rel=0&modestbranding=1&playsinline=1"
+      className="absolute top-1/2 left-1/2 w-[177.78vh] min-w-full h-[56.25vw] min-h-full -translate-x-1/2 -translate-y-1/2 pointer-events-none"
+      allow="autoplay; encrypted-media"
+      loading="lazy"
+    />
   </div>
-)}
-```
-
-### Panneau de détail (après ligne ~1377)
-
-Ajouter une nouvelle section "Entretien" avec un sélecteur de date :
-
-```tsx
-{/* Entretien */}
-<div className="space-y-3">
-  <h4 className="font-medium text-foreground flex items-center gap-2">
-    <MessageSquare className="w-4 h-4" /> Entretien
-  </h4>
-  <div className="bg-[hsl(220,20%,16%)] p-4 rounded-lg">
-    <div className="space-y-2">
-      <Label className="text-xs text-muted-foreground">Date de l'entretien</Label>
-      <Popover>
-        {/* ... sélecteur de date similaire au test de maths */}
-      </Popover>
-    </div>
-  </div>
+  
+  {/* Gradient Overlay */}
+  <div 
+    className="absolute inset-0"
+    style={{ background: '...' }}
+  />
 </div>
 ```
+
+### Étape 3 : Optimisations mobiles (optionnel)
+
+Ajouter une détection pour désactiver la vidéo sur mobile si souhaité :
+
+```tsx
+const [isMobile, setIsMobile] = useState(false);
+
+useEffect(() => {
+  setIsMobile(window.innerWidth < 768);
+}, []);
+
+// Puis conditionner l'affichage de l'iframe
+{!isMobile && <iframe ... />}
+```
+
+---
+
+## Fichiers modifiés
+
+| Fichier | Modification |
+|---------|--------------|
+| `src/components/HeroSection.tsx` | Ajout de l'iframe YouTube en fond + gestion fallback |
 
 ---
 
 ## Rendu final attendu
 
-Sur les cartes Kanban, sous le badge "Prépa ECG", on verra :
+- L'utilisateur voit **immédiatement** l'image du château au chargement
+- La vidéo **démarre en arrière-plan** après 1-2 secondes
+- La vidéo joue **en boucle silencieuse**
+- Le texte et les boutons restent **parfaitement lisibles** grâce à l'overlay gradient
+- Sur connexion lente ou mobile : l'image reste visible (fallback)
 
-**📝 Entretien fixé le 12 février**
+---
 
-en texte violet/indigo, uniquement pour les candidatures ayant une date d'entretien définie.
+## Prochaine étape
+
+Une fois que vous aurez uploadé votre vidéo sur YouTube en "non répertoriée", partagez-moi le lien et je procéderai à l'implémentation.
