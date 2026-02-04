@@ -317,7 +317,7 @@ const PrepaECGResultats = () => {
                       Le recrutement a été resserré.
                     </p>
                     
-                    <div className="flex items-center justify-between gap-6">
+                    <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 md:gap-6">
                       <div>
                         <p className="font-semibold text-foreground mb-1">De nouveaux visages dans l'équipe pédagogique de deuxième année :</p>
                         <ul className="list-disc list-inside space-y-0.5 ml-2 text-sm">
@@ -329,7 +329,7 @@ const PrepaECGResultats = () => {
                       </div>
                       <Link 
                         to="/formations/prepa-ecg/equipe-pedagogique"
-                        className="flex-shrink-0 inline-flex items-center gap-2 px-4 py-2 text-sm font-medium bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors whitespace-nowrap"
+                        className="self-start md:flex-shrink-0 inline-flex items-center gap-2 px-4 py-2 text-sm font-medium bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors whitespace-nowrap"
                       >
                         Découvrir l'équipe
                         <ArrowRight className="h-4 w-4" />
