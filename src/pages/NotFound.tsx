@@ -1,11 +1,35 @@
+import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { Button } from "@/components/ui/button";
 import { Home, GraduationCap, FlaskConical, Music, Mail, ArrowLeft } from "lucide-react";
 import weidLogo from "@/assets/weid-logo-symbol.svg";
+import { supabase } from "@/integrations/supabase/client";
 
 const NotFound = () => {
+  // Track 404 error for analytics
+  useEffect(() => {
+    const track404 = async () => {
+      try {
+        await supabase.from('analytics_events').insert({
+          event_type: '404',
+          page_path: window.location.pathname,
+          referrer: document.referrer || null,
+          user_agent: navigator.userAgent,
+          metadata: {
+            search: window.location.search,
+            hash: window.location.hash,
+            full_url: window.location.href
+          }
+        });
+      } catch (error) {
+        console.error('Failed to track 404:', error);
+      }
+    };
+    
+    track404();
+  }, []);
   const formations = [
     {
       title: "Prépa ECG",

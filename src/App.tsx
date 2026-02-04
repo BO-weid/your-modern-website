@@ -69,6 +69,7 @@ import AdminEvenements from "./pages/admin/AdminEvenements";
 import AdminInbox from "./pages/admin/AdminInbox";
 import AdminBlogImport from "./pages/admin/AdminBlogImport";
 import AdminInscriptionsEvenements from "./pages/admin/AdminInscriptionsEvenements";
+import Admin404Audit from "./pages/admin/Admin404Audit";
 import Brochure from "./pages/Brochure";
 import PortesOuvertes from "./pages/PortesOuvertes";
 import Candidature from "./pages/Candidature";
@@ -183,6 +184,7 @@ const App = () => (
             <Route path="/admin/inbox" element={<AdminInbox />} />
             <Route path="/admin/blog-import" element={<AdminBlogImport />} />
             <Route path="/admin/inscriptions-evenements" element={<AdminInscriptionsEvenements />} />
+            <Route path="/admin/erreurs-404" element={<Admin404Audit />} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
             </Routes>
