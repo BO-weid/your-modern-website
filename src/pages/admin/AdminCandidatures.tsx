@@ -562,6 +562,40 @@ const AdminCandidatures = () => {
     },
   });
 
+  // Update inscription finalisée mutation
+  const updateInscriptionFinalisee = useMutation({
+    mutationFn: async ({ 
+      candidatureId, 
+      inscriptionFinalisee 
+    }: { 
+      candidatureId: string; 
+      inscriptionFinalisee: boolean;
+    }) => {
+      const { error } = await supabase
+        .from('candidatures')
+        .update({ inscription_finalisee: inscriptionFinalisee } as any)
+        .eq('id', candidatureId);
+      if (error) throw error;
+    },
+    onSuccess: async () => {
+      queryClient.invalidateQueries({ queryKey: ['admin-candidatures'] });
+      toast({ title: 'Inscription mise à jour' });
+      
+      // Refresh selected candidature
+      if (selectedCandidature) {
+        const { data: refreshed } = await supabase
+          .from('candidatures')
+          .select(`*, contacts (*)`)
+          .eq('id', selectedCandidature.id)
+          .single();
+        if (refreshed) setSelectedCandidature(refreshed);
+      }
+    },
+    onError: (error: any) => {
+      toast({ title: 'Erreur', description: error.message, variant: 'destructive' });
+    },
+  });
+
   const [isUploadingDoc, setIsUploadingDoc] = useState(false);
 
   // Upload additional document
@@ -1482,6 +1516,32 @@ const AdminCandidatures = () => {
                           )}
                         </PopoverContent>
                       </Popover>
+                    </div>
+
+                    {/* Inscription finalisée checkbox */}
+                    <div className="flex items-center gap-3 pt-4 border-t border-[hsl(220,20%,22%)]">
+                      <Checkbox
+                        id="inscription-finalisee"
+                        checked={(selectedCandidature as any).inscription_finalisee || false}
+                        onCheckedChange={(checked) => {
+                          updateInscriptionFinalisee.mutate({
+                            candidatureId: selectedCandidature.id,
+                            inscriptionFinalisee: checked === true,
+                          });
+                          setSelectedCandidature({
+                            ...selectedCandidature,
+                            inscription_finalisee: checked === true,
+                          });
+                        }}
+                        className="h-5 w-5"
+                      />
+                      <Label 
+                        htmlFor="inscription-finalisee" 
+                        className="text-foreground font-medium cursor-pointer flex items-center gap-2"
+                      >
+                        <CheckCircle className={`w-4 h-4 ${(selectedCandidature as any).inscription_finalisee ? 'text-green-500' : 'text-muted-foreground'}`} />
+                        Inscription finalisée
+                      </Label>
                     </div>
                   </div>
                 </div>

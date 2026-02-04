@@ -179,6 +179,7 @@ export type Database = {
           equilibre_etudes_pratique: string | null
           heures_pratique_semaine: number | null
           id: string
+          inscription_finalisee: boolean | null
           interview_date: string | null
           lettre_motivation_url: string | null
           majeures: string[] | null
@@ -216,6 +217,7 @@ export type Database = {
           equilibre_etudes_pratique?: string | null
           heures_pratique_semaine?: number | null
           id?: string
+          inscription_finalisee?: boolean | null
           interview_date?: string | null
           lettre_motivation_url?: string | null
           majeures?: string[] | null
@@ -253,6 +255,7 @@ export type Database = {
           equilibre_etudes_pratique?: string | null
           heures_pratique_semaine?: number | null
           id?: string
+          inscription_finalisee?: boolean | null
           interview_date?: string | null
           lettre_motivation_url?: string | null
           majeures?: string[] | null
