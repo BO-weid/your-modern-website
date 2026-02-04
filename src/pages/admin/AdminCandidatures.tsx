@@ -1038,6 +1038,13 @@ const AdminCandidatures = () => {
                                           );
                                         })()}
                                         
+                                        {/* Inscription finalisée indicator */}
+                                        {(candidature as any).inscription_finalisee && (
+                                          <div className="flex items-center gap-1.5 mt-2 text-xs text-green-400">
+                                            <CheckCircle className="w-3 h-3" />
+                                            Inscription finalisée
+                                          </div>
+                                        )}
                                         <div className="flex items-center justify-between mt-2">
                                           <div className="flex items-center gap-1 text-xs text-muted-foreground">
                                             <Calendar className="w-3 h-3" />
@@ -1517,9 +1524,16 @@ const AdminCandidatures = () => {
                         </PopoverContent>
                       </Popover>
                     </div>
+                  </div>
+                </div>
 
-                    {/* Inscription finalisée checkbox */}
-                    <div className="flex items-center gap-3 pt-4 border-t border-[hsl(220,20%,22%)]">
+                {/* Inscription finalisée - section séparée */}
+                <div className="space-y-3">
+                  <h4 className="font-medium text-foreground flex items-center gap-2">
+                    <CheckCircle className="w-4 h-4" /> Inscription
+                  </h4>
+                  <div className="bg-[hsl(220,20%,16%)] p-4 rounded-lg">
+                    <div className="flex items-center gap-3">
                       <Checkbox
                         id="inscription-finalisee"
                         checked={(selectedCandidature as any).inscription_finalisee || false}
@@ -1537,12 +1551,16 @@ const AdminCandidatures = () => {
                       />
                       <Label 
                         htmlFor="inscription-finalisee" 
-                        className="text-foreground font-medium cursor-pointer flex items-center gap-2"
+                        className="text-foreground font-medium cursor-pointer"
                       >
-                        <CheckCircle className={`w-4 h-4 ${(selectedCandidature as any).inscription_finalisee ? 'text-green-500' : 'text-muted-foreground'}`} />
                         Inscription finalisée
                       </Label>
                     </div>
+                    {(selectedCandidature as any).inscription_finalisee && (
+                      <p className="text-xs text-green-400 mt-2">
+                        ✓ L'étudiant a complété son inscription finale
+                      </p>
+                    )}
                   </div>
                 </div>
 
