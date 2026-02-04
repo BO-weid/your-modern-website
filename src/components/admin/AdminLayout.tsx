@@ -29,7 +29,8 @@ import {
   ShieldX,
   Play,
   GitBranch,
-  Inbox
+  Inbox,
+  AlertTriangle
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useState } from 'react';
@@ -63,6 +64,7 @@ const navigation = [
   { name: 'Formations', href: '/admin/formations', icon: GraduationCap },
   { name: 'Analytics', href: '/admin/analytics', icon: BarChart3 },
   { name: 'Audit Liens', href: '/admin/audit-liens', icon: Link2 },
+  { name: 'Erreurs 404', href: '/admin/erreurs-404', icon: AlertTriangle },
   { name: 'Administrateurs', href: '/admin/users', icon: ShieldCheck },
   { name: 'Paramètres', href: '/admin/settings', icon: Settings },
 ];
