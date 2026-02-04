@@ -990,12 +990,19 @@ const AdminCandidatures = () => {
                                         </div>
                                         
                                         {/* Interview date display */}
-                                        {(candidature as any).interview_date && (
-                                          <div className="flex items-center gap-1.5 mt-2 text-violet-400 text-xs">
-                                            <MessageSquare className="w-3 h-3" />
-                                            Entretien fixé le {format(new Date((candidature as any).interview_date), 'dd MMMM', { locale: fr })}
-                                          </div>
-                                        )}
+                                        {(candidature as any).interview_date && (() => {
+                                          const interviewDate = new Date((candidature as any).interview_date);
+                                          const now = new Date();
+                                          const hoursDiff = (now.getTime() - interviewDate.getTime()) / (1000 * 60 * 60);
+                                          const isPast48h = hoursDiff > 48;
+                                          
+                                          return (
+                                            <div className={`flex items-center gap-1.5 mt-2 text-xs ${isPast48h ? 'text-amber-400' : 'text-violet-400'}`}>
+                                              <MessageSquare className="w-3 h-3" />
+                                              Entretien fixé le {format(interviewDate, 'dd MMMM', { locale: fr })}
+                                            </div>
+                                          );
+                                        })()}
                                         
                                         <div className="flex items-center justify-between mt-2">
                                           <div className="flex items-center gap-1 text-xs text-muted-foreground">
