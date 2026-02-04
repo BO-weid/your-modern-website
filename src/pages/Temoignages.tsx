@@ -209,13 +209,13 @@ const Temoignages = () => {
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
-                className="flex items-center gap-4 mb-12"
+                className="flex flex-col sm:flex-row sm:items-center gap-4 mb-12"
               >
-                <div className="w-14 h-14 rounded-xl bg-primary/10 flex items-center justify-center">
+                <div className="w-14 h-14 rounded-xl bg-primary/10 flex items-center justify-center flex-shrink-0">
                   <GraduationCap className="w-7 h-7 text-primary" />
                 </div>
                 <div>
-                  <h2 className="text-3xl md:text-4xl font-bold text-section-light-fg">
+                  <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-section-light-fg">
                     Témoignages d'étudiants
                   </h2>
                   <p className="text-section-light-muted">
@@ -256,13 +256,13 @@ const Temoignages = () => {
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
-                className="flex items-center gap-4 mb-12"
+                className="flex flex-col sm:flex-row sm:items-center gap-4 mb-12"
               >
-                <div className="w-14 h-14 rounded-xl bg-secondary/50 flex items-center justify-center">
+                <div className="w-14 h-14 rounded-xl bg-secondary/50 flex items-center justify-center flex-shrink-0">
                   <Users className="w-7 h-7 text-primary" />
                 </div>
                 <div>
-                  <h2 className="text-3xl md:text-4xl font-bold text-foreground">
+                  <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-foreground">
                     Témoignages de parents
                   </h2>
                   <p className="text-muted-foreground">
@@ -422,13 +422,13 @@ const Temoignages = () => {
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              className="flex items-center gap-4 mb-12"
+              className="flex flex-col sm:flex-row sm:items-center gap-4 mb-12"
             >
-              <div className="w-14 h-14 rounded-xl bg-primary/10 flex items-center justify-center">
+              <div className="w-14 h-14 rounded-xl bg-primary/10 flex items-center justify-center flex-shrink-0">
                 <Star className="w-7 h-7 text-primary" />
               </div>
               <div>
-                <h2 className="text-3xl md:text-4xl font-bold text-section-light-fg">
+                <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-section-light-fg">
                   Témoignages WeiD Talents
                 </h2>
                 <p className="text-section-light-muted">
