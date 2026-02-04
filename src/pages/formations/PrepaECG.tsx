@@ -86,7 +86,7 @@ const PrepaECG = () => {
           }} className="max-w-2xl">
             
             <h1 className="text-4xl md:text-6xl font-serif font-bold text-foreground mb-6">
-              WeiD Prépa <span className="text-gradient">ECG</span>
+              WeiD Prépa <span className="text-gradient" style={{ textShadow: '0 0 10px hsl(28 80% 52% / 0.4), 0 2px 4px rgba(0,0,0,0.5)' }}>ECG</span>
             </h1>
             
             <p className="text-xl md:text-2xl text-foreground leading-relaxed mb-8">
