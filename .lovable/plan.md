@@ -1,88 +1,107 @@
 
-
-# Plan : Refonte du bandeau de cookies - Design minimaliste et incitatif
+# Plan : Correction des titres MPSI → MPSI/MP
 
 ## Objectif
 
-Transformer le bandeau de cookies actuel (trop imposant) en un design discret et incitatif à l'acceptation, tout en restant conforme à la législation RGPD française.
+Mettre à jour tous les titres et mentions de la classe préparatoire "MPSI" en "MPSI/MP" sur l'ensemble du site, car la formation couvre les deux années (MPSI en 1ère année et MP en 2ème année).
 
-## Approche proposée
+## Fichiers à modifier
 
-Adopter un design en **deux étapes** :
-1. **Étape 1 - Bandeau compact** : Une petite barre discrète en bas de l'écran avec seulement "Accepter" et "Voir plus"
-2. **Étape 2 - Modal détaillé** : Si l'utilisateur clique sur "Voir plus", afficher les options complètes de personnalisation
+### 1. Navigation et menus
 
-## Design du nouveau bandeau
+**`src/components/Navbar.tsx`** (ligne 24-26)
+- `'WeiD Prépa MPSI'` → `'WeiD Prépa MPSI/MP'`
+- `'Classe préparatoire scientifique à effectifs réduits'` (description inchangée)
 
-### Étape 1 : Bandeau minimaliste
-- **Position** : Coin inférieur gauche (pas toute la largeur)
-- **Taille** : Compact, une seule ligne ou deux lignes max
-- **Contenu** : 
-  - Icône cookie + texte court "Ce site utilise des cookies"
-  - Bouton principal "Accepter" (mis en avant visuellement)
-  - Lien discret "Paramétrer" ou "En savoir plus"
-- **Pas de croix visible** : Le bouton "Paramétrer" permet de refuser si besoin
+**`src/components/FormationSubNav.tsx`** (lignes 252-257)
+- `title: "WeiD Prépa MPSI"` → `"WeiD Prépa MPSI/MP"`
+- `{ label: 'Notre Prépa MPSI', href: ... }` → `'Notre Prépa MPSI/MP'`
 
-### Étape 2 : Panel de personnalisation (optionnel)
-- S'affiche uniquement si l'utilisateur clique sur "Paramétrer"
-- Affiche les options détaillées (essentiels, analytics, marketing)
-- Boutons "Tout accepter", "Tout refuser", "Enregistrer"
+**`src/components/Footer.tsx`** (ligne 8)
+- `{ label: 'Prépa MPSI', href: ... }` → `'Prépa MPSI/MP'`
 
-## Conformité RGPD
+### 2. Pages de formation MPSI
 
-Le design reste conforme car :
-- L'utilisateur peut toujours refuser (via "Paramétrer" → "Tout refuser")
-- Les options sont accessibles et claires
-- Le consentement n'est pas présumé (cookies non-essentiels ne sont pas activés par défaut)
-- Le lien vers la politique cookies reste accessible
+**`src/pages/formations/PrepaMPSI.tsx`** (lignes 200, 206, 298, 343, 952)
+- Titre hero : `"WeiD Prépa Scientifique"` (garder tel quel car c'est un titre générique)
+- `"classe prépa scientifique MPSI"` → `"classe prépa scientifique MPSI/MP"`
+- `"prépa scientifique MPSI"` → `"prépa scientifique MPSI/MP"`  
+- `"La prépa MPSI ouvre les portes..."` → `"La prépa MPSI/MP ouvre les portes..."`
 
----
+**`src/pages/formations/PrepaMPSIProfesseurs.tsx`** (ligne 65, 211)
+- Breadcrumb : `'WeiD Prépa MPSI'` → `'WeiD Prépa MPSI/MP'`
+- Message équipe : `"la prépa MPSI"` → `"la prépa MPSI/MP"`
 
-## Détails techniques
+**`src/pages/formations/PrepaMPSIProgramme.tsx`** (lignes 89, 96)
+- Titre : `"Le programme MPSI"` → `"Le programme MPSI/MP"`
+- Breadcrumb : `"Prépa MPSI"` → `"Prépa MPSI/MP"`
 
-### Modifications du fichier `src/components/CookieConsent.tsx`
+**`src/pages/formations/PrepaMPSIObjectifs.tsx`** (lignes 98, 102, 182)
+- Description et breadcrumb : `"MPSI"` → `"MPSI/MP"`
+- `"La filière MPSI/MP"` (déjà correct à la ligne 182)
 
-1. **Restructurer le composant** avec deux modes d'affichage :
-   - `mode: 'compact'` (état initial)
-   - `mode: 'detailed'` (quand l'utilisateur veut personnaliser)
+**`src/pages/formations/PrepaMPSIAdmission.tsx`** (ligne 95)
+- Breadcrumb : `"Prépa MPSI"` → `"Prépa MPSI/MP"`
 
-2. **Nouveau design compact** :
-   - Conteneur positionné en bas à gauche
-   - Largeur maximale de ~400px
-   - Fond semi-transparent avec backdrop-blur
-   - Padding réduit
+**`src/pages/formations/PrepaMPSIProgrammeOfficiel.tsx`** (ligne 28)
+- `"Retour à la prépa MPSI"` → `"Retour à la prépa MPSI/MP"`
 
-3. **Hiérarchie visuelle des boutons** :
-   - "Accepter" : bouton principal (primary, plus grand)
-   - "Paramétrer" : lien discret ou bouton ghost (petit)
+### 3. Section formations (page d'accueil)
 
-4. **Suppression de la croix X** visible qui incite à fermer sans accepter
+**`src/components/FormationsSection.tsx`** (lignes 20-21)
+- `title: 'WeiD Prépa MPSI'` → `'WeiD Prépa MPSI/MP'`
+- `subtitle: 'Classes Préparatoires Scientifiques'` (garder tel quel)
 
-5. **Animation d'entrée** : Glissement depuis le coin inférieur gauche
+### 4. Formulaires et sélecteurs
 
-### Structure du code
+**`src/pages/Candidature.tsx`** (ligne 21)
+- `label: 'WeiD Prépa MPSI'` → `'WeiD Prépa MPSI/MP'`
 
-```
-CookieConsent
-├── Mode Compact (initial)
-│   ├── Icône cookie
-│   ├── Texte court
-│   ├── Bouton "Accepter" (principal)
-│   └── Lien "Paramétrer"
-│
-└── Mode Détaillé (si "Paramétrer" cliqué)
-    ├── Description complète
-    ├── Toggle cookies analytiques
-    ├── Toggle cookies marketing
-    ├── Bouton "Tout accepter"
-    ├── Bouton "Tout refuser"
-    └── Bouton "Enregistrer"
-```
+**`src/pages/PortesOuvertes.tsx`** (lignes 36, 42)
+- `label: 'WeiD Prépa MPSI'` → `'WeiD Prépa MPSI/MP'`
+- `label: 'Prépa MPSI'` → `'Prépa MPSI/MP'`
 
-## Résultat attendu
+**`src/pages/ContactPage.tsx`** (ligne 23)
+- `label: 'Question sur Prépa MPSI'` → `'Question sur Prépa MPSI/MP'`
 
-- Bandeau beaucoup moins intrusif visuellement
-- Bouton "Accepter" clairement mis en avant
-- Option de refus accessible mais moins visible
-- Meilleur taux d'acceptation des cookies pour optimiser le tracking
+**`src/pages/AssisterCours.tsx`** (ligne 26)
+- `label: 'WeiD Prépa MPSI'` → `'WeiD Prépa MPSI/MP'`
 
+### 5. Composants admin
+
+**`src/pages/admin/AdminCandidatures.tsx`** (lignes 91, 94, 860)
+- Labels de programme à mettre à jour
+
+**`src/pages/admin/AdminProfessors.tsx`** (ligne 39)
+- `label: 'Prépa MPSI'` → `'Prépa MPSI/MP'`
+
+**`src/pages/admin/AdminWorkflows.tsx`** (ligne 137)
+- `'prepa-mpsi': 'Prépa MPSI'` → `'Prépa MPSI/MP'`
+
+**`src/pages/admin/AdminPortesOuvertes.tsx`** (ligne 145)
+- `'prepa-mpsi': 'Prépa MPSI'` → `'Prépa MPSI/MP'`
+
+**`src/components/admin/FormationTagsSelect.tsx`** (ligne 7)
+- `label: 'Prépa MPSI'` → `'Prépa MPSI/MP'`
+
+**`src/components/admin/ContactJPOManager.tsx`** (ligne 20)
+- `'JPO Prépa MPSI'` → `'JPO Prépa MPSI/MP'`
+
+**`src/components/admin/AddCandidatureDialog.tsx`** (ligne 403)
+- `'Prépa MPSI'` → `'Prépa MPSI/MP'`
+
+### 6. Autres composants
+
+**`src/components/BlogBrochureBanner.tsx`** (ligne 22)
+- `label: 'Prépa MPSI'` → `'Prépa MPSI/MP'`
+
+## Éléments à ne PAS modifier
+
+- Les identifiants techniques (`prepa-mpsi` dans les URLs et les valeurs)
+- Les noms de fichiers et imports
+- Les références au concours MPSI dans le contexte des options (SII → MP ou MPI)
+- Les textes qui parlent spécifiquement de la 1ère année MPSI (distinction pédagogique)
+
+## Résumé
+
+Environ **25 fichiers** contiennent des mentions à corriger, pour un total d'environ **35-40 modifications** de texte visibles par les utilisateurs.
