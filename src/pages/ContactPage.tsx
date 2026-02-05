@@ -20,7 +20,7 @@ import heroImage3 from '@/assets/campus-courtyard.jpg';
 const subjects = [
   { value: 'information', label: 'Demande d\'information générale' },
   { value: 'prepa-ecg', label: 'Question sur Prépa ECG' },
-  { value: 'prepa-mpsi', label: 'Question sur Prépa MPSI' },
+  { value: 'prepa-mpsi', label: 'Question sur Prépa MPSI/MP' },
   { value: 'school-talents', label: 'Question sur School Talents' },
   { value: 'stages', label: 'Question sur les stages' },
   { value: 'candidature', label: 'Question sur ma candidature' },

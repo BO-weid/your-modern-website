@@ -18,7 +18,7 @@ import weidStudentsGroup from '@/assets/weid-students-group.jpg';
 // Programs configuration
 const programs = [
   { value: 'prepa-ecg', label: 'WeiD Prépa ECG', icon: BookOpen, type: 'prepa' },
-  { value: 'prepa-mpsi', label: 'WeiD Prépa MPSI', icon: BookOpen, type: 'prepa' },
+  { value: 'prepa-mpsi', label: 'WeiD Prépa MPSI/MP', icon: BookOpen, type: 'prepa' },
   { value: 'school-talents', label: 'WeiD School Talents', icon: Sparkles, type: 'talents' },
 ];
 

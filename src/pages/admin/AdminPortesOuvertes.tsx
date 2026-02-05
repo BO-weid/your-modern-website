@@ -142,7 +142,7 @@ const AdminPortesOuvertes = () => {
   const getProgramLabel = (program: string | null) => {
     const labels: Record<string, string> = {
       'prepa-ecg': 'Prépa ECG',
-      'prepa-mpsi': 'Prépa MPSI',
+      'prepa-mpsi': 'Prépa MPSI/MP',
       'school-talents': 'School Talents',
       'tous': 'Tous les programmes',
     };

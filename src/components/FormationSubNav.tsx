@@ -251,10 +251,10 @@ export const PrepaECGSubNav = () => (
 
 export const PrepaMPSISubNav = () => (
   <FormationSubNav
-    title="WeiD Prépa MPSI"
+    title="WeiD Prépa MPSI/MP"
     backLink="/#formations"
     items={[
-      { label: 'Notre Prépa MPSI', href: '/formations/prepa-mpsi' },
+      { label: 'Notre Prépa MPSI/MP', href: '/formations/prepa-mpsi' },
       { label: 'Objectifs & Écoles', href: '/formations/prepa-mpsi/objectifs' },
       { label: 'Programme', href: '/formations/prepa-mpsi/programme' },
       { label: 'Nos professeurs', href: '/formations/prepa-mpsi/professeurs' },

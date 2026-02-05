@@ -17,7 +17,7 @@ interface ContactJPOManagerProps {
 
 const jpoEventTypes = [
   { value: 'JPO Prépa ECG', label: 'JPO Prépa ECG' },
-  { value: 'JPO Prépa MPSI', label: 'JPO Prépa MPSI' },
+  { value: 'JPO Prépa MPSI/MP', label: 'JPO Prépa MPSI/MP' },
   { value: 'JPO WeiD School Talents', label: 'JPO WeiD School Talents' },
   { value: 'Réunion info (hybride)', label: 'Réunion d\'information (hybride)' },
   { value: 'Assister cours', label: 'Assister cours' },

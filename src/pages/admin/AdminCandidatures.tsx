@@ -88,10 +88,10 @@ const defaultVisibleStatuses: CandidatureStatus[] = [
 
 const programLabels: Record<string, string> = {
   'prepa-ecg': 'Prépa ECG',
-  'prepa-mpsi': 'Prépa MPSI',
+  'prepa-mpsi': 'Prépa MPSI/MP',
   'school-talents': 'School Talents',
   'WeiD Prépa ECG': 'Prépa ECG',
-  'WeiD Prépa MPSI/MP2I': 'Prépa MPSI',
+  'WeiD Prépa MPSI/MP2I': 'Prépa MPSI/MP',
   'WeiD School Talents': 'School Talents',
 };
 

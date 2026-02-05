@@ -23,7 +23,7 @@ const classes = [
 
 const programs = [
   { value: 'prepa-ecg', label: 'WeiD Prépa ECG' },
-  { value: 'prepa-mpsi', label: 'WeiD Prépa MPSI' },
+  { value: 'prepa-mpsi', label: 'WeiD Prépa MPSI/MP' },
   { value: 'school-talents', label: 'WeiD School Talents' },
 ];
 
