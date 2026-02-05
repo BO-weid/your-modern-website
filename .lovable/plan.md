@@ -1,202 +1,88 @@
 
-# Plan : Page d'audit des erreurs 404
+
+# Plan : Refonte du bandeau de cookies - Design minimaliste et incitatif
 
 ## Objectif
 
-Créer une page d'administration pour identifier et analyser toutes les URLs qui génèrent des erreurs 404 sur le site, afin de pouvoir les corriger ou créer des redirections appropriées.
+Transformer le bandeau de cookies actuel (trop imposant) en un design discret et incitatif à l'acceptation, tout en restant conforme à la législation RGPD française.
 
----
+## Approche proposée
 
-## Architecture de la solution
+Adopter un design en **deux étapes** :
+1. **Étape 1 - Bandeau compact** : Une petite barre discrète en bas de l'écran avec seulement "Accepter" et "Voir plus"
+2. **Étape 2 - Modal détaillé** : Si l'utilisateur clique sur "Voir plus", afficher les options complètes de personnalisation
 
-```text
-┌─────────────────────────────────────────────────────────────────┐
-│  Visiteur accède à /page-inexistante                            │
-└──────────────────────────┬──────────────────────────────────────┘
-                           │
-                           ▼
-┌─────────────────────────────────────────────────────────────────┐
-│  NotFound.tsx (page 404)                                        │
-│  ├── Affiche le message d'erreur                                │
-│  └── Enregistre l'événement dans analytics_events               │
-│      { event_type: '404', page_path: '/page-inexistante', ... } │
-└──────────────────────────┬──────────────────────────────────────┘
-                           │
-                           ▼
-┌─────────────────────────────────────────────────────────────────┐
-│  Table analytics_events (Supabase)                              │
-│  ├── event_type: '404'                                          │
-│  ├── page_path: URL demandée                                    │
-│  ├── referrer: Page d'origine (lien cassé interne/externe)      │
-│  └── metadata: { userAgent, ... }                               │
-└──────────────────────────┬──────────────────────────────────────┘
-                           │
-                           ▼
-┌─────────────────────────────────────────────────────────────────┐
-│  Admin404Audit.tsx (nouvelle page)                              │
-│  ├── Liste des URLs 404 avec nombre d'occurrences               │
-│  ├── Referrer (d'où vient le lien cassé)                        │
-│  ├── Date de dernière occurrence                                │
-│  └── Actions : ignorer, créer redirection, supprimer            │
-└─────────────────────────────────────────────────────────────────┘
-```
+## Design du nouveau bandeau
 
----
+### Étape 1 : Bandeau minimaliste
+- **Position** : Coin inférieur gauche (pas toute la largeur)
+- **Taille** : Compact, une seule ligne ou deux lignes max
+- **Contenu** : 
+  - Icône cookie + texte court "Ce site utilise des cookies"
+  - Bouton principal "Accepter" (mis en avant visuellement)
+  - Lien discret "Paramétrer" ou "En savoir plus"
+- **Pas de croix visible** : Le bouton "Paramétrer" permet de refuser si besoin
 
-## Fonctionnalités de la page admin
+### Étape 2 : Panel de personnalisation (optionnel)
+- S'affiche uniquement si l'utilisateur clique sur "Paramétrer"
+- Affiche les options détaillées (essentiels, analytics, marketing)
+- Boutons "Tout accepter", "Tout refuser", "Enregistrer"
 
-### Vue principale
+## Conformité RGPD
 
-| URL en erreur | Occurrences | Dernier accès | Referrer | Actions |
-|---------------|-------------|---------------|----------|---------|
-| /old-page-123 | 47 | Il y a 2h | google.com | [Voir] [Ignorer] |
-| /membres/john-doe | 12 | Hier | /notre-histoire | [Voir] [Ignorer] |
-| /prepa-hec/infos | 8 | Il y a 3j | - | [Voir] [Ignorer] |
-
-### Filtres disponibles
-
-- Par période (7 jours, 30 jours, tout)
-- Par nombre minimum d'occurrences
-- Masquer les URLs ignorées
-- Recherche textuelle
-
-### Statistiques en haut de page
-
-- Total d'erreurs 404 cette semaine
-- URLs uniques en erreur
-- Tendance vs semaine précédente
-- Top referrers (sources des liens cassés)
+Le design reste conforme car :
+- L'utilisateur peut toujours refuser (via "Paramétrer" → "Tout refuser")
+- Les options sont accessibles et claires
+- Le consentement n'est pas présumé (cookies non-essentiels ne sont pas activés par défaut)
+- Le lien vers la politique cookies reste accessible
 
 ---
 
 ## Détails techniques
 
-### 1. Modification de NotFound.tsx
+### Modifications du fichier `src/components/CookieConsent.tsx`
 
-Ajouter un `useEffect` pour enregistrer chaque visite 404 :
+1. **Restructurer le composant** avec deux modes d'affichage :
+   - `mode: 'compact'` (état initial)
+   - `mode: 'detailed'` (quand l'utilisateur veut personnaliser)
 
-```tsx
-useEffect(() => {
-  const track404 = async () => {
-    await supabase.from('analytics_events').insert({
-      event_type: '404',
-      page_path: window.location.pathname,
-      referrer: document.referrer || null,
-      user_agent: navigator.userAgent,
-      metadata: {
-        search: window.location.search,
-        hash: window.location.hash,
-        full_url: window.location.href
-      }
-    });
-  };
-  
-  track404();
-}, []);
+2. **Nouveau design compact** :
+   - Conteneur positionné en bas à gauche
+   - Largeur maximale de ~400px
+   - Fond semi-transparent avec backdrop-blur
+   - Padding réduit
+
+3. **Hiérarchie visuelle des boutons** :
+   - "Accepter" : bouton principal (primary, plus grand)
+   - "Paramétrer" : lien discret ou bouton ghost (petit)
+
+4. **Suppression de la croix X** visible qui incite à fermer sans accepter
+
+5. **Animation d'entrée** : Glissement depuis le coin inférieur gauche
+
+### Structure du code
+
+```
+CookieConsent
+├── Mode Compact (initial)
+│   ├── Icône cookie
+│   ├── Texte court
+│   ├── Bouton "Accepter" (principal)
+│   └── Lien "Paramétrer"
+│
+└── Mode Détaillé (si "Paramétrer" cliqué)
+    ├── Description complète
+    ├── Toggle cookies analytiques
+    ├── Toggle cookies marketing
+    ├── Bouton "Tout accepter"
+    ├── Bouton "Tout refuser"
+    └── Bouton "Enregistrer"
 ```
 
-### 2. Nouvelle page Admin404Audit.tsx
+## Résultat attendu
 
-Structure du composant :
+- Bandeau beaucoup moins intrusif visuellement
+- Bouton "Accepter" clairement mis en avant
+- Option de refus accessible mais moins visible
+- Meilleur taux d'acceptation des cookies pour optimiser le tracking
 
-```tsx
-// Requête pour récupérer les 404 groupés
-const { data: errors404 } = await supabase
-  .from('analytics_events')
-  .select('page_path, referrer, created_at, metadata')
-  .eq('event_type', '404')
-  .order('created_at', { ascending: false });
-
-// Agrégation côté client pour avoir le count par URL
-const grouped = errors404.reduce((acc, item) => {
-  // Grouper par page_path avec count et dernière date
-}, {});
-```
-
-### 3. Intégration dans le menu admin
-
-Ajouter dans `AdminLayout.tsx` :
-
-```tsx
-{ name: 'Erreurs 404', href: '/admin/404', icon: AlertTriangle },
-```
-
-### 4. Route dans App.tsx
-
-```tsx
-<Route path="/admin/404" element={<Admin404Audit />} />
-```
-
----
-
-## Fichiers à créer/modifier
-
-| Fichier | Action | Description |
-|---------|--------|-------------|
-| `src/pages/NotFound.tsx` | Modifier | Ajouter le tracking des visites 404 |
-| `src/pages/admin/Admin404Audit.tsx` | Créer | Nouvelle page d'audit des erreurs 404 |
-| `src/components/admin/AdminLayout.tsx` | Modifier | Ajouter le lien dans la navigation |
-| `src/App.tsx` | Modifier | Ajouter la route `/admin/404` |
-
----
-
-## Interface de la page d'audit
-
-La page affichera :
-
-1. **Cartes statistiques** (comme AdminLinkAudit)
-   - Total erreurs 404
-   - URLs uniques
-   - Erreurs cette semaine vs précédente
-
-2. **Tableau des erreurs** avec colonnes :
-   - URL demandée
-   - Nombre de fois
-   - Dernière occurrence
-   - Source du lien (referrer)
-   - Bouton pour voir les détails
-
-3. **Panneau de détails** (au clic sur une ligne) :
-   - Historique complet des accès
-   - Suggestion de redirection basée sur le système existant
-   - Option pour créer une nouvelle règle de redirection
-
----
-
-## Exemple de rendu
-
-```text
-┌──────────────────────────────────────────────────────────────────┐
-│  Audit des erreurs 404                                           │
-│  Identifiez les liens cassés pour améliorer l'expérience        │
-├──────────────────────────────────────────────────────────────────┤
-│                                                                  │
-│  ┌────────┐  ┌────────┐  ┌────────┐  ┌────────┐                 │
-│  │  127   │  │   34   │  │  +12%  │  │   5    │                 │
-│  │ Total  │  │ Uniques│  │Tendance│  │Sources │                 │
-│  └────────┘  └────────┘  └────────┘  └────────┘                 │
-│                                                                  │
-│  [Filtres: Période ▼] [Min. occurrences: 1] [Recherche...]      │
-│                                                                  │
-│  ┌─────────────────────────────────────────────────────────────┐ │
-│  │ URL                    │ Hits │ Dernier   │ Referrer        │ │
-│  ├─────────────────────────────────────────────────────────────┤ │
-│  │ /weid-prepa-ecg/xyz    │  47  │ Il y a 2h │ google.com      │ │
-│  │ /membres/ancien-prof   │  23  │ Hier      │ /notre-histoire │ │
-│  │ /blog/article-supprime │  12  │ 3 jours   │ facebook.com    │ │
-│  └─────────────────────────────────────────────────────────────┘ │
-│                                                                  │
-│  ⚠️ Suggestion : /weid-prepa-ecg/xyz pourrait rediriger vers    │
-│     /formations/prepa-ecg (basé sur les règles existantes)       │
-└──────────────────────────────────────────────────────────────────┘
-```
-
----
-
-## Avantages de cette approche
-
-1. **Données réelles** : Basé sur le trafic réel, pas une liste statique
-2. **Prioritisation** : Les URLs les plus visitées en premier
-3. **Source tracking** : Identifie d'où viennent les liens cassés (interne vs externe)
-4. **Actionnable** : Permet de créer des redirections directement
-5. **Historique** : Garde une trace pour mesurer l'amélioration
