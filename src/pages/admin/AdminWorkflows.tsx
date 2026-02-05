@@ -134,10 +134,10 @@ const triggerIcons: Record<string, typeof Mail> = {
 
 const programLabels: Record<string, string> = {
   'prepa-ecg': 'Prépa ECG',
-  'prepa-mpsi': 'Prépa MPSI',
+  'prepa-mpsi': 'Prépa MPSI/MP',
   'school-talents': 'School Talents',
   'prepa-scientifique': 'Prépa Scientifique',
-  'programme-officiel-mpsi': 'Programme MPSI',
+  'programme-officiel-mpsi': 'Programme MPSI/MP',
   'programme-officiel-ecg': 'Programme ECG',
 };
 

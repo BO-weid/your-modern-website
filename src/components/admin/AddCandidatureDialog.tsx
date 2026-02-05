@@ -400,7 +400,7 @@ const AddCandidatureDialog = ({ onSuccess }: AddCandidatureDialogProps) => {
                   </SelectTrigger>
                   <SelectContent className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
                     <SelectItem value="prepa-ecg">Prépa ECG</SelectItem>
-                    <SelectItem value="prepa-mpsi">Prépa MPSI</SelectItem>
+                    <SelectItem value="prepa-mpsi">Prépa MPSI/MP</SelectItem>
                     <SelectItem value="school-talents">School Talents</SelectItem>
                   </SelectContent>
                 </Select>

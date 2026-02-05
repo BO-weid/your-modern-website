@@ -92,7 +92,7 @@ const PrepaMPSIAdmission = () => {
         badge="HORS PARCOURSUP"
         primaryAction={{ label: "Candidater maintenant", href: "/candidature?program=prepa-mpsi" }}
         secondaryAction={{ label: "Nous contacter", href: "/contact" }}
-        breadcrumb={{ label: "Prépa MPSI", href: "/formations/prepa-mpsi" }}
+        breadcrumb={{ label: "Prépa MPSI/MP", href: "/formations/prepa-mpsi" }}
       />
 
       {/* Hors Parcoursup */}

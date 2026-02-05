@@ -36,7 +36,7 @@ import {
 
 const PROGRAMS = [
   { value: 'prepa-ecg', label: 'Prépa ECG', color: 'bg-blue-500' },
-  { value: 'prepa-mpsi', label: 'Prépa MPSI', color: 'bg-purple-500' },
+  { value: 'prepa-mpsi', label: 'Prépa MPSI/MP', color: 'bg-purple-500' },
   { value: 'school-talents', label: 'WeiD School Talents', color: 'bg-amber-500' },
 ];
 

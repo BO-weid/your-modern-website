@@ -5,7 +5,7 @@ import weidLogoWhite from '@/assets/weid-logo-symbol-transparent-white.png';
 const footerLinks = {
   formations: [
     { label: 'Prépa ECG', href: '/formations/prepa-ecg' },
-    { label: 'Prépa MPSI', href: '/formations/prepa-mpsi' },
+    { label: 'Prépa MPSI/MP', href: '/formations/prepa-mpsi' },
     { label: 'WeiD School Talents', href: '/formations/school-talents' },
   ],
   about: [

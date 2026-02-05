@@ -17,7 +17,7 @@ const formations = [
     image: campusWorking2,
   },
   {
-    title: 'WeiD Prépa MPSI',
+    title: 'WeiD Prépa MPSI/MP',
     subtitle: 'Classes Préparatoires Scientifiques',
     description: 'Une Classe Préparatoire à effectif réduit (28 étudiants max) pour un accompagnement sur mesure par un corps professoral d\'exception.',
     highlight: '28 max.',

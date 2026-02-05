@@ -95,11 +95,11 @@ const PrepaMPSIObjectifs = () => {
       <PageHero
         title="Les grandes écoles d'ingénieurs"
         subtitle={<><span className="text-primary">Objectifs & Écoles cibles</span></>}
-        description="La prépa MPSI est la voie royale vers les plus prestigieuses écoles d'ingénieurs françaises. Découvrez les concours accessibles et les écoles que vous pourrez intégrer."
+        description="La prépa MPSI/MP est la voie royale vers les plus prestigieuses écoles d'ingénieurs françaises. Découvrez les concours accessibles et les écoles que vous pourrez intégrer."
         images={[coursTableauWeid]}
         primaryAction={{ label: "Candidater", href: "/candidature?program=prepa-mpsi" }}
         secondaryAction={{ label: "Notre programme", href: "/formations/prepa-mpsi/programme" }}
-        breadcrumb={{ label: "Prépa MPSI", href: "/formations/prepa-mpsi" }}
+        breadcrumb={{ label: "Prépa MPSI/MP", href: "/formations/prepa-mpsi" }}
       />
 
       {/* Pourquoi faire une prépa */}

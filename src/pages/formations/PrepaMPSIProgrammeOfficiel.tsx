@@ -25,7 +25,7 @@ const PrepaMPSIProgrammeOfficiel = () => {
             <Button variant="ghost" className="text-foreground/70 hover:text-foreground" asChild>
               <Link to="/formations/prepa-mpsi">
                 <ArrowLeft className="w-4 h-4 mr-2" />
-                Retour à la prépa MPSI
+                Retour à la prépa MPSI/MP
               </Link>
             </Button>
           </motion.div>

@@ -203,7 +203,7 @@ const PrepaMPSI = () => {
             
             <p className="text-lg text-foreground/70 leading-relaxed mb-8">
               Après avoir fait de sa classe préparatoire commerciale l'une des meilleures de France dès la première année d'existence, 
-              WeiD a rassemblé les professeurs les plus expérimentés pour sa classe prépa scientifique MPSI.
+              WeiD a rassemblé les professeurs les plus expérimentés pour sa classe prépa scientifique MPSI/MP.
             </p>
             
             <div className="flex flex-wrap gap-4">
@@ -295,7 +295,7 @@ const PrepaMPSI = () => {
                 En seulement quelques années, WeiD Prépa s'est imposée comme <strong className="text-white">une des meilleures prépas ECG de France</strong> en valeur ajoutée selon le classement du Figaro Étudiant. Selon <strong className="text-white">Major Prépa</strong>, un média spécialisé, nous sommes également la prépa avec <strong className="text-white">le plus de progression</strong> entre les résultats en terminale et les résultats au concours. Cette réussite exceptionnelle repose sur notre pédagogie unique, notre accompagnement individualisé et l'excellence de notre corps professoral.
               </p>
               <p className="text-slate-300 leading-relaxed mb-8">
-                <strong className="text-white">Ces mêmes principes fondateurs</strong> sont désormais appliqués à notre prépa scientifique MPSI, avec la même ambition d'excellence.
+                <strong className="text-white">Ces mêmes principes fondateurs</strong> sont désormais appliqués à notre prépa scientifique MPSI/MP, avec la même ambition d'excellence.
               </p>
               <Button className="rounded-full bg-gradient-to-r from-primary to-amber-500 hover:from-primary/90 hover:to-amber-500/90" asChild>
                 <Link to="/formations/prepa-ecg">
@@ -340,7 +340,7 @@ const PrepaMPSI = () => {
               Les <span className="text-primary">écoles cibles</span>
             </h2>
             <p className="text-section-light-muted">
-              La prépa MPSI ouvre les portes des plus grandes écoles d'ingénieurs françaises, 
+              La prépa MPSI/MP ouvre les portes des plus grandes écoles d'ingénieurs françaises, 
               de Polytechnique aux ENS en passant par Centrale-Supélec et les Mines.
             </p>
           </motion.div>
