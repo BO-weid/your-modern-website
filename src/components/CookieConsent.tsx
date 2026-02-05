@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Cookie, X, Settings, Check } from 'lucide-react';
+import { Cookie, Check } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Switch } from '@/components/ui/switch';
 import { Link } from 'react-router-dom';
 
 type CookiePreferences = {
@@ -16,29 +17,24 @@ export const CookieConsent = () => {
   const [isVisible, setIsVisible] = useState(false);
   const [showDetails, setShowDetails] = useState(false);
   const [preferences, setPreferences] = useState<CookiePreferences>({
-    essential: true, // Always true, cannot be disabled
+    essential: true,
     analytics: false,
     marketing: false,
   });
 
   useEffect(() => {
-    // Check if user has already made a choice
     const savedConsent = localStorage.getItem(COOKIE_CONSENT_KEY);
     if (!savedConsent) {
-      // Show banner after a small delay for better UX
       const timer = setTimeout(() => setIsVisible(true), 1000);
       return () => clearTimeout(timer);
     } else {
-      // Load saved preferences and apply them
       const parsed = JSON.parse(savedConsent);
       applyConsent(parsed);
     }
   }, []);
 
   const applyConsent = (consent: CookiePreferences) => {
-    // This function will initialize tracking scripts based on consent
     if (consent.analytics && typeof window !== 'undefined') {
-      // Google Analytics - will be activated when GA ID is configured
       const gaId = import.meta.env.VITE_GOOGLE_ANALYTICS_ID;
       if (gaId && !document.getElementById('ga-script')) {
         const script = document.createElement('script');
@@ -57,7 +53,6 @@ export const CookieConsent = () => {
     }
     
     if (consent.marketing && typeof window !== 'undefined') {
-      // Meta Pixel - will be activated when Pixel ID is configured
       const pixelId = import.meta.env.VITE_META_PIXEL_ID;
       if (pixelId && !document.getElementById('fb-pixel-script')) {
         const script = document.createElement('script');
@@ -105,128 +100,145 @@ export const CookieConsent = () => {
     <AnimatePresence>
       {isVisible && (
         <motion.div
-          initial={{ y: 100, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          exit={{ y: 100, opacity: 0 }}
+          initial={{ x: -100, opacity: 0 }}
+          animate={{ x: 0, opacity: 1 }}
+          exit={{ x: -100, opacity: 0 }}
           transition={{ type: 'spring', damping: 25, stiffness: 300 }}
-          className="fixed bottom-0 left-0 right-0 z-[100] p-4 md:p-6"
+          className="fixed bottom-4 left-4 z-[100] max-w-sm"
         >
-          <div className="max-w-4xl mx-auto bg-card border border-border rounded-2xl shadow-2xl overflow-hidden">
-            {/* Main banner */}
-            <div className="p-6">
-              <div className="flex items-start gap-4">
-                <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
-                  <Cookie className="w-6 h-6 text-primary" />
-                </div>
-                <div className="flex-1">
-                  <h3 className="text-lg font-semibold text-foreground mb-2">
-                    Nous respectons votre vie privée
-                  </h3>
-                  <p className="text-sm text-muted-foreground mb-4">
-                    Nous utilisons des cookies pour améliorer votre expérience de navigation, 
-                    analyser le trafic du site et personnaliser le contenu. En cliquant sur "Tout accepter", 
-                    vous consentez à notre utilisation des cookies.{' '}
-                    <Link to="/cookies" className="text-primary hover:underline">
-                      En savoir plus
-                    </Link>
-                  </p>
+          <div className="bg-card/95 backdrop-blur-md border border-border rounded-xl shadow-xl overflow-hidden">
+            <AnimatePresence mode="wait">
+              {!showDetails ? (
+                /* Mode Compact */
+                <motion.div
+                  key="compact"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  className="p-4"
+                >
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
+                      <Cookie className="w-5 h-5 text-primary" />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm text-foreground font-medium">
+                        Ce site utilise des cookies
+                      </p>
+                      <p className="text-xs text-muted-foreground mt-0.5">
+                        Pour améliorer votre expérience.{' '}
+                        <Link to="/cookies" className="text-primary hover:underline">
+                          En savoir plus
+                        </Link>
+                      </p>
+                    </div>
+                  </div>
                   
-                  <div className="flex flex-wrap gap-3">
+                  <div className="flex items-center gap-2 mt-3">
                     <Button
                       onClick={acceptAll}
-                      className="bg-primary hover:bg-primary/90"
+                      size="sm"
+                      className="flex-1 bg-primary hover:bg-primary/90 text-primary-foreground"
                     >
-                      <Check className="w-4 h-4 mr-2" />
-                      Tout accepter
-                    </Button>
-                    <Button
-                      variant="outline"
-                      onClick={rejectAll}
-                    >
-                      Refuser
+                      <Check className="w-4 h-4 mr-1.5" />
+                      Accepter
                     </Button>
                     <Button
                       variant="ghost"
-                      onClick={() => setShowDetails(!showDetails)}
+                      size="sm"
+                      onClick={() => setShowDetails(true)}
+                      className="text-muted-foreground hover:text-foreground text-xs px-2"
                     >
-                      <Settings className="w-4 h-4 mr-2" />
-                      Personnaliser
+                      Paramétrer
                     </Button>
                   </div>
-                </div>
-                <button
-                  onClick={rejectAll}
-                  className="text-muted-foreground hover:text-foreground transition-colors"
-                  aria-label="Fermer"
-                >
-                  <X className="w-5 h-5" />
-                </button>
-              </div>
-            </div>
-
-            {/* Detailed preferences */}
-            <AnimatePresence>
-              {showDetails && (
+                </motion.div>
+              ) : (
+                /* Mode Détaillé */
                 <motion.div
-                  initial={{ height: 0, opacity: 0 }}
-                  animate={{ height: 'auto', opacity: 1 }}
-                  exit={{ height: 0, opacity: 0 }}
-                  transition={{ duration: 0.3 }}
-                  className="border-t border-border overflow-hidden"
+                  key="detailed"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  className="p-4"
                 >
-                  <div className="p-6 space-y-4 bg-secondary/30">
+                  <div className="flex items-center gap-3 mb-4">
+                    <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
+                      <Cookie className="w-5 h-5 text-primary" />
+                    </div>
+                    <div>
+                      <h3 className="text-sm font-semibold text-foreground">
+                        Paramètres des cookies
+                      </h3>
+                      <p className="text-xs text-muted-foreground">
+                        Personnalisez vos préférences
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="space-y-3 mb-4">
                     {/* Essential cookies */}
-                    <div className="flex items-center justify-between">
+                    <div className="flex items-center justify-between py-2 border-b border-border/50">
                       <div>
-                        <h4 className="font-medium text-foreground">Cookies essentiels</h4>
-                        <p className="text-sm text-muted-foreground">
-                          Nécessaires au fonctionnement du site. Ne peuvent pas être désactivés.
-                        </p>
+                        <p className="text-sm font-medium text-foreground">Essentiels</p>
+                        <p className="text-xs text-muted-foreground">Toujours actifs</p>
                       </div>
-                      <div className="w-12 h-6 bg-primary/20 rounded-full flex items-center justify-end px-1">
-                        <div className="w-4 h-4 bg-primary rounded-full" />
-                      </div>
+                      <Switch checked disabled className="data-[state=checked]:bg-primary/50" />
                     </div>
 
                     {/* Analytics cookies */}
-                    <div className="flex items-center justify-between">
+                    <div className="flex items-center justify-between py-2 border-b border-border/50">
                       <div>
-                        <h4 className="font-medium text-foreground">Cookies analytiques</h4>
-                        <p className="text-sm text-muted-foreground">
-                          Nous aident à comprendre comment vous utilisez le site (Google Analytics).
-                        </p>
+                        <p className="text-sm font-medium text-foreground">Analytiques</p>
+                        <p className="text-xs text-muted-foreground">Google Analytics</p>
                       </div>
-                      <button
-                        onClick={() => setPreferences(p => ({ ...p, analytics: !p.analytics }))}
-                        className={`w-12 h-6 rounded-full flex items-center px-1 transition-colors ${
-                          preferences.analytics ? 'bg-primary justify-end' : 'bg-muted justify-start'
-                        }`}
-                      >
-                        <div className="w-4 h-4 bg-white rounded-full shadow" />
-                      </button>
+                      <Switch
+                        checked={preferences.analytics}
+                        onCheckedChange={(checked) => 
+                          setPreferences(p => ({ ...p, analytics: checked }))
+                        }
+                      />
                     </div>
 
                     {/* Marketing cookies */}
-                    <div className="flex items-center justify-between">
+                    <div className="flex items-center justify-between py-2">
                       <div>
-                        <h4 className="font-medium text-foreground">Cookies marketing</h4>
-                        <p className="text-sm text-muted-foreground">
-                          Utilisés pour vous proposer des publicités pertinentes (Meta Pixel).
-                        </p>
+                        <p className="text-sm font-medium text-foreground">Marketing</p>
+                        <p className="text-xs text-muted-foreground">Meta Pixel</p>
                       </div>
-                      <button
-                        onClick={() => setPreferences(p => ({ ...p, marketing: !p.marketing }))}
-                        className={`w-12 h-6 rounded-full flex items-center px-1 transition-colors ${
-                          preferences.marketing ? 'bg-primary justify-end' : 'bg-muted justify-start'
-                        }`}
-                      >
-                        <div className="w-4 h-4 bg-white rounded-full shadow" />
-                      </button>
+                      <Switch
+                        checked={preferences.marketing}
+                        onCheckedChange={(checked) => 
+                          setPreferences(p => ({ ...p, marketing: checked }))
+                        }
+                      />
                     </div>
+                  </div>
 
-                    <div className="pt-4 flex justify-end">
-                      <Button onClick={saveCustom}>
-                        Enregistrer mes préférences
+                  <div className="flex flex-col gap-2">
+                    <Button
+                      onClick={acceptAll}
+                      size="sm"
+                      className="w-full bg-primary hover:bg-primary/90 text-primary-foreground"
+                    >
+                      Tout accepter
+                    </Button>
+                    <div className="flex gap-2">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={rejectAll}
+                        className="flex-1 text-xs"
+                      >
+                        Tout refuser
+                      </Button>
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        onClick={saveCustom}
+                        className="flex-1 text-xs"
+                      >
+                        Enregistrer
                       </Button>
                     </div>
                   </div>
