@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { motion } from 'framer-motion';
@@ -119,6 +119,11 @@ const Candidature = () => {
   const [hasRecoveredCandidature, setHasRecoveredCandidature] = useState(false);
   const [uploadedBulletinsUrls, setUploadedBulletinsUrls] = useState<string[]>([]);
   const [uploadedCopiesUrls, setUploadedCopiesUrls] = useState<string[]>([]);
+  
+  // Auto-save state
+  const [isAutoSaving, setIsAutoSaving] = useState(false);
+  const [lastSavedAt, setLastSavedAt] = useState<Date | null>(null);
+  const autoSaveTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   
   const initialProgram = searchParams.get('program') || '';
   
@@ -851,6 +856,43 @@ const Candidature = () => {
     
     recoverCandidature();
   }, [clearStoredCandidature]);
+
+  // Auto-save with 2 second debounce - saves whenever formData changes
+  useEffect(() => {
+    // Don't auto-save if:
+    // - Still recovering from localStorage
+    // - No contact/candidature created yet (need at least step 1 completed)
+    // - Currently in step 0 (program selection)
+    if (isRecovering || !contactId || !candidatureId || step < 1) {
+      return;
+    }
+
+    // Clear previous timeout
+    if (autoSaveTimeoutRef.current) {
+      clearTimeout(autoSaveTimeoutRef.current);
+    }
+
+    // Set new timeout for 2 seconds debounce
+    autoSaveTimeoutRef.current = setTimeout(async () => {
+      setIsAutoSaving(true);
+      try {
+        await savePartialCandidature(step);
+        setLastSavedAt(new Date());
+        console.log('Auto-saved at', new Date().toLocaleTimeString());
+      } catch (error) {
+        console.error('Auto-save error:', error);
+      } finally {
+        setIsAutoSaving(false);
+      }
+    }, 2000);
+
+    // Cleanup timeout on unmount or before next effect
+    return () => {
+      if (autoSaveTimeoutRef.current) {
+        clearTimeout(autoSaveTimeoutRef.current);
+      }
+    };
+  }, [formData, contactId, candidatureId, step, isRecovering, savePartialCandidature]);
 
   // If program is already set in URL, skip to step 1 (only if not recovering)
   useEffect(() => {
@@ -1845,6 +1887,22 @@ const Candidature = () => {
                       {isSubmitting ? 'Envoi en cours...' : 'Envoyer ma candidature'}
                     </Button>
                   </div>
+                </div>
+              )}
+
+              {/* Auto-save indicator */}
+              {step >= 1 && contactId && candidatureId && (
+                <div className="mt-6 text-center text-xs text-muted-foreground">
+                  {isAutoSaving ? (
+                    <span className="flex items-center justify-center gap-2">
+                      <span className="w-2 h-2 rounded-full bg-primary animate-pulse" />
+                      Sauvegarde automatique...
+                    </span>
+                  ) : lastSavedAt ? (
+                    <span>
+                      Dernière sauvegarde à {lastSavedAt.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}
+                    </span>
+                  ) : null}
                 </div>
               )}
             </motion.div>
