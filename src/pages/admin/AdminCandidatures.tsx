@@ -1324,15 +1324,15 @@ const AdminCandidatures = () => {
 
                 {/* Formation Info */}
                 <div className="space-y-3">
-                  <h4 className="font-medium text-foreground">Formation</h4>
+                  <h4 className="font-medium text-foreground">Formation & Scolarité</h4>
                   <div className="grid sm:grid-cols-2 gap-4 bg-[hsl(220,20%,16%)] p-4 rounded-lg">
                     <div>
                       <p className="text-xs text-muted-foreground">Programme</p>
                       <p className="text-foreground">{programLabels[selectedCandidature.program] || selectedCandidature.program}</p>
                     </div>
                     <div>
-                      <p className="text-xs text-muted-foreground">Niveau</p>
-                      <p className="text-foreground">{selectedCandidature.niveau || selectedCandidature.contacts?.classe || '-'}</p>
+                      <p className="text-xs text-muted-foreground">Niveau demandé</p>
+                      <p className="text-foreground">{selectedCandidature.niveau || '-'}</p>
                     </div>
                     <div>
                       <p className="text-xs text-muted-foreground">Étape du formulaire</p>
@@ -1344,6 +1344,20 @@ const AdminCandidatures = () => {
                         {selectedCandidature.submitted_at ? 'Complète' : 'Partielle'}
                       </p>
                     </div>
+                    {selectedCandidature.contacts?.classe && (
+                      <div>
+                        <p className="text-xs text-muted-foreground">Classe actuelle</p>
+                        <p className="text-foreground">{selectedCandidature.contacts.classe}</p>
+                      </div>
+                    )}
+                    {selectedCandidature.contacts?.date_naissance && (
+                      <div>
+                        <p className="text-xs text-muted-foreground">Date de naissance</p>
+                        <p className="text-foreground">
+                          {format(new Date(selectedCandidature.contacts.date_naissance), 'dd/MM/yyyy', { locale: fr })}
+                        </p>
+                      </div>
+                    )}
                     {selectedCandidature.contacts?.lv1 && (
                       <div>
                         <p className="text-xs text-muted-foreground">LV1</p>
@@ -1360,6 +1374,13 @@ const AdminCandidatures = () => {
                       <div className="sm:col-span-2">
                         <p className="text-xs text-muted-foreground">Spécialités</p>
                         <p className="text-foreground">{selectedCandidature.contacts.specialites.join(', ')}</p>
+                      </div>
+                    )}
+                    {/* Majeures (ECG) */}
+                    {selectedCandidature.majeures?.length > 0 && (
+                      <div className="sm:col-span-2">
+                        <p className="text-xs text-muted-foreground">Majeures choisies</p>
+                        <p className="text-foreground">{selectedCandidature.majeures.join(', ')}</p>
                       </div>
                     )}
                   </div>
@@ -1671,12 +1692,12 @@ const AdminCandidatures = () => {
                   </div>
                 )}
 
-                {/* Motivation */}
-                {selectedCandidature.motivation && (
+                {/* Motivation - always show for prépa programs */}
+                {(selectedCandidature.program?.includes('prepa') || selectedCandidature.motivation) && (
                   <div className="space-y-3">
                     <h4 className="font-medium text-foreground">Motivation</h4>
                     <div className="bg-[hsl(220,20%,16%)] p-4 rounded-lg text-sm text-foreground whitespace-pre-wrap max-h-60 overflow-y-auto">
-                      {selectedCandidature.motivation}
+                      {selectedCandidature.motivation || <span className="text-muted-foreground italic">Non renseigné</span>}
                     </div>
                   </div>
                 )}
