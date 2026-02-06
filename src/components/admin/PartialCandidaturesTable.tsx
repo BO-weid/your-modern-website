@@ -29,6 +29,8 @@ interface PartialCandidature {
   program: string;
   current_step: number | null;
   created_at: string;
+  bulletins_urls: string[] | null;
+  copies_bac_urls: string[] | null;
   contacts: {
     id: string;
     first_name: string;
@@ -277,6 +279,13 @@ const PartialCandidaturesTable = ({
                       <Badge className={`text-xs ${getStepColor(candidature.current_step)}`}>
                         {getStepLabel(candidature.current_step)}
                       </Badge>
+                      {/* Document counts */}
+                      {(candidature.bulletins_urls?.length || candidature.copies_bac_urls?.length) ? (
+                        <div className="text-xs text-muted-foreground mt-1">
+                          {candidature.bulletins_urls?.length || 0}/5 bulletins
+                          {candidature.copies_bac_urls?.length ? `, ${candidature.copies_bac_urls.length}/2 copies` : ''}
+                        </div>
+                      ) : null}
                     </TableCell>
                     <TableCell>
                       <div className="flex flex-col">
