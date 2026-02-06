@@ -98,6 +98,13 @@ const niveauxPratique = [
   { value: 'professionnel', label: 'Formation professionnelle' },
 ];
 
+// localStorage keys for candidature persistence
+const STORAGE_KEYS = {
+  email: 'weid_candidature_email',
+  candidatureId: 'weid_candidature_id',
+  contactId: 'weid_contact_id',
+};
+
 const Candidature = () => {
   const [searchParams] = useSearchParams();
   const { toast } = useToast();
@@ -106,6 +113,12 @@ const Candidature = () => {
   const [isSuccess, setIsSuccess] = useState(false);
   const [candidatureId, setCandidatureId] = useState<string | null>(null);
   const [contactId, setContactId] = useState<string | null>(null);
+  
+  // Recovery state
+  const [isRecovering, setIsRecovering] = useState(true); // Start as true to show loading
+  const [hasRecoveredCandidature, setHasRecoveredCandidature] = useState(false);
+  const [uploadedBulletinsUrls, setUploadedBulletinsUrls] = useState<string[]>([]);
+  const [uploadedCopiesUrls, setUploadedCopiesUrls] = useState<string[]>([]);
   
   const initialProgram = searchParams.get('program') || '';
   
@@ -296,9 +309,15 @@ const Candidature = () => {
 
       if (data?.contactId) {
         setContactId(data.contactId);
+        localStorage.setItem(STORAGE_KEYS.contactId, data.contactId);
       }
       if (data?.candidatureId) {
         setCandidatureId(data.candidatureId);
+        localStorage.setItem(STORAGE_KEYS.candidatureId, data.candidatureId);
+      }
+      // Always save email
+      if (formData.email) {
+        localStorage.setItem(STORAGE_KEYS.email, formData.email);
       }
       
       console.log('Partial candidature saved:', data);
@@ -422,12 +441,12 @@ const Candidature = () => {
     if (!formData.objectifsAcademiques?.trim()) errors.push('Objectifs académiques');
     if (!formData.qualiteAtout?.trim()) errors.push('Qualité/atout professionnel');
     
-    // Step 3 - Documents (5 bulletins required)
-    if (!files.bulletin1) errors.push('Bulletin 1');
-    if (!files.bulletin2) errors.push('Bulletin 2');
-    if (!files.bulletin3) errors.push('Bulletin 3');
-    if (!files.bulletin4) errors.push('Bulletin 4');
-    if (!files.bulletin5) errors.push('Bulletin 5');
+    // Step 3 - Documents (5 bulletins required - check both new files and already uploaded)
+    if (!files.bulletin1 && !uploadedBulletinsUrls[0]) errors.push('Bulletin 1');
+    if (!files.bulletin2 && !uploadedBulletinsUrls[1]) errors.push('Bulletin 2');
+    if (!files.bulletin3 && !uploadedBulletinsUrls[2]) errors.push('Bulletin 3');
+    if (!files.bulletin4 && !uploadedBulletinsUrls[3]) errors.push('Bulletin 4');
+    if (!files.bulletin5 && !uploadedBulletinsUrls[4]) errors.push('Bulletin 5');
     
     // Step 4 - Parent/Legal representative (all required)
     if (!formData.parent1Civilite) errors.push('Civilité du représentant légal');
@@ -462,17 +481,18 @@ const Candidature = () => {
     if (formData.specialitesChoisies.length === 0) errors.push('Spécialités (min. 1)');
     if (!formData.motivation?.trim()) errors.push('Motivation');
     
-    // Step 3 - Documents (5 bulletins required)
-    if (!files.bulletin1) errors.push('Bulletin 1');
-    if (!files.bulletin2) errors.push('Bulletin 2');
-    if (!files.bulletin3) errors.push('Bulletin 3');
-    if (!files.bulletin4) errors.push('Bulletin 4');
-    if (!files.bulletin5) errors.push('Bulletin 5');
+    // Step 3 - Documents (5 bulletins required - check both new files and already uploaded)
+    if (!files.bulletin1 && !uploadedBulletinsUrls[0]) errors.push('Bulletin 1');
+    if (!files.bulletin2 && !uploadedBulletinsUrls[1]) errors.push('Bulletin 2');
+    if (!files.bulletin3 && !uploadedBulletinsUrls[2]) errors.push('Bulletin 3');
+    if (!files.bulletin4 && !uploadedBulletinsUrls[3]) errors.push('Bulletin 4');
+    if (!files.bulletin5 && !uploadedBulletinsUrls[4]) errors.push('Bulletin 5');
     
-    // Step 3 - Required copies for ECG/MPSI
+    // Step 3 - Required copies for ECG/MPSI (check both new files and already uploaded)
     const requiredCopies = getRequiredCopies();
-    for (const copy of requiredCopies) {
-      if (!files[copy.key as keyof typeof files]) {
+    for (let i = 0; i < requiredCopies.length; i++) {
+      const copy = requiredCopies[i];
+      if (!files[copy.key as keyof typeof files] && !uploadedCopiesUrls[i]) {
         errors.push(copy.label);
       }
     }
@@ -515,26 +535,49 @@ const Candidature = () => {
       const urlParams = new URLSearchParams(window.location.search);
 
       // Upload files first (storage still works with anonymous uploads)
-      let bulletinsUrls: string[] = [];
-      let copiesUrls: string[] = [];
+      // Start with already uploaded files, then add new ones
+      let bulletinsUrls: string[] = [...uploadedBulletinsUrls];
+      let copiesUrls: string[] = [...uploadedCopiesUrls];
       let documentComplementaireUrl: string | null = null;
 
-      // Upload individual bulletins
-      const bulletinFiles = [files.bulletin1, files.bulletin2, files.bulletin3, files.bulletin4, files.bulletin5].filter(Boolean) as File[];
-      for (const bulletin of bulletinFiles) {
-        const url = await uploadFile(bulletin, 'bulletins');
-        bulletinsUrls.push(url);
+      // Upload new bulletins (only if they are new files, replace at specific positions)
+      const bulletinFilesList = [files.bulletin1, files.bulletin2, files.bulletin3, files.bulletin4, files.bulletin5];
+      for (let i = 0; i < bulletinFilesList.length; i++) {
+        const bulletin = bulletinFilesList[i];
+        if (bulletin) {
+          const url = await uploadFile(bulletin, 'bulletins');
+          // Replace or add at this position
+          if (i < bulletinsUrls.length) {
+            bulletinsUrls[i] = url;
+          } else {
+            // Fill gaps with empty strings if needed and add
+            while (bulletinsUrls.length < i) {
+              bulletinsUrls.push('');
+            }
+            bulletinsUrls.push(url);
+          }
+        }
       }
+      // Filter out any empty strings
+      bulletinsUrls = bulletinsUrls.filter(url => url);
 
-      // Upload copies (ECG/MPSI)
-      if (files.copie1) {
-        const url = await uploadFile(files.copie1, 'copies');
-        copiesUrls.push(url);
+      // Upload new copies (ECG/MPSI)
+      const copyFilesList = [files.copie1, files.copie2];
+      for (let i = 0; i < copyFilesList.length; i++) {
+        const copy = copyFilesList[i];
+        if (copy) {
+          const url = await uploadFile(copy, 'copies');
+          if (i < copiesUrls.length) {
+            copiesUrls[i] = url;
+          } else {
+            while (copiesUrls.length < i) {
+              copiesUrls.push('');
+            }
+            copiesUrls.push(url);
+          }
+        }
       }
-      if (files.copie2) {
-        const url = await uploadFile(files.copie2, 'copies');
-        copiesUrls.push(url);
-      }
+      copiesUrls = copiesUrls.filter(url => url);
 
       // Upload optional document
       if (files.documentComplementaire) {
@@ -623,6 +666,9 @@ const Candidature = () => {
         throw new Error(data.error);
       }
 
+      // Clear stored candidature data
+      clearStoredCandidature();
+      
       setIsSuccess(true);
       toast({
         title: "Candidature envoyée !",
@@ -641,12 +687,203 @@ const Candidature = () => {
     }
   };
 
-  // If program is already set in URL, skip to step 1
+  // Clear localStorage on successful submission
+  const clearStoredCandidature = useCallback(() => {
+    localStorage.removeItem(STORAGE_KEYS.email);
+    localStorage.removeItem(STORAGE_KEYS.candidatureId);
+    localStorage.removeItem(STORAGE_KEYS.contactId);
+  }, []);
+
+  // Function to start fresh (clear stored data and reset form)
+  const handleStartFresh = useCallback(() => {
+    clearStoredCandidature();
+    setCandidatureId(null);
+    setContactId(null);
+    setUploadedBulletinsUrls([]);
+    setUploadedCopiesUrls([]);
+    setHasRecoveredCandidature(false);
+    setStep(0);
+    setFormData({
+      program: '',
+      civilite: '',
+      prenom: '',
+      nom: '',
+      email: '',
+      telephone: '',
+      dateNaissance: '',
+      niveau: '',
+      lycee: '',
+      ville: '',
+      codePostal: '',
+      classe: '',
+      specialitesChoisies: [],
+      lv1: '',
+      lv2: '',
+      majeuresChoisies: [],
+      motivation: '',
+      profilType: '',
+      discipline: '',
+      niveauPratique: '',
+      heuresPratiqueSemaine: '',
+      motivationWeid: '',
+      equilibreEtudesPratique: '',
+      enseignementDebutant: '',
+      objectifsDiscipline: '',
+      objectifsAcademiques: '',
+      qualiteAtout: '',
+      parent1Civilite: '',
+      parent1Prenom: '',
+      parent1Nom: '',
+      parent1Email: '',
+      parent1Telephone: '',
+    });
+    setFiles({
+      bulletin1: null,
+      bulletin2: null,
+      bulletin3: null,
+      bulletin4: null,
+      bulletin5: null,
+      copie1: null,
+      copie2: null,
+      documentComplementaire: null,
+    });
+    toast({
+      title: "Nouvelle candidature",
+      description: "Vous pouvez commencer une nouvelle candidature.",
+    });
+  }, [clearStoredCandidature, toast]);
+
+  // Recover candidature from localStorage on mount
   useEffect(() => {
-    if (initialProgram && programs.some(p => p.value === initialProgram)) {
+    const recoverCandidature = async () => {
+      const storedCandidatureId = localStorage.getItem(STORAGE_KEYS.candidatureId);
+      const storedEmail = localStorage.getItem(STORAGE_KEYS.email);
+      const storedContactId = localStorage.getItem(STORAGE_KEYS.contactId);
+      
+      // If no stored data, just finish loading
+      if (!storedCandidatureId && !storedEmail) {
+        setIsRecovering(false);
+        return;
+      }
+      
+      try {
+        const { data, error } = await supabase.functions.invoke('get-candidature-progress', {
+          body: {
+            candidatureId: storedCandidatureId,
+            email: storedEmail,
+            contactId: storedContactId,
+          },
+        });
+        
+        if (error) {
+          console.error('Error recovering candidature:', error);
+          setIsRecovering(false);
+          return;
+        }
+        
+        if (data?.found && data.candidature && data.contact) {
+          // Restore IDs
+          setCandidatureId(data.candidature.id);
+          setContactId(data.contact.id);
+          
+          // Restore form data
+          setFormData(prev => ({
+            ...prev,
+            program: data.candidature.program || '',
+            civilite: data.contact.civilite || '',
+            prenom: data.contact.prenom || '',
+            nom: data.contact.nom || '',
+            email: data.contact.email || '',
+            telephone: data.contact.telephone || '',
+            dateNaissance: data.contact.dateNaissance || '',
+            niveau: data.candidature.niveau || '',
+            lycee: data.contact.lycee || '',
+            ville: data.contact.ville || '',
+            codePostal: data.contact.codePostal || '',
+            classe: data.contact.classe || '',
+            specialitesChoisies: data.contact.specialites || [],
+            lv1: data.contact.lv1 || '',
+            lv2: data.contact.lv2 || '',
+            majeuresChoisies: data.candidature.majeures || [],
+            motivation: data.candidature.motivation || '',
+            profilType: data.candidature.profilType || '',
+            discipline: data.candidature.discipline || '',
+            niveauPratique: data.candidature.niveauPratique || '',
+            heuresPratiqueSemaine: data.candidature.heuresPratiqueSemaine?.toString() || '',
+            motivationWeid: data.candidature.motivationWeid || '',
+            equilibreEtudesPratique: data.candidature.equilibreEtudesPratique || '',
+            enseignementDebutant: data.candidature.enseignementDebutant || '',
+            objectifsDiscipline: data.candidature.objectifsDiscipline || '',
+            objectifsAcademiques: data.candidature.objectifsAcademiques || '',
+            qualiteAtout: data.candidature.qualiteAtout || '',
+            // Parent info if exists
+            parent1Civilite: data.parent?.civilite || '',
+            parent1Prenom: data.parent?.prenom || '',
+            parent1Nom: data.parent?.nom || '',
+            parent1Email: data.parent?.email || '',
+            parent1Telephone: data.parent?.telephone || '',
+          }));
+          
+          // Restore uploaded files URLs
+          if (data.candidature.bulletinsUrls?.length > 0) {
+            setUploadedBulletinsUrls(data.candidature.bulletinsUrls);
+          }
+          if (data.candidature.copiesUrls?.length > 0) {
+            setUploadedCopiesUrls(data.candidature.copiesUrls);
+          }
+          
+          // Set step to where user left off
+          const recoveredStep = data.candidature.currentStep || 1;
+          setStep(recoveredStep);
+          setHasRecoveredCandidature(true);
+          
+          console.log('Candidature recovered at step:', recoveredStep);
+        } else {
+          // No candidature found, clear stored data
+          clearStoredCandidature();
+        }
+      } catch (error) {
+        console.error('Error recovering candidature:', error);
+      } finally {
+        setIsRecovering(false);
+      }
+    };
+    
+    recoverCandidature();
+  }, [clearStoredCandidature]);
+
+  // If program is already set in URL, skip to step 1 (only if not recovering)
+  useEffect(() => {
+    if (!isRecovering && !hasRecoveredCandidature && initialProgram && programs.some(p => p.value === initialProgram)) {
       setStep(1);
+      setFormData(prev => ({ ...prev, program: initialProgram }));
     }
-  }, [initialProgram]);
+  }, [initialProgram, isRecovering, hasRecoveredCandidature]);
+
+  // Show loading state while recovering
+  if (isRecovering) {
+    return (
+      <main className="min-h-screen bg-background">
+        <Navbar />
+        <section className="pt-32 pb-20">
+          <div className="container mx-auto px-6">
+            <div className="max-w-2xl mx-auto text-center">
+              <div className="w-16 h-16 mx-auto mb-6 rounded-2xl bg-primary/10 flex items-center justify-center animate-pulse">
+                <GraduationCap className="w-8 h-8 text-primary" />
+              </div>
+              <h1 className="text-2xl font-serif font-bold text-foreground mb-4">
+                Chargement...
+              </h1>
+              <p className="text-muted-foreground">
+                Vérification d'une candidature en cours...
+              </p>
+            </div>
+          </div>
+        </section>
+        <Footer />
+      </main>
+    );
+  }
 
   if (isSuccess) {
     return (
@@ -841,6 +1078,36 @@ const Candidature = () => {
               animate={{ opacity: 1, x: 0 }}
               className="glass-card rounded-2xl p-8 backdrop-blur-md"
             >
+              {/* Recovery banner */}
+              {hasRecoveredCandidature && step >= 1 && (
+                <div className="mb-6 p-4 rounded-xl bg-primary/10 border border-primary/20">
+                  <div className="flex items-center justify-between gap-4">
+                    <div className="flex items-center gap-3">
+                      <div className="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center">
+                        <CheckCircle className="w-4 h-4 text-primary" />
+                      </div>
+                      <div>
+                        <p className="text-sm font-medium text-foreground">
+                          Reprise de votre candidature
+                        </p>
+                        <p className="text-xs text-muted-foreground">
+                          Nous avons retrouvé vos informations. Continuez où vous vous êtes arrêté(e).
+                        </p>
+                      </div>
+                    </div>
+                    <Button 
+                      type="button" 
+                      variant="ghost" 
+                      size="sm"
+                      onClick={handleStartFresh}
+                      className="shrink-0 text-muted-foreground hover:text-destructive"
+                    >
+                      Recommencer
+                    </Button>
+                  </div>
+                </div>
+              )}
+
               {/* Step 1: Personal Info */}
               {step === 1 && (
                 <div className="space-y-6">
@@ -1327,6 +1594,19 @@ const Candidature = () => {
                     Documents
                   </h2>
 
+                  {/* Show already uploaded bulletins indicator */}
+                  {uploadedBulletinsUrls.length > 0 && (
+                    <div className="p-4 rounded-xl bg-primary/10 border border-primary/20">
+                      <p className="text-sm text-primary font-medium flex items-center gap-2">
+                        <CheckCircle className="w-4 h-4" />
+                        {uploadedBulletinsUrls.length} bulletin{uploadedBulletinsUrls.length > 1 ? 's' : ''} déjà envoyé{uploadedBulletinsUrls.length > 1 ? 's' : ''}
+                      </p>
+                      <p className="text-xs text-muted-foreground mt-1">
+                        Vous pouvez conserver ces fichiers ou en télécharger de nouveaux pour les remplacer.
+                      </p>
+                    </div>
+                  )}
+
                   <div>
                     <Label className="mb-3 block">
                       Bulletins scolaires (5 derniers bulletins) *
@@ -1341,8 +1621,13 @@ const Candidature = () => {
                           'Bulletin 4 (Première - 1er trimestre) *',
                           'Bulletin 5 (Seconde - 3e trimestre) *',
                         ];
+                        const hasUploadedFile = uploadedBulletinsUrls[num - 1];
+                        const hasNewFile = files[bulletinKey];
+                        
                         return (
-                          <div key={num} className="border-2 border-dashed border-border rounded-xl p-4 text-center">
+                          <div key={num} className={`border-2 border-dashed rounded-xl p-4 text-center ${
+                            hasUploadedFile && !hasNewFile ? 'border-primary/50 bg-primary/5' : 'border-border'
+                          }`}>
                             <div className="flex items-center justify-between gap-4">
                               <span className="text-sm text-muted-foreground text-left flex-1">
                                 {bulletinLabels[num - 1]}
@@ -1359,13 +1644,19 @@ const Candidature = () => {
                               />
                               <Button type="button" variant="outline" size="sm" asChild className="shrink-0">
                                 <label htmlFor={`bulletin-${num}`} className="cursor-pointer">
-                                  {files[bulletinKey] ? 'Changer' : 'Sélectionner'}
+                                  {hasNewFile ? 'Changer' : hasUploadedFile ? 'Remplacer' : 'Sélectionner'}
                                 </label>
                               </Button>
                             </div>
-                            {files[bulletinKey] && (
+                            {hasNewFile && (
                               <p className="mt-2 text-sm text-primary text-left">
                                 ✓ {(files[bulletinKey] as File).name}
+                              </p>
+                            )}
+                            {hasUploadedFile && !hasNewFile && (
+                              <p className="mt-2 text-sm text-primary text-left flex items-center gap-1">
+                                <CheckCircle className="w-3 h-3" />
+                                Déjà envoyé
                               </p>
                             )}
                           </div>
@@ -1377,14 +1668,29 @@ const Candidature = () => {
                   {/* Copies section - Only for ECG/MPSI */}
                   {!isSchoolTalents && getRequiredCopies().length > 0 && (
                     <div>
+                      {/* Show already uploaded copies indicator */}
+                      {uploadedCopiesUrls.length > 0 && (
+                        <div className="mb-3 p-4 rounded-xl bg-primary/10 border border-primary/20">
+                          <p className="text-sm text-primary font-medium flex items-center gap-2">
+                            <CheckCircle className="w-4 h-4" />
+                            {uploadedCopiesUrls.length} copie{uploadedCopiesUrls.length > 1 ? 's' : ''} déjà envoyée{uploadedCopiesUrls.length > 1 ? 's' : ''}
+                          </p>
+                        </div>
+                      )}
+                      
                       <Label className="mb-3 block">
                         Copies requises *
                       </Label>
                       <div className="grid gap-3">
-                        {getRequiredCopies().map((copy) => {
+                        {getRequiredCopies().map((copy, index) => {
                           const copyKey = copy.key as keyof typeof files;
+                          const hasUploadedCopy = uploadedCopiesUrls[index];
+                          const hasNewCopy = files[copyKey];
+                          
                           return (
-                            <div key={copy.key} className="border-2 border-dashed border-border rounded-xl p-4 text-center">
+                            <div key={copy.key} className={`border-2 border-dashed rounded-xl p-4 text-center ${
+                              hasUploadedCopy && !hasNewCopy ? 'border-primary/50 bg-primary/5' : 'border-border'
+                            }`}>
                               <div className="flex items-center justify-between gap-4">
                                 <span className="text-sm text-muted-foreground text-left flex-1">
                                   {copy.label} *
@@ -1401,13 +1707,19 @@ const Candidature = () => {
                                 />
                                 <Button type="button" variant="outline" size="sm" asChild className="shrink-0">
                                   <label htmlFor={copy.key} className="cursor-pointer">
-                                    {files[copyKey] ? 'Changer' : 'Sélectionner'}
+                                    {hasNewCopy ? 'Changer' : hasUploadedCopy ? 'Remplacer' : 'Sélectionner'}
                                   </label>
                                 </Button>
                               </div>
-                              {files[copyKey] && (
+                              {hasNewCopy && (
                                 <p className="mt-2 text-sm text-primary text-left">
                                   ✓ {(files[copyKey] as File).name}
+                                </p>
+                              )}
+                              {hasUploadedCopy && !hasNewCopy && (
+                                <p className="mt-2 text-sm text-primary text-left flex items-center gap-1">
+                                  <CheckCircle className="w-3 h-3" />
+                                  Déjà envoyé
                                 </p>
                               )}
                             </div>
