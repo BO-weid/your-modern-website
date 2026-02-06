@@ -1,0 +1,451 @@
+import { motion } from 'framer-motion';
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
+import { Button } from '@/components/ui/button';
+import { Star, Zap, Shield, Target, Award, BookOpen, Users, TrendingUp } from 'lucide-react';
+
+const iconMap: Record<string, React.ElementType> = {
+  star: Star,
+  zap: Zap,
+  shield: Shield,
+  target: Target,
+  award: Award,
+  book: BookOpen,
+  users: Users,
+  trending: TrendingUp,
+};
+
+interface SectionProps {
+  section: any;
+  index: number;
+}
+
+const fadeInUp = {
+  initial: { opacity: 0, y: 30 },
+  whileInView: { opacity: 1, y: 0 },
+  viewport: { once: true, margin: '-50px' },
+  transition: { duration: 0.6 },
+};
+
+// ─── Text + Image Section ─────────────────────────────
+const TextImageSection = ({ section, index }: SectionProps) => {
+  const isImageLeft = section.image_position === 'left';
+
+  return (
+    <section className="py-16 md:py-24">
+      <div className="container mx-auto px-6">
+        <div className={`grid lg:grid-cols-2 gap-12 items-center ${isImageLeft ? '' : 'lg:direction-rtl'}`}>
+          <motion.div
+            {...fadeInUp}
+            className={`${isImageLeft ? 'lg:order-2' : 'lg:order-1'}`}
+          >
+            {section.title && (
+              <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mb-6">
+                {section.title}
+              </h2>
+            )}
+            {section.text && (
+              <div
+                className="text-muted-foreground leading-relaxed space-y-4 prose prose-invert max-w-none"
+                dangerouslySetInnerHTML={{ __html: section.text }}
+              />
+            )}
+            {section.cta_text && (
+              <Button
+                className="mt-6"
+                size="lg"
+                onClick={() => {
+                  const target = section.cta_anchor || '#landing-form';
+                  document.querySelector(target)?.scrollIntoView({ behavior: 'smooth' });
+                }}
+              >
+                {section.cta_text}
+              </Button>
+            )}
+          </motion.div>
+          {section.image_url && (
+            <motion.div
+              {...fadeInUp}
+              transition={{ duration: 0.6, delay: 0.2 }}
+              className={`${isImageLeft ? 'lg:order-1' : 'lg:order-2'}`}
+            >
+              <div className="rounded-2xl overflow-hidden shadow-2xl">
+                <img
+                  src={section.image_url}
+                  alt={section.title || ''}
+                  className="w-full h-auto object-cover"
+                  loading="lazy"
+                />
+              </div>
+            </motion.div>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+};
+
+// ─── Features Section ─────────────────────────────────
+const FeaturesSection = ({ section }: SectionProps) => {
+  const items = section.items || [];
+
+  return (
+    <section className="py-16 md:py-24 bg-secondary/30">
+      <div className="container mx-auto px-6">
+        {section.title && (
+          <motion.h2
+            {...fadeInUp}
+            className="text-3xl md:text-4xl font-serif font-bold text-foreground text-center mb-12"
+          >
+            {section.title}
+          </motion.h2>
+        )}
+        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-8">
+          {items.map((item: any, i: number) => {
+            const IconComponent = iconMap[item.icon] || Star;
+            return (
+              <motion.div
+                key={i}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.5, delay: i * 0.1 }}
+                className="bg-card border border-border rounded-2xl p-6 text-center hover:border-primary/50 transition-colors"
+              >
+                <div className="w-14 h-14 bg-primary/20 rounded-xl flex items-center justify-center mx-auto mb-4">
+                  <IconComponent className="h-7 w-7 text-primary" />
+                </div>
+                <h3 className="text-lg font-serif font-semibold text-foreground mb-2">
+                  {item.title}
+                </h3>
+                <p className="text-sm text-muted-foreground">{item.description}</p>
+              </motion.div>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  );
+};
+
+// ─── Stats Section ────────────────────────────────────
+const StatsSection = ({ section }: SectionProps) => {
+  const items = section.items || [];
+
+  return (
+    <section className="py-16 md:py-24 bg-primary/5">
+      <div className="container mx-auto px-6">
+        {section.title && (
+          <motion.h2
+            {...fadeInUp}
+            className="text-3xl md:text-4xl font-serif font-bold text-foreground text-center mb-12"
+          >
+            {section.title}
+          </motion.h2>
+        )}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-8">
+          {items.map((item: any, i: number) => (
+            <motion.div
+              key={i}
+              initial={{ opacity: 0, scale: 0.9 }}
+              whileInView={{ opacity: 1, scale: 1 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.5, delay: i * 0.1 }}
+              className="text-center"
+            >
+              <div className="text-4xl md:text-5xl font-bold text-primary mb-2">
+                {item.value}
+              </div>
+              <p className="text-muted-foreground text-sm">{item.label}</p>
+            </motion.div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+};
+
+// ─── Team Section ─────────────────────────────────────
+const TeamSection = ({ section }: SectionProps) => {
+  const items = section.items || [];
+
+  return (
+    <section className="py-16 md:py-24">
+      <div className="container mx-auto px-6">
+        {section.title && (
+          <motion.h2
+            {...fadeInUp}
+            className="text-3xl md:text-4xl font-serif font-bold text-foreground text-center mb-12"
+          >
+            {section.title}
+          </motion.h2>
+        )}
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8 max-w-4xl mx-auto">
+          {items.map((item: any, i: number) => (
+            <motion.div
+              key={i}
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.5, delay: i * 0.1 }}
+              className="text-center"
+            >
+              {item.photo_url && (
+                <div className="w-32 h-32 mx-auto mb-4 rounded-full overflow-hidden border-4 border-primary/20">
+                  <img
+                    src={item.photo_url}
+                    alt={item.name}
+                    className="w-full h-full object-cover"
+                    loading="lazy"
+                  />
+                </div>
+              )}
+              <h3 className="text-lg font-serif font-semibold text-foreground">
+                {item.name}
+              </h3>
+              {item.role && (
+                <p className="text-primary text-sm font-medium">{item.role}</p>
+              )}
+              {item.subtitle && (
+                <p className="text-muted-foreground text-sm mt-1">{item.subtitle}</p>
+              )}
+            </motion.div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+};
+
+// ─── Testimonials Section ─────────────────────────────
+const TestimonialsSection = ({ section }: SectionProps) => {
+  const items = section.items || [];
+
+  return (
+    <section className="py-16 md:py-24 bg-secondary/30">
+      <div className="container mx-auto px-6">
+        {section.title && (
+          <motion.h2
+            {...fadeInUp}
+            className="text-3xl md:text-4xl font-serif font-bold text-foreground text-center mb-12"
+          >
+            {section.title}
+          </motion.h2>
+        )}
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+          {items.map((item: any, i: number) => (
+            <motion.div
+              key={i}
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.5, delay: i * 0.1 }}
+              className="bg-card border border-border rounded-2xl p-6"
+            >
+              <p className="text-muted-foreground italic mb-4 leading-relaxed">
+                "{item.quote}"
+              </p>
+              <div className="flex items-center gap-3">
+                {item.photo_url && (
+                  <img
+                    src={item.photo_url}
+                    alt={item.author}
+                    className="w-10 h-10 rounded-full object-cover"
+                    loading="lazy"
+                  />
+                )}
+                <div>
+                  <p className="font-semibold text-foreground text-sm">{item.author}</p>
+                  {item.role && (
+                    <p className="text-xs text-muted-foreground">{item.role}</p>
+                  )}
+                </div>
+              </div>
+            </motion.div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+};
+
+// ─── Outcomes Section ─────────────────────────────────
+const OutcomesSection = ({ section }: SectionProps) => {
+  const items = section.items || [];
+
+  return (
+    <section className="py-16 md:py-24">
+      <div className="container mx-auto px-6 max-w-3xl">
+        {section.title && (
+          <motion.h2
+            {...fadeInUp}
+            className="text-3xl md:text-4xl font-serif font-bold text-foreground text-center mb-12"
+          >
+            {section.title}
+          </motion.h2>
+        )}
+        <motion.div
+          {...fadeInUp}
+          className="bg-card border border-border rounded-2xl overflow-hidden"
+        >
+          {items.map((item: any, i: number) => (
+            <div
+              key={i}
+              className={`flex justify-between items-center px-6 py-4 ${
+                i < items.length - 1 ? 'border-b border-border' : ''
+              }`}
+            >
+              <span className="text-muted-foreground">{item.label}</span>
+              <span className="font-semibold text-foreground">{item.value}</span>
+            </div>
+          ))}
+        </motion.div>
+      </div>
+    </section>
+  );
+};
+
+// ─── Partners Section (Marquee) ───────────────────────
+const PartnersSection = ({ section }: SectionProps) => {
+  const items = section.items || [];
+  if (items.length === 0) return null;
+
+  return (
+    <section className="py-12 md:py-16 overflow-hidden bg-secondary/20">
+      <div className="container mx-auto px-6 mb-8">
+        {section.title && (
+          <motion.h2
+            {...fadeInUp}
+            className="text-2xl md:text-3xl font-serif font-bold text-foreground text-center"
+          >
+            {section.title}
+          </motion.h2>
+        )}
+      </div>
+      <div className="flex animate-marquee-left" style={{ animationDuration: '30s' }}>
+        {[...Array(3)].map((_, setIdx) => (
+          <div key={setIdx} className="flex items-center gap-12 px-6">
+            {items.map((item: any, i: number) => (
+              <div key={i} className="flex-shrink-0">
+                {item.logo_url ? (
+                  <img
+                    src={item.logo_url}
+                    alt={item.name}
+                    className="h-10 w-auto opacity-60 hover:opacity-100 transition-opacity"
+                    loading="lazy"
+                  />
+                ) : (
+                  <span className="text-muted-foreground font-medium whitespace-nowrap">
+                    {item.name}
+                  </span>
+                )}
+              </div>
+            ))}
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+};
+
+// ─── FAQ Section ──────────────────────────────────────
+const FAQSection = ({ section }: SectionProps) => {
+  const items = section.items || [];
+
+  return (
+    <section className="py-16 md:py-24">
+      <div className="container mx-auto px-6 max-w-3xl">
+        {section.title && (
+          <motion.h2
+            {...fadeInUp}
+            className="text-3xl md:text-4xl font-serif font-bold text-foreground text-center mb-12"
+          >
+            {section.title}
+          </motion.h2>
+        )}
+        <motion.div {...fadeInUp}>
+          <Accordion type="single" collapsible className="space-y-3">
+            {items.map((item: any, i: number) => (
+              <AccordionItem
+                key={i}
+                value={`faq-${i}`}
+                className="bg-card border border-border rounded-xl px-6"
+              >
+                <AccordionTrigger className="text-left font-medium hover:no-underline">
+                  {item.question}
+                </AccordionTrigger>
+                <AccordionContent className="text-muted-foreground">
+                  {item.answer}
+                </AccordionContent>
+              </AccordionItem>
+            ))}
+          </Accordion>
+        </motion.div>
+      </div>
+    </section>
+  );
+};
+
+// ─── CTA Banner Section ───────────────────────────────
+const CTABannerSection = ({ section }: SectionProps) => (
+  <section className="py-16 md:py-24 bg-primary/10">
+    <div className="container mx-auto px-6 text-center">
+      <motion.div {...fadeInUp}>
+        {section.title && (
+          <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mb-4">
+            {section.title}
+          </h2>
+        )}
+        {section.subtitle && (
+          <p className="text-lg text-muted-foreground mb-8 max-w-2xl mx-auto">
+            {section.subtitle}
+          </p>
+        )}
+        {section.cta_text && (
+          <Button
+            size="lg"
+            className="text-lg px-8"
+            onClick={() => {
+              const target = section.cta_anchor || '#landing-form';
+              document.querySelector(target)?.scrollIntoView({ behavior: 'smooth' });
+            }}
+          >
+            {section.cta_text}
+          </Button>
+        )}
+      </motion.div>
+    </div>
+  </section>
+);
+
+// ─── Section Router ───────────────────────────────────
+const sectionComponents: Record<string, React.FC<SectionProps>> = {
+  text_image: TextImageSection,
+  features: FeaturesSection,
+  stats: StatsSection,
+  team: TeamSection,
+  testimonials: TestimonialsSection,
+  outcomes: OutcomesSection,
+  partners: PartnersSection,
+  faq: FAQSection,
+  cta_banner: CTABannerSection,
+};
+
+interface LandingSectionsProps {
+  sections: any[];
+}
+
+const LandingSections = ({ sections }: LandingSectionsProps) => {
+  if (!sections || sections.length === 0) return null;
+
+  return (
+    <>
+      {sections.map((section, index) => {
+        const Component = sectionComponents[section.type];
+        if (!Component) return null;
+        return <Component key={index} section={section} index={index} />;
+      })}
+    </>
+  );
+};
+
+export default LandingSections;

@@ -1492,6 +1492,107 @@ export type Database = {
         }
         Relationships: []
       }
+      landing_pages: {
+        Row: {
+          created_at: string
+          custom_scripts: string | null
+          default_utm_campaign: string | null
+          default_utm_medium: string | null
+          default_utm_source: string | null
+          email_template_id: string | null
+          form_program: string | null
+          form_source: string | null
+          form_subtitle: string | null
+          form_title: string | null
+          google_ads_conversion_label: string | null
+          google_ads_id: string | null
+          hero_cta_text: string | null
+          hero_image: string | null
+          hero_images: Json | null
+          hero_subtitle: string | null
+          hero_title: string | null
+          id: string
+          meta_description: string | null
+          meta_pixel_id: string | null
+          meta_title: string | null
+          sections: Json | null
+          show_footer: boolean
+          show_navbar: boolean
+          slug: string
+          status: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          custom_scripts?: string | null
+          default_utm_campaign?: string | null
+          default_utm_medium?: string | null
+          default_utm_source?: string | null
+          email_template_id?: string | null
+          form_program?: string | null
+          form_source?: string | null
+          form_subtitle?: string | null
+          form_title?: string | null
+          google_ads_conversion_label?: string | null
+          google_ads_id?: string | null
+          hero_cta_text?: string | null
+          hero_image?: string | null
+          hero_images?: Json | null
+          hero_subtitle?: string | null
+          hero_title?: string | null
+          id?: string
+          meta_description?: string | null
+          meta_pixel_id?: string | null
+          meta_title?: string | null
+          sections?: Json | null
+          show_footer?: boolean
+          show_navbar?: boolean
+          slug: string
+          status?: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          custom_scripts?: string | null
+          default_utm_campaign?: string | null
+          default_utm_medium?: string | null
+          default_utm_source?: string | null
+          email_template_id?: string | null
+          form_program?: string | null
+          form_source?: string | null
+          form_subtitle?: string | null
+          form_title?: string | null
+          google_ads_conversion_label?: string | null
+          google_ads_id?: string | null
+          hero_cta_text?: string | null
+          hero_image?: string | null
+          hero_images?: Json | null
+          hero_subtitle?: string | null
+          hero_title?: string | null
+          id?: string
+          meta_description?: string | null
+          meta_pixel_id?: string | null
+          meta_title?: string | null
+          sections?: Json | null
+          show_footer?: boolean
+          show_navbar?: boolean
+          slug?: string
+          status?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "landing_pages_email_template_id_fkey"
+            columns: ["email_template_id"]
+            isOneToOne: false
+            referencedRelation: "email_templates"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       pages: {
         Row: {
           content: string | null

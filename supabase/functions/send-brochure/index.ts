@@ -115,6 +115,8 @@ interface BrochureRequest {
   utm_campaign?: string;
   utm_content?: string;
   fbclid?: string;
+  form_source?: string;
+  landing_page_slug?: string;
 }
 
 const handler = async (req: Request): Promise<Response> => {
@@ -237,7 +239,7 @@ const handler = async (req: Request): Promise<Response> => {
         contact_id: contactId,
         interaction_type: "brochure",
         program: data.program,
-        form_source: "website",
+        form_source: data.form_source || "website",
         comments: data.comments || null,
         utm_source: data.utm_source || null,
         utm_medium: data.utm_medium || null,
@@ -293,8 +295,33 @@ const handler = async (req: Request): Promise<Response> => {
       templateName = "Téléchargement brochure";
     }
     
-    // Try to get template from database
-    const dbTemplate = await getEmailTemplate(supabase, templateName);
+    // Try to get template - check landing page override first
+    let dbTemplate = null;
+    if (data.landing_page_slug) {
+      console.log("Checking landing page for custom email template:", data.landing_page_slug);
+      const { data: lpData } = await supabase
+        .from("landing_pages")
+        .select("email_template_id")
+        .eq("slug", data.landing_page_slug)
+        .single();
+      
+      if (lpData?.email_template_id) {
+        const { data: lpTemplate } = await supabase
+          .from("email_templates")
+          .select("*")
+          .eq("id", lpData.email_template_id)
+          .single();
+        if (lpTemplate) {
+          console.log("Using landing page email template:", lpTemplate.name);
+          dbTemplate = lpTemplate;
+        }
+      }
+    }
+    
+    // Fallback to default template by name
+    if (!dbTemplate) {
+      dbTemplate = await getEmailTemplate(supabase, templateName);
+    }
     
     const variables = {
       firstName: data.first_name,
