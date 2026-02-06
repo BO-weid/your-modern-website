@@ -188,6 +188,7 @@ export type Database = {
           motivation_weid: string | null
           niveau: string | null
           niveau_pratique: string | null
+          niveau_pratique_autre: string | null
           notes_admin: string | null
           objectifs_academiques: string | null
           objectifs_discipline: string | null
@@ -227,6 +228,7 @@ export type Database = {
           motivation_weid?: string | null
           niveau?: string | null
           niveau_pratique?: string | null
+          niveau_pratique_autre?: string | null
           notes_admin?: string | null
           objectifs_academiques?: string | null
           objectifs_discipline?: string | null
@@ -266,6 +268,7 @@ export type Database = {
           motivation_weid?: string | null
           niveau?: string | null
           niveau_pratique?: string | null
+          niveau_pratique_autre?: string | null
           notes_admin?: string | null
           objectifs_academiques?: string | null
           objectifs_discipline?: string | null
