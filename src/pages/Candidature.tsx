@@ -89,13 +89,20 @@ const disciplinesSportives = [
   'Autre discipline sportive',
 ];
 
-const niveauxPratique = [
-  { value: 'loisir', label: 'Loisir' },
-  { value: 'competition-regionale', label: 'Compétition régionale' },
-  { value: 'competition-nationale', label: 'Compétition nationale' },
-  { value: 'haut-niveau', label: 'Haut niveau / International' },
-  { value: 'conservatoire', label: 'Conservatoire (arts)' },
-  { value: 'professionnel', label: 'Formation professionnelle' },
+const niveauxSportifs = [
+  { value: 'departementale', label: 'Départemental' },
+  { value: 'regionale', label: 'Régional' },
+  { value: 'nationale', label: 'National' },
+  { value: 'internationale', label: 'International' },
+];
+
+const niveauxArtistiques = [
+  { value: 'cnsm', label: 'CNSM' },
+  { value: 'crr', label: 'CRR' },
+  { value: 'crd', label: 'CRD' },
+  { value: 'crc', label: 'CRC' },
+  { value: 'cri', label: 'CRI' },
+  { value: 'autre', label: 'Autre' },
 ];
 
 // localStorage keys for candidature persistence
@@ -152,6 +159,7 @@ const Candidature = () => {
     profilType: '' as 'artistique' | 'sportif' | '',
     discipline: '',
     niveauPratique: '',
+    niveauPratiqueAutre: '',
     heuresPratiqueSemaine: '',
     // School Talents motivation questions
     motivationWeid: '',
@@ -281,6 +289,7 @@ const Candidature = () => {
           profilType: formData.profilType,
           discipline: formData.discipline,
           niveauPratique: formData.niveauPratique,
+          niveauPratiqueAutre: formData.niveauPratiqueAutre,
           heuresPratiqueSemaine: formData.heuresPratiqueSemaine,
           objectifsDiscipline: formData.objectifsDiscipline,
           // School Talents motivation questions
@@ -436,6 +445,7 @@ const Candidature = () => {
     if (!formData.profilType) errors.push('Profil (Artiste/Sportif)');
     if (!formData.discipline?.trim()) errors.push('Discipline');
     if (!formData.niveauPratique) errors.push('Niveau de pratique');
+    if (formData.profilType === 'artistique' && formData.niveauPratique === 'autre' && !formData.niveauPratiqueAutre?.trim()) errors.push('Précision du niveau de pratique');
     if (!formData.heuresPratiqueSemaine?.trim()) errors.push('Heures de pratique / semaine');
     if (!formData.lycee?.trim()) errors.push('Lycée d\'origine');
     if (!formData.ville?.trim()) errors.push('Ville');
@@ -731,6 +741,7 @@ const Candidature = () => {
       profilType: '',
       discipline: '',
       niveauPratique: '',
+      niveauPratiqueAutre: '',
       heuresPratiqueSemaine: '',
       motivationWeid: '',
       equilibreEtudesPratique: '',
@@ -817,6 +828,7 @@ const Candidature = () => {
             profilType: data.candidature.profilType || '',
             discipline: data.candidature.discipline || '',
             niveauPratique: data.candidature.niveauPratique || '',
+            niveauPratiqueAutre: data.candidature.niveauPratiqueAutre || '',
             heuresPratiqueSemaine: data.candidature.heuresPratiqueSemaine?.toString() || '',
             motivationWeid: data.candidature.motivationWeid || '',
             equilibreEtudesPratique: data.candidature.equilibreEtudesPratique || '',
@@ -1431,7 +1443,9 @@ const Candidature = () => {
                       value={formData.profilType} 
                       onValueChange={v => {
                         handleInputChange('profilType', v);
-                        handleInputChange('discipline', ''); // Reset discipline
+                        handleInputChange('discipline', '');
+                        handleInputChange('niveauPratique', '');
+                        handleInputChange('niveauPratiqueAutre', '');
                       }}
                       className="grid grid-cols-2 gap-4"
                     >
@@ -1488,30 +1502,47 @@ const Candidature = () => {
 
                   {/* Practice level */}
                   {formData.profilType && (
-                    <div className="grid sm:grid-cols-2 gap-4">
-                      <div>
-                        <Label htmlFor="niveauPratique">Niveau actuel *</Label>
-                        <Select value={formData.niveauPratique} onValueChange={v => handleInputChange('niveauPratique', v)}>
-                          <SelectTrigger><SelectValue placeholder="Choisir" /></SelectTrigger>
-                          <SelectContent>
-                            {niveauxPratique.map(n => (
-                              <SelectItem key={n.value} value={n.value}>{n.label}</SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
+                    <div className="space-y-4">
+                      <div className="grid sm:grid-cols-2 gap-4">
+                        <div>
+                          <Label htmlFor="niveauPratique">Niveau actuel *</Label>
+                          <Select value={formData.niveauPratique} onValueChange={v => {
+                            handleInputChange('niveauPratique', v);
+                            if (v !== 'autre') handleInputChange('niveauPratiqueAutre', '');
+                          }}>
+                            <SelectTrigger><SelectValue placeholder="Choisir" /></SelectTrigger>
+                            <SelectContent>
+                              {(formData.profilType === 'sportif' ? niveauxSportifs : niveauxArtistiques).map(n => (
+                                <SelectItem key={n.value} value={n.value}>{n.label}</SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        </div>
+                        <div>
+                          <Label htmlFor="heuresPratiqueSemaine">Heures de pratique / semaine *</Label>
+                          <Input
+                            id="heuresPratiqueSemaine"
+                            type="number"
+                            min="0"
+                            max="60"
+                            value={formData.heuresPratiqueSemaine}
+                            onChange={e => handleInputChange('heuresPratiqueSemaine', e.target.value)}
+                            placeholder="Ex: 15"
+                          />
+                        </div>
                       </div>
-                      <div>
-                        <Label htmlFor="heuresPratiqueSemaine">Heures de pratique / semaine *</Label>
-                        <Input
-                          id="heuresPratiqueSemaine"
-                          type="number"
-                          min="0"
-                          max="60"
-                          value={formData.heuresPratiqueSemaine}
-                          onChange={e => handleInputChange('heuresPratiqueSemaine', e.target.value)}
-                          placeholder="Ex: 15"
-                        />
-                      </div>
+                      {formData.profilType === 'artistique' && formData.niveauPratique === 'autre' && (
+                        <div>
+                          <Label htmlFor="niveauPratiqueAutre">Précisez votre niveau ou établissement *</Label>
+                          <Input
+                            id="niveauPratiqueAutre"
+                            value={formData.niveauPratiqueAutre}
+                            onChange={e => handleInputChange('niveauPratiqueAutre', e.target.value)}
+                            placeholder="Ex: École de musique municipale, cours privés..."
+                            required
+                          />
+                        </div>
+                      )}
                     </div>
                   )}
 

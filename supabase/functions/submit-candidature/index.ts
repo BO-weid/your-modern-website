@@ -43,6 +43,7 @@ interface CandidatureRequest {
   profilType?: string;
   discipline?: string;
   niveauPratique?: string;
+  niveauPratiqueAutre?: string;
   heuresPratiqueSemaine?: string;
   objectifsDiscipline?: string;
   
@@ -236,6 +237,7 @@ const handler = async (req: Request): Promise<Response> => {
       profil_type: data.profilType || null,
       discipline_artistique: data.discipline || null,
       niveau_pratique: data.niveauPratique || null,
+      niveau_pratique_autre: data.niveauPratiqueAutre || null,
       heures_pratique_semaine: data.heuresPratiqueSemaine ? parseInt(data.heuresPratiqueSemaine) : null,
       objectifs_professionnels: data.objectifsDiscipline || null,
       status: data.isPartial ? 'en_cours' : 'complete',

@@ -1,0 +1,1 @@
+ALTER TABLE candidatures ADD COLUMN niveau_pratique_autre TEXT;
