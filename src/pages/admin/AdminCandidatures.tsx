@@ -1658,6 +1658,14 @@ const AdminCandidatures = () => {
                               {selectedCandidature.qualite_atout || "Non renseigné"}
                             </p>
                           </div>
+                          {selectedCandidature.complement_info && (
+                            <div>
+                              <p className="text-xs text-muted-foreground mb-1">Complément d'information</p>
+                              <p className="text-foreground text-sm whitespace-pre-wrap">
+                                {selectedCandidature.complement_info}
+                              </p>
+                            </div>
+                          )}
                         </div>
                       </div>
                     </div>

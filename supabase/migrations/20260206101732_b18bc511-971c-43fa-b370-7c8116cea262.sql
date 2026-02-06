@@ -1,0 +1,1 @@
+ALTER TABLE candidatures ADD COLUMN complement_info TEXT;
