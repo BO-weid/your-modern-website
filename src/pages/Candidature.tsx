@@ -160,6 +160,7 @@ const Candidature = () => {
     objectifsDiscipline: '',
     objectifsAcademiques: '',
     qualiteAtout: '',
+    complementInfo: '',
     // Parent info (Step 4)
     parent1Civilite: '',
     parent1Prenom: '',
@@ -288,6 +289,7 @@ const Candidature = () => {
           enseignementDebutant: formData.enseignementDebutant,
           objectifsAcademiques: formData.objectifsAcademiques,
           qualiteAtout: formData.qualiteAtout,
+          complementInfo: formData.complementInfo,
           
           // UTM params
           utm_params: {
@@ -736,6 +738,7 @@ const Candidature = () => {
       objectifsDiscipline: '',
       objectifsAcademiques: '',
       qualiteAtout: '',
+      complementInfo: '',
       parent1Civilite: '',
       parent1Prenom: '',
       parent1Nom: '',
@@ -821,6 +824,7 @@ const Candidature = () => {
             objectifsDiscipline: data.candidature.objectifsDiscipline || '',
             objectifsAcademiques: data.candidature.objectifsAcademiques || '',
             qualiteAtout: data.candidature.qualiteAtout || '',
+            complementInfo: data.candidature.complementInfo || '',
             // Parent info if exists
             parent1Civilite: data.parent?.civilite || '',
             parent1Prenom: data.parent?.prenom || '',
@@ -1614,6 +1618,19 @@ const Candidature = () => {
                         onChange={e => handleInputChange('qualiteAtout', e.target.value)}
                         rows={12}
                         required
+                      />
+                    </div>
+
+                    <div>
+                      <Label htmlFor="complementInfo">
+                        Avez-vous un complément d'information à apporter au sujet de votre candidature ?
+                      </Label>
+                      <Textarea
+                        id="complementInfo"
+                        value={formData.complementInfo}
+                        onChange={e => handleInputChange('complementInfo', e.target.value)}
+                        rows={8}
+                        placeholder="Cette question est facultative. Vous pouvez y ajouter toute information que vous jugez pertinente pour votre candidature."
                       />
                     </div>
                   </div>

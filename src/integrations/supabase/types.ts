@@ -169,6 +169,7 @@ export type Database = {
       candidatures: {
         Row: {
           bulletins_urls: string[] | null
+          complement_info: string | null
           contact_id: string
           copies_bac_urls: string[] | null
           created_at: string | null
@@ -207,6 +208,7 @@ export type Database = {
         }
         Insert: {
           bulletins_urls?: string[] | null
+          complement_info?: string | null
           contact_id: string
           copies_bac_urls?: string[] | null
           created_at?: string | null
@@ -245,6 +247,7 @@ export type Database = {
         }
         Update: {
           bulletins_urls?: string[] | null
+          complement_info?: string | null
           contact_id?: string
           copies_bac_urls?: string[] | null
           created_at?: string | null

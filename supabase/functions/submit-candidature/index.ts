@@ -52,6 +52,7 @@ interface CandidatureRequest {
   enseignementDebutant?: string;
   objectifsAcademiques?: string;
   qualiteAtout?: string;
+  complementInfo?: string;
   
   // Parent info
   parent1?: ParentInfo;
@@ -250,6 +251,7 @@ const handler = async (req: Request): Promise<Response> => {
       objectifs_discipline: data.objectifsDiscipline || null,
       objectifs_academiques: data.objectifsAcademiques || null,
       qualite_atout: data.qualiteAtout || null,
+      complement_info: data.complementInfo || null,
     };
 
     if (!candidatureId) {
