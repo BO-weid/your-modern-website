@@ -30,7 +30,8 @@ import {
   Play,
   GitBranch,
   Inbox,
-  AlertTriangle
+  AlertTriangle,
+  Megaphone
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useState } from 'react';
@@ -65,6 +66,7 @@ const navigation = [
   { name: 'Analytics', href: '/admin/analytics', icon: BarChart3 },
   { name: 'Audit Liens', href: '/admin/audit-liens', icon: Link2 },
   { name: 'Erreurs 404', href: '/admin/erreurs-404', icon: AlertTriangle },
+  { name: 'Landing Pages', href: '/admin/landing-pages', icon: Megaphone },
   { name: 'Administrateurs', href: '/admin/users', icon: ShieldCheck },
   { name: 'Paramètres', href: '/admin/settings', icon: Settings },
 ];

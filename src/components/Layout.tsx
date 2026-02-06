@@ -8,13 +8,15 @@ interface LayoutProps {
 export const Layout = ({ children }: LayoutProps) => {
   const location = useLocation();
   
-  // Don't show JPO banner on admin pages
+  // Don't show JPO banner on admin pages or landing pages
   const isAdminPage = location.pathname.startsWith('/admin');
+  const isLandingPage = location.pathname.startsWith('/lp/');
+  const hideBanner = isAdminPage || isLandingPage;
   
   return (
     <>
-      {!isAdminPage && <JPOBanner />}
-      <div className={!isAdminPage ? 'pt-11' : ''}>
+      {!hideBanner && <JPOBanner />}
+      <div className={!hideBanner ? 'pt-11' : ''}>
         {children}
       </div>
     </>

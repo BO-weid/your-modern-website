@@ -1,0 +1,103 @@
+import { useEffect } from 'react';
+import { useParams } from 'react-router-dom';
+import { useQuery } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
+import { Navbar } from '@/components/Navbar';
+import { Footer } from '@/components/Footer';
+import LandingHero from '@/components/landing/LandingHero';
+import LandingSections from '@/components/landing/LandingSections';
+import LandingPixelTracker from '@/components/landing/LandingPixelTracker';
+import NotFound from './NotFound';
+
+const LandingPage = () => {
+  const { slug } = useParams<{ slug: string }>();
+
+  const { data: page, isLoading, error } = useQuery({
+    queryKey: ['landing-page', slug],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('landing_pages')
+        .select('*')
+        .eq('slug', slug!)
+        .eq('status', 'published')
+        .single();
+
+      if (error) throw error;
+      return data;
+    },
+    enabled: !!slug,
+  });
+
+  // Set page title and meta
+  useEffect(() => {
+    if (page) {
+      document.title = page.meta_title || page.hero_title || page.title || 'WeiD';
+      const metaDesc = document.querySelector('meta[name="description"]');
+      if (metaDesc && page.meta_description) {
+        metaDesc.setAttribute('content', page.meta_description);
+      }
+    }
+    return () => {
+      document.title = 'WeiD - Établissement d\'enseignement supérieur';
+    };
+  }, [page]);
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <div className="animate-spin h-8 w-8 border-2 border-primary border-t-transparent rounded-full" />
+      </div>
+    );
+  }
+
+  if (error || !page) {
+    return <NotFound />;
+  }
+
+  const sections = Array.isArray(page.sections) ? page.sections : [];
+  const heroImages = Array.isArray(page.hero_images) ? page.hero_images : [];
+
+  return (
+    <div className="min-h-screen bg-background">
+      {/* Pixel Tracker */}
+      <LandingPixelTracker
+        metaPixelId={page.meta_pixel_id}
+        googleAdsId={page.google_ads_id}
+        customScripts={page.custom_scripts}
+      />
+
+      {/* Conditional Navbar */}
+      {page.show_navbar && <Navbar />}
+
+      <main className={page.show_navbar ? 'pt-[var(--navbar-height,72px)]' : ''}>
+        {/* Hero Section */}
+        <LandingHero
+          title={page.hero_title || page.title}
+          subtitle={page.hero_subtitle}
+          heroImage={page.hero_image}
+          heroImages={heroImages as Array<{ url: string; alt?: string }>}
+          ctaText={page.hero_cta_text}
+          program={page.form_program || 'school-talents'}
+          formTitle={page.form_title}
+          formSubtitle={page.form_subtitle}
+          formSource={page.form_source}
+          landingPageSlug={page.slug}
+          metaPixelId={page.meta_pixel_id}
+          googleAdsId={page.google_ads_id}
+          googleAdsConversionLabel={page.google_ads_conversion_label}
+          defaultUtmSource={page.default_utm_source}
+          defaultUtmMedium={page.default_utm_medium}
+          defaultUtmCampaign={page.default_utm_campaign}
+        />
+
+        {/* Dynamic Sections */}
+        <LandingSections sections={sections} />
+      </main>
+
+      {/* Conditional Footer */}
+      {page.show_footer && <Footer />}
+    </div>
+  );
+};
+
+export default LandingPage;
