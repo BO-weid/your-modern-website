@@ -12,6 +12,7 @@ import {
   Search, Mail, Phone, Users, GraduationCap, BookOpen, CalendarCheck,
   Eye, LayoutGrid, List, CalendarDays, History, CalendarIcon, X, AlertTriangle, Briefcase
 } from 'lucide-react';
+import CopyEmailsButton from '@/components/admin/CopyEmailsButton';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { format } from 'date-fns';
@@ -469,6 +470,7 @@ const AdminCRM = () => {
                 ))}
               </SelectContent>
             </Select>
+            <CopyEmailsButton emails={filteredContacts.map((c: any) => c.email)} />
           </div>
 
           {viewMode === 'kanban' ? (
@@ -499,6 +501,9 @@ const AdminCRM = () => {
 
         {/* Inscriptions stages */}
         <TabsContent value="inscriptions">
+          <div className="flex justify-end mb-4">
+            <CopyEmailsButton emails={(stageEnrollments || []).map((e: any) => e.contact?.email)} />
+          </div>
           <Card className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
             <CardContent className="p-0">
               {stageEnrollments && stageEnrollments.length > 0 ? (
@@ -590,8 +595,9 @@ const AdminCRM = () => {
                   {STATUS_CONFIG.map(status => (
                     <SelectItem key={status.id} value={status.id}>{status.label}</SelectItem>
                   ))}
-                </SelectContent>
-              </Select>
+              </SelectContent>
+            </Select>
+            <CopyEmailsButton emails={filteredPreviousYearContacts.map((c: any) => c.email)} />
               
               {/* Date range filter */}
               <div className="flex items-center gap-2">
