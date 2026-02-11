@@ -12,6 +12,7 @@ import {
   Users, CalendarDays, GraduationCap, Mail, Phone, 
   Search, Download, Eye, Video, CheckCircle2, Clock 
 } from 'lucide-react';
+import CopyEmailsButton from '@/components/admin/CopyEmailsButton';
 import { format } from 'date-fns';
 import { fr } from 'date-fns/locale';
 import { useContactProfile } from '@/hooks/useContactProfile';
@@ -291,10 +292,13 @@ const AdminInscriptionsEvenements = () => {
                 className="pl-10 bg-[hsl(220,20%,18%)] border-[hsl(220,20%,25%)]"
               />
             </div>
-            <Button onClick={exportCSV} disabled={!filteredRegistrations.length}>
-              <Download className="h-4 w-4 mr-2" />
-              Exporter CSV
-            </Button>
+            <div className="flex items-center gap-2">
+              <CopyEmailsButton emails={filteredRegistrations.map((r: any) => r.contact?.email)} />
+              <Button onClick={exportCSV} disabled={!filteredRegistrations.length}>
+                <Download className="h-4 w-4 mr-2" />
+                Exporter CSV
+              </Button>
+            </div>
           </div>
         </CardContent>
       </Card>

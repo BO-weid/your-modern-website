@@ -8,6 +8,7 @@ import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Calendar, Users, Download, Mail, Phone, Filter, RefreshCw, ToggleLeft, ToggleRight } from 'lucide-react';
+import CopyEmailsButton from '@/components/admin/CopyEmailsButton';
 import { format } from 'date-fns';
 import { fr } from 'date-fns/locale';
 import { useToast } from '@/hooks/use-toast';
@@ -269,10 +270,13 @@ const AdminPortesOuvertes = () => {
                 Actualiser
               </Button>
             </div>
-            <Button onClick={exportCSV} disabled={!filteredRegistrations.length}>
-              <Download className="h-4 w-4 mr-2" />
-              Exporter CSV
-            </Button>
+            <div className="flex items-center gap-2">
+              <CopyEmailsButton emails={filteredRegistrations.map((r: any) => (r.contacts as any)?.email)} />
+              <Button onClick={exportCSV} disabled={!filteredRegistrations.length}>
+                <Download className="h-4 w-4 mr-2" />
+                Exporter CSV
+              </Button>
+            </div>
           </div>
         </CardContent>
       </Card>
