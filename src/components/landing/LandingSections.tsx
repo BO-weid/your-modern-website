@@ -26,12 +26,31 @@ const fadeInUp = {
   transition: { duration: 0.6 },
 };
 
+const getSectionBg = (index: number) => {
+  const isLight = index % 2 === 0;
+  return isLight
+    ? 'bg-white text-gray-900'
+    : '';
+};
+
+const getLightTextClasses = (index: number) => {
+  const isLight = index % 2 === 0;
+  return {
+    heading: isLight ? 'text-gray-900' : 'text-foreground',
+    body: isLight ? 'text-gray-600' : 'text-muted-foreground',
+    card: isLight ? 'bg-gray-50 border-gray-200' : 'bg-card border-border',
+    cardHeading: isLight ? 'text-gray-900' : 'text-foreground',
+    cardBody: isLight ? 'text-gray-600' : 'text-muted-foreground',
+  };
+};
+
 // ─── Text + Image Section ─────────────────────────────
 const TextImageSection = ({ section, index }: SectionProps) => {
   const isImageLeft = section.image_position === 'left';
+  const t = getLightTextClasses(index);
 
   return (
-    <section className={`py-16 md:py-24 ${index % 2 === 0 ? '' : 'bg-secondary/30'}`}>
+    <section className={`py-16 md:py-24 ${getSectionBg(index)}`}>
       <div className="container mx-auto px-6">
         <div className={`grid lg:grid-cols-2 gap-12 items-center ${isImageLeft ? '' : 'lg:direction-rtl'}`}>
           <motion.div
@@ -39,13 +58,13 @@ const TextImageSection = ({ section, index }: SectionProps) => {
             className={`${isImageLeft ? 'lg:order-2' : 'lg:order-1'}`}
           >
             {section.title && (
-              <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mb-6">
+              <h2 className={`text-3xl md:text-4xl font-serif font-bold ${t.heading} mb-6`}>
                 {section.title}
               </h2>
             )}
             {section.text && (
               <div
-                className="text-muted-foreground leading-relaxed space-y-4 prose prose-invert max-w-none"
+                className={`${t.body} leading-relaxed space-y-4 prose ${index % 2 === 0 ? '' : 'prose-invert'} max-w-none`}
                 dangerouslySetInnerHTML={{ __html: section.text }}
               />
             )}
@@ -87,14 +106,15 @@ const TextImageSection = ({ section, index }: SectionProps) => {
 // ─── Features Section ─────────────────────────────────
 const FeaturesSection = ({ section, index }: SectionProps) => {
   const items = section.items || [];
+  const t = getLightTextClasses(index);
 
   return (
-    <section className={`py-16 md:py-24 ${index % 2 === 0 ? '' : 'bg-secondary/30'}`}>
+    <section className={`py-16 md:py-24 ${getSectionBg(index)}`}>
       <div className="container mx-auto px-6">
         {section.title && (
           <motion.h2
             {...fadeInUp}
-            className="text-3xl md:text-4xl font-serif font-bold text-foreground text-center mb-12"
+            className={`text-3xl md:text-4xl font-serif font-bold ${t.heading} text-center mb-12`}
           >
             {section.title}
           </motion.h2>
@@ -109,15 +129,15 @@ const FeaturesSection = ({ section, index }: SectionProps) => {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ duration: 0.5, delay: i * 0.1 }}
-                className="bg-card border border-border rounded-2xl p-6 text-center hover:border-primary/50 transition-colors"
+                className={`${t.card} border rounded-2xl p-6 text-center hover:border-primary/50 transition-colors`}
               >
                 <div className="w-14 h-14 bg-primary/20 rounded-xl flex items-center justify-center mx-auto mb-4">
                   <IconComponent className="h-7 w-7 text-primary" />
                 </div>
-                <h3 className="text-lg font-serif font-semibold text-foreground mb-2">
+                <h3 className={`text-lg font-serif font-semibold ${t.cardHeading} mb-2`}>
                   {item.title}
                 </h3>
-                <p className="text-sm text-muted-foreground">{item.description}</p>
+                <p className={`text-sm ${t.cardBody}`}>{item.description}</p>
               </motion.div>
             );
           })}
@@ -130,14 +150,15 @@ const FeaturesSection = ({ section, index }: SectionProps) => {
 // ─── Stats Section ────────────────────────────────────
 const StatsSection = ({ section, index }: SectionProps) => {
   const items = section.items || [];
+  const t = getLightTextClasses(index);
 
   return (
-    <section className={`py-16 md:py-24 ${index % 2 === 0 ? '' : 'bg-secondary/30'}`}>
+    <section className={`py-16 md:py-24 ${getSectionBg(index)}`}>
       <div className="container mx-auto px-6">
         {section.title && (
           <motion.h2
             {...fadeInUp}
-            className="text-3xl md:text-4xl font-serif font-bold text-foreground text-center mb-12"
+            className={`text-3xl md:text-4xl font-serif font-bold ${t.heading} text-center mb-12`}
           >
             {section.title}
           </motion.h2>
@@ -155,7 +176,7 @@ const StatsSection = ({ section, index }: SectionProps) => {
               <div className="text-4xl md:text-5xl font-bold text-primary mb-2">
                 {item.value}
               </div>
-              <p className="text-muted-foreground text-sm">{item.label}</p>
+              <p className={`${t.body} text-sm`}>{item.label}</p>
             </motion.div>
           ))}
         </div>
@@ -167,14 +188,15 @@ const StatsSection = ({ section, index }: SectionProps) => {
 // ─── Team Section ─────────────────────────────────────
 const TeamSection = ({ section, index }: SectionProps) => {
   const items = section.items || [];
+  const t = getLightTextClasses(index);
 
   return (
-    <section className={`py-16 md:py-24 ${index % 2 === 0 ? '' : 'bg-secondary/30'}`}>
+    <section className={`py-16 md:py-24 ${getSectionBg(index)}`}>
       <div className="container mx-auto px-6">
         {section.title && (
           <motion.h2
             {...fadeInUp}
-            className="text-3xl md:text-4xl font-serif font-bold text-foreground text-center mb-12"
+            className={`text-3xl md:text-4xl font-serif font-bold ${t.heading} text-center mb-12`}
           >
             {section.title}
           </motion.h2>
@@ -199,14 +221,14 @@ const TeamSection = ({ section, index }: SectionProps) => {
                   />
                 </div>
               )}
-              <h3 className="text-lg font-serif font-semibold text-foreground">
+              <h3 className={`text-lg font-serif font-semibold ${t.heading}`}>
                 {item.name}
               </h3>
               {item.role && (
                 <p className="text-primary text-sm font-medium">{item.role}</p>
               )}
               {item.subtitle && (
-                <p className="text-muted-foreground text-sm mt-1">{item.subtitle}</p>
+                <p className={`${t.body} text-sm mt-1`}>{item.subtitle}</p>
               )}
             </motion.div>
           ))}
@@ -219,14 +241,15 @@ const TeamSection = ({ section, index }: SectionProps) => {
 // ─── Testimonials Section ─────────────────────────────
 const TestimonialsSection = ({ section, index }: SectionProps) => {
   const items = section.items || [];
+  const t = getLightTextClasses(index);
 
   return (
-    <section className={`py-16 md:py-24 ${index % 2 === 0 ? '' : 'bg-secondary/30'}`}>
+    <section className={`py-16 md:py-24 ${getSectionBg(index)}`}>
       <div className="container mx-auto px-6">
         {section.title && (
           <motion.h2
             {...fadeInUp}
-            className="text-3xl md:text-4xl font-serif font-bold text-foreground text-center mb-12"
+            className={`text-3xl md:text-4xl font-serif font-bold ${t.heading} text-center mb-12`}
           >
             {section.title}
           </motion.h2>
@@ -239,9 +262,9 @@ const TestimonialsSection = ({ section, index }: SectionProps) => {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.5, delay: i * 0.1 }}
-              className="bg-card border border-border rounded-2xl p-6"
+              className={`${t.card} border rounded-2xl p-6`}
             >
-              <p className="text-muted-foreground italic mb-4 leading-relaxed">
+              <p className={`${t.body} italic mb-4 leading-relaxed`}>
                 "{item.quote}"
               </p>
               <div className="flex items-center gap-3">
@@ -254,9 +277,9 @@ const TestimonialsSection = ({ section, index }: SectionProps) => {
                   />
                 )}
                 <div>
-                  <p className="font-semibold text-foreground text-sm">{item.author}</p>
+                  <p className={`font-semibold ${t.heading} text-sm`}>{item.author}</p>
                   {item.role && (
-                    <p className="text-xs text-muted-foreground">{item.role}</p>
+                    <p className={`text-xs ${t.body}`}>{item.role}</p>
                   )}
                 </div>
               </div>
@@ -271,21 +294,22 @@ const TestimonialsSection = ({ section, index }: SectionProps) => {
 // ─── Outcomes Section ─────────────────────────────────
 const OutcomesSection = ({ section, index }: SectionProps) => {
   const items = section.items || [];
+  const t = getLightTextClasses(index);
 
   return (
-    <section className={`py-16 md:py-24 ${index % 2 === 0 ? '' : 'bg-secondary/30'}`}>
+    <section className={`py-16 md:py-24 ${getSectionBg(index)}`}>
       <div className="container mx-auto px-6 max-w-3xl">
         {section.title && (
           <motion.h2
             {...fadeInUp}
-            className="text-3xl md:text-4xl font-serif font-bold text-foreground text-center mb-12"
+            className={`text-3xl md:text-4xl font-serif font-bold ${t.heading} text-center mb-12`}
           >
             {section.title}
           </motion.h2>
         )}
         <motion.div
           {...fadeInUp}
-          className="bg-card border border-border rounded-2xl overflow-hidden"
+          className={`${t.card} border rounded-2xl overflow-hidden`}
         >
           {items.map((item: any, i: number) => (
             <div
@@ -294,8 +318,8 @@ const OutcomesSection = ({ section, index }: SectionProps) => {
                 i < items.length - 1 ? 'border-b border-border' : ''
               }`}
             >
-              <span className="text-muted-foreground">{item.label}</span>
-              <span className="font-semibold text-foreground">{item.value}</span>
+              <span className={t.body}>{item.label}</span>
+              <span className={`font-semibold ${t.heading}`}>{item.value}</span>
             </div>
           ))}
         </motion.div>
@@ -307,15 +331,16 @@ const OutcomesSection = ({ section, index }: SectionProps) => {
 // ─── Partners Section (Marquee) ───────────────────────
 const PartnersSection = ({ section, index }: SectionProps) => {
   const items = section.items || [];
+  const t = getLightTextClasses(index);
   if (items.length === 0) return null;
 
   return (
-    <section className={`py-12 md:py-16 overflow-hidden ${index % 2 === 0 ? '' : 'bg-secondary/30'}`}>
+    <section className={`py-12 md:py-16 overflow-hidden ${getSectionBg(index)}`}>
       <div className="container mx-auto px-6 mb-8">
         {section.title && (
           <motion.h2
             {...fadeInUp}
-            className="text-2xl md:text-3xl font-serif font-bold text-foreground text-center"
+            className={`text-2xl md:text-3xl font-serif font-bold ${t.heading} text-center`}
           >
             {section.title}
           </motion.h2>
@@ -334,7 +359,7 @@ const PartnersSection = ({ section, index }: SectionProps) => {
                     loading="lazy"
                   />
                 ) : (
-                  <span className="text-muted-foreground font-medium whitespace-nowrap">
+                  <span className={`${t.body} font-medium whitespace-nowrap`}>
                     {item.name}
                   </span>
                 )}
@@ -350,14 +375,15 @@ const PartnersSection = ({ section, index }: SectionProps) => {
 // ─── FAQ Section ──────────────────────────────────────
 const FAQSection = ({ section, index }: SectionProps) => {
   const items = section.items || [];
+  const t = getLightTextClasses(index);
 
   return (
-    <section className={`py-16 md:py-24 ${index % 2 === 0 ? '' : 'bg-secondary/30'}`}>
+    <section className={`py-16 md:py-24 ${getSectionBg(index)}`}>
       <div className="container mx-auto px-6 max-w-3xl">
         {section.title && (
           <motion.h2
             {...fadeInUp}
-            className="text-3xl md:text-4xl font-serif font-bold text-foreground text-center mb-12"
+            className={`text-3xl md:text-4xl font-serif font-bold ${t.heading} text-center mb-12`}
           >
             {section.title}
           </motion.h2>
@@ -368,12 +394,12 @@ const FAQSection = ({ section, index }: SectionProps) => {
               <AccordionItem
                 key={i}
                 value={`faq-${i}`}
-                className="bg-card border border-border rounded-xl px-6"
+                className={`${t.card} border rounded-xl px-6`}
               >
-                <AccordionTrigger className="text-left font-medium hover:no-underline">
+                <AccordionTrigger className={`text-left font-medium hover:no-underline ${t.heading}`}>
                   {item.question}
                 </AccordionTrigger>
-                <AccordionContent className="text-muted-foreground">
+                <AccordionContent className={t.body}>
                   {item.answer}
                 </AccordionContent>
               </AccordionItem>
@@ -386,36 +412,40 @@ const FAQSection = ({ section, index }: SectionProps) => {
 };
 
 // ─── CTA Banner Section ───────────────────────────────
-const CTABannerSection = ({ section, index }: SectionProps) => (
-  <section className={`py-16 md:py-24 ${index % 2 === 0 ? '' : 'bg-secondary/30'}`}>
-    <div className="container mx-auto px-6 text-center">
-      <motion.div {...fadeInUp}>
-        {section.title && (
-          <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mb-4">
-            {section.title}
-          </h2>
-        )}
-        {section.subtitle && (
-          <p className="text-lg text-muted-foreground mb-8 max-w-2xl mx-auto">
-            {section.subtitle}
-          </p>
-        )}
-        {section.cta_text && (
-          <Button
-            size="lg"
-            className="text-lg px-8"
-            onClick={() => {
-              const target = section.cta_anchor || '#landing-form';
-              document.querySelector(target)?.scrollIntoView({ behavior: 'smooth' });
-            }}
-          >
-            {section.cta_text}
-          </Button>
-        )}
-      </motion.div>
-    </div>
-  </section>
-);
+const CTABannerSection = ({ section, index }: SectionProps) => {
+  const t = getLightTextClasses(index);
+
+  return (
+    <section className={`py-16 md:py-24 ${getSectionBg(index)}`}>
+      <div className="container mx-auto px-6 text-center">
+        <motion.div {...fadeInUp}>
+          {section.title && (
+            <h2 className={`text-3xl md:text-4xl font-serif font-bold ${t.heading} mb-4`}>
+              {section.title}
+            </h2>
+          )}
+          {section.subtitle && (
+            <p className={`text-lg ${t.body} mb-8 max-w-2xl mx-auto`}>
+              {section.subtitle}
+            </p>
+          )}
+          {section.cta_text && (
+            <Button
+              size="lg"
+              className="text-lg px-8"
+              onClick={() => {
+                const target = section.cta_anchor || '#landing-form';
+                document.querySelector(target)?.scrollIntoView({ behavior: 'smooth' });
+              }}
+            >
+              {section.cta_text}
+            </Button>
+          )}
+        </motion.div>
+      </div>
+    </section>
+  );
+};
 
 // ─── Section Router ───────────────────────────────────
 const sectionComponents: Record<string, React.FC<SectionProps>> = {
