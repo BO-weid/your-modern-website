@@ -1,6 +1,6 @@
 import { motion } from 'framer-motion';
 import LandingBrochureForm from './LandingBrochureForm';
-import campusBlackboard from '@/assets/campus-blackboard-1.jpg';
+import campusBlackboard from '@/assets/mathematiques-tableau-vert.jpg';
 
 interface LandingHeroProps {
   title: string;
