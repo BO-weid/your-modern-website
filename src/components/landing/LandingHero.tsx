@@ -46,7 +46,7 @@ const LandingHero = ({
       {heroImage && (
         <div className="absolute inset-0 z-0">
           <img src={heroImage} alt="" className="w-full h-full object-cover" />
-          <div className="absolute inset-0 bg-gradient-to-r from-background via-background/90 to-background/60" />
+          <div className="absolute inset-0 bg-gradient-to-r from-background/80 via-background/60 to-background/30" />
         </div>
       )}
       {!heroImage && (
