@@ -16,6 +16,7 @@ const BROCHURE_FILES: Record<string, string> = {
   'programme-officiel-mpsi': 'programme-officiel-mpsi.pdf',
   'programme-officiel-ecg': 'programme-officiel-ecg.pdf',
   'comparatif-sportifs': 'comparatif-formations-sportifs.pdf',
+  'summer-camp': 'PLAQUETTE_SUMMERCAMP_WEID.pdf',
 };
 
 const LandingPageThankYou = () => {
