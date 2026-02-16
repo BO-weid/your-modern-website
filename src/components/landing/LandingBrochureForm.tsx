@@ -107,7 +107,7 @@ const LandingBrochureForm = ({
   };
 
   return (
-    <div className={`bg-card/80 backdrop-blur-sm border border-border rounded-2xl p-6 md:p-8 ${className}`} id="landing-form">
+    <div className={`bg-card/80 backdrop-blur-sm border border-border rounded-2xl p-6 md:p-8 ${className}`}>
       {(formTitle || formSubtitle) && (
         <div className="mb-6">
           {formTitle && (
