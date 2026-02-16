@@ -272,6 +272,9 @@ const ContactActivityTimeline = ({ contactId, contactEmail }: ContactActivityTim
           status: email.status,
           open_count: email.open_count,
           click_count: email.click_count,
+          opened_at: email.opened_at,
+          last_opened_at: email.last_opened_at,
+          clicked_at: email.clicked_at,
         },
       });
     });
@@ -474,13 +477,20 @@ const ContactActivityTimeline = ({ contactId, contactEmail }: ContactActivityTim
                                 </Badge>
                               )}
                               {activity.metadata.open_count > 0 && (
-                                <Badge className="text-[10px] bg-purple-500/10 text-purple-400 border-purple-500/20">
+                                <Badge className="text-[10px] bg-purple-500/10 text-purple-400 border-purple-500/20" title={
+                                  [
+                                    activity.metadata.opened_at && `1ère ouverture: ${format(new Date(activity.metadata.opened_at), "d MMM HH:mm", { locale: fr })}`,
+                                    activity.metadata.last_opened_at && activity.metadata.open_count > 1 && `Dernière: ${format(new Date(activity.metadata.last_opened_at), "d MMM HH:mm", { locale: fr })}`,
+                                  ].filter(Boolean).join(' · ')
+                                }>
                                   <Eye className="h-2.5 w-2.5 mr-1" />
                                   {activity.metadata.open_count}x ouvert
                                 </Badge>
                               )}
                               {activity.metadata.click_count > 0 && (
-                                <Badge className="text-[10px] bg-indigo-500/10 text-indigo-400 border-indigo-500/20">
+                                <Badge className="text-[10px] bg-indigo-500/10 text-indigo-400 border-indigo-500/20" title={
+                                  activity.metadata.clicked_at ? `1er clic: ${format(new Date(activity.metadata.clicked_at), "d MMM HH:mm", { locale: fr })}` : undefined
+                                }>
                                   <MousePointer className="h-2.5 w-2.5 mr-1" />
                                   {activity.metadata.click_count}x cliqué
                                 </Badge>

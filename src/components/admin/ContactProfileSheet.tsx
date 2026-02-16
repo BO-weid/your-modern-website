@@ -25,6 +25,7 @@ import ContactFamilySection from './ContactFamilySection';
 import ContactTasksTab from './ContactTasksTab';
 import ContactRemindersTab from './ContactRemindersTab';
 import ContactScheduledTab from './ContactScheduledTab';
+import ContactEmailHistory from './ContactEmailHistory';
 import { STATUS_CONFIG, getStatusConfig as getStatusConfigFromLib } from '@/lib/contactStatus';
 import { cn } from '@/lib/utils';
 
@@ -380,10 +381,14 @@ const ContactProfileSheet = ({ contact, open, onOpenChange }: ContactProfileShee
           <div className="flex-1 flex flex-col min-w-0">
             <Tabs defaultValue="activity" className="flex-1 flex flex-col">
               <div className="p-4 border-b border-border bg-[hsl(220,20%,12%)]">
-                <TabsList className="grid w-full grid-cols-4 bg-[hsl(220,20%,10%)]">
+                <TabsList className="grid w-full grid-cols-5 bg-[hsl(220,20%,10%)]">
                   <TabsTrigger value="activity" className="text-xs gap-1">
                     <Clock className="h-3 w-3" />
                     Activité
+                  </TabsTrigger>
+                  <TabsTrigger value="emails" className="text-xs gap-1">
+                    <Mail className="h-3 w-3" />
+                    Emails
                   </TabsTrigger>
                   <TabsTrigger value="tasks" className="text-xs gap-1">
                     <ListTodo className="h-3 w-3" />
@@ -403,6 +408,12 @@ const ContactProfileSheet = ({ contact, open, onOpenChange }: ContactProfileShee
               <TabsContent value="activity" className="flex-1 m-0 overflow-hidden">
                 <ScrollArea className="h-full p-4">
                   <ContactActivityTimeline contactId={contact.id} contactEmail={contact.email} />
+                </ScrollArea>
+              </TabsContent>
+              
+              <TabsContent value="emails" className="flex-1 m-0 overflow-hidden">
+                <ScrollArea className="h-full p-4">
+                  <ContactEmailHistory contactId={contact.id} />
                 </ScrollArea>
               </TabsContent>
               
