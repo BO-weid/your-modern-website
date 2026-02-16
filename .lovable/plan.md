@@ -1,61 +1,94 @@
 
 
-## Plan : Corriger le hero, renforcer l'alternance des sections et utiliser des photos locales
+## Plan : Intégration CRM publicitaire, statistiques de campagne et page de conversion Meta
 
-### 1. Photo du hero : utiliser une image plus large montrant le tableau
+### 1. Catégorie "Publicité" dans le CRM
 
-La photo actuelle (`campus-blackboard-1.jpg`) est trop zoomee. On la remplace par `campus-blackboard-2.jpg` ou `mathematiques-tableau-vert.jpg` qui sont disponibles dans `src/assets/`. Ces photos montrent davantage le tableau et offrent un cadrage plus large.
+Actuellement, les leads issus des landing pages sont enregistrés avec `interaction_type: "brochure"` et `form_source: "landing_page_<slug>"`. On va exploiter le champ `form_source` pour identifier les leads publicitaires.
 
-**Fichier modifie :** `src/components/landing/LandingHero.tsx`
-- Changer l'import de `campus-blackboard-1.jpg` vers la photo selectionnee (ex: `mathematiques-tableau-vert.jpg`)
+**Modifications :**
 
-### 2. Alternance claire/foncee plus marquee
+- **`src/pages/admin/AdminCRM.tsx`** : Ajouter un onglet/tab "Publicité" dans le CRM qui filtre les interactions dont le `form_source` commence par `landing_page_`. Cet onglet affichera les leads regroupés par campagne (slug de landing page) avec les infos UTM.
 
-Actuellement les sections alternent entre fond par defaut et `bg-secondary/30` (tres subtil). On rendra les sections claires avec un fond blanc franc.
+- **`src/pages/admin/AdminBrochures.tsx`** : Ajouter un filtre par source (site web / publicité) pour que les leads landing page apparaissent aussi dans la section Brochures avec un badge "Publicité".
 
-**Fichier modifie :** `src/components/landing/LandingSections.tsx`
-- Remplacer la logique d'alternance dans chaque composant de section :
-  - Section paire (index pair) : `bg-white` (fond blanc)
-  - Section impaire (index impair) : fond fonce existant (pas de changement, c'est le fond par defaut `bg-background`)
-- Appliquer cette logique aux composants : `TextImageSection`, `FeaturesSection`, `StatsSection`, `TeamSection`, `TestimonialsSection`, `OutcomesSection`, `PartnersSection`, `FAQSection`, `CTABannerSection`
+- **`src/components/admin/AdminLayout.tsx`** : Ajouter une entrée "Publicité" dans le menu latéral pointant vers `/admin/publicite`.
 
-### 3. Remplacer les photos des sections par des photos locales du site
+### 2. Statistiques de campagne par landing page
 
-Les sections utilisent actuellement des URLs externes (cdn.prod.website-files.com). On mettra a jour la base de donnees pour pointer vers des photos locales importees depuis `src/assets/`.
+Créer une vue dédiée accessible depuis la page admin des landing pages. Un bouton "Voir les stats" sur chaque ligne ouvrira une page/modale de statistiques.
 
-**Fichier modifie :** Base de donnees (`landing_pages.sections`) via migration SQL
+**Nouvelle page : `src/pages/admin/AdminLandingPageStats.tsx`**
 
-Correspondance proposee pour les 5 sections `text_image` :
-1. **"Integrez les meilleures Grandes Ecoles"** : `campus-classroom-1.jpg` (salle de classe)
-2. **"Quelle filiere ?"** : `mathematiques-tableau-vert.jpg` (mathematiques au tableau)
-3. **"Les majeures"** : `campus-conference.jpg` (conference/seminaire)
-4. **"Le corps professoral"** : `professeur-correction-copies.jpg` (professeur en action)
-5. **"Accompagnement ultra-personnalise"** : `campus-working-1.jpg` (etudiants qui travaillent)
+Cette page affichera pour une landing page donnée :
+- **Visites** : Nombre de page views (via `analytics_events` filtrées sur `page_path = /lp/<slug>`)
+- **Conversions** : Nombre d'interactions `brochure` avec `form_source = landing_page_<slug>`
+- **Taux de conversion** : Conversions / Visites
+- **Répartition UTM** : Tableau des sources, mediums, campagnes
+- **Timeline** : Graphique d'évolution dans le temps (recharts)
+- **Liste des leads** : Tableau des contacts générés
 
-Comme les images de sections sont actuellement des URLs dans le JSON de la base de donnees, il faudra soit :
-- Importer ces images dans le composant `LandingSections` et creer un mapping par nom
-- Soit copier les images dans `/public/images/` pour les referencer par URL directe dans la BDD
+**Modifications :**
 
-L'approche la plus simple : copier les photos dans `public/images/landing/` et mettre a jour les URLs dans la BDD.
+- **`src/pages/admin/AdminLandingPages.tsx`** : Ajouter un bouton "Stats" (icone BarChart) sur chaque ligne du tableau, qui navigue vers `/admin/landing-pages/<id>/stats`.
+- **`src/App.tsx`** : Ajouter la route `/admin/landing-pages/:id/stats`.
+- **Tracking des visites** : Ajouter un `analytics_event` de type `page_view` dans `LandingPage.tsx` pour enregistrer chaque visite.
+
+### 3. Page de confirmation / conversion Meta
+
+Après la soumission du formulaire sur une landing page, rediriger l'utilisateur vers une page de confirmation dédiée `/lp/<slug>/merci` qui :
+- Affiche un message de confirmation personnalisé
+- Déclenche l'événement de conversion Meta Pixel (`Lead` ou `CompleteRegistration`)
+- Déclenche l'événement Google Ads si configuré
+- Propose le lien de téléchargement de la brochure
+
+**Nouveaux fichiers :**
+
+- **`src/pages/LandingPageThankYou.tsx`** : Page de confirmation qui charge les infos de la landing page depuis la BDD, injecte le pixel Meta et déclenche les événements de conversion.
+
+**Modifications :**
+
+- **`src/App.tsx`** : Ajouter la route `/lp/:slug/merci`.
+- **`src/components/landing/LandingBrochureForm.tsx`** : Après soumission réussie, rediriger vers `/lp/<slug>/merci` au lieu d'afficher le message de succès inline. Les événements de conversion seront déclenchés sur la page de remerciement.
 
 ---
 
-### Details techniques
+### Détails techniques
 
-#### Fichiers modifies :
-1. `src/components/landing/LandingHero.tsx` -- changement d'import image
-2. `src/components/landing/LandingSections.tsx` -- alternance fond blanc / fond fonce
-3. Copie de 5 photos vers `public/images/landing/`
-4. Migration SQL pour mettre a jour les `image_url` des sections
+#### Fichiers créés :
+1. `src/pages/admin/AdminLandingPageStats.tsx` -- Vue statistiques dédiée par campagne
+2. `src/pages/LandingPageThankYou.tsx` -- Page de conversion Meta
 
-#### Alternance des couleurs (detail) :
+#### Fichiers modifiés :
+1. `src/App.tsx` -- 2 nouvelles routes
+2. `src/pages/admin/AdminLandingPages.tsx` -- Bouton stats sur chaque ligne
+3. `src/pages/admin/AdminCRM.tsx` -- Onglet "Publicité"
+4. `src/pages/admin/AdminBrochures.tsx` -- Filtre source pub
+5. `src/components/admin/AdminLayout.tsx` -- Entrée menu "Publicité"
+6. `src/components/landing/LandingBrochureForm.tsx` -- Redirection vers page merci
+7. `src/pages/LandingPage.tsx` -- Tracking page_view dans analytics_events
+
+#### Tracking des visites (analytics_events) :
 ```text
-Section index 0 (text_image) --> bg-white text-gray-900
-Section index 1 (features)   --> bg-background (fonce)
-Section index 2 (text_image) --> bg-white
-Section index 3 (text_image) --> bg-background (fonce)
-...
+INSERT analytics_events:
+  event_type = 'page_view'
+  page_path = '/lp/prepa-scientifique'
+  metadata = { slug, utm_source, utm_medium, utm_campaign }
 ```
 
-Les sections blanches devront aussi adapter la couleur du texte pour garantir la lisibilite (texte fonce sur fond blanc).
+#### Page de confirmation `/lp/:slug/merci` :
+```text
+1. Charge landing_page par slug
+2. Injecte Meta Pixel (meme code que LandingPixelTracker)
+3. Declenche fbq('track', 'Lead') au chargement
+4. Declenche gtag('event', 'conversion', ...) au chargement
+5. Affiche message + lien brochure
+```
+
+#### Statistiques de campagne :
+```text
+Visites   = COUNT(analytics_events WHERE page_path = '/lp/<slug>')
+Leads     = COUNT(interactions WHERE form_source = 'landing_page_<slug>')
+Taux conv = Leads / Visites * 100
+```
 
