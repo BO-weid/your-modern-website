@@ -73,6 +73,9 @@ import AdminInscriptionsEvenements from "./pages/admin/AdminInscriptionsEvenemen
 import Admin404Audit from "./pages/admin/Admin404Audit";
 import AdminLandingPages from "./pages/admin/AdminLandingPages";
 import LandingPage from "./pages/LandingPage";
+import LandingPageThankYou from "./pages/LandingPageThankYou";
+import AdminLandingPageStats from "./pages/admin/AdminLandingPageStats";
+import AdminPublicite from "./pages/admin/AdminPublicite";
 import Brochure from "./pages/Brochure";
 import PortesOuvertes from "./pages/PortesOuvertes";
 import Candidature from "./pages/Candidature";
@@ -104,6 +107,7 @@ const App = () => (
             <Routes>
             <Route path="/" element={<Index />} />
             <Route path="/lp/:slug" element={<LandingPage />} />
+            <Route path="/lp/:slug/merci" element={<LandingPageThankYou />} />
             <Route path="/formations/prepa-ecg" element={<PrepaECG />} />
             <Route path="/formations/prepa-ecg/resultats" element={<PrepaECGResultats />} />
             <Route path="/formations/prepa-ecg/professeurs" element={<PrepaECGProfesseurs />} />
@@ -191,6 +195,8 @@ const App = () => (
             <Route path="/admin/inscriptions-evenements" element={<AdminInscriptionsEvenements />} />
             <Route path="/admin/erreurs-404" element={<Admin404Audit />} />
             <Route path="/admin/landing-pages" element={<AdminLandingPages />} />
+            <Route path="/admin/landing-pages/:id/stats" element={<AdminLandingPageStats />} />
+            <Route path="/admin/publicite" element={<AdminPublicite />} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
             </Routes>

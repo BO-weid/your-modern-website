@@ -3,7 +3,8 @@ import AdminLayout from '@/components/admin/AdminLayout';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Search, Mail, Calendar, BookOpen, CheckCircle, XCircle, Clock } from 'lucide-react';
+import { Search, Mail, Calendar, BookOpen, CheckCircle, XCircle, Clock, Megaphone } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { format } from 'date-fns';
@@ -24,12 +25,12 @@ const statusConfig: Record<string, { label: string; color: string; icon: any }> 
 const AdminBrochures = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [filterProgram, setFilterProgram] = useState<string>('all');
+  const [filterSource, setFilterSource] = useState<string>('all');
 
   // Fetch brochure interactions with contact info
   const { data: brochureRequests, isLoading } = useQuery({
     queryKey: ['admin-brochures'],
     queryFn: async () => {
-      // Get interactions of type 'brochure'
       const { data: interactions, error: interactionsError } = await supabase
         .from('interactions')
         .select(`
@@ -37,6 +38,7 @@ const AdminBrochures = () => {
           program,
           created_at,
           contact_id,
+          form_source,
           contacts (
             id,
             first_name,
@@ -82,7 +84,9 @@ const AdminBrochures = () => {
       contact?.last_name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
       contact?.email?.toLowerCase().includes(searchTerm.toLowerCase());
     const matchesProgram = filterProgram === 'all' || request.program === filterProgram;
-    return matchesSearch && matchesProgram;
+    const isFromAd = (request as any).form_source?.startsWith('landing_page_');
+    const matchesSource = filterSource === 'all' || (filterSource === 'pub' ? isFromAd : !isFromAd);
+    return matchesSearch && matchesProgram && matchesSource;
   });
 
   const stats = {
@@ -158,6 +162,16 @@ const AdminBrochures = () => {
             ))}
           </SelectContent>
         </Select>
+        <Select value={filterSource} onValueChange={setFilterSource}>
+          <SelectTrigger className="w-full sm:w-48 bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
+            <SelectValue placeholder="Source" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">Toutes les sources</SelectItem>
+            <SelectItem value="site">Site web</SelectItem>
+            <SelectItem value="pub">Publicité</SelectItem>
+          </SelectContent>
+        </Select>
       </div>
 
       {/* List */}
@@ -192,6 +206,12 @@ const AdminBrochures = () => {
                           <span className="text-xs px-2 py-0.5 rounded-full bg-primary/10 text-primary">
                             {programLabels[request.program] || request.program}
                           </span>
+                          {(request as any).form_source?.startsWith('landing_page_') && (
+                            <Badge variant="outline" className="text-[10px] bg-orange-500/10 text-orange-400 border-orange-500/30">
+                              <Megaphone className="h-3 w-3 mr-1" />
+                              Publicité
+                            </Badge>
+                          )}
                           <span className={`text-xs px-2 py-0.5 rounded-full flex items-center gap-1 ${status.color}`}>
                             <StatusIcon className="h-3 w-3" />
                             {status.label}

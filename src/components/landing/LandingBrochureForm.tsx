@@ -4,19 +4,9 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
-import { Loader2, CheckCircle, Download } from 'lucide-react';
-import { useSearchParams } from 'react-router-dom';
+import { Loader2, Download } from 'lucide-react';
+import { useSearchParams, useNavigate } from 'react-router-dom';
 
-const STORAGE_URL = 'https://wvzpjqdhsriwyhzizind.supabase.co/storage/v1/object/public/brochures';
-
-const BROCHURE_FILES: Record<string, string> = {
-  'prepa-ecg': 'brochure-prepa-ecg.pdf',
-  'school-talents': 'Brochure_WeiD_School_Talents.pdf',
-  'prepa-scientifique': 'brochure-prepa-scientifique.pdf',
-  'programme-officiel-mpsi': 'programme-officiel-mpsi.pdf',
-  'programme-officiel-ecg': 'programme-officiel-ecg.pdf',
-  'comparatif-sportifs': 'comparatif-formations-sportifs.pdf',
-};
 
 interface LandingBrochureFormProps {
   program: string;
@@ -50,8 +40,8 @@ const LandingBrochureForm = ({
   className,
 }: LandingBrochureFormProps) => {
   const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
   const [isLoading, setIsLoading] = useState(false);
-  const [isSuccess, setIsSuccess] = useState(false);
   const [formData, setFormData] = useState({
     firstName: '',
     lastName: '',
@@ -69,23 +59,6 @@ const LandingBrochureForm = ({
     fbclid: searchParams.get('fbclid') || null,
   });
 
-  const fireConversionEvents = () => {
-    // Meta Pixel conversion
-    if (metaPixelId && typeof window.fbq === 'function') {
-      window.fbq('trackSingle', metaPixelId, 'Lead');
-    }
-    // Also fire on global pixel if available
-    if (typeof window.fbq === 'function') {
-      window.fbq('track', 'Lead');
-    }
-
-    // Google Ads conversion
-    if (googleAdsId && googleAdsConversionLabel && typeof (window as any).gtag === 'function') {
-      (window as any).gtag('event', 'conversion', {
-        send_to: `${googleAdsId}/${googleAdsConversionLabel}`,
-      });
-    }
-  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -119,20 +92,8 @@ const LandingBrochureForm = ({
 
       if (error) throw error;
 
-      // Open brochure in new tab
-      const filename = BROCHURE_FILES[program];
-      if (filename) {
-        window.open(`${STORAGE_URL}/${filename}`, '_blank');
-      }
-
-      // Fire conversion events
-      fireConversionEvents();
-
-      setIsSuccess(true);
-      toast({
-        title: 'Brochure envoyée !',
-        description: 'Vous recevrez également la brochure par email.',
-      });
+      // Redirect to thank-you page (conversion events fire there)
+      navigate(`/lp/${landingPageSlug}/merci`);
     } catch (error: any) {
       console.error('Error sending brochure:', error);
       toast({
@@ -144,22 +105,6 @@ const LandingBrochureForm = ({
       setIsLoading(false);
     }
   };
-
-  if (isSuccess) {
-    return (
-      <div className={`bg-card/80 backdrop-blur-sm border border-border rounded-2xl p-8 text-center ${className}`}>
-        <div className="w-16 h-16 bg-primary/20 rounded-full flex items-center justify-center mx-auto mb-4">
-          <CheckCircle className="h-8 w-8 text-primary" />
-        </div>
-        <h3 className="text-xl font-serif font-semibold text-foreground mb-2">
-          Brochure envoyée !
-        </h3>
-        <p className="text-muted-foreground">
-          Consultez votre boîte mail pour accéder à la brochure.
-        </p>
-      </div>
-    );
-  }
 
   return (
     <div className={`bg-card/80 backdrop-blur-sm border border-border rounded-2xl p-6 md:p-8 ${className}`} id="landing-form">

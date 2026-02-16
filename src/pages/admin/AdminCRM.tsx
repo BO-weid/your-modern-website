@@ -381,6 +381,10 @@ const AdminCRM = () => {
               <BookOpen className="h-4 w-4 mr-2" />
               Brochures
             </TabsTrigger>
+            <TabsTrigger value="publicite" className="data-[state=active]:bg-primary">
+              <GraduationCap className="h-4 w-4 mr-2" />
+              Publicité
+            </TabsTrigger>
             <TabsTrigger value="jpo" className="data-[state=active]:bg-primary">
               <CalendarDays className="h-4 w-4 mr-2" />
               Événements
@@ -435,6 +439,20 @@ const AdminCRM = () => {
         {/* Brochures - Priority Sales Tab */}
         <TabsContent value="brochures">
           <BrochureLeadsTable onContactClick={handleOpenProfile} />
+        </TabsContent>
+
+        {/* Publicité - Leads from landing pages */}
+        <TabsContent value="publicite">
+          <Card className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
+            <CardContent className="p-6 text-center">
+              <p className="text-muted-foreground mb-4">
+                Consultez les leads publicitaires et statistiques détaillées dans la section dédiée.
+              </p>
+              <Button onClick={() => window.location.href = '/admin/publicite'}>
+                Voir la page Publicité →
+              </Button>
+            </CardContent>
+          </Card>
         </TabsContent>
 
         {/* JPO with Call Confirmation */}
