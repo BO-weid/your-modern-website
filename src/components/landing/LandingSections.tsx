@@ -31,7 +31,7 @@ const TextImageSection = ({ section, index }: SectionProps) => {
   const isImageLeft = section.image_position === 'left';
 
   return (
-    <section className="py-16 md:py-24">
+    <section className={`py-16 md:py-24 ${index % 2 === 0 ? '' : 'bg-secondary/30'}`}>
       <div className="container mx-auto px-6">
         <div className={`grid lg:grid-cols-2 gap-12 items-center ${isImageLeft ? '' : 'lg:direction-rtl'}`}>
           <motion.div
@@ -85,11 +85,11 @@ const TextImageSection = ({ section, index }: SectionProps) => {
 };
 
 // ─── Features Section ─────────────────────────────────
-const FeaturesSection = ({ section }: SectionProps) => {
+const FeaturesSection = ({ section, index }: SectionProps) => {
   const items = section.items || [];
 
   return (
-    <section className="py-16 md:py-24 bg-secondary/30">
+    <section className={`py-16 md:py-24 ${index % 2 === 0 ? '' : 'bg-secondary/30'}`}>
       <div className="container mx-auto px-6">
         {section.title && (
           <motion.h2
@@ -128,11 +128,11 @@ const FeaturesSection = ({ section }: SectionProps) => {
 };
 
 // ─── Stats Section ────────────────────────────────────
-const StatsSection = ({ section }: SectionProps) => {
+const StatsSection = ({ section, index }: SectionProps) => {
   const items = section.items || [];
 
   return (
-    <section className="py-16 md:py-24 bg-primary/5">
+    <section className={`py-16 md:py-24 ${index % 2 === 0 ? '' : 'bg-secondary/30'}`}>
       <div className="container mx-auto px-6">
         {section.title && (
           <motion.h2
@@ -165,11 +165,11 @@ const StatsSection = ({ section }: SectionProps) => {
 };
 
 // ─── Team Section ─────────────────────────────────────
-const TeamSection = ({ section }: SectionProps) => {
+const TeamSection = ({ section, index }: SectionProps) => {
   const items = section.items || [];
 
   return (
-    <section className="py-16 md:py-24">
+    <section className={`py-16 md:py-24 ${index % 2 === 0 ? '' : 'bg-secondary/30'}`}>
       <div className="container mx-auto px-6">
         {section.title && (
           <motion.h2
@@ -217,11 +217,11 @@ const TeamSection = ({ section }: SectionProps) => {
 };
 
 // ─── Testimonials Section ─────────────────────────────
-const TestimonialsSection = ({ section }: SectionProps) => {
+const TestimonialsSection = ({ section, index }: SectionProps) => {
   const items = section.items || [];
 
   return (
-    <section className="py-16 md:py-24 bg-secondary/30">
+    <section className={`py-16 md:py-24 ${index % 2 === 0 ? '' : 'bg-secondary/30'}`}>
       <div className="container mx-auto px-6">
         {section.title && (
           <motion.h2
@@ -269,11 +269,11 @@ const TestimonialsSection = ({ section }: SectionProps) => {
 };
 
 // ─── Outcomes Section ─────────────────────────────────
-const OutcomesSection = ({ section }: SectionProps) => {
+const OutcomesSection = ({ section, index }: SectionProps) => {
   const items = section.items || [];
 
   return (
-    <section className="py-16 md:py-24">
+    <section className={`py-16 md:py-24 ${index % 2 === 0 ? '' : 'bg-secondary/30'}`}>
       <div className="container mx-auto px-6 max-w-3xl">
         {section.title && (
           <motion.h2
@@ -305,12 +305,12 @@ const OutcomesSection = ({ section }: SectionProps) => {
 };
 
 // ─── Partners Section (Marquee) ───────────────────────
-const PartnersSection = ({ section }: SectionProps) => {
+const PartnersSection = ({ section, index }: SectionProps) => {
   const items = section.items || [];
   if (items.length === 0) return null;
 
   return (
-    <section className="py-12 md:py-16 overflow-hidden bg-secondary/20">
+    <section className={`py-12 md:py-16 overflow-hidden ${index % 2 === 0 ? '' : 'bg-secondary/30'}`}>
       <div className="container mx-auto px-6 mb-8">
         {section.title && (
           <motion.h2
@@ -348,11 +348,11 @@ const PartnersSection = ({ section }: SectionProps) => {
 };
 
 // ─── FAQ Section ──────────────────────────────────────
-const FAQSection = ({ section }: SectionProps) => {
+const FAQSection = ({ section, index }: SectionProps) => {
   const items = section.items || [];
 
   return (
-    <section className="py-16 md:py-24">
+    <section className={`py-16 md:py-24 ${index % 2 === 0 ? '' : 'bg-secondary/30'}`}>
       <div className="container mx-auto px-6 max-w-3xl">
         {section.title && (
           <motion.h2
@@ -386,8 +386,8 @@ const FAQSection = ({ section }: SectionProps) => {
 };
 
 // ─── CTA Banner Section ───────────────────────────────
-const CTABannerSection = ({ section }: SectionProps) => (
-  <section className="py-16 md:py-24 bg-primary/10">
+const CTABannerSection = ({ section, index }: SectionProps) => (
+  <section className={`py-16 md:py-24 ${index % 2 === 0 ? '' : 'bg-secondary/30'}`}>
     <div className="container mx-auto px-6 text-center">
       <motion.div {...fadeInUp}>
         {section.title && (

@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion';
 import LandingBrochureForm from './LandingBrochureForm';
+import campusBlackboard from '@/assets/campus-blackboard-1.jpg';
 
 interface LandingHeroProps {
   title: string;
@@ -43,15 +44,10 @@ const LandingHero = ({
   return (
     <section className="relative min-h-[80vh] flex items-center overflow-hidden">
       {/* Background */}
-      {heroImage && (
-        <div className="absolute inset-0 z-0">
-          <img src={heroImage} alt="" className="w-full h-full object-cover" />
-          <div className="absolute inset-0 bg-gradient-to-r from-background/80 via-background/60 to-background/30" />
-        </div>
-      )}
-      {!heroImage && (
-        <div className="absolute inset-0 z-0 bg-gradient-to-br from-background via-background to-primary/5" />
-      )}
+      <div className="absolute inset-0 z-0">
+        <img src={heroImage || campusBlackboard} alt="" className="w-full h-full object-cover" />
+        <div className="absolute inset-0 bg-gradient-to-r from-background/80 via-background/60 to-background/30" />
+      </div>
 
       <div className="container mx-auto px-6 py-20 relative z-10">
         <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
