@@ -1,49 +1,77 @@
 
 
-## Diagnostic : Pourquoi les ouvertures d'emails ne s'affichent pas
+## Refonte du Dashboard Administration
 
-### Probleme identifie
+### Vue d'ensemble
 
-Apres analyse, le probleme est **double** :
+Le dashboard actuel affiche des totaux globaux (contacts, candidatures, recrutement, vues). Il sera remplace par des metriques hebdomadaires actionnables centrees sur le funnel commercial : leads par filiere, rappels effectues, inscriptions JPO, candidatures, et entretiens.
 
-1. **Le webhook Resend n'est pas configure correctement** : sur 156 emails envoyes, un seul a des ouvertures enregistrees, et la fonction `resend-webhook` ne montre **aucun log recent**. Cela signifie que Resend n'envoie pas les evenements d'ouverture/clic a votre Edge Function.
+### Nouvelles metriques (cartes en haut)
 
-2. **Le composant detaille `ContactEmailHistory` n'est utilise nulle part** : ce composant (qui affiche le nombre d'ouvertures, les dates, les clics) existe dans le code mais n'est importe dans aucune page. Seule la timeline d'activite affiche un badge simplifie "Nx ouvert".
+4 cartes principales affichant les donnees de la **semaine en cours** avec comparaison semaine precedente :
 
-### Plan d'implementation
+1. **Nouveaux leads (brochures)** -- total + detail par filiere (ECG, Scientifique, School of Talents)
+2. **Leads rappeles** -- nombre de brochure_follow_ups avec `call_status != 'pending'` crees cette semaine
+3. **Inscriptions JPO** -- interactions de type `jpo` cette semaine
+4. **Candidatures recues** -- candidatures creees cette semaine
 
-#### Etape 1 : Configurer le webhook Resend (action manuelle)
+### Detail par filiere
 
-Vous devez configurer un webhook dans votre dashboard Resend pour que les evenements d'ouverture arrivent :
+Sous les cartes principales, une section avec le detail des nouveaux leads par programme :
+- Prepa ECG
+- Prepa Scientifique (MPSI)
+- School of Talents
+- Autres
 
-1. Aller sur https://resend.com/webhooks
-2. Creer un nouveau webhook avec l'URL :
-   `https://wvzpjqdhsriwyhzizind.supabase.co/functions/v1/resend-webhook`
-3. Selectionner les evenements : `email.delivered`, `email.opened`, `email.clicked`, `email.bounced`, `email.complained`
-4. Sauvegarder
+Chaque filiere affiche le nombre de brochures telechargees cette semaine.
 
-#### Etape 2 : Integrer le composant `ContactEmailHistory` dans la fiche contact
+### Entretiens et candidatures de la semaine
 
-Ajouter un 5eme onglet "Emails" dans le `ContactProfileSheet` qui affiche le composant `ContactEmailHistory`, avec :
-- L'historique des emails envoyes avec leur statut (envoye, delivre, ouvert, clique, rebondi)
-- Le nombre d'ouvertures et les dates (1ere ouverture, derniere ouverture)
-- Le nombre de clics et les dates
-- Les emails recus dans l'inbox
-- Le bouton de relance
+Une section dediee affichant :
+- Nombre de candidatures au statut `entretien_fixe` avec `interview_date` dans la semaine
+- Nombre total de nouvelles candidatures de la semaine
+- Liste des prochains entretiens prevus
 
-#### Etape 3 : Enrichir l'affichage des ouvertures dans la timeline
+### Graphique d'evolution hebdomadaire
 
-Ameliorer l'affichage dans `ContactActivityTimeline.tsx` pour montrer les details d'ouverture directement dans la timeline :
-- Ajouter la date de premiere ouverture et de derniere ouverture dans le tooltip
-- Afficher un sous-badge avec le nombre de clics en plus des ouvertures
+Un graphique en barres/lignes (via Recharts, deja installe) montrant l'evolution sur les **8 dernieres semaines** de :
+- Brochures telechargees (leads)
+- Leads rappeles
+- Inscriptions JPO
+- Candidatures recues
+
+Chaque metrique sera une ligne/barre de couleur distincte.
+
+### Elements conserves
+
+- Pipeline Candidatures (mis a jour avec les nouveaux statuts : en_cours, entretien_fixe, a_ete_recontacte, proposition_acceptation, acompte_verse, accepte, refuse, etc.)
+- Derniers contacts
+- Activite recente
+- Actions rapides
+
+### Sources de donnees
+
+| Metrique | Table | Filtre |
+|----------|-------|--------|
+| Leads brochure | `interactions` | `interaction_type = 'brochure'`, groupe par `program` |
+| Leads rappeles | `brochure_follow_ups` | `call_status != 'pending'` |
+| Inscriptions JPO | `interactions` | `interaction_type = 'jpo'` |
+| Candidatures | `candidatures` | par `created_at` |
+| Entretiens | `candidatures` | `status = 'entretien_fixe'` et `interview_date` dans la semaine |
 
 ### Details techniques
 
-**Fichiers modifies :**
-- `src/components/admin/ContactProfileSheet.tsx` : ajout d'un onglet "Emails" avec import de `ContactEmailHistory`, passage de la grille de 4 a 5 colonnes
-- `src/components/admin/ContactActivityTimeline.tsx` : ajout des dates `opened_at` et `last_opened_at` dans les metadata et affichage enrichi dans les cartes d'email
+**Fichier modifie** : `src/pages/admin/AdminDashboard.tsx`
 
-**Aucune modification de base de donnees necessaire** -- toutes les colonnes (`open_count`, `opened_at`, `last_opened_at`, `click_count`, `clicked_at`) existent deja dans la table `email_events`. La table `email_open_history` enregistre deja l'historique detaille de chaque ouverture.
+**Changements principaux** :
+- Remplacement des 4 stat cards actuelles par les nouvelles metriques hebdomadaires
+- Ajout d'une requete pour les leads par programme (`interactions` filtrees par `interaction_type = 'brochure'`, groupees par `program`, sur la semaine courante et les 8 dernieres semaines)
+- Ajout d'une requete pour les brochure_follow_ups rappeles cette semaine
+- Ajout d'une requete pour les inscriptions JPO de la semaine
+- Ajout d'une requete pour les candidatures et entretiens de la semaine
+- Ajout d'un composant graphique utilisant `recharts` (`BarChart` ou `LineChart`) avec `ChartContainer` et `ChartTooltip` deja disponibles dans le projet
+- Mise a jour du pipeline candidatures pour refleter les vrais statuts en base (en_cours, entretien_fixe, a_ete_recontacte, proposition_acceptation, acompte_verse, accepte, refuse, proposition_declinee, liste_attente)
+- Pour le graphique historique : une requete recuperant les interactions et candidatures des 8 dernieres semaines, puis regroupement cote client par semaine
 
-**Aucune modification de l'Edge Function** -- le code du webhook `resend-webhook` gere deja correctement les evenements `email.opened` et `email.clicked`. Il suffit de configurer le webhook cote Resend.
+**Aucune modification de base de donnees** -- toutes les donnees necessaires existent deja dans les tables `interactions`, `brochure_follow_ups` et `candidatures`.
 
