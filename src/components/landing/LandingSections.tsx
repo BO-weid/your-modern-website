@@ -73,7 +73,7 @@ const TextImageSection = ({ section, index }: SectionProps) => {
                 className={`mt-6 ${index % 2 === 0 ? 'bg-primary text-primary-foreground hover:bg-primary/90' : ''}`}
                 size="lg"
                 onClick={() => {
-                  const target = section.cta_anchor || '#landing-form';
+                  const target = section.cta_anchor || '#landing-form-bottom';
                   document.querySelector(target)?.scrollIntoView({ behavior: 'smooth' });
                 }}
               >
@@ -445,7 +445,7 @@ const CTABannerSection = ({ section, index }: SectionProps) => {
               size="lg"
               className={`text-lg px-8 ${index % 2 === 0 ? 'bg-primary text-primary-foreground hover:bg-primary/90' : ''}`}
               onClick={() => {
-                const target = section.cta_anchor || '#landing-form';
+                const target = section.cta_anchor || '#landing-form-bottom';
                 document.querySelector(target)?.scrollIntoView({ behavior: 'smooth' });
               }}
             >

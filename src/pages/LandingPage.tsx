@@ -116,7 +116,7 @@ const LandingPage = () => {
         <LandingSections sections={sections} />
 
         {/* Bottom Form */}
-        <section id="landing-form" className="py-16 md:py-24 bg-secondary/30">
+        <section id="landing-form-bottom" className="py-16 md:py-24 bg-secondary/30">
           <div className="container mx-auto px-6 max-w-xl">
             <LandingBrochureForm
               program={page.form_program || 'school-talents'}
