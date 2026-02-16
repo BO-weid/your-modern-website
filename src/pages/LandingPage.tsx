@@ -7,6 +7,7 @@ import { Footer } from '@/components/Footer';
 import LandingHero from '@/components/landing/LandingHero';
 import LandingSections from '@/components/landing/LandingSections';
 import LandingPixelTracker from '@/components/landing/LandingPixelTracker';
+import LandingBrochureForm from '@/components/landing/LandingBrochureForm';
 import NotFound from './NotFound';
 
 const LandingPage = () => {
@@ -92,6 +93,26 @@ const LandingPage = () => {
 
         {/* Dynamic Sections */}
         <LandingSections sections={sections} />
+
+        {/* Bottom Form */}
+        <section id="landing-form" className="py-16 md:py-24 bg-secondary/30">
+          <div className="container mx-auto px-6 max-w-xl">
+            <LandingBrochureForm
+              program={page.form_program || 'school-talents'}
+              formTitle={page.form_title}
+              formSubtitle={page.form_subtitle}
+              formSource={page.form_source}
+              landingPageSlug={page.slug}
+              ctaText={page.hero_cta_text}
+              metaPixelId={page.meta_pixel_id}
+              googleAdsId={page.google_ads_id}
+              googleAdsConversionLabel={page.google_ads_conversion_label}
+              defaultUtmSource={page.default_utm_source}
+              defaultUtmMedium={page.default_utm_medium}
+              defaultUtmCampaign={page.default_utm_campaign}
+            />
+          </div>
+        </section>
       </main>
 
       {/* Conditional Footer */}
