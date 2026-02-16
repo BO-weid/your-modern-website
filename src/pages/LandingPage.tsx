@@ -1,5 +1,5 @@
-import { useEffect } from 'react';
-import { useParams } from 'react-router-dom';
+import { useEffect, useRef } from 'react';
+import { useParams, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { Navbar } from '@/components/Navbar';
@@ -12,6 +12,8 @@ import NotFound from './NotFound';
 
 const LandingPage = () => {
   const { slug } = useParams<{ slug: string }>();
+  const [searchParams] = useSearchParams();
+  const trackedRef = useRef(false);
 
   const { data: page, isLoading, error } = useQuery({
     queryKey: ['landing-page', slug],
@@ -42,6 +44,25 @@ const LandingPage = () => {
       document.title = 'WeiD - Établissement d\'enseignement supérieur';
     };
   }, [page]);
+
+  // Track page view
+  useEffect(() => {
+    if (page && !trackedRef.current) {
+      trackedRef.current = true;
+      supabase.from('analytics_events').insert({
+        event_type: 'landing_page_view',
+        page_path: `/lp/${slug}`,
+        metadata: {
+          slug,
+          utm_source: searchParams.get('utm_source') || null,
+          utm_medium: searchParams.get('utm_medium') || null,
+          utm_campaign: searchParams.get('utm_campaign') || null,
+        },
+        referrer: document.referrer || null,
+        user_agent: navigator.userAgent || null,
+      }).then(() => {});
+    }
+  }, [page, slug, searchParams]);
 
   if (isLoading) {
     return (

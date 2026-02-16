@@ -67,6 +67,7 @@ const navigation = [
   { name: 'Audit Liens', href: '/admin/audit-liens', icon: Link2 },
   { name: 'Erreurs 404', href: '/admin/erreurs-404', icon: AlertTriangle },
   { name: 'Landing Pages', href: '/admin/landing-pages', icon: Megaphone },
+  { name: 'Publicité', href: '/admin/publicite', icon: Megaphone },
   { name: 'Administrateurs', href: '/admin/users', icon: ShieldCheck },
   { name: 'Paramètres', href: '/admin/settings', icon: Settings },
 ];

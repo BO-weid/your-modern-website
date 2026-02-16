@@ -29,7 +29,8 @@ import {
   TabsList,
   TabsTrigger,
 } from '@/components/ui/tabs';
-import { Plus, Edit, ExternalLink, Copy, Trash2, Eye, EyeOff } from 'lucide-react';
+import { Plus, Edit, ExternalLink, Copy, Trash2, Eye, EyeOff, BarChart3 } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import { format } from 'date-fns';
 import { fr } from 'date-fns/locale';
 
@@ -114,6 +115,7 @@ const sectionTypes = [
 ];
 
 const AdminLandingPages = () => {
+  const navigate = useNavigate();
   const [isEditing, setIsEditing] = useState(false);
   const [editingPage, setEditingPage] = useState<Partial<LandingPage>>(EMPTY_LANDING_PAGE);
   const { toast } = useToast();
@@ -370,6 +372,14 @@ const AdminLandingPages = () => {
                       </TableCell>
                       <TableCell className="text-right">
                         <div className="flex items-center justify-end gap-2">
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => navigate(`/admin/landing-pages/${page.id}/stats`)}
+                            title="Statistiques"
+                          >
+                            <BarChart3 className="h-4 w-4" />
+                          </Button>
                           <Button
                             variant="ghost"
                             size="sm"
