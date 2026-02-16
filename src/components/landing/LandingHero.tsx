@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import LandingBrochureForm from './LandingBrochureForm';
+import { Button } from '@/components/ui/button';
 import campusBlackboard from '@/assets/mathematiques-tableau-vert.jpg';
 
 interface LandingHeroProps {
@@ -88,26 +88,22 @@ const LandingHero = ({
             )}
           </motion.div>
 
-          {/* Right: Form */}
+          {/* Right: CTA Button */}
           <motion.div
             initial={{ opacity: 0, x: 30 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.7, delay: 0.2, ease: 'easeOut' }}
+            className="flex justify-center lg:justify-end"
           >
-            <LandingBrochureForm
-              program={program}
-              formTitle={formTitle}
-              formSubtitle={formSubtitle}
-              formSource={formSource}
-              landingPageSlug={landingPageSlug}
-              ctaText={ctaText}
-              metaPixelId={metaPixelId}
-              googleAdsId={googleAdsId}
-              googleAdsConversionLabel={googleAdsConversionLabel}
-              defaultUtmSource={defaultUtmSource}
-              defaultUtmMedium={defaultUtmMedium}
-              defaultUtmCampaign={defaultUtmCampaign}
-            />
+            <Button
+              size="lg"
+              className="text-lg px-10 py-6"
+              onClick={() => {
+                document.querySelector('#landing-form-bottom')?.scrollIntoView({ behavior: 'smooth' });
+              }}
+            >
+              {ctaText || 'Télécharger la brochure'}
+            </Button>
           </motion.div>
         </div>
       </div>
