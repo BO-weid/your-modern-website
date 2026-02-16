@@ -201,7 +201,7 @@ const TeamSection = ({ section, index }: SectionProps) => {
             {section.title}
           </motion.h2>
         )}
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8 max-w-4xl mx-auto">
+        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-8 max-w-5xl mx-auto">
           {items.map((item: any, i: number) => (
             <motion.div
               key={i}
@@ -209,10 +209,17 @@ const TeamSection = ({ section, index }: SectionProps) => {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.5, delay: i * 0.1 }}
-              className="text-center"
+              className="text-center relative"
             >
-              {item.photo_url && (
-                <div className="w-32 h-32 mx-auto mb-4 rounded-full overflow-hidden border-4 border-primary/20">
+              {item.badge && (
+                <div className="absolute -top-3 left-1/2 -translate-x-1/2 z-10">
+                  <span className="bg-primary text-primary-foreground text-xs font-bold px-3 py-1 rounded-full whitespace-nowrap">
+                    {item.badge}
+                  </span>
+                </div>
+              )}
+              {item.photo_url ? (
+                <div className="w-28 h-28 mx-auto mb-4 rounded-full overflow-hidden border-4 border-primary/20">
                   <img
                     src={item.photo_url}
                     alt={item.name}
@@ -220,15 +227,19 @@ const TeamSection = ({ section, index }: SectionProps) => {
                     loading="lazy"
                   />
                 </div>
+              ) : (
+                <div className="w-28 h-28 mx-auto mb-4 rounded-full bg-muted/30 border-4 border-primary/20 flex items-center justify-center">
+                  <BookOpen className="h-10 w-10 text-primary/60" />
+                </div>
               )}
-              <h3 className={`text-lg font-serif font-semibold ${t.heading}`}>
+              <h3 className={`text-base font-serif font-semibold ${t.heading}`}>
                 {item.name}
               </h3>
               {item.role && (
                 <p className="text-primary text-sm font-medium">{item.role}</p>
               )}
               {item.subtitle && (
-                <p className={`${t.body} text-sm mt-1`}>{item.subtitle}</p>
+                <p className={`${t.body} text-xs mt-1`}>{item.subtitle}</p>
               )}
             </motion.div>
           ))}
