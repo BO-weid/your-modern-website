@@ -246,6 +246,7 @@ const PrepaECGProfesseurs = () => {
                                 src={photoUrl} 
                                 alt={professor.name}
                                 className="w-16 h-16 rounded-full object-cover mb-4 group-hover:scale-105 transition-transform"
+                                style={professor.slug === 'juliette-de-dieuleveult' ? { objectPosition: 'center 20%' } : undefined}
                               />
                             ) : (
                               <div className="w-16 h-16 rounded-full bg-gradient-to-br from-primary/20 to-accent/20 flex items-center justify-center mb-4 group-hover:scale-105 transition-transform">
@@ -313,6 +314,7 @@ const PrepaECGProfesseurs = () => {
                               src={photoUrl} 
                               alt={professor.name}
                               className="w-16 h-16 rounded-full object-cover mb-4 group-hover:scale-105 transition-transform"
+                              style={professor.slug === 'juliette-de-dieuleveult' ? { objectPosition: 'center 20%' } : undefined}
                             />
                           ) : (
                             <div className="w-16 h-16 rounded-full bg-gradient-to-br from-primary/20 to-accent/20 flex items-center justify-center mb-4 group-hover:scale-105 transition-transform">
