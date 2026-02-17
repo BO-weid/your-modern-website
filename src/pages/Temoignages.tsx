@@ -10,8 +10,34 @@ import { usePublicTestimonials } from "@/hooks/useTestimonials";
 import { useTalentsTestimonials } from "@/hooks/useTalentsTestimonials";
 import { GraduationCap, Users, Star, ChevronDown, Loader2 } from "lucide-react";
 import { getTestimonialPhoto } from "@/lib/testimonialPhotos";
+import { Carousel, CarouselContent, CarouselItem, CarouselPrevious, CarouselNext } from "@/components/ui/carousel";
 import campusStudents1 from "@/assets/campus-students-1.jpg";
 import campusWorking1 from "@/assets/campus-working-1.jpg";
+
+const videoTestimonials = [
+  {
+    id: 'paloma',
+    youtubeId: 'WoyWC9HX4Yg',
+    title: 'Témoignage de Paloma - Étudiante WeiD',
+    name: 'Paloma',
+    subtitle: 'Étudiante en prépa ECG',
+  },
+  {
+    id: 'jaime',
+    youtubeId: 'V1s82RpT_PQ',
+    youtubeParams: '?start=991',
+    title: 'Témoignage de Jaimé - Intégré ESSEC après sa khûbe',
+    name: 'Jaimé',
+    subtitle: 'Intégré ESSEC après sa khûbe',
+  },
+  {
+    id: 'mpsi',
+    youtubeId: 'uMinKzV0fqQ',
+    title: 'Témoignage étudiant - WeiD Prépa MPSI',
+    name: 'Étudiant MPSI',
+    subtitle: 'Prépa Scientifique MPSI',
+  },
+];
 
 type ProgramFilter = 'prepa' | 'talents';
 
@@ -151,45 +177,30 @@ const Temoignages = () => {
                 </h2>
               </motion.div>
 
-              <div className="grid md:grid-cols-2 gap-8 max-w-5xl mx-auto">
-                {/* Vidéo Paloma */}
-                <motion.div
-                  initial={{ opacity: 0, y: 30 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                >
-                  <div className="relative aspect-video rounded-2xl overflow-hidden shadow-lg mb-4">
-                    <iframe
-                      src="https://www.youtube.com/embed/WoyWC9HX4Yg"
-                      title="Témoignage de Paloma - Étudiante WeiD"
-                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                      allowFullScreen
-                      className="absolute inset-0 w-full h-full"
-                    />
-                  </div>
-                  <h3 className="font-semibold text-foreground text-lg">Paloma</h3>
-                  <p className="text-primary text-sm">Étudiante en prépa ECG</p>
-                </motion.div>
-
-                {/* Vidéo Jaimé */}
-                <motion.div
-                  initial={{ opacity: 0, y: 30 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: 0.1 }}
-                >
-                  <div className="relative aspect-video rounded-2xl overflow-hidden shadow-lg mb-4">
-                    <iframe
-                      src="https://www.youtube.com/embed/V1s82RpT_PQ?start=991"
-                      title="Témoignage de Jaimé - Intégré ESSEC après sa khûbe"
-                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                      allowFullScreen
-                      className="absolute inset-0 w-full h-full"
-                    />
-                  </div>
-                  <h3 className="font-semibold text-foreground text-lg">Jaimé</h3>
-                  <p className="text-primary text-sm">Intégré ESSEC après sa khûbe</p>
-                </motion.div>
+              <div className="max-w-4xl mx-auto">
+                <Carousel opts={{ align: 'start', loop: true }} className="w-full">
+                  <CarouselContent>
+                    {videoTestimonials.map((video) => (
+                      <CarouselItem key={video.id} className="md:basis-1/2">
+                        <div className="p-2">
+                          <div className="relative aspect-video rounded-2xl overflow-hidden shadow-lg mb-4">
+                            <iframe
+                              src={`https://www.youtube.com/embed/${video.youtubeId}${video.youtubeParams || ''}`}
+                              title={video.title}
+                              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                              allowFullScreen
+                              className="absolute inset-0 w-full h-full"
+                            />
+                          </div>
+                          <h3 className="font-semibold text-foreground text-lg">{video.name}</h3>
+                          <p className="text-primary text-sm">{video.subtitle}</p>
+                        </div>
+                      </CarouselItem>
+                    ))}
+                  </CarouselContent>
+                  <CarouselPrevious className="-left-4 md:-left-12" />
+                  <CarouselNext className="-right-4 md:-right-12" />
+                </Carousel>
               </div>
             </div>
           </section>
