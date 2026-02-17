@@ -1,77 +1,53 @@
 
 
-## Refonte du Dashboard Administration
+## Ajout de 2 nouveaux temoignages etudiants - WeiD School Talents
 
-### Vue d'ensemble
+### Contexte
 
-Le dashboard actuel affiche des totaux globaux (contacts, candidatures, recrutement, vues). Il sera remplace par des metriques hebdomadaires actionnables centrees sur le funnel commercial : leads par filiere, rappels effectues, inscriptions JPO, candidatures, et entretiens.
+Le bloc "Nos etudiants" sur les pages Presentation (`SchoolTalents.tsx`) et Temoignages (`SchoolTalentsTemoignages.tsx`) affiche actuellement 4 temoignages (Imad, Margaux, Melvin, Martin) sous forme de carousel avec miniatures. Il faut ajouter Lisa de Fabiani et Francesca Denisse.
 
-### Nouvelles metriques (cartes en haut)
+### Donnees des temoignages
 
-4 cartes principales affichant les donnees de la **semaine en cours** avec comparaison semaine precedente :
+**Lisa de Fabiani**
+- Sport : Piano
+- Role : Pianiste au CRR de Paris
+- Annee : Etudiante en 2eme annee
+- Citation : "Integrer Weid School Talents a ete une revelation dans la realisation de mon double projet. Je me prepare sereinement au concours d'entree du CNSMDP, tout en poursuivant des etudes academiques exigeantes afin d'integrer une grande ecole de commerce en master."
 
-1. **Nouveaux leads (brochures)** -- total + detail par filiere (ECG, Scientifique, School of Talents)
-2. **Leads rappeles** -- nombre de brochure_follow_ups avec `call_status != 'pending'` crees cette semaine
-3. **Inscriptions JPO** -- interactions de type `jpo` cette semaine
-4. **Candidatures recues** -- candidatures creees cette semaine
+**Francesca Denisse**
+- Sport : Equitation
+- Role : Cavaliere de niveau national en CSO
+- Annee : Etudiante en 2eme annee
+- Citation : "Grace a l'accompagnement personnalise et a l'organisation adaptee des cours, WeiD School Talents me permet de maintenir un equilibre essentiel en conciliant des etudes ambitieuses et la pratique de mon sport a haut niveau sans compromis."
 
-### Detail par filiere
+### Etapes de mise en oeuvre
 
-Sous les cartes principales, une section avec le detail des nouveaux leads par programme :
-- Prepa ECG
-- Prepa Scientifique (MPSI)
-- School of Talents
-- Autres
+1. **Copier les photos** dans `src/assets/talents-action/` :
+   - `lisa-piano.jpg` (depuis l'upload Lisa_de_Fabiani_-_piano.jpg)
+   - `francesca-equitation.jpg` (depuis l'upload Francesca_Denisse.jpg)
 
-Chaque filiere affiche le nombre de brochures telechargees cette semaine.
+2. **Inserer les 2 temoignages en base de donnees** (table `testimonials`) avec `program = 'talents'`, `status = 'active'`, `sort_order = 5` et `6`
 
-### Entretiens et candidatures de la semaine
+3. **Mettre a jour `src/hooks/useTalentsTestimonials.tsx`** :
+   - Ajouter les imports des 2 nouvelles images
+   - Ajouter les entrees dans `localImageMap` : `'Lisa': lisaPiano`, `'Francesca': francescaEquitation`
 
-Une section dediee affichant :
-- Nombre de candidatures au statut `entretien_fixe` avec `interview_date` dans la semaine
-- Nombre total de nouvelles candidatures de la semaine
-- Liste des prochains entretiens prevus
+4. **Adapter la grille de miniatures** dans `src/pages/formations/SchoolTalents.tsx` :
+   - Passer de `grid-cols-4` a `grid-cols-3 md:grid-cols-6` pour afficher 6 miniatures proprement
 
-### Graphique d'evolution hebdomadaire
-
-Un graphique en barres/lignes (via Recharts, deja installe) montrant l'evolution sur les **8 dernieres semaines** de :
-- Brochures telechargees (leads)
-- Leads rappeles
-- Inscriptions JPO
-- Candidatures recues
-
-Chaque metrique sera une ligne/barre de couleur distincte.
-
-### Elements conserves
-
-- Pipeline Candidatures (mis a jour avec les nouveaux statuts : en_cours, entretien_fixe, a_ete_recontacte, proposition_acceptation, acompte_verse, accepte, refuse, etc.)
-- Derniers contacts
-- Activite recente
-- Actions rapides
-
-### Sources de donnees
-
-| Metrique | Table | Filtre |
-|----------|-------|--------|
-| Leads brochure | `interactions` | `interaction_type = 'brochure'`, groupe par `program` |
-| Leads rappeles | `brochure_follow_ups` | `call_status != 'pending'` |
-| Inscriptions JPO | `interactions` | `interaction_type = 'jpo'` |
-| Candidatures | `candidatures` | par `created_at` |
-| Entretiens | `candidatures` | `status = 'entretien_fixe'` et `interview_date` dans la semaine |
+5. **Adapter la grille de miniatures** dans `src/pages/formations/SchoolTalentsTemoignages.tsx` :
+   - Meme ajustement de la grille si cette page utilise le meme pattern
 
 ### Details techniques
 
-**Fichier modifie** : `src/pages/admin/AdminDashboard.tsx`
+| Fichier | Modification |
+|---------|-------------|
+| `src/assets/talents-action/lisa-piano.jpg` | Nouveau fichier (copie de l'upload) |
+| `src/assets/talents-action/francesca-equitation.jpg` | Nouveau fichier (copie de l'upload) |
+| `src/hooks/useTalentsTestimonials.tsx` | Ajout imports + entrees localImageMap |
+| `src/pages/formations/SchoolTalents.tsx` | Grille miniatures : `grid-cols-3 md:grid-cols-6` |
+| `src/pages/formations/SchoolTalentsTemoignages.tsx` | Grille miniatures : meme ajustement |
+| Base de donnees `testimonials` | 2 INSERT pour Lisa et Francesca |
 
-**Changements principaux** :
-- Remplacement des 4 stat cards actuelles par les nouvelles metriques hebdomadaires
-- Ajout d'une requete pour les leads par programme (`interactions` filtrees par `interaction_type = 'brochure'`, groupees par `program`, sur la semaine courante et les 8 dernieres semaines)
-- Ajout d'une requete pour les brochure_follow_ups rappeles cette semaine
-- Ajout d'une requete pour les inscriptions JPO de la semaine
-- Ajout d'une requete pour les candidatures et entretiens de la semaine
-- Ajout d'un composant graphique utilisant `recharts` (`BarChart` ou `LineChart`) avec `ChartContainer` et `ChartTooltip` deja disponibles dans le projet
-- Mise a jour du pipeline candidatures pour refleter les vrais statuts en base (en_cours, entretien_fixe, a_ete_recontacte, proposition_acceptation, acompte_verse, accepte, refuse, proposition_declinee, liste_attente)
-- Pour le graphique historique : une requete recuperant les interactions et candidatures des 8 dernieres semaines, puis regroupement cote client par semaine
-
-**Aucune modification de base de donnees** -- toutes les donnees necessaires existent deja dans les tables `interactions`, `brochure_follow_ups` et `candidatures`.
+Aucune modification de schema -- les colonnes existantes couvrent toutes les donnees necessaires.
 
