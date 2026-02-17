@@ -20,7 +20,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 
-const AdminPublicite = () => {
+const AdminPubliciteInner = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const navigate = useNavigate();
   const { openContactProfile } = useContactProfile();
@@ -82,7 +82,7 @@ const AdminPublicite = () => {
   }, [adLeads, searchTerm]);
 
   return (
-    <AdminLayout title="Publicité" description="Leads issus des campagnes publicitaires">
+    <>
       {/* KPIs */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
         <Card className="bg-card border-border">
@@ -211,8 +211,14 @@ const AdminPublicite = () => {
           )}
         </CardContent>
       </Card>
-    </AdminLayout>
+    </>
   );
 };
+
+const AdminPublicite = () => (
+  <AdminLayout title="Publicité" description="Leads issus des campagnes publicitaires">
+    <AdminPubliciteInner />
+  </AdminLayout>
+);
 
 export default AdminPublicite;
