@@ -177,8 +177,8 @@ const Temoignages = () => {
                 </h2>
               </motion.div>
 
-              <div className="max-w-4xl mx-auto relative">
-                <Carousel opts={{ align: 'start', loop: true }} className="w-full overflow-hidden">
+              <div className="max-w-4xl mx-auto relative overflow-hidden">
+                <Carousel opts={{ align: 'start', loop: true }} className="w-full">
                   <CarouselContent>
                     {videoTestimonials.map((video) => (
                       <CarouselItem key={video.id} className="md:basis-1/2">
