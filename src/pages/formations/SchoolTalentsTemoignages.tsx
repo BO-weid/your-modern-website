@@ -109,7 +109,7 @@ const SchoolTalentsTemoignages = () => {
                   src={t.image}
                   alt={t.author}
                   className={`absolute inset-0 w-full h-full object-cover ${
-                    t.author === 'Imad' ? 'object-top' : 'object-center'
+                    (t.author === 'Imad' || t.author === 'Francesca') ? 'object-top' : 'object-center'
                   }`}
                   initial={{ opacity: 0, scale: 1.1 }}
                   animate={{ 
@@ -197,7 +197,7 @@ const SchoolTalentsTemoignages = () => {
                   src={t.image} 
                   alt={t.author}
                   className={`w-full h-full object-cover ${
-                    t.author === 'Imad' ? 'object-top' : 'object-center'
+                    (t.author === 'Imad' || t.author === 'Francesca') ? 'object-top' : 'object-center'
                   }`}
                 />
                 <div className={`absolute inset-0 transition-opacity duration-300 ${
