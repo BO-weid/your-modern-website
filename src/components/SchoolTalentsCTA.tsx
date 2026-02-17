@@ -29,7 +29,7 @@ export const SchoolTalentsCTA = () => {
               </Link>
             </Button>
             <Button asChild size="lg" variant="outline">
-              <Link to="/boursiers?program=talents">
+              <Link to="/formations/weid-school-talents/admission#bourses">
                 En savoir plus sur les bourses
               </Link>
             </Button>
