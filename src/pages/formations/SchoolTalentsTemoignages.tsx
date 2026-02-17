@@ -182,7 +182,7 @@ const SchoolTalentsTemoignages = () => {
           </div>
 
           {/* Miniatures cliquables */}
-          <div className="grid grid-cols-4 gap-4 max-w-3xl mx-auto">
+          <div className="grid grid-cols-3 md:grid-cols-6 gap-4 max-w-4xl mx-auto">
             {testimonials.map((t, index) => (
               <button
                 key={t.id}
