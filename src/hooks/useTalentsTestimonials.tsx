@@ -6,6 +6,8 @@ import imadCourse from '@/assets/talents-action/imad-course.jpg';
 import melvinVolley from '@/assets/talents-action/melvin-volley.jpg';
 import martinKayak from '@/assets/talents-action/martin-kayak.jpg';
 import margauxEquitation from '@/assets/talents-action/margaux-equitation.jpg';
+import lisaPiano from '@/assets/talents-action/lisa-piano.jpg';
+import francescaEquitation from '@/assets/talents-action/francesca-equitation.jpg';
 
 // Mapping des images locales par prénom
 const localImageMap: Record<string, string> = {
@@ -13,6 +15,8 @@ const localImageMap: Record<string, string> = {
   'Margaux': margauxEquitation,
   'Melvin': melvinVolley,
   'Martin': martinKayak,
+  'Lisa': lisaPiano,
+  'Francesca': francescaEquitation,
 };
 
 export interface TalentsTestimonial {
