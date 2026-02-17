@@ -930,6 +930,45 @@ const PrepaMPSI = () => {
         </div>
       </section>
 
+      {/* Témoignage étudiant vidéo */}
+      <section className="py-20 md:py-28 bg-section-light-bg">
+        <div className="container mx-auto px-6">
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="text-center max-w-3xl mx-auto mb-12"
+          >
+            <span className="text-primary text-sm font-semibold tracking-wider uppercase">Témoignage</span>
+            <h2 className="text-3xl md:text-4xl font-serif font-bold text-section-light-fg mt-4 mb-4">
+              La parole à nos <span className="text-primary">étudiants</span>
+            </h2>
+            <p className="text-section-light-muted">
+              Découvrez le témoignage de nos étudiants sur leur expérience au sein de WeiD Prépa Scientifique.
+            </p>
+          </motion.div>
+
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="flex justify-center"
+          >
+            <div className="w-full max-w-3xl">
+              <div className="relative w-full aspect-video rounded-2xl overflow-hidden shadow-2xl">
+                <iframe
+                  src="https://www.youtube.com/embed/uMinKzV0fqQ?rel=0&modestbranding=1"
+                  className="absolute inset-0 w-full h-full"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+                  allowFullScreen
+                  title="Témoignage étudiant WeiD Prépa MPSI"
+                />
+              </div>
+            </div>
+          </motion.div>
+        </div>
+      </section>
+
       {/* Filière MPSI → MP */}
       <section className="py-20 md:py-28">
         <div className="container mx-auto px-6">
