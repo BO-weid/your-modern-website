@@ -177,8 +177,8 @@ const Temoignages = () => {
                 </h2>
               </motion.div>
 
-              <div className="max-w-4xl mx-auto">
-                <Carousel opts={{ align: 'start', loop: true }} className="w-full">
+              <div className="max-w-4xl mx-auto relative">
+                <Carousel opts={{ align: 'start', loop: true }} className="w-full overflow-hidden">
                   <CarouselContent>
                     {videoTestimonials.map((video) => (
                       <CarouselItem key={video.id} className="md:basis-1/2">
@@ -201,6 +201,8 @@ const Temoignages = () => {
                   <CarouselPrevious className="-left-4 md:-left-12" />
                   <CarouselNext className="-right-4 md:-right-12" />
                 </Carousel>
+                {/* Fade hint on the right to suggest more content */}
+                <div className="pointer-events-none absolute top-0 right-0 w-24 md:w-32 h-full bg-gradient-to-l from-secondary/80 via-secondary/40 to-transparent z-10 backdrop-blur-[2px]" style={{ maskImage: 'linear-gradient(to left, black 30%, transparent)' }} />
               </div>
             </div>
           </section>
