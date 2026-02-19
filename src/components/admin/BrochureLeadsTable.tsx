@@ -16,9 +16,20 @@ import { Calendar } from '@/components/ui/calendar';
 import { Card, CardContent } from '@/components/ui/card';
 import { 
   Phone, Mail, Search, PhoneCall, PhoneOff, UserCheck, Clock, 
-  XCircle, MailOpen, MailX, CalendarIcon, MessageSquare, ChevronDown
+  XCircle, MailOpen, MailX, CalendarIcon, MessageSquare, ChevronDown, Trash2
 } from 'lucide-react';
 import { toast } from 'sonner';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from '@/components/ui/alert-dialog';
 import { cn } from '@/lib/utils';
 import { useContactProfile } from '@/hooks/useContactProfile';
 
@@ -179,6 +190,22 @@ const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
     onError: (error) => {
       console.error('Error updating follow-up:', error);
       toast.error('Erreur lors de la mise à jour');
+    },
+  });
+
+  const deleteInteractionMutation = useMutation({
+    mutationFn: async (interactionId: string) => {
+      // Delete follow-ups first
+      await supabase.from('brochure_follow_ups').delete().eq('interaction_id', interactionId);
+      const { error } = await supabase.from('interactions').delete().eq('id', interactionId);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['brochure-leads'] });
+      toast.success('Demande de brochure supprimée');
+    },
+    onError: () => {
+      toast.error('Erreur lors de la suppression');
     },
   });
 
@@ -473,6 +500,35 @@ const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
                               />
                             </PopoverContent>
                           </Popover>
+                          {/* Delete button */}
+                          <AlertDialog>
+                            <AlertDialogTrigger asChild>
+                              <Button
+                                size="icon"
+                                variant="ghost"
+                                className="h-8 w-8 text-muted-foreground hover:text-destructive"
+                              >
+                                <Trash2 className="h-4 w-4" />
+                              </Button>
+                            </AlertDialogTrigger>
+                            <AlertDialogContent>
+                              <AlertDialogHeader>
+                                <AlertDialogTitle>Supprimer cette demande ?</AlertDialogTitle>
+                                <AlertDialogDescription>
+                                  La demande de brochure de {contact?.first_name} {contact?.last_name} sera supprimée définitivement.
+                                </AlertDialogDescription>
+                              </AlertDialogHeader>
+                              <AlertDialogFooter>
+                                <AlertDialogCancel>Annuler</AlertDialogCancel>
+                                <AlertDialogAction
+                                  onClick={() => deleteInteractionMutation.mutate(lead.id)}
+                                  className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                                >
+                                  Supprimer
+                                </AlertDialogAction>
+                              </AlertDialogFooter>
+                            </AlertDialogContent>
+                          </AlertDialog>
                         </div>
                       </TableCell>
                     </TableRow>
