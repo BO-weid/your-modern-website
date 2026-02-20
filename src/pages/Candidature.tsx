@@ -55,6 +55,7 @@ const specialites = [
 const optionsEcg = [
   { value: 'esh', label: 'ESH (Économie, Sociologie, Histoire)' },
   { value: 'hgg', label: 'HGG (Histoire, Géographie, Géopolitique)' },
+  { value: 'indecis', label: 'Indécis / Pas encore décidé' },
 ];
 
 // Options Maths (only for 2nd year / khûbe ECG candidates)
