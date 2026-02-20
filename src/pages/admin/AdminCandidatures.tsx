@@ -677,8 +677,11 @@ const AdminCandidatures = () => {
   };
 
 
-  const openCandidatureDetail = (candidature: any) => {
+  const [detailDefaultTab, setDetailDefaultTab] = useState("info");
+
+  const openCandidatureDetail = (candidature: any, defaultTab: string = "info") => {
     setSelectedCandidature(candidature);
+    setDetailDefaultTab(defaultTab);
     setNotes(candidature.notes_admin || '');
     setIsEditingContact(false);
     // Initialize edited contact from candidature
@@ -921,6 +924,7 @@ const AdminCandidatures = () => {
         <PartialCandidaturesTable
           candidatures={filteredCandidatures || []}
           onCandidatureClick={openCandidatureDetail}
+          onViewDocuments={(candidature) => openCandidatureDetail(candidature, "documents")}
           programLabels={programLabels}
           datePreset={datePreset}
           dateFrom={dateFrom}
@@ -1148,7 +1152,7 @@ const AdminCandidatures = () => {
           </SheetHeader>
           
           {selectedCandidature && (
-            <Tabs defaultValue="info" className="mt-6">
+            <Tabs value={detailDefaultTab} onValueChange={setDetailDefaultTab} className="mt-6">
               <TabsList className="grid w-full grid-cols-4 bg-[hsl(220,20%,16%)]">
                 <TabsTrigger value="info">Infos</TabsTrigger>
                 <TabsTrigger value="documents">Documents</TabsTrigger>
