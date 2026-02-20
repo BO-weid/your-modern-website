@@ -11,7 +11,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
-import { GraduationCap, Upload, CheckCircle, User, School, FileText, Users, Sparkles, BookOpen, Palette, Trophy } from 'lucide-react';
+import { GraduationCap, Upload, CheckCircle, User, School, FileText, Users, Sparkles, BookOpen, Palette, Trophy, Info, ArrowRight } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
 import weidStudentsGroup from '@/assets/weid-students-group.jpg';
 
@@ -126,6 +126,11 @@ const Candidature = () => {
   const [hasRecoveredCandidature, setHasRecoveredCandidature] = useState(false);
   const [uploadedBulletinsUrls, setUploadedBulletinsUrls] = useState<string[]>([]);
   const [uploadedCopiesUrls, setUploadedCopiesUrls] = useState<string[]>([]);
+  
+  // Email recovery state (manual recovery from step 0)
+  const [showEmailRecovery, setShowEmailRecovery] = useState(false);
+  const [recoveryEmail, setRecoveryEmail] = useState('');
+  const [isRecoveringByEmail, setIsRecoveringByEmail] = useState(false);
   
   // Auto-save state
   const [isAutoSaving, setIsAutoSaving] = useState(false);
@@ -711,7 +716,94 @@ const Candidature = () => {
     localStorage.removeItem(STORAGE_KEYS.contactId);
   }, []);
 
-  // Function to start fresh (clear stored data and reset form)
+  // Manual email recovery handler
+  const handleEmailRecovery = async () => {
+    if (!recoveryEmail.trim()) return;
+    setIsRecoveringByEmail(true);
+    try {
+      const { data, error } = await supabase.functions.invoke('get-candidature-progress', {
+        body: { email: recoveryEmail.trim() },
+      });
+      if (error || !data?.found) {
+        toast({
+          title: "Aucune candidature trouvée",
+          description: "Aucune candidature en cours n'a été trouvée avec cet email.",
+          variant: "destructive",
+        });
+        setIsRecoveringByEmail(false);
+        return;
+      }
+      if (data.candidature && data.contact) {
+        setCandidatureId(data.candidature.id);
+        setContactId(data.contact.id);
+        localStorage.setItem(STORAGE_KEYS.candidatureId, data.candidature.id);
+        localStorage.setItem(STORAGE_KEYS.contactId, data.contact.id);
+        localStorage.setItem(STORAGE_KEYS.email, recoveryEmail.trim());
+        setFormData(prev => ({
+          ...prev,
+          program: data.candidature.program || '',
+          civilite: data.contact.civilite || '',
+          prenom: data.contact.prenom || '',
+          nom: data.contact.nom || '',
+          email: data.contact.email || '',
+          telephone: data.contact.telephone || '',
+          dateNaissance: data.contact.dateNaissance || '',
+          niveau: data.candidature.niveau || '',
+          lycee: data.contact.lycee || '',
+          ville: data.contact.ville || '',
+          codePostal: data.contact.codePostal || '',
+          classe: data.contact.classe || '',
+          specialitesChoisies: data.contact.specialites || [],
+          lv1: data.contact.lv1 || '',
+          lv2: data.contact.lv2 || '',
+          majeuresChoisies: data.candidature.majeures || [],
+          motivation: data.candidature.motivation || '',
+          profilType: data.candidature.profilType || '',
+          discipline: data.candidature.discipline || '',
+          niveauPratique: data.candidature.niveauPratique || '',
+          niveauPratiqueAutre: data.candidature.niveauPratiqueAutre || '',
+          heuresPratiqueSemaine: data.candidature.heuresPratiqueSemaine?.toString() || '',
+          motivationWeid: data.candidature.motivationWeid || '',
+          equilibreEtudesPratique: data.candidature.equilibreEtudesPratique || '',
+          enseignementDebutant: data.candidature.enseignementDebutant || '',
+          objectifsDiscipline: data.candidature.objectifsDiscipline || '',
+          objectifsAcademiques: data.candidature.objectifsAcademiques || '',
+          qualiteAtout: data.candidature.qualiteAtout || '',
+          complementInfo: data.candidature.complementInfo || '',
+          parent1Civilite: data.parent?.civilite || '',
+          parent1Prenom: data.parent?.prenom || '',
+          parent1Nom: data.parent?.nom || '',
+          parent1Email: data.parent?.email || '',
+          parent1Telephone: data.parent?.telephone || '',
+        }));
+        if (data.candidature.bulletinsUrls?.length > 0) {
+          setUploadedBulletinsUrls(data.candidature.bulletinsUrls);
+        }
+        if (data.candidature.copiesUrls?.length > 0) {
+          setUploadedCopiesUrls(data.candidature.copiesUrls);
+        }
+        const recoveredStep = data.candidature.currentStep || 1;
+        setStep(recoveredStep);
+        setHasRecoveredCandidature(true);
+        setShowEmailRecovery(false);
+        toast({
+          title: "Candidature retrouvée !",
+          description: "Vos informations ont été restaurées. Continuez où vous vous êtes arrêté(e).",
+        });
+      }
+    } catch (err) {
+      console.error('Email recovery error:', err);
+      toast({
+        title: "Erreur",
+        description: "Une erreur est survenue lors de la recherche.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsRecoveringByEmail(false);
+    }
+  };
+
+
   const handleStartFresh = useCallback(() => {
     clearStoredCandidature();
     setCandidatureId(null);
@@ -1041,6 +1133,50 @@ const Candidature = () => {
                 );
               })}
             </div>
+
+            {/* Email recovery section */}
+            <div className="max-w-4xl mx-auto mt-10">
+              {!showEmailRecovery ? (
+                <button
+                  onClick={() => setShowEmailRecovery(true)}
+                  className="mx-auto block text-sm text-foreground/60 hover:text-primary transition-colors underline underline-offset-4"
+                >
+                  Vous avez déjà commencé une candidature ? Reprendre
+                </button>
+              ) : (
+                <motion.div
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className="max-w-md mx-auto glass-card rounded-2xl p-6 backdrop-blur-md"
+                >
+                  <h3 className="text-lg font-serif font-bold text-foreground mb-2">Reprendre une candidature</h3>
+                  <p className="text-sm text-muted-foreground mb-4">
+                    Entrez l'adresse email utilisée lors de votre candidature.
+                  </p>
+                  <div className="flex gap-2">
+                    <Input
+                      type="email"
+                      placeholder="votre@email.com"
+                      value={recoveryEmail}
+                      onChange={e => setRecoveryEmail(e.target.value)}
+                      onKeyDown={e => e.key === 'Enter' && handleEmailRecovery()}
+                    />
+                    <Button
+                      onClick={handleEmailRecovery}
+                      disabled={isRecoveringByEmail || !recoveryEmail.trim()}
+                    >
+                      {isRecoveringByEmail ? 'Recherche...' : <><ArrowRight className="w-4 h-4" /></>}
+                    </Button>
+                  </div>
+                  <button
+                    onClick={() => setShowEmailRecovery(false)}
+                    className="mt-3 text-xs text-muted-foreground hover:text-foreground transition-colors"
+                  >
+                    Annuler
+                  </button>
+                </motion.div>
+              )}
+            </div>
           </div>
         </section>
 
@@ -1185,6 +1321,44 @@ const Candidature = () => {
                     >
                       Changer de programme
                     </Button>
+                  </div>
+
+                  {/* Required documents notice */}
+                  <div className="p-4 rounded-xl bg-primary/5 border border-primary/15">
+                    <div className="flex items-start gap-3">
+                      <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center shrink-0 mt-0.5">
+                        <Info className="w-4 h-4 text-primary" />
+                      </div>
+                      <div>
+                        <p className="text-sm font-medium text-foreground mb-2">
+                          Avant de débuter, munissez-vous des éléments suivants :
+                        </p>
+                        <ul className="text-sm text-muted-foreground space-y-1 list-disc list-inside">
+                          {formData.program === 'prepa-ecg' && (
+                            <>
+                              <li>Bulletins scolaires (Première et Terminale)</li>
+                              <li>Copie de Philosophie</li>
+                              <li>Copie de SES ou d'HGG (si vous avez cette option en Terminale) — sinon, une deuxième copie de Philosophie</li>
+                              <li>Document complémentaire (optionnel)</li>
+                            </>
+                          )}
+                          {formData.program === 'prepa-mpsi' && (
+                            <>
+                              <li>Bulletins scolaires (Première et Terminale)</li>
+                              <li>Copie de Philosophie</li>
+                              <li>Copie de Mathématiques</li>
+                              <li>Document complémentaire (optionnel)</li>
+                            </>
+                          )}
+                          {formData.program === 'school-talents' && (
+                            <>
+                              <li>Bulletins scolaires (Première et Terminale)</li>
+                              <li>Document complémentaire (optionnel)</li>
+                            </>
+                          )}
+                        </ul>
+                      </div>
+                    </div>
                   </div>
                   
                   <div className="grid sm:grid-cols-3 gap-4">
