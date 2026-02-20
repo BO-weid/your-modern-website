@@ -9,6 +9,7 @@ import { AuthProvider } from "@/hooks/useAuth";
 import Layout from "@/components/Layout";
 import CookieConsent from "@/components/CookieConsent";
 import CalendlyWidget from "@/components/CalendlyWidget";
+import AnalyticsTracker from "@/hooks/useAnalyticsTracker";
 import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
 import PrepaECG from "./pages/formations/PrepaECG";
@@ -103,6 +104,7 @@ const App = () => (
           <RedirectHandler />
           <CookieConsent />
           <CalendlyWidget />
+          <AnalyticsTracker />
           <Layout>
             <Routes>
             <Route path="/" element={<Index />} />
