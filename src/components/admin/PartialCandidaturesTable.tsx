@@ -1,6 +1,6 @@
 import { format, formatDistanceToNow } from 'date-fns';
 import { fr } from 'date-fns/locale';
-import { Mail, Phone, User, Clock, AlertCircle, ExternalLink, CalendarIcon, RotateCcw } from 'lucide-react';
+import { Mail, Phone, User, Clock, AlertCircle, ExternalLink, CalendarIcon, RotateCcw, FileText } from 'lucide-react';
 import {
   Table,
   TableBody,
@@ -43,6 +43,7 @@ interface PartialCandidature {
 interface PartialCandidaturesTableProps {
   candidatures: PartialCandidature[];
   onCandidatureClick: (candidature: PartialCandidature) => void;
+  onViewDocuments: (candidature: PartialCandidature) => void;
   programLabels: Record<string, string>;
   datePreset: DatePreset;
   dateFrom: Date;
@@ -63,6 +64,7 @@ const presetLabels: Record<DatePreset, string> = {
 const PartialCandidaturesTable = ({
   candidatures,
   onCandidatureClick,
+  onViewDocuments,
   programLabels,
   datePreset,
   dateFrom,
@@ -279,12 +281,18 @@ const PartialCandidaturesTable = ({
                       <Badge className={`text-xs ${getStepColor(candidature.current_step)}`}>
                         {getStepLabel(candidature.current_step)}
                       </Badge>
-                      {/* Document counts */}
+                      {/* Document counts - clickable */}
                       {(candidature.bulletins_urls?.length || candidature.copies_bac_urls?.length) ? (
-                        <div className="text-xs text-muted-foreground mt-1">
+                        <button
+                          className="text-xs text-primary hover:underline mt-1 cursor-pointer"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onViewDocuments(candidature);
+                          }}
+                        >
                           {candidature.bulletins_urls?.length || 0}/5 bulletins
                           {candidature.copies_bac_urls?.length ? `, ${candidature.copies_bac_urls.length}/2 copies` : ''}
-                        </div>
+                        </button>
                       ) : null}
                     </TableCell>
                     <TableCell>
@@ -302,18 +310,34 @@ const PartialCandidaturesTable = ({
                       </div>
                     </TableCell>
                     <TableCell className="text-right">
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        className="gap-1"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          onCandidatureClick(candidature);
-                        }}
-                      >
-                        <ExternalLink className="h-3 w-3" />
-                        Détails
-                      </Button>
+                      <div className="flex items-center justify-end gap-1">
+                        {(candidature.bulletins_urls?.length || candidature.copies_bac_urls?.length) ? (
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            className="h-7 w-7 p-0"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onViewDocuments(candidature);
+                            }}
+                            title="Voir les documents"
+                          >
+                            <FileText className="h-4 w-4 text-primary" />
+                          </Button>
+                        ) : null}
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          className="gap-1"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onCandidatureClick(candidature);
+                          }}
+                        >
+                          <ExternalLink className="h-3 w-3" />
+                          Détails
+                        </Button>
+                      </div>
                     </TableCell>
                   </TableRow>
                 ))}
