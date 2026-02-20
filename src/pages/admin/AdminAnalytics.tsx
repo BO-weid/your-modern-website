@@ -1,171 +1,241 @@
+import { useState } from 'react';
 import AdminLayout from '@/components/admin/AdminLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { useQuery } from '@tanstack/react-query';
-import { supabase } from '@/integrations/supabase/client';
-import { Eye, MousePointer, Clock, TrendingUp, Calendar } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { useAdminAnalytics, type AnalyticsPeriod } from '@/hooks/useAdminAnalytics';
+import { Eye, Users, Clock, TrendingDown, MousePointer, Route, BarChart3 } from 'lucide-react';
+import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from 'recharts';
+
+const periodOptions: { value: AnalyticsPeriod; label: string }[] = [
+  { value: '7d', label: '7 jours' },
+  { value: '30d', label: '30 jours' },
+  { value: '90d', label: '90 jours' },
+];
+
+const formatDuration = (seconds: number): string => {
+  if (seconds < 60) return `${seconds}s`;
+  const min = Math.floor(seconds / 60);
+  const sec = seconds % 60;
+  return `${min}m ${sec}s`;
+};
 
 const AdminAnalytics = () => {
-  const { data: analytics, isLoading } = useQuery({
-    queryKey: ['admin-analytics'],
-    queryFn: async () => {
-      const now = new Date();
-      const weekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
-      const monthAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
+  const [period, setPeriod] = useState<AnalyticsPeriod>('30d');
+  const analytics = useAdminAnalytics(period);
 
-      const [weeklyEvents, monthlyEvents, topPages] = await Promise.all([
-        supabase
-          .from('analytics_events')
-          .select('*')
-          .gte('created_at', weekAgo.toISOString()),
-        supabase
-          .from('analytics_events')
-          .select('*')
-          .gte('created_at', monthAgo.toISOString()),
-        supabase
-          .from('analytics_events')
-          .select('page_path')
-          .not('page_path', 'is', null),
-      ]);
-
-      // Group top pages
-      const pageCount: Record<string, number> = {};
-      topPages.data?.forEach((event: any) => {
-        if (event.page_path) {
-          pageCount[event.page_path] = (pageCount[event.page_path] || 0) + 1;
-        }
-      });
-      const topPagesArray = Object.entries(pageCount)
-        .sort((a, b) => b[1] - a[1])
-        .slice(0, 10);
-
-      // Group by day for weekly chart
-      const dailyViews: Record<string, number> = {};
-      for (let i = 6; i >= 0; i--) {
-        const date = new Date(now.getTime() - i * 24 * 60 * 60 * 1000);
-        const dateStr = date.toISOString().split('T')[0];
-        dailyViews[dateStr] = 0;
-      }
-      weeklyEvents.data?.forEach((event: any) => {
-        const dateStr = event.created_at.split('T')[0];
-        if (dailyViews[dateStr] !== undefined) {
-          dailyViews[dateStr]++;
-        }
-      });
-
-      return {
-        weeklyTotal: weeklyEvents.data?.length || 0,
-        monthlyTotal: monthlyEvents.data?.length || 0,
-        topPages: topPagesArray,
-        dailyViews: Object.entries(dailyViews).map(([date, count]) => ({ date, count })),
-      };
-    },
-  });
-
-  const statCards = [
-    { name: 'Vues cette semaine', value: analytics?.weeklyTotal || 0, icon: Eye, color: 'bg-blue-500/10 text-blue-400' },
-    { name: 'Vues ce mois', value: analytics?.monthlyTotal || 0, icon: TrendingUp, color: 'bg-green-500/10 text-green-400' },
+  const kpis = [
+    { label: 'Visiteurs uniques', value: analytics.uniqueVisitors, icon: Users, color: 'text-blue-400 bg-blue-500/10' },
+    { label: 'Pages vues', value: analytics.totalPageViews, icon: Eye, color: 'text-green-400 bg-green-500/10' },
+    { label: 'Temps moyen / page', value: formatDuration(analytics.avgTimeOnPage), icon: Clock, color: 'text-amber-400 bg-amber-500/10' },
+    { label: 'Taux de rebond', value: `${analytics.bounceRate}%`, icon: TrendingDown, color: 'text-red-400 bg-red-500/10' },
   ];
 
+  // Format chart data for display
+  const chartData = analytics.dailyData.map(d => ({
+    ...d,
+    label: new Date(d.date).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' }),
+  }));
+
   return (
-    <AdminLayout title="Analytics" description="Statistiques de votre site">
-      {/* Stats cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
-        {statCards.map((stat) => (
-          <Card key={stat.name} className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
-            <CardContent className="p-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm text-muted-foreground">{stat.name}</p>
-                  <p className="text-3xl font-bold text-foreground mt-1">{stat.value}</p>
-                </div>
-                <div className={`h-12 w-12 rounded-lg ${stat.color} flex items-center justify-center`}>
-                  <stat.icon className="h-6 w-6" />
-                </div>
-              </div>
-            </CardContent>
-          </Card>
+    <AdminLayout title="Analytics" description="Statistiques détaillées de votre site">
+      {/* Period selector */}
+      <div className="flex gap-2 mb-6">
+        {periodOptions.map(opt => (
+          <Button
+            key={opt.value}
+            variant={period === opt.value ? 'default' : 'outline'}
+            size="sm"
+            onClick={() => setPeriod(opt.value)}
+          >
+            {opt.label}
+          </Button>
         ))}
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Weekly chart */}
-        <Card className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
-          <CardHeader>
-            <CardTitle className="text-foreground font-serif flex items-center gap-2">
-              <Calendar className="h-5 w-5 text-primary" />
-              Vues par jour (7 derniers jours)
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            {isLoading ? (
-              <div className="h-48 flex items-center justify-center text-muted-foreground">Chargement...</div>
-            ) : analytics?.dailyViews && analytics.dailyViews.length > 0 ? (
-              <div className="space-y-3">
-                {analytics.dailyViews.map((day) => {
-                  const maxCount = Math.max(...analytics.dailyViews.map(d => d.count), 1);
-                  const percentage = (day.count / maxCount) * 100;
-                  const dateObj = new Date(day.date);
-                  const dayName = dateObj.toLocaleDateString('fr-FR', { weekday: 'short' });
-                  
-                  return (
-                    <div key={day.date} className="flex items-center gap-3">
-                      <span className="text-sm text-muted-foreground w-12">{dayName}</span>
-                      <div className="flex-1 h-6 bg-[hsl(220,20%,18%)] rounded overflow-hidden">
-                        <div 
-                          className="h-full bg-primary/60 rounded transition-all duration-500"
-                          style={{ width: `${percentage}%` }}
-                        />
-                      </div>
-                      <span className="text-sm font-medium text-foreground w-8 text-right">{day.count}</span>
+      {analytics.isLoading ? (
+        <div className="flex items-center justify-center h-64 text-muted-foreground">Chargement des données...</div>
+      ) : (
+        <>
+          {/* KPI Cards */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+            {kpis.map(kpi => (
+              <Card key={kpi.label} className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
+                <CardContent className="p-5">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="text-xs text-muted-foreground">{kpi.label}</p>
+                      <p className="text-2xl font-bold text-foreground mt-1">{kpi.value}</p>
                     </div>
-                  );
-                })}
-              </div>
-            ) : (
-              <p className="text-muted-foreground text-center py-8">Aucune donnée disponible</p>
-            )}
-          </CardContent>
-        </Card>
-
-        {/* Top pages */}
-        <Card className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
-          <CardHeader>
-            <CardTitle className="text-foreground font-serif flex items-center gap-2">
-              <MousePointer className="h-5 w-5 text-primary" />
-              Pages les plus visitées
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            {isLoading ? (
-              <div className="h-48 flex items-center justify-center text-muted-foreground">Chargement...</div>
-            ) : analytics?.topPages && analytics.topPages.length > 0 ? (
-              <div className="space-y-2">
-                {analytics.topPages.map(([path, count], index) => (
-                  <div key={path} className="flex items-center justify-between p-3 rounded-lg bg-[hsl(220,20%,18%)]">
-                    <div className="flex items-center gap-3">
-                      <span className="text-xs font-medium text-primary bg-primary/10 h-6 w-6 rounded-full flex items-center justify-center">
-                        {index + 1}
-                      </span>
-                      <span className="text-sm text-foreground truncate max-w-[200px]">{path}</span>
+                    <div className={`h-10 w-10 rounded-lg ${kpi.color} flex items-center justify-center`}>
+                      <kpi.icon className="h-5 w-5" />
                     </div>
-                    <span className="text-sm font-medium text-muted-foreground">{count} vues</span>
                   </div>
-                ))}
-              </div>
-            ) : (
-              <p className="text-muted-foreground text-center py-8">Aucune donnée disponible</p>
-            )}
-          </CardContent>
-        </Card>
-      </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
 
-      {/* Info note */}
-      <div className="mt-6 p-4 rounded-lg bg-primary/5 border border-primary/20">
-        <p className="text-sm text-muted-foreground">
-          <strong className="text-foreground">Note :</strong> Les analytics sont collectées automatiquement lorsque les visiteurs naviguent sur votre site. 
-          Pour suivre les visites, vous pouvez ajouter un script de tracking sur vos pages publiques.
-        </p>
-      </div>
+          {/* Evolution chart */}
+          <Card className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)] mb-8">
+            <CardHeader>
+              <CardTitle className="text-foreground font-serif flex items-center gap-2">
+                <BarChart3 className="h-5 w-5 text-primary" />
+                Évolution du trafic
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              {chartData.length > 0 ? (
+                <ResponsiveContainer width="100%" height={300}>
+                  <LineChart data={chartData}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="hsl(220,20%,20%)" />
+                    <XAxis
+                      dataKey="label"
+                      stroke="hsl(220,10%,50%)"
+                      tick={{ fontSize: 11 }}
+                      interval={period === '7d' ? 0 : period === '30d' ? 4 : 13}
+                    />
+                    <YAxis stroke="hsl(220,10%,50%)" tick={{ fontSize: 11 }} />
+                    <Tooltip
+                      contentStyle={{
+                        backgroundColor: 'hsl(220,20%,12%)',
+                        border: '1px solid hsl(220,20%,25%)',
+                        borderRadius: '8px',
+                        color: 'hsl(220,10%,90%)',
+                      }}
+                    />
+                    <Legend />
+                    <Line
+                      type="monotone"
+                      dataKey="pageViews"
+                      name="Pages vues"
+                      stroke="hsl(210,100%,60%)"
+                      strokeWidth={2}
+                      dot={period === '7d'}
+                    />
+                    <Line
+                      type="monotone"
+                      dataKey="uniqueVisitors"
+                      name="Visiteurs uniques"
+                      stroke="hsl(150,80%,50%)"
+                      strokeWidth={2}
+                      dot={period === '7d'}
+                    />
+                  </LineChart>
+                </ResponsiveContainer>
+              ) : (
+                <p className="text-muted-foreground text-center py-8">Aucune donnée disponible</p>
+              )}
+            </CardContent>
+          </Card>
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+            {/* Top pages */}
+            <Card className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
+              <CardHeader>
+                <CardTitle className="text-foreground font-serif flex items-center gap-2">
+                  <Eye className="h-5 w-5 text-primary" />
+                  Pages les plus visitées
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                {analytics.topPages.length > 0 ? (
+                  <div className="space-y-2">
+                    <div className="grid grid-cols-[1fr_60px_70px_70px] gap-2 text-xs text-muted-foreground pb-2 border-b border-[hsl(220,20%,20%)]">
+                      <span>Page</span>
+                      <span className="text-right">Vues</span>
+                      <span className="text-right">Temps moy.</span>
+                      <span className="text-right">Rebond</span>
+                    </div>
+                    {analytics.topPages.map((page, i) => (
+                      <div key={page.path} className="grid grid-cols-[1fr_60px_70px_70px] gap-2 items-center p-2 rounded-lg bg-[hsl(220,20%,18%)]">
+                        <div className="flex items-center gap-2 min-w-0">
+                          <span className="text-xs font-medium text-primary bg-primary/10 h-5 w-5 rounded-full flex items-center justify-center shrink-0">
+                            {i + 1}
+                          </span>
+                          <span className="text-sm text-foreground truncate">{page.path}</span>
+                        </div>
+                        <span className="text-sm text-right text-foreground">{page.views}</span>
+                        <span className="text-sm text-right text-muted-foreground">{formatDuration(page.avgDuration)}</span>
+                        <span className="text-sm text-right text-muted-foreground">{page.bounceRate}%</span>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-muted-foreground text-center py-8">Aucune donnée</p>
+                )}
+              </CardContent>
+            </Card>
+
+            {/* Top clicks */}
+            <Card className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
+              <CardHeader>
+                <CardTitle className="text-foreground font-serif flex items-center gap-2">
+                  <MousePointer className="h-5 w-5 text-primary" />
+                  Clics et interactions
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                {analytics.topClicks.length > 0 ? (
+                  <div className="space-y-2">
+                    {analytics.topClicks.map((click, i) => (
+                      <div key={`${click.text}-${click.page}-${i}`} className="flex items-center justify-between p-3 rounded-lg bg-[hsl(220,20%,18%)]">
+                        <div className="min-w-0 flex-1">
+                          <p className="text-sm text-foreground truncate font-medium">{click.text}</p>
+                          <p className="text-xs text-muted-foreground truncate">{click.page}</p>
+                        </div>
+                        <span className="text-sm font-medium text-primary ml-3 shrink-0">{click.count}×</span>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-muted-foreground text-center py-8">Aucune donnée de clics</p>
+                )}
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* User paths */}
+          <Card className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
+            <CardHeader>
+              <CardTitle className="text-foreground font-serif flex items-center gap-2">
+                <Route className="h-5 w-5 text-primary" />
+                Parcours utilisateurs les plus fréquents
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              {analytics.userPaths.length > 0 ? (
+                <div className="space-y-3">
+                  {analytics.userPaths.map((up, i) => (
+                    <div key={i} className="flex items-center justify-between p-3 rounded-lg bg-[hsl(220,20%,18%)]">
+                      <div className="flex items-center gap-2 flex-wrap min-w-0 flex-1">
+                        {up.path.map((step, j) => (
+                          <span key={j} className="flex items-center gap-1">
+                            <span className="text-sm text-foreground bg-primary/10 px-2 py-0.5 rounded">{step}</span>
+                            {j < up.path.length - 1 && <span className="text-muted-foreground text-xs">→</span>}
+                          </span>
+                        ))}
+                      </div>
+                      <span className="text-sm font-medium text-primary ml-3 shrink-0">{up.count}×</span>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-muted-foreground text-center py-8">
+                  Pas encore assez de données pour afficher les parcours (il faut au moins 2 pages vues par session)
+                </p>
+              )}
+            </CardContent>
+          </Card>
+
+          {/* Info note */}
+          <div className="mt-6 p-4 rounded-lg bg-primary/5 border border-primary/20">
+            <p className="text-sm text-muted-foreground">
+              <strong className="text-foreground">Note :</strong> Le tracking est anonyme et respecte le consentement cookies.
+              Les pages admin ne sont pas trackées. Les données s'accumuleront au fil des visites sur le site public.
+            </p>
+          </div>
+        </>
+      )}
     </AdminLayout>
   );
 };

@@ -17,32 +17,38 @@ export type Database = {
       analytics_events: {
         Row: {
           created_at: string
+          duration_seconds: number | null
           event_type: string
           id: string
           ip_address: string | null
           metadata: Json | null
           page_path: string | null
           referrer: string | null
+          session_id: string | null
           user_agent: string | null
         }
         Insert: {
           created_at?: string
+          duration_seconds?: number | null
           event_type: string
           id?: string
           ip_address?: string | null
           metadata?: Json | null
           page_path?: string | null
           referrer?: string | null
+          session_id?: string | null
           user_agent?: string | null
         }
         Update: {
           created_at?: string
+          duration_seconds?: number | null
           event_type?: string
           id?: string
           ip_address?: string | null
           metadata?: Json | null
           page_path?: string | null
           referrer?: string | null
+          session_id?: string | null
           user_agent?: string | null
         }
         Relationships: []
