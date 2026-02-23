@@ -1,106 +1,60 @@
 
 
-## Analytics avancees : tracking complet et tableau de bord enrichi
+## Trois corrections : renommage "Recrutement RH", formulaire lisible, et notification Slack
 
-### Contexte actuel
+### 1. Renommer "Recrutement" en "Recrutement RH"
 
-Aujourd'hui, seuls deux types d'evenements sont enregistres dans la table `analytics_events` :
-- Les pages 404 (696 evenements)
-- Les vues de landing pages (18 evenements)
+Partout dans l'espace admin, l'onglet et le menu lateral affichent "Recrutement". Cela porte a confusion avec les candidatures etudiantes. Le renommage concerne :
 
-Il n'y a **aucun tracking general** des pages visitees par les utilisateurs du site public. Le tableau de bord Analytics affiche donc des donnees tres limitees.
+- **Menu lateral** (`src/components/admin/AdminLayout.tsx`) : "Recrutement" devient "Recrutement RH"
+- **Onglet CRM** (`src/pages/admin/AdminCRM.tsx`) : l'onglet "Recrutement" devient "Recrutement RH"
 
-### Ce qui va etre mis en place
+### 2. Corriger les problemes visuels du formulaire de recrutement
 
-#### A. Tracking automatique cote visiteur
+Le formulaire sur `/recrutement` est dans une section a fond clair (`bg-section-light-bg`) avec un conteneur blanc (`bg-white`). Or les composants `Input`, `Textarea` et `Select` utilisent les classes Tailwind `bg-background` (navy fonce) et `text-foreground` (creme) par defaut. Le texte saisi est donc clair sur fond fonce, ce qui cree un contraste anormal dans un formulaire blanc.
 
-Un composant global `AnalyticsTracker` sera ajoute dans `App.tsx`. Il enregistrera automatiquement, pour chaque visiteur :
+**Correction dans `src/pages/Recrutement.tsx`** : ajouter des classes explicites a chaque champ du formulaire pour forcer un style clair :
+- `Input` : ajouter `bg-white text-gray-900 border-gray-300`
+- `Textarea` : ajouter `bg-white text-gray-900 border-gray-300`
+- `SelectTrigger` : ajouter `bg-white text-gray-900 border-gray-300`
 
-- **Chaque page visitee** (page_path, referrer, timestamp)
-- **Le temps passe sur chaque page** (enregistre au moment ou le visiteur quitte la page)
-- **Les clics sur les boutons et liens importants** (CTA, liens de navigation, boutons de formulaire)
-- **Un identifiant de session anonyme** (genere via `sessionStorage` pour regrouper les pages d'une meme visite)
+Cela concerne les 7 champs du formulaire (civilite, prenom, nom, email, telephone, qualifications, motivation, poste).
 
-Le tracking utilisera la table existante `analytics_events` avec differents `event_type` :
-- `page_view` : vue de page classique
-- `page_exit` : quand le visiteur quitte une page (avec la duree dans metadata)
-- `click` : clic sur un element important (avec le texte du bouton et la page dans metadata)
+### 3. Notification Slack pour les candidatures RH (professeurs)
 
-#### B. Nouveau schema de donnees (migration SQL)
+Actuellement, la soumission du formulaire de recrutement (`src/pages/Recrutement.tsx`) insere directement les donnees en base via le client Supabase (contact + hr_application + interaction), sans passer par une edge function et sans notification Slack.
 
-Ajout de colonnes a la table `analytics_events` :
-- `session_id` (text) : identifiant anonyme de session
-- `duration_seconds` (integer) : temps passe sur la page (pour les evenements page_exit)
+**Solution** : Apres l'insertion reussie en base, appeler une edge function existante ou ajouter un appel direct a `sendSlackNotification` depuis une nouvelle edge function dediee.
 
-#### C. Tableau de bord Analytics enrichi
+**Approche retenue** : creer une edge function `notify-hr-application` minimaliste qui :
+- Recoit le nom, email et poste du candidat
+- Appelle `sendSlackNotification` avec `leadType: 'candidature'` et sans programme specifique (ce qui route vers `SLACK_WEBHOOK_GENERAL` = canal Lead General)
+- Est appelee depuis le formulaire apres l'insertion reussie
 
-La page `/admin/analytics` sera entierement refaite avec les sections suivantes :
-
-**1. Barre de filtrage par periode**
-- Selecteur : 7 jours / 30 jours / 90 jours / Personnalise
-- Toutes les donnees se mettent a jour en fonction de la periode choisie
-
-**2. Cartes KPI en haut**
-- Visiteurs uniques (sessions distinctes)
-- Pages vues totales
-- Temps moyen par page
-- Taux de rebond (sessions avec une seule page vue)
-
-**3. Graphique d'evolution**
-- Courbe sur la periode selectionnee (par jour ou par semaine selon la duree)
-- Affichage des pages vues et des visiteurs uniques
-
-**4. Pages les plus visitees**
-- Classement par nombre de vues
-- Avec temps moyen passe sur chaque page
-- Taux de rebond par page
-
-**5. Parcours utilisateurs**
-- Les enchainements de pages les plus frequents (ex: Accueil -> Prepa ECG -> Candidature)
-- Les 10 parcours les plus courants
-
-**6. Clics et interactions**
-- Les boutons/CTA les plus cliques
-- Sur quelle page et quel texte de bouton
+**Fichiers concernes :**
+- Nouveau fichier : `supabase/functions/notify-hr-application/index.ts`
+- Ajout dans `supabase/config.toml` : `[functions.notify-hr-application]` avec `verify_jwt = false`
+- Modification de `src/pages/Recrutement.tsx` : appel `supabase.functions.invoke('notify-hr-application', ...)` apres la creation reussie
 
 ### Details techniques
 
-**Fichier 1 : Migration SQL**
-```sql
-ALTER TABLE analytics_events ADD COLUMN IF NOT EXISTS session_id text;
-ALTER TABLE analytics_events ADD COLUMN IF NOT EXISTS duration_seconds integer;
-CREATE INDEX IF NOT EXISTS idx_analytics_session ON analytics_events(session_id);
-CREATE INDEX IF NOT EXISTS idx_analytics_event_type ON analytics_events(event_type);
-CREATE INDEX IF NOT EXISTS idx_analytics_created_at ON analytics_events(created_at);
+**Edge function `notify-hr-application`** :
+```text
+- Import sendSlackNotification depuis _shared/slack-notifications.ts
+- CORS headers standard
+- Recoit { contactName, email, positionType } en POST
+- Appelle sendSlackNotification avec leadType 'candidature' et sans programme
+  (route vers SLACK_WEBHOOK_GENERAL)
+- Retourne { success: true }
 ```
 
-**Fichier 2 : `src/hooks/useAnalyticsTracker.ts` (nouveau)**
-- Genere un `session_id` unique dans `sessionStorage`
-- Ecoute les changements de route (via `useLocation` de react-router)
-- Enregistre un `page_view` a chaque navigation
-- Calcule le temps passe sur la page precedente et enregistre un `page_exit`
-- Attache un ecouteur de clics sur les elements `button`, `a[href]`, et `[data-track]` pour enregistrer les clics importants
-- Exclut les routes `/admin/*` du tracking
+**Formulaire Recrutement.tsx** - apres le bloc `await supabase.from('interactions').insert(...)` :
+```text
+- Appel best-effort (sans bloquer le formulaire) a notify-hr-application
+- Passage de { contactName, email, positionType }
+```
 
-**Fichier 3 : `src/App.tsx`**
-- Ajout du composant `AnalyticsTracker` a l'interieur du `BrowserRouter` (il a besoin de `useLocation`)
-
-**Fichier 4 : `src/pages/admin/AdminAnalytics.tsx` (refonte)**
-- Selecteur de periode en haut
-- Hook `useAdminAnalytics(period)` qui recupere toutes les donnees
-- Sections modulaires : KPI cards, graphique d'evolution (Recharts LineChart), top pages avec temps moyen, parcours utilisateurs, top clics
-- Calcul du taux de rebond : nombre de sessions avec 1 seul page_view / nombre total de sessions
-
-**Fichier 5 : `src/hooks/useAdminAnalytics.ts` (nouveau)**
-- Centralise toutes les requetes pour le dashboard analytics
-- Requetes optimisees avec filtres cote Supabase (pas de `SELECT *` sur toute la table)
-- Calculs cote client pour le temps moyen, taux de rebond, parcours
-
-### Points importants
-
-- Le tracking est **anonyme** : pas de donnees personnelles, juste un identifiant de session temporaire
-- Les pages admin (`/admin/*`) ne sont **pas trackees**
-- La politique RLS existante autorise deja les insertions anonymes (`Anyone can insert analytics`)
-- Le composant respecte le consentement cookies : il verifiera le cookie consent avant de tracker
-- Recharts est deja installe dans le projet, il sera utilise pour les graphiques
+**Renommage** - deux lignes a modifier :
+- AdminLayout.tsx ligne 59 : "Recrutement" -> "Recrutement RH"
+- AdminCRM.tsx ligne 406 : "Recrutement" -> "Recrutement RH"
 
