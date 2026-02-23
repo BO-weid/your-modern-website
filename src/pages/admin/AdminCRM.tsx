@@ -403,7 +403,7 @@ const AdminCRM = () => {
             </TabsTrigger>
             <TabsTrigger value="recrutement" className="data-[state=active]:bg-primary">
               <Briefcase className="h-4 w-4 mr-2" />
-              Recrutement
+              Recrutement RH
             </TabsTrigger>
             <TabsTrigger value="annee_precedente" className="data-[state=active]:bg-gray-600">
               <History className="h-4 w-4 mr-2" />
