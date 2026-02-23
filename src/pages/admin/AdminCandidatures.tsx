@@ -148,6 +148,7 @@ const AdminCandidatures = () => {
   // Edit mode state for formation info
   const [isEditingFormation, setIsEditingFormation] = useState(false);
   const [editedFormation, setEditedFormation] = useState<{
+    program: string;
     niveau: string;
     majeures: string;
     classe: string;
@@ -156,6 +157,7 @@ const AdminCandidatures = () => {
     lv2: string;
     specialites: string;
   }>({
+    program: '',
     niveau: '',
     majeures: '',
     classe: '',
@@ -519,7 +521,7 @@ const AdminCandidatures = () => {
     }: { 
       candidatureId: string;
       contactId: string;
-      candidatureData: { niveau: string | null; majeures: string[] | null };
+      candidatureData: { program?: string; niveau: string | null; majeures: string[] | null };
       contactData: { classe: string | null; date_naissance: string | null; lv1: string | null; lv2: string | null; specialites: string[] | null };
     }) => {
       const { error: candError } = await supabase
@@ -803,6 +805,7 @@ const AdminCandidatures = () => {
   const startEditingFormation = () => {
     if (selectedCandidature) {
       setEditedFormation({
+        program: selectedCandidature.program || '',
         niveau: selectedCandidature.niveau || '',
         majeures: (selectedCandidature.majeures || []).join(', '),
         classe: selectedCandidature.contacts?.classe || '',
@@ -828,6 +831,7 @@ const AdminCandidatures = () => {
         candidatureId: selectedCandidature.id,
         contactId: selectedCandidature.contacts.id,
         candidatureData: {
+          program: editedFormation.program,
           niveau: editedFormation.niveau || null,
           majeures: majeuresArray,
         },
@@ -1464,8 +1468,17 @@ const AdminCandidatures = () => {
                     <div className="grid gap-4 bg-[hsl(220,20%,16%)] p-4 rounded-lg">
                       <div className="grid sm:grid-cols-2 gap-4">
                         <div>
-                          <p className="text-xs text-muted-foreground mb-1">Programme</p>
-                          <p className="text-foreground text-sm">{programLabels[selectedCandidature.program] || selectedCandidature.program}</p>
+                          <Label className="text-xs text-muted-foreground">Programme</Label>
+                          <Select value={editedFormation.program} onValueChange={v => setEditedFormation(prev => ({ ...prev, program: v }))}>
+                            <SelectTrigger className="bg-[hsl(220,20%,12%)] border-[hsl(220,20%,22%)] mt-1">
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="prepa-ecg">Prépa ECG</SelectItem>
+                              <SelectItem value="prepa-mpsi">Prépa MPSI/MP</SelectItem>
+                              <SelectItem value="school-talents">School Talents</SelectItem>
+                            </SelectContent>
+                          </Select>
                         </div>
                         <div>
                           <Label className="text-xs text-muted-foreground">Niveau demandé</Label>
