@@ -145,6 +145,26 @@ const AdminCandidatures = () => {
     lycee_origine: '',
   });
 
+  // Edit mode state for formation info
+  const [isEditingFormation, setIsEditingFormation] = useState(false);
+  const [editedFormation, setEditedFormation] = useState<{
+    niveau: string;
+    majeures: string;
+    classe: string;
+    date_naissance: string;
+    lv1: string;
+    lv2: string;
+    specialites: string;
+  }>({
+    niveau: '',
+    majeures: '',
+    classe: '',
+    date_naissance: '',
+    lv1: '',
+    lv2: '',
+    specialites: '',
+  });
+
   // Delete confirmation state
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
 
@@ -489,6 +509,50 @@ const AdminCandidatures = () => {
     },
   });
 
+  // Update formation/scolarité mutation
+  const updateFormationMutation = useMutation({
+    mutationFn: async ({ 
+      candidatureId,
+      contactId,
+      candidatureData,
+      contactData,
+    }: { 
+      candidatureId: string;
+      contactId: string;
+      candidatureData: { niveau: string | null; majeures: string[] | null };
+      contactData: { classe: string | null; date_naissance: string | null; lv1: string | null; lv2: string | null; specialites: string[] | null };
+    }) => {
+      const { error: candError } = await supabase
+        .from('candidatures')
+        .update(candidatureData as any)
+        .eq('id', candidatureId);
+      if (candError) throw candError;
+
+      const { error: contactError } = await supabase
+        .from('contacts')
+        .update(contactData)
+        .eq('id', contactId);
+      if (contactError) throw contactError;
+    },
+    onSuccess: async () => {
+      queryClient.invalidateQueries({ queryKey: ['admin-candidatures'] });
+      setIsEditingFormation(false);
+      toast({ title: 'Formation & Scolarité mis à jour' });
+      
+      if (selectedCandidature) {
+        const { data: refreshed } = await supabase
+          .from('candidatures')
+          .select(`*, contacts (*)`)
+          .eq('id', selectedCandidature.id)
+          .single();
+        if (refreshed) setSelectedCandidature(refreshed);
+      }
+    },
+    onError: (error: any) => {
+      toast({ title: 'Erreur', description: error.message, variant: 'destructive' });
+    },
+  });
+
   // Update math test mutation
   const updateMathTestMutation = useMutation({
     mutationFn: async ({ 
@@ -684,6 +748,7 @@ const AdminCandidatures = () => {
     setDetailDefaultTab(defaultTab);
     setNotes(candidature.notes_admin || '');
     setIsEditingContact(false);
+    setIsEditingFormation(false);
     // Initialize edited contact from candidature
     setEditedContact({
       first_name: candidature.contacts?.first_name || '',
@@ -733,6 +798,52 @@ const AdminCandidatures = () => {
         lycee_origine: selectedCandidature.contacts.lycee_origine || '',
       });
     }
+  };
+
+  const startEditingFormation = () => {
+    if (selectedCandidature) {
+      setEditedFormation({
+        niveau: selectedCandidature.niveau || '',
+        majeures: (selectedCandidature.majeures || []).join(', '),
+        classe: selectedCandidature.contacts?.classe || '',
+        date_naissance: selectedCandidature.contacts?.date_naissance || '',
+        lv1: selectedCandidature.contacts?.lv1 || '',
+        lv2: selectedCandidature.contacts?.lv2 || '',
+        specialites: (selectedCandidature.contacts?.specialites || []).join(', '),
+      });
+      setIsEditingFormation(true);
+    }
+  };
+
+  const saveFormationEdits = () => {
+    if (selectedCandidature?.id && selectedCandidature?.contacts?.id) {
+      const majeuresArray = editedFormation.majeures
+        ? editedFormation.majeures.split(',').map(s => s.trim()).filter(Boolean)
+        : null;
+      const specialitesArray = editedFormation.specialites
+        ? editedFormation.specialites.split(',').map(s => s.trim()).filter(Boolean)
+        : null;
+
+      updateFormationMutation.mutate({
+        candidatureId: selectedCandidature.id,
+        contactId: selectedCandidature.contacts.id,
+        candidatureData: {
+          niveau: editedFormation.niveau || null,
+          majeures: majeuresArray,
+        },
+        contactData: {
+          classe: editedFormation.classe || null,
+          date_naissance: editedFormation.date_naissance || null,
+          lv1: editedFormation.lv1 || null,
+          lv2: editedFormation.lv2 || null,
+          specialites: specialitesArray,
+        },
+      });
+    }
+  };
+
+  const cancelEditingFormation = () => {
+    setIsEditingFormation(false);
   };
 
   const getDocumentUrl = async (path: string) => {
@@ -1328,66 +1439,171 @@ const AdminCandidatures = () => {
 
                 {/* Formation Info */}
                 <div className="space-y-3">
-                  <h4 className="font-medium text-foreground">Formation & Scolarité</h4>
-                  <div className="grid sm:grid-cols-2 gap-4 bg-[hsl(220,20%,16%)] p-4 rounded-lg">
-                    <div>
-                      <p className="text-xs text-muted-foreground">Programme</p>
-                      <p className="text-foreground">{programLabels[selectedCandidature.program] || selectedCandidature.program}</p>
-                    </div>
-                    <div>
-                      <p className="text-xs text-muted-foreground">Niveau demandé</p>
-                      <p className="text-foreground">{selectedCandidature.niveau || '-'}</p>
-                    </div>
-                    <div>
-                      <p className="text-xs text-muted-foreground">Étape du formulaire</p>
-                      <p className="text-foreground">{selectedCandidature.current_step || 1} / 4</p>
-                    </div>
-                    <div>
-                      <p className="text-xs text-muted-foreground">Statut soumission</p>
-                      <p className={`${selectedCandidature.submitted_at ? 'text-green-400' : 'text-amber-400'}`}>
-                        {selectedCandidature.submitted_at ? 'Complète' : 'Partielle'}
-                      </p>
-                    </div>
-                    {selectedCandidature.contacts?.classe && (
-                      <div>
-                        <p className="text-xs text-muted-foreground">Classe actuelle</p>
-                        <p className="text-foreground">{selectedCandidature.contacts.classe}</p>
-                      </div>
-                    )}
-                    {selectedCandidature.contacts?.date_naissance && (
-                      <div>
-                        <p className="text-xs text-muted-foreground">Date de naissance</p>
-                        <p className="text-foreground">
-                          {format(new Date(selectedCandidature.contacts.date_naissance), 'dd/MM/yyyy', { locale: fr })}
-                        </p>
-                      </div>
-                    )}
-                    {selectedCandidature.contacts?.lv1 && (
-                      <div>
-                        <p className="text-xs text-muted-foreground">LV1</p>
-                        <p className="text-foreground">{selectedCandidature.contacts.lv1}</p>
-                      </div>
-                    )}
-                    {selectedCandidature.contacts?.lv2 && (
-                      <div>
-                        <p className="text-xs text-muted-foreground">LV2</p>
-                        <p className="text-foreground">{selectedCandidature.contacts.lv2}</p>
-                      </div>
-                    )}
-                    {selectedCandidature.contacts?.specialites?.length > 0 && (
-                      <div className="sm:col-span-2">
-                        <p className="text-xs text-muted-foreground">Spécialités</p>
-                        <p className="text-foreground">{selectedCandidature.contacts.specialites.join(', ')}</p>
-                      </div>
-                    )}
-                    {/* Majeures (ECG) */}
-                    {selectedCandidature.majeures?.length > 0 && (
-                      <div className="sm:col-span-2">
-                        <p className="text-xs text-muted-foreground">Majeures choisies</p>
-                        <p className="text-foreground">{selectedCandidature.majeures.join(', ')}</p>
+                  <div className="flex items-center justify-between">
+                    <h4 className="font-medium text-foreground">Formation & Scolarité</h4>
+                    {!isEditingFormation ? (
+                      <Button variant="outline" size="sm" onClick={startEditingFormation} className="gap-2">
+                        <Pencil className="w-3 h-3" />
+                        Modifier
+                      </Button>
+                    ) : (
+                      <div className="flex gap-2">
+                        <Button variant="outline" size="sm" onClick={cancelEditingFormation} className="gap-2">
+                          <X className="w-3 h-3" />
+                          Annuler
+                        </Button>
+                        <Button size="sm" onClick={saveFormationEdits} className="gap-2" disabled={updateFormationMutation.isPending}>
+                          <Save className="w-3 h-3" />
+                          Enregistrer
+                        </Button>
                       </div>
                     )}
                   </div>
+
+                  {isEditingFormation ? (
+                    <div className="grid gap-4 bg-[hsl(220,20%,16%)] p-4 rounded-lg">
+                      <div className="grid sm:grid-cols-2 gap-4">
+                        <div>
+                          <p className="text-xs text-muted-foreground mb-1">Programme</p>
+                          <p className="text-foreground text-sm">{programLabels[selectedCandidature.program] || selectedCandidature.program}</p>
+                        </div>
+                        <div>
+                          <Label className="text-xs text-muted-foreground">Niveau demandé</Label>
+                          <Input
+                            value={editedFormation.niveau}
+                            onChange={e => setEditedFormation(prev => ({ ...prev, niveau: e.target.value }))}
+                            className="bg-[hsl(220,20%,12%)] border-[hsl(220,20%,22%)] mt-1"
+                            placeholder="Ex: Bac+1, Bac+2..."
+                          />
+                        </div>
+                        <div>
+                          <Label className="text-xs text-muted-foreground">Classe actuelle</Label>
+                          <Input
+                            value={editedFormation.classe}
+                            onChange={e => setEditedFormation(prev => ({ ...prev, classe: e.target.value }))}
+                            className="bg-[hsl(220,20%,12%)] border-[hsl(220,20%,22%)] mt-1"
+                            placeholder="Ex: Terminale, L1..."
+                          />
+                        </div>
+                        <div>
+                          <Label className="text-xs text-muted-foreground">Date de naissance</Label>
+                          <Input
+                            type="date"
+                            value={editedFormation.date_naissance}
+                            onChange={e => setEditedFormation(prev => ({ ...prev, date_naissance: e.target.value }))}
+                            className="bg-[hsl(220,20%,12%)] border-[hsl(220,20%,22%)] mt-1"
+                          />
+                        </div>
+                        <div>
+                          <Label className="text-xs text-muted-foreground">LV1</Label>
+                          <Input
+                            value={editedFormation.lv1}
+                            onChange={e => setEditedFormation(prev => ({ ...prev, lv1: e.target.value }))}
+                            className="bg-[hsl(220,20%,12%)] border-[hsl(220,20%,22%)] mt-1"
+                            placeholder="Ex: Anglais"
+                          />
+                        </div>
+                        <div>
+                          <Label className="text-xs text-muted-foreground">LV2</Label>
+                          <Input
+                            value={editedFormation.lv2}
+                            onChange={e => setEditedFormation(prev => ({ ...prev, lv2: e.target.value }))}
+                            className="bg-[hsl(220,20%,12%)] border-[hsl(220,20%,22%)] mt-1"
+                            placeholder="Ex: Espagnol"
+                          />
+                        </div>
+                      </div>
+                      <div>
+                        <Label className="text-xs text-muted-foreground">Spécialités (séparées par des virgules)</Label>
+                        <Input
+                          value={editedFormation.specialites}
+                          onChange={e => setEditedFormation(prev => ({ ...prev, specialites: e.target.value }))}
+                          className="bg-[hsl(220,20%,12%)] border-[hsl(220,20%,22%)] mt-1"
+                          placeholder="Ex: Maths, SES, HGG..."
+                        />
+                      </div>
+                      <div>
+                        <Label className="text-xs text-muted-foreground">Options / Majeures (séparées par des virgules)</Label>
+                        <Input
+                          value={editedFormation.majeures}
+                          onChange={e => setEditedFormation(prev => ({ ...prev, majeures: e.target.value }))}
+                          className="bg-[hsl(220,20%,12%)] border-[hsl(220,20%,22%)] mt-1"
+                          placeholder="Ex: ESH, Maths Approfondies..."
+                        />
+                      </div>
+                      <div className="grid sm:grid-cols-2 gap-4">
+                        <div>
+                          <p className="text-xs text-muted-foreground">Étape du formulaire</p>
+                          <p className="text-foreground text-sm">{selectedCandidature.current_step || 1} / 4</p>
+                        </div>
+                        <div>
+                          <p className="text-xs text-muted-foreground">Statut soumission</p>
+                          <p className={`text-sm ${selectedCandidature.submitted_at ? 'text-green-400' : 'text-amber-400'}`}>
+                            {selectedCandidature.submitted_at ? 'Complète' : 'Partielle'}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="grid sm:grid-cols-2 gap-4 bg-[hsl(220,20%,16%)] p-4 rounded-lg">
+                      <div>
+                        <p className="text-xs text-muted-foreground">Programme</p>
+                        <p className="text-foreground">{programLabels[selectedCandidature.program] || selectedCandidature.program}</p>
+                      </div>
+                      <div>
+                        <p className="text-xs text-muted-foreground">Niveau demandé</p>
+                        <p className="text-foreground">{selectedCandidature.niveau || '-'}</p>
+                      </div>
+                      <div>
+                        <p className="text-xs text-muted-foreground">Étape du formulaire</p>
+                        <p className="text-foreground">{selectedCandidature.current_step || 1} / 4</p>
+                      </div>
+                      <div>
+                        <p className="text-xs text-muted-foreground">Statut soumission</p>
+                        <p className={`${selectedCandidature.submitted_at ? 'text-green-400' : 'text-amber-400'}`}>
+                          {selectedCandidature.submitted_at ? 'Complète' : 'Partielle'}
+                        </p>
+                      </div>
+                      {selectedCandidature.contacts?.classe && (
+                        <div>
+                          <p className="text-xs text-muted-foreground">Classe actuelle</p>
+                          <p className="text-foreground">{selectedCandidature.contacts.classe}</p>
+                        </div>
+                      )}
+                      {selectedCandidature.contacts?.date_naissance && (
+                        <div>
+                          <p className="text-xs text-muted-foreground">Date de naissance</p>
+                          <p className="text-foreground">
+                            {format(new Date(selectedCandidature.contacts.date_naissance), 'dd/MM/yyyy', { locale: fr })}
+                          </p>
+                        </div>
+                      )}
+                      {selectedCandidature.contacts?.lv1 && (
+                        <div>
+                          <p className="text-xs text-muted-foreground">LV1</p>
+                          <p className="text-foreground">{selectedCandidature.contacts.lv1}</p>
+                        </div>
+                      )}
+                      {selectedCandidature.contacts?.lv2 && (
+                        <div>
+                          <p className="text-xs text-muted-foreground">LV2</p>
+                          <p className="text-foreground">{selectedCandidature.contacts.lv2}</p>
+                        </div>
+                      )}
+                      {selectedCandidature.contacts?.specialites?.length > 0 && (
+                        <div className="sm:col-span-2">
+                          <p className="text-xs text-muted-foreground">Spécialités</p>
+                          <p className="text-foreground">{selectedCandidature.contacts.specialites.join(', ')}</p>
+                        </div>
+                      )}
+                      {selectedCandidature.majeures?.length > 0 && (
+                        <div className="sm:col-span-2">
+                          <p className="text-xs text-muted-foreground">Majeures choisies</p>
+                          <p className="text-foreground">{selectedCandidature.majeures.join(', ')}</p>
+                        </div>
+                      )}
+                    </div>
+                  )}
                 </div>
 
                 {/* Test de Mathématiques */}
