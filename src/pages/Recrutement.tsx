@@ -134,6 +134,15 @@ const Recrutement = () => {
         comments: `Candidature pour: ${formData.positionType}`,
       });
 
+      // Notify Slack (best-effort, non-blocking)
+      supabase.functions.invoke('notify-hr-application', {
+        body: {
+          contactName: `${formData.prenom} ${formData.nom}`,
+          email: formData.email,
+          positionType: formData.positionType,
+        },
+      }).catch(err => console.warn('Slack notification failed:', err));
+
       setIsSuccess(true);
       toast({
         title: "Candidature envoyée !",
@@ -241,7 +250,7 @@ const Recrutement = () => {
                 <div>
                   <Label htmlFor="civilite" className="text-gray-700">Civilité *</Label>
                   <Select value={formData.civilite} onValueChange={v => handleInputChange('civilite', v)}>
-                    <SelectTrigger><SelectValue placeholder="Choisir" /></SelectTrigger>
+                    <SelectTrigger className="bg-white text-gray-900 border-gray-300"><SelectValue placeholder="Choisir" /></SelectTrigger>
                     <SelectContent>
                       <SelectItem value="M.">M.</SelectItem>
                       <SelectItem value="Mme">Mme</SelectItem>
@@ -254,6 +263,7 @@ const Recrutement = () => {
                     id="prenom"
                     value={formData.prenom}
                     onChange={e => handleInputChange('prenom', e.target.value)}
+                    className="bg-white text-gray-900 border-gray-300"
                   />
                 </div>
                 <div>
@@ -262,6 +272,7 @@ const Recrutement = () => {
                     id="nom"
                     value={formData.nom}
                     onChange={e => handleInputChange('nom', e.target.value)}
+                    className="bg-white text-gray-900 border-gray-300"
                   />
                 </div>
               </div>
@@ -274,6 +285,7 @@ const Recrutement = () => {
                     type="email"
                     value={formData.email}
                     onChange={e => handleInputChange('email', e.target.value)}
+                    className="bg-white text-gray-900 border-gray-300"
                   />
                 </div>
                 <div>
@@ -283,6 +295,7 @@ const Recrutement = () => {
                     type="tel"
                     value={formData.telephone}
                     onChange={e => handleInputChange('telephone', e.target.value)}
+                    className="bg-white text-gray-900 border-gray-300"
                   />
                 </div>
               </div>
@@ -290,7 +303,7 @@ const Recrutement = () => {
               <div>
                 <Label htmlFor="positionType" className="text-gray-700">Poste souhaité *</Label>
                 <Select value={formData.positionType} onValueChange={v => handleInputChange('positionType', v)}>
-                  <SelectTrigger><SelectValue placeholder="Choisir un poste" /></SelectTrigger>
+                  <SelectTrigger className="bg-white text-gray-900 border-gray-300"><SelectValue placeholder="Choisir un poste" /></SelectTrigger>
                   <SelectContent>
                     {positionTypes.map(p => (
                       <SelectItem key={p.value} value={p.value}>{p.label}</SelectItem>
@@ -307,6 +320,7 @@ const Recrutement = () => {
                   onChange={e => handleInputChange('qualifications', e.target.value)}
                   placeholder="Décrivez vos diplômes, certifications et expériences pertinentes..."
                   rows={4}
+                  className="bg-white text-gray-900 border-gray-300"
                 />
               </div>
 
@@ -318,6 +332,7 @@ const Recrutement = () => {
                   onChange={e => handleInputChange('motivation', e.target.value)}
                   placeholder="Pourquoi souhaitez-vous rejoindre WeiD ?"
                   rows={4}
+                  className="bg-white text-gray-900 border-gray-300"
                 />
               </div>
 

@@ -75,6 +75,9 @@ verify_jwt = false
 [functions.submit-assister-cours]
 verify_jwt = false
 
+[functions.notify-hr-application]
+verify_jwt = false
+
 [functions.submit-candidature]
 verify_jwt = false
 

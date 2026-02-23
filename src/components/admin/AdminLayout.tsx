@@ -56,7 +56,7 @@ const navigation = [
   { name: 'Emails', href: '/admin/emails', icon: Mail },
   { name: 'Professeurs', href: '/admin/professeurs', icon: User },
   { name: 'Témoignages', href: '/admin/temoignages', icon: MessageSquareQuote },
-  { name: 'Recrutement', href: '/admin/recrutement', icon: Briefcase },
+  { name: 'Recrutement RH', href: '/admin/recrutement', icon: Briefcase },
   { name: 'Brochures', href: '/admin/brochures', icon: BookOpen },
   { name: 'Import CSV', href: '/admin/import', icon: Upload },
   { name: 'Import Blog', href: '/admin/blog-import', icon: Download },
