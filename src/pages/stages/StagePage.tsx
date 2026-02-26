@@ -127,7 +127,11 @@ const StagePage = () => {
       </section>
 
       {/* Info Cards */}
-      <section className="py-12 bg-secondary/30">
+      <section className="py-12 bg-secondary/30 relative overflow-hidden">
+        {/* Gradient fade top */}
+        <div className="absolute top-0 left-0 right-0 h-24 bg-gradient-to-b from-background to-transparent z-[1]" />
+        {/* Gradient fade bottom */}
+        <div className="absolute bottom-0 left-0 right-0 h-24 bg-gradient-to-t from-background to-transparent z-[1]" />
         <div className="container mx-auto px-6">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-4xl mx-auto">
             <motion.div
