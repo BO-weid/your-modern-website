@@ -324,7 +324,7 @@ const StagePage = () => {
       {/* Target Audience */}
       <section className="py-20 md:py-28 bg-secondary/30 relative overflow-hidden">
         <div 
-          className="absolute inset-0 bg-cover bg-center opacity-[0.06]"
+          className="absolute inset-0 bg-cover bg-center opacity-20"
           style={{ backgroundImage: `url(${chateauBlois})` }}
         />
         <div className="absolute inset-0 bg-secondary/60" />
