@@ -55,13 +55,7 @@ const StagePage = () => {
         {slug === 'summer-camp' && (
           <>
             <img src={summerCampHero} alt="" className="absolute inset-0 w-full h-full object-cover opacity-60" />
-            <img 
-              src={heroCharacters} 
-              alt="Étudiant jouant au tennis et étudiante travaillant" 
-              className="absolute bottom-0 right-0 h-[85%] w-auto object-contain object-right-bottom pointer-events-none"
-              style={{ mixBlendMode: 'multiply' }}
-            />
-            <div className="absolute inset-0 bg-gradient-to-r from-background/90 via-background/80 to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-r from-background/90 via-background/80 to-background/40" />
           </>
         )}
         {slug !== 'summer-camp' && (
