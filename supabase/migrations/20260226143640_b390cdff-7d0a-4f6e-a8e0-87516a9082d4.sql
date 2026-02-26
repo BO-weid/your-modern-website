@@ -1,0 +1,1 @@
+UPDATE stages SET subtitle = 'Renforcez vos maths avant la prépa sans sacrifier vos vacances', description = 'Un stage intensif pour les élèves de Terminale qui souhaitent renforcer leur niveau en mathématiques avant l''entrée en classe préparatoire dans un cadre sportif et un esprit d''équipe' WHERE slug = 'summer-camp';
