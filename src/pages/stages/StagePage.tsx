@@ -138,11 +138,11 @@ const StagePage = () => {
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              className="glass-card p-8 rounded-2xl text-center"
+              className="glass-card p-7 rounded-2xl text-center"
             >
-              <Euro className="w-10 h-10 text-primary mx-auto mb-4" />
-              <p className="text-3xl font-serif font-bold text-foreground">{priceDisplay}</p>
-              <p className="text-base text-foreground/60">Prix</p>
+              <Euro className="w-9 h-9 text-primary mx-auto mb-3" />
+              <p className="text-[1.65rem] font-serif font-bold text-foreground">{priceDisplay}</p>
+              <p className="text-sm text-foreground/60">Prix</p>
             </motion.div>
             
             {stage.duration && (
@@ -151,11 +151,11 @@ const StagePage = () => {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ delay: 0.1 }}
-              className="glass-card p-8 rounded-2xl text-center"
+              className="glass-card p-7 rounded-2xl text-center"
             >
-              <Clock className="w-10 h-10 text-primary mx-auto mb-4" />
-              <p className="text-3xl font-serif font-bold text-foreground">{stage.duration}</p>
-              <p className="text-base text-foreground/60">Durée</p>
+              <Clock className="w-9 h-9 text-primary mx-auto mb-3" />
+              <p className="text-[1.65rem] font-serif font-bold text-foreground">{stage.duration}</p>
+              <p className="text-sm text-foreground/60">Durée</p>
             </motion.div>
             )}
             
@@ -164,11 +164,11 @@ const StagePage = () => {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ delay: 0.2 }}
-              className="glass-card p-8 rounded-2xl text-center"
+              className="glass-card p-7 rounded-2xl text-center"
             >
-              <Calendar className="w-10 h-10 text-primary mx-auto mb-4" />
-              <p className="text-2xl font-serif font-bold text-foreground">{stage.dates_text || 'Non défini'}</p>
-              <p className="text-base text-foreground/60">Dates</p>
+              <Calendar className="w-9 h-9 text-primary mx-auto mb-3" />
+              <p className="text-[1.4rem] font-serif font-bold text-foreground">{stage.dates_text || 'Non défini'}</p>
+              <p className="text-sm text-foreground/60">Dates</p>
             </motion.div>
             
             <motion.div
@@ -176,11 +176,11 @@ const StagePage = () => {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ delay: 0.3 }}
-              className="glass-card p-8 rounded-2xl text-center"
+              className="glass-card p-7 rounded-2xl text-center"
             >
-              <MapPin className="w-10 h-10 text-primary mx-auto mb-4" />
-              <p className="text-xl font-serif font-bold text-foreground">{stage.location || 'Non défini'}</p>
-              <p className="text-base text-foreground/60">Lieu</p>
+              <MapPin className="w-9 h-9 text-primary mx-auto mb-3" />
+              <p className="text-[1.15rem] font-serif font-bold text-foreground">{stage.location || 'Non défini'}</p>
+              <p className="text-sm text-foreground/60">Lieu</p>
             </motion.div>
           </div>
         </div>
