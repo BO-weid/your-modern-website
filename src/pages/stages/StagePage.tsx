@@ -191,7 +191,7 @@ const StagePage = () => {
               initial={{ opacity: 0, y: 30 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              className="glass-card rounded-3xl overflow-hidden mb-10"
+              className="glass-card rounded-3xl overflow-hidden mb-10 max-w-3xl mx-auto"
             >
               <div className="grid lg:grid-cols-2">
                 <div className="p-8 md:p-12 flex flex-col justify-center">
