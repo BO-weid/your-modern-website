@@ -223,7 +223,7 @@ const StagePage = () => {
             </motion.div>
 
             {/* Formulas */}
-            <div className="grid md:grid-cols-2 gap-8">
+            <div className="grid md:grid-cols-2 gap-8 max-w-3xl mx-auto">
               {/* Formule A: Tennis */}
               <motion.div
                 initial={{ opacity: 0, y: 30 }}
@@ -232,7 +232,7 @@ const StagePage = () => {
                 transition={{ delay: 0.1 }}
                 className="glass-card rounded-3xl overflow-hidden hover-lift"
               >
-                <div className="relative h-72 md:h-80">
+                <div className="relative h-80 md:h-96">
                   <img src={tennisImg} alt="Tennis" className="absolute inset-0 w-full h-full object-cover" />
                   <div className="absolute inset-0 bg-gradient-to-t from-background/90 to-transparent" />
                   <div className="absolute bottom-0 left-0 right-0 p-6">
@@ -259,7 +259,7 @@ const StagePage = () => {
                 transition={{ delay: 0.2 }}
                 className="glass-card rounded-3xl overflow-hidden hover-lift"
               >
-                <div className="relative h-72 md:h-80">
+                <div className="relative h-80 md:h-96">
                   <img src={aventureImg} alt="Aventure" className="absolute inset-0 w-full h-full object-cover" />
                   <div className="absolute inset-0 bg-gradient-to-t from-background/90 to-transparent" />
                   <div className="absolute bottom-0 left-0 right-0 p-6">
