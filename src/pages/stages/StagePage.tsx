@@ -370,40 +370,6 @@ const StagePage = () => {
         </div>
       </section>
 
-      {/* Benefits */}
-      {benefits.length > 0 && (
-        <section className="py-20 md:py-28">
-          <div className="container mx-auto px-6">
-            <motion.div
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              className="text-center max-w-3xl mx-auto mb-12"
-            >
-              <span className="section-subheading">Les avantages</span>
-              <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-4 mb-6">
-                Pourquoi faire ce <span className="text-gradient">stage</span> ?
-              </h2>
-            </motion.div>
-
-            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-5xl mx-auto">
-              {benefits.map((benefit, index) => (
-                <motion.div
-                  key={index}
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: index * 0.1 }}
-                  className="flex items-start gap-3 p-6 rounded-xl bg-gradient-to-r from-primary/5 to-gold/5 border border-primary/10"
-                >
-                  <Star className="w-5 h-5 text-primary flex-shrink-0 mt-0.5" />
-                  <span className="text-foreground/80">{benefit}</span>
-                </motion.div>
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
 
       {/* Professors */}
       {professors && professors.length > 0 && (
