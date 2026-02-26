@@ -53,7 +53,7 @@ const StagePage = () => {
         {slug === 'summer-camp' && (
           <>
             <img src={summerCampHero} alt="" className="absolute inset-0 w-full h-full object-cover" />
-            <div className="absolute inset-0 bg-background/80" />
+            <div className="absolute inset-0 bg-gradient-to-r from-background/90 via-background/85 to-transparent" />
           </>
         )}
         {slug !== 'summer-camp' && (
