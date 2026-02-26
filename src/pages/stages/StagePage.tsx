@@ -67,63 +67,80 @@ const StagePage = () => {
         )}
         
         <div className="container mx-auto px-6 relative z-10">
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8 }}
-            className="max-w-4xl"
-          >
-            <Link to="/formations/prepa-ecg/stages" className="inline-flex items-center gap-2 text-primary hover:text-primary/80 transition-colors mb-6">
-              <ArrowRight className="w-4 h-4 rotate-180" />
-              Retour aux stages
-            </Link>
-            
-            <div className="flex items-center gap-4 mb-6">
-              <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-primary to-gold-light flex items-center justify-center">
-                <GraduationCap className="w-8 h-8 text-background" />
+          <div className={slug === 'summer-camp' ? 'flex flex-col lg:flex-row items-center gap-8' : ''}>
+            <motion.div
+              initial={{ opacity: 0, y: 30 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.8 }}
+              className={slug === 'summer-camp' ? 'max-w-2xl lg:flex-1' : 'max-w-4xl'}
+            >
+              <Link to="/formations/prepa-ecg/stages" className="inline-flex items-center gap-2 text-primary hover:text-primary/80 transition-colors mb-6">
+                <ArrowRight className="w-4 h-4 rotate-180" />
+                Retour aux stages
+              </Link>
+              
+              <div className="flex items-center gap-4 mb-6">
+                <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-primary to-gold-light flex items-center justify-center">
+                  <GraduationCap className="w-8 h-8 text-background" />
+                </div>
+                <span className="px-4 py-2 rounded-full text-sm font-semibold bg-gradient-to-r from-primary to-gold-light text-background">
+                  Stage WeiD
+                </span>
               </div>
-              <span className="px-4 py-2 rounded-full text-sm font-semibold bg-gradient-to-r from-primary to-gold-light text-background">
-                Stage WeiD
-              </span>
-            </div>
-            
-            <h1 className="text-4xl md:text-6xl font-serif font-bold text-foreground mb-4">
-              {stage.title}
-            </h1>
-            
-            <p className="text-xl md:text-2xl text-gradient font-medium mb-6">
-              {stage.subtitle}
-            </p>
-            
-            <p className="text-lg text-foreground/70 leading-relaxed mb-8 max-w-3xl">
-              {stage.description}
-            </p>
-            
-            <div className="flex flex-wrap gap-4">
-              {stage.calendly_url ? (
-                <Button size="lg" className="rounded-full" asChild>
-                  <a href={stage.calendly_url} target="_blank" rel="noopener noreferrer">
-                    Prendre rendez-vous
-                  </a>
-                </Button>
-              ) : (
-                <Button size="lg" className="rounded-full" asChild>
-                  <Link to="/contact">
-                    Nous contacter
-                  </Link>
-                </Button>
-              )}
-              {stage.price_cents && !stage.price_on_request ? (
-                <StageCheckoutButton stage={stage} />
-              ) : (
-                <Button size="lg" variant="outline" className="rounded-full" asChild>
-                  <Link to="/candidature">
-                    S'inscrire
-                  </Link>
-                </Button>
-              )}
-            </div>
-          </motion.div>
+              
+              <h1 className="text-4xl md:text-6xl font-serif font-bold text-foreground mb-4">
+                {stage.title}
+              </h1>
+              
+              <p className="text-xl md:text-2xl text-gradient font-medium mb-6">
+                {stage.subtitle}
+              </p>
+              
+              <p className="text-lg text-foreground/70 leading-relaxed mb-8 max-w-3xl">
+                {stage.description}
+              </p>
+              
+              <div className="flex flex-wrap gap-4">
+                {stage.calendly_url ? (
+                  <Button size="lg" className="rounded-full" asChild>
+                    <a href={stage.calendly_url} target="_blank" rel="noopener noreferrer">
+                      Prendre rendez-vous
+                    </a>
+                  </Button>
+                ) : (
+                  <Button size="lg" className="rounded-full" asChild>
+                    <Link to="/contact">
+                      Nous contacter
+                    </Link>
+                  </Button>
+                )}
+                {stage.price_cents && !stage.price_on_request ? (
+                  <StageCheckoutButton stage={stage} />
+                ) : (
+                  <Button size="lg" variant="outline" className="rounded-full" asChild>
+                    <Link to="/candidature">
+                      S'inscrire
+                    </Link>
+                  </Button>
+                )}
+              </div>
+            </motion.div>
+
+            {slug === 'summer-camp' && (
+              <motion.div
+                initial={{ opacity: 0, x: 40 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ duration: 0.8, delay: 0.3 }}
+                className="hidden lg:block lg:flex-1"
+              >
+                <img 
+                  src={heroCharacters} 
+                  alt="Étudiant jouant au tennis et étudiante travaillant" 
+                  className="w-full max-w-lg mx-auto object-contain"
+                />
+              </motion.div>
+            )}
+          </div>
         </div>
       </section>
 
