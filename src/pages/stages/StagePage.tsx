@@ -127,7 +127,7 @@ const StagePage = () => {
       </section>
 
       {/* Info Cards */}
-      <section className="py-12 bg-secondary/30 relative overflow-hidden">
+      <section className="pt-16 pb-20 bg-secondary/30 relative overflow-hidden">
         {/* Gradient fade top */}
         <div className="absolute top-0 left-0 right-0 h-24 bg-gradient-to-b from-background to-transparent z-[1]" />
         {/* Gradient fade bottom */}
