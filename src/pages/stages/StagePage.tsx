@@ -13,6 +13,7 @@ import { StageCheckoutButton } from '@/components/StageCheckoutButton';
 import mathsCoursImg from '@/assets/summer-camp/maths-cours.jpg';
 import tennisImg from '@/assets/summer-camp/tennis.jpg';
 import aventureImg from '@/assets/summer-camp/aventure.jpg';
+import summerCampHero from '@/assets/summer-camp/hero-cover.png';
 
 const values = [
   { icon: Target, title: 'Exigence', description: 'Une formation intense, qui fait rimer rigueur de travail avec épanouissement intellectuel.' },
@@ -54,11 +55,11 @@ const StagePage = () => {
         <div className="absolute bottom-0 left-0 w-72 h-72 bg-gold/20 rounded-full blur-3xl" />
         
         <div className="container mx-auto px-6 relative z-10">
+          <div className="grid lg:grid-cols-2 gap-12 items-center">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8 }}
-            className="max-w-4xl"
           >
             <Link to="/formations/prepa-ecg/stages" className="inline-flex items-center gap-2 text-primary hover:text-primary/80 transition-colors mb-6">
               <ArrowRight className="w-4 h-4 rotate-180" />
@@ -111,6 +112,22 @@ const StagePage = () => {
               )}
             </div>
           </motion.div>
+
+          {slug === 'summer-camp' && (
+            <motion.div
+              initial={{ opacity: 0, scale: 0.9 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.8, delay: 0.2 }}
+              className="hidden lg:block"
+            >
+              <img
+                src={summerCampHero}
+                alt="Summer Camp WeiD"
+                className="w-full max-w-md mx-auto rounded-3xl shadow-2xl"
+              />
+            </motion.div>
+          )}
+          </div>
         </div>
       </section>
 
