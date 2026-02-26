@@ -14,6 +14,7 @@ import mathsCoursImg from '@/assets/summer-camp/maths-cours.jpg';
 import tennisImg from '@/assets/summer-camp/tennis.jpg';
 import aventureImg from '@/assets/summer-camp/aventure.jpg';
 import summerCampHero from '@/assets/summer-camp/hero-cover.png';
+import chateauBlois from '@/assets/summer-camp/chateau-blois.webp';
 
 const values = [
   { icon: Target, title: 'Exigence', description: 'Une formation intense, qui fait rimer rigueur de travail avec épanouissement intellectuel.' },
@@ -321,8 +322,13 @@ const StagePage = () => {
       )}
 
       {/* Target Audience */}
-      <section className="py-20 md:py-28 bg-secondary/30">
-        <div className="container mx-auto px-6">
+      <section className="py-20 md:py-28 bg-secondary/30 relative overflow-hidden">
+        <div 
+          className="absolute inset-0 bg-cover bg-center opacity-10"
+          style={{ backgroundImage: `url(${chateauBlois})` }}
+        />
+        <div className="absolute inset-0 bg-secondary/60" />
+        <div className="container mx-auto px-6 relative z-10">
           <div className="grid lg:grid-cols-2 gap-16 items-center">
             <motion.div
               initial={{ opacity: 0, x: -30 }}
