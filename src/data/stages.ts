@@ -127,8 +127,8 @@ export const stages: Stage[] = [
     ],
   },
   {
-    id: 'summer-school',
-    title: 'Summer School Maths & Sport',
+    id: 'summer-camp',
+    title: 'Summer Camp Maths & Sport',
     subtitle: 'Allier mathématiques et sport durant l\'été',
     description: "Une formule unique qui combine renforcement en mathématiques et activités sportives. Préparez-vous mentalement et physiquement à intégrer une classe préparatoire tout en profitant de l'été.",
     target: "Ce programme s'adresse aux futurs préparationnaires souhaitant combiner préparation académique intensive et activités sportives pour arriver en forme physique et mentale à la rentrée.",

@@ -1,0 +1,1 @@
+UPDATE stages SET title = 'Summer Camp Maths & Sport', slug = 'summer-camp' WHERE slug = 'summer-school';
