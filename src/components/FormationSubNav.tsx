@@ -226,7 +226,7 @@ export const PrepaECGSubNav = () => (
           { label: 'Tous les stages', href: '/formations/prepa-ecg/stages' },
           { label: 'Stage Pré-rentrée', href: '/formations/prepa-ecg/stages/pre-rentree' },
           { label: 'WeiD Ascension', href: '/formations/prepa-ecg/stages/weid-ascension' },
-          { label: 'Summer School', href: '/formations/prepa-ecg/stages/summer-school' },
+          { label: 'Summer Camp', href: '/formations/prepa-ecg/stages/summer-camp' },
         ]
       },
       { label: 'Nos professeurs', href: '/formations/prepa-ecg/professeurs' },
