@@ -1,0 +1,1 @@
+UPDATE stages SET dates_text = 'Du 22 au 29 août 2026', location = 'Blois' WHERE slug = 'summer-camp';

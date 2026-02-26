@@ -133,9 +133,9 @@ export const stages: Stage[] = [
     description: "Un stage intensif pour les élèves de Terminale qui souhaitent renforcer leur niveau en mathématiques avant l'entrée en classe préparatoire dans un cadre sportif et un esprit d'équipe",
     target: "Ce programme s'adresse aux futurs préparationnaires souhaitant combiner préparation académique intensive et activités sportives pour arriver en forme physique et mentale à la rentrée.",
     price: 'À définir',
-    duration: 'À définir',
-    location: 'À définir',
-    dates: "Été",
+    duration: '',
+    location: 'Blois',
+    dates: "Du 22 au 29 août 2026",
     features: [
       'Cours de mathématiques intensifs le matin',
       'Activités sportives l\'après-midi',
