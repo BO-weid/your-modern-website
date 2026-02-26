@@ -14,7 +14,7 @@ import mathsCoursImg from '@/assets/summer-camp/maths-cours.jpg';
 import tennisImg from '@/assets/summer-camp/tennis.jpg';
 import aventureImg from '@/assets/summer-camp/aventure.jpg';
 import summerCampHero from '@/assets/summer-camp/hero-cover.png';
-import chateauBlois from '@/assets/summer-camp/chateau-blois.webp';
+import chateauBlois from '@/assets/summer-camp/chateau-blois.jpg';
 
 const values = [
   { icon: Target, title: 'Exigence', description: 'Une formation intense, qui fait rimer rigueur de travail avec épanouissement intellectuel.' },
