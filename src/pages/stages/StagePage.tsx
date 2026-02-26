@@ -59,7 +59,7 @@ const StagePage = () => {
             <img
               src={heroCharacters}
               alt=""
-              className="absolute -bottom-[34%] right-0 h-[225%] w-auto object-contain object-right-bottom pointer-events-none opacity-35"
+              className="absolute -bottom-[42%] right-0 h-[225%] w-auto object-contain object-right-bottom pointer-events-none opacity-35"
             />
           </>
         )}
