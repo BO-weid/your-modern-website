@@ -318,8 +318,7 @@ const StagePage = () => {
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true }}
             >
-              <span className="section-subheading">Public ciblé</span>
-              <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-4 mb-6">
+              <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mb-6">
                 À qui s'adresse ce <span className="text-gradient">stage</span> ?
               </h2>
               <p className="text-foreground/70 leading-relaxed mb-8">
@@ -343,10 +342,14 @@ const StagePage = () => {
               >
                 <div className="glass-card rounded-3xl p-8">
                   <h3 className="text-2xl font-serif font-semibold text-foreground mb-6">
-                    Ce que comprend le stage
+                    Encadrement
                   </h3>
                   <div className="space-y-4">
-                    {features.map((feature, index) => (
+                    {[
+                      'Cours de tennis à l\'AAJ Tennis Blois',
+                      'Hébergement au cœur de Blois dans un internat',
+                      'Activités variées prévues dans la région des châteaux de la Loire',
+                    ].map((item, index) => (
                       <motion.div
                         key={index}
                         initial={{ opacity: 0, x: 20 }}
@@ -356,7 +359,7 @@ const StagePage = () => {
                         className="flex items-start gap-3"
                       >
                         <CheckCircle className="w-5 h-5 text-primary flex-shrink-0 mt-0.5" />
-                        <span className="text-foreground/80">{feature}</span>
+                        <span className="text-foreground/80">{item}</span>
                       </motion.div>
                     ))}
                   </div>
