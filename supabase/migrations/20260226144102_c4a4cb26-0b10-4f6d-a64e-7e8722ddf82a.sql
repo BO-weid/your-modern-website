@@ -1,0 +1,1 @@
+UPDATE stages SET duration = NULL WHERE slug = 'summer-camp';
