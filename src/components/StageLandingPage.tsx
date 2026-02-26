@@ -102,6 +102,7 @@ export const StageLandingPage = ({ stage }: StageLandingPageProps) => {
               <p className="text-sm text-foreground/60">Prix</p>
             </motion.div>
             
+            {stage.duration && (
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
@@ -113,6 +114,7 @@ export const StageLandingPage = ({ stage }: StageLandingPageProps) => {
               <p className="text-2xl font-serif font-bold text-foreground">{stage.duration}</p>
               <p className="text-sm text-foreground/60">Durée</p>
             </motion.div>
+            )}
             
             <motion.div
               initial={{ opacity: 0, y: 20 }}
