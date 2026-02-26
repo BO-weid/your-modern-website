@@ -10,6 +10,9 @@ import {
 import { Link } from 'react-router-dom';
 import { useStageBySlug, useStageProfessors } from '@/hooks/useStages';
 import { StageCheckoutButton } from '@/components/StageCheckoutButton';
+import mathsCoursImg from '@/assets/summer-camp/maths-cours.jpg';
+import tennisImg from '@/assets/summer-camp/tennis.jpg';
+import aventureImg from '@/assets/summer-camp/aventure.jpg';
 
 const values = [
   { icon: Target, title: 'Exigence', description: 'Une formation intense, qui fait rimer rigueur de travail avec épanouissement intellectuel.' },
@@ -167,33 +170,144 @@ const StagePage = () => {
         </div>
       </section>
 
-      {/* Values */}
-      <section className="py-20 md:py-28">
-        <div className="container mx-auto px-6">
-          <div className="grid md:grid-cols-3 gap-8 mb-16">
-            {values.map((value, index) => (
+      {/* Values / Programme */}
+      {slug === 'summer-camp' ? (
+        <section className="py-20 md:py-28">
+          <div className="container mx-auto px-6">
+            <motion.div
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              className="text-center max-w-3xl mx-auto mb-16"
+            >
+              <span className="section-subheading">Au programme</span>
+              <h2 className="text-3xl md:text-5xl font-serif font-bold text-foreground mt-4">
+                Un stage <span className="text-gradient">complet</span>
+              </h2>
+            </motion.div>
+
+            {/* Mathématiques block */}
+            <motion.div
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              className="glass-card rounded-3xl overflow-hidden mb-10"
+            >
+              <div className="grid lg:grid-cols-2">
+                <div className="p-8 md:p-12 flex flex-col justify-center">
+                  <span className="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-primary/20 text-primary w-fit mb-4">
+                    Matin ou après-midi
+                  </span>
+                  <h3 className="text-3xl md:text-4xl font-serif font-bold text-foreground mb-6">
+                    Mathématiques
+                  </h3>
+                  <ul className="space-y-4 text-foreground/80">
+                    <li className="flex items-start gap-3">
+                      <CheckCircle className="w-5 h-5 text-primary flex-shrink-0 mt-0.5" />
+                      <span>5 demi-journées de cours de mathématiques avec un professeur de classe préparatoire</span>
+                    </li>
+                    <li className="flex items-start gap-3">
+                      <CheckCircle className="w-5 h-5 text-primary flex-shrink-0 mt-0.5" />
+                      <span>Maîtriser et consolider les acquis de Terminale</span>
+                    </li>
+                    <li className="flex items-start gap-3">
+                      <CheckCircle className="w-5 h-5 text-primary flex-shrink-0 mt-0.5" />
+                      <span>Anticiper les exigences de la prépa</span>
+                    </li>
+                  </ul>
+                </div>
+                <div className="relative h-64 lg:h-auto">
+                  <img src={mathsCoursImg} alt="Cours de mathématiques" className="absolute inset-0 w-full h-full object-cover" />
+                </div>
+              </div>
+            </motion.div>
+
+            {/* Formulas */}
+            <div className="grid md:grid-cols-2 gap-8">
+              {/* Formule A: Tennis */}
               <motion.div
-                key={value.title}
                 initial={{ opacity: 0, y: 30 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
-                transition={{ delay: index * 0.1 }}
-                className="glass-card p-8 rounded-2xl text-center hover-lift"
+                transition={{ delay: 0.1 }}
+                className="glass-card rounded-3xl overflow-hidden hover-lift"
               >
-                <div className="w-16 h-16 mx-auto rounded-xl bg-primary/10 flex items-center justify-center mb-4">
-                  <value.icon className="w-8 h-8 text-primary" />
+                <div className="relative h-56">
+                  <img src={tennisImg} alt="Tennis" className="absolute inset-0 w-full h-full object-cover" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-background/90 to-transparent" />
+                  <div className="absolute bottom-0 left-0 right-0 p-6">
+                    <span className="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-primary/20 text-primary backdrop-blur-sm mb-2">
+                      Matin ou après-midi
+                    </span>
+                    <h3 className="text-2xl md:text-3xl font-serif font-bold text-foreground">
+                      Formule A : <span className="text-primary">Tennis</span>
+                    </h3>
+                  </div>
                 </div>
-                <h3 className="text-xl font-serif font-semibold text-foreground mb-2">
-                  {value.title}
-                </h3>
-                <p className="text-foreground/60">
-                  {value.description}
-                </p>
+                <div className="p-6">
+                  <p className="text-foreground/80">
+                    Mathématiques + 3h d'entraînements encadrés par un moniteur diplômé
+                  </p>
+                </div>
               </motion.div>
-            ))}
+
+              {/* Formule B: Aventure */}
+              <motion.div
+                initial={{ opacity: 0, y: 30 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: 0.2 }}
+                className="glass-card rounded-3xl overflow-hidden hover-lift"
+              >
+                <div className="relative h-56">
+                  <img src={aventureImg} alt="Aventure" className="absolute inset-0 w-full h-full object-cover" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-background/90 to-transparent" />
+                  <div className="absolute bottom-0 left-0 right-0 p-6">
+                    <span className="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-primary/20 text-primary backdrop-blur-sm mb-2">
+                      Matin ou après-midi
+                    </span>
+                    <h3 className="text-2xl md:text-3xl font-serif font-bold text-foreground">
+                      Formule B : <span className="text-primary">Aventure</span>
+                    </h3>
+                  </div>
+                </div>
+                <div className="p-6">
+                  <p className="text-foreground/80">
+                    Mathématiques + activités variées : accrobranche, karting, padel…
+                  </p>
+                </div>
+              </motion.div>
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      ) : (
+        <section className="py-20 md:py-28">
+          <div className="container mx-auto px-6">
+            <div className="grid md:grid-cols-3 gap-8 mb-16">
+              {values.map((value, index) => (
+                <motion.div
+                  key={value.title}
+                  initial={{ opacity: 0, y: 30 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: index * 0.1 }}
+                  className="glass-card p-8 rounded-2xl text-center hover-lift"
+                >
+                  <div className="w-16 h-16 mx-auto rounded-xl bg-primary/10 flex items-center justify-center mb-4">
+                    <value.icon className="w-8 h-8 text-primary" />
+                  </div>
+                  <h3 className="text-xl font-serif font-semibold text-foreground mb-2">
+                    {value.title}
+                  </h3>
+                  <p className="text-foreground/60">
+                    {value.description}
+                  </p>
+                </motion.div>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* Target Audience */}
       <section className="py-20 md:py-28 bg-secondary/30">
