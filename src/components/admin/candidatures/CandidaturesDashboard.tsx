@@ -75,6 +75,13 @@ const statConfigs: StatConfig[] = [
     },
   },
   {
+    label: 'Entretiens passés',
+    icon: CheckCircle,
+    borderColor: 'border-l-purple-500',
+    iconColor: 'text-purple-400',
+    filter: (c) => c.status === 'entretien_passe' || (c.interview_date && new Date(c.interview_date) < new Date() && c.status !== 'entretien_fixe'),
+  },
+  {
     label: 'Candidatures en cours',
     icon: Clock,
     borderColor: 'border-l-yellow-500',
