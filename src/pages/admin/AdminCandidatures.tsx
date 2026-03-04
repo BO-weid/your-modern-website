@@ -260,6 +260,20 @@ const AdminCandidatures = () => {
     },
   });
 
+  // Realtime subscription for candidatures updates
+  useEffect(() => {
+    const channel = supabase
+      .channel('candidatures-realtime')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'candidatures' }, () => {
+        queryClient.invalidateQueries({ queryKey: ['admin-candidatures'] });
+      })
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [queryClient]);
+
   // Fetch all contacts with the same email to aggregate CRM data
   const { data: allContactsWithEmail } = useQuery({
     queryKey: ['contacts-by-email', selectedCandidature?.contacts?.email],
