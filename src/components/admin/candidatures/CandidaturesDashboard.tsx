@@ -1,4 +1,4 @@
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { 
   CheckCircle, Wallet, FileText, Calendar, CalendarDays, Clock,
 } from 'lucide-react';
@@ -26,7 +26,8 @@ function matchesProgram(program: string | null, key: string): boolean {
 interface StatConfig {
   label: string;
   icon: typeof CheckCircle;
-  color: string;
+  borderColor: string;
+  iconColor: string;
   filter: (c: any) => boolean;
 }
 
@@ -34,31 +35,36 @@ const statConfigs: StatConfig[] = [
   {
     label: 'Inscriptions finalisées',
     icon: CheckCircle,
-    color: 'bg-green-500/10 text-green-400',
+    borderColor: 'border-l-green-500',
+    iconColor: 'text-green-400',
     filter: (c) => c.inscription_finalisee === true,
   },
   {
     label: 'Acomptes versés',
     icon: Wallet,
-    color: 'bg-emerald-500/10 text-emerald-400',
+    borderColor: 'border-l-emerald-500',
+    iconColor: 'text-emerald-400',
     filter: (c) => c.status === 'acompte_verse',
   },
   {
     label: 'Candidatures complètes',
     icon: FileText,
-    color: 'bg-blue-500/10 text-blue-400',
+    borderColor: 'border-l-blue-500',
+    iconColor: 'text-blue-400',
     filter: (c) => c.submitted_at != null,
   },
   {
     label: 'Entretiens fixés',
     icon: Calendar,
-    color: 'bg-violet-500/10 text-violet-400',
+    borderColor: 'border-l-violet-500',
+    iconColor: 'text-violet-400',
     filter: (c) => c.status === 'entretien_fixe' && c.interview_date != null,
   },
   {
     label: 'Entretiens cette semaine',
     icon: CalendarDays,
-    color: 'bg-orange-500/10 text-orange-400',
+    borderColor: 'border-l-orange-500',
+    iconColor: 'text-orange-400',
     filter: (c) => {
       if (!c.interview_date) return false;
       const now = new Date();
@@ -71,7 +77,8 @@ const statConfigs: StatConfig[] = [
   {
     label: 'Candidatures en cours',
     icon: Clock,
-    color: 'bg-yellow-500/10 text-yellow-400',
+    borderColor: 'border-l-yellow-500',
+    iconColor: 'text-yellow-400',
     filter: (c) => c.status === 'en_cours',
   },
 ];
@@ -81,40 +88,32 @@ export default function CandidaturesDashboard({ candidatures }: CandidaturesDash
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 mb-6">
-      {statConfigs.map(({ label, icon: Icon, color, filter }) => {
+      {statConfigs.map(({ label, icon: Icon, borderColor, iconColor, filter }) => {
         const matched = candidatures.filter(filter);
         const total = matched.length;
         const byProgram = programs.map((p) => ({
           ...p,
           count: matched.filter((c) => matchesProgram(c.program, p.key)).length,
         }));
-        // Count "autres" (not matching any known program)
         const knownCount = byProgram.reduce((s, p) => s + p.count, 0);
         const autresCount = total - knownCount;
 
         return (
-          <Card key={label} className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
+          <Card key={label} className={`bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)] border-l-4 ${borderColor}`}>
             <CardContent className="p-5">
-              <div className="flex items-center justify-between mb-3">
-                <div>
-                  <p className="text-sm text-muted-foreground">{label}</p>
-                  <p className="text-3xl font-bold text-foreground mt-1">{total}</p>
-                </div>
-                <div className={`h-11 w-11 rounded-lg ${color} flex items-center justify-center`}>
-                  <Icon className="h-5 w-5" />
-                </div>
+              <div className="flex items-center gap-2 mb-2">
+                <Icon className={`h-4 w-4 ${iconColor}`} />
+                <p className={`text-sm font-medium ${iconColor}`}>{label}</p>
               </div>
-              <div className="flex flex-wrap gap-2">
+              <p className="text-3xl font-bold text-foreground">{total}</p>
+              <div className="flex flex-wrap gap-x-4 gap-y-1 mt-3 text-xs text-muted-foreground">
                 {byProgram.map((p) => (
-                  <span
-                    key={p.key}
-                    className="text-xs px-2 py-1 rounded-full bg-[hsl(220,20%,18%)] text-muted-foreground"
-                  >
+                  <span key={p.key}>
                     {p.label}: <span className="text-foreground font-medium">{p.count}</span>
                   </span>
                 ))}
                 {autresCount > 0 && (
-                  <span className="text-xs px-2 py-1 rounded-full bg-[hsl(220,20%,18%)] text-muted-foreground">
+                  <span>
                     Autres: <span className="text-foreground font-medium">{autresCount}</span>
                   </span>
                 )}
