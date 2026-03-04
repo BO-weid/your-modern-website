@@ -37,6 +37,7 @@ import { useToast } from '@/hooks/use-toast';
 import { format, subDays, startOfMonth, startOfDay, endOfDay } from 'date-fns';
 import { fr } from 'date-fns/locale';
 import PartialCandidaturesTable from '@/components/admin/PartialCandidaturesTable';
+import CandidaturesDashboard from '@/components/admin/candidatures/CandidaturesDashboard';
 import AddCandidatureDialog from '@/components/admin/AddCandidatureDialog';
 export type DatePreset = '7days' | '30days' | 'thisMonth' | 'all';
 
@@ -924,6 +925,8 @@ const AdminCandidatures = () => {
 
   return (
     <AdminLayout title="Candidatures" description="Gérez les candidatures aux formations">
+      <CandidaturesDashboard candidatures={candidatures} />
+
       {/* Filters */}
       <div className="flex flex-col gap-4 mb-6">
         {/* Type filter tabs + Add button */}
