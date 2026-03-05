@@ -125,6 +125,16 @@ export default function CandidaturesDashboard({ candidatures }: CandidaturesDash
                   </span>
                 )}
               </div>
+              {label === 'Inscriptions finalisées' && (() => {
+                const eshCount = matched.filter(c => c.majeures?.some((m: string) => m.toLowerCase().includes('esh'))).length;
+                const hggCount = matched.filter(c => c.majeures?.some((m: string) => m.toLowerCase().includes('hgg'))).length;
+                return (
+                  <div className="flex flex-wrap gap-x-4 gap-y-1 mt-2 text-xs text-muted-foreground border-t border-[hsl(220,20%,20%)] pt-2">
+                    <span>ESH: <span className="text-foreground font-medium">{eshCount}</span></span>
+                    <span>HGG: <span className="text-foreground font-medium">{hggCount}</span></span>
+                  </div>
+                );
+              })()}
             </CardContent>
           </Card>
         );
