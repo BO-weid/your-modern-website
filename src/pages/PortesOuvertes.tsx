@@ -1,10 +1,11 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Calendar, Users, MapPin, Clock, CheckCircle2, ChevronRight, Video, GraduationCap } from 'lucide-react';
 import { isFuture, isToday, parseISO } from 'date-fns';
+import { useSearchParams } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { Navbar } from '@/components/Navbar';
@@ -54,6 +55,7 @@ const sources = [
 ];
 
 const PortesOuvertes = () => {
+  const [searchParams] = useSearchParams();
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
@@ -128,6 +130,32 @@ const PortesOuvertes = () => {
       form.setValue('programme', 'tous');
     }
   }, [selectedPrograms, form]);
+
+  // Pre-fill from URL params (e.g. from Actualités webinaire cards)
+  useEffect(() => {
+    const programParam = searchParams.get('program');
+    const dateParam = searchParams.get('date');
+
+    if (programParam && !selectedPrograms.includes(programParam)) {
+      setSelectedPrograms([programParam]);
+      form.setValue('programme', programParam);
+    }
+
+    if (dateParam) {
+      setSelectedDate(dateParam);
+      form.setValue('date_jpo', dateParam);
+    }
+
+    // Scroll to form if hash is present
+    if (window.location.hash === '#formulaire-inscription') {
+      setTimeout(() => {
+        document.getElementById('formulaire-inscription')?.scrollIntoView({ 
+          behavior: 'smooth',
+          block: 'start'
+        });
+      }, 500);
+    }
+  }, [searchParams]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const handleProgramToggle = (programId: string) => {
     setSelectedPrograms(prev => {
