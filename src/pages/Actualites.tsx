@@ -102,7 +102,7 @@ const Actualites = () => {
     // Custom events from evenements table (future only)
     const events = evenements?.filter(event => {
       const eventDate = new Date(event.date_evenement);
-      return isFuture(eventDate) || isToday(eventDate);
+      return (isFuture(eventDate) || isToday(eventDate)) && event.type_evenement !== 'Webinaire';
     }).map(event => ({
       id: event.id,
       type: 'custom' as const,
@@ -161,7 +161,7 @@ const Actualites = () => {
     // Past custom events
     const pastEvents = evenements?.filter(event => {
       const eventDate = new Date(event.date_evenement);
-      return isPast(eventDate) && !isToday(eventDate);
+      return isPast(eventDate) && !isToday(eventDate) && event.type_evenement !== 'Webinaire';
     }).map(event => ({
       id: event.id,
       type: 'custom' as const,
