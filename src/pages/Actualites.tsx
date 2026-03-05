@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button';
 import etudiantsClasseHero from '@/assets/etudiants-classe-hero.jpg';
 import jpoConference from '@/assets/jpo-conference.jpg';
 import reunionInformation from '@/assets/reunion-information.jpg';
+import webinaireTalents from '@/assets/webinaire-talents.jpg';
 import { format, isFuture, isPast, isToday } from 'date-fns';
 import { fr } from 'date-fns/locale';
 
@@ -19,7 +20,6 @@ const typeEvenements = ["Tous", "Réunion info", "Conférence", "Concert", "Sém
 const Actualites = () => {
   const [activeType, setActiveType] = useState("Tous");
   const [searchTerm, setSearchTerm] = useState('');
-  // Past events are now always visible
 
   // Fetch JPO dates from database
   const { data: jpoDates, isLoading: isLoadingJpo } = useQuery({
@@ -57,7 +57,7 @@ const Actualites = () => {
     }) || [];
   }, [jpoDates]);
 
-  // All upcoming events (reunions + custom events) - Section 2
+  // All upcoming events (reunions + webinaires + custom events) - Section 2
   const upcomingAllEvents = useMemo(() => {
     // Réunions d'information
     const reunions = jpoDates?.filter(jpo => {
@@ -73,8 +73,30 @@ const Actualites = () => {
       heure_fin: jpo.heure_fin,
       lieu: jpo.lieu,
       description: jpo.description,
-      photo: null,
+      photo: null as string | null,
       allow_registration: jpo.allow_registration,
+      event_type_raw: 'reunion_info' as const,
+      program: jpo.program,
+    })) || [];
+
+    // Webinaires School Talents
+    const webinaires = jpoDates?.filter(jpo => {
+      const eventDate = new Date(jpo.date_evenement);
+      return (isFuture(eventDate) || isToday(eventDate)) && jpo.event_type === 'webinaire';
+    }).map(jpo => ({
+      id: jpo.id,
+      type: 'webinaire' as const,
+      titre: `Réunion d'information en ligne — WeiD School Talents`,
+      type_evenement: 'Réunion info',
+      date_evenement: jpo.date_evenement,
+      heure_debut: jpo.heure_debut,
+      heure_fin: jpo.heure_fin,
+      lieu: jpo.lieu,
+      description: jpo.description || 'Présentation du Bachelor par le directeur et un étudiant, suivie d\'un temps d\'échanges.',
+      photo: null as string | null,
+      allow_registration: jpo.allow_registration,
+      event_type_raw: 'webinaire' as const,
+      program: jpo.program,
     })) || [];
 
     // Custom events from evenements table (future only)
@@ -87,16 +109,18 @@ const Actualites = () => {
       titre: event.titre,
       type_evenement: event.type_evenement,
       date_evenement: event.date_evenement,
-      heure_debut: null,
-      heure_fin: null,
-      lieu: null,
+      heure_debut: null as string | null,
+      heure_fin: null as string | null,
+      lieu: null as string | null,
       description: event.resume,
       photo: event.photo,
       allow_registration: event.allow_registration,
+      event_type_raw: 'custom' as const,
+      program: null as string | null,
     })) || [];
 
     // Combine and sort by date
-    return [...reunions, ...events].sort((a, b) => 
+    return [...reunions, ...webinaires, ...events].sort((a, b) => 
       new Date(a.date_evenement).getTime() - new Date(b.date_evenement).getTime()
     );
   }, [jpoDates, evenements]);
@@ -111,16 +135,20 @@ const Actualites = () => {
     });
   }, [upcomingAllEvents, activeType, searchTerm]);
 
-  // All past events (JPO + reunions + custom) - Section 3
+  // All past events (JPO + reunions + webinaires + custom) - Section 3
   const allPastEvents = useMemo(() => {
-    // Past JPO
+    // Past JPO / reunion / webinaire
     const pastJpo = jpoDates?.filter(jpo => {
       const eventDate = new Date(jpo.date_evenement);
       return isPast(eventDate) && !isToday(eventDate);
     }).map(jpo => ({
       id: jpo.id,
-      type: jpo.event_type as 'jpo' | 'reunion_info',
-      titre: jpo.event_type === 'jpo' ? 'Journée Portes Ouvertes' : `Réunion d'information`,
+      type: jpo.event_type as 'jpo' | 'reunion_info' | 'webinaire',
+      titre: jpo.event_type === 'jpo' 
+        ? 'Journée Portes Ouvertes' 
+        : jpo.event_type === 'webinaire'
+        ? `Réunion d'information en ligne — WeiD School Talents`
+        : `Réunion d'information`,
       type_evenement: jpo.event_type === 'jpo' ? 'JPO' : 'Réunion info',
       date_evenement: jpo.date_evenement,
       heure_debut: jpo.heure_debut,
@@ -181,6 +209,14 @@ const Actualites = () => {
       case 'Réunion info': return <Video className="w-4 h-4" />;
       default: return <Calendar className="w-4 h-4" />;
     }
+  };
+
+  // Build registration link for an event
+  const getRegistrationLink = (event: typeof upcomingAllEvents[0]) => {
+    if (event.event_type_raw === 'webinaire') {
+      return `/portes-ouvertes?program=school-talents&date=${event.date_evenement}#formulaire-inscription`;
+    }
+    return '/portes-ouvertes';
   };
 
   const isLoading = isLoadingJpo || isLoadingEvents;
@@ -302,7 +338,7 @@ const Actualites = () => {
         </section>
       )}
 
-      {/* Section 2: All Upcoming Events (Reunions + Custom Events) */}
+      {/* Section 2: All Upcoming Events (Reunions + Webinaires + Custom Events) */}
       <section className="py-12 bg-section-light-bg border-y border-border">
         <div className="container mx-auto px-6">
           <div className="flex items-center justify-between mb-8">
@@ -319,7 +355,6 @@ const Actualites = () => {
 
           {/* Search and Filters */}
           <div className="mb-8">
-            {/* Search */}
             <div className="max-w-md mx-auto mb-6">
               <div className="relative">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
@@ -332,7 +367,6 @@ const Actualites = () => {
               </div>
             </div>
             
-            {/* Type filters */}
             <div className="flex flex-wrap gap-3 justify-center">
               {typeEvenements.map((type) => (
                 <button
@@ -384,6 +418,12 @@ const Actualites = () => {
                         alt={event.titre}
                         className="w-full h-full object-cover"
                       />
+                    ) : event.type === 'webinaire' ? (
+                      <img 
+                        src={webinaireTalents} 
+                        alt="Réunion d'information en ligne WeiD School Talents"
+                        className="w-full h-full object-cover"
+                      />
                     ) : event.type === 'reunion' ? (
                       <img 
                         src={reunionInformation} 
@@ -399,10 +439,15 @@ const Actualites = () => {
                   <div className="p-6">
                     <div className="flex items-center gap-2 mb-3 flex-wrap">
                       <span className={`text-xs font-medium text-white px-2 py-1 rounded-full ${
-                        event.type === 'reunion' ? 'bg-navy-deep' : 'bg-primary'
+                        event.type === 'reunion' || event.type === 'webinaire' ? 'bg-navy-deep' : 'bg-primary'
                       }`}>
                         {event.type_evenement}
                       </span>
+                      {event.type === 'webinaire' && (
+                        <span className="text-xs font-medium text-purple-700 bg-purple-100 px-2 py-1 rounded-full">
+                          En ligne
+                        </span>
+                      )}
                       {event.type === 'reunion' && (
                         <span className="text-xs font-medium text-primary bg-primary/10 px-2 py-1 rounded-full">
                           Hybride
@@ -440,7 +485,7 @@ const Actualites = () => {
                     )}
 
                     {event.allow_registration && (
-                      <Link to={event.type === 'reunion' ? "/portes-ouvertes" : "#"}>
+                      <Link to={getRegistrationLink(event)}>
                         <Button className="w-full" variant="default">
                           S'inscrire
                           <ArrowRight className="w-4 h-4 ml-2" />
@@ -507,6 +552,12 @@ const Actualites = () => {
                         alt="Journée Portes Ouvertes WeiD"
                         className="w-full h-full object-cover"
                       />
+                    ) : event.type === 'webinaire' ? (
+                      <img 
+                        src={webinaireTalents} 
+                        alt="Réunion d'information en ligne WeiD School Talents"
+                        className="w-full h-full object-cover"
+                      />
                     ) : event.type === 'reunion_info' ? (
                       <img 
                         src={reunionInformation} 
@@ -524,12 +575,17 @@ const Actualites = () => {
                       <span className={`text-xs font-medium px-2 py-1 rounded-full ${
                         event.type === 'jpo' 
                           ? 'bg-primary text-white' 
-                          : event.type === 'reunion_info'
+                          : event.type === 'reunion_info' || event.type === 'webinaire'
                           ? 'bg-navy-deep text-white'
                           : 'bg-primary text-white'
                       }`}>
                         {event.type_evenement}
                       </span>
+                      {event.type === 'webinaire' && (
+                        <span className="text-xs font-medium text-purple-700 bg-purple-100 px-2 py-1 rounded-full">
+                          En ligne
+                        </span>
+                      )}
                     </div>
                     
                     <h3 className="text-xl font-semibold text-navy-deep mb-2">
