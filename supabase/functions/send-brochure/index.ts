@@ -42,27 +42,109 @@ const FALLBACK_PREPA_BROCHURE_CONTENT = `
 // Fallback templates for School Talents
 const FALLBACK_SCHOOL_TALENTS_BROCHURE_CONTENT = `
   <div class="content">
-    <p>Merci de l'intérêt que vous portez à <strong>WeiD School Talents</strong>.</p>
-    <p>Vous trouverez en pièce jointe notre brochure qui vous permettra de découvrir :</p>
-    <ul>
-      <li>Notre méthode pédagogique pour permettre de concilier sport/art et études ambitieuses</li>
-      <li>Le détail du cursus sur 4 ans</li>
-      <li>Les débouchés à la sortie du Bachelor</li>
-      <li>Les témoignages de nos étudiants</li>
+    <p style="font-family: Georgia, serif;">Merci de l'intérêt que vous portez à <strong>WeiD School Talents</strong>.</p>
+    <p style="font-family: Georgia, serif;">Vous trouverez en pièce jointe notre brochure qui vous permettra de découvrir :</p>
+    <ul style="font-family: Georgia, serif;">
+      <li style="font-family: Georgia, serif;">Notre méthode pédagogique pour permettre de concilier sport/art et études ambitieuses</li>
+      <li style="font-family: Georgia, serif;">Le détail du cursus sur 4 ans</li>
+      <li style="font-family: Georgia, serif;">Les débouchés à la sortie du Bachelor</li>
+      <li style="font-family: Georgia, serif;">Les témoignages de nos étudiants</li>
     </ul>
   </div>
-  <div class="content" style="margin-top: 24px;">
-    <p>Si vous souhaitez des informations complémentaires sur le programme Talents, deux options sont possibles :</p>
-    <ol>
-      <li>Vous inscrire à notre prochaine <strong>Journée Portes Ouvertes</strong> dans notre campus à Paris</li>
-      <li>Vous inscrire à notre prochaine <strong>réunion d'information en ligne</strong> (en visioconférence avec session de Q&A en live)</li>
-    </ol>
-    <div class="cta">
-      <a href="https://weid.education/jpo" class="button">S'inscrire à une JPO</a>
-    </div>
-    <p style="margin-top: 16px;">Vous pouvez également solliciter un rendez-vous téléphonique avec <strong>François Libert</strong>, directeur de l'école, en lui écrivant un mail précisant l'objet de votre demande : <a href="mailto:francois.libert@weid.one">francois.libert@weid.one</a></p>
+
+  <!-- Photo témoignage Margaux -->
+  <div style="margin: 32px 0; text-align: center;">
+    <img src="https://wvzpjqdhsriwyhzizind.supabase.co/storage/v1/object/public/blog-images/margaux-cheval.jpg" alt="Margaux Bourguignon, cavalière de CSO et étudiante WeiD School Talents" style="width: 100%; max-width: 520px; border-radius: 10px; display: block; margin: 0 auto;" />
+    <table width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top: 16px;">
+      <tr>
+        <td style="font-family: Georgia, serif; font-style: italic; color: #555; font-size: 15px; line-height: 1.5; text-align: center; padding: 0 20px;">
+          &laquo;&nbsp;WeiD m'a permis de poursuivre mes études tout en continuant la compétition au plus haut niveau.&nbsp;&raquo;
+        </td>
+      </tr>
+      <tr>
+        <td style="font-family: Georgia, serif; color: #b8860b; font-size: 14px; text-align: center; padding-top: 8px; font-weight: 600;">
+          — Margaux Bourguignon, cavalière de CSO niveau national
+        </td>
+      </tr>
+    </table>
   </div>
-  <p>Bien cordialement,<br/>L'équipe de WeiD School Talents</p>
+
+  <!-- Section : Pour en savoir plus -->
+  <div class="content" style="margin-top: 32px;">
+    <p style="font-family: Georgia, serif; font-size: 18px; color: #1a1a2e; font-weight: bold; margin-bottom: 20px; text-align: center;">Pour en savoir plus, trois options s'offrent à vous&nbsp;:</p>
+
+    <table width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse: separate;">
+      <tr>
+        <!-- Encart 1 : RDV directeur -->
+        <td width="33%" valign="top" style="padding: 0 4px;">
+          <table width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color: #f8f7f4; border-radius: 10px; border: 1px solid #e8e4dc;">
+            <tr>
+              <td style="text-align: center; padding: 20px 12px 8px 12px;">
+                <span style="font-size: 32px; display: block; margin-bottom: 8px;">📞</span>
+                <span style="font-family: Georgia, serif; font-size: 14px; font-weight: bold; color: #1a1a2e; display: block; line-height: 1.3;">Échangez avec le directeur</span>
+              </td>
+            </tr>
+            <tr>
+              <td style="font-family: Georgia, serif; font-size: 12px; color: #666; text-align: center; padding: 4px 10px 12px 10px; line-height: 1.4;">
+                Prenez RDV avec François&nbsp;Libert, directeur du programme
+              </td>
+            </tr>
+            <tr>
+              <td style="text-align: center; padding: 0 12px 20px 12px;">
+                <a href="https://calendly.com/francois-libert/echange-avec-f-libert-directeur-du-programme" style="background: linear-gradient(135deg, #c9a227 0%, #d4af37 100%); color: #1a365d !important; padding: 10px 16px; text-decoration: none; border-radius: 6px; font-weight: 600; font-size: 12px; display: inline-block; font-family: Georgia, serif;">Prendre RDV</a>
+              </td>
+            </tr>
+          </table>
+        </td>
+
+        <!-- Encart 2 : JPO -->
+        <td width="33%" valign="top" style="padding: 0 4px;">
+          <table width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color: #f8f7f4; border-radius: 10px; border: 1px solid #e8e4dc;">
+            <tr>
+              <td style="text-align: center; padding: 20px 12px 8px 12px;">
+                <span style="font-size: 32px; display: block; margin-bottom: 8px;">🏫</span>
+                <span style="font-family: Georgia, serif; font-size: 14px; font-weight: bold; color: #1a1a2e; display: block; line-height: 1.3;">Journée Portes Ouvertes</span>
+              </td>
+            </tr>
+            <tr>
+              <td style="font-family: Georgia, serif; font-size: 12px; color: #666; text-align: center; padding: 4px 10px 12px 10px; line-height: 1.4;">
+                Prochaine date&nbsp;: 14&nbsp;mars 2026 sur notre campus à Paris
+              </td>
+            </tr>
+            <tr>
+              <td style="text-align: center; padding: 0 12px 20px 12px;">
+                <a href="https://weid.one/portes-ouvertes?program=school-talents#formulaire-inscription" style="background: linear-gradient(135deg, #c9a227 0%, #d4af37 100%); color: #1a365d !important; padding: 10px 16px; text-decoration: none; border-radius: 6px; font-weight: 600; font-size: 12px; display: inline-block; font-family: Georgia, serif;">S'inscrire</a>
+              </td>
+            </tr>
+          </table>
+        </td>
+
+        <!-- Encart 3 : Webinaire -->
+        <td width="33%" valign="top" style="padding: 0 4px;">
+          <table width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color: #f8f7f4; border-radius: 10px; border: 1px solid #e8e4dc;">
+            <tr>
+              <td style="text-align: center; padding: 20px 12px 8px 12px;">
+                <span style="font-size: 32px; display: block; margin-bottom: 8px;">💻</span>
+                <span style="font-family: Georgia, serif; font-size: 14px; font-weight: bold; color: #1a1a2e; display: block; line-height: 1.3;">Réunion d'info en&nbsp;ligne</span>
+              </td>
+            </tr>
+            <tr>
+              <td style="font-family: Georgia, serif; font-size: 12px; color: #666; text-align: center; padding: 4px 10px 12px 10px; line-height: 1.4;">
+                Prochaine date&nbsp;: 22&nbsp;avril 2026 en visioconférence avec Q&amp;A
+              </td>
+            </tr>
+            <tr>
+              <td style="text-align: center; padding: 0 12px 20px 12px;">
+                <a href="https://weid.one/portes-ouvertes?program=school-talents&date=2026-04-22#formulaire-inscription" style="background: linear-gradient(135deg, #c9a227 0%, #d4af37 100%); color: #1a365d !important; padding: 10px 16px; text-decoration: none; border-radius: 6px; font-weight: 600; font-size: 12px; display: inline-block; font-family: Georgia, serif;">S'inscrire</a>
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </div>
+
+  <p style="font-family: Georgia, serif; margin-top: 28px;">Bien cordialement,<br/>L'équipe de WeiD School Talents</p>
 `;
 
 const FALLBACK_PROGRAMME_CONTENT = `
