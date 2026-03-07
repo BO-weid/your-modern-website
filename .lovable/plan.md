@@ -1,32 +1,72 @@
 
 
-## Plan: Webinaires WeiD School Talents sur la page Actualités
+## Plan: Refonte du template email brochure WeiD School Talents
 
-### Contexte
-La page Actualités (`src/pages/Actualites.tsx`) n'affiche actuellement que les événements de type `reunion_info` depuis la table `jpo_dates`, mais pas les `webinaire`. Il faut :
-1. Afficher les webinaires WeiD School Talents dans la liste des événements à venir
-2. Utiliser la photo fournie (`François_Libert-3.jpg`) comme image de ces encarts
-3. Faire pointer le bouton "S'inscrire" vers `/portes-ouvertes` avec la date pré-sélectionnée et le programme `school-talents`
+### Corrections par rapport au plan precedent
 
-### Modifications
+1. **Calendly** : `https://calendly.com/francois-libert/echange-avec-f-libert-directeur-du-programme` (et non simon-chaussende)
+2. **JPO dates** : Prochaine JPO = 14 mars 2026, suivante = 30 mai 2026 (base de donnees). Programme "tous" donc inclut School Talents
+3. **Webinaire** : Prochain = 22 avril 2026 (programme school-talents)
+4. **Bullet points** : Utiliser exactement le texte demande (methode pedagogique, cursus 4 ans, debouches, temoignages)
 
-**1. Copier l'image dans le projet**
-- Copier `user-uploads://François_Libert-3.jpg` vers `src/assets/webinaire-talents.jpg`
+### Pre-requis : Upload de la photo
 
-**2. Modifier `src/pages/Actualites.tsx`**
+La photo `margaux-cheval.jpg` (fichier local `src/assets/talents-action/margaux-cheval.jpg`) doit etre uploadee manuellement dans le bucket public Supabase `blog-images` pour obtenir une URL publique utilisable dans un email. URL resultante : `https://wvzpjqdhsriwyhzizind.supabase.co/storage/v1/object/public/blog-images/margaux-cheval.jpg`
 
-- Importer la nouvelle image
-- Dans `upcomingAllEvents` (lignes 61-102) : ajouter les événements `webinaire` depuis `jpoDates`, de la même manière que les `reunion_info`, avec le titre "Réunion d'information en ligne" et le type `Réunion info`
-- Dans le rendu des cartes d'événements (section 2, lignes 370-452) : 
-  - Pour les événements de type `webinaire`, afficher l'image importée au lieu du fallback générique
-  - Modifier le lien du bouton "S'inscrire" pour les webinaires : rediriger vers `/portes-ouvertes?program=school-talents&date=YYYY-MM-DD#formulaire-inscription` afin de pré-sélectionner le programme et la date
-- Ajouter aussi la gestion dans les événements passés pour afficher la bonne image
+### Fichier 1 : `supabase/functions/_shared/email-templates.ts`
 
-**3. Modifier `src/pages/PortesOuvertes.tsx`**
+- Ajouter des styles CSS pour `ol`, `li`, les encarts d'action (`.action-card`) avec `font-family: Georgia, serif` partout
+- Forcer la police sur **tous** les elements HTML (y compris `td`, `a`, `span`) pour eviter les incoherences entre clients mail
 
-- Lire les query params `program` et `date` depuis l'URL au chargement
-- Si `program=school-talents` est présent : pré-cocher ce programme dans `selectedPrograms`
-- Si `date=YYYY-MM-DD` est présent : pré-sélectionner cette date via `setSelectedDate` et `form.setValue('date_jpo', ...)`
-- Pré-remplir aussi le champ `programme` du formulaire avec la valeur correspondante
-- Déclencher un scroll automatique vers la section formulaire (`#formulaire-inscription`)
+### Fichier 2 : `supabase/functions/send-brochure/index.ts`
+
+Remplacer `FALLBACK_SCHOOL_TALENTS_BROCHURE_CONTENT` (lignes 43-66) par un template enrichi :
+
+**Structure du nouvel email :**
+
+```text
+┌─────────────────────────────────┐
+│ Bonjour,                        │
+│                                 │
+│ Merci de l'interet...           │
+│ Brochure en PJ avec :          │
+│ • Methode sport/art + etudes    │
+│ • Cursus sur 4 ans              │
+│ • Debouches du Bachelor         │
+│ • Temoignages etudiants         │
+│                                 │
+│ ┌─────────────────────────────┐ │
+│ │ 📷 Margaux a cheval        │ │
+│ │ "Citation temoignage"      │ │
+│ │ — Margaux B., cavaliere    │ │
+│ └─────────────────────────────┘ │
+│                                 │
+│ Pour en savoir plus :           │
+│                                 │
+│ ┌────────┐┌────────┐┌────────┐ │
+│ │📞 RDV  ││🏫 JPO  ││💻 Info ││
+│ │directeur││14 mars ││22 avr. ││
+│ │Calendly││campus  ││en ligne││
+│ │[Prendre││[S'ins- ││[S'ins- ││
+│ │ RDV]   ││crire]  ││crire]  ││
+│ └────────┘└────────┘└────────┘ │
+│                                 │
+│ Bien cordialement,              │
+│ L'equipe WeiD School Talents    │
+└─────────────────────────────────┘
+```
+
+**Liens des 3 encarts CTA :**
+1. **RDV directeur** → `https://calendly.com/francois-libert/echange-avec-f-libert-directeur-du-programme`
+2. **JPO** → `https://weid.one/portes-ouvertes?program=school-talents#formulaire-inscription` (prochaine : 14 mars)
+3. **Webinaire** → `https://weid.one/portes-ouvertes?program=school-talents&date=2026-04-22#formulaire-inscription`
+
+**Design des encarts** : Layout HTML table (compatibilite email), fond `#f8f7f4`, pictogrammes Unicode, boutons dores, tout en Georgia serif inline.
+
+### Fichiers modifies
+- `supabase/functions/send-brochure/index.ts`
+- `supabase/functions/_shared/email-templates.ts`
+
+### Action utilisateur requise
+Uploader `src/assets/talents-action/margaux-cheval.jpg` dans le bucket Supabase `blog-images` (public) avant que l'image ne s'affiche dans les emails.
 
