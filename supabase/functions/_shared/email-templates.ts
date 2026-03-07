@@ -7,21 +7,27 @@ export const getEmailWrapper = (content: string, firstName: string, civilite?: s
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width, initial-scale=1.0">
       <style>
-        body { font-family: 'Georgia', serif; background-color: #f8f7f4; margin: 0; padding: 0; }
+        body { font-family: 'Georgia', Georgia, serif; background-color: #f8f7f4; margin: 0; padding: 0; }
+        * { font-family: 'Georgia', Georgia, serif; }
         .container { max-width: 600px; margin: 0 auto; padding: 40px 20px; }
         .header { text-align: center; margin-bottom: 40px; }
-        h1 { color: #1a1a2e; font-size: 28px; margin: 0; }
+        h1 { color: #1a1a2e; font-size: 28px; margin: 0; font-family: 'Georgia', Georgia, serif; }
         .subtitle { color: #b8860b; font-size: 14px; margin: 5px 0 0 0; }
         .content-wrapper { background-color: #ffffff; border-radius: 12px; padding: 40px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); }
-        .greeting { color: #1a1a2e; font-size: 22px; margin: 0 0 20px 0; }
-        .content p { color: #333; font-size: 16px; line-height: 1.6; margin: 0 0 16px 0; }
-        .content ul { color: #333; font-size: 15px; line-height: 1.8; margin: 0; padding-left: 20px; }
+        .greeting { color: #1a1a2e; font-size: 22px; margin: 0 0 20px 0; font-family: 'Georgia', Georgia, serif; }
+        .content p { color: #333; font-size: 16px; line-height: 1.6; margin: 0 0 16px 0; font-family: 'Georgia', Georgia, serif; }
+        .content ul { color: #333; font-size: 15px; line-height: 1.8; margin: 0; padding-left: 20px; font-family: 'Georgia', Georgia, serif; }
+        .content ol { color: #333; font-size: 15px; line-height: 1.8; margin: 0; padding-left: 20px; font-family: 'Georgia', Georgia, serif; }
+        .content li { font-family: 'Georgia', Georgia, serif; margin-bottom: 4px; }
         .cta { text-align: center; margin: 30px 0; }
-        .button { background: linear-gradient(135deg, #c9a227 0%, #d4af37 100%); color: #1a365d !important; padding: 14px 28px; text-decoration: none; border-radius: 8px; font-weight: 600; font-size: 14px; display: inline-block; }
+        .button { background: linear-gradient(135deg, #c9a227 0%, #d4af37 100%); color: #1a365d !important; padding: 14px 28px; text-decoration: none; border-radius: 8px; font-weight: 600; font-size: 14px; display: inline-block; font-family: 'Georgia', Georgia, serif; }
         .footer { text-align: center; margin-top: 40px; padding: 20px; }
-        .footer p { color: #666; font-size: 14px; margin: 0 0 10px 0; }
-        .footer a { color: #b8860b; text-decoration: none; }
+        .footer p { color: #666; font-size: 14px; margin: 0 0 10px 0; font-family: 'Georgia', Georgia, serif; }
+        .footer a { color: #b8860b; text-decoration: none; font-family: 'Georgia', Georgia, serif; }
         .footer-small { color: #999; font-size: 12px; margin: 20px 0 0 0; }
+        td { font-family: 'Georgia', Georgia, serif; }
+        a { font-family: 'Georgia', Georgia, serif; }
+        span { font-family: 'Georgia', Georgia, serif; }
       </style>
     </head>
     <body>
