@@ -166,6 +166,7 @@ const BrochureRequestForm = ({ defaultProgram, className }: BrochureRequestFormP
           onClick={() => {
             setIsSuccess(false);
             setStep(1);
+            setPartialIds(null);
             setFormData({ firstName: '', lastName: '', email: '', phone: '', comments: '', program: defaultProgram || '', profil: '', profilType: '', discipline: '', classe: '' });
           }}
         >
