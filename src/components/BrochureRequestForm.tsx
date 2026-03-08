@@ -92,6 +92,10 @@ const BrochureRequestForm = ({ defaultProgram, className }: BrochureRequestFormP
 
   const handleStep2Submit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!formData.classe) {
+      toast({ title: 'Erreur', description: 'Veuillez sélectionner votre niveau d\'étude actuel', variant: 'destructive' });
+      return;
+    }
     if (!formData.profil) {
       toast({ title: 'Erreur', description: 'Veuillez sélectionner votre profil', variant: 'destructive' });
       return;
@@ -103,10 +107,6 @@ const BrochureRequestForm = ({ defaultProgram, className }: BrochureRequestFormP
       }
       if (!formData.discipline) {
         toast({ title: 'Erreur', description: 'Veuillez indiquer votre discipline', variant: 'destructive' });
-        return;
-      }
-      if (!formData.classe) {
-        toast({ title: 'Erreur', description: 'Veuillez sélectionner votre classe actuelle', variant: 'destructive' });
         return;
       }
     }
@@ -239,10 +239,12 @@ const BrochureRequestForm = ({ defaultProgram, className }: BrochureRequestFormP
             </Select>
           </div>
 
-          <div className="space-y-2">
-            <Label htmlFor="comments">Commentaires (optionnel)</Label>
-            <Textarea id="comments" value={formData.comments} onChange={(e) => setFormData({ ...formData, comments: e.target.value })} placeholder="Avez-vous des questions ou des précisions à apporter ?" rows={3} />
-          </div>
+          {!isSchoolTalents && (
+            <div className="space-y-2">
+              <Label htmlFor="comments">Commentaires (optionnel)</Label>
+              <Textarea id="comments" value={formData.comments} onChange={(e) => setFormData({ ...formData, comments: e.target.value })} placeholder="Avez-vous des questions ou des précisions à apporter ?" rows={3} />
+            </div>
+          )}
 
           <Button type="submit" className="w-full" disabled={isLoading}>
             {isLoading ? (
@@ -261,10 +263,26 @@ const BrochureRequestForm = ({ defaultProgram, className }: BrochureRequestFormP
       {/* STEP 2 - School Talents only */}
       {step === 2 && (
         <form onSubmit={handleStep2Submit} className="space-y-5">
+          {/* Niveau d'étude actuel - first question */}
+          <div className="space-y-2">
+            <Label htmlFor="classe">Niveau d'étude actuel *</Label>
+            <Select value={formData.classe} onValueChange={(value) => setFormData({ ...formData, classe: value })}>
+              <SelectTrigger>
+                <SelectValue placeholder="Sélectionnez le niveau" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="seconde">Seconde</SelectItem>
+                <SelectItem value="premiere">Première</SelectItem>
+                <SelectItem value="terminale">Terminale</SelectItem>
+                <SelectItem value="post-bac">Post-bac</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
           {/* Profil selection */}
           <div className="space-y-3">
             <Label className="text-base font-medium">Sélectionnez votre profil *</Label>
-            <RadioGroup value={formData.profil} onValueChange={(value) => setFormData({ ...formData, profil: value, profilType: '', discipline: '', classe: '' })}>
+            <RadioGroup value={formData.profil} onValueChange={(value) => setFormData({ ...formData, profil: value, profilType: '', discipline: '' })}>
               <div className="grid grid-cols-2 gap-3">
                 {[
                   { value: 'eleve', label: '🎓 Élève' },
@@ -332,24 +350,14 @@ const BrochureRequestForm = ({ defaultProgram, className }: BrochureRequestFormP
                   />
                 </div>
               )}
-
-              {/* Classe */}
-              <div className="space-y-2">
-                <Label htmlFor="classe">Classe actuelle *</Label>
-                <Select value={formData.classe} onValueChange={(value) => setFormData({ ...formData, classe: value })}>
-                  <SelectTrigger>
-                    <SelectValue placeholder="Sélectionnez la classe" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="seconde">Seconde</SelectItem>
-                    <SelectItem value="premiere">Première</SelectItem>
-                    <SelectItem value="terminale">Terminale</SelectItem>
-                    <SelectItem value="post-bac">Post-bac</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
             </>
           )}
+
+          {/* Commentaires - at the end of step 2 */}
+          <div className="space-y-2">
+            <Label htmlFor="comments">Avez-vous quelque chose à ajouter sur votre profil ? (optionnel)</Label>
+            <Textarea id="comments" value={formData.comments} onChange={(e) => setFormData({ ...formData, comments: e.target.value })} placeholder="Informations complémentaires sur votre profil..." rows={3} />
+          </div>
 
           <div className="flex gap-3">
             <Button type="button" variant="outline" onClick={() => setStep(1)} className="flex-1">
