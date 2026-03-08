@@ -249,6 +249,10 @@ const handler = async (req: Request): Promise<Response> => {
       );
     }
 
+    // Resolve aliases to canonical slug
+    data.program = resolveSlug(data.program);
+    console.log("Resolved program slug:", data.program);
+
     const brochureInfo = BROCHURE_MAP[data.program];
     if (!brochureInfo) {
       console.error("Invalid program:", data.program);
@@ -257,17 +261,6 @@ const handler = async (req: Request): Promise<Response> => {
         { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
-
-    const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
-    const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-    const supabase = createClient(supabaseUrl, supabaseServiceKey);
-
-    // Deduplicate contact by email
-    const { data: existingContact } = await supabase
-      .from("contacts")
-      .select("id")
-      .eq("email", data.email.toLowerCase().trim())
-      .single();
 
     let contactId: string;
 
