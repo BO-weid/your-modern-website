@@ -63,6 +63,13 @@ const BrochureRequestForm = ({ defaultProgram, className }: BrochureRequestFormP
 
     setIsLoading(true);
 
+    // Ouvrir le PDF de manière synchrone AVANT l'appel async pour éviter le blocage popup
+    const filename = BROCHURE_FILES[formData.program];
+    let pdfWindow: Window | null = null;
+    if (filename) {
+      pdfWindow = window.open('about:blank', '_blank');
+    }
+
     try {
       const { data, error } = await supabase.functions.invoke('send-brochure', {
         body: {
@@ -77,10 +84,9 @@ const BrochureRequestForm = ({ defaultProgram, className }: BrochureRequestFormP
 
       if (error) throw error;
 
-      // Ouvrir la brochure dans un nouvel onglet
-      const filename = BROCHURE_FILES[formData.program];
-      if (filename) {
-        window.open(`${STORAGE_URL}/${filename}`, '_blank');
+      // Rediriger la fenêtre pré-ouverte vers le PDF
+      if (pdfWindow && filename) {
+        pdfWindow.location.href = `${STORAGE_URL}/${filename}`;
       }
 
       setIsSuccess(true);
@@ -90,6 +96,8 @@ const BrochureRequestForm = ({ defaultProgram, className }: BrochureRequestFormP
       });
     } catch (error: any) {
       console.error('Error sending brochure:', error);
+      // Fermer la fenêtre pré-ouverte en cas d'erreur
+      if (pdfWindow) pdfWindow.close();
       toast({
         title: 'Erreur',
         description: error.message || 'Une erreur est survenue lors de l\'envoi de la brochure',
