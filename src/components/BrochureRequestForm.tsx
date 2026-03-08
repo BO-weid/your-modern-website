@@ -22,6 +22,12 @@ const BROCHURE_FILES: Record<string, string> = {
 // URL de base des brochures sur le même domaine (évite les blocages navigateur/extension)
 const STORAGE_URL = '/brochures';
 
+const getBrochureUrl = (filename: string) => {
+  const url = `${STORAGE_URL}/${encodeURIComponent(filename)}`;
+  const token = new URLSearchParams(window.location.search).get('__lovable_token');
+  return token ? `${url}?__lovable_token=${encodeURIComponent(token)}` : url;
+};
+
 const programs = [
   { value: 'prepa-ecg', label: 'Brochure Prépa ECG' },
   { value: 'programme-officiel-ecg', label: 'Programme officiel ECG' },
@@ -65,7 +71,7 @@ const BrochureRequestForm = ({ defaultProgram, className }: BrochureRequestFormP
 
     // Ouvrir le PDF de manière synchrone AVANT l'appel async pour éviter le blocage popup
     const filename = BROCHURE_FILES[formData.program];
-    const pdfUrl = filename ? `${STORAGE_URL}/${encodeURIComponent(filename)}` : null;
+    const pdfUrl = filename ? getBrochureUrl(filename) : null;
     let pdfWindow: Window | null = null;
     if (pdfUrl) {
       pdfWindow = window.open('about:blank', '_blank');
@@ -115,7 +121,7 @@ const BrochureRequestForm = ({ defaultProgram, className }: BrochureRequestFormP
 
   if (isSuccess) {
     const successFilename = BROCHURE_FILES[formData.program];
-    const pdfUrl = successFilename ? `${STORAGE_URL}/${encodeURIComponent(successFilename)}` : null;
+    const pdfUrl = successFilename ? getBrochureUrl(successFilename) : null;
 
     return (
       <div className={`bg-card border border-border rounded-xl p-8 text-center ${className}`}>
