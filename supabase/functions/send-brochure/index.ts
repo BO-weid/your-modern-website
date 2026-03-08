@@ -19,7 +19,23 @@ const BROCHURE_MAP: Record<string, { filename: string; displayName: string; emai
   "programme-officiel-mpsi": { filename: "programme-officiel-mpsi.pdf", displayName: "Programme Officiel MPSI", emailType: "programme-officiel" },
   "programme-officiel-ecg": { filename: "programme-officiel-ecg.pdf", displayName: "Programme Officiel ECG", emailType: "programme-officiel" },
   "comparatif-sportifs": { filename: "comparatif-formations-sportifs.pdf", displayName: "Comparatif formations sportifs de haut niveau" },
+  "summer-camp": { filename: "PLAQUETTE_SUMMERCAMP_WEID.pdf", displayName: "Summer Camp WeiD" },
 };
+
+// Alias resolution: maps old/incorrect slugs to canonical ones
+const SLUG_ALIASES: Record<string, string> = {
+  "ecg": "prepa-ecg",
+  "prepa-mpsi": "prepa-scientifique",
+  "mpsi": "prepa-scientifique",
+  "talents": "school-talents",
+  "weid-school-talents": "school-talents",
+  "prepa-ecg-cube": "prepa-ecg",
+};
+
+function resolveSlug(input: string): string {
+  const normalized = input.toLowerCase().trim();
+  return SLUG_ALIASES[normalized] || normalized;
+}
 
 // Fallback templates for Prépa programs
 const FALLBACK_PREPA_BROCHURE_CONTENT = `
@@ -232,6 +248,10 @@ const handler = async (req: Request): Promise<Response> => {
         { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
+
+    // Resolve aliases to canonical slug
+    data.program = resolveSlug(data.program);
+    console.log("Resolved program slug:", data.program);
 
     const brochureInfo = BROCHURE_MAP[data.program];
     if (!brochureInfo) {

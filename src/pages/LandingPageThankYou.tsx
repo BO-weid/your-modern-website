@@ -6,24 +6,7 @@ import LandingPixelTracker from '@/components/landing/LandingPixelTracker';
 import { CheckCircle, Download, ArrowLeft } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import NotFound from './NotFound';
-
-const STORAGE_URL = '/brochures';
-
-const getBrochureUrl = (filename: string) => {
-  const url = `${STORAGE_URL}/${encodeURIComponent(filename)}`;
-  const token = new URLSearchParams(window.location.search).get('__lovable_token');
-  return token ? `${url}?__lovable_token=${encodeURIComponent(token)}` : url;
-};
-
-const BROCHURE_FILES: Record<string, string> = {
-  'prepa-ecg': 'brochure-prepa-ecg.pdf',
-  'school-talents': 'Brochure_WeiD_School_Talents.pdf',
-  'prepa-scientifique': 'brochure-prepa-scientifique.pdf',
-  'programme-officiel-mpsi': 'programme-officiel-mpsi.pdf',
-  'programme-officiel-ecg': 'programme-officiel-ecg.pdf',
-  'comparatif-sportifs': 'comparatif-formations-sportifs.pdf',
-  'summer-camp': 'PLAQUETTE_SUMMERCAMP_WEID.pdf',
-};
+import { getBrochureUrlByProgram } from '@/lib/brochureConfig';
 
 const LandingPageThankYou = () => {
   const { slug } = useParams<{ slug: string }>();
@@ -46,16 +29,12 @@ const LandingPageThankYou = () => {
   // Fire conversion events on mount
   useEffect(() => {
     if (!page) return;
-
-    // Meta Pixel Lead event
     if (page.meta_pixel_id && typeof window.fbq === 'function') {
       window.fbq('trackSingle', page.meta_pixel_id, 'Lead');
     }
     if (typeof window.fbq === 'function') {
       window.fbq('track', 'Lead');
     }
-
-    // Google Ads conversion
     if (page.google_ads_id && page.google_ads_conversion_label && typeof (window as any).gtag === 'function') {
       (window as any).gtag('event', 'conversion', {
         send_to: `${page.google_ads_id}/${page.google_ads_conversion_label}`,
@@ -63,7 +42,6 @@ const LandingPageThankYou = () => {
     }
   }, [page]);
 
-  // Set page title
   useEffect(() => {
     if (page) {
       document.title = `Merci ! - ${page.hero_title || page.title || 'WeiD'}`;
@@ -85,8 +63,7 @@ const LandingPageThankYou = () => {
     return <NotFound />;
   }
 
-  const brochureFile = BROCHURE_FILES[page.form_program || ''];
-  const brochureUrl = brochureFile ? getBrochureUrl(brochureFile) : null;
+  const brochureUrl = getBrochureUrlByProgram(page.form_program);
 
   return (
     <div className="min-h-screen bg-background">
@@ -108,7 +85,7 @@ const LandingPageThankYou = () => {
 
           <p className="text-lg text-muted-foreground">
             Vous recevrez la brochure par email dans quelques instants.
-            Vous pouvez également la télécharger directement ci-dessous.
+            {brochureUrl && ' Vous pouvez également la télécharger directement ci-dessous.'}
           </p>
 
           <div className="flex flex-col sm:flex-row gap-3 justify-center pt-4">

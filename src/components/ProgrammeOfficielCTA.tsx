@@ -6,21 +6,7 @@ import { Input } from '@/components/ui/input';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from '@/hooks/use-toast';
 import { Link } from 'react-router-dom';
-
-// Mapping programme -> fichier brochure (synchronisé avec l'Edge Function)
-const BROCHURE_FILES: Record<string, string> = {
-  'programme-officiel-mpsi': 'programme-officiel-mpsi.pdf',
-  'programme-officiel-ecg': 'programme-officiel-ecg.pdf',
-};
-
-// URL de base des brochures sur le même domaine (évite les blocages navigateur/extension)
-const STORAGE_URL = '/brochures';
-
-const getBrochureUrl = (filename: string) => {
-  const url = `${STORAGE_URL}/${encodeURIComponent(filename)}`;
-  const token = new URLSearchParams(window.location.search).get('__lovable_token');
-  return token ? `${url}?__lovable_token=${encodeURIComponent(token)}` : url;
-};
+import { getBrochureUrlByProgram } from '@/lib/brochureConfig';
 
 type ProgramType = 'mpsi' | 'ecg';
 
@@ -71,8 +57,7 @@ export const ProgrammeOfficielCTA = ({ variant = 'default', program = 'mpsi', cl
 
     setIsLoading(true);
 
-    const filename = BROCHURE_FILES[config.apiProgram];
-    const pdfUrl = filename ? getBrochureUrl(filename) : null;
+    const pdfUrl = getBrochureUrlByProgram(config.apiProgram);
     let pdfWindow: Window | null = null;
     if (pdfUrl) {
       pdfWindow = window.open('about:blank', '_blank');
@@ -114,8 +99,7 @@ export const ProgrammeOfficielCTA = ({ variant = 'default', program = 'mpsi', cl
   };
 
   if (isSuccess) {
-    const successFilename = BROCHURE_FILES[config.apiProgram];
-    const successPdfUrl = successFilename ? getBrochureUrl(successFilename) : null;
+    const successPdfUrl = getBrochureUrlByProgram(config.apiProgram);
 
     return (
       <motion.div

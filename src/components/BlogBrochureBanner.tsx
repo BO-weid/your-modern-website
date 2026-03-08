@@ -8,34 +8,18 @@ interface BlogBrochureBannerProps {
 
 const BROCHURE_CONFIG: Record<string, { 
   label: string; 
-  brochureUrl: string;
+  /** Canonical program slug for the /brochure page */
+  program: string;
 }> = {
-  'prepa-ecg': {
-    label: 'Prépa ECG',
-    brochureUrl: '/brochure?program=ecg',
-  },
-  'prepa-ecg-cube': {
-    label: 'Khûbe ECG',
-    brochureUrl: '/brochure?program=ecg',
-  },
-  'prepa-mpsi': {
-    label: 'Prépa MPSI/MP',
-    brochureUrl: '/brochure?program=mpsi',
-  },
-  'weid-school-talents': {
-    label: 'WeiD School Talents',
-    brochureUrl: '/brochure?program=talents',
-  },
-  'school-talents': {
-    label: 'WeiD School Talents',
-    brochureUrl: '/brochure?program=talents',
-  },
+  'prepa-ecg': { label: 'Prépa ECG', program: 'prepa-ecg' },
+  'prepa-ecg-cube': { label: 'Khûbe ECG', program: 'prepa-ecg' },
+  'prepa-mpsi': { label: 'Prépa MPSI/MP', program: 'prepa-scientifique' },
+  'weid-school-talents': { label: 'WeiD School Talents', program: 'school-talents' },
+  'school-talents': { label: 'WeiD School Talents', program: 'school-talents' },
 };
 
 const BlogBrochureBanner = ({ formationTags }: BlogBrochureBannerProps) => {
-  // Get the first matching formation
   const matchingTag = formationTags.find(tag => BROCHURE_CONFIG[tag]);
-  
   if (!matchingTag) return null;
   
   const config = BROCHURE_CONFIG[matchingTag];
@@ -46,7 +30,7 @@ const BlogBrochureBanner = ({ formationTags }: BlogBrochureBannerProps) => {
         📚 Cet article concerne la formation <strong>{config.label}</strong>
       </span>
       <Button asChild size="sm" variant="default">
-        <Link to={config.brochureUrl}>
+        <Link to={`/brochure?program=${config.program}`}>
           <Download className="mr-2 h-4 w-4" />
           Télécharger la brochure
         </Link>
