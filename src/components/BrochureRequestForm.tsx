@@ -109,6 +109,9 @@ const BrochureRequestForm = ({ defaultProgram, className }: BrochureRequestFormP
   };
 
   if (isSuccess) {
+    const successFilename = BROCHURE_FILES[formData.program];
+    const pdfUrl = successFilename ? `${STORAGE_URL}/${successFilename}` : null;
+
     return (
       <div className={`bg-card border border-border rounded-xl p-8 text-center ${className}`}>
         <div className="w-16 h-16 bg-green-500/20 rounded-full flex items-center justify-center mx-auto mb-4">
@@ -120,15 +123,27 @@ const BrochureRequestForm = ({ defaultProgram, className }: BrochureRequestFormP
         <p className="text-muted-foreground mb-4">
           Consultez votre boîte mail pour télécharger la brochure.
         </p>
-        <Button
-          variant="outline"
-          onClick={() => {
-            setIsSuccess(false);
-            setFormData({ firstName: '', lastName: '', email: '', phone: '', comments: '', program: defaultProgram || '' });
-          }}
-        >
-          Demander une autre brochure
-        </Button>
+        {pdfUrl && (
+          <Button
+            asChild
+            className="mb-3 w-full sm:w-auto"
+          >
+            <a href={pdfUrl} target="_blank" rel="noopener noreferrer">
+              Télécharger la brochure
+            </a>
+          </Button>
+        )}
+        <div>
+          <Button
+            variant="outline"
+            onClick={() => {
+              setIsSuccess(false);
+              setFormData({ firstName: '', lastName: '', email: '', phone: '', comments: '', program: defaultProgram || '' });
+            }}
+          >
+            Demander une autre brochure
+          </Button>
+        </div>
       </div>
     );
   }
