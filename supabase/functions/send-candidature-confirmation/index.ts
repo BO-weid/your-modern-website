@@ -151,7 +151,7 @@ const handler = async (req: Request): Promise<Response> => {
                       <strong>WeiD Education</strong> - L'excellence accessible
                     </p>
                     <p style="color: #a0aec0; margin: 0; font-size: 12px;">
-                      📧 <a href="mailto:contact@weid.education" style="color: #a0aec0;">contact@weid.education</a> | 📞 +33 (0) 7 56 84 67 57
+                      📧 <a href="mailto:contact@weid.one" style="color: #a0aec0;">contact@weid.one</a> | 📞 +33 (0) 7 56 84 67 57
                     </p>
                     <p style="color: #a0aec0; margin: 8px 0 0 0; font-size: 12px;">
                       67 avenue Raymond Poincaré, 75017 Paris

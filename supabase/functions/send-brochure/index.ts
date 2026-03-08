@@ -19,23 +19,7 @@ const BROCHURE_MAP: Record<string, { filename: string; displayName: string; emai
   "programme-officiel-mpsi": { filename: "programme-officiel-mpsi.pdf", displayName: "Programme Officiel MPSI", emailType: "programme-officiel" },
   "programme-officiel-ecg": { filename: "programme-officiel-ecg.pdf", displayName: "Programme Officiel ECG", emailType: "programme-officiel" },
   "comparatif-sportifs": { filename: "comparatif-formations-sportifs.pdf", displayName: "Comparatif formations sportifs de haut niveau" },
-  "summer-camp": { filename: "PLAQUETTE_SUMMERCAMP_WEID.pdf", displayName: "Summer Camp WeiD" },
 };
-
-// Alias resolution: maps old/incorrect slugs to canonical ones
-const SLUG_ALIASES: Record<string, string> = {
-  "ecg": "prepa-ecg",
-  "prepa-mpsi": "prepa-scientifique",
-  "mpsi": "prepa-scientifique",
-  "talents": "school-talents",
-  "weid-school-talents": "school-talents",
-  "prepa-ecg-cube": "prepa-ecg",
-};
-
-function resolveSlug(input: string): string {
-  const normalized = input.toLowerCase().trim();
-  return SLUG_ALIASES[normalized] || normalized;
-}
 
 // Fallback templates for Prépa programs
 const FALLBACK_PREPA_BROCHURE_CONTENT = `
@@ -50,7 +34,7 @@ const FALLBACK_PREPA_BROCHURE_CONTENT = `
     </ul>
   </div>
   <div class="cta">
-    <a href="https://weid.education/contact" class="button">Nous contacter</a>
+    <a href="https://weid.one/contact" class="button">Nous contacter</a>
   </div>
   <p>N'hésitez pas à nous contacter pour toute question ou pour planifier une visite de notre campus.</p>
 `;
@@ -129,7 +113,7 @@ const FALLBACK_SCHOOL_TALENTS_BROCHURE_CONTENT = `
             </tr>
             <tr>
               <td style="text-align: center; padding: 0 12px 20px 12px;">
-                <a href="https://weid.education/portes-ouvertes?program=school-talents#formulaire-inscription" style="background: linear-gradient(135deg, #c9a227 0%, #d4af37 100%); color: #1a365d !important; padding: 10px 16px; text-decoration: none; border-radius: 6px; font-weight: 600; font-size: 12px; display: inline-block; font-family: Georgia, serif;">S'inscrire</a>
+                <a href="https://weid.one/portes-ouvertes?program=school-talents#formulaire-inscription" style="background: linear-gradient(135deg, #c9a227 0%, #d4af37 100%); color: #1a365d !important; padding: 10px 16px; text-decoration: none; border-radius: 6px; font-weight: 600; font-size: 12px; display: inline-block; font-family: Georgia, serif;">S'inscrire</a>
               </td>
             </tr>
           </table>
@@ -151,7 +135,7 @@ const FALLBACK_SCHOOL_TALENTS_BROCHURE_CONTENT = `
             </tr>
             <tr>
               <td style="text-align: center; padding: 0 12px 20px 12px;">
-                <a href="https://weid.education/portes-ouvertes?program=school-talents&date=2026-04-22#formulaire-inscription" style="background: linear-gradient(135deg, #c9a227 0%, #d4af37 100%); color: #1a365d !important; padding: 10px 16px; text-decoration: none; border-radius: 6px; font-weight: 600; font-size: 12px; display: inline-block; font-family: Georgia, serif;">S'inscrire</a>
+                <a href="https://weid.one/portes-ouvertes?program=school-talents&date=2026-04-22#formulaire-inscription" style="background: linear-gradient(135deg, #c9a227 0%, #d4af37 100%); color: #1a365d !important; padding: 10px 16px; text-decoration: none; border-radius: 6px; font-weight: 600; font-size: 12px; display: inline-block; font-family: Georgia, serif;">S'inscrire</a>
               </td>
             </tr>
           </table>
@@ -176,7 +160,7 @@ const FALLBACK_PROGRAMME_CONTENT = `
     </ul>
   </div>
   <div class="cta">
-    <a href="https://weid.education/formations/prepa-mpsi" class="button">Découvrir notre prépa MPSI</a>
+    <a href="https://weid.one/formations/prepa-mpsi" class="button">Découvrir notre prépa MPSI</a>
   </div>
   <p>Chez WeiD, nous allons au-delà du programme officiel en proposant <strong>+1h de langues et de français</strong> par semaine, des <strong>classes de 24 étudiants maximum</strong> et un accompagnement personnalisé.</p>
 `;
@@ -193,7 +177,7 @@ const FALLBACK_COMPARATIF_SPORTIFS_CONTENT = `
     </ul>
   </div>
   <div class="cta">
-    <a href="https://weid.education/formations/school-talents" class="button">Découvrir WeiD School Talents</a>
+    <a href="https://weid.one/formations/school-talents" class="button">Découvrir WeiD School Talents</a>
   </div>
   <p>Chez WeiD School Talents, nous accompagnons les sportifs et artistes de haut niveau dans leur parcours académique avec un programme 100% compatible avec leur pratique.</p>
 `;
@@ -248,10 +232,6 @@ const handler = async (req: Request): Promise<Response> => {
         { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
-
-    // Resolve aliases to canonical slug
-    data.program = resolveSlug(data.program);
-    console.log("Resolved program slug:", data.program);
 
     const brochureInfo = BROCHURE_MAP[data.program];
     if (!brochureInfo) {

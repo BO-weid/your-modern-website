@@ -105,7 +105,7 @@ const handler = async (req: Request): Promise<Response> => {
             <p>${message}</p>
           </div>
           <div class="cta">
-            <a href="https://weid.education/contact" class="button">Nous contacter</a>
+            <a href="https://weid.one/contact" class="button">Nous contacter</a>
           </div>
           <p>À très bientôt,</p>
           <p><strong>L'équipe WeiD</strong></p>

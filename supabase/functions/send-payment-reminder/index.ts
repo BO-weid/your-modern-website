@@ -73,7 +73,7 @@ serve(async (req) => {
     console.log(`Found ${enrollmentsToRemind.length} enrollments to remind`);
 
     const results = [];
-    const siteUrl = Deno.env.get("SITE_URL") || "https://weid.education";
+    const siteUrl = Deno.env.get("SITE_URL") || "https://weid.one";
 
     for (const enrollment of enrollmentsToRemind) {
       const stage = enrollment.stage as unknown as { title: string; subtitle: string; slug: string; price_cents: number; price_display: string };
@@ -145,7 +145,7 @@ serve(async (req) => {
               <p style="margin: 20px 0 0; font-size: 14px; color: #666; line-height: 1.6;">
                 Si vous avez des questions ou rencontrez des difficultés pour finaliser votre paiement, 
                 n'hésitez pas à nous contacter à 
-                <a href="mailto:contact@weid.education" style="color: #0f766e;">contact@weid.education</a>.
+                <a href="mailto:contact@weid.one" style="color: #0f766e;">contact@weid.one</a>.
               </p>
 
               <p style="margin: 20px 0 0; font-size: 14px; color: #666;">

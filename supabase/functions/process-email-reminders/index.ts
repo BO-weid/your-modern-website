@@ -45,7 +45,7 @@ const REMINDER_TEMPLATES: Record<string, { subject: string; getHtml: (firstName:
             <p>Nous serions également ravis de vous accueillir lors de nos prochaines <strong>Journées Portes Ouvertes</strong> pour vous faire découvrir notre campus.</p>
           </div>
           <div class="cta">
-            <a href="https://weid.education/portes-ouvertes" class="button">S'inscrire aux Portes Ouvertes</a>
+            <a href="https://weid.one/portes-ouvertes" class="button">S'inscrire aux Portes Ouvertes</a>
           </div>
           <p>À très bientôt,</p>
           <p><strong>L'équipe WeiD</strong></p>
@@ -88,7 +88,7 @@ const REMINDER_TEMPLATES: Record<string, { subject: string; getHtml: (firstName:
             <p>Pour rappel, nous vous accueillerons au <strong>Château de Vaugrigneuse</strong>. N'hésitez pas à venir avec vos questions !</p>
           </div>
           <div class="cta">
-            <a href="https://weid.education/contact" class="button">Nous contacter</a>
+            <a href="https://weid.one/contact" class="button">Nous contacter</a>
           </div>
           <p>À très bientôt,</p>
           <p><strong>L'équipe WeiD</strong></p>
@@ -131,7 +131,7 @@ const REMINDER_TEMPLATES: Record<string, { subject: string; getHtml: (firstName:
             <p>N'hésitez pas à nous contacter pour toute information complémentaire.</p>
           </div>
           <div class="cta">
-            <a href="https://weid.education/contact" class="button">Nous contacter</a>
+            <a href="https://weid.one/contact" class="button">Nous contacter</a>
           </div>
           <p>À très bientôt,</p>
           <p><strong>L'équipe WeiD</strong></p>
