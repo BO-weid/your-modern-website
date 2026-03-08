@@ -10,16 +10,14 @@ import { supabase } from '@/integrations/supabase/client';
 import { Loader2, CheckCircle, BookOpen, ArrowLeft, ArrowRight } from 'lucide-react';
 
 const BROCHURE_FILES: Record<string, string> = {
-  'prepa-ecg': 'brochure-prepa-ecg.pdf',
-  'school-talents': 'Brochure_WeiD_School_Talents.pdf',
-  'prepa-scientifique': 'brochure-prepa-scientifique.pdf',
-  'programme-officiel-mpsi': 'programme-officiel-mpsi.pdf',
-  'programme-officiel-ecg': 'programme-officiel-ecg.pdf',
-  'comparatif-sportifs': 'comparatif-formations-sportifs.pdf',
-  'summer-camp': 'PLAQUETTE_SUMMERCAMP_WEID.pdf',
+  'prepa-ecg': '/brochures/brochure-prepa-ecg.pdf',
+  'school-talents': '/brochures/Brochure_WeiD_School_Talents.pdf',
+  'prepa-scientifique': '/brochures/brochure-prepa-scientifique.pdf',
+  'programme-officiel-mpsi': '/brochures/programme-officiel-mpsi.pdf',
+  'programme-officiel-ecg': '/brochures/programme-officiel-ecg.pdf',
+  'comparatif-sportifs': '/brochures/comparatif-formations-sportifs.pdf',
+  'summer-camp': '/brochures/PLAQUETTE_SUMMERCAMP_WEID.pdf',
 };
-
-const STORAGE_URL = 'https://wvzpjqdhsriwyhzizind.supabase.co/storage/v1/object/public/brochures';
 
 const programs = [
   { value: 'prepa-ecg', label: 'Brochure Prépa ECG' },
@@ -140,7 +138,7 @@ const BrochureRequestForm = ({ defaultProgram, className }: BrochureRequestFormP
 
       const filename = BROCHURE_FILES[formData.program];
       if (filename) {
-        window.open(`${STORAGE_URL}/${filename}`, '_blank');
+        window.open(filename, '_blank');
       }
 
       setIsSuccess(true);

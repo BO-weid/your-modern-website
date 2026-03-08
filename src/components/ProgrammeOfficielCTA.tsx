@@ -9,12 +9,9 @@ import { Link } from 'react-router-dom';
 
 // Mapping programme -> fichier brochure (synchronisé avec l'Edge Function)
 const BROCHURE_FILES: Record<string, string> = {
-  'programme-officiel-mpsi': 'programme-officiel-mpsi.pdf',
-  'programme-officiel-ecg': 'programme-officiel-ecg.pdf',
+  'programme-officiel-mpsi': '/brochures/programme-officiel-mpsi.pdf',
+  'programme-officiel-ecg': '/brochures/programme-officiel-ecg.pdf',
 };
-
-// URL de base du storage Supabase
-const STORAGE_URL = 'https://wvzpjqdhsriwyhzizind.supabase.co/storage/v1/object/public/brochures';
 
 type ProgramType = 'mpsi' | 'ecg';
 
@@ -78,7 +75,7 @@ export const ProgrammeOfficielCTA = ({ variant = 'default', program = 'mpsi', cl
       // Ouvrir le programme dans un nouvel onglet
       const filename = BROCHURE_FILES[config.apiProgram];
       if (filename) {
-        window.open(`${STORAGE_URL}/${filename}`, '_blank');
+        window.open(filename, '_blank');
       }
 
       setIsSuccess(true);
