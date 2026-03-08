@@ -1,32 +1,50 @@
 
+Objectif: rendre l’ouverture de brochure fiable (sans dépendre d’une URL Supabase bloquée par extension) et éviter l’impression de “ça ne marche pas”.
 
-## Plan: Webinaires WeiD School Talents sur la page Actualités
+Constat rapide (basé sur vos logs/screenshot)
+- L’erreur affichée est `ERR_BLOCKED_BY_CLIENT` sur le domaine `wvzpjqdhsriwyhzizind.supabase.co` (bloqueur navigateur).
+- Les 3 brochures demandées existent déjà en local dans `public/brochures/`.
+- Le formulaire ouvre actuellement le PDF après un appel async (`window.open` après `await`), ce qui peut aussi être bloqué comme popup.
 
-### Contexte
-La page Actualités (`src/pages/Actualites.tsx`) n'affiche actuellement que les événements de type `reunion_info` depuis la table `jpo_dates`, mais pas les `webinaire`. Il faut :
-1. Afficher les webinaires WeiD School Talents dans la liste des événements à venir
-2. Utiliser la photo fournie (`François_Libert-3.jpg`) comme image de ces encarts
-3. Faire pointer le bouton "S'inscrire" vers `/portes-ouvertes` avec la date pré-sélectionnée et le programme `school-talents`
+Plan d’implémentation
+1) Fiabiliser l’ouverture PDF dans `BrochureRequestForm.tsx`
+- Au clic sur “Recevoir la brochure”, ouvrir immédiatement un onglet vide (action utilisateur directe).
+- Lancer ensuite `send-brochure`.
+- En succès: rediriger cet onglet vers le PDF local (`/brochures/...`).
+- En erreur: fermer l’onglet pré-ouvert (si possible) et afficher le toast d’erreur.
 
-### Modifications
+2) Ajouter un fallback manuel visible sur l’écran de succès
+- Sur le bloc “Brochure envoyée !”, ajouter un bouton/lien explicite “Télécharger la brochure”.
+- Ce clic utilisateur contourne les blocages popup.
+- URL utilisée: locale (`/brochures/...`) en priorité.
 
-**1. Copier l'image dans le projet**
-- Copier `user-uploads://François_Libert-3.jpg` vers `src/assets/webinaire-talents.jpg`
+3) Appliquer la même logique dans `ProgrammeOfficielCTA.tsx`
+- Même stratégie “pré-ouverture synchronisée” + lien manuel en succès.
+- Évite le même problème sur les CTAs programme officiel.
 
-**2. Modifier `src/pages/Actualites.tsx`**
+4) Garder `LandingPageThankYou.tsx` en local uniquement
+- Conserver les liens `/brochures/...` (pas de retour par défaut aux URLs Supabase).
+- Si vous le souhaitez, je peux ajouter un lien alternatif “Essayer le lien direct Supabase” masqué derrière un libellé secondaire, mais ce n’est pas recommandé car précisément bloqué chez vous.
 
-- Importer la nouvelle image
-- Dans `upcomingAllEvents` (lignes 61-102) : ajouter les événements `webinaire` depuis `jpoDates`, de la même manière que les `reunion_info`, avec le titre "Réunion d'information en ligne" et le type `Réunion info`
-- Dans le rendu des cartes d'événements (section 2, lignes 370-452) : 
-  - Pour les événements de type `webinaire`, afficher l'image importée au lieu du fallback générique
-  - Modifier le lien du bouton "S'inscrire" pour les webinaires : rediriger vers `/portes-ouvertes?program=school-talents&date=YYYY-MM-DD#formulaire-inscription` afin de pré-sélectionner le programme et la date
-- Ajouter aussi la gestion dans les événements passés pour afficher la bonne image
+5) Vérification de bout en bout
+- Tester `school-talents`, `prepa-ecg`, `prepa-scientifique`.
+- Vérifier:
+  - envoi `send-brochure` = 200,
+  - ouverture automatique fonctionne,
+  - sinon le bouton manuel ouvre bien le PDF local,
+  - aucun passage forcé par `supabase.co/storage` dans le parcours UI.
 
-**3. Modifier `src/pages/PortesOuvertes.tsx`**
+Détails techniques (résumé)
+```text
+Click submit
+  -> window.open('', '_blank')  // synchro
+  -> await supabase.functions.invoke('send-brochure')
+     -> success: tab.location = '/brochures/xxx.pdf'
+     -> fail: tab.close() + toast error
+  -> Success UI: bouton "Télécharger la brochure" (href local)
+```
 
-- Lire les query params `program` et `date` depuis l'URL au chargement
-- Si `program=school-talents` est présent : pré-cocher ce programme dans `selectedPrograms`
-- Si `date=YYYY-MM-DD` est présent : pré-sélectionner cette date via `setSelectedDate` et `form.setValue('date_jpo', ...)`
-- Pré-remplir aussi le champ `programme` du formulaire avec la valeur correspondante
-- Déclencher un scroll automatique vers la section formulaire (`#formulaire-inscription`)
-
+Fichiers ciblés
+- `src/components/BrochureRequestForm.tsx`
+- `src/components/ProgrammeOfficielCTA.tsx`
+- (validation légère) `src/pages/LandingPageThankYou.tsx`
