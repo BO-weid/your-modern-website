@@ -1,32 +1,48 @@
 
 
-## Plan: Webinaires WeiD School Talents sur la page Actualités
+## Plan: Brochures partielles dans le portail admin
 
-### Contexte
-La page Actualités (`src/pages/Actualites.tsx`) n'affiche actuellement que les événements de type `reunion_info` depuis la table `jpo_dates`, mais pas les `webinaire`. Il faut :
-1. Afficher les webinaires WeiD School Talents dans la liste des événements à venir
-2. Utiliser la photo fournie (`François_Libert-3.jpg`) comme image de ces encarts
-3. Faire pointer le bouton "S'inscrire" vers `/portes-ouvertes` avec la date pré-sélectionnée et le programme `school-talents`
+### Concept
+Pour le formulaire School Talents (2 etapes), sauvegarder le contact et une interaction "partielle" (submitted_at=null) des que l'utilisateur valide l'etape 1 et passe a l'etape 2. Si l'utilisateur complete l'etape 2, l'interaction existante est mise a jour avec submitted_at. Si abandon, elle reste partielle et visible en admin.
 
 ### Modifications
 
-**1. Copier l'image dans le projet**
-- Copier `user-uploads://François_Libert-3.jpg` vers `src/assets/webinaire-talents.jpg`
+**1. `src/components/BrochureRequestForm.tsx`**
+- A la validation de l'etape 1 (pour School Talents uniquement), appeler une nouvelle edge function ou directement inserer dans Supabase :
+  - Creer/trouver le contact (upsert par email)
+  - Creer une interaction `brochure` avec `submitted_at = null` et `current_step = 1`
+  - Stocker l'`interaction_id` et `contact_id` dans le state local
+- A la soumission finale (etape 2), passer l'`interaction_id` a `send-brochure` pour qu'il mette a jour l'interaction existante au lieu d'en creer une nouvelle
 
-**2. Modifier `src/pages/Actualites.tsx`**
+**2. `supabase/functions/send-brochure/index.ts`**
+- Accepter un parametre optionnel `interaction_id`
+- Si fourni, faire un UPDATE de l'interaction existante (ajouter `submitted_at`, `comments`, donnees WST) au lieu d'un INSERT
+- Si non fourni, comportement inchange (INSERT comme actuellement)
 
-- Importer la nouvelle image
-- Dans `upcomingAllEvents` (lignes 61-102) : ajouter les événements `webinaire` depuis `jpoDates`, de la même manière que les `reunion_info`, avec le titre "Réunion d'information en ligne" et le type `Réunion info`
-- Dans le rendu des cartes d'événements (section 2, lignes 370-452) : 
-  - Pour les événements de type `webinaire`, afficher l'image importée au lieu du fallback générique
-  - Modifier le lien du bouton "S'inscrire" pour les webinaires : rediriger vers `/portes-ouvertes?program=school-talents&date=YYYY-MM-DD#formulaire-inscription` afin de pré-sélectionner le programme et la date
-- Ajouter aussi la gestion dans les événements passés pour afficher la bonne image
+**3. Nouvelle edge function `save-partial-brochure/index.ts`**
+- Recoit les donnees de l'etape 1 (nom, prenom, email, tel, programme)
+- Upsert le contact
+- Cree une interaction `brochure` avec `submitted_at = null`
+- Retourne `contact_id` et `interaction_id`
 
-**3. Modifier `src/pages/PortesOuvertes.tsx`**
+**4. `src/pages/admin/AdminBrochures.tsx`**
+- Ajouter un filtre "Completes / Partielles" (comme dans AdminCandidatures)
+- Ajouter des stats : total completes, total partielles
+- Quand filtre = "partielles", afficher un composant `PartialBrochuresTable` similaire a `PartialCandidaturesTable` avec filtres de date, infos contact, boutons email/telephone, etape atteinte, et date
 
-- Lire les query params `program` et `date` depuis l'URL au chargement
-- Si `program=school-talents` est présent : pré-cocher ce programme dans `selectedPrograms`
-- Si `date=YYYY-MM-DD` est présent : pré-sélectionner cette date via `setSelectedDate` et `form.setValue('date_jpo', ...)`
-- Pré-remplir aussi le champ `programme` du formulaire avec la valeur correspondante
-- Déclencher un scroll automatique vers la section formulaire (`#formulaire-inscription`)
+**5. Nouveau composant `src/components/admin/PartialBrochuresTable.tsx`**
+- Meme structure que `PartialCandidaturesTable` : tableau avec colonnes Candidat, Contact (mail/tel), Programme, Etape (1/2 ou 2/2), Date, Actions
+- Filtres de date (presets 7j/30j/mois/tout + date picker)
+- Bouton email pre-rempli pour relancer le lead
+- Bouton details pour ouvrir le profil du contact
+
+### Schema de donnees
+Pas de migration necessaire. L'interactions table a deja `submitted_at` (nullable). Les interactions avec `submitted_at = null` et `interaction_type = 'brochure'` seront les brochures partielles.
+
+### Fichiers modifies
+- `src/components/BrochureRequestForm.tsx`
+- `supabase/functions/send-brochure/index.ts`
+- Nouveau : `supabase/functions/save-partial-brochure/index.ts`
+- `src/pages/admin/AdminBrochures.tsx`
+- Nouveau : `src/components/admin/PartialBrochuresTable.tsx`
 
