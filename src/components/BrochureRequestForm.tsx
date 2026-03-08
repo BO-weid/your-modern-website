@@ -6,36 +6,13 @@ import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
-import { Loader2, CheckCircle, BookOpen } from 'lucide-react';
-
-// Mapping programme -> fichier brochure (synchronisé avec l'Edge Function)
-const BROCHURE_FILES: Record<string, string> = {
-  'prepa-ecg': 'brochure-prepa-ecg.pdf',
-  'school-talents': 'Brochure_WeiD_School_Talents.pdf',
-  'prepa-scientifique': 'brochure-prepa-scientifique.pdf',
-  'programme-officiel-mpsi': 'programme-officiel-mpsi.pdf',
-  'programme-officiel-ecg': 'programme-officiel-ecg.pdf',
-  'comparatif-sportifs': 'comparatif-formations-sportifs.pdf',
-  'summer-camp': 'PLAQUETTE_SUMMERCAMP_WEID.pdf',
-};
-
-// URL de base des brochures sur le même domaine (évite les blocages navigateur/extension)
-const STORAGE_URL = '/brochures';
-
-const getBrochureUrl = (filename: string) => {
-  const url = `${STORAGE_URL}/${encodeURIComponent(filename)}`;
-  const token = new URLSearchParams(window.location.search).get('__lovable_token');
-  return token ? `${url}?__lovable_token=${encodeURIComponent(token)}` : url;
-};
-
-const programs = [
-  { value: 'prepa-ecg', label: 'Brochure Prépa ECG' },
-  { value: 'programme-officiel-ecg', label: 'Programme officiel ECG' },
-  { value: 'programme-officiel-mpsi', label: 'Programme officiel MPSI' },
-  { value: 'school-talents', label: 'Brochure WeiD School Talents' },
-  { value: 'prepa-scientifique', label: 'Brochure Prépa Scientifique' },
-  { value: 'comparatif-sportifs', label: 'Comparatif formations sportifs de haut niveau' },
-];
+import { Loader2, CheckCircle, BookOpen, Download } from 'lucide-react';
+import {
+  BROCHURE_SELECT_OPTIONS,
+  resolveProgramSlug,
+  getBrochureByProgram,
+  getBrochureUrl,
+} from '@/lib/brochureConfig';
 
 interface BrochureRequestFormProps {
   defaultProgram?: string;
@@ -43,6 +20,9 @@ interface BrochureRequestFormProps {
 }
 
 const BrochureRequestForm = ({ defaultProgram, className }: BrochureRequestFormProps) => {
+  // Resolve alias for default program
+  const resolvedDefault = resolveProgramSlug(defaultProgram) || '';
+
   const [isLoading, setIsLoading] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
   const [formData, setFormData] = useState({
@@ -51,13 +31,13 @@ const BrochureRequestForm = ({ defaultProgram, className }: BrochureRequestFormP
     email: '',
     phone: '',
     comments: '',
-    program: defaultProgram || '',
+    program: resolvedDefault,
   });
   const { toast } = useToast();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (!formData.firstName || !formData.lastName || !formData.email || !formData.phone || !formData.program) {
       toast({
         title: 'Erreur',
@@ -69,11 +49,13 @@ const BrochureRequestForm = ({ defaultProgram, className }: BrochureRequestFormP
 
     setIsLoading(true);
 
-    // Ouvrir le PDF de manière synchrone AVANT l'appel async pour éviter le blocage popup
-    const filename = BROCHURE_FILES[formData.program];
-    const pdfUrl = filename ? getBrochureUrl(filename) : null;
+    // Resolve the canonical slug (handles aliases)
+    const canonicalSlug = resolveProgramSlug(formData.program) || formData.program;
+    const brochureInfo = getBrochureByProgram(canonicalSlug);
+
+    // Pre-open a blank tab synchronously to bypass popup blockers
     let pdfWindow: Window | null = null;
-    if (pdfUrl) {
+    if (brochureInfo?.available) {
       pdfWindow = window.open('about:blank', '_blank');
     }
 
@@ -85,17 +67,19 @@ const BrochureRequestForm = ({ defaultProgram, className }: BrochureRequestFormP
           email: formData.email,
           phone: formData.phone,
           comments: formData.comments,
-          program: formData.program,
+          program: canonicalSlug,
         },
       });
 
       if (error) throw error;
 
-      // Priorité: nouvel onglet ; fallback: même onglet si popup bloquée
-      if (pdfUrl) {
+      // Redirect the pre-opened window to the PDF
+      if (brochureInfo?.available) {
+        const pdfUrl = getBrochureUrl(brochureInfo.filename);
         if (pdfWindow) {
           pdfWindow.location.href = pdfUrl;
         } else {
+          // Fallback if popup was blocked
           window.location.assign(pdfUrl);
         }
       }
@@ -107,7 +91,6 @@ const BrochureRequestForm = ({ defaultProgram, className }: BrochureRequestFormP
       });
     } catch (error: any) {
       console.error('Error sending brochure:', error);
-      // Fermer la fenêtre pré-ouverte en cas d'erreur
       if (pdfWindow) pdfWindow.close();
       toast({
         title: 'Erreur',
@@ -120,8 +103,8 @@ const BrochureRequestForm = ({ defaultProgram, className }: BrochureRequestFormP
   };
 
   if (isSuccess) {
-    const successFilename = BROCHURE_FILES[formData.program];
-    const pdfUrl = successFilename ? getBrochureUrl(successFilename) : null;
+    const brochureInfo = getBrochureByProgram(formData.program);
+    const pdfUrl = brochureInfo?.available ? getBrochureUrl(brochureInfo.filename) : null;
 
     return (
       <div className={`bg-card border border-border rounded-xl p-8 text-center ${className}`}>
@@ -135,11 +118,9 @@ const BrochureRequestForm = ({ defaultProgram, className }: BrochureRequestFormP
           Consultez votre boîte mail pour télécharger la brochure.
         </p>
         {pdfUrl && (
-          <Button
-            asChild
-            className="mb-3 w-full sm:w-auto"
-          >
+          <Button asChild className="mb-3 w-full sm:w-auto">
             <a href={pdfUrl} target="_blank" rel="noopener noreferrer">
+              <Download className="h-4 w-4 mr-2" />
               Télécharger la brochure
             </a>
           </Button>
@@ -149,7 +130,7 @@ const BrochureRequestForm = ({ defaultProgram, className }: BrochureRequestFormP
             variant="outline"
             onClick={() => {
               setIsSuccess(false);
-              setFormData({ firstName: '', lastName: '', email: '', phone: '', comments: '', program: defaultProgram || '' });
+              setFormData({ firstName: '', lastName: '', email: '', phone: '', comments: '', program: resolvedDefault });
             }}
           >
             Demander une autre brochure
@@ -159,7 +140,7 @@ const BrochureRequestForm = ({ defaultProgram, className }: BrochureRequestFormP
     );
   }
 
-  const isProgrammeOfficiel = formData.program?.includes('programme-officiel') || defaultProgram?.includes('programme-officiel');
+  const isProgrammeOfficiel = formData.program?.includes('programme-officiel') || resolvedDefault?.includes('programme-officiel');
   const title = isProgrammeOfficiel ? 'Recevoir le programme officiel' : 'Recevoir la brochure';
   const subtitle = isProgrammeOfficiel ? 'Document officiel du Ministère' : 'Gratuit et sans engagement';
 
@@ -238,7 +219,7 @@ const BrochureRequestForm = ({ defaultProgram, className }: BrochureRequestFormP
               <SelectValue placeholder="Sélectionnez une formation" />
             </SelectTrigger>
             <SelectContent>
-              {programs.map((program) => (
+              {BROCHURE_SELECT_OPTIONS.map((program) => (
                 <SelectItem key={program.value} value={program.value}>
                   {program.label}
                 </SelectItem>

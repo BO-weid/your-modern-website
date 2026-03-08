@@ -12,7 +12,6 @@ export const BrochuresSection = () => {
     offset: ["start end", "end start"]
   });
 
-  // Animations parallax plus dynamiques
   const imageY = useTransform(scrollYProgress, [0, 0.5, 1], [120, 0, -120]);
   const imageRotate = useTransform(scrollYProgress, [0, 0.3, 0.5, 0.7, 1], [-12, -4, 0, 4, 12]);
   const imageScale = useTransform(scrollYProgress, [0, 0.5, 1], [0.7, 1.1, 0.7]);
@@ -34,14 +33,8 @@ export const BrochuresSection = () => {
       <div className="container mx-auto px-6">
         <div className="max-w-6xl mx-auto">
           <div className="flex flex-col items-center gap-8">
-            {/* Image des brochures avec animations dynamiques */}
             <motion.div
-              style={{ 
-                y: imageY, 
-                rotate: imageRotate, 
-                scale: imageScale,
-                x: imageX
-              }}
+              style={{ y: imageY, rotate: imageRotate, scale: imageScale, x: imageX }}
               className="relative"
             >
               <img 
@@ -51,7 +44,6 @@ export const BrochuresSection = () => {
               />
             </motion.div>
 
-            {/* Contenu texte et CTAs */}
             <motion.div
               style={{ y: textY, scale: textScale }}
               className="text-center"
@@ -72,7 +64,7 @@ export const BrochuresSection = () => {
                 
                 <motion.div style={{ x: button2X }}>
                   <Button asChild variant="outline" size="lg" className="group border-2 border-navy-deep text-navy-deep hover:bg-navy-deep hover:text-white shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105">
-                    <Link to="/brochure?program=prepa-mpsi">
+                    <Link to="/brochure?program=prepa-scientifique">
                       Prépa MPSI
                       <ArrowRight className="w-4 h-4 ml-2 transition-transform group-hover:translate-x-2" />
                     </Link>

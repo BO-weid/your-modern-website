@@ -19,10 +19,10 @@ export const BROCHURE_PROGRAMS: BrochureProgram[] = [
   { slug: 'prepa-ecg', label: 'Brochure Prépa ECG', filename: 'brochure-prepa-ecg.pdf', available: true },
   { slug: 'school-talents', label: 'Brochure WeiD School Talents', filename: 'Brochure_WeiD_School_Talents.pdf', available: true },
   { slug: 'prepa-scientifique', label: 'Brochure Prépa Scientifique', filename: 'brochure-prepa-scientifique.pdf', available: true },
-  { slug: 'programme-officiel-mpsi', label: 'Programme officiel MPSI', filename: 'programme-officiel-mpsi.pdf', available: true },
-  { slug: 'programme-officiel-ecg', label: 'Programme officiel ECG', filename: 'programme-officiel-ecg.pdf', available: true },
+  { slug: 'programme-officiel-mpsi', label: 'Programme officiel MPSI', filename: 'programme-officiel-mpsi.pdf', available: false },
+  { slug: 'programme-officiel-ecg', label: 'Programme officiel ECG', filename: 'programme-officiel-ecg.pdf', available: false },
   { slug: 'comparatif-sportifs', label: 'Comparatif formations sportifs de haut niveau', filename: 'comparatif-formations-sportifs.pdf', available: true },
-  { slug: 'summer-camp', label: 'Summer Camp WeiD', filename: 'PLAQUETTE_SUMMERCAMP_WEID.pdf', available: true },
+  { slug: 'summer-camp', label: 'Summer Camp WeiD', filename: 'PLAQUETTE_SUMMERCAMP_WEID.pdf', available: false },
 ];
 
 /** Map of aliases → canonical slug */
