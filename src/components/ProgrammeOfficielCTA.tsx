@@ -16,6 +16,12 @@ const BROCHURE_FILES: Record<string, string> = {
 // URL de base des brochures sur le même domaine (évite les blocages navigateur/extension)
 const STORAGE_URL = '/brochures';
 
+const getBrochureUrl = (filename: string) => {
+  const url = `${STORAGE_URL}/${encodeURIComponent(filename)}`;
+  const token = new URLSearchParams(window.location.search).get('__lovable_token');
+  return token ? `${url}?__lovable_token=${encodeURIComponent(token)}` : url;
+};
+
 type ProgramType = 'mpsi' | 'ecg';
 
 interface ProgrammeOfficielCTAProps {
@@ -66,7 +72,7 @@ export const ProgrammeOfficielCTA = ({ variant = 'default', program = 'mpsi', cl
     setIsLoading(true);
 
     const filename = BROCHURE_FILES[config.apiProgram];
-    const pdfUrl = filename ? `${STORAGE_URL}/${encodeURIComponent(filename)}` : null;
+    const pdfUrl = filename ? getBrochureUrl(filename) : null;
     let pdfWindow: Window | null = null;
     if (pdfUrl) {
       pdfWindow = window.open('about:blank', '_blank');
@@ -109,7 +115,7 @@ export const ProgrammeOfficielCTA = ({ variant = 'default', program = 'mpsi', cl
 
   if (isSuccess) {
     const successFilename = BROCHURE_FILES[config.apiProgram];
-    const successPdfUrl = successFilename ? `${STORAGE_URL}/${encodeURIComponent(successFilename)}` : null;
+    const successPdfUrl = successFilename ? getBrochureUrl(successFilename) : null;
 
     return (
       <motion.div
