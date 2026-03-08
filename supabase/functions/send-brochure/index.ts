@@ -190,6 +190,7 @@ interface BrochureRequest {
   phone?: string;
   comments?: string;
   program: string;
+  interaction_id?: string;
   profil?: string;
   profil_type?: string;
   discipline?: string;
@@ -317,26 +318,43 @@ const handler = async (req: Request): Promise<Response> => {
       contactId = newContact.id;
     }
 
-    // Create interaction
-    console.log("Creating brochure interaction for contact:", contactId);
-    const { error: interactionError } = await supabase
-      .from("interactions")
-      .insert({
-        contact_id: contactId,
-        interaction_type: "brochure",
-        program: data.program,
-        form_source: data.form_source || "website",
-        comments: data.comments || null,
-        utm_source: data.utm_source || null,
-        utm_medium: data.utm_medium || null,
-        utm_campaign: data.utm_campaign || null,
-        utm_content: data.utm_content || null,
-        fbclid: data.fbclid || null,
-        submitted_at: new Date().toISOString(),
-      });
+    // Create or update interaction
+    if (data.interaction_id) {
+      // Update existing partial interaction
+      console.log("Updating existing interaction:", data.interaction_id);
+      const { error: interactionError } = await supabase
+        .from("interactions")
+        .update({
+          comments: data.comments || null,
+          submitted_at: new Date().toISOString(),
+        })
+        .eq("id", data.interaction_id);
 
-    if (interactionError) {
-      console.error("Error creating interaction:", interactionError);
+      if (interactionError) {
+        console.error("Error updating interaction:", interactionError);
+      }
+    } else {
+      // Create new interaction
+      console.log("Creating brochure interaction for contact:", contactId);
+      const { error: interactionError } = await supabase
+        .from("interactions")
+        .insert({
+          contact_id: contactId,
+          interaction_type: "brochure",
+          program: data.program,
+          form_source: data.form_source || "website",
+          comments: data.comments || null,
+          utm_source: data.utm_source || null,
+          utm_medium: data.utm_medium || null,
+          utm_campaign: data.utm_campaign || null,
+          utm_content: data.utm_content || null,
+          fbclid: data.fbclid || null,
+          submitted_at: new Date().toISOString(),
+        });
+
+      if (interactionError) {
+        console.error("Error creating interaction:", interactionError);
+      }
     }
 
     // Fetch brochure PDF from storage
