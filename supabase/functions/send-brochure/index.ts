@@ -262,6 +262,17 @@ const handler = async (req: Request): Promise<Response> => {
       );
     }
 
+    const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
+    const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+    const supabase = createClient(supabaseUrl, supabaseServiceKey);
+
+    // Deduplicate contact by email
+    const { data: existingContact } = await supabase
+      .from("contacts")
+      .select("id")
+      .eq("email", data.email.toLowerCase().trim())
+      .single();
+
     let contactId: string;
 
     if (existingContact) {
