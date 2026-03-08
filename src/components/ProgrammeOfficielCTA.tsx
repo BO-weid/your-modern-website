@@ -108,6 +108,9 @@ export const ProgrammeOfficielCTA = ({ variant = 'default', program = 'mpsi', cl
   };
 
   if (isSuccess) {
+    const successFilename = BROCHURE_FILES[config.apiProgram];
+    const successPdfUrl = successFilename ? `${STORAGE_URL}/${encodeURIComponent(successFilename)}` : null;
+
     return (
       <motion.div
         initial={{ opacity: 0, scale: 0.95 }}
@@ -127,16 +130,27 @@ export const ProgrammeOfficielCTA = ({ variant = 'default', program = 'mpsi', cl
           <p className="text-white/90 mb-6 max-w-sm mx-auto">
             Consultez votre boîte mail pour accéder au {config.title} complet.
           </p>
-          <Button
-            variant="secondary"
-            className="rounded-full bg-white text-primary hover:bg-white/90 font-semibold"
-            onClick={() => {
-              setIsSuccess(false);
-              setFormData({ first_name: '', last_name: '', email: '', phone: '' });
-            }}
-          >
-            Demander pour un autre email
-          </Button>
+
+          {successPdfUrl && (
+            <Button asChild variant="secondary" className="rounded-full bg-white text-primary hover:bg-white/90 font-semibold mb-3">
+              <a href={successPdfUrl} target="_blank" rel="noopener noreferrer">
+                Télécharger maintenant
+              </a>
+            </Button>
+          )}
+
+          <div>
+            <Button
+              variant="secondary"
+              className="rounded-full bg-white/15 text-white hover:bg-white/25 font-semibold"
+              onClick={() => {
+                setIsSuccess(false);
+                setFormData({ first_name: '', last_name: '', email: '', phone: '' });
+              }}
+            >
+              Demander pour un autre email
+            </Button>
+          </div>
         </div>
       </motion.div>
     );
