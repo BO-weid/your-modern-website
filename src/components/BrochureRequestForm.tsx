@@ -39,6 +39,7 @@ const BrochureRequestForm = ({ defaultProgram, className }: BrochureRequestFormP
   const [isLoading, setIsLoading] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
   const [step, setStep] = useState(1);
+  const [partialIds, setPartialIds] = useState<{ contact_id: string; interaction_id: string } | null>(null);
   const [formData, setFormData] = useState({
     firstName: '',
     lastName: '',
@@ -58,13 +59,31 @@ const BrochureRequestForm = ({ defaultProgram, className }: BrochureRequestFormP
   const needsStep2 = isSchoolTalents;
   const showProfilDetails = formData.profil === 'eleve' || formData.profil === 'parent';
 
-  const handleStep1Next = (e: React.FormEvent) => {
+  const handleStep1Next = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.firstName || !formData.lastName || !formData.email || !formData.phone || !formData.program) {
       toast({ title: 'Erreur', description: 'Veuillez remplir tous les champs obligatoires', variant: 'destructive' });
       return;
     }
     if (needsStep2) {
+      // Save partial brochure request
+      try {
+        const { data, error } = await supabase.functions.invoke('save-partial-brochure', {
+          body: {
+            first_name: formData.firstName,
+            last_name: formData.lastName,
+            email: formData.email,
+            phone: formData.phone,
+            program: formData.program,
+            comments: formData.comments,
+          },
+        });
+        if (!error && data?.contact_id && data?.interaction_id) {
+          setPartialIds({ contact_id: data.contact_id, interaction_id: data.interaction_id });
+        }
+      } catch (err) {
+        console.error('Error saving partial brochure:', err);
+      }
       setStep(2);
     } else {
       handleSubmit();
@@ -105,6 +124,8 @@ const BrochureRequestForm = ({ defaultProgram, className }: BrochureRequestFormP
           phone: formData.phone,
           comments: formData.comments,
           program: formData.program,
+          // Pass interaction_id if partial was saved
+          ...(partialIds && { interaction_id: partialIds.interaction_id }),
           // WST-specific fields
           ...(isSchoolTalents && {
             profil: formData.profil,
