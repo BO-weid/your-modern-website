@@ -115,7 +115,7 @@ const BrochureRequestForm = ({ defaultProgram, className }: BrochureRequestFormP
 
   if (isSuccess) {
     const successFilename = BROCHURE_FILES[formData.program];
-    const pdfUrl = successFilename ? `${STORAGE_URL}/${successFilename}` : null;
+    const pdfUrl = successFilename ? `${STORAGE_URL}/${encodeURIComponent(successFilename)}` : null;
 
     return (
       <div className={`bg-card border border-border rounded-xl p-8 text-center ${className}`}>
