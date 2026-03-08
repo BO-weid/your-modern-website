@@ -78,7 +78,7 @@ const LandingPageThankYou = () => {
   }
 
   const brochureFile = BROCHURE_FILES[page.form_program || ''];
-  const brochureUrl = brochureFile ? `${STORAGE_URL}/${brochureFile}` : null;
+  const brochureUrl = brochureFile || null;
 
   return (
     <div className="min-h-screen bg-background">

@@ -138,7 +138,7 @@ const BrochureRequestForm = ({ defaultProgram, className }: BrochureRequestFormP
 
       const filename = BROCHURE_FILES[formData.program];
       if (filename) {
-        window.open(`${STORAGE_URL}/${filename}`, '_blank');
+        window.open(filename, '_blank');
       }
 
       setIsSuccess(true);
