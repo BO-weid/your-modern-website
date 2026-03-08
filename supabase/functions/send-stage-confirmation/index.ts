@@ -54,7 +54,7 @@ serve(async (req) => {
       ? `${(enrollment.amount_paid_cents / 100).toFixed(2)} €` 
       : 'N/A';
 
-    const siteUrl = Deno.env.get("SITE_URL") || 'https://weid.one';
+    const siteUrl = Deno.env.get("SITE_URL") || 'https://weid.education';
     const confirmationUrl = `${siteUrl}/formations/prepa-ecg/stages/confirmation?enrollment_id=${enrollmentId}`;
     const calendlyUrl = stage.calendly_url || 'https://calendly.com/weid-prepa/rendez-vous-stage';
 
@@ -166,7 +166,7 @@ serve(async (req) => {
               <!-- Footer Text -->
               <p style="margin: 30px 0 0; font-size: 14px; color: #666; line-height: 1.6;">
                 Si vous avez des questions, n'hésitez pas à nous contacter par email à 
-                <a href="mailto:contact@weid.one" style="color: #0f766e;">contact@weid.one</a>.
+                <a href="mailto:contact@weid.education" style="color: #0f766e;">contact@weid.education</a>.
               </p>
 
               <p style="margin: 20px 0 0; font-size: 14px; color: #666;">

@@ -46,7 +46,7 @@ export const getEmailWrapper = (content: string, firstName: string, civilite?: s
         <div class="footer">
           <p>
             Des questions ? Contactez-nous à<br>
-            <a href="mailto:contact@weid.one">contact@weid.one</a>
+            <a href="mailto:contact@weid.education">contact@weid.education</a>
           </p>
           <p class="footer-small">
             © ${new Date().getFullYear()} WeiD<br>
