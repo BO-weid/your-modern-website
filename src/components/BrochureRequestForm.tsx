@@ -65,8 +65,9 @@ const BrochureRequestForm = ({ defaultProgram, className }: BrochureRequestFormP
 
     // Ouvrir le PDF de manière synchrone AVANT l'appel async pour éviter le blocage popup
     const filename = BROCHURE_FILES[formData.program];
+    const pdfUrl = filename ? `${STORAGE_URL}/${encodeURIComponent(filename)}` : null;
     let pdfWindow: Window | null = null;
-    if (filename) {
+    if (pdfUrl) {
       pdfWindow = window.open('about:blank', '_blank');
     }
 
@@ -84,9 +85,13 @@ const BrochureRequestForm = ({ defaultProgram, className }: BrochureRequestFormP
 
       if (error) throw error;
 
-      // Rediriger la fenêtre pré-ouverte vers le PDF
-      if (pdfWindow && filename) {
-        pdfWindow.location.href = `${STORAGE_URL}/${filename}`;
+      // Priorité: nouvel onglet ; fallback: même onglet si popup bloquée
+      if (pdfUrl) {
+        if (pdfWindow) {
+          pdfWindow.location.href = pdfUrl;
+        } else {
+          window.location.assign(pdfUrl);
+        }
       }
 
       setIsSuccess(true);
