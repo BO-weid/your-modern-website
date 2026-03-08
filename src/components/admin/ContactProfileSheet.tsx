@@ -307,18 +307,6 @@ const ContactProfileSheet = ({ contact, open, onOpenChange }: ContactProfileShee
                         <p className="text-foreground">{contact.classe}</p>
                       </div>
                     )}
-                    {contact.profil && (
-                      <div>
-                        <Label className="text-xs text-muted-foreground">Profil</Label>
-                        <p className="text-foreground capitalize">{contact.profil}</p>
-                      </div>
-                    )}
-                    {contact.discipline_artistique && (
-                      <div>
-                        <Label className="text-xs text-muted-foreground">Discipline</Label>
-                        <p className="text-foreground">{contact.discipline_artistique}</p>
-                      </div>
-                    )}
 
                     {/* Expandable */}
                     {showAllProperties && (

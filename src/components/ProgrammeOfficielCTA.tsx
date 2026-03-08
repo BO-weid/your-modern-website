@@ -9,9 +9,12 @@ import { Link } from 'react-router-dom';
 
 // Mapping programme -> fichier brochure (synchronisé avec l'Edge Function)
 const BROCHURE_FILES: Record<string, string> = {
-  'programme-officiel-mpsi': '/brochures/programme-officiel-mpsi.pdf',
-  'programme-officiel-ecg': '/brochures/programme-officiel-ecg.pdf',
+  'programme-officiel-mpsi': 'programme-officiel-mpsi.pdf',
+  'programme-officiel-ecg': 'programme-officiel-ecg.pdf',
 };
+
+// URL de base du storage Supabase
+const STORAGE_URL = 'https://wvzpjqdhsriwyhzizind.supabase.co/storage/v1/object/public/brochures';
 
 type ProgramType = 'mpsi' | 'ecg';
 
@@ -62,10 +65,6 @@ export const ProgrammeOfficielCTA = ({ variant = 'default', program = 'mpsi', cl
 
     setIsLoading(true);
 
-    // Open blank tab synchronously to avoid popup blockers
-    const filename = BROCHURE_FILES[config.apiProgram];
-    const newTab = filename ? window.open('', '_blank') : null;
-
     try {
       const { data, error } = await supabase.functions.invoke('send-brochure', {
         body: {
@@ -76,9 +75,10 @@ export const ProgrammeOfficielCTA = ({ variant = 'default', program = 'mpsi', cl
 
       if (error) throw error;
 
-      // Redirect pre-opened tab to local PDF
-      if (newTab && filename) {
-        newTab.location.href = filename;
+      // Ouvrir le programme dans un nouvel onglet
+      const filename = BROCHURE_FILES[config.apiProgram];
+      if (filename) {
+        window.open(`${STORAGE_URL}/${filename}`, '_blank');
       }
 
       setIsSuccess(true);
@@ -88,9 +88,6 @@ export const ProgrammeOfficielCTA = ({ variant = 'default', program = 'mpsi', cl
       });
     } catch (error: any) {
       console.error('Error:', error);
-      if (newTab) {
-        try { newTab.close(); } catch (_) {}
-      }
       toast({
         title: "Erreur",
         description: error.message || "Une erreur est survenue. Veuillez réessayer.",
@@ -121,26 +118,16 @@ export const ProgrammeOfficielCTA = ({ variant = 'default', program = 'mpsi', cl
           <p className="text-white/90 mb-6 max-w-sm mx-auto">
             Consultez votre boîte mail pour accéder au {config.title} complet.
           </p>
-          <div className="flex flex-col sm:flex-row gap-3 justify-center">
-            {BROCHURE_FILES[config.apiProgram] && (
-              <Button asChild className="rounded-full bg-white text-primary hover:bg-white/90 font-semibold">
-                <a href={BROCHURE_FILES[config.apiProgram]} target="_blank" rel="noopener noreferrer">
-                  <Download className="w-4 h-4 mr-2" />
-                  Télécharger le programme
-                </a>
-              </Button>
-            )}
-            <Button
-              variant="secondary"
-              className="rounded-full bg-white/20 text-white hover:bg-white/30 font-semibold"
-              onClick={() => {
-                setIsSuccess(false);
-                setFormData({ first_name: '', last_name: '', email: '', phone: '' });
-              }}
-            >
-              Demander pour un autre email
-            </Button>
-          </div>
+          <Button
+            variant="secondary"
+            className="rounded-full bg-white text-primary hover:bg-white/90 font-semibold"
+            onClick={() => {
+              setIsSuccess(false);
+              setFormData({ first_name: '', last_name: '', email: '', phone: '' });
+            }}
+          >
+            Demander pour un autre email
+          </Button>
         </div>
       </motion.div>
     );

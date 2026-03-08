@@ -190,10 +190,7 @@ interface BrochureRequest {
   phone?: string;
   comments?: string;
   program: string;
-  interaction_id?: string;
   profil?: string;
-  profil_type?: string;
-  discipline?: string;
   classe?: string;
   utm_source?: string;
   utm_medium?: string;
@@ -269,7 +266,6 @@ const handler = async (req: Request): Promise<Response> => {
           phone: data.phone || undefined,
           profil: data.profil || undefined,
           classe: data.classe || undefined,
-          discipline_artistique: data.discipline || undefined,
           utm_source: data.utm_source || undefined,
           utm_medium: data.utm_medium || undefined,
           utm_campaign: data.utm_campaign || undefined,
@@ -295,7 +291,6 @@ const handler = async (req: Request): Promise<Response> => {
           phone: data.phone || null,
           profil: data.profil || null,
           classe: data.classe || null,
-          discipline_artistique: data.discipline || null,
           source: "brochure",
           status: "new",
           utm_source: data.utm_source || null,
@@ -318,43 +313,26 @@ const handler = async (req: Request): Promise<Response> => {
       contactId = newContact.id;
     }
 
-    // Create or update interaction
-    if (data.interaction_id) {
-      // Update existing partial interaction
-      console.log("Updating existing interaction:", data.interaction_id);
-      const { error: interactionError } = await supabase
-        .from("interactions")
-        .update({
-          comments: data.comments || null,
-          submitted_at: new Date().toISOString(),
-        })
-        .eq("id", data.interaction_id);
+    // Create interaction
+    console.log("Creating brochure interaction for contact:", contactId);
+    const { error: interactionError } = await supabase
+      .from("interactions")
+      .insert({
+        contact_id: contactId,
+        interaction_type: "brochure",
+        program: data.program,
+        form_source: data.form_source || "website",
+        comments: data.comments || null,
+        utm_source: data.utm_source || null,
+        utm_medium: data.utm_medium || null,
+        utm_campaign: data.utm_campaign || null,
+        utm_content: data.utm_content || null,
+        fbclid: data.fbclid || null,
+        submitted_at: new Date().toISOString(),
+      });
 
-      if (interactionError) {
-        console.error("Error updating interaction:", interactionError);
-      }
-    } else {
-      // Create new interaction
-      console.log("Creating brochure interaction for contact:", contactId);
-      const { error: interactionError } = await supabase
-        .from("interactions")
-        .insert({
-          contact_id: contactId,
-          interaction_type: "brochure",
-          program: data.program,
-          form_source: data.form_source || "website",
-          comments: data.comments || null,
-          utm_source: data.utm_source || null,
-          utm_medium: data.utm_medium || null,
-          utm_campaign: data.utm_campaign || null,
-          utm_content: data.utm_content || null,
-          fbclid: data.fbclid || null,
-          submitted_at: new Date().toISOString(),
-        });
-
-      if (interactionError) {
-        console.error("Error creating interaction:", interactionError);
-      }
+    if (interactionError) {
+      console.error("Error creating interaction:", interactionError);
     }
 
     // Fetch brochure PDF from storage
@@ -479,29 +457,17 @@ const handler = async (req: Request): Promise<Response> => {
     console.log("Email sent successfully:", emailResponse);
 
     // Send Slack notification (best effort - auto-routes to correct channel)
-    // Build Slack details with WST-specific fields
-    const slackDetails: Record<string, string> = {
-      'Téléphone': data.phone || 'Non renseigné',
-      'Source': data.utm_source || 'Direct',
-      'Profil': data.profil || 'Non spécifié',
-    };
-    if (data.profil_type) {
-      slackDetails['Type'] = data.profil_type === 'sportif' ? '⚽ Sportif' : '🎨 Artiste';
-    }
-    if (data.discipline) {
-      slackDetails['Discipline'] = data.discipline;
-    }
-    if (data.classe) {
-      slackDetails['Classe'] = data.classe;
-    }
-    slackDetails['Commentaires'] = data.comments || 'Aucun';
-
     sendSlackNotification({
       leadType: 'brochure',
       contactName: `${data.first_name} ${data.last_name}`,
       email: data.email,
       program: data.program,
-      details: slackDetails,
+      details: {
+        'Téléphone': data.phone || 'Non renseigné',
+        'Source': data.utm_source || 'Direct',
+        'Profil': data.profil || 'Non spécifié',
+        'Commentaires': data.comments || 'Aucun'
+      }
     }).catch(err => console.error("Slack notification error:", err));
 
     // Record email event
