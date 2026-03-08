@@ -65,6 +65,13 @@ export const ProgrammeOfficielCTA = ({ variant = 'default', program = 'mpsi', cl
 
     setIsLoading(true);
 
+    const filename = BROCHURE_FILES[config.apiProgram];
+    const pdfUrl = filename ? `${STORAGE_URL}/${encodeURIComponent(filename)}` : null;
+    let pdfWindow: Window | null = null;
+    if (pdfUrl) {
+      pdfWindow = window.open('about:blank', '_blank');
+    }
+
     try {
       const { data, error } = await supabase.functions.invoke('send-brochure', {
         body: {
@@ -75,10 +82,12 @@ export const ProgrammeOfficielCTA = ({ variant = 'default', program = 'mpsi', cl
 
       if (error) throw error;
 
-      // Ouvrir le programme dans un nouvel onglet
-      const filename = BROCHURE_FILES[config.apiProgram];
-      if (filename) {
-        window.open(`${STORAGE_URL}/${filename}`, '_blank');
+      if (pdfUrl) {
+        if (pdfWindow) {
+          pdfWindow.location.href = pdfUrl;
+        } else {
+          window.location.assign(pdfUrl);
+        }
       }
 
       setIsSuccess(true);
