@@ -62,6 +62,10 @@ export const ProgrammeOfficielCTA = ({ variant = 'default', program = 'mpsi', cl
 
     setIsLoading(true);
 
+    // Open blank tab synchronously to avoid popup blockers
+    const filename = BROCHURE_FILES[config.apiProgram];
+    const newTab = filename ? window.open('', '_blank') : null;
+
     try {
       const { data, error } = await supabase.functions.invoke('send-brochure', {
         body: {
@@ -72,10 +76,9 @@ export const ProgrammeOfficielCTA = ({ variant = 'default', program = 'mpsi', cl
 
       if (error) throw error;
 
-      // Ouvrir le programme dans un nouvel onglet
-      const filename = BROCHURE_FILES[config.apiProgram];
-      if (filename) {
-        window.open(filename, '_blank');
+      // Redirect pre-opened tab to local PDF
+      if (newTab && filename) {
+        newTab.location.href = filename;
       }
 
       setIsSuccess(true);
@@ -85,6 +88,9 @@ export const ProgrammeOfficielCTA = ({ variant = 'default', program = 'mpsi', cl
       });
     } catch (error: any) {
       console.error('Error:', error);
+      if (newTab) {
+        try { newTab.close(); } catch (_) {}
+      }
       toast({
         title: "Erreur",
         description: error.message || "Une erreur est survenue. Veuillez réessayer.",
@@ -115,16 +121,26 @@ export const ProgrammeOfficielCTA = ({ variant = 'default', program = 'mpsi', cl
           <p className="text-white/90 mb-6 max-w-sm mx-auto">
             Consultez votre boîte mail pour accéder au {config.title} complet.
           </p>
-          <Button
-            variant="secondary"
-            className="rounded-full bg-white text-primary hover:bg-white/90 font-semibold"
-            onClick={() => {
-              setIsSuccess(false);
-              setFormData({ first_name: '', last_name: '', email: '', phone: '' });
-            }}
-          >
-            Demander pour un autre email
-          </Button>
+          <div className="flex flex-col sm:flex-row gap-3 justify-center">
+            {BROCHURE_FILES[config.apiProgram] && (
+              <Button asChild className="rounded-full bg-white text-primary hover:bg-white/90 font-semibold">
+                <a href={BROCHURE_FILES[config.apiProgram]} target="_blank" rel="noopener noreferrer">
+                  <Download className="w-4 h-4 mr-2" />
+                  Télécharger le programme
+                </a>
+              </Button>
+            )}
+            <Button
+              variant="secondary"
+              className="rounded-full bg-white/20 text-white hover:bg-white/30 font-semibold"
+              onClick={() => {
+                setIsSuccess(false);
+                setFormData({ first_name: '', last_name: '', email: '', phone: '' });
+              }}
+            >
+              Demander pour un autre email
+            </Button>
+          </div>
         </div>
       </motion.div>
     );

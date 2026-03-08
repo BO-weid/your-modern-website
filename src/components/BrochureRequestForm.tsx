@@ -7,7 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
-import { Loader2, CheckCircle, BookOpen, ArrowLeft, ArrowRight } from 'lucide-react';
+import { Loader2, CheckCircle, BookOpen, ArrowLeft, ArrowRight, Download } from 'lucide-react';
 
 const BROCHURE_FILES: Record<string, string> = {
   'prepa-ecg': '/brochures/brochure-prepa-ecg.pdf',
@@ -113,6 +113,11 @@ const BrochureRequestForm = ({ defaultProgram, className }: BrochureRequestFormP
 
   const handleSubmit = async () => {
     setIsLoading(true);
+
+    // Open a blank tab synchronously (user-initiated) to avoid popup blockers
+    const filename = BROCHURE_FILES[formData.program];
+    const newTab = filename ? window.open('', '_blank') : null;
+
     try {
       const { data, error } = await supabase.functions.invoke('send-brochure', {
         body: {
@@ -122,9 +127,7 @@ const BrochureRequestForm = ({ defaultProgram, className }: BrochureRequestFormP
           phone: formData.phone,
           comments: formData.comments,
           program: formData.program,
-          // Pass interaction_id if partial was saved
           ...(partialIds && { interaction_id: partialIds.interaction_id }),
-          // WST-specific fields
           ...(isSchoolTalents && {
             profil: formData.profil,
             profil_type: formData.profilType || undefined,
@@ -136,15 +139,19 @@ const BrochureRequestForm = ({ defaultProgram, className }: BrochureRequestFormP
 
       if (error) throw error;
 
-      const filename = BROCHURE_FILES[formData.program];
-      if (filename) {
-        window.open(filename, '_blank');
+      // Redirect pre-opened tab to the local PDF
+      if (newTab && filename) {
+        newTab.location.href = filename;
       }
 
       setIsSuccess(true);
       toast({ title: 'Brochure envoyée !', description: 'Vous recevrez la brochure par email dans quelques instants.' });
     } catch (error: any) {
       console.error('Error sending brochure:', error);
+      // Close the pre-opened tab on error
+      if (newTab) {
+        try { newTab.close(); } catch (_) {}
+      }
       toast({ title: 'Erreur', description: error.message || "Une erreur est survenue lors de l'envoi de la brochure", variant: 'destructive' });
     } finally {
       setIsLoading(false);
@@ -159,17 +166,27 @@ const BrochureRequestForm = ({ defaultProgram, className }: BrochureRequestFormP
         </div>
         <h3 className="text-xl font-serif font-semibold text-foreground mb-2">Brochure envoyée !</h3>
         <p className="text-muted-foreground mb-4">Consultez votre boîte mail pour télécharger la brochure.</p>
-        <Button
-          variant="outline"
-          onClick={() => {
-            setIsSuccess(false);
-            setStep(1);
-            setPartialIds(null);
-            setFormData({ firstName: '', lastName: '', email: '', phone: '', comments: '', program: defaultProgram || '', profil: '', profilType: '', discipline: '', classe: '' });
-          }}
-        >
-          Demander une autre brochure
-        </Button>
+        <div className="flex flex-col sm:flex-row gap-3 justify-center">
+          {BROCHURE_FILES[formData.program] && (
+            <Button asChild>
+              <a href={BROCHURE_FILES[formData.program]} target="_blank" rel="noopener noreferrer">
+                <Download className="h-4 w-4 mr-2" />
+                Télécharger la brochure
+              </a>
+            </Button>
+          )}
+          <Button
+            variant="outline"
+            onClick={() => {
+              setIsSuccess(false);
+              setStep(1);
+              setPartialIds(null);
+              setFormData({ firstName: '', lastName: '', email: '', phone: '', comments: '', program: defaultProgram || '', profil: '', profilType: '', discipline: '', classe: '' });
+            }}
+          >
+            Demander une autre brochure
+          </Button>
+        </div>
       </div>
     );
   }
