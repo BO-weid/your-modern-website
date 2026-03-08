@@ -7,7 +7,13 @@ import { CheckCircle, Download, ArrowLeft } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import NotFound from './NotFound';
 
-const STORAGE_URL = 'https://wvzpjqdhsriwyhzizind.supabase.co/storage/v1/object/public/brochures';
+const STORAGE_URL = '/brochures';
+
+const getBrochureUrl = (filename: string) => {
+  const url = `${STORAGE_URL}/${encodeURIComponent(filename)}`;
+  const token = new URLSearchParams(window.location.search).get('__lovable_token');
+  return token ? `${url}?__lovable_token=${encodeURIComponent(token)}` : url;
+};
 
 const BROCHURE_FILES: Record<string, string> = {
   'prepa-ecg': 'brochure-prepa-ecg.pdf',
@@ -80,7 +86,7 @@ const LandingPageThankYou = () => {
   }
 
   const brochureFile = BROCHURE_FILES[page.form_program || ''];
-  const brochureUrl = brochureFile ? `${STORAGE_URL}/${brochureFile}` : null;
+  const brochureUrl = brochureFile ? getBrochureUrl(brochureFile) : null;
 
   return (
     <div className="min-h-screen bg-background">

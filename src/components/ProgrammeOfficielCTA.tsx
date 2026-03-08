@@ -13,8 +13,14 @@ const BROCHURE_FILES: Record<string, string> = {
   'programme-officiel-ecg': 'programme-officiel-ecg.pdf',
 };
 
-// URL de base du storage Supabase
-const STORAGE_URL = 'https://wvzpjqdhsriwyhzizind.supabase.co/storage/v1/object/public/brochures';
+// URL de base des brochures sur le même domaine (évite les blocages navigateur/extension)
+const STORAGE_URL = '/brochures';
+
+const getBrochureUrl = (filename: string) => {
+  const url = `${STORAGE_URL}/${encodeURIComponent(filename)}`;
+  const token = new URLSearchParams(window.location.search).get('__lovable_token');
+  return token ? `${url}?__lovable_token=${encodeURIComponent(token)}` : url;
+};
 
 type ProgramType = 'mpsi' | 'ecg';
 
@@ -65,6 +71,13 @@ export const ProgrammeOfficielCTA = ({ variant = 'default', program = 'mpsi', cl
 
     setIsLoading(true);
 
+    const filename = BROCHURE_FILES[config.apiProgram];
+    const pdfUrl = filename ? getBrochureUrl(filename) : null;
+    let pdfWindow: Window | null = null;
+    if (pdfUrl) {
+      pdfWindow = window.open('about:blank', '_blank');
+    }
+
     try {
       const { data, error } = await supabase.functions.invoke('send-brochure', {
         body: {
@@ -75,10 +88,12 @@ export const ProgrammeOfficielCTA = ({ variant = 'default', program = 'mpsi', cl
 
       if (error) throw error;
 
-      // Ouvrir le programme dans un nouvel onglet
-      const filename = BROCHURE_FILES[config.apiProgram];
-      if (filename) {
-        window.open(`${STORAGE_URL}/${filename}`, '_blank');
+      if (pdfUrl) {
+        if (pdfWindow) {
+          pdfWindow.location.href = pdfUrl;
+        } else {
+          window.location.assign(pdfUrl);
+        }
       }
 
       setIsSuccess(true);
@@ -87,7 +102,7 @@ export const ProgrammeOfficielCTA = ({ variant = 'default', program = 'mpsi', cl
         description: `Consultez votre boîte mail pour télécharger le ${config.title}.`,
       });
     } catch (error: any) {
-      console.error('Error:', error);
+      if (pdfWindow) pdfWindow.close();
       toast({
         title: "Erreur",
         description: error.message || "Une erreur est survenue. Veuillez réessayer.",
@@ -99,6 +114,9 @@ export const ProgrammeOfficielCTA = ({ variant = 'default', program = 'mpsi', cl
   };
 
   if (isSuccess) {
+    const successFilename = BROCHURE_FILES[config.apiProgram];
+    const successPdfUrl = successFilename ? getBrochureUrl(successFilename) : null;
+
     return (
       <motion.div
         initial={{ opacity: 0, scale: 0.95 }}
@@ -118,16 +136,27 @@ export const ProgrammeOfficielCTA = ({ variant = 'default', program = 'mpsi', cl
           <p className="text-white/90 mb-6 max-w-sm mx-auto">
             Consultez votre boîte mail pour accéder au {config.title} complet.
           </p>
-          <Button
-            variant="secondary"
-            className="rounded-full bg-white text-primary hover:bg-white/90 font-semibold"
-            onClick={() => {
-              setIsSuccess(false);
-              setFormData({ first_name: '', last_name: '', email: '', phone: '' });
-            }}
-          >
-            Demander pour un autre email
-          </Button>
+
+          {successPdfUrl && (
+            <Button asChild variant="secondary" className="rounded-full bg-white text-primary hover:bg-white/90 font-semibold mb-3">
+              <a href={successPdfUrl} target="_blank" rel="noopener noreferrer">
+                Télécharger maintenant
+              </a>
+            </Button>
+          )}
+
+          <div>
+            <Button
+              variant="secondary"
+              className="rounded-full bg-white/15 text-white hover:bg-white/25 font-semibold"
+              onClick={() => {
+                setIsSuccess(false);
+                setFormData({ first_name: '', last_name: '', email: '', phone: '' });
+              }}
+            >
+              Demander pour un autre email
+            </Button>
+          </div>
         </div>
       </motion.div>
     );
