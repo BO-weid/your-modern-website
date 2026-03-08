@@ -81,5 +81,8 @@ verify_jwt = false
 [functions.submit-candidature]
 verify_jwt = false
 
+[functions.save-partial-brochure]
+verify_jwt = false
+
 [functions.get-candidature-progress]
 verify_jwt = false

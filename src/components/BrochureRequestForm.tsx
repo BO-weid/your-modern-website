@@ -4,11 +4,11 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
-import { Loader2, CheckCircle, BookOpen } from 'lucide-react';
+import { Loader2, CheckCircle, BookOpen, ArrowLeft, ArrowRight } from 'lucide-react';
 
-// Mapping programme -> fichier brochure (synchronisé avec l'Edge Function)
 const BROCHURE_FILES: Record<string, string> = {
   'prepa-ecg': 'brochure-prepa-ecg.pdf',
   'school-talents': 'Brochure_WeiD_School_Talents.pdf',
@@ -19,7 +19,6 @@ const BROCHURE_FILES: Record<string, string> = {
   'summer-camp': 'PLAQUETTE_SUMMERCAMP_WEID.pdf',
 };
 
-// URL de base du storage Supabase
 const STORAGE_URL = 'https://wvzpjqdhsriwyhzizind.supabase.co/storage/v1/object/public/brochures';
 
 const programs = [
@@ -39,6 +38,8 @@ interface BrochureRequestFormProps {
 const BrochureRequestForm = ({ defaultProgram, className }: BrochureRequestFormProps) => {
   const [isLoading, setIsLoading] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
+  const [step, setStep] = useState(1);
+  const [partialIds, setPartialIds] = useState<{ contact_id: string; interaction_id: string } | null>(null);
   const [formData, setFormData] = useState({
     firstName: '',
     lastName: '',
@@ -46,23 +47,74 @@ const BrochureRequestForm = ({ defaultProgram, className }: BrochureRequestFormP
     phone: '',
     comments: '',
     program: defaultProgram || '',
+    // Step 2 fields (School Talents only)
+    profil: '',
+    profilType: '',
+    discipline: '',
+    classe: '',
   });
   const { toast } = useToast();
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const isSchoolTalents = formData.program === 'school-talents';
+  const needsStep2 = isSchoolTalents;
+  const showProfilDetails = formData.profil === 'eleve' || formData.profil === 'parent';
+
+  const handleStep1Next = async (e: React.FormEvent) => {
     e.preventDefault();
-    
     if (!formData.firstName || !formData.lastName || !formData.email || !formData.phone || !formData.program) {
-      toast({
-        title: 'Erreur',
-        description: 'Veuillez remplir tous les champs obligatoires',
-        variant: 'destructive',
-      });
+      toast({ title: 'Erreur', description: 'Veuillez remplir tous les champs obligatoires', variant: 'destructive' });
       return;
     }
+    if (needsStep2) {
+      // Save partial brochure request
+      try {
+        const { data, error } = await supabase.functions.invoke('save-partial-brochure', {
+          body: {
+            first_name: formData.firstName,
+            last_name: formData.lastName,
+            email: formData.email,
+            phone: formData.phone,
+            program: formData.program,
+            comments: formData.comments,
+          },
+        });
+        if (!error && data?.contact_id && data?.interaction_id) {
+          setPartialIds({ contact_id: data.contact_id, interaction_id: data.interaction_id });
+        }
+      } catch (err) {
+        console.error('Error saving partial brochure:', err);
+      }
+      setStep(2);
+    } else {
+      handleSubmit();
+    }
+  };
 
+  const handleStep2Submit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!formData.classe) {
+      toast({ title: 'Erreur', description: 'Veuillez sélectionner votre niveau d\'étude actuel', variant: 'destructive' });
+      return;
+    }
+    if (!formData.profil) {
+      toast({ title: 'Erreur', description: 'Veuillez sélectionner votre profil', variant: 'destructive' });
+      return;
+    }
+    if (showProfilDetails) {
+      if (!formData.profilType) {
+        toast({ title: 'Erreur', description: 'Veuillez indiquer si vous êtes sportif ou artiste', variant: 'destructive' });
+        return;
+      }
+      if (!formData.discipline) {
+        toast({ title: 'Erreur', description: 'Veuillez indiquer votre discipline', variant: 'destructive' });
+        return;
+      }
+    }
+    handleSubmit();
+  };
+
+  const handleSubmit = async () => {
     setIsLoading(true);
-
     try {
       const { data, error } = await supabase.functions.invoke('send-brochure', {
         body: {
@@ -72,29 +124,30 @@ const BrochureRequestForm = ({ defaultProgram, className }: BrochureRequestFormP
           phone: formData.phone,
           comments: formData.comments,
           program: formData.program,
+          // Pass interaction_id if partial was saved
+          ...(partialIds && { interaction_id: partialIds.interaction_id }),
+          // WST-specific fields
+          ...(isSchoolTalents && {
+            profil: formData.profil,
+            profil_type: formData.profilType || undefined,
+            discipline: formData.discipline || undefined,
+            classe: formData.classe || undefined,
+          }),
         },
       });
 
       if (error) throw error;
 
-      // Ouvrir la brochure dans un nouvel onglet
       const filename = BROCHURE_FILES[formData.program];
       if (filename) {
         window.open(`${STORAGE_URL}/${filename}`, '_blank');
       }
 
       setIsSuccess(true);
-      toast({
-        title: 'Brochure envoyée !',
-        description: 'Vous recevrez la brochure par email dans quelques instants.',
-      });
+      toast({ title: 'Brochure envoyée !', description: 'Vous recevrez la brochure par email dans quelques instants.' });
     } catch (error: any) {
       console.error('Error sending brochure:', error);
-      toast({
-        title: 'Erreur',
-        description: error.message || 'Une erreur est survenue lors de l\'envoi de la brochure',
-        variant: 'destructive',
-      });
+      toast({ title: 'Erreur', description: error.message || "Une erreur est survenue lors de l'envoi de la brochure", variant: 'destructive' });
     } finally {
       setIsLoading(false);
     }
@@ -106,17 +159,15 @@ const BrochureRequestForm = ({ defaultProgram, className }: BrochureRequestFormP
         <div className="w-16 h-16 bg-green-500/20 rounded-full flex items-center justify-center mx-auto mb-4">
           <CheckCircle className="h-8 w-8 text-green-500" />
         </div>
-        <h3 className="text-xl font-serif font-semibold text-foreground mb-2">
-          Brochure envoyée !
-        </h3>
-        <p className="text-muted-foreground mb-4">
-          Consultez votre boîte mail pour télécharger la brochure.
-        </p>
+        <h3 className="text-xl font-serif font-semibold text-foreground mb-2">Brochure envoyée !</h3>
+        <p className="text-muted-foreground mb-4">Consultez votre boîte mail pour télécharger la brochure.</p>
         <Button
           variant="outline"
           onClick={() => {
             setIsSuccess(false);
-            setFormData({ firstName: '', lastName: '', email: '', phone: '', comments: '', program: defaultProgram || '' });
+            setStep(1);
+            setPartialIds(null);
+            setFormData({ firstName: '', lastName: '', email: '', phone: '', comments: '', program: defaultProgram || '', profil: '', profilType: '', discipline: '', classe: '' });
           }}
         >
           Demander une autre brochure
@@ -136,109 +187,192 @@ const BrochureRequestForm = ({ defaultProgram, className }: BrochureRequestFormP
           <BookOpen className="h-6 w-6 text-primary" />
         </div>
         <div>
-          <h3 className="text-xl font-serif font-semibold text-foreground">
-            {title}
-          </h3>
-          <p className="text-sm text-muted-foreground">
-            {subtitle}
-          </p>
+          <h3 className="text-xl font-serif font-semibold text-foreground">{title}</h3>
+          <p className="text-sm text-muted-foreground">{subtitle}</p>
         </div>
       </div>
 
-      <form onSubmit={handleSubmit} className="space-y-4">
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div className="space-y-2">
-            <Label htmlFor="firstName">Prénom *</Label>
-            <Input
-              id="firstName"
-              value={formData.firstName}
-              onChange={(e) => setFormData({ ...formData, firstName: e.target.value })}
-              placeholder="Votre prénom"
-              required
-            />
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="lastName">Nom *</Label>
-            <Input
-              id="lastName"
-              value={formData.lastName}
-              onChange={(e) => setFormData({ ...formData, lastName: e.target.value })}
-              placeholder="Votre nom"
-              required
-            />
-          </div>
+      {/* Step indicators for School Talents */}
+      {needsStep2 && (
+        <div className="flex items-center gap-2 mb-6">
+          <div className={`h-2 flex-1 rounded-full ${step >= 1 ? 'bg-primary' : 'bg-muted'}`} />
+          <div className={`h-2 flex-1 rounded-full ${step >= 2 ? 'bg-primary' : 'bg-muted'}`} />
         </div>
+      )}
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div className="space-y-2">
-            <Label htmlFor="email">Email *</Label>
-            <Input
-              id="email"
-              type="email"
-              value={formData.email}
-              onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-              placeholder="votre@email.com"
-              required
-            />
+      {/* STEP 1 */}
+      {step === 1 && (
+        <form onSubmit={handleStep1Next} className="space-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <Label htmlFor="firstName">Prénom *</Label>
+              <Input id="firstName" value={formData.firstName} onChange={(e) => setFormData({ ...formData, firstName: e.target.value })} placeholder="Votre prénom" required />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="lastName">Nom *</Label>
+              <Input id="lastName" value={formData.lastName} onChange={(e) => setFormData({ ...formData, lastName: e.target.value })} placeholder="Votre nom" required />
+            </div>
           </div>
-          <div className="space-y-2">
-            <Label htmlFor="phone">Téléphone *</Label>
-            <Input
-              id="phone"
-              type="tel"
-              value={formData.phone}
-              onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-              placeholder="06 12 34 56 78"
-              required
-            />
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <Label htmlFor="email">Email *</Label>
+              <Input id="email" type="email" value={formData.email} onChange={(e) => setFormData({ ...formData, email: e.target.value })} placeholder="votre@email.com" required />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="phone">Téléphone *</Label>
+              <Input id="phone" type="tel" value={formData.phone} onChange={(e) => setFormData({ ...formData, phone: e.target.value })} placeholder="06 12 34 56 78" required />
+            </div>
           </div>
-        </div>
 
-        <div className="space-y-2">
-          <Label htmlFor="program">Formation *</Label>
-          <Select
-            value={formData.program}
-            onValueChange={(value) => setFormData({ ...formData, program: value })}
-          >
-            <SelectTrigger>
-              <SelectValue placeholder="Sélectionnez une formation" />
-            </SelectTrigger>
-            <SelectContent>
-              {programs.map((program) => (
-                <SelectItem key={program.value} value={program.value}>
-                  {program.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
+          <div className="space-y-2">
+            <Label htmlFor="program">Formation *</Label>
+            <Select value={formData.program} onValueChange={(value) => setFormData({ ...formData, program: value })}>
+              <SelectTrigger>
+                <SelectValue placeholder="Sélectionnez une formation" />
+              </SelectTrigger>
+              <SelectContent>
+                {programs.map((program) => (
+                  <SelectItem key={program.value} value={program.value}>{program.label}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
 
-        <div className="space-y-2">
-          <Label htmlFor="comments">Commentaires (optionnel)</Label>
-          <Textarea
-            id="comments"
-            value={formData.comments}
-            onChange={(e) => setFormData({ ...formData, comments: e.target.value })}
-            placeholder="Avez-vous des questions ou des précisions à apporter ?"
-            rows={3}
-          />
-        </div>
-
-        <Button type="submit" className="w-full" disabled={isLoading}>
-          {isLoading ? (
-            <>
-              <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-              Envoi en cours...
-            </>
-          ) : (
-            'Recevoir la brochure'
+          {!isSchoolTalents && (
+            <div className="space-y-2">
+              <Label htmlFor="comments">Commentaires (optionnel)</Label>
+              <Textarea id="comments" value={formData.comments} onChange={(e) => setFormData({ ...formData, comments: e.target.value })} placeholder="Avez-vous des questions ou des précisions à apporter ?" rows={3} />
+            </div>
           )}
-        </Button>
 
-        <p className="text-xs text-muted-foreground text-center">
-          En soumettant ce formulaire, vous acceptez de recevoir des informations de WeiD.
-        </p>
-      </form>
+          <Button type="submit" className="w-full" disabled={isLoading}>
+            {isLoading ? (
+              <><Loader2 className="h-4 w-4 mr-2 animate-spin" />Envoi en cours...</>
+            ) : needsStep2 ? (
+              <>Suivant <ArrowRight className="h-4 w-4 ml-2" /></>
+            ) : (
+              'Recevoir la brochure'
+            )}
+          </Button>
+
+          <p className="text-xs text-muted-foreground text-center">En soumettant ce formulaire, vous acceptez de recevoir des informations de WeiD.</p>
+        </form>
+      )}
+
+      {/* STEP 2 - School Talents only */}
+      {step === 2 && (
+        <form onSubmit={handleStep2Submit} className="space-y-5">
+          {/* Niveau d'étude actuel - first question */}
+          <div className="space-y-2">
+            <Label htmlFor="classe">Niveau d'étude actuel *</Label>
+            <Select value={formData.classe} onValueChange={(value) => setFormData({ ...formData, classe: value })}>
+              <SelectTrigger>
+                <SelectValue placeholder="Sélectionnez le niveau" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="seconde">Seconde</SelectItem>
+                <SelectItem value="premiere">Première</SelectItem>
+                <SelectItem value="terminale">Terminale</SelectItem>
+                <SelectItem value="post-bac">Post-bac</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
+          {/* Profil selection */}
+          <div className="space-y-3">
+            <Label className="text-base font-medium">Sélectionnez votre profil *</Label>
+            <RadioGroup value={formData.profil} onValueChange={(value) => setFormData({ ...formData, profil: value, profilType: '', discipline: '' })}>
+              <div className="grid grid-cols-2 gap-3">
+                {[
+                  { value: 'eleve', label: '🎓 Élève' },
+                  { value: 'parent', label: '👨‍👩‍👧 Parent' },
+                  { value: 'entreprise', label: '🏢 Entreprise' },
+                  { value: 'autre', label: '📋 Autre' },
+                ].map((opt) => (
+                  <label
+                    key={opt.value}
+                    className={`flex items-center gap-3 rounded-lg border p-3 cursor-pointer transition-colors ${
+                      formData.profil === opt.value ? 'border-primary bg-primary/10' : 'border-border hover:border-primary/50'
+                    }`}
+                  >
+                    <RadioGroupItem value={opt.value} />
+                    <span className="text-sm font-medium text-foreground">{opt.label}</span>
+                  </label>
+                ))}
+              </div>
+            </RadioGroup>
+          </div>
+
+          {/* Conditional fields for élève/parent */}
+          {showProfilDetails && (
+            <>
+              {/* Sportif / Artiste */}
+              <div className="space-y-3">
+                <Label className="text-base font-medium">
+                  {formData.profil === 'parent' ? 'Votre enfant est *' : 'Vous êtes *'}
+                </Label>
+                <RadioGroup value={formData.profilType} onValueChange={(value) => setFormData({ ...formData, profilType: value, discipline: '' })}>
+                  <div className="grid grid-cols-2 gap-3">
+                    {[
+                      { value: 'sportif', label: '⚽ Sportif', desc: 'Sport de compétition' },
+                      { value: 'artiste', label: '🎨 Artiste', desc: 'Pratique artistique intensive' },
+                    ].map((opt) => (
+                      <label
+                        key={opt.value}
+                        className={`flex flex-col rounded-lg border p-4 cursor-pointer transition-colors ${
+                          formData.profilType === opt.value ? 'border-primary bg-primary/10' : 'border-border hover:border-primary/50'
+                        }`}
+                      >
+                        <div className="flex items-center gap-2">
+                          <RadioGroupItem value={opt.value} />
+                          <span className="text-sm font-semibold text-foreground">{opt.label}</span>
+                        </div>
+                        <span className="text-xs text-muted-foreground mt-1 ml-6">{opt.desc}</span>
+                      </label>
+                    ))}
+                  </div>
+                </RadioGroup>
+              </div>
+
+              {/* Discipline */}
+              {formData.profilType && (
+                <div className="space-y-2">
+                  <Label htmlFor="discipline">
+                    {formData.profilType === 'sportif' ? 'Quelle est votre discipline sportive ? *' : 'Quelle est votre discipline artistique ? *'}
+                  </Label>
+                  <Input
+                    id="discipline"
+                    value={formData.discipline}
+                    onChange={(e) => setFormData({ ...formData, discipline: e.target.value })}
+                    placeholder={formData.profilType === 'sportif' ? 'Ex : Tennis, Équitation, Natation...' : 'Ex : Piano, Danse classique, Chant...'}
+                    required
+                  />
+                </div>
+              )}
+            </>
+          )}
+
+          {/* Commentaires - at the end of step 2 */}
+          <div className="space-y-2">
+            <Label htmlFor="comments">Avez-vous quelque chose à ajouter sur votre profil ? (optionnel)</Label>
+            <Textarea id="comments" value={formData.comments} onChange={(e) => setFormData({ ...formData, comments: e.target.value })} placeholder="Informations complémentaires sur votre profil..." rows={3} />
+          </div>
+
+          <div className="flex gap-3">
+            <Button type="button" variant="outline" onClick={() => setStep(1)} className="flex-1">
+              <ArrowLeft className="h-4 w-4 mr-2" /> Retour
+            </Button>
+            <Button type="submit" className="flex-1" disabled={isLoading}>
+              {isLoading ? (
+                <><Loader2 className="h-4 w-4 mr-2 animate-spin" />Envoi en cours...</>
+              ) : (
+                'Recevoir la brochure'
+              )}
+            </Button>
+          </div>
+        </form>
+      )}
     </div>
   );
 };
