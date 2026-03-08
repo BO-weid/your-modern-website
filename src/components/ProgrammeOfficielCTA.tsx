@@ -96,7 +96,7 @@ export const ProgrammeOfficielCTA = ({ variant = 'default', program = 'mpsi', cl
         description: `Consultez votre boîte mail pour télécharger le ${config.title}.`,
       });
     } catch (error: any) {
-      console.error('Error:', error);
+      if (pdfWindow) pdfWindow.close();
       toast({
         title: "Erreur",
         description: error.message || "Une erreur est survenue. Veuillez réessayer.",
