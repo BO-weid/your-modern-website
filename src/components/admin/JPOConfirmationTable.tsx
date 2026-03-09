@@ -372,6 +372,11 @@ const JPOConfirmationTable = ({ onContactClick }: JPOConfirmationTableProps) => 
                   const eventDate = reg.event_date?.split('T')[0];
                   const dateInfo = allEventDates.find(d => d.date_evenement === eventDate);
                   const isJPO = reg.eventCategory === 'jpo';
+                  
+                  // Extract nombre_personnes from comments
+                  const nbPersonnesMatch = reg.comments?.match(/Nombre de personnes:\s*(\d+)/);
+                  const nbPersonnes = nbPersonnesMatch ? parseInt(nbPersonnesMatch[1]) : 1;
+                  const nbAccompagnateurs = Math.max(0, nbPersonnes - 1);
 
                   return (
                     <TableRow 
