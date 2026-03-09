@@ -455,7 +455,6 @@ const JPOConfirmationTable = ({ onContactClick }: JPOConfirmationTableProps) => 
                             updateConfirmationMutation.mutate({
                               interactionId: reg.id,
                               callConfirmed: checked as boolean,
-                              ...(checked ? { attended: false } : {}),
                             });
                           }}
                           className={cn(
@@ -470,7 +469,6 @@ const JPOConfirmationTable = ({ onContactClick }: JPOConfirmationTableProps) => 
                             updateConfirmationMutation.mutate({
                               interactionId: reg.id,
                               attended: checked as boolean,
-                              ...(checked ? { callConfirmed: false } : {}),
                             });
                           }}
                           className={cn(
