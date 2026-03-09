@@ -166,9 +166,9 @@ const JPOConfirmationTable = ({ onContactClick }: JPOConfirmationTableProps) => 
       const matchesDate = filterDate === 'all' || eventDate === filterDate;
       
       let matchesConfirmation = true;
-      if (filterConfirmation === 'confirmed') matchesConfirmation = reg.call_confirmed === true;
-      if (filterConfirmation === 'pending') matchesConfirmation = !reg.call_confirmed;
-      if (filterConfirmation === 'attended') matchesConfirmation = reg.attended === true;
+      if (filterConfirmation === 'participe') matchesConfirmation = reg.call_confirmed === true;
+      if (filterConfirmation === 'ne_participe_pas') matchesConfirmation = reg.attended === true;
+      if (filterConfirmation === 'non_defini') matchesConfirmation = !reg.call_confirmed && !reg.attended;
       
       return matchesSearch && matchesDate && matchesConfirmation;
     });
