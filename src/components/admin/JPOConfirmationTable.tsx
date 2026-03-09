@@ -315,30 +315,30 @@ const JPOConfirmationTable = ({ onContactClick }: JPOConfirmationTableProps) => 
           </Button>
           <Button
             size="sm"
-            variant={filterConfirmation === 'pending' ? 'default' : 'ghost'}
-            onClick={() => setFilterConfirmation('pending')}
-            className="h-7 text-xs"
-          >
-            <Clock className="h-3 w-3 mr-1" />
-            À appeler
-          </Button>
-          <Button
-            size="sm"
-            variant={filterConfirmation === 'confirmed' ? 'default' : 'ghost'}
-            onClick={() => setFilterConfirmation('confirmed')}
+            variant={filterConfirmation === 'participe' ? 'default' : 'ghost'}
+            onClick={() => setFilterConfirmation('participe')}
             className="h-7 text-xs"
           >
             <CheckCircle2 className="h-3 w-3 mr-1" />
-            Confirmés
+            Participe
           </Button>
           <Button
             size="sm"
-            variant={filterConfirmation === 'attended' ? 'default' : 'ghost'}
-            onClick={() => setFilterConfirmation('attended')}
+            variant={filterConfirmation === 'ne_participe_pas' ? 'default' : 'ghost'}
+            onClick={() => setFilterConfirmation('ne_participe_pas')}
             className="h-7 text-xs"
           >
-            <UserCheck className="h-3 w-3 mr-1" />
-            Présents
+            <XCircle className="h-3 w-3 mr-1" />
+            Ne participe pas
+          </Button>
+          <Button
+            size="sm"
+            variant={filterConfirmation === 'non_defini' ? 'default' : 'ghost'}
+            onClick={() => setFilterConfirmation('non_defini')}
+            className="h-7 text-xs"
+          >
+            <Clock className="h-3 w-3 mr-1" />
+            Non défini
           </Button>
         </div>
       </div>
