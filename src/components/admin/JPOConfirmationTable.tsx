@@ -12,10 +12,11 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
 import { Card, CardContent } from '@/components/ui/card';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { 
-  Phone, Mail, Search, PhoneCall, CheckCircle2, XCircle,
+  Phone, Mail, Search, PhoneCall, CheckCircle2, XCircle, Trash2,
   MessageSquare, UserCheck, Clock, CalendarDays, Users, GraduationCap, BookOpen
 } from 'lucide-react';
 import { toast } from 'sonner';
@@ -147,7 +148,25 @@ const JPOConfirmationTable = ({ onContactClick }: JPOConfirmationTableProps) => 
     },
   });
 
-  // Group by date
+  // Delete interaction mutation
+  const deleteInteractionMutation = useMutation({
+    mutationFn: async (interactionId: string) => {
+      const { error } = await supabase
+        .from('interactions')
+        .delete()
+        .eq('id', interactionId);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['event-confirmations'] });
+      toast.success('Inscription supprimée');
+    },
+    onError: (error) => {
+      console.error('Error deleting interaction:', error);
+      toast.error('Erreur lors de la suppression');
+    },
+  });
+
   const registrationsByDate = useMemo(() => {
     return filteredByEventType.reduce((acc, reg) => {
       const eventDate = reg.event_date?.split('T')[0];
@@ -363,12 +382,13 @@ const JPOConfirmationTable = ({ onContactClick }: JPOConfirmationTableProps) => 
                 <TableHead className="text-muted-foreground text-center">Participe</TableHead>
                 <TableHead className="text-muted-foreground text-center">Ne participe pas</TableHead>
                 <TableHead className="text-muted-foreground">Notes</TableHead>
+                <TableHead className="text-muted-foreground w-10"></TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {isLoading ? (
                 <TableRow>
-                  <TableCell colSpan={8} className="text-center py-8 text-muted-foreground">
+                  <TableCell colSpan={9} className="text-center py-8 text-muted-foreground">
                     Chargement...
                   </TableCell>
                 </TableRow>
@@ -530,12 +550,38 @@ const JPOConfirmationTable = ({ onContactClick }: JPOConfirmationTableProps) => 
                           </PopoverContent>
                         </Popover>
                       </TableCell>
+                      <TableCell>
+                        <AlertDialog>
+                          <AlertDialogTrigger asChild>
+                            <Button size="icon" variant="ghost" className="h-8 w-8 text-muted-foreground hover:text-red-400">
+                              <Trash2 className="h-4 w-4" />
+                            </Button>
+                          </AlertDialogTrigger>
+                          <AlertDialogContent>
+                            <AlertDialogHeader>
+                              <AlertDialogTitle>Supprimer cette inscription ?</AlertDialogTitle>
+                              <AlertDialogDescription>
+                                L'inscription de {contact?.first_name} {contact?.last_name} sera définitivement supprimée.
+                              </AlertDialogDescription>
+                            </AlertDialogHeader>
+                            <AlertDialogFooter>
+                              <AlertDialogCancel>Annuler</AlertDialogCancel>
+                              <AlertDialogAction
+                                onClick={() => deleteInteractionMutation.mutate(reg.id)}
+                                className="bg-red-500 hover:bg-red-600"
+                              >
+                                Supprimer
+                              </AlertDialogAction>
+                            </AlertDialogFooter>
+                          </AlertDialogContent>
+                        </AlertDialog>
+                      </TableCell>
                     </TableRow>
                   );
                 })
               ) : (
                 <TableRow>
-                  <TableCell colSpan={8} className="text-center py-8 text-muted-foreground">
+                  <TableCell colSpan={9} className="text-center py-8 text-muted-foreground">
                     Aucune inscription aux événements
                   </TableCell>
                 </TableRow>
