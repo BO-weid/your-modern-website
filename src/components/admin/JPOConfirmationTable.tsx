@@ -177,9 +177,9 @@ const JPOConfirmationTable = ({ onContactClick }: JPOConfirmationTableProps) => 
   // Stats for current event type filter
   const stats = useMemo(() => ({
     total: filteredByEventType.length,
-    confirmed: filteredByEventType.filter(r => r.call_confirmed).length,
-    pending: filteredByEventType.filter(r => !r.call_confirmed).length,
-    attended: filteredByEventType.filter(r => r.attended).length,
+    participe: filteredByEventType.filter(r => r.call_confirmed).length,
+    neParticipePas: filteredByEventType.filter(r => r.attended).length,
+    nonDefini: filteredByEventType.filter(r => !r.call_confirmed && !r.attended).length,
     jpoCount: registrationsWithType.filter(r => r.eventCategory === 'jpo').length,
     reunionCount: registrationsWithType.filter(r => r.eventCategory === 'reunion').length,
     assisterCoursCount: registrationsWithType.filter(r => r.eventCategory === 'assister_cours').length,
