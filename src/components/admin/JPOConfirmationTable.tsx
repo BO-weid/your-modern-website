@@ -200,14 +200,21 @@ const JPOConfirmationTable = ({ onContactClick }: JPOConfirmationTableProps) => 
   }, [filteredByEventType, searchTerm, filterDate, filterConfirmation]);
 
   // Stats for current event type filter
+  // Helper to extract nb participants from comments
+  const getNbParticipants = (reg: any) => {
+    const match = reg.comments?.match(/Nombre de personnes:\s*(\d+)/);
+    return match ? parseInt(match[1]) : 1;
+  };
+
   const stats = useMemo(() => ({
-    total: filteredByEventType.length,
-    participe: filteredByEventType.filter(r => r.call_confirmed).length,
-    neParticipePas: filteredByEventType.filter(r => r.attended).length,
-    nonDefini: filteredByEventType.filter(r => !r.call_confirmed && !r.attended).length,
-    jpoCount: registrationsWithType.filter(r => r.eventCategory === 'jpo').length,
-    reunionCount: registrationsWithType.filter(r => r.eventCategory === 'reunion').length,
-    assisterCoursCount: registrationsWithType.filter(r => r.eventCategory === 'assister_cours').length,
+    total: filteredByEventType.reduce((sum, r) => sum + getNbParticipants(r), 0),
+    participe: filteredByEventType.filter(r => r.call_confirmed).reduce((sum, r) => sum + getNbParticipants(r), 0),
+    neParticipePas: filteredByEventType.filter(r => r.attended).reduce((sum, r) => sum + getNbParticipants(r), 0),
+    nonDefini: filteredByEventType.filter(r => !r.call_confirmed && !r.attended).reduce((sum, r) => sum + getNbParticipants(r), 0),
+    totalInscrits: filteredByEventType.length,
+    jpoCount: registrationsWithType.filter(r => r.eventCategory === 'jpo').reduce((sum, r) => sum + getNbParticipants(r), 0),
+    reunionCount: registrationsWithType.filter(r => r.eventCategory === 'reunion').reduce((sum, r) => sum + getNbParticipants(r), 0),
+    assisterCoursCount: registrationsWithType.filter(r => r.eventCategory === 'assister_cours').reduce((sum, r) => sum + getNbParticipants(r), 0),
   }), [filteredByEventType, registrationsWithType]);
 
   // Dynamically compute stats by date
