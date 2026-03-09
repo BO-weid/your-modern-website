@@ -148,7 +148,25 @@ const JPOConfirmationTable = ({ onContactClick }: JPOConfirmationTableProps) => 
     },
   });
 
-  // Group by date
+  // Delete interaction mutation
+  const deleteInteractionMutation = useMutation({
+    mutationFn: async (interactionId: string) => {
+      const { error } = await supabase
+        .from('interactions')
+        .delete()
+        .eq('id', interactionId);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['event-confirmations'] });
+      toast.success('Inscription supprimée');
+    },
+    onError: (error) => {
+      console.error('Error deleting interaction:', error);
+      toast.error('Erreur lors de la suppression');
+    },
+  });
+
   const registrationsByDate = useMemo(() => {
     return filteredByEventType.reduce((acc, reg) => {
       const eventDate = reg.event_date?.split('T')[0];
