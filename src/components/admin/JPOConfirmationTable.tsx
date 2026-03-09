@@ -444,9 +444,31 @@ const JPOConfirmationTable = ({ onContactClick }: JPOConfirmationTableProps) => 
                         )}
                       </TableCell>
                       <TableCell className="text-center">
-                        <span className="text-sm font-medium text-foreground">
-                          {nbAccompagnateurs > 0 ? `+${nbAccompagnateurs}` : '0'}
-                        </span>
+                        <Input
+                          type="number"
+                          min={0}
+                          defaultValue={nbAccompagnateurs}
+                          className="w-16 h-8 text-center bg-[hsl(220,20%,18%)] border-[hsl(220,20%,25%)] mx-auto"
+                          onBlur={(e) => {
+                            const newNb = parseInt(e.target.value) || 0;
+                            const newTotal = newNb + 1;
+                            const newComments = `Nombre de personnes: ${newTotal}`;
+                            if (reg.comments !== newComments) {
+                              const { error } = supabase
+                                .from('interactions')
+                                .update({ comments: newComments })
+                                .eq('id', reg.id)
+                                .then(({ error }) => {
+                                  if (error) {
+                                    toast.error('Erreur lors de la mise à jour');
+                                  } else {
+                                    queryClient.invalidateQueries({ queryKey: ['event-confirmations'] });
+                                    toast.success('Accompagnateurs mis à jour');
+                                  }
+                                });
+                            }
+                          }}
+                        />
                       </TableCell>
                       <TableCell className="text-center">
                         <Checkbox
