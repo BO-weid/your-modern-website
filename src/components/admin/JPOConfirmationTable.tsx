@@ -466,32 +466,53 @@ const JPOConfirmationTable = ({ onContactClick }: JPOConfirmationTableProps) => 
                         </Badge>
                       </TableCell>
                       <TableCell>
-                        <Select
-                          value={reg.program || ''}
-                          onValueChange={async (value) => {
-                            const newProgram = value === 'none' ? null : value;
-                            const { error } = await supabase
-                              .from('interactions')
-                              .update({ program: newProgram })
-                              .eq('id', reg.id);
-                            if (error) {
-                              toast.error('Erreur lors de la mise à jour');
-                            } else {
-                              queryClient.invalidateQueries({ queryKey: ['event-confirmations'] });
-                              toast.success('Programme mis à jour');
-                            }
-                          }}
-                        >
-                          <SelectTrigger className="w-[140px] h-8 text-xs bg-[hsl(220,20%,18%)] border-[hsl(220,20%,25%)]">
-                            <SelectValue placeholder="—" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="none">—</SelectItem>
-                            <SelectItem value="prepa-ecg">Prépa ECG</SelectItem>
-                            <SelectItem value="prepa-mpsi">Prépa MPSI</SelectItem>
-                            <SelectItem value="school-talents">School Talents</SelectItem>
-                          </SelectContent>
-                        </Select>
+                        <Popover>
+                          <PopoverTrigger asChild>
+                            <Button variant="outline" size="sm" className="h-8 text-xs bg-[hsl(220,20%,18%)] border-[hsl(220,20%,25%)] w-auto min-w-[100px] justify-start font-normal">
+                              {reg.program ? reg.program.split(',').map((p: string) => {
+                                const labels: Record<string, string> = { 'prepa-ecg': 'ECG', 'prepa-mpsi': 'MPSI', 'school-talents': 'ST' };
+                                return labels[p.trim()] || p.trim();
+                              }).join(', ') : '—'}
+                            </Button>
+                          </PopoverTrigger>
+                          <PopoverContent className="w-48 p-2" align="start">
+                            {[
+                              { value: 'prepa-ecg', label: 'Prépa ECG' },
+                              { value: 'prepa-mpsi', label: 'Prépa MPSI' },
+                              { value: 'school-talents', label: 'School Talents' },
+                            ].map(opt => {
+                              const currentPrograms = reg.program ? reg.program.split(',').map((s: string) => s.trim()) : [];
+                              const isChecked = currentPrograms.includes(opt.value);
+                              return (
+                                <label key={opt.value} className="flex items-center gap-2 p-1.5 rounded hover:bg-accent cursor-pointer">
+                                  <Checkbox
+                                    checked={isChecked}
+                                    onCheckedChange={async (checked) => {
+                                      let newPrograms = [...currentPrograms];
+                                      if (checked) {
+                                        newPrograms.push(opt.value);
+                                      } else {
+                                        newPrograms = newPrograms.filter(p => p !== opt.value);
+                                      }
+                                      const newValue = newPrograms.length > 0 ? newPrograms.join(',') : null;
+                                      const { error } = await supabase
+                                        .from('interactions')
+                                        .update({ program: newValue })
+                                        .eq('id', reg.id);
+                                      if (error) {
+                                        toast.error('Erreur lors de la mise à jour');
+                                      } else {
+                                        queryClient.invalidateQueries({ queryKey: ['event-confirmations'] });
+                                        toast.success('Programme mis à jour');
+                                      }
+                                    }}
+                                  />
+                                  <span className="text-sm">{opt.label}</span>
+                                </label>
+                              );
+                            })}
+                          </PopoverContent>
+                        </Popover>
                       </TableCell>
                       <TableCell className="text-center">
                         <Input
