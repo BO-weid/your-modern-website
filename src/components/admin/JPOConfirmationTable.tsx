@@ -378,7 +378,7 @@ const JPOConfirmationTable = ({ onContactClick }: JPOConfirmationTableProps) => 
                 <TableHead className="text-muted-foreground">Type</TableHead>
                 <TableHead className="text-muted-foreground">Date</TableHead>
                 <TableHead className="text-muted-foreground">Programme</TableHead>
-                <TableHead className="text-muted-foreground text-center">Accompagnateurs</TableHead>
+                <TableHead className="text-muted-foreground text-center">Nb participants</TableHead>
                 <TableHead className="text-muted-foreground text-center">Participe</TableHead>
                 <TableHead className="text-muted-foreground text-center">Ne participe pas</TableHead>
                 <TableHead className="text-muted-foreground">Notes</TableHead>
