@@ -465,12 +465,11 @@ const JPOConfirmationTable = ({ onContactClick }: JPOConfirmationTableProps) => 
                       <TableCell className="text-center">
                         <Input
                           type="number"
-                          min={0}
-                          defaultValue={nbAccompagnateurs}
+                          min={1}
+                          defaultValue={nbPersonnes}
                           className="w-16 h-8 text-center bg-[hsl(220,20%,18%)] border-[hsl(220,20%,25%)] mx-auto"
                           onBlur={async (e) => {
-                            const newNb = parseInt(e.target.value) || 0;
-                            const newTotal = newNb + 1;
+                            const newTotal = Math.max(1, parseInt(e.target.value) || 1);
                             const newComments = `Nombre de personnes: ${newTotal}`;
                             if (reg.comments !== newComments) {
                               const { error } = await supabase
@@ -481,7 +480,7 @@ const JPOConfirmationTable = ({ onContactClick }: JPOConfirmationTableProps) => 
                                 toast.error('Erreur lors de la mise à jour');
                               } else {
                                 queryClient.invalidateQueries({ queryKey: ['event-confirmations'] });
-                                toast.success('Accompagnateurs mis à jour');
+                                toast.success('Nombre de participants mis à jour');
                               }
                             }
                           }}
