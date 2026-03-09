@@ -9,6 +9,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
@@ -465,11 +466,32 @@ const JPOConfirmationTable = ({ onContactClick }: JPOConfirmationTableProps) => 
                         </Badge>
                       </TableCell>
                       <TableCell>
-                        {reg.program && (
-                          <Badge variant="secondary" className="text-xs">
-                            {reg.program}
-                          </Badge>
-                        )}
+                        <Select
+                          value={reg.program || ''}
+                          onValueChange={async (value) => {
+                            const newProgram = value === 'none' ? null : value;
+                            const { error } = await supabase
+                              .from('interactions')
+                              .update({ program: newProgram })
+                              .eq('id', reg.id);
+                            if (error) {
+                              toast.error('Erreur lors de la mise à jour');
+                            } else {
+                              queryClient.invalidateQueries({ queryKey: ['event-confirmations'] });
+                              toast.success('Programme mis à jour');
+                            }
+                          }}
+                        >
+                          <SelectTrigger className="w-[140px] h-8 text-xs bg-[hsl(220,20%,18%)] border-[hsl(220,20%,25%)]">
+                            <SelectValue placeholder="—" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="none">—</SelectItem>
+                            <SelectItem value="prepa-ecg">Prépa ECG</SelectItem>
+                            <SelectItem value="prepa-mpsi">Prépa MPSI</SelectItem>
+                            <SelectItem value="school-talents">School Talents</SelectItem>
+                          </SelectContent>
+                        </Select>
                       </TableCell>
                       <TableCell className="text-center">
                         <Input
