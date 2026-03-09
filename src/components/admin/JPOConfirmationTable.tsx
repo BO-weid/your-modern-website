@@ -200,14 +200,21 @@ const JPOConfirmationTable = ({ onContactClick }: JPOConfirmationTableProps) => 
   }, [filteredByEventType, searchTerm, filterDate, filterConfirmation]);
 
   // Stats for current event type filter
+  // Helper to extract nb participants from comments
+  const getNbParticipants = (reg: any) => {
+    const match = reg.comments?.match(/Nombre de personnes:\s*(\d+)/);
+    return match ? parseInt(match[1]) : 1;
+  };
+
   const stats = useMemo(() => ({
-    total: filteredByEventType.length,
-    participe: filteredByEventType.filter(r => r.call_confirmed).length,
-    neParticipePas: filteredByEventType.filter(r => r.attended).length,
-    nonDefini: filteredByEventType.filter(r => !r.call_confirmed && !r.attended).length,
-    jpoCount: registrationsWithType.filter(r => r.eventCategory === 'jpo').length,
-    reunionCount: registrationsWithType.filter(r => r.eventCategory === 'reunion').length,
-    assisterCoursCount: registrationsWithType.filter(r => r.eventCategory === 'assister_cours').length,
+    total: filteredByEventType.reduce((sum, r) => sum + getNbParticipants(r), 0),
+    participe: filteredByEventType.filter(r => r.call_confirmed).reduce((sum, r) => sum + getNbParticipants(r), 0),
+    neParticipePas: filteredByEventType.filter(r => r.attended).reduce((sum, r) => sum + getNbParticipants(r), 0),
+    nonDefini: filteredByEventType.filter(r => !r.call_confirmed && !r.attended).reduce((sum, r) => sum + getNbParticipants(r), 0),
+    totalInscrits: filteredByEventType.length,
+    jpoCount: registrationsWithType.filter(r => r.eventCategory === 'jpo').reduce((sum, r) => sum + getNbParticipants(r), 0),
+    reunionCount: registrationsWithType.filter(r => r.eventCategory === 'reunion').reduce((sum, r) => sum + getNbParticipants(r), 0),
+    assisterCoursCount: registrationsWithType.filter(r => r.eventCategory === 'assister_cours').reduce((sum, r) => sum + getNbParticipants(r), 0),
   }), [filteredByEventType, registrationsWithType]);
 
   // Dynamically compute stats by date
@@ -218,10 +225,12 @@ const JPOConfirmationTable = ({ onContactClick }: JPOConfirmationTableProps) => 
   const statsByDate = useMemo(() => {
     return allEventDates.reduce((acc, date) => {
       const regs = registrationsByDate[date.date_evenement] || [];
+      const totalParticipants = regs.reduce((sum, r) => sum + getNbParticipants(r), 0);
+      const confirmedParticipants = regs.filter(r => r.call_confirmed).reduce((sum, r) => sum + getNbParticipants(r), 0);
       acc[date.date_evenement] = {
-        total: regs.length,
-        confirmed: regs.filter(r => r.call_confirmed).length,
-        attended: regs.filter(r => r.attended).length,
+        total: totalParticipants,
+        confirmed: confirmedParticipants,
+        attended: regs.filter(r => r.attended).reduce((sum, r) => sum + getNbParticipants(r), 0),
         eventType: date.event_type,
         label: date.label,
       };
@@ -236,7 +245,7 @@ const JPOConfirmationTable = ({ onContactClick }: JPOConfirmationTableProps) => 
         <TabsList className="bg-[hsl(220,20%,14%)]">
           <TabsTrigger value="all" className="data-[state=active]:bg-primary">
             <CalendarDays className="h-4 w-4 mr-2" />
-            Tous ({registrationsWithType.length})
+            Tous ({registrationsWithType.reduce((sum, r) => sum + getNbParticipants(r), 0)})
           </TabsTrigger>
           <TabsTrigger value="jpo" className="data-[state=active]:bg-orange-500">
             <Users className="h-4 w-4 mr-2" />
@@ -258,7 +267,7 @@ const JPOConfirmationTable = ({ onContactClick }: JPOConfirmationTableProps) => 
         <Card className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
           <CardContent className="p-4">
             <p className="text-2xl font-bold text-foreground">{stats.total}</p>
-            <p className="text-xs text-muted-foreground">Total inscrits</p>
+            <p className="text-xs text-muted-foreground">Total participants ({stats.totalInscrits} inscrits)</p>
           </CardContent>
         </Card>
         <Card className="bg-green-500/10 border-green-500/30">
@@ -378,7 +387,7 @@ const JPOConfirmationTable = ({ onContactClick }: JPOConfirmationTableProps) => 
                 <TableHead className="text-muted-foreground">Type</TableHead>
                 <TableHead className="text-muted-foreground">Date</TableHead>
                 <TableHead className="text-muted-foreground">Programme</TableHead>
-                <TableHead className="text-muted-foreground text-center">Accompagnateurs</TableHead>
+                <TableHead className="text-muted-foreground text-center">Nb participants</TableHead>
                 <TableHead className="text-muted-foreground text-center">Participe</TableHead>
                 <TableHead className="text-muted-foreground text-center">Ne participe pas</TableHead>
                 <TableHead className="text-muted-foreground">Notes</TableHead>
@@ -402,7 +411,6 @@ const JPOConfirmationTable = ({ onContactClick }: JPOConfirmationTableProps) => 
                   // Extract nombre_personnes from comments
                   const nbPersonnesMatch = reg.comments?.match(/Nombre de personnes:\s*(\d+)/);
                   const nbPersonnes = nbPersonnesMatch ? parseInt(nbPersonnesMatch[1]) : 1;
-                  const nbAccompagnateurs = Math.max(0, nbPersonnes - 1);
 
                   return (
                     <TableRow 
@@ -466,12 +474,11 @@ const JPOConfirmationTable = ({ onContactClick }: JPOConfirmationTableProps) => 
                       <TableCell className="text-center">
                         <Input
                           type="number"
-                          min={0}
-                          defaultValue={nbAccompagnateurs}
+                          min={1}
+                          defaultValue={nbPersonnes}
                           className="w-16 h-8 text-center bg-[hsl(220,20%,18%)] border-[hsl(220,20%,25%)] mx-auto"
                           onBlur={async (e) => {
-                            const newNb = parseInt(e.target.value) || 0;
-                            const newTotal = newNb + 1;
+                            const newTotal = Math.max(1, parseInt(e.target.value) || 1);
                             const newComments = `Nombre de personnes: ${newTotal}`;
                             if (reg.comments !== newComments) {
                               const { error } = await supabase
@@ -482,7 +489,7 @@ const JPOConfirmationTable = ({ onContactClick }: JPOConfirmationTableProps) => 
                                 toast.error('Erreur lors de la mise à jour');
                               } else {
                                 queryClient.invalidateQueries({ queryKey: ['event-confirmations'] });
-                                toast.success('Accompagnateurs mis à jour');
+                                toast.success('Nombre de participants mis à jour');
                               }
                             }
                           }}
