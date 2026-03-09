@@ -15,7 +15,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { Card, CardContent } from '@/components/ui/card';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { 
-  Phone, Mail, Search, PhoneCall, CheckCircle2, 
+  Phone, Mail, Search, PhoneCall, CheckCircle2, XCircle,
   MessageSquare, UserCheck, Clock, CalendarDays, Users, GraduationCap, BookOpen
 } from 'lucide-react';
 import { toast } from 'sonner';
