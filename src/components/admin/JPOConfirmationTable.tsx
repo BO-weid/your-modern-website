@@ -225,10 +225,12 @@ const JPOConfirmationTable = ({ onContactClick }: JPOConfirmationTableProps) => 
   const statsByDate = useMemo(() => {
     return allEventDates.reduce((acc, date) => {
       const regs = registrationsByDate[date.date_evenement] || [];
+      const totalParticipants = regs.reduce((sum, r) => sum + getNbParticipants(r), 0);
+      const confirmedParticipants = regs.filter(r => r.call_confirmed).reduce((sum, r) => sum + getNbParticipants(r), 0);
       acc[date.date_evenement] = {
-        total: regs.length,
-        confirmed: regs.filter(r => r.call_confirmed).length,
-        attended: regs.filter(r => r.attended).length,
+        total: totalParticipants,
+        confirmed: confirmedParticipants,
+        attended: regs.filter(r => r.attended).reduce((sum, r) => sum + getNbParticipants(r), 0),
         eventType: date.event_type,
         label: date.label,
       };
