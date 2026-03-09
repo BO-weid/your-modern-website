@@ -245,7 +245,7 @@ const JPOConfirmationTable = ({ onContactClick }: JPOConfirmationTableProps) => 
         <TabsList className="bg-[hsl(220,20%,14%)]">
           <TabsTrigger value="all" className="data-[state=active]:bg-primary">
             <CalendarDays className="h-4 w-4 mr-2" />
-            Tous ({registrationsWithType.length})
+            Tous ({registrationsWithType.reduce((sum, r) => sum + getNbParticipants(r), 0)})
           </TabsTrigger>
           <TabsTrigger value="jpo" className="data-[state=active]:bg-orange-500">
             <Users className="h-4 w-4 mr-2" />
