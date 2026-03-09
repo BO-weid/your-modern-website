@@ -16,7 +16,7 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { Card, CardContent } from '@/components/ui/card';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { 
-  Phone, Mail, Search, PhoneCall, CheckCircle2, XCircle,
+  Phone, Mail, Search, PhoneCall, CheckCircle2, XCircle, Trash2,
   MessageSquare, UserCheck, Clock, CalendarDays, Users, GraduationCap, BookOpen
 } from 'lucide-react';
 import { toast } from 'sonner';
