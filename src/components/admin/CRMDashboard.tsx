@@ -165,14 +165,14 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
       const registrations = reunionRegistrations.filter(r => 
         r.event_date?.split('T')[0] === date.date_evenement
       );
-      const confirmed = registrations.filter(r => r.call_confirmed).length;
-      const total = registrations.length;
+      const totalParticipants = registrations.reduce((sum, r) => sum + getNbParticipants(r), 0);
+      const confirmedParticipants = registrations.filter(r => r.call_confirmed).reduce((sum, r) => sum + getNbParticipants(r), 0);
       return {
         value: date.date_evenement,
         label: date.label.split(' ')[0] + ' ' + date.label.split(' ')[1]?.substring(0, 3),
-        total,
-        confirmed,
-        rate: total > 0 ? Math.round((confirmed / total) * 100) : 0,
+        total: totalParticipants,
+        confirmed: confirmedParticipants,
+        rate: totalParticipants > 0 ? Math.round((confirmedParticipants / totalParticipants) * 100) : 0,
         eventType: 'reunion' as const,
       };
     }).filter(d => d.total > 0);
