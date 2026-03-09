@@ -438,23 +438,24 @@ const JPOConfirmationTable = ({ onContactClick }: JPOConfirmationTableProps) => 
                         )}
                       </TableCell>
                       <TableCell className="text-center">
+                        <span className="text-sm font-medium text-foreground">
+                          {nbAccompagnateurs > 0 ? `+${nbAccompagnateurs}` : '0'}
+                        </span>
+                      </TableCell>
+                      <TableCell className="text-center">
                         <Checkbox
                           checked={reg.call_confirmed || false}
                           onCheckedChange={(checked) => {
                             updateConfirmationMutation.mutate({
                               interactionId: reg.id,
                               callConfirmed: checked as boolean,
+                              ...(checked ? { attended: false } : {}),
                             });
                           }}
                           className={cn(
                             "data-[state=checked]:bg-green-500 data-[state=checked]:border-green-500"
                           )}
                         />
-                        {reg.call_confirmed && reg.call_confirmed_at && (
-                          <p className="text-[10px] text-muted-foreground mt-1">
-                            {format(new Date(reg.call_confirmed_at), 'dd/MM HH:mm')}
-                          </p>
-                        )}
                       </TableCell>
                       <TableCell className="text-center">
                         <Checkbox
@@ -463,10 +464,11 @@ const JPOConfirmationTable = ({ onContactClick }: JPOConfirmationTableProps) => 
                             updateConfirmationMutation.mutate({
                               interactionId: reg.id,
                               attended: checked as boolean,
+                              ...(checked ? { callConfirmed: false } : {}),
                             });
                           }}
                           className={cn(
-                            "data-[state=checked]:bg-blue-500 data-[state=checked]:border-blue-500"
+                            "data-[state=checked]:bg-red-500 data-[state=checked]:border-red-500"
                           )}
                         />
                       </TableCell>
