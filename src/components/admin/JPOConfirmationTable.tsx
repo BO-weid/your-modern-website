@@ -402,7 +402,6 @@ const JPOConfirmationTable = ({ onContactClick }: JPOConfirmationTableProps) => 
                   // Extract nombre_personnes from comments
                   const nbPersonnesMatch = reg.comments?.match(/Nombre de personnes:\s*(\d+)/);
                   const nbPersonnes = nbPersonnesMatch ? parseInt(nbPersonnesMatch[1]) : 1;
-                  const nbAccompagnateurs = Math.max(0, nbPersonnes - 1);
 
                   return (
                     <TableRow 
