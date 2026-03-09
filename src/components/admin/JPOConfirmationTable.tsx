@@ -119,10 +119,16 @@ const JPOConfirmationTable = ({ onContactClick }: JPOConfirmationTableProps) => 
         updateData.call_confirmed = callConfirmed;
         if (callConfirmed) {
           updateData.call_confirmed_at = new Date().toISOString();
+          updateData.attended = false; // Mutually exclusive
+        }
+      }
+      if (attended !== undefined) {
+        updateData.attended = attended;
+        if (attended) {
+          updateData.call_confirmed = false; // Mutually exclusive
         }
       }
       if (callNotes !== undefined) updateData.call_notes = callNotes;
-      if (attended !== undefined) updateData.attended = attended;
 
       const { error } = await supabase
         .from('interactions')
