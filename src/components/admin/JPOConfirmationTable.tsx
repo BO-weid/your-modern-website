@@ -15,7 +15,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { Card, CardContent } from '@/components/ui/card';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { 
-  Phone, Mail, Search, PhoneCall, CheckCircle2, 
+  Phone, Mail, Search, PhoneCall, CheckCircle2, XCircle,
   MessageSquare, UserCheck, Clock, CalendarDays, Users, GraduationCap, BookOpen
 } from 'lucide-react';
 import { toast } from 'sonner';
@@ -43,7 +43,7 @@ interface JPOConfirmationTableProps {
 const JPOConfirmationTable = ({ onContactClick }: JPOConfirmationTableProps) => {
   const [searchTerm, setSearchTerm] = useState('');
   const [filterDate, setFilterDate] = useState<string>('all');
-  const [filterConfirmation, setFilterConfirmation] = useState<'all' | 'confirmed' | 'pending' | 'attended'>('all');
+  const [filterConfirmation, setFilterConfirmation] = useState<'all' | 'participe' | 'ne_participe_pas' | 'non_defini'>('all');
   const [eventTypeFilter, setEventTypeFilter] = useState<'all' | 'jpo' | 'reunion' | 'assister_cours'>('all');
   const queryClient = useQueryClient();
   const { openContactProfile } = useContactProfile();
@@ -119,10 +119,16 @@ const JPOConfirmationTable = ({ onContactClick }: JPOConfirmationTableProps) => 
         updateData.call_confirmed = callConfirmed;
         if (callConfirmed) {
           updateData.call_confirmed_at = new Date().toISOString();
+          updateData.attended = false; // Mutually exclusive
+        }
+      }
+      if (attended !== undefined) {
+        updateData.attended = attended;
+        if (attended) {
+          updateData.call_confirmed = false; // Mutually exclusive
         }
       }
       if (callNotes !== undefined) updateData.call_notes = callNotes;
-      if (attended !== undefined) updateData.attended = attended;
 
       const { error } = await supabase
         .from('interactions')
@@ -166,9 +172,9 @@ const JPOConfirmationTable = ({ onContactClick }: JPOConfirmationTableProps) => 
       const matchesDate = filterDate === 'all' || eventDate === filterDate;
       
       let matchesConfirmation = true;
-      if (filterConfirmation === 'confirmed') matchesConfirmation = reg.call_confirmed === true;
-      if (filterConfirmation === 'pending') matchesConfirmation = !reg.call_confirmed;
-      if (filterConfirmation === 'attended') matchesConfirmation = reg.attended === true;
+      if (filterConfirmation === 'participe') matchesConfirmation = reg.call_confirmed === true;
+      if (filterConfirmation === 'ne_participe_pas') matchesConfirmation = reg.attended === true;
+      if (filterConfirmation === 'non_defini') matchesConfirmation = !reg.call_confirmed && !reg.attended;
       
       return matchesSearch && matchesDate && matchesConfirmation;
     });
@@ -177,9 +183,9 @@ const JPOConfirmationTable = ({ onContactClick }: JPOConfirmationTableProps) => 
   // Stats for current event type filter
   const stats = useMemo(() => ({
     total: filteredByEventType.length,
-    confirmed: filteredByEventType.filter(r => r.call_confirmed).length,
-    pending: filteredByEventType.filter(r => !r.call_confirmed).length,
-    attended: filteredByEventType.filter(r => r.attended).length,
+    participe: filteredByEventType.filter(r => r.call_confirmed).length,
+    neParticipePas: filteredByEventType.filter(r => r.attended).length,
+    nonDefini: filteredByEventType.filter(r => !r.call_confirmed && !r.attended).length,
     jpoCount: registrationsWithType.filter(r => r.eventCategory === 'jpo').length,
     reunionCount: registrationsWithType.filter(r => r.eventCategory === 'reunion').length,
     assisterCoursCount: registrationsWithType.filter(r => r.eventCategory === 'assister_cours').length,
@@ -236,22 +242,22 @@ const JPOConfirmationTable = ({ onContactClick }: JPOConfirmationTableProps) => 
             <p className="text-xs text-muted-foreground">Total inscrits</p>
           </CardContent>
         </Card>
-        <Card className="bg-amber-500/10 border-amber-500/30">
-          <CardContent className="p-4">
-            <p className="text-2xl font-bold text-amber-400">{stats.pending}</p>
-            <p className="text-xs text-amber-400/70">À appeler</p>
-          </CardContent>
-        </Card>
         <Card className="bg-green-500/10 border-green-500/30">
           <CardContent className="p-4">
-            <p className="text-2xl font-bold text-green-400">{stats.confirmed}</p>
-            <p className="text-xs text-green-400/70">Confirmés par appel</p>
+            <p className="text-2xl font-bold text-green-400">{stats.participe}</p>
+            <p className="text-xs text-green-400/70">Participent</p>
           </CardContent>
         </Card>
-        <Card className="bg-blue-500/10 border-blue-500/30">
+        <Card className="bg-red-500/10 border-red-500/30">
           <CardContent className="p-4">
-            <p className="text-2xl font-bold text-blue-400">{stats.attended}</p>
-            <p className="text-xs text-blue-400/70">Ont assisté</p>
+            <p className="text-2xl font-bold text-red-400">{stats.neParticipePas}</p>
+            <p className="text-xs text-red-400/70">Ne participent pas</p>
+          </CardContent>
+        </Card>
+        <Card className="bg-amber-500/10 border-amber-500/30">
+          <CardContent className="p-4">
+            <p className="text-2xl font-bold text-amber-400">{stats.nonDefini}</p>
+            <p className="text-xs text-amber-400/70">Non défini</p>
           </CardContent>
         </Card>
       </div>
@@ -315,30 +321,30 @@ const JPOConfirmationTable = ({ onContactClick }: JPOConfirmationTableProps) => 
           </Button>
           <Button
             size="sm"
-            variant={filterConfirmation === 'pending' ? 'default' : 'ghost'}
-            onClick={() => setFilterConfirmation('pending')}
-            className="h-7 text-xs"
-          >
-            <Clock className="h-3 w-3 mr-1" />
-            À appeler
-          </Button>
-          <Button
-            size="sm"
-            variant={filterConfirmation === 'confirmed' ? 'default' : 'ghost'}
-            onClick={() => setFilterConfirmation('confirmed')}
+            variant={filterConfirmation === 'participe' ? 'default' : 'ghost'}
+            onClick={() => setFilterConfirmation('participe')}
             className="h-7 text-xs"
           >
             <CheckCircle2 className="h-3 w-3 mr-1" />
-            Confirmés
+            Participe
           </Button>
           <Button
             size="sm"
-            variant={filterConfirmation === 'attended' ? 'default' : 'ghost'}
-            onClick={() => setFilterConfirmation('attended')}
+            variant={filterConfirmation === 'ne_participe_pas' ? 'default' : 'ghost'}
+            onClick={() => setFilterConfirmation('ne_participe_pas')}
             className="h-7 text-xs"
           >
-            <UserCheck className="h-3 w-3 mr-1" />
-            Présents
+            <XCircle className="h-3 w-3 mr-1" />
+            Ne participe pas
+          </Button>
+          <Button
+            size="sm"
+            variant={filterConfirmation === 'non_defini' ? 'default' : 'ghost'}
+            onClick={() => setFilterConfirmation('non_defini')}
+            className="h-7 text-xs"
+          >
+            <Clock className="h-3 w-3 mr-1" />
+            Non défini
           </Button>
         </div>
       </div>
@@ -353,15 +359,16 @@ const JPOConfirmationTable = ({ onContactClick }: JPOConfirmationTableProps) => 
                 <TableHead className="text-muted-foreground">Type</TableHead>
                 <TableHead className="text-muted-foreground">Date</TableHead>
                 <TableHead className="text-muted-foreground">Programme</TableHead>
-                <TableHead className="text-muted-foreground text-center">Confirmé par appel</TableHead>
-                <TableHead className="text-muted-foreground text-center">A assisté</TableHead>
+                <TableHead className="text-muted-foreground text-center">Accompagnateurs</TableHead>
+                <TableHead className="text-muted-foreground text-center">Participe</TableHead>
+                <TableHead className="text-muted-foreground text-center">Ne participe pas</TableHead>
                 <TableHead className="text-muted-foreground">Notes</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {isLoading ? (
                 <TableRow>
-                  <TableCell colSpan={7} className="text-center py-8 text-muted-foreground">
+                  <TableCell colSpan={8} className="text-center py-8 text-muted-foreground">
                     Chargement...
                   </TableCell>
                 </TableRow>
@@ -371,6 +378,11 @@ const JPOConfirmationTable = ({ onContactClick }: JPOConfirmationTableProps) => 
                   const eventDate = reg.event_date?.split('T')[0];
                   const dateInfo = allEventDates.find(d => d.date_evenement === eventDate);
                   const isJPO = reg.eventCategory === 'jpo';
+                  
+                  // Extract nombre_personnes from comments
+                  const nbPersonnesMatch = reg.comments?.match(/Nombre de personnes:\s*(\d+)/);
+                  const nbPersonnes = nbPersonnesMatch ? parseInt(nbPersonnesMatch[1]) : 1;
+                  const nbAccompagnateurs = Math.max(0, nbPersonnes - 1);
 
                   return (
                     <TableRow 
@@ -432,6 +444,11 @@ const JPOConfirmationTable = ({ onContactClick }: JPOConfirmationTableProps) => 
                         )}
                       </TableCell>
                       <TableCell className="text-center">
+                        <span className="text-sm font-medium text-foreground">
+                          {nbAccompagnateurs > 0 ? `+${nbAccompagnateurs}` : '0'}
+                        </span>
+                      </TableCell>
+                      <TableCell className="text-center">
                         <Checkbox
                           checked={reg.call_confirmed || false}
                           onCheckedChange={(checked) => {
@@ -444,11 +461,6 @@ const JPOConfirmationTable = ({ onContactClick }: JPOConfirmationTableProps) => 
                             "data-[state=checked]:bg-green-500 data-[state=checked]:border-green-500"
                           )}
                         />
-                        {reg.call_confirmed && reg.call_confirmed_at && (
-                          <p className="text-[10px] text-muted-foreground mt-1">
-                            {format(new Date(reg.call_confirmed_at), 'dd/MM HH:mm')}
-                          </p>
-                        )}
                       </TableCell>
                       <TableCell className="text-center">
                         <Checkbox
@@ -460,7 +472,7 @@ const JPOConfirmationTable = ({ onContactClick }: JPOConfirmationTableProps) => 
                             });
                           }}
                           className={cn(
-                            "data-[state=checked]:bg-blue-500 data-[state=checked]:border-blue-500"
+                            "data-[state=checked]:bg-red-500 data-[state=checked]:border-red-500"
                           )}
                         />
                       </TableCell>
@@ -503,7 +515,7 @@ const JPOConfirmationTable = ({ onContactClick }: JPOConfirmationTableProps) => 
                 })
               ) : (
                 <TableRow>
-                  <TableCell colSpan={7} className="text-center py-8 text-muted-foreground">
+                  <TableCell colSpan={8} className="text-center py-8 text-muted-foreground">
                     Aucune inscription aux événements
                   </TableCell>
                 </TableRow>
