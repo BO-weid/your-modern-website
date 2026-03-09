@@ -43,7 +43,7 @@ interface JPOConfirmationTableProps {
 const JPOConfirmationTable = ({ onContactClick }: JPOConfirmationTableProps) => {
   const [searchTerm, setSearchTerm] = useState('');
   const [filterDate, setFilterDate] = useState<string>('all');
-  const [filterConfirmation, setFilterConfirmation] = useState<'all' | 'confirmed' | 'pending' | 'attended'>('all');
+  const [filterConfirmation, setFilterConfirmation] = useState<'all' | 'participe' | 'ne_participe_pas' | 'non_defini'>('all');
   const [eventTypeFilter, setEventTypeFilter] = useState<'all' | 'jpo' | 'reunion' | 'assister_cours'>('all');
   const queryClient = useQueryClient();
   const { openContactProfile } = useContactProfile();
