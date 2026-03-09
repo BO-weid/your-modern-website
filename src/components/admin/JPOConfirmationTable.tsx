@@ -236,22 +236,22 @@ const JPOConfirmationTable = ({ onContactClick }: JPOConfirmationTableProps) => 
             <p className="text-xs text-muted-foreground">Total inscrits</p>
           </CardContent>
         </Card>
-        <Card className="bg-amber-500/10 border-amber-500/30">
-          <CardContent className="p-4">
-            <p className="text-2xl font-bold text-amber-400">{stats.pending}</p>
-            <p className="text-xs text-amber-400/70">À appeler</p>
-          </CardContent>
-        </Card>
         <Card className="bg-green-500/10 border-green-500/30">
           <CardContent className="p-4">
-            <p className="text-2xl font-bold text-green-400">{stats.confirmed}</p>
-            <p className="text-xs text-green-400/70">Confirmés par appel</p>
+            <p className="text-2xl font-bold text-green-400">{stats.participe}</p>
+            <p className="text-xs text-green-400/70">Participent</p>
           </CardContent>
         </Card>
-        <Card className="bg-blue-500/10 border-blue-500/30">
+        <Card className="bg-red-500/10 border-red-500/30">
           <CardContent className="p-4">
-            <p className="text-2xl font-bold text-blue-400">{stats.attended}</p>
-            <p className="text-xs text-blue-400/70">Ont assisté</p>
+            <p className="text-2xl font-bold text-red-400">{stats.neParticipePas}</p>
+            <p className="text-xs text-red-400/70">Ne participent pas</p>
+          </CardContent>
+        </Card>
+        <Card className="bg-amber-500/10 border-amber-500/30">
+          <CardContent className="p-4">
+            <p className="text-2xl font-bold text-amber-400">{stats.nonDefini}</p>
+            <p className="text-xs text-amber-400/70">Non défini</p>
           </CardContent>
         </Card>
       </div>
