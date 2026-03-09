@@ -267,7 +267,7 @@ const JPOConfirmationTable = ({ onContactClick }: JPOConfirmationTableProps) => 
         <Card className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
           <CardContent className="p-4">
             <p className="text-2xl font-bold text-foreground">{stats.total}</p>
-            <p className="text-xs text-muted-foreground">Total inscrits</p>
+            <p className="text-xs text-muted-foreground">Total participants ({stats.totalInscrits} inscrits)</p>
           </CardContent>
         </Card>
         <Card className="bg-green-500/10 border-green-500/30">
