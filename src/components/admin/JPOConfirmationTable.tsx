@@ -388,7 +388,7 @@ const JPOConfirmationTable = ({ onContactClick }: JPOConfirmationTableProps) => 
             <TableBody>
               {isLoading ? (
                 <TableRow>
-                  <TableCell colSpan={8} className="text-center py-8 text-muted-foreground">
+                  <TableCell colSpan={9} className="text-center py-8 text-muted-foreground">
                     Chargement...
                   </TableCell>
                 </TableRow>
