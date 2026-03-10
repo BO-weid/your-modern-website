@@ -207,16 +207,22 @@ const JPOConfirmationTable = ({ onContactClick }: JPOConfirmationTableProps) => 
     return match ? parseInt(match[1]) : 1;
   };
 
+  // Apply date filter to stats as well
+  const filteredByEventTypeAndDate = useMemo(() => {
+    if (filterDate === 'all') return filteredByEventType;
+    return filteredByEventType.filter(r => r.event_date?.split('T')[0] === filterDate);
+  }, [filteredByEventType, filterDate]);
+
   const stats = useMemo(() => ({
-    total: filteredByEventType.reduce((sum, r) => sum + getNbParticipants(r), 0),
-    participe: filteredByEventType.filter(r => r.call_confirmed).reduce((sum, r) => sum + getNbParticipants(r), 0),
-    neParticipePas: filteredByEventType.filter(r => r.attended).reduce((sum, r) => sum + getNbParticipants(r), 0),
-    nonDefini: filteredByEventType.filter(r => !r.call_confirmed && !r.attended).reduce((sum, r) => sum + getNbParticipants(r), 0),
-    totalInscrits: filteredByEventType.length,
+    total: filteredByEventTypeAndDate.reduce((sum, r) => sum + getNbParticipants(r), 0),
+    participe: filteredByEventTypeAndDate.filter(r => r.call_confirmed).reduce((sum, r) => sum + getNbParticipants(r), 0),
+    neParticipePas: filteredByEventTypeAndDate.filter(r => r.attended).reduce((sum, r) => sum + getNbParticipants(r), 0),
+    nonDefini: filteredByEventTypeAndDate.filter(r => !r.call_confirmed && !r.attended).reduce((sum, r) => sum + getNbParticipants(r), 0),
+    totalInscrits: filteredByEventTypeAndDate.length,
     jpoCount: registrationsWithType.filter(r => r.eventCategory === 'jpo').reduce((sum, r) => sum + getNbParticipants(r), 0),
     reunionCount: registrationsWithType.filter(r => r.eventCategory === 'reunion').reduce((sum, r) => sum + getNbParticipants(r), 0),
     assisterCoursCount: registrationsWithType.filter(r => r.eventCategory === 'assister_cours').reduce((sum, r) => sum + getNbParticipants(r), 0),
-  }), [filteredByEventType, registrationsWithType]);
+  }), [filteredByEventTypeAndDate, registrationsWithType]);
 
   // Dynamically compute stats by date
   const allEventDates = useMemo(() => {
