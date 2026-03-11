@@ -121,13 +121,22 @@ const JPOConfirmationTable = ({ onContactClick }: JPOConfirmationTableProps) => 
         updateData.call_confirmed = callConfirmed;
         if (callConfirmed) {
           updateData.call_confirmed_at = new Date().toISOString();
-          updateData.attended = false; // Mutually exclusive
+          updateData.attended = false;
+          updateData.no_response = false;
         }
       }
       if (attended !== undefined) {
         updateData.attended = attended;
         if (attended) {
-          updateData.call_confirmed = false; // Mutually exclusive
+          updateData.call_confirmed = false;
+          updateData.no_response = false;
+        }
+      }
+      if (noResponse !== undefined) {
+        updateData.no_response = noResponse;
+        if (noResponse) {
+          updateData.call_confirmed = false;
+          updateData.attended = false;
         }
       }
       if (callNotes !== undefined) updateData.call_notes = callNotes;
