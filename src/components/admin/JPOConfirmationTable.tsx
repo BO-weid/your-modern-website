@@ -204,7 +204,8 @@ const JPOConfirmationTable = ({ onContactClick }: JPOConfirmationTableProps) => 
       let matchesConfirmation = true;
       if (filterConfirmation === 'participe') matchesConfirmation = reg.call_confirmed === true;
       if (filterConfirmation === 'ne_participe_pas') matchesConfirmation = reg.attended === true;
-      if (filterConfirmation === 'non_defini') matchesConfirmation = !reg.call_confirmed && !reg.attended;
+      if (filterConfirmation === 'pas_de_reponse') matchesConfirmation = reg.no_response === true;
+      if (filterConfirmation === 'non_defini') matchesConfirmation = !reg.call_confirmed && !reg.attended && !reg.no_response;
       
       return matchesSearch && matchesDate && matchesConfirmation;
     });
