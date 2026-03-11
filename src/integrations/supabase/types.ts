@@ -1384,6 +1384,7 @@ export type Database = {
           interaction_type: string
           majeures_choisies: string[] | null
           needs_expressed: string | null
+          no_response: boolean | null
           program: string | null
           raw_data: Json | null
           submitted_at: string | null
@@ -1408,6 +1409,7 @@ export type Database = {
           interaction_type: string
           majeures_choisies?: string[] | null
           needs_expressed?: string | null
+          no_response?: boolean | null
           program?: string | null
           raw_data?: Json | null
           submitted_at?: string | null
@@ -1432,6 +1434,7 @@ export type Database = {
           interaction_type?: string
           majeures_choisies?: string[] | null
           needs_expressed?: string | null
+          no_response?: boolean | null
           program?: string | null
           raw_data?: Json | null
           submitted_at?: string | null
