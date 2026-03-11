@@ -109,7 +109,8 @@ const JPOConfirmationTable = ({ onContactClick }: JPOConfirmationTableProps) => 
       interactionId, 
       callConfirmed,
       callNotes,
-      attended
+      attended,
+      noResponse
     }: { 
       interactionId: string; 
       callConfirmed?: boolean;
