@@ -601,6 +601,20 @@ const JPOConfirmationTable = ({ onContactClick }: JPOConfirmationTableProps) => 
                           )}
                         />
                       </TableCell>
+                      <TableCell className="text-center">
+                        <Checkbox
+                          checked={reg.no_response || false}
+                          onCheckedChange={(checked) => {
+                            updateConfirmationMutation.mutate({
+                              interactionId: reg.id,
+                              noResponse: checked as boolean,
+                            });
+                          }}
+                          className={cn(
+                            "data-[state=checked]:bg-gray-500 data-[state=checked]:border-gray-500"
+                          )}
+                        />
+                      </TableCell>
                       <TableCell>
                         <Popover>
                           <PopoverTrigger asChild>
