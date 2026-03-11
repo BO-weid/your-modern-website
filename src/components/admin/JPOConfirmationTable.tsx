@@ -283,7 +283,7 @@ const JPOConfirmationTable = ({ onContactClick }: JPOConfirmationTableProps) => 
       </Tabs>
 
       {/* Stats Cards */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
         <Card className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
           <CardContent className="p-4">
             <p className="text-2xl font-bold text-foreground">{stats.total}</p>
@@ -300,6 +300,12 @@ const JPOConfirmationTable = ({ onContactClick }: JPOConfirmationTableProps) => 
           <CardContent className="p-4">
             <p className="text-2xl font-bold text-red-400">{stats.neParticipePas}</p>
             <p className="text-xs text-red-400/70">Ne participent pas</p>
+          </CardContent>
+        </Card>
+        <Card className="bg-gray-500/10 border-gray-500/30">
+          <CardContent className="p-4">
+            <p className="text-2xl font-bold text-gray-400">{stats.pasDeReponse}</p>
+            <p className="text-xs text-gray-400/70">Pas de réponse</p>
           </CardContent>
         </Card>
         <Card className="bg-amber-500/10 border-amber-500/30">
