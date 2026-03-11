@@ -115,6 +115,7 @@ const JPOConfirmationTable = ({ onContactClick }: JPOConfirmationTableProps) => 
       callConfirmed?: boolean;
       callNotes?: string;
       attended?: boolean;
+      noResponse?: boolean;
     }) => {
       const updateData: any = {};
       if (callConfirmed !== undefined) {
