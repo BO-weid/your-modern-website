@@ -393,6 +393,15 @@ const JPOConfirmationTable = ({ onContactClick }: JPOConfirmationTableProps) => 
           </Button>
           <Button
             size="sm"
+            variant={filterConfirmation === 'pas_de_reponse' ? 'default' : 'ghost'}
+            onClick={() => setFilterConfirmation('pas_de_reponse')}
+            className="h-7 text-xs"
+          >
+            <Phone className="h-3 w-3 mr-1" />
+            Pas de réponse
+          </Button>
+          <Button
+            size="sm"
             variant={filterConfirmation === 'non_defini' ? 'default' : 'ghost'}
             onClick={() => setFilterConfirmation('non_defini')}
             className="h-7 text-xs"
