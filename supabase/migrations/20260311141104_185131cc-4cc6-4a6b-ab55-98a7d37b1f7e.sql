@@ -1,0 +1,1 @@
+ALTER TABLE public.interactions ADD COLUMN IF NOT EXISTS no_response boolean DEFAULT false;
