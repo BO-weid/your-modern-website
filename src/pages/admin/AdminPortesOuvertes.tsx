@@ -97,9 +97,21 @@ const AdminPortesOuvertes = () => {
   // Filter registrations by date
   const filteredRegistrations = useMemo(() => {
     if (!jpoRegistrations) return [];
-    if (selectedDate === 'all') return jpoRegistrations;
-    return jpoRegistrations.filter(r => r.event_date?.startsWith(selectedDate));
-  }, [jpoRegistrations, selectedDate]);
+    let filtered = jpoRegistrations;
+    if (selectedDate !== 'all') {
+      filtered = filtered.filter(r => r.event_date?.startsWith(selectedDate));
+    }
+    if (selectedStatus !== 'all') {
+      filtered = filtered.filter(r => {
+        if (selectedStatus === 'participe') return r.call_confirmed === true;
+        if (selectedStatus === 'ne_participe_pas') return r.attended === true;
+        if (selectedStatus === 'pas_de_reponse') return r.no_response === true;
+        if (selectedStatus === 'non_defini') return !r.call_confirmed && !r.attended && !r.no_response;
+        return true;
+      });
+    }
+    return filtered;
+  }, [jpoRegistrations, selectedDate, selectedStatus]);
 
   // Stats per date
   const statsByDate = useMemo(() => {
