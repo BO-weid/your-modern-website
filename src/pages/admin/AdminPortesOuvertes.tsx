@@ -15,6 +15,7 @@ import { useToast } from '@/hooks/use-toast';
 
 const AdminPortesOuvertes = () => {
   const [selectedDate, setSelectedDate] = useState<string>('all');
+  const [selectedStatus, setSelectedStatus] = useState<string>('all');
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
