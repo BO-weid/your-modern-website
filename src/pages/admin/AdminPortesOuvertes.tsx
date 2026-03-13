@@ -46,6 +46,9 @@ const AdminPortesOuvertes = () => {
           needs_expressed,
           created_at,
           contact_id,
+          call_confirmed,
+          attended,
+          no_response,
           contacts (
             id,
             first_name,
