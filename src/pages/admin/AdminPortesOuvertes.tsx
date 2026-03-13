@@ -281,6 +281,18 @@ const AdminPortesOuvertes = () => {
                   </SelectContent>
                 </Select>
               </div>
+              <Select value={selectedStatus} onValueChange={setSelectedStatus}>
+                <SelectTrigger className="w-[200px]">
+                  <SelectValue placeholder="Filtrer par statut" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">Tous les statuts</SelectItem>
+                  <SelectItem value="participe">Participe</SelectItem>
+                  <SelectItem value="ne_participe_pas">Ne participe pas</SelectItem>
+                  <SelectItem value="pas_de_reponse">Pas de réponse</SelectItem>
+                  <SelectItem value="non_defini">Non défini</SelectItem>
+                </SelectContent>
+              </Select>
               <Button variant="outline" size="sm" onClick={() => refetch()}>
                 <RefreshCw className="h-4 w-4 mr-2" />
                 Actualiser
