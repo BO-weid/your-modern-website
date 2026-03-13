@@ -15,6 +15,7 @@ import { useToast } from '@/hooks/use-toast';
 
 const AdminPortesOuvertes = () => {
   const [selectedDate, setSelectedDate] = useState<string>('all');
+  const [selectedStatus, setSelectedStatus] = useState<string>('all');
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -45,6 +46,9 @@ const AdminPortesOuvertes = () => {
           needs_expressed,
           created_at,
           contact_id,
+          call_confirmed,
+          attended,
+          no_response,
           contacts (
             id,
             first_name,
@@ -93,9 +97,21 @@ const AdminPortesOuvertes = () => {
   // Filter registrations by date
   const filteredRegistrations = useMemo(() => {
     if (!jpoRegistrations) return [];
-    if (selectedDate === 'all') return jpoRegistrations;
-    return jpoRegistrations.filter(r => r.event_date?.startsWith(selectedDate));
-  }, [jpoRegistrations, selectedDate]);
+    let filtered = jpoRegistrations;
+    if (selectedDate !== 'all') {
+      filtered = filtered.filter(r => r.event_date?.startsWith(selectedDate));
+    }
+    if (selectedStatus !== 'all') {
+      filtered = filtered.filter(r => {
+        if (selectedStatus === 'participe') return r.call_confirmed === true;
+        if (selectedStatus === 'ne_participe_pas') return r.attended === true;
+        if (selectedStatus === 'pas_de_reponse') return r.no_response === true;
+        if (selectedStatus === 'non_defini') return !r.call_confirmed && !r.attended && !r.no_response;
+        return true;
+      });
+    }
+    return filtered;
+  }, [jpoRegistrations, selectedDate, selectedStatus]);
 
   // Stats per date
   const statsByDate = useMemo(() => {
@@ -265,6 +281,18 @@ const AdminPortesOuvertes = () => {
                   </SelectContent>
                 </Select>
               </div>
+              <Select value={selectedStatus} onValueChange={setSelectedStatus}>
+                <SelectTrigger className="w-[200px]">
+                  <SelectValue placeholder="Filtrer par statut" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">Tous les statuts</SelectItem>
+                  <SelectItem value="participe">Participe</SelectItem>
+                  <SelectItem value="ne_participe_pas">Ne participe pas</SelectItem>
+                  <SelectItem value="pas_de_reponse">Pas de réponse</SelectItem>
+                  <SelectItem value="non_defini">Non défini</SelectItem>
+                </SelectContent>
+              </Select>
               <Button variant="outline" size="sm" onClick={() => refetch()}>
                 <RefreshCw className="h-4 w-4 mr-2" />
                 Actualiser
