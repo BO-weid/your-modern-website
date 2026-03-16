@@ -1,4 +1,5 @@
 import { motion } from 'framer-motion';
+import { useState } from 'react';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { CTASection } from '@/components/CTASection';
@@ -10,7 +11,7 @@ import { RankingTable } from '@/components/RankingTable';
 import { SeriousYearSection } from '@/components/SeriousYearSection';
 import { WhyChooseWeidSection } from '@/components/WhyChooseWeidSection';
 import { Button } from '@/components/ui/button';
-import { FlaskConical, Users, Calendar, BookOpen, Target, CheckCircle, ArrowRight, Shield, GraduationCap, Clock, Euro, Atom, Brain, Cpu, Globe, Zap, Star, Building2, TrendingUp } from 'lucide-react';
+import { FlaskConical, Users, Calendar, BookOpen, Target, CheckCircle, ArrowRight, Shield, GraduationCap, Clock, Euro, Atom, Brain, Cpu, Globe, Zap, Star, Building2, TrendingUp, ChevronLeft, ChevronRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import weidStudentsGroup from '@/assets/weid-students-group.jpg';
 import campusWorking3 from '@/assets/campus-working-3.jpg';
@@ -19,6 +20,17 @@ import coursTableauWeid from '@/assets/travail/cours-tableau-weid.jpg';
 import jpoConference from '@/assets/jpo-conference.jpg';
 import { useProfessors } from '@/hooks/useProfessors';
 import { Skeleton } from '@/components/ui/skeleton';
+
+// Photos TP
+import tpElectricite1 from '@/assets/tp-electricite-1.jpg';
+import tpElectricite2 from '@/assets/tp-electricite-2.jpg';
+import tpElectricite3 from '@/assets/tp-electricite-3.jpg';
+import tpElectricite4 from '@/assets/tp-electricite-4.png';
+import tpElectricite5 from '@/assets/tp-electricite-5.jpg';
+import tpElectricite6 from '@/assets/tp-electricite-6.jpg';
+import tpElectricite7 from '@/assets/tp-electricite-7.jpg';
+import tpElectricite8 from '@/assets/tp-electricite-8.jpg';
+import tpElectricite9 from '@/assets/tp-electricite-9.jpg';
 
 // Logos écoles
 import logoPolytechnique from '@/assets/ecoles/logo-polytechnique.png';
@@ -160,6 +172,80 @@ const professorEstablishments: Record<string, string> = {
   'Axel Delmotte': 'WeiD',
   'Samy Sissaid': 'Polytechnique'
 };
+const tpPhotos = [
+  { src: tpElectricite1, alt: 'TP électricité - montage' },
+  { src: tpElectricite2, alt: 'TP électricité - oscilloscope' },
+  { src: tpElectricite3, alt: 'TP électricité - binôme' },
+  { src: tpElectricite4, alt: 'TP électricité - groupe' },
+  { src: tpElectricite5, alt: 'TP électricité - câblage' },
+  { src: tpElectricite6, alt: 'TP électricité - mesures' },
+  { src: tpElectricite7, alt: 'TP électricité - salle' },
+  { src: tpElectricite8, alt: 'TP électricité - générateur' },
+  { src: tpElectricite9, alt: 'TP électricité - collaboration' },
+];
+
+const TPPhotoCarousel = () => {
+  const [current, setCurrent] = useState(0);
+  const visibleCount = 3;
+  const maxIndex = Math.max(0, tpPhotos.length - visibleCount);
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true }}
+      transition={{ delay: 0.3 }}
+      className="mt-12 max-w-5xl mx-auto"
+    >
+      <h3 className="text-xl font-semibold text-foreground text-center mb-6">En images</h3>
+      <div className="relative">
+        <button
+          onClick={() => setCurrent(c => Math.max(0, c - 1))}
+          disabled={current === 0}
+          className="absolute -left-4 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-background/90 backdrop-blur-sm shadow-lg flex items-center justify-center disabled:opacity-30 hover:bg-background transition-colors hidden md:flex"
+        >
+          <ChevronLeft className="h-5 w-5 text-foreground" />
+        </button>
+        <button
+          onClick={() => setCurrent(c => Math.min(maxIndex, c + 1))}
+          disabled={current >= maxIndex}
+          className="absolute -right-4 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-background/90 backdrop-blur-sm shadow-lg flex items-center justify-center disabled:opacity-30 hover:bg-background transition-colors hidden md:flex"
+        >
+          <ChevronRight className="h-5 w-5 text-foreground" />
+        </button>
+        <div className="overflow-hidden rounded-xl">
+          <motion.div
+            className="flex gap-4"
+            animate={{ x: `-${current * (100 / visibleCount + 1.5)}%` }}
+            transition={{ type: 'spring', stiffness: 300, damping: 30 }}
+          >
+            {tpPhotos.map((photo, i) => (
+              <div key={i} className="flex-shrink-0 w-full md:w-[calc(33.333%-0.67rem)] aspect-[3/2] rounded-xl overflow-hidden">
+                <img
+                  src={photo.src}
+                  alt={photo.alt}
+                  loading="lazy"
+                  decoding="async"
+                  className="w-full h-full object-cover hover:scale-105 transition-transform duration-500"
+                />
+              </div>
+            ))}
+          </motion.div>
+        </div>
+        <div className="flex justify-center gap-2 mt-4 md:hidden">
+          {tpPhotos.map((_, i) => (
+            <button
+              key={i}
+              onClick={() => setCurrent(i)}
+              className={`w-2 h-2 rounded-full transition-colors ${i === current ? 'bg-primary' : 'bg-muted-foreground/30'}`}
+            />
+          ))}
+        </div>
+      </div>
+    </motion.div>
+  );
+};
+
 const PrepaMPSI = () => {
   const {
     data: professors,
@@ -1035,6 +1121,9 @@ const PrepaMPSI = () => {
               </p>
             </motion.div>
           </div>
+
+          {/* Photo Carousel */}
+          <TPPhotoCarousel />
         </div>
       </section>
 

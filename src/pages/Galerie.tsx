@@ -88,7 +88,17 @@ import hecIntervenant from '@/assets/travail/hec-intervenant.jpg';
 import hecPresentation from '@/assets/travail/hec-presentation.jpg';
 import travailBinome from '@/assets/travail/travail-binome.jpg';
 
-// Talents & sports
+// Travaux pratiques
+import tpElectricite1 from '@/assets/tp-electricite-1.jpg';
+import tpElectricite2 from '@/assets/tp-electricite-2.jpg';
+import tpElectricite3 from '@/assets/tp-electricite-3.jpg';
+import tpElectricite4 from '@/assets/tp-electricite-4.png';
+import tpElectricite5 from '@/assets/tp-electricite-5.jpg';
+import tpElectricite6 from '@/assets/tp-electricite-6.jpg';
+import tpElectricite7 from '@/assets/tp-electricite-7.jpg';
+import tpElectricite8 from '@/assets/tp-electricite-8.jpg';
+import tpElectricite9 from '@/assets/tp-electricite-9.jpg';
+
 import talentsEquestre1 from '@/assets/talents-action/talents-equestre-1.jpg';
 import talentsEquestre2 from '@/assets/talents-action/talents-equestre-2.jpg';
 import talentsEquestre3 from '@/assets/talents-action/talents-equestre-3.jpg';
@@ -197,6 +207,15 @@ const allImages: GalleryImage[] = [
   { src: galleryStudy, alt: 'Étude', category: 'travail' },
   { src: hecIntervenant, alt: 'Intervenant HEC', category: 'travail' },
   { src: seminairePauseForet, alt: 'Pause en forêt', category: 'seminaires' },
+  { src: tpElectricite1, alt: 'TP électricité - montage', category: 'travail' },
+  { src: tpElectricite2, alt: 'TP électricité - oscilloscope', category: 'travail' },
+  { src: tpElectricite3, alt: 'TP électricité - binôme', category: 'travail' },
+  { src: tpElectricite4, alt: 'TP électricité - groupe', category: 'travail' },
+  { src: tpElectricite5, alt: 'TP électricité - câblage', category: 'travail' },
+  { src: tpElectricite6, alt: 'TP électricité - mesures', category: 'travail' },
+  { src: tpElectricite7, alt: 'TP électricité - salle', category: 'travail' },
+  { src: tpElectricite8, alt: 'TP électricité - générateur', category: 'travail' },
+  { src: tpElectricite9, alt: 'TP électricité - collaboration', category: 'travail' },
 ];
 
 const categories: { value: Category; label: string }[] = [
