@@ -357,15 +357,34 @@ const handler = async (req: Request): Promise<Response> => {
       }
     }
 
-    // Fetch brochure PDF from storage
+    // Fetch brochure PDF from storage (with fallback to public URL)
     console.log("Fetching brochure:", brochureInfo.filename);
-    const { data: fileData, error: fileError } = await supabase
+    let fileData: Blob | null = null;
+    
+    const { data: storageData, error: fileError } = await supabase
       .storage
       .from("brochures")
       .download(brochureInfo.filename);
 
-    if (fileError || !fileData) {
-      console.error("Error fetching brochure PDF:", fileError);
+    if (fileError || !storageData) {
+      console.warn("Storage download failed, trying public URL fallback:", fileError?.message);
+      // Fallback: fetch from the published site's public/brochures/ folder
+      const publicUrl = `https://weid.one/brochures/${brochureInfo.filename}`;
+      try {
+        const resp = await fetch(publicUrl);
+        if (resp.ok) {
+          fileData = await resp.blob();
+          console.log("Successfully fetched from public URL fallback");
+        }
+      } catch (fetchErr) {
+        console.error("Public URL fallback also failed:", fetchErr);
+      }
+    } else {
+      fileData = storageData;
+    }
+
+    if (!fileData) {
+      console.error("Error fetching brochure PDF from all sources");
       return new Response(
         JSON.stringify({ error: `Brochure non trouvée: ${brochureInfo.filename}. Veuillez contacter l'administrateur.` }),
         { status: 404, headers: { ...corsHeaders, "Content-Type": "application/json" } }
