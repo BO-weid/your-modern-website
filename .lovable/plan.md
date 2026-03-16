@@ -1,48 +1,32 @@
 
 
-# Plan : Création de 2 articles de blog SEO (ECG + MPSI)
+## Plan: Webinaires WeiD School Talents sur la page Actualités
 
-## Objectif
-Insérer directement 2 articles dans la table `blog_posts` via Supabase SQL, optimisés SEO, avec un CTA vers le téléchargement du programme officiel en PDF (lead magnet existant via `ProgrammeOfficielCTA`).
+### Contexte
+La page Actualités (`src/pages/Actualites.tsx`) n'affiche actuellement que les événements de type `reunion_info` depuis la table `jpo_dates`, mais pas les `webinaire`. Il faut :
+1. Afficher les webinaires WeiD School Talents dans la liste des événements à venir
+2. Utiliser la photo fournie (`François_Libert-3.jpg`) comme image de ces encarts
+3. Faire pointer le bouton "S'inscrire" vers `/portes-ouvertes` avec la date pré-sélectionnée et le programme `school-talents`
 
-## Approche technique
+### Modifications
 
-Les articles seront insérés via `supabase--read_query` (INSERT SQL) dans la table `blog_posts` avec les champs : `title`, `slug`, `excerpt`, `content` (markdown), `status` (published), `meta_title`, `meta_description`, `featured_image`, `tags`, `formation_tags`, `published_at`.
+**1. Copier l'image dans le projet**
+- Copier `user-uploads://François_Libert-3.jpg` vers `src/assets/webinaire-talents.jpg`
 
-Le contenu markdown inclura un CTA intégré sous forme de lien vers `/formations/prepa-ecg/programme-officiel` et `/formations/prepa-mpsi/programme-officiel` pour déclencher le formulaire de lead magnet.
+**2. Modifier `src/pages/Actualites.tsx`**
 
-Les `formation_tags` activeront automatiquement les `BlogCTA` et `BlogBrochureBanner` existants en bas et en haut de chaque article.
+- Importer la nouvelle image
+- Dans `upcomingAllEvents` (lignes 61-102) : ajouter les événements `webinaire` depuis `jpoDates`, de la même manière que les `reunion_info`, avec le titre "Réunion d'information en ligne" et le type `Réunion info`
+- Dans le rendu des cartes d'événements (section 2, lignes 370-452) : 
+  - Pour les événements de type `webinaire`, afficher l'image importée au lieu du fallback générique
+  - Modifier le lien du bouton "S'inscrire" pour les webinaires : rediriger vers `/portes-ouvertes?program=school-talents&date=YYYY-MM-DD#formulaire-inscription` afin de pré-sélectionner le programme et la date
+- Ajouter aussi la gestion dans les événements passés pour afficher la bonne image
 
-## Article 1 : Programme officiel ECG
+**3. Modifier `src/pages/PortesOuvertes.tsx`**
 
-- **Slug** : `programme-officiel-prepa-ecg-guide-complet`
-- **Meta title** : `Programme officiel Prépa ECG 2025 : Guide complet`
-- **Mots-clés ciblés** : programme prépa ECG, mathématiques appliquées ECG, programme officiel classe préparatoire économique
-- **Formation tags** : `['prepa-ecg']`
-- **Tags** : `['Orientation', 'Prépa ECG']`
-- **Contenu** (~800 mots) :
-  - Introduction sur l'importance de connaître le programme avant d'intégrer
-  - Structure du programme (2 semestres) : maths appliquées, probabilités, informatique Python
-  - Objectifs officiels du Ministère (compétences développées)
-  - Architecture : algèbre linéaire, graphes, analyse, probabilités, algorithmique
-  - CTA markdown vers le téléchargement du programme officiel PDF
-  - Pourquoi choisir WeiD pour la prépa ECG
-
-## Article 2 : Programme officiel MPSI
-
-- **Slug** : `programme-officiel-prepa-mpsi-guide-complet`
-- **Meta title** : `Programme officiel Prépa MPSI 2025 : Guide complet`
-- **Mots-clés ciblés** : programme prépa MPSI, mathématiques MPSI, programme officiel CPGE scientifique
-- **Formation tags** : `['prepa-mpsi']`
-- **Tags** : `['Orientation', 'Prépa MPSI']`
-- **Contenu** (~800 mots) :
-  - Introduction sur le programme MPSI et ses objectifs
-  - Structure : 2 semestres, 3 champs (algèbre, analyse, probabilités)
-  - Détail des thématiques : nombres complexes, calcul différentiel, espaces vectoriels, matrices, déterminants, intégration, probabilités
-  - Les 6 compétences développées (chercher, modéliser, représenter, raisonner, calculer, communiquer)
-  - CTA markdown vers le téléchargement du programme officiel PDF
-  - L'accompagnement WeiD en MPSI
-
-## Fichiers modifiés
-Aucun fichier du projet ne sera modifié. Les articles seront insérés directement en base de données via SQL.
+- Lire les query params `program` et `date` depuis l'URL au chargement
+- Si `program=school-talents` est présent : pré-cocher ce programme dans `selectedPrograms`
+- Si `date=YYYY-MM-DD` est présent : pré-sélectionner cette date via `setSelectedDate` et `form.setValue('date_jpo', ...)`
+- Pré-remplir aussi le champ `programme` du formulaire avec la valeur correspondante
+- Déclencher un scroll automatique vers la section formulaire (`#formulaire-inscription`)
 
