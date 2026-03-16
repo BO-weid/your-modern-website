@@ -88,7 +88,17 @@ import hecIntervenant from '@/assets/travail/hec-intervenant.jpg';
 import hecPresentation from '@/assets/travail/hec-presentation.jpg';
 import travailBinome from '@/assets/travail/travail-binome.jpg';
 
-// Talents & sports
+// Travaux pratiques
+import tpElectricite1 from '@/assets/tp-electricite-1.jpg';
+import tpElectricite2 from '@/assets/tp-electricite-2.jpg';
+import tpElectricite3 from '@/assets/tp-electricite-3.jpg';
+import tpElectricite4 from '@/assets/tp-electricite-4.png';
+import tpElectricite5 from '@/assets/tp-electricite-5.jpg';
+import tpElectricite6 from '@/assets/tp-electricite-6.jpg';
+import tpElectricite7 from '@/assets/tp-electricite-7.jpg';
+import tpElectricite8 from '@/assets/tp-electricite-8.jpg';
+import tpElectricite9 from '@/assets/tp-electricite-9.jpg';
+
 import talentsEquestre1 from '@/assets/talents-action/talents-equestre-1.jpg';
 import talentsEquestre2 from '@/assets/talents-action/talents-equestre-2.jpg';
 import talentsEquestre3 from '@/assets/talents-action/talents-equestre-3.jpg';
