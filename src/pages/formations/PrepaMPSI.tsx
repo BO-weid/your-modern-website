@@ -969,6 +969,75 @@ const PrepaMPSI = () => {
         </div>
       </section>
 
+      {/* Travaux Pratiques */}
+      <section className="py-20 md:py-28 bg-muted/30">
+        <div className="container mx-auto px-6">
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="text-center mb-14"
+          >
+            <span className="text-primary text-sm font-semibold tracking-wider uppercase">Apprentissage concret</span>
+            <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-4 mb-4">
+              Nos <span className="text-primary">travaux pratiques</span>
+            </h2>
+            <p className="text-foreground/70 max-w-3xl mx-auto leading-relaxed">
+              Nos étudiants réalisent des travaux pratiques qui permettent de compléter le cours théorique 
+              en physique-chimie, afin de bien préparer les épreuves orales dans les meilleures écoles d'ingénieurs.
+            </p>
+          </motion.div>
+
+          <div className="grid md:grid-cols-2 gap-8 max-w-5xl mx-auto">
+            {/* Vidéo 1 - Explication du montage par un élève */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: 0.1 }}
+              className="space-y-4"
+            >
+              <div className="relative w-full aspect-video rounded-xl overflow-hidden shadow-xl">
+                <iframe
+                  src="https://www.youtube.com/embed/roAk5_SjQqc?rel=0&modestbranding=1"
+                  className="absolute inset-0 w-full h-full"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+                  allowFullScreen
+                  title="Explication du montage par un élève"
+                />
+              </div>
+              <h3 className="text-lg font-semibold text-foreground">Explication du montage par un élève</h3>
+              <p className="text-foreground/60 text-sm">
+                Un étudiant présente et explique le montage réalisé en travaux pratiques de physique-chimie.
+              </p>
+            </motion.div>
+
+            {/* Vidéo 2 - Immersion expliquée par le professeur */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: 0.2 }}
+              className="space-y-4"
+            >
+              <div className="relative w-full aspect-video rounded-xl overflow-hidden shadow-xl">
+                <iframe
+                  src="https://www.youtube.com/embed/0LkHccejLBs?rel=0&modestbranding=1"
+                  className="absolute inset-0 w-full h-full"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+                  allowFullScreen
+                  title="Immersion en TP expliquée par le professeur"
+                />
+              </div>
+              <h3 className="text-lg font-semibold text-foreground">Immersion expliquée par le professeur</h3>
+              <p className="text-foreground/60 text-sm">
+                Le professeur présente le déroulement des séances de travaux pratiques et leur importance pour la préparation aux concours.
+              </p>
+            </motion.div>
+          </div>
+        </div>
+      </section>
+
       {/* Filière MPSI → MP */}
       <section className="py-20 md:py-28">
         <div className="container mx-auto px-6">
