@@ -207,6 +207,15 @@ const allImages: GalleryImage[] = [
   { src: galleryStudy, alt: 'Étude', category: 'travail' },
   { src: hecIntervenant, alt: 'Intervenant HEC', category: 'travail' },
   { src: seminairePauseForet, alt: 'Pause en forêt', category: 'seminaires' },
+  { src: tpElectricite1, alt: 'TP électricité - montage', category: 'travail' },
+  { src: tpElectricite2, alt: 'TP électricité - oscilloscope', category: 'travail' },
+  { src: tpElectricite3, alt: 'TP électricité - binôme', category: 'travail' },
+  { src: tpElectricite4, alt: 'TP électricité - groupe', category: 'travail' },
+  { src: tpElectricite5, alt: 'TP électricité - câblage', category: 'travail' },
+  { src: tpElectricite6, alt: 'TP électricité - mesures', category: 'travail' },
+  { src: tpElectricite7, alt: 'TP électricité - salle', category: 'travail' },
+  { src: tpElectricite8, alt: 'TP électricité - générateur', category: 'travail' },
+  { src: tpElectricite9, alt: 'TP électricité - collaboration', category: 'travail' },
 ];
 
 const categories: { value: Category; label: string }[] = [

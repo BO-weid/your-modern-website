@@ -1047,6 +1047,9 @@ const PrepaMPSI = () => {
               </p>
             </motion.div>
           </div>
+
+          {/* Photo Carousel */}
+          <TPPhotoCarousel />
         </div>
       </section>
 
