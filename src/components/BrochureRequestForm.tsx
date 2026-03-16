@@ -19,7 +19,7 @@ const BROCHURE_FILES: Record<string, string> = {
   'summer-camp': 'PLAQUETTE_SUMMERCAMP_WEID.pdf',
 };
 
-const STORAGE_URL = 'https://wvzpjqdhsriwyhzizind.supabase.co/storage/v1/object/public/brochures';
+const STORAGE_URL = '/brochures';
 
 const programs = [
   { value: 'prepa-ecg', label: 'Brochure Prépa ECG' },

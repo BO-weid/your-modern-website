@@ -13,8 +13,8 @@ const BROCHURE_FILES: Record<string, string> = {
   'programme-officiel-ecg': 'programme-officiel-ecg.pdf',
 };
 
-// URL de base du storage Supabase
-const STORAGE_URL = 'https://wvzpjqdhsriwyhzizind.supabase.co/storage/v1/object/public/brochures';
+// URL de base locale (hébergé dans public/brochures/)
+const STORAGE_URL = '/brochures';
 
 type ProgramType = 'mpsi' | 'ecg';
 
