@@ -1,4 +1,5 @@
 import { motion } from 'framer-motion';
+import { useState } from 'react';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { CTASection } from '@/components/CTASection';
@@ -10,7 +11,7 @@ import { RankingTable } from '@/components/RankingTable';
 import { SeriousYearSection } from '@/components/SeriousYearSection';
 import { WhyChooseWeidSection } from '@/components/WhyChooseWeidSection';
 import { Button } from '@/components/ui/button';
-import { FlaskConical, Users, Calendar, BookOpen, Target, CheckCircle, ArrowRight, Shield, GraduationCap, Clock, Euro, Atom, Brain, Cpu, Globe, Zap, Star, Building2, TrendingUp } from 'lucide-react';
+import { FlaskConical, Users, Calendar, BookOpen, Target, CheckCircle, ArrowRight, Shield, GraduationCap, Clock, Euro, Atom, Brain, Cpu, Globe, Zap, Star, Building2, TrendingUp, ChevronLeft, ChevronRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import weidStudentsGroup from '@/assets/weid-students-group.jpg';
 import campusWorking3 from '@/assets/campus-working-3.jpg';
@@ -19,6 +20,17 @@ import coursTableauWeid from '@/assets/travail/cours-tableau-weid.jpg';
 import jpoConference from '@/assets/jpo-conference.jpg';
 import { useProfessors } from '@/hooks/useProfessors';
 import { Skeleton } from '@/components/ui/skeleton';
+
+// Photos TP
+import tpElectricite1 from '@/assets/tp-electricite-1.jpg';
+import tpElectricite2 from '@/assets/tp-electricite-2.jpg';
+import tpElectricite3 from '@/assets/tp-electricite-3.jpg';
+import tpElectricite4 from '@/assets/tp-electricite-4.png';
+import tpElectricite5 from '@/assets/tp-electricite-5.jpg';
+import tpElectricite6 from '@/assets/tp-electricite-6.jpg';
+import tpElectricite7 from '@/assets/tp-electricite-7.jpg';
+import tpElectricite8 from '@/assets/tp-electricite-8.jpg';
+import tpElectricite9 from '@/assets/tp-electricite-9.jpg';
 
 // Logos écoles
 import logoPolytechnique from '@/assets/ecoles/logo-polytechnique.png';
