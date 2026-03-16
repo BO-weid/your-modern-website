@@ -1003,12 +1003,12 @@ const PrepaMPSI = () => {
                   className="absolute inset-0 w-full h-full"
                   allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
                   allowFullScreen
-                  title="Explication du montage par un élève"
+                  title="Immersion en TP expliquée par le professeur"
                 />
               </div>
-              <h3 className="text-lg font-semibold text-foreground">Explication du montage par un élève</h3>
+              <h3 className="text-lg font-semibold text-foreground">Immersion expliquée par le professeur</h3>
               <p className="text-foreground/60 text-sm">
-                Un étudiant présente et explique le montage réalisé en travaux pratiques de physique-chimie.
+                Le professeur présente le déroulement des séances de travaux pratiques et leur importance pour la préparation aux concours.
               </p>
             </motion.div>
 
@@ -1026,12 +1026,12 @@ const PrepaMPSI = () => {
                   className="absolute inset-0 w-full h-full"
                   allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
                   allowFullScreen
-                  title="Immersion en TP expliquée par le professeur"
+                  title="Explication du montage par un élève"
                 />
               </div>
-              <h3 className="text-lg font-semibold text-foreground">Immersion expliquée par le professeur</h3>
+              <h3 className="text-lg font-semibold text-foreground">Explication du montage par un élève</h3>
               <p className="text-foreground/60 text-sm">
-                Le professeur présente le déroulement des séances de travaux pratiques et leur importance pour la préparation aux concours.
+                Un étudiant présente et explique le montage réalisé en travaux pratiques de physique-chimie.
               </p>
             </motion.div>
           </div>
