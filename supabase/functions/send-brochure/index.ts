@@ -369,7 +369,7 @@ const handler = async (req: Request): Promise<Response> => {
     if (fileError || !storageData) {
       console.warn("Storage download failed, trying public URL fallback:", fileError?.message);
       // Fallback: fetch from the published site's public/brochures/ folder
-      const publicUrl = `https://weid.one/brochures/${brochureInfo.filename}`;
+      const publicUrl = `https://interactive-sparkle-hub.lovable.app/brochures/${brochureInfo.filename}`;
       try {
         const resp = await fetch(publicUrl);
         if (resp.ok) {
