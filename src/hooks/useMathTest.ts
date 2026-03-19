@@ -18,16 +18,16 @@ export const useMathTestVersions = (program: string) => {
   return useQuery({
     queryKey: ['math_test_versions', normalizedProgram],
     queryFn: async () => {
-      const { data, error } = await supabase
+      const { data, error } = await (supabase
         .from('math_test_config')
         .select('version, is_active')
         .eq('program', normalizedProgram)
         .order('question_number')
-        .limit(1000);
+        .limit(1000) as any);
       if (error) throw error;
       // Dédupliquer les versions
-      const versions = [...new Map(data.map(r => [r.version, r])).values()];
-      versions.sort((a, b) => a.version - b.version);
+      const versions = [...new Map((data as any[]).map(r => [r.version, r])).values()];
+      versions.sort((a: any, b: any) => a.version - b.version);
       return versions as { version: number; is_active: boolean }[];
     },
     enabled: !!program,
