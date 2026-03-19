@@ -64,6 +64,10 @@ interface Props {
 export default function ManualInscriptionDialog({ onCreated, editData }: Props) {
   const [open, setOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [photoFile, setPhotoFile] = useState<File | null>(null);
+  const [photoPreview, setPhotoPreview] = useState<string | null>(null);
+  const [uploadingPhoto, setUploadingPhoto] = useState(false);
+  const photoInputRef = useRef<HTMLInputElement>(null);
   const isEdit = !!editData;
 
   const { register, handleSubmit, watch, setValue, reset, formState: { errors } } = useForm<FormData>({
