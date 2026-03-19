@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -13,7 +13,7 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Textarea } from '@/components/ui/textarea';
 import { Checkbox } from '@/components/ui/checkbox';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Plus, Pencil } from 'lucide-react';
+import { Plus, Pencil, Upload, X, Loader2 } from 'lucide-react';
 
 const schema = z.object({
   civilite: z.string().min(1, 'Requis'),
@@ -64,6 +64,10 @@ interface Props {
 export default function ManualInscriptionDialog({ onCreated, editData }: Props) {
   const [open, setOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [photoFile, setPhotoFile] = useState<File | null>(null);
+  const [photoPreview, setPhotoPreview] = useState<string | null>(null);
+  const [uploadingPhoto, setUploadingPhoto] = useState(false);
+  const photoInputRef = useRef<HTMLInputElement>(null);
   const isEdit = !!editData;
 
   const { register, handleSubmit, watch, setValue, reset, formState: { errors } } = useForm<FormData>({
@@ -112,12 +116,56 @@ export default function ManualInscriptionDialog({ onCreated, editData }: Props) 
       setValue('parent2Profession', editData.parent2_profession || '');
       setValue('passions', editData.passions || '');
       setValue('commentaires', editData.commentaires || '');
+      // Set existing photo preview
+      if (editData.photo_identite_url) {
+        setPhotoPreview(editData.photo_identite_url);
+      }
     }
   }, [editData, open, setValue]);
+
+  const handlePhotoSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const allowed = ['image/jpeg', 'image/png', 'image/webp'];
+    if (!allowed.includes(file.type)) {
+      toast.error('Format non supporté. Utilisez JPG, PNG ou WebP.');
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error('Fichier trop volumineux (max 5 Mo)');
+      return;
+    }
+    setPhotoFile(file);
+    setPhotoPreview(URL.createObjectURL(file));
+  };
+
+  const uploadPhoto = async (): Promise<string | null> => {
+    if (!photoFile) return photoPreview || null; // keep existing URL in edit mode
+    setUploadingPhoto(true);
+    try {
+      const ext = photoFile.name.split('.').pop();
+      const fileName = `${Date.now()}-${Math.random().toString(36).substring(7)}.${ext}`;
+      const { data, error } = await supabase.storage
+        .from('inscriptions-photos')
+        .upload(fileName, photoFile, { cacheControl: '3600', upsert: false });
+      if (error) throw error;
+      const { data: urlData } = supabase.storage.from('inscriptions-photos').getPublicUrl(data.path);
+      return urlData.publicUrl;
+    } catch (err: any) {
+      console.error('Photo upload error:', err);
+      toast.error("Erreur lors de l'upload de la photo");
+      return null;
+    } finally {
+      setUploadingPhoto(false);
+    }
+  };
 
   const onSubmit = async (data: FormData) => {
     setSubmitting(true);
     try {
+      // Upload photo
+      const photoUrl = await uploadPhoto();
+
       const payload = {
         civilite: data.civilite,
         prenom: data.prenom,
@@ -153,6 +201,7 @@ export default function ManualInscriptionDialog({ onCreated, editData }: Props) 
         parent2_profession: data.parent2Profession || null,
         passions: data.passions || null,
         commentaires: data.commentaires || null,
+        photo_identite_url: photoUrl,
       };
 
       let error;
@@ -165,6 +214,8 @@ export default function ManualInscriptionDialog({ onCreated, editData }: Props) 
       if (error) throw error;
       toast.success(isEdit ? 'Inscription modifiée avec succès' : 'Inscription créée avec succès');
       reset();
+      setPhotoFile(null);
+      setPhotoPreview(null);
       setOpen(false);
       onCreated();
     } catch (err: any) {
@@ -191,7 +242,7 @@ export default function ManualInscriptionDialog({ onCreated, editData }: Props) 
   );
 
   return (
-    <Dialog open={open} onOpenChange={(v) => { setOpen(v); if (!v) reset(); }}>
+    <Dialog open={open} onOpenChange={(v) => { setOpen(v); if (!v) { reset(); setPhotoFile(null); setPhotoPreview(null); } }}>
       <DialogTrigger asChild>
         {isEdit ? (
           <Button variant="ghost" size="icon"><Pencil className="h-4 w-4" /></Button>
@@ -199,7 +250,7 @@ export default function ManualInscriptionDialog({ onCreated, editData }: Props) 
           <Button size="sm" className="gap-2"><Plus className="h-4 w-4" />Ajouter manuellement</Button>
         )}
       </DialogTrigger>
-      <DialogContent className="max-w-2xl max-h-[90vh] bg-[hsl(220,20%,12%)] border-[hsl(220,20%,20%)] p-0">
+      <DialogContent className="max-w-2xl max-h-[90vh] bg-[hsl(220,20%,12%)] border-[hsl(220,20%,20%)] p-0" onOpenAutoFocus={(e) => e.preventDefault()}>
         <DialogHeader className="p-6 pb-0">
           <DialogTitle className="text-foreground">{isEdit ? 'Modifier l\'inscription' : 'Nouvelle inscription finale'}</DialogTitle>
         </DialogHeader>
@@ -234,6 +285,35 @@ export default function ManualInscriptionDialog({ onCreated, editData }: Props) 
                 <div><Label className="text-xs">Email *</Label><Input type="email" {...register('email')} className="mt-1" />{errors.email && <p className="text-xs text-destructive">{errors.email.message}</p>}</div>
               </div>
               <div><Label className="text-xs">Établissement actuel</Label><Input {...register('etablissementActuel')} className="mt-1" /></div>
+              
+              {/* Photo d'identité */}
+              <div className="space-y-1">
+                <Label className="text-xs">Photo d'identité</Label>
+                <input
+                  ref={photoInputRef}
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  onChange={handlePhotoSelect}
+                  className="hidden"
+                />
+                {photoPreview ? (
+                  <div className="flex items-center gap-3">
+                    <img src={photoPreview} alt="Photo" className="w-16 h-20 object-cover rounded border border-[hsl(220,20%,25%)]" />
+                    <div className="flex flex-col gap-1">
+                      <Button type="button" variant="outline" size="sm" className="text-xs" onClick={() => photoInputRef.current?.click()}>
+                        Changer
+                      </Button>
+                      <Button type="button" variant="ghost" size="sm" className="text-xs text-destructive" onClick={() => { setPhotoFile(null); setPhotoPreview(null); }}>
+                        <X className="h-3 w-3 mr-1" />Supprimer
+                      </Button>
+                    </div>
+                  </div>
+                ) : (
+                  <Button type="button" variant="outline" size="sm" className="gap-2 text-xs" onClick={() => photoInputRef.current?.click()}>
+                    <Upload className="h-3 w-3" />Ajouter une photo
+                  </Button>
+                )}
+              </div>
             </div>
 
             {/* Scolarité */}
