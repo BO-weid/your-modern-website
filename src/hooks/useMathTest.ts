@@ -18,11 +18,11 @@ export const useMathTestConfig = (program: string) => {
   return useQuery({
     queryKey: ['math_test_config', normalizedProgram],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from('math_test_config')
+      const { data, error } = await (supabase
+        .from('math_test_config' as any)
         .select('*')
         .eq('program', normalizedProgram)
-        .order('question_number');
+        .order('question_number') as any);
       if (error) throw error;
       return data as MathTestConfig[];
     },
@@ -35,14 +35,14 @@ export const useUpsertMathTestConfig = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (config: Partial<MathTestConfig> & { program: string; question_number: number }) => {
-      const { data, error } = await supabase
-        .from('math_test_config')
+      const { data, error } = await (supabase
+        .from('math_test_config' as any)
         .upsert(
-          { ...config, program: normalizeProgram(config.program) },
+          { ...config, program: normalizeProgram(config.program) } as any,
           { onConflict: 'program,question_number' }
         )
         .select()
-        .single();
+        .single() as any);
       if (error) throw error;
       return data;
     },
@@ -59,9 +59,9 @@ export const useSaveFullBareme = () => {
   return useMutation({
     mutationFn: async (configs: Array<Partial<MathTestConfig> & { program: string; question_number: number }>) => {
       const normalized = configs.map(c => ({ ...c, program: normalizeProgram(c.program) }));
-      const { error } = await supabase
-        .from('math_test_config')
-        .upsert(normalized, { onConflict: 'program,question_number' });
+      const { error } = await (supabase
+        .from('math_test_config' as any)
+        .upsert(normalized as any, { onConflict: 'program,question_number' }) as any);
       if (error) throw error;
     },
     onSuccess: (_, variables) => {
@@ -79,11 +79,11 @@ export const useMathTestReponses = (candidatureId: string) => {
   return useQuery({
     queryKey: ['math_test_reponses', candidatureId],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from('math_test_reponses')
+      const { data, error } = await (supabase
+        .from('math_test_reponses' as any)
         .select('*')
         .eq('candidature_id', candidatureId)
-        .order('question_number');
+        .order('question_number') as any);
       if (error) throw error;
       return data as MathTestReponse[];
     },
@@ -104,9 +104,9 @@ export const useUpsertReponse = () => {
       question_number: number;
       reponse: MathReponse;
     }) => {
-      const { error } = await supabase
-        .from('math_test_reponses')
-        .upsert({ candidature_id, question_number, reponse }, { onConflict: 'candidature_id,question_number' });
+      const { error } = await (supabase
+        .from('math_test_reponses' as any)
+        .upsert({ candidature_id, question_number, reponse } as any, { onConflict: 'candidature_id,question_number' }) as any);
       if (error) throw error;
     },
     onSuccess: (_, variables) => {
@@ -127,9 +127,9 @@ export const useSaveAllReponses = () => {
       reponses: Array<{ question_number: number; reponse: MathReponse }>;
     }) => {
       const rows = reponses.map(r => ({ candidature_id, ...r }));
-      const { error } = await supabase
-        .from('math_test_reponses')
-        .upsert(rows, { onConflict: 'candidature_id,question_number' });
+      const { error } = await (supabase
+        .from('math_test_reponses' as any)
+        .upsert(rows as any, { onConflict: 'candidature_id,question_number' }) as any);
       if (error) throw error;
     },
     onSuccess: (_, variables) => {

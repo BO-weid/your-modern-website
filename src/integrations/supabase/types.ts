@@ -1367,6 +1367,143 @@ export type Database = {
           },
         ]
       }
+      inscriptions_finales: {
+        Row: {
+          adresse: string
+          civilite: string | null
+          code_postal: string | null
+          commentaires: string | null
+          contact_id: string | null
+          created_at: string | null
+          date_naissance: string
+          email: string
+          etablissement_actuel: string | null
+          id: string
+          lieu_naissance: string
+          lv1: string | null
+          lv2: string | null
+          majeures_interets: string[] | null
+          mention_bac: string | null
+          niveau_inscription: string
+          nom: string
+          option_choisie: string | null
+          option_maths_cube: string | null
+          parent1_civilite: string | null
+          parent1_email: string | null
+          parent1_nom: string | null
+          parent1_prenom: string | null
+          parent1_profession: string | null
+          parent1_telephone: string | null
+          parent2_civilite: string | null
+          parent2_email: string | null
+          parent2_nom: string | null
+          parent2_prenom: string | null
+          parent2_profession: string | null
+          parent2_telephone: string | null
+          passions: string | null
+          photo_identite_url: string | null
+          prenom: string
+          programme: string
+          status: string
+          taille_tshirt: string | null
+          telephone: string | null
+          updated_at: string | null
+          ville: string | null
+        }
+        Insert: {
+          adresse: string
+          civilite?: string | null
+          code_postal?: string | null
+          commentaires?: string | null
+          contact_id?: string | null
+          created_at?: string | null
+          date_naissance: string
+          email: string
+          etablissement_actuel?: string | null
+          id?: string
+          lieu_naissance: string
+          lv1?: string | null
+          lv2?: string | null
+          majeures_interets?: string[] | null
+          mention_bac?: string | null
+          niveau_inscription: string
+          nom: string
+          option_choisie?: string | null
+          option_maths_cube?: string | null
+          parent1_civilite?: string | null
+          parent1_email?: string | null
+          parent1_nom?: string | null
+          parent1_prenom?: string | null
+          parent1_profession?: string | null
+          parent1_telephone?: string | null
+          parent2_civilite?: string | null
+          parent2_email?: string | null
+          parent2_nom?: string | null
+          parent2_prenom?: string | null
+          parent2_profession?: string | null
+          parent2_telephone?: string | null
+          passions?: string | null
+          photo_identite_url?: string | null
+          prenom: string
+          programme: string
+          status?: string
+          taille_tshirt?: string | null
+          telephone?: string | null
+          updated_at?: string | null
+          ville?: string | null
+        }
+        Update: {
+          adresse?: string
+          civilite?: string | null
+          code_postal?: string | null
+          commentaires?: string | null
+          contact_id?: string | null
+          created_at?: string | null
+          date_naissance?: string
+          email?: string
+          etablissement_actuel?: string | null
+          id?: string
+          lieu_naissance?: string
+          lv1?: string | null
+          lv2?: string | null
+          majeures_interets?: string[] | null
+          mention_bac?: string | null
+          niveau_inscription?: string
+          nom?: string
+          option_choisie?: string | null
+          option_maths_cube?: string | null
+          parent1_civilite?: string | null
+          parent1_email?: string | null
+          parent1_nom?: string | null
+          parent1_prenom?: string | null
+          parent1_profession?: string | null
+          parent1_telephone?: string | null
+          parent2_civilite?: string | null
+          parent2_email?: string | null
+          parent2_nom?: string | null
+          parent2_prenom?: string | null
+          parent2_profession?: string | null
+          parent2_telephone?: string | null
+          passions?: string | null
+          photo_identite_url?: string | null
+          prenom?: string
+          programme?: string
+          status?: string
+          taille_tshirt?: string | null
+          telephone?: string | null
+          updated_at?: string | null
+          ville?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "inscriptions_finales_contact_id_fkey"
+            columns: ["contact_id"]
+            isOneToOne: false
+            referencedRelation: "contacts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       interactions: {
         Row: {
           attended: boolean | null
@@ -1598,6 +1735,77 @@ export type Database = {
             columns: ["email_template_id"]
             isOneToOne: false
             referencedRelation: "email_templates"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      math_test_config: {
+        Row: {
+          created_at: string
+          id: string
+          program: string
+          pts_correct: number
+          pts_incorrect: number
+          pts_vide: number
+          question_number: number
+          reponse_correcte: string | null
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          program: string
+          pts_correct?: number
+          pts_incorrect?: number
+          pts_vide?: number
+          question_number: number
+          reponse_correcte?: string | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          program?: string
+          pts_correct?: number
+          pts_incorrect?: number
+          pts_vide?: number
+          question_number?: number
+          reponse_correcte?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      math_test_reponses: {
+        Row: {
+          candidature_id: string
+          created_at: string
+          id: string
+          question_number: number
+          reponse: string | null
+          updated_at: string
+        }
+        Insert: {
+          candidature_id: string
+          created_at?: string
+          id?: string
+          question_number: number
+          reponse?: string | null
+          updated_at?: string
+        }
+        Update: {
+          candidature_id?: string
+          created_at?: string
+          id?: string
+          question_number?: number
+          reponse?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "math_test_reponses_candidature_id_fkey"
+            columns: ["candidature_id"]
+            isOneToOne: false
+            referencedRelation: "candidatures"
             referencedColumns: ["id"]
           },
         ]
