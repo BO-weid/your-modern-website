@@ -59,9 +59,9 @@ export const useSaveFullBareme = () => {
   return useMutation({
     mutationFn: async (configs: Array<Partial<MathTestConfig> & { program: string; question_number: number }>) => {
       const normalized = configs.map(c => ({ ...c, program: normalizeProgram(c.program) }));
-      const { error } = await supabase
-        .from('math_test_config')
-        .upsert(normalized, { onConflict: 'program,question_number' });
+      const { error } = await (supabase
+        .from('math_test_config' as any)
+        .upsert(normalized as any, { onConflict: 'program,question_number' }) as any);
       if (error) throw error;
     },
     onSuccess: (_, variables) => {
