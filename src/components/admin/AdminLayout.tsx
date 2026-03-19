@@ -32,7 +32,8 @@ import {
   Inbox,
   AlertTriangle,
   Megaphone,
-  ClipboardList
+  ClipboardList,
+  Calculator
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useState } from 'react';
@@ -48,6 +49,7 @@ const navigation = [
   { name: 'Dashboard', href: '/admin', icon: LayoutDashboard },
   { name: 'CRM', href: '/admin/crm', icon: Users },
   { name: 'Candidatures', href: '/admin/candidatures', icon: UserCheck },
+  { name: 'Test de maths', href: '/admin/test-maths', icon: Calculator },
   { name: 'Inscriptions Finales', href: '/admin/inscriptions-finales', icon: ClipboardList },
   { name: 'Inscriptions Événements', href: '/admin/inscriptions-evenements', icon: CalendarDays },
   { name: 'Stages', href: '/admin/stages', icon: CalendarDays },
@@ -96,7 +98,6 @@ const AdminLayoutInner = ({ children, title, description }: AdminLayoutProps) =>
     navigate('/admin/login');
   };
 
-  // Loading state
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-[hsl(220,20%,10%)]">
@@ -105,12 +106,10 @@ const AdminLayoutInner = ({ children, title, description }: AdminLayoutProps) =>
     );
   }
 
-  // Not authenticated
   if (!user) {
     return null;
   }
 
-  // Authenticated but not admin
   if (!isAdmin) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-[hsl(220,20%,10%)] p-4">
@@ -140,7 +139,6 @@ const AdminLayoutInner = ({ children, title, description }: AdminLayoutProps) =>
 
   return (
     <div className="min-h-screen bg-[hsl(220,20%,10%)]">
-      {/* Mobile sidebar backdrop */}
       {sidebarOpen && (
         <div 
           className="fixed inset-0 bg-black/60 z-40 lg:hidden"
@@ -148,13 +146,11 @@ const AdminLayoutInner = ({ children, title, description }: AdminLayoutProps) =>
         />
       )}
 
-      {/* Sidebar */}
       <aside className={cn(
         "fixed top-0 left-0 z-50 h-full w-64 bg-[hsl(220,20%,12%)] border-r border-[hsl(220,20%,18%)] transform transition-transform duration-300 lg:translate-x-0",
         sidebarOpen ? "translate-x-0" : "-translate-x-full"
       )}>
         <div className="flex flex-col h-full">
-          {/* Logo */}
           <div className="h-16 flex items-center justify-between px-4 border-b border-[hsl(220,20%,18%)]">
             <Link to="/admin" className="flex items-center gap-2">
               <span className="text-xl font-serif font-bold text-foreground">WeiD</span>
@@ -168,7 +164,6 @@ const AdminLayoutInner = ({ children, title, description }: AdminLayoutProps) =>
             </button>
           </div>
 
-          {/* Navigation */}
           <nav className="flex-1 p-4 space-y-1 overflow-y-auto">
             {navigation.map((item) => {
               const isActive = location.pathname === item.href;
@@ -192,7 +187,6 @@ const AdminLayoutInner = ({ children, title, description }: AdminLayoutProps) =>
             })}
           </nav>
 
-          {/* User section */}
           <div className="p-4 border-t border-[hsl(220,20%,18%)]">
             <div className="flex items-center gap-3 mb-3">
               <div className="h-9 w-9 rounded-full bg-primary/20 flex items-center justify-center">
@@ -220,9 +214,7 @@ const AdminLayoutInner = ({ children, title, description }: AdminLayoutProps) =>
         </div>
       </aside>
 
-      {/* Main content */}
       <div className="lg:pl-64">
-        {/* Header */}
         <header className="sticky top-0 z-30 h-16 bg-[hsl(220,20%,10%)]/80 backdrop-blur-lg border-b border-[hsl(220,20%,18%)]">
           <div className="flex items-center justify-between h-full px-4 lg:px-6">
             <div className="flex items-center gap-4">
@@ -245,13 +237,11 @@ const AdminLayoutInner = ({ children, title, description }: AdminLayoutProps) =>
           </div>
         </header>
 
-        {/* Page content */}
         <main className="p-4 lg:p-6">
           {children}
         </main>
       </div>
 
-      {/* Global Contact Profile Sheet */}
       <ContactProfileSheet 
         contact={selectedContact} 
         open={isOpen} 
@@ -261,7 +251,6 @@ const AdminLayoutInner = ({ children, title, description }: AdminLayoutProps) =>
   );
 };
 
-// Wrapper component that provides the context
 const AdminLayout = (props: AdminLayoutProps) => {
   return (
     <ContactProfileProvider>
