@@ -12,17 +12,47 @@ import {
 } from '@/types/mathTest';
 import { toast } from 'sonner';
 
-// ─── Fetch config (barème + bonnes réponses) pour un programme ───────────────
-export const useMathTestConfig = (program: string) => {
+// ─── Fetch toutes les versions d'un programme ────────────────────────────────
+export const useMathTestVersions = (program: string) => {
   const normalizedProgram = normalizeProgram(program);
   return useQuery({
-    queryKey: ['math_test_config', normalizedProgram],
+    queryKey: ['math_test_versions', normalizedProgram],
     queryFn: async () => {
-      const { data, error } = await (supabase
-        .from('math_test_config' as any)
+      const { data, error } = await supabase
+        .from('math_test_config')
+        .select('version, is_active')
+        .eq('program', normalizedProgram)
+        .order('question_number')
+        .limit(1000);
+      if (error) throw error;
+      // Dédupliquer les versions
+      const versions = [...new Map(data.map(r => [r.version, r])).values()];
+      versions.sort((a, b) => a.version - b.version);
+      return versions as { version: number; is_active: boolean }[];
+    },
+    enabled: !!program,
+  });
+};
+
+// ─── Fetch config (barème) pour une version spécifique ───────────────────────
+export const useMathTestConfig = (program: string, version?: number) => {
+  const normalizedProgram = normalizeProgram(program);
+  return useQuery({
+    queryKey: ['math_test_config', normalizedProgram, version ?? 'active'],
+    queryFn: async () => {
+      let query = supabase
+        .from('math_test_config')
         .select('*')
         .eq('program', normalizedProgram)
-        .order('question_number') as any);
+        .order('question_number');
+
+      if (version !== undefined) {
+        query = query.eq('version', version);
+      } else {
+        query = query.eq('is_active', true);
+      }
+
+      const { data, error } = await query;
       if (error) throw error;
       return data as MathTestConfig[];
     },
@@ -30,47 +60,117 @@ export const useMathTestConfig = (program: string) => {
   });
 };
 
-// ─── Upsert config (barème + bonne réponse) pour une question ────────────────
-export const useUpsertMathTestConfig = () => {
+// ─── Fetch la version active pour un programme ───────────────────────────────
+export const useActiveBaremeVersion = (program: string) => {
+  const normalizedProgram = normalizeProgram(program);
+  return useQuery({
+    queryKey: ['math_test_active_version', normalizedProgram],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('math_test_config')
+        .select('version')
+        .eq('program', normalizedProgram)
+        .eq('is_active', true)
+        .limit(1)
+        .single();
+      if (error) return 1;
+      return data.version as number;
+    },
+    enabled: !!program,
+  });
+};
+
+// ─── Sauvegarde en masse du barème (toutes les questions d'une version) ───────
+export const useSaveFullBareme = () => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (config: Partial<MathTestConfig> & { program: string; question_number: number }) => {
-      const { data, error } = await (supabase
-        .from('math_test_config' as any)
-        .upsert(
-          { ...config, program: normalizeProgram(config.program) } as any,
-          { onConflict: 'program,question_number' }
-        )
-        .select()
-        .single() as any);
+    mutationFn: async (
+      configs: Array<
+        Partial<MathTestConfig> & {
+          program: string;
+          question_number: number;
+          version: number;
+        }
+      >
+    ) => {
+      const normalized = configs.map(c => ({
+        ...c,
+        program: normalizeProgram(c.program),
+      }));
+      const { error } = await supabase
+        .from('math_test_config')
+        .upsert(normalized, {
+          onConflict: 'program,version,question_number',
+        });
       if (error) throw error;
-      return data;
     },
     onSuccess: (_, variables) => {
-      queryClient.invalidateQueries({ queryKey: ['math_test_config', normalizeProgram(variables.program)] });
+      if (variables.length > 0) {
+        const prog = normalizeProgram(variables[0].program);
+        queryClient.invalidateQueries({ queryKey: ['math_test_config', prog] });
+        queryClient.invalidateQueries({ queryKey: ['math_test_versions', prog] });
+        queryClient.invalidateQueries({ queryKey: ['math_test_active_version', prog] });
+      }
+      toast.success('Barème sauvegardé avec succès');
     },
     onError: () => toast.error('Erreur lors de la sauvegarde du barème'),
   });
 };
 
-// ─── Sauvegarde en masse du barème (toutes les questions d'un programme) ──────
-export const useSaveFullBareme = () => {
+// ─── Créer une nouvelle version (duplique la version active) ─────────────────
+export const useCreateNewBaremeVersion = () => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (configs: Array<Partial<MathTestConfig> & { program: string; question_number: number }>) => {
-      const normalized = configs.map(c => ({ ...c, program: normalizeProgram(c.program) }));
-      const { error } = await (supabase
-        .from('math_test_config' as any)
-        .upsert(normalized as any, { onConflict: 'program,question_number' }) as any);
-      if (error) throw error;
+    mutationFn: async ({
+      program,
+      currentVersion,
+    }: {
+      program: string;
+      currentVersion: number;
+    }) => {
+      const normalizedProgram = normalizeProgram(program);
+      const newVersion = currentVersion + 1;
+
+      // 1. Récupérer la version active actuelle
+      const { data: current, error: fetchError } = await supabase
+        .from('math_test_config')
+        .select('*')
+        .eq('program', normalizedProgram)
+        .eq('version', currentVersion);
+      if (fetchError) throw fetchError;
+
+      // 2. Désactiver toutes les versions existantes
+      const { error: deactivateError } = await supabase
+        .from('math_test_config')
+        .update({ is_active: false })
+        .eq('program', normalizedProgram);
+      if (deactivateError) throw deactivateError;
+
+      // 3. Créer la nouvelle version (copie de l'ancienne, is_active = true)
+      const newRows = current!.map(({ id, created_at, updated_at, ...rest }) => ({
+        ...rest,
+        version: newVersion,
+        is_active: true,
+        // Reset les bonnes réponses pour la nouvelle version
+        reponse_correcte: null,
+      }));
+
+      const { error: insertError } = await supabase
+        .from('math_test_config')
+        .insert(newRows);
+      if (insertError) throw insertError;
+
+      return newVersion;
     },
-    onSuccess: (_, variables) => {
-      if (variables.length > 0) {
-        queryClient.invalidateQueries({ queryKey: ['math_test_config', normalizeProgram(variables[0].program)] });
-      }
-      toast.success('Barème sauvegardé avec succès');
+    onSuccess: (newVersion, variables) => {
+      const prog = normalizeProgram(variables.program);
+      queryClient.invalidateQueries({ queryKey: ['math_test_config', prog] });
+      queryClient.invalidateQueries({ queryKey: ['math_test_versions', prog] });
+      queryClient.invalidateQueries({ queryKey: ['math_test_active_version', prog] });
+      toast.success(`Nouvelle version v${newVersion} créée — les anciennes notes sont préservées`);
     },
-    onError: () => toast.error('Erreur lors de la sauvegarde du barème'),
+    onError: () =>
+      toast.error('Erreur lors de la création de la nouvelle version'),
   });
 };
 
@@ -79,11 +179,11 @@ export const useMathTestReponses = (candidatureId: string) => {
   return useQuery({
     queryKey: ['math_test_reponses', candidatureId],
     queryFn: async () => {
-      const { data, error } = await (supabase
-        .from('math_test_reponses' as any)
+      const { data, error } = await supabase
+        .from('math_test_reponses')
         .select('*')
         .eq('candidature_id', candidatureId)
-        .order('question_number') as any);
+        .order('question_number');
       if (error) throw error;
       return data as MathTestReponse[];
     },
@@ -91,64 +191,55 @@ export const useMathTestReponses = (candidatureId: string) => {
   });
 };
 
-// ─── Upsert réponse unique ────────────────────────────────────────────────────
-export const useUpsertReponse = () => {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: async ({
-      candidature_id,
-      question_number,
-      reponse,
-    }: {
-      candidature_id: string;
-      question_number: number;
-      reponse: MathReponse;
-    }) => {
-      const { error } = await (supabase
-        .from('math_test_reponses' as any)
-        .upsert({ candidature_id, question_number, reponse } as any, { onConflict: 'candidature_id,question_number' }) as any);
-      if (error) throw error;
-    },
-    onSuccess: (_, variables) => {
-      queryClient.invalidateQueries({ queryKey: ['math_test_reponses', variables.candidature_id] });
-    },
-  });
-};
-
-// ─── Sauvegarde en masse des réponses ─────────────────────────────────────────
+// ─── Sauvegarde en masse des réponses (avec version active) ──────────────────
 export const useSaveAllReponses = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async ({
       candidature_id,
       reponses,
+      bareme_version,
     }: {
       candidature_id: string;
       reponses: Array<{ question_number: number; reponse: MathReponse }>;
+      bareme_version: number;
     }) => {
-      const rows = reponses.map(r => ({ candidature_id, ...r }));
-      const { error } = await (supabase
-        .from('math_test_reponses' as any)
-        .upsert(rows as any, { onConflict: 'candidature_id,question_number' }) as any);
+      const rows = reponses.map(r => ({
+        candidature_id,
+        bareme_version,
+        ...r,
+      }));
+      const { error } = await supabase
+        .from('math_test_reponses')
+        .upsert(rows, { onConflict: 'candidature_id,question_number' });
       if (error) throw error;
     },
     onSuccess: (_, variables) => {
-      queryClient.invalidateQueries({ queryKey: ['math_test_reponses', variables.candidature_id] });
+      queryClient.invalidateQueries({
+        queryKey: ['math_test_reponses', variables.candidature_id],
+      });
       toast.success('Réponses enregistrées');
     },
-    onError: () => toast.error('Erreur lors de l\'enregistrement des réponses'),
+    onError: () => toast.error("Erreur lors de l'enregistrement des réponses"),
   });
 };
 
-// ─── Calcul du score (côté client, à partir des deux datasets) ───────────────
+// ─── Calcul du score (utilise la version liée aux réponses du candidat) ───────
 export const computeMathScore = (
   config: MathTestConfig[],
   reponses: MathTestReponse[],
   program: string
 ): MathTestScore => {
   const nbQuestions = getQuestionsCount(program);
+
+  // Version utilisée = celle stockée dans les réponses (ou 1 par défaut)
+  const baremeVersion =
+    reponses.length > 0 ? (reponses[0].bareme_version ?? 1) : 1;
+
+  // Filtrer la config sur cette version
+  const configForVersion = config.filter(c => c.version === baremeVersion);
   const reponsesMap = new Map(reponses.map(r => [r.question_number, r.reponse]));
-  const configMap = new Map(config.map(c => [c.question_number, c]));
+  const configMap = new Map(configForVersion.map(c => [c.question_number, c]));
 
   const questions: MathTestQuestionResult[] = [];
   let score_total = 0;
@@ -160,7 +251,7 @@ export const computeMathScore = (
 
   for (let q = 1; q <= nbQuestions; q++) {
     const cfg = configMap.get(q);
-    const reponse_candidat = reponsesMap.get(q) ?? null;
+    const reponse_candidat = reponsesMap.has(q) ? reponsesMap.get(q)! : null;
     const reponse_correcte = cfg?.reponse_correcte ?? null;
 
     if (!cfg || !reponse_correcte) {
@@ -174,7 +265,7 @@ export const computeMathScore = (
         pts_incorrect: cfg?.pts_incorrect ?? -1,
         pts_vide: cfg?.pts_vide ?? 0,
       });
-      if (reponse_candidat === undefined) nb_non_saisi++;
+      if (!reponsesMap.has(q)) nb_non_saisi++;
       continue;
     }
 
@@ -209,5 +300,14 @@ export const computeMathScore = (
     });
   }
 
-  return { score_total, score_max, nb_correct, nb_incorrect, nb_vide, nb_non_saisi, questions };
+  return {
+    score_total,
+    score_max,
+    nb_correct,
+    nb_incorrect,
+    nb_vide,
+    nb_non_saisi,
+    bareme_version: baremeVersion,
+    questions,
+  };
 };
