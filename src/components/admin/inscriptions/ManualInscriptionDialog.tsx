@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -13,7 +13,7 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Textarea } from '@/components/ui/textarea';
 import { Checkbox } from '@/components/ui/checkbox';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Plus } from 'lucide-react';
+import { Plus, Pencil } from 'lucide-react';
 
 const schema = z.object({
   civilite: z.string().min(1, 'Requis'),
@@ -58,11 +58,13 @@ const majeuresOptions = ['Finance', 'Technologie', 'Droit', 'Environnement', 'Cu
 
 interface Props {
   onCreated: () => void;
+  editData?: any;
 }
 
-export default function ManualInscriptionDialog({ onCreated }: Props) {
+export default function ManualInscriptionDialog({ onCreated, editData }: Props) {
   const [open, setOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const isEdit = !!editData;
 
   const { register, handleSubmit, watch, setValue, reset, formState: { errors } } = useForm<FormData>({
     resolver: zodResolver(schema),
@@ -73,10 +75,50 @@ export default function ManualInscriptionDialog({ onCreated }: Props) {
   const niveau = watch('niveauInscription');
   const majeures = watch('majeuresInterets') || [];
 
+  // Populate form when editing
+  useEffect(() => {
+    if (editData && open) {
+      setValue('civilite', editData.civilite || '');
+      setValue('prenom', editData.prenom || '');
+      setValue('nom', editData.nom || '');
+      setValue('dateNaissance', editData.date_naissance || '');
+      setValue('lieuNaissance', editData.lieu_naissance || '');
+      setValue('adresse', editData.adresse || '');
+      setValue('ville', editData.ville || '');
+      setValue('codePostal', editData.code_postal || '');
+      setValue('telephone', editData.telephone || '');
+      setValue('email', editData.email || '');
+      setValue('etablissementActuel', editData.etablissement_actuel || '');
+      setValue('mentionBac', editData.mention_bac || '');
+      setValue('programme', editData.programme || '');
+      setValue('niveauInscription', editData.niveau_inscription || '');
+      setValue('optionChoisie', editData.option_choisie || '');
+      setValue('lv1', editData.lv1 || '');
+      setValue('lv2', editData.lv2 || '');
+      setValue('optionMathsCube', editData.option_maths_cube || '');
+      setValue('majeuresInterets', editData.majeures_interets || []);
+      setValue('tailleTshirt', editData.taille_tshirt || '');
+      setValue('parent1Civilite', editData.parent1_civilite || '');
+      setValue('parent1Prenom', editData.parent1_prenom || '');
+      setValue('parent1Nom', editData.parent1_nom || '');
+      setValue('parent1Email', editData.parent1_email || '');
+      setValue('parent1Telephone', editData.parent1_telephone || '');
+      setValue('parent1Profession', editData.parent1_profession || '');
+      setValue('parent2Civilite', editData.parent2_civilite || '');
+      setValue('parent2Prenom', editData.parent2_prenom || '');
+      setValue('parent2Nom', editData.parent2_nom || '');
+      setValue('parent2Email', editData.parent2_email || '');
+      setValue('parent2Telephone', editData.parent2_telephone || '');
+      setValue('parent2Profession', editData.parent2_profession || '');
+      setValue('passions', editData.passions || '');
+      setValue('commentaires', editData.commentaires || '');
+    }
+  }, [editData, open, setValue]);
+
   const onSubmit = async (data: FormData) => {
     setSubmitting(true);
     try {
-      const { error } = await (supabase.from('inscriptions_finales' as any).insert({
+      const payload = {
         civilite: data.civilite,
         prenom: data.prenom,
         nom: data.nom,
@@ -111,16 +153,23 @@ export default function ManualInscriptionDialog({ onCreated }: Props) {
         parent2_profession: data.parent2Profession || null,
         passions: data.passions || null,
         commentaires: data.commentaires || null,
-      } as any) as any);
+      };
+
+      let error;
+      if (isEdit) {
+        ({ error } = await (supabase.from('inscriptions_finales' as any).update(payload as any).eq('id', editData.id) as any));
+      } else {
+        ({ error } = await (supabase.from('inscriptions_finales' as any).insert(payload as any) as any));
+      }
 
       if (error) throw error;
-      toast.success('Inscription créée avec succès');
+      toast.success(isEdit ? 'Inscription modifiée avec succès' : 'Inscription créée avec succès');
       reset();
       setOpen(false);
       onCreated();
     } catch (err: any) {
       console.error(err);
-      toast.error("Erreur lors de la création");
+      toast.error("Erreur lors de l'opération");
     } finally {
       setSubmitting(false);
     }
@@ -134,17 +183,25 @@ export default function ManualInscriptionDialog({ onCreated }: Props) {
     }
   };
 
+  const ParentCiviliteRadio = ({ prefix, id }: { prefix: 'parent1Civilite' | 'parent2Civilite'; id: string }) => (
+    <RadioGroup value={watch(prefix) || ''} onValueChange={v => setValue(prefix, v)} className="flex gap-3">
+      <div className="flex items-center gap-1.5"><RadioGroupItem value="M." id={`${id}-m`} /><Label htmlFor={`${id}-m`} className="text-xs font-normal">M.</Label></div>
+      <div className="flex items-center gap-1.5"><RadioGroupItem value="Mme" id={`${id}-f`} /><Label htmlFor={`${id}-f`} className="text-xs font-normal">Mme</Label></div>
+    </RadioGroup>
+  );
+
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog open={open} onOpenChange={(v) => { setOpen(v); if (!v) reset(); }}>
       <DialogTrigger asChild>
-        <Button size="sm" className="gap-2">
-          <Plus className="h-4 w-4" />
-          Ajouter manuellement
-        </Button>
+        {isEdit ? (
+          <Button variant="ghost" size="icon"><Pencil className="h-4 w-4" /></Button>
+        ) : (
+          <Button size="sm" className="gap-2"><Plus className="h-4 w-4" />Ajouter manuellement</Button>
+        )}
       </DialogTrigger>
       <DialogContent className="max-w-2xl max-h-[90vh] bg-[hsl(220,20%,12%)] border-[hsl(220,20%,20%)] p-0">
         <DialogHeader className="p-6 pb-0">
-          <DialogTitle className="text-foreground">Nouvelle inscription finale</DialogTitle>
+          <DialogTitle className="text-foreground">{isEdit ? 'Modifier l\'inscription' : 'Nouvelle inscription finale'}</DialogTitle>
         </DialogHeader>
         <ScrollArea className="max-h-[75vh] px-6 pb-6">
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-6 pt-4">
@@ -153,7 +210,7 @@ export default function ManualInscriptionDialog({ onCreated }: Props) {
               <h3 className="text-sm font-semibold text-foreground border-b border-[hsl(220,20%,20%)] pb-1">Informations personnelles</h3>
               <div className="space-y-1">
                 <Label className="text-xs">Civilité *</Label>
-                <RadioGroup onValueChange={v => setValue('civilite', v)} className="flex gap-3">
+                <RadioGroup value={watch('civilite') || ''} onValueChange={v => setValue('civilite', v)} className="flex gap-3">
                   <div className="flex items-center gap-1.5"><RadioGroupItem value="M." id="mc-m" /><Label htmlFor="mc-m" className="text-xs font-normal">M.</Label></div>
                   <div className="flex items-center gap-1.5"><RadioGroupItem value="Mme" id="mc-f" /><Label htmlFor="mc-f" className="text-xs font-normal">Mme</Label></div>
                 </RadioGroup>
@@ -184,7 +241,7 @@ export default function ManualInscriptionDialog({ onCreated }: Props) {
               <h3 className="text-sm font-semibold text-foreground border-b border-[hsl(220,20%,20%)] pb-1">Scolarité</h3>
               <div>
                 <Label className="text-xs">Mention bac</Label>
-                <Select onValueChange={v => setValue('mentionBac', v)}>
+                <Select value={watch('mentionBac') || ''} onValueChange={v => setValue('mentionBac', v)}>
                   <SelectTrigger className="mt-1"><SelectValue placeholder="Sélectionnez" /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="felicitations">Félicitations du jury</SelectItem>
@@ -198,7 +255,7 @@ export default function ManualInscriptionDialog({ onCreated }: Props) {
               </div>
               <div className="space-y-1">
                 <Label className="text-xs">Programme *</Label>
-                <RadioGroup onValueChange={v => setValue('programme', v)} className="flex gap-3">
+                <RadioGroup value={watch('programme') || ''} onValueChange={v => setValue('programme', v)} className="flex gap-3">
                   <div className="flex items-center gap-1.5"><RadioGroupItem value="ECG" id="mp-ecg" /><Label htmlFor="mp-ecg" className="text-xs font-normal">ECG</Label></div>
                   <div className="flex items-center gap-1.5"><RadioGroupItem value="MPSI" id="mp-mpsi" /><Label htmlFor="mp-mpsi" className="text-xs font-normal">MPSI</Label></div>
                 </RadioGroup>
@@ -206,7 +263,7 @@ export default function ManualInscriptionDialog({ onCreated }: Props) {
               </div>
               <div className="space-y-1">
                 <Label className="text-xs">Niveau *</Label>
-                <RadioGroup onValueChange={v => setValue('niveauInscription', v)} className="flex gap-3">
+                <RadioGroup value={watch('niveauInscription') || ''} onValueChange={v => setValue('niveauInscription', v)} className="flex gap-3">
                   <div className="flex items-center gap-1.5"><RadioGroupItem value="premiere_annee" id="mn-1" /><Label htmlFor="mn-1" className="text-xs font-normal">1ère année</Label></div>
                   <div className="flex items-center gap-1.5"><RadioGroupItem value="carre" id="mn-2" /><Label htmlFor="mn-2" className="text-xs font-normal">Carré</Label></div>
                   <div className="flex items-center gap-1.5"><RadioGroupItem value="cube" id="mn-3" /><Label htmlFor="mn-3" className="text-xs font-normal">Cube</Label></div>
@@ -216,7 +273,7 @@ export default function ManualInscriptionDialog({ onCreated }: Props) {
               {programme === 'ECG' && (
                 <div>
                   <Label className="text-xs">Option choisie</Label>
-                  <RadioGroup onValueChange={v => setValue('optionChoisie', v)} className="flex gap-3 mt-1">
+                  <RadioGroup value={watch('optionChoisie') || ''} onValueChange={v => setValue('optionChoisie', v)} className="flex gap-3 mt-1">
                     <div className="flex items-center gap-1.5"><RadioGroupItem value="ESH" id="mo-esh" /><Label htmlFor="mo-esh" className="text-xs font-normal">ESH</Label></div>
                     <div className="flex items-center gap-1.5"><RadioGroupItem value="HGG" id="mo-hgg" /><Label htmlFor="mo-hgg" className="text-xs font-normal">HGG</Label></div>
                   </RadioGroup>
@@ -242,7 +299,7 @@ export default function ManualInscriptionDialog({ onCreated }: Props) {
               </div>
               <div>
                 <Label className="text-xs">Taille t-shirt</Label>
-                <Select onValueChange={v => setValue('tailleTshirt', v)}>
+                <Select value={watch('tailleTshirt') || ''} onValueChange={v => setValue('tailleTshirt', v)}>
                   <SelectTrigger className="mt-1"><SelectValue placeholder="Sélectionnez" /></SelectTrigger>
                   <SelectContent>
                     {['XS', 'S', 'M', 'L', 'XL'].map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}
@@ -254,8 +311,11 @@ export default function ManualInscriptionDialog({ onCreated }: Props) {
             {/* Parents */}
             <div className="space-y-3">
               <h3 className="text-sm font-semibold text-foreground border-b border-[hsl(220,20%,20%)] pb-1">Responsable légal 1</h3>
-              <div className="grid grid-cols-3 gap-3">
-                <div><Label className="text-xs">Civilité</Label><Input {...register('parent1Civilite')} className="mt-1" /></div>
+              <div className="space-y-1">
+                <Label className="text-xs">Civilité</Label>
+                <ParentCiviliteRadio prefix="parent1Civilite" id="p1c" />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
                 <div><Label className="text-xs">Prénom</Label><Input {...register('parent1Prenom')} className="mt-1" /></div>
                 <div><Label className="text-xs">Nom</Label><Input {...register('parent1Nom')} className="mt-1" /></div>
               </div>
@@ -267,8 +327,11 @@ export default function ManualInscriptionDialog({ onCreated }: Props) {
             </div>
             <div className="space-y-3">
               <h3 className="text-sm font-semibold text-foreground border-b border-[hsl(220,20%,20%)] pb-1">Responsable légal 2</h3>
-              <div className="grid grid-cols-3 gap-3">
-                <div><Label className="text-xs">Civilité</Label><Input {...register('parent2Civilite')} className="mt-1" /></div>
+              <div className="space-y-1">
+                <Label className="text-xs">Civilité</Label>
+                <ParentCiviliteRadio prefix="parent2Civilite" id="p2c" />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
                 <div><Label className="text-xs">Prénom</Label><Input {...register('parent2Prenom')} className="mt-1" /></div>
                 <div><Label className="text-xs">Nom</Label><Input {...register('parent2Nom')} className="mt-1" /></div>
               </div>
@@ -288,7 +351,7 @@ export default function ManualInscriptionDialog({ onCreated }: Props) {
 
             <div className="flex justify-end gap-2 pt-2">
               <Button type="button" variant="outline" onClick={() => setOpen(false)}>Annuler</Button>
-              <Button type="submit" disabled={submitting}>{submitting ? 'Création...' : 'Créer l\'inscription'}</Button>
+              <Button type="submit" disabled={submitting}>{submitting ? (isEdit ? 'Modification...' : 'Création...') : (isEdit ? 'Modifier' : 'Créer l\'inscription')}</Button>
             </div>
           </form>
         </ScrollArea>
