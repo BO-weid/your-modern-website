@@ -267,7 +267,15 @@ const AdminInscriptionsFinales = () => {
                   <TableBody>
                     {inscriptions.map((inscription: any) => (
                       <TableRow key={inscription.id} className="border-[hsl(220,20%,18%)] hover:bg-[hsl(220,20%,14%)]">
-                        <TableCell className="font-medium">{inscription.prenom} {inscription.nom}</TableCell>
+                        <TableCell className="font-medium">
+                          <div className="flex items-center gap-2">
+                            <Avatar className="h-8 w-8">
+                              {inscription.photo_identite_url && <AvatarImage src={inscription.photo_identite_url} alt={`${inscription.prenom} ${inscription.nom}`} className="object-cover" />}
+                              <AvatarFallback className="text-xs bg-muted">{inscription.prenom?.[0]}{inscription.nom?.[0]}</AvatarFallback>
+                            </Avatar>
+                            {inscription.prenom} {inscription.nom}
+                          </div>
+                        </TableCell>
                         <TableCell className="text-muted-foreground">{inscription.email}</TableCell>
                         <TableCell><Badge variant="outline">{inscription.programme}</Badge></TableCell>
                         <TableCell className="text-muted-foreground">{niveauLabels[inscription.niveau_inscription] || inscription.niveau_inscription}</TableCell>
