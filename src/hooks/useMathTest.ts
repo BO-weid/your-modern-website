@@ -104,9 +104,9 @@ export const useUpsertReponse = () => {
       question_number: number;
       reponse: MathReponse;
     }) => {
-      const { error } = await supabase
-        .from('math_test_reponses')
-        .upsert({ candidature_id, question_number, reponse }, { onConflict: 'candidature_id,question_number' });
+      const { error } = await (supabase
+        .from('math_test_reponses' as any)
+        .upsert({ candidature_id, question_number, reponse } as any, { onConflict: 'candidature_id,question_number' }) as any);
       if (error) throw error;
     },
     onSuccess: (_, variables) => {
