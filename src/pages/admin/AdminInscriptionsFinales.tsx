@@ -1,16 +1,16 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import AdminLayout from '@/components/admin/AdminLayout';
-import { Card, CardContent } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { format } from 'date-fns';
 import { fr } from 'date-fns/locale';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { toast } from 'sonner';
-import { ClipboardList, Eye, Download } from 'lucide-react';
+import { ClipboardList, Eye, Download, Users, GraduationCap, Wallet, BookOpen, Languages } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import ManualInscriptionDialog from '@/components/admin/inscriptions/ManualInscriptionDialog';
 import * as XLSX from 'xlsx';
@@ -30,6 +30,25 @@ const niveauLabels: Record<string, string> = {
   cube: 'Cube',
 };
 
+const StatCard = ({ label, value, icon: Icon, color = 'text-foreground' }: { label: string; value: number | string; icon?: any; color?: string }) => (
+  <Card className="bg-[hsl(220,20%,12%)] border-[hsl(220,20%,18%)]">
+    <CardContent className="pt-5 pb-4 flex items-center gap-3">
+      {Icon && <Icon className={`h-5 w-5 ${color} shrink-0`} />}
+      <div>
+        <div className={`text-xl font-bold ${color}`}>{value}</div>
+        <p className="text-xs text-muted-foreground">{label}</p>
+      </div>
+    </CardContent>
+  </Card>
+);
+
+const BreakdownRow = ({ label, value }: { label: string; value: number }) => (
+  <div className="flex justify-between items-center py-1.5 border-b border-[hsl(220,20%,18%)] last:border-0">
+    <span className="text-sm text-muted-foreground">{label}</span>
+    <span className="text-sm font-semibold text-foreground">{value}</span>
+  </div>
+);
+
 const AdminInscriptionsFinales = () => {
   const [selectedInscription, setSelectedInscription] = useState<any>(null);
 
@@ -41,6 +60,45 @@ const AdminInscriptionsFinales = () => {
       return data as any[];
     },
   });
+
+  // Fetch candidatures for acompte count
+  const { data: candidatures } = useQuery({
+    queryKey: ['candidatures_acomptes'],
+    queryFn: async () => {
+      const { data, error } = await supabase.from('candidatures').select('id, status, program').eq('status', 'acompte_verse');
+      if (error) throw error;
+      return data;
+    },
+  });
+
+  const stats = useMemo(() => {
+    if (!inscriptions) return null;
+    const total = inscriptions.length;
+    const ecg = inscriptions.filter((i: any) => i.programme === 'ECG').length;
+    const mpsi = inscriptions.filter((i: any) => i.programme === 'MPSI').length;
+    const premiereAnnee = inscriptions.filter((i: any) => i.niveau_inscription === 'premiere_annee').length;
+    const carre = inscriptions.filter((i: any) => i.niveau_inscription === 'carre').length;
+    const cube = inscriptions.filter((i: any) => i.niveau_inscription === 'cube').length;
+    const esh = inscriptions.filter((i: any) => i.option_choisie === 'ESH').length;
+    const hgg = inscriptions.filter((i: any) => i.option_choisie === 'HGG').length;
+    const nouveau = inscriptions.filter((i: any) => i.status === 'nouveau').length;
+    const traite = inscriptions.filter((i: any) => i.status === 'traite').length;
+
+    // LV2 breakdown
+    const lv2Map: Record<string, number> = {};
+    inscriptions.forEach((i: any) => {
+      const lv2 = (i.lv2 || '').trim();
+      if (lv2) {
+        const key = lv2.charAt(0).toUpperCase() + lv2.slice(1).toLowerCase();
+        lv2Map[key] = (lv2Map[key] || 0) + 1;
+      }
+    });
+    const lv2Sorted = Object.entries(lv2Map).sort((a, b) => b[1] - a[1]);
+
+    return { total, ecg, mpsi, premiereAnnee, carre, cube, esh, hgg, nouveau, traite, lv2Sorted };
+  }, [inscriptions]);
+
+  const acomptesCount = candidatures?.length || 0;
 
   const updateStatus = async (id: string, status: string) => {
     const { error } = await (supabase.from('inscriptions_finales' as any).update({ status } as any).eq('id', id) as any);
@@ -102,28 +160,74 @@ const AdminInscriptionsFinales = () => {
   return (
     <AdminLayout title="Inscriptions Finales" description="Gestion des inscriptions finalisées par les candidats admis">
       <div className="space-y-6">
-        {/* Stats */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        {/* Top Stats */}
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <StatCard label="Total inscriptions" value={stats?.total || 0} icon={Users} color="text-foreground" />
+          <StatCard label="Acomptes versés" value={acomptesCount} icon={Wallet} color="text-emerald-400" />
+          <StatCard label="Nouvelles" value={stats?.nouveau || 0} icon={ClipboardList} color="text-blue-400" />
+          <StatCard label="Traitées" value={stats?.traite || 0} icon={Eye} color="text-emerald-400" />
+        </div>
+
+        {/* Breakdown cards */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {/* Programme */}
           <Card className="bg-[hsl(220,20%,12%)] border-[hsl(220,20%,18%)]">
-            <CardContent className="pt-6">
-              <div className="text-2xl font-bold text-foreground">{inscriptions?.length || 0}</div>
-              <p className="text-sm text-muted-foreground">Total inscriptions</p>
+            <CardHeader className="pb-2 pt-4 px-4">
+              <CardTitle className="text-sm font-medium text-muted-foreground flex items-center gap-2">
+                <GraduationCap className="h-4 w-4" /> Programme
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="px-4 pb-4">
+              <BreakdownRow label="ECG" value={stats?.ecg || 0} />
+              <BreakdownRow label="MPSI" value={stats?.mpsi || 0} />
             </CardContent>
           </Card>
+
+          {/* Niveau */}
           <Card className="bg-[hsl(220,20%,12%)] border-[hsl(220,20%,18%)]">
-            <CardContent className="pt-6">
-              <div className="text-2xl font-bold text-blue-400">{inscriptions?.filter((i: any) => i.status === 'nouveau').length || 0}</div>
-              <p className="text-sm text-muted-foreground">Nouvelles</p>
+            <CardHeader className="pb-2 pt-4 px-4">
+              <CardTitle className="text-sm font-medium text-muted-foreground flex items-center gap-2">
+                <BookOpen className="h-4 w-4" /> Niveau
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="px-4 pb-4">
+              <BreakdownRow label="1ère année" value={stats?.premiereAnnee || 0} />
+              <BreakdownRow label="Carré (2e année)" value={stats?.carre || 0} />
+              <BreakdownRow label="Cube" value={stats?.cube || 0} />
             </CardContent>
           </Card>
+
+          {/* Option ECG */}
           <Card className="bg-[hsl(220,20%,12%)] border-[hsl(220,20%,18%)]">
-            <CardContent className="pt-6">
-              <div className="text-2xl font-bold text-emerald-400">{inscriptions?.filter((i: any) => i.status === 'traite').length || 0}</div>
-              <p className="text-sm text-muted-foreground">Traitées</p>
+            <CardHeader className="pb-2 pt-4 px-4">
+              <CardTitle className="text-sm font-medium text-muted-foreground flex items-center gap-2">
+                <GraduationCap className="h-4 w-4" /> Options ECG
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="px-4 pb-4">
+              <BreakdownRow label="ESH" value={stats?.esh || 0} />
+              <BreakdownRow label="HGG" value={stats?.hgg || 0} />
+            </CardContent>
+          </Card>
+
+          {/* LV2 */}
+          <Card className="bg-[hsl(220,20%,12%)] border-[hsl(220,20%,18%)]">
+            <CardHeader className="pb-2 pt-4 px-4">
+              <CardTitle className="text-sm font-medium text-muted-foreground flex items-center gap-2">
+                <Languages className="h-4 w-4" /> LV2
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="px-4 pb-4">
+              {stats?.lv2Sorted?.length ? (
+                stats.lv2Sorted.map(([lang, count]) => (
+                  <BreakdownRow key={lang} label={lang} value={count} />
+                ))
+              ) : (
+                <p className="text-xs text-muted-foreground py-2">Aucune donnée</p>
+              )}
             </CardContent>
           </Card>
         </div>
-
         {/* Actions */}
         <div className="flex justify-end gap-2">
           <ManualInscriptionDialog onCreated={() => refetch()} />
