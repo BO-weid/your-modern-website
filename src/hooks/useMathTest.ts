@@ -127,9 +127,9 @@ export const useSaveAllReponses = () => {
       reponses: Array<{ question_number: number; reponse: MathReponse }>;
     }) => {
       const rows = reponses.map(r => ({ candidature_id, ...r }));
-      const { error } = await supabase
-        .from('math_test_reponses')
-        .upsert(rows, { onConflict: 'candidature_id,question_number' });
+      const { error } = await (supabase
+        .from('math_test_reponses' as any)
+        .upsert(rows as any, { onConflict: 'candidature_id,question_number' }) as any);
       if (error) throw error;
     },
     onSuccess: (_, variables) => {

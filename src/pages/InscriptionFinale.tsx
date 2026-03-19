@@ -184,7 +184,7 @@ const InscriptionFinale = () => {
 
   return (
     <>
-      <SEOHead title="Finaliser mon inscription | WeiD" noIndex />
+      <SEOHead title="Finaliser mon inscription | WeiD" description="Finalisez votre inscription en classe préparatoire WeiD" />
       <div className="min-h-screen bg-gradient-to-b from-[hsl(220,25%,6%)] to-[hsl(220,20%,10%)] py-12 px-4">
         <div className="max-w-3xl mx-auto">
           {/* Header */}
