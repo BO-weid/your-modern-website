@@ -1602,6 +1602,77 @@ export type Database = {
           },
         ]
       }
+      math_test_config: {
+        Row: {
+          created_at: string
+          id: string
+          program: string
+          pts_correct: number
+          pts_incorrect: number
+          pts_vide: number
+          question_number: number
+          reponse_correcte: string | null
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          program: string
+          pts_correct?: number
+          pts_incorrect?: number
+          pts_vide?: number
+          question_number: number
+          reponse_correcte?: string | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          program?: string
+          pts_correct?: number
+          pts_incorrect?: number
+          pts_vide?: number
+          question_number?: number
+          reponse_correcte?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      math_test_reponses: {
+        Row: {
+          candidature_id: string
+          created_at: string
+          id: string
+          question_number: number
+          reponse: string | null
+          updated_at: string
+        }
+        Insert: {
+          candidature_id: string
+          created_at?: string
+          id?: string
+          question_number: number
+          reponse?: string | null
+          updated_at?: string
+        }
+        Update: {
+          candidature_id?: string
+          created_at?: string
+          id?: string
+          question_number?: number
+          reponse?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "math_test_reponses_candidature_id_fkey"
+            columns: ["candidature_id"]
+            isOneToOne: false
+            referencedRelation: "candidatures"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       pages: {
         Row: {
           content: string | null
