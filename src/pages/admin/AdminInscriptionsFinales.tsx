@@ -12,6 +12,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { toast } from 'sonner';
 import { ClipboardList, Eye, Download } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import ManualInscriptionDialog from '@/components/admin/inscriptions/ManualInscriptionDialog';
 
 const mentionLabels: Record<string, string> = {
   felicitations: 'Félicitations du jury',
