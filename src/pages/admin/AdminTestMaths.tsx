@@ -240,17 +240,15 @@ const AdminTestMaths = () => {
                       <h3 className="font-medium text-foreground text-sm">Autres programmes</h3>
                       <Badge variant="secondary">{otherCandidatures.length}</Badge>
                     </div>
-                    <ScrollArea className="max-h-[400px]">
-                      <div className="p-2">
-                        {otherCandidatures.map(c => (
-                          <CandidatureRow
-                            key={c.id}
-                            candidature={c}
-                            onClick={() => setSelectedCandidature(c)}
-                          />
-                        ))}
-                      </div>
-                    </ScrollArea>
+                    <div className="max-h-[400px] overflow-y-auto p-2">
+                      {otherCandidatures.map(c => (
+                        <CandidatureRow
+                          key={c.id}
+                          candidature={c}
+                          onClick={() => setSelectedCandidature(c)}
+                        />
+                      ))}
+                    </div>
                   </CardContent>
                 </Card>
               )}
