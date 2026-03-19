@@ -58,7 +58,25 @@ const AdminInscriptionsFinales = () => {
     queryFn: async () => {
       const { data, error } = await (supabase.from('inscriptions_finales' as any).select('*').order('created_at', { ascending: false }) as any);
       if (error) throw error;
-      return data as any[];
+      
+      // Generate signed URLs for private bucket photos
+      const withSignedUrls = await Promise.all(
+        (data as any[]).map(async (inscription: any) => {
+          if (inscription.photo_identite_url) {
+            // Extract the storage path from the URL
+            const match = inscription.photo_identite_url.match(/inscriptions-photos\/(.+)$/);
+            if (match) {
+              const { data: signedData } = await supabase.storage
+                .from('inscriptions-photos')
+                .createSignedUrl(match[1], 3600); // 1h expiry
+              return { ...inscription, photo_signed_url: signedData?.signedUrl || null };
+            }
+          }
+          return { ...inscription, photo_signed_url: null };
+        })
+      );
+      
+      return withSignedUrls;
     },
   });
 
@@ -270,7 +288,7 @@ const AdminInscriptionsFinales = () => {
                         <TableCell className="font-medium">
                           <div className="flex items-center gap-2">
                             <Avatar className="h-8 w-8">
-                              {inscription.photo_identite_url && <AvatarImage src={inscription.photo_identite_url} alt={`${inscription.prenom} ${inscription.nom}`} className="object-cover" />}
+                              {inscription.photo_signed_url && <AvatarImage src={inscription.photo_signed_url} alt={`${inscription.prenom} ${inscription.nom}`} className="object-cover" />}
                               <AvatarFallback className="text-xs bg-muted">{inscription.prenom?.[0]}{inscription.nom?.[0]}</AvatarFallback>
                             </Avatar>
                             {inscription.prenom} {inscription.nom}
