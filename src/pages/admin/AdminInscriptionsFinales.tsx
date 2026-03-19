@@ -103,7 +103,8 @@ const AdminInscriptionsFinales = () => {
         </div>
 
         {/* Actions */}
-        <div className="flex justify-end">
+        <div className="flex justify-end gap-2">
+          <ManualInscriptionDialog onCreated={() => refetch()} />
           <Button variant="outline" size="sm" onClick={exportCSV} className="gap-2">
             <Download className="h-4 w-4" />
             Exporter CSV
