@@ -140,10 +140,10 @@ export const useCreateNewBaremeVersion = () => {
       if (fetchError) throw fetchError;
 
       // 2. Désactiver toutes les versions existantes
-      const { error: deactivateError } = await supabase
+      const { error: deactivateError } = await (supabase
         .from('math_test_config')
-        .update({ is_active: false })
-        .eq('program', normalizedProgram);
+        .update({ is_active: false } as any)
+        .eq('program', normalizedProgram) as any);
       if (deactivateError) throw deactivateError;
 
       // 3. Créer la nouvelle version (copie de l'ancienne, is_active = true)
