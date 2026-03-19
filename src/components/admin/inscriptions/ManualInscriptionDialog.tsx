@@ -285,7 +285,35 @@ export default function ManualInscriptionDialog({ onCreated, editData }: Props) 
                 <div><Label className="text-xs">Email *</Label><Input type="email" {...register('email')} className="mt-1" />{errors.email && <p className="text-xs text-destructive">{errors.email.message}</p>}</div>
               </div>
               <div><Label className="text-xs">Établissement actuel</Label><Input {...register('etablissementActuel')} className="mt-1" /></div>
-            </div>
+              
+              {/* Photo d'identité */}
+              <div className="space-y-1">
+                <Label className="text-xs">Photo d'identité</Label>
+                <input
+                  ref={photoInputRef}
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  onChange={handlePhotoSelect}
+                  className="hidden"
+                />
+                {photoPreview ? (
+                  <div className="flex items-center gap-3">
+                    <img src={photoPreview} alt="Photo" className="w-16 h-20 object-cover rounded border border-[hsl(220,20%,25%)]" />
+                    <div className="flex flex-col gap-1">
+                      <Button type="button" variant="outline" size="sm" className="text-xs" onClick={() => photoInputRef.current?.click()}>
+                        Changer
+                      </Button>
+                      <Button type="button" variant="ghost" size="sm" className="text-xs text-destructive" onClick={() => { setPhotoFile(null); setPhotoPreview(null); }}>
+                        <X className="h-3 w-3 mr-1" />Supprimer
+                      </Button>
+                    </div>
+                  </div>
+                ) : (
+                  <Button type="button" variant="outline" size="sm" className="gap-2 text-xs" onClick={() => photoInputRef.current?.click()}>
+                    <Upload className="h-3 w-3" />Ajouter une photo
+                  </Button>
+                )}
+              </div>
 
             {/* Scolarité */}
             <div className="space-y-3">
