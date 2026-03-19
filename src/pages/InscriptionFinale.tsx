@@ -1,0 +1,564 @@
+import { useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
+import { supabase } from '@/integrations/supabase/client';
+import { toast } from 'sonner';
+import { SEOHead } from '@/components/SEOHead';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { Label } from '@/components/ui/label';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { CheckCircle, Upload, GraduationCap } from 'lucide-react';
+
+const inscriptionSchema = z.object({
+  civilite: z.string().min(1, 'La civilité est requise'),
+  prenom: z.string().min(1, 'Le prénom est requis').max(100),
+  nom: z.string().min(1, 'Le nom est requis').max(100),
+  dateNaissance: z.string().min(1, 'La date de naissance est requise').refine((val) => {
+    const date = new Date(val);
+    return date < new Date('2020-01-01');
+  }, 'La date de naissance doit être antérieure à 2020'),
+  lieuNaissance: z.string().min(1, 'Le lieu de naissance est requis').max(200),
+  adresse: z.string().min(1, "L'adresse est requise").max(500),
+  ville: z.string().max(100).optional(),
+  codePostal: z.string().max(10).optional(),
+  telephone: z.string().min(1, 'Le téléphone est requis').max(20),
+  email: z.string().email("L'adresse email est invalide"),
+  etablissementActuel: z.string().max(200).optional(),
+  mentionBac: z.string().min(1, 'La mention obtenue au bac est requise'),
+  programme: z.string().min(1, 'Le programme est requis'),
+  niveauInscription: z.string().min(1, "Le niveau d'inscription est requis"),
+  optionChoisie: z.string().optional(),
+  lv1: z.string().max(50).optional(),
+  lv2: z.string().max(50).optional(),
+  optionMathsCube: z.string().optional(),
+  majeuresInterets: z.array(z.string()).optional(),
+  tailleTshirt: z.string().min(1, 'La taille de t-shirt est requise'),
+  parent1Civilite: z.string().optional(),
+  parent1Prenom: z.string().optional(),
+  parent1Nom: z.string().optional(),
+  parent1Email: z.string().email().optional().or(z.literal('')),
+  parent1Telephone: z.string().optional(),
+  parent1Profession: z.string().optional(),
+  parent2Civilite: z.string().optional(),
+  parent2Prenom: z.string().optional(),
+  parent2Nom: z.string().optional(),
+  parent2Email: z.string().email().optional().or(z.literal('')),
+  parent2Telephone: z.string().optional(),
+  parent2Profession: z.string().optional(),
+  passions: z.string().max(2000).optional(),
+  commentaires: z.string().max(2000).optional(),
+});
+
+type InscriptionFormData = z.infer<typeof inscriptionSchema>;
+
+const InscriptionFinale = () => {
+  const [submitting, setSubmitting] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
+  const [photoFile, setPhotoFile] = useState<File | null>(null);
+  const [photoPreview, setPhotoPreview] = useState<string | null>(null);
+
+  const { register, handleSubmit, watch, setValue, formState: { errors } } = useForm<InscriptionFormData>({
+    resolver: zodResolver(inscriptionSchema),
+    defaultValues: {
+      majeuresInterets: [],
+    }
+  });
+
+  const programme = watch('programme');
+  const niveauInscription = watch('niveauInscription');
+  const selectedMajeures = watch('majeuresInterets') || [];
+
+  const handlePhotoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      if (file.size > 5 * 1024 * 1024) {
+        toast.error('La photo ne doit pas dépasser 5 Mo');
+        return;
+      }
+      setPhotoFile(file);
+      setPhotoPreview(URL.createObjectURL(file));
+    }
+  };
+
+  const toggleMajeure = (majeure: string) => {
+    const current = selectedMajeures || [];
+    if (current.includes(majeure)) {
+      setValue('majeuresInterets', current.filter(m => m !== majeure));
+    } else {
+      setValue('majeuresInterets', [...current, majeure]);
+    }
+  };
+
+  const onSubmit = async (data: InscriptionFormData) => {
+    setSubmitting(true);
+    try {
+      let photoUrl: string | null = null;
+
+      // Upload photo if provided
+      if (photoFile) {
+        const fileExt = photoFile.name.split('.').pop();
+        const fileName = `${Date.now()}-${data.nom}-${data.prenom}.${fileExt}`;
+        const { error: uploadError } = await supabase.storage
+          .from('inscriptions-photos')
+          .upload(fileName, photoFile);
+        if (uploadError) throw uploadError;
+        photoUrl = fileName;
+      }
+
+      const { error } = await supabase.from('inscriptions_finales' as any).insert({
+        civilite: data.civilite,
+        prenom: data.prenom,
+        nom: data.nom,
+        date_naissance: data.dateNaissance,
+        lieu_naissance: data.lieuNaissance,
+        adresse: data.adresse,
+        ville: data.ville || null,
+        code_postal: data.codePostal || null,
+        telephone: data.telephone,
+        email: data.email.toLowerCase().trim(),
+        etablissement_actuel: data.etablissementActuel || null,
+        mention_bac: data.mentionBac,
+        programme: data.programme,
+        niveau_inscription: data.niveauInscription,
+        option_choisie: data.programme === 'ECG' ? (data.optionChoisie || null) : null,
+        lv1: data.lv1 || null,
+        lv2: data.lv2 || null,
+        option_maths_cube: data.niveauInscription === 'cube' ? (data.optionMathsCube || null) : null,
+        majeures_interets: data.majeuresInterets?.length ? data.majeuresInterets : null,
+        taille_tshirt: data.tailleTshirt,
+        parent1_civilite: data.parent1Civilite || null,
+        parent1_prenom: data.parent1Prenom || null,
+        parent1_nom: data.parent1Nom || null,
+        parent1_email: data.parent1Email || null,
+        parent1_telephone: data.parent1Telephone || null,
+        parent1_profession: data.parent1Profession || null,
+        parent2_civilite: data.parent2Civilite || null,
+        parent2_prenom: data.parent2Prenom || null,
+        parent2_nom: data.parent2Nom || null,
+        parent2_email: data.parent2Email || null,
+        parent2_telephone: data.parent2Telephone || null,
+        parent2_profession: data.parent2Profession || null,
+        photo_identite_url: photoUrl,
+        passions: data.passions || null,
+        commentaires: data.commentaires || null,
+      } as any);
+
+      if (error) throw error;
+
+      setSubmitted(true);
+      toast.success('Inscription finalisée avec succès !');
+    } catch (err: any) {
+      console.error('Submission error:', err);
+      toast.error("Erreur lors de l'envoi du formulaire. Veuillez réessayer.");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  if (submitted) {
+    return (
+      <>
+        <SEOHead title="Inscription finalisée | WeiD" noIndex />
+        <div className="min-h-screen bg-gradient-to-b from-[hsl(220,25%,6%)] to-[hsl(220,20%,10%)] flex items-center justify-center p-4">
+          <Card className="max-w-lg w-full bg-[hsl(220,20%,12%)] border-[hsl(220,20%,20%)]">
+            <CardContent className="pt-8 pb-8 text-center">
+              <div className="mx-auto mb-6 h-20 w-20 rounded-full bg-emerald-500/10 flex items-center justify-center">
+                <CheckCircle className="h-10 w-10 text-emerald-500" />
+              </div>
+              <h1 className="text-2xl font-bold text-foreground mb-3 font-serif">Inscription finalisée !</h1>
+              <p className="text-muted-foreground">
+                Merci pour votre inscription. Nous avons bien reçu votre dossier et reviendrons vers vous prochainement.
+              </p>
+            </CardContent>
+          </Card>
+        </div>
+      </>
+    );
+  }
+
+  return (
+    <>
+      <SEOHead title="Finaliser mon inscription | WeiD" noIndex />
+      <div className="min-h-screen bg-gradient-to-b from-[hsl(220,25%,6%)] to-[hsl(220,20%,10%)] py-12 px-4">
+        <div className="max-w-3xl mx-auto">
+          {/* Header */}
+          <div className="text-center mb-10">
+            <div className="mx-auto mb-4 h-16 w-16 rounded-full bg-primary/10 flex items-center justify-center">
+              <GraduationCap className="h-8 w-8 text-primary" />
+            </div>
+            <h1 className="text-3xl font-bold text-foreground font-serif mb-2">Finaliser mon inscription</h1>
+            <p className="text-muted-foreground max-w-xl mx-auto">
+              Félicitations pour votre admission ! Veuillez compléter le formulaire ci-dessous pour finaliser votre inscription en classe préparatoire WeiD.
+            </p>
+          </div>
+
+          <form onSubmit={handleSubmit(onSubmit)} className="space-y-8">
+            {/* Section 1: Informations personnelles */}
+            <Card className="bg-[hsl(220,20%,12%)] border-[hsl(220,20%,20%)]">
+              <CardHeader>
+                <CardTitle className="text-lg text-foreground">Informations personnelles</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                {/* Civilité */}
+                <div className="space-y-2">
+                  <Label>Civilité *</Label>
+                  <RadioGroup onValueChange={(v) => setValue('civilite', v)} className="flex gap-4">
+                    <div className="flex items-center space-x-2">
+                      <RadioGroupItem value="M." id="civ-m" />
+                      <Label htmlFor="civ-m" className="font-normal">M.</Label>
+                    </div>
+                    <div className="flex items-center space-x-2">
+                      <RadioGroupItem value="Mme" id="civ-mme" />
+                      <Label htmlFor="civ-mme" className="font-normal">Mme</Label>
+                    </div>
+                  </RadioGroup>
+                  {errors.civilite && <p className="text-sm text-destructive">{errors.civilite.message}</p>}
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="prenom">Prénom *</Label>
+                    <Input id="prenom" {...register('prenom')} />
+                    {errors.prenom && <p className="text-sm text-destructive">{errors.prenom.message}</p>}
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="nom">Nom *</Label>
+                    <Input id="nom" {...register('nom')} />
+                    {errors.nom && <p className="text-sm text-destructive">{errors.nom.message}</p>}
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="dateNaissance">Date de naissance *</Label>
+                    <Input id="dateNaissance" type="date" {...register('dateNaissance')} />
+                    {errors.dateNaissance && <p className="text-sm text-destructive">{errors.dateNaissance.message}</p>}
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="lieuNaissance">Lieu de naissance *</Label>
+                    <Input id="lieuNaissance" {...register('lieuNaissance')} />
+                    {errors.lieuNaissance && <p className="text-sm text-destructive">{errors.lieuNaissance.message}</p>}
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="adresse">Adresse actuelle *</Label>
+                  <Input id="adresse" {...register('adresse')} />
+                  {errors.adresse && <p className="text-sm text-destructive">{errors.adresse.message}</p>}
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="ville">Ville</Label>
+                    <Input id="ville" {...register('ville')} />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="codePostal">Code postal</Label>
+                    <Input id="codePostal" {...register('codePostal')} />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="telephone">Téléphone *</Label>
+                    <Input id="telephone" type="tel" {...register('telephone')} />
+                    {errors.telephone && <p className="text-sm text-destructive">{errors.telephone.message}</p>}
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="email">Adresse email *</Label>
+                    <Input id="email" type="email" {...register('email')} />
+                    {errors.email && <p className="text-sm text-destructive">{errors.email.message}</p>}
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="etablissementActuel">Établissement scolaire actuel</Label>
+                  <Input id="etablissementActuel" {...register('etablissementActuel')} />
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Section 2: Mention bac & Photo */}
+            <Card className="bg-[hsl(220,20%,12%)] border-[hsl(220,20%,20%)]">
+              <CardHeader>
+                <CardTitle className="text-lg text-foreground">Baccalauréat & Photo</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="space-y-2">
+                  <Label>Mention obtenue au bac *</Label>
+                  <Select onValueChange={(v) => setValue('mentionBac', v)}>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Sélectionnez" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="felicitations">Félicitations du jury</SelectItem>
+                      <SelectItem value="tres_bien">Très bien</SelectItem>
+                      <SelectItem value="bien">Bien</SelectItem>
+                      <SelectItem value="assez_bien">Assez bien</SelectItem>
+                      <SelectItem value="sans_mention">Sans mention</SelectItem>
+                      <SelectItem value="pas_encore">Pas encore de résultats</SelectItem>
+                    </SelectContent>
+                  </Select>
+                  {errors.mentionBac && <p className="text-sm text-destructive">{errors.mentionBac.message}</p>}
+                </div>
+
+                <div className="space-y-2">
+                  <Label>Photo d'identité</Label>
+                  <p className="text-xs text-muted-foreground">Cette photo sera utilisée pour le trombinoscope. Format JPG ou PNG, 5 Mo max.</p>
+                  <div className="flex items-center gap-4">
+                    <label className="flex items-center gap-2 px-4 py-2 rounded-lg border border-dashed border-[hsl(220,20%,30%)] cursor-pointer hover:border-primary/50 transition-colors">
+                      <Upload className="h-4 w-4 text-muted-foreground" />
+                      <span className="text-sm text-muted-foreground">
+                        {photoFile ? photoFile.name : 'Choisir une photo'}
+                      </span>
+                      <input type="file" accept="image/*" onChange={handlePhotoChange} className="hidden" />
+                    </label>
+                    {photoPreview && (
+                      <img src={photoPreview} alt="Preview" className="h-16 w-16 rounded-lg object-cover border border-[hsl(220,20%,20%)]" />
+                    )}
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Section 3: Programme & Inscription */}
+            <Card className="bg-[hsl(220,20%,12%)] border-[hsl(220,20%,20%)]">
+              <CardHeader>
+                <CardTitle className="text-lg text-foreground">Programme & Inscription</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="space-y-2">
+                  <Label>Inscription en *</Label>
+                  <RadioGroup onValueChange={(v) => setValue('programme', v)} className="flex gap-4">
+                    <div className="flex items-center space-x-2">
+                      <RadioGroupItem value="ECG" id="prog-ecg" />
+                      <Label htmlFor="prog-ecg" className="font-normal">ECG</Label>
+                    </div>
+                    <div className="flex items-center space-x-2">
+                      <RadioGroupItem value="MPSI" id="prog-mpsi" />
+                      <Label htmlFor="prog-mpsi" className="font-normal">MPSI</Label>
+                    </div>
+                  </RadioGroup>
+                  {errors.programme && <p className="text-sm text-destructive">{errors.programme.message}</p>}
+                </div>
+
+                <div className="space-y-2">
+                  <Label>Niveau d'inscription *</Label>
+                  <RadioGroup onValueChange={(v) => setValue('niveauInscription', v)} className="flex flex-wrap gap-4">
+                    <div className="flex items-center space-x-2">
+                      <RadioGroupItem value="premiere_annee" id="niv-1" />
+                      <Label htmlFor="niv-1" className="font-normal">Première année</Label>
+                    </div>
+                    <div className="flex items-center space-x-2">
+                      <RadioGroupItem value="carre" id="niv-2" />
+                      <Label htmlFor="niv-2" className="font-normal">Deuxième année (carré)</Label>
+                    </div>
+                    <div className="flex items-center space-x-2">
+                      <RadioGroupItem value="cube" id="niv-3" />
+                      <Label htmlFor="niv-3" className="font-normal">Classe de cube</Label>
+                    </div>
+                  </RadioGroup>
+                  {errors.niveauInscription && <p className="text-sm text-destructive">{errors.niveauInscription.message}</p>}
+                </div>
+
+                {/* Option ECG only */}
+                {programme === 'ECG' && (
+                  <div className="space-y-2">
+                    <Label>Option choisie *</Label>
+                    <RadioGroup onValueChange={(v) => setValue('optionChoisie', v)} className="flex gap-4">
+                      <div className="flex items-center space-x-2">
+                        <RadioGroupItem value="ESH" id="opt-esh" />
+                        <Label htmlFor="opt-esh" className="font-normal">ESH</Label>
+                      </div>
+                      <div className="flex items-center space-x-2">
+                        <RadioGroupItem value="HGG" id="opt-hgg" />
+                        <Label htmlFor="opt-hgg" className="font-normal">HGG</Label>
+                      </div>
+                    </RadioGroup>
+                  </div>
+                )}
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="lv1">LV1</Label>
+                    <Input id="lv1" placeholder="Ex: Anglais" {...register('lv1')} />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="lv2">LV2</Label>
+                    <Input id="lv2" placeholder="Ex: Espagnol" {...register('lv2')} />
+                  </div>
+                </div>
+
+                {/* Option maths for cube only */}
+                {niveauInscription === 'cube' && (
+                  <div className="space-y-2">
+                    <Label htmlFor="optionMathsCube">Quelle option de mathématiques choisissez-vous ?</Label>
+                    <Input id="optionMathsCube" {...register('optionMathsCube')} placeholder="Précisez votre choix" />
+                  </div>
+                )}
+
+                {/* Majeures */}
+                <div className="space-y-2">
+                  <Label>Quelles majeures pourraient vous intéresser ?</Label>
+                  <div className="flex flex-wrap gap-2">
+                    {['Finance', 'Technologie', 'Droit', 'Environnement', 'Culture'].map((maj) => (
+                      <button
+                        key={maj}
+                        type="button"
+                        onClick={() => toggleMajeure(maj.toLowerCase())}
+                        className={`px-3 py-1.5 rounded-full text-sm border transition-colors ${
+                          selectedMajeures.includes(maj.toLowerCase())
+                            ? 'bg-primary text-primary-foreground border-primary'
+                            : 'bg-transparent text-muted-foreground border-[hsl(220,20%,25%)] hover:border-primary/50'
+                        }`}
+                      >
+                        {maj}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* T-shirt */}
+                <div className="space-y-2">
+                  <Label>Taille de t-shirt *</Label>
+                  <Select onValueChange={(v) => setValue('tailleTshirt', v)}>
+                    <SelectTrigger className="w-32">
+                      <SelectValue placeholder="Taille" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {['XS', 'S', 'M', 'L', 'XL'].map(size => (
+                        <SelectItem key={size} value={size}>{size}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  {errors.tailleTshirt && <p className="text-sm text-destructive">{errors.tailleTshirt.message}</p>}
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Section 4: Responsable légal 1 */}
+            <Card className="bg-[hsl(220,20%,12%)] border-[hsl(220,20%,20%)]">
+              <CardHeader>
+                <CardTitle className="text-lg text-foreground">Responsable légal 1</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="space-y-2">
+                  <Label>Civilité</Label>
+                  <RadioGroup onValueChange={(v) => setValue('parent1Civilite', v)} className="flex gap-4">
+                    <div className="flex items-center space-x-2">
+                      <RadioGroupItem value="M." id="p1-civ-m" />
+                      <Label htmlFor="p1-civ-m" className="font-normal">M.</Label>
+                    </div>
+                    <div className="flex items-center space-x-2">
+                      <RadioGroupItem value="Mme" id="p1-civ-mme" />
+                      <Label htmlFor="p1-civ-mme" className="font-normal">Mme</Label>
+                    </div>
+                  </RadioGroup>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="parent1Prenom">Prénom</Label>
+                    <Input id="parent1Prenom" {...register('parent1Prenom')} />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="parent1Nom">Nom</Label>
+                    <Input id="parent1Nom" {...register('parent1Nom')} />
+                  </div>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="parent1Email">Email</Label>
+                    <Input id="parent1Email" type="email" {...register('parent1Email')} />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="parent1Telephone">Téléphone</Label>
+                    <Input id="parent1Telephone" type="tel" {...register('parent1Telephone')} />
+                  </div>
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="parent1Profession">Profession</Label>
+                  <Input id="parent1Profession" {...register('parent1Profession')} />
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Section 5: Responsable légal 2 */}
+            <Card className="bg-[hsl(220,20%,12%)] border-[hsl(220,20%,20%)]">
+              <CardHeader>
+                <CardTitle className="text-lg text-foreground">Responsable légal 2</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="space-y-2">
+                  <Label>Civilité</Label>
+                  <RadioGroup onValueChange={(v) => setValue('parent2Civilite', v)} className="flex gap-4">
+                    <div className="flex items-center space-x-2">
+                      <RadioGroupItem value="M." id="p2-civ-m" />
+                      <Label htmlFor="p2-civ-m" className="font-normal">M.</Label>
+                    </div>
+                    <div className="flex items-center space-x-2">
+                      <RadioGroupItem value="Mme" id="p2-civ-mme" />
+                      <Label htmlFor="p2-civ-mme" className="font-normal">Mme</Label>
+                    </div>
+                  </RadioGroup>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="parent2Prenom">Prénom</Label>
+                    <Input id="parent2Prenom" {...register('parent2Prenom')} />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="parent2Nom">Nom</Label>
+                    <Input id="parent2Nom" {...register('parent2Nom')} />
+                  </div>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="parent2Email">Email</Label>
+                    <Input id="parent2Email" type="email" {...register('parent2Email')} />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="parent2Telephone">Téléphone</Label>
+                    <Input id="parent2Telephone" type="tel" {...register('parent2Telephone')} />
+                  </div>
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="parent2Profession">Profession</Label>
+                  <Input id="parent2Profession" {...register('parent2Profession')} />
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Section 6: Passions & Commentaires */}
+            <Card className="bg-[hsl(220,20%,12%)] border-[hsl(220,20%,20%)]">
+              <CardHeader>
+                <CardTitle className="text-lg text-foreground">Informations complémentaires</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="space-y-2">
+                  <Label htmlFor="passions">Avez-vous des passions, pratiques sportives ou intérêts particuliers ?</Label>
+                  <Textarea id="passions" {...register('passions')} rows={3} />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="commentaires">Avez-vous des commentaires ou précisions à nous apporter ?</Label>
+                  <Textarea id="commentaires" {...register('commentaires')} rows={3} />
+                </div>
+              </CardContent>
+            </Card>
+
+            <Button type="submit" disabled={submitting} className="w-full py-6 text-lg">
+              {submitting ? 'Envoi en cours...' : "Finaliser mon inscription"}
+            </Button>
+          </form>
+        </div>
+      </div>
+    </>
+  );
+};
+
+export default InscriptionFinale;
