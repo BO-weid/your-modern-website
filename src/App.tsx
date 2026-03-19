@@ -53,6 +53,7 @@ import AdminBrochures from "./pages/admin/AdminBrochures";
 import AdminPortesOuvertes from "./pages/admin/AdminPortesOuvertes";
 import AdminImport from "./pages/admin/AdminImport";
 import AdminCandidatures from "./pages/admin/AdminCandidatures";
+import AdminTestMaths from "./pages/admin/AdminTestMaths";
 import AdminRecrutement from "./pages/admin/AdminRecrutement";
 import AdminStages from "./pages/admin/AdminStages";
 import AdminProfessors from "./pages/admin/AdminProfessors";
@@ -129,15 +130,12 @@ const App = () => (
             <Route path="/formations/prepa-mpsi/programme-officiel" element={<PrepaMPSIProgrammeOfficiel />} />
             <Route path="/formations/prepa-mpsi/admission" element={<PrepaMPSIAdmission />} />
             <Route path="/formations/prepa-mpsi/equipe" element={<PrepaMPSIProfesseurs />} />
-            {/* WeiD School Talents - New SEO-optimized URLs */}
             <Route path="/formations/weid-school-talents" element={<SchoolTalents />} />
             <Route path="/formations/weid-school-talents/philosophie" element={<SchoolTalentsPhilosophie />} />
             <Route path="/formations/weid-school-talents/cursus" element={<SchoolTalentsCours />} />
             <Route path="/formations/weid-school-talents/temoignages" element={<SchoolTalentsTemoignages />} />
             <Route path="/formations/weid-school-talents/admission" element={<SchoolTalentsAdmission />} />
             <Route path="/formations/weid-school-talents/equipe" element={<SchoolTalentsProfesseurs />} />
-            
-            {/* 301 Redirects from old URLs to new SEO-optimized URLs */}
             <Route path="/formations/school-talents" element={<Navigate to="/formations/weid-school-talents" replace />} />
             <Route path="/formations/school-talents/philosophie" element={<Navigate to="/formations/weid-school-talents/philosophie" replace />} />
             <Route path="/formations/school-talents/cours" element={<Navigate to="/formations/weid-school-talents/cursus" replace />} />
@@ -179,6 +177,7 @@ const App = () => (
             <Route path="/admin/portes-ouvertes" element={<AdminPortesOuvertes />} />
             <Route path="/admin/import" element={<AdminImport />} />
             <Route path="/admin/candidatures" element={<AdminCandidatures />} />
+            <Route path="/admin/test-maths" element={<AdminTestMaths />} />
             <Route path="/admin/recrutement" element={<AdminRecrutement />} />
             <Route path="/admin/stages" element={<AdminStages />} />
             <Route path="/admin/professeurs" element={<AdminProfessors />} />
