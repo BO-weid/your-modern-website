@@ -19,6 +19,8 @@ interface LandingHeroProps {
   defaultUtmSource?: string | null;
   defaultUtmMedium?: string | null;
   defaultUtmCampaign?: string | null;
+  onCtaClick?: (buttonLabel: string) => void;
+  onLeadSubmit?: () => void;
 }
 
 const LandingHero = ({
@@ -38,8 +40,19 @@ const LandingHero = ({
   defaultUtmSource,
   defaultUtmMedium,
   defaultUtmCampaign,
+  onCtaClick,
+  onLeadSubmit,
 }: LandingHeroProps) => {
   const images = heroImages && heroImages.length > 0 ? heroImages : [];
+
+  const handleCtaClick = () => {
+    // Track le clic CTA dans Meta + Supabase
+    if (onCtaClick) {
+      onCtaClick(ctaText || 'Télécharger la brochure');
+    }
+    // Scroll vers le formulaire
+    document.querySelector('#landing-form-bottom')?.scrollIntoView({ behavior: 'smooth' });
+  };
 
   return (
     <section className="relative min-h-[80vh] flex items-center overflow-hidden">
@@ -65,8 +78,7 @@ const LandingHero = ({
                 {subtitle}
               </p>
             )}
-
-            {/* Image collage (if multiple images) */}
+            {/* Image collage (si plusieurs images) */}
             {images.length > 0 && (
               <div className="hidden lg:grid grid-cols-3 gap-3 mt-8">
                 {images.slice(0, 3).map((img, index) => (
@@ -98,9 +110,7 @@ const LandingHero = ({
             <Button
               size="lg"
               className="text-lg px-10 py-6"
-              onClick={() => {
-                document.querySelector('#landing-form-bottom')?.scrollIntoView({ behavior: 'smooth' });
-              }}
+              onClick={handleCtaClick}
             >
               {ctaText || 'Télécharger la brochure'}
             </Button>
