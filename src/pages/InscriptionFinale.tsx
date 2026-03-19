@@ -96,20 +96,19 @@ const InscriptionFinale = () => {
   };
 
   const onSubmit = async (data: InscriptionFormData) => {
+    if (!photoFile) {
+      toast.error('La photo d\'identité est obligatoire');
+      return;
+    }
     setSubmitting(true);
     try {
-      let photoUrl: string | null = null;
-
-      // Upload photo if provided
-      if (photoFile) {
-        const fileExt = photoFile.name.split('.').pop();
-        const fileName = `${Date.now()}-${data.nom}-${data.prenom}.${fileExt}`;
-        const { error: uploadError } = await supabase.storage
-          .from('inscriptions-photos')
-          .upload(fileName, photoFile);
-        if (uploadError) throw uploadError;
-        photoUrl = fileName;
-      }
+      const fileExt = photoFile.name.split('.').pop();
+      const fileName = `${Date.now()}-${data.nom}-${data.prenom}.${fileExt}`;
+      const { error: uploadError } = await supabase.storage
+        .from('inscriptions-photos')
+        .upload(fileName, photoFile);
+      if (uploadError) throw uploadError;
+      const photoUrl = fileName;
 
       const { error } = await supabase.from('inscriptions_finales' as any).insert({
         civilite: data.civilite,
