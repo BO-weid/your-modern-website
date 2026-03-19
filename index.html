@@ -1,32 +1,55 @@
-<!doctype html>
+<!-- ============================================================
+  ÉTAPE 1 — Pixel Meta à coller dans index.html
+  Remplace le <head> existant de ton fichier index.html
+  par cette version (ou colle uniquement le bloc pixel)
+  ============================================================ -->
+<!DOCTYPE html>
 <html lang="fr">
   <head>
     <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.ico" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
-    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
-    <link rel="icon" href="/favicon.ico" sizes="48x48" />
-    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
-    <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png" />
-    <link rel="manifest" href="/site.webmanifest" />
-    <title>WeiD | Classes Préparatoires ECG, MPSI et Bachelor</title>
-    <meta name="description" content="WeiD - Établissement d'enseignement supérieur. Prépa ECG, MPSI et Bachelor pour artistes et sportifs. 95% d'admis au Top 8 des écoles de commerce." />
-    <meta name="author" content="WeiD Education" />
-    <meta name="keywords" content="prépa ECG, classe préparatoire, grandes écoles, HEC, ESSEC, ESCP, école de commerce, WeiD, enseignement supérieur" />
+    <title>WeiD Prépa</title>
 
-    <meta property="og:title" content="WeiD | Classes Préparatoires ECG, MPSI et Bachelor" />
-    <meta property="og:description" content="Le monde change, l'éducation aussi. Découvrez nos classes préparatoires d'excellence et notre accompagnement personnalisé." />
-    <meta property="og:type" content="website" />
-    <meta property="og:image" content="https://weid.education/og-image.jpg" />
-    <link rel="canonical" href="https://weid.education/" />
+    <!-- ✅ META PIXEL — NE PAS MODIFIER LES LIGNES CI-DESSOUS -->
+    <script>
+      !function(f,b,e,v,n,t,s)
+      {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+      n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+      if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+      n.queue=[];t=b.createElement(e);t.async=!0;
+      t.src=v;s=b.getElementsByTagName(e)[0];
+      s.parentNode.insertBefore(t,s)}(window, document,'script',
+      'https://connect.facebook.net/en_US/fbevents.js');
 
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:site" content="@WeiDEducation" />
-    <meta name="twitter:image" content="https://weid.education/og-image.jpg" />
+      fbq('init', '1316145582781993');
+      // ⚠️ Ne PAS appeler fbq('track', 'PageView') ici.
+      // C'est le hook useMetaPixel qui s'en charge côté React
+      // pour tracker correctement les navigations SPA (React Router).
+    </script>
+    <noscript>
+      <img height="1" width="1" style="display:none"
+        src="https://www.facebook.com/tr?id=1316145582781993&ev=PageView&noscript=1"/>
+    </noscript>
+    <!-- ✅ FIN META PIXEL -->
+
   </head>
-
   <body>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
+
+<!--
+  POURQUOI on ne met pas fbq('track', 'PageView') ici ?
+  -------------------------------------------------------
+  Ton app est une SPA (Single Page Application) avec React Router.
+  Quand un utilisateur navigue de /programmes vers /landing/prepa-mpsi,
+  le navigateur NE recharge PAS la page — donc le script <head>
+  ne se relance pas. Le PageView ne serait jamais déclenché pour
+  les navigations internes.
+
+  Le hook useMetaPixel (Étape 2) écoute React Router et fire
+  fbq('track', 'PageView') à chaque changement de route.
+  C'est la méthode correcte pour les SPA.
+-->
