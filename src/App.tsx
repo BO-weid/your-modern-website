@@ -77,6 +77,8 @@ import LandingPage from "./pages/LandingPage";
 import LandingPageThankYou from "./pages/LandingPageThankYou";
 import AdminLandingPageStats from "./pages/admin/AdminLandingPageStats";
 import AdminPublicite from "./pages/admin/AdminPublicite";
+import AdminInscriptionsFinales from "./pages/admin/AdminInscriptionsFinales";
+import InscriptionFinale from "./pages/InscriptionFinale";
 import Brochure from "./pages/Brochure";
 import PortesOuvertes from "./pages/PortesOuvertes";
 import Candidature from "./pages/Candidature";
