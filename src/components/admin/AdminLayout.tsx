@@ -48,6 +48,7 @@ const navigation = [
   { name: 'Dashboard', href: '/admin', icon: LayoutDashboard },
   { name: 'CRM', href: '/admin/crm', icon: Users },
   { name: 'Candidatures', href: '/admin/candidatures', icon: UserCheck },
+  { name: 'Inscriptions Finales', href: '/admin/inscriptions-finales', icon: ClipboardList },
   { name: 'Inscriptions Événements', href: '/admin/inscriptions-evenements', icon: CalendarDays },
   { name: 'Stages', href: '/admin/stages', icon: CalendarDays },
   { name: 'Portes Ouvertes', href: '/admin/portes-ouvertes', icon: CalendarDays },

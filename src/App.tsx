@@ -201,6 +201,8 @@ const App = () => (
             <Route path="/admin/landing-pages" element={<AdminLandingPages />} />
             <Route path="/admin/landing-pages/:id/stats" element={<AdminLandingPageStats />} />
             <Route path="/admin/publicite" element={<AdminPublicite />} />
+            <Route path="/admin/inscriptions-finales" element={<AdminInscriptionsFinales />} />
+            <Route path="/inscription-finale" element={<InscriptionFinale />} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
             </Routes>
