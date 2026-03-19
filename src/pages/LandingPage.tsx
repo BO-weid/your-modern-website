@@ -8,6 +8,7 @@ import LandingHero from '@/components/landing/LandingHero';
 import LandingSections from '@/components/landing/LandingSections';
 import LandingPixelTracker from '@/components/landing/LandingPixelTracker';
 import LandingBrochureForm from '@/components/landing/LandingBrochureForm';
+import { useLandingPageTracking } from '@/hooks/useLandingPageTracking';
 import NotFound from './NotFound';
 
 const LandingPage = () => {
@@ -31,6 +32,14 @@ const LandingPage = () => {
     enabled: !!slug,
   });
 
+  // Hook de tracking Meta + Supabase — actif uniquement quand la page est chargée
+  // programName utilise le titre de la page comme nom de programme,
+  // avec un fallback sur le slug si le titre n'est pas encore disponible.
+  const { onCtaClick, onLeadSubmit, onRegistrationComplete } = useLandingPageTracking({
+    landingPageSlug: slug ?? '',
+    programName: page?.title ?? page?.hero_title ?? slug ?? '',
+  });
+
   // Set page title and meta
   useEffect(() => {
     if (page) {
@@ -45,7 +54,7 @@ const LandingPage = () => {
     };
   }, [page]);
 
-  // Track page view
+  // Tracking existant dans analytics_events — conservé tel quel
   useEffect(() => {
     if (page && !trackedRef.current) {
       trackedRef.current = true;
@@ -81,7 +90,7 @@ const LandingPage = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      {/* Pixel Tracker */}
+      {/* Pixel Tracker — gère le pixel par page (conservé) */}
       <LandingPixelTracker
         metaPixelId={page.meta_pixel_id}
         googleAdsId={page.google_ads_id}
@@ -110,6 +119,8 @@ const LandingPage = () => {
           defaultUtmSource={page.default_utm_source}
           defaultUtmMedium={page.default_utm_medium}
           defaultUtmCampaign={page.default_utm_campaign}
+          onCtaClick={onCtaClick}
+          onLeadSubmit={onLeadSubmit}
         />
 
         {/* Dynamic Sections */}
@@ -131,6 +142,7 @@ const LandingPage = () => {
               defaultUtmSource={page.default_utm_source}
               defaultUtmMedium={page.default_utm_medium}
               defaultUtmCampaign={page.default_utm_campaign}
+              onLeadSubmit={onLeadSubmit}
             />
           </div>
         </section>
