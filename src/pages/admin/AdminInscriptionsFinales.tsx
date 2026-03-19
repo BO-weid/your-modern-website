@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import AdminLayout from '@/components/admin/AdminLayout';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { format } from 'date-fns';
@@ -13,6 +13,7 @@ import { toast } from 'sonner';
 import { ClipboardList, Eye, Download } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import ManualInscriptionDialog from '@/components/admin/inscriptions/ManualInscriptionDialog';
+import * as XLSX from 'xlsx';
 
 const mentionLabels: Record<string, string> = {
   felicitations: 'Félicitations du jury',
@@ -60,21 +61,42 @@ const AdminInscriptionsFinales = () => {
     }
   };
 
-  const exportCSV = () => {
+  const exportXLSX = () => {
     if (!inscriptions?.length) return;
-    const headers = ['Nom', 'Prénom', 'Email', 'Téléphone', 'Programme', 'Niveau', 'Option', 'Mention Bac', 'Taille T-shirt', 'Date inscription'];
-    const rows = inscriptions.map((i: any) => [
-      i.nom, i.prenom, i.email, i.telephone, i.programme, niveauLabels[i.niveau_inscription] || i.niveau_inscription,
-      i.option_choisie || '', mentionLabels[i.mention_bac] || i.mention_bac, i.taille_tshirt,
-      format(new Date(i.created_at), 'dd/MM/yyyy', { locale: fr }),
-    ]);
-    const csv = [headers.join(';'), ...rows.map(r => r.join(';'))].join('\n');
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `inscriptions-finales-${format(new Date(), 'yyyy-MM-dd')}.csv`;
-    a.click();
+    const rows = inscriptions.map((i: any) => ({
+      'Nom': i.nom,
+      'Prénom': i.prenom,
+      'Email': i.email,
+      'Téléphone': i.telephone || '',
+      'Programme': i.programme,
+      'Niveau': niveauLabels[i.niveau_inscription] || i.niveau_inscription,
+      'Option': i.option_choisie || '',
+      'Mention Bac': mentionLabels[i.mention_bac] || i.mention_bac || '',
+      'LV1': i.lv1 || '',
+      'LV2': i.lv2 || '',
+      'Taille T-shirt': i.taille_tshirt || '',
+      'Majeures': i.majeures_interets?.join(', ') || '',
+      'Adresse': i.adresse || '',
+      'Ville': i.ville || '',
+      'Code postal': i.code_postal || '',
+      'Établissement': i.etablissement_actuel || '',
+      'Parent 1': [i.parent1_civilite, i.parent1_prenom, i.parent1_nom].filter(Boolean).join(' '),
+      'Parent 1 Email': i.parent1_email || '',
+      'Parent 1 Tél': i.parent1_telephone || '',
+      'Parent 1 Profession': i.parent1_profession || '',
+      'Parent 2': [i.parent2_civilite, i.parent2_prenom, i.parent2_nom].filter(Boolean).join(' '),
+      'Parent 2 Email': i.parent2_email || '',
+      'Parent 2 Tél': i.parent2_telephone || '',
+      'Parent 2 Profession': i.parent2_profession || '',
+      'Passions': i.passions || '',
+      'Commentaires': i.commentaires || '',
+      'Statut': i.status,
+      'Date inscription': format(new Date(i.created_at), 'dd/MM/yyyy', { locale: fr }),
+    }));
+    const ws = XLSX.utils.json_to_sheet(rows);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Inscriptions');
+    XLSX.writeFile(wb, `inscriptions-finales-${format(new Date(), 'yyyy-MM-dd')}.xlsx`);
   };
 
   return (
@@ -105,9 +127,9 @@ const AdminInscriptionsFinales = () => {
         {/* Actions */}
         <div className="flex justify-end gap-2">
           <ManualInscriptionDialog onCreated={() => refetch()} />
-          <Button variant="outline" size="sm" onClick={exportCSV} className="gap-2">
+          <Button variant="outline" size="sm" onClick={exportXLSX} className="gap-2">
             <Download className="h-4 w-4" />
-            Exporter CSV
+            Exporter XLSX
           </Button>
         </div>
 
@@ -151,9 +173,12 @@ const AdminInscriptionsFinales = () => {
                           {format(new Date(inscription.created_at), 'dd/MM/yyyy', { locale: fr })}
                         </TableCell>
                         <TableCell>
-                          <Button variant="ghost" size="icon" onClick={() => setSelectedInscription(inscription)}>
-                            <Eye className="h-4 w-4" />
-                          </Button>
+                          <div className="flex items-center gap-1">
+                            <Button variant="ghost" size="icon" onClick={() => setSelectedInscription(inscription)}>
+                              <Eye className="h-4 w-4" />
+                            </Button>
+                            <ManualInscriptionDialog editData={inscription} onCreated={() => refetch()} />
+                          </div>
                         </TableCell>
                       </TableRow>
                     ))}
