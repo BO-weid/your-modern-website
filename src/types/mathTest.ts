@@ -1,12 +1,13 @@
 // src/types/mathTest.ts
 
 export type MathTestProgram = 'prepa-ecg' | 'prepa-mpsi' | string;
-
 export type MathReponse = 'A' | 'B' | 'C' | 'D' | 'E' | null;
 
 export interface MathTestConfig {
   id: string;
   program: MathTestProgram;
+  version: number;
+  is_active: boolean;
   question_number: number;
   reponse_correcte: MathReponse;
   pts_correct: number;
@@ -21,6 +22,7 @@ export interface MathTestReponse {
   candidature_id: string;
   question_number: number;
   reponse: MathReponse;
+  bareme_version: number;
   created_at: string;
   updated_at: string;
 }
@@ -43,10 +45,10 @@ export interface MathTestScore {
   nb_incorrect: number;
   nb_vide: number;
   nb_non_saisi: number;
+  bareme_version: number;
   questions: MathTestQuestionResult[];
 }
 
-// Nombre de questions par programme
 export const QUESTIONS_PAR_PROGRAMME: Record<string, number> = {
   'prepa-ecg': 50,
   'prepa-mpsi': 55,
@@ -55,13 +57,15 @@ export const QUESTIONS_PAR_PROGRAMME: Record<string, number> = {
   'school-talents': 50,
 };
 
-export const getQuestionsCount = (program: string): number => {
-  return QUESTIONS_PAR_PROGRAMME[program] ?? 50;
-};
+export const getQuestionsCount = (program: string): number =>
+  QUESTIONS_PAR_PROGRAMME[program] ?? 50;
 
-// Normalisation du programme pour la config du test
 export const normalizeProgram = (program: string): string => {
   if (program.toLowerCase().includes('ecg')) return 'prepa-ecg';
-  if (program.toLowerCase().includes('mpsi') || program.toLowerCase().includes('mp2i')) return 'prepa-mpsi';
+  if (
+    program.toLowerCase().includes('mpsi') ||
+    program.toLowerCase().includes('mp2i')
+  )
+    return 'prepa-mpsi';
   return program;
 };
