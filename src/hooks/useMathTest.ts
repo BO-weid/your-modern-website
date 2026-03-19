@@ -79,11 +79,11 @@ export const useMathTestReponses = (candidatureId: string) => {
   return useQuery({
     queryKey: ['math_test_reponses', candidatureId],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from('math_test_reponses')
+      const { data, error } = await (supabase
+        .from('math_test_reponses' as any)
         .select('*')
         .eq('candidature_id', candidatureId)
-        .order('question_number');
+        .order('question_number') as any);
       if (error) throw error;
       return data as MathTestReponse[];
     },
