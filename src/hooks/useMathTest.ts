@@ -18,16 +18,16 @@ export const useMathTestVersions = (program: string) => {
   return useQuery({
     queryKey: ['math_test_versions', normalizedProgram],
     queryFn: async () => {
-      const { data, error } = await supabase
+      const { data, error } = await (supabase
         .from('math_test_config')
         .select('version, is_active')
         .eq('program', normalizedProgram)
         .order('question_number')
-        .limit(1000);
+        .limit(1000) as any);
       if (error) throw error;
       // Dédupliquer les versions
-      const versions = [...new Map(data.map(r => [r.version, r])).values()];
-      versions.sort((a, b) => a.version - b.version);
+      const versions = [...new Map((data as any[]).map(r => [r.version, r])).values()];
+      versions.sort((a: any, b: any) => a.version - b.version);
       return versions as { version: number; is_active: boolean }[];
     },
     enabled: !!program,
@@ -44,7 +44,7 @@ export const useMathTestConfig = (program: string, version?: number) => {
         .from('math_test_config')
         .select('*')
         .eq('program', normalizedProgram)
-        .order('question_number');
+        .order('question_number') as any;
 
       if (version !== undefined) {
         query = query.eq('version', version);
@@ -66,15 +66,15 @@ export const useActiveBaremeVersion = (program: string) => {
   return useQuery({
     queryKey: ['math_test_active_version', normalizedProgram],
     queryFn: async () => {
-      const { data, error } = await supabase
+      const { data, error } = await (supabase
         .from('math_test_config')
         .select('version')
         .eq('program', normalizedProgram)
         .eq('is_active', true)
         .limit(1)
-        .single();
+        .single() as any);
       if (error) return 1;
-      return data.version as number;
+      return (data as any).version as number;
     },
     enabled: !!program,
   });
@@ -140,10 +140,10 @@ export const useCreateNewBaremeVersion = () => {
       if (fetchError) throw fetchError;
 
       // 2. Désactiver toutes les versions existantes
-      const { error: deactivateError } = await supabase
+      const { error: deactivateError } = await (supabase
         .from('math_test_config')
-        .update({ is_active: false })
-        .eq('program', normalizedProgram);
+        .update({ is_active: false } as any)
+        .eq('program', normalizedProgram) as any);
       if (deactivateError) throw deactivateError;
 
       // 3. Créer la nouvelle version (copie de l'ancienne, is_active = true)
