@@ -308,8 +308,8 @@ const InscriptionFinale = () => {
                 </div>
 
                 <div className="space-y-2">
-                  <Label>Photo d'identité</Label>
-                  <p className="text-xs text-muted-foreground">Cette photo sera utilisée pour le trombinoscope. Format JPG ou PNG, 5 Mo max.</p>
+                  <Label>Photo d'identité *</Label>
+                  <p className="text-xs text-muted-foreground">Cette photo sera utilisée pour le trombinoscope. Format JPG ou PNG, 5 Mo max. <strong>Obligatoire.</strong></p>
                   <div className="flex items-center gap-4">
                     <label className="flex items-center gap-2 px-4 py-2 rounded-lg border border-dashed border-[hsl(220,20%,30%)] cursor-pointer hover:border-primary/50 transition-colors">
                       <Upload className="h-4 w-4 text-muted-foreground" />
