@@ -242,7 +242,7 @@ export default function ManualInscriptionDialog({ onCreated, editData }: Props) 
   );
 
   return (
-    <Dialog open={open} onOpenChange={(v) => { setOpen(v); if (!v) reset(); }}>
+    <Dialog open={open} onOpenChange={(v) => { setOpen(v); if (!v) { reset(); setPhotoFile(null); setPhotoPreview(null); } }}>
       <DialogTrigger asChild>
         {isEdit ? (
           <Button variant="ghost" size="icon"><Pencil className="h-4 w-4" /></Button>
