@@ -10,6 +10,7 @@ import Layout from "@/components/Layout";
 import CookieConsent from "@/components/CookieConsent";
 import CalendlyWidget from "@/components/CalendlyWidget";
 import AnalyticsTracker from "@/hooks/useAnalyticsTracker";
+import { useMetaPixelPageView } from "@/hooks/useMetaPixel";
 import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
 import PrepaECG from "./pages/formations/PrepaECG";
@@ -96,6 +97,113 @@ import Galerie from "./pages/Galerie";
 
 const queryClient = new QueryClient();
 
+// Ce composant est séparé pour pouvoir utiliser useMetaPixelPageView,
+// qui doit être à l'intérieur de <BrowserRouter>.
+const AppContent = () => {
+  useMetaPixelPageView();
+
+  return (
+    <Layout>
+      <Routes>
+        <Route path="/" element={<Index />} />
+        <Route path="/lp/:slug" element={<LandingPage />} />
+        <Route path="/lp/:slug/merci" element={<LandingPageThankYou />} />
+        <Route path="/formations/prepa-ecg" element={<PrepaECG />} />
+        <Route path="/formations/prepa-ecg/resultats" element={<PrepaECGResultats />} />
+        <Route path="/formations/prepa-ecg/professeurs" element={<PrepaECGProfesseurs />} />
+        <Route path="/formations/prepa-ecg/khube" element={<PrepaECGCube />} />
+        <Route path="/formations/prepa-ecg/cube" element={<Navigate to="/formations/prepa-ecg/khube" replace />} />
+        <Route path="/formations/prepa-ecg/majeures" element={<PrepaECGMajeures />} />
+        <Route path="/formations/prepa-ecg/admission" element={<PrepaECGAdmission />} />
+        <Route path="/formations/prepa-ecg/stages" element={<StagesIndex />} />
+        <Route path="/formations/prepa-ecg/stages/confirmation" element={<StageConfirmation />} />
+        <Route path="/formations/prepa-ecg/stages/:slug" element={<StagePage />} />
+        <Route path="/formations/prepa-mpsi" element={<PrepaMPSI />} />
+        <Route path="/formations/prepa-mpsi/professeurs" element={<PrepaMPSIProfesseurs />} />
+        <Route path="/formations/prepa-mpsi/objectifs" element={<PrepaMPSIObjectifs />} />
+        <Route path="/formations/prepa-mpsi/programme" element={<PrepaMPSIProgramme />} />
+        <Route path="/formations/prepa-mpsi/programme-officiel" element={<PrepaMPSIProgrammeOfficiel />} />
+        <Route path="/formations/prepa-mpsi/admission" element={<PrepaMPSIAdmission />} />
+        <Route path="/formations/prepa-mpsi/equipe" element={<PrepaMPSIProfesseurs />} />
+        <Route path="/formations/weid-school-talents" element={<SchoolTalents />} />
+        <Route path="/formations/weid-school-talents/philosophie" element={<SchoolTalentsPhilosophie />} />
+        <Route path="/formations/weid-school-talents/cursus" element={<SchoolTalentsCours />} />
+        <Route path="/formations/weid-school-talents/temoignages" element={<SchoolTalentsTemoignages />} />
+        <Route path="/formations/weid-school-talents/admission" element={<SchoolTalentsAdmission />} />
+        <Route path="/formations/weid-school-talents/equipe" element={<SchoolTalentsProfesseurs />} />
+        <Route path="/formations/school-talents" element={<Navigate to="/formations/weid-school-talents" replace />} />
+        <Route path="/formations/school-talents/philosophie" element={<Navigate to="/formations/weid-school-talents/philosophie" replace />} />
+        <Route path="/formations/school-talents/cours" element={<Navigate to="/formations/weid-school-talents/cursus" replace />} />
+        <Route path="/formations/school-talents/temoignages" element={<Navigate to="/formations/weid-school-talents/temoignages" replace />} />
+        <Route path="/formations/school-talents/admission" element={<Navigate to="/formations/weid-school-talents/admission" replace />} />
+        <Route path="/formations/school-talents/equipe" element={<Navigate to="/formations/weid-school-talents/equipe" replace />} />
+        <Route path="/actualites" element={<Actualites />} />
+        <Route path="/blog" element={<Blog />} />
+        <Route path="/blog/:slug" element={<BlogPost />} />
+        <Route path="/contact" element={<ContactPage />} />
+        <Route path="/notre-histoire" element={<NotreHistoire />} />
+        <Route path="/vision-pedagogique" element={<VisionPedagogique />} />
+        <Route path="/campus" element={<Campus />} />
+        <Route path="/partenaires" element={<Partenaires />} />
+        <Route path="/temoignages" element={<Temoignages />} />
+        <Route path="/brochure" element={<Brochure />} />
+        <Route path="/portes-ouvertes" element={<PortesOuvertes />} />
+        <Route path="/candidature" element={<Candidature />} />
+        <Route path="/recrutement" element={<Recrutement />} />
+        <Route path="/assister-cours" element={<AssisterCours />} />
+        <Route path="/actionnaires" element={<Actionnaires />} />
+        <Route path="/hebergement-restauration" element={<HebergementRestauration />} />
+        <Route path="/mentions-legales" element={<MentionsLegales />} />
+        <Route path="/politique-confidentialite" element={<PolitiqueConfidentialite />} />
+        <Route path="/cookies" element={<Cookies />} />
+        <Route path="/boursiers" element={<Boursiers />} />
+        <Route path="/faq" element={<FAQ />} />
+        <Route path="/galerie" element={<Galerie />} />
+        {/* Admin routes */}
+        <Route path="/admin/login" element={<AdminLogin />} />
+        <Route path="/admin" element={<AdminDashboard />} />
+        <Route path="/admin/blog" element={<AdminBlog />} />
+        <Route path="/admin/crm" element={<AdminCRM />} />
+        <Route path="/admin/contacts" element={<AdminCRM />} />
+        <Route path="/admin/formations" element={<AdminFormations />} />
+        <Route path="/admin/analytics" element={<AdminAnalytics />} />
+        <Route path="/admin/settings" element={<AdminSettings />} />
+        <Route path="/admin/brochures" element={<AdminBrochures />} />
+        <Route path="/admin/portes-ouvertes" element={<AdminPortesOuvertes />} />
+        <Route path="/admin/import" element={<AdminImport />} />
+        <Route path="/admin/candidatures" element={<AdminCandidatures />} />
+        <Route path="/admin/test-maths" element={<AdminTestMaths />} />
+        <Route path="/admin/recrutement" element={<AdminRecrutement />} />
+        <Route path="/admin/stages" element={<AdminStages />} />
+        <Route path="/admin/professeurs" element={<AdminProfessors />} />
+        <Route path="/admin/emails" element={<AdminEmails />} />
+        <Route path="/admin/temoignages" element={<AdminTemoignages />} />
+        <Route path="/admin/audit-liens" element={<AdminLinkAudit />} />
+        <Route path="/admin/users" element={<AdminUsers />} />
+        <Route path="/admin/reset-password" element={<AdminResetPassword />} />
+        <Route path="/admin/set-password" element={<AdminSetPassword />} />
+        <Route path="/admin/update-password" element={<AdminUpdatePassword />} />
+        <Route path="/admin/videos" element={<AdminVideos />} />
+        <Route path="/admin/workflows" element={<AdminWorkflows />} />
+        <Route path="/admin/workflows/:id" element={<AdminWorkflowEditor />} />
+        <Route path="/admin/email-templates" element={<AdminEmailTemplates />} />
+        <Route path="/admin/evenements" element={<AdminEvenements />} />
+        <Route path="/admin/inbox" element={<AdminInbox />} />
+        <Route path="/admin/blog-import" element={<AdminBlogImport />} />
+        <Route path="/admin/inscriptions-evenements" element={<AdminInscriptionsEvenements />} />
+        <Route path="/admin/erreurs-404" element={<Admin404Audit />} />
+        <Route path="/admin/landing-pages" element={<AdminLandingPages />} />
+        <Route path="/admin/landing-pages/:id/stats" element={<AdminLandingPageStats />} />
+        <Route path="/admin/publicite" element={<AdminPublicite />} />
+        <Route path="/admin/inscriptions-finales" element={<AdminInscriptionsFinales />} />
+        <Route path="/inscription-finale" element={<InscriptionFinale />} />
+        {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
+        <Route path="*" element={<NotFound />} />
+      </Routes>
+    </Layout>
+  );
+};
+
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <TooltipProvider>
@@ -108,104 +216,7 @@ const App = () => (
           <CookieConsent />
           <CalendlyWidget />
           <AnalyticsTracker />
-          <Layout>
-            <Routes>
-            <Route path="/" element={<Index />} />
-            <Route path="/lp/:slug" element={<LandingPage />} />
-            <Route path="/lp/:slug/merci" element={<LandingPageThankYou />} />
-            <Route path="/formations/prepa-ecg" element={<PrepaECG />} />
-            <Route path="/formations/prepa-ecg/resultats" element={<PrepaECGResultats />} />
-            <Route path="/formations/prepa-ecg/professeurs" element={<PrepaECGProfesseurs />} />
-            <Route path="/formations/prepa-ecg/khube" element={<PrepaECGCube />} />
-            <Route path="/formations/prepa-ecg/cube" element={<Navigate to="/formations/prepa-ecg/khube" replace />} />
-            <Route path="/formations/prepa-ecg/majeures" element={<PrepaECGMajeures />} />
-            <Route path="/formations/prepa-ecg/admission" element={<PrepaECGAdmission />} />
-            <Route path="/formations/prepa-ecg/stages" element={<StagesIndex />} />
-            <Route path="/formations/prepa-ecg/stages/confirmation" element={<StageConfirmation />} />
-            <Route path="/formations/prepa-ecg/stages/:slug" element={<StagePage />} />
-            <Route path="/formations/prepa-mpsi" element={<PrepaMPSI />} />
-            <Route path="/formations/prepa-mpsi/professeurs" element={<PrepaMPSIProfesseurs />} />
-            <Route path="/formations/prepa-mpsi/objectifs" element={<PrepaMPSIObjectifs />} />
-            <Route path="/formations/prepa-mpsi/programme" element={<PrepaMPSIProgramme />} />
-            <Route path="/formations/prepa-mpsi/programme-officiel" element={<PrepaMPSIProgrammeOfficiel />} />
-            <Route path="/formations/prepa-mpsi/admission" element={<PrepaMPSIAdmission />} />
-            <Route path="/formations/prepa-mpsi/equipe" element={<PrepaMPSIProfesseurs />} />
-            <Route path="/formations/weid-school-talents" element={<SchoolTalents />} />
-            <Route path="/formations/weid-school-talents/philosophie" element={<SchoolTalentsPhilosophie />} />
-            <Route path="/formations/weid-school-talents/cursus" element={<SchoolTalentsCours />} />
-            <Route path="/formations/weid-school-talents/temoignages" element={<SchoolTalentsTemoignages />} />
-            <Route path="/formations/weid-school-talents/admission" element={<SchoolTalentsAdmission />} />
-            <Route path="/formations/weid-school-talents/equipe" element={<SchoolTalentsProfesseurs />} />
-            <Route path="/formations/school-talents" element={<Navigate to="/formations/weid-school-talents" replace />} />
-            <Route path="/formations/school-talents/philosophie" element={<Navigate to="/formations/weid-school-talents/philosophie" replace />} />
-            <Route path="/formations/school-talents/cours" element={<Navigate to="/formations/weid-school-talents/cursus" replace />} />
-            <Route path="/formations/school-talents/temoignages" element={<Navigate to="/formations/weid-school-talents/temoignages" replace />} />
-            <Route path="/formations/school-talents/admission" element={<Navigate to="/formations/weid-school-talents/admission" replace />} />
-            <Route path="/formations/school-talents/equipe" element={<Navigate to="/formations/weid-school-talents/equipe" replace />} />
-            <Route path="/actualites" element={<Actualites />} />
-            <Route path="/blog" element={<Blog />} />
-            <Route path="/blog/:slug" element={<BlogPost />} />
-            <Route path="/contact" element={<ContactPage />} />
-            <Route path="/notre-histoire" element={<NotreHistoire />} />
-            <Route path="/vision-pedagogique" element={<VisionPedagogique />} />
-            <Route path="/campus" element={<Campus />} />
-            <Route path="/partenaires" element={<Partenaires />} />
-            <Route path="/temoignages" element={<Temoignages />} />
-            <Route path="/brochure" element={<Brochure />} />
-            <Route path="/portes-ouvertes" element={<PortesOuvertes />} />
-            <Route path="/candidature" element={<Candidature />} />
-            <Route path="/recrutement" element={<Recrutement />} />
-            <Route path="/assister-cours" element={<AssisterCours />} />
-            <Route path="/actionnaires" element={<Actionnaires />} />
-            <Route path="/hebergement-restauration" element={<HebergementRestauration />} />
-            <Route path="/mentions-legales" element={<MentionsLegales />} />
-            <Route path="/politique-confidentialite" element={<PolitiqueConfidentialite />} />
-            <Route path="/cookies" element={<Cookies />} />
-            <Route path="/boursiers" element={<Boursiers />} />
-            <Route path="/faq" element={<FAQ />} />
-            <Route path="/galerie" element={<Galerie />} />
-            {/* Admin routes */}
-            <Route path="/admin/login" element={<AdminLogin />} />
-            <Route path="/admin" element={<AdminDashboard />} />
-            <Route path="/admin/blog" element={<AdminBlog />} />
-            <Route path="/admin/crm" element={<AdminCRM />} />
-            <Route path="/admin/contacts" element={<AdminCRM />} />
-            <Route path="/admin/formations" element={<AdminFormations />} />
-            <Route path="/admin/analytics" element={<AdminAnalytics />} />
-            <Route path="/admin/settings" element={<AdminSettings />} />
-            <Route path="/admin/brochures" element={<AdminBrochures />} />
-            <Route path="/admin/portes-ouvertes" element={<AdminPortesOuvertes />} />
-            <Route path="/admin/import" element={<AdminImport />} />
-            <Route path="/admin/candidatures" element={<AdminCandidatures />} />
-            <Route path="/admin/test-maths" element={<AdminTestMaths />} />
-            <Route path="/admin/recrutement" element={<AdminRecrutement />} />
-            <Route path="/admin/stages" element={<AdminStages />} />
-            <Route path="/admin/professeurs" element={<AdminProfessors />} />
-            <Route path="/admin/emails" element={<AdminEmails />} />
-            <Route path="/admin/temoignages" element={<AdminTemoignages />} />
-            <Route path="/admin/audit-liens" element={<AdminLinkAudit />} />
-            <Route path="/admin/users" element={<AdminUsers />} />
-            <Route path="/admin/reset-password" element={<AdminResetPassword />} />
-            <Route path="/admin/set-password" element={<AdminSetPassword />} />
-            <Route path="/admin/update-password" element={<AdminUpdatePassword />} />
-            <Route path="/admin/videos" element={<AdminVideos />} />
-            <Route path="/admin/workflows" element={<AdminWorkflows />} />
-            <Route path="/admin/workflows/:id" element={<AdminWorkflowEditor />} />
-            <Route path="/admin/email-templates" element={<AdminEmailTemplates />} />
-            <Route path="/admin/evenements" element={<AdminEvenements />} />
-            <Route path="/admin/inbox" element={<AdminInbox />} />
-            <Route path="/admin/blog-import" element={<AdminBlogImport />} />
-            <Route path="/admin/inscriptions-evenements" element={<AdminInscriptionsEvenements />} />
-            <Route path="/admin/erreurs-404" element={<Admin404Audit />} />
-            <Route path="/admin/landing-pages" element={<AdminLandingPages />} />
-            <Route path="/admin/landing-pages/:id/stats" element={<AdminLandingPageStats />} />
-            <Route path="/admin/publicite" element={<AdminPublicite />} />
-            <Route path="/admin/inscriptions-finales" element={<AdminInscriptionsFinales />} />
-            <Route path="/inscription-finale" element={<InscriptionFinale />} />
-            {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-            <Route path="*" element={<NotFound />} />
-            </Routes>
-          </Layout>
+          <AppContent />
         </BrowserRouter>
       </AuthProvider>
     </TooltipProvider>
