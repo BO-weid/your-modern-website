@@ -7,7 +7,6 @@ import { supabase } from '@/integrations/supabase/client';
 import { Loader2, Download } from 'lucide-react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 
-
 interface LandingBrochureFormProps {
   program: string;
   formTitle?: string;
@@ -22,6 +21,7 @@ interface LandingBrochureFormProps {
   defaultUtmMedium?: string | null;
   defaultUtmCampaign?: string | null;
   className?: string;
+  onLeadSubmit?: () => void;
 }
 
 const LandingBrochureForm = ({
@@ -38,6 +38,7 @@ const LandingBrochureForm = ({
   defaultUtmMedium,
   defaultUtmCampaign,
   className,
+  onLeadSubmit,
 }: LandingBrochureFormProps) => {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
@@ -50,7 +51,6 @@ const LandingBrochureForm = ({
   });
   const { toast } = useToast();
 
-  // Get UTM params from URL or fallback to defaults
   const getUtmParams = () => ({
     utm_source: searchParams.get('utm_source') || defaultUtmSource || null,
     utm_medium: searchParams.get('utm_medium') || defaultUtmMedium || null,
@@ -58,7 +58,6 @@ const LandingBrochureForm = ({
     utm_content: searchParams.get('utm_content') || null,
     fbclid: searchParams.get('fbclid') || null,
   });
-
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -92,7 +91,12 @@ const LandingBrochureForm = ({
 
       if (error) throw error;
 
-      // Redirect to thank-you page (conversion events fire there)
+      // Déclenche l'événement Lead dans Meta + enregistre la conversion dans Supabase
+      if (onLeadSubmit) {
+        onLeadSubmit();
+      }
+
+      // Redirect vers la page de remerciement
       navigate(`/lp/${landingPageSlug}/merci`);
     } catch (error: any) {
       console.error('Error sending brochure:', error);
