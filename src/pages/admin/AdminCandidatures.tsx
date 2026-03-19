@@ -39,6 +39,8 @@ import { fr } from 'date-fns/locale';
 import PartialCandidaturesTable from '@/components/admin/PartialCandidaturesTable';
 import CandidaturesDashboard from '@/components/admin/candidatures/CandidaturesDashboard';
 import AddCandidatureDialog from '@/components/admin/AddCandidatureDialog';
+import { MathTestTab } from '@/components/math-test/MathTestTab';
+
 export type DatePreset = '7days' | '30days' | 'thisMonth' | 'all';
 
 type CandidatureStatus = 
@@ -215,14 +217,14 @@ const AdminCandidatures = () => {
   const handleDateFromChange = (date: Date | undefined) => {
     if (date) {
       setDateFrom(startOfDay(date));
-      setDatePreset('all'); // Reset preset when manually changing dates
+      setDatePreset('all');
     }
   };
 
   const handleDateToChange = (date: Date | undefined) => {
     if (date) {
       setDateTo(endOfDay(date));
-      setDatePreset('all'); // Reset preset when manually changing dates
+      setDatePreset('all');
     }
   };
 
@@ -371,7 +373,6 @@ const AdminCandidatures = () => {
   // Delete candidature mutation
   const deleteCandidatureMutation = useMutation({
     mutationFn: async (id: string) => {
-      // 1. Get candidature to find associated files
       const { data: candidature, error: fetchError } = await supabase
         .from('candidatures')
         .select('bulletins_urls, copies_bac_urls, cv_url, lettre_motivation_url')
@@ -380,7 +381,6 @@ const AdminCandidatures = () => {
       
       if (fetchError) throw fetchError;
       
-      // 2. Collect all files to delete (only storage paths, not external URLs)
       const filesToDelete = [
         ...(candidature?.bulletins_urls || []),
         ...(candidature?.copies_bac_urls || []),
@@ -388,14 +388,12 @@ const AdminCandidatures = () => {
         candidature?.lettre_motivation_url,
       ].filter((path): path is string => Boolean(path) && !path.startsWith('http'));
       
-      // 3. Delete files from storage
       if (filesToDelete.length > 0) {
         await supabase.storage
           .from('candidatures-documents')
           .remove(filesToDelete);
       }
       
-      // 4. Delete candidature record
       const { error } = await supabase
         .from('candidatures')
         .delete()
@@ -426,14 +424,12 @@ const AdminCandidatures = () => {
       docPath: string;
       index?: number;
     }) => {
-      // 1. Delete from storage if it's a storage path (not external URL)
       if (!docPath.startsWith('http')) {
         await supabase.storage
           .from('candidatures-documents')
           .remove([docPath]);
       }
       
-      // 2. Update candidature record
       if (docType === 'bulletin') {
         const current = selectedCandidature?.bulletins_urls || [];
         const updated = current.filter((_: string, i: number) => i !== index);
@@ -468,7 +464,6 @@ const AdminCandidatures = () => {
       queryClient.invalidateQueries({ queryKey: ['admin-candidatures'] });
       toast({ title: 'Document supprimé' });
       
-      // Refresh selected candidature
       if (selectedCandidature) {
         const { data: refreshed } = await supabase
           .from('candidatures')
@@ -511,7 +506,6 @@ const AdminCandidatures = () => {
       setIsEditingContact(false);
       toast({ title: 'Contact mis à jour' });
       
-      // Refresh selected candidature
       if (selectedCandidature) {
         const { data: refreshed } = await supabase
           .from('candidatures')
@@ -594,7 +588,6 @@ const AdminCandidatures = () => {
       queryClient.invalidateQueries({ queryKey: ['admin-candidatures'] });
       toast({ title: 'Test de maths mis à jour' });
       
-      // Refresh selected candidature
       if (selectedCandidature) {
         const { data: refreshed } = await supabase
           .from('candidatures')
@@ -628,7 +621,6 @@ const AdminCandidatures = () => {
       queryClient.invalidateQueries({ queryKey: ['admin-candidatures'] });
       toast({ title: 'Date d\'entretien mise à jour' });
       
-      // Refresh selected candidature
       if (selectedCandidature) {
         const { data: refreshed } = await supabase
           .from('candidatures')
@@ -662,7 +654,6 @@ const AdminCandidatures = () => {
       queryClient.invalidateQueries({ queryKey: ['admin-candidatures'] });
       toast({ title: 'Inscription mise à jour' });
       
-      // Refresh selected candidature
       if (selectedCandidature) {
         const { data: refreshed } = await supabase
           .from('candidatures')
@@ -694,7 +685,6 @@ const AdminCandidatures = () => {
       
       if (uploadError) throw uploadError;
 
-      // Update candidature with new document URL
       if (docType === 'bulletin') {
         const currentBulletins = selectedCandidature.bulletins_urls || [];
         await supabase
@@ -716,7 +706,6 @@ const AdminCandidatures = () => {
       queryClient.invalidateQueries({ queryKey: ['admin-candidatures'] });
       toast({ title: 'Document ajouté avec succès' });
       
-      // Refresh selected candidature
       const { data: refreshed } = await supabase
         .from('candidatures')
         .select(`*, contacts (*)`)
@@ -741,7 +730,6 @@ const AdminCandidatures = () => {
       c.program?.toLowerCase() === filterProgram.toLowerCase() || 
       c.program?.toLowerCase().includes(filterProgram.toLowerCase());
     
-    // Filter by submission type (complete vs partial)
     const matchesType = filterType === 'all' || 
       (filterType === 'complete' && c.submitted_at !== null) ||
       (filterType === 'partial' && c.submitted_at === null);
@@ -749,14 +737,12 @@ const AdminCandidatures = () => {
     return matchesSearch && matchesProgram && matchesType;
   });
 
-  // Count partial candidatures
   const partialCount = candidatures?.filter(c => c.submitted_at === null).length || 0;
   const completeCount = candidatures?.filter(c => c.submitted_at !== null).length || 0;
 
   const getCandidaturesByStatus = (status: CandidatureStatus) => {
     return filteredCandidatures?.filter(c => c.status === status) || [];
   };
-
 
   const [detailDefaultTab, setDetailDefaultTab] = useState("info");
 
@@ -766,7 +752,6 @@ const AdminCandidatures = () => {
     setNotes(candidature.notes_admin || '');
     setIsEditingContact(false);
     setIsEditingFormation(false);
-    // Initialize edited contact from candidature
     setEditedContact({
       first_name: candidature.contacts?.first_name || '',
       last_name: candidature.contacts?.last_name || '',
@@ -880,12 +865,10 @@ const AdminCandidatures = () => {
     );
   };
 
-  // Get ordered visible columns
   const getOrderedVisibleColumns = useCallback(() => {
     const visibleStatusSet = new Set(visibleStatuses);
     const visible = allStatuses.filter(s => visibleStatusSet.has(s.id));
     
-    // If we have a saved column order, use it to sort
     if (columnOrder.length > 0) {
       const orderMap = new Map(columnOrder.map((id, index) => [id, index]));
       return [...visible].sort((a, b) => {
@@ -900,26 +883,20 @@ const AdminCandidatures = () => {
 
   const visibleColumns = getOrderedVisibleColumns();
 
-  // Handle column drag end
   const handleColumnDragEnd = useCallback((result: DropResult) => {
     const { destination, source, type } = result;
 
-    // Dropped outside the list or no movement
     if (!destination || (destination.index === source.index)) {
       return;
     }
 
-    // Handle column reordering
     if (type === 'COLUMN') {
       const newColumns = Array.from(visibleColumns);
       const [removed] = newColumns.splice(source.index, 1);
       newColumns.splice(destination.index, 0, removed);
-      
-      // Save the new order
       setColumnOrder(newColumns.map(col => col.id));
     }
     
-    // Handle card drag between columns (change status)
     if (type === 'CARD') {
       const candidatureId = result.draggableId.replace('card-', '');
       const newStatus = destination.droppableId.replace('column-', '') as CandidatureStatus;
@@ -943,7 +920,6 @@ const AdminCandidatures = () => {
 
       {/* Filters */}
       <div className="flex flex-col gap-4 mb-6">
-        {/* Type filter tabs + Add button */}
         <div className="flex items-center justify-between">
           <div className="flex gap-2">
             <Button
@@ -997,7 +973,6 @@ const AdminCandidatures = () => {
             </SelectContent>
           </Select>
 
-          {/* Column visibility toggle */}
           <Popover>
             <PopoverTrigger asChild>
               <Button variant="outline" className="gap-2">
@@ -1067,7 +1042,6 @@ const AdminCandidatures = () => {
           onResetDateFilters={resetDateFilters}
         />
       ) : (
-        /* Kanban Board with Drag & Drop */
         <DragDropContext onDragEnd={handleColumnDragEnd}>
           <Droppable droppableId="kanban-columns" direction="horizontal" type="COLUMN">
             {(provided) => (
@@ -1159,7 +1133,6 @@ const AdminCandidatures = () => {
                                           )}
                                         </div>
                                         
-                                        {/* Interview date display */}
                                         {(candidature as any).interview_date && (() => {
                                           const interviewDate = new Date((candidature as any).interview_date);
                                           const now = new Date();
@@ -1174,7 +1147,6 @@ const AdminCandidatures = () => {
                                           );
                                         })()}
                                         
-                                        {/* Inscription finalisée indicator */}
                                         {(candidature as any).inscription_finalisee && (
                                           <div className="flex items-center gap-1.5 mt-2 text-xs text-green-400">
                                             <CheckCircle className="w-3 h-3" />
@@ -1187,7 +1159,6 @@ const AdminCandidatures = () => {
                                             {format(new Date(candidature.created_at), 'dd MMM', { locale: fr })}
                                           </div>
                                           
-                                          {/* Status dropdown on card */}
                                           <Popover>
                                             <PopoverTrigger asChild onClick={e => e.stopPropagation()}>
                                               <Button variant="ghost" size="sm" className="h-6 px-2 text-xs gap-1">
@@ -1245,6 +1216,7 @@ const AdminCandidatures = () => {
           </Droppable>
         </DragDropContext>
       )}
+
       {/* Detail Sheet */}
       <Sheet open={!!selectedCandidature} onOpenChange={() => setSelectedCandidature(null)}>
         <SheetContent className="w-full sm:max-w-2xl bg-[hsl(220,20%,12%)] border-[hsl(220,20%,18%)] overflow-y-auto">
@@ -1285,11 +1257,12 @@ const AdminCandidatures = () => {
           
           {selectedCandidature && (
             <Tabs value={detailDefaultTab} onValueChange={setDetailDefaultTab} className="mt-6">
-              <TabsList className="grid w-full grid-cols-4 bg-[hsl(220,20%,16%)]">
+              <TabsList className="grid w-full grid-cols-5 bg-[hsl(220,20%,16%)]">
                 <TabsTrigger value="info">Infos</TabsTrigger>
                 <TabsTrigger value="documents">Documents</TabsTrigger>
                 <TabsTrigger value="historique">Historique</TabsTrigger>
                 <TabsTrigger value="notes">Notes</TabsTrigger>
+                <TabsTrigger value="test-maths">Test maths</TabsTrigger>
               </TabsList>
 
               {/* Tab: Info */}
@@ -1636,7 +1609,7 @@ const AdminCandidatures = () => {
                   )}
                 </div>
 
-                {/* Test de Mathématiques */}
+                {/* Test de Mathématiques (date + résultat rapide) */}
                 <div className="space-y-3">
                   <h4 className="font-medium text-foreground flex items-center gap-2">
                     <GraduationCap className="w-4 h-4" /> Test de Mathématiques
@@ -1697,7 +1670,7 @@ const AdminCandidatures = () => {
                         </Popover>
                       </div>
                       <div className="space-y-2">
-                        <Label className="text-xs text-muted-foreground">Résultat</Label>
+                        <Label className="text-xs text-muted-foreground">Résultat rapide</Label>
                         <Select 
                           value={selectedCandidature.test_maths_passed === true ? 'passed' : selectedCandidature.test_maths_passed === false ? 'failed' : 'pending'}
                           onValueChange={(v) => {
@@ -1798,7 +1771,7 @@ const AdminCandidatures = () => {
                   </div>
                 </div>
 
-                {/* Inscription finalisée - section séparée */}
+                {/* Inscription finalisée */}
                 <div className="space-y-3">
                   <h4 className="font-medium text-foreground flex items-center gap-2">
                     <CheckCircle className="w-4 h-4" /> Inscription
@@ -1846,7 +1819,6 @@ const AdminCandidatures = () => {
                       )}
                     </h4>
                     <div className="space-y-4 bg-[hsl(220,20%,16%)] p-4 rounded-lg">
-                      {/* Infos de base */}
                       <div className="grid sm:grid-cols-2 gap-4">
                         <div>
                           <p className="text-xs text-muted-foreground">Discipline</p>
@@ -1865,8 +1837,6 @@ const AdminCandidatures = () => {
                           <p className="text-foreground text-sm whitespace-pre-wrap">{selectedCandidature.objectifs_professionnels || "Non renseigné"}</p>
                         </div>
                       </div>
-
-                      {/* Séparateur + Questions Double Projet */}
                       <div className="border-t border-white/10 pt-4 mt-4">
                         <p className="text-xs text-muted-foreground uppercase tracking-wider mb-3">
                           Questions Double Projet
@@ -1874,46 +1844,32 @@ const AdminCandidatures = () => {
                         <div className="space-y-4">
                           <div>
                             <p className="text-xs text-muted-foreground mb-1">Pourquoi WeiD ?</p>
-                            <p className="text-foreground text-sm whitespace-pre-wrap">
-                              {selectedCandidature.motivation_weid || "Non renseigné"}
-                            </p>
+                            <p className="text-foreground text-sm whitespace-pre-wrap">{selectedCandidature.motivation_weid || "Non renseigné"}</p>
                           </div>
                           <div>
                             <p className="text-xs text-muted-foreground mb-1">Équilibre études/pratique</p>
-                            <p className="text-foreground text-sm whitespace-pre-wrap">
-                              {selectedCandidature.equilibre_etudes_pratique || "Non renseigné"}
-                            </p>
+                            <p className="text-foreground text-sm whitespace-pre-wrap">{selectedCandidature.equilibre_etudes_pratique || "Non renseigné"}</p>
                           </div>
                           <div>
                             <p className="text-xs text-muted-foreground mb-1">Enseignement débutant</p>
-                            <p className="text-foreground text-sm whitespace-pre-wrap">
-                              {selectedCandidature.enseignement_debutant || "Non renseigné"}
-                            </p>
+                            <p className="text-foreground text-sm whitespace-pre-wrap">{selectedCandidature.enseignement_debutant || "Non renseigné"}</p>
                           </div>
                           <div>
                             <p className="text-xs text-muted-foreground mb-1">Objectifs dans la discipline</p>
-                            <p className="text-foreground text-sm whitespace-pre-wrap">
-                              {selectedCandidature.objectifs_discipline || "Non renseigné"}
-                            </p>
+                            <p className="text-foreground text-sm whitespace-pre-wrap">{selectedCandidature.objectifs_discipline || "Non renseigné"}</p>
                           </div>
                           <div>
                             <p className="text-xs text-muted-foreground mb-1">Objectifs académiques</p>
-                            <p className="text-foreground text-sm whitespace-pre-wrap">
-                              {selectedCandidature.objectifs_academiques || "Non renseigné"}
-                            </p>
+                            <p className="text-foreground text-sm whitespace-pre-wrap">{selectedCandidature.objectifs_academiques || "Non renseigné"}</p>
                           </div>
                           <div>
                             <p className="text-xs text-muted-foreground mb-1">Qualité / Atout principal</p>
-                            <p className="text-foreground text-sm whitespace-pre-wrap">
-                              {selectedCandidature.qualite_atout || "Non renseigné"}
-                            </p>
+                            <p className="text-foreground text-sm whitespace-pre-wrap">{selectedCandidature.qualite_atout || "Non renseigné"}</p>
                           </div>
                           {selectedCandidature.complement_info && (
                             <div>
                               <p className="text-xs text-muted-foreground mb-1">Complément d'information</p>
-                              <p className="text-foreground text-sm whitespace-pre-wrap">
-                                {selectedCandidature.complement_info}
-                              </p>
+                              <p className="text-foreground text-sm whitespace-pre-wrap">{selectedCandidature.complement_info}</p>
                             </div>
                           )}
                         </div>
@@ -1927,7 +1883,7 @@ const AdminCandidatures = () => {
                   <div className="space-y-3">
                     <h4 className="font-medium text-foreground">Parents / Responsables légaux</h4>
                     <div className="space-y-2">
-                      {parents.map((parent: any, i: number) => (
+                      {parents.map((parent: any) => (
                         <div key={parent.id} className="bg-[hsl(220,20%,16%)] p-4 rounded-lg">
                           <p className="font-medium text-foreground">
                             {parent.civilite} {parent.prenom} {parent.nom}
@@ -1950,7 +1906,7 @@ const AdminCandidatures = () => {
                   </div>
                 )}
 
-                {/* Motivation - always show for prépa programs */}
+                {/* Motivation */}
                 {(selectedCandidature.program?.includes('prepa') || selectedCandidature.motivation) && (
                   <div className="space-y-3">
                     <h4 className="font-medium text-foreground">Motivation</h4>
@@ -1963,7 +1919,6 @@ const AdminCandidatures = () => {
 
               {/* Tab: Documents */}
               <TabsContent value="documents" className="space-y-6 mt-4">
-                {/* Bulletins */}
                 {selectedCandidature.bulletins_urls?.length > 0 && (
                   <div className="space-y-3">
                     <h4 className="font-medium text-foreground">Bulletins scolaires</h4>
@@ -2009,7 +1964,6 @@ const AdminCandidatures = () => {
                   </div>
                 )}
 
-                {/* Copies Bac */}
                 {selectedCandidature.copies_bac_urls?.length > 0 && (
                   <div className="space-y-3">
                     <h4 className="font-medium text-foreground">Copies du Baccalauréat</h4>
@@ -2055,7 +2009,6 @@ const AdminCandidatures = () => {
                   </div>
                 )}
 
-                {/* CV & Lettre */}
                 {(selectedCandidature.cv_url || selectedCandidature.lettre_motivation_url) && (
                   <div className="space-y-3">
                     <h4 className="font-medium text-foreground">Autres documents</h4>
@@ -2141,7 +2094,6 @@ const AdminCandidatures = () => {
                   </div>
                 )}
 
-                {/* Add additional documents */}
                 <div className="space-y-3 pt-4 border-t border-[hsl(220,20%,20%)]">
                   <h4 className="font-medium text-foreground flex items-center gap-2">
                     <Plus className="w-4 h-4" /> Ajouter un document
@@ -2216,7 +2168,6 @@ const AdminCandidatures = () => {
 
               {/* Tab: Historique */}
               <TabsContent value="historique" className="space-y-6 mt-4">
-                {/* Interactions */}
                 <div className="space-y-3">
                   <h4 className="font-medium text-foreground flex items-center gap-2">
                     <MessageSquare className="w-4 h-4" /> Interactions
@@ -2254,7 +2205,6 @@ const AdminCandidatures = () => {
                   )}
                 </div>
 
-                {/* Emails */}
                 <div className="space-y-3">
                   <h4 className="font-medium text-foreground flex items-center gap-2">
                     <Mail className="w-4 h-4" /> Emails envoyés
@@ -2295,7 +2245,6 @@ const AdminCandidatures = () => {
                   )}
                 </div>
 
-                {/* Candidature timeline */}
                 <div className="space-y-3">
                   <h4 className="font-medium text-foreground flex items-center gap-2">
                     <Calendar className="w-4 h-4" /> Timeline candidature
@@ -2344,6 +2293,15 @@ const AdminCandidatures = () => {
                   </Button>
                 </div>
               </TabsContent>
+
+              {/* Tab: Test de maths */}
+              <TabsContent value="test-maths" className="mt-4">
+                <MathTestTab
+                  candidatureId={selectedCandidature.id}
+                  program={selectedCandidature.program}
+                />
+              </TabsContent>
+
             </Tabs>
           )}
         </SheetContent>
