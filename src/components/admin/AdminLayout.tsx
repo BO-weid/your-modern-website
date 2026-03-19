@@ -31,7 +31,8 @@ import {
   GitBranch,
   Inbox,
   AlertTriangle,
-  Megaphone
+  Megaphone,
+  ClipboardList
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useState } from 'react';
