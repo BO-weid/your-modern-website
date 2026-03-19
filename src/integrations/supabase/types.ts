@@ -1743,6 +1743,7 @@ export type Database = {
         Row: {
           created_at: string
           id: string
+          is_active: boolean
           program: string
           pts_correct: number
           pts_incorrect: number
@@ -1750,10 +1751,12 @@ export type Database = {
           question_number: number
           reponse_correcte: string | null
           updated_at: string
+          version: number
         }
         Insert: {
           created_at?: string
           id?: string
+          is_active?: boolean
           program: string
           pts_correct?: number
           pts_incorrect?: number
@@ -1761,10 +1764,12 @@ export type Database = {
           question_number: number
           reponse_correcte?: string | null
           updated_at?: string
+          version?: number
         }
         Update: {
           created_at?: string
           id?: string
+          is_active?: boolean
           program?: string
           pts_correct?: number
           pts_incorrect?: number
@@ -1772,11 +1777,13 @@ export type Database = {
           question_number?: number
           reponse_correcte?: string | null
           updated_at?: string
+          version?: number
         }
         Relationships: []
       }
       math_test_reponses: {
         Row: {
+          bareme_version: number
           candidature_id: string
           created_at: string
           id: string
@@ -1785,6 +1792,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          bareme_version?: number
           candidature_id: string
           created_at?: string
           id?: string
@@ -1793,6 +1801,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          bareme_version?: number
           candidature_id?: string
           created_at?: string
           id?: string
