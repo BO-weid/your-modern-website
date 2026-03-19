@@ -250,7 +250,7 @@ export default function ManualInscriptionDialog({ onCreated, editData }: Props) 
           <Button size="sm" className="gap-2"><Plus className="h-4 w-4" />Ajouter manuellement</Button>
         )}
       </DialogTrigger>
-      <DialogContent className="max-w-2xl max-h-[90vh] bg-[hsl(220,20%,12%)] border-[hsl(220,20%,20%)] p-0">
+      <DialogContent className="max-w-2xl max-h-[90vh] bg-[hsl(220,20%,12%)] border-[hsl(220,20%,20%)] p-0" onOpenAutoFocus={(e) => e.preventDefault()}>
         <DialogHeader className="p-6 pb-0">
           <DialogTitle className="text-foreground">{isEdit ? 'Modifier l\'inscription' : 'Nouvelle inscription finale'}</DialogTitle>
         </DialogHeader>
