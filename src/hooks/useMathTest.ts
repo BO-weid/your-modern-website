@@ -18,11 +18,11 @@ export const useMathTestConfig = (program: string) => {
   return useQuery({
     queryKey: ['math_test_config', normalizedProgram],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from('math_test_config')
+      const { data, error } = await (supabase
+        .from('math_test_config' as any)
         .select('*')
         .eq('program', normalizedProgram)
-        .order('question_number');
+        .order('question_number') as any);
       if (error) throw error;
       return data as MathTestConfig[];
     },
