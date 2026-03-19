@@ -44,7 +44,7 @@ export const useMathTestConfig = (program: string, version?: number) => {
         .from('math_test_config')
         .select('*')
         .eq('program', normalizedProgram)
-        .order('question_number');
+        .order('question_number') as any;
 
       if (version !== undefined) {
         query = query.eq('version', version);
