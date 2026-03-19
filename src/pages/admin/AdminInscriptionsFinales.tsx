@@ -288,7 +288,7 @@ const AdminInscriptionsFinales = () => {
                         <TableCell className="font-medium">
                           <div className="flex items-center gap-2">
                             <Avatar className="h-8 w-8">
-                              {inscription.photo_identite_url && <AvatarImage src={inscription.photo_identite_url} alt={`${inscription.prenom} ${inscription.nom}`} className="object-cover" />}
+                              {inscription.photo_signed_url && <AvatarImage src={inscription.photo_signed_url} alt={`${inscription.prenom} ${inscription.nom}`} className="object-cover" />}
                               <AvatarFallback className="text-xs bg-muted">{inscription.prenom?.[0]}{inscription.nom?.[0]}</AvatarFallback>
                             </Avatar>
                             {inscription.prenom} {inscription.nom}
