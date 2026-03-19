@@ -163,6 +163,9 @@ export default function ManualInscriptionDialog({ onCreated, editData }: Props) 
   const onSubmit = async (data: FormData) => {
     setSubmitting(true);
     try {
+      // Upload photo
+      const photoUrl = await uploadPhoto();
+
       const payload = {
         civilite: data.civilite,
         prenom: data.prenom,
@@ -198,6 +201,7 @@ export default function ManualInscriptionDialog({ onCreated, editData }: Props) 
         parent2_profession: data.parent2Profession || null,
         passions: data.passions || null,
         commentaires: data.commentaires || null,
+        photo_identite_url: photoUrl,
       };
 
       let error;
@@ -210,6 +214,8 @@ export default function ManualInscriptionDialog({ onCreated, editData }: Props) 
       if (error) throw error;
       toast.success(isEdit ? 'Inscription modifiée avec succès' : 'Inscription créée avec succès');
       reset();
+      setPhotoFile(null);
+      setPhotoPreview(null);
       setOpen(false);
       onCreated();
     } catch (err: any) {
