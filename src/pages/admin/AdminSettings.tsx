@@ -8,6 +8,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 import { User, Lock, Bell } from 'lucide-react';
+import { MathTestBaremeAdminPage } from '@/components/math-test/MathTestBaremeAdmin';
 
 const AdminSettings = () => {
   const { user } = useAuth();
@@ -160,6 +161,9 @@ const AdminSettings = () => {
             </p>
           </CardContent>
         </Card>
+
+        {/* Barème test de maths */}
+        <MathTestBaremeAdminPage />
       </div>
     </AdminLayout>
   );
