@@ -116,8 +116,49 @@ export default function ManualInscriptionDialog({ onCreated, editData }: Props) 
       setValue('parent2Profession', editData.parent2_profession || '');
       setValue('passions', editData.passions || '');
       setValue('commentaires', editData.commentaires || '');
+      // Set existing photo preview
+      if (editData.photo_identite_url) {
+        setPhotoPreview(editData.photo_identite_url);
+      }
     }
   }, [editData, open, setValue]);
+
+  const handlePhotoSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const allowed = ['image/jpeg', 'image/png', 'image/webp'];
+    if (!allowed.includes(file.type)) {
+      toast.error('Format non supporté. Utilisez JPG, PNG ou WebP.');
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error('Fichier trop volumineux (max 5 Mo)');
+      return;
+    }
+    setPhotoFile(file);
+    setPhotoPreview(URL.createObjectURL(file));
+  };
+
+  const uploadPhoto = async (): Promise<string | null> => {
+    if (!photoFile) return photoPreview || null; // keep existing URL in edit mode
+    setUploadingPhoto(true);
+    try {
+      const ext = photoFile.name.split('.').pop();
+      const fileName = `${Date.now()}-${Math.random().toString(36).substring(7)}.${ext}`;
+      const { data, error } = await supabase.storage
+        .from('inscriptions-photos')
+        .upload(fileName, photoFile, { cacheControl: '3600', upsert: false });
+      if (error) throw error;
+      const { data: urlData } = supabase.storage.from('inscriptions-photos').getPublicUrl(data.path);
+      return urlData.publicUrl;
+    } catch (err: any) {
+      console.error('Photo upload error:', err);
+      toast.error("Erreur lors de l'upload de la photo");
+      return null;
+    } finally {
+      setUploadingPhoto(false);
+    }
+  };
 
   const onSubmit = async (data: FormData) => {
     setSubmitting(true);
