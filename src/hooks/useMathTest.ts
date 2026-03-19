@@ -35,14 +35,14 @@ export const useUpsertMathTestConfig = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (config: Partial<MathTestConfig> & { program: string; question_number: number }) => {
-      const { data, error } = await supabase
-        .from('math_test_config')
+      const { data, error } = await (supabase
+        .from('math_test_config' as any)
         .upsert(
-          { ...config, program: normalizeProgram(config.program) },
+          { ...config, program: normalizeProgram(config.program) } as any,
           { onConflict: 'program,question_number' }
         )
         .select()
-        .single();
+        .single() as any);
       if (error) throw error;
       return data;
     },
