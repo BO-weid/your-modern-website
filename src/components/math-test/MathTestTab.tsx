@@ -1,10 +1,4 @@
 // src/components/math-test/MathTestTab.tsx
-//
-// Onglet "Test de maths" à insérer dans la fiche candidat.
-// Contient deux sous-onglets : Saisie des réponses | Résultats
-//
-// Usage dans ta fiche candidat :
-//   <MathTestTab candidatureId={candidature.id} program={candidature.program} />
 
 import { useState, useEffect } from 'react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -14,12 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Separator } from '@/components/ui/separator';
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from '@/components/ui/tooltip';
+import { TooltipProvider } from '@/components/ui/tooltip';
 import {
   CheckCircle2,
   XCircle,
@@ -33,6 +22,7 @@ import {
 import {
   useMathTestConfig,
   useMathTestReponses,
+  useActiveBaremeVersion,
   useSaveAllReponses,
   computeMathScore,
 } from '@/hooks/useMathTest';
@@ -45,7 +35,6 @@ import {
 import { cn } from '@/lib/utils';
 
 const REPONSES: MathReponse[] = ['A', 'B', 'C', 'D', 'E'];
-
 const REPONSE_COLORS: Record<string, string> = {
   A: 'bg-blue-100 text-blue-700 border-blue-300',
   B: 'bg-purple-100 text-purple-700 border-purple-300',
@@ -59,15 +48,25 @@ interface MathTestTabProps {
   program: string;
 }
 
-// ─── Onglet saisie des réponses ───────────────────────────────────────────────
+// ─── Onglet saisie ────────────────────────────────────────────────────────────
 function SaisieReponses({ candidatureId, program }: MathTestTabProps) {
-  const normalizedProgram = normalizeProgram(program);
   const nbQuestions = getQuestionsCount(program);
   const { data: reponses, isLoading } = useMathTestReponses(candidatureId);
+  const { data: activeVersion } = useActiveBaremeVersion(program);
   const saveAll = useSaveAllReponses();
 
   const [localReponses, setLocalReponses] = useState<Record<number, MathReponse>>({});
   const [hasChanges, setHasChanges] = useState(false);
+
+  // Version utilisée : celle des réponses existantes (si déjà saisies) ou la version active
+  const candidateVersion =
+    reponses && reponses.length > 0
+      ? reponses[0].bareme_version ?? 1
+      : (activeVersion ?? 1);
+
+  const isNewVersion =
+    reponses && reponses.length > 0 && activeVersion !== undefined &&
+    reponses[0].bareme_version !== activeVersion;
 
   useEffect(() => {
     if (reponses) {
@@ -91,7 +90,11 @@ function SaisieReponses({ candidatureId, program }: MathTestTabProps) {
       question_number: i + 1,
       reponse: localReponses[i + 1] ?? null,
     }));
-    saveAll.mutate({ candidature_id: candidatureId, reponses: rows });
+    saveAll.mutate({
+      candidature_id: candidatureId,
+      reponses: rows,
+      bareme_version: activeVersion ?? 1,
+    });
     setHasChanges(false);
   };
 
@@ -100,15 +103,36 @@ function SaisieReponses({ candidatureId, program }: MathTestTabProps) {
 
   if (isLoading) return <div className="text-sm text-muted-foreground p-4">Chargement...</div>;
 
-  // Groupes de 10 questions pour la lisibilité
   const groups = Array.from({ length: Math.ceil(nbQuestions / 10) }, (_, g) => {
     const start = g * 10 + 1;
-    const end = Math.min(start + 9, nbQuestions);
-    return { start, end };
+    return { start, end: Math.min(start + 9, nbQuestions) };
   });
 
   return (
     <div className="space-y-4">
+      {/* Bandeau version */}
+      <div className="flex items-center justify-between text-xs text-muted-foreground">
+        <span>
+          Barème actif : <strong className="text-foreground">v{activeVersion ?? 1}</strong>
+          {candidateVersion !== (activeVersion ?? 1) && reponses && reponses.length > 0 && (
+            <span className="ml-2 text-amber-500">
+              (réponses saisies sur v{candidateVersion})
+            </span>
+          )}
+        </span>
+      </div>
+
+      {/* Alerte changement de version */}
+      {isNewVersion && (
+        <div className="flex items-start gap-2 rounded-md bg-amber-500/10 border border-amber-500/30 px-3 py-2 text-xs text-amber-600">
+          <AlertTriangle className="h-3.5 w-3.5 shrink-0 mt-0.5" />
+          <span>
+            Les réponses existantes ont été saisies avec le barème v{candidateVersion}.
+            Si vous modifiez et sauvegardez, elles seront recalculées avec le barème v{activeVersion}.
+          </span>
+        </div>
+      )}
+
       {/* Progression */}
       <div className="space-y-1.5">
         <div className="flex justify-between text-xs text-muted-foreground">
@@ -118,8 +142,8 @@ function SaisieReponses({ candidatureId, program }: MathTestTabProps) {
         <Progress value={progress} className="h-1.5" />
       </div>
 
-      {/* Grille de saisie */}
-      <ScrollArea className="h-[480px]">
+      {/* Grille */}
+      <ScrollArea className="h-[460px]">
         <div className="space-y-4 pr-2">
           {groups.map(({ start, end }) => (
             <div key={start}>
@@ -147,13 +171,12 @@ function SaisieReponses({ candidatureId, program }: MathTestTabProps) {
                               'w-9 h-8 rounded text-sm font-semibold border transition-all',
                               current === r
                                 ? REPONSE_COLORS[r!] + ' ring-2 ring-offset-1 ring-current scale-105'
-                                : 'bg-background border-border text-muted-foreground hover:border-foreground/50 hover:text-foreground'
+                                : 'bg-background border-border text-muted-foreground hover:border-foreground/50'
                             )}
                           >
                             {r}
                           </button>
                         ))}
-                        {/* Bouton vide */}
                         <button
                           onClick={() => toggleReponse(qn, null)}
                           className={cn(
@@ -184,7 +207,11 @@ function SaisieReponses({ candidatureId, program }: MathTestTabProps) {
         variant={hasChanges ? 'default' : 'secondary'}
       >
         <Save className="h-4 w-4 mr-2" />
-        {saveAll.isPending ? 'Enregistrement...' : hasChanges ? 'Enregistrer les réponses' : 'Réponses enregistrées'}
+        {saveAll.isPending
+          ? 'Enregistrement...'
+          : hasChanges
+          ? `Enregistrer avec barème v${activeVersion ?? 1}`
+          : 'Réponses enregistrées'}
       </Button>
     </div>
   );
@@ -192,34 +219,56 @@ function SaisieReponses({ candidatureId, program }: MathTestTabProps) {
 
 // ─── Onglet résultats ─────────────────────────────────────────────────────────
 function ResultatsTest({ candidatureId, program }: MathTestTabProps) {
-  const { data: config, isLoading: loadingConfig } = useMathTestConfig(program);
   const { data: reponses, isLoading: loadingReponses } = useMathTestReponses(candidatureId);
 
-  if (loadingConfig || loadingReponses) {
-    return <div className="text-sm text-muted-foreground p-4">Calcul en cours...</div>;
-  }
+  // Version utilisée = celle stockée dans les réponses du candidat
+  const candidateVersion =
+    reponses && reponses.length > 0 ? reponses[0].bareme_version ?? 1 : 1;
 
-  if (!config || config.length === 0) {
+  // On charge la config de LA version du candidat (pas forcément la version active)
+  const { data: config, isLoading: loadingConfig } = useMathTestConfig(
+    program,
+    reponses && reponses.length > 0 ? candidateVersion : undefined
+  );
+
+  if (loadingConfig || loadingReponses)
+    return <div className="text-sm text-muted-foreground p-4">Calcul en cours...</div>;
+
+  if (!reponses || reponses.length === 0)
+    return (
+      <div className="flex flex-col items-center gap-3 py-10 text-center">
+        <ClipboardList className="h-8 w-8 text-muted-foreground" />
+        <p className="text-sm text-muted-foreground">
+          Aucune réponse saisie pour ce candidat.
+        </p>
+      </div>
+    );
+
+  if (!config || !config.some(c => c.reponse_correcte))
     return (
       <div className="flex flex-col items-center gap-3 py-10 text-center">
         <AlertTriangle className="h-8 w-8 text-amber-500" />
         <p className="text-sm text-muted-foreground">
-          Le barème n'a pas encore été configuré pour ce programme.<br />
-          Rendez-vous dans les paramètres d'administration.
+          Le barème v{candidateVersion} n'a pas de réponses configurées.
         </p>
       </div>
     );
-  }
 
-  const score = computeMathScore(config, reponses ?? [], program);
-  const scorePercent = score.score_max > 0
-    ? Math.round((score.score_total / score.score_max) * 100)
-    : 0;
-
-  const scoreBadgeVariant = scorePercent >= 70 ? 'default' : scorePercent >= 50 ? 'secondary' : 'destructive';
+  const score = computeMathScore(config, reponses, program);
+  const scorePercent =
+    score.score_max > 0
+      ? Math.round((score.score_total / score.score_max) * 100)
+      : 0;
+  const scoreBadgeVariant =
+    scorePercent >= 70 ? 'default' : scorePercent >= 50 ? 'secondary' : 'destructive';
 
   return (
     <div className="space-y-5">
+      {/* Indicateur de version */}
+      <div className="text-xs text-muted-foreground text-right">
+        Calculé avec le barème <strong className="text-foreground">v{score.bareme_version}</strong>
+      </div>
+
       {/* Score global */}
       <div className="grid grid-cols-2 gap-3">
         <Card className="col-span-2">
@@ -284,7 +333,7 @@ function ResultatsTest({ candidatureId, program }: MathTestTabProps) {
               <HelpCircle className="h-4 w-4 text-amber-400" />
               <div>
                 <p className="text-xs text-muted-foreground">Non saisis</p>
-                <p className="text-xl font-semibold text-amber-600">{score.nb_non_saisi + score.questions.filter(q => q.statut === 'non_configure').length}</p>
+                <p className="text-xl font-semibold text-amber-600">{score.nb_non_saisi}</p>
               </div>
             </div>
           </CardContent>
@@ -294,10 +343,9 @@ function ResultatsTest({ candidatureId, program }: MathTestTabProps) {
       {/* Grille détaillée */}
       <div>
         <p className="text-sm font-medium mb-2">Détail par question</p>
-        <ScrollArea className="h-[340px] rounded-md border">
+        <ScrollArea className="h-[320px] rounded-md border">
           <TooltipProvider>
             <div className="p-3">
-              {/* En-tête */}
               <div className="flex items-center gap-2 px-2 pb-2 text-xs text-muted-foreground font-medium">
                 <span className="w-7 text-right shrink-0">#</span>
                 <span className="w-10 text-center">Réponse</span>
@@ -306,8 +354,7 @@ function ResultatsTest({ candidatureId, program }: MathTestTabProps) {
                 <span className="w-14 text-right">Points</span>
               </div>
               <Separator className="mb-2" />
-
-              {score.questions.map((q) => (
+              {score.questions.map(q => (
                 <QuestionResultRow key={q.question_number} q={q} />
               ))}
             </div>
@@ -323,13 +370,13 @@ function QuestionResultRow({ q }: { q: MathTestQuestionResult }) {
     correct: {
       icon: <CheckCircle2 className="h-4 w-4 text-emerald-500" />,
       label: 'Correct',
-      rowClass: 'bg-emerald-50/50 dark:bg-emerald-950/20',
+      rowClass: 'bg-emerald-50/50',
       pointsClass: 'text-emerald-600 font-semibold',
     },
     incorrect: {
       icon: <XCircle className="h-4 w-4 text-red-500" />,
       label: 'Incorrect',
-      rowClass: 'bg-red-50/50 dark:bg-red-950/20',
+      rowClass: 'bg-red-50/50',
       pointsClass: 'text-red-600 font-semibold',
     },
     vide: {
@@ -358,36 +405,28 @@ function QuestionResultRow({ q }: { q: MathTestQuestionResult }) {
       <span className="w-7 text-right text-xs font-mono text-muted-foreground shrink-0">
         {q.question_number}
       </span>
-
-      {/* Réponse candidat */}
       <div className="w-10 text-center">
         {q.reponse_candidat ? (
-          <span className={cn('inline-block w-7 h-6 rounded text-xs font-bold border leading-6', REPONSE_COLORS[q.reponse_candidat])}>
+          <span className={cn('inline-block w-7 h-6 rounded text-xs font-bold border leading-6 text-center', REPONSE_COLORS[q.reponse_candidat])}>
             {q.reponse_candidat}
           </span>
         ) : (
           <span className="text-xs text-muted-foreground">—</span>
         )}
       </div>
-
-      {/* Bonne réponse */}
       <div className="w-10 text-center">
         {q.reponse_correcte ? (
-          <span className={cn('inline-block w-7 h-6 rounded text-xs font-bold border leading-6', REPONSE_COLORS[q.reponse_correcte])}>
+          <span className={cn('inline-block w-7 h-6 rounded text-xs font-bold border leading-6 text-center', REPONSE_COLORS[q.reponse_correcte])}>
             {q.reponse_correcte}
           </span>
         ) : (
           <span className="text-xs text-muted-foreground">?</span>
         )}
       </div>
-
-      {/* Statut */}
       <div className="flex-1 flex items-center gap-1.5">
         {s.icon}
         <span className="text-xs text-muted-foreground">{s.label}</span>
       </div>
-
-      {/* Points */}
       <span className={cn('w-14 text-right text-sm tabular-nums', s.pointsClass)}>
         {q.statut !== 'non_configure'
           ? `${q.points > 0 ? '+' : ''}${q.points}`
@@ -397,14 +436,20 @@ function QuestionResultRow({ q }: { q: MathTestQuestionResult }) {
   );
 }
 
-// ─── Composant principal à intégrer dans la fiche candidat ───────────────────
+// ─── Composant principal ──────────────────────────────────────────────────────
 export function MathTestTab({ candidatureId, program }: MathTestTabProps) {
   const { data: reponses } = useMathTestReponses(candidatureId);
-  const { data: config } = useMathTestConfig(program);
+  const candidateVersion =
+    reponses && reponses.length > 0 ? reponses[0].bareme_version ?? 1 : undefined;
+  const { data: config } = useMathTestConfig(program, candidateVersion);
 
-  const hasScore = reponses && reponses.length > 0 && config && config.some(c => c.reponse_correcte);
+  const hasScore =
+    reponses &&
+    reponses.length > 0 &&
+    config &&
+    config.some(c => c.reponse_correcte);
+
   let quickScore: string | null = null;
-
   if (hasScore) {
     const score = computeMathScore(config!, reponses!, program);
     quickScore = `${score.score_total.toFixed(1)}/${score.score_max.toFixed(0)}`;
@@ -421,6 +466,9 @@ export function MathTestTab({ candidatureId, program }: MathTestTabProps) {
           {quickScore && (
             <Badge variant="outline" className="font-mono text-sm">
               {quickScore}
+              {candidateVersion && (
+                <span className="ml-1 text-xs text-muted-foreground">v{candidateVersion}</span>
+              )}
             </Badge>
           )}
         </CardTitle>
