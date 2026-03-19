@@ -66,15 +66,15 @@ export const useActiveBaremeVersion = (program: string) => {
   return useQuery({
     queryKey: ['math_test_active_version', normalizedProgram],
     queryFn: async () => {
-      const { data, error } = await supabase
+      const { data, error } = await (supabase
         .from('math_test_config')
         .select('version')
         .eq('program', normalizedProgram)
         .eq('is_active', true)
         .limit(1)
-        .single();
+        .single() as any);
       if (error) return 1;
-      return data.version as number;
+      return (data as any).version as number;
     },
     enabled: !!program,
   });
