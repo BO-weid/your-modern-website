@@ -58,7 +58,25 @@ const AdminInscriptionsFinales = () => {
     queryFn: async () => {
       const { data, error } = await (supabase.from('inscriptions_finales' as any).select('*').order('created_at', { ascending: false }) as any);
       if (error) throw error;
-      return data as any[];
+      
+      // Generate signed URLs for private bucket photos
+      const withSignedUrls = await Promise.all(
+        (data as any[]).map(async (inscription: any) => {
+          if (inscription.photo_identite_url) {
+            // Extract the storage path from the URL
+            const match = inscription.photo_identite_url.match(/inscriptions-photos\/(.+)$/);
+            if (match) {
+              const { data: signedData } = await supabase.storage
+                .from('inscriptions-photos')
+                .createSignedUrl(match[1], 3600); // 1h expiry
+              return { ...inscription, photo_signed_url: signedData?.signedUrl || null };
+            }
+          }
+          return { ...inscription, photo_signed_url: null };
+        })
+      );
+      
+      return withSignedUrls;
     },
   });
 
