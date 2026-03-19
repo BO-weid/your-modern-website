@@ -314,6 +314,7 @@ export default function ManualInscriptionDialog({ onCreated, editData }: Props) 
                   </Button>
                 )}
               </div>
+            </div>
 
             {/* Scolarité */}
             <div className="space-y-3">
