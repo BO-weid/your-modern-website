@@ -16,6 +16,7 @@ import { format, isFuture, isPast, isToday } from 'date-fns';
 import { fr } from 'date-fns/locale';
 
 const typeEvenements = ["Tous", "Réunion info", "Conférence", "Concert", "Séminaire", "Remise de diplômes", "Événement sportif", "Autre"];
+const PRIVATE_EVENT_TYPES = ['concert', 'conférence'];
 
 const Actualites = () => {
   const [activeType, setActiveType] = useState("Tous");
