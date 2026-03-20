@@ -568,6 +568,36 @@ const AdminEvenements = () => {
 
                     {/* Actions */}
                     <div className="flex items-center gap-2">
+                      {/* Private registration link for concert/conférence */}
+                      {!event.isJPO && event.allow_registration && (
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => {
+                            const url = `${window.location.origin}/evenement/${event.slug}`;
+                            navigator.clipboard.writeText(url);
+                            toast({ title: 'Lien copié !', description: url });
+                          }}
+                          className="text-primary hover:text-primary/80"
+                          title="Copier le lien d'inscription privé"
+                        >
+                          <Copy className="h-4 w-4 mr-1" />
+                          <span className="hidden sm:inline text-xs">Lien privé</span>
+                        </Button>
+                      )}
+                      {!event.isJPO && event.allow_registration && (
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          asChild
+                          className="text-muted-foreground hover:text-foreground"
+                          title="Ouvrir la page d'inscription"
+                        >
+                          <a href={`/evenement/${event.slug}`} target="_blank" rel="noopener noreferrer">
+                            <ExternalLink className="h-4 w-4" />
+                          </a>
+                        </Button>
+                      )}
                       {event.isJPO ? (
                         <Button
                           variant="ghost"
