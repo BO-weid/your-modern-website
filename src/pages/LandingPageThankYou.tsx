@@ -5,6 +5,7 @@ import { supabase } from '@/integrations/supabase/client';
 import LandingPixelTracker from '@/components/landing/LandingPixelTracker';
 import { CheckCircle, Download, ArrowLeft } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { getSessionId, getUtmParams } from '@/hooks/useMetaPixel';
 import NotFound from './NotFound';
 
 const STORAGE_URL = '/brochures';
@@ -37,25 +38,58 @@ const LandingPageThankYou = () => {
     enabled: !!slug,
   });
 
-  // Fire conversion events on mount
+  // Déclenche les événements de conversion dès que la page est chargée.
+  // C'est le moment le plus fiable : la redirection est déjà faite,
+  // l'utilisateur est sur la page merci, rien ne peut interrompre le fire.
   useEffect(() => {
     if (!page) return;
 
-    // Meta Pixel Lead event
-    if (page.meta_pixel_id && typeof window.fbq === 'function') {
-      window.fbq('trackSingle', page.meta_pixel_id, 'Lead');
-    }
-    if (typeof window.fbq === 'function') {
-      window.fbq('track', 'Lead');
+    const fbq = (window as any).fbq;
+    const sessionId = getSessionId();
+    const utmParams = getUtmParams();
+
+    // ── Meta Pixel : Lead ────────────────────────────────────
+    if (typeof fbq === 'function') {
+      // Fire sur le pixel global (celui dans index.html)
+      fbq('track', 'Lead', {
+        content_name: page.title || page.hero_title || slug,
+        content_category: 'Programme prépa',
+        content_ids: [slug],
+      });
+
+      // Fire aussi sur le pixel spécifique à la LP si différent
+      if (page.meta_pixel_id && page.meta_pixel_id !== '1316145582781993') {
+        fbq('trackSingle', page.meta_pixel_id, 'Lead');
+      }
     }
 
-    // Google Ads conversion
-    if (page.google_ads_id && page.google_ads_conversion_label && typeof (window as any).gtag === 'function') {
-      (window as any).gtag('event', 'conversion', {
+    // ── Google Ads conversion ────────────────────────────────
+    const gtag = (window as any).gtag;
+    if (
+      page.google_ads_id &&
+      page.google_ads_conversion_label &&
+      typeof gtag === 'function'
+    ) {
+      gtag('event', 'conversion', {
         send_to: `${page.google_ads_id}/${page.google_ads_conversion_label}`,
       });
     }
-  }, [page]);
+
+    // ── Supabase : enregistrement de la conversion ───────────
+    // On enregistre même si le Lead a déjà été enregistré dans le formulaire
+    // (double sécurité en cas de perte réseau au moment de la soumission)
+    supabase.from('lp_conversions').insert({
+      session_id: sessionId,
+      landing_page_slug: slug ?? '',
+      program_name: page.title || page.hero_title || slug ?? '',
+      conversion_type: 'lead',
+      value: 0,
+      utm_source: utmParams.utm_source,
+      utm_campaign: utmParams.utm_campaign,
+      utm_adset: utmParams.utm_adset,
+    }).then(() => {});
+
+  }, [page, slug]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Set page title
   useEffect(() => {
