@@ -290,7 +290,7 @@ const handler = async (req: Request): Promise<Response> => {
         .insert({
           civilite: data.civilite || null,
           first_name: data.first_name.trim(),
-          last_name: data.last_name.trim(),
+          last_name: (data.last_name || '').trim(),
           email: data.email.toLowerCase().trim(),
           phone: data.phone || null,
           profil: data.profil || null,
