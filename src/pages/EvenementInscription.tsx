@@ -152,6 +152,8 @@ const EvenementInscription = () => {
         title={`Inscription — ${event.titre}`}
         description={event.resume || `Inscrivez-vous à ${event.titre}`}
       />
+      {/* Prevent indexing of private event pages */}
+      <meta name="robots" content="noindex, nofollow" />
       <Navbar />
       <main className="min-h-screen bg-background">
         {/* Hero */}
