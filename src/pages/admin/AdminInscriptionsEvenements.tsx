@@ -10,7 +10,7 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { 
   Users, CalendarDays, GraduationCap, Mail, Phone, 
-  Search, Download, Eye, Video, CheckCircle2, Clock 
+  Search, Download, Eye, Video, CheckCircle2, Clock, Music 
 } from 'lucide-react';
 import CopyEmailsButton from '@/components/admin/CopyEmailsButton';
 import { format } from 'date-fns';
