@@ -545,7 +545,7 @@ const PhotoGallerySection = ({ section, index }: SectionProps) => {
               {items.map((item: any, i: number) => (
                 <div key={i} className="w-full flex-shrink-0">
                   <img
-                    src={item.image_url}
+                    src={resolveAsset(item.image_url)}
                     alt={item.alt || ''}
                     className="w-full h-64 md:h-96 object-cover"
                     loading="lazy"
