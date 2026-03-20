@@ -317,6 +317,20 @@ export const MathTestSessionsTab = () => {
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
+                  {inscriptions.length > 0 && (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="h-7 text-xs"
+                      onClick={() => {
+                        const emails = inscriptions.map((i: any) => i.email).filter(Boolean).join(', ');
+                        navigator.clipboard.writeText(emails);
+                        toast.success(`${inscriptions.length} email${inscriptions.length > 1 ? 's' : ''} copié${inscriptions.length > 1 ? 's' : ''}`);
+                      }}
+                    >
+                      <Copy className="h-3 w-3 mr-1" /> Emails
+                    </Button>
+                  )}
                   {past ? (
                     <Badge variant="secondary" className="text-xs">Passée</Badge>
                   ) : (
