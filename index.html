@@ -11,7 +11,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>WeiD Prépa</title>
 
-    <!-- ✅ META PIXEL — NE PAS MODIFIER LES LIGNES CI-DESSOUS -->
+    <!-- ✅ META PIXEL -->
     <script>
       !function(f,b,e,v,n,t,s)
       {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
@@ -23,18 +23,15 @@
       'https://connect.facebook.net/en_US/fbevents.js');
 
       fbq('init', '1316145582781993');
-      // ⚠️ Ne PAS appeler fbq('track', 'PageView') ici.
-      // C'est le hook useMetaPixel qui s'en charge côté React
-      // pour tracker correctement les navigations SPA (React Router).
     </script>
-    <noscript>
-      <img height="1" width="1" style="display:none"
-        src="https://www.facebook.com/tr?id=1316145582781993&ev=PageView&noscript=1"/>
-    </noscript>
     <!-- ✅ FIN META PIXEL -->
 
   </head>
   <body>
+    <noscript>
+      <img height="1" width="1" style="display:none"
+        src="https://www.facebook.com/tr?id=1316145582781993&amp;ev=PageView&amp;noscript=1"/>
+    </noscript>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
