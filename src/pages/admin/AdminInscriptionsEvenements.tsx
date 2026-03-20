@@ -31,7 +31,7 @@ const getSchoolYearStartDate = (): Date => {
 
 const schoolYearStart = getSchoolYearStartDate();
 
-const AdminInscriptionsEvenements = () => {
+const AdminInscriptionsEvenementsContent = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [eventTypeFilter, setEventTypeFilter] = useState<'all' | 'jpo' | 'reunion' | 'webinaire'>('all');
   const { openContactProfile } = useContactProfile();
@@ -166,10 +166,7 @@ const AdminInscriptionsEvenements = () => {
   };
 
   return (
-    <AdminLayout 
-      title="Inscriptions Événements" 
-      description="Suivi des inscriptions aux JPO, réunions d'information et webinaires"
-    >
+    <>
       {/* Stats Cards */}
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 mb-6">
         <Card className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
@@ -417,6 +414,17 @@ const AdminInscriptionsEvenements = () => {
           )}
         </CardContent>
       </Card>
+    </>
+  );
+};
+
+const AdminInscriptionsEvenements = () => {
+  return (
+    <AdminLayout 
+      title="Inscriptions Événements" 
+      description="Suivi des inscriptions aux JPO, réunions d'information et webinaires"
+    >
+      <AdminInscriptionsEvenementsContent />
     </AdminLayout>
   );
 };
