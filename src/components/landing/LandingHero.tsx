@@ -1,8 +1,9 @@
-import { motion, useScroll, useTransform, AnimatePresence } from 'framer-motion';
+import { motion, useScroll, AnimatePresence } from 'framer-motion';
 import { useState, useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { ArrowDown } from 'lucide-react';
 import campusBlackboard from '@/assets/mathematiques-tableau-vert.jpg';
+import LandingBrochureForm from '@/components/landing/LandingBrochureForm';
 
 interface LandingHeroProps {
   title: string;
@@ -54,53 +55,57 @@ const LandingHero = ({
     offset: ['start start', 'end start'],
   });
 
-  // Parallax effect on hero CTA button
-  const ctaY = useTransform(scrollYProgress, [0, 1], [0, 80]);
-  const ctaScale = useTransform(scrollYProgress, [0, 0.5], [1, 0.95]);
-
   useEffect(() => {
     const handleScroll = () => {
       const heroHeight = heroRef.current?.offsetHeight || 600;
-      setShowFloatingCta(window.scrollY > heroHeight * 0.6);
+      setShowFloatingCta(window.scrollY > heroHeight * 0.8);
     };
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  const handleCtaClick = () => {
+  const handleFloatingCtaClick = () => {
     if (onCtaClick) {
       onCtaClick(ctaText || 'Télécharger la brochure');
     }
     document.querySelector('#landing-form-bottom')?.scrollIntoView({ behavior: 'smooth' });
   };
 
-  const label = ctaText || 'Télécharger la brochure';
+  const label = ctaText || 'Recevoir le programme →';
 
   return (
     <>
-      <section ref={heroRef} className="relative min-h-[80vh] flex items-center overflow-hidden">
+      <section ref={heroRef} className="relative min-h-[85vh] flex items-center overflow-hidden">
         {/* Background */}
         <div className="absolute inset-0 z-0">
-          <img src={heroImage || campusBlackboard} alt="" className="w-full h-full object-cover" />
-          <div className="absolute inset-0 bg-gradient-to-r from-background/80 via-background/60 to-background/30" />
+          <img
+            src={heroImage || campusBlackboard}
+            alt=""
+            className="w-full h-full object-cover"
+          />
+          <div className="absolute inset-0 bg-gradient-to-r from-background/90 via-background/70 to-background/50" />
         </div>
 
-        <div className="container mx-auto px-6 py-20 relative z-10">
-          <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
-            {/* Left: Content */}
+        <div className="container mx-auto px-6 py-16 relative z-10">
+          <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-start">
+
+            {/* Left: Editorial content */}
             <motion.div
               initial={{ opacity: 0, x: -30 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.7, ease: 'easeOut' }}
+              className="lg:pt-6"
             >
               <h1 className="text-4xl md:text-5xl lg:text-6xl font-serif font-bold text-foreground leading-tight mb-6">
                 {title}
               </h1>
+
               {subtitle && (
                 <p className="text-lg md:text-xl text-muted-foreground leading-relaxed mb-8 max-w-xl">
                   {subtitle}
                 </p>
               )}
+
               {images.length > 0 && (
                 <div className="hidden lg:grid grid-cols-3 gap-3 mt-8">
                   {images.slice(0, 3).map((img, index) => (
@@ -122,27 +127,35 @@ const LandingHero = ({
               )}
             </motion.div>
 
-            {/* Right: CTA Button with parallax */}
+            {/* Right: Inline form (above the fold) */}
             <motion.div
               initial={{ opacity: 0, x: 30 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.7, delay: 0.2, ease: 'easeOut' }}
-              style={{ y: ctaY, scale: ctaScale }}
-              className="flex justify-center lg:justify-end"
+              className="w-full"
             >
-              <Button
-                size="lg"
-                className="text-lg px-10 py-6 shadow-xl hover:shadow-2xl transition-shadow"
-                onClick={handleCtaClick}
-              >
-                {label}
-              </Button>
+              <LandingBrochureForm
+                program={program}
+                formTitle={formTitle}
+                formSubtitle={formSubtitle}
+                formSource={formSource}
+                landingPageSlug={landingPageSlug}
+                ctaText={label}
+                metaPixelId={metaPixelId}
+                googleAdsId={googleAdsId}
+                googleAdsConversionLabel={googleAdsConversionLabel}
+                defaultUtmSource={defaultUtmSource}
+                defaultUtmMedium={defaultUtmMedium}
+                defaultUtmCampaign={defaultUtmCampaign}
+                onLeadSubmit={onLeadSubmit}
+              />
             </motion.div>
+
           </div>
         </div>
       </section>
 
-      {/* Floating sticky CTA — appears after scrolling past hero */}
+      {/* Floating sticky CTA */}
       <AnimatePresence>
         {showFloatingCta && (
           <motion.div
@@ -155,7 +168,7 @@ const LandingHero = ({
             <Button
               size="lg"
               className="text-base md:text-lg px-8 md:px-10 py-5 md:py-6 rounded-full shadow-2xl ring-1 ring-primary/20"
-              onClick={handleCtaClick}
+              onClick={handleFloatingCtaClick}
             >
               <ArrowDown className="w-4 h-4 mr-2 animate-bounce" />
               {label}

@@ -219,10 +219,10 @@ const handler = async (req: Request): Promise<Response> => {
 
     console.log("Received brochure request:", { ...data, email: "***" });
 
-    if (!data.email || !data.first_name || !data.last_name || !data.program) {
+    if (!data.email || !data.first_name || !data.program) {
       console.error("Missing required fields");
       return new Response(
-        JSON.stringify({ error: "Champs obligatoires manquants: email, first_name/firstName, last_name/lastName, program" }),
+        JSON.stringify({ error: "Champs obligatoires manquants: email, first_name/firstName, program" }),
         { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }

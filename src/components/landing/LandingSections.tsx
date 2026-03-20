@@ -2,7 +2,7 @@ import { motion } from 'framer-motion';
 import { useState } from 'react';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Button } from '@/components/ui/button';
-import { Star, Zap, Shield, Target, Award, BookOpen, Users, TrendingUp, ChevronLeft, ChevronRight, Quote } from 'lucide-react';
+import { Star, Zap, Shield, Target, Award, BookOpen, Users, TrendingUp, ChevronLeft, ChevronRight, Quote, CheckCircle2 } from 'lucide-react';
 
 // TP Photos for landing pages
 import tpElectricite1 from '@/assets/tp-electricite-1.jpg';
