@@ -216,7 +216,7 @@ export function useLandingPageTracking({
         orderId: params.orderId,
       });
 
-      supabase.from('lp_events').insert({
+      (supabase.from('lp_events') as any).insert({
         session_id: sessionId,
         landing_page_slug: landingPageSlug,
         event_type: 'complete_registration',
@@ -224,7 +224,7 @@ export function useLandingPageTracking({
         meta_event_fired: true,
       });
 
-      supabase.from('lp_conversions').insert({
+      (supabase.from('lp_conversions') as any).insert({
         session_id: sessionId,
         landing_page_slug: landingPageSlug,
         program_name: programName,
