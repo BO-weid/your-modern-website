@@ -55,6 +55,7 @@ interface CombinedEvent {
   status: string;
   isJPO: boolean;
   registrations?: number;
+  allow_registration?: boolean;
 }
 
 const AdminEvenements = () => {
