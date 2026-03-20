@@ -616,7 +616,7 @@ const LogosGridSection = ({ section, index }: SectionProps) => {
             >
               {item.logo_url && (
                 <img
-                  src={item.logo_url}
+                  src={resolveAsset(item.logo_url)}
                   alt={item.name}
                   className="h-16 w-auto object-contain mb-4"
                   loading="lazy"
