@@ -47,7 +47,7 @@ export function useLandingPageTracking({
     trackViewContent(programName, landingPageSlug);
 
     // Supabase : enregistrement de la session avec les UTM
-    supabase.from('lp_sessions').insert({
+    (supabase.from('lp_sessions') as any).insert({
       session_id: sessionId,
       landing_page_slug: landingPageSlug,
       program_name: programName,
@@ -62,7 +62,7 @@ export function useLandingPageTracking({
     });
 
     // Supabase : événement ViewContent
-    supabase.from('lp_events').insert({
+    (supabase.from('lp_events') as any).insert({
       session_id: sessionId,
       landing_page_slug: landingPageSlug,
       event_type: 'view_content',
