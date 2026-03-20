@@ -1,195 +1,375 @@
-import { motion, useScroll, AnimatePresence } from 'framer-motion';
-import { useState, useEffect, useRef } from 'react';
+import { useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
-import { ArrowDown } from 'lucide-react';
-import campusBlackboard from '@/assets/mathematiques-tableau-vert.jpg';
-import LandingBrochureForm from '@/components/landing/LandingBrochureForm';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { ChevronRight, CheckCircle2, ArrowLeft } from 'lucide-react';
+import { supabase } from '@/integrations/supabase/client';
+import { toast } from '@/hooks/use-toast';
 
-interface LandingHeroProps {
-  title: string;
-  subtitle?: string;
-  heroImage?: string | null;
-  heroImages?: Array<{ url: string; alt?: string }>;
-  ctaText?: string;
+interface LandingBrochureFormProps {
   program: string;
-  formTitle?: string;
-  formSubtitle?: string;
-  formSource?: string;
+  formTitle?: string | null;
+  formSubtitle?: string | null;
+  formSource?: string | null;
   landingPageSlug: string;
+  ctaText?: string | null;
   metaPixelId?: string | null;
   googleAdsId?: string | null;
   googleAdsConversionLabel?: string | null;
   defaultUtmSource?: string | null;
   defaultUtmMedium?: string | null;
   defaultUtmCampaign?: string | null;
-  onCtaClick?: (buttonLabel: string) => void;
-  onLeadSubmit?: () => void;
+  onLeadSubmit?: (extra?: any) => void;
+  brochureHighlights?: string[];
+  scarcityText?: string;
 }
 
-const LandingHero = ({
-  title,
-  subtitle,
-  heroImage,
-  heroImages,
-  ctaText,
+const DEFAULT_HIGHLIGHTS = [
+  'Programme détaillé MPSI/MP2I et emploi du temps type',
+  'Profil et parcours de chaque professeur',
+  'Méthode pédagogique WeiD et suivi individuel',
+  'Critères de sélection et processus d\'admission',
+];
+
+const DEFAULT_SCARCITY = 'Places limitées — effectifs volontairement réduits à 28 étudiants';
+
+const LandingBrochureForm = ({
   program,
   formTitle,
   formSubtitle,
   formSource,
   landingPageSlug,
+  ctaText,
   metaPixelId,
   googleAdsId,
   googleAdsConversionLabel,
   defaultUtmSource,
   defaultUtmMedium,
   defaultUtmCampaign,
-  onCtaClick,
   onLeadSubmit,
-}: LandingHeroProps) => {
-  const images = heroImages && heroImages.length > 0 ? heroImages : [];
-  const heroRef = useRef<HTMLElement>(null);
-  const [showFloatingCta, setShowFloatingCta] = useState(false);
-
-  const { scrollYProgress } = useScroll({
-    target: heroRef,
-    offset: ['start start', 'end start'],
+  brochureHighlights,
+  scarcityText,
+}: LandingBrochureFormProps) => {
+  const navigate = useNavigate();
+  const [step, setStep] = useState<1 | 2>(1);
+  const [isLoading, setIsLoading] = useState(false);
+  const [formData, setFormData] = useState({
+    firstName: '',
+    email: '',
+    lastName: '',
+    phone: '',
   });
 
-  // Le floating CTA apparaît dès que l'utilisateur a scrollé
-  // au-delà du hero (où le formulaire inline n'est plus visible)
-  useEffect(() => {
-    const handleScroll = () => {
-      const heroHeight = heroRef.current?.offsetHeight || 600;
-      setShowFloatingCta(window.scrollY > heroHeight * 0.8);
-    };
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
-
-  // Le floating CTA scrolle vers le formulaire en bas de page (second touchpoint)
-  const handleFloatingCtaClick = () => {
-    if (onCtaClick) {
-      onCtaClick(ctaText || 'Télécharger la brochure');
-    }
-    document.querySelector('#landing-form-bottom')?.scrollIntoView({ behavior: 'smooth' });
-  };
-
+  const highlights = brochureHighlights || DEFAULT_HIGHLIGHTS;
+  const urgencyText = scarcityText ?? DEFAULT_SCARCITY;
   const label = ctaText || 'Recevoir le programme →';
 
+  const getUtmParams = () => {
+    const params = new URLSearchParams(window.location.search);
+    return {
+      utm_source: params.get('utm_source') || defaultUtmSource || null,
+      utm_medium: params.get('utm_medium') || defaultUtmMedium || null,
+      utm_campaign: params.get('utm_campaign') || defaultUtmCampaign || null,
+      utm_content: params.get('utm_content') || null,
+      fbclid: params.get('fbclid') || null,
+    };
+  };
+
+  const handleStep1 = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!formData.firstName.trim() || !formData.email.trim()) return;
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(formData.email)) {
+      toast({ title: 'Email invalide', description: 'Veuillez entrer une adresse email valide.', variant: 'destructive' });
+      return;
+    }
+
+    setIsLoading(true);
+    try {
+      const utm = getUtmParams();
+      // Save partial lead immediately
+      const { data: existingContact } = await supabase
+        .from('contacts')
+        .select('id')
+        .eq('email', formData.email.toLowerCase().trim())
+        .single();
+
+      let contactId: string;
+
+      if (existingContact) {
+        contactId = existingContact.id;
+        await supabase.from('contacts').update({
+          first_name: formData.firstName.trim(),
+          utm_source: utm.utm_source || undefined,
+          utm_medium: utm.utm_medium || undefined,
+          utm_campaign: utm.utm_campaign || undefined,
+          utm_content: utm.utm_content || undefined,
+          fbclid: utm.fbclid || undefined,
+        }).eq('id', contactId);
+      } else {
+        const { data: newContact } = await supabase.from('contacts').insert({
+          first_name: formData.firstName.trim(),
+          last_name: '',
+          email: formData.email.toLowerCase().trim(),
+          source: 'brochure',
+          status: 'new',
+          utm_source: utm.utm_source || null,
+          utm_medium: utm.utm_medium || null,
+          utm_campaign: utm.utm_campaign || null,
+          utm_content: utm.utm_content || null,
+          fbclid: utm.fbclid || null,
+          first_interaction_at: new Date().toISOString(),
+        }).select('id').single();
+        contactId = newContact?.id || '';
+      }
+
+      // Create partial interaction
+      if (contactId) {
+        await supabase.from('interactions').insert({
+          contact_id: contactId,
+          interaction_type: 'brochure',
+          program,
+          form_source: formSource || `landing_${landingPageSlug}`,
+          utm_source: utm.utm_source || null,
+          utm_medium: utm.utm_medium || null,
+          utm_campaign: utm.utm_campaign || null,
+          utm_content: utm.utm_content || null,
+          fbclid: utm.fbclid || null,
+          // submitted_at is null = partial
+        });
+      }
+
+      setStep(2);
+    } catch (err) {
+      console.error('Error saving partial lead:', err);
+      // Still advance to step 2 even if save fails
+      setStep(2);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!formData.lastName.trim() || !formData.phone.trim()) return;
+
+    setIsLoading(true);
+    try {
+      const utm = getUtmParams();
+
+      const { error } = await supabase.functions.invoke('send-brochure', {
+        body: {
+          first_name: formData.firstName.trim(),
+          last_name: formData.lastName.trim(),
+          email: formData.email.toLowerCase().trim(),
+          phone: formData.phone.trim(),
+          program,
+          form_source: formSource || `landing_${landingPageSlug}`,
+          landing_page_slug: landingPageSlug,
+          utm_source: utm.utm_source,
+          utm_medium: utm.utm_medium,
+          utm_campaign: utm.utm_campaign,
+          utm_content: utm.utm_content,
+          fbclid: utm.fbclid,
+        },
+      });
+
+      if (error) throw error;
+
+      if (onLeadSubmit) onLeadSubmit();
+      navigate(`/lp/${landingPageSlug}/merci`);
+    } catch (error: any) {
+      console.error('Error sending brochure:', error);
+      // Fallback: redirect anyway since partial lead was already saved
+      if (formData.email) {
+        if (onLeadSubmit) onLeadSubmit();
+        navigate(`/lp/${landingPageSlug}/merci`);
+      } else {
+        toast({
+          title: 'Erreur',
+          description: "Une erreur est survenue. Veuillez réessayer ou nous contacter directement.",
+          variant: 'destructive',
+        });
+      }
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   return (
-    <>
-      <section ref={heroRef} className="relative min-h-[85vh] flex items-center overflow-hidden">
-        {/* Background */}
-        <div className="absolute inset-0 z-0">
-          <img
-            src={heroImage || campusBlackboard}
-            alt=""
-            className="w-full h-full object-cover"
-          />
-          <div className="absolute inset-0 bg-gradient-to-r from-background/90 via-background/70 to-background/50" />
-        </div>
+    <div className="bg-card border border-border rounded-2xl p-6 md:p-8 shadow-xl">
+      {/* Progress indicator */}
+      <div className="flex items-center gap-3 mb-6">
+        <div className={`w-2 h-2 rounded-full ${step >= 1 ? 'bg-primary' : 'bg-muted'}`} />
+        <div className={`flex-1 h-0.5 ${step >= 2 ? 'bg-primary' : 'bg-muted'}`} />
+        <div className={`w-2 h-2 rounded-full ${step >= 2 ? 'bg-primary' : 'bg-muted'}`} />
+        <span className="text-xs text-muted-foreground ml-2">Étape {step} sur 2</span>
+      </div>
 
-        <div className="container mx-auto px-6 py-16 relative z-10">
-          <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-start">
+      {/* Title */}
+      <h3 className="text-xl md:text-2xl font-serif font-bold text-foreground mb-1">
+        {step === 1 ? (formTitle || '28 places — Recevoir le programme') : 'Dernière étape — où vous envoyer le programme\u00A0?'}
+      </h3>
+      <p className="text-sm text-muted-foreground mb-6">
+        {step === 1
+          ? (formSubtitle || 'Découvrez la méthode, les profs et les filières MP/MPI')
+          : 'Ces informations nous permettent de vous contacter si vous avez des questions.'}
+      </p>
 
-            {/* ── Colonne gauche : contenu éditorial ─────────────────────── */}
-            <motion.div
-              initial={{ opacity: 0, x: -30 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.7, ease: 'easeOut' }}
-              className="lg:pt-6"
-            >
-              <h1 className="text-4xl md:text-5xl lg:text-6xl font-serif font-bold text-foreground leading-tight mb-6">
-                {title}
-              </h1>
-
-              {subtitle && (
-                <p className="text-lg md:text-xl text-muted-foreground leading-relaxed mb-8 max-w-xl">
-                  {subtitle}
-                </p>
-              )}
-
-              {/* Galerie d'images optionnelle (inchangée) */}
-              {images.length > 0 && (
-                <div className="hidden lg:grid grid-cols-3 gap-3 mt-8">
-                  {images.slice(0, 3).map((img, index) => (
-                    <motion.div
-                      key={index}
-                      initial={{ opacity: 0, y: 20 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ duration: 0.5, delay: 0.3 + index * 0.15 }}
-                      className="aspect-[4/3] rounded-xl overflow-hidden"
-                    >
-                      <img
-                        src={img.url}
-                        alt={img.alt || ''}
-                        className="w-full h-full object-cover hover:scale-105 transition-transform duration-500"
-                      />
-                    </motion.div>
-                  ))}
-                </div>
-              )}
-            </motion.div>
-
-            {/* ── Colonne droite : formulaire inline (above the fold) ──────
-                CRO : le visiteur voit et peut remplir le formulaire
-                sans avoir besoin de scroller. Friction maximalement réduite.
-            ─────────────────────────────────────────────────────────────── */}
-            <motion.div
-              initial={{ opacity: 0, x: 30 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.7, delay: 0.2, ease: 'easeOut' }}
-              className="w-full"
-            >
-              <LandingBrochureForm
-                program={program}
-                formTitle={formTitle}
-                formSubtitle={formSubtitle}
-                formSource={formSource}
-                landingPageSlug={landingPageSlug}
-                ctaText={label}
-                metaPixelId={metaPixelId}
-                googleAdsId={googleAdsId}
-                googleAdsConversionLabel={googleAdsConversionLabel}
-                defaultUtmSource={defaultUtmSource}
-                defaultUtmMedium={defaultUtmMedium}
-                defaultUtmCampaign={defaultUtmCampaign}
-                onLeadSubmit={onLeadSubmit}
-              />
-            </motion.div>
-
-          </div>
-        </div>
-      </section>
-
-      {/* ── Floating sticky CTA ─────────────────────────────────────────────
-          Apparaît une fois le hero scrollé hors du viewport.
-          Scrolle vers le second formulaire (#landing-form-bottom) qui sert
-          de touchpoint de rattrapage pour les visiteurs ayant parcouru
-          tout le contenu sans convertir dans le hero.
-      ─────────────────────────────────────────────────────────────────────── */}
-      <AnimatePresence>
-        {showFloatingCta && (
+      <AnimatePresence mode="wait">
+        {step === 1 ? (
           <motion.div
-            initial={{ y: 100, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            exit={{ y: 100, opacity: 0 }}
-            transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-            className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50"
+            key="step1"
+            initial={{ opacity: 0, x: 0 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: -20 }}
+            transition={{ duration: 0.3 }}
           >
-            <Button
-              size="lg"
-              className="text-base md:text-lg px-8 md:px-10 py-5 md:py-6 rounded-full shadow-2xl ring-1 ring-primary/20"
-              onClick={handleFloatingCtaClick}
+            {/* Highlights block */}
+            <div className="bg-muted/40 border border-border rounded-xl p-4 mb-6">
+              <p className="text-xs uppercase tracking-wide font-semibold text-muted-foreground mb-3">
+                Ce que vous recevrez
+              </p>
+              <ul className="space-y-2">
+                {highlights.map((item, i) => (
+                  <li key={i} className="flex items-start gap-2 text-sm text-foreground">
+                    <CheckCircle2 className="w-4 h-4 text-primary mt-0.5 flex-shrink-0" />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <form onSubmit={handleStep1} className="space-y-4">
+              <div>
+                <Label htmlFor="lp-firstName" className="text-sm font-medium">Prénom</Label>
+                <Input
+                  id="lp-firstName"
+                  value={formData.firstName}
+                  onChange={(e) => setFormData(prev => ({ ...prev, firstName: e.target.value }))}
+                  placeholder="Votre prénom"
+                  required
+                  className="mt-1"
+                />
+              </div>
+              <div>
+                <Label htmlFor="lp-email" className="text-sm font-medium">Email</Label>
+                <Input
+                  id="lp-email"
+                  type="email"
+                  value={formData.email}
+                  onChange={(e) => setFormData(prev => ({ ...prev, email: e.target.value }))}
+                  placeholder="votre@email.com"
+                  required
+                  className="mt-1"
+                />
+              </div>
+              <Button
+                type="submit"
+                size="lg"
+                className="w-full rounded-full text-base"
+                disabled={isLoading}
+              >
+                {isLoading ? 'Chargement…' : 'Continuer'}
+                {!isLoading && <ChevronRight className="w-4 h-4 ml-1" />}
+              </Button>
+            </form>
+
+            {/* Scarcity text */}
+            {urgencyText && (
+              <p className="text-xs text-center text-muted-foreground mt-3 italic">
+                {urgencyText}
+              </p>
+            )}
+
+            {/* JPO CTA */}
+            <div className="mt-6 pt-4 border-t border-border text-center">
+              <p className="text-xs text-muted-foreground mb-2">
+                Vous préférez découvrir WeiD en personne ?
+              </p>
+              <a
+                href="/portes-ouvertes"
+                className="text-sm text-primary font-medium hover:underline"
+              >
+                Voir les prochaines Journées Portes Ouvertes
+              </a>
+            </div>
+          </motion.div>
+        ) : (
+          <motion.div
+            key="step2"
+            initial={{ opacity: 0, x: 20 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: 20 }}
+            transition={{ duration: 0.3 }}
+          >
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <div>
+                <Label htmlFor="lp-lastName" className="text-sm font-medium">Nom</Label>
+                <Input
+                  id="lp-lastName"
+                  value={formData.lastName}
+                  onChange={(e) => setFormData(prev => ({ ...prev, lastName: e.target.value }))}
+                  placeholder="Votre nom"
+                  required
+                  className="mt-1"
+                />
+              </div>
+              <div>
+                <Label htmlFor="lp-phone" className="text-sm font-medium">Téléphone</Label>
+                <Input
+                  id="lp-phone"
+                  type="tel"
+                  value={formData.phone}
+                  onChange={(e) => setFormData(prev => ({ ...prev, phone: e.target.value }))}
+                  placeholder="06 12 34 56 78"
+                  required
+                  className="mt-1"
+                />
+              </div>
+              <Button
+                type="submit"
+                size="lg"
+                className="w-full rounded-full text-base"
+                disabled={isLoading}
+              >
+                {isLoading ? 'Envoi en cours…' : label}
+                {!isLoading && <ChevronRight className="w-4 h-4 ml-1" />}
+              </Button>
+            </form>
+
+            {/* Scarcity text */}
+            {urgencyText && (
+              <p className="text-xs text-center text-muted-foreground mt-3 italic">
+                {urgencyText}
+              </p>
+            )}
+
+            {/* Back link */}
+            <button
+              type="button"
+              onClick={() => setStep(1)}
+              className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground mt-4 mx-auto transition-colors"
             >
-              <ArrowDown className="w-4 h-4 mr-2 animate-bounce" />
-              {label}
-            </Button>
+              <ArrowLeft className="w-3 h-3" />
+              Modifier mon email
+            </button>
           </motion.div>
         )}
       </AnimatePresence>
-    </>
+
+      {/* Legal */}
+      <p className="text-[10px] text-muted-foreground mt-5 leading-relaxed text-center">
+        En soumettant ce formulaire, vous acceptez de recevoir des informations de WeiD.{' '}
+        <a href="/politique-confidentialite" className="underline hover:text-foreground">
+          Politique de confidentialité
+        </a>
+      </p>
+    </div>
   );
 };
 
-export default LandingHero;
+export default LandingBrochureForm;

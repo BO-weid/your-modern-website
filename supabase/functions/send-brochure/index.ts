@@ -219,10 +219,10 @@ const handler = async (req: Request): Promise<Response> => {
 
     console.log("Received brochure request:", { ...data, email: "***" });
 
-    if (!data.email || !data.first_name || !data.last_name || !data.program) {
+    if (!data.email || !data.first_name || !data.program) {
       console.error("Missing required fields");
       return new Response(
-        JSON.stringify({ error: "Champs obligatoires manquants: email, first_name/firstName, last_name/lastName, program" }),
+        JSON.stringify({ error: "Champs obligatoires manquants: email, first_name/firstName, program" }),
         { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
@@ -265,7 +265,7 @@ const handler = async (req: Request): Promise<Response> => {
         .update({
           civilite: data.civilite || undefined,
           first_name: data.first_name.trim(),
-          last_name: data.last_name.trim(),
+          last_name: (data.last_name || '').trim() || undefined,
           phone: data.phone || undefined,
           profil: data.profil || undefined,
           classe: data.classe || undefined,
@@ -290,7 +290,7 @@ const handler = async (req: Request): Promise<Response> => {
         .insert({
           civilite: data.civilite || null,
           first_name: data.first_name.trim(),
-          last_name: data.last_name.trim(),
+          last_name: (data.last_name || '').trim(),
           email: data.email.toLowerCase().trim(),
           phone: data.phone || null,
           profil: data.profil || null,
@@ -448,7 +448,7 @@ const handler = async (req: Request): Promise<Response> => {
     
     const variables = {
       firstName: data.first_name,
-      lastName: data.last_name,
+      lastName: data.last_name || '',
       civilite: data.civilite || '',
       program: data.program,
       programDisplayName: brochureInfo.displayName,
@@ -517,7 +517,7 @@ const handler = async (req: Request): Promise<Response> => {
 
     sendSlackNotification({
       leadType: 'brochure',
-      contactName: `${data.first_name} ${data.last_name}`,
+      contactName: `${data.first_name} ${data.last_name || ''}`.trim(),
       email: data.email,
       program: data.program,
       details: slackDetails,
@@ -594,7 +594,7 @@ const handler = async (req: Request): Promise<Response> => {
                 program: data.program,
                 email_event_id: emailEvent?.id || null,
                 contact_email: data.email,
-                contact_name: `${data.first_name} ${data.last_name}`,
+                contact_name: `${data.first_name} ${data.last_name || ''}`.trim(),
               },
             })
             .select("id")
