@@ -662,6 +662,84 @@ const QuoteBannerSection = ({ section }: SectionProps) => {
   );
 };
 
+// ─── Scarcity Banner Section ──────────────────────────
+const ScarcityBannerSection = ({ section }: SectionProps) => {
+  const items = section.items || [];
+  return (
+    <section className="py-6 md:py-8 bg-primary text-primary-foreground">
+      <div className="container mx-auto px-6">
+        <motion.div {...fadeInUp} className="flex flex-wrap justify-center gap-6 md:gap-10">
+          {items.map((item: any, i: number) => (
+            <div key={i} className="flex items-center gap-2 text-center">
+              {i > 0 && (
+                <span className="hidden md:inline text-primary-foreground/40 text-xl mr-2">·</span>
+              )}
+              <span className="text-2xl md:text-3xl font-bold">{item.value}</span>
+              <span className="text-sm md:text-base opacity-80">{item.label}</span>
+            </div>
+          ))}
+        </motion.div>
+        {section.text && (
+          <motion.p {...fadeInUp} className="text-center text-sm opacity-70 mt-4">
+            {section.text}
+          </motion.p>
+        )}
+      </div>
+    </section>
+  );
+};
+
+// ─── Checklist Identity Section ───────────────────────
+const ChecklistIdentitySection = ({ section, index }: SectionProps) => {
+  const items = section.items || [];
+  const t = getLightTextClasses(index);
+  return (
+    <section className={`py-16 md:py-24 ${getSectionBg(index)}`}>
+      <div className="container mx-auto px-6 max-w-3xl">
+        <motion.div {...fadeInUp}>
+          {section.title && (
+            <h2 className={`text-3xl md:text-4xl font-serif font-bold ${t.heading} mb-4`}>
+              {section.title}
+            </h2>
+          )}
+          {section.subtitle && (
+            <p className={`${t.body} mb-8 text-lg`}>{section.subtitle}</p>
+          )}
+          <ul className="space-y-4">
+            {items.map((item: any, i: number) => (
+              <motion.li
+                key={i}
+                initial={{ opacity: 0, x: -10 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.4, delay: i * 0.08 }}
+                className={`flex items-start gap-3 text-base ${t.body}`}
+              >
+                <CheckCircle2 className="w-5 h-5 text-primary mt-0.5 flex-shrink-0" />
+                {item.text}
+              </motion.li>
+            ))}
+          </ul>
+          {section.cta_text && (
+            <div className="mt-8">
+              <Button
+                size="lg"
+                className="rounded-full"
+                onClick={() => {
+                  const target = section.cta_anchor || '#landing-form-bottom';
+                  document.querySelector(target)?.scrollIntoView({ behavior: 'smooth' });
+                }}
+              >
+                {section.cta_text}
+              </Button>
+            </div>
+          )}
+        </motion.div>
+      </div>
+    </section>
+  );
+};
+
 // ─── Section Router ───────────────────────────────────
 const sectionComponents: Record<string, React.FC<SectionProps>> = {
   text_image: TextImageSection,
@@ -676,6 +754,8 @@ const sectionComponents: Record<string, React.FC<SectionProps>> = {
   photo_gallery: PhotoGallerySection,
   logos_grid: LogosGridSection,
   quote_banner: QuoteBannerSection,
+  scarcity_banner: ScarcityBannerSection,
+  checklist_identity: ChecklistIdentitySection,
 };
 
 interface LandingSectionsProps {
