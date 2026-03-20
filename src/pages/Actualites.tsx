@@ -161,10 +161,11 @@ const Actualites = () => {
       photo: null as string | null,
     })) || [];
 
-    // Past custom events
+    // Past custom events (exclude private events)
     const pastEvents = evenements?.filter(event => {
       const eventDate = new Date(event.date_evenement);
-      return isPast(eventDate) && !isToday(eventDate) && event.type_evenement !== 'Webinaire';
+      const isPrivate = PRIVATE_EVENT_TYPES.includes(event.type_evenement.toLowerCase()) && event.allow_registration;
+      return isPast(eventDate) && !isToday(eventDate) && event.type_evenement !== 'Webinaire' && !isPrivate;
     }).map(event => ({
       id: event.id,
       type: 'custom' as const,
