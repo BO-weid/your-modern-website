@@ -1,8 +1,3 @@
-<!-- ============================================================
-  ÉTAPE 1 — Pixel Meta à coller dans index.html
-  Remplace le <head> existant de ton fichier index.html
-  par cette version (ou colle uniquement le bloc pixel)
-  ============================================================ -->
 <!DOCTYPE html>
 <html lang="fr">
   <head>
@@ -11,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>WeiD Prépa</title>
 
-    <!-- ✅ META PIXEL -->
+    <!-- Meta Pixel -->
     <script>
       !function(f,b,e,v,n,t,s)
       {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
@@ -24,8 +19,6 @@
 
       fbq('init', '1316145582781993');
     </script>
-    <!-- ✅ FIN META PIXEL -->
-
   </head>
   <body>
     <noscript>
@@ -36,17 +29,3 @@
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
-
-<!--
-  POURQUOI on ne met pas fbq('track', 'PageView') ici ?
-  -------------------------------------------------------
-  Ton app est une SPA (Single Page Application) avec React Router.
-  Quand un utilisateur navigue de /programmes vers /landing/prepa-mpsi,
-  le navigateur NE recharge PAS la page — donc le script <head>
-  ne se relance pas. Le PageView ne serait jamais déclenché pour
-  les navigations internes.
-
-  Le hook useMetaPixel (Étape 2) écoute React Router et fire
-  fbq('track', 'PageView') à chaque changement de route.
-  C'est la méthode correcte pour les SPA.
--->
