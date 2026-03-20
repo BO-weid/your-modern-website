@@ -104,7 +104,7 @@ export function useLandingPageTracking({
   useEffect(() => {
     heartbeatRef.current = setInterval(() => {
       const seconds = Math.round((Date.now() - startTimeRef.current) / 1000);
-      supabase.rpc('update_session_time', {
+      (supabase.rpc as any)('update_session_time', {
         p_session_id: sessionId,
         p_seconds: seconds,
         p_scroll_pct: maxScrollRef.current,
