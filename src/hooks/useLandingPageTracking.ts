@@ -1,5 +1,5 @@
 // src/hooks/useLandingPageTracking.ts
-// Hook tout-en-un à utiliser dans chaque composant landing page.
+// Hook tout-en-un pour chaque landing page.
 // Gère : session Supabase + événements Meta + UTM + scroll + temps passé
 
 import { useEffect, useRef, useCallback } from 'react';
@@ -18,11 +18,27 @@ import {
 
 // ─── Types ────────────────────────────────────────────────────
 
+/**
+ * type: 'brochure'    → CTA = téléchargement de doc, événement Meta = Lead
+ * type: 'paid'        → CTA = achat / réservation payante, événement Meta = InitiateCheckout
+ * type: 'inscription' → CTA = inscription gratuite, événement Meta = Lead
+ */
+type LandingPageType = 'brochure' | 'paid' | 'inscription';
+
 interface LandingPageTrackingOptions {
-  /** Identifiant unique de la landing page, ex: "prepa-mpsi-2026", "stage-intensif-ete" */
+  /** Identifiant unique de la landing page. Ex: "prepa-scientifique", "stage-ete-2026" */
   landingPageSlug: string;
-  /** Nom lisible du programme, ex: "Prépa MPSI", "Stage intensif été", "Terminale Maths" */
+  /** Nom lisible du programme. Ex: "Prépa MPSI", "Stage été Terminale" */
   programName: string;
+  /**
+   * Type de landing page — détermine l'événement Meta du bouton CTA.
+   * Par défaut : 'brochure'
+   *
+   * 'brochure'    → formulaire de téléchargement → Meta event: Lead
+   * 'paid'        → achat / stage payant → Meta event: InitiateCheckout
+   * 'inscription' → inscription sans paiement → Meta event: Lead
+   */
+  landingPageType?: LandingPageType;
 }
 
 // ─── Hook ─────────────────────────────────────────────────────
@@ -30,6 +46,7 @@ interface LandingPageTrackingOptions {
 export function useLandingPageTracking({
   landingPageSlug,
   programName,
+  landingPageType = 'brochure',
 }: LandingPageTrackingOptions) {
   const sessionId = getSessionId();
   const utmParams = getUtmParams();
@@ -43,11 +60,9 @@ export function useLandingPageTracking({
     if (sessionCreatedRef.current) return;
     sessionCreatedRef.current = true;
 
-    // Meta Pixel : arrivée sur la landing page
     trackViewContent(programName, landingPageSlug);
 
-    // Supabase : enregistrement de la session avec les UTM
-    (supabase.from('lp_sessions') as any).insert({
+    supabase.from('lp_sessions').insert({
       session_id: sessionId,
       landing_page_slug: landingPageSlug,
       program_name: programName,
@@ -61,8 +76,7 @@ export function useLandingPageTracking({
       user_agent: navigator.userAgent,
     });
 
-    // Supabase : événement ViewContent
-    (supabase.from('lp_events') as any).insert({
+    supabase.from('lp_events').insert({
       session_id: sessionId,
       landing_page_slug: landingPageSlug,
       event_type: 'view_content',
@@ -70,7 +84,7 @@ export function useLandingPageTracking({
     });
   }, [landingPageSlug, programName]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // ── 2. Tracking scroll depth (25%, 50%, 75%, 100%) ────────
+  // ── 2. Scroll depth ────────────────────────────────────────
   useEffect(() => {
     const THRESHOLDS = [25, 50, 75, 100];
     const fired = new Set<number>();
@@ -86,7 +100,7 @@ export function useLandingPageTracking({
       THRESHOLDS.forEach((threshold) => {
         if (pct >= threshold && !fired.has(threshold)) {
           fired.add(threshold);
-          (supabase.from('lp_events') as any).insert({
+          supabase.from('lp_events').insert({
             session_id: sessionId,
             landing_page_slug: landingPageSlug,
             event_type: 'scroll_depth',
@@ -100,11 +114,11 @@ export function useLandingPageTracking({
     return () => window.removeEventListener('scroll', handleScroll);
   }, [landingPageSlug, sessionId]);
 
-  // ── 3. Heartbeat toutes les 30s : mise à jour du temps ────
+  // ── 3. Heartbeat toutes les 30s ────────────────────────────
   useEffect(() => {
     heartbeatRef.current = setInterval(() => {
       const seconds = Math.round((Date.now() - startTimeRef.current) / 1000);
-      (supabase.rpc as any)('update_session_time', {
+      supabase.rpc('update_session_time', {
         p_session_id: sessionId,
         p_seconds: seconds,
         p_scroll_pct: maxScrollRef.current,
@@ -117,7 +131,7 @@ export function useLandingPageTracking({
     };
   }, [sessionId]);
 
-  // ── 4. Mise à jour finale quand l'utilisateur quitte ──────
+  // ── 4. Mise à jour au départ de la page ────────────────────
   useEffect(() => {
     const handleBeforeUnload = () => {
       const seconds = Math.round((Date.now() - startTimeRef.current) / 1000);
@@ -136,21 +150,37 @@ export function useLandingPageTracking({
     return () => window.removeEventListener('beforeunload', handleBeforeUnload);
   }, [sessionId]);
 
-  // ── 5. Fonctions exposées au composant ─────────────────────
+  // ── 5. Fonctions exposées ──────────────────────────────────
 
   /**
-   * À appeler au onClick de ton bouton CTA principal.
-   * Ex: <button onClick={() => onCtaClick("Je réserve ma place")}>
+   * À appeler au onClick du bouton CTA principal.
+   *
+   * Comportement selon landingPageType :
+   * - 'brochure' ou 'inscription' → fire Meta Lead (l'intention = remplir le formulaire)
+   * - 'paid'                      → fire Meta InitiateCheckout (l'intention = payer)
    */
   const onCtaClick = useCallback(
     (buttonLabel: string = 'CTA principal') => {
-      trackInitiateCheckout({
-        programName,
-        landingPageSlug,
-        buttonLabel,
-      } satisfies InitiateCheckoutParams);
 
-      (supabase.from('lp_events') as any).insert({
+      if (landingPageType === 'paid') {
+        // LP avec paiement → InitiateCheckout
+        trackInitiateCheckout({
+          programName,
+          landingPageSlug,
+          buttonLabel,
+        } satisfies InitiateCheckoutParams);
+      } else {
+        // LP brochure ou inscription → Lead (clic = intention de remplir)
+        trackLead({
+          programName,
+          landingPageSlug,
+          utmSource: utmParams.utm_source,
+          utmCampaign: utmParams.utm_campaign,
+          utmAdset: utmParams.utm_adset,
+        });
+      }
+
+      supabase.from('lp_events').insert({
         session_id: sessionId,
         landing_page_slug: landingPageSlug,
         event_type: 'cta_click',
@@ -158,18 +188,18 @@ export function useLandingPageTracking({
         meta_event_fired: true,
       });
 
-      (supabase.rpc as any)('update_session_time', {
+      supabase.rpc('update_session_time', {
         p_session_id: sessionId,
         p_seconds: Math.round((Date.now() - startTimeRef.current) / 1000),
         p_bounce: false,
       });
     },
-    [programName, landingPageSlug, sessionId]
+    [programName, landingPageSlug, sessionId, utmParams, landingPageType]
   );
 
   /**
-   * À appeler après soumission réussie d'un formulaire d'inscription.
-   * Ex: onLeadSubmit() ou onLeadSubmit({ value: 0 })
+   * À appeler après soumission réussie du formulaire.
+   * Toujours un événement Lead, quel que soit le type de LP.
    */
   const onLeadSubmit = useCallback(
     (extra?: Partial<LeadEventParams>) => {
@@ -182,14 +212,14 @@ export function useLandingPageTracking({
         ...extra,
       });
 
-      (supabase.from('lp_events') as any).insert({
+      supabase.from('lp_events').insert({
         session_id: sessionId,
         landing_page_slug: landingPageSlug,
         event_type: 'lead',
         meta_event_fired: true,
       });
 
-      (supabase.from('lp_conversions') as any).insert({
+      supabase.from('lp_conversions').insert({
         session_id: sessionId,
         landing_page_slug: landingPageSlug,
         program_name: programName,
@@ -204,8 +234,8 @@ export function useLandingPageTracking({
   );
 
   /**
-   * À appeler après confirmation de paiement ou inscription finalisée.
-   * Ex: onRegistrationComplete({ value: 490, orderId: 'cmd-001' })
+   * À appeler après confirmation de paiement Stripe.
+   * Pour les LP de type 'paid' uniquement.
    */
   const onRegistrationComplete = useCallback(
     (params: Pick<CompleteRegistrationParams, 'value' | 'orderId'>) => {
@@ -216,7 +246,7 @@ export function useLandingPageTracking({
         orderId: params.orderId,
       });
 
-      (supabase.from('lp_events') as any).insert({
+      supabase.from('lp_events').insert({
         session_id: sessionId,
         landing_page_slug: landingPageSlug,
         event_type: 'complete_registration',
@@ -224,7 +254,7 @@ export function useLandingPageTracking({
         meta_event_fired: true,
       });
 
-      (supabase.from('lp_conversions') as any).insert({
+      supabase.from('lp_conversions').insert({
         session_id: sessionId,
         landing_page_slug: landingPageSlug,
         program_name: programName,
@@ -241,3 +271,14 @@ export function useLandingPageTracking({
 
   return { onCtaClick, onLeadSubmit, onRegistrationComplete };
 }
+
+// ─── Exemples d'utilisation ───────────────────────────────────
+//
+// LP brochure (défaut) :
+// useLandingPageTracking({ landingPageSlug: 'prepa-scientifique', programName: 'Prépa MPSI' })
+//
+// LP stage payant :
+// useLandingPageTracking({ landingPageSlug: 'stage-ete-2026', programName: 'Stage été', landingPageType: 'paid' })
+//
+// LP inscription gratuite :
+// useLandingPageTracking({ landingPageSlug: 'jpo-mars-2026', programName: 'JPO Mars', landingPageType: 'inscription' })
