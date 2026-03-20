@@ -27,7 +27,7 @@ interface LandingBrochureFormProps {
 }
 
 const DEFAULT_HIGHLIGHTS = [
-  'Programme détaillé MPSI/MP2I et emploi du temps type',
+  'Programme détaillé MPSI/PCSI et emploi du temps type',
   'Profil et parcours de chaque professeur',
   'Méthode pédagogique WeiD et suivi individuel',
   'Critères de sélection et processus d\'admission',
