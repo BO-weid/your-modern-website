@@ -196,8 +196,8 @@ const EvenementInscription = () => {
                 animate={{ opacity: 1, scale: 1 }}
                 className="text-center py-12"
               >
-                <div className="mx-auto w-16 h-16 rounded-full bg-green-100 flex items-center justify-center mb-6">
-                  <CheckCircle2 className="w-8 h-8 text-green-600" />
+                <div className="mx-auto w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center mb-6">
+                  <CheckCircle2 className="w-8 h-8 text-primary" />
                 </div>
                 <h2 className="text-2xl font-serif font-bold mb-3">Inscription confirmée !</h2>
                 <p className="text-muted-foreground">
