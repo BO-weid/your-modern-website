@@ -4,6 +4,51 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/
 import { Button } from '@/components/ui/button';
 import { Star, Zap, Shield, Target, Award, BookOpen, Users, TrendingUp, ChevronLeft, ChevronRight, Quote } from 'lucide-react';
 
+// TP Photos for landing pages
+import tpElectricite1 from '@/assets/tp-electricite-1.jpg';
+import tpElectricite2 from '@/assets/tp-electricite-2.jpg';
+import tpElectricite3 from '@/assets/tp-electricite-3.jpg';
+import tpElectricite5 from '@/assets/tp-electricite-5.jpg';
+import tpElectricite6 from '@/assets/tp-electricite-6.jpg';
+import tpElectricite7 from '@/assets/tp-electricite-7.jpg';
+
+// School logos
+import logoPolytechnique from '@/assets/ecoles/logo-polytechnique.png';
+import logoENS from '@/assets/ecoles/logo-ens.png';
+import logoCentraleSupelec from '@/assets/ecoles/logo-centralesupelec.png';
+import logoMinesPonts from '@/assets/ecoles/logo-mines-ponts.png';
+import logoCCINP from '@/assets/ecoles/logo-ccinp.png';
+import logoE3aPolytech from '@/assets/ecoles/logo-e3a-polytech.png';
+
+// Campus images
+import campusClassroom from '@/assets/campus-classroom.jpg';
+import coursTableauWeid from '@/assets/travail/cours-tableau-weid.jpg';
+
+// Asset resolver for DB-stored keys
+const assetMap: Record<string, string> = {
+  'tp-electricite-1': tpElectricite1,
+  'tp-electricite-2': tpElectricite2,
+  'tp-electricite-3': tpElectricite3,
+  'tp-electricite-5': tpElectricite5,
+  'tp-electricite-6': tpElectricite6,
+  'tp-electricite-7': tpElectricite7,
+  'logo-polytechnique': logoPolytechnique,
+  'logo-ens': logoENS,
+  'logo-centralesupelec': logoCentraleSupelec,
+  'logo-mines-ponts': logoMinesPonts,
+  'logo-ccinp': logoCCINP,
+  'logo-e3a-polytech': logoE3aPolytech,
+  'campus-classroom': campusClassroom,
+  'cours-tableau-weid': coursTableauWeid,
+};
+
+const resolveAsset = (url: string): string => {
+  if (url.startsWith('asset:')) {
+    return assetMap[url.replace('asset:', '')] || url;
+  }
+  return url;
+};
+
 const iconMap: Record<string, React.ElementType> = {
   star: Star,
   zap: Zap,
