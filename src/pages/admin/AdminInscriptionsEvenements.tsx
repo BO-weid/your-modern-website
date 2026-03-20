@@ -122,7 +122,7 @@ const AdminInscriptionsEvenementsContent = () => {
     const rows = filteredRegistrations.map(r => {
       const contact = r.contact as any;
       return [
-        r.category === 'jpo' ? 'JPO' : r.category === 'reunion' ? 'Réunion' : 'Webinaire',
+        r.category === 'jpo' ? 'JPO' : r.category === 'reunion' ? 'Réunion' : r.category === 'evenement_prive' ? 'Concert/Conférence' : 'Webinaire',
         contact?.civilite || '',
         contact?.first_name || '',
         contact?.last_name || '',
