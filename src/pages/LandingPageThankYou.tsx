@@ -8,15 +8,18 @@ import { Button } from '@/components/ui/button';
 import { getSessionId, getUtmParams } from '@/hooks/useMetaPixel';
 import NotFound from './NotFound';
 
-const STORAGE_URL = '/brochures';
+// ✅ URL Supabase Storage — bucket "brochures" (public)
+// On construit l'URL depuis la variable d'env déjà présente dans le projet.
+const SUPABASE_STORAGE_URL = `${import.meta.env.VITE_SUPABASE_URL}/storage/v1/object/public/brochures`;
 
+// Correspondance program → nom de fichier dans le bucket Supabase Storage
 const BROCHURE_FILES: Record<string, string> = {
   'prepa-ecg': 'brochure-prepa-ecg.pdf',
   'school-talents': 'Brochure_WeiD_School_Talents.pdf',
-  'prepa-scientifique': 'brochure-prepa-scientifique.pdf',
+  'prepa-scientifique': 'brochure-prepa-scientifiq.pdf',
   'programme-officiel-mpsi': 'programme-officiel-mpsi.pdf',
   'programme-officiel-ecg': 'programme-officiel-ecg.pdf',
-  'comparatif-sportifs': 'comparatif-formations-sportifs.pdf',
+  'comparatif-sportifs': 'comparatif-formations-sp.pdf',
   'summer-camp': 'PLAQUETTE_SUMMERCAMP_WEID.pdf',
 };
 
@@ -49,7 +52,7 @@ const LandingPageThankYou = () => {
     // Le Lead a déjà été envoyé depuis LandingBrochureForm via onLeadSubmit.
     // On ne re-fire PAS fbq('track', 'Lead') ici pour éviter le doublon.
     // On fire uniquement sur le pixel spécifique à la LP s'il est différent
-    // du pixel global (1316145582781993) pour les LP avec leur propre pixel.
+    // du pixel global pour les LP avec leur propre pixel dédié.
     if (
       typeof fbq === 'function' &&
       page.meta_pixel_id &&
@@ -75,8 +78,6 @@ const LandingPageThankYou = () => {
     }
 
     // ── Supabase : double sécurité ───────────────────────────
-    // Au cas où la connexion aurait coupé lors de la soumission du formulaire,
-    // on tente un insert avec on_conflict: ignore pour ne pas créer de doublon.
     supabase.from('lp_conversions').insert({
       session_id: sessionId,
       landing_page_slug: slug ?? '',
@@ -90,7 +91,6 @@ const LandingPageThankYou = () => {
 
   }, [page, slug]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Set page title
   useEffect(() => {
     if (page) {
       document.title = `Merci ! - ${page.hero_title || page.title || 'WeiD'}`;
@@ -113,7 +113,8 @@ const LandingPageThankYou = () => {
   }
 
   const brochureFile = BROCHURE_FILES[page.form_program || ''];
-  const brochureUrl = brochureFile ? `${STORAGE_URL}/${brochureFile}` : null;
+  // ✅ URL complète vers Supabase Storage
+  const brochureUrl = brochureFile ? `${SUPABASE_STORAGE_URL}/${brochureFile}` : null;
 
   return (
     <div className="min-h-screen bg-background">
