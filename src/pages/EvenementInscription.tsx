@@ -28,6 +28,15 @@ const EvenementInscription = () => {
     nombre_personnes: '1',
   });
 
+  // Add noindex meta tag to prevent search engine indexing of private events
+  useEffect(() => {
+    const meta = document.createElement('meta');
+    meta.name = 'robots';
+    meta.content = 'noindex, nofollow';
+    document.head.appendChild(meta);
+    return () => { document.head.removeChild(meta); };
+  }, []);
+
   const { data: event, isLoading: isLoadingEvent, error } = useQuery({
     queryKey: ['evenement-public', slug],
     queryFn: async () => {
