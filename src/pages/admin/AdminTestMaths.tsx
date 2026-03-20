@@ -142,7 +142,7 @@ const AdminTestMaths = () => {
 
   return (
     <AdminLayout title="Test de maths" description="Saisie et correction des tests de mathématiques">
-      <Tabs defaultValue="candidatures">
+      <Tabs defaultValue="sessions">
         <TabsList className="mb-6">
           <TabsTrigger value="sessions" className="gap-2">
             <CalendarDays className="h-4 w-4" />
