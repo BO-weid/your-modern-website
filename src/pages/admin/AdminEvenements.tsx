@@ -565,7 +565,7 @@ const AdminEvenements = () => {
                             {event.registrations} inscription{event.registrations !== 1 ? 's' : ''}
                           </span>
                         )}
-                        {!event.isJPO && event.allow_registration && (
+                        {!event.isJPO && event.allow_registration && ['Concert', 'Conférence'].includes(event.type_evenement) && (
                           <Badge variant="outline" className="border-orange-500/50 text-orange-400 text-xs">
                             Lien privé
                           </Badge>
@@ -575,8 +575,8 @@ const AdminEvenements = () => {
 
                     {/* Actions */}
                     <div className="flex items-center gap-2">
-                      {/* Private registration link for concert/conférence */}
-                      {!event.isJPO && event.allow_registration && (
+                      {/* Private registration link — only for Concert/Conférence */}
+                      {!event.isJPO && event.allow_registration && ['Concert', 'Conférence'].includes(event.type_evenement) && (
                         <Button
                           variant="ghost"
                           size="sm"
@@ -592,7 +592,7 @@ const AdminEvenements = () => {
                           <span className="hidden sm:inline text-xs">Lien privé</span>
                         </Button>
                       )}
-                      {!event.isJPO && event.allow_registration && (
+                      {!event.isJPO && event.allow_registration && ['Concert', 'Conférence'].includes(event.type_evenement) && (
                         <Button
                           variant="ghost"
                           size="sm"
