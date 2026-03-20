@@ -575,8 +575,8 @@ const AdminEvenements = () => {
 
                     {/* Actions */}
                     <div className="flex items-center gap-2">
-                      {/* Private registration link for concert/conférence */}
-                      {!event.isJPO && event.allow_registration && (
+                      {/* Private registration link — only for Concert/Conférence */}
+                      {!event.isJPO && event.allow_registration && ['Concert', 'Conférence'].includes(event.type_evenement) && (
                         <Button
                           variant="ghost"
                           size="sm"
