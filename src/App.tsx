@@ -95,6 +95,7 @@ import Cookies from "./pages/Cookies";
 import Boursiers from "./pages/Boursiers";
 import FAQ from "./pages/FAQ";
 import Galerie from "./pages/Galerie";
+import EvenementInscription from "./pages/EvenementInscription";
 
 const queryClient = new QueryClient();
 
