@@ -108,7 +108,7 @@ const InscriptionTestMaths = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      <SEOHead title="Inscription au test de mathématiques — WeiD" noIndex />
+      <SEOHead title="Inscription au test de mathématiques — WeiD" />
       <div className="max-w-2xl mx-auto px-4 py-16">
         <div className="text-center mb-10">
           <h1 className="text-3xl md:text-4xl font-serif font-bold text-foreground mb-3">
