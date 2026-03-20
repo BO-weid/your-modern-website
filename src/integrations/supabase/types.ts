@@ -1922,6 +1922,75 @@ export type Database = {
         }
         Relationships: []
       }
+      math_test_inscriptions: {
+        Row: {
+          candidature_id: string | null
+          created_at: string
+          email: string
+          first_name: string
+          id: string
+          last_name: string
+          notes: string | null
+          phone: string | null
+          program: string
+          score_max: number | null
+          score_total: number | null
+          session_id: string
+          status: string
+          test_effectue: boolean
+          updated_at: string
+        }
+        Insert: {
+          candidature_id?: string | null
+          created_at?: string
+          email: string
+          first_name: string
+          id?: string
+          last_name: string
+          notes?: string | null
+          phone?: string | null
+          program: string
+          score_max?: number | null
+          score_total?: number | null
+          session_id: string
+          status?: string
+          test_effectue?: boolean
+          updated_at?: string
+        }
+        Update: {
+          candidature_id?: string | null
+          created_at?: string
+          email?: string
+          first_name?: string
+          id?: string
+          last_name?: string
+          notes?: string | null
+          phone?: string | null
+          program?: string
+          score_max?: number | null
+          score_total?: number | null
+          session_id?: string
+          status?: string
+          test_effectue?: boolean
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "math_test_inscriptions_candidature_id_fkey"
+            columns: ["candidature_id"]
+            isOneToOne: false
+            referencedRelation: "candidatures"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "math_test_inscriptions_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
+            referencedRelation: "math_test_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       math_test_reponses: {
         Row: {
           bareme_version: number
@@ -1959,6 +2028,42 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      math_test_sessions: {
+        Row: {
+          created_at: string
+          date_session: string
+          duree_minutes: number
+          id: string
+          is_active: boolean
+          lieu: string | null
+          max_participants: number | null
+          notes: string | null
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          date_session: string
+          duree_minutes?: number
+          id?: string
+          is_active?: boolean
+          lieu?: string | null
+          max_participants?: number | null
+          notes?: string | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          date_session?: string
+          duree_minutes?: number
+          id?: string
+          is_active?: boolean
+          lieu?: string | null
+          max_participants?: number | null
+          notes?: string | null
+          updated_at?: string
+        }
+        Relationships: []
       }
       pages: {
         Row: {
