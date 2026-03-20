@@ -565,7 +565,7 @@ const AdminEvenements = () => {
                             {event.registrations} inscription{event.registrations !== 1 ? 's' : ''}
                           </span>
                         )}
-                        {!event.isJPO && event.allow_registration && (
+                        {!event.isJPO && event.allow_registration && ['Concert', 'Conférence'].includes(event.type_evenement) && (
                           <Badge variant="outline" className="border-orange-500/50 text-orange-400 text-xs">
                             Lien privé
                           </Badge>
