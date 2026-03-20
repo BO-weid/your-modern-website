@@ -229,10 +229,26 @@ const AdminEvenements = () => {
 
   const createMutation = useMutation({
     mutationFn: async (event: typeof formData) => {
-      const slug = event.slug || generateSlug(event.titre);
+      const baseSlug = event.slug || generateSlug(event.titre);
+      
+      // Check for existing slugs to avoid unique constraint violation
+      const { data: existing } = await supabase
+        .from('evenements')
+        .select('slug')
+        .like('slug', `${baseSlug}%`);
+      
+      let finalSlug = baseSlug;
+      if (existing && existing.length > 0) {
+        // Check if exact slug exists
+        const exactMatch = existing.some(e => e.slug === baseSlug);
+        if (exactMatch) {
+          finalSlug = `${baseSlug}-${existing.length + 1}`;
+        }
+      }
+
       const { error } = await supabase.from('evenements').insert({
         titre: event.titre,
-        slug,
+        slug: finalSlug,
         type_evenement: event.type_evenement,
         resume: event.resume,
         photo: event.photo,
@@ -248,7 +264,10 @@ const AdminEvenements = () => {
       toast({ title: 'Événement créé avec succès' });
     },
     onError: (error: any) => {
-      toast({ variant: 'destructive', title: 'Erreur lors de la création', description: error.message });
+      const msg = error.message?.includes('evenements_slug_key')
+        ? 'Un événement avec ce slug existe déjà. Modifiez le slug manuellement.'
+        : error.message;
+      toast({ variant: 'destructive', title: 'Erreur lors de la création', description: msg });
     },
   });
 
