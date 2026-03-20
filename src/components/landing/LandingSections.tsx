@@ -71,9 +71,13 @@ const TextImageSection = ({ section, index }: SectionProps) => {
             )}
             {section.cta_text && (
               <Button
-                className={`mt-6 ${index % 2 === 0 ? 'bg-primary text-primary-foreground hover:bg-primary/90' : ''}`}
+                className={`mt-6 rounded-full ${index % 2 === 0 ? 'bg-primary text-primary-foreground hover:bg-primary/90' : ''}`}
                 size="lg"
                 onClick={() => {
+                  if (section.cta_url) {
+                    window.location.href = section.cta_url;
+                    return;
+                  }
                   const target = section.cta_anchor || '#landing-form-bottom';
                   document.querySelector(target)?.scrollIntoView({ behavior: 'smooth' });
                 }}
