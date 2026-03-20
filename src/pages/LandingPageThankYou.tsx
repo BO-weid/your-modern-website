@@ -81,7 +81,7 @@ const LandingPageThankYou = () => {
     supabase.from('lp_conversions').insert({
       session_id: sessionId,
       landing_page_slug: slug ?? '',
-      program_name: page.title || page.hero_title || slug ?? '',
+      program_name: page.title || page.hero_title || (slug ?? ''),
       conversion_type: 'lead',
       value: 0,
       utm_source: utmParams.utm_source,
