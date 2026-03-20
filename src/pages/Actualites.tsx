@@ -16,6 +16,7 @@ import { format, isFuture, isPast, isToday } from 'date-fns';
 import { fr } from 'date-fns/locale';
 
 const typeEvenements = ["Tous", "Réunion info", "Conférence", "Concert", "Séminaire", "Remise de diplômes", "Événement sportif", "Autre"];
+const PRIVATE_EVENT_TYPES = ['concert', 'conférence'];
 
 const Actualites = () => {
   const [activeType, setActiveType] = useState("Tous");
@@ -100,9 +101,11 @@ const Actualites = () => {
     })) || [];
 
     // Custom events from evenements table (future only)
+    // Exclude private events (concert/conférence with registration) — only accessible via direct link
     const events = evenements?.filter(event => {
       const eventDate = new Date(event.date_evenement);
-      return (isFuture(eventDate) || isToday(eventDate)) && event.type_evenement !== 'Webinaire';
+      const isPrivate = PRIVATE_EVENT_TYPES.includes(event.type_evenement.toLowerCase()) && event.allow_registration;
+      return (isFuture(eventDate) || isToday(eventDate)) && event.type_evenement !== 'Webinaire' && !isPrivate;
     }).map(event => ({
       id: event.id,
       type: 'custom' as const,
@@ -158,10 +161,11 @@ const Actualites = () => {
       photo: null as string | null,
     })) || [];
 
-    // Past custom events
+    // Past custom events (exclude private events)
     const pastEvents = evenements?.filter(event => {
       const eventDate = new Date(event.date_evenement);
-      return isPast(eventDate) && !isToday(eventDate) && event.type_evenement !== 'Webinaire';
+      const isPrivate = PRIVATE_EVENT_TYPES.includes(event.type_evenement.toLowerCase()) && event.allow_registration;
+      return isPast(eventDate) && !isToday(eventDate) && event.type_evenement !== 'Webinaire' && !isPrivate;
     }).map(event => ({
       id: event.id,
       type: 'custom' as const,

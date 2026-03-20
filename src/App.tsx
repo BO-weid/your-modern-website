@@ -95,6 +95,7 @@ import Cookies from "./pages/Cookies";
 import Boursiers from "./pages/Boursiers";
 import FAQ from "./pages/FAQ";
 import Galerie from "./pages/Galerie";
+import EvenementInscription from "./pages/EvenementInscription";
 
 const queryClient = new QueryClient();
 
@@ -198,6 +199,7 @@ const AppContent = () => {
         <Route path="/admin/publicite" element={<AdminPublicite />} />
         <Route path="/admin/inscriptions-finales" element={<AdminInscriptionsFinales />} />
         <Route path="/inscription-finale" element={<InscriptionFinale />} />
+        <Route path="/evenement/:slug" element={<EvenementInscription />} />
         <Route path="/test-maths" element={<InscriptionTestMaths />} />
         {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
         <Route path="*" element={<NotFound />} />

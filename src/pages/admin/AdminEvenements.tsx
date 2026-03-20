@@ -7,7 +7,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Plus, Edit, Trash2, Search, Calendar, Users, Link as LinkIcon } from 'lucide-react';
+import { Plus, Edit, Trash2, Search, Calendar, Users, Link as LinkIcon, Copy, ExternalLink } from 'lucide-react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
@@ -55,6 +55,7 @@ interface CombinedEvent {
   status: string;
   isJPO: boolean;
   registrations?: number;
+  allow_registration?: boolean;
 }
 
 const AdminEvenements = () => {
@@ -191,6 +192,7 @@ const AdminEvenements = () => {
       events.push({
         ...event,
         isJPO: false,
+        allow_registration: event.allow_registration,
       });
     });
     
@@ -563,11 +565,46 @@ const AdminEvenements = () => {
                             {event.registrations} inscription{event.registrations !== 1 ? 's' : ''}
                           </span>
                         )}
+                        {!event.isJPO && event.allow_registration && (
+                          <Badge variant="outline" className="border-orange-500/50 text-orange-400 text-xs">
+                            Lien privé
+                          </Badge>
+                        )}
                       </div>
                     </div>
 
                     {/* Actions */}
                     <div className="flex items-center gap-2">
+                      {/* Private registration link for concert/conférence */}
+                      {!event.isJPO && event.allow_registration && (
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => {
+                            const url = `${window.location.origin}/evenement/${event.slug}`;
+                            navigator.clipboard.writeText(url);
+                            toast({ title: 'Lien copié !', description: url });
+                          }}
+                          className="text-primary hover:text-primary/80"
+                          title="Copier le lien d'inscription privé"
+                        >
+                          <Copy className="h-4 w-4 mr-1" />
+                          <span className="hidden sm:inline text-xs">Lien privé</span>
+                        </Button>
+                      )}
+                      {!event.isJPO && event.allow_registration && (
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          asChild
+                          className="text-muted-foreground hover:text-foreground"
+                          title="Ouvrir la page d'inscription"
+                        >
+                          <a href={`/evenement/${event.slug}`} target="_blank" rel="noopener noreferrer">
+                            <ExternalLink className="h-4 w-4" />
+                          </a>
+                        </Button>
+                      )}
                       {event.isJPO ? (
                         <Button
                           variant="ghost"
