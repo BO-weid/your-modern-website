@@ -16,7 +16,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import { Search, GraduationCap, CheckCircle2, XCircle, MinusCircle, HelpCircle, Settings2 } from 'lucide-react';
+import { Search, GraduationCap, CheckCircle2, XCircle, MinusCircle, HelpCircle, Settings2, CalendarDays } from 'lucide-react';
 import { MathTestTab } from '@/components/math-test/MathTestTab';
 import { MathTestBaremeAdmin } from '@/components/math-test/MathTestBaremeAdmin';
 import { useMathTestReponses, useMathTestConfig, computeMathScore } from '@/hooks/useMathTest';
