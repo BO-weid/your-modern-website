@@ -594,7 +594,7 @@ const handler = async (req: Request): Promise<Response> => {
                 program: data.program,
                 email_event_id: emailEvent?.id || null,
                 contact_email: data.email,
-                contact_name: `${data.first_name} ${data.last_name}`,
+                contact_name: `${data.first_name} ${data.last_name || ''}`.trim(),
               },
             })
             .select("id")
