@@ -112,7 +112,6 @@ const AdminTestMaths = () => {
           *,
           contacts (id, first_name, last_name, email)
         `)
-        .not('submitted_at', 'is', null) // uniquement les candidatures complètes
         .order('created_at', { ascending: false });
       if (error) throw error;
       return data;
