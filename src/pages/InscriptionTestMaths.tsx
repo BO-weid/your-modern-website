@@ -73,7 +73,7 @@ const InscriptionTestMaths = () => {
     const selectedSession = sessions?.find(s => s.id === formData.sessionId);
     return (
       <div className="min-h-screen bg-background flex items-center justify-center px-4">
-        <SEOHead title="Inscription confirmée — Test de mathématiques" noIndex />
+        <SEOHead title="Inscription confirmée — Test de mathématiques" />
         <Card className="max-w-lg w-full text-center">
           <CardContent className="pt-8 pb-8 space-y-4">
             <CheckCircle className="h-16 w-16 text-emerald-500 mx-auto" />
