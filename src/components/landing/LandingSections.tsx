@@ -448,14 +448,168 @@ const CTABannerSection = ({ section, index }: SectionProps) => {
           {section.cta_text && (
             <Button
               size="lg"
-              className={`text-lg px-8 ${index % 2 === 0 ? 'bg-primary text-primary-foreground hover:bg-primary/90' : ''}`}
+              className={`text-lg px-8 rounded-full ${index % 2 === 0 ? 'bg-primary text-primary-foreground hover:bg-primary/90' : ''}`}
               onClick={() => {
+                if (section.cta_url) {
+                  window.location.href = section.cta_url;
+                  return;
+                }
                 const target = section.cta_anchor || '#landing-form-bottom';
                 document.querySelector(target)?.scrollIntoView({ behavior: 'smooth' });
               }}
             >
               {section.cta_text}
             </Button>
+          )}
+        </motion.div>
+      </div>
+    </section>
+  );
+};
+
+// ─── Photo Gallery Section ────────────────────────────
+const PhotoGallerySection = ({ section, index }: SectionProps) => {
+  const items = section.items || [];
+  const t = getLightTextClasses(index);
+  const [current, setCurrent] = useState(0);
+
+  if (items.length === 0) return null;
+
+  return (
+    <section className={`py-16 md:py-24 ${getSectionBg(index)} overflow-hidden`}>
+      <div className="container mx-auto px-6">
+        {section.title && (
+          <motion.h2
+            {...fadeInUp}
+            className={`text-3xl md:text-4xl font-serif font-bold ${t.heading} text-center mb-4`}
+          >
+            {section.title}
+          </motion.h2>
+        )}
+        {section.subtitle && (
+          <motion.p {...fadeInUp} className={`${t.body} text-center mb-10 max-w-2xl mx-auto`}>
+            {section.subtitle}
+          </motion.p>
+        )}
+        <motion.div {...fadeInUp} className="relative">
+          <div className="overflow-hidden rounded-2xl">
+            <div
+              className="flex transition-transform duration-500 ease-out"
+              style={{ transform: `translateX(-${current * 100}%)` }}
+            >
+              {items.map((item: any, i: number) => (
+                <div key={i} className="w-full flex-shrink-0">
+                  <img
+                    src={item.image_url}
+                    alt={item.alt || ''}
+                    className="w-full h-64 md:h-96 object-cover"
+                    loading="lazy"
+                  />
+                </div>
+              ))}
+            </div>
+          </div>
+          {items.length > 1 && (
+            <>
+              <button
+                onClick={() => setCurrent((c) => (c - 1 + items.length) % items.length)}
+                className="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/80 backdrop-blur-sm flex items-center justify-center shadow-lg hover:bg-white transition-colors"
+                aria-label="Photo précédente"
+              >
+                <ChevronLeft className="h-5 w-5 text-gray-800" />
+              </button>
+              <button
+                onClick={() => setCurrent((c) => (c + 1) % items.length)}
+                className="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/80 backdrop-blur-sm flex items-center justify-center shadow-lg hover:bg-white transition-colors"
+                aria-label="Photo suivante"
+              >
+                <ChevronRight className="h-5 w-5 text-gray-800" />
+              </button>
+              <div className="flex justify-center gap-2 mt-4">
+                {items.map((_: any, i: number) => (
+                  <button
+                    key={i}
+                    onClick={() => setCurrent(i)}
+                    className={`w-2.5 h-2.5 rounded-full transition-all ${i === current ? 'bg-primary w-6' : 'bg-gray-300'}`}
+                    aria-label={`Photo ${i + 1}`}
+                  />
+                ))}
+              </div>
+            </>
+          )}
+        </motion.div>
+      </div>
+    </section>
+  );
+};
+
+// ─── Logos Grid Section ───────────────────────────────
+const LogosGridSection = ({ section, index }: SectionProps) => {
+  const items = section.items || [];
+  const t = getLightTextClasses(index);
+
+  return (
+    <section className={`py-16 md:py-24 ${getSectionBg(index)}`}>
+      <div className="container mx-auto px-6">
+        {section.title && (
+          <motion.h2
+            {...fadeInUp}
+            className={`text-3xl md:text-4xl font-serif font-bold ${t.heading} text-center mb-12`}
+          >
+            {section.title}
+          </motion.h2>
+        )}
+        <div className="grid grid-cols-2 md:grid-cols-3 gap-6 max-w-4xl mx-auto">
+          {items.map((item: any, i: number) => (
+            <motion.div
+              key={i}
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.5, delay: i * 0.08 }}
+              className={`${t.card} border rounded-2xl p-6 flex flex-col items-center text-center hover:border-primary/40 transition-colors`}
+            >
+              {item.logo_url && (
+                <img
+                  src={item.logo_url}
+                  alt={item.name}
+                  className="h-16 w-auto object-contain mb-4"
+                  loading="lazy"
+                />
+              )}
+              <h3 className={`font-serif font-semibold ${t.cardHeading} text-base`}>{item.name}</h3>
+              {item.subtitle && (
+                <p className={`${t.cardBody} text-xs mt-1`}>{item.subtitle}</p>
+              )}
+            </motion.div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+};
+
+// ─── Quote Banner Section ─────────────────────────────
+const QuoteBannerSection = ({ section }: SectionProps) => {
+  return (
+    <section className="relative py-20 md:py-28 overflow-hidden">
+      {section.background_image && (
+        <img
+          src={section.background_image}
+          alt=""
+          className="absolute inset-0 w-full h-full object-cover"
+          loading="lazy"
+        />
+      )}
+      <div className="absolute inset-0 bg-black/70" />
+      <div className="container mx-auto px-6 relative z-10 text-center">
+        <motion.div {...fadeInUp}>
+          <Quote className="h-10 w-10 text-white/40 mx-auto mb-6" />
+          <blockquote className="text-2xl md:text-3xl lg:text-4xl font-serif font-bold text-white leading-snug max-w-4xl mx-auto">
+            {section.quote}
+          </blockquote>
+          {section.author && (
+            <p className="text-white/60 mt-6 text-lg">{section.author}</p>
           )}
         </motion.div>
       </div>
@@ -474,6 +628,9 @@ const sectionComponents: Record<string, React.FC<SectionProps>> = {
   partners: PartnersSection,
   faq: FAQSection,
   cta_banner: CTABannerSection,
+  photo_gallery: PhotoGallerySection,
+  logos_grid: LogosGridSection,
+  quote_banner: QuoteBannerSection,
 };
 
 interface LandingSectionsProps {
