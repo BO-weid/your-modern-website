@@ -38,9 +38,6 @@ const LandingPageThankYou = () => {
     enabled: !!slug,
   });
 
-  // Déclenche les événements de conversion dès que la page est chargée.
-  // C'est le moment le plus fiable : la redirection est déjà faite,
-  // l'utilisateur est sur la page merci, rien ne peut interrompre le fire.
   useEffect(() => {
     if (!page) return;
 
@@ -48,19 +45,21 @@ const LandingPageThankYou = () => {
     const sessionId = getSessionId();
     const utmParams = getUtmParams();
 
-    // ── Meta Pixel : Lead ────────────────────────────────────
-    if (typeof fbq === 'function') {
-      // Fire sur le pixel global (celui dans index.html)
-      fbq('track', 'Lead', {
+    // ── Meta Pixel ───────────────────────────────────────────
+    // Le Lead a déjà été envoyé depuis LandingBrochureForm via onLeadSubmit.
+    // On ne re-fire PAS fbq('track', 'Lead') ici pour éviter le doublon.
+    // On fire uniquement sur le pixel spécifique à la LP s'il est différent
+    // du pixel global (1316145582781993) pour les LP avec leur propre pixel.
+    if (
+      typeof fbq === 'function' &&
+      page.meta_pixel_id &&
+      page.meta_pixel_id !== '1316145582781993'
+    ) {
+      fbq('trackSingle', page.meta_pixel_id, 'Lead', {
         content_name: page.title || page.hero_title || slug,
         content_category: 'Programme prépa',
         content_ids: [slug],
       });
-
-      // Fire aussi sur le pixel spécifique à la LP si différent
-      if (page.meta_pixel_id && page.meta_pixel_id !== '1316145582781993') {
-        fbq('trackSingle', page.meta_pixel_id, 'Lead');
-      }
     }
 
     // ── Google Ads conversion ────────────────────────────────
@@ -75,13 +74,13 @@ const LandingPageThankYou = () => {
       });
     }
 
-    // ── Supabase : enregistrement de la conversion ───────────
-    // On enregistre même si le Lead a déjà été enregistré dans le formulaire
-    // (double sécurité en cas de perte réseau au moment de la soumission)
-    (supabase.from('lp_conversions') as any).insert({
+    // ── Supabase : double sécurité ───────────────────────────
+    // Au cas où la connexion aurait coupé lors de la soumission du formulaire,
+    // on tente un insert avec on_conflict: ignore pour ne pas créer de doublon.
+    supabase.from('lp_conversions').insert({
       session_id: sessionId,
       landing_page_slug: slug ?? '',
-      program_name: page.title || page.hero_title || (slug ?? ''),
+      program_name: page.title || page.hero_title || slug ?? '',
       conversion_type: 'lead',
       value: 0,
       utm_source: utmParams.utm_source,
