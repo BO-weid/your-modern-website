@@ -109,6 +109,7 @@ const AdminInscriptionsEvenementsContent = () => {
     jpo: categorizedRegistrations.jpo.length,
     reunion: categorizedRegistrations.reunion.length,
     webinaire: categorizedRegistrations.webinaire.length,
+    evenement_prive: categorizedRegistrations.evenement_prive.length,
     confirmed: categorizedRegistrations.all.filter(r => r.call_confirmed).length,
     attended: categorizedRegistrations.all.filter(r => r.attended).length,
   };
