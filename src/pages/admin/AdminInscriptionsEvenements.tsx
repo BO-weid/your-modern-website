@@ -154,6 +154,8 @@ const AdminInscriptionsEvenementsContent = () => {
         return <Badge className="bg-blue-500/20 text-blue-400 border-blue-500/30">Réunion info</Badge>;
       case 'webinaire':
         return <Badge className="bg-purple-500/20 text-purple-400 border-purple-500/30">Webinaire</Badge>;
+      case 'evenement_prive':
+        return <Badge className="bg-rose-500/20 text-rose-400 border-rose-500/30">Concert / Conférence</Badge>;
       default:
         return <Badge variant="outline">Événement</Badge>;
     }
