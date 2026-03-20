@@ -47,7 +47,7 @@ export function useLandingPageTracking({
     trackViewContent(programName, landingPageSlug);
 
     // Supabase : enregistrement de la session avec les UTM
-    supabase.from('lp_sessions').insert({
+    (supabase.from('lp_sessions') as any).insert({
       session_id: sessionId,
       landing_page_slug: landingPageSlug,
       program_name: programName,
@@ -62,7 +62,7 @@ export function useLandingPageTracking({
     });
 
     // Supabase : événement ViewContent
-    supabase.from('lp_events').insert({
+    (supabase.from('lp_events') as any).insert({
       session_id: sessionId,
       landing_page_slug: landingPageSlug,
       event_type: 'view_content',
@@ -86,7 +86,7 @@ export function useLandingPageTracking({
       THRESHOLDS.forEach((threshold) => {
         if (pct >= threshold && !fired.has(threshold)) {
           fired.add(threshold);
-          supabase.from('lp_events').insert({
+          (supabase.from('lp_events') as any).insert({
             session_id: sessionId,
             landing_page_slug: landingPageSlug,
             event_type: 'scroll_depth',
@@ -104,7 +104,7 @@ export function useLandingPageTracking({
   useEffect(() => {
     heartbeatRef.current = setInterval(() => {
       const seconds = Math.round((Date.now() - startTimeRef.current) / 1000);
-      supabase.rpc('update_session_time', {
+      (supabase.rpc as any)('update_session_time', {
         p_session_id: sessionId,
         p_seconds: seconds,
         p_scroll_pct: maxScrollRef.current,
@@ -150,7 +150,7 @@ export function useLandingPageTracking({
         buttonLabel,
       } satisfies InitiateCheckoutParams);
 
-      supabase.from('lp_events').insert({
+      (supabase.from('lp_events') as any).insert({
         session_id: sessionId,
         landing_page_slug: landingPageSlug,
         event_type: 'cta_click',
@@ -158,7 +158,7 @@ export function useLandingPageTracking({
         meta_event_fired: true,
       });
 
-      supabase.rpc('update_session_time', {
+      (supabase.rpc as any)('update_session_time', {
         p_session_id: sessionId,
         p_seconds: Math.round((Date.now() - startTimeRef.current) / 1000),
         p_bounce: false,
@@ -182,14 +182,14 @@ export function useLandingPageTracking({
         ...extra,
       });
 
-      supabase.from('lp_events').insert({
+      (supabase.from('lp_events') as any).insert({
         session_id: sessionId,
         landing_page_slug: landingPageSlug,
         event_type: 'lead',
         meta_event_fired: true,
       });
 
-      supabase.from('lp_conversions').insert({
+      (supabase.from('lp_conversions') as any).insert({
         session_id: sessionId,
         landing_page_slug: landingPageSlug,
         program_name: programName,
@@ -216,7 +216,7 @@ export function useLandingPageTracking({
         orderId: params.orderId,
       });
 
-      supabase.from('lp_events').insert({
+      (supabase.from('lp_events') as any).insert({
         session_id: sessionId,
         landing_page_slug: landingPageSlug,
         event_type: 'complete_registration',
@@ -224,7 +224,7 @@ export function useLandingPageTracking({
         meta_event_fired: true,
       });
 
-      supabase.from('lp_conversions').insert({
+      (supabase.from('lp_conversions') as any).insert({
         session_id: sessionId,
         landing_page_slug: landingPageSlug,
         program_name: programName,

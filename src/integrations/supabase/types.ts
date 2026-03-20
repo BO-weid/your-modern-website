@@ -1739,6 +1739,147 @@ export type Database = {
           },
         ]
       }
+      lp_conversions: {
+        Row: {
+          conversion_type: string
+          created_at: string | null
+          currency: string | null
+          id: string
+          landing_page_slug: string
+          order_id: string | null
+          program_name: string
+          session_id: string
+          utm_adset: string | null
+          utm_campaign: string | null
+          utm_source: string | null
+          value: number | null
+        }
+        Insert: {
+          conversion_type: string
+          created_at?: string | null
+          currency?: string | null
+          id?: string
+          landing_page_slug: string
+          order_id?: string | null
+          program_name: string
+          session_id: string
+          utm_adset?: string | null
+          utm_campaign?: string | null
+          utm_source?: string | null
+          value?: number | null
+        }
+        Update: {
+          conversion_type?: string
+          created_at?: string | null
+          currency?: string | null
+          id?: string
+          landing_page_slug?: string
+          order_id?: string | null
+          program_name?: string
+          session_id?: string
+          utm_adset?: string | null
+          utm_campaign?: string | null
+          utm_source?: string | null
+          value?: number | null
+        }
+        Relationships: []
+      }
+      lp_events: {
+        Row: {
+          created_at: string | null
+          event_label: string | null
+          event_type: string
+          event_value: number | null
+          id: string
+          landing_page_slug: string
+          meta_event_fired: boolean | null
+          session_id: string
+        }
+        Insert: {
+          created_at?: string | null
+          event_label?: string | null
+          event_type: string
+          event_value?: number | null
+          id?: string
+          landing_page_slug: string
+          meta_event_fired?: boolean | null
+          session_id: string
+        }
+        Update: {
+          created_at?: string | null
+          event_label?: string | null
+          event_type?: string
+          event_value?: number | null
+          id?: string
+          landing_page_slug?: string
+          meta_event_fired?: boolean | null
+          session_id?: string
+        }
+        Relationships: []
+      }
+      lp_sessions: {
+        Row: {
+          bounce: boolean | null
+          created_at: string | null
+          id: string
+          ip_country: string | null
+          landing_page_slug: string
+          program_name: string
+          referrer: string | null
+          scroll_depth_pct: number | null
+          session_id: string
+          time_on_page_seconds: number | null
+          updated_at: string | null
+          user_agent: string | null
+          utm_adset: string | null
+          utm_campaign: string | null
+          utm_content: string | null
+          utm_medium: string | null
+          utm_source: string | null
+          utm_term: string | null
+        }
+        Insert: {
+          bounce?: boolean | null
+          created_at?: string | null
+          id?: string
+          ip_country?: string | null
+          landing_page_slug: string
+          program_name: string
+          referrer?: string | null
+          scroll_depth_pct?: number | null
+          session_id: string
+          time_on_page_seconds?: number | null
+          updated_at?: string | null
+          user_agent?: string | null
+          utm_adset?: string | null
+          utm_campaign?: string | null
+          utm_content?: string | null
+          utm_medium?: string | null
+          utm_source?: string | null
+          utm_term?: string | null
+        }
+        Update: {
+          bounce?: boolean | null
+          created_at?: string | null
+          id?: string
+          ip_country?: string | null
+          landing_page_slug?: string
+          program_name?: string
+          referrer?: string | null
+          scroll_depth_pct?: number | null
+          session_id?: string
+          time_on_page_seconds?: number | null
+          updated_at?: string | null
+          user_agent?: string | null
+          utm_adset?: string | null
+          utm_campaign?: string | null
+          utm_content?: string | null
+          utm_medium?: string | null
+          utm_source?: string | null
+          utm_term?: string | null
+        }
+        Relationships: []
+      }
       math_test_config: {
         Row: {
           created_at: string
@@ -1781,6 +1922,75 @@ export type Database = {
         }
         Relationships: []
       }
+      math_test_inscriptions: {
+        Row: {
+          candidature_id: string | null
+          created_at: string
+          email: string
+          first_name: string
+          id: string
+          last_name: string
+          notes: string | null
+          phone: string | null
+          program: string
+          score_max: number | null
+          score_total: number | null
+          session_id: string
+          status: string
+          test_effectue: boolean
+          updated_at: string
+        }
+        Insert: {
+          candidature_id?: string | null
+          created_at?: string
+          email: string
+          first_name: string
+          id?: string
+          last_name: string
+          notes?: string | null
+          phone?: string | null
+          program: string
+          score_max?: number | null
+          score_total?: number | null
+          session_id: string
+          status?: string
+          test_effectue?: boolean
+          updated_at?: string
+        }
+        Update: {
+          candidature_id?: string | null
+          created_at?: string
+          email?: string
+          first_name?: string
+          id?: string
+          last_name?: string
+          notes?: string | null
+          phone?: string | null
+          program?: string
+          score_max?: number | null
+          score_total?: number | null
+          session_id?: string
+          status?: string
+          test_effectue?: boolean
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "math_test_inscriptions_candidature_id_fkey"
+            columns: ["candidature_id"]
+            isOneToOne: false
+            referencedRelation: "candidatures"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "math_test_inscriptions_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
+            referencedRelation: "math_test_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       math_test_reponses: {
         Row: {
           bareme_version: number
@@ -1818,6 +2028,42 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      math_test_sessions: {
+        Row: {
+          created_at: string
+          date_session: string
+          duree_minutes: number
+          id: string
+          is_active: boolean
+          lieu: string | null
+          max_participants: number | null
+          notes: string | null
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          date_session: string
+          duree_minutes?: number
+          id?: string
+          is_active?: boolean
+          lieu?: string | null
+          max_participants?: number | null
+          notes?: string | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          date_session?: string
+          duree_minutes?: number
+          id?: string
+          is_active?: boolean
+          lieu?: string | null
+          max_participants?: number | null
+          notes?: string | null
+          updated_at?: string
+        }
+        Relationships: []
       }
       pages: {
         Row: {
@@ -2474,7 +2720,33 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      lp_stats_by_campaign: {
+        Row: {
+          conversion_rate_pct: number | null
+          landing_page_slug: string | null
+          total_leads: number | null
+          total_revenue: number | null
+          total_views: number | null
+          utm_adset: string | null
+          utm_campaign: string | null
+          utm_source: string | null
+        }
+        Relationships: []
+      }
+      lp_stats_by_page: {
+        Row: {
+          avg_scroll_depth_pct: number | null
+          avg_time_seconds: number | null
+          bounce_count: number | null
+          bounce_rate_pct: number | null
+          conversion_rate_pct: number | null
+          landing_page_slug: string | null
+          program_name: string | null
+          total_leads: number | null
+          total_views: number | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
       has_role: {
@@ -2485,6 +2757,15 @@ export type Database = {
         Returns: boolean
       }
       is_admin: { Args: never; Returns: boolean }
+      update_session_time: {
+        Args: {
+          p_bounce?: boolean
+          p_scroll_pct?: number
+          p_seconds: number
+          p_session_id: string
+        }
+        Returns: undefined
+      }
     }
     Enums: {
       app_role: "admin" | "moderator" | "user"

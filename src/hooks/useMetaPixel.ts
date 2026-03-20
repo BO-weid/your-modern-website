@@ -9,12 +9,9 @@ import { useLocation } from 'react-router-dom';
 // ─── Types ────────────────────────────────────────────────────
 
 declare global {
+  // eslint-disable-next-line @typescript-eslint/no-empty-interface
   interface Window {
-    fbq: (
-      action: 'init' | 'track' | 'trackCustom',
-      event: string,
-      params?: Record<string, unknown>
-    ) => void;
+    fbq: (...args: unknown[]) => void;
   }
 }
 

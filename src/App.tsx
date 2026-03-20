@@ -81,6 +81,7 @@ import AdminLandingPageStats from "./pages/admin/AdminLandingPageStats";
 import AdminPublicite from "./pages/admin/AdminPublicite";
 import AdminInscriptionsFinales from "./pages/admin/AdminInscriptionsFinales";
 import InscriptionFinale from "./pages/InscriptionFinale";
+import InscriptionTestMaths from "./pages/InscriptionTestMaths";
 import Brochure from "./pages/Brochure";
 import PortesOuvertes from "./pages/PortesOuvertes";
 import Candidature from "./pages/Candidature";
@@ -197,6 +198,7 @@ const AppContent = () => {
         <Route path="/admin/publicite" element={<AdminPublicite />} />
         <Route path="/admin/inscriptions-finales" element={<AdminInscriptionsFinales />} />
         <Route path="/inscription-finale" element={<InscriptionFinale />} />
+        <Route path="/test-maths" element={<InscriptionTestMaths />} />
         {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
         <Route path="*" element={<NotFound />} />
       </Routes>
