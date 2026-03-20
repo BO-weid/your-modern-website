@@ -192,6 +192,7 @@ const AdminEvenements = () => {
       events.push({
         ...event,
         isJPO: false,
+        allow_registration: event.allow_registration,
       });
     });
     
