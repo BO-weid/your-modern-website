@@ -33,7 +33,7 @@ const schoolYearStart = getSchoolYearStartDate();
 
 const AdminInscriptionsEvenementsContent = () => {
   const [searchTerm, setSearchTerm] = useState('');
-  const [eventTypeFilter, setEventTypeFilter] = useState<'all' | 'jpo' | 'reunion' | 'webinaire'>('all');
+  const [eventTypeFilter, setEventTypeFilter] = useState<'all' | 'jpo' | 'reunion' | 'webinaire' | 'evenement_prive'>('all');
   const { openContactProfile } = useContactProfile();
 
   // Fetch all event registrations
