@@ -231,6 +231,20 @@ const AdminInscriptionsEvenementsContent = () => {
           </CardContent>
         </Card>
 
+        <Card className="bg-rose-500/10 border-rose-500/30">
+          <CardContent className="p-4">
+            <div className="flex items-center gap-3">
+              <div className="p-2 bg-rose-500/20 rounded-lg">
+                <Music className="h-5 w-5 text-rose-400" />
+              </div>
+              <div>
+                <p className="text-2xl font-bold text-rose-400">{stats.evenement_prive}</p>
+                <p className="text-xs text-rose-400/70">Concerts / Conf.</p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
         <Card className="bg-green-500/10 border-green-500/30">
           <CardContent className="p-4">
             <div className="flex items-center gap-3">
