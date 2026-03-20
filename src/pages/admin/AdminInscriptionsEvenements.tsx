@@ -293,6 +293,10 @@ const AdminInscriptionsEvenementsContent = () => {
             <Video className="h-4 w-4 mr-2" />
             Webinaires ({stats.webinaire})
           </TabsTrigger>
+          <TabsTrigger value="evenement_prive" className="data-[state=active]:bg-rose-500">
+            <Music className="h-4 w-4 mr-2" />
+            Concerts / Conf. ({stats.evenement_prive})
+          </TabsTrigger>
         </TabsList>
       </Tabs>
 
