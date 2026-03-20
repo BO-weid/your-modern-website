@@ -640,7 +640,7 @@ const QuoteBannerSection = ({ section }: SectionProps) => {
     <section className="relative py-20 md:py-28 overflow-hidden">
       {section.background_image && (
         <img
-          src={section.background_image}
+          src={resolveAsset(section.background_image)}
           alt=""
           className="absolute inset-0 w-full h-full object-cover"
           loading="lazy"
