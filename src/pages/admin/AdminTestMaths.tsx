@@ -158,6 +158,11 @@ const AdminTestMaths = () => {
           </TabsTrigger>
         </TabsList>
 
+        {/* ── Onglet Sessions ── */}
+        <TabsContent value="sessions">
+          <MathTestSessionsTab />
+        </TabsContent>
+
         {/* ── Onglet Candidatures ── */}
         <TabsContent value="candidatures">
           {/* Filtres */}
