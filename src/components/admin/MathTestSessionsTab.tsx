@@ -377,7 +377,6 @@ export const MathTestSessionsTab = () => {
     </div>
   );
 };
-  const queryClient = useQueryClient();
 
   const { data: sessions, isLoading } = useQuery({
     queryKey: ['admin-math-test-sessions'],
