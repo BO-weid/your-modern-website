@@ -10,7 +10,7 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { 
   Users, CalendarDays, GraduationCap, Mail, Phone, 
-  Search, Download, Eye, Video, CheckCircle2, Clock 
+  Search, Download, Eye, Video, CheckCircle2, Clock, Music 
 } from 'lucide-react';
 import CopyEmailsButton from '@/components/admin/CopyEmailsButton';
 import { format } from 'date-fns';
@@ -33,7 +33,7 @@ const schoolYearStart = getSchoolYearStartDate();
 
 const AdminInscriptionsEvenementsContent = () => {
   const [searchTerm, setSearchTerm] = useState('');
-  const [eventTypeFilter, setEventTypeFilter] = useState<'all' | 'jpo' | 'reunion' | 'webinaire'>('all');
+  const [eventTypeFilter, setEventTypeFilter] = useState<'all' | 'jpo' | 'reunion' | 'webinaire' | 'evenement_prive'>('all');
   const { openContactProfile } = useContactProfile();
 
   // Fetch all event registrations
@@ -46,7 +46,7 @@ const AdminInscriptionsEvenementsContent = () => {
           *,
           contact:contacts(*)
         `)
-        .or('interaction_type.eq.jpo,interaction_type.eq.reunion_info,event_type.ilike.%jpo%,event_type.ilike.%réunion%,event_type.ilike.%webinaire%')
+        .or('interaction_type.eq.jpo,interaction_type.eq.reunion_info,interaction_type.eq.evenement_prive,event_type.ilike.%jpo%,event_type.ilike.%réunion%,event_type.ilike.%webinaire%')
         .gte('created_at', schoolYearStart.toISOString())
         .order('created_at', { ascending: false });
       if (error) throw error;
@@ -56,12 +56,14 @@ const AdminInscriptionsEvenementsContent = () => {
 
   // Categorize registrations
   const categorizedRegistrations = useMemo(() => {
-    if (!registrations) return { all: [], jpo: [], reunion: [], webinaire: [] };
+    if (!registrations) return { all: [], jpo: [], reunion: [], webinaire: [], evenement_prive: [] };
     
     const categorized = registrations.map(reg => {
       let category = 'jpo';
       
-      if (reg.event_type?.toLowerCase().includes('webinaire')) {
+      if (reg.interaction_type === 'evenement_prive') {
+        category = 'evenement_prive';
+      } else if (reg.event_type?.toLowerCase().includes('webinaire')) {
         category = 'webinaire';
       } else if (
         reg.interaction_type === 'reunion_info' || 
@@ -79,6 +81,7 @@ const AdminInscriptionsEvenementsContent = () => {
       jpo: categorized.filter(r => r.category === 'jpo'),
       reunion: categorized.filter(r => r.category === 'reunion'),
       webinaire: categorized.filter(r => r.category === 'webinaire'),
+      evenement_prive: categorized.filter(r => r.category === 'evenement_prive'),
     };
   }, [registrations]);
 
@@ -106,6 +109,7 @@ const AdminInscriptionsEvenementsContent = () => {
     jpo: categorizedRegistrations.jpo.length,
     reunion: categorizedRegistrations.reunion.length,
     webinaire: categorizedRegistrations.webinaire.length,
+    evenement_prive: categorizedRegistrations.evenement_prive.length,
     confirmed: categorizedRegistrations.all.filter(r => r.call_confirmed).length,
     attended: categorizedRegistrations.all.filter(r => r.attended).length,
   };
@@ -118,7 +122,7 @@ const AdminInscriptionsEvenementsContent = () => {
     const rows = filteredRegistrations.map(r => {
       const contact = r.contact as any;
       return [
-        r.category === 'jpo' ? 'JPO' : r.category === 'reunion' ? 'Réunion' : 'Webinaire',
+        r.category === 'jpo' ? 'JPO' : r.category === 'reunion' ? 'Réunion' : r.category === 'evenement_prive' ? 'Concert/Conférence' : 'Webinaire',
         contact?.civilite || '',
         contact?.first_name || '',
         contact?.last_name || '',
@@ -150,6 +154,8 @@ const AdminInscriptionsEvenementsContent = () => {
         return <Badge className="bg-blue-500/20 text-blue-400 border-blue-500/30">Réunion info</Badge>;
       case 'webinaire':
         return <Badge className="bg-purple-500/20 text-purple-400 border-purple-500/30">Webinaire</Badge>;
+      case 'evenement_prive':
+        return <Badge className="bg-rose-500/20 text-rose-400 border-rose-500/30">Concert / Conférence</Badge>;
       default:
         return <Badge variant="outline">Événement</Badge>;
     }
@@ -168,7 +174,7 @@ const AdminInscriptionsEvenementsContent = () => {
   return (
     <>
       {/* Stats Cards */}
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 mb-6">
+      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-7 gap-4 mb-6">
         <Card className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
           <CardContent className="p-4">
             <div className="flex items-center gap-3">
@@ -225,6 +231,20 @@ const AdminInscriptionsEvenementsContent = () => {
           </CardContent>
         </Card>
 
+        <Card className="bg-rose-500/10 border-rose-500/30">
+          <CardContent className="p-4">
+            <div className="flex items-center gap-3">
+              <div className="p-2 bg-rose-500/20 rounded-lg">
+                <Music className="h-5 w-5 text-rose-400" />
+              </div>
+              <div>
+                <p className="text-2xl font-bold text-rose-400">{stats.evenement_prive}</p>
+                <p className="text-xs text-rose-400/70">Concerts / Conf.</p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
         <Card className="bg-green-500/10 border-green-500/30">
           <CardContent className="p-4">
             <div className="flex items-center gap-3">
@@ -272,6 +292,10 @@ const AdminInscriptionsEvenementsContent = () => {
           <TabsTrigger value="webinaire" className="data-[state=active]:bg-purple-500">
             <Video className="h-4 w-4 mr-2" />
             Webinaires ({stats.webinaire})
+          </TabsTrigger>
+          <TabsTrigger value="evenement_prive" className="data-[state=active]:bg-rose-500">
+            <Music className="h-4 w-4 mr-2" />
+            Concerts / Conf. ({stats.evenement_prive})
           </TabsTrigger>
         </TabsList>
       </Tabs>
