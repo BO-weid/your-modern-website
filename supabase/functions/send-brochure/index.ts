@@ -448,7 +448,7 @@ const handler = async (req: Request): Promise<Response> => {
     
     const variables = {
       firstName: data.first_name,
-      lastName: data.last_name,
+      lastName: data.last_name || '',
       civilite: data.civilite || '',
       program: data.program,
       programDisplayName: brochureInfo.displayName,
