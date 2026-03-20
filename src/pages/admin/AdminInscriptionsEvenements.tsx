@@ -56,12 +56,14 @@ const AdminInscriptionsEvenementsContent = () => {
 
   // Categorize registrations
   const categorizedRegistrations = useMemo(() => {
-    if (!registrations) return { all: [], jpo: [], reunion: [], webinaire: [] };
+    if (!registrations) return { all: [], jpo: [], reunion: [], webinaire: [], evenement_prive: [] };
     
     const categorized = registrations.map(reg => {
       let category = 'jpo';
       
-      if (reg.event_type?.toLowerCase().includes('webinaire')) {
+      if (reg.interaction_type === 'evenement_prive') {
+        category = 'evenement_prive';
+      } else if (reg.event_type?.toLowerCase().includes('webinaire')) {
         category = 'webinaire';
       } else if (
         reg.interaction_type === 'reunion_info' || 
@@ -79,6 +81,7 @@ const AdminInscriptionsEvenementsContent = () => {
       jpo: categorized.filter(r => r.category === 'jpo'),
       reunion: categorized.filter(r => r.category === 'reunion'),
       webinaire: categorized.filter(r => r.category === 'webinaire'),
+      evenement_prive: categorized.filter(r => r.category === 'evenement_prive'),
     };
   }, [registrations]);
 
