@@ -265,7 +265,7 @@ const handler = async (req: Request): Promise<Response> => {
         .update({
           civilite: data.civilite || undefined,
           first_name: data.first_name.trim(),
-          last_name: data.last_name.trim(),
+          last_name: (data.last_name || '').trim() || undefined,
           phone: data.phone || undefined,
           profil: data.profil || undefined,
           classe: data.classe || undefined,
