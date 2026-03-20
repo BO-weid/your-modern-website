@@ -1,5 +1,8 @@
 import { motion } from 'framer-motion';
 import { useState } from 'react';
+import { useFeaturedTestimonials } from '@/hooks/useTestimonials';
+import { getTestimonialPhoto } from '@/lib/testimonialPhotos';
+import { User } from 'lucide-react';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Button } from '@/components/ui/button';
 import { Star, Zap, Shield, Target, Award, BookOpen, Users, TrendingUp, ChevronLeft, ChevronRight, Quote, CheckCircle2 } from 'lucide-react';
