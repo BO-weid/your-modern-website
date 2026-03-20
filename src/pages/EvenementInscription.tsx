@@ -44,7 +44,7 @@ const EvenementInscription = () => {
         .from('evenements')
         .select('*')
         .eq('slug', slug)
-        .eq('allow_registration', true)
+        .in('type_evenement', ['Concert', 'Conférence'])
         .single();
       if (error) throw error;
       return data;
