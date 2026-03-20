@@ -144,6 +144,10 @@ const AdminTestMaths = () => {
     <AdminLayout title="Test de maths" description="Saisie et correction des tests de mathématiques">
       <Tabs defaultValue="candidatures">
         <TabsList className="mb-6">
+          <TabsTrigger value="sessions" className="gap-2">
+            <CalendarDays className="h-4 w-4" />
+            Sessions
+          </TabsTrigger>
           <TabsTrigger value="candidatures" className="gap-2">
             <GraduationCap className="h-4 w-4" />
             Candidatures
