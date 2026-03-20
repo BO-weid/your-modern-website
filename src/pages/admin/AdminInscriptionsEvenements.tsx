@@ -46,7 +46,7 @@ const AdminInscriptionsEvenementsContent = () => {
           *,
           contact:contacts(*)
         `)
-        .or('interaction_type.eq.jpo,interaction_type.eq.reunion_info,event_type.ilike.%jpo%,event_type.ilike.%réunion%,event_type.ilike.%webinaire%')
+        .or('interaction_type.eq.jpo,interaction_type.eq.reunion_info,interaction_type.eq.evenement_prive,event_type.ilike.%jpo%,event_type.ilike.%réunion%,event_type.ilike.%webinaire%')
         .gte('created_at', schoolYearStart.toISOString())
         .order('created_at', { ascending: false });
       if (error) throw error;
