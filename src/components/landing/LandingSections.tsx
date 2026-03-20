@@ -1,5 +1,8 @@
 import { motion } from 'framer-motion';
 import { useState } from 'react';
+import { useFeaturedTestimonials } from '@/hooks/useTestimonials';
+import { getTestimonialPhoto } from '@/lib/testimonialPhotos';
+import { User } from 'lucide-react';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Button } from '@/components/ui/button';
 import { Star, Zap, Shield, Target, Award, BookOpen, Users, TrendingUp, ChevronLeft, ChevronRight, Quote, CheckCircle2 } from 'lucide-react';
@@ -299,10 +302,13 @@ const TeamSection = ({ section, index }: SectionProps) => {
   );
 };
 
-// ─── Testimonials Section ─────────────────────────────
+// ─── Testimonials Section (fetches real testimonials from DB) ─────────────────
 const TestimonialsSection = ({ section, index }: SectionProps) => {
-  const items = section.items || [];
   const t = getLightTextClasses(index);
+  const { data: dbTestimonials } = useFeaturedTestimonials(true);
+
+  // Use real DB testimonials if available, otherwise fall back to JSON items
+  const hasDbTestimonials = dbTestimonials && dbTestimonials.length > 0;
 
   return (
     <section className={`py-16 md:py-24 ${getSectionBg(index)}`}>
@@ -310,43 +316,90 @@ const TestimonialsSection = ({ section, index }: SectionProps) => {
         {section.title && (
           <motion.h2
             {...fadeInUp}
-            className={`text-3xl md:text-4xl font-serif font-bold ${t.heading} text-center mb-12`}
+            className={`text-3xl md:text-4xl font-serif font-bold ${t.heading} text-center mb-4`}
           >
             {section.title}
           </motion.h2>
         )}
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {items.map((item: any, i: number) => (
-            <motion.div
-              key={i}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.5, delay: i * 0.1 }}
-              className={`${t.card} border rounded-2xl p-6`}
-            >
-              <p className={`${t.body} italic mb-4 leading-relaxed`}>
-                "{item.quote}"
-              </p>
-              <div className="flex items-center gap-3">
-                {item.photo_url && (
-                  <img
-                    src={item.photo_url}
-                    alt={item.author}
-                    className="w-10 h-10 rounded-full object-cover"
-                    loading="lazy"
-                  />
-                )}
-                <div>
-                  <p className={`font-semibold ${t.heading} text-sm`}>{item.author}</p>
-                  {item.role && (
-                    <p className={`text-xs ${t.body}`}>{item.role}</p>
-                  )}
+        {section.subtitle && (
+          <motion.p
+            {...fadeInUp}
+            className={`text-center ${t.body} max-w-2xl mx-auto mb-12 text-sm`}
+          >
+            {section.subtitle}
+          </motion.p>
+        )}
+        {hasDbTestimonials ? (
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {dbTestimonials.slice(0, 6).map((testimonial, i) => {
+              const authorName = `${testimonial.author_first_name} ${testimonial.author_last_name}`;
+              const photoUrl = testimonial.photo_url?.startsWith('http')
+                ? testimonial.photo_url
+                : getTestimonialPhoto(testimonial.author_first_name, testimonial.author_last_name);
+              return (
+                <motion.div
+                  key={testimonial.id}
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.5, delay: i * 0.1 }}
+                  className={`${t.card} border rounded-2xl p-6`}
+                >
+                  <Quote className="w-6 h-6 text-primary/40 mb-3" />
+                  <p className={`${t.body} italic mb-4 leading-relaxed line-clamp-5`}>
+                    "{testimonial.quote}"
+                  </p>
+                  <div className="flex items-center gap-3 mt-auto">
+                    {photoUrl ? (
+                      <img
+                        src={photoUrl}
+                        alt={authorName}
+                        className="w-12 h-12 rounded-full object-cover border-2 border-primary/20"
+                        loading="lazy"
+                      />
+                    ) : (
+                      <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center border-2 border-primary/20">
+                        <User className="w-6 h-6 text-primary" />
+                      </div>
+                    )}
+                    <div>
+                      <p className={`font-semibold ${t.heading} text-sm`}>{authorName}</p>
+                      {testimonial.school_integrated && (
+                        <p className="text-xs text-primary font-medium">{testimonial.school_integrated}</p>
+                      )}
+                      {testimonial.role && (
+                        <p className={`text-xs ${t.body}`}>{testimonial.role}</p>
+                      )}
+                    </div>
+                  </div>
+                </motion.div>
+              );
+            })}
+          </div>
+        ) : (
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {(section.items || []).map((item: any, i: number) => (
+              <motion.div
+                key={i}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.5, delay: i * 0.1 }}
+                className={`${t.card} border rounded-2xl p-6`}
+              >
+                <p className={`${t.body} italic mb-4 leading-relaxed`}>
+                  "{item.quote}"
+                </p>
+                <div className="flex items-center gap-3">
+                  <div>
+                    <p className={`font-semibold ${t.heading} text-sm`}>{item.author}</p>
+                    {item.role && <p className={`text-xs ${t.body}`}>{item.role}</p>}
+                  </div>
                 </div>
-              </div>
-            </motion.div>
-          ))}
-        </div>
+              </motion.div>
+            ))}
+          </div>
+        )}
       </div>
     </section>
   );
