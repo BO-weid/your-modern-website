@@ -86,7 +86,7 @@ export function useLandingPageTracking({
       THRESHOLDS.forEach((threshold) => {
         if (pct >= threshold && !fired.has(threshold)) {
           fired.add(threshold);
-          supabase.from('lp_events').insert({
+          (supabase.from('lp_events') as any).insert({
             session_id: sessionId,
             landing_page_slug: landingPageSlug,
             event_type: 'scroll_depth',
