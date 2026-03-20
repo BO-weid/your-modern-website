@@ -198,6 +198,7 @@ const AppContent = () => {
         <Route path="/admin/publicite" element={<AdminPublicite />} />
         <Route path="/admin/inscriptions-finales" element={<AdminInscriptionsFinales />} />
         <Route path="/inscription-finale" element={<InscriptionFinale />} />
+        <Route path="/test-maths" element={<InscriptionTestMaths />} />
         {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
         <Route path="*" element={<NotFound />} />
       </Routes>
