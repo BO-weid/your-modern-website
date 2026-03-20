@@ -150,7 +150,7 @@ export function useLandingPageTracking({
         buttonLabel,
       } satisfies InitiateCheckoutParams);
 
-      supabase.from('lp_events').insert({
+      (supabase.from('lp_events') as any).insert({
         session_id: sessionId,
         landing_page_slug: landingPageSlug,
         event_type: 'cta_click',
@@ -158,7 +158,7 @@ export function useLandingPageTracking({
         meta_event_fired: true,
       });
 
-      supabase.rpc('update_session_time', {
+      (supabase.rpc as any)('update_session_time', {
         p_session_id: sessionId,
         p_seconds: Math.round((Date.now() - startTimeRef.current) / 1000),
         p_bounce: false,
