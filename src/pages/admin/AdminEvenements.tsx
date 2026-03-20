@@ -592,7 +592,7 @@ const AdminEvenements = () => {
                           <span className="hidden sm:inline text-xs">Lien privé</span>
                         </Button>
                       )}
-                      {!event.isJPO && event.allow_registration && ['Concert', 'Conférence'].includes(event.type_evenement) && (
+                      {!event.isJPO && ['Concert', 'Conférence'].includes(event.type_evenement) && (
                         <Button
                           variant="ghost"
                           size="sm"
