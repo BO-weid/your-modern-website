@@ -517,7 +517,7 @@ const handler = async (req: Request): Promise<Response> => {
 
     sendSlackNotification({
       leadType: 'brochure',
-      contactName: `${data.first_name} ${data.last_name}`,
+      contactName: `${data.first_name} ${data.last_name || ''}`.trim(),
       email: data.email,
       program: data.program,
       details: slackDetails,
