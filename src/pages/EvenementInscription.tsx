@@ -151,7 +151,6 @@ const EvenementInscription = () => {
       <SEOHead
         title={`Inscription — ${event.titre}`}
         description={event.resume || `Inscrivez-vous à ${event.titre}`}
-        noindex
       />
       <Navbar />
       <main className="min-h-screen bg-background">
