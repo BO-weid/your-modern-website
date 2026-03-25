@@ -26,26 +26,26 @@ const inscriptionSchema = z.object({
   }, 'La date de naissance doit être antérieure à 2020'),
   lieuNaissance: z.string().min(1, 'Le lieu de naissance est requis').max(200),
   adresse: z.string().min(1, "L'adresse est requise").max(500),
-  ville: z.string().max(100).optional(),
-  codePostal: z.string().max(10).optional(),
+  ville: z.string().min(1, 'La ville est requise').max(100),
+  codePostal: z.string().min(1, 'Le code postal est requis').max(10),
   telephone: z.string().min(1, 'Le téléphone est requis').max(20),
   email: z.string().email("L'adresse email est invalide"),
-  etablissementActuel: z.string().max(200).optional(),
+  etablissementActuel: z.string().min(1, "L'établissement actuel est requis").max(200),
   mentionBac: z.string().min(1, 'La mention obtenue au bac est requise'),
   programme: z.string().min(1, 'Le programme est requis'),
   niveauInscription: z.string().min(1, "Le niveau d'inscription est requis"),
   optionChoisie: z.string().optional(),
-  lv1: z.string().max(50).optional(),
-  lv2: z.string().max(50).optional(),
+  lv1: z.string().min(1, 'La LV1 est requise').max(50),
+  lv2: z.string().min(1, 'La LV2 est requise').max(50),
   optionMathsCube: z.string().optional(),
   majeuresInterets: z.array(z.string()).optional(),
   tailleTshirt: z.string().min(1, 'La taille de t-shirt est requise'),
-  parent1Civilite: z.string().optional(),
-  parent1Prenom: z.string().optional(),
-  parent1Nom: z.string().optional(),
-  parent1Email: z.string().email().optional().or(z.literal('')),
-  parent1Telephone: z.string().optional(),
-  parent1Profession: z.string().optional(),
+  parent1Civilite: z.string().min(1, 'La civilité du responsable légal 1 est requise'),
+  parent1Prenom: z.string().min(1, 'Le prénom du responsable légal 1 est requis'),
+  parent1Nom: z.string().min(1, 'Le nom du responsable légal 1 est requis'),
+  parent1Email: z.string().email("L'email du responsable légal 1 est invalide"),
+  parent1Telephone: z.string().min(1, 'Le téléphone du responsable légal 1 est requis'),
+  parent1Profession: z.string().min(1, 'La profession du responsable légal 1 est requise'),
   parent2Civilite: z.string().optional(),
   parent2Prenom: z.string().optional(),
   parent2Nom: z.string().optional(),
@@ -64,6 +64,7 @@ const InscriptionFinale = () => {
   const [submitted, setSubmitted] = useState(false);
   const [photoFile, setPhotoFile] = useState<File | null>(null);
   const [photoPreview, setPhotoPreview] = useState<string | null>(null);
+  const [photoError, setPhotoError] = useState(false);
 
   const { register, handleSubmit, watch, setValue, formState: { errors } } = useForm<InscriptionFormData>({
     resolver: zodResolver(inscriptionSchema),
@@ -107,9 +108,11 @@ const InscriptionFinale = () => {
 
   const onSubmit = async (data: InscriptionFormData) => {
     if (!photoFile) {
+      setPhotoError(true);
       toast.error('La photo d\'identité est obligatoire');
       return;
     }
+    setPhotoError(false);
     setSubmitting(true);
     try {
       const fileExt = photoFile.name.split('.').pop();
