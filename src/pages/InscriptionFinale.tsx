@@ -26,26 +26,26 @@ const inscriptionSchema = z.object({
   }, 'La date de naissance doit être antérieure à 2020'),
   lieuNaissance: z.string().min(1, 'Le lieu de naissance est requis').max(200),
   adresse: z.string().min(1, "L'adresse est requise").max(500),
-  ville: z.string().max(100).optional(),
-  codePostal: z.string().max(10).optional(),
+  ville: z.string().min(1, 'La ville est requise').max(100),
+  codePostal: z.string().min(1, 'Le code postal est requis').max(10),
   telephone: z.string().min(1, 'Le téléphone est requis').max(20),
   email: z.string().email("L'adresse email est invalide"),
-  etablissementActuel: z.string().max(200).optional(),
+  etablissementActuel: z.string().min(1, "L'établissement actuel est requis").max(200),
   mentionBac: z.string().min(1, 'La mention obtenue au bac est requise'),
   programme: z.string().min(1, 'Le programme est requis'),
   niveauInscription: z.string().min(1, "Le niveau d'inscription est requis"),
   optionChoisie: z.string().optional(),
-  lv1: z.string().max(50).optional(),
-  lv2: z.string().max(50).optional(),
+  lv1: z.string().min(1, 'La LV1 est requise').max(50),
+  lv2: z.string().min(1, 'La LV2 est requise').max(50),
   optionMathsCube: z.string().optional(),
   majeuresInterets: z.array(z.string()).optional(),
   tailleTshirt: z.string().min(1, 'La taille de t-shirt est requise'),
-  parent1Civilite: z.string().optional(),
-  parent1Prenom: z.string().optional(),
-  parent1Nom: z.string().optional(),
-  parent1Email: z.string().email().optional().or(z.literal('')),
-  parent1Telephone: z.string().optional(),
-  parent1Profession: z.string().optional(),
+  parent1Civilite: z.string().min(1, 'La civilité du responsable légal 1 est requise'),
+  parent1Prenom: z.string().min(1, 'Le prénom du responsable légal 1 est requis'),
+  parent1Nom: z.string().min(1, 'Le nom du responsable légal 1 est requis'),
+  parent1Email: z.string().email("L'email du responsable légal 1 est invalide"),
+  parent1Telephone: z.string().min(1, 'Le téléphone du responsable légal 1 est requis'),
+  parent1Profession: z.string().min(1, 'La profession du responsable légal 1 est requise'),
   parent2Civilite: z.string().optional(),
   parent2Prenom: z.string().optional(),
   parent2Nom: z.string().optional(),
@@ -64,6 +64,7 @@ const InscriptionFinale = () => {
   const [submitted, setSubmitted] = useState(false);
   const [photoFile, setPhotoFile] = useState<File | null>(null);
   const [photoPreview, setPhotoPreview] = useState<string | null>(null);
+  const [photoError, setPhotoError] = useState(false);
 
   const { register, handleSubmit, watch, setValue, formState: { errors } } = useForm<InscriptionFormData>({
     resolver: zodResolver(inscriptionSchema),
@@ -93,6 +94,7 @@ const InscriptionFinale = () => {
       }
       setPhotoFile(file);
       setPhotoPreview(URL.createObjectURL(file));
+      setPhotoError(false);
     }
   };
 
@@ -107,9 +109,11 @@ const InscriptionFinale = () => {
 
   const onSubmit = async (data: InscriptionFormData) => {
     if (!photoFile) {
+      setPhotoError(true);
       toast.error('La photo d\'identité est obligatoire');
       return;
     }
+    setPhotoError(false);
     setSubmitting(true);
     try {
       const fileExt = photoFile.name.split('.').pop();
@@ -264,12 +268,14 @@ const InscriptionFinale = () => {
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <Label htmlFor="ville">Ville</Label>
+                    <Label htmlFor="ville">Ville *</Label>
                     <Input id="ville" {...register('ville')} />
+                    {errors.ville && <p className="text-sm text-destructive">{errors.ville.message}</p>}
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="codePostal">Code postal</Label>
+                    <Label htmlFor="codePostal">Code postal *</Label>
                     <Input id="codePostal" {...register('codePostal')} />
+                    {errors.codePostal && <p className="text-sm text-destructive">{errors.codePostal.message}</p>}
                   </div>
                 </div>
 
@@ -287,8 +293,9 @@ const InscriptionFinale = () => {
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="etablissementActuel">Établissement scolaire actuel</Label>
+                  <Label htmlFor="etablissementActuel">Établissement scolaire actuel *</Label>
                   <Input id="etablissementActuel" {...register('etablissementActuel')} />
+                  {errors.etablissementActuel && <p className="text-sm text-destructive">{errors.etablissementActuel.message}</p>}
                 </div>
               </CardContent>
             </Card>
@@ -321,7 +328,9 @@ const InscriptionFinale = () => {
                   <Label>Photo d'identité *</Label>
                   <p className="text-xs text-muted-foreground">Cette photo sera utilisée pour le trombinoscope. Format JPG ou PNG, 5 Mo max. <strong>Obligatoire.</strong></p>
                   <div className="flex items-center gap-4">
-                    <label className="flex items-center gap-2 px-4 py-2 rounded-lg border border-dashed border-[hsl(220,20%,30%)] cursor-pointer hover:border-primary/50 transition-colors">
+                    <label className={`flex items-center gap-2 px-4 py-2 rounded-lg border border-dashed cursor-pointer transition-colors ${
+                      photoError ? 'border-destructive' : 'border-[hsl(220,20%,30%)] hover:border-primary/50'
+                    }`}>
                       <Upload className="h-4 w-4 text-muted-foreground" />
                       <span className="text-sm text-muted-foreground">
                         {photoFile ? photoFile.name : 'Choisir une photo'}
@@ -332,6 +341,7 @@ const InscriptionFinale = () => {
                       <img src={photoPreview} alt="Preview" className="h-16 w-16 rounded-lg object-cover border border-[hsl(220,20%,20%)]" />
                     )}
                   </div>
+                  {photoError && <p className="text-sm text-destructive">La photo d'identité est obligatoire</p>}
                 </div>
               </CardContent>
             </Card>
@@ -395,12 +405,14 @@ const InscriptionFinale = () => {
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <Label htmlFor="lv1">LV1</Label>
+                    <Label htmlFor="lv1">LV1 *</Label>
                     <Input id="lv1" placeholder="Ex: Anglais" {...register('lv1')} />
+                    {errors.lv1 && <p className="text-sm text-destructive">{errors.lv1.message}</p>}
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="lv2">LV2</Label>
+                    <Label htmlFor="lv2">LV2 *</Label>
                     <Input id="lv2" placeholder="Ex: Espagnol" {...register('lv2')} />
+                    {errors.lv2 && <p className="text-sm text-destructive">{errors.lv2.message}</p>}
                   </div>
                 </div>
 
@@ -458,7 +470,7 @@ const InscriptionFinale = () => {
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="space-y-2">
-                  <Label>Civilité</Label>
+                  <Label>Civilité *</Label>
                   <RadioGroup onValueChange={(v) => setValue('parent1Civilite', v)} className="flex gap-4">
                     <div className="flex items-center space-x-2">
                       <RadioGroupItem value="M." id="p1-civ-m" />
@@ -469,30 +481,36 @@ const InscriptionFinale = () => {
                       <Label htmlFor="p1-civ-mme" className="font-normal">Mme</Label>
                     </div>
                   </RadioGroup>
+                  {errors.parent1Civilite && <p className="text-sm text-destructive">{errors.parent1Civilite.message}</p>}
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <Label htmlFor="parent1Prenom">Prénom</Label>
+                    <Label htmlFor="parent1Prenom">Prénom *</Label>
                     <Input id="parent1Prenom" {...register('parent1Prenom')} />
+                    {errors.parent1Prenom && <p className="text-sm text-destructive">{errors.parent1Prenom.message}</p>}
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="parent1Nom">Nom</Label>
+                    <Label htmlFor="parent1Nom">Nom *</Label>
                     <Input id="parent1Nom" {...register('parent1Nom')} />
+                    {errors.parent1Nom && <p className="text-sm text-destructive">{errors.parent1Nom.message}</p>}
                   </div>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <Label htmlFor="parent1Email">Email</Label>
+                    <Label htmlFor="parent1Email">Email *</Label>
                     <Input id="parent1Email" type="email" {...register('parent1Email')} />
+                    {errors.parent1Email && <p className="text-sm text-destructive">{errors.parent1Email.message}</p>}
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="parent1Telephone">Téléphone</Label>
+                    <Label htmlFor="parent1Telephone">Téléphone *</Label>
                     <Input id="parent1Telephone" type="tel" {...register('parent1Telephone')} />
+                    {errors.parent1Telephone && <p className="text-sm text-destructive">{errors.parent1Telephone.message}</p>}
                   </div>
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="parent1Profession">Profession</Label>
+                  <Label htmlFor="parent1Profession">Profession *</Label>
                   <Input id="parent1Profession" {...register('parent1Profession')} />
+                  {errors.parent1Profession && <p className="text-sm text-destructive">{errors.parent1Profession.message}</p>}
                 </div>
               </CardContent>
             </Card>
