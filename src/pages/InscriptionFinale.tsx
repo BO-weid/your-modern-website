@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
+import { useSearchParams } from 'react-router-dom';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { supabase } from '@/integrations/supabase/client';
@@ -58,6 +59,7 @@ const inscriptionSchema = z.object({
 type InscriptionFormData = z.infer<typeof inscriptionSchema>;
 
 const InscriptionFinale = () => {
+  const [searchParams] = useSearchParams();
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [photoFile, setPhotoFile] = useState<File | null>(null);
@@ -69,6 +71,14 @@ const InscriptionFinale = () => {
       majeuresInterets: [],
     }
   });
+
+  // Pre-fill programme from query params
+  useEffect(() => {
+    const programme = searchParams.get('programme');
+    if (programme && ['ECG', 'MPSI'].includes(programme)) {
+      setValue('programme', programme);
+    }
+  }, [searchParams, setValue]);
 
   const programme = watch('programme');
   const niveauInscription = watch('niveauInscription');

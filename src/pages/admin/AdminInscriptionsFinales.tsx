@@ -11,7 +11,7 @@ import { useMemo, useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { toast } from 'sonner';
-import { ClipboardList, Eye, Download, Users, GraduationCap, Wallet, BookOpen, Languages } from 'lucide-react';
+import { ClipboardList, Eye, Download, Users, GraduationCap, Wallet, BookOpen, Languages, Link, Copy, Check } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import ManualInscriptionDialog from '@/components/admin/inscriptions/ManualInscriptionDialog';
 import * as XLSX from 'xlsx';
@@ -49,6 +49,42 @@ const BreakdownRow = ({ label, value }: { label: string; value: number }) => (
     <span className="text-sm font-semibold text-foreground">{value}</span>
   </div>
 );
+
+const PUBLISHED_URL = 'https://weid.education';
+
+const InscriptionLinkCopier = () => {
+  const [copied, setCopied] = useState<string | null>(null);
+
+  const copyLink = async (programme?: string) => {
+    const url = programme
+      ? `${PUBLISHED_URL}/inscription-finale?programme=${programme}`
+      : `${PUBLISHED_URL}/inscription-finale`;
+    await navigator.clipboard.writeText(url);
+    setCopied(programme || 'all');
+    toast.success('Lien copié dans le presse-papier');
+    setTimeout(() => setCopied(null), 2000);
+  };
+
+  const CopyBtn = ({ label, programme }: { label: string; programme?: string }) => {
+    const isCopied = copied === (programme || 'all');
+    return (
+      <Button variant="outline" size="sm" onClick={() => copyLink(programme)} className="gap-2">
+        {isCopied ? <Check className="h-4 w-4 text-green-400" /> : <Copy className="h-4 w-4" />}
+        {label}
+      </Button>
+    );
+  };
+
+  return (
+    <div className="flex items-center gap-2">
+      <Link className="h-4 w-4 text-muted-foreground" />
+      <span className="text-sm text-muted-foreground mr-1">Lien d'inscription :</span>
+      <CopyBtn label="Général" />
+      <CopyBtn label="ECG" programme="ECG" />
+      <CopyBtn label="MPSI" programme="MPSI" />
+    </div>
+  );
+};
 
 const AdminInscriptionsFinales = () => {
   const [selectedInscription, setSelectedInscription] = useState<any>(null);
@@ -248,12 +284,15 @@ const AdminInscriptionsFinales = () => {
           </Card>
         </div>
         {/* Actions */}
-        <div className="flex justify-end gap-2">
-          <ManualInscriptionDialog onCreated={() => refetch()} />
-          <Button variant="outline" size="sm" onClick={exportXLSX} className="gap-2">
-            <Download className="h-4 w-4" />
-            Exporter XLSX
-          </Button>
+        <div className="flex flex-wrap justify-between gap-2">
+          <InscriptionLinkCopier />
+          <div className="flex gap-2">
+            <ManualInscriptionDialog onCreated={() => refetch()} />
+            <Button variant="outline" size="sm" onClick={exportXLSX} className="gap-2">
+              <Download className="h-4 w-4" />
+              Exporter XLSX
+            </Button>
+          </div>
         </div>
 
         {/* Table */}
