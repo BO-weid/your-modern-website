@@ -94,6 +94,7 @@ const InscriptionFinale = () => {
       }
       setPhotoFile(file);
       setPhotoPreview(URL.createObjectURL(file));
+      setPhotoError(false);
     }
   };
 
@@ -324,7 +325,9 @@ const InscriptionFinale = () => {
                   <Label>Photo d'identité *</Label>
                   <p className="text-xs text-muted-foreground">Cette photo sera utilisée pour le trombinoscope. Format JPG ou PNG, 5 Mo max. <strong>Obligatoire.</strong></p>
                   <div className="flex items-center gap-4">
-                    <label className="flex items-center gap-2 px-4 py-2 rounded-lg border border-dashed border-[hsl(220,20%,30%)] cursor-pointer hover:border-primary/50 transition-colors">
+                    <label className={`flex items-center gap-2 px-4 py-2 rounded-lg border border-dashed cursor-pointer transition-colors ${
+                      photoError ? 'border-destructive' : 'border-[hsl(220,20%,30%)] hover:border-primary/50'
+                    }`}>
                       <Upload className="h-4 w-4 text-muted-foreground" />
                       <span className="text-sm text-muted-foreground">
                         {photoFile ? photoFile.name : 'Choisir une photo'}
@@ -335,6 +338,7 @@ const InscriptionFinale = () => {
                       <img src={photoPreview} alt="Preview" className="h-16 w-16 rounded-lg object-cover border border-[hsl(220,20%,20%)]" />
                     )}
                   </div>
+                  {photoError && <p className="text-sm text-destructive">La photo d'identité est obligatoire</p>}
                 </div>
               </CardContent>
             </Card>
