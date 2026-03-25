@@ -268,12 +268,14 @@ const InscriptionFinale = () => {
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <Label htmlFor="ville">Ville</Label>
+                    <Label htmlFor="ville">Ville *</Label>
                     <Input id="ville" {...register('ville')} />
+                    {errors.ville && <p className="text-sm text-destructive">{errors.ville.message}</p>}
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="codePostal">Code postal</Label>
+                    <Label htmlFor="codePostal">Code postal *</Label>
                     <Input id="codePostal" {...register('codePostal')} />
+                    {errors.codePostal && <p className="text-sm text-destructive">{errors.codePostal.message}</p>}
                   </div>
                 </div>
 
@@ -291,8 +293,9 @@ const InscriptionFinale = () => {
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="etablissementActuel">Établissement scolaire actuel</Label>
+                  <Label htmlFor="etablissementActuel">Établissement scolaire actuel *</Label>
                   <Input id="etablissementActuel" {...register('etablissementActuel')} />
+                  {errors.etablissementActuel && <p className="text-sm text-destructive">{errors.etablissementActuel.message}</p>}
                 </div>
               </CardContent>
             </Card>
@@ -402,12 +405,14 @@ const InscriptionFinale = () => {
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <Label htmlFor="lv1">LV1</Label>
+                    <Label htmlFor="lv1">LV1 *</Label>
                     <Input id="lv1" placeholder="Ex: Anglais" {...register('lv1')} />
+                    {errors.lv1 && <p className="text-sm text-destructive">{errors.lv1.message}</p>}
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="lv2">LV2</Label>
+                    <Label htmlFor="lv2">LV2 *</Label>
                     <Input id="lv2" placeholder="Ex: Espagnol" {...register('lv2')} />
+                    {errors.lv2 && <p className="text-sm text-destructive">{errors.lv2.message}</p>}
                   </div>
                 </div>
 
@@ -465,7 +470,7 @@ const InscriptionFinale = () => {
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="space-y-2">
-                  <Label>Civilité</Label>
+                  <Label>Civilité *</Label>
                   <RadioGroup onValueChange={(v) => setValue('parent1Civilite', v)} className="flex gap-4">
                     <div className="flex items-center space-x-2">
                       <RadioGroupItem value="M." id="p1-civ-m" />
@@ -476,30 +481,36 @@ const InscriptionFinale = () => {
                       <Label htmlFor="p1-civ-mme" className="font-normal">Mme</Label>
                     </div>
                   </RadioGroup>
+                  {errors.parent1Civilite && <p className="text-sm text-destructive">{errors.parent1Civilite.message}</p>}
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <Label htmlFor="parent1Prenom">Prénom</Label>
+                    <Label htmlFor="parent1Prenom">Prénom *</Label>
                     <Input id="parent1Prenom" {...register('parent1Prenom')} />
+                    {errors.parent1Prenom && <p className="text-sm text-destructive">{errors.parent1Prenom.message}</p>}
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="parent1Nom">Nom</Label>
+                    <Label htmlFor="parent1Nom">Nom *</Label>
                     <Input id="parent1Nom" {...register('parent1Nom')} />
+                    {errors.parent1Nom && <p className="text-sm text-destructive">{errors.parent1Nom.message}</p>}
                   </div>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <Label htmlFor="parent1Email">Email</Label>
+                    <Label htmlFor="parent1Email">Email *</Label>
                     <Input id="parent1Email" type="email" {...register('parent1Email')} />
+                    {errors.parent1Email && <p className="text-sm text-destructive">{errors.parent1Email.message}</p>}
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="parent1Telephone">Téléphone</Label>
+                    <Label htmlFor="parent1Telephone">Téléphone *</Label>
                     <Input id="parent1Telephone" type="tel" {...register('parent1Telephone')} />
+                    {errors.parent1Telephone && <p className="text-sm text-destructive">{errors.parent1Telephone.message}</p>}
                   </div>
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="parent1Profession">Profession</Label>
+                  <Label htmlFor="parent1Profession">Profession *</Label>
                   <Input id="parent1Profession" {...register('parent1Profession')} />
+                  {errors.parent1Profession && <p className="text-sm text-destructive">{errors.parent1Profession.message}</p>}
                 </div>
               </CardContent>
             </Card>
