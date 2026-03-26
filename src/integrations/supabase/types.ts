@@ -125,10 +125,12 @@ export type Database = {
           call_status: string
           contact_id: string
           created_at: string
+          first_call_status: string | null
           id: string
           interaction_id: string | null
           next_follow_up_date: string | null
           qualification: string | null
+          second_call_status: string | null
           updated_at: string
         }
         Insert: {
@@ -137,10 +139,12 @@ export type Database = {
           call_status?: string
           contact_id: string
           created_at?: string
+          first_call_status?: string | null
           id?: string
           interaction_id?: string | null
           next_follow_up_date?: string | null
           qualification?: string | null
+          second_call_status?: string | null
           updated_at?: string
         }
         Update: {
@@ -149,10 +153,12 @@ export type Database = {
           call_status?: string
           contact_id?: string
           created_at?: string
+          first_call_status?: string | null
           id?: string
           interaction_id?: string | null
           next_follow_up_date?: string | null
           qualification?: string | null
+          second_call_status?: string | null
           updated_at?: string
         }
         Relationships: [

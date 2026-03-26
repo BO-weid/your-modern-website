@@ -60,10 +60,22 @@ interface BrochureLeadsTableProps {
   onContactClick?: (contact: any) => void;
 }
 
+const firstCallOptions: Record<string, { label: string; color: string }> = {
+  'no_response': { label: 'Pas de réponse', color: 'bg-orange-500/10 text-orange-400 border-orange-500/30' },
+  'done': { label: 'Effectué', color: 'bg-green-500/10 text-green-400 border-green-500/30' },
+};
+
+const secondCallOptions: Record<string, { label: string; color: string }> = {
+  'voicemail': { label: 'Message vocal', color: 'bg-amber-500/10 text-amber-400 border-amber-500/30' },
+  'done': { label: 'Effectué', color: 'bg-green-500/10 text-green-400 border-green-500/30' },
+};
+
 const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
   const [searchTerm, setSearchTerm] = useState('');
   const [filterStatus, setFilterStatus] = useState<string>('all');
   const [filterProgram, setFilterProgram] = useState<string>('all');
+  const [filterFirstCall, setFilterFirstCall] = useState<string>('all');
+  const [filterSecondCall, setFilterSecondCall] = useState<string>('all');
   const queryClient = useQueryClient();
   const { openContactProfile } = useContactProfile();
 
@@ -139,14 +151,18 @@ const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
       callStatus, 
       callNotes, 
       qualification,
-      nextFollowUpDate 
-    }: { 
+      nextFollowUpDate,
+      firstCallStatus,
+      secondCallStatus,
+    }: {
       interactionId: string; 
       contactId: string;
       callStatus?: string;
       callNotes?: string;
       qualification?: string;
       nextFollowUpDate?: Date | null;
+      firstCallStatus?: string | null;
+      secondCallStatus?: string | null;
     }) => {
       // Check if follow-up exists
       const { data: existing } = await supabase
@@ -162,6 +178,8 @@ const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
       if (nextFollowUpDate !== undefined) {
         updateData.next_follow_up_date = nextFollowUpDate?.toISOString() || null;
       }
+      if (firstCallStatus !== undefined) updateData.first_call_status = firstCallStatus;
+      if (secondCallStatus !== undefined) updateData.second_call_status = secondCallStatus;
       if (callStatus && callStatus !== 'pending') {
         updateData.call_date = new Date().toISOString();
       }
@@ -217,7 +235,11 @@ const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
       contact?.email?.toLowerCase().includes(searchTerm.toLowerCase());
     const matchesStatus = filterStatus === 'all' || (lead.followUp?.call_status || 'pending') === filterStatus;
     const matchesProgram = filterProgram === 'all' || lead.program === filterProgram;
-    return matchesSearch && matchesStatus && matchesProgram;
+    const matchesFirstCall = filterFirstCall === 'all' || 
+      (filterFirstCall === 'none' ? !lead.followUp?.first_call_status : lead.followUp?.first_call_status === filterFirstCall);
+    const matchesSecondCall = filterSecondCall === 'all' || 
+      (filterSecondCall === 'none' ? !lead.followUp?.second_call_status : lead.followUp?.second_call_status === filterSecondCall);
+    return matchesSearch && matchesStatus && matchesProgram && matchesFirstCall && matchesSecondCall;
   });
 
   // Stats
@@ -291,6 +313,30 @@ const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
             ))}
           </SelectContent>
         </Select>
+        <Select value={filterFirstCall} onValueChange={setFilterFirstCall}>
+          <SelectTrigger className="w-full sm:w-40 bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
+            <SelectValue placeholder="1er appel" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">1er appel : Tous</SelectItem>
+            <SelectItem value="none">Non renseigné</SelectItem>
+            {Object.entries(firstCallOptions).map(([value, config]) => (
+              <SelectItem key={value} value={value}>{config.label}</SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <Select value={filterSecondCall} onValueChange={setFilterSecondCall}>
+          <SelectTrigger className="w-full sm:w-40 bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
+            <SelectValue placeholder="2e appel" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">2e appel : Tous</SelectItem>
+            <SelectItem value="none">Non renseigné</SelectItem>
+            {Object.entries(secondCallOptions).map(([value, config]) => (
+              <SelectItem key={value} value={value}>{config.label}</SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
       </div>
 
       {/* Table */}
@@ -303,6 +349,8 @@ const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
                 <TableHead className="text-muted-foreground">Programme</TableHead>
                 <TableHead className="text-muted-foreground">Date demande</TableHead>
                 <TableHead className="text-muted-foreground">Email</TableHead>
+                <TableHead className="text-muted-foreground">1er appel</TableHead>
+                <TableHead className="text-muted-foreground">2e appel</TableHead>
                 <TableHead className="text-muted-foreground">Statut appel</TableHead>
                 <TableHead className="text-muted-foreground">Qualification</TableHead>
                 <TableHead className="text-muted-foreground">Actions</TableHead>
@@ -311,7 +359,7 @@ const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
             <TableBody>
               {isLoading ? (
                 <TableRow>
-                  <TableCell colSpan={7} className="text-center py-8 text-muted-foreground">
+                   <TableCell colSpan={9} className="text-center py-8 text-muted-foreground">
                     Chargement...
                   </TableCell>
                 </TableRow>
@@ -374,6 +422,56 @@ const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
                             </Badge>
                           )}
                         </div>
+                      </TableCell>
+                      <TableCell onClick={(e) => e.stopPropagation()}>
+                        <Select
+                          value={lead.followUp?.first_call_status || 'none'}
+                          onValueChange={(value) => {
+                            updateFollowUpMutation.mutate({
+                              interactionId: lead.id,
+                              contactId: lead.contact_id,
+                              firstCallStatus: value === 'none' ? null : value,
+                            });
+                          }}
+                        >
+                          <SelectTrigger className={cn(
+                            "w-[140px] h-8 text-xs",
+                            lead.followUp?.first_call_status ? firstCallOptions[lead.followUp.first_call_status]?.color : ''
+                          )}>
+                            <SelectValue placeholder="—" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="none">—</SelectItem>
+                            {Object.entries(firstCallOptions).map(([value, config]) => (
+                              <SelectItem key={value} value={value}>{config.label}</SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </TableCell>
+                      <TableCell onClick={(e) => e.stopPropagation()}>
+                        <Select
+                          value={lead.followUp?.second_call_status || 'none'}
+                          onValueChange={(value) => {
+                            updateFollowUpMutation.mutate({
+                              interactionId: lead.id,
+                              contactId: lead.contact_id,
+                              secondCallStatus: value === 'none' ? null : value,
+                            });
+                          }}
+                        >
+                          <SelectTrigger className={cn(
+                            "w-[140px] h-8 text-xs",
+                            lead.followUp?.second_call_status ? secondCallOptions[lead.followUp.second_call_status]?.color : ''
+                          )}>
+                            <SelectValue placeholder="—" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="none">—</SelectItem>
+                            {Object.entries(secondCallOptions).map(([value, config]) => (
+                              <SelectItem key={value} value={value}>{config.label}</SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
                       </TableCell>
                       <TableCell onClick={(e) => e.stopPropagation()}>
                         <Select 
