@@ -359,7 +359,7 @@ const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
             <TableBody>
               {isLoading ? (
                 <TableRow>
-                  <TableCell colSpan={7} className="text-center py-8 text-muted-foreground">
+                   <TableCell colSpan={9} className="text-center py-8 text-muted-foreground">
                     Chargement...
                   </TableCell>
                 </TableRow>
@@ -422,6 +422,56 @@ const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
                             </Badge>
                           )}
                         </div>
+                      </TableCell>
+                      <TableCell onClick={(e) => e.stopPropagation()}>
+                        <Select
+                          value={lead.followUp?.first_call_status || 'none'}
+                          onValueChange={(value) => {
+                            updateFollowUpMutation.mutate({
+                              interactionId: lead.id,
+                              contactId: lead.contact_id,
+                              firstCallStatus: value === 'none' ? null : value,
+                            });
+                          }}
+                        >
+                          <SelectTrigger className={cn(
+                            "w-[140px] h-8 text-xs",
+                            lead.followUp?.first_call_status ? firstCallOptions[lead.followUp.first_call_status]?.color : ''
+                          )}>
+                            <SelectValue placeholder="—" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="none">—</SelectItem>
+                            {Object.entries(firstCallOptions).map(([value, config]) => (
+                              <SelectItem key={value} value={value}>{config.label}</SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </TableCell>
+                      <TableCell onClick={(e) => e.stopPropagation()}>
+                        <Select
+                          value={lead.followUp?.second_call_status || 'none'}
+                          onValueChange={(value) => {
+                            updateFollowUpMutation.mutate({
+                              interactionId: lead.id,
+                              contactId: lead.contact_id,
+                              secondCallStatus: value === 'none' ? null : value,
+                            });
+                          }}
+                        >
+                          <SelectTrigger className={cn(
+                            "w-[140px] h-8 text-xs",
+                            lead.followUp?.second_call_status ? secondCallOptions[lead.followUp.second_call_status]?.color : ''
+                          )}>
+                            <SelectValue placeholder="—" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="none">—</SelectItem>
+                            {Object.entries(secondCallOptions).map(([value, config]) => (
+                              <SelectItem key={value} value={value}>{config.label}</SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
                       </TableCell>
                       <TableCell onClick={(e) => e.stopPropagation()}>
                         <Select 
