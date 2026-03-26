@@ -159,6 +159,8 @@ const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
       callNotes?: string;
       qualification?: string;
       nextFollowUpDate?: Date | null;
+      firstCallStatus?: string;
+      secondCallStatus?: string;
     }) => {
       // Check if follow-up exists
       const { data: existing } = await supabase
