@@ -60,10 +60,22 @@ interface BrochureLeadsTableProps {
   onContactClick?: (contact: any) => void;
 }
 
+const firstCallOptions: Record<string, { label: string; color: string }> = {
+  'no_response': { label: 'Pas de réponse', color: 'bg-orange-500/10 text-orange-400 border-orange-500/30' },
+  'done': { label: 'Effectué', color: 'bg-green-500/10 text-green-400 border-green-500/30' },
+};
+
+const secondCallOptions: Record<string, { label: string; color: string }> = {
+  'voicemail': { label: 'Message vocal', color: 'bg-amber-500/10 text-amber-400 border-amber-500/30' },
+  'done': { label: 'Effectué', color: 'bg-green-500/10 text-green-400 border-green-500/30' },
+};
+
 const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
   const [searchTerm, setSearchTerm] = useState('');
   const [filterStatus, setFilterStatus] = useState<string>('all');
   const [filterProgram, setFilterProgram] = useState<string>('all');
+  const [filterFirstCall, setFilterFirstCall] = useState<string>('all');
+  const [filterSecondCall, setFilterSecondCall] = useState<string>('all');
   const queryClient = useQueryClient();
   const { openContactProfile } = useContactProfile();
 
