@@ -313,10 +313,31 @@ const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
             ))}
           </SelectContent>
         </Select>
+        <Select value={filterFirstCall} onValueChange={setFilterFirstCall}>
+          <SelectTrigger className="w-full sm:w-40 bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
+            <SelectValue placeholder="1er appel" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">1er appel : Tous</SelectItem>
+            <SelectItem value="none">Non renseigné</SelectItem>
+            {Object.entries(firstCallOptions).map(([value, config]) => (
+              <SelectItem key={value} value={value}>{config.label}</SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <Select value={filterSecondCall} onValueChange={setFilterSecondCall}>
+          <SelectTrigger className="w-full sm:w-40 bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
+            <SelectValue placeholder="2e appel" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">2e appel : Tous</SelectItem>
+            <SelectItem value="none">Non renseigné</SelectItem>
+            {Object.entries(secondCallOptions).map(([value, config]) => (
+              <SelectItem key={value} value={value}>{config.label}</SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
       </div>
-
-      {/* Table */}
-      <Card className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)] overflow-hidden">
         <div className="overflow-x-auto">
           <Table>
             <TableHeader>
