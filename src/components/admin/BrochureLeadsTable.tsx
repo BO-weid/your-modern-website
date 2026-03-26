@@ -338,6 +338,9 @@ const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
           </SelectContent>
         </Select>
       </div>
+
+      {/* Table */}
+      <Card className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)] overflow-hidden">
         <div className="overflow-x-auto">
           <Table>
             <TableHeader>
