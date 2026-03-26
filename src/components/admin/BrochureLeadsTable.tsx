@@ -235,7 +235,11 @@ const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
       contact?.email?.toLowerCase().includes(searchTerm.toLowerCase());
     const matchesStatus = filterStatus === 'all' || (lead.followUp?.call_status || 'pending') === filterStatus;
     const matchesProgram = filterProgram === 'all' || lead.program === filterProgram;
-    return matchesSearch && matchesStatus && matchesProgram;
+    const matchesFirstCall = filterFirstCall === 'all' || 
+      (filterFirstCall === 'none' ? !lead.followUp?.first_call_status : lead.followUp?.first_call_status === filterFirstCall);
+    const matchesSecondCall = filterSecondCall === 'all' || 
+      (filterSecondCall === 'none' ? !lead.followUp?.second_call_status : lead.followUp?.second_call_status === filterSecondCall);
+    return matchesSearch && matchesStatus && matchesProgram && matchesFirstCall && matchesSecondCall;
   });
 
   // Stats
