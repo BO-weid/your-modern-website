@@ -176,6 +176,8 @@ const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
       if (nextFollowUpDate !== undefined) {
         updateData.next_follow_up_date = nextFollowUpDate?.toISOString() || null;
       }
+      if (firstCallStatus !== undefined) updateData.first_call_status = firstCallStatus;
+      if (secondCallStatus !== undefined) updateData.second_call_status = secondCallStatus;
       if (callStatus && callStatus !== 'pending') {
         updateData.call_date = new Date().toISOString();
       }
