@@ -151,8 +151,10 @@ const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
       callStatus, 
       callNotes, 
       qualification,
-      nextFollowUpDate 
-    }: { 
+      nextFollowUpDate,
+      firstCallStatus,
+      secondCallStatus,
+    }: {
       interactionId: string; 
       contactId: string;
       callStatus?: string;
