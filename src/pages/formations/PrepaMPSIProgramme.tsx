@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Calculator, Atom, Cpu, FlaskConical, BookOpen, Globe, Wrench, ArrowRight, CheckCircle, Clock, Calendar } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import campusClassroom from '@/assets/campus-classroom.jpg';
+import { MPSIScheduleGrid } from '@/components/MPSIScheduleGrid';
 
 const matieres = [
   {
