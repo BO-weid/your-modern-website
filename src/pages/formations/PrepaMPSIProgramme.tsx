@@ -71,15 +71,6 @@ const matieres = [
   },
 ];
 
-const emploiDuTemps = [
-  { jour: 'Lundi', slots: ['DS 4h (Maths/Physique)', '—', 'Physique', 'TD Physique'] },
-  { jour: 'Mardi', slots: ['Mathématiques', 'TD Maths', 'Informatique/SII', 'TP'] },
-  { jour: 'Mercredi', slots: ['Physique', 'Chimie', 'Khôlles', 'Khôlles'] },
-  { jour: 'Jeudi', slots: ['Mathématiques', 'TD Maths', 'Français-Philo', 'LV1'] },
-  { jour: 'Vendredi', slots: ['Mathématiques', 'Physique', 'LV2', 'RDV pédago'] },
-  { jour: 'Samedi', slots: ['DS ou Khôlles', '—', '—', '—'] },
-];
-
 const PrepaMPSIProgramme = () => {
   return (
     <main className="min-h-screen bg-background">
