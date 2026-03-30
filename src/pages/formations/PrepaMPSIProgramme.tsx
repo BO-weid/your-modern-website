@@ -207,8 +207,11 @@ const PrepaMPSIProgramme = () => {
       </section>
 
       {/* Emploi du temps */}
-      <section className="py-20 md:py-28">
-        <div className="container mx-auto px-6">
+      <section className="py-20 md:py-28 relative overflow-hidden">
+        {/* Background sombre */}
+        <div className="absolute inset-0 bg-slate-900" />
+        
+        <div className="container mx-auto px-6 relative z-10">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -216,48 +219,24 @@ const PrepaMPSIProgramme = () => {
             className="text-center max-w-3xl mx-auto mb-12"
           >
             <span className="text-primary text-sm font-semibold tracking-wider uppercase">Organisation</span>
-            <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-4 mb-6">
-              Emploi du temps <span className="text-primary">type</span>
+            <h2 className="text-3xl md:text-4xl font-serif font-bold text-white mt-4 mb-6">
+              L'emploi du temps <span className="text-primary">type</span>
             </h2>
-            <p className="text-foreground/70">
-              Un rythme soutenu mais équilibré, avec des DS le lundi matin et des plages horaires dédiées aux khôlles et au suivi individuel.
+            <p className="text-white/80">
+              Un rythme soutenu mais équilibré, avec des DS le lundi matin, des khôlles régulières 
+              et des RDV pédagogiques individuels pour un suivi personnalisé.
             </p>
           </motion.div>
 
-          <div className="max-w-5xl mx-auto overflow-x-auto">
-            <div className="bg-white rounded-2xl border border-border min-w-[600px]">
-              <div className="grid grid-cols-5 bg-primary/5 border-b border-border">
-                <div className="p-4 font-semibold text-foreground">Jour</div>
-                <div className="p-4 font-semibold text-foreground text-center">8h-10h</div>
-                <div className="p-4 font-semibold text-foreground text-center">10h-12h</div>
-                <div className="p-4 font-semibold text-foreground text-center">14h-16h</div>
-                <div className="p-4 font-semibold text-foreground text-center">16h-18h</div>
-              </div>
-              {emploiDuTemps.map((jour, index) => (
-                <motion.div
-                  key={jour.jour}
-                  initial={{ opacity: 0, x: -20 }}
-                  whileInView={{ opacity: 1, x: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: index * 0.05 }}
-                  className="grid grid-cols-5 border-b border-border last:border-b-0 hover:bg-primary/5 transition-colors"
-                >
-                  <div className="p-4 font-medium text-foreground">{jour.jour}</div>
-                  {jour.slots.map((slot, i) => (
-                    <div key={i} className="p-4 text-center text-foreground/70 text-sm">{slot}</div>
-                  ))}
-                </motion.div>
-              ))}
-            </div>
-          </div>
+          <MPSIScheduleGrid />
 
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            className="mt-6 p-4 bg-primary/10 rounded-xl text-center max-w-5xl mx-auto"
+            className="mt-6 p-4 bg-primary/10 rounded-xl text-center max-w-6xl mx-auto"
           >
-            <p className="text-foreground/70 text-sm">
+            <p className="text-white/70 text-sm">
               <strong className="text-primary">Étude surveillée facultative</strong> de 19h30 à 21h30 • 
               <strong className="text-primary ml-2">Accès 24/7</strong> aux locaux pour les internes
             </p>
