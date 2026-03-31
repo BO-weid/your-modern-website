@@ -329,7 +329,7 @@ const InscriptionFinale = () => {
                   {errors.mentionBac && <p className="text-sm text-destructive">{errors.mentionBac.message}</p>}
                 </div>
 
-                <div className="space-y-2">
+                <div id="photo-upload-section" className="space-y-2">
                   <Label>Photo d'identité *</Label>
                   <p className="text-xs text-muted-foreground">Cette photo sera utilisée pour le trombinoscope. Format JPG ou PNG, 5 Mo max. <strong>Obligatoire.</strong></p>
                   <div className="flex items-center gap-4">
