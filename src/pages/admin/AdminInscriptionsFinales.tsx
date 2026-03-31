@@ -126,13 +126,112 @@ const AdminInscriptionsFinales = () => {
     },
   });
 
-  // Fetch math test scores
-  const { data: mathTestScores } = useQuery({
-    queryKey: ['math_test_scores_for_inscriptions'],
+  // Fetch math test scores computed from responses + config
+  const { data: mathScoresMap } = useQuery({
+    queryKey: ['math_test_computed_scores_for_inscriptions'],
     queryFn: async () => {
-      const { data, error } = await supabase.from('math_test_inscriptions').select('email, score_total, score_max, test_effectue');
-      if (error) throw error;
-      return data;
+      // Get all candidatures with their contact emails
+      const { data: cands, error: candErr } = await supabase
+        .from('candidatures')
+        .select('id, program, contact_id');
+      if (candErr) throw candErr;
+
+      // Get contacts to map email
+      const contactIds = [...new Set(cands?.map((c: any) => c.contact_id) || [])];
+      if (!contactIds.length) return {};
+      const { data: contacts, error: contErr } = await supabase
+        .from('contacts')
+        .select('id, email')
+        .in('id', contactIds);
+      if (contErr) throw contErr;
+
+      const contactEmailMap: Record<string, string> = {};
+      contacts?.forEach((c: any) => { contactEmailMap[c.id] = c.email?.toLowerCase().trim(); });
+
+      // Get all responses
+      const candidatureIds = cands?.map((c: any) => c.id) || [];
+      if (!candidatureIds.length) return {};
+      const { data: responses, error: respErr } = await supabase
+        .from('math_test_reponses')
+        .select('candidature_id, question_number, reponse')
+        .in('candidature_id', candidatureIds);
+      if (respErr) throw respErr;
+      if (!responses?.length) return {};
+
+      // Get active config
+      const { data: config, error: confErr } = await supabase
+        .from('math_test_config')
+        .select('question_number, program, reponse_correcte, pts_correct, pts_incorrect, pts_vide')
+        .eq('is_active', true);
+      if (confErr) throw confErr;
+
+      // Build config lookup: program -> question_number -> config
+      const configMap: Record<string, Record<number, any>> = {};
+      config?.forEach((c: any) => {
+        if (!configMap[c.program]) configMap[c.program] = {};
+        configMap[c.program][c.question_number] = c;
+      });
+
+      // Map candidature program
+      const candProgramMap: Record<string, string> = {};
+      const candContactMap: Record<string, string> = {};
+      cands?.forEach((c: any) => {
+        candProgramMap[c.id] = c.program;
+        candContactMap[c.id] = c.contact_id;
+      });
+
+      // Program name mapping for config lookup
+      const programConfigKey = (prog: string) => {
+        if (prog?.toLowerCase().includes('ecg')) return 'prepa-ecg';
+        if (prog?.toLowerCase().includes('mpsi') || prog?.toLowerCase().includes('pcsi')) return 'prepa-mpsi';
+        return prog;
+      };
+
+      // Compute scores per candidature
+      const scoresByEmail: Record<string, { score: number; max: number }> = {};
+      
+      // Group responses by candidature
+      const respByCand: Record<string, any[]> = {};
+      responses?.forEach((r: any) => {
+        if (!respByCand[r.candidature_id]) respByCand[r.candidature_id] = [];
+        respByCand[r.candidature_id].push(r);
+      });
+
+      for (const [candId, resps] of Object.entries(respByCand)) {
+        const program = programConfigKey(candProgramMap[candId]);
+        const qConfig = configMap[program];
+        if (!qConfig) continue;
+
+        const email = contactEmailMap[candContactMap[candId]];
+        if (!email) continue;
+
+        // Deduplicate by question_number (take first)
+        const seen = new Set<number>();
+        let score = 0;
+        let max = 0;
+
+        for (const r of resps) {
+          if (seen.has(r.question_number)) continue;
+          seen.add(r.question_number);
+          const conf = qConfig[r.question_number];
+          if (!conf) continue;
+          max += Number(conf.pts_correct);
+          if (r.reponse == null || r.reponse === '') {
+            score += Number(conf.pts_vide);
+          } else if (r.reponse === conf.reponse_correcte) {
+            score += Number(conf.pts_correct);
+          } else {
+            score += Number(conf.pts_incorrect);
+          }
+        }
+
+        // Keep highest score if multiple candidatures for same email
+        if (!scoresByEmail[email] || score > scoresByEmail[email].score) {
+          scoresByEmail[email] = { score: Math.round(score * 100) / 100, max: Math.round(max * 100) / 100 };
+        }
+      }
+
+      return scoresByEmail;
     },
   });
 
@@ -164,10 +263,12 @@ const AdminInscriptionsFinales = () => {
   }, [inscriptions]);
 
   const getMathScore = (email: string) => {
-    if (!mathTestScores) return null;
-    const entry = mathTestScores.find((m: any) => m.email?.toLowerCase().trim() === email?.toLowerCase().trim() && m.test_effectue && m.score_total != null && m.score_max != null);
+    if (!mathScoresMap) return null;
+    const key = email?.toLowerCase().trim();
+    const entry = mathScoresMap[key];
     if (!entry) return null;
-    return { score: entry.score_total, max: entry.score_max, pct: entry.score_max > 0 ? Math.round((entry.score_total / entry.score_max) * 100) : 0 };
+    const pct = entry.max > 0 ? Math.round((entry.score / entry.max) * 100) : 0;
+    return { score: entry.score, max: entry.max, pct };
   };
 
   const acomptesCount = candidatures?.length || 0;
