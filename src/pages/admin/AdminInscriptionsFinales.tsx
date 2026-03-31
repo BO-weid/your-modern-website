@@ -354,6 +354,13 @@ const AdminInscriptionsFinales = () => {
                         <TableCell className="text-muted-foreground">{inscription.email}</TableCell>
                         <TableCell><Badge variant="outline">{inscription.programme}</Badge></TableCell>
                         <TableCell className="text-muted-foreground">{niveauLabels[inscription.niveau_inscription] || inscription.niveau_inscription}</TableCell>
+                        <TableCell className="text-muted-foreground">
+                          {(() => {
+                            const score = getMathScore(inscription.email);
+                            if (!score) return <span className="text-muted-foreground">/</span>;
+                            return <span className="text-foreground font-medium">{score.score}/{score.max} ({score.pct}%)</span>;
+                          })()}
+                        </TableCell>
                         <TableCell>
                           <Badge className={statusColor(inscription.status)}>{inscription.status}</Badge>
                         </TableCell>
