@@ -118,6 +118,16 @@ const InscriptionFinale = () => {
       }
       return;
     }
+    if (data.programme === 'ECG') {
+      if (!data.lv1?.trim()) {
+        toast.error('La LV1 est requise pour le programme ECG');
+        return;
+      }
+      if (!data.lv2?.trim()) {
+        toast.error('La LV2 est requise pour le programme ECG');
+        return;
+      }
+    }
     setPhotoError(false);
     setSubmitting(true);
     try {
