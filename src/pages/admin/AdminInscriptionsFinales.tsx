@@ -136,17 +136,21 @@ const AdminInscriptionsFinales = () => {
         .select('id, program, contact_id');
       if (candErr) throw candErr;
 
-      // Get contacts to map email
+      // Get contacts to map email and name
       const contactIds = [...new Set(cands?.map((c: any) => c.contact_id) || [])];
-      if (!contactIds.length) return {};
+      if (!contactIds.length) return { byEmail: {}, byName: {} };
       const { data: contacts, error: contErr } = await supabase
         .from('contacts')
-        .select('id, email')
+        .select('id, email, first_name, last_name')
         .in('id', contactIds);
       if (contErr) throw contErr;
 
       const contactEmailMap: Record<string, string> = {};
-      contacts?.forEach((c: any) => { contactEmailMap[c.id] = c.email?.toLowerCase().trim(); });
+      const contactNameMap: Record<string, string> = {};
+      contacts?.forEach((c: any) => {
+        contactEmailMap[c.id] = c.email?.toLowerCase().trim();
+        contactNameMap[c.id] = `${(c.first_name || '').toLowerCase().trim()}|${(c.last_name || '').toLowerCase().trim()}`;
+      });
 
       // Get all responses
       const candidatureIds = cands?.map((c: any) => c.id) || [];
