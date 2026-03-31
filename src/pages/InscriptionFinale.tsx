@@ -418,6 +418,7 @@ const InscriptionFinale = () => {
                   </div>
                 )}
 
+                {programme !== 'MPSI' && (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="space-y-2">
                     <Label htmlFor="lv1">LV1 *</Label>
@@ -430,6 +431,7 @@ const InscriptionFinale = () => {
                     {errors.lv2 && <p className="text-sm text-destructive">{errors.lv2.message}</p>}
                   </div>
                 </div>
+                )}
 
                 {/* Option maths for cube only */}
                 {niveauInscription === 'cube' && (
