@@ -126,6 +126,16 @@ const AdminInscriptionsFinales = () => {
     },
   });
 
+  // Fetch math test scores
+  const { data: mathTestScores } = useQuery({
+    queryKey: ['math_test_scores_for_inscriptions'],
+    queryFn: async () => {
+      const { data, error } = await supabase.from('math_test_inscriptions').select('email, score_total, score_max, test_effectue');
+      if (error) throw error;
+      return data;
+    },
+  });
+
   const stats = useMemo(() => {
     if (!inscriptions) return null;
     const total = inscriptions.length;
@@ -152,6 +162,13 @@ const AdminInscriptionsFinales = () => {
 
     return { total, ecg, mpsi, premiereAnnee, carre, cube, esh, hgg, nouveau, traite, lv2Sorted };
   }, [inscriptions]);
+
+  const getMathScore = (email: string) => {
+    if (!mathTestScores) return null;
+    const entry = mathTestScores.find((m: any) => m.email?.toLowerCase().trim() === email?.toLowerCase().trim() && m.test_effectue && m.score_total != null && m.score_max != null);
+    if (!entry) return null;
+    return { score: entry.score_total, max: entry.score_max, pct: entry.score_max > 0 ? Math.round((entry.score_total / entry.score_max) * 100) : 0 };
+  };
 
   const acomptesCount = candidatures?.length || 0;
 
@@ -316,6 +333,7 @@ const AdminInscriptionsFinales = () => {
                       <TableHead>Email</TableHead>
                       <TableHead>Programme</TableHead>
                       <TableHead>Niveau</TableHead>
+                      <TableHead>Test maths</TableHead>
                       <TableHead>Statut</TableHead>
                       <TableHead>Date</TableHead>
                       <TableHead></TableHead>
@@ -336,6 +354,13 @@ const AdminInscriptionsFinales = () => {
                         <TableCell className="text-muted-foreground">{inscription.email}</TableCell>
                         <TableCell><Badge variant="outline">{inscription.programme}</Badge></TableCell>
                         <TableCell className="text-muted-foreground">{niveauLabels[inscription.niveau_inscription] || inscription.niveau_inscription}</TableCell>
+                        <TableCell className="text-muted-foreground">
+                          {(() => {
+                            const score = getMathScore(inscription.email);
+                            if (!score) return <span className="text-muted-foreground">/</span>;
+                            return <span className="text-foreground font-medium">{score.score}/{score.max} ({score.pct}%)</span>;
+                          })()}
+                        </TableCell>
                         <TableCell>
                           <Badge className={statusColor(inscription.status)}>{inscription.status}</Badge>
                         </TableCell>
