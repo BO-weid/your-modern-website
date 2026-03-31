@@ -136,21 +136,25 @@ const AdminInscriptionsFinales = () => {
         .select('id, program, contact_id');
       if (candErr) throw candErr;
 
-      // Get contacts to map email
+      // Get contacts to map email and name
       const contactIds = [...new Set(cands?.map((c: any) => c.contact_id) || [])];
-      if (!contactIds.length) return {};
+      if (!contactIds.length) return { byEmail: {}, byName: {} };
       const { data: contacts, error: contErr } = await supabase
         .from('contacts')
-        .select('id, email')
+        .select('id, email, first_name, last_name')
         .in('id', contactIds);
       if (contErr) throw contErr;
 
       const contactEmailMap: Record<string, string> = {};
-      contacts?.forEach((c: any) => { contactEmailMap[c.id] = c.email?.toLowerCase().trim(); });
+      const contactNameMap: Record<string, string> = {};
+      contacts?.forEach((c: any) => {
+        contactEmailMap[c.id] = c.email?.toLowerCase().trim();
+        contactNameMap[c.id] = `${(c.first_name || '').toLowerCase().trim()}|${(c.last_name || '').toLowerCase().trim()}`;
+      });
 
       // Get all responses
       const candidatureIds = cands?.map((c: any) => c.id) || [];
-      if (!candidatureIds.length) return {};
+      if (!candidatureIds.length) return { byEmail: {}, byName: {} };
       const { data: responses, error: respErr } = await supabase
         .from('math_test_reponses')
         .select('candidature_id, question_number, reponse')
@@ -189,6 +193,7 @@ const AdminInscriptionsFinales = () => {
 
       // Compute scores per candidature
       const scoresByEmail: Record<string, { score: number; max: number }> = {};
+      const scoresByName: Record<string, { score: number; max: number }> = {};
       
       // Group responses by candidature
       const respByCand: Record<string, any[]> = {};
@@ -203,7 +208,7 @@ const AdminInscriptionsFinales = () => {
         if (!qConfig) continue;
 
         const email = contactEmailMap[candContactMap[candId]];
-        if (!email) continue;
+        const nameKey = contactNameMap[candContactMap[candId]];
 
         // Deduplicate by question_number (take first)
         const seen = new Set<number>();
@@ -225,13 +230,18 @@ const AdminInscriptionsFinales = () => {
           }
         }
 
-        // Keep highest score if multiple candidatures for same email
-        if (!scoresByEmail[email] || score > scoresByEmail[email].score) {
-          scoresByEmail[email] = { score: Math.round(score * 100) / 100, max: Math.round(max * 100) / 100 };
+        const result = { score: Math.round(score * 100) / 100, max: Math.round(max * 100) / 100 };
+
+        // Keep highest score if multiple candidatures
+        if (email && (!scoresByEmail[email] || score > scoresByEmail[email].score)) {
+          scoresByEmail[email] = result;
+        }
+        if (nameKey && (!scoresByName[nameKey] || score > scoresByName[nameKey].score)) {
+          scoresByName[nameKey] = result;
         }
       }
 
-      return scoresByEmail;
+      return { byEmail: scoresByEmail, byName: scoresByName };
     },
   });
 
@@ -262,10 +272,16 @@ const AdminInscriptionsFinales = () => {
     return { total, ecg, mpsi, premiereAnnee, carre, cube, esh, hgg, nouveau, traite, lv2Sorted };
   }, [inscriptions]);
 
-  const getMathScore = (email: string) => {
+  const getMathScore = (email: string, prenom?: string, nom?: string) => {
     if (!mathScoresMap) return null;
-    const key = email?.toLowerCase().trim();
-    const entry = mathScoresMap[key];
+    // Try by email first
+    const emailKey = email?.toLowerCase().trim();
+    let entry = mathScoresMap.byEmail[emailKey];
+    // Fallback: try by name
+    if (!entry && prenom && nom) {
+      const nameKey = `${prenom.toLowerCase().trim()}|${nom.toLowerCase().trim()}`;
+      entry = mathScoresMap.byName[nameKey];
+    }
     if (!entry) return null;
     const pct = entry.max > 0 ? Math.round((entry.score / entry.max) * 100) : 0;
     return { score: entry.score, max: entry.max, pct };
@@ -457,7 +473,7 @@ const AdminInscriptionsFinales = () => {
                         <TableCell className="text-muted-foreground">{niveauLabels[inscription.niveau_inscription] || inscription.niveau_inscription}</TableCell>
                         <TableCell className="text-muted-foreground">
                           {(() => {
-                            const score = getMathScore(inscription.email);
+                            const score = getMathScore(inscription.email, inscription.prenom, inscription.nom);
                             if (!score) return <span className="text-muted-foreground">/</span>;
                             return <span className="text-foreground font-medium">{score.score}/{score.max} ({score.pct}%)</span>;
                           })()}
