@@ -4,6 +4,7 @@ import { Footer } from "@/components/Footer";
 import { PageHero } from "@/components/PageHero";
 import { PrepaMPSISubNav } from "@/components/FormationSubNav";
 import { GraduationCap, Atom, Calculator, Code, BookOpen, Languages } from "lucide-react";
+import { JPOBanner } from "@/components/JPOBanner";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { useProfessors } from "@/hooks/useProfessors";
