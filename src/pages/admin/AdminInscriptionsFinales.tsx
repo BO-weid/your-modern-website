@@ -154,7 +154,7 @@ const AdminInscriptionsFinales = () => {
 
       // Get all responses
       const candidatureIds = cands?.map((c: any) => c.id) || [];
-      if (!candidatureIds.length) return {};
+      if (!candidatureIds.length) return { byEmail: {}, byName: {} };
       const { data: responses, error: respErr } = await supabase
         .from('math_test_reponses')
         .select('candidature_id, question_number, reponse')
