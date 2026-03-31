@@ -473,7 +473,7 @@ const AdminInscriptionsFinales = () => {
                         <TableCell className="text-muted-foreground">{niveauLabels[inscription.niveau_inscription] || inscription.niveau_inscription}</TableCell>
                         <TableCell className="text-muted-foreground">
                           {(() => {
-                            const score = getMathScore(inscription.email);
+                            const score = getMathScore(inscription.email, inscription.prenom, inscription.nom);
                             if (!score) return <span className="text-muted-foreground">/</span>;
                             return <span className="text-foreground font-medium">{score.score}/{score.max} ({score.pct}%)</span>;
                           })()}
