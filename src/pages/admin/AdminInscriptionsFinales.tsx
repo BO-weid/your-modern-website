@@ -126,6 +126,16 @@ const AdminInscriptionsFinales = () => {
     },
   });
 
+  // Fetch math test scores
+  const { data: mathTestScores } = useQuery({
+    queryKey: ['math_test_scores_for_inscriptions'],
+    queryFn: async () => {
+      const { data, error } = await supabase.from('math_test_inscriptions').select('email, score_total, score_max, test_effectue');
+      if (error) throw error;
+      return data;
+    },
+  });
+
   const stats = useMemo(() => {
     if (!inscriptions) return null;
     const total = inscriptions.length;
