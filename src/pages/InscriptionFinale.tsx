@@ -110,7 +110,12 @@ const InscriptionFinale = () => {
   const onSubmit = async (data: InscriptionFormData) => {
     if (!photoFile) {
       setPhotoError(true);
-      toast.error('La photo d\'identité est obligatoire');
+      toast.error('La photo d\'identité est obligatoire. Veuillez télécharger votre photo avant de soumettre le formulaire.');
+      // Scroll to photo upload section
+      const photoSection = document.getElementById('photo-upload-section');
+      if (photoSection) {
+        photoSection.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
       return;
     }
     setPhotoError(false);
@@ -324,7 +329,7 @@ const InscriptionFinale = () => {
                   {errors.mentionBac && <p className="text-sm text-destructive">{errors.mentionBac.message}</p>}
                 </div>
 
-                <div className="space-y-2">
+                <div id="photo-upload-section" className="space-y-2">
                   <Label>Photo d'identité *</Label>
                   <p className="text-xs text-muted-foreground">Cette photo sera utilisée pour le trombinoscope. Format JPG ou PNG, 5 Mo max. <strong>Obligatoire.</strong></p>
                   <div className="flex items-center gap-4">
