@@ -333,6 +333,7 @@ const AdminInscriptionsFinales = () => {
                       <TableHead>Email</TableHead>
                       <TableHead>Programme</TableHead>
                       <TableHead>Niveau</TableHead>
+                      <TableHead>Test maths</TableHead>
                       <TableHead>Statut</TableHead>
                       <TableHead>Date</TableHead>
                       <TableHead></TableHead>
