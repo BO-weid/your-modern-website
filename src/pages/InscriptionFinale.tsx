@@ -110,7 +110,12 @@ const InscriptionFinale = () => {
   const onSubmit = async (data: InscriptionFormData) => {
     if (!photoFile) {
       setPhotoError(true);
-      toast.error('La photo d\'identité est obligatoire');
+      toast.error('La photo d\'identité est obligatoire. Veuillez télécharger votre photo avant de soumettre le formulaire.');
+      // Scroll to photo upload section
+      const photoSection = document.getElementById('photo-upload-section');
+      if (photoSection) {
+        photoSection.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
       return;
     }
     setPhotoError(false);
