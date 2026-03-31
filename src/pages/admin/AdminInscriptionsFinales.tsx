@@ -272,10 +272,16 @@ const AdminInscriptionsFinales = () => {
     return { total, ecg, mpsi, premiereAnnee, carre, cube, esh, hgg, nouveau, traite, lv2Sorted };
   }, [inscriptions]);
 
-  const getMathScore = (email: string) => {
+  const getMathScore = (email: string, prenom?: string, nom?: string) => {
     if (!mathScoresMap) return null;
-    const key = email?.toLowerCase().trim();
-    const entry = mathScoresMap[key];
+    // Try by email first
+    const emailKey = email?.toLowerCase().trim();
+    let entry = mathScoresMap.byEmail[emailKey];
+    // Fallback: try by name
+    if (!entry && prenom && nom) {
+      const nameKey = `${prenom.toLowerCase().trim()}|${nom.toLowerCase().trim()}`;
+      entry = mathScoresMap.byName[nameKey];
+    }
     if (!entry) return null;
     const pct = entry.max > 0 ? Math.round((entry.score / entry.max) * 100) : 0;
     return { score: entry.score, max: entry.max, pct };
