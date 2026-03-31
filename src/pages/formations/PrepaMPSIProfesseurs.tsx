@@ -4,6 +4,7 @@ import { Footer } from "@/components/Footer";
 import { PageHero } from "@/components/PageHero";
 import { PrepaMPSISubNav } from "@/components/FormationSubNav";
 import { GraduationCap, Atom, Calculator, Code, BookOpen, Languages } from "lucide-react";
+import { JPOBanner } from "@/components/JPOBanner";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { useProfessors } from "@/hooks/useProfessors";
@@ -58,6 +59,8 @@ const PrepaMPSIProfesseurs = () => {
   return (
     <div className="min-h-screen bg-background">
       <Navbar />
+      <JPOBanner />
+      <PrepaMPSISubNav />
       
       {/* Hero Section */}
       <PageHero
@@ -69,8 +72,6 @@ const PrepaMPSIProfesseurs = () => {
         minHeight="min-h-[50vh]"
         overlayOpacity={45}
       />
-      
-      <PrepaMPSISubNav />
 
       {/* Approche pédagogique */}
       <section className="py-20 bg-white">
