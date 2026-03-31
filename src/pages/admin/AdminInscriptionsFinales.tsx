@@ -193,6 +193,7 @@ const AdminInscriptionsFinales = () => {
 
       // Compute scores per candidature
       const scoresByEmail: Record<string, { score: number; max: number }> = {};
+      const scoresByName: Record<string, { score: number; max: number }> = {};
       
       // Group responses by candidature
       const respByCand: Record<string, any[]> = {};
@@ -207,7 +208,7 @@ const AdminInscriptionsFinales = () => {
         if (!qConfig) continue;
 
         const email = contactEmailMap[candContactMap[candId]];
-        if (!email) continue;
+        const nameKey = contactNameMap[candContactMap[candId]];
 
         // Deduplicate by question_number (take first)
         const seen = new Set<number>();
@@ -229,13 +230,18 @@ const AdminInscriptionsFinales = () => {
           }
         }
 
-        // Keep highest score if multiple candidatures for same email
-        if (!scoresByEmail[email] || score > scoresByEmail[email].score) {
-          scoresByEmail[email] = { score: Math.round(score * 100) / 100, max: Math.round(max * 100) / 100 };
+        const result = { score: Math.round(score * 100) / 100, max: Math.round(max * 100) / 100 };
+
+        // Keep highest score if multiple candidatures
+        if (email && (!scoresByEmail[email] || score > scoresByEmail[email].score)) {
+          scoresByEmail[email] = result;
+        }
+        if (nameKey && (!scoresByName[nameKey] || score > scoresByName[nameKey].score)) {
+          scoresByName[nameKey] = result;
         }
       }
 
-      return scoresByEmail;
+      return { byEmail: scoresByEmail, byName: scoresByName };
     },
   });
 
