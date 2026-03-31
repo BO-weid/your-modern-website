@@ -35,8 +35,8 @@ const inscriptionSchema = z.object({
   programme: z.string().min(1, 'Le programme est requis'),
   niveauInscription: z.string().min(1, "Le niveau d'inscription est requis"),
   optionChoisie: z.string().optional(),
-  lv1: z.string().min(1, 'La LV1 est requise').max(50),
-  lv2: z.string().min(1, 'La LV2 est requise').max(50),
+  lv1: z.string().max(50).optional().or(z.literal('')),
+  lv2: z.string().max(50).optional().or(z.literal('')),
   optionMathsCube: z.string().optional(),
   majeuresInterets: z.array(z.string()).optional(),
   tailleTshirt: z.string().min(1, 'La taille de t-shirt est requise'),
@@ -117,6 +117,16 @@ const InscriptionFinale = () => {
         photoSection.scrollIntoView({ behavior: 'smooth', block: 'center' });
       }
       return;
+    }
+    if (data.programme === 'ECG') {
+      if (!data.lv1?.trim()) {
+        toast.error('La LV1 est requise pour le programme ECG');
+        return;
+      }
+      if (!data.lv2?.trim()) {
+        toast.error('La LV2 est requise pour le programme ECG');
+        return;
+      }
     }
     setPhotoError(false);
     setSubmitting(true);
@@ -408,6 +418,7 @@ const InscriptionFinale = () => {
                   </div>
                 )}
 
+                {programme !== 'MPSI' && (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="space-y-2">
                     <Label htmlFor="lv1">LV1 *</Label>
@@ -420,6 +431,7 @@ const InscriptionFinale = () => {
                     {errors.lv2 && <p className="text-sm text-destructive">{errors.lv2.message}</p>}
                   </div>
                 </div>
+                )}
 
                 {/* Option maths for cube only */}
                 {niveauInscription === 'cube' && (
