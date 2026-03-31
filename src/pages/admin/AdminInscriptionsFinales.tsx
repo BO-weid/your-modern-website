@@ -163,6 +163,13 @@ const AdminInscriptionsFinales = () => {
     return { total, ecg, mpsi, premiereAnnee, carre, cube, esh, hgg, nouveau, traite, lv2Sorted };
   }, [inscriptions]);
 
+  const getMathScore = (email: string) => {
+    if (!mathTestScores) return null;
+    const entry = mathTestScores.find((m: any) => m.email?.toLowerCase().trim() === email?.toLowerCase().trim() && m.test_effectue && m.score_total != null && m.score_max != null);
+    if (!entry) return null;
+    return { score: entry.score_total, max: entry.score_max, pct: entry.score_max > 0 ? Math.round((entry.score_total / entry.score_max) * 100) : 0 };
+  };
+
   const acomptesCount = candidatures?.length || 0;
 
   const updateStatus = async (id: string, status: string) => {
