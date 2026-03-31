@@ -210,20 +210,25 @@ const AdminInscriptionsFinales = () => {
         const email = contactEmailMap[candContactMap[candId]];
         const nameKey = contactNameMap[candContactMap[candId]];
 
-        // Deduplicate by question_number (take first)
-        const seen = new Set<number>();
+        // Build response map for this candidature
+        const respMap: Record<number, string | null> = {};
+        for (const r of resps) {
+          if (!(r.question_number in respMap)) {
+            respMap[r.question_number] = r.reponse;
+          }
+        }
+
+        // Iterate over ALL configured questions to compute score and max
         let score = 0;
         let max = 0;
 
-        for (const r of resps) {
-          if (seen.has(r.question_number)) continue;
-          seen.add(r.question_number);
-          const conf = qConfig[r.question_number];
-          if (!conf) continue;
+        for (const [qNumStr, conf] of Object.entries(qConfig)) {
+          if (!conf.reponse_correcte) continue; // skip unconfigured questions
           max += Number(conf.pts_correct);
-          if (r.reponse == null || r.reponse === '') {
+          const reponse = respMap[Number(qNumStr)] ?? null;
+          if (reponse == null || reponse === '') {
             score += Number(conf.pts_vide);
-          } else if (r.reponse === conf.reponse_correcte) {
+          } else if (reponse === conf.reponse_correcte) {
             score += Number(conf.pts_correct);
           } else {
             score += Number(conf.pts_incorrect);
