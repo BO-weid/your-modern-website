@@ -424,7 +424,7 @@ const AdminCRMTalentsInner = () => {
               <Table className="min-w-[1800px]">
                 <TableHeader>
                   <TableRow className="border-[hsl(220,20%,20%)] hover:bg-transparent">
-                    <TableHead className="text-muted-foreground whitespace-nowrap">Date</TableHead>
+                    
                     <TableHead className="text-muted-foreground">Nom</TableHead>
                     <TableHead className="text-muted-foreground">Prénom</TableHead>
                     <TableHead className="text-muted-foreground whitespace-nowrap">Type</TableHead>
