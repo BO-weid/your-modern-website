@@ -443,7 +443,7 @@ const AdminCRMTalentsInner = () => {
                 </TableHeader>
                 <TableBody>
                   {isLoading ? (
-                    <TableRow><TableCell colSpan={15} className="text-center py-8 text-muted-foreground">Chargement...</TableCell></TableRow>
+                    <TableRow><TableCell colSpan={14} className="text-center py-8 text-muted-foreground">Chargement...</TableCell></TableRow>
                   ) : filteredContacts.length === 0 ? (
                     <TableRow><TableCell colSpan={15} className="text-center py-8 text-muted-foreground">Aucun contact trouvé</TableCell></TableRow>
                   ) : (
