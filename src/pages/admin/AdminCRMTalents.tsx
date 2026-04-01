@@ -77,22 +77,6 @@ const AdminCRMTalentsInner = () => {
   const queryClient = useQueryClient();
   const { openContactProfile } = useContactProfile();
 
-  const COLUMN_DEFS = [
-    { id: 'nom', label: 'Nom' },
-    { id: 'prenom', label: 'Prénom' },
-    { id: 'type', label: 'Type' },
-    { id: 'nature', label: 'Nature du lead' },
-    { id: 'discipline', label: 'Discipline' },
-    { id: 'niveau', label: 'Niveau' },
-    { id: 'statut', label: 'Statut Contact' },
-    { id: 'qualification', label: 'Qualification' },
-    { id: 'source', label: 'Source' },
-    { id: 'priorite', label: 'Priorité' },
-    { id: 'nextstep', label: 'Next Step' },
-    { id: 'email', label: 'Email' },
-    { id: 'telephone', label: 'Téléphone' },
-    { id: 'commentaires', label: 'Commentaires' },
-  ];
 
   const { data: contacts = [], isLoading, refetch } = useQuery({
     queryKey: ['crm-talents-contacts'],
