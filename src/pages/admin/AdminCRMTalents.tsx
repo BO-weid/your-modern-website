@@ -309,31 +309,39 @@ const AdminCRMTalentsInner = () => {
 
   // Stats
   const stats = useMemo(() => ({
-    total: contacts.length,
-    eleves: contacts.filter(c => getTagValue(c.tags, 'nature') === 'Je suis élève').length,
-    parents: contacts.filter(c => getTagValue(c.tags, 'nature') === 'Je suis parent').length,
-    artistes: contacts.filter(c => getTagValue(c.tags, 'type_talent') === 'Artiste').length,
-    sportifs: contacts.filter(c => getTagValue(c.tags, 'type_talent') === 'Sportif').length,
-    aQualifier: contacts.filter(c => !getTagValue(c.tags, 'qualification') || getTagValue(c.tags, 'qualification') === 'A qualifier').length,
+    aRappeler: contacts.filter(c => {
+      const statut = getTagValue(c.tags, 'statut_talents');
+      return statut === 'Appelé sans réponse' || statut === 'Message sur le répondeur' || !statut;
+    }).length,
+    confirmationsJPO: contacts.filter(c => {
+      const qualif = getTagValue(c.tags, 'qualification');
+      return qualif === 'Confirmation finale' || qualif === 'En attente de confirmation';
+    }).length,
+    reunionsInfo: contacts.filter(c => {
+      const qualif = getTagValue(c.tags, 'qualification');
+      return qualif === 'Entretien planifié';
+    }).length,
+    leadsChauds: contacts.filter(c => {
+      const priorite = getTagValue(c.tags, 'priorite');
+      return priorite === 'P1 (MQL)';
+    }).length,
     mqlValide: contacts.filter(c => getTagValue(c.tags, 'qualification')?.startsWith('MQL validé')).length,
   }), [contacts]);
 
   return (
     <div className="space-y-4">
       {/* Stats */}
-      <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-3">
+      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3">
         {[
-          { label: 'Total', value: stats.total },
-          { label: 'Élèves', value: stats.eleves },
-          { label: 'Parents', value: stats.parents },
-          { label: 'Artistes', value: stats.artistes },
-          { label: 'Sportifs', value: stats.sportifs },
-          { label: 'À qualifier', value: stats.aQualifier },
-          { label: 'MQL validé', value: stats.mqlValide },
+          { label: 'À rappeler', value: stats.aRappeler, color: 'text-orange-400' },
+          { label: 'Confirmations JPO', value: stats.confirmationsJPO, color: 'text-blue-400' },
+          { label: "Réunions d'info", value: stats.reunionsInfo, color: 'text-emerald-400' },
+          { label: 'Leads chauds', value: stats.leadsChauds, color: 'text-red-400' },
+          { label: 'MQL validé', value: stats.mqlValide, color: 'text-purple-400' },
         ].map(s => (
           <div key={s.label} className="bg-[hsl(220,20%,14%)] border border-[hsl(220,20%,20%)] rounded-lg p-3">
             <p className="text-xs text-muted-foreground">{s.label}</p>
-            <p className="text-xl font-bold text-foreground">{s.value}</p>
+            <p className={cn("text-xl font-bold", s.color)}>{s.value}</p>
           </div>
         ))}
       </div>
