@@ -429,7 +429,7 @@ const AdminCRMTalentsInner = () => {
         {/* TABLE VIEW */}
         <TabsContent value="table" className="mt-4">
           <div className="border border-[hsl(220,20%,20%)] rounded-lg overflow-hidden">
-           <div className="overflow-x-auto">
+           <div className="overflow-x-auto max-h-[calc(100vh-380px)]">
               <Table className="min-w-[1800px]">
                 <TableHeader>
                   <TableRow className="border-[hsl(220,20%,20%)] hover:bg-transparent">
