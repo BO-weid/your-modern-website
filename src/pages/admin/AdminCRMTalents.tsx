@@ -80,42 +80,6 @@ const AdminCRMTalentsInner = () => {
   const queryClient = useQueryClient();
   const { openContactProfile } = useContactProfile();
 
-  // Sync horizontal scroll between table and sticky scrollbar
-  useEffect(() => {
-    const table = tableScrollRef.current;
-    const sticky = stickyScrollRef.current;
-    if (!table || !sticky) return;
-
-    const onTableScroll = () => {
-      if (scrollSyncRef.current) return;
-      scrollSyncRef.current = true;
-      sticky.scrollLeft = table.scrollLeft;
-      scrollSyncRef.current = false;
-    };
-    const onStickyScroll = () => {
-      if (scrollSyncRef.current) return;
-      scrollSyncRef.current = true;
-      table.scrollLeft = sticky.scrollLeft;
-      scrollSyncRef.current = false;
-    };
-
-    // Update scroll width
-    const updateWidth = () => {
-      if (table.scrollWidth) setTableScrollWidth(table.scrollWidth);
-    };
-    updateWidth();
-    const ro = new ResizeObserver(updateWidth);
-    ro.observe(table);
-
-    table.addEventListener('scroll', onTableScroll);
-    sticky.addEventListener('scroll', onStickyScroll);
-    return () => {
-      table.removeEventListener('scroll', onTableScroll);
-      sticky.removeEventListener('scroll', onStickyScroll);
-      ro.disconnect();
-    };
-  }, [filteredContacts]);
-
 
   const { data: contacts = [], isLoading, refetch } = useQuery({
     queryKey: ['crm-talents-contacts'],
