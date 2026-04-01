@@ -505,26 +505,40 @@ const AdminCRMTalentsInner = () => {
 
         {/* TABLE VIEW */}
         <TabsContent value="table" className="mt-4">
+          {/* Column navigator */}
+          <div className="mb-3 flex items-center gap-2">
+            <Navigation className="h-4 w-4 text-muted-foreground" />
+            <Select onValueChange={scrollToColumn}>
+              <SelectTrigger className="w-[200px] bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
+                <SelectValue placeholder="Aller à la colonne…" />
+              </SelectTrigger>
+              <SelectContent>
+                {COLUMN_DEFS.map(col => (
+                  <SelectItem key={col.id} value={col.id}>{col.label}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+
           <div className="border border-[hsl(220,20%,20%)] rounded-lg overflow-hidden">
-           <div className="overflow-x-auto">
+           <div className="overflow-x-auto" ref={tableScrollRef}>
               <Table className="min-w-[1800px]">
                 <TableHeader>
                   <TableRow className="border-[hsl(220,20%,20%)] hover:bg-transparent">
-                    
-                    <TableHead className="text-muted-foreground">Nom</TableHead>
-                    <TableHead className="text-muted-foreground">Prénom</TableHead>
-                    <TableHead className="text-muted-foreground whitespace-nowrap">Type</TableHead>
-                    <TableHead className="text-muted-foreground whitespace-nowrap">Nature du lead</TableHead>
-                    <TableHead className="text-muted-foreground">Discipline</TableHead>
-                    <TableHead className="text-muted-foreground">Niveau</TableHead>
-                    <TableHead className="text-muted-foreground whitespace-nowrap">Statut Contact</TableHead>
-                    <TableHead className="text-muted-foreground">Qualification</TableHead>
-                    <TableHead className="text-muted-foreground">Source</TableHead>
-                    <TableHead className="text-muted-foreground">Priorité</TableHead>
-                    <TableHead className="text-muted-foreground whitespace-nowrap">Next Step</TableHead>
-                    <TableHead className="text-muted-foreground">Email</TableHead>
-                    <TableHead className="text-muted-foreground">Téléphone</TableHead>
-                    <TableHead className="text-muted-foreground">Commentaires</TableHead>
+                    <TableHead data-col-id="nom" className="text-muted-foreground">Nom</TableHead>
+                    <TableHead data-col-id="prenom" className="text-muted-foreground">Prénom</TableHead>
+                    <TableHead data-col-id="type" className="text-muted-foreground whitespace-nowrap">Type</TableHead>
+                    <TableHead data-col-id="nature" className="text-muted-foreground whitespace-nowrap">Nature du lead</TableHead>
+                    <TableHead data-col-id="discipline" className="text-muted-foreground">Discipline</TableHead>
+                    <TableHead data-col-id="niveau" className="text-muted-foreground">Niveau</TableHead>
+                    <TableHead data-col-id="statut" className="text-muted-foreground whitespace-nowrap">Statut Contact</TableHead>
+                    <TableHead data-col-id="qualification" className="text-muted-foreground">Qualification</TableHead>
+                    <TableHead data-col-id="source" className="text-muted-foreground">Source</TableHead>
+                    <TableHead data-col-id="priorite" className="text-muted-foreground">Priorité</TableHead>
+                    <TableHead data-col-id="nextstep" className="text-muted-foreground whitespace-nowrap">Next Step</TableHead>
+                    <TableHead data-col-id="email" className="text-muted-foreground">Email</TableHead>
+                    <TableHead data-col-id="telephone" className="text-muted-foreground">Téléphone</TableHead>
+                    <TableHead data-col-id="commentaires" className="text-muted-foreground">Commentaires</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -535,9 +549,15 @@ const AdminCRMTalentsInner = () => {
                   ) : (
                     filteredContacts.map((contact) => (
                       <TableRow key={contact.id} className="border-[hsl(220,20%,20%)] hover:bg-[hsl(220,20%,14%)] cursor-pointer" onClick={() => openContactProfile(contact as any)}>
-                        
                         <TableCell className="font-medium">{contact.last_name}</TableCell>
-                        <TableCell>{contact.first_name}</TableCell>
+                        <TableCell onClick={(e) => e.stopPropagation()}>
+                          <button
+                            className="text-blue-400 hover:text-blue-300 hover:underline cursor-pointer font-medium"
+                            onClick={() => { setTaskContact(contact); setTaskDialogOpen(true); }}
+                          >
+                            {contact.first_name}
+                          </button>
+                        </TableCell>
                         <TableCell onClick={(e) => e.stopPropagation()}>
                           <InlineSelect contact={contact} prefix="type_talent" options={TYPE_OPTIONS} width="w-[100px]" />
                         </TableCell>
