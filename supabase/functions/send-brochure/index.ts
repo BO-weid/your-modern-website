@@ -178,7 +178,7 @@ const FALLBACK_COMPARATIF_SPORTIFS_CONTENT = `
     </ul>
   </div>
   <div class="cta">
-    <a href="https://weid.one/formations/school-talents" class="button">Découvrir WeiD School Talents</a>
+    <a href="https://www.weid.education/formations/school-talents" class="button">Découvrir WeiD School Talents</a>
   </div>
   <p>Chez WeiD School Talents, nous accompagnons les sportifs et artistes de haut niveau dans leur parcours académique avec un programme 100% compatible avec leur pratique.</p>
 `;
