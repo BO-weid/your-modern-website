@@ -353,13 +353,27 @@ const AdminCRMTalentsInner = () => {
           </SelectContent>
         </Select>
 
-        <Select value={filterNature} onValueChange={setFilterNature}>
-          <SelectTrigger className="w-[150px] bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]"><SelectValue placeholder="Nature" /></SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">Toutes natures</SelectItem>
-            {NATURE_OPTIONS.map(n => <SelectItem key={n} value={n}>{n}</SelectItem>)}
-          </SelectContent>
-        </Select>
+        <div className="flex gap-1.5 items-center">
+          {[
+            { value: 'Je suis élève', label: 'Élève', color: 'bg-blue-600 hover:bg-blue-700 text-white' },
+            { value: 'Je suis parent', label: 'Parent', color: 'bg-amber-600 hover:bg-amber-700 text-white' },
+            { value: 'Je suis une entreprise', label: 'Entreprise', color: 'bg-emerald-600 hover:bg-emerald-700 text-white' },
+            { value: 'Autre', label: 'Autre', color: 'bg-purple-600 hover:bg-purple-700 text-white' },
+          ].map(opt => (
+            <button
+              key={opt.value}
+              onClick={() => setFilterNature(filterNature === opt.value ? 'all' : opt.value)}
+              className={cn(
+                'px-3 py-1.5 rounded-md text-xs font-medium transition-all border',
+                filterNature === opt.value
+                  ? `${opt.color} border-transparent ring-2 ring-white/30`
+                  : 'bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)] text-muted-foreground hover:text-foreground'
+              )}
+            >
+              {opt.label}
+            </button>
+          ))}
+        </div>
 
         <Select value={filterQualif} onValueChange={setFilterQualif}>
           <SelectTrigger className="w-[170px] bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]"><SelectValue placeholder="Qualification" /></SelectTrigger>
