@@ -179,14 +179,6 @@ const AdminCRMTalentsInner = () => {
     updateTagsMutation.mutate({ contactId: contact.id, tags: newTags });
   }, [updateTagsMutation]);
 
-  const scrollToColumn = (colId: string) => {
-    const container = tableScrollRef.current;
-    if (!container) return;
-    const th = container.querySelector(`[data-col-id="${colId}"]`) as HTMLElement;
-    if (th) {
-      container.scrollTo({ left: th.offsetLeft - 20, behavior: 'smooth' });
-    }
-  };
 
   const filteredContacts = useMemo(() => {
     return contacts.filter(contact => {
