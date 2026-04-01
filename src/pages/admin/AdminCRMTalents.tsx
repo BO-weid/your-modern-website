@@ -568,6 +568,19 @@ const AdminCRMTalentsInner = () => {
               </Table>
             </div>
           </div>
+          {/* Fixed bottom horizontal scrollbar */}
+          <div
+            ref={bottomScrollRef}
+            className="fixed bottom-0 left-0 right-0 z-50 overflow-x-auto bg-background/80 backdrop-blur-sm border-t border-border"
+            style={{ height: '16px' }}
+            onScroll={() => {
+              if (tableScrollRef.current && bottomScrollRef.current) {
+                tableScrollRef.current.scrollLeft = bottomScrollRef.current.scrollLeft;
+              }
+            }}
+          >
+            <div style={{ width: '1800px', height: '1px' }} />
+          </div>
         </TabsContent>
 
         {/* KANBAN VIEW */}
