@@ -83,6 +83,7 @@ import AdminInscriptionsFinales from "./pages/admin/AdminInscriptionsFinales";
 import InscriptionFinale from "./pages/InscriptionFinale";
 import InscriptionTestMaths from "./pages/InscriptionTestMaths";
 import Brochure from "./pages/Brochure";
+import BrochureFileRedirect from "./pages/BrochureFileRedirect";
 import PortesOuvertes from "./pages/PortesOuvertes";
 import Candidature from "./pages/Candidature";
 import Recrutement from "./pages/Recrutement";
@@ -149,6 +150,7 @@ const AppContent = () => {
         <Route path="/partenaires" element={<Partenaires />} />
         <Route path="/temoignages" element={<Temoignages />} />
         <Route path="/brochure" element={<Brochure />} />
+        <Route path="/brochures/:filename" element={<BrochureFileRedirect />} />
         <Route path="/portes-ouvertes" element={<PortesOuvertes />} />
         <Route path="/candidature" element={<Candidature />} />
         <Route path="/recrutement" element={<Recrutement />} />
