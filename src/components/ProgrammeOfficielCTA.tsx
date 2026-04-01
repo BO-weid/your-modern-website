@@ -67,12 +67,6 @@ export const ProgrammeOfficielCTA = ({ variant = 'default', program = 'mpsi', cl
 
       if (error) throw error;
 
-      // Ouvrir le programme dans un nouvel onglet
-      const filename = BROCHURE_FILES[config.apiProgram];
-      if (filename) {
-        window.open(`${STORAGE_URL}/${filename}`, '_blank');
-      }
-
       setIsSuccess(true);
       toast({
         title: "Programme envoyé !",
