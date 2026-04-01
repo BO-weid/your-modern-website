@@ -22,8 +22,8 @@ const BrochureFileRedirect = () => {
 
         <div className="container max-w-xl mx-auto px-4 relative z-10">
           <div className="bg-card border border-border rounded-xl p-8 text-center">
-            <div className="w-16 h-16 bg-green-500/20 rounded-full flex items-center justify-center mx-auto mb-4">
-              <CheckCircle className="h-8 w-8 text-green-500" />
+            <div className="w-16 h-16 bg-primary/20 rounded-full flex items-center justify-center mx-auto mb-4">
+              <CheckCircle className="h-8 w-8 text-primary" />
             </div>
             <h1 className="text-3xl md:text-4xl font-serif font-bold text-foreground mb-4">Brochure envoyée !</h1>
             <p className="text-muted-foreground mb-6">Consultez votre boîte mail pour télécharger la brochure.</p>
