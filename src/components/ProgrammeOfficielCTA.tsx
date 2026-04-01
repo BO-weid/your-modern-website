@@ -7,14 +7,6 @@ import { supabase } from '@/integrations/supabase/client';
 import { toast } from '@/hooks/use-toast';
 import { Link } from 'react-router-dom';
 
-// Mapping programme -> fichier brochure (synchronisé avec l'Edge Function)
-const BROCHURE_FILES: Record<string, string> = {
-  'programme-officiel-mpsi': 'programme-officiel-mpsi.pdf',
-  'programme-officiel-ecg': 'programme-officiel-ecg.pdf',
-};
-
-// URL de base locale (hébergé dans public/brochures/)
-const STORAGE_URL = '/brochures';
 
 type ProgramType = 'mpsi' | 'ecg';
 
