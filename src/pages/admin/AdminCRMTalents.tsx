@@ -32,7 +32,7 @@ const QUALIFICATION_OPTIONS = [
 
 const PRIORITE_OPTIONS = ['P1 (MQL)', 'P2 (MQL potentiel)', "P3 (don't know)"];
 const TYPE_OPTIONS = ['Artiste', 'Sportif', 'Autre'];
-const NATURE_OPTIONS = ['Je suis un élève', 'Je suis un prof', 'Je suis une entreprise', 'Autre'];
+const NATURE_OPTIONS = ['Je suis élève', 'Je suis parent', 'Je suis une entreprise', 'Autre'];
 const NIVEAU_OPTIONS = ['Seconde', 'Première', 'Terminale', 'Post-Bac', 'Autre'];
 
 type TalentsContact = {
@@ -307,42 +307,33 @@ const AdminCRMTalentsInner = () => {
     </Select>
   );
 
-  // Stats - same as CRM dashboard style
-  const stats = useMemo(() => {
-    const toCallToday = contacts.filter(c => {
-      const statut = getTagValue(c.tags, 'statut_talents');
-      return statut === 'Appelé sans réponse' || statut === 'Message sur le répondeur' || !statut;
-    }).length;
-    const confirmationsJPO = contacts.filter(c => getTagValue(c.tags, 'qualification') === 'Entretien planifié' || getTagValue(c.tags, 'qualification') === 'Candidature en cours').length;
-    const reunionsInfo = contacts.filter(c => getTagValue(c.tags, 'statut_talents') === 'Eu au téléphone' || getTagValue(c.tags, 'statut_talents') === 'Vu en direct').length;
-    const conversionBrochure = contacts.filter(c => {
-      const q = getTagValue(c.tags, 'qualification');
-      return q?.startsWith('MQL validé') || q === 'Candidature effectuée' || q === 'Confirmation finale';
-    }).length;
-    const leadsChauds = contacts.filter(c => {
-      const p = getTagValue(c.tags, 'priorite');
-      return p === 'P1 (MQL)';
-    }).length;
-    return { toCallToday, confirmationsJPO, reunionsInfo, conversionBrochure, leadsChauds };
-  }, [contacts]);
+  // Stats
+  const stats = useMemo(() => ({
+    total: contacts.length,
+    eleves: contacts.filter(c => getTagValue(c.tags, 'nature') === 'Je suis élève').length,
+    parents: contacts.filter(c => getTagValue(c.tags, 'nature') === 'Je suis parent').length,
+    artistes: contacts.filter(c => getTagValue(c.tags, 'type_talent') === 'Artiste').length,
+    sportifs: contacts.filter(c => getTagValue(c.tags, 'type_talent') === 'Sportif').length,
+    aQualifier: contacts.filter(c => !getTagValue(c.tags, 'qualification') || getTagValue(c.tags, 'qualification') === 'A qualifier').length,
+    mqlValide: contacts.filter(c => getTagValue(c.tags, 'qualification')?.startsWith('MQL validé')).length,
+  }), [contacts]);
 
   return (
     <div className="space-y-4">
-      {/* Stats boxes */}
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3">
+      {/* Stats */}
+      <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-3">
         {[
-          { label: 'À rappeler aujourd\'hui', value: stats.toCallToday, icon: '📞' },
-          { label: 'Confirmations JPO', value: stats.confirmationsJPO, icon: '✅' },
-          { label: 'Réunions d\'info', value: stats.reunionsInfo, icon: '📋' },
-          { label: 'Conversion Brochure', value: stats.conversionBrochure, icon: '📈' },
-          { label: 'Leads chauds', value: stats.leadsChauds, icon: '🔥' },
+          { label: 'Total', value: stats.total },
+          { label: 'Élèves', value: stats.eleves },
+          { label: 'Parents', value: stats.parents },
+          { label: 'Artistes', value: stats.artistes },
+          { label: 'Sportifs', value: stats.sportifs },
+          { label: 'À qualifier', value: stats.aQualifier },
+          { label: 'MQL validé', value: stats.mqlValide },
         ].map(s => (
-          <div key={s.label} className="bg-[hsl(220,20%,14%)] border border-[hsl(220,20%,20%)] rounded-lg p-4">
-            <div className="flex items-center gap-2">
-              <span className="text-lg">{s.icon}</span>
-              <p className="text-xs text-muted-foreground">{s.label}</p>
-            </div>
-            <p className="text-2xl font-bold text-foreground mt-1">{s.value}</p>
+          <div key={s.label} className="bg-[hsl(220,20%,14%)] border border-[hsl(220,20%,20%)] rounded-lg p-3">
+            <p className="text-xs text-muted-foreground">{s.label}</p>
+            <p className="text-xl font-bold text-foreground">{s.value}</p>
           </div>
         ))}
       </div>
@@ -364,10 +355,10 @@ const AdminCRMTalentsInner = () => {
 
         <div className="flex gap-1.5 items-center">
           {[
-            { value: 'Je suis un élève', label: '🔵 Je suis un élève', color: 'bg-blue-600 hover:bg-blue-700 text-white' },
-            { value: 'Je suis un prof', label: '🟢 Je suis un prof', color: 'bg-emerald-600 hover:bg-emerald-700 text-white' },
-            { value: 'Je suis une entreprise', label: '🟠 Je suis une entreprise', color: 'bg-orange-600 hover:bg-orange-700 text-white' },
-            { value: 'Autre', label: '⚪ Autre', color: 'bg-gray-500 hover:bg-gray-600 text-white' },
+            { value: 'Je suis élève', label: 'Élève', color: 'bg-blue-600 hover:bg-blue-700 text-white' },
+            { value: 'Je suis parent', label: 'Parent', color: 'bg-amber-600 hover:bg-amber-700 text-white' },
+            { value: 'Je suis une entreprise', label: 'Entreprise', color: 'bg-emerald-600 hover:bg-emerald-700 text-white' },
+            { value: 'Autre', label: 'Autre', color: 'bg-purple-600 hover:bg-purple-700 text-white' },
           ].map(opt => (
             <button
               key={opt.value}
@@ -429,7 +420,7 @@ const AdminCRMTalentsInner = () => {
         {/* TABLE VIEW */}
         <TabsContent value="table" className="mt-4">
           <div className="border border-[hsl(220,20%,20%)] rounded-lg overflow-hidden">
-           <div className="overflow-x-auto max-h-[calc(100vh-380px)]">
+           <div className="overflow-x-auto">
               <Table className="min-w-[1800px]">
                 <TableHeader>
                   <TableRow className="border-[hsl(220,20%,20%)] hover:bg-transparent">
