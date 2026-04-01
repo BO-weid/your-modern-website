@@ -614,6 +614,73 @@ const AdminCRMTalentsInner = () => {
           <TalentsTasksView contactIds={contactIds} contacts={contacts} />
         </TabsContent>
       </Tabs>
+
+      {/* Task creation dialog */}
+      <Dialog open={taskDialogOpen} onOpenChange={(open) => { setTaskDialogOpen(open); if (!open) { setTaskContact(null); setNewTask({ type: '', date: undefined, description: '' }); } }}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>
+              Ajouter une tâche — {taskContact?.first_name} {taskContact?.last_name}
+            </DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div>
+              <Label>Type de tâche</Label>
+              <Select value={newTask.type} onValueChange={(v) => setNewTask({ ...newTask, type: v })}>
+                <SelectTrigger><SelectValue placeholder="Choisir le type" /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="Rappeler">Rappeler</SelectItem>
+                  <SelectItem value="Envoyer un mail">Envoyer un mail</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Label>Date</Label>
+              <Popover>
+                <PopoverTrigger asChild>
+                  <Button variant="outline" className={cn("w-full justify-start text-left font-normal", !newTask.date && "text-muted-foreground")}>
+                    <CalendarIcon className="mr-2 h-4 w-4" />
+                    {newTask.date ? format(newTask.date, "PPP", { locale: fr }) : "Choisir une date"}
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent className="w-auto p-0" align="start">
+                  <Calendar
+                    mode="single"
+                    selected={newTask.date}
+                    onSelect={(d) => setNewTask({ ...newTask, date: d })}
+                    initialFocus
+                    className={cn("p-3 pointer-events-auto")}
+                  />
+                </PopoverContent>
+              </Popover>
+            </div>
+            <div>
+              <Label>Description</Label>
+              <Textarea
+                value={newTask.description}
+                onChange={(e) => setNewTask({ ...newTask, description: e.target.value })}
+                placeholder="Détails de la tâche..."
+                rows={3}
+              />
+            </div>
+            <Button
+              className="w-full"
+              disabled={!newTask.type || createTaskMutation.isPending}
+              onClick={() => {
+                if (!taskContact) return;
+                createTaskMutation.mutate({
+                  contactId: taskContact.id,
+                  type: newTask.type,
+                  date: newTask.date,
+                  description: newTask.description,
+                });
+              }}
+            >
+              Confirmer
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
