@@ -74,6 +74,7 @@ const AdminCRMTalentsInner = () => {
   const [taskContact, setTaskContact] = useState<TalentsContact | null>(null);
   const [newTask, setNewTask] = useState({ type: '', date: undefined as Date | undefined, description: '' });
   const tableScrollRef = useRef<HTMLDivElement>(null);
+  const bottomScrollRef = useRef<HTMLDivElement>(null);
   const queryClient = useQueryClient();
   const { openContactProfile } = useContactProfile();
 
