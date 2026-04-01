@@ -307,33 +307,42 @@ const AdminCRMTalentsInner = () => {
     </Select>
   );
 
-  // Stats
-  const stats = useMemo(() => ({
-    total: contacts.length,
-    eleves: contacts.filter(c => getTagValue(c.tags, 'nature') === 'Je suis élève').length,
-    parents: contacts.filter(c => getTagValue(c.tags, 'nature') === 'Je suis parent').length,
-    artistes: contacts.filter(c => getTagValue(c.tags, 'type_talent') === 'Artiste').length,
-    sportifs: contacts.filter(c => getTagValue(c.tags, 'type_talent') === 'Sportif').length,
-    aQualifier: contacts.filter(c => !getTagValue(c.tags, 'qualification') || getTagValue(c.tags, 'qualification') === 'A qualifier').length,
-    mqlValide: contacts.filter(c => getTagValue(c.tags, 'qualification')?.startsWith('MQL validé')).length,
-  }), [contacts]);
+  // Stats - same as CRM dashboard style
+  const stats = useMemo(() => {
+    const toCallToday = contacts.filter(c => {
+      const statut = getTagValue(c.tags, 'statut_talents');
+      return statut === 'Appelé sans réponse' || statut === 'Message sur le répondeur' || !statut;
+    }).length;
+    const confirmationsJPO = contacts.filter(c => getTagValue(c.tags, 'qualification') === 'Entretien planifié' || getTagValue(c.tags, 'qualification') === 'Candidature en cours').length;
+    const reunionsInfo = contacts.filter(c => getTagValue(c.tags, 'statut_talents') === 'Eu au téléphone' || getTagValue(c.tags, 'statut_talents') === 'Vu en direct').length;
+    const conversionBrochure = contacts.filter(c => {
+      const q = getTagValue(c.tags, 'qualification');
+      return q?.startsWith('MQL validé') || q === 'Candidature effectuée' || q === 'Confirmation finale';
+    }).length;
+    const leadsChauds = contacts.filter(c => {
+      const p = getTagValue(c.tags, 'priorite');
+      return p === 'P1 (MQL)';
+    }).length;
+    return { toCallToday, confirmationsJPO, reunionsInfo, conversionBrochure, leadsChauds };
+  }, [contacts]);
 
   return (
     <div className="space-y-4">
-      {/* Stats */}
-      <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-3">
+      {/* Stats boxes */}
+      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3">
         {[
-          { label: 'Total', value: stats.total },
-          { label: 'Élèves', value: stats.eleves },
-          { label: 'Parents', value: stats.parents },
-          { label: 'Artistes', value: stats.artistes },
-          { label: 'Sportifs', value: stats.sportifs },
-          { label: 'À qualifier', value: stats.aQualifier },
-          { label: 'MQL validé', value: stats.mqlValide },
+          { label: 'À rappeler aujourd\'hui', value: stats.toCallToday, icon: '📞' },
+          { label: 'Confirmations JPO', value: stats.confirmationsJPO, icon: '✅' },
+          { label: 'Réunions d\'info', value: stats.reunionsInfo, icon: '📋' },
+          { label: 'Conversion Brochure', value: stats.conversionBrochure, icon: '📈' },
+          { label: 'Leads chauds', value: stats.leadsChauds, icon: '🔥' },
         ].map(s => (
-          <div key={s.label} className="bg-[hsl(220,20%,14%)] border border-[hsl(220,20%,20%)] rounded-lg p-3">
-            <p className="text-xs text-muted-foreground">{s.label}</p>
-            <p className="text-xl font-bold text-foreground">{s.value}</p>
+          <div key={s.label} className="bg-[hsl(220,20%,14%)] border border-[hsl(220,20%,20%)] rounded-lg p-4">
+            <div className="flex items-center gap-2">
+              <span className="text-lg">{s.icon}</span>
+              <p className="text-xs text-muted-foreground">{s.label}</p>
+            </div>
+            <p className="text-2xl font-bold text-foreground mt-1">{s.value}</p>
           </div>
         ))}
       </div>
