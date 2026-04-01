@@ -477,6 +477,7 @@ const AdminCRMTalentsInner = () => {
           </SelectContent>
         </Select>
 
+        <Button variant="outline" size="sm" onClick={() => refetch()} className="border-[hsl(220,20%,20%)]">
           <RefreshCw className="h-4 w-4" />
         </Button>
         <Button variant="outline" size="sm" onClick={exportCSV} className="border-[hsl(220,20%,20%)]">
