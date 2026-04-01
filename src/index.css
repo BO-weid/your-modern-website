@@ -265,3 +265,11 @@
 .animate-marquee-fast {
   animation: marquee-fast 15s linear infinite;
 }
+
+/* Hide horizontal scrollbar but keep scroll functionality */
+.scrollbar-hide-x {
+  scrollbar-width: none; /* Firefox */
+}
+.scrollbar-hide-x::-webkit-scrollbar:horizontal {
+  display: none; /* Chrome/Safari */
+}

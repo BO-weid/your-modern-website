@@ -1,4 +1,4 @@
-import { useState, useMemo, useCallback, useRef } from 'react';
+import { useState, useMemo, useCallback, useRef, useEffect } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import AdminLayout from '@/components/admin/AdminLayout';
@@ -74,6 +74,9 @@ const AdminCRMTalentsInner = () => {
   const [taskContact, setTaskContact] = useState<TalentsContact | null>(null);
   const [newTask, setNewTask] = useState({ type: '', date: undefined as Date | undefined, description: '' });
   const tableScrollRef = useRef<HTMLDivElement>(null);
+  const stickyScrollRef = useRef<HTMLDivElement>(null);
+  const scrollSyncRef = useRef(false);
+  const [tableScrollWidth, setTableScrollWidth] = useState(1800);
   const queryClient = useQueryClient();
   const { openContactProfile } = useContactProfile();
 
@@ -203,7 +206,42 @@ const AdminCRMTalentsInner = () => {
     });
   }, [contacts, search, filterNature, filterNiveau, filterQualif, filterType, filterTache, contactsWithTasks]);
 
-  // CSV Import handler
+  // Sync horizontal scroll between table and sticky scrollbar
+  useEffect(() => {
+    const table = tableScrollRef.current;
+    const sticky = stickyScrollRef.current;
+    if (!table || !sticky) return;
+
+    const onTableScroll = () => {
+      if (scrollSyncRef.current) return;
+      scrollSyncRef.current = true;
+      sticky.scrollLeft = table.scrollLeft;
+      scrollSyncRef.current = false;
+    };
+    const onStickyScroll = () => {
+      if (scrollSyncRef.current) return;
+      scrollSyncRef.current = true;
+      table.scrollLeft = sticky.scrollLeft;
+      scrollSyncRef.current = false;
+    };
+
+    const updateWidth = () => {
+      if (table.scrollWidth) setTableScrollWidth(table.scrollWidth);
+    };
+    updateWidth();
+    const ro = new ResizeObserver(updateWidth);
+    ro.observe(table);
+
+    table.addEventListener('scroll', onTableScroll);
+    sticky.addEventListener('scroll', onStickyScroll);
+    return () => {
+      table.removeEventListener('scroll', onTableScroll);
+      sticky.removeEventListener('scroll', onStickyScroll);
+      ro.disconnect();
+    };
+  }, [filteredContacts]);
+
+
   const handleCSVImport = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -482,7 +520,10 @@ const AdminCRMTalentsInner = () => {
         {/* TABLE VIEW */}
         <TabsContent value="table" className="mt-4">
           <div className="border border-[hsl(220,20%,20%)] rounded-lg overflow-hidden">
-           <div className="overflow-x-auto max-h-[calc(100vh-320px)]" ref={tableScrollRef} style={{ overflowY: 'auto' }}>
+           <div
+              className="overflow-x-auto overflow-y-auto max-h-[calc(100vh-320px)] scrollbar-hide-x"
+              ref={tableScrollRef}
+            >
               <Table className="min-w-[1800px]">
                 <TableHeader className="sticky top-0 z-10 bg-background">
                   <TableRow className="border-[hsl(220,20%,20%)] hover:bg-transparent bg-background">
@@ -557,6 +598,14 @@ const AdminCRMTalentsInner = () => {
                 </TableBody>
               </Table>
             </div>
+          </div>
+          {/* Sticky horizontal scrollbar at bottom of viewport */}
+          <div
+            ref={stickyScrollRef}
+            className="sticky bottom-0 z-20 overflow-x-auto overflow-y-hidden bg-background border-t border-[hsl(220,20%,20%)]"
+            style={{ height: 14 }}
+          >
+            <div style={{ width: tableScrollWidth, height: 1 }} />
           </div>
         </TabsContent>
 
