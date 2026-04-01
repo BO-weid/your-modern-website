@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useCallback } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import AdminLayout from '@/components/admin/AdminLayout';
@@ -8,15 +8,32 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Search, Download, RefreshCw, ExternalLink } from 'lucide-react';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Search, Download, RefreshCw, TableIcon, Kanban, ListTodo, Upload } from 'lucide-react';
 import { format } from 'date-fns';
 import { fr } from 'date-fns/locale';
 import { toast } from 'sonner';
+import TalentsKanbanView from '@/components/admin/TalentsKanbanView';
+import TalentsTasksView from '@/components/admin/TalentsTasksView';
+import { cn } from '@/lib/utils';
 
-const NATURE_OPTIONS = ['Je suis élève', 'Je suis parent', ''] as const;
-const QUALIFICATION_OPTIONS = ['A qualifier', 'Qualifié', 'Non qualifié', 'En attente', ''] as const;
-const STATUT_OPTIONS = ['Nouveau', 'Message sur LinkedIn', 'Appelé', 'Relancé', 'RDV fixé', 'Inscrit', 'Perdu', ''] as const;
-const PRIORITE_OPTIONS = ['Haute', 'Moyenne', 'Basse', ''] as const;
+const STATUT_OPTIONS = [
+  'Appelé sans réponse', 'Eu au téléphone', 'Faux numéro', 'Mail envoyé',
+  'Message sur le répondeur', 'SMS envoyé', 'Vu en direct',
+];
+
+const QUALIFICATION_OPTIONS = [
+  'A qualifier', 'Contact intéressant', 'MQL potentiel (année pro)',
+  'MQL potentiel (dans 1 an min)', 'MQL validé', 'MQL validé +++',
+  'Entretien planifié', 'Candidature en cours', 'Candidature effectuée',
+  'Candidature refusée', 'En attente de confirmation', 'Confirmation finale',
+  'Deal mort', 'Déchet',
+];
+
+const PRIORITE_OPTIONS = ['P1 (MQL)', 'P2 (MQL potentiel)', "P3 (don't know)"];
+const TYPE_OPTIONS = ['Artiste', 'Sportif', 'Autre'];
+const NATURE_OPTIONS = ['Je suis élève', 'Je suis parent', 'Je suis une entreprise', 'Autre'];
+const NIVEAU_OPTIONS = ['Seconde', 'Première', 'Terminale', 'Post-Bac', 'Autre'];
 
 type TalentsContact = {
   id: string;
@@ -35,14 +52,21 @@ type TalentsContact = {
   programs_interested: string[] | null;
 };
 
+const getTagValue = (tags: string[] | null, prefix: string): string => {
+  if (!tags) return '';
+  const tag = tags.find(t => t.startsWith(prefix + ':'));
+  return tag ? tag.substring(prefix.length + 1) : '';
+};
+
 const AdminCRMTalentsInner = () => {
   const [search, setSearch] = useState('');
   const [filterNature, setFilterNature] = useState<string>('all');
   const [filterNiveau, setFilterNiveau] = useState<string>('all');
+  const [filterQualif, setFilterQualif] = useState<string>('all');
+  const [filterType, setFilterType] = useState<string>('all');
   const queryClient = useQueryClient();
   const { openContactProfile } = useContactProfile();
 
-  // Fetch contacts interested in school-talents
   const { data: contacts = [], isLoading, refetch } = useQuery({
     queryKey: ['crm-talents-contacts'],
     queryFn: async () => {
@@ -51,14 +75,13 @@ const AdminCRMTalentsInner = () => {
         .select('*')
         .contains('programs_interested', ['school-talents'])
         .order('created_at', { ascending: false });
-
       if (error) throw error;
       return data as TalentsContact[];
     },
   });
 
-  // Fetch interactions for these contacts to get "Nature du lead" and comments
-  const contactIds = contacts.map(c => c.id);
+  const contactIds = useMemo(() => contacts.map(c => c.id), [contacts]);
+
   const { data: interactions = [] } = useQuery({
     queryKey: ['crm-talents-interactions', contactIds],
     queryFn: async () => {
@@ -68,38 +91,23 @@ const AdminCRMTalentsInner = () => {
         .select('*')
         .in('contact_id', contactIds)
         .order('created_at', { ascending: false });
-
       if (error) throw error;
       return data;
     },
     enabled: contactIds.length > 0,
   });
 
-  // Build interaction map (latest interaction per contact)
   const interactionMap = useMemo(() => {
     const map: Record<string, any> = {};
     for (const interaction of interactions) {
-      if (!map[interaction.contact_id]) {
-        map[interaction.contact_id] = interaction;
-      }
+      if (!map[interaction.contact_id]) map[interaction.contact_id] = interaction;
     }
     return map;
   }, [interactions]);
 
-  // Parse tags for talents-specific fields
-  const getTagValue = (tags: string[] | null, prefix: string): string => {
-    if (!tags) return '';
-    const tag = tags.find(t => t.startsWith(prefix + ':'));
-    return tag ? tag.split(':')[1] : '';
-  };
-
-  // Update contact tags mutation
   const updateTagsMutation = useMutation({
     mutationFn: async ({ contactId, tags }: { contactId: string; tags: string[] }) => {
-      const { error } = await supabase
-        .from('contacts')
-        .update({ tags })
-        .eq('id', contactId);
+      const { error } = await supabase.from('contacts').update({ tags }).eq('id', contactId);
       if (error) throw error;
     },
     onSuccess: () => {
@@ -107,28 +115,13 @@ const AdminCRMTalentsInner = () => {
     },
   });
 
-  const setTagValue = (contact: TalentsContact, prefix: string, value: string) => {
+  const setTagValue = useCallback((contact: TalentsContact, prefix: string, value: string) => {
     const currentTags = contact.tags || [];
     const filteredTags = currentTags.filter(t => !t.startsWith(prefix + ':'));
     const newTags = value ? [...filteredTags, `${prefix}:${value}`] : filteredTags;
     updateTagsMutation.mutate({ contactId: contact.id, tags: newTags });
-  };
+  }, [updateTagsMutation]);
 
-  // Update contact notes mutation
-  const updateNotesMutation = useMutation({
-    mutationFn: async ({ contactId, notes }: { contactId: string; notes: string }) => {
-      const { error } = await supabase
-        .from('contacts')
-        .update({ notes })
-        .eq('id', contactId);
-      if (error) throw error;
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['crm-talents-contacts'] });
-    },
-  });
-
-  // Filter contacts
   const filteredContacts = useMemo(() => {
     return contacts.filter(contact => {
       const matchesSearch = search === '' ||
@@ -139,22 +132,141 @@ const AdminCRMTalentsInner = () => {
 
       const nature = getTagValue(contact.tags, 'nature');
       const matchesNature = filterNature === 'all' || nature === filterNature;
-
       const matchesNiveau = filterNiveau === 'all' || contact.classe === filterNiveau;
+      const qualif = getTagValue(contact.tags, 'qualification');
+      const matchesQualif = filterQualif === 'all' || qualif === filterQualif;
+      const type = getTagValue(contact.tags, 'type_talent');
+      const matchesType = filterType === 'all' || type === filterType;
 
-      return matchesSearch && matchesNature && matchesNiveau;
+      return matchesSearch && matchesNature && matchesNiveau && matchesQualif && matchesType;
     });
-  }, [contacts, search, filterNature, filterNiveau]);
+  }, [contacts, search, filterNature, filterNiveau, filterQualif, filterType]);
 
-  // Export CSV
+  // CSV Import handler
+  const handleCSVImport = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const text = await file.text();
+    const lines = text.split('\n');
+    const headers = lines[0].split(',').map(h => h.replace(/"/g, '').trim());
+
+    let imported = 0;
+    for (let i = 1; i < lines.length; i++) {
+      if (!lines[i].trim()) continue;
+      // Simple CSV parsing (handles quoted fields)
+      const values: string[] = [];
+      let current = '';
+      let inQuotes = false;
+      for (const char of lines[i]) {
+        if (char === '"') { inQuotes = !inQuotes; }
+        else if (char === ',' && !inQuotes) { values.push(current.trim()); current = ''; }
+        else { current += char; }
+      }
+      values.push(current.trim());
+
+      const row: Record<string, string> = {};
+      headers.forEach((h, idx) => { row[h] = values[idx] || ''; });
+
+      const email = row['Adresse mail']?.toLowerCase().trim();
+      if (!email) continue;
+
+      const lastName = row['Nom'] || '';
+      const firstName = row['Prenom'] || '';
+      const phone = row['Téléphone'] || '';
+      const source = row['Source'] || '';
+      const discipline = row['Discipline'] || '';
+      const classe = row['Quelle classe ?'] || '';
+      const comments = row['Commentaires'] || '';
+      const type = row['Artiste/Sportif'] || '';
+      const nature = row['Nature du lead'] || '';
+      const qualif = row['Qualification'] || '';
+      const priorite = row['Priorité'] || '';
+      const statut = row['Statut Contact'] || '';
+      const nextStep = row['Next Step'] || '';
+      const commentLead = row['Commentaires du lead'] || '';
+
+      // Parse nature to clean format
+      let cleanNature = '';
+      if (nature.includes('parent')) cleanNature = 'Je suis parent';
+      else if (nature.includes('élève') || nature.includes('eleve')) cleanNature = 'Je suis élève';
+      else if (nature.includes('entreprise')) cleanNature = 'Je suis une entreprise';
+      else if (nature) cleanNature = 'Autre';
+
+      const tags: string[] = [];
+      if (cleanNature) tags.push(`nature:${cleanNature}`);
+      if (qualif) tags.push(`qualification:${qualif}`);
+      if (priorite) tags.push(`priorite:${priorite}`);
+      if (statut) tags.push(`statut_talents:${statut}`);
+      if (type) tags.push(`type_talent:${type}`);
+      if (nextStep) tags.push(`next_step:${nextStep}`);
+      if (commentLead) tags.push(`commentaire_lead:${commentLead}`);
+
+      // Parse discipline from nature string (after | separator)
+      let parsedDiscipline = discipline;
+      if (!parsedDiscipline && nature.includes('|')) {
+        parsedDiscipline = nature.split('|').pop()?.trim() || '';
+      }
+
+      try {
+        // Check if contact exists
+        const { data: existing } = await supabase
+          .from('contacts')
+          .select('id, tags, programs_interested')
+          .eq('email', email)
+          .maybeSingle();
+
+        if (existing) {
+          // Merge tags
+          const existingTags = existing.tags || [];
+          const mergedTags = [...existingTags.filter((t: string) => {
+            const prefix = t.split(':')[0];
+            return !tags.some(nt => nt.startsWith(prefix + ':'));
+          }), ...tags];
+
+          const programs = existing.programs_interested || [];
+          if (!programs.includes('school-talents')) programs.push('school-talents');
+
+          await supabase.from('contacts').update({
+            tags: mergedTags,
+            programs_interested: programs,
+            ...(parsedDiscipline && { discipline_artistique: parsedDiscipline }),
+            ...(classe && { classe }),
+            ...(comments && { notes: comments }),
+            ...(phone && !existing ? { phone } : {}),
+          }).eq('id', existing.id);
+        } else {
+          await supabase.from('contacts').insert({
+            first_name: firstName || 'N/A',
+            last_name: lastName || 'N/A',
+            email,
+            phone: phone || null,
+            source: source || 'import-notion',
+            discipline_artistique: parsedDiscipline || null,
+            classe: classe || null,
+            notes: comments || null,
+            programs_interested: ['school-talents'],
+            tags,
+            status: 'new',
+          });
+        }
+        imported++;
+      } catch (err) {
+        console.error('Import error for', email, err);
+      }
+    }
+
+    toast.success(`${imported} contacts importés`);
+    refetch();
+    e.target.value = '';
+  };
+
   const exportCSV = () => {
-    const headers = ['Date', 'Nom', 'Prénom', 'Email', 'Téléphone', 'Nature', 'Discipline', 'Niveau', 'Statut', 'Qualification', 'Source', 'Priorité'];
+    const headers = ['Date', 'Nom', 'Prénom', 'Email', 'Téléphone', 'Type', 'Nature', 'Discipline', 'Niveau', 'Statut Contact', 'Qualification', 'Source', 'Priorité', 'Next Step', 'Commentaires'];
     const rows = filteredContacts.map(c => [
       format(new Date(c.created_at), 'dd/MM/yyyy', { locale: fr }),
-      c.last_name,
-      c.first_name,
-      c.email,
-      c.phone || '',
+      c.last_name, c.first_name, c.email, c.phone || '',
+      getTagValue(c.tags, 'type_talent'),
       getTagValue(c.tags, 'nature'),
       c.discipline_artistique || '',
       c.classe || '',
@@ -162,9 +274,11 @@ const AdminCRMTalentsInner = () => {
       getTagValue(c.tags, 'qualification'),
       c.source || '',
       getTagValue(c.tags, 'priorite'),
+      getTagValue(c.tags, 'next_step'),
+      interactionMap[c.id]?.comments || c.notes || '',
     ]);
 
-    const csv = [headers.join(','), ...rows.map(r => r.map(v => `"${v}"`).join(','))].join('\n');
+    const csv = [headers.join(','), ...rows.map(r => r.map(v => `"${(v || '').replace(/"/g, '""')}"`).join(','))].join('\n');
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -174,224 +288,212 @@ const AdminCRMTalentsInner = () => {
     toast.success('Export CSV téléchargé');
   };
 
-  const niveauOptions = ['Seconde', 'Première', 'Terminale', 'Post-Bac', 'Autre'];
+  const handleQualificationChange = (contact: TalentsContact, newQualif: string) => {
+    setTagValue(contact, 'qualification', newQualif);
+  };
+
+  const InlineSelect = ({ contact, prefix, options, width = 'w-[140px]' }: { contact: TalentsContact; prefix: string; options: string[]; width?: string }) => (
+    <Select
+      value={getTagValue(contact.tags, prefix) || 'none'}
+      onValueChange={(v) => setTagValue(contact, prefix, v === 'none' ? '' : v)}
+    >
+      <SelectTrigger className={cn(width, "h-8 text-xs bg-transparent border-[hsl(220,20%,20%)]")}>
+        <SelectValue placeholder="—" />
+      </SelectTrigger>
+      <SelectContent>
+        <SelectItem value="none">—</SelectItem>
+        {options.map(o => <SelectItem key={o} value={o}>{o}</SelectItem>)}
+      </SelectContent>
+    </Select>
+  );
+
+  // Stats
+  const stats = useMemo(() => ({
+    total: contacts.length,
+    eleves: contacts.filter(c => getTagValue(c.tags, 'nature') === 'Je suis élève').length,
+    parents: contacts.filter(c => getTagValue(c.tags, 'nature') === 'Je suis parent').length,
+    artistes: contacts.filter(c => getTagValue(c.tags, 'type_talent') === 'Artiste').length,
+    sportifs: contacts.filter(c => getTagValue(c.tags, 'type_talent') === 'Sportif').length,
+    aQualifier: contacts.filter(c => !getTagValue(c.tags, 'qualification') || getTagValue(c.tags, 'qualification') === 'A qualifier').length,
+    mqlValide: contacts.filter(c => getTagValue(c.tags, 'qualification')?.startsWith('MQL validé')).length,
+  }), [contacts]);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       {/* Stats */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div className="bg-[hsl(220,20%,14%)] border border-[hsl(220,20%,20%)] rounded-lg p-4">
-          <p className="text-sm text-muted-foreground">Total leads</p>
-          <p className="text-2xl font-bold text-foreground">{contacts.length}</p>
-        </div>
-        <div className="bg-[hsl(220,20%,14%)] border border-[hsl(220,20%,20%)] rounded-lg p-4">
-          <p className="text-sm text-muted-foreground">Élèves</p>
-          <p className="text-2xl font-bold text-foreground">
-            {contacts.filter(c => getTagValue(c.tags, 'nature') === 'Je suis élève').length}
-          </p>
-        </div>
-        <div className="bg-[hsl(220,20%,14%)] border border-[hsl(220,20%,20%)] rounded-lg p-4">
-          <p className="text-sm text-muted-foreground">Parents</p>
-          <p className="text-2xl font-bold text-foreground">
-            {contacts.filter(c => getTagValue(c.tags, 'nature') === 'Je suis parent').length}
-          </p>
-        </div>
-        <div className="bg-[hsl(220,20%,14%)] border border-[hsl(220,20%,20%)] rounded-lg p-4">
-          <p className="text-sm text-muted-foreground">À qualifier</p>
-          <p className="text-2xl font-bold text-foreground">
-            {contacts.filter(c => getTagValue(c.tags, 'qualification') === 'A qualifier' || !getTagValue(c.tags, 'qualification')).length}
-          </p>
-        </div>
+      <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-3">
+        {[
+          { label: 'Total', value: stats.total },
+          { label: 'Élèves', value: stats.eleves },
+          { label: 'Parents', value: stats.parents },
+          { label: 'Artistes', value: stats.artistes },
+          { label: 'Sportifs', value: stats.sportifs },
+          { label: 'À qualifier', value: stats.aQualifier },
+          { label: 'MQL validé', value: stats.mqlValide },
+        ].map(s => (
+          <div key={s.label} className="bg-[hsl(220,20%,14%)] border border-[hsl(220,20%,20%)] rounded-lg p-3">
+            <p className="text-xs text-muted-foreground">{s.label}</p>
+            <p className="text-xl font-bold text-foreground">{s.value}</p>
+          </div>
+        ))}
       </div>
 
       {/* Filters */}
-      <div className="flex flex-wrap gap-3 items-center">
-        <div className="relative flex-1 min-w-[200px] max-w-sm">
+      <div className="flex flex-wrap gap-2 items-center">
+        <div className="relative flex-1 min-w-[180px] max-w-sm">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-          <Input
-            placeholder="Rechercher nom, email, discipline..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="pl-10 bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]"
-          />
+          <Input placeholder="Rechercher..." value={search} onChange={(e) => setSearch(e.target.value)} className="pl-10 bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]" />
         </div>
 
+        <Select value={filterType} onValueChange={setFilterType}>
+          <SelectTrigger className="w-[130px] bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]"><SelectValue placeholder="Type" /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">Tous types</SelectItem>
+            {TYPE_OPTIONS.map(t => <SelectItem key={t} value={t}>{t}</SelectItem>)}
+          </SelectContent>
+        </Select>
+
         <Select value={filterNature} onValueChange={setFilterNature}>
-          <SelectTrigger className="w-[180px] bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
-            <SelectValue placeholder="Nature du lead" />
-          </SelectTrigger>
+          <SelectTrigger className="w-[150px] bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]"><SelectValue placeholder="Nature" /></SelectTrigger>
           <SelectContent>
             <SelectItem value="all">Toutes natures</SelectItem>
-            <SelectItem value="Je suis élève">Élève</SelectItem>
-            <SelectItem value="Je suis parent">Parent</SelectItem>
+            {NATURE_OPTIONS.map(n => <SelectItem key={n} value={n}>{n}</SelectItem>)}
+          </SelectContent>
+        </Select>
+
+        <Select value={filterQualif} onValueChange={setFilterQualif}>
+          <SelectTrigger className="w-[170px] bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]"><SelectValue placeholder="Qualification" /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">Toutes qualif.</SelectItem>
+            {QUALIFICATION_OPTIONS.map(q => <SelectItem key={q} value={q}>{q}</SelectItem>)}
           </SelectContent>
         </Select>
 
         <Select value={filterNiveau} onValueChange={setFilterNiveau}>
-          <SelectTrigger className="w-[160px] bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
-            <SelectValue placeholder="Niveau" />
-          </SelectTrigger>
+          <SelectTrigger className="w-[130px] bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]"><SelectValue placeholder="Niveau" /></SelectTrigger>
           <SelectContent>
             <SelectItem value="all">Tous niveaux</SelectItem>
-            {niveauOptions.map(n => (
-              <SelectItem key={n} value={n}>{n}</SelectItem>
-            ))}
+            {NIVEAU_OPTIONS.map(n => <SelectItem key={n} value={n}>{n}</SelectItem>)}
           </SelectContent>
         </Select>
 
         <Button variant="outline" size="sm" onClick={() => refetch()} className="border-[hsl(220,20%,20%)]">
-          <RefreshCw className="h-4 w-4 mr-1" /> Actualiser
+          <RefreshCw className="h-4 w-4" />
         </Button>
-
         <Button variant="outline" size="sm" onClick={exportCSV} className="border-[hsl(220,20%,20%)]">
-          <Download className="h-4 w-4 mr-1" /> Export CSV
+          <Download className="h-4 w-4 mr-1" /> CSV
         </Button>
+        <label>
+          <Button variant="outline" size="sm" className="border-[hsl(220,20%,20%)] cursor-pointer" asChild>
+            <span><Upload className="h-4 w-4 mr-1" /> Import</span>
+          </Button>
+          <input type="file" accept=".csv" className="hidden" onChange={handleCSVImport} />
+        </label>
 
         <span className="text-sm text-muted-foreground ml-auto">
           {filteredContacts.length} contact{filteredContacts.length > 1 ? 's' : ''}
         </span>
       </div>
 
-      {/* Table */}
-      <div className="border border-[hsl(220,20%,20%)] rounded-lg overflow-hidden">
-        <div className="overflow-x-auto">
-          <Table>
-            <TableHeader>
-              <TableRow className="border-[hsl(220,20%,20%)] hover:bg-transparent">
-                <TableHead className="text-muted-foreground whitespace-nowrap">Date</TableHead>
-                <TableHead className="text-muted-foreground">Nom</TableHead>
-                <TableHead className="text-muted-foreground">Prénom</TableHead>
-                <TableHead className="text-muted-foreground whitespace-nowrap">Nature du lead</TableHead>
-                <TableHead className="text-muted-foreground">Discipline</TableHead>
-                <TableHead className="text-muted-foreground">Niveau</TableHead>
-                <TableHead className="text-muted-foreground whitespace-nowrap">Statut Contact</TableHead>
-                <TableHead className="text-muted-foreground">Qualification</TableHead>
-                <TableHead className="text-muted-foreground">Source</TableHead>
-                <TableHead className="text-muted-foreground">Priorité</TableHead>
-                <TableHead className="text-muted-foreground">Email</TableHead>
-                <TableHead className="text-muted-foreground">Téléphone</TableHead>
-                <TableHead className="text-muted-foreground">Commentaires</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {isLoading ? (
-                <TableRow>
-                  <TableCell colSpan={13} className="text-center py-8 text-muted-foreground">
-                    Chargement...
-                  </TableCell>
-                </TableRow>
-              ) : filteredContacts.length === 0 ? (
-                <TableRow>
-                  <TableCell colSpan={13} className="text-center py-8 text-muted-foreground">
-                    Aucun contact trouvé
-                  </TableCell>
-                </TableRow>
-              ) : (
-                filteredContacts.map((contact) => (
-                  <TableRow
-                    key={contact.id}
-                    className="border-[hsl(220,20%,20%)] hover:bg-[hsl(220,20%,14%)] cursor-pointer"
-                    onClick={() => openContactProfile(contact as any)}
-                  >
-                    <TableCell className="whitespace-nowrap text-sm">
-                      {format(new Date(contact.created_at), 'dd/MM/yyyy', { locale: fr })}
-                    </TableCell>
-                    <TableCell className="font-medium">{contact.last_name}</TableCell>
-                    <TableCell>{contact.first_name}</TableCell>
-                    <TableCell onClick={(e) => e.stopPropagation()}>
-                      <Select
-                        value={getTagValue(contact.tags, 'nature') || 'none'}
-                        onValueChange={(v) => setTagValue(contact, 'nature', v === 'none' ? '' : v)}
-                      >
-                        <SelectTrigger className="w-[140px] h-8 text-xs bg-transparent border-[hsl(220,20%,20%)]">
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="none">—</SelectItem>
-                          <SelectItem value="Je suis élève">
-                            <Badge className="bg-orange-500/20 text-orange-400 border-0">Je suis élève</Badge>
-                          </SelectItem>
-                          <SelectItem value="Je suis parent">
-                            <Badge className="bg-green-500/20 text-green-400 border-0">Je suis parent</Badge>
-                          </SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </TableCell>
-                    <TableCell className="text-sm max-w-[150px] truncate">{contact.discipline_artistique || '—'}</TableCell>
-                    <TableCell onClick={(e) => e.stopPropagation()}>
-                      {contact.classe ? (
-                        <Badge variant="outline" className={
-                          contact.classe === 'Terminale' ? 'bg-purple-500/20 text-purple-400 border-0' :
-                          contact.classe === 'Première' ? 'bg-blue-500/20 text-blue-400 border-0' :
-                          contact.classe === 'Seconde' ? 'bg-yellow-500/20 text-yellow-400 border-0' :
-                          contact.classe === 'Post-Bac' ? 'bg-red-500/20 text-red-400 border-0' :
-                          'bg-gray-500/20 text-gray-400 border-0'
-                        }>
-                          {contact.classe}
-                        </Badge>
-                      ) : '—'}
-                    </TableCell>
-                    <TableCell onClick={(e) => e.stopPropagation()}>
-                      <Select
-                        value={getTagValue(contact.tags, 'statut_talents') || 'none'}
-                        onValueChange={(v) => setTagValue(contact, 'statut_talents', v === 'none' ? '' : v)}
-                      >
-                        <SelectTrigger className="w-[150px] h-8 text-xs bg-transparent border-[hsl(220,20%,20%)]">
-                          <SelectValue placeholder="—" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="none">—</SelectItem>
-                          {STATUT_OPTIONS.filter(Boolean).map(s => (
-                            <SelectItem key={s} value={s as string}>{s}</SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </TableCell>
-                    <TableCell onClick={(e) => e.stopPropagation()}>
-                      <Select
-                        value={getTagValue(contact.tags, 'qualification') || 'none'}
-                        onValueChange={(v) => setTagValue(contact, 'qualification', v === 'none' ? '' : v)}
-                      >
-                        <SelectTrigger className="w-[130px] h-8 text-xs bg-transparent border-[hsl(220,20%,20%)]">
-                          <SelectValue placeholder="—" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="none">—</SelectItem>
-                          {QUALIFICATION_OPTIONS.filter(Boolean).map(q => (
-                            <SelectItem key={q} value={q as string}>{q}</SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </TableCell>
-                    <TableCell className="text-sm text-muted-foreground">{contact.source || '—'}</TableCell>
-                    <TableCell onClick={(e) => e.stopPropagation()}>
-                      <Select
-                        value={getTagValue(contact.tags, 'priorite') || 'none'}
-                        onValueChange={(v) => setTagValue(contact, 'priorite', v === 'none' ? '' : v)}
-                      >
-                        <SelectTrigger className="w-[110px] h-8 text-xs bg-transparent border-[hsl(220,20%,20%)]">
-                          <SelectValue placeholder="—" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="none">—</SelectItem>
-                          {PRIORITE_OPTIONS.filter(Boolean).map(p => (
-                            <SelectItem key={p} value={p as string}>{p}</SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </TableCell>
-                    <TableCell className="text-sm max-w-[200px] truncate">{contact.email}</TableCell>
-                    <TableCell className="text-sm">{contact.phone || '—'}</TableCell>
-                    <TableCell className="text-sm max-w-[200px] truncate text-muted-foreground">
-                      {interactionMap[contact.id]?.comments || contact.notes || '—'}
-                    </TableCell>
+      {/* Tabs: Table / Kanban / Tasks */}
+      <Tabs defaultValue="table" className="w-full">
+        <TabsList className="bg-[hsl(220,20%,14%)] border border-[hsl(220,20%,20%)]">
+          <TabsTrigger value="table" className="gap-1.5"><TableIcon className="h-4 w-4" /> Tableau</TabsTrigger>
+          <TabsTrigger value="kanban" className="gap-1.5"><Kanban className="h-4 w-4" /> Kanban</TabsTrigger>
+          <TabsTrigger value="tasks" className="gap-1.5"><ListTodo className="h-4 w-4" /> Tâches</TabsTrigger>
+        </TabsList>
+
+        {/* TABLE VIEW */}
+        <TabsContent value="table" className="mt-4">
+          <div className="border border-[hsl(220,20%,20%)] rounded-lg overflow-hidden">
+            <div className="overflow-x-auto">
+              <Table>
+                <TableHeader>
+                  <TableRow className="border-[hsl(220,20%,20%)] hover:bg-transparent">
+                    <TableHead className="text-muted-foreground whitespace-nowrap">Date</TableHead>
+                    <TableHead className="text-muted-foreground">Nom</TableHead>
+                    <TableHead className="text-muted-foreground">Prénom</TableHead>
+                    <TableHead className="text-muted-foreground whitespace-nowrap">Type</TableHead>
+                    <TableHead className="text-muted-foreground whitespace-nowrap">Nature du lead</TableHead>
+                    <TableHead className="text-muted-foreground">Discipline</TableHead>
+                    <TableHead className="text-muted-foreground">Niveau</TableHead>
+                    <TableHead className="text-muted-foreground whitespace-nowrap">Statut Contact</TableHead>
+                    <TableHead className="text-muted-foreground">Qualification</TableHead>
+                    <TableHead className="text-muted-foreground">Source</TableHead>
+                    <TableHead className="text-muted-foreground">Priorité</TableHead>
+                    <TableHead className="text-muted-foreground whitespace-nowrap">Next Step</TableHead>
+                    <TableHead className="text-muted-foreground">Email</TableHead>
+                    <TableHead className="text-muted-foreground">Téléphone</TableHead>
+                    <TableHead className="text-muted-foreground">Commentaires</TableHead>
                   </TableRow>
-                ))
-              )}
-            </TableBody>
-          </Table>
-        </div>
-      </div>
+                </TableHeader>
+                <TableBody>
+                  {isLoading ? (
+                    <TableRow><TableCell colSpan={15} className="text-center py-8 text-muted-foreground">Chargement...</TableCell></TableRow>
+                  ) : filteredContacts.length === 0 ? (
+                    <TableRow><TableCell colSpan={15} className="text-center py-8 text-muted-foreground">Aucun contact trouvé</TableCell></TableRow>
+                  ) : (
+                    filteredContacts.map((contact) => (
+                      <TableRow key={contact.id} className="border-[hsl(220,20%,20%)] hover:bg-[hsl(220,20%,14%)] cursor-pointer" onClick={() => openContactProfile(contact as any)}>
+                        <TableCell className="whitespace-nowrap text-sm">{format(new Date(contact.created_at), 'dd/MM/yy', { locale: fr })}</TableCell>
+                        <TableCell className="font-medium">{contact.last_name}</TableCell>
+                        <TableCell>{contact.first_name}</TableCell>
+                        <TableCell onClick={(e) => e.stopPropagation()}>
+                          <InlineSelect contact={contact} prefix="type_talent" options={TYPE_OPTIONS} width="w-[100px]" />
+                        </TableCell>
+                        <TableCell onClick={(e) => e.stopPropagation()}>
+                          <InlineSelect contact={contact} prefix="nature" options={NATURE_OPTIONS} width="w-[140px]" />
+                        </TableCell>
+                        <TableCell className="text-sm max-w-[120px] truncate">{contact.discipline_artistique || '—'}</TableCell>
+                        <TableCell>
+                          {contact.classe ? (
+                            <Badge variant="outline" className={cn("text-[10px] border-0",
+                              contact.classe === 'Terminale' ? 'bg-purple-500/20 text-purple-400' :
+                              contact.classe === 'Post-Bac' ? 'bg-red-500/20 text-red-400' :
+                              'bg-gray-500/20 text-gray-400'
+                            )}>{contact.classe}</Badge>
+                          ) : '—'}
+                        </TableCell>
+                        <TableCell onClick={(e) => e.stopPropagation()}>
+                          <InlineSelect contact={contact} prefix="statut_talents" options={STATUT_OPTIONS} width="w-[160px]" />
+                        </TableCell>
+                        <TableCell onClick={(e) => e.stopPropagation()}>
+                          <InlineSelect contact={contact} prefix="qualification" options={QUALIFICATION_OPTIONS} width="w-[170px]" />
+                        </TableCell>
+                        <TableCell className="text-xs text-muted-foreground max-w-[120px] truncate">{contact.source || '—'}</TableCell>
+                        <TableCell onClick={(e) => e.stopPropagation()}>
+                          <InlineSelect contact={contact} prefix="priorite" options={PRIORITE_OPTIONS} width="w-[140px]" />
+                        </TableCell>
+                        <TableCell className="text-xs max-w-[120px] truncate">{getTagValue(contact.tags, 'next_step') || '—'}</TableCell>
+                        <TableCell className="text-xs max-w-[160px] truncate">{contact.email}</TableCell>
+                        <TableCell className="text-xs">{contact.phone || '—'}</TableCell>
+                        <TableCell className="text-xs max-w-[200px] truncate text-muted-foreground">
+                          {interactionMap[contact.id]?.comments || contact.notes || '—'}
+                        </TableCell>
+                      </TableRow>
+                    ))
+                  )}
+                </TableBody>
+              </Table>
+            </div>
+          </div>
+        </TabsContent>
+
+        {/* KANBAN VIEW */}
+        <TabsContent value="kanban" className="mt-4">
+          <TalentsKanbanView
+            contacts={filteredContacts}
+            onContactClick={(c) => openContactProfile(c as any)}
+            onQualificationChange={handleQualificationChange}
+            getTagValue={getTagValue}
+          />
+        </TabsContent>
+
+        {/* TASKS VIEW */}
+        <TabsContent value="tasks" className="mt-4">
+          <TalentsTasksView contactIds={contactIds} contacts={contacts} />
+        </TabsContent>
+      </Tabs>
     </div>
   );
 };
