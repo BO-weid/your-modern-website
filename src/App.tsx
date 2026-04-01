@@ -169,6 +169,7 @@ const AppContent = () => {
         <Route path="/admin" element={<AdminDashboard />} />
         <Route path="/admin/blog" element={<AdminBlog />} />
         <Route path="/admin/crm" element={<AdminCRM />} />
+        <Route path="/admin/crm-talents" element={<AdminCRMTalents />} />
         <Route path="/admin/contacts" element={<AdminCRM />} />
         <Route path="/admin/formations" element={<AdminFormations />} />
         <Route path="/admin/analytics" element={<AdminAnalytics />} />
