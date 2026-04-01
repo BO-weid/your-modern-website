@@ -114,7 +114,7 @@ const FALLBACK_SCHOOL_TALENTS_BROCHURE_CONTENT = `
             </tr>
             <tr>
               <td style="text-align: center; padding: 0 12px 20px 12px;">
-                <a href="https://weid.one/portes-ouvertes?program=school-talents#formulaire-inscription" style="background: linear-gradient(135deg, #c9a227 0%, #d4af37 100%); color: #1a365d !important; padding: 10px 16px; text-decoration: none; border-radius: 6px; font-weight: 600; font-size: 12px; display: inline-block; font-family: Georgia, serif;">S'inscrire</a>
+                <a href="https://www.weid.education/portes-ouvertes?program=school-talents#formulaire-inscription" style="background: linear-gradient(135deg, #c9a227 0%, #d4af37 100%); color: #1a365d !important; padding: 10px 16px; text-decoration: none; border-radius: 6px; font-weight: 600; font-size: 12px; display: inline-block; font-family: Georgia, serif;">S'inscrire</a>
               </td>
             </tr>
           </table>
