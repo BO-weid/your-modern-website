@@ -161,7 +161,7 @@ const FALLBACK_PROGRAMME_CONTENT = `
     </ul>
   </div>
   <div class="cta">
-    <a href="https://weid.one/formations/prepa-mpsi" class="button">Découvrir notre prépa MPSI</a>
+    <a href="https://www.weid.education/formations/prepa-mpsi" class="button">Découvrir notre prépa MPSI</a>
   </div>
   <p>Chez WeiD, nous allons au-delà du programme officiel en proposant <strong>+1h de langues et de français</strong> par semaine, des <strong>classes de 24 étudiants maximum</strong> et un accompagnement personnalisé.</p>
 `;
