@@ -484,8 +484,8 @@ const AdminCRMTalentsInner = () => {
           <div className="border border-[hsl(220,20%,20%)] rounded-lg overflow-hidden">
            <div className="overflow-x-auto max-h-[calc(100vh-320px)]" ref={tableScrollRef} style={{ overflowY: 'auto' }}>
               <Table className="min-w-[1800px]">
-                <TableHeader>
-                  <TableRow className="border-[hsl(220,20%,20%)] hover:bg-transparent">
+                <TableHeader className="sticky top-0 z-10 bg-background">
+                  <TableRow className="border-[hsl(220,20%,20%)] hover:bg-transparent bg-background">
                     <TableHead className="text-muted-foreground">Nom</TableHead>
                     <TableHead className="text-muted-foreground">Prénom</TableHead>
                     <TableHead className="text-muted-foreground whitespace-nowrap">Type</TableHead>
