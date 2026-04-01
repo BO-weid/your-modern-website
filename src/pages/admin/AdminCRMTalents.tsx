@@ -14,7 +14,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { Label } from '@/components/ui/label';
 import { Calendar } from '@/components/ui/calendar';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { Search, Download, RefreshCw, TableIcon, Kanban, ListTodo, Upload, PhoneCall, CalendarCheck, Users, Flame, BadgeCheck, CalendarIcon, Navigation } from 'lucide-react';
+import { Search, Download, RefreshCw, TableIcon, Kanban, ListTodo, Upload, PhoneCall, CalendarCheck, Users, Flame, BadgeCheck, CalendarIcon } from 'lucide-react';
 import { format } from 'date-fns';
 import { fr } from 'date-fns/locale';
 import { toast } from 'sonner';
