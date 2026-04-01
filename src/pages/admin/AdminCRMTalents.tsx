@@ -482,7 +482,16 @@ const AdminCRMTalentsInner = () => {
         {/* TABLE VIEW */}
         <TabsContent value="table" className="mt-4">
           <div className="border border-[hsl(220,20%,20%)] rounded-lg overflow-hidden">
-           <div className="overflow-x-auto max-h-[calc(100vh-320px)]" ref={tableScrollRef} style={{ overflowY: 'auto' }}>
+           <div
+              className="overflow-x-auto max-h-[calc(100vh-320px)]"
+              ref={tableScrollRef}
+              style={{ overflowY: 'auto', overflowX: 'hidden' }}
+              onScroll={() => {
+                if (tableScrollRef.current && bottomScrollRef.current) {
+                  bottomScrollRef.current.scrollLeft = tableScrollRef.current.scrollLeft;
+                }
+              }}
+            >
               <Table className="min-w-[1800px]">
                 <TableHeader className="sticky top-0 z-10 bg-background">
                   <TableRow className="border-[hsl(220,20%,20%)] hover:bg-transparent bg-background">
