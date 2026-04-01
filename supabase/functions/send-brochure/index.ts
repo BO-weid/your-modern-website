@@ -6,6 +6,14 @@ import { sendSlackNotification } from "../_shared/slack-notifications.ts";
 
 const resend = new Resend(Deno.env.get("RESEND_API_KEY"));
 
+const SITE_BASE_URL = "https://weid.education";
+
+const normalizeEmailLinks = (html: string): string => {
+  return html
+    .replace(/https?:\/\/www\.weid\.education/gi, SITE_BASE_URL)
+    .replace(/https?:\/\/weid\.one/gi, SITE_BASE_URL);
+};
+
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
@@ -34,7 +42,7 @@ const FALLBACK_PREPA_BROCHURE_CONTENT = `
     </ul>
   </div>
   <div class="cta">
-    <a href="https://www.weid.education/contact" class="button">Nous contacter</a>
+    <a href="https://weid.education/contact" class="button">Nous contacter</a>
     <a href="https://calendly.com/simon-chaussende/rdv" class="button" style="margin-left: 12px; background: #1a1a2e; color: #ffffff !important;">Prendre RDV avec la direction</a>
   </div>
   <p>N'hésitez pas à nous contacter pour toute question ou pour planifier une visite de notre campus.</p>
@@ -114,7 +122,7 @@ const FALLBACK_SCHOOL_TALENTS_BROCHURE_CONTENT = `
             </tr>
             <tr>
               <td style="text-align: center; padding: 0 12px 20px 12px;">
-                <a href="https://www.weid.education/portes-ouvertes?program=school-talents#formulaire-inscription" style="background: linear-gradient(135deg, #c9a227 0%, #d4af37 100%); color: #1a365d !important; padding: 10px 16px; text-decoration: none; border-radius: 6px; font-weight: 600; font-size: 12px; display: inline-block; font-family: Georgia, serif;">S'inscrire</a>
+                <a href="https://weid.education/portes-ouvertes?program=school-talents#formulaire-inscription" style="background: linear-gradient(135deg, #c9a227 0%, #d4af37 100%); color: #1a365d !important; padding: 10px 16px; text-decoration: none; border-radius: 6px; font-weight: 600; font-size: 12px; display: inline-block; font-family: Georgia, serif;">S'inscrire</a>
               </td>
             </tr>
           </table>
@@ -136,7 +144,7 @@ const FALLBACK_SCHOOL_TALENTS_BROCHURE_CONTENT = `
             </tr>
             <tr>
               <td style="text-align: center; padding: 0 12px 20px 12px;">
-                <a href="https://www.weid.education/portes-ouvertes?program=school-talents&date=2026-04-22#formulaire-inscription" style="background: linear-gradient(135deg, #c9a227 0%, #d4af37 100%); color: #1a365d !important; padding: 10px 16px; text-decoration: none; border-radius: 6px; font-weight: 600; font-size: 12px; display: inline-block; font-family: Georgia, serif;">S'inscrire</a>
+                <a href="https://weid.education/portes-ouvertes?program=school-talents&date=2026-04-22#formulaire-inscription" style="background: linear-gradient(135deg, #c9a227 0%, #d4af37 100%); color: #1a365d !important; padding: 10px 16px; text-decoration: none; border-radius: 6px; font-weight: 600; font-size: 12px; display: inline-block; font-family: Georgia, serif;">S'inscrire</a>
               </td>
             </tr>
           </table>
@@ -477,6 +485,8 @@ const handler = async (req: Request): Promise<Response> => {
       }
       emailContent = replaceVariables(emailContent, variables);
     }
+
+    emailContent = normalizeEmailLinks(emailContent);
 
     // Build full email HTML - no firstName for School Talents (just "Bonjour")
     const emailHtml = getEmailWrapper(emailContent, isSchoolTalents ? '' : data.first_name, isSchoolTalents ? '' : data.civilite);
