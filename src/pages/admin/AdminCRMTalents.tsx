@@ -132,6 +132,52 @@ const AdminCRMTalentsInner = () => {
     return map;
   }, [interactions]);
 
+  // Fetch tasks for all contacts to enable "Tâche" filter
+  const { data: contactTasks = [] } = useQuery({
+    queryKey: ['crm-talents-contact-tasks', contactIds],
+    queryFn: async () => {
+      if (contactIds.length === 0) return [];
+      const { data, error } = await supabase
+        .from('contact_tasks')
+        .select('*')
+        .in('contact_id', contactIds)
+        .neq('status', 'completed');
+      if (error) throw error;
+      return data;
+    },
+    enabled: contactIds.length > 0,
+  });
+
+  const contactsWithTasks = useMemo(() => {
+    const set = new Set<string>();
+    contactTasks.forEach(t => set.add(t.contact_id));
+    return set;
+  }, [contactTasks]);
+
+  const createTaskMutation = useMutation({
+    mutationFn: async ({ contactId, type, date, description }: { contactId: string; type: string; date: Date | undefined; description: string }) => {
+      const { data: { user } } = await supabase.auth.getUser();
+      const { error } = await supabase.from('contact_tasks').insert({
+        contact_id: contactId,
+        title: type,
+        description: description || null,
+        due_date: date ? date.toISOString() : null,
+        priority: 'medium',
+        created_by: user?.id,
+        assigned_to: user?.id,
+      });
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['crm-talents-contact-tasks'] });
+      queryClient.invalidateQueries({ queryKey: ['talents-tasks'] });
+      setTaskDialogOpen(false);
+      setTaskContact(null);
+      setNewTask({ type: '', date: undefined, description: '' });
+      toast.success('Tâche créée avec succès');
+    },
+  });
+
   const updateTagsMutation = useMutation({
     mutationFn: async ({ contactId, tags }: { contactId: string; tags: string[] }) => {
       const { error } = await supabase.from('contacts').update({ tags }).eq('id', contactId);
@@ -149,6 +195,15 @@ const AdminCRMTalentsInner = () => {
     updateTagsMutation.mutate({ contactId: contact.id, tags: newTags });
   }, [updateTagsMutation]);
 
+  const scrollToColumn = (colId: string) => {
+    const container = tableScrollRef.current;
+    if (!container) return;
+    const th = container.querySelector(`[data-col-id="${colId}"]`) as HTMLElement;
+    if (th) {
+      container.scrollTo({ left: th.offsetLeft - 20, behavior: 'smooth' });
+    }
+  };
+
   const filteredContacts = useMemo(() => {
     return contacts.filter(contact => {
       const matchesSearch = search === '' ||
@@ -164,10 +219,13 @@ const AdminCRMTalentsInner = () => {
       const matchesQualif = filterQualif === 'all' || qualif === filterQualif;
       const type = getTagValue(contact.tags, 'type_talent');
       const matchesType = filterType === 'all' || type === filterType;
+      const matchesTache = filterTache === 'all' || 
+        (filterTache === 'with_task' && contactsWithTasks.has(contact.id)) ||
+        (filterTache === 'without_task' && !contactsWithTasks.has(contact.id));
 
-      return matchesSearch && matchesNature && matchesNiveau && matchesQualif && matchesType;
+      return matchesSearch && matchesNature && matchesNiveau && matchesQualif && matchesType && matchesTache;
     });
-  }, [contacts, search, filterNature, filterNiveau, filterQualif, filterType]);
+  }, [contacts, search, filterNature, filterNiveau, filterQualif, filterType, filterTache, contactsWithTasks]);
 
   // CSV Import handler
   const handleCSVImport = async (e: React.ChangeEvent<HTMLInputElement>) => {
