@@ -202,12 +202,18 @@ const ContactActivityTimeline = ({ contactId, contactEmail }: ContactActivityTim
         subtitle = undefined;
       }
 
+      // Build description: show comments (notes) always, even if needs_expressed is already in subtitle
+      const descriptionParts = [
+        interaction.needs_expressed && subtitle !== interaction.needs_expressed ? interaction.needs_expressed : null,
+        interaction.comments,
+      ].filter(Boolean);
+
       items.push({
         id: `interaction-${interaction.id}`,
         type,
         title,
         subtitle,
-        description: interaction.needs_expressed || interaction.comments || undefined,
+        description: descriptionParts.length > 0 ? descriptionParts.join(' — ') : undefined,
         date: new Date(interaction.created_at),
         icon: activityConfig[type].icon,
         iconBg: activityConfig[type].iconBg,
