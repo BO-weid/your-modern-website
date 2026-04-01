@@ -1,4 +1,4 @@
-import { useState, useMemo, useCallback, useRef } from 'react';
+import { useState, useMemo, useCallback, useRef, useEffect } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import AdminLayout from '@/components/admin/AdminLayout';
@@ -70,11 +70,15 @@ const AdminCRMTalentsInner = () => {
   const [filterQualif, setFilterQualif] = useState<string>('all');
   const [filterType, setFilterType] = useState<string>('all');
   const [filterTache, setFilterTache] = useState<string>('all');
+  const [activeTab, setActiveTab] = useState('table');
   const [taskDialogOpen, setTaskDialogOpen] = useState(false);
   const [taskContact, setTaskContact] = useState<TalentsContact | null>(null);
   const [newTask, setNewTask] = useState({ type: '', date: undefined as Date | undefined, description: '' });
+  const [stickyScrollbarMetrics, setStickyScrollbarMetrics] = useState({ left: 0, width: 0, scrollWidth: 0 });
+  const tableViewportRef = useRef<HTMLDivElement>(null);
   const tableScrollRef = useRef<HTMLDivElement>(null);
   const bottomScrollRef = useRef<HTMLDivElement>(null);
+  const isSyncingScrollRef = useRef(false);
   const queryClient = useQueryClient();
   const { openContactProfile } = useContactProfile();
 
@@ -180,6 +184,46 @@ const AdminCRMTalentsInner = () => {
     updateTagsMutation.mutate({ contactId: contact.id, tags: newTags });
   }, [updateTagsMutation]);
 
+  const syncStickyScrollbarMetrics = useCallback(() => {
+    const viewport = tableViewportRef.current;
+    const scrollContainer = tableScrollRef.current;
+    if (!viewport || !scrollContainer) return;
+
+    const rect = viewport.getBoundingClientRect();
+    setStickyScrollbarMetrics({
+      left: rect.left,
+      width: rect.width,
+      scrollWidth: scrollContainer.scrollWidth,
+    });
+
+    if (bottomScrollRef.current) {
+      bottomScrollRef.current.scrollLeft = scrollContainer.scrollLeft;
+    }
+  }, []);
+
+  const syncFromTableScroll = useCallback(() => {
+    const scrollContainer = tableScrollRef.current;
+    const stickyScrollbar = bottomScrollRef.current;
+    if (!scrollContainer || !stickyScrollbar || isSyncingScrollRef.current) return;
+
+    isSyncingScrollRef.current = true;
+    stickyScrollbar.scrollLeft = scrollContainer.scrollLeft;
+    requestAnimationFrame(() => {
+      isSyncingScrollRef.current = false;
+    });
+  }, []);
+
+  const syncFromStickyScrollbar = useCallback(() => {
+    const scrollContainer = tableScrollRef.current;
+    const stickyScrollbar = bottomScrollRef.current;
+    if (!scrollContainer || !stickyScrollbar || isSyncingScrollRef.current) return;
+
+    isSyncingScrollRef.current = true;
+    scrollContainer.scrollLeft = stickyScrollbar.scrollLeft;
+    requestAnimationFrame(() => {
+      isSyncingScrollRef.current = false;
+    });
+  }, []);
 
   const filteredContacts = useMemo(() => {
     return contacts.filter(contact => {
@@ -203,6 +247,35 @@ const AdminCRMTalentsInner = () => {
       return matchesSearch && matchesNature && matchesNiveau && matchesQualif && matchesType && matchesTache;
     });
   }, [contacts, search, filterNature, filterNiveau, filterQualif, filterType, filterTache, contactsWithTasks]);
+
+  useEffect(() => {
+    if (activeTab !== 'table') return;
+
+    syncStickyScrollbarMetrics();
+
+    const viewport = tableViewportRef.current;
+    const scrollContainer = tableScrollRef.current;
+    if (!viewport || !scrollContainer) return;
+
+    const resizeObserver = new ResizeObserver(() => {
+      syncStickyScrollbarMetrics();
+    });
+
+    resizeObserver.observe(viewport);
+    resizeObserver.observe(scrollContainer);
+
+    const tableElement = scrollContainer.querySelector('table');
+    if (tableElement) {
+      resizeObserver.observe(tableElement);
+    }
+
+    window.addEventListener('resize', syncStickyScrollbarMetrics);
+
+    return () => {
+      resizeObserver.disconnect();
+      window.removeEventListener('resize', syncStickyScrollbarMetrics);
+    };
+  }, [activeTab, filteredContacts.length, syncStickyScrollbarMetrics]);
 
   // CSV Import handler
   const handleCSVImport = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -473,7 +546,7 @@ const AdminCRMTalentsInner = () => {
       </div>
 
       {/* Tabs: Table / Kanban / Tasks */}
-      <Tabs defaultValue="table" className="w-full">
+      <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
         <TabsList className="bg-[hsl(220,20%,14%)] border border-[hsl(220,20%,20%)]">
           <TabsTrigger value="table" className="gap-1.5"><TableIcon className="h-4 w-4" /> Tableau</TabsTrigger>
           <TabsTrigger value="kanban" className="gap-1.5"><Kanban className="h-4 w-4" /> Kanban</TabsTrigger>
@@ -481,17 +554,12 @@ const AdminCRMTalentsInner = () => {
         </TabsList>
 
         {/* TABLE VIEW */}
-        <TabsContent value="table" className="mt-4">
-          <div className="border border-[hsl(220,20%,20%)] rounded-lg overflow-hidden">
-           <div
-              className="overflow-x-auto max-h-[calc(100vh-320px)]"
+        <TabsContent value="table" className="mt-4 pb-6">
+          <div ref={tableViewportRef} className="border border-[hsl(220,20%,20%)] rounded-lg overflow-hidden">
+            <div
+              className="overflow-auto max-h-[calc(100vh-320px)]"
               ref={tableScrollRef}
-              style={{ overflowY: 'auto', overflowX: 'hidden' }}
-              onScroll={() => {
-                if (tableScrollRef.current && bottomScrollRef.current) {
-                  bottomScrollRef.current.scrollLeft = tableScrollRef.current.scrollLeft;
-                }
-              }}
+              onScroll={syncFromTableScroll}
             >
               <Table className="min-w-[1800px]">
                 <TableHeader className="sticky top-0 z-10 bg-background">
@@ -568,19 +636,26 @@ const AdminCRMTalentsInner = () => {
               </Table>
             </div>
           </div>
-          {/* Fixed bottom horizontal scrollbar */}
-          <div
-            ref={bottomScrollRef}
-            className="fixed bottom-0 left-0 right-0 z-50 overflow-x-auto bg-background/80 backdrop-blur-sm border-t border-border"
-            style={{ height: '16px' }}
-            onScroll={() => {
-              if (tableScrollRef.current && bottomScrollRef.current) {
-                tableScrollRef.current.scrollLeft = bottomScrollRef.current.scrollLeft;
-              }
-            }}
-          >
-            <div style={{ width: '1800px', height: '1px' }} />
-          </div>
+
+          {stickyScrollbarMetrics.scrollWidth > stickyScrollbarMetrics.width && (
+            <div
+              ref={bottomScrollRef}
+              className="fixed bottom-0 z-50 overflow-x-auto border-t border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80"
+              style={{
+                left: stickyScrollbarMetrics.left,
+                width: stickyScrollbarMetrics.width,
+                height: '18px',
+              }}
+              onScroll={syncFromStickyScrollbar}
+            >
+              <div
+                style={{
+                  width: stickyScrollbarMetrics.scrollWidth,
+                  height: '1px',
+                }}
+              />
+            </div>
+          )}
         </TabsContent>
 
         {/* KANBAN VIEW */}
