@@ -445,7 +445,7 @@ const AdminCRMTalentsInner = () => {
                   {isLoading ? (
                     <TableRow><TableCell colSpan={14} className="text-center py-8 text-muted-foreground">Chargement...</TableCell></TableRow>
                   ) : filteredContacts.length === 0 ? (
-                    <TableRow><TableCell colSpan={15} className="text-center py-8 text-muted-foreground">Aucun contact trouvé</TableCell></TableRow>
+                    <TableRow><TableCell colSpan={14} className="text-center py-8 text-muted-foreground">Aucun contact trouvé</TableCell></TableRow>
                   ) : (
                     filteredContacts.map((contact) => (
                       <TableRow key={contact.id} className="border-[hsl(220,20%,20%)] hover:bg-[hsl(220,20%,14%)] cursor-pointer" onClick={() => openContactProfile(contact as any)}>
