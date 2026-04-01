@@ -69,10 +69,30 @@ const AdminCRMTalentsInner = () => {
   const [filterNiveau, setFilterNiveau] = useState<string>('all');
   const [filterQualif, setFilterQualif] = useState<string>('all');
   const [filterType, setFilterType] = useState<string>('all');
+  const [filterTache, setFilterTache] = useState<string>('all');
+  const [taskDialogOpen, setTaskDialogOpen] = useState(false);
+  const [taskContact, setTaskContact] = useState<TalentsContact | null>(null);
+  const [newTask, setNewTask] = useState({ type: '', date: undefined as Date | undefined, description: '' });
+  const tableScrollRef = useRef<HTMLDivElement>(null);
   const queryClient = useQueryClient();
   const { openContactProfile } = useContactProfile();
 
-  const { data: contacts = [], isLoading, refetch } = useQuery({
+  const COLUMN_DEFS = [
+    { id: 'nom', label: 'Nom' },
+    { id: 'prenom', label: 'Prénom' },
+    { id: 'type', label: 'Type' },
+    { id: 'nature', label: 'Nature du lead' },
+    { id: 'discipline', label: 'Discipline' },
+    { id: 'niveau', label: 'Niveau' },
+    { id: 'statut', label: 'Statut Contact' },
+    { id: 'qualification', label: 'Qualification' },
+    { id: 'source', label: 'Source' },
+    { id: 'priorite', label: 'Priorité' },
+    { id: 'nextstep', label: 'Next Step' },
+    { id: 'email', label: 'Email' },
+    { id: 'telephone', label: 'Téléphone' },
+    { id: 'commentaires', label: 'Commentaires' },
+  ];
     queryKey: ['crm-talents-contacts'],
     queryFn: async () => {
       const { data, error } = await supabase
