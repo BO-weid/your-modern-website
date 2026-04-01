@@ -74,6 +74,7 @@ const AdminCRMTalentsInner = () => {
   const [taskContact, setTaskContact] = useState<TalentsContact | null>(null);
   const [newTask, setNewTask] = useState({ type: '', date: undefined as Date | undefined, description: '' });
   const tableScrollRef = useRef<HTMLDivElement>(null);
+  const bottomScrollRef = useRef<HTMLDivElement>(null);
   const queryClient = useQueryClient();
   const { openContactProfile } = useContactProfile();
 
@@ -482,7 +483,16 @@ const AdminCRMTalentsInner = () => {
         {/* TABLE VIEW */}
         <TabsContent value="table" className="mt-4">
           <div className="border border-[hsl(220,20%,20%)] rounded-lg overflow-hidden">
-           <div className="overflow-x-auto max-h-[calc(100vh-320px)]" ref={tableScrollRef} style={{ overflowY: 'auto' }}>
+           <div
+              className="overflow-x-auto max-h-[calc(100vh-320px)]"
+              ref={tableScrollRef}
+              style={{ overflowY: 'auto', overflowX: 'hidden' }}
+              onScroll={() => {
+                if (tableScrollRef.current && bottomScrollRef.current) {
+                  bottomScrollRef.current.scrollLeft = tableScrollRef.current.scrollLeft;
+                }
+              }}
+            >
               <Table className="min-w-[1800px]">
                 <TableHeader className="sticky top-0 z-10 bg-background">
                   <TableRow className="border-[hsl(220,20%,20%)] hover:bg-transparent bg-background">
@@ -557,6 +567,19 @@ const AdminCRMTalentsInner = () => {
                 </TableBody>
               </Table>
             </div>
+          </div>
+          {/* Fixed bottom horizontal scrollbar */}
+          <div
+            ref={bottomScrollRef}
+            className="fixed bottom-0 left-0 right-0 z-50 overflow-x-auto bg-background/80 backdrop-blur-sm border-t border-border"
+            style={{ height: '16px' }}
+            onScroll={() => {
+              if (tableScrollRef.current && bottomScrollRef.current) {
+                tableScrollRef.current.scrollLeft = bottomScrollRef.current.scrollLeft;
+              }
+            }}
+          >
+            <div style={{ width: '1800px', height: '1px' }} />
           </div>
         </TabsContent>
 
