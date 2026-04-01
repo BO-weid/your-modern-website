@@ -127,11 +127,6 @@ const BrochureRequestForm = ({ defaultProgram, className }: BrochureRequestFormP
 
       if (error) throw error;
 
-      const filename = BROCHURE_FILES[formData.program];
-      if (filename) {
-        window.open(`${STORAGE_URL}/${filename}`, '_blank');
-      }
-
       setIsSuccess(true);
       toast({ title: 'Brochure envoyée !', description: 'Vous recevrez la brochure par email dans quelques instants.' });
     } catch (error: any) {
