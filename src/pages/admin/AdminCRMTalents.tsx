@@ -364,10 +364,10 @@ const AdminCRMTalentsInner = () => {
 
         <div className="flex gap-1.5 items-center">
           {[
-            { value: 'Je suis élève', label: 'Élève', color: 'bg-blue-600 hover:bg-blue-700 text-white' },
-            { value: 'Je suis parent', label: 'Parent', color: 'bg-amber-600 hover:bg-amber-700 text-white' },
-            { value: 'Je suis une entreprise', label: 'Entreprise', color: 'bg-emerald-600 hover:bg-emerald-700 text-white' },
-            { value: 'Autre', label: 'Autre', color: 'bg-purple-600 hover:bg-purple-700 text-white' },
+            { value: 'Je suis un élève', label: '🔵 Je suis un élève', color: 'bg-blue-600 hover:bg-blue-700 text-white' },
+            { value: 'Je suis un prof', label: '🟢 Je suis un prof', color: 'bg-emerald-600 hover:bg-emerald-700 text-white' },
+            { value: 'Je suis une entreprise', label: '🟠 Je suis une entreprise', color: 'bg-orange-600 hover:bg-orange-700 text-white' },
+            { value: 'Autre', label: '⚪ Autre', color: 'bg-gray-500 hover:bg-gray-600 text-white' },
           ].map(opt => (
             <button
               key={opt.value}
