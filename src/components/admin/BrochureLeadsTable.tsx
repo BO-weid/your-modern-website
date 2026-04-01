@@ -242,12 +242,12 @@ const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
     return matchesSearch && matchesStatus && matchesProgram && matchesFirstCall && matchesSecondCall;
   });
 
-  // Stats
+  // Stats based on filtered data
   const stats = {
-    total: brochureLeads?.length || 0,
-    pending: brochureLeads?.filter(l => !l.followUp || l.followUp.call_status === 'pending').length || 0,
-    qualified: brochureLeads?.filter(l => l.followUp?.call_status === 'qualified').length || 0,
-    followUp: brochureLeads?.filter(l => l.followUp?.call_status === 'follow_up').length || 0,
+    total: filteredLeads?.length || 0,
+    pending: filteredLeads?.filter(l => !l.followUp || l.followUp.call_status === 'pending').length || 0,
+    qualified: filteredLeads?.filter(l => l.followUp?.call_status === 'qualified').length || 0,
+    followUp: filteredLeads?.filter(l => l.followUp?.call_status === 'follow_up').length || 0,
   };
 
   return (
