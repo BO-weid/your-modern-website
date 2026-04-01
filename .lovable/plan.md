@@ -1,41 +1,20 @@
 
 
-## Plan : Corriger la contrainte d'unicité des slugs d'événements
+## Problem
 
-### Probleme
+After submitting the brochure form, `window.open('/brochures/filename.pdf', '_blank')` opens a new tab. Most PDF files are missing from `public/brochures/` (only the two programme-officiel files exist), so the new tab shows a 404 page instead of downloading the PDF.
 
-Quand on cree un evenement dont le titre genere un slug deja existant en base, l'insertion echoue avec l'erreur `duplicate key value violates unique constraint "evenements_slug_key"`.
+The success state ("Brochure envoyée!") does render on the original tab, but the user sees the 404 in the new tab that opened.
 
-### Solution
+## Solution
 
-Modifier la logique de creation dans `src/pages/admin/AdminEvenements.tsx` pour :
+**Remove the `window.open` call** from `BrochureRequestForm.tsx`. The brochures are already sent by email via the `send-brochure` edge function, so there's no need to also try to open the PDF directly. This eliminates the 404 and leaves users on the success screen telling them to check their email.
 
-1. **Ajouter un suffixe unique au slug** : Apres avoir genere le slug a partir du titre, ajouter automatiquement un suffixe base sur la date de l'evenement ou un timestamp (ex: `concert-piano-2026-06-23`).
+## Technical Details
 
-2. **Verifier l'unicite avant insertion** : Avant d'inserer, faire un `SELECT` rapide pour verifier si le slug existe deja. Si oui, ajouter un compteur incremental (`concert-piano-2`, `concert-piano-3`, etc.).
+**File: `src/components/BrochureRequestForm.tsx`** (lines 141-144)
+- Remove the block that calls `window.open(`${STORAGE_URL}/${filename}`, '_blank')`.
+- The `BROCHURE_FILES` constant and `STORAGE_URL` constant can also be removed as they become unused.
 
-3. **Afficher un message d'erreur plus clair** : Si malgre tout l'insertion echoue, afficher un toast indiquant que le slug est deja pris et proposer de le modifier manuellement.
-
-### Fichier modifie
-
-| Fichier | Modification |
-|---|---|
-| `src/pages/admin/AdminEvenements.tsx` | Logique de deduplication du slug dans `createMutation` + message d'erreur ameliore |
-
-### Detail technique
-
-Dans `createMutation.mutationFn` :
-```
-const baseSlug = event.slug || generateSlug(event.titre);
-// Verifier si le slug existe
-const { data: existing } = await supabase
-  .from('evenements')
-  .select('slug')
-  .like('slug', `${baseSlug}%`);
-
-let finalSlug = baseSlug;
-if (existing && existing.length > 0) {
-  finalSlug = `${baseSlug}-${existing.length + 1}`;
-}
-```
+This is a 1-file, ~10-line change.
 
