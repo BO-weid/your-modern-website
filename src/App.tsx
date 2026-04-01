@@ -47,6 +47,7 @@ import AdminLogin from "./pages/admin/AdminLogin";
 import AdminDashboard from "./pages/admin/AdminDashboard";
 import AdminBlog from "./pages/admin/AdminBlog";
 import AdminCRM from "./pages/admin/AdminCRM";
+import AdminCRMTalents from "./pages/admin/AdminCRMTalents";
 import AdminFormations from "./pages/admin/AdminFormations";
 import AdminAnalytics from "./pages/admin/AdminAnalytics";
 import AdminSettings from "./pages/admin/AdminSettings";
