@@ -520,7 +520,10 @@ const AdminCRMTalentsInner = () => {
         {/* TABLE VIEW */}
         <TabsContent value="table" className="mt-4">
           <div className="border border-[hsl(220,20%,20%)] rounded-lg overflow-hidden">
-           <div className="overflow-x-auto max-h-[calc(100vh-320px)]" ref={tableScrollRef} style={{ overflowY: 'auto' }}>
+           <div
+              className="overflow-x-auto overflow-y-auto max-h-[calc(100vh-320px)] scrollbar-hide-x"
+              ref={tableScrollRef}
+            >
               <Table className="min-w-[1800px]">
                 <TableHeader className="sticky top-0 z-10 bg-background">
                   <TableRow className="border-[hsl(220,20%,20%)] hover:bg-transparent bg-background">
@@ -595,6 +598,14 @@ const AdminCRMTalentsInner = () => {
                 </TableBody>
               </Table>
             </div>
+          </div>
+          {/* Sticky horizontal scrollbar at bottom of viewport */}
+          <div
+            ref={stickyScrollRef}
+            className="sticky bottom-0 z-20 overflow-x-auto overflow-y-hidden bg-background border-t border-[hsl(220,20%,20%)]"
+            style={{ height: 14 }}
+          >
+            <div style={{ width: tableScrollWidth, height: 1 }} />
           </div>
         </TabsContent>
 
