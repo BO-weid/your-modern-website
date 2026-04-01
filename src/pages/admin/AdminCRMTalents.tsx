@@ -333,15 +333,20 @@ const AdminCRMTalentsInner = () => {
       {/* Stats */}
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3">
         {[
-          { label: 'À rappeler', value: stats.aRappeler, color: 'text-orange-400' },
-          { label: 'Confirmations JPO', value: stats.confirmationsJPO, color: 'text-blue-400' },
-          { label: "Réunions d'info", value: stats.reunionsInfo, color: 'text-emerald-400' },
-          { label: 'Leads chauds', value: stats.leadsChauds, color: 'text-red-400' },
-          { label: 'MQL validé', value: stats.mqlValide, color: 'text-purple-400' },
+          { label: 'À rappeler', value: stats.aRappeler, color: 'text-orange-400', icon: PhoneCall },
+          { label: 'Confirmations JPO', value: stats.confirmationsJPO, color: 'text-blue-400', icon: CalendarCheck },
+          { label: "Réunions d'info", value: stats.reunionsInfo, color: 'text-emerald-400', icon: Users },
+          { label: 'Leads chauds', value: stats.leadsChauds, color: 'text-red-400', icon: Flame },
+          { label: 'MQL validé', value: stats.mqlValide, color: 'text-purple-400', icon: BadgeCheck },
         ].map(s => (
-          <div key={s.label} className="bg-[hsl(220,20%,14%)] border border-[hsl(220,20%,20%)] rounded-lg p-3">
-            <p className="text-xs text-muted-foreground">{s.label}</p>
-            <p className={cn("text-xl font-bold", s.color)}>{s.value}</p>
+          <div key={s.label} className="bg-[hsl(220,20%,14%)] border border-[hsl(220,20%,20%)] rounded-lg p-3 flex items-center gap-3">
+            <div className={cn("p-2 rounded-md bg-[hsl(220,20%,18%)]", s.color)}>
+              <s.icon className="h-5 w-5" />
+            </div>
+            <div>
+              <p className="text-xs text-muted-foreground">{s.label}</p>
+              <p className={cn("text-xl font-bold", s.color)}>{s.value}</p>
+            </div>
           </div>
         ))}
       </div>
