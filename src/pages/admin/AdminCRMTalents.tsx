@@ -14,7 +14,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { Label } from '@/components/ui/label';
 import { Calendar } from '@/components/ui/calendar';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { Search, Download, RefreshCw, TableIcon, Kanban, ListTodo, Upload, PhoneCall, CalendarCheck, Users, Flame, BadgeCheck, CalendarIcon, Navigation } from 'lucide-react';
+import { Search, Download, RefreshCw, TableIcon, Kanban, ListTodo, Upload, PhoneCall, CalendarCheck, Users, Flame, BadgeCheck, CalendarIcon } from 'lucide-react';
 import { format } from 'date-fns';
 import { fr } from 'date-fns/locale';
 import { toast } from 'sonner';
@@ -77,22 +77,6 @@ const AdminCRMTalentsInner = () => {
   const queryClient = useQueryClient();
   const { openContactProfile } = useContactProfile();
 
-  const COLUMN_DEFS = [
-    { id: 'nom', label: 'Nom' },
-    { id: 'prenom', label: 'Prénom' },
-    { id: 'type', label: 'Type' },
-    { id: 'nature', label: 'Nature du lead' },
-    { id: 'discipline', label: 'Discipline' },
-    { id: 'niveau', label: 'Niveau' },
-    { id: 'statut', label: 'Statut Contact' },
-    { id: 'qualification', label: 'Qualification' },
-    { id: 'source', label: 'Source' },
-    { id: 'priorite', label: 'Priorité' },
-    { id: 'nextstep', label: 'Next Step' },
-    { id: 'email', label: 'Email' },
-    { id: 'telephone', label: 'Téléphone' },
-    { id: 'commentaires', label: 'Commentaires' },
-  ];
 
   const { data: contacts = [], isLoading, refetch } = useQuery({
     queryKey: ['crm-talents-contacts'],
@@ -195,14 +179,6 @@ const AdminCRMTalentsInner = () => {
     updateTagsMutation.mutate({ contactId: contact.id, tags: newTags });
   }, [updateTagsMutation]);
 
-  const scrollToColumn = (colId: string) => {
-    const container = tableScrollRef.current;
-    if (!container) return;
-    const th = container.querySelector(`[data-col-id="${colId}"]`) as HTMLElement;
-    if (th) {
-      container.scrollTo({ left: th.offsetLeft - 20, behavior: 'smooth' });
-    }
-  };
 
   const filteredContacts = useMemo(() => {
     return contacts.filter(contact => {
@@ -505,40 +481,25 @@ const AdminCRMTalentsInner = () => {
 
         {/* TABLE VIEW */}
         <TabsContent value="table" className="mt-4">
-          {/* Column navigator */}
-          <div className="mb-3 flex items-center gap-2">
-            <Navigation className="h-4 w-4 text-muted-foreground" />
-            <Select onValueChange={scrollToColumn}>
-              <SelectTrigger className="w-[200px] bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
-                <SelectValue placeholder="Aller à la colonne…" />
-              </SelectTrigger>
-              <SelectContent>
-                {COLUMN_DEFS.map(col => (
-                  <SelectItem key={col.id} value={col.id}>{col.label}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-
           <div className="border border-[hsl(220,20%,20%)] rounded-lg overflow-hidden">
-           <div className="overflow-x-auto" ref={tableScrollRef}>
+           <div className="overflow-x-auto max-h-[calc(100vh-320px)]" ref={tableScrollRef} style={{ overflowY: 'auto' }}>
               <Table className="min-w-[1800px]">
-                <TableHeader>
-                  <TableRow className="border-[hsl(220,20%,20%)] hover:bg-transparent">
-                    <TableHead data-col-id="nom" className="text-muted-foreground">Nom</TableHead>
-                    <TableHead data-col-id="prenom" className="text-muted-foreground">Prénom</TableHead>
-                    <TableHead data-col-id="type" className="text-muted-foreground whitespace-nowrap">Type</TableHead>
-                    <TableHead data-col-id="nature" className="text-muted-foreground whitespace-nowrap">Nature du lead</TableHead>
-                    <TableHead data-col-id="discipline" className="text-muted-foreground">Discipline</TableHead>
-                    <TableHead data-col-id="niveau" className="text-muted-foreground">Niveau</TableHead>
-                    <TableHead data-col-id="statut" className="text-muted-foreground whitespace-nowrap">Statut Contact</TableHead>
-                    <TableHead data-col-id="qualification" className="text-muted-foreground">Qualification</TableHead>
-                    <TableHead data-col-id="source" className="text-muted-foreground">Source</TableHead>
-                    <TableHead data-col-id="priorite" className="text-muted-foreground">Priorité</TableHead>
-                    <TableHead data-col-id="nextstep" className="text-muted-foreground whitespace-nowrap">Next Step</TableHead>
-                    <TableHead data-col-id="email" className="text-muted-foreground">Email</TableHead>
-                    <TableHead data-col-id="telephone" className="text-muted-foreground">Téléphone</TableHead>
-                    <TableHead data-col-id="commentaires" className="text-muted-foreground">Commentaires</TableHead>
+                <TableHeader className="sticky top-0 z-10 bg-background">
+                  <TableRow className="border-[hsl(220,20%,20%)] hover:bg-transparent bg-background">
+                    <TableHead className="text-muted-foreground">Nom</TableHead>
+                    <TableHead className="text-muted-foreground">Prénom</TableHead>
+                    <TableHead className="text-muted-foreground whitespace-nowrap">Type</TableHead>
+                    <TableHead className="text-muted-foreground whitespace-nowrap">Nature du lead</TableHead>
+                    <TableHead className="text-muted-foreground">Discipline</TableHead>
+                    <TableHead className="text-muted-foreground">Niveau</TableHead>
+                    <TableHead className="text-muted-foreground whitespace-nowrap">Statut Contact</TableHead>
+                    <TableHead className="text-muted-foreground">Qualification</TableHead>
+                    <TableHead className="text-muted-foreground">Source</TableHead>
+                    <TableHead className="text-muted-foreground">Priorité</TableHead>
+                    <TableHead className="text-muted-foreground whitespace-nowrap">Next Step</TableHead>
+                    <TableHead className="text-muted-foreground">Email</TableHead>
+                    <TableHead className="text-muted-foreground">Téléphone</TableHead>
+                    <TableHead className="text-muted-foreground">Commentaires</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
