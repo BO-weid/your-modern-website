@@ -32,7 +32,7 @@ const QUALIFICATION_OPTIONS = [
 
 const PRIORITE_OPTIONS = ['P1 (MQL)', 'P2 (MQL potentiel)', "P3 (don't know)"];
 const TYPE_OPTIONS = ['Artiste', 'Sportif', 'Autre'];
-const NATURE_OPTIONS = ['Je suis élève', 'Je suis parent', 'Je suis une entreprise', 'Autre'];
+const NATURE_OPTIONS = ['Je suis un élève', 'Je suis un prof', 'Je suis une entreprise', 'Autre'];
 const NIVEAU_OPTIONS = ['Seconde', 'Première', 'Terminale', 'Post-Bac', 'Autre'];
 
 type TalentsContact = {
