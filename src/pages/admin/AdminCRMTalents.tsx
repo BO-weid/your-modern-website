@@ -1,4 +1,4 @@
-import { useState, useMemo, useCallback } from 'react';
+import { useState, useMemo, useCallback, useRef } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import AdminLayout from '@/components/admin/AdminLayout';
@@ -7,9 +7,14 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Search, Download, RefreshCw, TableIcon, Kanban, ListTodo, Upload, PhoneCall, CalendarCheck, Users, Flame, BadgeCheck } from 'lucide-react';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Label } from '@/components/ui/label';
+import { Calendar } from '@/components/ui/calendar';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Search, Download, RefreshCw, TableIcon, Kanban, ListTodo, Upload, PhoneCall, CalendarCheck, Users, Flame, BadgeCheck, CalendarIcon, Navigation } from 'lucide-react';
 import { format } from 'date-fns';
 import { fr } from 'date-fns/locale';
 import { toast } from 'sonner';
@@ -64,8 +69,30 @@ const AdminCRMTalentsInner = () => {
   const [filterNiveau, setFilterNiveau] = useState<string>('all');
   const [filterQualif, setFilterQualif] = useState<string>('all');
   const [filterType, setFilterType] = useState<string>('all');
+  const [filterTache, setFilterTache] = useState<string>('all');
+  const [taskDialogOpen, setTaskDialogOpen] = useState(false);
+  const [taskContact, setTaskContact] = useState<TalentsContact | null>(null);
+  const [newTask, setNewTask] = useState({ type: '', date: undefined as Date | undefined, description: '' });
+  const tableScrollRef = useRef<HTMLDivElement>(null);
   const queryClient = useQueryClient();
   const { openContactProfile } = useContactProfile();
+
+  const COLUMN_DEFS = [
+    { id: 'nom', label: 'Nom' },
+    { id: 'prenom', label: 'Prénom' },
+    { id: 'type', label: 'Type' },
+    { id: 'nature', label: 'Nature du lead' },
+    { id: 'discipline', label: 'Discipline' },
+    { id: 'niveau', label: 'Niveau' },
+    { id: 'statut', label: 'Statut Contact' },
+    { id: 'qualification', label: 'Qualification' },
+    { id: 'source', label: 'Source' },
+    { id: 'priorite', label: 'Priorité' },
+    { id: 'nextstep', label: 'Next Step' },
+    { id: 'email', label: 'Email' },
+    { id: 'telephone', label: 'Téléphone' },
+    { id: 'commentaires', label: 'Commentaires' },
+  ];
 
   const { data: contacts = [], isLoading, refetch } = useQuery({
     queryKey: ['crm-talents-contacts'],
@@ -105,6 +132,52 @@ const AdminCRMTalentsInner = () => {
     return map;
   }, [interactions]);
 
+  // Fetch tasks for all contacts to enable "Tâche" filter
+  const { data: contactTasks = [] } = useQuery({
+    queryKey: ['crm-talents-contact-tasks', contactIds],
+    queryFn: async () => {
+      if (contactIds.length === 0) return [];
+      const { data, error } = await supabase
+        .from('contact_tasks')
+        .select('*')
+        .in('contact_id', contactIds)
+        .neq('status', 'completed');
+      if (error) throw error;
+      return data;
+    },
+    enabled: contactIds.length > 0,
+  });
+
+  const contactsWithTasks = useMemo(() => {
+    const set = new Set<string>();
+    contactTasks.forEach(t => set.add(t.contact_id));
+    return set;
+  }, [contactTasks]);
+
+  const createTaskMutation = useMutation({
+    mutationFn: async ({ contactId, type, date, description }: { contactId: string; type: string; date: Date | undefined; description: string }) => {
+      const { data: { user } } = await supabase.auth.getUser();
+      const { error } = await supabase.from('contact_tasks').insert({
+        contact_id: contactId,
+        title: type,
+        description: description || null,
+        due_date: date ? date.toISOString() : null,
+        priority: 'medium',
+        created_by: user?.id,
+        assigned_to: user?.id,
+      });
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['crm-talents-contact-tasks'] });
+      queryClient.invalidateQueries({ queryKey: ['talents-tasks'] });
+      setTaskDialogOpen(false);
+      setTaskContact(null);
+      setNewTask({ type: '', date: undefined, description: '' });
+      toast.success('Tâche créée avec succès');
+    },
+  });
+
   const updateTagsMutation = useMutation({
     mutationFn: async ({ contactId, tags }: { contactId: string; tags: string[] }) => {
       const { error } = await supabase.from('contacts').update({ tags }).eq('id', contactId);
@@ -122,6 +195,15 @@ const AdminCRMTalentsInner = () => {
     updateTagsMutation.mutate({ contactId: contact.id, tags: newTags });
   }, [updateTagsMutation]);
 
+  const scrollToColumn = (colId: string) => {
+    const container = tableScrollRef.current;
+    if (!container) return;
+    const th = container.querySelector(`[data-col-id="${colId}"]`) as HTMLElement;
+    if (th) {
+      container.scrollTo({ left: th.offsetLeft - 20, behavior: 'smooth' });
+    }
+  };
+
   const filteredContacts = useMemo(() => {
     return contacts.filter(contact => {
       const matchesSearch = search === '' ||
@@ -137,10 +219,13 @@ const AdminCRMTalentsInner = () => {
       const matchesQualif = filterQualif === 'all' || qualif === filterQualif;
       const type = getTagValue(contact.tags, 'type_talent');
       const matchesType = filterType === 'all' || type === filterType;
+      const matchesTache = filterTache === 'all' || 
+        (filterTache === 'with_task' && contactsWithTasks.has(contact.id)) ||
+        (filterTache === 'without_task' && !contactsWithTasks.has(contact.id));
 
-      return matchesSearch && matchesNature && matchesNiveau && matchesQualif && matchesType;
+      return matchesSearch && matchesNature && matchesNiveau && matchesQualif && matchesType && matchesTache;
     });
-  }, [contacts, search, filterNature, filterNiveau, filterQualif, filterType]);
+  }, [contacts, search, filterNature, filterNiveau, filterQualif, filterType, filterTache, contactsWithTasks]);
 
   // CSV Import handler
   const handleCSVImport = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -383,6 +468,15 @@ const AdminCRMTalentsInner = () => {
           </SelectContent>
         </Select>
 
+        <Select value={filterTache} onValueChange={setFilterTache}>
+          <SelectTrigger className="w-[140px] bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]"><SelectValue placeholder="Tâche" /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">Toutes tâches</SelectItem>
+            <SelectItem value="with_task">Avec tâche</SelectItem>
+            <SelectItem value="without_task">Sans tâche</SelectItem>
+          </SelectContent>
+        </Select>
+
         <Button variant="outline" size="sm" onClick={() => refetch()} className="border-[hsl(220,20%,20%)]">
           <RefreshCw className="h-4 w-4" />
         </Button>
@@ -411,26 +505,40 @@ const AdminCRMTalentsInner = () => {
 
         {/* TABLE VIEW */}
         <TabsContent value="table" className="mt-4">
+          {/* Column navigator */}
+          <div className="mb-3 flex items-center gap-2">
+            <Navigation className="h-4 w-4 text-muted-foreground" />
+            <Select onValueChange={scrollToColumn}>
+              <SelectTrigger className="w-[200px] bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
+                <SelectValue placeholder="Aller à la colonne…" />
+              </SelectTrigger>
+              <SelectContent>
+                {COLUMN_DEFS.map(col => (
+                  <SelectItem key={col.id} value={col.id}>{col.label}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+
           <div className="border border-[hsl(220,20%,20%)] rounded-lg overflow-hidden">
-           <div className="overflow-x-auto">
+           <div className="overflow-x-auto" ref={tableScrollRef}>
               <Table className="min-w-[1800px]">
                 <TableHeader>
                   <TableRow className="border-[hsl(220,20%,20%)] hover:bg-transparent">
-                    
-                    <TableHead className="text-muted-foreground">Nom</TableHead>
-                    <TableHead className="text-muted-foreground">Prénom</TableHead>
-                    <TableHead className="text-muted-foreground whitespace-nowrap">Type</TableHead>
-                    <TableHead className="text-muted-foreground whitespace-nowrap">Nature du lead</TableHead>
-                    <TableHead className="text-muted-foreground">Discipline</TableHead>
-                    <TableHead className="text-muted-foreground">Niveau</TableHead>
-                    <TableHead className="text-muted-foreground whitespace-nowrap">Statut Contact</TableHead>
-                    <TableHead className="text-muted-foreground">Qualification</TableHead>
-                    <TableHead className="text-muted-foreground">Source</TableHead>
-                    <TableHead className="text-muted-foreground">Priorité</TableHead>
-                    <TableHead className="text-muted-foreground whitespace-nowrap">Next Step</TableHead>
-                    <TableHead className="text-muted-foreground">Email</TableHead>
-                    <TableHead className="text-muted-foreground">Téléphone</TableHead>
-                    <TableHead className="text-muted-foreground">Commentaires</TableHead>
+                    <TableHead data-col-id="nom" className="text-muted-foreground">Nom</TableHead>
+                    <TableHead data-col-id="prenom" className="text-muted-foreground">Prénom</TableHead>
+                    <TableHead data-col-id="type" className="text-muted-foreground whitespace-nowrap">Type</TableHead>
+                    <TableHead data-col-id="nature" className="text-muted-foreground whitespace-nowrap">Nature du lead</TableHead>
+                    <TableHead data-col-id="discipline" className="text-muted-foreground">Discipline</TableHead>
+                    <TableHead data-col-id="niveau" className="text-muted-foreground">Niveau</TableHead>
+                    <TableHead data-col-id="statut" className="text-muted-foreground whitespace-nowrap">Statut Contact</TableHead>
+                    <TableHead data-col-id="qualification" className="text-muted-foreground">Qualification</TableHead>
+                    <TableHead data-col-id="source" className="text-muted-foreground">Source</TableHead>
+                    <TableHead data-col-id="priorite" className="text-muted-foreground">Priorité</TableHead>
+                    <TableHead data-col-id="nextstep" className="text-muted-foreground whitespace-nowrap">Next Step</TableHead>
+                    <TableHead data-col-id="email" className="text-muted-foreground">Email</TableHead>
+                    <TableHead data-col-id="telephone" className="text-muted-foreground">Téléphone</TableHead>
+                    <TableHead data-col-id="commentaires" className="text-muted-foreground">Commentaires</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -441,9 +549,15 @@ const AdminCRMTalentsInner = () => {
                   ) : (
                     filteredContacts.map((contact) => (
                       <TableRow key={contact.id} className="border-[hsl(220,20%,20%)] hover:bg-[hsl(220,20%,14%)] cursor-pointer" onClick={() => openContactProfile(contact as any)}>
-                        
                         <TableCell className="font-medium">{contact.last_name}</TableCell>
-                        <TableCell>{contact.first_name}</TableCell>
+                        <TableCell onClick={(e) => e.stopPropagation()}>
+                          <button
+                            className="text-blue-400 hover:text-blue-300 hover:underline cursor-pointer font-medium"
+                            onClick={() => { setTaskContact(contact); setTaskDialogOpen(true); }}
+                          >
+                            {contact.first_name}
+                          </button>
+                        </TableCell>
                         <TableCell onClick={(e) => e.stopPropagation()}>
                           <InlineSelect contact={contact} prefix="type_talent" options={TYPE_OPTIONS} width="w-[100px]" />
                         </TableCell>
@@ -500,6 +614,73 @@ const AdminCRMTalentsInner = () => {
           <TalentsTasksView contactIds={contactIds} contacts={contacts} />
         </TabsContent>
       </Tabs>
+
+      {/* Task creation dialog */}
+      <Dialog open={taskDialogOpen} onOpenChange={(open) => { setTaskDialogOpen(open); if (!open) { setTaskContact(null); setNewTask({ type: '', date: undefined, description: '' }); } }}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>
+              Ajouter une tâche — {taskContact?.first_name} {taskContact?.last_name}
+            </DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div>
+              <Label>Type de tâche</Label>
+              <Select value={newTask.type} onValueChange={(v) => setNewTask({ ...newTask, type: v })}>
+                <SelectTrigger><SelectValue placeholder="Choisir le type" /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="Rappeler">Rappeler</SelectItem>
+                  <SelectItem value="Envoyer un mail">Envoyer un mail</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Label>Date</Label>
+              <Popover>
+                <PopoverTrigger asChild>
+                  <Button variant="outline" className={cn("w-full justify-start text-left font-normal", !newTask.date && "text-muted-foreground")}>
+                    <CalendarIcon className="mr-2 h-4 w-4" />
+                    {newTask.date ? format(newTask.date, "PPP", { locale: fr }) : "Choisir une date"}
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent className="w-auto p-0" align="start">
+                  <Calendar
+                    mode="single"
+                    selected={newTask.date}
+                    onSelect={(d) => setNewTask({ ...newTask, date: d })}
+                    initialFocus
+                    className={cn("p-3 pointer-events-auto")}
+                  />
+                </PopoverContent>
+              </Popover>
+            </div>
+            <div>
+              <Label>Description</Label>
+              <Textarea
+                value={newTask.description}
+                onChange={(e) => setNewTask({ ...newTask, description: e.target.value })}
+                placeholder="Détails de la tâche..."
+                rows={3}
+              />
+            </div>
+            <Button
+              className="w-full"
+              disabled={!newTask.type || createTaskMutation.isPending}
+              onClick={() => {
+                if (!taskContact) return;
+                createTaskMutation.mutate({
+                  contactId: taskContact.id,
+                  type: newTask.type,
+                  date: newTask.date,
+                  description: newTask.description,
+                });
+              }}
+            >
+              Confirmer
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
