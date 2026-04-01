@@ -47,6 +47,7 @@ import AdminLogin from "./pages/admin/AdminLogin";
 import AdminDashboard from "./pages/admin/AdminDashboard";
 import AdminBlog from "./pages/admin/AdminBlog";
 import AdminCRM from "./pages/admin/AdminCRM";
+import AdminCRMTalents from "./pages/admin/AdminCRMTalents";
 import AdminFormations from "./pages/admin/AdminFormations";
 import AdminAnalytics from "./pages/admin/AdminAnalytics";
 import AdminSettings from "./pages/admin/AdminSettings";
@@ -168,6 +169,7 @@ const AppContent = () => {
         <Route path="/admin" element={<AdminDashboard />} />
         <Route path="/admin/blog" element={<AdminBlog />} />
         <Route path="/admin/crm" element={<AdminCRM />} />
+        <Route path="/admin/crm-talents" element={<AdminCRMTalents />} />
         <Route path="/admin/contacts" element={<AdminCRM />} />
         <Route path="/admin/formations" element={<AdminFormations />} />
         <Route path="/admin/analytics" element={<AdminAnalytics />} />
