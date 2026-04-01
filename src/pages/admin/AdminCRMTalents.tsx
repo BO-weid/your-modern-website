@@ -345,20 +345,33 @@ const AdminCRMTalentsInner = () => {
           <Input placeholder="Rechercher..." value={search} onChange={(e) => setSearch(e.target.value)} className="pl-10 bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]" />
         </div>
 
-        <Select value={filterType} onValueChange={setFilterType}>
-          <SelectTrigger className="w-[130px] bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]"><SelectValue placeholder="Type" /></SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">Tous types</SelectItem>
-            {TYPE_OPTIONS.map(t => <SelectItem key={t} value={t}>{t}</SelectItem>)}
-          </SelectContent>
-        </Select>
+        <div className="flex gap-1.5 items-center">
+          {[
+            { value: 'Artiste', label: 'Artiste', color: 'bg-pink-600 hover:bg-pink-700 text-white' },
+            { value: 'Sportif', label: 'Sportif', color: 'bg-cyan-600 hover:bg-cyan-700 text-white' },
+            { value: 'Autre', label: 'Autre type', color: 'bg-yellow-600 hover:bg-yellow-700 text-white' },
+          ].map(opt => (
+            <button
+              key={opt.value}
+              onClick={() => setFilterType(filterType === opt.value ? 'all' : opt.value)}
+              className={cn(
+                'px-3 py-1.5 rounded-md text-xs font-medium transition-all border',
+                filterType === opt.value
+                  ? `${opt.color} border-transparent ring-2 ring-white/30`
+                  : 'bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)] text-muted-foreground hover:text-foreground'
+              )}
+            >
+              {opt.label}
+            </button>
+          ))}
+        </div>
 
         <div className="flex gap-1.5 items-center">
           {[
-            { value: 'Je suis élève', label: 'Élève', color: 'bg-blue-600 hover:bg-blue-700 text-white' },
-            { value: 'Je suis parent', label: 'Parent', color: 'bg-amber-600 hover:bg-amber-700 text-white' },
-            { value: 'Je suis une entreprise', label: 'Entreprise', color: 'bg-emerald-600 hover:bg-emerald-700 text-white' },
-            { value: 'Autre', label: 'Autre', color: 'bg-purple-600 hover:bg-purple-700 text-white' },
+            { value: 'Je suis élève', label: '🔵 Élève', color: 'bg-blue-600 hover:bg-blue-700 text-white' },
+            { value: 'Je suis parent', label: '🟢 Prof', color: 'bg-green-600 hover:bg-green-700 text-white' },
+            { value: 'Je suis une entreprise', label: '🟠 Entreprise', color: 'bg-orange-600 hover:bg-orange-700 text-white' },
+            { value: 'Autre', label: '⚪ Autre', color: 'bg-gray-500 hover:bg-gray-600 text-white' },
           ].map(opt => (
             <button
               key={opt.value}
