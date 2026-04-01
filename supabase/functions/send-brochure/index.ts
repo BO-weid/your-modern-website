@@ -34,7 +34,8 @@ const FALLBACK_PREPA_BROCHURE_CONTENT = `
     </ul>
   </div>
   <div class="cta">
-    <a href="https://weid.one/contact" class="button">Nous contacter</a>
+    <a href="https://www.weid.education/contact" class="button">Nous contacter</a>
+    <a href="https://calendly.com/simon-chaussende/rdv" class="button" style="margin-left: 12px; background: #1a1a2e; color: #ffffff !important;">Prendre RDV avec la direction</a>
   </div>
   <p>N'hésitez pas à nous contacter pour toute question ou pour planifier une visite de notre campus.</p>
 `;
