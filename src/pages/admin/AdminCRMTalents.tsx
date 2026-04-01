@@ -225,6 +225,29 @@ const AdminCRMTalentsInner = () => {
     });
   }, []);
 
+  const filteredContacts = useMemo(() => {
+    return contacts.filter(contact => {
+      const matchesSearch = search === '' ||
+        contact.first_name.toLowerCase().includes(search.toLowerCase()) ||
+        contact.last_name.toLowerCase().includes(search.toLowerCase()) ||
+        contact.email.toLowerCase().includes(search.toLowerCase()) ||
+        (contact.discipline_artistique || '').toLowerCase().includes(search.toLowerCase());
+
+      const nature = getTagValue(contact.tags, 'nature');
+      const matchesNature = filterNature === 'all' || nature === filterNature;
+      const matchesNiveau = filterNiveau === 'all' || contact.classe === filterNiveau;
+      const qualif = getTagValue(contact.tags, 'qualification');
+      const matchesQualif = filterQualif === 'all' || qualif === filterQualif;
+      const type = getTagValue(contact.tags, 'type_talent');
+      const matchesType = filterType === 'all' || type === filterType;
+      const matchesTache = filterTache === 'all' || 
+        (filterTache === 'with_task' && contactsWithTasks.has(contact.id)) ||
+        (filterTache === 'without_task' && !contactsWithTasks.has(contact.id));
+
+      return matchesSearch && matchesNature && matchesNiveau && matchesQualif && matchesType && matchesTache;
+    });
+  }, [contacts, search, filterNature, filterNiveau, filterQualif, filterType, filterTache, contactsWithTasks]);
+
   useEffect(() => {
     if (activeTab !== 'table') return;
 
@@ -253,29 +276,6 @@ const AdminCRMTalentsInner = () => {
       window.removeEventListener('resize', syncStickyScrollbarMetrics);
     };
   }, [activeTab, filteredContacts.length, syncStickyScrollbarMetrics]);
-
-  const filteredContacts = useMemo(() => {
-    return contacts.filter(contact => {
-      const matchesSearch = search === '' ||
-        contact.first_name.toLowerCase().includes(search.toLowerCase()) ||
-        contact.last_name.toLowerCase().includes(search.toLowerCase()) ||
-        contact.email.toLowerCase().includes(search.toLowerCase()) ||
-        (contact.discipline_artistique || '').toLowerCase().includes(search.toLowerCase());
-
-      const nature = getTagValue(contact.tags, 'nature');
-      const matchesNature = filterNature === 'all' || nature === filterNature;
-      const matchesNiveau = filterNiveau === 'all' || contact.classe === filterNiveau;
-      const qualif = getTagValue(contact.tags, 'qualification');
-      const matchesQualif = filterQualif === 'all' || qualif === filterQualif;
-      const type = getTagValue(contact.tags, 'type_talent');
-      const matchesType = filterType === 'all' || type === filterType;
-      const matchesTache = filterTache === 'all' || 
-        (filterTache === 'with_task' && contactsWithTasks.has(contact.id)) ||
-        (filterTache === 'without_task' && !contactsWithTasks.has(contact.id));
-
-      return matchesSearch && matchesNature && matchesNiveau && matchesQualif && matchesType && matchesTache;
-    });
-  }, [contacts, search, filterNature, filterNiveau, filterQualif, filterType, filterTache, contactsWithTasks]);
 
   // CSV Import handler
   const handleCSVImport = async (e: React.ChangeEvent<HTMLInputElement>) => {
