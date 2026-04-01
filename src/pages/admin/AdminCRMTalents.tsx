@@ -468,7 +468,15 @@ const AdminCRMTalentsInner = () => {
           </SelectContent>
         </Select>
 
-        <Button variant="outline" size="sm" onClick={() => refetch()} className="border-[hsl(220,20%,20%)]">
+        <Select value={filterTache} onValueChange={setFilterTache}>
+          <SelectTrigger className="w-[140px] bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]"><SelectValue placeholder="Tâche" /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">Toutes tâches</SelectItem>
+            <SelectItem value="with_task">Avec tâche</SelectItem>
+            <SelectItem value="without_task">Sans tâche</SelectItem>
+          </SelectContent>
+        </Select>
+
           <RefreshCw className="h-4 w-4" />
         </Button>
         <Button variant="outline" size="sm" onClick={exportCSV} className="border-[hsl(220,20%,20%)]">
