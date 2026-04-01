@@ -486,20 +486,20 @@ const AdminCRMTalentsInner = () => {
               <Table className="min-w-[1800px]">
                 <TableHeader>
                   <TableRow className="border-[hsl(220,20%,20%)] hover:bg-transparent">
-                    <TableHead data-col-id="nom" className="text-muted-foreground">Nom</TableHead>
-                    <TableHead data-col-id="prenom" className="text-muted-foreground">Prénom</TableHead>
-                    <TableHead data-col-id="type" className="text-muted-foreground whitespace-nowrap">Type</TableHead>
-                    <TableHead data-col-id="nature" className="text-muted-foreground whitespace-nowrap">Nature du lead</TableHead>
-                    <TableHead data-col-id="discipline" className="text-muted-foreground">Discipline</TableHead>
-                    <TableHead data-col-id="niveau" className="text-muted-foreground">Niveau</TableHead>
-                    <TableHead data-col-id="statut" className="text-muted-foreground whitespace-nowrap">Statut Contact</TableHead>
-                    <TableHead data-col-id="qualification" className="text-muted-foreground">Qualification</TableHead>
-                    <TableHead data-col-id="source" className="text-muted-foreground">Source</TableHead>
-                    <TableHead data-col-id="priorite" className="text-muted-foreground">Priorité</TableHead>
-                    <TableHead data-col-id="nextstep" className="text-muted-foreground whitespace-nowrap">Next Step</TableHead>
-                    <TableHead data-col-id="email" className="text-muted-foreground">Email</TableHead>
-                    <TableHead data-col-id="telephone" className="text-muted-foreground">Téléphone</TableHead>
-                    <TableHead data-col-id="commentaires" className="text-muted-foreground">Commentaires</TableHead>
+                    <TableHead className="text-muted-foreground">Nom</TableHead>
+                    <TableHead className="text-muted-foreground">Prénom</TableHead>
+                    <TableHead className="text-muted-foreground whitespace-nowrap">Type</TableHead>
+                    <TableHead className="text-muted-foreground whitespace-nowrap">Nature du lead</TableHead>
+                    <TableHead className="text-muted-foreground">Discipline</TableHead>
+                    <TableHead className="text-muted-foreground">Niveau</TableHead>
+                    <TableHead className="text-muted-foreground whitespace-nowrap">Statut Contact</TableHead>
+                    <TableHead className="text-muted-foreground">Qualification</TableHead>
+                    <TableHead className="text-muted-foreground">Source</TableHead>
+                    <TableHead className="text-muted-foreground">Priorité</TableHead>
+                    <TableHead className="text-muted-foreground whitespace-nowrap">Next Step</TableHead>
+                    <TableHead className="text-muted-foreground">Email</TableHead>
+                    <TableHead className="text-muted-foreground">Téléphone</TableHead>
+                    <TableHead className="text-muted-foreground">Commentaires</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
