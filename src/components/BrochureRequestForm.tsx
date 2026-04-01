@@ -9,17 +9,6 @@ import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 import { Loader2, CheckCircle, BookOpen, ArrowLeft, ArrowRight } from 'lucide-react';
 
-const BROCHURE_FILES: Record<string, string> = {
-  'prepa-ecg': 'brochure-prepa-ecg.pdf',
-  'school-talents': 'Brochure_WeiD_School_Talents.pdf',
-  'prepa-scientifique': 'brochure-prepa-scientifique.pdf',
-  'programme-officiel-mpsi': 'programme-officiel-mpsi.pdf',
-  'programme-officiel-ecg': 'programme-officiel-ecg.pdf',
-  'comparatif-sportifs': 'comparatif-formations-sportifs.pdf',
-  'summer-camp': 'PLAQUETTE_SUMMERCAMP_WEID.pdf',
-};
-
-const STORAGE_URL = '/brochures';
 
 const programs = [
   { value: 'prepa-ecg', label: 'Brochure Prépa ECG' },
