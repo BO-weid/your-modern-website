@@ -93,6 +93,8 @@ const AdminCRMTalentsInner = () => {
     { id: 'telephone', label: 'Téléphone' },
     { id: 'commentaires', label: 'Commentaires' },
   ];
+
+  const { data: contacts = [], isLoading, refetch } = useQuery({
     queryKey: ['crm-talents-contacts'],
     queryFn: async () => {
       const { data, error } = await supabase
