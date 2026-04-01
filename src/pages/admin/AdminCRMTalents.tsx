@@ -505,23 +505,8 @@ const AdminCRMTalentsInner = () => {
 
         {/* TABLE VIEW */}
         <TabsContent value="table" className="mt-4">
-          {/* Column navigator */}
-          <div className="mb-3 flex items-center gap-2">
-            <Navigation className="h-4 w-4 text-muted-foreground" />
-            <Select onValueChange={scrollToColumn}>
-              <SelectTrigger className="w-[200px] bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
-                <SelectValue placeholder="Aller à la colonne…" />
-              </SelectTrigger>
-              <SelectContent>
-                {COLUMN_DEFS.map(col => (
-                  <SelectItem key={col.id} value={col.id}>{col.label}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-
           <div className="border border-[hsl(220,20%,20%)] rounded-lg overflow-hidden">
-           <div className="overflow-x-auto" ref={tableScrollRef}>
+           <div className="overflow-x-auto max-h-[calc(100vh-320px)]" ref={tableScrollRef} style={{ overflowY: 'auto' }}>
               <Table className="min-w-[1800px]">
                 <TableHeader>
                   <TableRow className="border-[hsl(220,20%,20%)] hover:bg-transparent">
