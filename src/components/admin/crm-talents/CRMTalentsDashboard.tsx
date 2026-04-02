@@ -128,19 +128,6 @@ const CRMTalentsDashboard = ({ talents, onTalentClick }: CRMTalentsDashboardProp
             <span className="text-3xl font-bold text-foreground">{kpis.candidatures.length}</span>
             <span className="text-sm text-muted-foreground">contacts</span>
           </div>
-          {kpis.candidatures.length > 0 ? (
-            <div className="mt-3 space-y-1.5 max-h-24 overflow-y-auto">
-              {kpis.candidatures.slice(0, 3).map(t => (
-                <div key={t.id} className="text-xs flex items-center justify-between p-1.5 rounded bg-purple-500/10 cursor-pointer hover:bg-purple-500/20" onClick={() => onTalentClick?.(t)}>
-                  <span className="text-foreground truncate">{t.prenom} {t.nom}</span>
-                  {t.statut_contact && <Badge variant="outline" className="text-[10px] px-1 py-0">{t.statut_contact}</Badge>}
-                </div>
-              ))}
-              {kpis.candidatures.length > 3 && <p className="text-[10px] text-muted-foreground">+{kpis.candidatures.length - 3} autres</p>}
-            </div>
-          ) : (
-            <p className="text-xs text-muted-foreground mt-2">Aucune candidature en cours</p>
-          )}
         </CardContent>
       </Card>
     </div>
