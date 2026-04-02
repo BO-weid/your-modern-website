@@ -74,11 +74,7 @@ const AdminCRMTalentsInner = () => {
   const [taskDialogOpen, setTaskDialogOpen] = useState(false);
   const [taskContact, setTaskContact] = useState<TalentsContact | null>(null);
   const [newTask, setNewTask] = useState({ type: '', date: undefined as Date | undefined, description: '' });
-  const [stickyScrollbarMetrics, setStickyScrollbarMetrics] = useState({ left: 0, width: 0, scrollWidth: 0 });
-  const tableViewportRef = useRef<HTMLDivElement>(null);
   const tableScrollRef = useRef<HTMLDivElement>(null);
-  const bottomScrollRef = useRef<HTMLDivElement>(null);
-  const isSyncingScrollRef = useRef(false);
   const queryClient = useQueryClient();
   const { openContactProfile } = useContactProfile();
 
