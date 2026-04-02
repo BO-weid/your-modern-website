@@ -240,71 +240,69 @@ export default function CRMTalentsTable() {
         </div>
       </div>
 
-      {/* Table */}
-      <div className="border border-[hsl(220,20%,18%)] rounded-sm overflow-hidden">
-        <div className="overflow-auto" style={{ maxHeight: 'calc(100vh - 240px)' }}>
-          <table className="text-[11px] leading-tight" style={{ tableLayout: 'fixed', minWidth: 2400 }}>
-            <thead className="sticky top-0 z-10 bg-[hsl(220,20%,13%)]">
-              <tr className="border-b border-[hsl(220,20%,20%)]">
-                <th style={{ width: '2.5%' }} className="px-2 py-1.5">
-                  <Checkbox
-                    checked={selected.size === filtered.length && filtered.length > 0}
-                    onCheckedChange={toggleSelectAll}
-                    className="h-3.5 w-3.5"
-                  />
+      {/* Table — Excel-like: fixed viewport height, horizontal + vertical scroll */}
+      <div className="border border-[hsl(220,20%,18%)] rounded-sm overflow-auto" style={{ maxHeight: 'calc(100vh - 280px)' }}>
+        <table className="text-[11px] leading-none" style={{ tableLayout: 'fixed', minWidth: 2400 }}>
+          <thead className="sticky top-0 z-10 bg-[hsl(220,20%,13%)]">
+            <tr className="border-b border-[hsl(220,20%,20%)]">
+              <th style={{ width: 40 }} className="px-2 py-1">
+                <Checkbox
+                  checked={selected.size === filtered.length && filtered.length > 0}
+                  onCheckedChange={toggleSelectAll}
+                  className="h-3.5 w-3.5"
+                />
+              </th>
+              {columns.map(col => (
+                <th
+                  key={col.key}
+                  style={{ width: getColPercent(col.flex) }}
+                  className="px-2 py-1 text-left font-medium text-muted-foreground cursor-pointer select-none hover:text-foreground whitespace-nowrap overflow-hidden text-ellipsis"
+                  onClick={() => toggleSort(col.key)}
+                >
+                  <div className="flex items-center gap-0.5">
+                    <span className="truncate">{col.label}</span>
+                    <SortIcon colKey={col.key} />
+                  </div>
                 </th>
-                {columns.map(col => (
-                  <th
-                    key={col.key}
-                    style={{ width: getColPercent(col.flex) }}
-                    className="px-2 py-1.5 text-left font-medium text-muted-foreground cursor-pointer select-none hover:text-foreground whitespace-nowrap overflow-hidden text-ellipsis"
-                    onClick={() => toggleSort(col.key)}
-                  >
-                    <div className="flex items-center gap-0.5">
-                      <span className="truncate">{col.label}</span>
-                      <SortIcon colKey={col.key} />
-                    </div>
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {isLoading ? (
-                <tr><td colSpan={columns.length + 1} className="text-center py-12 text-muted-foreground">Chargement...</td></tr>
-              ) : filtered.length === 0 ? (
-                <tr><td colSpan={columns.length + 1} className="text-center py-12 text-muted-foreground">Aucun talent trouvé</td></tr>
-              ) : (
-                filtered.map((talent, i) => (
-                  <tr
-                    key={talent.id}
-                    className={`border-b border-[hsl(220,20%,16%)] cursor-pointer transition-colors hover:bg-[hsl(220,20%,15%)] ${
-                      selected.has(talent.id) ? 'bg-blue-500/10' : i % 2 === 0 ? 'bg-[hsl(220,20%,11%)]' : 'bg-[hsl(220,20%,12%)]'
-                    }`}
-                    onClick={() => setEditTalent(talent)}
-                  >
-                    <td style={{ width: '2.5%' }} className="px-2 py-1">
-                      <Checkbox
-                        checked={selected.has(talent.id)}
-                        onCheckedChange={() => {}}
-                        onClick={(e) => toggleSelect(talent.id, e)}
-                        className="h-3.5 w-3.5"
-                      />
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {isLoading ? (
+              <tr><td colSpan={columns.length + 1} className="text-center py-12 text-muted-foreground">Chargement...</td></tr>
+            ) : filtered.length === 0 ? (
+              <tr><td colSpan={columns.length + 1} className="text-center py-12 text-muted-foreground">Aucun talent trouvé</td></tr>
+            ) : (
+              filtered.map((talent, i) => (
+                <tr
+                  key={talent.id}
+                  className={`border-b border-[hsl(220,20%,16%)] cursor-pointer transition-colors hover:bg-[hsl(220,20%,15%)] ${
+                    selected.has(talent.id) ? 'bg-blue-500/10' : i % 2 === 0 ? 'bg-[hsl(220,20%,11%)]' : 'bg-[hsl(220,20%,12%)]'
+                  }`}
+                  onClick={() => setEditTalent(talent)}
+                >
+                  <td style={{ width: 40 }} className="px-2 py-[6px]">
+                    <Checkbox
+                      checked={selected.has(talent.id)}
+                      onCheckedChange={() => {}}
+                      onClick={(e) => toggleSelect(talent.id, e)}
+                      className="h-3.5 w-3.5"
+                    />
+                  </td>
+                  {columns.map(col => (
+                    <td
+                      key={col.key}
+                      style={{ width: getColPercent(col.flex) }}
+                      className="px-2 py-[6px] overflow-hidden text-ellipsis whitespace-nowrap"
+                    >
+                      {renderCell(talent, col)}
                     </td>
-                    {columns.map(col => (
-                      <td
-                        key={col.key}
-                        style={{ width: getColPercent(col.flex) }}
-                        className="px-2 py-1 overflow-hidden text-ellipsis whitespace-nowrap"
-                      >
-                        {renderCell(talent, col)}
-                      </td>
-                    ))}
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
+                  ))}
+                </tr>
+              ))
+            )}
+          </tbody>
+        </table>
       </div>
 
       <div className="text-[10px] text-muted-foreground pt-1">
