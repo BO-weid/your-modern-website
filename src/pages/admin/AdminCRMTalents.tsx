@@ -530,7 +530,7 @@ const AdminCRMTalentsInner = () => {
                 ) : (
                   filteredContacts.map((contact) => (
                     <TableRow key={contact.id} className="border-[hsl(220,20%,20%)] hover:bg-[hsl(220,20%,14%)] cursor-pointer" onClick={() => openContactProfile(contact as any)}>
-                      <TableCell className="font-medium">{contact.last_name}</TableCell>
+                      <TableCell className="font-medium truncate">{contact.last_name}</TableCell>
                       <TableCell onClick={(e) => e.stopPropagation()}>
                         <button
                           className="text-blue-400 hover:text-blue-300 hover:underline cursor-pointer font-medium"
