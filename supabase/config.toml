@@ -86,3 +86,6 @@ verify_jwt = false
 
 [functions.get-candidature-progress]
 verify_jwt = false
+
+[functions.tally-webhook-talents]
+verify_jwt = false

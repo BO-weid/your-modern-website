@@ -1,0 +1,88 @@
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+};
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") {
+    return new Response("ok", { headers: corsHeaders });
+  }
+
+  try {
+    const payload = await req.json();
+    console.log("Tally webhook received:", JSON.stringify(payload));
+
+    // Tally sends { eventType, data: { responseId, fields: [...] } }
+    if (payload.eventType !== "FORM_RESPONSE") {
+      return new Response(JSON.stringify({ ok: true, skipped: true }), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    const fields = payload.data?.fields || [];
+
+    // Helper to get field value by label (case-insensitive partial match)
+    const getField = (label: string): string | null => {
+      const field = fields.find((f: any) =>
+        f.label?.toLowerCase().includes(label.toLowerCase())
+      );
+      if (!field) return null;
+      // Handle different Tally field types
+      if (field.value === null || field.value === undefined) return null;
+      if (typeof field.value === "object") {
+        // For choice fields, Tally returns { label, value } or array
+        if (Array.isArray(field.value)) {
+          return field.value.map((v: any) => v.label || v).join(", ");
+        }
+        return field.value.label || JSON.stringify(field.value);
+      }
+      return String(field.value);
+    };
+
+    const talent = {
+      prenom: getField("prénom") || getField("first name"),
+      nom: getField("nom") || getField("last name"),
+      email: getField("email"),
+      telephone: getField("téléphone") || getField("phone"),
+      discipline: getField("discipline"),
+      artiste_ou_sportif: getField("artiste ou sportif"),
+      source: getField("source") || "Tally",
+      nature_lead: getField("nature") || getField("profil"),
+      niveau_etudes: getField("niveau"),
+      quelle_classe: getField("classe"),
+      commentaire: getField("commentaire") || getField("message"),
+      statut_contact: "Nouveau",
+      qualification: "Nouveau lead",
+    };
+
+    console.log("Mapped talent:", JSON.stringify(talent));
+
+    const supabase = createClient(
+      Deno.env.get("SUPABASE_URL")!,
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
+    );
+
+    const { data, error } = await supabase.from("crm_talents").insert(talent).select().single();
+
+    if (error) {
+      console.error("Insert error:", error);
+      return new Response(JSON.stringify({ error: error.message }), {
+        status: 400,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    console.log("Talent created:", data.id);
+    return new Response(JSON.stringify({ ok: true, id: data.id }), {
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  } catch (err) {
+    console.error("Webhook error:", err);
+    return new Response(JSON.stringify({ error: err.message }), {
+      status: 500,
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  }
+});
