@@ -487,11 +487,27 @@ const AdminCRMTalentsInner = () => {
             ref={tableScrollRef}
             className="h-[calc(100vh-320px)] overflow-auto rounded-lg border border-[hsl(220,20%,20%)]"
           >
-            <table className="min-w-max w-full caption-bottom text-sm">
+            <table className="w-full caption-bottom text-sm" style={{ minWidth: '1800px', tableLayout: 'fixed' }}>
+              <colgroup>
+                <col style={{ width: '120px' }} />{/* Nom */}
+                <col style={{ width: '120px' }} />{/* Prénom */}
+                <col style={{ width: '100px' }} />{/* Type */}
+                <col style={{ width: '130px' }} />{/* Nature du lead */}
+                <col style={{ width: '120px' }} />{/* Discipline */}
+                <col style={{ width: '100px' }} />{/* Niveau */}
+                <col style={{ width: '130px' }} />{/* Statut Contact */}
+                <col style={{ width: '120px' }} />{/* Qualification */}
+                <col style={{ width: '120px' }} />{/* Source */}
+                <col style={{ width: '100px' }} />{/* Priorité */}
+                <col style={{ width: '120px' }} />{/* Next Step */}
+                <col style={{ width: '180px' }} />{/* Email */}
+                <col style={{ width: '130px' }} />{/* Téléphone */}
+                <col style={{ width: '200px' }} />{/* Commentaires */}
+              </colgroup>
               <TableHeader className="sticky top-0 z-10 bg-background">
                 <TableRow className="border-[hsl(220,20%,20%)] hover:bg-transparent bg-background">
-                  <TableHead className="text-muted-foreground">Nom</TableHead>
-                  <TableHead className="text-muted-foreground">Prénom</TableHead>
+                  <TableHead className="text-muted-foreground truncate">Nom</TableHead>
+                  <TableHead className="text-muted-foreground truncate">Prénom</TableHead>
                   <TableHead className="text-muted-foreground whitespace-nowrap">Type</TableHead>
                   <TableHead className="text-muted-foreground whitespace-nowrap">Nature du lead</TableHead>
                   <TableHead className="text-muted-foreground">Discipline</TableHead>
@@ -514,7 +530,7 @@ const AdminCRMTalentsInner = () => {
                 ) : (
                   filteredContacts.map((contact) => (
                     <TableRow key={contact.id} className="border-[hsl(220,20%,20%)] hover:bg-[hsl(220,20%,14%)] cursor-pointer" onClick={() => openContactProfile(contact as any)}>
-                      <TableCell className="font-medium">{contact.last_name}</TableCell>
+                      <TableCell className="font-medium truncate">{contact.last_name}</TableCell>
                       <TableCell onClick={(e) => e.stopPropagation()}>
                         <button
                           className="text-blue-400 hover:text-blue-300 hover:underline cursor-pointer font-medium"
