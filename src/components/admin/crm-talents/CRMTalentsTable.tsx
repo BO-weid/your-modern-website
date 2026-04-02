@@ -195,6 +195,9 @@ export default function CRMTalentsTable() {
 
   return (
     <div className="space-y-0">
+      {/* Dashboard KPIs */}
+      <CRMTalentsDashboard talents={talents} onTalentClick={setEditTalent} />
+
       {/* Tabs row */}
       <div className="flex items-center gap-1 border-b border-[hsl(220,20%,18%)] pb-0 mb-0">
         {TABS.map(tab => (
