@@ -1,8 +1,8 @@
 import { useMemo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Phone, CheckCircle, UserPlus, GraduationCap, CalendarCheck } from 'lucide-react';
-import { isToday, isPast, isTomorrow, subDays, startOfDay } from 'date-fns';
+import { CheckSquare, CheckCircle, UserPlus, GraduationCap } from 'lucide-react';
+import { isToday, subDays, startOfDay } from 'date-fns';
 import type { CRMTalent } from './CRMTalentsTable';
 
 interface CRMTalentsDashboardProps {
