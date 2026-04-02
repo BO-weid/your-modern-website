@@ -48,33 +48,37 @@ const CRMTalentsDashboard = ({ talents, onTalentClick }: CRMTalentsDashboardProp
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
-      {/* 1. À rappeler aujourd'hui */}
+      {/* 1. Tâches du jour */}
       <Card className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
         <CardHeader className="pb-2">
           <CardTitle className="text-sm font-medium text-muted-foreground flex items-center gap-2">
-            <Phone className="h-4 w-4 text-orange-400" />
-            À rappeler aujourd'hui
+            <CheckSquare className="h-4 w-4 text-orange-400" />
+            Tâches du jour
           </CardTitle>
         </CardHeader>
         <CardContent>
           <div className="flex items-baseline gap-2">
-            <span className="text-3xl font-bold text-foreground">{kpis.todayFollowUps.length}</span>
-            {kpis.tomorrowFollowUps.length > 0 && (
-              <span className="text-sm text-muted-foreground">+{kpis.tomorrowFollowUps.length} demain</span>
-            )}
+            <span className="text-3xl font-bold text-foreground">{kpis.todayTasks.length}</span>
           </div>
-          {kpis.todayFollowUps.length > 0 ? (
+          {kpis.todayTasks.length > 0 ? (
             <div className="mt-3 space-y-1.5 max-h-24 overflow-y-auto">
-              {kpis.todayFollowUps.slice(0, 3).map(t => (
+              {kpis.todayTasks.slice(0, 3).map(t => (
                 <div key={t.id} className="text-xs flex items-center justify-between p-1.5 rounded bg-orange-500/10 cursor-pointer hover:bg-orange-500/20" onClick={() => onTalentClick?.(t)}>
-                  <span className="text-foreground truncate">{t.prenom} {t.nom}</span>
-                  {t.discipline && <Badge variant="outline" className="text-[10px] px-1 py-0">{t.discipline}</Badge>}
+                  <div className="flex-1 min-w-0">
+                    <span className="text-foreground truncate block">{t.prenom} {t.nom}</span>
+                    {t.next_step && <span className="text-[10px] text-muted-foreground truncate block">{t.next_step}</span>}
+                  </div>
+                  {t.priorite && (
+                    <Badge variant="outline" className={`text-[9px] px-1 py-0 ml-1 shrink-0 ${
+                      t.priorite.toLowerCase().includes('p1') ? 'bg-red-500/20 text-red-300 border-red-500/40' : 'bg-amber-500/20 text-amber-300 border-amber-500/40'
+                    }`}>{t.priorite.toLowerCase().includes('p1') ? 'P1' : 'P2'}</Badge>
+                  )}
                 </div>
               ))}
-              {kpis.todayFollowUps.length > 3 && <p className="text-[10px] text-muted-foreground">+{kpis.todayFollowUps.length - 3} autres</p>}
+              {kpis.todayTasks.length > 3 && <p className="text-[10px] text-muted-foreground">+{kpis.todayTasks.length - 3} autres</p>}
             </div>
           ) : (
-            <p className="text-xs text-green-400 mt-2 flex items-center gap-1"><CalendarCheck className="h-3 w-3" /> Tout est à jour !</p>
+            <p className="text-xs text-muted-foreground mt-2">Aucune tâche aujourd'hui</p>
           )}
         </CardContent>
       </Card>
