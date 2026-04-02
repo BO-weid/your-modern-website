@@ -12,6 +12,9 @@ import { Trash2 } from 'lucide-react';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
 import type { CRMTalent } from './CRMTalentsTable';
 import { NIVEAU_OPTIONS, SOURCE_OPTIONS, ARTISTE_SPORTIF_OPTIONS, CLASSE_OPTIONS } from './talentFormConfig';
+import { Separator } from '@/components/ui/separator';
+import { Calendar, Plus } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
 
 interface Props {
   talent: CRMTalent | null;
@@ -132,6 +135,68 @@ export default function EditTalentSheet({ talent, onClose }: Props) {
           <div><Label>Artiste ou sportif ?</Label><Input value={form.artiste_ou_sportif || ''} onChange={e => set('artiste_ou_sportif', e.target.value)} className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,22%)]" /></div>
           <div><Label>Commentaire</Label><Textarea value={form.commentaire || ''} onChange={e => set('commentaire', e.target.value)} className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,22%)]" /></div>
           <div><Label>Commentaires</Label><Textarea value={form.commentaires || ''} onChange={e => set('commentaires', e.target.value)} className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,22%)]" /></div>
+
+          {/* Section Tâches */}
+          <Separator className="my-4 bg-[hsl(220,20%,20%)]" />
+          <div className="space-y-3">
+            <h3 className="text-sm font-semibold text-foreground flex items-center gap-2">
+              <Calendar className="h-4 w-4" /> Tâches
+            </h3>
+
+            {/* Current task display */}
+            {form.next_step && (
+              <div className={`p-2.5 rounded-lg border ${
+                form.priorite?.toLowerCase().includes('p1') ? 'border-l-4 border-l-red-500 bg-red-500/10 border-red-500/30' :
+                form.priorite?.toLowerCase().includes('p2') ? 'border-l-4 border-l-amber-500 bg-amber-500/10 border-amber-500/30' :
+                'border-[hsl(220,20%,22%)] bg-[hsl(220,20%,14%)]'
+              }`}>
+                <div className="text-xs font-medium text-foreground">{form.next_step}</div>
+                <div className="flex items-center gap-2 mt-1">
+                  {form.date_next_step && <span className="text-[10px] text-muted-foreground">{form.date_next_step}</span>}
+                  {form.priorite && (
+                    <Badge className={`text-[9px] px-1 py-0 ${
+                      form.priorite.toLowerCase().includes('p1') ? 'bg-red-500/20 text-red-300 border-red-500/40' :
+                      'bg-amber-500/20 text-amber-300 border-amber-500/40'
+                    }`}>{form.priorite}</Badge>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {/* Task form fields */}
+            <div className="space-y-3 p-3 rounded-lg bg-[hsl(220,20%,13%)] border border-[hsl(220,20%,20%)]">
+              <div>
+                <Label className="text-xs">Next Step</Label>
+                <Input
+                  value={form.next_step || ''}
+                  onChange={e => set('next_step', e.target.value)}
+                  placeholder="Description de la tâche..."
+                  className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,22%)] text-xs"
+                />
+              </div>
+              <div>
+                <Label className="text-xs">Date Next Step</Label>
+                <Input
+                  type="date"
+                  value={form.date_next_step || ''}
+                  onChange={e => set('date_next_step', e.target.value)}
+                  className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,22%)] text-xs"
+                />
+              </div>
+              <div>
+                <Label className="text-xs">Priorité</Label>
+                <Select value={form.priorite || ''} onValueChange={v => set('priorite', v)}>
+                  <SelectTrigger className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,22%)] text-xs">
+                    <SelectValue placeholder="Sélectionner" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="P1 MQL">P1 (MQL)</SelectItem>
+                    <SelectItem value="P2 MQL potentiel">P2 (MQL potentiel)</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+          </div>
 
           <div className="flex justify-between pt-4">
             <AlertDialog>
