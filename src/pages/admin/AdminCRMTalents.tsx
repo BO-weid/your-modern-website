@@ -496,7 +496,7 @@ const AdminCRMTalentsInner = () => {
                 <col style={{ width: '120px' }} />{/* Discipline */}
                 <col style={{ width: '100px' }} />{/* Niveau */}
                 <col style={{ width: '130px' }} />{/* Statut Contact */}
-                <col style={{ width: '120px' }} />{/* Qualification */}
+                <col style={{ width: '180px' }} />{/* Qualification */}
                 <col style={{ width: '120px' }} />{/* Source */}
                 <col style={{ width: '100px' }} />{/* Priorité */}
                 <col style={{ width: '120px' }} />{/* Next Step */}
