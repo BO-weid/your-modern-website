@@ -12,6 +12,7 @@ import { fr } from 'date-fns/locale';
 import AddTalentDialog from './AddTalentDialog';
 import EditTalentSheet from './EditTalentSheet';
 import CRMTalentsFilters from './CRMTalentsFilters';
+import CRMTalentsDashboard from './CRMTalentsDashboard';
 import { exportTalentsCSV, exportTalentsXLSX } from './exportTalents';
 
 export type CRMTalent = {
