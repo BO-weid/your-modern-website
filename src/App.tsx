@@ -80,6 +80,7 @@ import LandingPageThankYou from "./pages/LandingPageThankYou";
 import AdminLandingPageStats from "./pages/admin/AdminLandingPageStats";
 import AdminPublicite from "./pages/admin/AdminPublicite";
 import AdminInscriptionsFinales from "./pages/admin/AdminInscriptionsFinales";
+import AdminCRMTalents from "./pages/admin/AdminCRMTalents";
 import InscriptionFinale from "./pages/InscriptionFinale";
 import InscriptionTestMaths from "./pages/InscriptionTestMaths";
 import Brochure from "./pages/Brochure";
@@ -200,6 +201,7 @@ const AppContent = () => {
         <Route path="/admin/landing-pages/:id/stats" element={<AdminLandingPageStats />} />
         <Route path="/admin/publicite" element={<AdminPublicite />} />
         <Route path="/admin/inscriptions-finales" element={<AdminInscriptionsFinales />} />
+        <Route path="/admin/crm-talents" element={<AdminCRMTalents />} />
         <Route path="/inscription-finale" element={<InscriptionFinale />} />
         <Route path="/evenement/:slug" element={<EvenementInscription />} />
         <Route path="/test-maths" element={<InscriptionTestMaths />} />

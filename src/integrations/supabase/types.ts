@@ -666,6 +666,87 @@ export type Database = {
         }
         Relationships: []
       }
+      crm_talents: {
+        Row: {
+          artiste_ou_sportif: string | null
+          artiste_sportif: string | null
+          boucle_mail: string | null
+          commentaire: string | null
+          commentaires: string | null
+          created_at: string
+          date_contact: string | null
+          date_next_step: string | null
+          dernier_contact: string | null
+          discipline: string | null
+          email: string | null
+          id: string
+          nature_lead: string | null
+          next_step: string | null
+          niveau_etudes: string | null
+          nom: string | null
+          prenom: string | null
+          priorite: string | null
+          qualification: string | null
+          quelle_classe: string | null
+          source: string | null
+          statut_contact: string | null
+          telephone: string | null
+          updated_at: string
+        }
+        Insert: {
+          artiste_ou_sportif?: string | null
+          artiste_sportif?: string | null
+          boucle_mail?: string | null
+          commentaire?: string | null
+          commentaires?: string | null
+          created_at?: string
+          date_contact?: string | null
+          date_next_step?: string | null
+          dernier_contact?: string | null
+          discipline?: string | null
+          email?: string | null
+          id?: string
+          nature_lead?: string | null
+          next_step?: string | null
+          niveau_etudes?: string | null
+          nom?: string | null
+          prenom?: string | null
+          priorite?: string | null
+          qualification?: string | null
+          quelle_classe?: string | null
+          source?: string | null
+          statut_contact?: string | null
+          telephone?: string | null
+          updated_at?: string
+        }
+        Update: {
+          artiste_ou_sportif?: string | null
+          artiste_sportif?: string | null
+          boucle_mail?: string | null
+          commentaire?: string | null
+          commentaires?: string | null
+          created_at?: string
+          date_contact?: string | null
+          date_next_step?: string | null
+          dernier_contact?: string | null
+          discipline?: string | null
+          email?: string | null
+          id?: string
+          nature_lead?: string | null
+          next_step?: string | null
+          niveau_etudes?: string | null
+          nom?: string | null
+          prenom?: string | null
+          priorite?: string | null
+          qualification?: string | null
+          quelle_classe?: string | null
+          source?: string | null
+          statut_contact?: string | null
+          telephone?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       email_events: {
         Row: {
           bounced_at: string | null
