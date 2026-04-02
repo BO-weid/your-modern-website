@@ -191,8 +191,7 @@ export default function CRMTalentsTable() {
       : <ArrowDown className="h-3 w-3 ml-0.5 text-primary shrink-0" />;
   };
 
-  const totalFlex = columns.reduce((s, c) => s + c.flex, 0);
-  const getColPercent = (flex: number) => `${(flex / totalFlex * 100).toFixed(2)}%`;
+  const totalWidth = columns.reduce((s, c) => s + c.width, 0) + 40; // +40 for checkbox col
 
   return (
     <div className="space-y-0">
