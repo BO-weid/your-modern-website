@@ -256,7 +256,7 @@ export default function CRMTalentsTable() {
               {columns.map(col => (
                 <th
                   key={col.key}
-                  style={{ width: getColPercent(col.flex) }}
+                  style={{ width: col.width }}
                   className="px-2 py-1 text-left font-medium text-muted-foreground cursor-pointer select-none hover:text-foreground whitespace-nowrap overflow-hidden text-ellipsis"
                   onClick={() => toggleSort(col.key)}
                 >
