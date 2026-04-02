@@ -40,11 +40,12 @@ const CRMTalentsDashboard = ({ talents, onTalentClick }: CRMTalentsDashboardProp
     });
 
     // 4. Candidatures en cours
-    // 4. Candidatures en cours (same logic as Kanban: uses qualification field)
-    const candidatureQualifications = ['candidature effectuée', 'candidature en cours', 'entretien planifié'];
+    // 4. Candidatures en cours (qualification field, matching Kanban normalization)
+    const candidatureColumns = ['Candidature effectuée', 'Entretien planifié', 'Candidature en cours'];
     const candidatures = talents.filter(t => {
-      const q = t.qualification?.trim().toLowerCase() || '';
-      return candidatureQualifications.some(s => q.includes(s));
+      if (!t.qualification?.trim()) return false;
+      const q = t.qualification.trim();
+      return candidatureColumns.includes(q);
     });
 
     return { todayFollowUps, tomorrowFollowUps, mqlValides, newLeads30, candidatures };
