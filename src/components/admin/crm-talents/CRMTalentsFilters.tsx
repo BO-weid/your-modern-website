@@ -1,3 +1,5 @@
+import { Badge } from '@/components/ui/badge';
+import { X } from 'lucide-react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import type { CRMTalent } from './CRMTalentsTable';
 
@@ -18,28 +20,31 @@ interface Props {
 }
 
 export default function CRMTalentsFilters({ talents, filters, setFilters }: Props) {
-  const getUniqueValues = (key: keyof CRMTalent) => {
-    const values = new Set<string>();
-    talents.forEach(t => { const v = t[key]; if (v) values.add(String(v)); });
-    return Array.from(values).sort();
-  };
+  const activeFilters = Object.entries(filters).filter(([, v]) => v);
 
   return (
-    <div className="flex flex-wrap gap-2">
+    <div className="flex items-center gap-1 ml-2">
       {FILTER_FIELDS.map(field => {
-        const values = getUniqueValues(field.key);
+        const values = [...new Set(talents.map(t => (t as any)[field.key]).filter(Boolean))].sort() as string[];
         if (values.length === 0) return null;
+        const active = filters[field.key];
         return (
           <Select
             key={field.key}
-            value={filters[field.key] || 'all'}
-            onValueChange={v => setFilters({ ...filters, [field.key]: v === 'all' ? '' : v })}
+            value={active || '__all__'}
+            onValueChange={v => setFilters({ ...filters, [field.key]: v === '__all__' ? '' : v })}
           >
-            <SelectTrigger className="w-auto min-w-[140px] h-8 text-xs bg-[hsl(220,20%,14%)] border-[hsl(220,20%,22%)]">
+            <SelectTrigger
+              className={`h-6 text-[10px] px-2 gap-1 rounded-sm border min-w-0 w-auto ${
+                active
+                  ? 'bg-blue-500/15 border-blue-500/40 text-blue-300'
+                  : 'bg-transparent border-[hsl(220,20%,22%)] text-muted-foreground'
+              }`}
+            >
               <SelectValue placeholder={field.label} />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">Tous – {field.label}</SelectItem>
+              <SelectItem value="__all__">Tous – {field.label}</SelectItem>
               {values.map(v => (
                 <SelectItem key={v} value={v}>{v}</SelectItem>
               ))}
@@ -47,6 +52,14 @@ export default function CRMTalentsFilters({ talents, filters, setFilters }: Prop
           </Select>
         );
       })}
+      {activeFilters.length > 0 && (
+        <button
+          onClick={() => setFilters({})}
+          className="text-[10px] text-muted-foreground hover:text-foreground ml-1 flex items-center gap-0.5"
+        >
+          <X className="h-3 w-3" /> Réinitialiser
+        </button>
+      )}
     </div>
   );
 }
