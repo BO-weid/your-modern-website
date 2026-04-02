@@ -246,7 +246,7 @@ export default function CRMTalentsTable() {
           <table className="text-[11px] leading-tight w-full" style={{ tableLayout: 'fixed' }}>
             <thead className="sticky top-0 z-10 bg-[hsl(220,20%,13%)]">
               <tr className="border-b border-[hsl(220,20%,20%)]">
-                <th style={{ width: 40 }} className="px-2 py-1.5">
+                <th style={{ width: '2.5%' }} className="px-2 py-1.5">
                   <Checkbox
                     checked={selected.size === filtered.length && filtered.length > 0}
                     onCheckedChange={toggleSelectAll}
