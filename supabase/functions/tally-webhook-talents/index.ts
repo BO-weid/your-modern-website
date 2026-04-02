@@ -61,18 +61,51 @@ Deno.serve(async (req) => {
       return String(field.value);
     };
 
+    // Helper: exact label match (case-insensitive)
+    const getFieldExact = (label: string): string | null => {
+      const field = fields.find((f: any) =>
+        f.label?.trim().toLowerCase() === label.trim().toLowerCase()
+      );
+      if (!field || field.value === null || field.value === undefined) return null;
+
+      if (field.options && Array.isArray(field.options)) {
+        if (Array.isArray(field.value)) {
+          return field.value.map((v: any) => {
+            if (typeof v === "string") {
+              const opt = field.options.find((o: any) => o.id === v);
+              return opt?.text || v;
+            }
+            return v?.label || v?.text || String(v);
+          }).join(", ");
+        }
+        if (typeof field.value === "string") {
+          const opt = field.options.find((o: any) => o.id === field.value);
+          if (opt) return opt.text;
+        }
+      }
+
+      if (typeof field.value === "object") {
+        if (Array.isArray(field.value)) {
+          return field.value.map((v: any) => v.label || v.text || v).join(", ");
+        }
+        return field.value.label || field.value.text || JSON.stringify(field.value);
+      }
+
+      return String(field.value);
+    };
+
     const talent = {
-      prenom: getField("prénom") || getField("first name"),
-      nom: getField("nom") || getField("last name"),
-      email: getField("email"),
-      telephone: getField("téléphone") || getField("phone"),
+      prenom: getFieldExact("Prénom") || getField("prénom") || getField("first name"),
+      nom: getFieldExact("Nom") || getField("nom") || getField("last name"),
+      email: getFieldExact("Adresse mail") || getField("email") || getField("mail"),
+      telephone: getFieldExact("Téléphone") || getField("téléphone") || getField("phone"),
       discipline: getField("discipline"),
-      artiste_ou_sportif: getField("artiste ou sportif"),
+      artiste_ou_sportif: getFieldExact("Artiste/Sportif") || getFieldExact("Quel est votre profil ?") || getField("artiste"),
       source: getField("source") || "Tally",
-      nature_lead: getField("nature") || getField("profil"),
-      niveau_etudes: getField("niveau"),
-      quelle_classe: getField("classe"),
-      commentaire: getField("commentaire") || getField("message"),
+      nature_lead: getFieldExact("Sélectionnez votre profil") || getField("nature"),
+      niveau_etudes: getFieldExact("Niveau d'études") || getField("niveau"),
+      quelle_classe: getFieldExact("En quelle classe êtes-vous ?") || getFieldExact("En quelle classe est votre enfant ?") || getField("classe"),
+      commentaire: getFieldExact("Avez-vous des commentaires ou précisions concernant votre demande ?") || getField("commentaire") || getField("message"),
       statut_contact: "Nouveau",
       qualification: "Nouveau lead",
     };
