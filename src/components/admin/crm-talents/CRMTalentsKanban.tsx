@@ -3,29 +3,40 @@ import { Badge } from '@/components/ui/badge';
 import type { CRMTalent } from './CRMTalentsTable';
 
 const KANBAN_COLUMNS = [
-  { id: 'Deal mort', color: 'bg-gray-500' },
-  { id: 'Sans qualification', color: 'bg-slate-400' },
-  { id: 'À qualifier', color: 'bg-yellow-500' },
-  { id: 'Déchet', color: 'bg-red-500' },
-  { id: 'MQL potentiel (dans 1 an)', color: 'bg-orange-400' },
-  { id: 'MQL potentiel (année prochaine)', color: 'bg-orange-500' },
-  { id: 'MQL validé', color: 'bg-green-500' },
-  { id: 'Candidature effectuée', color: 'bg-blue-500' },
-  { id: 'Entretien planifié', color: 'bg-indigo-500' },
-  { id: 'Candidature en cours', color: 'bg-purple-500' },
+  { id: 'Deal mort', label: 'Deal mort', color: 'bg-gray-500' },
+  { id: 'Sans qualification', label: 'Sans « Qualification »', color: 'bg-slate-400' },
+  { id: 'A qualifier', label: 'À qualifier', color: 'bg-yellow-500' },
+  { id: 'Déchet', label: 'Déchet', color: 'bg-red-500' },
+  { id: 'MQL potentiel (dans 1 an)', label: 'MQL potentiel (dans 1 a…)', color: 'bg-orange-400' },
+  { id: 'MQL potentiel (année pro)', label: 'MQL potentiel (année pr…)', color: 'bg-orange-500' },
+  { id: 'MQL validé', label: 'MQL validé', color: 'bg-green-500' },
+  { id: 'Candidature effectuée', label: 'Candidature effectuée', color: 'bg-blue-500' },
+  { id: 'Entretien planifié', label: 'Entretien planifié', color: 'bg-indigo-500' },
+  { id: 'Candidature en cours', label: 'Candidature en cours', color: 'bg-purple-500' },
 ];
 
-const NATURE_BADGE: Record<string, string> = {
-  'Je suis parent': 'bg-orange-500/20 text-orange-300 border-orange-500/40',
-  'Je suis élève': 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40',
+// Normalize qualification values to match column IDs
+const normalizeQualification = (val: string | null | undefined): string => {
+  if (!val || !val.trim()) return 'Sans qualification';
+  const v = val.trim();
+  // Find exact match first
+  const exact = KANBAN_COLUMNS.find(c => c.id === v);
+  if (exact) return exact.id;
+  // Fuzzy matches for slight naming differences
+  const lower = v.toLowerCase();
+  if (lower.includes('deal mort')) return 'Deal mort';
+  if (lower.includes('a qualifier') || lower.includes('à qualifier')) return 'A qualifier';
+  if (lower.includes('déchet') || lower.includes('dechet')) return 'Déchet';
+  if (lower.includes('dans 1 an')) return 'MQL potentiel (dans 1 an)';
+  if (lower.includes('année pro') || lower.includes('année prochaine')) return 'MQL potentiel (année pro)';
+  if (lower.includes('mql validé') || lower.includes('mql valide')) return 'MQL validé';
+  if (lower.includes('candidature effectuée') || lower.includes('candidature effectuee')) return 'Candidature effectuée';
+  if (lower.includes('entretien planifié') || lower.includes('entretien planifie')) return 'Entretien planifié';
+  if (lower.includes('candidature en cours')) return 'Candidature en cours';
+  return 'Sans qualification';
 };
 
-const NIVEAU_BADGE: Record<string, string> = {
-  'Terminale': 'bg-red-500/20 text-red-300 border-red-500/40',
-  'Première': 'bg-blue-500/20 text-blue-300 border-blue-500/40',
-  'Seconde': 'bg-violet-500/20 text-violet-300 border-violet-500/40',
-  'Post-Bac': 'bg-amber-500/20 text-amber-300 border-amber-500/40',
-};
+const normalizeForDisplay = normalizeQualification;
 
 interface Props {
   talents: CRMTalent[];
@@ -37,11 +48,10 @@ export default function CRMTalentsKanban({ talents, onTalentClick }: Props) {
     const map: Record<string, CRMTalent[]> = {};
     KANBAN_COLUMNS.forEach(c => { map[c.id] = []; });
     talents.forEach(t => {
-      const status = t.statut_contact?.trim() || '';
-      if (map[status]) {
-        map[status].push(t);
+      const col = normalizeQualification(t.qualification);
+      if (map[col]) {
+        map[col].push(t);
       }
-      // talents with statuses not in the list are excluded
     });
     return map;
   }, [talents]);
