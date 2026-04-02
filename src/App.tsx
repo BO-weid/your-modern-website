@@ -80,6 +80,7 @@ import LandingPageThankYou from "./pages/LandingPageThankYou";
 import AdminLandingPageStats from "./pages/admin/AdminLandingPageStats";
 import AdminPublicite from "./pages/admin/AdminPublicite";
 import AdminInscriptionsFinales from "./pages/admin/AdminInscriptionsFinales";
+import AdminCRMTalents from "./pages/admin/AdminCRMTalents";
 import InscriptionFinale from "./pages/InscriptionFinale";
 import InscriptionTestMaths from "./pages/InscriptionTestMaths";
 import Brochure from "./pages/Brochure";
