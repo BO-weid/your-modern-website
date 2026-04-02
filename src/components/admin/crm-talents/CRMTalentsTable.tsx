@@ -13,6 +13,7 @@ import AddTalentDialog from './AddTalentDialog';
 import EditTalentSheet from './EditTalentSheet';
 import CRMTalentsFilters from './CRMTalentsFilters';
 import CRMTalentsDashboard from './CRMTalentsDashboard';
+import CRMTalentsKanban from './CRMTalentsKanban';
 import { exportTalentsCSV, exportTalentsXLSX } from './exportTalents';
 
 export type CRMTalent = {
