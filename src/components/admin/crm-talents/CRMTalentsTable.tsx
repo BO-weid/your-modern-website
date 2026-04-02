@@ -293,8 +293,8 @@ export default function CRMTalentsTable() {
                   {columns.map(col => (
                     <td
                       key={col.key}
-                      style={{ width: getColPercent(col.flex) }}
-                      className="px-2 py-[4px] overflow-hidden text-ellipsis whitespace-nowrap"
+                      style={{ width: col.width }}
+                      className="px-2 py-[6px] overflow-hidden text-ellipsis whitespace-nowrap"
                     >
                       {renderCell(talent, col)}
                     </td>
