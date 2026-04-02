@@ -561,28 +561,7 @@ const AdminCRMTalentsInner = () => {
                   )}
                 </TableBody>
               </Table>
-            </div>
           </div>
-
-          {stickyScrollbarMetrics.scrollWidth > stickyScrollbarMetrics.width && (
-            <div
-              ref={bottomScrollRef}
-              className="fixed bottom-0 z-50 overflow-x-auto border-t border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80"
-              style={{
-                left: stickyScrollbarMetrics.left,
-                width: stickyScrollbarMetrics.width,
-                height: '18px',
-              }}
-              onScroll={syncFromStickyScrollbar}
-            >
-              <div
-                style={{
-                  width: stickyScrollbarMetrics.scrollWidth,
-                  height: '1px',
-                }}
-              />
-            </div>
-          )}
         </TabsContent>
 
         {/* KANBAN VIEW */}
