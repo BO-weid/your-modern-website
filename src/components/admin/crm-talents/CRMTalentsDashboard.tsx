@@ -15,15 +15,10 @@ const CRMTalentsDashboard = ({ talents, onTalentClick }: CRMTalentsDashboardProp
     const today = startOfDay(new Date());
     const thirtyDaysAgo = subDays(today, 30);
 
-    // 1. À rappeler aujourd'hui
-    const todayFollowUps = talents.filter(t => {
+    // 1. Tâches du jour (date_next_step = today)
+    const todayTasks = talents.filter(t => {
       if (!t.date_next_step) return false;
-      const d = new Date(t.date_next_step);
-      return isToday(d) || isPast(d);
-    });
-    const tomorrowFollowUps = talents.filter(t => {
-      if (!t.date_next_step) return false;
-      return isTomorrow(new Date(t.date_next_step));
+      return isToday(new Date(t.date_next_step));
     });
 
     // 2. MQL validés (colonne qualification)
