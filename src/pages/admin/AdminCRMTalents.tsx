@@ -204,34 +204,6 @@ const AdminCRMTalentsInner = () => {
     });
   }, [contacts, search, filterNature, filterNiveau, filterQualif, filterType, filterTache, contactsWithTasks]);
 
-  useEffect(() => {
-    if (activeTab !== 'table') return;
-
-    syncStickyScrollbarMetrics();
-
-    const viewport = tableViewportRef.current;
-    const scrollContainer = tableScrollRef.current;
-    if (!viewport || !scrollContainer) return;
-
-    const resizeObserver = new ResizeObserver(() => {
-      syncStickyScrollbarMetrics();
-    });
-
-    resizeObserver.observe(viewport);
-    resizeObserver.observe(scrollContainer);
-
-    const tableElement = scrollContainer.querySelector('table');
-    if (tableElement) {
-      resizeObserver.observe(tableElement);
-    }
-
-    window.addEventListener('resize', syncStickyScrollbarMetrics);
-
-    return () => {
-      resizeObserver.disconnect();
-      window.removeEventListener('resize', syncStickyScrollbarMetrics);
-    };
-  }, [activeTab, filteredContacts.length, syncStickyScrollbarMetrics]);
 
   // CSV Import handler
   const handleCSVImport = async (e: React.ChangeEvent<HTMLInputElement>) => {
