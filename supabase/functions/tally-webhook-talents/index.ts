@@ -29,15 +29,35 @@ Deno.serve(async (req) => {
         f.label?.toLowerCase().includes(label.toLowerCase())
       );
       if (!field) return null;
-      // Handle different Tally field types
       if (field.value === null || field.value === undefined) return null;
-      if (typeof field.value === "object") {
-        // For choice fields, Tally returns { label, value } or array
+
+      // For choice/dropdown/radio fields, Tally sends the option ID as value
+      // and the readable labels in field.options
+      if (field.options && Array.isArray(field.options)) {
         if (Array.isArray(field.value)) {
-          return field.value.map((v: any) => v.label || v).join(", ");
+          // Multiple choice: map each selected ID to its label
+          return field.value.map((v: any) => {
+            if (typeof v === "string") {
+              const opt = field.options.find((o: any) => o.id === v);
+              return opt?.text || v;
+            }
+            return v?.label || v?.text || String(v);
+          }).join(", ");
         }
-        return field.value.label || JSON.stringify(field.value);
+        if (typeof field.value === "string") {
+          const opt = field.options.find((o: any) => o.id === field.value);
+          if (opt) return opt.text;
+        }
       }
+
+      // Object values (some field types return { label, value })
+      if (typeof field.value === "object") {
+        if (Array.isArray(field.value)) {
+          return field.value.map((v: any) => v.label || v.text || v).join(", ");
+        }
+        return field.value.label || field.value.text || JSON.stringify(field.value);
+      }
+
       return String(field.value);
     };
 
