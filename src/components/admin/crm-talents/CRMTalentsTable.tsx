@@ -328,7 +328,7 @@ export default function CRMTalentsTable() {
           </div>
         </>
       ) : (
-        <div className="text-center py-12 text-muted-foreground text-sm">Onglet Tâches — à venir</div>
+        <CRMTalentsWeeklyCalendar talents={filtered} onTalentClick={setEditTalent} />
       )}
 
       <AddTalentDialog open={addOpen} onOpenChange={setAddOpen} />
