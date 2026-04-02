@@ -12,6 +12,9 @@ import { Trash2 } from 'lucide-react';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
 import type { CRMTalent } from './CRMTalentsTable';
 import { NIVEAU_OPTIONS, SOURCE_OPTIONS, ARTISTE_SPORTIF_OPTIONS, CLASSE_OPTIONS } from './talentFormConfig';
+import { Separator } from '@/components/ui/separator';
+import { Calendar, Plus } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
 
 interface Props {
   talent: CRMTalent | null;
