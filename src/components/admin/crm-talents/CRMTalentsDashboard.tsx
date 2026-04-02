@@ -43,7 +43,7 @@ const CRMTalentsDashboard = ({ talents, onTalentClick }: CRMTalentsDashboardProp
       return candidatureColumns.includes(q);
     });
 
-    return { todayFollowUps, tomorrowFollowUps, mqlValides, newLeads30, candidatures };
+    return { todayTasks, mqlValides, newLeads30, candidatures };
   }, [talents]);
 
   return (
