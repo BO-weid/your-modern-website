@@ -483,12 +483,11 @@ const AdminCRMTalentsInner = () => {
 
         {/* TABLE VIEW */}
         <TabsContent value="table" className="mt-4 pb-6">
-          <div ref={tableViewportRef} className="border border-[hsl(220,20%,20%)] rounded-lg overflow-hidden">
-            <div
-              className="overflow-auto max-h-[calc(100vh-320px)]"
-              ref={tableScrollRef}
-              onScroll={syncFromTableScroll}
-            >
+          <div
+            ref={tableScrollRef}
+            className="border border-[hsl(220,20%,20%)] rounded-lg overflow-auto"
+            style={{ maxHeight: 'calc(100vh - 320px)' }}
+          >
               <Table className="min-w-[1800px]">
                 <TableHeader className="sticky top-0 z-10 bg-background">
                   <TableRow className="border-[hsl(220,20%,20%)] hover:bg-transparent bg-background">
