@@ -242,8 +242,9 @@ export default function CRMTalentsTable() {
       </div>
 
       {/* Table — Excel-like: fixed viewport height, horizontal + vertical scroll */}
-      <div className="border border-[hsl(220,20%,18%)] rounded-sm overflow-auto" style={{ maxHeight: 'calc(100vh - 280px)' }}>
-        <table className="text-[11px] leading-none" style={{ tableLayout: 'fixed', width: totalWidth }}>
+      <div className="border border-[hsl(220,20%,18%)] rounded-sm overflow-y-auto" style={{ maxHeight: 'calc(100vh - 280px)' }}>
+        <div style={{ position: 'sticky', bottom: 0, overflowX: 'auto', width: '100%' }}>
+          <table className="text-[11px] leading-none" style={{ tableLayout: 'fixed', minWidth: 'max-content', width: totalWidth }}>
           <thead className="sticky top-0 z-10 bg-[hsl(220,20%,13%)]">
             <tr className="border-b border-[hsl(220,20%,20%)]">
               <th style={{ width: 40 }} className="px-2 py-1">
@@ -304,6 +305,7 @@ export default function CRMTalentsTable() {
             )}
           </tbody>
         </table>
+        </div>
       </div>
 
       <div className="text-[10px] text-muted-foreground pt-1">
