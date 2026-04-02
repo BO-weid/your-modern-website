@@ -2,7 +2,18 @@ import { useMemo } from 'react';
 import { Badge } from '@/components/ui/badge';
 import type { CRMTalent } from './CRMTalentsTable';
 
-const KANBAN_COLUMNS = [
+const NATURE_BADGE: Record<string, string> = {
+  'Je suis parent': 'bg-orange-500/20 text-orange-300 border-orange-500/40',
+  'Je suis élève': 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40',
+};
+
+const NIVEAU_BADGE: Record<string, string> = {
+  'Terminale': 'bg-red-500/20 text-red-300 border-red-500/40',
+  'Première': 'bg-blue-500/20 text-blue-300 border-blue-500/40',
+  'Seconde': 'bg-violet-500/20 text-violet-300 border-violet-500/40',
+  'Post-Bac': 'bg-amber-500/20 text-amber-300 border-amber-500/40',
+};
+
   { id: 'Deal mort', label: 'Deal mort', color: 'bg-gray-500' },
   { id: 'Sans qualification', label: 'Sans « Qualification »', color: 'bg-slate-400' },
   { id: 'A qualifier', label: 'À qualifier', color: 'bg-yellow-500' },
