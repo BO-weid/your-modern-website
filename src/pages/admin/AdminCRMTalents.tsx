@@ -3,7 +3,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import AdminLayout from '@/components/admin/AdminLayout';
 import { useContactProfile } from '@/hooks/useContactProfile';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -485,82 +485,81 @@ const AdminCRMTalentsInner = () => {
         <TabsContent value="table" className="mt-4 pb-6">
           <div
             ref={tableScrollRef}
-            className="border border-[hsl(220,20%,20%)] rounded-lg overflow-auto"
-            style={{ maxHeight: 'calc(100vh - 320px)' }}
+            className="h-[calc(100vh-320px)] overflow-auto rounded-lg border border-[hsl(220,20%,20%)]"
           >
-              <Table className="min-w-[1800px]">
-                <TableHeader className="sticky top-0 z-10 bg-background">
-                  <TableRow className="border-[hsl(220,20%,20%)] hover:bg-transparent bg-background">
-                    <TableHead className="text-muted-foreground">Nom</TableHead>
-                    <TableHead className="text-muted-foreground">Prénom</TableHead>
-                    <TableHead className="text-muted-foreground whitespace-nowrap">Type</TableHead>
-                    <TableHead className="text-muted-foreground whitespace-nowrap">Nature du lead</TableHead>
-                    <TableHead className="text-muted-foreground">Discipline</TableHead>
-                    <TableHead className="text-muted-foreground">Niveau</TableHead>
-                    <TableHead className="text-muted-foreground whitespace-nowrap">Statut Contact</TableHead>
-                    <TableHead className="text-muted-foreground">Qualification</TableHead>
-                    <TableHead className="text-muted-foreground">Source</TableHead>
-                    <TableHead className="text-muted-foreground">Priorité</TableHead>
-                    <TableHead className="text-muted-foreground whitespace-nowrap">Next Step</TableHead>
-                    <TableHead className="text-muted-foreground">Email</TableHead>
-                    <TableHead className="text-muted-foreground">Téléphone</TableHead>
-                    <TableHead className="text-muted-foreground">Commentaires</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {isLoading ? (
-                    <TableRow><TableCell colSpan={14} className="text-center py-8 text-muted-foreground">Chargement...</TableCell></TableRow>
-                  ) : filteredContacts.length === 0 ? (
-                    <TableRow><TableCell colSpan={14} className="text-center py-8 text-muted-foreground">Aucun contact trouvé</TableCell></TableRow>
-                  ) : (
-                    filteredContacts.map((contact) => (
-                      <TableRow key={contact.id} className="border-[hsl(220,20%,20%)] hover:bg-[hsl(220,20%,14%)] cursor-pointer" onClick={() => openContactProfile(contact as any)}>
-                        <TableCell className="font-medium">{contact.last_name}</TableCell>
-                        <TableCell onClick={(e) => e.stopPropagation()}>
-                          <button
-                            className="text-blue-400 hover:text-blue-300 hover:underline cursor-pointer font-medium"
-                            onClick={() => { setTaskContact(contact); setTaskDialogOpen(true); }}
-                          >
-                            {contact.first_name}
-                          </button>
-                        </TableCell>
-                        <TableCell onClick={(e) => e.stopPropagation()}>
-                          <InlineSelect contact={contact} prefix="type_talent" options={TYPE_OPTIONS} width="w-[100px]" />
-                        </TableCell>
-                        <TableCell onClick={(e) => e.stopPropagation()}>
-                          <InlineSelect contact={contact} prefix="nature" options={NATURE_OPTIONS} width="w-[140px]" />
-                        </TableCell>
-                        <TableCell className="text-sm max-w-[120px] truncate">{contact.discipline_artistique || '—'}</TableCell>
-                        <TableCell>
-                          {contact.classe ? (
-                            <Badge variant="outline" className={cn("text-[10px] border-0",
-                              contact.classe === 'Terminale' ? 'bg-purple-500/20 text-purple-400' :
-                              contact.classe === 'Post-Bac' ? 'bg-red-500/20 text-red-400' :
-                              'bg-gray-500/20 text-gray-400'
-                            )}>{contact.classe}</Badge>
-                          ) : '—'}
-                        </TableCell>
-                        <TableCell onClick={(e) => e.stopPropagation()}>
-                          <InlineSelect contact={contact} prefix="statut_talents" options={STATUT_OPTIONS} width="w-[160px]" />
-                        </TableCell>
-                        <TableCell onClick={(e) => e.stopPropagation()}>
-                          <InlineSelect contact={contact} prefix="qualification" options={QUALIFICATION_OPTIONS} width="w-[170px]" />
-                        </TableCell>
-                        <TableCell className="text-xs text-muted-foreground max-w-[120px] truncate">{contact.source || '—'}</TableCell>
-                        <TableCell onClick={(e) => e.stopPropagation()}>
-                          <InlineSelect contact={contact} prefix="priorite" options={PRIORITE_OPTIONS} width="w-[140px]" />
-                        </TableCell>
-                        <TableCell className="text-xs max-w-[120px] truncate">{getTagValue(contact.tags, 'next_step') || '—'}</TableCell>
-                        <TableCell className="text-xs max-w-[160px] truncate">{contact.email}</TableCell>
-                        <TableCell className="text-xs">{contact.phone || '—'}</TableCell>
-                        <TableCell className="text-xs max-w-[200px] truncate text-muted-foreground">
-                          {interactionMap[contact.id]?.comments || contact.notes || '—'}
-                        </TableCell>
-                      </TableRow>
-                    ))
-                  )}
-                </TableBody>
-              </Table>
+            <table className="min-w-max w-full caption-bottom text-sm">
+              <TableHeader className="sticky top-0 z-10 bg-background">
+                <TableRow className="border-[hsl(220,20%,20%)] hover:bg-transparent bg-background">
+                  <TableHead className="text-muted-foreground">Nom</TableHead>
+                  <TableHead className="text-muted-foreground">Prénom</TableHead>
+                  <TableHead className="text-muted-foreground whitespace-nowrap">Type</TableHead>
+                  <TableHead className="text-muted-foreground whitespace-nowrap">Nature du lead</TableHead>
+                  <TableHead className="text-muted-foreground">Discipline</TableHead>
+                  <TableHead className="text-muted-foreground">Niveau</TableHead>
+                  <TableHead className="text-muted-foreground whitespace-nowrap">Statut Contact</TableHead>
+                  <TableHead className="text-muted-foreground">Qualification</TableHead>
+                  <TableHead className="text-muted-foreground">Source</TableHead>
+                  <TableHead className="text-muted-foreground">Priorité</TableHead>
+                  <TableHead className="text-muted-foreground whitespace-nowrap">Next Step</TableHead>
+                  <TableHead className="text-muted-foreground">Email</TableHead>
+                  <TableHead className="text-muted-foreground">Téléphone</TableHead>
+                  <TableHead className="text-muted-foreground">Commentaires</TableHead>
+                </TableRow>
+              </TableHeader>
+              <tbody className="[&_tr:last-child]:border-0">
+                {isLoading ? (
+                  <TableRow><TableCell colSpan={14} className="text-center py-8 text-muted-foreground">Chargement...</TableCell></TableRow>
+                ) : filteredContacts.length === 0 ? (
+                  <TableRow><TableCell colSpan={14} className="text-center py-8 text-muted-foreground">Aucun contact trouvé</TableCell></TableRow>
+                ) : (
+                  filteredContacts.map((contact) => (
+                    <TableRow key={contact.id} className="border-[hsl(220,20%,20%)] hover:bg-[hsl(220,20%,14%)] cursor-pointer" onClick={() => openContactProfile(contact as any)}>
+                      <TableCell className="font-medium">{contact.last_name}</TableCell>
+                      <TableCell onClick={(e) => e.stopPropagation()}>
+                        <button
+                          className="text-blue-400 hover:text-blue-300 hover:underline cursor-pointer font-medium"
+                          onClick={() => { setTaskContact(contact); setTaskDialogOpen(true); }}
+                        >
+                          {contact.first_name}
+                        </button>
+                      </TableCell>
+                      <TableCell onClick={(e) => e.stopPropagation()}>
+                        <InlineSelect contact={contact} prefix="type_talent" options={TYPE_OPTIONS} width="w-[100px]" />
+                      </TableCell>
+                      <TableCell onClick={(e) => e.stopPropagation()}>
+                        <InlineSelect contact={contact} prefix="nature" options={NATURE_OPTIONS} width="w-[140px]" />
+                      </TableCell>
+                      <TableCell className="text-sm max-w-[120px] truncate">{contact.discipline_artistique || '—'}</TableCell>
+                      <TableCell>
+                        {contact.classe ? (
+                          <Badge variant="outline" className={cn("text-[10px] border-0",
+                            contact.classe === 'Terminale' ? 'bg-purple-500/20 text-purple-400' :
+                            contact.classe === 'Post-Bac' ? 'bg-red-500/20 text-red-400' :
+                            'bg-gray-500/20 text-gray-400'
+                          )}>{contact.classe}</Badge>
+                        ) : '—'}
+                      </TableCell>
+                      <TableCell onClick={(e) => e.stopPropagation()}>
+                        <InlineSelect contact={contact} prefix="statut_talents" options={STATUT_OPTIONS} width="w-[160px]" />
+                      </TableCell>
+                      <TableCell onClick={(e) => e.stopPropagation()}>
+                        <InlineSelect contact={contact} prefix="qualification" options={QUALIFICATION_OPTIONS} width="w-[170px]" />
+                      </TableCell>
+                      <TableCell className="text-xs text-muted-foreground max-w-[120px] truncate">{contact.source || '—'}</TableCell>
+                      <TableCell onClick={(e) => e.stopPropagation()}>
+                        <InlineSelect contact={contact} prefix="priorite" options={PRIORITE_OPTIONS} width="w-[140px]" />
+                      </TableCell>
+                      <TableCell className="text-xs max-w-[120px] truncate">{getTagValue(contact.tags, 'next_step') || '—'}</TableCell>
+                      <TableCell className="text-xs max-w-[160px] truncate">{contact.email}</TableCell>
+                      <TableCell className="text-xs">{contact.phone || '—'}</TableCell>
+                      <TableCell className="text-xs max-w-[200px] truncate text-muted-foreground">
+                        {interactionMap[contact.id]?.comments || contact.notes || '—'}
+                      </TableCell>
+                    </TableRow>
+                  ))
+                )}
+              </tbody>
+            </table>
           </div>
         </TabsContent>
 
