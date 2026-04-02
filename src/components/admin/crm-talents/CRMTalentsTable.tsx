@@ -281,7 +281,7 @@ export default function CRMTalentsTable() {
                   }`}
                   onClick={() => setEditTalent(talent)}
                 >
-                  <td style={{ width: 40 }} className="px-2 py-[6px]">
+                  <td style={{ width: 40 }} className="px-2 py-[4px]">
                     <Checkbox
                       checked={selected.has(talent.id)}
                       onCheckedChange={() => {}}
@@ -293,7 +293,7 @@ export default function CRMTalentsTable() {
                     <td
                       key={col.key}
                       style={{ width: getColPercent(col.flex) }}
-                      className="px-2 py-[6px] overflow-hidden text-ellipsis whitespace-nowrap"
+                      className="px-2 py-[4px] overflow-hidden text-ellipsis whitespace-nowrap"
                     >
                       {renderCell(talent, col)}
                     </td>
