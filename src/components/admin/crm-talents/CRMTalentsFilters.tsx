@@ -9,7 +9,7 @@ const FILTER_FIELDS: { key: keyof CRMTalent; label: string }[] = [
   { key: 'statut_contact', label: 'Statut Contact' },
   { key: 'qualification', label: 'Qualification' },
   { key: 'source', label: 'Source' },
-  { key: 'artiste_sportif', label: 'Artiste/Sportif' },
+  { key: 'artiste_ou_sportif', label: 'Artiste ou sportif ?' },
   { key: 'quelle_classe', label: 'Quelle classe ?' },
 ];
 
