@@ -201,6 +201,7 @@ const AppContent = () => {
         <Route path="/admin/landing-pages/:id/stats" element={<AdminLandingPageStats />} />
         <Route path="/admin/publicite" element={<AdminPublicite />} />
         <Route path="/admin/inscriptions-finales" element={<AdminInscriptionsFinales />} />
+        <Route path="/admin/crm-talents" element={<AdminCRMTalents />} />
         <Route path="/inscription-finale" element={<InscriptionFinale />} />
         <Route path="/evenement/:slug" element={<EvenementInscription />} />
         <Route path="/test-maths" element={<InscriptionTestMaths />} />

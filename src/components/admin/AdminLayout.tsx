@@ -48,6 +48,7 @@ interface AdminLayoutProps {
 const navigation = [
   { name: 'Dashboard', href: '/admin', icon: LayoutDashboard },
   { name: 'CRM', href: '/admin/crm', icon: Users },
+  { name: 'CRM Talents', href: '/admin/crm-talents', icon: Users },
   { name: 'Candidatures', href: '/admin/candidatures', icon: UserCheck },
   { name: 'Test de maths', href: '/admin/test-maths', icon: Calculator },
   { name: 'Inscriptions Finales', href: '/admin/inscriptions-finales', icon: ClipboardList },
