@@ -243,7 +243,7 @@ export default function CRMTalentsTable() {
       {/* Table */}
       <div className="border border-[hsl(220,20%,18%)] rounded-sm overflow-hidden">
         <div className="overflow-auto" style={{ maxHeight: 'calc(100vh - 240px)' }}>
-          <table className="text-[11px] leading-tight w-full" style={{ tableLayout: 'fixed' }}>
+          <table className="text-[11px] leading-tight" style={{ tableLayout: 'fixed', minWidth: 2400 }}>
             <thead className="sticky top-0 z-10 bg-[hsl(220,20%,13%)]">
               <tr className="border-b border-[hsl(220,20%,20%)]">
                 <th style={{ width: '2.5%' }} className="px-2 py-1.5">
