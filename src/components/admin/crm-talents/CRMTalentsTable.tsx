@@ -79,7 +79,7 @@ const columns: { key: keyof CRMTalent; label: string; width: number; type?: 'bad
   { key: 'statut_contact', label: 'Statut Contact', width: 120, type: 'badge' },
   { key: 'qualification', label: 'Qualification', width: 110, type: 'badge' },
   { key: 'source', label: 'Source', width: 130, type: 'badge' },
-  { key: 'artiste_sportif', label: 'Artiste/Sportif', width: 110, type: 'badge' },
+  
   { key: 'email', label: 'Adresse mail', width: 180 },
   { key: 'telephone', label: 'Téléphone', width: 120 },
   { key: 'commentaires', label: 'Commentaires', width: 150 },
