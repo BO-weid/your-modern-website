@@ -282,7 +282,7 @@ export default function CRMTalentsTable() {
                     }`}
                     onClick={() => setEditTalent(talent)}
                   >
-                    <td style={{ width: 40 }} className="px-2 py-1">
+                    <td style={{ width: '2.5%' }} className="px-2 py-1">
                       <Checkbox
                         checked={selected.has(talent.id)}
                         onCheckedChange={() => {}}
