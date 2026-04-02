@@ -180,46 +180,6 @@ const AdminCRMTalentsInner = () => {
     updateTagsMutation.mutate({ contactId: contact.id, tags: newTags });
   }, [updateTagsMutation]);
 
-  const syncStickyScrollbarMetrics = useCallback(() => {
-    const viewport = tableViewportRef.current;
-    const scrollContainer = tableScrollRef.current;
-    if (!viewport || !scrollContainer) return;
-
-    const rect = viewport.getBoundingClientRect();
-    setStickyScrollbarMetrics({
-      left: rect.left,
-      width: rect.width,
-      scrollWidth: scrollContainer.scrollWidth,
-    });
-
-    if (bottomScrollRef.current) {
-      bottomScrollRef.current.scrollLeft = scrollContainer.scrollLeft;
-    }
-  }, []);
-
-  const syncFromTableScroll = useCallback(() => {
-    const scrollContainer = tableScrollRef.current;
-    const stickyScrollbar = bottomScrollRef.current;
-    if (!scrollContainer || !stickyScrollbar || isSyncingScrollRef.current) return;
-
-    isSyncingScrollRef.current = true;
-    stickyScrollbar.scrollLeft = scrollContainer.scrollLeft;
-    requestAnimationFrame(() => {
-      isSyncingScrollRef.current = false;
-    });
-  }, []);
-
-  const syncFromStickyScrollbar = useCallback(() => {
-    const scrollContainer = tableScrollRef.current;
-    const stickyScrollbar = bottomScrollRef.current;
-    if (!scrollContainer || !stickyScrollbar || isSyncingScrollRef.current) return;
-
-    isSyncingScrollRef.current = true;
-    scrollContainer.scrollLeft = stickyScrollbar.scrollLeft;
-    requestAnimationFrame(() => {
-      isSyncingScrollRef.current = false;
-    });
-  }, []);
 
   const filteredContacts = useMemo(() => {
     return contacts.filter(contact => {
