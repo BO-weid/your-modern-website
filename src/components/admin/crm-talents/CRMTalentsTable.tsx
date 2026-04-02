@@ -305,6 +305,7 @@ export default function CRMTalentsTable() {
             )}
           </tbody>
         </table>
+        </div>
       </div>
 
       <div className="text-[10px] text-muted-foreground pt-1">
