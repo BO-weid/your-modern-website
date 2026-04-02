@@ -66,26 +66,28 @@ const getBadgeClass = (value: string | null) => {
 
 type SortConfig = { key: keyof CRMTalent; direction: 'asc' | 'desc' };
 
-const columns: { key: keyof CRMTalent; label: string; flex: number; type?: 'badge' | 'date' | 'datetime' }[] = [
-  { key: 'date_contact', label: 'Date Contact', flex: 1.2, type: 'datetime' },
-  { key: 'nom', label: 'Nom', flex: 1 },
-  { key: 'prenom', label: 'Prénom', flex: 1 },
-  { key: 'commentaire', label: 'Commentaire', flex: 1.2 },
-  { key: 'nature_lead', label: 'Nature du lead', flex: 1, type: 'badge' },
-  { key: 'discipline', label: 'Discipline', flex: 1 },
-  { key: 'niveau_etudes', label: "Niveau d'études", flex: 1, type: 'badge' },
-  { key: 'statut_contact', label: 'Statut Contact', flex: 1, type: 'badge' },
-  { key: 'qualification', label: 'Qualification', flex: 1, type: 'badge' },
-  { key: 'source', label: 'Source', flex: 1, type: 'badge' },
-  { key: 'artiste_sportif', label: 'Artiste/Sportif', flex: 1, type: 'badge' },
-  { key: 'email', label: 'Adresse mail', flex: 1.6 },
-  { key: 'telephone', label: 'Téléphone', flex: 1.1 },
-  { key: 'commentaires', label: 'Commentaires', flex: 1.6 },
-  { key: 'date_next_step', label: 'Date Next Step', flex: 1, type: 'date' },
-  { key: 'dernier_contact', label: 'Dernier contact', flex: 1, type: 'date' },
-  { key: 'next_step', label: 'Next Step', flex: 1.1 },
-  { key: 'boucle_mail', label: 'Boucle mail ?', flex: 1 },
-  { key: 'priorite', label: 'Priorité', flex: 1 },
+const columns: { key: keyof CRMTalent; label: string; width: number; type?: 'badge' | 'date' | 'datetime' }[] = [
+  { key: 'date_contact', label: 'Date Contact', width: 140, type: 'datetime' },
+  { key: 'nom', label: 'Nom', width: 120 },
+  { key: 'prenom', label: 'Prénom', width: 100 },
+  { key: 'commentaire', label: 'Commentaire', width: 150 },
+  { key: 'nature_lead', label: 'Nature du lead', width: 130, type: 'badge' },
+  { key: 'discipline', label: 'Discipline', width: 120 },
+  { key: 'niveau_etudes', label: "Niveau d'études", width: 90, type: 'badge' },
+  { key: 'statut_contact', label: 'Statut Contact', width: 120, type: 'badge' },
+  { key: 'qualification', label: 'Qualification', width: 110, type: 'badge' },
+  { key: 'source', label: 'Source', width: 130, type: 'badge' },
+  { key: 'artiste_sportif', label: 'Artiste/Sportif', width: 110, type: 'badge' },
+  { key: 'email', label: 'Adresse mail', width: 180 },
+  { key: 'telephone', label: 'Téléphone', width: 120 },
+  { key: 'commentaires', label: 'Commentaires', width: 150 },
+  { key: 'date_next_step', label: 'Date Next Step', width: 130, type: 'date' },
+  { key: 'artiste_ou_sportif', label: 'Artiste ou sportif', width: 110 },
+  { key: 'dernier_contact', label: 'Dernier contact', width: 130, type: 'date' },
+  { key: 'next_step', label: 'Next Step', width: 120 },
+  { key: 'quelle_classe', label: 'Quelle classe', width: 100 },
+  { key: 'boucle_mail', label: 'Boucle mail ?', width: 90 },
+  { key: 'priorite', label: 'Priorité', width: 80 },
 ];
 
 const TABS = [
@@ -189,8 +191,7 @@ export default function CRMTalentsTable() {
       : <ArrowDown className="h-3 w-3 ml-0.5 text-primary shrink-0" />;
   };
 
-  const totalFlex = columns.reduce((s, c) => s + c.flex, 0);
-  const getColPercent = (flex: number) => `${(flex / totalFlex * 100).toFixed(2)}%`;
+  const totalWidth = columns.reduce((s, c) => s + c.width, 0) + 40; // +40 for checkbox col
 
   return (
     <div className="space-y-0">
@@ -242,7 +243,7 @@ export default function CRMTalentsTable() {
 
       {/* Table — Excel-like: fixed viewport height, horizontal + vertical scroll */}
       <div className="border border-[hsl(220,20%,18%)] rounded-sm overflow-auto" style={{ maxHeight: 'calc(100vh - 280px)' }}>
-        <table className="text-[11px] leading-none" style={{ tableLayout: 'fixed', minWidth: 2400 }}>
+        <table className="text-[11px] leading-none" style={{ tableLayout: 'fixed', width: totalWidth }}>
           <thead className="sticky top-0 z-10 bg-[hsl(220,20%,13%)]">
             <tr className="border-b border-[hsl(220,20%,20%)]">
               <th style={{ width: 40 }} className="px-2 py-1">
@@ -255,7 +256,7 @@ export default function CRMTalentsTable() {
               {columns.map(col => (
                 <th
                   key={col.key}
-                  style={{ width: getColPercent(col.flex) }}
+                  style={{ width: col.width }}
                   className="px-2 py-1 text-left font-medium text-muted-foreground cursor-pointer select-none hover:text-foreground whitespace-nowrap overflow-hidden text-ellipsis"
                   onClick={() => toggleSort(col.key)}
                 >
@@ -292,8 +293,8 @@ export default function CRMTalentsTable() {
                   {columns.map(col => (
                     <td
                       key={col.key}
-                      style={{ width: getColPercent(col.flex) }}
-                      className="px-2 py-[4px] overflow-hidden text-ellipsis whitespace-nowrap"
+                      style={{ width: col.width }}
+                      className="px-2 py-[6px] overflow-hidden text-ellipsis whitespace-nowrap"
                     >
                       {renderCell(talent, col)}
                     </td>
