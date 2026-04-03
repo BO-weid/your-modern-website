@@ -1,0 +1,1 @@
+UPDATE crm_talents SET nature_lead = NULL WHERE nature_lead IN ('9bc11b5b-c213-44f2-b4a9-94ff481f2e41', 'f6d84984-22b9-414f-9a0d-7938b118f346');
