@@ -85,7 +85,7 @@ export default function CRMTalentsKanban({ talents, onTalentClick }: Props) {
     <div className="flex gap-3 overflow-x-auto pb-4" style={{ minHeight: 'calc(100vh - 340px)' }}>
       {KANBAN_COLUMNS.map(col => (
         <div key={col.id} className="flex-shrink-0 w-60 flex flex-col">
-          <div className="flex items-center gap-2 px-2 py-2 rounded-t-md bg-muted/60 border border-b-0 border-border">
+          <div className="flex items-center gap-2 px-2 py-2 rounded-t-md bg-[hsl(220,20%,14%)] border border-b-0 border-[hsl(220,20%,20%)]">
             <div className={`w-2 h-2 rounded-full ${col.color}`} />
             <span className="text-xs font-medium text-foreground truncate">{col.label}</span>
             <Badge variant="secondary" className="text-[10px] ml-auto px-1.5 py-0">
@@ -93,7 +93,7 @@ export default function CRMTalentsKanban({ talents, onTalentClick }: Props) {
             </Badge>
           </div>
           <div
-            className="flex-1 overflow-y-auto space-y-2 p-2 border border-t-0 border-border rounded-b-md bg-muted/30"
+            className="flex-1 overflow-y-auto space-y-2 p-2 border border-t-0 border-[hsl(220,20%,20%)] rounded-b-md bg-[hsl(220,20%,11%)]"
             style={{ maxHeight: 'calc(100vh - 400px)' }}
           >
             {grouped[col.id]?.length === 0 && (
