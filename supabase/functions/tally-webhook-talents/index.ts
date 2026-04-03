@@ -15,20 +15,6 @@ Deno.serve(async (req) => {
     console.log("Tally webhook received:", JSON.stringify(payload));
 
     // Tally sends { eventType, data: { responseId, fields: [...] } }
-    // Handle internal updates (backfill)
-    if (payload.eventType === "INTERNAL_UPDATE" && payload.data?.id) {
-      const supabase = createClient(
-        Deno.env.get("SUPABASE_URL")!,
-        Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
-      );
-      const { id, ...updates } = payload.data;
-      const { error } = await supabase.from("crm_talents").update(updates).eq("id", id);
-      if (error) {
-        return new Response(JSON.stringify({ error: error.message }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
-      }
-      return new Response(JSON.stringify({ ok: true, updated: id }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
-    }
-
     if (payload.eventType !== "FORM_RESPONSE") {
       return new Response(JSON.stringify({ ok: true, skipped: true }), {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
