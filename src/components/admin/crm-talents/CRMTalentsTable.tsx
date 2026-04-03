@@ -87,7 +87,7 @@ const columns: { key: keyof CRMTalent; label: string; width: number; type?: 'bad
   { key: 'artiste_ou_sportif', label: 'Artiste ou sportif', width: 110, type: 'badge' },
   { key: 'dernier_contact', label: 'Dernier contact', width: 130, type: 'date' },
   { key: 'next_step', label: 'Next Step', width: 120 },
-  { key: 'quelle_classe', label: 'Quelle classe', width: 100 },
+  
   { key: 'boucle_mail', label: 'Boucle mail ?', width: 90 },
   { key: 'priorite', label: 'Priorité', width: 80 },
 ];
