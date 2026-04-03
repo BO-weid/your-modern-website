@@ -11,7 +11,7 @@ const FILTER_FIELDS: { key: keyof CRMTalent; label: string }[] = [
   { key: 'qualification', label: 'Qualification' },
   { key: 'source', label: 'Source' },
   { key: 'artiste_ou_sportif', label: 'Artiste ou sportif ?' },
-  { key: 'quelle_classe', label: 'Quelle classe ?' },
+  
 ];
 
 /** Normalize near-duplicate values (e.g. "Post-bac" vs "Post-Bac") */
