@@ -20,6 +20,11 @@ const normalizeValue = (v: string): string => {
   return v.trim();
 };
 
+/** Filter out UUID-like values that shouldn't appear in filters */
+const isValidFilterValue = (v: string): boolean => {
+  return !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v.trim());
+};
+
 interface Props {
   talents: CRMTalent[];
   filters: Record<string, string[]>;
@@ -102,7 +107,7 @@ export default function CRMTalentsFilters({ talents, filters, setFilters }: Prop
   return (
     <div className="flex items-center gap-1 ml-2 flex-wrap">
       {FILTER_FIELDS.map(field => {
-        const rawValues = talents.map(t => (t as any)[field.key]).filter(Boolean) as string[];
+        const rawValues = (talents.map(t => (t as any)[field.key]).filter(Boolean) as string[]).filter(isValidFilterValue);
         const normalized = rawValues.map(normalizeValue);
         const values = [...new Set(normalized)].sort();
         if (values.length === 0) return null;
