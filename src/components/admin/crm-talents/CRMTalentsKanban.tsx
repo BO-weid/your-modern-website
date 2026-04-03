@@ -3,33 +3,33 @@ import { Badge } from '@/components/ui/badge';
 import type { CRMTalent } from './CRMTalentsTable';
 
 const NATURE_BADGE: Record<string, string> = {
-  'Je suis parent': 'bg-orange-100 text-orange-700 border-orange-300',
-  'Je suis élève': 'bg-emerald-100 text-emerald-700 border-emerald-300',
+  'Je suis parent': 'bg-orange-500/20 text-orange-300 border-orange-500/40',
+  'Je suis élève': 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40',
 };
 
 const NIVEAU_BADGE: Record<string, string> = {
-  'Terminale': 'bg-red-100 text-red-700 border-red-300',
-  'Première': 'bg-blue-100 text-blue-700 border-blue-300',
-  'Seconde': 'bg-violet-100 text-violet-700 border-violet-300',
-  'Post-Bac': 'bg-amber-100 text-amber-700 border-amber-300',
+  'Terminale': 'bg-red-500/20 text-red-300 border-red-500/40',
+  'Première': 'bg-blue-500/20 text-blue-300 border-blue-500/40',
+  'Seconde': 'bg-violet-500/20 text-violet-300 border-violet-500/40',
+  'Post-Bac': 'bg-amber-500/20 text-amber-300 border-amber-500/40',
 };
 
 const SOURCE_BADGE: Record<string, string> = {
-  'Bulldozer': 'bg-sky-100 text-sky-700 border-sky-300',
-  'Téléc': 'bg-purple-100 text-purple-700 border-purple-300',
-  'Organique': 'bg-green-100 text-green-700 border-green-300',
+  'Bulldozer': 'bg-sky-500/20 text-sky-300 border-sky-500/40',
+  'Téléc': 'bg-purple-500/20 text-purple-300 border-purple-500/40',
+  'Organique': 'bg-green-500/20 text-green-300 border-green-500/40',
 };
 
 const QUAL_BADGE: Record<string, string> = {
-  'MQL potentiel (dans 1 an)': 'bg-orange-100 text-orange-700 border-orange-300',
-  'MQL potentiel (année pro)': 'bg-orange-100 text-orange-700 border-orange-300',
-  'MQL validé': 'bg-green-100 text-green-700 border-green-300',
-  'A qualifier': 'bg-yellow-100 text-yellow-700 border-yellow-300',
-  'Candidature effectuée': 'bg-blue-100 text-blue-700 border-blue-300',
-  'Entretien planifié': 'bg-indigo-100 text-indigo-700 border-indigo-300',
-  'Candidature en cours': 'bg-purple-100 text-purple-700 border-purple-300',
-  'Déchet': 'bg-red-100 text-red-700 border-red-300',
-  'Deal mort': 'bg-gray-100 text-gray-700 border-gray-300',
+  'MQL potentiel (dans 1 an)': 'bg-orange-500/20 text-orange-300 border-orange-500/40',
+  'MQL potentiel (année pro)': 'bg-orange-500/20 text-orange-300 border-orange-500/40',
+  'MQL validé': 'bg-green-500/20 text-green-300 border-green-500/40',
+  'A qualifier': 'bg-yellow-500/20 text-yellow-300 border-yellow-500/40',
+  'Candidature effectuée': 'bg-blue-500/20 text-blue-300 border-blue-500/40',
+  'Entretien planifié': 'bg-indigo-500/20 text-indigo-300 border-indigo-500/40',
+  'Candidature en cours': 'bg-purple-500/20 text-purple-300 border-purple-500/40',
+  'Déchet': 'bg-red-500/20 text-red-300 border-red-500/40',
+  'Deal mort': 'bg-gray-500/20 text-gray-300 border-gray-500/40',
 };
 
 const KANBAN_COLUMNS = [
