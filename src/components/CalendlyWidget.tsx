@@ -1,9 +1,15 @@
 import { motion } from 'framer-motion';
 import { Video } from 'lucide-react';
+import { useLocation } from 'react-router-dom';
 
 const CALENDLY_URL = 'https://calendly.com/simon-chaussende/rdv';
 
 export const CalendlyWidget = () => {
+  const location = useLocation();
+
+  // Hide on admin pages
+  if (location.pathname.startsWith('/admin')) return null;
+
   return (
     <motion.a
       href={CALENDLY_URL}
