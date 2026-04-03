@@ -1,20 +1,42 @@
 
 
-## Problem
+## Audit: Remplacement de `contact@weid.education` par `contact@weid.one`
 
-After submitting the brochure form, `window.open('/brochures/filename.pdf', '_blank')` opens a new tab. Most PDF files are missing from `public/brochures/` (only the two programme-officiel files exist), so the new tab shows a 404 page instead of downloading the PDF.
+L'audit a identifié toutes les occurrences de `contact@weid.education` dans le projet. Seules les adresses **affichées** (sur le site et dans le contenu des emails) seront remplacées par `contact@weid.one`. Les adresses d'**expédition** (`from:`) resteront sur `weid.education`.
 
-The success state ("Brochure envoyée!") does render on the original tab, but the user sees the 404 in the new tab that opened.
+### Fichiers frontend (3 fichiers)
 
-## Solution
+| Fichier | Changement |
+|---------|-----------|
+| `src/components/CTASection.tsx` | `mailto:` et texte affiché |
+| `src/pages/MentionsLegales.tsx` | Texte affiché |
+| `src/pages/Cookies.tsx` | `mailto:` et texte affiché |
 
-**Remove the `window.open` call** from `BrochureRequestForm.tsx`. The brochures are already sent by email via the `send-brochure` edge function, so there's no need to also try to open the PDF directly. This eliminates the 404 and leaves users on the success screen telling them to check their email.
+### Fichier footer
 
-## Technical Details
+Le footer (`src/components/Footer.tsx`) n'affiche pas d'email -- aucun changement.
 
-**File: `src/components/BrochureRequestForm.tsx`** (lines 141-144)
-- Remove the block that calls `window.open(`${STORAGE_URL}/${filename}`, '_blank')`.
-- The `BROCHURE_FILES` constant and `STORAGE_URL` constant can also be removed as they become unused.
+### Edge Functions -- contenu des emails uniquement (pas le `from:`)
 
-This is a 1-file, ~10-line change.
+| Fichier | Ce qui change |
+|---------|--------------|
+| `supabase/functions/send-contact-confirmation/index.ts` | Texte "📧 contact@weid.education" dans le body + adresse `to:` admin notification (`to: ["contact@weid.one"]`) |
+| `supabase/functions/submit-assister-cours/index.ts` | `mailto:` et texte dans le body |
+| `supabase/functions/submit-jpo-registration/index.ts` | `mailto:` et texte dans le body |
+| `supabase/functions/send-jpo-confirmation/index.ts` | `mailto:` et texte dans le footer email |
+| `supabase/functions/send-candidature-confirmation/index.ts` | Adresse `to:` admin notification (remplacer `contact@weid.education` par `contact@weid.one`) |
+
+### Template partagé
+
+`supabase/functions/_shared/email-templates.ts` utilise déjà `contact@weid.one` -- aucun changement.
+
+### Ce qui ne change PAS
+
+Toutes les lignes `from: "WeiD <contact@weid.education>"` restent inchangées (domaine d'expédition Resend).
+
+### Détails techniques
+
+- Remplacement textuel simple dans chaque fichier
+- Les Edge Functions modifiées seront redéployées automatiquement
+- Total : 8 fichiers modifiés
 
