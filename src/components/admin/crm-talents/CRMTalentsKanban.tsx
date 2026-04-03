@@ -3,15 +3,33 @@ import { Badge } from '@/components/ui/badge';
 import type { CRMTalent } from './CRMTalentsTable';
 
 const NATURE_BADGE: Record<string, string> = {
-  'Je suis parent': 'bg-orange-500/20 text-orange-300 border-orange-500/40',
-  'Je suis élève': 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40',
+  'Je suis parent': 'bg-orange-100 text-orange-700 border-orange-300',
+  'Je suis élève': 'bg-emerald-100 text-emerald-700 border-emerald-300',
 };
 
 const NIVEAU_BADGE: Record<string, string> = {
-  'Terminale': 'bg-red-500/20 text-red-300 border-red-500/40',
-  'Première': 'bg-blue-500/20 text-blue-300 border-blue-500/40',
-  'Seconde': 'bg-violet-500/20 text-violet-300 border-violet-500/40',
-  'Post-Bac': 'bg-amber-500/20 text-amber-300 border-amber-500/40',
+  'Terminale': 'bg-red-100 text-red-700 border-red-300',
+  'Première': 'bg-blue-100 text-blue-700 border-blue-300',
+  'Seconde': 'bg-violet-100 text-violet-700 border-violet-300',
+  'Post-Bac': 'bg-amber-100 text-amber-700 border-amber-300',
+};
+
+const SOURCE_BADGE: Record<string, string> = {
+  'Bulldozer': 'bg-sky-100 text-sky-700 border-sky-300',
+  'Téléc': 'bg-purple-100 text-purple-700 border-purple-300',
+  'Organique': 'bg-green-100 text-green-700 border-green-300',
+};
+
+const QUAL_BADGE: Record<string, string> = {
+  'MQL potentiel (dans 1 an)': 'bg-orange-100 text-orange-700 border-orange-300',
+  'MQL potentiel (année pro)': 'bg-orange-100 text-orange-700 border-orange-300',
+  'MQL validé': 'bg-green-100 text-green-700 border-green-300',
+  'A qualifier': 'bg-yellow-100 text-yellow-700 border-yellow-300',
+  'Candidature effectuée': 'bg-blue-100 text-blue-700 border-blue-300',
+  'Entretien planifié': 'bg-indigo-100 text-indigo-700 border-indigo-300',
+  'Candidature en cours': 'bg-purple-100 text-purple-700 border-purple-300',
+  'Déchet': 'bg-red-100 text-red-700 border-red-300',
+  'Deal mort': 'bg-gray-100 text-gray-700 border-gray-300',
 };
 
 const KANBAN_COLUMNS = [
@@ -66,8 +84,8 @@ export default function CRMTalentsKanban({ talents, onTalentClick }: Props) {
   return (
     <div className="flex gap-3 overflow-x-auto pb-4" style={{ minHeight: 'calc(100vh - 340px)' }}>
       {KANBAN_COLUMNS.map(col => (
-        <div key={col.id} className="flex-shrink-0 w-56 flex flex-col">
-          <div className="flex items-center gap-2 px-2 py-2 rounded-t-md bg-[hsl(220,20%,14%)] border border-b-0 border-[hsl(220,20%,20%)]">
+        <div key={col.id} className="flex-shrink-0 w-60 flex flex-col">
+          <div className="flex items-center gap-2 px-2 py-2 rounded-t-md bg-muted/60 border border-b-0 border-border">
             <div className={`w-2 h-2 rounded-full ${col.color}`} />
             <span className="text-xs font-medium text-foreground truncate">{col.label}</span>
             <Badge variant="secondary" className="text-[10px] ml-auto px-1.5 py-0">
@@ -75,7 +93,7 @@ export default function CRMTalentsKanban({ talents, onTalentClick }: Props) {
             </Badge>
           </div>
           <div
-            className="flex-1 overflow-y-auto space-y-1.5 p-1.5 border border-t-0 border-[hsl(220,20%,20%)] rounded-b-md bg-[hsl(220,20%,11%)]"
+            className="flex-1 overflow-y-auto space-y-2 p-2 border border-t-0 border-border rounded-b-md bg-muted/30"
             style={{ maxHeight: 'calc(100vh - 400px)' }}
           >
             {grouped[col.id]?.length === 0 && (
@@ -85,31 +103,57 @@ export default function CRMTalentsKanban({ talents, onTalentClick }: Props) {
               <button
                 key={talent.id}
                 type="button"
-                className="w-full text-left p-2.5 rounded-md bg-[hsl(220,20%,14%)] border border-[hsl(220,20%,20%)] hover:border-primary/50 transition-colors cursor-pointer"
+                className="w-full text-left p-3 rounded-lg bg-background border border-border hover:shadow-md transition-all cursor-pointer space-y-1.5"
                 onClick={() => onTalentClick(talent)}
               >
-                <div className="font-medium text-[11px] text-foreground leading-tight">
+                {/* Name */}
+                <div className="font-semibold text-xs text-foreground leading-tight">
                   {talent.nom || '—'}
                 </div>
-                <div className="text-[11px] text-muted-foreground leading-tight">
+                <div className="text-xs text-muted-foreground leading-tight">
                   {talent.prenom || ''}
                 </div>
-                <div className="flex flex-wrap gap-1 mt-2">
-                  {talent.nature_lead && (
-                    <Badge variant="outline" className={`text-[9px] px-1 py-0 rounded-sm ${NATURE_BADGE[talent.nature_lead] || 'bg-muted/50 text-muted-foreground border-border/50'}`}>
-                      {talent.nature_lead}
-                    </Badge>
-                  )}
+
+                {/* Badges row */}
+                <div className="flex flex-wrap gap-1 pt-1">
                   {talent.niveau_etudes && (
-                    <Badge variant="outline" className={`text-[9px] px-1 py-0 rounded-sm ${NIVEAU_BADGE[talent.niveau_etudes] || 'bg-muted/50 text-muted-foreground border-border/50'}`}>
+                    <Badge variant="outline" className={`text-[9px] px-1.5 py-0 rounded-full font-medium ${NIVEAU_BADGE[talent.niveau_etudes] || 'bg-muted text-muted-foreground border-border'}`}>
                       {talent.niveau_etudes}
                     </Badge>
                   )}
+                  {talent.source && (
+                    <Badge variant="outline" className={`text-[9px] px-1.5 py-0 rounded-full font-medium ${SOURCE_BADGE[talent.source] || 'bg-muted text-muted-foreground border-border'}`}>
+                      {talent.source}
+                    </Badge>
+                  )}
+                  {talent.nature_lead && (
+                    <Badge variant="outline" className={`text-[9px] px-1.5 py-0 rounded-full font-medium ${NATURE_BADGE[talent.nature_lead] || 'bg-muted text-muted-foreground border-border'}`}>
+                      {talent.nature_lead}
+                    </Badge>
+                  )}
                 </div>
+
+                {/* Discipline */}
+                {talent.discipline && (
+                  <p className="text-[11px] text-foreground/80 leading-snug">
+                    {talent.discipline}
+                  </p>
+                )}
+
+                {/* Comment */}
                 {talent.commentaire && (
-                  <p className="text-[10px] text-muted-foreground mt-1.5 line-clamp-3 leading-snug">
+                  <p className="text-[10px] text-muted-foreground leading-snug line-clamp-4">
                     {talent.commentaire}
                   </p>
+                )}
+
+                {/* Qualification badge at bottom */}
+                {talent.qualification && (
+                  <div className="pt-1">
+                    <Badge variant="outline" className={`text-[9px] px-1.5 py-0 rounded-full font-medium ${QUAL_BADGE[talent.qualification] || 'bg-muted text-muted-foreground border-border'}`}>
+                      {talent.qualification}
+                    </Badge>
+                  </div>
                 )}
               </button>
             ))}
