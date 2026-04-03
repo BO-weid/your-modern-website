@@ -70,7 +70,7 @@ export const CTASection = () => {
                 <Mail className="w-6 h-6 text-primary" />
               </div>
               <h3 className="font-semibold text-foreground mb-2">Email</h3>
-              <p className="text-foreground/60">contact@weid.education</p>
+              <p className="text-foreground/60">contact@weid.one</p>
             </motion.a>
 
             <motion.a

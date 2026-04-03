@@ -214,7 +214,7 @@ const Cookies = () => {
               <div className="bg-primary/5 border border-primary/20 rounded-xl p-6">
                 <h2 className="text-xl font-serif font-bold text-foreground mb-3">Des questions ?</h2>
                 <p className="text-foreground/80">
-                  Pour toute question concernant notre utilisation des cookies, vous pouvez nous contacter à l'adresse : <a href="mailto:contact@weid.education" className="text-primary hover:underline">contact@weid.education</a>
+                  Pour toute question concernant notre utilisation des cookies, vous pouvez nous contacter à l'adresse : <a href="mailto:contact@weid.one" className="text-primary hover:underline">contact@weid.one</a>
                 </p>
               </div>
             </motion.div>

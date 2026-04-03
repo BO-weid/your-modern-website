@@ -338,7 +338,7 @@ const handler = async (req: Request): Promise<Response> => {
                 <p style="color: #888; font-size: 14px; margin: 0 0 8px 0;">
                   Des questions ? Contactez-nous
                 </p>
-                <a href="mailto:contact@weid.education" style="color: #d4a853; text-decoration: none; font-weight: bold;">contact@weid.education</a>
+                <a href="mailto:contact@weid.one" style="color: #d4a853; text-decoration: none; font-weight: bold;">contact@weid.one</a>
                 
                 <div style="margin-top: 24px; padding-top: 24px; border-top: 1px solid #ddd;">
                   <p style="color: #999; font-size: 12px; margin: 0;">

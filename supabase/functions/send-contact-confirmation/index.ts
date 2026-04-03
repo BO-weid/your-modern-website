@@ -203,7 +203,7 @@ const handler = async (req: Request): Promise<Response> => {
 
     const adminEmailResponse = await resend.emails.send({
       from: "WeiD <contact@weid.education>",
-      to: ["contact@weid.education"],
+      to: ["contact@weid.one"],
       reply_to: data.email,
       subject: `[Contact] ${subjectLabel} - ${data.firstName} ${data.lastName}`,
       html: adminEmailHtml,
