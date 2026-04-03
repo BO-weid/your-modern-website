@@ -24,7 +24,8 @@ const CRMTalentsDashboard = ({ talents, onTalentClick }: CRMTalentsDashboardProp
     // 2. MQL validés (colonne qualification)
     const mqlValides = talents.filter(t => {
       const q = t.qualification?.trim().toLowerCase();
-      return q === 'mql validé';
+      if (!q) return false;
+      return q.includes('mql validé') || q.includes('mql valide');
     });
 
     // 3. Nouveaux leads (30 derniers jours) — date_contact
