@@ -133,7 +133,7 @@ const handler = async (req: Request): Promise<Response> => {
                       <strong>WeiD Education</strong>
                     </p>
                     <p style="color: #a0aec0; margin: 0; font-size: 12px;">
-                      📧 contact@weid.education | 📞 +33 (0) 7 56 84 67 57
+                      📧 contact@weid.one | 📞 +33 (0) 7 56 84 67 57
                     </p>
                     <p style="color: #a0aec0; margin: 10px 0 0 0; font-size: 11px;">
                       © ${new Date().getFullYear()} WeiD Education. Tous droits réservés.
