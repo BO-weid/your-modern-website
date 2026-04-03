@@ -103,7 +103,7 @@ export default function CRMTalentsKanban({ talents, onTalentClick }: Props) {
               <button
                 key={talent.id}
                 type="button"
-                className="w-full text-left p-3 rounded-lg bg-background border border-border hover:shadow-md transition-all cursor-pointer space-y-1.5"
+                className="w-full text-left p-3 rounded-lg bg-[hsl(220,20%,14%)] border border-[hsl(220,20%,20%)] hover:border-primary/50 transition-all cursor-pointer space-y-1.5"
                 onClick={() => onTalentClick(talent)}
               >
                 {/* Name */}
