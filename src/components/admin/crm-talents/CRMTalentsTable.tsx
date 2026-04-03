@@ -104,7 +104,7 @@ export default function CRMTalentsTable() {
   const [sort, setSort] = useState<SortConfig>({ key: 'date_contact', direction: 'desc' });
   const [addOpen, setAddOpen] = useState(false);
   const [editTalent, setEditTalent] = useState<CRMTalent | null>(null);
-  const [filters, setFilters] = useState<Record<string, string>>({});
+  const [filters, setFilters] = useState<Record<string, string[]>>({});
   const [activeTab, setActiveTab] = useState('table');
   const [selected, setSelected] = useState<Set<string>>(new Set());
 
@@ -138,8 +138,15 @@ export default function CRMTalentsTable() {
         [t.prenom, t.nom, t.email, t.telephone].some(v => v?.toLowerCase().includes(s))
       );
     }
-    Object.entries(filters).forEach(([key, value]) => {
-      if (value) result = result.filter(t => (t as any)[key] === value);
+    Object.entries(filters).forEach(([key, values]) => {
+      if (values && values.length > 0) {
+        result = result.filter(t => {
+          const raw = (t as any)[key];
+          if (!raw) return false;
+          const normalized = /^post[\s-]?bac$/i.test(raw.trim()) ? 'Post-Bac' : raw.trim();
+          return values.includes(normalized);
+        });
+      }
     });
     result = [...result].sort((a, b) => {
       const aVal = (a as any)[sort.key] ?? '';
