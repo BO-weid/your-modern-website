@@ -107,7 +107,7 @@ export default function CRMTalentsFilters({ talents, filters, setFilters }: Prop
   return (
     <div className="flex items-center gap-1 ml-2 flex-wrap">
       {FILTER_FIELDS.map(field => {
-        const rawValues = talents.map(t => (t as any)[field.key]).filter(Boolean) as string[];
+        const rawValues = (talents.map(t => (t as any)[field.key]).filter(Boolean) as string[]).filter(isValidFilterValue);
         const normalized = rawValues.map(normalizeValue);
         const values = [...new Set(normalized)].sort();
         if (values.length === 0) return null;
