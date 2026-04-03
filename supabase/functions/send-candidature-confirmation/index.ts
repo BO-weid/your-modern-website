@@ -231,7 +231,7 @@ const handler = async (req: Request): Promise<Response> => {
 
     const adminEmailResponse = await resend.emails.send({
       from: "WeiD Admissions <admissions@weid.education>",
-      to: ["admissions@weid.education", "contact@weid.education"],
+      to: ["admissions@weid.education", "contact@weid.one"],
       reply_to: data.email,
       subject: `[Candidature] ${programLabel} - ${data.firstName} ${data.lastName}`,
       html: adminEmailHtml,

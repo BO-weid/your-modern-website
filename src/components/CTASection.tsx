@@ -60,7 +60,7 @@ export const CTASection = () => {
 
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
             <motion.a
-              href="mailto:contact@weid.education"
+              href="mailto:contact@weid.one"
               initial={{ opacity: 0, y: 20 }}
               animate={isInView ? { opacity: 1, y: 0 } : {}}
               transition={{ duration: 0.6, delay: 0.3 }}
@@ -70,7 +70,7 @@ export const CTASection = () => {
                 <Mail className="w-6 h-6 text-primary" />
               </div>
               <h3 className="font-semibold text-foreground mb-2">Email</h3>
-              <p className="text-foreground/60">contact@weid.education</p>
+              <p className="text-foreground/60">contact@weid.one</p>
             </motion.a>
 
             <motion.a

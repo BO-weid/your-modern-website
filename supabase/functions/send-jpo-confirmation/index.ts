@@ -163,7 +163,7 @@ const handler = async (req: Request): Promise<Response> => {
           <div style="text-align: center; margin-top: 40px; padding: 20px;">
             <p style="color: #666; font-size: 14px; margin: 0;">
               Des questions ? Contactez-nous à<br>
-              <a href="mailto:contact@weid.education" style="color: #b8860b; text-decoration: none;">contact@weid.education</a>
+              <a href="mailto:contact@weid.one" style="color: #b8860b; text-decoration: none;">contact@weid.one</a>
             </p>
             <p style="color: #999; font-size: 12px; margin: 20px 0 0 0;">
               © ${new Date().getFullYear()} WeiD<br>

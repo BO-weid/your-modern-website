@@ -72,7 +72,7 @@ const MentionsLegales = () => {
                 <div className="pt-4 border-t border-border space-y-2">
                   <p className="text-foreground/70 flex items-center gap-2">
                     <Mail className="w-4 h-4 text-primary" />
-                    contact@weid.education
+                    contact@weid.one
                   </p>
                   <p className="text-foreground/70 flex items-center gap-2">
                     <Phone className="w-4 h-4 text-primary" />

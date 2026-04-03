@@ -308,7 +308,7 @@ const handler = async (req: Request): Promise<Response> => {
                   Si vous avez des questions, n'hésitez pas à nous contacter :
                 </p>
                 <ul style="list-style: none; padding: 0;">
-                  <li style="margin-bottom: 8px;">📧 <a href="mailto:contact@weid.education" style="color: #1a365d;">contact@weid.education</a></li>
+                  <li style="margin-bottom: 8px;">📧 <a href="mailto:contact@weid.one" style="color: #1a365d;">contact@weid.one</a></li>
                   <li style="margin-bottom: 8px;">📞 01 84 88 32 69</li>
                 </ul>
               </div>
