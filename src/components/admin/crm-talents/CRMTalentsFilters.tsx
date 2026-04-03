@@ -104,8 +104,32 @@ function FilterDropdown({
 export default function CRMTalentsFilters({ talents, filters, setFilters }: Props) {
   const activeCount = Object.values(filters).filter(v => v.length > 0).length;
 
+  const isBrochureSiteActive = (filters['source'] || []).includes('Brochure WeiD Talents Site Web');
+
+  const toggleBrochureSite = () => {
+    if (isBrochureSiteActive) {
+      const newSourceFilters = (filters['source'] || []).filter(v => v !== 'Brochure WeiD Talents Site Web');
+      setFilters({ ...filters, source: newSourceFilters });
+    } else {
+      setFilters({ ...filters, source: ['Brochure WeiD Talents Site Web'] });
+    }
+  };
+
   return (
     <div className="flex items-center gap-1 ml-2 flex-wrap">
+      {/* Quick filter for brochure site leads */}
+      <button
+        type="button"
+        onClick={toggleBrochureSite}
+        className={`h-6 text-[10px] px-2 gap-1 rounded-sm border flex items-center whitespace-nowrap ${
+          isBrochureSiteActive
+            ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300'
+            : 'bg-transparent border-[hsl(220,20%,22%)] text-muted-foreground hover:text-foreground'
+        }`}
+      >
+        🆕 Brochure site
+      </button>
+
       {FILTER_FIELDS.map(field => {
         const rawValues = (talents.map(t => (t as any)[field.key]).filter(Boolean) as string[]).filter(isValidFilterValue);
         const normalized = rawValues.map(normalizeValue);
