@@ -104,7 +104,7 @@ export default function CRMTalentsTable() {
   const [sort, setSort] = useState<SortConfig>({ key: 'date_contact', direction: 'desc' });
   const [addOpen, setAddOpen] = useState(false);
   const [editTalent, setEditTalent] = useState<CRMTalent | null>(null);
-  const [filters, setFilters] = useState<Record<string, string>>({});
+  const [filters, setFilters] = useState<Record<string, string[]>>({});
   const [activeTab, setActiveTab] = useState('table');
   const [selected, setSelected] = useState<Set<string>>(new Set());
 
