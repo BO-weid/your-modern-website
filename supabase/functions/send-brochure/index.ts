@@ -366,6 +366,56 @@ const handler = async (req: Request): Promise<Response> => {
       }
     }
 
+    // Auto-sync School Talents brochure leads to crm_talents table
+    if (data.program === "school-talents") {
+      console.log("Syncing School Talents lead to crm_talents for:", data.email);
+      
+      // Check if already exists in crm_talents by email
+      const { data: existingTalent } = await supabase
+        .from("crm_talents")
+        .select("id")
+        .eq("email", data.email.toLowerCase().trim())
+        .single();
+
+      if (!existingTalent) {
+        // Determine nature_lead from profil field
+        let natureLead: string | null = null;
+        if (data.profil === "parent") {
+          natureLead = "Je suis parent";
+        } else if (data.profil === "eleve") {
+          natureLead = "Je suis élève";
+        } else if (data.profil) {
+          natureLead = data.profil;
+        }
+
+        const { error: crmError } = await supabase
+          .from("crm_talents")
+          .insert({
+            nom: (data.last_name || '').trim() || null,
+            prenom: data.first_name.trim(),
+            email: data.email.toLowerCase().trim(),
+            telephone: data.phone || null,
+            source: "Brochure WeiD Talents Site Web",
+            nature_lead: natureLead,
+            discipline: data.discipline || null,
+            quelle_classe: data.classe || null,
+            artiste_ou_sportif: data.profil_type || null,
+            statut_contact: "Nouveau",
+            qualification: "Prospect",
+            date_contact: new Date().toISOString(),
+            commentaires: data.comments || null,
+          });
+
+        if (crmError) {
+          console.error("Error syncing to crm_talents:", crmError);
+        } else {
+          console.log("Successfully synced lead to crm_talents");
+        }
+      } else {
+        console.log("Lead already exists in crm_talents, skipping insert");
+      }
+    }
+
     // Fetch brochure PDF from storage (with fallback to public URL)
     console.log("Fetching brochure:", brochureInfo.filename);
     let fileData: Blob | null = null;
