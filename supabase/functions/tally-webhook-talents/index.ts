@@ -95,7 +95,7 @@ Deno.serve(async (req) => {
     };
 
     const talent = {
-      prenom: getFieldExact("Prénom") || getFieldExact("Prenom") || getFieldExact("First name") || getField("prénom") || getField("prenom") || getField("first name") || getField("firstName"),
+      prenom: getFieldExact("Prénom") || getFieldExact("Prenom") || getFieldExact("Contact") || getFieldExact("First name") || getField("prénom") || getField("prenom") || getField("first name") || getField("firstName"),
       nom: getFieldExact("Nom") || getField("nom") || getField("last name"),
       email: getFieldExact("Adresse mail") || getField("email") || getField("mail"),
       telephone: getFieldExact("Téléphone") || getField("téléphone") || getField("phone"),
