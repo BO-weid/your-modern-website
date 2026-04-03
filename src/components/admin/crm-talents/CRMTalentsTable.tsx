@@ -189,8 +189,23 @@ export default function CRMTalentsTable() {
     try { return format(new Date(val), 'd MMM yyyy HH:mm', { locale: fr }); } catch { return val; }
   };
 
+  // Temporary highlight: show a colored dot for brochure site leads (today only — remove after 2026-04-04)
+  const isNewBrochureLead = (talent: CRMTalent) => {
+    const today = new Date().toISOString().slice(0, 10);
+    return today <= '2026-04-04' && talent.source === 'Brochure WeiD Talents Site Web';
+  };
+
   const renderCell = (talent: CRMTalent, col: typeof columns[number]) => {
     const val = (talent as any)[col.key];
+    if (col.key === 'prenom' || col.key === 'nom') {
+      const showDot = isNewBrochureLead(talent);
+      return (
+        <span className="flex items-center gap-1.5 truncate">
+          {showDot && <span className="inline-block w-2 h-2 rounded-full bg-emerald-400 shrink-0 animate-pulse" />}
+          {val || ''}
+        </span>
+      );
+    }
     if (col.type === 'badge' && val) {
       return (
         <Badge variant="outline" className={`text-[10px] px-1.5 py-0 h-5 whitespace-nowrap rounded-sm font-medium ${getBadgeClass(val)}`}>
