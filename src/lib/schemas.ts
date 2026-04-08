@@ -16,7 +16,7 @@ export const organizationSchema = {
   "alternateName": "WeiD",
   "url": SITE_URL,
   "logo": LOGO_URL,
-  "description": "WeiD Education est un groupe d'enseignement supérieur français spécialisé dans les classes préparatoires aux grandes écoles (CPGE). Prépa ECG, Prépa MPSI et programme School Talents pour sportifs de haut niveau.",
+  "description": "WeiD Education est un groupe d'enseignement supérieur français spécialisé dans les classes préparatoires aux grandes écoles (CPGE) avec les plus petits effectifs de Paris : 28 étudiants maximum par classe. Prépa ECG, Prépa MPSI et programme School Talents pour sportifs de haut niveau.",
   "foundingDate": "2020",
   "address": {
     "@type": "PostalAddress",
@@ -171,7 +171,12 @@ export const generateCourseSchema = (course: CourseSchemaInput) => ({
   "inLanguage": "fr",
   "isAccessibleForFree": false,
   ...(course.duration && { "timeRequired": course.duration }),
-  ...(course.educationalLevel && { "educationalLevel": course.educationalLevel }),
+  ...(course.educationalLevel && { "educationalLevel": course.educationalLevel,
+    "maximumAttendeeCapacity": 28,
+    "offers": {
+      "@type": "Offer",
+      "category": "Classes de 28 étudiants maximum - les plus petits effectifs de Paris"
+    } }),
   ...(course.teaches && course.teaches.length > 0 && {
     "teaches": course.teaches.map(t => ({ "@type": "DefinedTerm", "name": t }))
   }),
@@ -199,7 +204,7 @@ export const generateCourseSchema = (course: CourseSchemaInput) => ({
 // Predefined course schemas for main formations
 export const prepaECGCourse: CourseSchemaInput = {
   name: "Prépa ECG - Classe Préparatoire Économique et Commerciale Générale",
-  description: "Prépa ECG à Paris chez WeiD Education. Formation d'excellence en 2 ans préparant aux concours des grandes écoles de commerce (HEC, ESSEC, ESCP, emlyon, EDHEC). Accompagnement personnalisé, classes à taille humaine.",
+  description: "Prépa ECG à Paris chez WeiD Education en classes de 28 étudiants maximum. Formation d'excellence en 2 ans préparant aux concours des grandes écoles de commerce (HEC, ESSEC, ESCP). Les plus petits effectifs de Paris, accompagnement personnalisé.",
   url: `${SITE_URL}/formations/prepa-ecg`,
   duration: "P2Y",
   educationalLevel: "Bac+2",
@@ -208,7 +213,7 @@ export const prepaECGCourse: CourseSchemaInput = {
 
 export const prepaMPSICourse: CourseSchemaInput = {
   name: "Prépa MPSI - Mathématiques, Physique et Sciences de l'Ingénieur",
-  description: "Prépa MPSI à Paris chez WeiD Education. Formation scientifique d'excellence préparant aux concours des grandes écoles d'ingénieurs (Polytechnique, ENS, CentraleSupélec, Mines). Pédagogie innovante et suivi individualisé.",
+  description: "Prépa MPSI à Paris chez WeiD Education en classes de 28 étudiants maximum. Formation scientifique d'excellence préparant aux concours des grandes écoles d'ingénieurs (Polytechnique, ENS, CentraleSupélec, Mines). Les plus petits effectifs de Paris.",
   url: `${SITE_URL}/formations/prepa-mpsi`,
   duration: "P2Y",
   educationalLevel: "Bac+2",
@@ -217,7 +222,7 @@ export const prepaMPSICourse: CourseSchemaInput = {
 
 export const schoolTalentsCourse: CourseSchemaInput = {
   name: "School Talents - Programme pour Sportifs de Haut Niveau",
-  description: "Programme School Talents de WeiD Education : formation académique d'excellence adaptée aux sportifs de haut niveau. Emplois du temps flexibles, suivi personnalisé et accompagnement vers les grandes écoles.",
+  description: "Programme School Talents de WeiD Education en classes de 28 étudiants maximum : formation académique d'excellence adaptée aux sportifs de haut niveau. Emplois du temps flexibles, les plus petits effectifs de Paris et accompagnement vers les grandes écoles.",
   url: `${SITE_URL}/formations/school-talents`,
   educationalLevel: "Bac+2",
   teaches: ["Programme adapté sport-études", "Préparation concours grandes écoles", "Accompagnement personnalisé"]
