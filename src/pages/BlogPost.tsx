@@ -14,6 +14,7 @@ import blogDefaultImage from '@/assets/blog-default-image.jpg';
 import SchemaJsonLd from '@/components/SchemaJsonLd';
 import { generateArticleSchema, generateFAQSchema, generateBreadcrumbSchema, extractFAQFromContent } from '@/lib/schemas';
 import { useMemo } from 'react';
+import { useDocumentHead } from '@/hooks/useDocumentHead';
 
 const BlogPost = () => {
   const { slug } = useParams<{ slug: string }>();
@@ -88,7 +89,16 @@ const BlogPost = () => {
   }, [post]);
 
   if (isLoading) {
-    return (
+    
+  useDocumentHead({
+    title: post.title ? post.title + ' | WeiD Education' : 'Blog | WeiD Education',
+    description: post.excerpt || 'D\u00e9couvrez nos articles sur les classes pr\u00e9paratoires et l\'orientation post-bac.',
+    canonicalUrl: 'https://weid.education/blog/' + (post.slug || ''),
+    ogImage: post.featured_image || undefined,
+    ogType: 'article',
+  });
+
+return (
       <main className="min-h-screen bg-background">
         <Navbar />
         <div className="pt-32 pb-16">
@@ -119,10 +129,10 @@ const BlogPost = () => {
         <div className="pt-32 pb-16">
           <div className="container mx-auto px-6 text-center">
             <h1 className="text-3xl font-serif font-bold text-foreground mb-4">
-              Article non trouvé
+              Article non trouvÃ©
             </h1>
             <p className="text-muted-foreground mb-8">
-              L'article que vous recherchez n'existe pas ou a été supprimé.
+              L'article que vous recherchez n'existe pas ou a Ã©tÃ© supprimÃ©.
             </p>
             <Button asChild>
               <Link to="/blog">
@@ -271,7 +281,7 @@ const BlogPost = () => {
         <section className="py-16 bg-section-light-bg">
           <div className="container mx-auto px-6">
             <h2 className="text-2xl font-serif font-bold text-foreground mb-8 text-center">
-              Articles suggérés
+              Articles suggÃ©rÃ©s
             </h2>
             <div className="grid md:grid-cols-3 gap-6 max-w-5xl mx-auto">
               {relatedPosts.map((relatedPost) => (
