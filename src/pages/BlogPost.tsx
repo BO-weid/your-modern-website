@@ -11,6 +11,9 @@ import BlogCTA from '@/components/BlogCTA';
 import BlogBrochureBanner from '@/components/BlogBrochureBanner';
 import { markdownToHtml } from '@/lib/markdownToHtml';
 import blogDefaultImage from '@/assets/blog-default-image.jpg';
+import SchemaJsonLd from '@/components/SchemaJsonLd';
+import { generateArticleSchema, generateFAQSchema, generateBreadcrumbSchema, extractFAQFromContent } from '@/lib/schemas';
+import { useMemo } from 'react';
 
 const BlogPost = () => {
   const { slug } = useParams<{ slug: string }>();
@@ -24,6 +27,7 @@ const BlogPost = () => {
         .eq('slug', slug)
         .eq('status', 'published')
         .single();
+
       if (error) throw error;
       return data;
     },
@@ -41,6 +45,7 @@ const BlogPost = () => {
         .eq('status', 'published')
         .neq('id', post.id)
         .limit(3);
+
       if (error) throw error;
       return data;
     },
@@ -48,19 +53,39 @@ const BlogPost = () => {
   });
 
   // Calculate reading time
-  const readingTime = post?.content 
-    ? Math.ceil(post.content.trim().split(/\s+/).length / 200) 
+  const readingTime = post?.content
+    ? Math.ceil(post.content.trim().split(/\s+/).length / 200)
     : 0;
 
   // Share URLs
   const shareUrl = typeof window !== 'undefined' ? window.location.href : '';
   const shareTitle = post?.title || '';
-
   const shareLinks = {
     facebook: `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`,
     twitter: `https://twitter.com/intent/tweet?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(shareTitle)}`,
     linkedin: `https://www.linkedin.com/shareArticle?mini=true&url=${encodeURIComponent(shareUrl)}&title=${encodeURIComponent(shareTitle)}`,
   };
+
+  // Generate Schema.org structured data
+  const articleSchema = useMemo(() => {
+    if (!post) return null;
+    return generateArticleSchema(post);
+  }, [post]);
+
+  const faqSchema = useMemo(() => {
+    if (!post?.content) return null;
+    const faqItems = extractFAQFromContent(post.content);
+    return faqItems.length > 0 ? generateFAQSchema(faqItems) : null;
+  }, [post?.content]);
+
+  const breadcrumbSchema = useMemo(() => {
+    if (!post) return null;
+    return generateBreadcrumbSchema([
+      { name: 'Accueil', url: 'https://weid.education' },
+      { name: 'Blog', url: 'https://weid.education/blog' },
+      { name: post.title, url: `https://weid.education/blog/${post.slug}` }
+    ]);
+  }, [post]);
 
   if (isLoading) {
     return (
@@ -115,14 +140,19 @@ const BlogPost = () => {
   return (
     <main className="min-h-screen bg-background">
       <Navbar />
-      
+
+      {/* Schema.org JSON-LD Structured Data */}
+      {articleSchema && <SchemaJsonLd schema={articleSchema} />}
+      {faqSchema && <SchemaJsonLd schema={faqSchema} />}
+      {breadcrumbSchema && <SchemaJsonLd schema={breadcrumbSchema} />}
+
       {/* Hero with featured image */}
       <section className="pt-24 pb-8">
         <div className="container mx-auto px-6">
           <div className="max-w-4xl mx-auto">
             {/* Back link */}
-            <Link 
-              to="/blog" 
+            <Link
+              to="/blog"
               className="inline-flex items-center text-muted-foreground hover:text-primary transition-colors mb-6"
             >
               <ArrowLeft className="mr-2 h-4 w-4" />
@@ -190,7 +220,7 @@ const BlogPost = () => {
               )}
 
               {/* Content */}
-              <div 
+              <div
                 className="prose prose-lg max-w-none dark:prose-invert"
                 dangerouslySetInnerHTML={{ __html: markdownToHtml(post.content || '') }}
               />
