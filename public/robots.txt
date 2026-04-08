@@ -1,14 +1,44 @@
-User-agent: Googlebot
+# WeiD Education - robots.txt
+# Optimise pour le referencement SEO et GSEO (LLM crawlers)
+
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /auth/
+Disallow: /admin/
+Disallow: /_next/static/
+Disallow: /private/
+
+# Crawlers IA - Autorisation explicite
+User-agent: GPTBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Claude-Web
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Google-Extended
 Allow: /
 
 User-agent: Bingbot
 Allow: /
 
-User-agent: Twitterbot
+User-agent: Applebot-Extended
 Allow: /
 
-User-agent: facebookexternalhit
+User-agent: cohere-ai
 Allow: /
 
-User-agent: *
+User-agent: Meta-ExternalAgent
 Allow: /
+
+# Sitemap
+Sitemap: https://weid.education/sitemap.xml
