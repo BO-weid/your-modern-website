@@ -193,7 +193,7 @@ const tpPhotos = [
 const TPPhotoCarousel = () => {
   useDocumentHead({
     title: 'Pr\u00e9pa MPSI Paris \u2014 Classe Pr\u00e9paratoire MPSI | WeiD Education',
-    description: 'Pr\u00e9pa MPSI \u00e0 Paris : classe pr\u00e9paratoire math\u00e9matiques, physique et sciences de l\'ing\u00e9nieur. Formation d\'excellence pour int\u00e9grer Polytechnique, Centrale, Mines et les grandes \u00e9coles d\'ing\u00e9nieurs.',
+    description: 'Pr\u00e9pa MPSI \u00e0 Paris en classes de 28 \u00e9tudiants maximum : la pr\u00e9pa scientifique avec les plus petits effectifs de Paris. Formation d\'excellence et accompagnement personnalis\u00e9 pour int\u00e9grer Polytechnique, Centrale, Mines.',
     canonicalUrl: 'https://weid.education/formations/prepa-mpsi',
   });
 
