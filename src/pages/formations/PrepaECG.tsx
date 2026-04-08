@@ -69,7 +69,7 @@ const PrepaECG = () => {
   const {
   useDocumentHead({
     title: 'Pr\u00e9pa ECG Paris \u2014 Classe Pr\u00e9paratoire ECG | WeiD Education',
-    description: 'Pr\u00e9pa ECG \u00e0 Paris : classe pr\u00e9paratoire \u00e9conomique et commerciale voie g\u00e9n\u00e9rale. Programme, m\u00e9thodes et r\u00e9sultats pour int\u00e9grer HEC, ESSEC, ESCP et les meilleures \u00e9coles de commerce.',
+    description: 'Pr\u00e9pa ECG \u00e0 Paris en classes de 28 \u00e9tudiants maximum : la pr\u00e9pa \u00e9conomique et commerciale avec les plus petits effectifs de Paris. Programme, accompagnement personnalis\u00e9 et r\u00e9sultats pour int\u00e9grer HEC, ESSEC, ESCP.',
     canonicalUrl: 'https://weid.education/formations/prepa-ecg',
   });
 
