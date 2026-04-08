@@ -12,10 +12,22 @@ import { BrochuresSection } from '@/components/BrochuresSection';
 import { PartnersMarquee } from '@/components/PartnersMarquee';
 import { CTASection } from '@/components/CTASection';
 import { Footer } from '@/components/Footer';
+import SchemaJsonLd from '@/components/SchemaJsonLd';
+import { organizationSchema, websiteSchema, generateBreadcrumbSchema } from '@/lib/schemas';
+import { useMemo } from 'react';
 
 const Index = () => {
+  const breadcrumbSchema = useMemo(() => {
+    return generateBreadcrumbSchema([
+      { name: 'Accueil', url: 'https://weid.education' }
+    ]);
+  }, []);
+
   return (
     <main className="min-h-screen bg-background">
+      <SchemaJsonLd schema={organizationSchema} />
+      <SchemaJsonLd schema={websiteSchema} />
+      <SchemaJsonLd schema={breadcrumbSchema} />
       <Navbar />
       <HeroSection />
       <AboutSection />
