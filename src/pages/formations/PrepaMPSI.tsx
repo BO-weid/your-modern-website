@@ -57,9 +57,7 @@ const stats = [{
   label: 'transparents sur nos rÃÂ©sultats',
   icon: Shield
 }, {
-  value: <>
-      <SchemaJsonLd schema={courseSchema} />
-      <SchemaJsonLd schema={breadcrumbSchema} />24<span className="text-lg align-super">H</span>/7<span className="text-lg align-super">J</span></>,
+  value: <>24<span className="text-lg align-super">H</span>/7<span className="text-lg align-super">J</span></>,
   label: 'accÃÂ¨s aux locaux',
   icon: Clock
 }];
