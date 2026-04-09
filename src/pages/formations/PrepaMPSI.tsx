@@ -307,12 +307,13 @@ const PrepaMPSI = () => {
               WeiD Prépa <span className="text-primary">Scientifique</span>
             </h1>
             <p className="text-lg md:text-xl text-primary font-semibold mb-4">
-              Filières MPSI/MP et PCSI/PSI
+              Filières MPSI → MP/MPI et PCSI → PSI/PC
             </p>
             
             <p className="text-lg text-foreground/70 leading-relaxed mb-8">
               Après avoir fait de sa classe préparatoire commerciale l'une des meilleures de France dès la première année d'existence, 
-              WeiD a rassemblé les professeurs les plus expérimentés pour ses classes prépa scientifiques MPSI/MP et PCSI/PSI.
+              WeiD a rassemblé les professeurs les plus expérimentés pour ses classes prépa scientifiques.
+              Quatre filières de 2e année : MP, MPI, PSI et PC — toutes mènent aux mêmes grandes écoles.
             </p>
             
             <div className="flex flex-wrap gap-4">
