@@ -83,11 +83,11 @@ const RepartitionHoraire = () => {
         </motion.div>
 
         {/* Legend */}
-        <div className="flex flex-wrap justify-center gap-4 mb-10 max-w-3xl mx-auto">
+        <div className="flex flex-wrap justify-center gap-2 sm:gap-4 mb-8 sm:mb-10 max-w-3xl mx-auto">
           {legend.map((item) => (
-            <div key={item.name} className="flex items-center gap-2">
-              <div className={`w-3 h-3 rounded-sm ${item.color}`} />
-              <span className="text-sm text-muted-foreground">{item.name}</span>
+            <div key={item.name} className="flex items-center gap-1.5 sm:gap-2">
+              <div className={`w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-sm ${item.color}`} />
+              <span className="text-xs sm:text-sm text-muted-foreground">{item.name}</span>
             </div>
           ))}
         </div>
@@ -97,15 +97,15 @@ const RepartitionHoraire = () => {
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          className="max-w-4xl mx-auto"
+          className="max-w-4xl mx-auto overflow-x-auto"
         >
-          <div className="grid grid-cols-3 gap-4 md:gap-8">
+          <div className="grid grid-cols-3 gap-3 sm:gap-4 md:gap-8 min-w-[280px]">
             {filieres.map((filiere, fi) => (
-              <div key={filiere.name} className={`flex flex-col items-center ${filiere.highlight ? 'ring-2 ring-primary/30 rounded-xl p-2 bg-primary/5' : ''}`}>
+              <div key={filiere.name} className={`flex flex-col items-center ${filiere.highlight ? 'ring-2 ring-primary/30 rounded-xl p-1.5 sm:p-2 bg-primary/5' : ''}`}>
                 {/* Stacked bar */}
                 <div
                   className="w-full relative flex flex-col-reverse rounded-t-xl overflow-hidden bg-muted/50"
-                  style={{ height: '320px' }}
+                  style={{ height: 'clamp(200px, 40vw, 320px)' }}
                 >
                   {filiere.subjects.map((subject, si) => {
                     const heightPct = (subject.hours / maxHours) * 100;
@@ -120,14 +120,14 @@ const RepartitionHoraire = () => {
                         title={`${subject.name}: ${subject.hours}h`}
                       >
                         {subject.hours >= 4 && (
-                          <div className="absolute inset-0 flex flex-col items-center justify-center text-white text-center px-1">
-                            <span className="text-xs font-medium leading-tight">{subject.name}</span>
-                            <span className="text-[10px] opacity-80">{subject.hours}h</span>
+                          <div className="absolute inset-0 flex flex-col items-center justify-center text-white text-center px-0.5 sm:px-1">
+                            <span className="text-[8px] sm:text-xs font-medium leading-tight">{subject.name}</span>
+                            <span className="text-[7px] sm:text-[10px] opacity-80">{subject.hours}h</span>
                           </div>
                         )}
                         {subject.hours < 4 && subject.hours >= 2 && (
                           <div className="absolute inset-0 flex items-center justify-center text-white">
-                            <span className="text-[10px] font-medium">{subject.hours}h</span>
+                            <span className="text-[7px] sm:text-[10px] font-medium">{subject.hours}h</span>
                           </div>
                         )}
                       </motion.div>
@@ -136,9 +136,9 @@ const RepartitionHoraire = () => {
                 </div>
 
                 {/* Label */}
-                <div className="mt-3 text-center">
-                  <div className="text-lg font-serif font-bold text-foreground">{filiere.name}</div>
-                  <div className="text-sm text-muted-foreground">{filiere.total}</div>
+                <div className="mt-2 sm:mt-3 text-center">
+                  <div className="text-sm sm:text-lg font-serif font-bold text-foreground">{filiere.name}</div>
+                  <div className="text-xs sm:text-sm text-muted-foreground">{filiere.total}</div>
                 </div>
               </div>
             ))}

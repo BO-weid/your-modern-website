@@ -28,7 +28,7 @@ const ParcoursOrganigramme = () => {
           viewport={{ once: true }}
           className="max-w-5xl mx-auto"
         >
-        <div className="grid md:grid-cols-2 gap-12 md:gap-16">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-8 sm:gap-12 md:gap-16">
             {/* MPSI Branch */}
             <div className="flex flex-col items-center">
               {/* 1re année */}
