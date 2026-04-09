@@ -5,6 +5,7 @@ export interface Stage {
   description: string;
   target: string;
   price: string;
+  pricingTiers?: { label: string; price: string }[];
   duration: string;
   location: string;
   dates: string;
@@ -132,7 +133,11 @@ export const stages: Stage[] = [
     subtitle: 'Renforcez vos maths avant la prépa sans sacrifier vos vacances',
     description: "Un stage intensif pour les élèves de Terminale qui souhaitent renforcer leur niveau en mathématiques avant l'entrée en classe préparatoire dans un cadre sportif et un esprit d'équipe",
     target: "Ce programme s'adresse aux futurs préparationnaires souhaitant combiner préparation académique intensive et activités sportives pour arriver en forme physique et mentale à la rentrée.",
-    price: 'À définir',
+    price: '',
+    pricingTiers: [
+      { label: 'Tarif étudiant WeiD', price: '1 390€' },
+      { label: 'Tarif étudiant externe', price: '1 590€' },
+    ],
     duration: '',
     location: 'Blois',
     dates: "Du 22 au 29 août 2026",
