@@ -293,7 +293,7 @@ const PrepaMPSIProgramme = () => {
                 Pour ceux qui sont passionnés par la programmation et les algorithmes.
               </p>
               <ul className="space-y-2">
-                {['Programmation Python', 'Algorithmique avancée', 'Structures de données', 'Mène vers MP ou MPI'].map((item, i) => (
+                {['Programmation Python', 'Algorithmique avancée', 'Structures de données', 'Option Informatique au sein de la filière MP'].map((item, i) => (
                   <li key={i} className="flex items-center gap-2 text-section-light-muted text-sm">
                     <CheckCircle className="w-4 h-4 text-primary flex-shrink-0" />
                     {item}

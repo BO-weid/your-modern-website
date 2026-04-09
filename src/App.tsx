@@ -20,6 +20,7 @@ import PrepaECGCube from "./pages/formations/PrepaECGCube";
 import PrepaECGMajeures from "./pages/formations/PrepaECGMajeures";
 import PrepaECGAdmission from "./pages/formations/PrepaECGAdmission";
 import PrepaMPSI from "./pages/formations/PrepaMPSI";
+import PrepaMPSIDediee from "./pages/formations/PrepaMPSIDediee";
 import PrepaPCSI from "./pages/formations/PrepaPCSI";
 import PrepaMPSIProfesseurs from "./pages/formations/PrepaMPSIProfesseurs";
 import PrepaMPSIObjectifs from "./pages/formations/PrepaMPSIObjectifs";
@@ -130,7 +131,7 @@ const AppContent = () => {
         <Route path="/formations/prepa-scientifique/programme-officiel" element={<PrepaMPSIProgrammeOfficiel />} />
         <Route path="/formations/prepa-scientifique/admission" element={<PrepaMPSIAdmission />} />
         <Route path="/formations/prepa-scientifique/equipe" element={<PrepaMPSIProfesseurs />} />
-                    <Route path="/formations/prepa-scientifique/mpsi" element={<PrepaMPSI />} />
+                    <Route path="/formations/prepa-scientifique/mpsi" element={<PrepaMPSIDediee />} />
                                 <Route path="/formations/prepa-scientifique/pcsi" element={<PrepaPCSI />} />
                                             <Route path="/formations/prepa-mpsi" element={<Navigate to="/formations/prepa-scientifique" replace />} />
                                                         <Route path="/formations/prepa-mpsi/*" element={<Navigate to="/formations/prepa-scientifique" replace />} />

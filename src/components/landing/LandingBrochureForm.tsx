@@ -215,7 +215,7 @@ const LandingBrochureForm = ({
       </h3>
       <p className="text-sm text-muted-foreground mb-6">
         {step === 1
-          ? (formSubtitle || 'Découvrez la méthode, les profs et les filières MP/MPI')
+          ? (formSubtitle || 'Découvrez la méthode, les profs et les filières MP, PSI, PC')
           : 'Ces informations nous permettent de vous contacter si vous avez des questions.'}
       </p>
 

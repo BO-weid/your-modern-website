@@ -10,21 +10,14 @@ interface Filiere {
   name: string;
   subjects: Subject[];
   total: string;
+  highlight?: boolean;
 }
 
 const filieres: Filiere[] = [
   {
-    name: 'MPI',
-    total: '25h30',
-    subjects: [
-      { name: 'Maths', hours: 12, color: 'bg-blue-600' },
-      { name: 'Physique-Chimie', hours: 7.5, color: 'bg-violet-500' },
-      { name: 'Info', hours: 6, color: 'bg-slate-400' },
-    ],
-  },
-  {
     name: 'MP',
     total: '25h',
+    highlight: false,
     subjects: [
       { name: 'Maths', hours: 12, color: 'bg-blue-600' },
       { name: 'Physique', hours: 7, color: 'bg-violet-500' },
@@ -36,6 +29,7 @@ const filieres: Filiere[] = [
   {
     name: 'PSI',
     total: '26h',
+    highlight: true,
     subjects: [
       { name: 'Maths', hours: 10, color: 'bg-blue-600' },
       { name: 'Physique', hours: 7.5, color: 'bg-violet-500' },
@@ -47,6 +41,7 @@ const filieres: Filiere[] = [
   {
     name: 'PC',
     total: '25h30',
+    highlight: true,
     subjects: [
       { name: 'Maths', hours: 9, color: 'bg-blue-600' },
       { name: 'Physique', hours: 9, color: 'bg-violet-500' },
@@ -104,9 +99,9 @@ const RepartitionHoraire = () => {
           viewport={{ once: true }}
           className="max-w-4xl mx-auto"
         >
-          <div className="grid grid-cols-4 gap-4 md:gap-8">
+          <div className="grid grid-cols-3 gap-4 md:gap-8">
             {filieres.map((filiere, fi) => (
-              <div key={filiere.name} className="flex flex-col items-center">
+              <div key={filiere.name} className={`flex flex-col items-center ${filiere.highlight ? 'ring-2 ring-primary/30 rounded-xl p-2 bg-primary/5' : ''}`}>
                 {/* Stacked bar */}
                 <div
                   className="w-full relative flex flex-col-reverse rounded-t-xl overflow-hidden bg-muted/50"
