@@ -47,7 +47,7 @@ import etudiantSourireDebout from '@/assets/travail/etudiant-sourire-debout.jpg'
 import margauxCheval from '@/assets/talents-action/margaux-cheval.jpg';
 import evaLisaInauguration from '@/assets/talents-action/eva-lisa-inauguration.jpg';
 
-// Import photo sÃÂ©minaire
+// Import photo séminaire
 import seminaireContrejour from '@/assets/seminaires/seminaire-contrejour.jpg';
 
 // Import photos formule hybride
@@ -60,39 +60,39 @@ import SchemaJsonLd from '@/components/SchemaJsonLd';
 import { generateCourseSchema, schoolTalentsCourse, generateBreadcrumbSchema } from '@/lib/schemas';
 import { useDocumentHead } from '@/hooks/useDocumentHead';
 
-const infosClÃÂ©s = [
+const infosClés = [
   { 
     label: "FORMATION", 
-    value: "Reconnue par l'ÃÂtat", 
+    value: "Reconnue par l'État", 
     detail: "Titre RNCP de niveau 6",
     icons: [Award]
   },
   { 
-    label: "DURÃÂE", 
+    label: "DURÉE", 
     value: "4 ans", 
     detail: "Bachelor en Management",
     icons: [Calendar]
   },
   { 
     label: "EFFECTIF", 
-    value: "20 ÃÂ©lÃÂ¨ves", 
+    value: "20 élèves", 
     detail: "Maximum par cours",
     icons: [Users]
   },
   { 
     label: "FORMAT", 
-    value: "Distanciel + PrÃÂ©sentiel", 
-    detail: "FlexibilitÃÂ© et esprit de promotion",
+    value: "Distanciel + Présentiel", 
+    detail: "Flexibilité et esprit de promotion",
     icons: [Video, Users]
   },
   { 
     label: "INNOVATION", 
     value: "Bachelor", 
-    detail: "RÃÂ©servÃÂ© aux artistes et sportifs de haut niveau",
+    detail: "Réservé aux artistes et sportifs de haut niveau",
     icons: [Star]
   },
   { 
-    label: "RENTRÃÂE", 
+    label: "RENTRÉE", 
     value: "Septembre 2026", 
     detail: "Candidatures ouvertes",
     icons: [GraduationCap]
@@ -102,58 +102,58 @@ const infosClÃÂ©s = [
 const piliers = [
   {
     title: 'Management',
-    desc: 'Ce pilier reprend les acquis fondamentaux des Grandes ÃÂcoles. Les cours sont assurÃÂ©s par des professionnels en entreprise.',
+    desc: 'Ce pilier reprend les acquis fondamentaux des Grandes Écoles. Les cours sont assurés par des professionnels en entreprise.',
     courses: [
-      "L'entreprise : financement, fonctionnement & dÃÂ©veloppement",
+      "L'entreprise : financement, fonctionnement & développement",
       'Fondamentaux du marketing',
-      'ComptabilitÃÂ© & Data modelization',
-      "Gestion de projet & StratÃÂ©gie d'entreprise",
+      'Comptabilité & Data modelization',
+      "Gestion de projet & Stratégie d'entreprise",
     ],
     image: hecPresentation,
   },
   {
-    title: 'HumanitÃÂ©s',
-    desc: "Des cours uniquement assurÃÂ©s par des professeurs de classe prÃÂ©paratoire pour acquÃÂ©rir une ÃÂ©ducation interdisciplinaire rigoureuse.",
+    title: 'Humanités',
+    desc: "Des cours uniquement assurés par des professeurs de classe préparatoire pour acquérir une éducation interdisciplinaire rigoureuse.",
     courses: [
-      'MathÃÂ©matiques',
-      "Fondamentaux de l'ÃÂ©conomie contemporaine",
+      'Mathématiques',
+      "Fondamentaux de l'économie contemporaine",
       'Enjeux environnementaux',
       'Global issues & geopolitics (in English)',
-      'Philosophie & littÃÂ©rature',
+      'Philosophie & littérature',
     ],
     image: coursTableauWeid,
   },
   {
     title: 'Valorisation des Talents',
-    desc: 'Des compÃÂ©tences personnelles ÃÂ  valoriser dans toute carriÃÂ¨re artistique ou sportive.',
+    desc: 'Des compétences personnelles à valoriser dans toute carrière artistique ou sportive.',
     courses: [
-      'Prise de parole en public & ÃÂ©loquence',
-      'CrÃÂ©ation de contenu',
+      'Prise de parole en public & éloquence',
+      'Création de contenu',
       "Concevoir un produit avec l'IA",
-      'AcadÃÂ©mie - Gestion de son budget personnel',
+      'Académie - Gestion de son budget personnel',
     ],
     image: coursInsepPresentation,
   },
 ];
 
-// Les tÃÂ©moignages sont maintenant chargÃÂ©s dynamiquement via useTalentsTestimonials
+// Les témoignages sont maintenant chargés dynamiquement via useTalentsTestimonials
 
 const pourquoiChoisir = [
   {
-    title: "Pour la qualitÃÂ© de l'enseignement",
-    desc: "Une ÃÂ©cole ne se choisit pas pour son apparence, mais pour la soliditÃÂ© de ce qu'elle transmet. Nos cours sont assurÃÂ©s par des professeurs agrÃÂ©gÃÂ©s issus des meilleures classes prÃÂ©paratoires, ÃÂ©paulÃÂ©s par des professionnels de renom.",
+    title: "Pour la qualité de l'enseignement",
+    desc: "Une école ne se choisit pas pour son apparence, mais pour la solidité de ce qu'elle transmet. Nos cours sont assurés par des professeurs agrégés issus des meilleures classes préparatoires, épaulés par des professionnels de renom.",
     icon: GraduationCap,
     image: hecIntervenant,
   },
   {
-    title: "Pour une flexibilitÃÂ© exigeante & assumÃÂ©e",
-    desc: "Nous savons ce que signifie ÃÂ©voluer ÃÂ  haut niveau, dans le sport comme dans l'art. Chaque absence doit ÃÂªtre rattrapÃÂ©e avec les cours enregistrÃÂ©s et nous veillons ÃÂ  ce que l'ensemble des notions soient maÃÂ®trisÃÂ©es.",
+    title: "Pour une flexibilité exigeante & assumée",
+    desc: "Nous savons ce que signifie évoluer à haut niveau, dans le sport comme dans l'art. Chaque absence doit être rattrapée avec les cours enregistrés et nous veillons à ce que l'ensemble des notions soient maÃÂ®trisées.",
     icon: Clock,
     image: coursInsepEcran,
   },
   {
     title: "Pour un accompagnement concret & constant",
-    desc: "Chaque ÃÂ©tudiant bÃÂ©nÃÂ©ficie d'un suivi personnalisÃÂ©, assurÃÂ© directement par le directeur du programme. Ce temps permet de retravailler les mÃÂ©thodes, de fixer des objectifs prÃÂ©cis et d'apporter une ÃÂ©coute attentive.",
+    desc: "Chaque étudiant bénéficie d'un suivi personnalisé, assuré directement par le directeur du programme. Ce temps permet de retravailler les méthodes, de fixer des objectifs précis et d'apporter une écoute attentive.",
     icon: MessageCircle,
     image: coachingIndividuel1,
   },
@@ -162,24 +162,24 @@ const pourquoiChoisir = [
 const apresBachelor = [
   { 
     title: "l'International", 
-    subtitle: "Poursuite ÃÂ ",
+    subtitle: "Poursuite à",
     icon: Globe,
     gradient: "from-blue-600 to-cyan-500",
-    desc: <>Que ce soit pour complÃÂ©ter leur formation dans une <strong>UniversitÃÂ©/ÃÂcole ÃÂ©trangÃÂ¨re</strong> ou dÃÂ©velopper leur projet passion, les ÃÂ©tudiants ayant suivi le programme WeiD Talents seront en pleine mesure d'exprimer leur potentiel de par l'<strong>ouverture d'esprit</strong> et la <strong>capacitÃÂ© d'adaptation</strong> qu'ils auront dÃÂ©veloppÃÂ©es.</>,
+    desc: <>Que ce soit pour compléter leur formation dans une <strong>Université/École étrangère</strong> ou développer leur projet passion, les étudiants ayant suivi le programme WeiD Talents seront en pleine mesure d'exprimer leur potentiel de par l'<strong>ouverture d'esprit</strong> et la <strong>capacité d'adaptation</strong> qu'ils auront développées.</>,
   },
   { 
-    title: 'Master dans une Grande ÃÂcole', 
+    title: 'Master dans une Grande École', 
     subtitle: "Poursuite en",
     icon: BookOpen,
     gradient: "from-primary to-amber-500",
-    desc: <>Les ÃÂ©tudiants possÃÂ¨dent les <strong>compÃÂ©tences</strong> et la <strong>maturitÃÂ©</strong> nÃÂ©cessaires pour intÃÂ©grer des <strong>Masters dans des Grandes ÃÂcoles ou UniversitÃÂ©s</strong>. Nous proposons une prÃÂ©paration ciblÃÂ©e aux examens d'entrÃÂ©e (<strong>GMAT, TOEFL</strong>) ainsi qu'aux entretiens d'admission.</>,
+    desc: <>Les étudiants possèdent les <strong>compétences</strong> et la <strong>maturité</strong> nécessaires pour intégrer des <strong>Masters dans des Grandes Écoles ou Universités</strong>. Nous proposons une préparation ciblée aux examens d'entrée (<strong>GMAT, TOEFL</strong>) ainsi qu'aux entretiens d'admission.</>,
   },
   { 
     title: 'Vie Active', 
-    subtitle: "EntrÃÂ©e dans la",
+    subtitle: "Entrée dans la",
     icon: Rocket,
     gradient: "from-emerald-500 to-teal-400",
-    desc: <>Le Bachelor WeiD prÃÂ©pare ÃÂ©galement les ÃÂ©tudiants ÃÂ  entrer directement dans le <strong>monde professionnel</strong>. Que ce soit pour dÃÂ©velopper leur <strong>projet passion</strong> ou rejoindre un autre secteur, ils disposent de toutes les <strong>compÃÂ©tences pratiques et transversales</strong> pour rÃÂ©ussir.</>,
+    desc: <>Le Bachelor WeiD prépare également les étudiants à entrer directement dans le <strong>monde professionnel</strong>. Que ce soit pour développer leur <strong>projet passion</strong> ou rejoindre un autre secteur, ils disposent de toutes les <strong>compétences pratiques et transversales</strong> pour réussir.</>,
   },
 ];
 
@@ -188,25 +188,25 @@ const secteursCircle = [
   { 
     title: 'Entrepreneuriat', 
     icon: Target,
-    postes: ['CrÃÂ©ation de sa propre entreprise', 'Consultant indÃÂ©pendant', "Manager personnel d'un sportif ou artiste"],
+    postes: ['Création de sa propre entreprise', 'Consultant indépendant', "Manager personnel d'un sportif ou artiste"],
     angle: 270 // gauche
   },
   { 
     title: 'Marketing & Communication', 
     icon: MessageCircle,
-    postes: ['Responsable marketing', 'Community manager', 'ChargÃÂ©(e) de communication ÃÂ©vÃÂ©nementielle'],
+    postes: ['Responsable marketing', 'Community manager', 'Chargé(e) de communication événementielle'],
     angle: 330 // haut droite
   },
   { 
-    title: 'Vente & DÃÂ©veloppement Commercial', 
+    title: 'Vente & Développement Commercial', 
     icon: Briefcase,
-    postes: ['Business developer / Commercial junior', 'ChargÃÂ©(e) de partenariats ou sponsoring'],
+    postes: ['Business developer / Commercial junior', 'Chargé(e) de partenariats ou sponsoring'],
     angle: 30 // droite haut
   },
   { 
     title: 'Finance & Gestion', 
     icon: GraduationCap,
-    postes: ['ContrÃÂ´leur de gestion junior', 'Assistant en finance d\'entreprise', 'ChargÃÂ©(e) de budget ou reporting'],
+    postes: ['ContrÃÂ´leur de gestion junior', 'Assistant en finance d\'entreprise', 'Chargé(e) de budget ou reporting'],
     angle: 90 // droite
   },
   { 
@@ -219,24 +219,24 @@ const secteursCircle = [
 
 const faqs = [
   {
-    question: "Quel diplÃÂ´me les ÃÂ©tudiants obtiennent-ils prÃÂ©cisÃÂ©ment ?",
-    answer: "Ce parcours Bachelor prÃÂ©pare ÃÂ  la certification RNCP niveau 6, ChargÃÂ© de Gestion et Management. Cette certification est enregistrÃÂ©e au RNCP et dÃÂ©livrÃÂ©e par l'organisme FORMATIVES. WeiD est ÃÂ©galement certifiÃÂ© QUALIOPI."
+    question: "Quel diplÃÂ´me les étudiants obtiennent-ils précisément ?",
+    answer: "Ce parcours Bachelor prépare à la certification RNCP niveau 6, Chargé de Gestion et Management. Cette certification est enregistrée au RNCP et délivrée par l'organisme FORMATIVES. WeiD est également certifié QUALIOPI."
   },
   {
     question: "La formation est-elle sur Parcoursup ?",
-    answer: "WeiD Talents n'est PAS sur Parcoursup. Pour nous, les maÃÂ®tres-mots du recrutement sont sÃÂ©lectivitÃÂ© et discernement. La sÃÂ©lection s'opÃÂ¨re au terme d'un examen du dossier, de tests et d'un entretien d'une heure."
+    answer: "WeiD Talents n'est PAS sur Parcoursup. Pour nous, les maÃÂ®tres-mots du recrutement sont sélectivité et discernement. La sélection s'opère au terme d'un examen du dossier, de tests et d'un entretien d'une heure."
   },
   {
     question: "Je suis entrepreneur ou j'ai un fort engagement associatif, puis-je candidater ?",
-    answer: "OUI. Le programme WeiD Talents est rÃÂ©servÃÂ© ÃÂ  ceux qui pratiquent une discipline artistique ou sportive de haut niveau ou qui, ayant dÃÂ©jÃÂ  une activitÃÂ© entrepreneuriale ou un fort engagement associatif, veulent parfaire leurs compÃÂ©tences."
+    answer: "OUI. Le programme WeiD Talents est réservé à ceux qui pratiquent une discipline artistique ou sportive de haut niveau ou qui, ayant déjà une activité entrepreneuriale ou un fort engagement associatif, veulent parfaire leurs compétences."
   },
   {
-    question: "Que se passe-t-il si je dois cesser mon activitÃÂ© de haut niveau ?",
-    answer: "Nous mettons tout en ÃÂuvre pour adapter le projet de l'ÃÂ©tudiant selon ses aspirations. L'ÃÂ©tudiant a encore toute sa place dans le parcours s'il est amenÃÂ© ÃÂ  cesser, brutalement ou non, la pratique de sa discipline."
+    question: "Que se passe-t-il si je dois cesser mon activité de haut niveau ?",
+    answer: "Nous mettons tout en ÃÂuvre pour adapter le projet de l'étudiant selon ses aspirations. L'étudiant a encore toute sa place dans le parcours s'il est amené à cesser, brutalement ou non, la pratique de sa discipline."
   },
   {
-    question: "Est-ce possible de prendre une annÃÂ©e de cÃÂ©sure ?",
-    answer: "OUI. Il est tout ÃÂ  fait possible de prendre une annÃÂ©e de cÃÂ©sure. Nous apportons notre expÃÂ©rience et notre rÃÂ©seau ÃÂ  ceux qui voudraient la mettre ÃÂ  profit pour effectuer des stages, en France ou ÃÂ  l'ÃÂ©tranger."
+    question: "Est-ce possible de prendre une année de césure ?",
+    answer: "OUI. Il est tout à fait possible de prendre une année de césure. Nous apportons notre expérience et notre réseau à ceux qui voudraient la mettre à profit pour effectuer des stages, en France ou à l'étranger."
   },
 ];
 
@@ -255,7 +255,7 @@ const SchoolTalents = () => {
   const [currentTestimonialIndex, setCurrentTestimonialIndex] = useState(0);
   const [activeSecteur, setActiveSecteur] = useState<number | null>(null);
 
-  // Charger les tÃÂ©moignages dynamiquement depuis la base de donnÃÂ©es
+  // Charger les témoignages dynamiquement depuis la base de données
   const { data: testimonials = [] } = useTalentsTestimonials();
 
   // Auto-rotate hero images
@@ -336,12 +336,12 @@ const SchoolTalents = () => {
             </h1>
             
             <p className="text-2xl md:text-3xl font-serif text-foreground/90 mb-6">
-              L'excellence acadÃÂ©mique au service de la rÃÂ©ussite artistique & sportive
+              L'excellence académique au service de la réussite artistique & sportive
             </p>
             
             <p className="text-lg text-foreground/70 leading-relaxed mb-8 max-w-3xl">
-              Le Bachelor qui combine distanciel et prÃÂ©sentiel, pensÃÂ© pour les artistes et sportifs de haut niveau 
-              qui souhaitent bÃÂ©nÃÂ©ficier d'un enseignement d'excellence tout en poursuivant pleinement leur projet passion.
+              Le Bachelor qui combine distanciel et présentiel, pensé pour les artistes et sportifs de haut niveau 
+              qui souhaitent bénéficier d'un enseignement d'excellence tout en poursuivant pleinement leur projet passion.
             </p>
             
             <div className="flex flex-wrap gap-4">
@@ -352,7 +352,7 @@ const SchoolTalents = () => {
               </Button>
               <Button size="lg" variant="outline" className="rounded-full border-primary text-primary hover:bg-primary hover:text-primary-foreground" asChild>
                 <Link to="/brochure?program=school-talents">
-                  TÃÂ©lÃÂ©charger la brochure
+                  Télécharger la brochure
                 </Link>
               </Button>
             </div>
@@ -375,17 +375,17 @@ const SchoolTalents = () => {
               </h2>
               <div className="space-y-4 text-section-light-muted leading-relaxed">
                 <p>
-                  D'un cÃÂ´tÃÂ©, l'entraÃÂ®nement, les rÃÂ©pÃÂ©titions, la scÃÂ¨ne, la passion qui demande tout. 
-                  De l'autre, des ÃÂ©tudes supÃÂ©rieures ambitieuses qui offrent beaucoup. 
-                  <strong className="text-section-light-fg"> Progresser et s'accomplir dans l'un est trop souvent renoncer ÃÂ  l'autre.</strong> Nous agissons pour que ce ne soit plus le cas.
+                  D'un cÃÂ´té, l'entraÃÂ®nement, les répétitions, la scène, la passion qui demande tout. 
+                  De l'autre, des études supérieures ambitieuses qui offrent beaucoup. 
+                  <strong className="text-section-light-fg"> Progresser et s'accomplir dans l'un est trop souvent renoncer à l'autre.</strong> Nous agissons pour que ce ne soit plus le cas.
                 </p>
                 <p>
-                  Nous croyons au contraire qu'exceller dans l'un peut ÃÂªtre le meilleur moyen d'exceller dans l'autre. 
-                  Car si l'art et le sport font souvent les plus beaux moments d'une vie, ils rÃÂ©servent aussi, parfois, leur lot de dÃÂ©ceptions.
+                  Nous croyons au contraire qu'exceller dans l'un peut être le meilleur moyen d'exceller dans l'autre. 
+                  Car si l'art et le sport font souvent les plus beaux moments d'une vie, ils réservent aussi, parfois, leur lot de déceptions.
                 </p>
                 <p>
-                  Artistes et sportifs partagent des <strong className="text-primary">qualitÃÂ©s communes essentielles</strong> dans le monde de demain : 
-                  discipline de travail, goÃÂ»t de l'effort, soin apportÃÂ© aux dÃÂ©tails, quÃÂªte du dÃÂ©passement.
+                  Artistes et sportifs partagent des <strong className="text-primary">qualités communes essentielles</strong> dans le monde de demain : 
+                  discipline de travail, goût de l'effort, soin apporté aux détails, quête du dépassement.
                 </p>
               </div>
               
@@ -398,7 +398,7 @@ const SchoolTalents = () => {
                   transition={{ delay: 0.2 }}
                   className="relative aspect-[4/3] rounded-2xl overflow-hidden"
                 >
-                  <img src={margauxCheval} alt="Margaux - ÃÂ©quitation" className="w-full h-full object-cover" />
+                  <img src={margauxCheval} alt="Margaux - équitation" className="w-full h-full object-cover" />
                 </motion.div>
                 <motion.div
                   initial={{ opacity: 0, scale: 0.95 }}
@@ -428,13 +428,13 @@ const SchoolTalents = () => {
                     />
                     <div>
                       <p className="font-semibold text-white">David Colle</p>
-                      <p className="text-primary text-sm">PrÃÂ©sident et co-fondateur de WeiD</p>
-                      <p className="text-white/60 text-xs">Professeur d'ÃÂ©conomie</p>
+                      <p className="text-primary text-sm">Président et co-fondateur de WeiD</p>
+                      <p className="text-white/60 text-xs">Professeur d'économie</p>
                     </div>
                   </div>
                   <blockquote className="text-white/90 italic leading-relaxed">
-                    "Un Bachelor en Management unissant <span className="text-primary font-medium not-italic">l'exigence</span> de la classe prÃÂ©paratoire, 
-                    <span className="text-primary font-medium not-italic">la professionnalisation</span> des Grandes ÃÂcoles et des innovations permettant de faire 
+                    "Un Bachelor en Management unissant <span className="text-primary font-medium not-italic">l'exigence</span> de la classe préparatoire, 
+                    <span className="text-primary font-medium not-italic">la professionnalisation</span> des Grandes Écoles et des innovations permettant de faire 
                     de chaque talent le <span className="text-primary font-medium not-italic">capital d'une vie</span>."
                   </blockquote>
                 </div>
@@ -444,7 +444,7 @@ const SchoolTalents = () => {
         </div>
       </section>
 
-      {/* 2. Infos clÃÂ©s du programme */}
+      {/* 2. Infos clés du programme */}
       <section className="py-8 md:py-12 bg-section-light-bg">
         <div className="container mx-auto px-6 md:px-10">
           <motion.div
@@ -455,12 +455,12 @@ const SchoolTalents = () => {
           >
             <span className="text-primary/80 text-sm font-semibold tracking-wider uppercase">Le programme</span>
             <h2 className="text-3xl md:text-4xl font-serif font-bold text-section-light-fg mt-3">
-              Informations <span className="text-primary">clÃÂ©s</span>
+              Informations <span className="text-primary">clés</span>
             </h2>
           </motion.div>
 
           <div className="grid grid-cols-2 md:grid-cols-3 gap-6 max-w-5xl mx-auto">
-            {infosClÃÂ©s.map((info, index) => (
+            {infosClés.map((info, index) => (
               <motion.div
                 key={info.label}
                 initial={{ opacity: 0, y: 20 }}
@@ -497,14 +497,14 @@ const SchoolTalents = () => {
             viewport={{ once: true }}
             className="text-center mb-12"
           >
-            <span className="text-primary/80 text-sm font-semibold tracking-wider uppercase">La mÃÂ©thode pÃÂ©dagogique</span>
+            <span className="text-primary/80 text-sm font-semibold tracking-wider uppercase">La méthode pédagogique</span>
             <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-3">
               Une formule hybride qui s'adapte aux <span className="line-through text-foreground/50">contraintes</span> <span className="text-primary">envies de chacun</span>
             </h2>
           </motion.div>
 
           <div className="grid md:grid-cols-2 gap-12">
-            {/* Bloc Cours en visioconfÃÂ©rence */}
+            {/* Bloc Cours en visioconférence */}
             <motion.div
               initial={{ opacity: 0, y: 30 }}
               whileInView={{ opacity: 1, y: 0 }}
@@ -515,20 +515,20 @@ const SchoolTalents = () => {
                 <Monitor className="w-8 h-8 text-primary" />
               </div>
               <h3 className="text-2xl font-serif font-bold text-foreground mb-2">
-                Des cours en visioconfÃÂ©rence<br />(possibles en prÃÂ©sence <span className="inline-flex items-center bg-primary text-white text-xs font-bold px-2 py-0.5 rounded-full ml-1">NEW</span>)
+                Des cours en visioconférence<br />(possibles en présence <span className="inline-flex items-center bg-primary text-white text-xs font-bold px-2 py-0.5 rounded-full ml-1">NEW</span>)
               </h3>
               <p className="text-primary font-semibold uppercase tracking-wide text-sm mb-6">
-                4 matinÃÂ©es par semaine
+                4 matinées par semaine
               </p>
               
               <div className="aspect-[16/10] rounded-2xl overflow-hidden mb-6">
-                <img src={coursVisio} alt="Cours en visioconfÃÂ©rence" className="w-full h-full object-cover" />
+                <img src={coursVisio} alt="Cours en visioconférence" className="w-full h-full object-cover" />
               </div>
               
               <ul className="text-left space-y-4 text-foreground/80">
                 <li className="flex items-start gap-3">
                   <Calendar className="w-5 h-5 text-primary mt-0.5 flex-shrink-0" />
-                  <span><strong className="text-foreground">4 matinÃÂ©es</strong> par semaine</span>
+                  <span><strong className="text-foreground">4 matinées</strong> par semaine</span>
                 </li>
                 <li className="flex items-start gap-3">
                   <Video className="w-5 h-5 text-primary mt-0.5 flex-shrink-0" />
@@ -536,16 +536,16 @@ const SchoolTalents = () => {
                 </li>
                 <li className="flex items-start gap-3">
                   <MessageCircle className="w-5 h-5 text-primary mt-0.5 flex-shrink-0" />
-                  <span>PensÃÂ©s pour la visioconfÃÂ©rence, les cours sont <strong className="text-foreground">intenses et participatifs</strong></span>
+                  <span>Pensés pour la visioconférence, les cours sont <strong className="text-foreground">intenses et participatifs</strong></span>
                 </li>
                 <li className="flex items-start gap-3">
                   <MapPin className="w-5 h-5 text-primary mt-0.5 flex-shrink-0" />
-                  <span><strong className="text-foreground">Pour ceux qui le souhaitent</strong>, les cours peuvent ÃÂ©galement ÃÂªtre suivis en prÃÂ©sence dans notre campus ÃÂ  Paris <span className="inline-flex items-center bg-primary text-white text-xs font-bold px-2 py-0.5 rounded-full ml-1">NEW</span></span>
+                  <span><strong className="text-foreground">Pour ceux qui le souhaitent</strong>, les cours peuvent également être suivis en présence dans notre campus à Paris <span className="inline-flex items-center bg-primary text-white text-xs font-bold px-2 py-0.5 rounded-full ml-1">NEW</span></span>
                 </li>
               </ul>
             </motion.div>
 
-            {/* Bloc 5 sÃÂ©minaires intensifs */}
+            {/* Bloc 5 séminaires intensifs */}
             <motion.div
               initial={{ opacity: 0, y: 30 }}
               whileInView={{ opacity: 1, y: 0 }}
@@ -557,28 +557,28 @@ const SchoolTalents = () => {
                 <Users className="w-8 h-8 text-primary" />
               </div>
               <h3 className="text-2xl font-serif font-bold text-foreground mb-2">
-                5 sÃÂ©minaires<br />intensifs annuels
+                5 séminaires<br />intensifs annuels
               </h3>
               <p className="text-primary font-semibold uppercase tracking-wide text-sm mb-6">
                 De 3 jours chacun
               </p>
               
               <div className="aspect-[16/10] rounded-2xl overflow-hidden mb-6">
-                <img src={seminaireGroupeForce} alt="SÃÂ©minaire intensif" className="w-full h-full object-cover" />
+                <img src={seminaireGroupeForce} alt="Séminaire intensif" className="w-full h-full object-cover" />
               </div>
               
               <ul className="text-left space-y-4 text-foreground/80">
                 <li className="flex items-start gap-3">
                   <MapPin className="w-5 h-5 text-primary mt-0.5 flex-shrink-0" />
-                  <span><strong className="text-foreground">Lieux d'exception :</strong> HEC, MusÃÂ©e du Louvre, base militaire, etc.</span>
+                  <span><strong className="text-foreground">Lieux d'exception :</strong> HEC, Musée du Louvre, base militaire, etc.</span>
                 </li>
                 <li className="flex items-start gap-3">
                   <Target className="w-5 h-5 text-primary mt-0.5 flex-shrink-0" />
-                  <span>Une <strong className="text-foreground">thÃÂ©matique spÃÂ©cifique</strong> ÃÂ  chaque sÃÂ©minaire (collectif, carriÃÂ¨re, quÃÂªte de sens, performance, etc.)</span>
+                  <span>Une <strong className="text-foreground">thématique spécifique</strong> à chaque séminaire (collectif, carrière, quête de sens, performance, etc.)</span>
                 </li>
                 <li className="flex items-start gap-3">
                   <Sparkles className="w-5 h-5 text-primary mt-0.5 flex-shrink-0" />
-                  <span><strong className="text-foreground">Au programme :</strong> Ateliers, missions, confÃÂ©rences, rencontres, ...</span>
+                  <span><strong className="text-foreground">Au programme :</strong> Ateliers, missions, conférences, rencontres, ...</span>
                 </li>
               </ul>
             </motion.div>
@@ -586,7 +586,7 @@ const SchoolTalents = () => {
         </div>
       </section>
 
-      {/* 4. Nos ÃÂ©tudiants - TÃÂ©moignages dynamiques */}
+      {/* 4. Nos étudiants - Témoignages dynamiques */}
       {testimonials.length > 0 && (
       <section className="py-16 md:py-24 bg-section-light-bg overflow-hidden">
         <div className="container mx-auto px-6 md:px-10">
@@ -596,13 +596,13 @@ const SchoolTalents = () => {
             viewport={{ once: true }}
             className="text-center mb-12"
           >
-            <span className="text-primary text-sm font-semibold tracking-wider uppercase">Ils tÃÂ©moignent</span>
+            <span className="text-primary text-sm font-semibold tracking-wider uppercase">Ils témoignent</span>
             <h2 className="text-3xl md:text-4xl font-serif font-bold text-section-light-fg mt-4">
-              Nos <span className="text-primary">ÃÂ©tudiants</span>
+              Nos <span className="text-primary">étudiants</span>
             </h2>
           </motion.div>
 
-          {/* Carrousel principal - Image pleine largeur avec citation intÃÂ©grÃÂ©e */}
+          {/* Carrousel principal - Image pleine largeur avec citation intégrée */}
           <div className="max-w-5xl mx-auto mb-12">
             <motion.div 
               className="relative aspect-[3/4] sm:aspect-[4/3] md:aspect-[16/9] rounded-3xl overflow-hidden shadow-2xl"
@@ -627,7 +627,7 @@ const SchoolTalents = () => {
                 />
               ))}
               
-              {/* Overlay gradient pour lisibilitÃÂ© du texte */}
+              {/* Overlay gradient pour lisibilité du texte */}
               <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
               
               {/* Badge sport en haut */}
@@ -679,7 +679,7 @@ const SchoolTalents = () => {
                           ? 'bg-white w-10' 
                           : 'bg-white/40 hover:bg-white/60 w-6'
                       }`}
-                      aria-label={`Voir tÃÂ©moignage ${index + 1}`}
+                      aria-label={`Voir témoignage ${index + 1}`}
                     />
                   ))}
                 </div>
@@ -733,12 +733,12 @@ const SchoolTalents = () => {
             viewport={{ once: true }}
             className="text-center max-w-3xl mx-auto mb-16"
           >
-            <span className="text-primary text-sm font-semibold tracking-wider uppercase">Programme acadÃÂ©mique</span>
+            <span className="text-primary text-sm font-semibold tracking-wider uppercase">Programme académique</span>
             <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-4 mb-6">
               Trois piliers <span className="text-primary">fondamentaux</span>
             </h2>
             <p className="text-foreground/70">
-              Un programme construit autour de trois axes complÃÂ©mentaires pour former des talents complets et polyvalents.
+              Un programme construit autour de trois axes complémentaires pour former des talents complets et polyvalents.
             </p>
           </motion.div>
 
@@ -776,7 +776,7 @@ const SchoolTalents = () => {
         </div>
       </section>
 
-      {/* 6. Notre ÃÂ©quipe pÃÂ©dagogique */}
+      {/* 6. Notre équipe pédagogique */}
       <section className="py-16 md:py-24 bg-section-light-bg">
         <div className="container mx-auto px-6 md:px-10">
           <motion.div
@@ -785,12 +785,12 @@ const SchoolTalents = () => {
             viewport={{ once: true }}
             className="text-center mb-12"
           >
-            <span className="text-primary text-sm font-semibold tracking-wider uppercase">Excellence acadÃÂ©mique</span>
+            <span className="text-primary text-sm font-semibold tracking-wider uppercase">Excellence académique</span>
             <h2 className="text-3xl md:text-4xl font-serif font-bold text-section-light-fg mt-4 mb-4">
-              Notre ÃÂ©quipe <span className="text-primary">pÃÂ©dagogique</span>
+              Notre équipe <span className="text-primary">pédagogique</span>
             </h2>
             <p className="text-section-light-muted max-w-3xl mx-auto">
-              Des professeurs d'exception : (1) agrÃÂ©gÃÂ©s et enseignants dans les meilleures classes prÃÂ©paratoires pour les professeurs du pilier HumanitÃÂ©s, (2) professionnels en entreprise et experts en leur domaine pour les professeurs du pilier Business
+              Des professeurs d'exception : (1) agrégés et enseignants dans les meilleures classes préparatoires pour les professeurs du pilier Humanités, (2) professionnels en entreprise et experts en leur domaine pour les professeurs du pilier Business
             </p>
           </motion.div>
 
@@ -798,23 +798,23 @@ const SchoolTalents = () => {
         </div>
       </section>
 
-      {/* 7. AprÃÂ¨s le Bachelor - Design visuel dynamique */}
+      {/* 7. Après le Bachelor - Design visuel dynamique */}
       <section className="py-20 md:py-28 bg-navy-deep overflow-hidden">
         <div className="container mx-auto px-6 md:px-10">
-          {/* Header ÃÂ©lÃÂ©gant */}
+          {/* Header élégant */}
           <motion.div
             initial={{ opacity: 0, y: 30 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             className="text-center mb-16"
           >
-            <span className="text-primary text-sm font-semibold tracking-wider uppercase mb-4 block">DÃÂ©bouchÃÂ©s</span>
+            <span className="text-primary text-sm font-semibold tracking-wider uppercase mb-4 block">Débouchés</span>
             <h2 className="text-4xl md:text-6xl font-serif text-white">
-              AprÃÂ¨s le <span className="text-primary font-bold">Bachelor</span>
+              Après le <span className="text-primary font-bold">Bachelor</span>
             </h2>
           </motion.div>
 
-          {/* 3 parcours - Cards avec icÃÂ´nes et dÃÂ©gradÃÂ©s */}
+          {/* 3 parcours - Cards avec icÃÂ´nes et dégradés */}
           <div className="grid md:grid-cols-3 gap-6 mb-24">
             {apresBachelor.map((item, index) => (
               <motion.div
@@ -827,10 +827,10 @@ const SchoolTalents = () => {
               >
                 {/* Card avec gradient de fond */}
                 <div className={`relative overflow-hidden rounded-2xl p-8 border border-white/20 hover:border-white/40 transition-all duration-500 h-full flex flex-col bg-gradient-to-br ${item.gradient}`}>
-                  {/* Overlay pour lisibilitÃÂ© */}
+                  {/* Overlay pour lisibilité */}
                   <div className="absolute inset-0 bg-navy-deep/60 group-hover:bg-navy-deep/50 transition-colors duration-500" />
                   
-                  {/* IcÃÂ´ne (abaissÃÂ©e pour rester visible dans la carte) */}
+                  {/* IcÃÂ´ne (abaissée pour rester visible dans la carte) */}
                   <div className="absolute top-10 md:top-12 left-1/2 -translate-x-1/2 z-10">
                     <div className={`w-12 h-12 md:w-14 md:h-14 rounded-full bg-gradient-to-br ${item.gradient} flex items-center justify-center shadow-xl ring-4 ring-navy-deep`}>
                       <item.icon className="w-6 h-6 md:w-7 md:h-7 text-white" />
@@ -867,15 +867,15 @@ const SchoolTalents = () => {
             <h3 className="text-2xl md:text-4xl font-serif text-white mb-2">
               Exemples de <span className="text-primary font-bold italic">Secteurs & Fonctions</span>
             </h3>
-            <p className="text-white/50 text-sm">Survolez ou cliquez pour dÃÂ©couvrir les mÃÂ©tiers</p>
+            <p className="text-white/50 text-sm">Survolez ou cliquez pour découvrir les métiers</p>
           </motion.div>
 
-          {/* Cercle resserrÃÂ© avec logo central et icÃÂ´nes */}
+          {/* Cercle resserré avec logo central et icÃÂ´nes */}
           <div className="relative max-w-2xl mx-auto" style={{ aspectRatio: '1/1' }}>
-            {/* Cercle extÃÂ©rieur pour les icÃÂ´nes - plus proche du centre */}
+            {/* Cercle extérieur pour les icÃÂ´nes - plus proche du centre */}
             <div className="absolute rounded-full border border-white/20" style={{ inset: '18%' }} />
             
-            {/* Cercle central plein avec logo WeiD Talents - lÃÂ©gÃÂ¨rement abaissÃÂ© */}
+            {/* Cercle central plein avec logo WeiD Talents - légèrement abaissé */}
             <div className="absolute inset-0 flex items-center justify-center pointer-events-none" style={{ paddingTop: '4%' }}>
               <div className="w-36 h-36 md:w-44 md:h-44 rounded-full bg-navy-deep border-2 border-white/30 flex items-center justify-center shadow-2xl">
                 <img 
@@ -886,19 +886,19 @@ const SchoolTalents = () => {
               </div>
             </div>
 
-            {/* IcÃÂ´nes positionnÃÂ©es prÃÂ©cisÃÂ©ment en cercle */}
+            {/* IcÃÂ´nes positionnées précisément en cercle */}
             {secteursCircle.map((secteur, index) => {
-              // 5 ÃÂ©lÃÂ©ments = 72ÃÂ° entre chaque, commence en haut (-90ÃÂ°)
+              // 5 éléments = 72ÃÂ° entre chaque, commence en haut (-90ÃÂ°)
               const angle = -90 + (index * 72);
-              const radius = 32; // % - cercle plus resserrÃÂ©
+              const radius = 32; // % - cercle plus resserré
               const radian = (angle * Math.PI) / 180;
-              // Position prÃÂ©cise en pourcentage du conteneur
+              // Position précise en pourcentage du conteneur
               const x = 50 + radius * Math.cos(radian);
               const y = 50 + radius * Math.sin(radian);
               
               const isActive = activeSecteur === index;
               
-              // DÃÂ©terminer la position du panel selon l'angle
+              // Déterminer la position du panel selon l'angle
               const isTop = angle < -45 || angle > 315;
               const isBottom = angle > 45 && angle < 135;
               const isLeft = angle > 135 && angle < 225;
@@ -921,7 +921,7 @@ const SchoolTalents = () => {
                   onMouseLeave={() => setActiveSecteur(null)}
                   onClick={() => setActiveSecteur(isActive ? null : index)}
                 >
-                  {/* IcÃÂ´ne (centrÃÂ©e pile sur le cercle) */}
+                  {/* IcÃÂ´ne (centrée pile sur le cercle) */}
                   <motion.div
                     animate={{ scale: isActive ? 1.1 : 1 }}
                     transition={{ duration: 0.3 }}
@@ -945,7 +945,7 @@ const SchoolTalents = () => {
                     </p>
                   </div>
 
-                  {/* Panel des mÃÂ©tiers au survol/clic */}
+                  {/* Panel des métiers au survol/clic */}
                   <AnimatePresence>
                     {isActive && (
                       <motion.div
@@ -1059,15 +1059,15 @@ const SchoolTalents = () => {
                 Comment <span className="text-primary">candidater</span> ?
               </h2>
               <p className="text-foreground/70 mb-8">
-                DestinÃÂ©e aux artistes et sportifs de bon ÃÂ  haut niveau, cette formation s'adresse ÃÂ  ceux qui souhaitent 
-                poursuivre un parcours acadÃÂ©mique exigeant tout en menant pleinement leur projet passion.
+                Destinée aux artistes et sportifs de bon à haut niveau, cette formation s'adresse à ceux qui souhaitent 
+                poursuivre un parcours académique exigeant tout en menant pleinement leur projet passion.
               </p>
 
               <div className="space-y-6">
                 <div className="glass-card rounded-2xl p-6">
                   <h3 className="text-lg font-serif font-semibold text-foreground mb-4 flex items-center gap-2">
                     <span className="w-8 h-8 rounded-full bg-primary text-white flex items-center justify-center text-sm">1</span>
-                    Phase 1 : PrÃÂ©sÃÂ©lection
+                    Phase 1 : Présélection
                   </h3>
                   <ul className="space-y-3">
                     <li className="flex items-start gap-3">
@@ -1076,7 +1076,7 @@ const SchoolTalents = () => {
                     </li>
                     <li className="flex items-start gap-3">
                       <CheckCircle className="w-5 h-5 text-primary flex-shrink-0 mt-0.5" />
-                      <span className="text-foreground/70">RÃÂ©ponses au formulaire sur votre double projet</span>
+                      <span className="text-foreground/70">Réponses au formulaire sur votre double projet</span>
                     </li>
                   </ul>
                 </div>
@@ -1089,11 +1089,11 @@ const SchoolTalents = () => {
                   <ul className="space-y-3">
                     <li className="flex items-start gap-3">
                       <CheckCircle className="w-5 h-5 text-primary flex-shrink-0 mt-0.5" />
-                      <span className="text-foreground/70">Test ÃÂ©crit de compÃÂ©tences (2h)</span>
+                      <span className="text-foreground/70">Test écrit de compétences (2h)</span>
                     </li>
                     <li className="flex items-start gap-3">
                       <CheckCircle className="w-5 h-5 text-primary flex-shrink-0 mt-0.5" />
-                      <span className="text-foreground/70">Entretien individuel (1h) avec 2 membres de l'ÃÂ©quipe pÃÂ©dagogique</span>
+                      <span className="text-foreground/70">Entretien individuel (1h) avec 2 membres de l'équipe pédagogique</span>
                     </li>
                   </ul>
                 </div>
@@ -1110,7 +1110,7 @@ const SchoolTalents = () => {
         </div>
       </section>
 
-      {/* 10. Nous mettons en lumiÃÂ¨re les artistes */}
+      {/* 10. Nous mettons en lumière les artistes */}
       <ArtistEventsSection />
 
       {/* 11. FAQ */}
@@ -1176,7 +1176,7 @@ const ArtistEventsSection = () => {
       const { data, error } = await supabase
         .from('evenements')
         .select('id, titre, type_evenement, date_evenement, resume, photo, slug')
-        .in('type_evenement', ['Concert', 'RÃÂ©pÃÂ©tition'])
+        .in('type_evenement', ['Concert', 'Répétition'])
         .eq('status', 'published')
         .order('date_evenement', { ascending: false });
 
@@ -1246,12 +1246,12 @@ const ArtistEventsSection = () => {
           className="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-8"
         >
           <div>
-            <span className="text-primary text-sm font-semibold tracking-wider uppercase">ÃÂvÃÂ©nements artistiques</span>
+            <span className="text-primary text-sm font-semibold tracking-wider uppercase">Événements artistiques</span>
             <h2 className="text-3xl md:text-4xl font-serif font-bold text-section-light-fg mt-4">
-              Nous mettons en lumiÃÂ¨re les <span className="text-primary">artistes</span>
+              Nous mettons en lumière les <span className="text-primary">artistes</span>
             </h2>
             <p className="text-section-light-muted mt-3 max-w-xl">
-              Le Campus WeiD accueille rÃÂ©guliÃÂ¨rement des artistes de renom pour des concerts et rÃÂ©pÃÂ©titions exceptionnels.
+              Le Campus WeiD accueille régulièrement des artistes de renom pour des concerts et répétitions exceptionnels.
             </p>
           </div>
           
