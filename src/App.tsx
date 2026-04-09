@@ -20,6 +20,7 @@ import PrepaECGCube from "./pages/formations/PrepaECGCube";
 import PrepaECGMajeures from "./pages/formations/PrepaECGMajeures";
 import PrepaECGAdmission from "./pages/formations/PrepaECGAdmission";
 import PrepaMPSI from "./pages/formations/PrepaMPSI";
+import PrepaPCSI from "./pages/formations/PrepaPCSI";
 import PrepaMPSIProfesseurs from "./pages/formations/PrepaMPSIProfesseurs";
 import PrepaMPSIObjectifs from "./pages/formations/PrepaMPSIObjectifs";
 import PrepaMPSIProgramme from "./pages/formations/PrepaMPSIProgramme";
@@ -101,8 +102,8 @@ import EvenementInscription from "./pages/EvenementInscription";
 
 const queryClient = new QueryClient();
 
-// Ce composant est séparé pour pouvoir utiliser useMetaPixelPageView,
-// qui doit être à l'intérieur de <BrowserRouter>.
+// Ce composant est sÃ©parÃ© pour pouvoir utiliser useMetaPixelPageView,
+// qui doit Ãªtre Ã  l'intÃ©rieur de <BrowserRouter>.
 const AppContent = () => {
   useMetaPixelPageView();
 
@@ -130,7 +131,7 @@ const AppContent = () => {
         <Route path="/formations/prepa-scientifique/admission" element={<PrepaMPSIAdmission />} />
         <Route path="/formations/prepa-scientifique/equipe" element={<PrepaMPSIProfesseurs />} />
                     <Route path="/formations/prepa-scientifique/mpsi" element={<PrepaMPSI />} />
-                                <Route path="/formations/prepa-scientifique/pcsi" element={<PrepaMPSI />} />
+                                <Route path="/formations/prepa-scientifique/pcsi" element={<PrepaPCSI />} />
                                             <Route path="/formations/prepa-mpsi" element={<Navigate to="/formations/prepa-scientifique" replace />} />
                                                         <Route path="/formations/prepa-mpsi/*" element={<Navigate to="/formations/prepa-scientifique" replace />} />
         <Route path="/formations/weid-school-talents" element={<SchoolTalents />} />
