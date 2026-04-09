@@ -12,98 +12,98 @@ import { useDocumentHead } from '@/hooks/useDocumentHead';
 
 const faqItems = [
   {
-    question: "Que puis-je faire pour accompagner mon enfant en classe prÃÂ©paratoire ?",
-    answer: `La classe prÃÂ©paratoire impose une planification rigoureuse du travail personnel. Bien rÃÂ©alisÃÂ©e Ã¢ÂÂ ce que nous aidons chacun ÃÂ  faire chez WeiD car les mÃÂ©tabolismes sont diffÃÂ©rents Ã¢ÂÂ cette planification permet aussi d'amÃÂ©nager du temps libre dont chaque ÃÂ©tudiant doit profiter pleinement.
+    question: "Que puis-je faire pour accompagner mon enfant en classe préparatoire ?",
+    answer: `La classe préparatoire impose une planification rigoureuse du travail personnel. Bien réalisée – ce que nous aidons chacun à faire chez WeiD car les métabolismes sont différents – cette planification permet aussi d'aménager du temps libre dont chaque étudiant doit profiter pleinement.
 
-La bonne attitude dÃÂ©pend du caractÃÂ¨re et de l'implication de votre enfant : certains auront besoin de ressentir une ÃÂ« pression ÃÂ» saine, d'autres de percevoir une confiance placÃÂ©e en eux. Si vous observez qu'ils respectent leur planning de travail, assurez-vous :
-1. Que le tÃÂ©lÃÂ©phone et les rÃÂ©seaux sociaux soient en ÃÂ« off absolu ÃÂ» pendant le travail personnel
-2. Qu'ils consacrent une vingtaine de minutes par jour ÃÂ  s'informer sur l'actualitÃÂ© ÃÂ©conomique et gÃÂ©opolitique
-3. Que leur temps libre soit bien utilisÃÂ© - work hard, play hard`
+La bonne attitude dépend du caractère et de l'implication de votre enfant : certains auront besoin de ressentir une « pression » saine, d'autres de percevoir une confiance placée en eux. Si vous observez qu'ils respectent leur planning de travail, assurez-vous :
+1. Que le téléphone et les réseaux sociaux soient en « off absolu » pendant le travail personnel
+2. Qu'ils consacrent une vingtaine de minutes par jour à s'informer sur l'actualité économique et géopolitique
+3. Que leur temps libre soit bien utilisé - work hard, play hard`
   },
   {
     question: "Que faire s'il travaille trop ou pas assez ?",
-    answer: `Quand un ÃÂ©tudiant commence ÃÂ  prendre plaisir ÃÂ  apprendre, c'est une victoire. ÃÂ« Le savoir triste est un savoir mort ÃÂ» disait Voltaire.
+    answer: `Quand un étudiant commence à prendre plaisir à apprendre, c'est une victoire. « Le savoir triste est un savoir mort » disait Voltaire.
 
-Tant qu'un ÃÂ©tudiant n'a pas la sensation de travailler ÃÂ« trop ÃÂ» mais bien, et que son temps libre est bien utilisÃÂ©, il le vit bien. Ce n'est pas ÃÂ  vous de dÃÂ©cider s'il travaille ÃÂ« trop ÃÂ». Il faut guetter les signes, pas les heures.
+Tant qu'un étudiant n'a pas la sensation de travailler « trop » mais bien, et que son temps libre est bien utilisé, il le vit bien. Ce n'est pas à vous de décider s'il travaille « trop ». Il faut guetter les signes, pas les heures.
 
-Si physiquement ou psychologiquement vous ressentez qu'il ÃÂ« flanche ÃÂ», c'est le moment d'ÃÂ©changer avec les professeurs. S'ils sont impliquÃÂ©s et attentifs, ces professeurs auront souvent pris les devants.`
+Si physiquement ou psychologiquement vous ressentez qu'il « flanche », c'est le moment d'échanger avec les professeurs. S'ils sont impliqués et attentifs, ces professeurs auront souvent pris les devants.`
   },
   {
-    question: "Dois-je forcer mon enfant ÃÂ  faire une prÃÂ©pa ?",
-    answer: `Chez WeiD, nous parlons plus d'ÃÂ©tudiants que d'ÃÂ©lÃÂ¨ves. ÃÂlÃÂ¨ve vient du latin elevare (soulever). ÃÂtudiant vient de studere, qui ajoute une dimension : la volontÃÂ© personnelle. On peut soulever quelqu'un contre son grÃÂ©. On n'ÃÂ©tudie pas contre son grÃÂ©.
+    question: "Dois-je forcer mon enfant à faire une prépa ?",
+    answer: `Chez WeiD, nous parlons plus d'étudiants que d'élèves. Élève vient du latin elevare (soulever). Étudiant vient de studere, qui ajoute une dimension : la volonté personnelle. On peut soulever quelqu'un contre son gré. On n'étudie pas contre son gré.
 
-D'expÃÂ©rience, nous savons que ceux qui ont ÃÂ©tÃÂ© forcÃÂ©s ÃÂ  faire une classe prÃÂ©paratoire ÃÂ©chouent ou vivent une expÃÂ©rience malheureuse. La classe prÃÂ©paratoire doit ÃÂªtre un moment d'ÃÂ©closion et de prise de conscience qu'ÃÂ©tudier est ÃÂ  la fois un investissement, une chance formidable et un enrichissement personnel.`
+D'expérience, nous savons que ceux qui ont été forcés à faire une classe préparatoire échouent ou vivent une expérience malheureuse. La classe préparatoire doit être un moment d'éclosion et de prise de conscience qu'étudier est à la fois un investissement, une chance formidable et un enrichissement personnel.`
   },
   {
-    question: "Bachelor ou PrÃÂ©pa ?",
-    answer: `ÃÂ« Ce n'est pas le chemin qui est difficile, c'est le difficile qui est le chemin ÃÂ» ÃÂ©crit Kierkegaard. Oser l'exigence et l'effort, c'est envoyer un signal fort aux futurs employeurs.
+    question: "Bachelor ou Prépa ?",
+    answer: `« Ce n'est pas le chemin qui est difficile, c'est le difficile qui est le chemin » écrit Kierkegaard. Oser l'exigence et l'effort, c'est envoyer un signal fort aux futurs employeurs.
 
-L'accumulation des diplÃÂ´mes dÃÂ©prÃÂ©cie la valeur de chaque diplÃÂ´me. Opter pour un concours difficile et la classe prÃÂ©paratoire est le meilleur moyen de lutter contre cette inflation des diplÃÂ´mes.
+L'accumulation des diplômes déprécie la valeur de chaque diplôme. Opter pour un concours difficile et la classe préparatoire est le meilleur moyen de lutter contre cette inflation des diplômes.
 
-Il y a Bachelor et bachelor : opter pour un bachelor exigeant et ambitieux, approchant les exigences d'une bonne classe prÃÂ©paratoire, peut ÃÂªtre pour certains un tremplin ÃÂ©quilibrÃÂ©. C'est pourquoi WeiD sÃÂ©lectionne ses ÃÂ©tudiants de Bachelor ÃÂ« Talents ÃÂ» sur les mÃÂªmes critÃÂ¨res que pour ses classes prÃÂ©paratoires.`
+Il y a Bachelor et bachelor : opter pour un bachelor exigeant et ambitieux, approchant les exigences d'une bonne classe préparatoire, peut être pour certains un tremplin équilibré. C'est pourquoi WeiD sélectionne ses étudiants de Bachelor « Talents » sur les mêmes critères que pour ses classes préparatoires.`
   },
   {
-    question: "La prÃÂ©pa n'est-elle pas une filiÃÂ¨re franco-franÃÂ§aise ?",
-    answer: `Cette question n'a pas beaucoup de sens. En quoi disposer d'un bon bagage mathÃÂ©matique, de connaissances solides en philosophie, lettres, gÃÂ©opolitique, ÃÂ©conomie et une excellente maÃÂ®trise de deux langues vivantes serait franco-franÃÂ§ais ? C'est universel !
+    question: "La prépa n'est-elle pas une filière franco-française ?",
+    answer: `Cette question n'a pas beaucoup de sens. En quoi disposer d'un bon bagage mathématique, de connaissances solides en philosophie, lettres, géopolitique, économie et une excellente maîtrise de deux langues vivantes serait franco-français ? C'est universel !
 
-Si la prÃÂ©pa suivie ÃÂ©tait sÃÂ©rieuse, que les professeurs y ÃÂ©taient impliquÃÂ©s, les connaissances mais aussi l'ÃÂ©tat d'esprit au travail se ressentiront durant les entretiens de recrutement. En France comme ÃÂ  l'ÃÂ©tranger.`
+Si la prépa suivie était sérieuse, que les professeurs y étaient impliqués, les connaissances mais aussi l'état d'esprit au travail se ressentiront durant les entretiens de recrutement. En France comme à l'étranger.`
   },
   {
-    question: "Quelles sont les matiÃÂ¨res enseignÃÂ©es en classe prÃÂ©paratoire ECG ?",
-    answer: `Les MathÃÂ©matiques : c'est l'occasion de vous confronter ÃÂ  la difficultÃÂ© de l'abstraction, ÃÂ  l'effort de l'apprentissage de formules, ÃÂ  la rigueur mÃÂ©thodique du raisonnement. C'est un langage qui vous sera utile mÃÂªme sans en faire votre mÃÂ©tier.
+    question: "Quelles sont les matières enseignées en classe préparatoire ECG ?",
+    answer: `Les Mathématiques : c'est l'occasion de vous confronter à la difficulté de l'abstraction, à l'effort de l'apprentissage de formules, à la rigueur méthodique du raisonnement. C'est un langage qui vous sera utile même sans en faire votre métier.
 
-Les HumanitÃÂ©s : Les Langues requiÃÂ¨rent la maÃÂ®trise des rÃÂ¨gles de grammaire, d'un vocabulaire thÃÂ©matique prÃÂ©cis, mais surtout la connaissance des collocations et des idÃÂ©es.
+Les Humanités : Les Langues requièrent la maîtrise des règles de grammaire, d'un vocabulaire thématique précis, mais surtout la connaissance des collocations et des idées.
 
-Les ÃÂ©preuves de Lettres et Philosophie portent sur un thÃÂ¨me dÃÂ©fini aux ÃÂ©crits. Ce n'est pas seulement votre culture gÃÂ©nÃÂ©rale qui est mise ÃÂ  l'ÃÂ©preuve, c'est aussi votre curiositÃÂ© intellectuelle et votre dextÃÂ©ritÃÂ© argumentative.
+Les épreuves de Lettres et Philosophie portent sur un thème défini aux écrits. Ce n'est pas seulement votre culture générale qui est mise à l'épreuve, c'est aussi votre curiosité intellectuelle et votre dextérité argumentative.
 
-Les ÃÂ©preuves d'ÃÂconomie, Sociologie, Histoire supposent une bonne connaissance historique, des auteurs importants, des concepts et des politiques mises en place.`
+Les épreuves d'Économie, Sociologie, Histoire supposent une bonne connaissance historique, des auteurs importants, des concepts et des politiques mises en place.`
   },
   {
-    question: "Que sont les khÃÂ´lles (ou colles) ?",
-    answer: `Les khÃÂ´lles sont essentielles en classes prÃÂ©paratoires. Il s'agit d'oraux d'une vingtaine de minutes, au nombre de 3 par semaine dans les bonnes classes prÃÂ©paratoires.
+    question: "Que sont les khôlles (ou colles) ?",
+    answer: `Les khôlles sont essentielles en classes préparatoires. Il s'agit d'oraux d'une vingtaine de minutes, au nombre de 3 par semaine dans les bonnes classes préparatoires.
 
-Triple objectif : vÃÂ©rifier le sÃÂ©rieux du travail, maintenir les ÃÂ©tudiants en tension tout au long de l'annÃÂ©e, et les soumettre ÃÂ  une pression efficace pour qu'ils apprennent ÃÂ  gÃÂ©rer leur stress et amÃÂ©liorent leur aptitude ÃÂ  expliquer et convaincre.
+Triple objectif : vérifier le sérieux du travail, maintenir les étudiants en tension tout au long de l'année, et les soumettre à une pression efficace pour qu'ils apprennent à gérer leur stress et améliorent leur aptitude à expliquer et convaincre.
 
-Les khÃÂ´lles forgent les esprits. Elles ne sont pas seulement une prÃÂ©paration aux oraux du concours, elles sont utiles dans la vie professionnelle.`
+Les khôlles forgent les esprits. Elles ne sont pas seulement une préparation aux oraux du concours, elles sont utiles dans la vie professionnelle.`
   },
   {
-    question: "Quelles sont les spÃÂ©cificitÃÂ©s des professeurs en classe prÃÂ©paratoire ?",
-    answer: `Un cours est un cours, pas un exercice de dÃÂ©mocratie participative. Il y a un temps pour ÃÂ©couter, se questionner et apprendre. Un temps du sÃÂ©rieux sur le fond.
+    question: "Quelles sont les spécificités des professeurs en classe préparatoire ?",
+    answer: `Un cours est un cours, pas un exercice de démocratie participative. Il y a un temps pour écouter, se questionner et apprendre. Un temps du sérieux sur le fond.
 
-Il faut ÃÂ« prendre ce qu'on fait au sÃÂ©rieux sans se prendre au sÃÂ©rieux ÃÂ», disait Clint Eastwood. ÃÂ la diffÃÂ©rence de l'UniversitÃÂ©, la classe prÃÂ©paratoire encadre davantage et exige davantage.
+Il faut « prendre ce qu'on fait au sérieux sans se prendre au sérieux », disait Clint Eastwood. À la différence de l'Université, la classe préparatoire encadre davantage et exige davantage.
 
-Le travail d'un professeur est aussi de ÃÂ« donner envie ÃÂ». L'effort peut ÃÂªtre et doit ÃÂªtre source de plaisir. Chaque sportif le sait.`
+Le travail d'un professeur est aussi de « donner envie ». L'effort peut être et doit être source de plaisir. Chaque sportif le sait.`
   },
   {
-    question: "Comment prÃÂ©parer l'entrÃÂ©e en prÃÂ©pa ?",
+    question: "Comment préparer l'entrée en prépa ?",
     answer: `Quelques conseils essentiels :
-1. Disposer d'un dictionnaire et ne jamais accepter d'entendre parler d'une notion sans en connaÃÂ®tre le sens commun
-2. Apprendre que les sources fiables (Robert, Collins) ont plus de valeur que certaines dÃÂ©finitions sur internet
-3. Le smartphone doit ÃÂªtre absolument en silencieux pendant le temps de travail
-4. Lire des romans, essais, journaux - enrichir son vocabulaire et se confronter ÃÂ  d'autres idÃÂ©es
-5. Tout faire ÃÂ  fond : quand on travaille, on est ÃÂ« dedans ÃÂ», quand on ne travaille pas aussi`
+1. Disposer d'un dictionnaire et ne jamais accepter d'entendre parler d'une notion sans en connaître le sens commun
+2. Apprendre que les sources fiables (Robert, Collins) ont plus de valeur que certaines définitions sur internet
+3. Le smartphone doit être absolument en silencieux pendant le temps de travail
+4. Lire des romans, essais, journaux - enrichir son vocabulaire et se confronter à d'autres idées
+5. Tout faire à fond : quand on travaille, on est « dedans », quand on ne travaille pas aussi`
   },
   {
-    question: "Doit-on faire confiance aux chiffres d'intÃÂ©gration publiÃÂ©s ?",
-    answer: `Certains restaurants se notent eux-mÃÂªmes sur internet... Je pourrais ÃÂ  nouveau m'en tenir lÃÂ .
+    question: "Doit-on faire confiance aux chiffres d'intégration publiés ?",
+    answer: `Certains restaurants se notent eux-mêmes sur internet... Je pourrais à nouveau m'en tenir là.
 
-Demandez aux classes prÃÂ©paratoires combien ils seront par classe ÃÂ  l'avance. Demandez ÃÂ  vos enfants combien ils sont par classe ÃÂ  la rentrÃÂ©e. Do your homework comme disent les anglais.
+Demandez aux classes préparatoires combien ils seront par classe à l'avance. Demandez à vos enfants combien ils sont par classe à la rentrée. Do your homework comme disent les anglais.
 
-L'engagement de WeiD de ce point de vue est clair. L'ÃÂ©ducation a besoin d'exigence et de transparence. Que des parents et des ÃÂ©tudiants qui investissent le fassent informÃÂ©s, pas trompÃÂ©s par des chiffres.`
+L'engagement de WeiD de ce point de vue est clair. L'éducation a besoin d'exigence et de transparence. Que des parents et des étudiants qui investissent le fassent informés, pas trompés par des chiffres.`
   },
   {
-    question: "Pourquoi parle-t-on de ÃÂ« Parisiennes ÃÂ» ?",
-    answer: `HEC, l'ESSEC et l'ESCP sont celles qui recrutent les ÃÂ©tudiants ayant obtenu les meilleurs rÃÂ©sultats au concours commun (BCE). Ce n'est pas parce qu'elles sont parisiennes qu'elles sont meilleures - elles recrutent simplement les ÃÂ©tudiants ayant le plus de points.
+    question: "Pourquoi parle-t-on de « Parisiennes » ?",
+    answer: `HEC, l'ESSEC et l'ESCP sont celles qui recrutent les étudiants ayant obtenu les meilleurs résultats au concours commun (BCE). Ce n'est pas parce qu'elles sont parisiennes qu'elles sont meilleures - elles recrutent simplement les étudiants ayant le plus de points.
 
-DÃÂ¨s lors, ne pas viser une ÃÂ« parisienne ÃÂ» n'a aucun sens. Il n'y a lÃÂ  rien d'ÃÂ©litiste. Il faut au moins essayer. Ne pas avoir de parisienne n'est cependant pas forcÃÂ©ment un ÃÂ©chec. C'est le jeu du concours.
+Dès lors, ne pas viser une « parisienne » n'a aucun sens. Il n'y a là rien d'élitiste. Il faut au moins essayer. Ne pas avoir de parisienne n'est cependant pas forcément un échec. C'est le jeu du concours.
 
-Si vous ÃÂªtes passÃÂ©s par une bonne classe prÃÂ©paratoire et n'avez pas oubliÃÂ© ce que vous y avez appris, c'est un handicap que vous compenserez vite.`
+Si vous êtes passés par une bonne classe préparatoire et n'avez pas oublié ce que vous y avez appris, c'est un handicap que vous compenserez vite.`
   },
   {
-    question: "La prÃÂ©pa : mÃÂ©ritocratie et ÃÂ©litisme ?",
-    answer: `Comment dÃÂ©finissez-vous la mÃÂ©ritocratie ? S'il s'agit de desserrer le lien entre origine sociale et chances d'ÃÂ©tudier tout en resserrant le lien entre l'acquisition de connaissances et la position sociale finale, contesterez-vous le fait que la mÃÂ©ritocratie soit souhaitable ?
+    question: "La prépa : méritocratie et élitisme ?",
+    answer: `Comment définissez-vous la méritocratie ? S'il s'agit de desserrer le lien entre origine sociale et chances d'étudier tout en resserrant le lien entre l'acquisition de connaissances et la position sociale finale, contesterez-vous le fait que la méritocratie soit souhaitable ?
 
-La propriÃÂ©tÃÂ© de connaissances s'est substituÃÂ©e ÃÂ  la propriÃÂ©tÃÂ© de titres et de terres pour ÃÂ©lever les chances d'accÃÂ¨s ÃÂ  des revenus et positions sociales plus dÃÂ©sirables. C'est le contraire de l'aristocratie.`
+La propriété de connaissances s'est substituée à la propriété de titres et de terres pour élever les chances d'accès à des revenus et positions sociales plus désirables. C'est le contraire de l'aristocratie.`
   }
 ];
 
@@ -133,9 +133,9 @@ const FAQ = () => {
       
       <PageHero
         title="FAQ"
-        titleHighlight="PrÃÂ©pa ECG"
+        titleHighlight="Prépa ECG"
         subtitle="Renseigner, enseigner"
-        description="Toutes les rÃÂ©ponses ÃÂ  vos questions sur la classe prÃÂ©paratoire et l'accompagnement WeiD."
+        description="Toutes les réponses à vos questions sur la classe préparatoire et l'accompagnement WeiD."
         images={[faqHero]}
         imagePositions={['center 25%']}
         primaryAction={{
@@ -172,14 +172,14 @@ const FAQ = () => {
             Vous avez d'autres questions ?
           </h2>
           <p className="text-foreground/70 mb-8 max-w-2xl mx-auto">
-            Notre ÃÂ©quipe est ÃÂ  votre disposition pour rÃÂ©pondre ÃÂ  toutes vos interrogations sur nos formations.
+            Notre équipe est à votre disposition pour répondre à toutes vos interrogations sur nos formations.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Button asChild size="lg">
               <Link to="/contact">Nous contacter</Link>
             </Button>
             <Button asChild variant="outline" size="lg">
-              <Link to="/portes-ouvertes">JournÃÂ©es Portes Ouvertes</Link>
+              <Link to="/portes-ouvertes">Journées Portes Ouvertes</Link>
             </Button>
           </div>
         </div>

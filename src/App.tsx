@@ -102,8 +102,8 @@ import EvenementInscription from "./pages/EvenementInscription";
 
 const queryClient = new QueryClient();
 
-// Ce composant est sÃ©parÃ© pour pouvoir utiliser useMetaPixelPageView,
-// qui doit Ãªtre Ã  l'intÃ©rieur de <BrowserRouter>.
+// Ce composant est séparé pour pouvoir utiliser useMetaPixelPageView,
+// qui doit être à l'intérieur de <BrowserRouter>.
 const AppContent = () => {
   useMetaPixelPageView();
 

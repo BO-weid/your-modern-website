@@ -54,7 +54,7 @@ const profils = [{
   title: 'Admission directe',
   desc: 'Certains étudiants candidatent pour intégrer directement la deuxième année.'
 }, {
-  title: 'Candidats Ã« khûbes Ã»',
+  title: 'Candidats « khûbes »',
   desc: 'Étudiants souhaitant repasser les concours après une première tentative.'
 }];
 
@@ -109,7 +109,7 @@ const PrepaECG = () => {
             </h1>
             
             <p className="text-xl md:text-2xl text-foreground leading-relaxed mb-8">
-              La Classe Préparatoire ECG oÃÂ¹ étudier n'a plus la même signification. 
+              La Classe Préparatoire ECG où étudier n'a plus la même signification. 
               Une des meilleures de France avec <strong className="text-primary drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)]" style={{ textShadow: '0 0 10px hsl(28 80% 52% / 0.4), 0 2px 4px rgba(0,0,0,0.5)' }}>65% d'admis au Top 5</strong> en moyenne sur 3 ans.
             </p>
             
@@ -186,7 +186,7 @@ const PrepaECG = () => {
                     Le corps professoral en prépa ECG est constitué sans concessions. Les professeurs ont en commun la passion de la discipline qu'ils enseignent, la capacité de la transmettre, l'enthousiasme qu'ils savent susciter, leur implication auprès des étudiants et les résultats qui ont fait leur notoriété.
                   </p>
                   <p>
-                    Des professeurs ne confondant pas <span className="font-semibold text-white">émulation</span> <span className="text-white/80">et humiliation</span>. WeiD, c'est une volonté partagée de valoriser les Ã« vrais bons Ã» professeurs, les expérimentés comme ceux en devenir, ceux qui savent rendre clair ce qui peut sembler complexe, et révéler ce qu'il peut y avoir de complexe derrière ce qui paraÃÂ®t trop simple.
+                    Des professeurs ne confondant pas <span className="font-semibold text-white">émulation</span> <span className="text-white/80">et humiliation</span>. WeiD, c'est une volonté partagée de valoriser les « vrais bons » professeurs, les expérimentés comme ceux en devenir, ceux qui savent rendre clair ce qui peut sembler complexe, et révéler ce qu'il peut y avoir de complexe derrière ce qui paraît trop simple.
                   </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-3 mt-8">
@@ -194,7 +194,7 @@ const PrepaECG = () => {
                     Découvrir nos professeurs
                     <ArrowRight className="w-4 h-4" />
                   </Link>
-                  <span className="text-white/40">Ã¢ÂÂ¢</span>
+                  <span className="text-white/40">•</span>
                   <Link to="/assister-cours?program=prepa-ecg" className="text-primary font-medium hover:underline underline-offset-4 inline-flex items-center gap-1">
                     Assister à un cours
                     <ArrowRight className="w-4 h-4" />
@@ -259,7 +259,7 @@ const PrepaECG = () => {
                 <div className="absolute inset-0 bg-gradient-to-t from-background/80 via-transparent to-transparent rounded-2xl" />
                 <div className="absolute bottom-0 left-0 right-0 p-6 flex items-end justify-between">
                   <p className="text-sm text-foreground/80">
-                    <strong className="text-primary">Majeure Tech</strong> Ã¢ÂÂ 2025
+                    <strong className="text-primary">Majeure Tech</strong> — 2025
                   </p>
                   <div className="flex items-center gap-3">
                     <span className="text-xs text-foreground/60 uppercase tracking-wider">Animée par</span>
@@ -289,7 +289,7 @@ const PrepaECG = () => {
             }} className="bg-background backdrop-blur-sm rounded-3xl p-8 md:p-10 flex flex-col justify-center border border-border/30">
               <p className="text-foreground/80 leading-relaxed mb-6">
                 WeiD a été la première prépa à vous permettre d'entrer chaque mois en relation avec d'anciens préparationnaires, 
-                et des professionnels dans le cadre de <strong className="text-foreground">majeures</strong> Ã¢ÂÂ Environnement, Droit, Finance, Entrepreneuriat, Ã« Tech Ã»Ã¢ÂÂ¦ Ã¢ÂÂ 
+                et des professionnels dans le cadre de <strong className="text-foreground">majeures</strong> – Environnement, Droit, Finance, Entrepreneuriat, « Tech »âÂÂ¦ – 
                 pour donner du sens à vos années de classe préparatoire, découvrir des métiers, préparer en connaissance de cause vos entretiens de personnalité comme votre avenir.
               </p>
               <p className="text-foreground/80 leading-relaxed">
@@ -339,7 +339,7 @@ const PrepaECG = () => {
                   <p>
                     <strong className="text-navy-deep">En 2026, WeiD repense la classe de khûbe.</strong> Certains cubent par accident, d'autres pour un niveau. 
                     Certains cubent à cause d'un 5 en maths mais cartonnent en dissertations alors que d'autres sont assurés d'au moins 18 en maths 
-                    mais ne maÃÂ®trisent toujours pas l'épreuve de dissertation. L'un est bilingue en anglais, l'autre manque encore des bases. 
+                    mais ne maîtrisent toujours pas l'épreuve de dissertation. L'un est bilingue en anglais, l'autre manque encore des bases. 
                     Qu'ont-ils à faire ensemble dans une classe de khûbe ?
                   </p>
                   <p>
@@ -424,7 +424,7 @@ const PrepaECG = () => {
                   <Link to="/assister-cours?program=prepa-ecg">S'inscrire en auditeur libre</Link>
                 </Button>
                 <Button size="lg" variant="outline" className="rounded-full border-section-light-fg text-section-light-fg hover:bg-section-light-fg hover:text-section-light-bg">
-                  ÃÂtre rappelé
+                  Être rappelé
                 </Button>
               </div>
             </motion.div>
@@ -617,11 +617,11 @@ const PrepaECG = () => {
               desc: 'Une présélection sur dossier, un long entretien qui doit révéler votre motivation. Ici, nous ne vous faisons pas croire qu\'il suffit de payer pour réussir.'
             }, {
               icon: CreditCard,
-              title: 'ÃÂtre responsable financièrement',
+              title: 'Être responsable financièrement',
               desc: 'WeiD est la première prépa privée hors contrat à avoir mis un système d\'exonération des frais de scolarité, partiel ou total s\'appuyant sur les revenus fiscaux des parents.'
             }, {
               icon: Home,
-              title: 'ÃÂ vos cÃÂ´tés pour le logement',
+              title: 'À vos côtés pour le logement',
               desc: 'WeiD dispose d\'un partenariat avec une résidence étudiante et des propriétaires à proximité des locaux. 60% de nos étudiants ne sont pas parisiens.'
             }].map((item, index) => (
               <motion.div key={item.title} initial={{
