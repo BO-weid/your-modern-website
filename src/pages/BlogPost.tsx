@@ -88,17 +88,16 @@ const BlogPost = () => {
     ]);
   }, [post]);
 
-  if (isLoading) {
-    
   useDocumentHead({
-    title: post.title ? post.title + ' | WeiD Education' : 'Blog | WeiD Education',
-    description: post.excerpt || 'D\u00e9couvrez nos articles sur les classes pr\u00e9paratoires et l\'orientation post-bac.',
-    canonicalUrl: 'https://weid.education/blog/' + (post.slug || ''),
-    ogImage: post.featured_image || undefined,
+    title: post?.title ? post.title + ' | WeiD Education' : 'Blog | WeiD Education',
+    description: post?.excerpt || "Découvrez nos articles sur les classes préparatoires et l'orientation post-bac.",
+    canonicalUrl: 'https://weid.education/blog/' + (post?.slug || ''),
+    ogImage: post?.featured_image || undefined,
     ogType: 'article',
   });
 
-return (
+  if (isLoading) {
+    return (
       <main className="min-h-screen bg-background">
         <Navbar />
         <div className="pt-32 pb-16">
