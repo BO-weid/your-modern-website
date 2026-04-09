@@ -48,26 +48,6 @@ const PrepaPCSI = () => {
     "Accès aux écoles d'ingénieurs les plus prestigieuses",
   ];
 
-  const professors = [
-    {
-      name: "À venir",
-      subject: "Physique-Chimie",
-      background: "Professeur expérimenté de classes préparatoires",
-      photo: null,
-    },
-    {
-      name: "À venir",
-      subject: "Mathématiques",
-      background: "Professeur agrégé, grandes classes préparatoires parisiennes",
-      photo: null,
-    },
-    {
-      name: "À venir",
-      subject: "Sciences de l'Ingénieur",
-      background: "Ingénieur et professeur de SI en CPGE",
-      photo: null,
-    },
-  ];
 
   return (
     <main className="min-h-screen bg-background">
