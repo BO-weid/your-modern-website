@@ -348,6 +348,9 @@ const PrepaMPSIDediee = () => {
         </div>
       </section>
 
+      {/* CTA Brochure - bas de page */}
+      <BrochureCTA variant="card" />
+
       <CampusSection />
       <CTASection />
       <Footer />
