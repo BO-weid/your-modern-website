@@ -1,4 +1,5 @@
 import { useDocumentHead } from '@/hooks/useDocumentHead';
+import BrochureCTA from '@/components/BrochureCTA';
 import { motion } from 'framer-motion';
 import { useState } from 'react';
 import { Navbar } from '@/components/Navbar';
@@ -330,6 +331,9 @@ const PrepaMPSI = () => {
         </div>
       </section>
 
+      {/* CTA Brochure - haut */}
+      <BrochureCTA variant="banner" text="Découvrez en détail nos programmes, notre équipe pédagogique et nos débouchés" />
+
       {/* Stats */}
       <section className="py-16 bg-section-light-bg">
         <div className="container mx-auto px-6">
@@ -495,6 +499,9 @@ const PrepaMPSI = () => {
           </motion.div>
         </div>
       </section>
+
+      {/* CTA Brochure - milieu */}
+      <BrochureCTA variant="inline" text="Brochure détaillée disponible en téléchargement" />
 
       {/* Bandeau Citation */}
       <section className="py-24 md:py-32 relative overflow-hidden">
@@ -1289,6 +1296,9 @@ const PrepaMPSI = () => {
           </div>
         </div>
       </section>
+
+      {/* CTA Brochure - bas de page */}
+      <BrochureCTA variant="card" />
 
       <ComparaisonFilieres />
       <CampusSection />

@@ -1,7 +1,7 @@
 import { useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { GraduationCap, BookOpen, Users, Clock, Calculator, Atom, Cpu, Globe, Cog, CheckCircle, Target, ArrowRight, Play, FlaskConical } from 'lucide-react';
+import { GraduationCap, Clock, Calculator, Atom, Cpu, Globe, Cog, CheckCircle, Target, ArrowRight, FlaskConical } from 'lucide-react';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { CTASection } from '@/components/CTASection';
@@ -11,6 +11,7 @@ import { JPOBanner } from '@/components/JPOBanner';
 import ParcoursOrganigramme from '@/components/ParcoursOrganigramme';
 import RepartitionHoraire from '@/components/RepartitionHoraire';
 import ProfessorCards from '@/components/ProfessorCards';
+import BrochureCTA from '@/components/BrochureCTA';
 import SchemaJsonLd from '@/components/SchemaJsonLd';
 
 
@@ -158,6 +159,15 @@ const PrepaMPSIDediee = () => {
         </div>
       </section>
 
+      {/* CTA Brochure - haut */}
+      <BrochureCTA variant="banner" text="Découvrez en détail le programme MPSI, l'équipe pédagogique et les débouchés" />
+
+      {/* Professeurs — très tôt dans la page */}
+      <ProfessorCards title="professeurs MPSI" />
+
+      {/* CTA Brochure - inline */}
+      <BrochureCTA variant="inline" text="Brochure détaillée disponible en téléchargement" />
+
       {/* Programme */}
       <section className="py-20">
         <div className="container mx-auto px-4">
@@ -206,6 +216,9 @@ const PrepaMPSIDediee = () => {
       {/* Répartition horaire 2e année */}
       <RepartitionHoraire />
 
+      {/* CTA Brochure - bandeau milieu */}
+      <BrochureCTA variant="banner" text="Retrouvez toutes les informations dans notre brochure complète" />
+
       {/* Avantages WeiD */}
       <section className="py-20 bg-muted/30">
         <div className="container mx-auto px-4">
@@ -242,9 +255,6 @@ const PrepaMPSIDediee = () => {
           </div>
         </div>
       </section>
-
-      {/* Professeurs */}
-      <ProfessorCards title="professeurs MPSI" />
 
       {/* Témoignages vidéo */}
       <section className="py-20 bg-muted/30">
@@ -337,6 +347,9 @@ const PrepaMPSIDediee = () => {
           </div>
         </div>
       </section>
+
+      {/* CTA Brochure - bas de page */}
+      <BrochureCTA variant="card" />
 
       <CampusSection />
       <CTASection />
