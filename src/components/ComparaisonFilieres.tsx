@@ -53,7 +53,7 @@ const ComparaisonFilieres = () => {
             Choisir sa filière
           </span>
           <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mb-4">
-            MPSI/MP ou PCSI/PSI-PC : quelle filière choisir ?
+            MPSI → MP ou PCSI → PSI/PC : quelle filière choisir ?
           </h2>
           <p className="text-lg text-muted-foreground max-w-3xl mx-auto">
             Les deux filières permettent d'intégrer les mêmes grandes écoles d'ingénieurs
@@ -74,7 +74,7 @@ const ComparaisonFilieres = () => {
             <div className="grid grid-cols-3 bg-navy-deep text-white">
               <div className="px-6 py-4 font-semibold">Matière</div>
               <div className="px-6 py-4 font-semibold text-center">MPSI/MP</div>
-              <div className="px-6 py-4 font-semibold text-center bg-white/5">PCSI/PSI</div>
+              <div className="px-6 py-4 font-semibold text-center bg-white/5">PCSI → PSI/PC</div>
             </div>
             {matieres.map((m, i) => {
               const Icon = m.icon;
