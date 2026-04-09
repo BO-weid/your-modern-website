@@ -662,7 +662,7 @@ const SchoolTalents = () => {
                         {testimonials[currentTestimonialIndex].author}
                       </p>
                       <p className="text-white/70 text-sm md:text-base">
-                        {testimonials[currentTestimonialIndex].role} âÂÂ¢ {testimonials[currentTestimonialIndex].year}
+                        {testimonials[currentTestimonialIndex].role} • {testimonials[currentTestimonialIndex].year}
                       </p>
                     </div>
                   </div>
@@ -888,7 +888,7 @@ const SchoolTalents = () => {
 
             {/* Icônes positionnées précisément en cercle */}
             {secteursCircle.map((secteur, index) => {
-              // 5 éléments = 72ÃÂ° entre chaque, commence en haut (-90ÃÂ°)
+              // 5 éléments = 72° entre chaque, commence en haut (-90°)
               const angle = -90 + (index * 72);
               const radius = 32; // % - cercle plus resserré
               const radian = (angle * Math.PI) / 180;
