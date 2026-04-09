@@ -193,8 +193,8 @@ const tpPhotos = [
 
 const TPPhotoCarousel = () => {
   useDocumentHead({
-    title: 'Pr\u00e9pa MPSI Paris \u2014 Classe Pr\u00e9paratoire MPSI | WeiD Education',
-    description: 'Pr\u00e9pa MPSI \u00e0 Paris en classes de 28 \u00e9tudiants maximum : la pr\u00e9pa scientifique avec les plus petits effectifs de Paris. Formation d\'excellence et accompagnement personnalis\u00e9 pour int\u00e9grer Polytechnique, Centrale, Mines.',
+    title: 'Prépa Scientifique Paris — MPSI & PCSI | WeiD Éducation',
+    description: 'Prépa scientifique à Paris en classes de 28 étudiants maximum : MPSI vers MP et PCSI vers PSI/PC. Formation d\'excellence et accompagnement personnalisé pour intégrer Polytechnique, Centrale, Mines.',
     canonicalUrl: 'https://weid.education/formations/prepa-scientifique',
   });
 
@@ -309,13 +309,13 @@ const PrepaMPSI = () => {
               WeiD Prépa <span className="text-primary">Scientifique</span>
             </h1>
             <p className="text-lg md:text-xl text-primary font-semibold mb-4">
-              Filières MPSI → MP/MPI et PCSI → PSI/PC
+              Filières MPSI → MP et PCSI → PSI/PC
             </p>
             
             <p className="text-lg text-foreground/70 leading-relaxed mb-8">
               Après avoir fait de sa classe préparatoire commerciale l'une des meilleures de France dès la première année d'existence, 
               WeiD a rassemblé les professeurs les plus expérimentés pour ses classes prépa scientifiques.
-              Quatre filières de 2e année : MP, MPI, PSI et PC — toutes mènent aux mêmes grandes écoles.
+              Trois filières de 2e année : MP, PSI et PC — toutes mènent aux mêmes grandes écoles.
             </p>
             
             <div className="flex flex-wrap gap-4">
@@ -1174,11 +1174,11 @@ const PrepaMPSI = () => {
           }}>
               <span className="text-primary text-sm font-semibold tracking-wider uppercase">Nos filières</span>
               <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-4 mb-6">
-                Quatre parcours vers les <span className="text-primary">mêmes écoles</span>
+                Trois parcours vers les <span className="text-primary">mêmes écoles</span>
               </h2>
               <div className="space-y-4 text-muted-foreground leading-relaxed">
                 <p>
-                  WeiD propose deux filières en 1re année : <strong className="text-foreground">MPSI</strong> et <strong className="text-foreground">PCSI</strong>. Chacune offre deux options en 2e année, soit quatre parcours au total : <strong className="text-primary">MP, MPI, PSI et PC</strong>.
+                  WeiD propose deux filières en 1re année : <strong className="text-foreground">MPSI</strong> et <strong className="text-foreground">PCSI</strong>. La MPSI mène à la filière <strong className="text-primary">MP</strong> en 2e année (avec option SI ou option Informatique). La PCSI offre deux options : <strong className="text-primary">PSI</strong> (option SI) et <strong className="text-primary">PC</strong> (option Chimie).
                 </p>
                 <p>
                   Tous ces parcours permettent d'intégrer les <strong className="text-primary">mêmes grandes écoles</strong> : Polytechnique, ENS, Centrale-Supélec, Mines-Ponts, etc. Le choix dépend de vos goûts et de votre profil scientifique.
@@ -1189,8 +1189,8 @@ const PrepaMPSI = () => {
                 <div className="flex items-center gap-4 p-4 rounded-xl bg-primary/5 border border-primary/20">
                   <div className="w-12 h-12 rounded-full bg-navy-deep flex items-center justify-center text-white font-bold text-sm">MPSI</div>
                   <div>
-                    <h4 className="font-semibold text-foreground">MPSI → MP / MPI</h4>
-                    <p className="text-sm text-muted-foreground">Option SI vers MP/MP* · Option Info vers MPI/MPI*</p>
+                    <h4 className="font-semibold text-foreground">MPSI → MP</h4>
+                    <p className="text-sm text-muted-foreground">Option SI ou option Informatique au sein de la filière MP/MP*</p>
                   </div>
                 </div>
                 <div className="flex items-center gap-4 p-4 rounded-xl bg-primary/5 border border-primary/20">

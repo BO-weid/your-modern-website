@@ -14,13 +14,13 @@ const matieres = [
 
 const filieres = [
   {
-    nom: "MPSI → MP / MPI",
+    nom: "MPSI → MP",
     slug: "mpsi",
     url: "/formations/prepa-scientifique/mpsi",
-    description: "Dominante mathématiques et physique théorique. En 2e année : option Info vers MPI/MPI* ou option SI vers MP/MP*.",
+    description: "Dominante mathématiques et physique théorique. En 2e année, la filière MP offre le choix entre option SI et option Informatique.",
     points: [
       "12h de mathématiques par semaine",
-      "2 options en 2e année : MPI (info) ou MP (SI)",
+      "En 2e année : filière MP avec option SI ou option Informatique",
       "Accès à tous les concours : ENS, Polytechnique, Centrale, Mines-Ponts",
       "Idéale pour les profils attirés par l'abstraction"
     ]
