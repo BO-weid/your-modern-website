@@ -303,18 +303,21 @@ const PrepaMPSI = () => {
           duration: 0.8
         }} className="max-w-2xl">
             
-            <h1 className="text-4xl md:text-6xl font-serif font-bold text-foreground mb-6">
+            <h1 className="text-4xl md:text-6xl font-serif font-bold text-foreground mb-4">
               WeiD Prépa <span className="text-primary">Scientifique</span>
             </h1>
+            <p className="text-lg md:text-xl text-primary font-semibold mb-4">
+              Filières MPSI/MP et PCSI/PSI
+            </p>
             
             <p className="text-lg text-foreground/70 leading-relaxed mb-8">
               Après avoir fait de sa classe préparatoire commerciale l'une des meilleures de France dès la première année d'existence, 
-              WeiD a rassemblé les professeurs les plus expérimentés pour sa classe prépa scientifique MPSI/MP et PCSI/PSI.
+              WeiD a rassemblé les professeurs les plus expérimentés pour ses classes prépa scientifiques MPSI/MP et PCSI/PSI.
             </p>
             
             <div className="flex flex-wrap gap-4">
               <Button size="lg" className="rounded-full" asChild>
-                <Link to="/candidature?program=prepa-mpsi">Candidater maintenant</Link>
+                <Link to="/candidature?program=prepa-scientifique">Candidater maintenant</Link>
               </Button>
               <Button size="lg" variant="outline" className="rounded-full border-primary text-primary hover:bg-primary hover:text-primary-foreground" asChild>
                 <Link to="/brochure?program=prepa-scientifique">Télécharger la brochure</Link>
@@ -446,7 +449,7 @@ const PrepaMPSI = () => {
               Les <span className="text-primary">écoles cibles</span>
             </h2>
             <p className="text-section-light-muted">
-              La prépa MPSI/MP ouvre les portes des plus grandes écoles d'ingénieurs françaises, 
+              Les deux filières MPSI/MP et PCSI/PSI ouvrent les portes des mêmes grandes écoles d'ingénieurs françaises, 
               de Polytechnique aux ENS en passant par Centrale-Supélec et les Mines.
             </p>
           </motion.div>
@@ -728,7 +731,7 @@ const PrepaMPSI = () => {
                 once: true
               }} transition={{
                 delay: 0.15
-              }} className="bg-gradient-to-br from-emerald-50 to-teal-50 rounded-xl p-2 flex items-center justify-center text-center border border-emerald-200/50 shadow-sm">
+              }} className="bg-gradient-to-br from-slate-50 to-gray-50 rounded-xl p-2 flex items-center justify-center text-center border border-slate-200/50 shadow-sm">
                   <span className="font-medium text-primary text-xs">Chimie TP</span>
                 </motion.div>
                 <motion.div initial={{
@@ -784,7 +787,7 @@ const PrepaMPSI = () => {
                 once: true
               }} transition={{
                 delay: 0.35
-              }} className="bg-gradient-to-br from-emerald-50 to-teal-50 rounded-xl p-2 flex items-center justify-center text-center border border-emerald-200/50 shadow-sm">
+              }} className="bg-gradient-to-br from-slate-50 to-gray-50 rounded-xl p-2 flex items-center justify-center text-center border border-slate-200/50 shadow-sm">
                   <span className="font-medium text-primary text-xs">Physique TP</span>
                 </motion.div>
                 <motion.div initial={{
@@ -817,7 +820,7 @@ const PrepaMPSI = () => {
                 once: true
               }} transition={{
                 delay: 0.45
-              }} className="bg-gradient-to-br from-rose-50 to-pink-50 rounded-xl p-3 flex items-center justify-center text-center border border-rose-200/50 shadow-sm">
+              }} className="bg-gradient-to-br from-amber-50 to-orange-50 rounded-xl p-3 flex items-center justify-center text-center border border-amber-200/50 shadow-sm">
                   <span className="font-medium text-primary text-xs">Français-Philosophie</span>
                 </motion.div>
                 <motion.div initial={{
@@ -843,7 +846,7 @@ const PrepaMPSI = () => {
                 once: true
               }} transition={{
                 delay: 0.55
-              }} className="bg-gradient-to-br from-emerald-50 to-teal-50 rounded-xl p-3 flex items-center justify-center text-center border border-emerald-200/50 shadow-sm">
+              }} className="bg-gradient-to-br from-slate-50 to-gray-50 rounded-xl p-3 flex items-center justify-center text-center border border-slate-200/50 shadow-sm">
                   <span className="font-medium text-primary text-sm">Physique</span>
                 </motion.div>
                 <motion.div initial={{
@@ -885,7 +888,7 @@ const PrepaMPSI = () => {
                 once: true
               }} transition={{
                 delay: 0.7
-              }} className="bg-gradient-to-br from-violet-50 to-purple-50 rounded-xl p-3 flex items-center justify-center text-center border border-violet-200/50 shadow-sm">
+              }} className="bg-gradient-to-br from-amber-50 to-orange-50 rounded-xl p-3 flex items-center justify-center text-center border border-amber-200/50 shadow-sm">
                   <span className="font-medium text-primary text-sm">Anglais</span>
                 </motion.div>
                 <motion.div initial={{
@@ -924,7 +927,7 @@ const PrepaMPSI = () => {
                 once: true
               }} transition={{
                 delay: 0.85
-              }} className="bg-gradient-to-br from-emerald-50 to-teal-50 rounded-xl p-2 flex items-center justify-center text-center border border-emerald-200/50 shadow-sm">
+              }} className="bg-gradient-to-br from-slate-50 to-gray-50 rounded-xl p-2 flex items-center justify-center text-center border border-slate-200/50 shadow-sm">
                   <span className="font-medium text-primary text-xs">Physique</span>
                 </motion.div>
                 <motion.div initial={{
@@ -937,7 +940,7 @@ const PrepaMPSI = () => {
                 once: true
               }} transition={{
                 delay: 0.9
-              }} className="bg-gradient-to-br from-violet-50 to-purple-50 rounded-xl p-3 flex items-center justify-center text-center border border-violet-200/50 shadow-sm">
+              }} className="bg-gradient-to-br from-amber-50 to-orange-50 rounded-xl p-3 flex items-center justify-center text-center border border-amber-200/50 shadow-sm">
                   <span className="font-medium text-primary text-sm">Anglais</span>
                 </motion.div>
 
@@ -956,7 +959,7 @@ const PrepaMPSI = () => {
                 once: true
               }} transition={{
                 delay: 0.95
-              }} className="bg-gradient-to-br from-emerald-50 to-teal-50 rounded-xl p-2 flex flex-col items-center justify-center text-center border border-emerald-200/50 shadow-sm">
+              }} className="bg-gradient-to-br from-slate-50 to-gray-50 rounded-xl p-2 flex flex-col items-center justify-center text-center border border-slate-200/50 shadow-sm">
                   <span className="font-medium text-primary text-[10px]">Chimie</span>
                 </motion.div>
                 <div></div>
@@ -1147,7 +1150,7 @@ const PrepaMPSI = () => {
         </div>
       </section>
 
-      {/* Filière MPSI â→ MP */}
+      {/* Nos deux filières */}
       <section className="py-20 md:py-28">
         <div className="container mx-auto px-6">
           <div className="grid lg:grid-cols-2 gap-16 items-center">
@@ -1160,37 +1163,43 @@ const PrepaMPSI = () => {
           }} viewport={{
             once: true
           }}>
-              <span className="text-primary text-sm font-semibold tracking-wider uppercase">Notre filière</span>
+              <span className="text-primary text-sm font-semibold tracking-wider uppercase">Nos filières</span>
               <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-4 mb-6">
-                Le parcours <span className="text-primary">MPSI â→ MP</span>
+                Deux parcours vers les <span className="text-primary">mêmes écoles</span>
               </h2>
               <div className="space-y-4 text-foreground/70 leading-relaxed">
                 <p>
-                  Pour la première année d'existence de sa classe prépa scientifique, WeiD se concentre uniquement sur une classe préparatoire <strong className="text-foreground">MPSI</strong> afin d'assurer l'accompagnement de nos étudiants vers le concours avec un nombre restreint d'étudiants.
+                  WeiD propose deux filières complémentaires en prépa scientifique. La <strong className="text-foreground">MPSI/MP</strong> met l'accent sur les mathématiques et la physique théorique, tandis que la <strong className="text-foreground">PCSI/PSI</strong> offre un équilibre renforcé entre physique, chimie et sciences de l'ingénieur.
                 </p>
                 <p>
-                  WeiD assurera dès la rentrée <strong className="text-primary">2026</strong> une continuité de parcours avec la filière <strong className="text-primary">MP</strong>.
+                  Les deux filières permettent d'intégrer les <strong className="text-primary">mêmes grandes écoles</strong> : Polytechnique, ENS, Centrale-Supélec, Mines-Ponts, etc. Le choix dépend avant tout de vos goûts et de votre profil.
                 </p>
               </div>
               
               <div className="mt-8 space-y-4">
                 <div className="flex items-center gap-4 p-4 rounded-xl bg-primary/5 border border-primary/20">
-                  <div className="w-12 h-12 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-bold">1</div>
+                  <div className="w-12 h-12 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-bold text-sm">MPSI</div>
                   <div>
-                    <h4 className="font-semibold text-foreground">MPSI - 1ère année</h4>
-                    <p className="text-sm text-foreground/60">Options : SII ou Informatique</p>
+                    <h4 className="font-semibold text-foreground">MPSI → MP</h4>
+                    <p className="text-sm text-foreground/60">Dominante mathématiques et physique théorique</p>
                   </div>
-                </div>
-                <div className="flex justify-center">
-                  <ArrowRight className="w-6 h-6 text-primary rotate-90" />
                 </div>
                 <div className="flex items-center gap-4 p-4 rounded-xl bg-primary/5 border border-primary/20">
-                  <div className="w-12 h-12 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-bold">2</div>
+                  <div className="w-12 h-12 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-bold text-sm">PCSI</div>
                   <div>
-                    <h4 className="font-semibold text-foreground">MP - 2ème année</h4>
-                    <p className="text-sm text-foreground/60">Filière Mathématiques-Physique</p>
+                    <h4 className="font-semibold text-foreground">PCSI → PSI</h4>
+                    <p className="text-sm text-foreground/60">Équilibre physique-chimie et sciences de l'ingénieur</p>
                   </div>
                 </div>
+              </div>
+
+              <div className="mt-6 flex flex-wrap gap-4">
+                <Link to="/formations/prepa-scientifique/mpsi" className="text-sm text-primary hover:text-primary/80 font-medium inline-flex items-center gap-1">
+                  En savoir plus sur la MPSI <ArrowRight className="w-3 h-3" />
+                </Link>
+                <Link to="/formations/prepa-scientifique/pcsi" className="text-sm text-primary hover:text-primary/80 font-medium inline-flex items-center gap-1">
+                  En savoir plus sur la PCSI <ArrowRight className="w-3 h-3" />
+                </Link>
               </div>
             </motion.div>
 
