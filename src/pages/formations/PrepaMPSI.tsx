@@ -194,7 +194,7 @@ const TPPhotoCarousel = () => {
   useDocumentHead({
     title: 'Pr\u00e9pa MPSI Paris \u2014 Classe Pr\u00e9paratoire MPSI | WeiD Education',
     description: 'Pr\u00e9pa MPSI \u00e0 Paris en classes de 28 \u00e9tudiants maximum : la pr\u00e9pa scientifique avec les plus petits effectifs de Paris. Formation d\'excellence et accompagnement personnalis\u00e9 pour int\u00e9grer Polytechnique, Centrale, Mines.',
-    canonicalUrl: 'https://weid.education/formations/prepa-mpsi',
+    canonicalUrl: 'https://weid.education/formations/prepa-scientifique',
   });
 
   const [current, setCurrent] = useState(0);
@@ -263,13 +263,13 @@ const PrepaMPSI = () => {
   const breadcrumbSchema = useMemo(() => generateBreadcrumbSchema([
     { name: 'Accueil', url: 'https://weid.education' },
     { name: 'Formations', url: 'https://weid.education/#formations' },
-    { name: 'PrÃ©pa MPSI', url: 'https://weid.education/formations/prepa-mpsi' }
+    { name: 'PrÃ©pa Scientifique', url: 'https://weid.education/formations/prepa-scientifique' }
   ]), []);
 
   const {
     data: professors,
     isLoading: isLoadingProfessors
-  } = useProfessors('prepa-mpsi');
+  } = useProfessors('prepa-scientifique');
 
   // RÃÂ©ordonner pour mettre Philippe Gallic et Catherine Velay en premier
   const featuredProfessors = (() => {
@@ -308,15 +308,15 @@ const PrepaMPSI = () => {
             
             <p className="text-lg text-foreground/70 leading-relaxed mb-8">
               AprÃÂ¨s avoir fait de sa classe prÃÂ©paratoire commerciale l'une des meilleures de France dÃÂ¨s la premiÃÂ¨re annÃÂ©e d'existence, 
-              WeiD a rassemblÃÂ© les professeurs les plus expÃÂ©rimentÃÂ©s pour sa classe prÃÂ©pa scientifique MPSI/MP.
+              WeiD a rassemblÃÂ© les professeurs les plus expÃÂ©rimentÃÂ©s pour sa classe prÃÂ©pa scientifique MPSI/MP et PCSI/PSI.
             </p>
             
             <div className="flex flex-wrap gap-4">
               <Button size="lg" className="rounded-full" asChild>
-                <Link to="/candidature?program=prepa-mpsi">Candidater maintenant</Link>
+                <Link to="/candidature?program=prepa-scientifique">Candidater maintenant</Link>
               </Button>
               <Button size="lg" variant="outline" className="rounded-full border-primary text-primary hover:bg-primary hover:text-primary-foreground" asChild>
-                <Link to="/brochure?program=prepa-mpsi">TÃÂ©lÃÂ©charger la brochure</Link>
+                <Link to="/brochure?program=prepa-scientifique">TÃÂ©lÃÂ©charger la brochure</Link>
               </Button>
             </div>
           </motion.div>
@@ -400,7 +400,7 @@ const PrepaMPSI = () => {
                 En seulement quelques annÃÂ©es, WeiD PrÃÂ©pa s'est imposÃÂ©e comme <strong className="text-white">une des meilleures prÃÂ©pas ECG de France</strong> en valeur ajoutÃÂ©e selon le classement du Figaro ÃÂtudiant. Selon <strong className="text-white">Major PrÃÂ©pa</strong>, un mÃÂ©dia spÃÂ©cialisÃÂ©, nous sommes ÃÂ©galement la prÃÂ©pa avec <strong className="text-white">le plus de progression</strong> entre les rÃÂ©sultats en terminale et les rÃÂ©sultats au concours. Cette rÃÂ©ussite exceptionnelle repose sur notre pÃÂ©dagogie unique, notre accompagnement individualisÃÂ© et l'excellence de notre corps professoral.
               </p>
               <p className="text-slate-300 leading-relaxed mb-8">
-                <strong className="text-white">Ces mÃÂªmes principes fondateurs</strong> sont dÃÂ©sormais appliquÃÂ©s ÃÂ  notre prÃÂ©pa scientifique MPSI/MP, avec la mÃÂªme ambition d'excellence.
+                <strong className="text-white">Ces mÃÂªmes principes fondateurs</strong> sont dÃÂ©sormais appliquÃÂ©s ÃÂ  notre prÃÂ©pa scientifique MPSI/MP et PCSI/PSI, avec la mÃÂªme ambition d'excellence.
               </p>
               <Button className="rounded-full bg-gradient-to-r from-primary to-amber-500 hover:from-primary/90 hover:to-amber-500/90" asChild>
                 <Link to="/formations/prepa-ecg">
@@ -480,7 +480,7 @@ const PrepaMPSI = () => {
           once: true
         }} className="text-center mt-10">
             <Button size="lg" className="rounded-full" asChild>
-              <Link to="/formations/prepa-mpsi/objectifs">
+              <Link to="/formations/prepa-scientifique/objectifs">
                 <Target className="w-5 h-5 mr-2" />
                 DÃÂ©couvrir tous les concours
               </Link>
@@ -618,7 +618,7 @@ const PrepaMPSI = () => {
               
               {/* CTA dans la colonne des professeurs */}
               <Button className="w-full rounded-full bg-gradient-to-r from-primary to-amber-500 hover:from-primary/90 hover:to-amber-500/90" asChild>
-                <Link to="/formations/prepa-mpsi/professeurs">
+                <Link to="/formations/prepa-scientifique/professeurs">
                   DÃÂ©couvrir nos professeurs et assister ÃÂ  un cours
                   <ArrowRight className="w-4 h-4 ml-2" />
                 </Link>
