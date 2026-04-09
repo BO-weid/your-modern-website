@@ -731,7 +731,7 @@ const PrepaMPSI = () => {
                 once: true
               }} transition={{
                 delay: 0.15
-              }} className="bg-gradient-to-br from-emerald-50 to-teal-50 rounded-xl p-2 flex items-center justify-center text-center border border-emerald-200/50 shadow-sm">
+              }} className="bg-gradient-to-br from-slate-50 to-gray-50 rounded-xl p-2 flex items-center justify-center text-center border border-slate-200/50 shadow-sm">
                   <span className="font-medium text-primary text-xs">Chimie TP</span>
                 </motion.div>
                 <motion.div initial={{
@@ -787,7 +787,7 @@ const PrepaMPSI = () => {
                 once: true
               }} transition={{
                 delay: 0.35
-              }} className="bg-gradient-to-br from-emerald-50 to-teal-50 rounded-xl p-2 flex items-center justify-center text-center border border-emerald-200/50 shadow-sm">
+              }} className="bg-gradient-to-br from-slate-50 to-gray-50 rounded-xl p-2 flex items-center justify-center text-center border border-slate-200/50 shadow-sm">
                   <span className="font-medium text-primary text-xs">Physique TP</span>
                 </motion.div>
                 <motion.div initial={{
@@ -846,7 +846,7 @@ const PrepaMPSI = () => {
                 once: true
               }} transition={{
                 delay: 0.55
-              }} className="bg-gradient-to-br from-emerald-50 to-teal-50 rounded-xl p-3 flex items-center justify-center text-center border border-emerald-200/50 shadow-sm">
+              }} className="bg-gradient-to-br from-slate-50 to-gray-50 rounded-xl p-3 flex items-center justify-center text-center border border-slate-200/50 shadow-sm">
                   <span className="font-medium text-primary text-sm">Physique</span>
                 </motion.div>
                 <motion.div initial={{
@@ -927,7 +927,7 @@ const PrepaMPSI = () => {
                 once: true
               }} transition={{
                 delay: 0.85
-              }} className="bg-gradient-to-br from-emerald-50 to-teal-50 rounded-xl p-2 flex items-center justify-center text-center border border-emerald-200/50 shadow-sm">
+              }} className="bg-gradient-to-br from-slate-50 to-gray-50 rounded-xl p-2 flex items-center justify-center text-center border border-slate-200/50 shadow-sm">
                   <span className="font-medium text-primary text-xs">Physique</span>
                 </motion.div>
                 <motion.div initial={{
@@ -959,7 +959,7 @@ const PrepaMPSI = () => {
                 once: true
               }} transition={{
                 delay: 0.95
-              }} className="bg-gradient-to-br from-emerald-50 to-teal-50 rounded-xl p-2 flex flex-col items-center justify-center text-center border border-emerald-200/50 shadow-sm">
+              }} className="bg-gradient-to-br from-slate-50 to-gray-50 rounded-xl p-2 flex flex-col items-center justify-center text-center border border-slate-200/50 shadow-sm">
                   <span className="font-medium text-primary text-[10px]">Chimie</span>
                 </motion.div>
                 <div></div>
