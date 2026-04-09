@@ -250,68 +250,7 @@ const PrepaMPSIDediee = () => {
       </section>
 
       {/* Professeurs */}
-      <section className="py-20">
-        <div className="container mx-auto px-4">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="text-center mb-14"
-          >
-            <span className="text-primary text-sm font-semibold tracking-wider uppercase">Équipe pédagogique</span>
-            <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-4 mb-4">
-              Nos <span className="text-primary">professeurs</span> MPSI
-            </h2>
-            <p className="text-muted-foreground max-w-2xl mx-auto">
-              Des professeurs d'excellence issus des meilleures classes préparatoires parisiennes.
-            </p>
-          </motion.div>
-
-          {isLoadingProfessors ? (
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-4xl mx-auto">
-              {[1, 2, 3, 4].map(i => <Skeleton key={i} className="h-40 rounded-2xl" />)}
-            </div>
-          ) : featuredProfessors.length > 0 ? (
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-4xl mx-auto">
-              {featuredProfessors.map((professor, index) => (
-                <motion.div
-                  key={professor.id}
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: index * 0.1 }}
-                  className="bg-navy-deep rounded-2xl p-4 text-center group hover:bg-navy-deep/90 transition-all relative"
-                >
-                  {professorEstablishments[professor.name] && (
-                    <div className="absolute -top-2 -right-2 bg-primary text-primary-foreground text-[10px] font-semibold px-2 py-0.5 rounded-full shadow-md">
-                      {professorEstablishments[professor.name]}
-                    </div>
-                  )}
-                  {professor.photo_url ? (
-                    <img src={professor.photo_url} alt={professor.name} className="w-16 h-16 rounded-full object-cover mx-auto mb-3 group-hover:scale-105 transition-transform" />
-                  ) : (
-                    <div className="w-16 h-16 rounded-full bg-white/10 flex items-center justify-center mx-auto mb-3 group-hover:scale-105 transition-transform">
-                      <GraduationCap className="w-8 h-8 text-primary" />
-                    </div>
-                  )}
-                  <h4 className="font-semibold text-white text-sm">{professor.name}</h4>
-                  <p className="text-xs text-primary">{professor.subject}</p>
-                </motion.div>
-              ))}
-            </div>
-          ) : null}
-
-          <div className="text-center mt-8">
-            <Link
-              to="/formations/prepa-scientifique/professeurs"
-              className="inline-flex items-center gap-2 text-primary hover:text-primary/80 font-medium transition-colors"
-            >
-              Découvrir tous nos professeurs
-              <ArrowRight className="w-4 h-4" />
-            </Link>
-          </div>
-        </div>
-      </section>
+      <ProfessorCards title="professeurs MPSI" />
 
       {/* Témoignages vidéo */}
       <section className="py-20 bg-muted/30">
