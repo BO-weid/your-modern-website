@@ -21,12 +21,15 @@ const formations = [
     hasStages: true
   },
   {
-    label: 'WeiD Prépa MPSI/MP',
-    href: '/formations/prepa-mpsi',
-    description: 'Classe préparatoire scientifique à effectifs réduits',
+    label: 'WeiD Prépa Scientifique',
+    href: '/formations/prepa-scientifique',
+    description: 'Classes préparatoires MPSI/MP et PCSI/PSI à effectifs réduits (28 élèves par classe)',
     subItems: [
-      { label: 'Présentation', href: '/formations/prepa-mpsi' },
-      { label: 'Équipe pédagogique', href: '/formations/prepa-mpsi/equipe' },
+      { label: 'Présentation', href: '/formations/prepa-scientifique' },
+            { label: 'MPSI / MP', href: '/formations/prepa-scientifique/mpsi' },
+                  { label: 'PCSI / PSI (Nouveau - Rentrée 2026)', href: '/formations/prepa-scientifique/pcsi' },
+      { label: 'Équipe pédagogique', href: '/formations/prepa-scientifique/equipe' },
+            { label: 'Programme', href: '/formations/prepa-scientifique/programme' },
     ]
   },
   {
