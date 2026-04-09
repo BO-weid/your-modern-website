@@ -7,7 +7,7 @@ import { CTASection } from '@/components/CTASection';
 import { CampusSection } from '@/components/CampusSection';
 import ComparaisonFilieres from '@/components/ComparaisonFilieres';
 import { JPOBanner } from '@/components/JPOBanner';
-import { PrepaMPSISubNav } from '@/components/FormationSubNav';
+import { PrepaSciSubNav } from '@/components/FormationSubNav';
 import { ProgrammeOfficielCTA } from '@/components/ProgrammeOfficielCTA';
 import { RankingTable } from '@/components/RankingTable';
 import { SeriousYearSection } from '@/components/SeriousYearSection';
@@ -283,7 +283,7 @@ const PrepaMPSI = () => {
       <SchemaJsonLd schema={breadcrumbSchema} />
       <Navbar />
       <JPOBanner />
-      <PrepaMPSISubNav />
+      <PrepaSciSubNav />
       
       {/* Hero Section */}
       <section className="relative min-h-[90vh] flex items-center overflow-hidden">

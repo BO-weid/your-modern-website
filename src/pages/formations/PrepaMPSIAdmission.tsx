@@ -3,7 +3,7 @@ import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { CTASection } from '@/components/CTASection';
 import { JPOBanner } from '@/components/JPOBanner';
-import { PrepaMPSISubNav } from '@/components/FormationSubNav';
+import { PrepaSciSubNav } from '@/components/FormationSubNav';
 import { PageHero } from '@/components/PageHero';
 import { Button } from '@/components/ui/button';
 import { FileText, Users, Calculator, MessageSquare, CheckCircle, ArrowRight, Calendar, BookOpen, Euro, AlertCircle, Clock, GraduationCap, Building, UserCheck, FileCheck } from 'lucide-react';
@@ -82,7 +82,7 @@ const PrepaMPSIAdmission = () => {
     <main className="min-h-screen bg-background">
       <Navbar />
       <JPOBanner />
-      <PrepaMPSISubNav />
+      <PrepaSciSubNav />
 
       <PageHero
         title="Rejoindre WeiD Prépa Scientifique"

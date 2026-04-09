@@ -2,7 +2,7 @@ import { motion } from "framer-motion";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { PageHero } from "@/components/PageHero";
-import { PrepaMPSISubNav } from "@/components/FormationSubNav";
+import { PrepaSciSubNav } from "@/components/FormationSubNav";
 import { GraduationCap, Atom, Calculator, Code, BookOpen, Languages } from "lucide-react";
 import { JPOBanner } from "@/components/JPOBanner";
 import { Link } from "react-router-dom";
@@ -62,7 +62,7 @@ const PrepaMPSIProfesseurs = () => {
     <div className="min-h-screen bg-background">
       <Navbar />
       <JPOBanner />
-      <PrepaMPSISubNav />
+      <PrepaSciSubNav />
       
       {/* Hero Section */}
       <PageHero

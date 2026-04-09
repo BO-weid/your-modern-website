@@ -3,7 +3,7 @@ import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { CTASection } from '@/components/CTASection';
 import { JPOBanner } from '@/components/JPOBanner';
-import { PrepaMPSISubNav } from '@/components/FormationSubNav';
+import { PrepaSciSubNav } from '@/components/FormationSubNav';
 import { PageHero } from '@/components/PageHero';
 import { ProgrammeOfficielCTA } from '@/components/ProgrammeOfficielCTA';
 import { Button } from '@/components/ui/button';
@@ -76,7 +76,7 @@ const PrepaMPSIProgramme = () => {
     <main className="min-h-screen bg-background">
       <Navbar />
       <JPOBanner />
-      <PrepaMPSISubNav />
+      <PrepaSciSubNav />
 
       <PageHero
         title="Le programme MPSI/MP"
