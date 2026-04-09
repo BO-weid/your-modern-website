@@ -1,7 +1,7 @@
 import { useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { GraduationCap, BookOpen, Users, Clock, FlaskConical, Cog, Calculator, Globe, ChevronRight, CheckCircle, Target, ArrowRight, Play } from 'lucide-react';
+import { GraduationCap, BookOpen, Users, Clock, FlaskConical, Cog, Calculator, Globe, ChevronRight, CheckCircle, Target, ArrowRight } from 'lucide-react';
 import ProfessorCards from '@/components/ProfessorCards';
 import BrochureCTA from '@/components/BrochureCTA';
 import { Navbar } from '@/components/Navbar';
@@ -266,26 +266,27 @@ const PrepaPCSI = () => {
           </motion.div>
 
           <div className="grid md:grid-cols-2 gap-8 max-w-5xl mx-auto">
-            {/* Video placeholder 1 */}
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               className="space-y-4"
             >
-              <div className="relative w-full aspect-video rounded-xl overflow-hidden bg-navy-deep/10 border border-border flex items-center justify-center">
-                <div className="text-center p-8">
-                  <Play className="w-12 h-12 text-primary/40 mx-auto mb-3" />
-                  <p className="text-muted-foreground text-sm">Témoignage étudiant — À venir</p>
-                </div>
+              <div className="relative w-full aspect-video rounded-xl overflow-hidden shadow-xl">
+                <iframe
+                  src="https://www.youtube.com/embed/uMinKzV0fqQ?rel=0&modestbranding=1"
+                  className="absolute inset-0 w-full h-full"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+                  allowFullScreen
+                  title="Témoignage étudiant WeiD Prépa"
+                />
               </div>
-              <h3 className="text-lg font-semibold text-foreground">Témoignage d'un étudiant PCSI</h3>
+              <h3 className="text-lg font-semibold text-foreground">Témoignage d'un étudiant</h3>
               <p className="text-muted-foreground text-sm">
-                Un étudiant partage son expérience en filière PCSI et ses ambitions pour les concours.
+                Un étudiant partage son expérience en prépa scientifique et ses ambitions pour les concours.
               </p>
             </motion.div>
 
-            {/* Video placeholder 2 */}
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
@@ -293,15 +294,18 @@ const PrepaPCSI = () => {
               transition={{ delay: 0.1 }}
               className="space-y-4"
             >
-              <div className="relative w-full aspect-video rounded-xl overflow-hidden bg-navy-deep/10 border border-border flex items-center justify-center">
-                <div className="text-center p-8">
-                  <FlaskConical className="w-12 h-12 text-primary/40 mx-auto mb-3" />
-                  <p className="text-muted-foreground text-sm">Expérimentations en sciences — À venir</p>
-                </div>
+              <div className="relative w-full aspect-video rounded-xl overflow-hidden shadow-xl">
+                <iframe
+                  src="https://www.youtube.com/embed/roAk5_SjQqc?rel=0&modestbranding=1"
+                  className="absolute inset-0 w-full h-full"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+                  allowFullScreen
+                  title="Immersion en TP"
+                />
               </div>
-              <h3 className="text-lg font-semibold text-foreground">Nos travaux pratiques PCSI</h3>
+              <h3 className="text-lg font-semibold text-foreground">Nos travaux pratiques</h3>
               <p className="text-muted-foreground text-sm">
-                Immersion dans les TP de physique-chimie et sciences de l'ingénieur.
+                Immersion dans les TP de physique-chimie réalisés par nos étudiants.
               </p>
             </motion.div>
           </div>
