@@ -1150,7 +1150,7 @@ const PrepaMPSI = () => {
         </div>
       </section>
 
-      {/* Filière MPSI â→ MP */}
+      {/* Nos deux filières */}
       <section className="py-20 md:py-28">
         <div className="container mx-auto px-6">
           <div className="grid lg:grid-cols-2 gap-16 items-center">
@@ -1163,37 +1163,43 @@ const PrepaMPSI = () => {
           }} viewport={{
             once: true
           }}>
-              <span className="text-primary text-sm font-semibold tracking-wider uppercase">Notre filière</span>
+              <span className="text-primary text-sm font-semibold tracking-wider uppercase">Nos filières</span>
               <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-4 mb-6">
-                Le parcours <span className="text-primary">MPSI â→ MP</span>
+                Deux parcours vers les <span className="text-primary">mêmes écoles</span>
               </h2>
               <div className="space-y-4 text-foreground/70 leading-relaxed">
                 <p>
-                  Pour la première année d'existence de sa classe prépa scientifique, WeiD se concentre uniquement sur une classe préparatoire <strong className="text-foreground">MPSI</strong> afin d'assurer l'accompagnement de nos étudiants vers le concours avec un nombre restreint d'étudiants.
+                  WeiD propose deux filières complémentaires en prépa scientifique. La <strong className="text-foreground">MPSI/MP</strong> met l'accent sur les mathématiques et la physique théorique, tandis que la <strong className="text-foreground">PCSI/PSI</strong> offre un équilibre renforcé entre physique, chimie et sciences de l'ingénieur.
                 </p>
                 <p>
-                  WeiD assurera dès la rentrée <strong className="text-primary">2026</strong> une continuité de parcours avec la filière <strong className="text-primary">MP</strong>.
+                  Les deux filières permettent d'intégrer les <strong className="text-primary">mêmes grandes écoles</strong> : Polytechnique, ENS, Centrale-Supélec, Mines-Ponts, etc. Le choix dépend avant tout de vos goûts et de votre profil.
                 </p>
               </div>
               
               <div className="mt-8 space-y-4">
                 <div className="flex items-center gap-4 p-4 rounded-xl bg-primary/5 border border-primary/20">
-                  <div className="w-12 h-12 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-bold">1</div>
+                  <div className="w-12 h-12 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-bold text-sm">MPSI</div>
                   <div>
-                    <h4 className="font-semibold text-foreground">MPSI - 1ère année</h4>
-                    <p className="text-sm text-foreground/60">Options : SII ou Informatique</p>
+                    <h4 className="font-semibold text-foreground">MPSI → MP</h4>
+                    <p className="text-sm text-foreground/60">Dominante mathématiques et physique théorique</p>
                   </div>
-                </div>
-                <div className="flex justify-center">
-                  <ArrowRight className="w-6 h-6 text-primary rotate-90" />
                 </div>
                 <div className="flex items-center gap-4 p-4 rounded-xl bg-primary/5 border border-primary/20">
-                  <div className="w-12 h-12 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-bold">2</div>
+                  <div className="w-12 h-12 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-bold text-sm">PCSI</div>
                   <div>
-                    <h4 className="font-semibold text-foreground">MP - 2ème année</h4>
-                    <p className="text-sm text-foreground/60">Filière Mathématiques-Physique</p>
+                    <h4 className="font-semibold text-foreground">PCSI → PSI</h4>
+                    <p className="text-sm text-foreground/60">Équilibre physique-chimie et sciences de l'ingénieur</p>
                   </div>
                 </div>
+              </div>
+
+              <div className="mt-6 flex flex-wrap gap-4">
+                <Link to="/formations/prepa-scientifique/mpsi" className="text-sm text-primary hover:text-primary/80 font-medium inline-flex items-center gap-1">
+                  En savoir plus sur la MPSI <ArrowRight className="w-3 h-3" />
+                </Link>
+                <Link to="/formations/prepa-scientifique/pcsi" className="text-sm text-primary hover:text-primary/80 font-medium inline-flex items-center gap-1">
+                  En savoir plus sur la PCSI <ArrowRight className="w-3 h-3" />
+                </Link>
               </div>
             </motion.div>
 
