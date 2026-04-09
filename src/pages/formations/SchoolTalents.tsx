@@ -60,7 +60,7 @@ import SchemaJsonLd from '@/components/SchemaJsonLd';
 import { generateCourseSchema, schoolTalentsCourse, generateBreadcrumbSchema } from '@/lib/schemas';
 import { useDocumentHead } from '@/hooks/useDocumentHead';
 
-const infosClés = [
+const infosCles = [
   { 
     label: "FORMATION", 
     value: "Reconnue par l'État", 
@@ -460,7 +460,7 @@ const SchoolTalents = () => {
           </motion.div>
 
           <div className="grid grid-cols-2 md:grid-cols-3 gap-6 max-w-5xl mx-auto">
-            {infosClés.map((info, index) => (
+            {infosCles.map((info, index) => (
               <motion.div
                 key={info.label}
                 initial={{ opacity: 0, y: 20 }}
