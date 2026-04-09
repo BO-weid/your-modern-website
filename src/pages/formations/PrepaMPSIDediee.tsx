@@ -12,13 +12,6 @@ import ParcoursOrganigramme from '@/components/ParcoursOrganigramme';
 import RepartitionHoraire from '@/components/RepartitionHoraire';
 import ProfessorCards from '@/components/ProfessorCards';
 import SchemaJsonLd from '@/components/SchemaJsonLd';
-import { Footer } from '@/components/Footer';
-import { CTASection } from '@/components/CTASection';
-import { CampusSection } from '@/components/CampusSection';
-import { PrepaSciSubNav } from '@/components/FormationSubNav';
-import { JPOBanner } from '@/components/JPOBanner';
-import ParcoursOrganigramme from '@/components/ParcoursOrganigramme';
-import RepartitionHoraire from '@/components/RepartitionHoraire';
 const professorEstablishments: Record<string, string> = {
   'Pierre Rizkallah': 'Ginette',
   'Philippe Gallic': 'Henri IV',
@@ -64,18 +57,6 @@ const PrepaMPSIDediee = () => {
     ]
   }), []);
 
-  const {
-    data: professors,
-    isLoading: isLoadingProfessors
-  } = useProfessors('prepa-scientifique');
-
-  const featuredProfessors = (() => {
-    if (!professors) return [];
-    const priorityNames = ['Philippe Gallic', 'Catherine Velay'];
-    const priority = professors.filter(p => priorityNames.includes(p.name));
-    const others = professors.filter(p => !priorityNames.includes(p.name));
-    return [...priority, ...others].slice(0, 4);
-  })();
 
   return (
     <main className="min-h-screen bg-background">
