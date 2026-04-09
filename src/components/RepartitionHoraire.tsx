@@ -99,9 +99,9 @@ const RepartitionHoraire = () => {
           viewport={{ once: true }}
           className="max-w-4xl mx-auto"
         >
-          <div className="grid grid-cols-4 gap-4 md:gap-8">
+          <div className="grid grid-cols-3 gap-4 md:gap-8">
             {filieres.map((filiere, fi) => (
-              <div key={filiere.name} className="flex flex-col items-center">
+              <div key={filiere.name} className={`flex flex-col items-center ${filiere.highlight ? 'ring-2 ring-primary/30 rounded-xl p-2 bg-primary/5' : ''}`}>
                 {/* Stacked bar */}
                 <div
                   className="w-full relative flex flex-col-reverse rounded-t-xl overflow-hidden bg-muted/50"
