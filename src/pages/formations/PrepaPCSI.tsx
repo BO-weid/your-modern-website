@@ -82,7 +82,7 @@ const PrepaPCSI = () => {
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Link
-                to="/contact?program=prepa-scientifique-pcsi"
+                to="/candidature?program=prepa-pcsi"
                 className="inline-flex items-center gap-2 bg-primary text-white px-8 py-4 rounded-xl font-semibold hover:bg-primary/90 transition-colors"
               >
                 Candidater pour la rentrée 2026
