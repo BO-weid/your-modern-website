@@ -10,10 +10,15 @@ import { PrepaSciSubNav } from '@/components/FormationSubNav';
 import { JPOBanner } from '@/components/JPOBanner';
 import ParcoursOrganigramme from '@/components/ParcoursOrganigramme';
 import RepartitionHoraire from '@/components/RepartitionHoraire';
-import { useProfessors } from '@/hooks/useProfessors';
-import { Skeleton } from '@/components/ui/skeleton';
+import ProfessorCards from '@/components/ProfessorCards';
 import SchemaJsonLd from '@/components/SchemaJsonLd';
-
+import { Footer } from '@/components/Footer';
+import { CTASection } from '@/components/CTASection';
+import { CampusSection } from '@/components/CampusSection';
+import { PrepaSciSubNav } from '@/components/FormationSubNav';
+import { JPOBanner } from '@/components/JPOBanner';
+import ParcoursOrganigramme from '@/components/ParcoursOrganigramme';
+import RepartitionHoraire from '@/components/RepartitionHoraire';
 const professorEstablishments: Record<string, string> = {
   'Pierre Rizkallah': 'Ginette',
   'Philippe Gallic': 'Henri IV',
