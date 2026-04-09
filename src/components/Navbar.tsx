@@ -28,6 +28,7 @@ const formations = [
       { label: 'Présentation', href: '/formations/prepa-scientifique' },
       { label: 'Équipe pédagogique', href: '/formations/prepa-scientifique/equipe' },
       { label: 'Programme', href: '/formations/prepa-scientifique/programme' },
+      { label: 'Classe 5/2 MP', href: '/formations/prepa-scientifique/mp-52' },
     ]
   },
   {

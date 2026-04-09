@@ -1,0 +1,339 @@
+import { useEffect, useMemo } from 'react';
+import { Link } from 'react-router-dom';
+import { motion } from 'framer-motion';
+import { GraduationCap, Users, Target, Mic, ArrowRight, CheckCircle, Award, BookOpen, TrendingUp, Shield } from 'lucide-react';
+import { Navbar } from '@/components/Navbar';
+import { Footer } from '@/components/Footer';
+import { CTASection } from '@/components/CTASection';
+import { CampusSection } from '@/components/CampusSection';
+import { PrepaSciSubNav } from '@/components/FormationSubNav';
+import { JPOBanner } from '@/components/JPOBanner';
+import BrochureCTA from '@/components/BrochureCTA';
+import SchemaJsonLd from '@/components/SchemaJsonLd';
+
+const avantages = [
+  {
+    icon: Users,
+    title: "Effectif ultra-réduit",
+    description: "5 demi-pensionnaires pour un suivi quasi-individuel. Chaque étudiant bénéficie d'une attention personnalisée."
+  },
+  {
+    icon: Award,
+    title: "Professeurs d'excellence",
+    description: "Des enseignants qui connaissent parfaitement les attentes des jurys de concours les plus prestigieux."
+  },
+  {
+    icon: Target,
+    title: "Progression ciblée",
+    description: "Diagnostic précis de vos points faibles et programme de remédiation personnalisé pour maximiser votre progression."
+  },
+  {
+    icon: Mic,
+    title: "Préparation orale intensive",
+    description: "Simulations régulières d'oraux pour maximiser vos chances — souvent le facteur décisif pour les 5/2."
+  },
+  {
+    icon: TrendingUp,
+    title: "Ambition partagée",
+    description: "Rejoignez une promotion motivée qui vise le top des classements : X, ENS, Mines Paris, Centrale."
+  },
+];
+
+const profilItems = [
+  "Avoir effectué 2 années de CPGE en filière MP ou MP*",
+  "Motivation forte pour intégrer une école du top 5-10",
+  "Capacité d'analyse de ses résultats aux concours passés",
+  "Détermination et rigueur dans le travail",
+];
+
+const PrepaMP52 = () => {
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
+
+  const canonicalUrl = 'https://weid.education/formations/prepa-scientifique/mp-52';
+
+  const breadcrumbSchema = useMemo(() => ({
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      { "@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://weid.education" },
+      { "@type": "ListItem", "position": 2, "name": "Formations", "item": "https://weid.education/formations" },
+      { "@type": "ListItem", "position": 3, "name": "Prépa Scientifique", "item": "https://weid.education/formations/prepa-scientifique" },
+      { "@type": "ListItem", "position": 4, "name": "Classe 5/2 MP", "item": canonicalUrl }
+    ]
+  }), []);
+
+  return (
+    <main className="min-h-screen bg-background">
+      <Navbar />
+      <JPOBanner />
+      <PrepaSciSubNav />
+
+      <SchemaJsonLd schema={breadcrumbSchema} />
+
+      {/* Hero Section */}
+      <section className="relative pt-32 pb-20 overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-muted/30" />
+        <div className="container mx-auto px-4 relative z-10">
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8 }}
+            className="max-w-4xl mx-auto text-center"
+          >
+            <div className="inline-flex items-center gap-2 bg-primary/10 text-primary px-4 py-2 rounded-full mb-6">
+              <GraduationCap className="w-5 h-5" />
+              <span className="text-sm font-medium">Classe de 5/2</span>
+            </div>
+            <h1 className="text-4xl md:text-6xl font-serif font-bold text-foreground mb-6">
+              Classe <span className="text-primary">5/2 en MP</span> — Visez les Meilleures Écoles d'Ingénieurs
+            </h1>
+            <p className="text-xl text-muted-foreground leading-relaxed mb-8 max-w-3xl mx-auto">
+              5 places en demi-pension pour une année décisive. Un accompagnement sur-mesure par des professeurs experts des concours les plus prestigieux.
+            </p>
+            <div className="flex flex-col sm:flex-row gap-4 justify-center">
+              <Link
+                to="/candidature?program=mp-52"
+                className="inline-flex items-center gap-2 bg-primary text-primary-foreground px-8 py-4 rounded-xl font-semibold hover:bg-primary/90 transition-colors"
+              >
+                Candidater
+                <ArrowRight className="w-5 h-5" />
+              </Link>
+              <a
+                href="#quest-ce-quun-52"
+                className="inline-flex items-center gap-2 border-2 border-primary/20 text-primary px-8 py-4 rounded-xl font-semibold hover:bg-primary/5 transition-colors"
+              >
+                En savoir plus
+              </a>
+            </div>
+          </motion.div>
+        </div>
+      </section>
+
+      {/* Qu'est-ce qu'un 5/2 ? */}
+      <section id="quest-ce-quun-52" className="py-20 bg-muted/30">
+        <div className="container mx-auto px-4">
+          <div className="max-w-4xl mx-auto">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              className="text-center mb-12"
+            >
+              <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mb-4">
+                Qu'est-ce qu'un <span className="text-primary">5/2</span> ?
+              </h2>
+            </motion.div>
+
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              className="space-y-6"
+            >
+              <div className="bg-background rounded-2xl p-8 shadow-sm border border-border">
+                <p className="text-lg text-muted-foreground leading-relaxed mb-4">
+                  Le terme <strong className="text-foreground">« 5/2 »</strong> désigne un étudiant qui effectue une <strong className="text-foreground">3ᵉ année de prépa scientifique</strong> (après MPSI en 1ère année puis MP en 2ème année), pour repasser les concours d'entrée aux Grandes Écoles d'ingénieurs. C'est l'équivalent des « cubes » en prépa commerciale.
+                </p>
+                <p className="text-lg text-muted-foreground leading-relaxed mb-4">
+                  C'est une <strong className="text-foreground">stratégie gagnante</strong> : avec un an de plus de maturité et de préparation, les 5/2 obtiennent souvent des résultats <strong className="text-foreground">nettement supérieurs</strong> à leur première tentative. L'année supplémentaire permet de consolider les acquis, combler les lacunes et affiner sa méthode de travail.
+                </p>
+                <p className="text-lg text-muted-foreground leading-relaxed">
+                  Cette année décisive permet de viser les écoles les plus prestigieuses : <strong className="text-foreground">Polytechnique (X), les ENS, Mines Paris, Centrale Paris, ESPCI, Ponts ParisTech</strong> et bien d'autres encore.
+                </p>
+              </div>
+            </motion.div>
+          </div>
+        </div>
+      </section>
+
+      {/* L'accompagnement WeiD */}
+      <section className="py-20">
+        <div className="container mx-auto px-4">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="text-center mb-16"
+          >
+            <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mb-4">
+              L'accompagnement <span className="text-primary">WeiD</span> pour les 5/2
+            </h2>
+            <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
+              Un encadrement d'exception pour transformer votre année de 5/2 en réussite.
+            </p>
+          </motion.div>
+
+          <div className="grid md:grid-cols-2 gap-4 max-w-4xl mx-auto">
+            {[
+              { icon: Users, text: "Seulement 5 places en demi-pension : un encadrement véritablement individualisé" },
+              { icon: Award, text: "Des professeurs ayant une expérience considérable dans la préparation aux concours les plus prestigieux" },
+              { icon: Target, text: "Un suivi personnalisé : identification des lacunes, programme de travail adapté, entraînement ciblé" },
+              { icon: Mic, text: "Préparation intensive aux épreuves orales — souvent le facteur décisif pour les 5/2" },
+              { icon: Shield, text: "Intégration dans une classe de MP dynamique et ambitieuse" },
+            ].map((item, index) => (
+              <motion.div
+                key={index}
+                initial={{ opacity: 0, x: -20 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: index * 0.05 }}
+                className="flex items-start gap-4 bg-muted/30 rounded-xl p-5 border border-border"
+              >
+                <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center flex-shrink-0 mt-0.5">
+                  <item.icon className="w-5 h-5 text-primary" />
+                </div>
+                <span className="text-foreground leading-relaxed">{item.text}</span>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Pourquoi choisir WeiD */}
+      <section className="py-20 bg-muted/30">
+        <div className="container mx-auto px-4">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="text-center mb-16"
+          >
+            <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mb-4">
+              Pourquoi choisir WeiD pour votre <span className="text-primary">5/2</span> ?
+            </h2>
+          </motion.div>
+
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-5xl mx-auto">
+            {avantages.map((item, index) => (
+              <motion.div
+                key={index}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: index * 0.08 }}
+                className="bg-background rounded-2xl p-8 shadow-sm border border-border"
+              >
+                <div className="w-14 h-14 rounded-2xl bg-primary/10 flex items-center justify-center mb-6">
+                  <item.icon className="w-7 h-7 text-primary" />
+                </div>
+                <h3 className="text-xl font-serif font-bold text-foreground mb-3">{item.title}</h3>
+                <p className="text-muted-foreground leading-relaxed">{item.description}</p>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Profil des candidats */}
+      <section className="py-20">
+        <div className="container mx-auto px-4">
+          <div className="max-w-3xl mx-auto">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              className="text-center mb-12"
+            >
+              <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mb-4">
+                Profil des <span className="text-primary">candidats</span> recherchés
+              </h2>
+              <p className="text-lg text-muted-foreground">
+                Nous recherchons des étudiants déterminés à donner le meilleur d'eux-mêmes.
+              </p>
+            </motion.div>
+
+            <div className="space-y-4">
+              {profilItems.map((item, index) => (
+                <motion.div
+                  key={index}
+                  initial={{ opacity: 0, x: -20 }}
+                  whileInView={{ opacity: 1, x: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: index * 0.08 }}
+                  className="flex items-center gap-4 bg-background rounded-xl p-5 border border-border shadow-sm"
+                >
+                  <CheckCircle className="w-6 h-6 text-primary flex-shrink-0" />
+                  <span className="text-lg text-foreground">{item}</span>
+                </motion.div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* CTA Rejoignez */}
+      <section className="py-20 bg-muted/30">
+        <div className="container mx-auto px-4">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="max-w-3xl mx-auto text-center"
+          >
+            <div className="w-16 h-16 rounded-2xl bg-primary/10 flex items-center justify-center mx-auto mb-6">
+              <BookOpen className="w-8 h-8 text-primary" />
+            </div>
+            <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mb-4">
+              Rejoignez nos <span className="text-primary">5/2</span>
+            </h2>
+            <p className="text-lg text-muted-foreground mb-8 max-w-xl mx-auto">
+              Seulement 5 places disponibles. Faites de cette année supplémentaire votre tremplin vers l'excellence.
+            </p>
+            <Link
+              to="/candidature?program=mp-52"
+              className="inline-flex items-center gap-2 bg-primary text-primary-foreground px-10 py-4 rounded-xl font-semibold text-lg hover:bg-primary/90 transition-colors"
+            >
+              Candidater maintenant
+              <ArrowRight className="w-5 h-5" />
+            </Link>
+          </motion.div>
+        </div>
+      </section>
+
+      {/* Comparer les filières */}
+      <section className="py-16">
+        <div className="container mx-auto px-4">
+          <div className="max-w-3xl mx-auto text-center">
+            <h2 className="text-2xl font-serif font-bold text-foreground mb-6">
+              Comparer les filières
+            </h2>
+            <div className="flex flex-col sm:flex-row gap-4 justify-center">
+              <Link
+                to="/formations/prepa-scientifique/mpsi"
+                className="inline-flex items-center gap-2 border-2 border-primary/20 text-primary px-6 py-3 rounded-xl font-semibold hover:bg-primary/5 transition-colors"
+              >
+                Filière MPSI
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+              <Link
+                to="/formations/prepa-scientifique/pcsi"
+                className="inline-flex items-center gap-2 border-2 border-primary/20 text-primary px-6 py-3 rounded-xl font-semibold hover:bg-primary/5 transition-colors"
+              >
+                Filière PCSI
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+              <Link
+                to="/formations/prepa-scientifique"
+                className="inline-flex items-center gap-2 border-2 border-border text-foreground px-6 py-3 rounded-xl font-semibold hover:bg-muted/50 transition-colors"
+              >
+                Vue d'ensemble
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* CTA Brochure discret */}
+      <BrochureCTA variant="inline" text="Télécharger notre brochure complète" />
+
+      <CampusSection />
+      <CTASection />
+      <Footer />
+    </main>
+  );
+};
+
+export default PrepaMP52;
