@@ -18,15 +18,15 @@ import { organizationSchema, websiteSchema, generateBreadcrumbSchema } from '@/l
 import { useMemo } from 'react';
 
 const Index = () => {
-  const breadcrumbSchema = useMemo(() => {
-    return generateBreadcrumbSchema([
-      {
   useDocumentHead({
-    title: 'WeiD Education \u2014 Classes Pr\u00e9paratoires d\'Excellence \u00e0 Paris',
-    description: 'WeiD Education : classes pr\u00e9paratoires aux grandes \u00e9coles (CPGE) \u00e0 Paris. Pr\u00e9pa ECG, Pr\u00e9pa MPSI et programme School Talents pour sportifs de haut niveau.',
+    title: 'WeiD Education — Classes Préparatoires d\'Excellence à Paris',
+    description: 'WeiD Education : classes préparatoires aux grandes écoles (CPGE) à Paris. Prépa ECG, Prépa MPSI et programme School Talents pour sportifs de haut niveau.',
     canonicalUrl: 'https://weid.education/',
   });
- name: 'Accueil', url: 'https://weid.education' }
+
+  const breadcrumbSchema = useMemo(() => {
+    return generateBreadcrumbSchema([
+      { name: 'Accueil', url: 'https://weid.education' }
     ]);
   }, []);
 
