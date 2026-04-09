@@ -22,6 +22,7 @@ import PrepaECGAdmission from "./pages/formations/PrepaECGAdmission";
 import PrepaMPSI from "./pages/formations/PrepaMPSI";
 import PrepaMPSIDediee from "./pages/formations/PrepaMPSIDediee";
 import PrepaPCSI from "./pages/formations/PrepaPCSI";
+import PrepaMP52 from "./pages/formations/PrepaMP52";
 import PrepaMPSIProfesseurs from "./pages/formations/PrepaMPSIProfesseurs";
 import PrepaMPSIObjectifs from "./pages/formations/PrepaMPSIObjectifs";
 import PrepaMPSIProgramme from "./pages/formations/PrepaMPSIProgramme";
@@ -133,6 +134,7 @@ const AppContent = () => {
         <Route path="/formations/prepa-scientifique/equipe" element={<PrepaMPSIProfesseurs />} />
                     <Route path="/formations/prepa-scientifique/mpsi" element={<PrepaMPSIDediee />} />
                                 <Route path="/formations/prepa-scientifique/pcsi" element={<PrepaPCSI />} />
+                                <Route path="/formations/prepa-scientifique/mp-52" element={<PrepaMP52 />} />
                                             <Route path="/formations/prepa-mpsi" element={<Navigate to="/formations/prepa-scientifique" replace />} />
                                                         <Route path="/formations/prepa-mpsi/*" element={<Navigate to="/formations/prepa-scientifique" replace />} />
         <Route path="/formations/weid-school-talents" element={<SchoolTalents />} />

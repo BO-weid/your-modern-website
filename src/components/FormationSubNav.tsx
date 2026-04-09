@@ -257,6 +257,7 @@ export const PrepaSciSubNav = () => (
       { label: 'Prépa Scientifique', href: '/formations/prepa-scientifique' },
       { label: 'Filière MPSI', href: '/formations/prepa-scientifique/mpsi' },
       { label: 'Filière PCSI', href: '/formations/prepa-scientifique/pcsi' },
+      { label: 'Classe 5/2 MP', href: '/formations/prepa-scientifique/mp-52' },
       { label: 'Objectifs & Écoles', href: '/formations/prepa-scientifique/objectifs' },
       { label: 'Programme', href: '/formations/prepa-scientifique/programme' },
       { label: 'Nos professeurs', href: '/formations/prepa-scientifique/professeurs' },
