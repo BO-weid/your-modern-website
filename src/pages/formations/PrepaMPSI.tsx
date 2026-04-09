@@ -331,6 +331,9 @@ const PrepaMPSI = () => {
         </div>
       </section>
 
+      {/* CTA Brochure - haut */}
+      <BrochureCTA variant="banner" text="Découvrez en détail nos programmes, notre équipe pédagogique et nos débouchés" />
+
       {/* Stats */}
       <section className="py-16 bg-section-light-bg">
         <div className="container mx-auto px-6">
