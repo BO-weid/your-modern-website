@@ -5,6 +5,7 @@ import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { CTASection } from '@/components/CTASection';
 import { CampusSection } from '@/components/CampusSection';
+import ComparaisonFilieres from '@/components/ComparaisonFilieres';
 import { JPOBanner } from '@/components/JPOBanner';
 import { PrepaMPSISubNav } from '@/components/FormationSubNav';
 import { ProgrammeOfficielCTA } from '@/components/ProgrammeOfficielCTA';
@@ -33,7 +34,7 @@ import tpElectricite7 from '@/assets/tp-electricite-7.jpg';
 import tpElectricite8 from '@/assets/tp-electricite-8.jpg';
 import tpElectricite9 from '@/assets/tp-electricite-9.jpg';
 
-// Logos ÃÂ©coles
+// Logos ÃÂÃÂ©coles
 import logoPolytechnique from '@/assets/ecoles/logo-polytechnique.png';
 import logoENS from '@/assets/ecoles/logo-ens.png';
 import logoCentraleSupelec from '@/assets/ecoles/logo-centralesupelec.png';
@@ -45,21 +46,21 @@ import SchemaJsonLd from '@/components/SchemaJsonLd';
 import { generateCourseSchema, prepaMPSICourse, generateBreadcrumbSchema } from '@/lib/schemas';
 const stats = [{
   value: '28',
-  label: 'ÃÂ©tudiants maximum par classe',
+  label: 'ÃÂÃÂ©tudiants maximum par classe',
   icon: Users
 }, {
   value: '3h',
-  label: "d'anglais/franÃÂ§ais (vs 2h ailleurs)",
+  label: "d'anglais/franÃÂÃÂ§ais (vs 2h ailleurs)",
   icon: Globe
 }, {
   value: '100%',
-  label: 'transparents sur nos rÃÂ©sultats',
+  label: 'transparents sur nos rÃÂÃÂ©sultats',
   icon: Shield
 }, {
   value: <>
       <SchemaJsonLd schema={courseSchema} />
       <SchemaJsonLd schema={breadcrumbSchema} />24<span className="text-lg align-super">H</span>/7<span className="text-lg align-super">J</span></>,
-  label: 'accÃÂ¨s aux locaux',
+  label: 'accÃÂÃÂ¨s aux locaux',
   icon: Clock
 }];
 const ecolesCibles = [{
@@ -71,20 +72,20 @@ const ecolesCibles = [{
   subtitle: 'Ulm, Lyon, Saclay, Rennes',
   logo: logoENS
 }, {
-  name: 'Centrale-SupÃÂ©lec',
+  name: 'Centrale-SupÃÂÃÂ©lec',
   subtitle: 'Concours Centrale',
   logo: logoCentraleSupelec
 }, {
   name: 'Mines-Ponts',
-  subtitle: '28 ÃÂ©coles',
+  subtitle: '28 ÃÂÃÂ©coles',
   logo: logoMinesPonts
 }, {
   name: 'CCINP',
-  subtitle: '70 ÃÂ©coles',
+  subtitle: '70 ÃÂÃÂ©coles',
   logo: logoCCINP
 }, {
   name: 'E3A-Polytech',
-  subtitle: '69 ÃÂ©coles',
+  subtitle: '69 ÃÂÃÂ©coles',
   logo: logoE3aPolytech
 }];
 
@@ -98,7 +99,7 @@ const emploiDuTempsGrid = {
     nom: 'DEVOIR SUR TABLE',
     rowSpan: 2
   }, {
-    nom: 'FranÃÂ§ais-Philosophie',
+    nom: 'FranÃÂÃÂ§ais-Philosophie',
     rowSpan: 1
   }, {
     nom: 'Anglais',
@@ -106,30 +107,30 @@ const emploiDuTempsGrid = {
   }],
   // Mardi
   [{
-    nom: 'MathÃÂ©matiques',
+    nom: 'MathÃÂÃÂ©matiques',
     rowSpan: 1
   }, {
-    nom: 'MathÃÂ©matiques',
+    nom: 'MathÃÂÃÂ©matiques',
     rowSpan: 1
   }, {
     nom: 'Informatique',
     rowSpan: 1
   }, {
-    nom: 'KhÃÂ´lles',
+    nom: 'KhÃÂÃÂ´lles',
     rowSpan: 1
   }],
   // Mercredi
   [{
-    nom: 'MathÃÂ©matiques',
+    nom: 'MathÃÂÃÂ©matiques',
     rowSpan: 1
   }, {
-    nom: 'MathÃÂ©matiques',
+    nom: 'MathÃÂÃÂ©matiques',
     rowSpan: 1
   }, {
     nom: 'Physique',
     rowSpan: 1
   }, {
-    nom: 'KhÃÂ´lles',
+    nom: 'KhÃÂÃÂ´lles',
     rowSpan: 1
   }],
   // Jeudi
@@ -149,16 +150,16 @@ const emploiDuTempsGrid = {
     nom: 'Chimie',
     rowSpan: 1
   }, {
-    nom: 'Rdv pÃÂ©dagogiques',
+    nom: 'Rdv pÃÂÃÂ©dagogiques',
     rowSpan: 1,
     small: true
   }],
   // Vendredi
   [{
-    nom: 'MathÃÂ©matiques',
+    nom: 'MathÃÂÃÂ©matiques',
     rowSpan: 1
   }, {
-    nom: 'MathÃÂ©matiques',
+    nom: 'MathÃÂÃÂ©matiques',
     rowSpan: 1
   }, {
     nom: 'Sciences Industrielles',
@@ -169,7 +170,7 @@ const emploiDuTempsGrid = {
   }]]
 };
 
-// Mapping des ÃÂ©tablissements d'origine des professeurs
+// Mapping des ÃÂÃÂ©tablissements d'origine des professeurs
 const professorEstablishments: Record<string, string> = {
   'Pierre Rizkallah': 'Ginette',
   'Philippe Gallic': 'Henri IV',
@@ -179,15 +180,15 @@ const professorEstablishments: Record<string, string> = {
   'Samy Sissaid': 'Polytechnique'
 };
 const tpPhotos = [
-  { src: tpElectricite1, alt: 'TP ÃÂ©lectricitÃÂ© - montage' },
-  { src: tpElectricite2, alt: 'TP ÃÂ©lectricitÃÂ© - oscilloscope' },
-  { src: tpElectricite3, alt: 'TP ÃÂ©lectricitÃÂ© - binÃÂ´me' },
-  { src: tpElectricite4, alt: 'TP ÃÂ©lectricitÃÂ© - groupe' },
-  { src: tpElectricite5, alt: 'TP ÃÂ©lectricitÃÂ© - cÃÂ¢blage' },
-  { src: tpElectricite6, alt: 'TP ÃÂ©lectricitÃÂ© - mesures' },
-  { src: tpElectricite7, alt: 'TP ÃÂ©lectricitÃÂ© - salle' },
-  { src: tpElectricite8, alt: 'TP ÃÂ©lectricitÃÂ© - gÃÂ©nÃÂ©rateur' },
-  { src: tpElectricite9, alt: 'TP ÃÂ©lectricitÃÂ© - collaboration' },
+  { src: tpElectricite1, alt: 'TP ÃÂÃÂ©lectricitÃÂÃÂ© - montage' },
+  { src: tpElectricite2, alt: 'TP ÃÂÃÂ©lectricitÃÂÃÂ© - oscilloscope' },
+  { src: tpElectricite3, alt: 'TP ÃÂÃÂ©lectricitÃÂÃÂ© - binÃÂÃÂ´me' },
+  { src: tpElectricite4, alt: 'TP ÃÂÃÂ©lectricitÃÂÃÂ© - groupe' },
+  { src: tpElectricite5, alt: 'TP ÃÂÃÂ©lectricitÃÂÃÂ© - cÃÂÃÂ¢blage' },
+  { src: tpElectricite6, alt: 'TP ÃÂÃÂ©lectricitÃÂÃÂ© - mesures' },
+  { src: tpElectricite7, alt: 'TP ÃÂÃÂ©lectricitÃÂÃÂ© - salle' },
+  { src: tpElectricite8, alt: 'TP ÃÂÃÂ©lectricitÃÂÃÂ© - gÃÂÃÂ©nÃÂÃÂ©rateur' },
+  { src: tpElectricite9, alt: 'TP ÃÂÃÂ©lectricitÃÂÃÂ© - collaboration' },
 ];
 
 const TPPhotoCarousel = () => {
@@ -263,7 +264,7 @@ const PrepaMPSI = () => {
   const breadcrumbSchema = useMemo(() => generateBreadcrumbSchema([
     { name: 'Accueil', url: 'https://weid.education' },
     { name: 'Formations', url: 'https://weid.education/#formations' },
-    { name: 'PrÃ©pa Scientifique', url: 'https://weid.education/formations/prepa-scientifique' }
+    { name: 'PrÃÂ©pa Scientifique', url: 'https://weid.education/formations/prepa-scientifique' }
   ]), []);
 
   const {
@@ -271,7 +272,7 @@ const PrepaMPSI = () => {
     isLoading: isLoadingProfessors
   } = useProfessors('prepa-scientifique');
 
-  // RÃÂ©ordonner pour mettre Philippe Gallic et Catherine Velay en premier
+  // RÃÂÃÂ©ordonner pour mettre Philippe Gallic et Catherine Velay en premier
   const featuredProfessors = (() => {
     if (!professors) return [];
     const priorityNames = ['Philippe Gallic', 'Catherine Velay'];
@@ -287,7 +288,7 @@ const PrepaMPSI = () => {
       {/* Hero Section */}
       <section className="relative min-h-[90vh] flex items-center overflow-hidden">
         <div className="absolute inset-0">
-          <img src={weidStudentsGroup} alt="Les ÃÂ©tudiants de WeiD PrÃÂ©pa Scientifique" className="w-full h-full object-cover" />
+          <img src={weidStudentsGroup} alt="Les ÃÂÃÂ©tudiants de WeiD PrÃÂÃÂ©pa Scientifique" className="w-full h-full object-cover" />
           <div className="absolute inset-0 bg-gradient-to-r from-background/80 via-background/50 to-transparent" />
         </div>
         
@@ -303,12 +304,12 @@ const PrepaMPSI = () => {
         }} className="max-w-2xl">
             
             <h1 className="text-4xl md:text-6xl font-serif font-bold text-foreground mb-6">
-              WeiD PrÃÂ©pa <span className="text-primary">Scientifique</span>
+              WeiD PrÃÂÃÂ©pa <span className="text-primary">Scientifique</span>
             </h1>
             
             <p className="text-lg text-foreground/70 leading-relaxed mb-8">
-              AprÃÂ¨s avoir fait de sa classe prÃÂ©paratoire commerciale l'une des meilleures de France dÃÂ¨s la premiÃÂ¨re annÃÂ©e d'existence, 
-              WeiD a rassemblÃÂ© les professeurs les plus expÃÂ©rimentÃÂ©s pour sa classe prÃÂ©pa scientifique MPSI/MP et PCSI/PSI.
+              AprÃÂÃÂ¨s avoir fait de sa classe prÃÂÃÂ©paratoire commerciale l'une des meilleures de France dÃÂÃÂ¨s la premiÃÂÃÂ¨re annÃÂÃÂ©e d'existence, 
+              WeiD a rassemblÃÂÃÂ© les professeurs les plus expÃÂÃÂ©rimentÃÂÃÂ©s pour sa classe prÃÂÃÂ©pa scientifique MPSI/MP et PCSI/PSI.
             </p>
             
             <div className="flex flex-wrap gap-4">
@@ -316,7 +317,7 @@ const PrepaMPSI = () => {
                 <Link to="/candidature?program=prepa-scientifique">Candidater maintenant</Link>
               </Button>
               <Button size="lg" variant="outline" className="rounded-full border-primary text-primary hover:bg-primary hover:text-primary-foreground" asChild>
-                <Link to="/brochure?program=prepa-scientifique">TÃÂ©lÃÂ©charger la brochure</Link>
+                <Link to="/brochure?program=prepa-scientifique">TÃÂÃÂ©lÃÂÃÂ©charger la brochure</Link>
               </Button>
             </div>
           </motion.div>
@@ -371,10 +372,10 @@ const PrepaMPSI = () => {
               <div className="absolute -left-4 top-0 bottom-0 w-1 bg-gradient-to-b from-primary via-primary/50 to-transparent rounded-full" />
               <div className="pl-8 space-y-6">
                 <p className="text-lg md:text-xl text-foreground/80 leading-relaxed">
-                  Nos fondements sont ceux qui ont fait la <strong className="text-primary">rÃÂ©ussite rapide de WeiD PrÃÂ©pa</strong> lors des derniÃÂ¨res annÃÂ©es pour la filiÃÂ¨re commerciale : une sÃÂ©lection avec discernement, un accompagnement rÃÂ©ellement individualisÃÂ©, des professeurs totalement impliquÃÂ©s dans un ÃÂ©tat d'esprit d'excellence et d'ÃÂ©mulation.
+                  Nos fondements sont ceux qui ont fait la <strong className="text-primary">rÃÂÃÂ©ussite rapide de WeiD PrÃÂÃÂ©pa</strong> lors des derniÃÂÃÂ¨res annÃÂÃÂ©es pour la filiÃÂÃÂ¨re commerciale : une sÃÂÃÂ©lection avec discernement, un accompagnement rÃÂÃÂ©ellement individualisÃÂÃÂ©, des professeurs totalement impliquÃÂÃÂ©s dans un ÃÂÃÂ©tat d'esprit d'excellence et d'ÃÂÃÂ©mulation.
                 </p>
                 <p className="text-lg md:text-xl text-foreground/80 leading-relaxed">
-                  WeiD recrute les ÃÂ©tudiants ayant l'ambition de rejoindre les <strong className="text-primary">meilleures ÃÂ©coles d'IngÃÂ©nieurs</strong>. Au-delÃÂ  du niveau, WeiD sÃÂ©lectionne en fonction du niveau rÃÂ©vÃÂ©lÃÂ© au lycÃÂ©e mais aussi et surtout de la <strong className="text-foreground">dÃÂ©termination</strong>, la <strong className="text-foreground">volontÃÂ© de se dÃÂ©passer</strong> et la <strong className="text-foreground">curiositÃÂ© intellectuelle</strong>.
+                  WeiD recrute les ÃÂÃÂ©tudiants ayant l'ambition de rejoindre les <strong className="text-primary">meilleures ÃÂÃÂ©coles d'IngÃÂÃÂ©nieurs</strong>. Au-delÃÂÃÂ  du niveau, WeiD sÃÂÃÂ©lectionne en fonction du niveau rÃÂÃÂ©vÃÂÃÂ©lÃÂÃÂ© au lycÃÂÃÂ©e mais aussi et surtout de la <strong className="text-foreground">dÃÂÃÂ©termination</strong>, la <strong className="text-foreground">volontÃÂÃÂ© de se dÃÂÃÂ©passer</strong> et la <strong className="text-foreground">curiositÃÂÃÂ© intellectuelle</strong>.
                 </p>
               </div>
             </div>
@@ -392,19 +393,19 @@ const PrepaMPSI = () => {
               viewport={{ once: true }}
               className="bg-navy-deep rounded-2xl p-8 md:p-10"
             >
-              <span className="text-primary text-sm font-semibold tracking-wider uppercase">Une mÃÂ©thode qui a fait ses preuves</span>
+              <span className="text-primary text-sm font-semibold tracking-wider uppercase">Une mÃÂÃÂ©thode qui a fait ses preuves</span>
               <h2 className="text-3xl md:text-4xl font-serif font-bold text-white mt-4 mb-6">
-                De l'ECG ÃÂ  la <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-amber-400">MPSI</span>
+                De l'ECG ÃÂÃÂ  la <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-amber-400">MPSI</span>
               </h2>
               <p className="text-slate-300 leading-relaxed mb-6">
-                En seulement quelques annÃÂ©es, WeiD PrÃÂ©pa s'est imposÃÂ©e comme <strong className="text-white">une des meilleures prÃÂ©pas ECG de France</strong> en valeur ajoutÃÂ©e selon le classement du Figaro ÃÂtudiant. Selon <strong className="text-white">Major PrÃÂ©pa</strong>, un mÃÂ©dia spÃÂ©cialisÃÂ©, nous sommes ÃÂ©galement la prÃÂ©pa avec <strong className="text-white">le plus de progression</strong> entre les rÃÂ©sultats en terminale et les rÃÂ©sultats au concours. Cette rÃÂ©ussite exceptionnelle repose sur notre pÃÂ©dagogie unique, notre accompagnement individualisÃÂ© et l'excellence de notre corps professoral.
+                En seulement quelques annÃÂÃÂ©es, WeiD PrÃÂÃÂ©pa s'est imposÃÂÃÂ©e comme <strong className="text-white">une des meilleures prÃÂÃÂ©pas ECG de France</strong> en valeur ajoutÃÂÃÂ©e selon le classement du Figaro ÃÂÃÂtudiant. Selon <strong className="text-white">Major PrÃÂÃÂ©pa</strong>, un mÃÂÃÂ©dia spÃÂÃÂ©cialisÃÂÃÂ©, nous sommes ÃÂÃÂ©galement la prÃÂÃÂ©pa avec <strong className="text-white">le plus de progression</strong> entre les rÃÂÃÂ©sultats en terminale et les rÃÂÃÂ©sultats au concours. Cette rÃÂÃÂ©ussite exceptionnelle repose sur notre pÃÂÃÂ©dagogie unique, notre accompagnement individualisÃÂÃÂ© et l'excellence de notre corps professoral.
               </p>
               <p className="text-slate-300 leading-relaxed mb-8">
-                <strong className="text-white">Ces mÃÂªmes principes fondateurs</strong> sont dÃÂ©sormais appliquÃÂ©s ÃÂ  notre prÃÂ©pa scientifique MPSI/MP et PCSI/PSI, avec la mÃÂªme ambition d'excellence.
+                <strong className="text-white">Ces mÃÂÃÂªmes principes fondateurs</strong> sont dÃÂÃÂ©sormais appliquÃÂÃÂ©s ÃÂÃÂ  notre prÃÂÃÂ©pa scientifique MPSI/MP et PCSI/PSI, avec la mÃÂÃÂªme ambition d'excellence.
               </p>
               <Button className="rounded-full bg-gradient-to-r from-primary to-amber-500 hover:from-primary/90 hover:to-amber-500/90" asChild>
                 <Link to="/formations/prepa-ecg">
-                  DÃÂ©couvrir la prÃÂ©pa ECG
+                  DÃÂÃÂ©couvrir la prÃÂÃÂ©pa ECG
                   <ArrowRight className="w-4 h-4 ml-2" />
                 </Link>
               </Button>
@@ -422,13 +423,13 @@ const PrepaMPSI = () => {
         </div>
       </section>
 
-      {/* Le sÃÂ©rieux d'une premiÃÂ¨re annÃÂ©e */}
+      {/* Le sÃÂÃÂ©rieux d'une premiÃÂÃÂ¨re annÃÂÃÂ©e */}
       <SeriousYearSection variant="mpsi" />
 
       {/* Pourquoi choisir WeiD */}
       <WhyChooseWeidSection variant="mpsi" />
 
-      {/* ÃÂcoles Cibles */}
+      {/* ÃÂÃÂcoles Cibles */}
       <section className="py-20 md:py-28 bg-section-light-bg">
         <div className="container mx-auto px-6">
           <motion.div initial={{
@@ -442,11 +443,11 @@ const PrepaMPSI = () => {
         }} className="text-center max-w-3xl mx-auto mb-16">
             <span className="text-primary text-sm font-semibold tracking-wider uppercase">Vos ambitions</span>
             <h2 className="text-3xl md:text-4xl font-serif font-bold text-section-light-fg mt-4 mb-6">
-              Les <span className="text-primary">ÃÂ©coles cibles</span>
+              Les <span className="text-primary">ÃÂÃÂ©coles cibles</span>
             </h2>
             <p className="text-section-light-muted">
-              La prÃÂ©pa MPSI/MP ouvre les portes des plus grandes ÃÂ©coles d'ingÃÂ©nieurs franÃÂ§aises, 
-              de Polytechnique aux ENS en passant par Centrale-SupÃÂ©lec et les Mines.
+              La prÃÂÃÂ©pa MPSI/MP ouvre les portes des plus grandes ÃÂÃÂ©coles d'ingÃÂÃÂ©nieurs franÃÂÃÂ§aises, 
+              de Polytechnique aux ENS en passant par Centrale-SupÃÂÃÂ©lec et les Mines.
             </p>
           </motion.div>
 
@@ -482,7 +483,7 @@ const PrepaMPSI = () => {
             <Button size="lg" className="rounded-full" asChild>
               <Link to="/formations/prepa-scientifique/objectifs">
                 <Target className="w-5 h-5 mr-2" />
-                DÃÂ©couvrir tous les concours
+                DÃÂÃÂ©couvrir tous les concours
               </Link>
             </Button>
           </motion.div>
@@ -493,7 +494,7 @@ const PrepaMPSI = () => {
       <section className="py-24 md:py-32 relative overflow-hidden">
         {/* Background Image */}
         <div className="absolute inset-0">
-          <img src={jpoConference} alt="ConfÃÂ©rence WeiD" className="w-full h-full object-cover" />
+          <img src={jpoConference} alt="ConfÃÂÃÂ©rence WeiD" className="w-full h-full object-cover" />
           <div className="absolute inset-0 bg-navy-deep/50" />
         </div>
         
@@ -537,7 +538,7 @@ const PrepaMPSI = () => {
             duration: 0.8,
             delay: 0.2
           }} className="text-2xl md:text-4xl lg:text-5xl font-serif font-bold text-white leading-tight max-w-4xl mx-auto drop-shadow-lg">
-              Former des ingÃÂ©nieurs : une affaire trop sÃÂ©rieuse pour ne pas ÃÂªtre confiÃÂ©e aux <span className="text-primary">meilleurs</span>
+              Former des ingÃÂÃÂ©nieurs : une affaire trop sÃÂÃÂ©rieuse pour ne pas ÃÂÃÂªtre confiÃÂÃÂ©e aux <span className="text-primary">meilleurs</span>
             </motion.p>
           </motion.div>
         </div>
@@ -556,19 +557,19 @@ const PrepaMPSI = () => {
           }} viewport={{
             once: true
           }} className="bg-navy-deep rounded-3xl p-8 md:p-10">
-              <span className="text-primary text-sm font-semibold tracking-wider uppercase">Excellence pÃÂ©dagogique</span>
+              <span className="text-primary text-sm font-semibold tracking-wider uppercase">Excellence pÃÂÃÂ©dagogique</span>
               <h2 className="text-3xl md:text-4xl font-serif font-bold text-white mt-4 mb-6">
                 Le corps <span className="text-primary">professoral</span>
               </h2>
               <div className="space-y-4 text-white/80 leading-relaxed">
                 <p>
-                  Pour sa premiÃÂ¨re annÃÂ©e d'existence, le corps professoral en prÃÂ©pa scientifique est constituÃÂ© <strong className="text-white">sans concessions</strong>. 
-                  Il rassemble des professeurs chevronnÃÂ©s ayant enseignÃÂ© ÃÂ  <strong className="text-primary">Henri IV</strong> (MathÃÂ©matiques), 
-                  ÃÂ  <strong className="text-primary">Louis Le Grand</strong> (Physique), ÃÂ  <strong className="text-primary">Ginette</strong> (Chimie), ÃÂ  <strong className="text-primary">Saint-Louis</strong> (LittÃÂ©rature) entourÃÂ©s de plus jeunes diplÃÂ´mÃÂ©s de l'X.
+                  Pour sa premiÃÂÃÂ¨re annÃÂÃÂ©e d'existence, le corps professoral en prÃÂÃÂ©pa scientifique est constituÃÂÃÂ© <strong className="text-white">sans concessions</strong>. 
+                  Il rassemble des professeurs chevronnÃÂÃÂ©s ayant enseignÃÂÃÂ© ÃÂÃÂ  <strong className="text-primary">Henri IV</strong> (MathÃÂÃÂ©matiques), 
+                  ÃÂÃÂ  <strong className="text-primary">Louis Le Grand</strong> (Physique), ÃÂÃÂ  <strong className="text-primary">Ginette</strong> (Chimie), ÃÂÃÂ  <strong className="text-primary">Saint-Louis</strong> (LittÃÂÃÂ©rature) entourÃÂÃÂ©s de plus jeunes diplÃÂÃÂ´mÃÂÃÂ©s de l'X.
                 </p>
                 <p>
-                  RassemblÃÂ©s chez WeiD pour leur passion de la discipline qu'ils enseignent, la capacitÃÂ© de la transmettre, 
-                  l'enthousiasme qu'ils savent susciter, leur implication auprÃÂ¨s des ÃÂ©tudiants, ils sont des professeurs ne confondant pas <strong className="text-white">ÃÂ©mulation et humiliation</strong>.
+                  RassemblÃÂÃÂ©s chez WeiD pour leur passion de la discipline qu'ils enseignent, la capacitÃÂÃÂ© de la transmettre, 
+                  l'enthousiasme qu'ils savent susciter, leur implication auprÃÂÃÂ¨s des ÃÂÃÂ©tudiants, ils sont des professeurs ne confondant pas <strong className="text-white">ÃÂÃÂ©mulation et humiliation</strong>.
                 </p>
               </div>
             </motion.div>
@@ -607,19 +608,19 @@ const PrepaMPSI = () => {
                     </motion.div>)}
                 </div> : <div className="bg-navy-deep rounded-3xl p-8">
                   <h3 className="text-2xl font-serif font-semibold text-white mb-6">
-                    Les mathÃÂ©matiques
+                    Les mathÃÂÃÂ©matiques
                   </h3>
                   <p className="text-white/80 leading-relaxed">
-                    Compte tenu de la place importante des mathÃÂ©matiques en classe prÃÂ©paratoire MPSI, l'ÃÂ©quipe de WeiD est fiÃÂ¨re de pouvoir compter sur un <strong className="text-white">ÃÂ« professeur lÃÂ©gendaire ÃÂ»</strong> dans sa discipline. 
-                    Philippe Gallic a enseignÃÂ© la quasi totalitÃÂ© de sa carriÃÂ¨re en classes prÃÂ©paratoires, d'abord en filiÃÂ¨re HEC puis en filiÃÂ¨re scientifique, 
-                    au total plus d'une vingtaine d'annÃÂ©es au <strong className="text-primary">lycÃÂ©e Henri IV</strong>.
+                    Compte tenu de la place importante des mathÃÂÃÂ©matiques en classe prÃÂÃÂ©paratoire MPSI, l'ÃÂÃÂ©quipe de WeiD est fiÃÂÃÂ¨re de pouvoir compter sur un <strong className="text-white">ÃÂÃÂ« professeur lÃÂÃÂ©gendaire ÃÂÃÂ»</strong> dans sa discipline. 
+                    Philippe Gallic a enseignÃÂÃÂ© la quasi totalitÃÂÃÂ© de sa carriÃÂÃÂ¨re en classes prÃÂÃÂ©paratoires, d'abord en filiÃÂÃÂ¨re HEC puis en filiÃÂÃÂ¨re scientifique, 
+                    au total plus d'une vingtaine d'annÃÂÃÂ©es au <strong className="text-primary">lycÃÂÃÂ©e Henri IV</strong>.
                   </p>
                 </div>}
               
               {/* CTA dans la colonne des professeurs */}
               <Button className="w-full rounded-full bg-gradient-to-r from-primary to-amber-500 hover:from-primary/90 hover:to-amber-500/90" asChild>
                 <Link to="/formations/prepa-scientifique/professeurs">
-                  DÃÂ©couvrir nos professeurs et assister ÃÂ  un cours
+                  DÃÂÃÂ©couvrir nos professeurs et assister ÃÂÃÂ  un cours
                   <ArrowRight className="w-4 h-4 ml-2" />
                 </Link>
               </Button>
@@ -632,7 +633,7 @@ const PrepaMPSI = () => {
       <section className="py-20 md:py-28 relative overflow-hidden">
         {/* Background image */}
         <div className="absolute inset-0">
-          <img src={weidStudentsGroup} alt="ÃÂtudiants WeiD" className="w-full h-full object-cover" />
+          <img src={weidStudentsGroup} alt="ÃÂÃÂtudiants WeiD" className="w-full h-full object-cover" />
           <div className="absolute inset-0 bg-slate-900/70" />
         </div>
         
@@ -651,8 +652,8 @@ const PrepaMPSI = () => {
               L'emploi du temps <span className="text-primary">type</span>
             </h2>
             <p className="text-white/80">
-              Un rythme soutenu mais ÃÂ©quilibrÃÂ©, avec des DS le lundi matin, des khÃÂ´lles rÃÂ©guliÃÂ¨res 
-              et des RDV pÃÂ©dagogiques individuels pour un suivi personnalisÃÂ©.
+              Un rythme soutenu mais ÃÂÃÂ©quilibrÃÂÃÂ©, avec des DS le lundi matin, des khÃÂÃÂ´lles rÃÂÃÂ©guliÃÂÃÂ¨res 
+              et des RDV pÃÂÃÂ©dagogiques individuels pour un suivi personnalisÃÂÃÂ©.
             </p>
           </motion.div>
 
@@ -702,7 +703,7 @@ const PrepaMPSI = () => {
               }} transition={{
                 delay: 0.05
               }} className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-xl p-3 flex items-center justify-center text-center border border-blue-200/50 shadow-sm">
-                  <span className="font-medium text-primary text-sm">MathÃÂ©matiques</span>
+                  <span className="font-medium text-primary text-sm">MathÃÂÃÂ©matiques</span>
                 </motion.div>
                 <motion.div initial={{
                 opacity: 0,
@@ -715,7 +716,7 @@ const PrepaMPSI = () => {
               }} transition={{
                 delay: 0.1
               }} className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-xl p-3 flex items-center justify-center text-center border border-blue-200/50 shadow-sm">
-                  <span className="font-medium text-primary text-sm">MathÃÂ©matiques</span>
+                  <span className="font-medium text-primary text-sm">MathÃÂÃÂ©matiques</span>
                 </motion.div>
                 <motion.div initial={{
                 opacity: 0,
@@ -741,7 +742,7 @@ const PrepaMPSI = () => {
               }} transition={{
                 delay: 0.2
               }} className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-xl p-3 flex items-center justify-center text-center border border-blue-200/50 shadow-sm">
-                  <span className="font-medium text-primary text-sm">MathÃÂ©matiques</span>
+                  <span className="font-medium text-primary text-sm">MathÃÂÃÂ©matiques</span>
                 </motion.div>
 
                 {/* Matin 2 */}
@@ -758,7 +759,7 @@ const PrepaMPSI = () => {
               }} transition={{
                 delay: 0.25
               }} className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-xl p-3 flex items-center justify-center text-center border border-blue-200/50 shadow-sm">
-                  <span className="font-medium text-primary text-sm">MathÃÂ©matiques</span>
+                  <span className="font-medium text-primary text-sm">MathÃÂÃÂ©matiques</span>
                 </motion.div>
                 <motion.div initial={{
                 opacity: 0,
@@ -771,7 +772,7 @@ const PrepaMPSI = () => {
               }} transition={{
                 delay: 0.3
               }} className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-xl p-3 flex items-center justify-center text-center border border-blue-200/50 shadow-sm">
-                  <span className="font-medium text-primary text-sm">MathÃÂ©matiques</span>
+                  <span className="font-medium text-primary text-sm">MathÃÂÃÂ©matiques</span>
                 </motion.div>
                 <motion.div initial={{
                 opacity: 0,
@@ -797,14 +798,14 @@ const PrepaMPSI = () => {
               }} transition={{
                 delay: 0.4
               }} className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-xl p-3 flex items-center justify-center text-center border border-blue-200/50 shadow-sm">
-                  <span className="font-medium text-primary text-sm">MathÃÂ©matiques</span>
+                  <span className="font-medium text-primary text-sm">MathÃÂÃÂ©matiques</span>
                 </motion.div>
 
                 {/* 12:15 */}
                 <div className="text-white/70 text-sm font-medium py-2">12:15</div>
                 <div className="col-span-5"></div>
 
-                {/* 14:00 - AprÃÂ¨s-midi 1 */}
+                {/* 14:00 - AprÃÂÃÂ¨s-midi 1 */}
                 <div className="text-white/70 text-sm font-medium py-2">14:00</div>
                 <motion.div initial={{
                 opacity: 0,
@@ -817,7 +818,7 @@ const PrepaMPSI = () => {
               }} transition={{
                 delay: 0.45
               }} className="bg-gradient-to-br from-rose-50 to-pink-50 rounded-xl p-3 flex items-center justify-center text-center border border-rose-200/50 shadow-sm">
-                  <span className="font-medium text-primary text-xs">FranÃÂ§ais-Philosophie</span>
+                  <span className="font-medium text-primary text-xs">FranÃÂÃÂ§ais-Philosophie</span>
                 </motion.div>
                 <motion.div initial={{
                 opacity: 0,
@@ -872,7 +873,7 @@ const PrepaMPSI = () => {
                   <span className="font-medium text-primary text-xs">Sciences Industrielles</span>
                 </motion.div>
 
-                {/* AprÃÂ¨s-midi 2 */}
+                {/* AprÃÂÃÂ¨s-midi 2 */}
                 <div></div>
                 <motion.div initial={{
                 opacity: 0,
@@ -898,7 +899,7 @@ const PrepaMPSI = () => {
               }} transition={{
                 delay: 0.75
               }} className="bg-gradient-to-br from-amber-50 to-orange-50 rounded-xl p-3 flex items-center justify-center text-center border border-amber-200/50 shadow-sm">
-                  <span className="font-medium text-primary text-sm">KhÃÂ´lles</span>
+                  <span className="font-medium text-primary text-sm">KhÃÂÃÂ´lles</span>
                 </motion.div>
                 <motion.div initial={{
                 opacity: 0,
@@ -911,7 +912,7 @@ const PrepaMPSI = () => {
               }} transition={{
                 delay: 0.8
               }} className="bg-gradient-to-br from-amber-50 to-orange-50 rounded-xl p-3 flex items-center justify-center text-center border border-amber-200/50 shadow-sm">
-                  <span className="font-medium text-primary text-sm">KhÃÂ´lles</span>
+                  <span className="font-medium text-primary text-sm">KhÃÂÃÂ´lles</span>
                 </motion.div>
                 <motion.div initial={{
                 opacity: 0,
@@ -960,7 +961,7 @@ const PrepaMPSI = () => {
                 </motion.div>
                 <div></div>
 
-                {/* RDV pÃÂ©dagogiques */}
+                {/* RDV pÃÂÃÂ©dagogiques */}
                 <div></div>
                 <div></div>
                 <div></div>
@@ -976,14 +977,14 @@ const PrepaMPSI = () => {
               }} transition={{
                 delay: 1
               }} className="bg-gold/20 backdrop-blur-sm rounded-xl p-2 flex items-center justify-center text-center border border-gold/30">
-                  <span className="font-medium text-primary text-[10px]">Rdv pÃÂ©dagogiques individuels</span>
+                  <span className="font-medium text-primary text-[10px]">Rdv pÃÂÃÂ©dagogiques individuels</span>
                 </motion.div>
                 <div></div>
               </div>
             </div>
           </div>
 
-          {/* SpÃÂ©cificitÃÂ©s */}
+          {/* SpÃÂÃÂ©cificitÃÂÃÂ©s */}
           <motion.div initial={{
           opacity: 0,
           y: 20
@@ -994,25 +995,25 @@ const PrepaMPSI = () => {
           once: true
         }} className="mt-12 max-w-4xl mx-auto">
             <h3 className="text-xl md:text-2xl font-serif font-bold text-primary mb-6 italic">
-              LES SPÃÂCIFICITÃÂS DE NOTRE EMPLOI DU TEMPS :
+              LES SPÃÂÃÂCIFICITÃÂÃÂS DE NOTRE EMPLOI DU TEMPS :
             </h3>
             <ul className="space-y-4 text-white/90">
               <li className="flex items-start gap-3">
-                <span className="text-primary mt-1">Ã¢ÂÂ¢</span>
+                <span className="text-primary mt-1">ÃÂ¢ÃÂÃÂ¢</span>
                 <span>
-                  <strong>Volume horaire plus important en anglais et en franÃÂ§ais.</strong> Au lieu des 2 heures prÃÂ©vues initialement dans le programme, ce sont 3 heures pour les ÃÂ©tudiants de WeiD PrÃÂ©pa qui permettent de faire la diffÃÂ©rence au concours.
+                  <strong>Volume horaire plus important en anglais et en franÃÂÃÂ§ais.</strong> Au lieu des 2 heures prÃÂÃÂ©vues initialement dans le programme, ce sont 3 heures pour les ÃÂÃÂ©tudiants de WeiD PrÃÂÃÂ©pa qui permettent de faire la diffÃÂÃÂ©rence au concours.
                 </span>
               </li>
               <li className="flex items-start gap-3">
-                <span className="text-primary mt-1">Ã¢ÂÂ¢</span>
+                <span className="text-primary mt-1">ÃÂ¢ÃÂÃÂ¢</span>
                 <span>
-                  <strong>ÃÂtude surveillÃÂ©e (non-obligatoire)</strong> de 19h30 ÃÂ  21h30 pour permettre un cadre de travail le plus efficace possible.
+                  <strong>ÃÂÃÂtude surveillÃÂÃÂ©e (non-obligatoire)</strong> de 19h30 ÃÂÃÂ  21h30 pour permettre un cadre de travail le plus efficace possible.
                 </span>
               </li>
               <li className="flex items-start gap-3">
-                <span className="text-primary mt-1">Ã¢ÂÂ¢</span>
+                <span className="text-primary mt-1">ÃÂ¢ÃÂÃÂ¢</span>
                 <span>
-                  <strong>Des cours en effectifs rÃÂ©duits</strong> pour faciliter l'apprentissage et le lien avec le professeur (maximum 28 ÃÂ©tudiants par classe).
+                  <strong>Des cours en effectifs rÃÂÃÂ©duits</strong> pour faciliter l'apprentissage et le lien avec le professeur (maximum 28 ÃÂÃÂ©tudiants par classe).
                 </span>
               </li>
             </ul>
@@ -1028,14 +1029,14 @@ const PrepaMPSI = () => {
         }} viewport={{
           once: true
         }} className="text-center text-foreground/50 text-sm mt-8 max-w-4xl mx-auto">
-            *L'emploi du temps des khÃÂ´lles peut varier d'une semaine ÃÂ  l'autre (certaines sont entre 12:15 et 14:00). 
-            Par ailleurs, la rÃÂ©partition des cours peut ÃÂªtre amenÃÂ©e ÃÂ  ÃÂ©voluer ÃÂ  la marge. 
-            Cette configuration est surtout lÃÂ  pour donner une idÃÂ©e plus prÃÂ©cise du volume horaire type.
+            *L'emploi du temps des khÃÂÃÂ´lles peut varier d'une semaine ÃÂÃÂ  l'autre (certaines sont entre 12:15 et 14:00). 
+            Par ailleurs, la rÃÂÃÂ©partition des cours peut ÃÂÃÂªtre amenÃÂÃÂ©e ÃÂÃÂ  ÃÂÃÂ©voluer ÃÂÃÂ  la marge. 
+            Cette configuration est surtout lÃÂÃÂ  pour donner une idÃÂÃÂ©e plus prÃÂÃÂ©cise du volume horaire type.
           </motion.p>
         </div>
       </section>
 
-      {/* TÃÂ©moignage ÃÂ©tudiant vidÃÂ©o */}
+      {/* TÃÂÃÂ©moignage ÃÂÃÂ©tudiant vidÃÂÃÂ©o */}
       <section className="py-20 md:py-28 bg-section-light-bg">
         <div className="container mx-auto px-6">
           <motion.div
@@ -1044,12 +1045,12 @@ const PrepaMPSI = () => {
             viewport={{ once: true }}
             className="text-center max-w-3xl mx-auto mb-12"
           >
-            <span className="text-primary text-sm font-semibold tracking-wider uppercase">TÃÂ©moignage</span>
+            <span className="text-primary text-sm font-semibold tracking-wider uppercase">TÃÂÃÂ©moignage</span>
             <h2 className="text-3xl md:text-4xl font-serif font-bold text-section-light-fg mt-4 mb-4">
-              La parole ÃÂ  nos <span className="text-primary">ÃÂ©tudiants</span>
+              La parole ÃÂÃÂ  nos <span className="text-primary">ÃÂÃÂ©tudiants</span>
             </h2>
             <p className="text-section-light-muted">
-              DÃÂ©couvrez le tÃÂ©moignage de nos ÃÂ©tudiants sur leur expÃÂ©rience au sein de WeiD PrÃÂ©pa Scientifique.
+              DÃÂÃÂ©couvrez le tÃÂÃÂ©moignage de nos ÃÂÃÂ©tudiants sur leur expÃÂÃÂ©rience au sein de WeiD PrÃÂÃÂ©pa Scientifique.
             </p>
           </motion.div>
 
@@ -1066,7 +1067,7 @@ const PrepaMPSI = () => {
                   className="absolute inset-0 w-full h-full"
                   allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
                   allowFullScreen
-                  title="TÃÂ©moignage ÃÂ©tudiant WeiD PrÃÂ©pa MPSI"
+                  title="TÃÂÃÂ©moignage ÃÂÃÂ©tudiant WeiD PrÃÂÃÂ©pa MPSI"
                 />
               </div>
             </div>
@@ -1088,13 +1089,13 @@ const PrepaMPSI = () => {
               Nos <span className="text-primary">travaux pratiques</span>
             </h2>
             <p className="text-foreground/70 max-w-3xl mx-auto leading-relaxed">
-              Nos ÃÂ©tudiants rÃÂ©alisent des travaux pratiques qui permettent de complÃÂ©ter le cours thÃÂ©orique 
-              en physique-chimie, afin de bien prÃÂ©parer les ÃÂ©preuves orales dans les meilleures ÃÂ©coles d'ingÃÂ©nieurs.
+              Nos ÃÂÃÂ©tudiants rÃÂÃÂ©alisent des travaux pratiques qui permettent de complÃÂÃÂ©ter le cours thÃÂÃÂ©orique 
+              en physique-chimie, afin de bien prÃÂÃÂ©parer les ÃÂÃÂ©preuves orales dans les meilleures ÃÂÃÂ©coles d'ingÃÂÃÂ©nieurs.
             </p>
           </motion.div>
 
           <div className="grid md:grid-cols-2 gap-8 max-w-5xl mx-auto">
-            {/* VidÃÂ©o 1 - Explication du montage par un ÃÂ©lÃÂ¨ve */}
+            {/* VidÃÂÃÂ©o 1 - Explication du montage par un ÃÂÃÂ©lÃÂÃÂ¨ve */}
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
@@ -1108,16 +1109,16 @@ const PrepaMPSI = () => {
                   className="absolute inset-0 w-full h-full"
                   allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
                   allowFullScreen
-                  title="Immersion en TP expliquÃÂ©e par le professeur"
+                  title="Immersion en TP expliquÃÂÃÂ©e par le professeur"
                 />
               </div>
-              <h3 className="text-lg font-semibold text-foreground">Immersion expliquÃÂ©e par le professeur</h3>
+              <h3 className="text-lg font-semibold text-foreground">Immersion expliquÃÂÃÂ©e par le professeur</h3>
               <p className="text-foreground/60 text-sm">
-                Le professeur prÃÂ©sente le dÃÂ©roulement des sÃÂ©ances de travaux pratiques et leur importance pour la prÃÂ©paration aux concours.
+                Le professeur prÃÂÃÂ©sente le dÃÂÃÂ©roulement des sÃÂÃÂ©ances de travaux pratiques et leur importance pour la prÃÂÃÂ©paration aux concours.
               </p>
             </motion.div>
 
-            {/* VidÃÂ©o 2 - Immersion expliquÃÂ©e par le professeur */}
+            {/* VidÃÂÃÂ©o 2 - Immersion expliquÃÂÃÂ©e par le professeur */}
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
@@ -1131,12 +1132,12 @@ const PrepaMPSI = () => {
                   className="absolute inset-0 w-full h-full"
                   allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
                   allowFullScreen
-                  title="Explication du montage par un ÃÂ©lÃÂ¨ve"
+                  title="Explication du montage par un ÃÂÃÂ©lÃÂÃÂ¨ve"
                 />
               </div>
-              <h3 className="text-lg font-semibold text-foreground">Explication du montage par un ÃÂ©lÃÂ¨ve</h3>
+              <h3 className="text-lg font-semibold text-foreground">Explication du montage par un ÃÂÃÂ©lÃÂÃÂ¨ve</h3>
               <p className="text-foreground/60 text-sm">
-                Un ÃÂ©tudiant prÃÂ©sente et explique le montage rÃÂ©alisÃÂ© en travaux pratiques de physique-chimie.
+                Un ÃÂÃÂ©tudiant prÃÂÃÂ©sente et explique le montage rÃÂÃÂ©alisÃÂÃÂ© en travaux pratiques de physique-chimie.
               </p>
             </motion.div>
           </div>
@@ -1146,7 +1147,7 @@ const PrepaMPSI = () => {
         </div>
       </section>
 
-      {/* FiliÃÂ¨re MPSI Ã¢ÂÂ MP */}
+      {/* FiliÃÂÃÂ¨re MPSI ÃÂ¢ÃÂÃÂ MP */}
       <section className="py-20 md:py-28">
         <div className="container mx-auto px-6">
           <div className="grid lg:grid-cols-2 gap-16 items-center">
@@ -1159,16 +1160,16 @@ const PrepaMPSI = () => {
           }} viewport={{
             once: true
           }}>
-              <span className="text-primary text-sm font-semibold tracking-wider uppercase">Notre filiÃÂ¨re</span>
+              <span className="text-primary text-sm font-semibold tracking-wider uppercase">Notre filiÃÂÃÂ¨re</span>
               <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-4 mb-6">
-                Le parcours <span className="text-primary">MPSI Ã¢ÂÂ MP</span>
+                Le parcours <span className="text-primary">MPSI ÃÂ¢ÃÂÃÂ MP</span>
               </h2>
               <div className="space-y-4 text-foreground/70 leading-relaxed">
                 <p>
-                  Pour la premiÃÂ¨re annÃÂ©e d'existence de sa classe prÃÂ©pa scientifique, WeiD se concentre uniquement sur une classe prÃÂ©paratoire <strong className="text-foreground">MPSI</strong> afin d'assurer l'accompagnement de nos ÃÂ©tudiants vers le concours avec un nombre restreint d'ÃÂ©tudiants.
+                  Pour la premiÃÂÃÂ¨re annÃÂÃÂ©e d'existence de sa classe prÃÂÃÂ©pa scientifique, WeiD se concentre uniquement sur une classe prÃÂÃÂ©paratoire <strong className="text-foreground">MPSI</strong> afin d'assurer l'accompagnement de nos ÃÂÃÂ©tudiants vers le concours avec un nombre restreint d'ÃÂÃÂ©tudiants.
                 </p>
                 <p>
-                  WeiD assurera dÃÂ¨s la rentrÃÂ©e <strong className="text-primary">2026</strong> une continuitÃÂ© de parcours avec la filiÃÂ¨re <strong className="text-primary">MP</strong>.
+                  WeiD assurera dÃÂÃÂ¨s la rentrÃÂÃÂ©e <strong className="text-primary">2026</strong> une continuitÃÂÃÂ© de parcours avec la filiÃÂÃÂ¨re <strong className="text-primary">MP</strong>.
                 </p>
               </div>
               
@@ -1176,7 +1177,7 @@ const PrepaMPSI = () => {
                 <div className="flex items-center gap-4 p-4 rounded-xl bg-primary/5 border border-primary/20">
                   <div className="w-12 h-12 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-bold">1</div>
                   <div>
-                    <h4 className="font-semibold text-foreground">MPSI - 1ÃÂ¨re annÃÂ©e</h4>
+                    <h4 className="font-semibold text-foreground">MPSI - 1ÃÂÃÂ¨re annÃÂÃÂ©e</h4>
                     <p className="text-sm text-foreground/60">Options : SII ou Informatique</p>
                   </div>
                 </div>
@@ -1186,8 +1187,8 @@ const PrepaMPSI = () => {
                 <div className="flex items-center gap-4 p-4 rounded-xl bg-primary/5 border border-primary/20">
                   <div className="w-12 h-12 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-bold">2</div>
                   <div>
-                    <h4 className="font-semibold text-foreground">MP - 2ÃÂ¨me annÃÂ©e</h4>
-                    <p className="text-sm text-foreground/60">FiliÃÂ¨re MathÃÂ©matiques-Physique</p>
+                    <h4 className="font-semibold text-foreground">MP - 2ÃÂÃÂ¨me annÃÂÃÂ©e</h4>
+                    <p className="text-sm text-foreground/60">FiliÃÂÃÂ¨re MathÃÂÃÂ©matiques-Physique</p>
                   </div>
                 </div>
               </div>
@@ -1202,13 +1203,13 @@ const PrepaMPSI = () => {
           }} viewport={{
             once: true
           }}>
-              <img src={coursTableauWeid} alt="ÃÂtudiants WeiD travaillant devant un tableau" className="rounded-3xl shadow-xl" />
+              <img src={coursTableauWeid} alt="ÃÂÃÂtudiants WeiD travaillant devant un tableau" className="rounded-3xl shadow-xl" />
             </motion.div>
           </div>
         </div>
       </section>
 
-      {/* KhÃÂ´lles & Suivi */}
+      {/* KhÃÂÃÂ´lles & Suivi */}
       <section className="py-20 md:py-28 bg-section-light-bg">
         <div className="container mx-auto px-6">
           <div className="grid md:grid-cols-2 gap-12">
@@ -1225,14 +1226,14 @@ const PrepaMPSI = () => {
                 <BookOpen className="w-7 h-7 text-primary" />
               </div>
               <h3 className="text-2xl font-serif font-bold text-section-light-fg mb-4">
-                Le systÃÂ¨me de <span className="text-primary">khÃÂ´lles</span>
+                Le systÃÂÃÂ¨me de <span className="text-primary">khÃÂÃÂ´lles</span>
               </h3>
               <p className="text-section-light-muted leading-relaxed mb-4">
-                Les khÃÂ´lles (oraux d'entraÃÂ®nement) sont au cÃÂur de la prÃÂ©paration aux concours. 
-                Chaque semaine, vous passerez plusieurs khÃÂ´lles dans les matiÃÂ¨res principales.
+                Les khÃÂÃÂ´lles (oraux d'entraÃÂÃÂ®nement) sont au cÃÂÃÂur de la prÃÂÃÂ©paration aux concours. 
+                Chaque semaine, vous passerez plusieurs khÃÂÃÂ´lles dans les matiÃÂÃÂ¨res principales.
               </p>
               <ul className="space-y-3">
-                {['KhÃÂ´lles garanties pour tous', 'PrÃÂ©paration intensive aux oraux', 'Feedback personnalisÃÂ© immÃÂ©diat'].map((item, i) => <li key={i} className="flex items-center gap-3 text-section-light-muted">
+                {['KhÃÂÃÂ´lles garanties pour tous', 'PrÃÂÃÂ©paration intensive aux oraux', 'Feedback personnalisÃÂÃÂ© immÃÂÃÂ©diat'].map((item, i) => <li key={i} className="flex items-center gap-3 text-section-light-muted">
                     <CheckCircle className="w-5 h-5 text-primary flex-shrink-0" />
                     {item}
                   </li>)}
@@ -1254,14 +1255,14 @@ const PrepaMPSI = () => {
                 <Target className="w-7 h-7 text-primary" />
               </div>
               <h3 className="text-2xl font-serif font-bold text-section-light-fg mb-4">
-                Suivi <span className="text-primary">individualisÃÂ©</span>
+                Suivi <span className="text-primary">individualisÃÂÃÂ©</span>
               </h3>
               <p className="text-section-light-muted leading-relaxed mb-4">
-                Chez WeiD, chaque ÃÂ©tudiant bÃÂ©nÃÂ©ficie d'un accompagnement personnalisÃÂ© 
+                Chez WeiD, chaque ÃÂÃÂ©tudiant bÃÂÃÂ©nÃÂÃÂ©ficie d'un accompagnement personnalisÃÂÃÂ© 
                 pour maximiser sa progression et atteindre ses objectifs.
               </p>
               <ul className="space-y-3">
-                {['RDV pÃÂ©dagogiques individuels hebdomadaires', 'Reprises individualisÃÂ©es des copies', 'Coaching orientation et concours'].map((item, i) => <li key={i} className="flex items-center gap-3 text-section-light-muted">
+                {['RDV pÃÂÃÂ©dagogiques individuels hebdomadaires', 'Reprises individualisÃÂÃÂ©es des copies', 'Coaching orientation et concours'].map((item, i) => <li key={i} className="flex items-center gap-3 text-section-light-muted">
                     <CheckCircle className="w-5 h-5 text-primary flex-shrink-0" />
                     {item}
                   </li>)}
@@ -1271,7 +1272,8 @@ const PrepaMPSI = () => {
         </div>
       </section>
 
-      <CampusSection />
+      <ComparaisonFilieres />
+        <CampusSection />
       <CTASection />
       <Footer />
     </main>;
