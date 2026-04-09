@@ -1147,7 +1147,7 @@ const PrepaMPSI = () => {
         </div>
       </section>
 
-      {/* FiliÃÂ¨re MPSI âÂÂ MP */}
+      {/* Filière MPSI â→ MP */}
       <section className="py-20 md:py-28">
         <div className="container mx-auto px-6">
           <div className="grid lg:grid-cols-2 gap-16 items-center">
@@ -1162,7 +1162,7 @@ const PrepaMPSI = () => {
           }}>
               <span className="text-primary text-sm font-semibold tracking-wider uppercase">Notre filière</span>
               <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-4 mb-6">
-                Le parcours <span className="text-primary">MPSI âÂÂ MP</span>
+                Le parcours <span className="text-primary">MPSI â→ MP</span>
               </h2>
               <div className="space-y-4 text-foreground/70 leading-relaxed">
                 <p>
