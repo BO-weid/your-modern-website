@@ -1,7 +1,7 @@
 import { useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { GraduationCap, BookOpen, Users, Clock, Calculator, Atom, Cpu, Globe, Cog, CheckCircle, Target, ArrowRight, Play, FlaskConical } from 'lucide-react';
+import { GraduationCap, Clock, Calculator, Atom, Cpu, Globe, Cog, CheckCircle, Target, ArrowRight, FlaskConical } from 'lucide-react';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { CTASection } from '@/components/CTASection';
@@ -11,6 +11,7 @@ import { JPOBanner } from '@/components/JPOBanner';
 import ParcoursOrganigramme from '@/components/ParcoursOrganigramme';
 import RepartitionHoraire from '@/components/RepartitionHoraire';
 import ProfessorCards from '@/components/ProfessorCards';
+import BrochureCTA from '@/components/BrochureCTA';
 import SchemaJsonLd from '@/components/SchemaJsonLd';
 
 
