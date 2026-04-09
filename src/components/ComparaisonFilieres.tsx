@@ -14,25 +14,25 @@ const matieres = [
 
 const filieres = [
   {
-    nom: "MPSI / MP",
+    nom: "MPSI → MP / MPI",
     slug: "mpsi",
     url: "/formations/prepa-scientifique/mpsi",
-    description: "Dominante mathématiques et physique théorique. Idéale pour les profils attirés par l'abstraction et le raisonnement pur.",
+    description: "Dominante mathématiques et physique théorique. En 2e année : option Info vers MPI/MPI* ou option SI vers MP/MP*.",
     points: [
       "12h de mathématiques par semaine",
-      "Physique théorique approfondie",
+      "2 options en 2e année : MPI (info) ou MP (SI)",
       "Accès à tous les concours : ENS, Polytechnique, Centrale, Mines-Ponts",
-      "Double compétence maths-physique"
+      "Idéale pour les profils attirés par l'abstraction"
     ]
   },
   {
-    nom: "PCSI / PSI",
+    nom: "PCSI → PSI / PC",
     slug: "pcsi",
     url: "/formations/prepa-scientifique/pcsi",
-    description: "Équilibre entre physique, chimie et sciences de l'ingénieur. Parfaite pour les profils expérimentaux et polyvalents.",
+    description: "Équilibre entre physique, chimie et sciences de l'ingénieur. En 2e année : option SI vers PSI/PSI* ou option Chimie vers PC/PC*.",
     points: [
       "Physique-Chimie renforcée (12h)",
-      "Sciences de l'Ingénieur intégrées",
+      "2 options en 2e année : PSI (SI) ou PC (chimie)",
       "Accès aux mêmes grandes écoles : ENS, Polytechnique, Centrale, Mines-Ponts",
       "Approche expérimentale et concrète"
     ]

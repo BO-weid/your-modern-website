@@ -6,8 +6,10 @@ import { Footer } from '@/components/Footer';
 import { CTASection } from '@/components/CTASection';
 import { CampusSection } from '@/components/CampusSection';
 import ComparaisonFilieres from '@/components/ComparaisonFilieres';
+import ParcoursOrganigramme from '@/components/ParcoursOrganigramme';
+import RepartitionHoraire from '@/components/RepartitionHoraire';
 import { JPOBanner } from '@/components/JPOBanner';
-import { PrepaMPSISubNav } from '@/components/FormationSubNav';
+import { PrepaSciSubNav } from '@/components/FormationSubNav';
 import { ProgrammeOfficielCTA } from '@/components/ProgrammeOfficielCTA';
 import { RankingTable } from '@/components/RankingTable';
 import { SeriousYearSection } from '@/components/SeriousYearSection';
@@ -283,7 +285,7 @@ const PrepaMPSI = () => {
       <SchemaJsonLd schema={breadcrumbSchema} />
       <Navbar />
       <JPOBanner />
-      <PrepaMPSISubNav />
+      <PrepaSciSubNav />
       
       {/* Hero Section */}
       <section className="relative min-h-[90vh] flex items-center overflow-hidden">
@@ -307,12 +309,13 @@ const PrepaMPSI = () => {
               WeiD Prépa <span className="text-primary">Scientifique</span>
             </h1>
             <p className="text-lg md:text-xl text-primary font-semibold mb-4">
-              Filières MPSI/MP et PCSI/PSI
+              Filières MPSI → MP/MPI et PCSI → PSI/PC
             </p>
             
             <p className="text-lg text-foreground/70 leading-relaxed mb-8">
               Après avoir fait de sa classe préparatoire commerciale l'une des meilleures de France dès la première année d'existence, 
-              WeiD a rassemblé les professeurs les plus expérimentés pour ses classes prépa scientifiques MPSI/MP et PCSI/PSI.
+              WeiD a rassemblé les professeurs les plus expérimentés pour ses classes prépa scientifiques.
+              Quatre filières de 2e année : MP, MPI, PSI et PC — toutes mènent aux mêmes grandes écoles.
             </p>
             
             <div className="flex flex-wrap gap-4">
@@ -1031,7 +1034,7 @@ const PrepaMPSI = () => {
           y: 0
         }} viewport={{
           once: true
-        }} className="text-center text-foreground/50 text-sm mt-8 max-w-4xl mx-auto">
+        }} className="text-center text-white/50 text-sm mt-8 max-w-4xl mx-auto">
             *L'emploi du temps des khôlles peut varier d'une semaine à l'autre (certaines sont entre 12:15 et 14:00). 
             Par ailleurs, la répartition des cours peut être amenée à évoluer à la marge. 
             Cette configuration est surtout là pour donner une idée plus précise du volume horaire type.
@@ -1150,7 +1153,13 @@ const PrepaMPSI = () => {
         </div>
       </section>
 
-      {/* Nos deux filières */}
+      {/* Nos filières - Organigramme */}
+      <ParcoursOrganigramme />
+
+      {/* Répartition horaire */}
+      <RepartitionHoraire />
+
+      {/* Section filières détaillées */}
       <section className="py-20 md:py-28">
         <div className="container mx-auto px-6">
           <div className="grid lg:grid-cols-2 gap-16 items-center">
@@ -1165,30 +1174,30 @@ const PrepaMPSI = () => {
           }}>
               <span className="text-primary text-sm font-semibold tracking-wider uppercase">Nos filières</span>
               <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-4 mb-6">
-                Deux parcours vers les <span className="text-primary">mêmes écoles</span>
+                Quatre parcours vers les <span className="text-primary">mêmes écoles</span>
               </h2>
-              <div className="space-y-4 text-foreground/70 leading-relaxed">
+              <div className="space-y-4 text-muted-foreground leading-relaxed">
                 <p>
-                  WeiD propose deux filières complémentaires en prépa scientifique. La <strong className="text-foreground">MPSI/MP</strong> met l'accent sur les mathématiques et la physique théorique, tandis que la <strong className="text-foreground">PCSI/PSI</strong> offre un équilibre renforcé entre physique, chimie et sciences de l'ingénieur.
+                  WeiD propose deux filières en 1re année : <strong className="text-foreground">MPSI</strong> et <strong className="text-foreground">PCSI</strong>. Chacune offre deux options en 2e année, soit quatre parcours au total : <strong className="text-primary">MP, MPI, PSI et PC</strong>.
                 </p>
                 <p>
-                  Les deux filières permettent d'intégrer les <strong className="text-primary">mêmes grandes écoles</strong> : Polytechnique, ENS, Centrale-Supélec, Mines-Ponts, etc. Le choix dépend avant tout de vos goûts et de votre profil.
+                  Tous ces parcours permettent d'intégrer les <strong className="text-primary">mêmes grandes écoles</strong> : Polytechnique, ENS, Centrale-Supélec, Mines-Ponts, etc. Le choix dépend de vos goûts et de votre profil scientifique.
                 </p>
               </div>
               
-              <div className="mt-8 space-y-4">
+              <div className="mt-8 space-y-3">
                 <div className="flex items-center gap-4 p-4 rounded-xl bg-primary/5 border border-primary/20">
-                  <div className="w-12 h-12 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-bold text-sm">MPSI</div>
+                  <div className="w-12 h-12 rounded-full bg-navy-deep flex items-center justify-center text-white font-bold text-sm">MPSI</div>
                   <div>
-                    <h4 className="font-semibold text-foreground">MPSI → MP</h4>
-                    <p className="text-sm text-foreground/60">Dominante mathématiques et physique théorique</p>
+                    <h4 className="font-semibold text-foreground">MPSI → MP / MPI</h4>
+                    <p className="text-sm text-muted-foreground">Option SI vers MP/MP* · Option Info vers MPI/MPI*</p>
                   </div>
                 </div>
                 <div className="flex items-center gap-4 p-4 rounded-xl bg-primary/5 border border-primary/20">
-                  <div className="w-12 h-12 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-bold text-sm">PCSI</div>
+                  <div className="w-12 h-12 rounded-full bg-navy-deep flex items-center justify-center text-white font-bold text-sm">PCSI</div>
                   <div>
-                    <h4 className="font-semibold text-foreground">PCSI → PSI</h4>
-                    <p className="text-sm text-foreground/60">Équilibre physique-chimie et sciences de l'ingénieur</p>
+                    <h4 className="font-semibold text-foreground">PCSI → PSI / PC</h4>
+                    <p className="text-sm text-muted-foreground">Option SI vers PSI/PSI* · Option Chimie vers PC/PC*</p>
                   </div>
                 </div>
               </div>

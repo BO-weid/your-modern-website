@@ -1,7 +1,7 @@
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { JPOBanner } from '@/components/JPOBanner';
-import { PrepaMPSISubNav } from '@/components/FormationSubNav';
+import { PrepaSciSubNav } from '@/components/FormationSubNav';
 import { ProgrammeOfficielCTA } from '@/components/ProgrammeOfficielCTA';
 import { motion } from 'framer-motion';
 import { ArrowLeft } from 'lucide-react';
@@ -13,7 +13,7 @@ const PrepaMPSIProgrammeOfficiel = () => {
     <main className="min-h-screen bg-background">
       <Navbar />
       <JPOBanner />
-      <PrepaMPSISubNav />
+      <PrepaSciSubNav />
       
       <section className="py-16 md:py-24">
         <div className="container mx-auto px-6">

@@ -249,16 +249,18 @@ export const PrepaECGSubNav = () => (
   />
 );
 
-export const PrepaMPSISubNav = () => (
+export const PrepaSciSubNav = () => (
   <FormationSubNav
-    title="WeiD Prépa MPSI/MP"
+    title="WeiD Prépa Scientifique"
     backLink="/#formations"
     items={[
-      { label: 'Notre Prépa MPSI/MP', href: '/formations/prepa-mpsi' },
-      { label: 'Objectifs & Écoles', href: '/formations/prepa-mpsi/objectifs' },
-      { label: 'Programme', href: '/formations/prepa-mpsi/programme' },
-      { label: 'Nos professeurs', href: '/formations/prepa-mpsi/professeurs' },
-      { label: 'Admission', href: '/formations/prepa-mpsi/admission' },
+      { label: 'Prépa Scientifique', href: '/formations/prepa-scientifique' },
+      { label: 'Filière MPSI', href: '/formations/prepa-scientifique/mpsi' },
+      { label: 'Filière PCSI', href: '/formations/prepa-scientifique/pcsi' },
+      { label: 'Objectifs & Écoles', href: '/formations/prepa-scientifique/objectifs' },
+      { label: 'Programme', href: '/formations/prepa-scientifique/programme' },
+      { label: 'Nos professeurs', href: '/formations/prepa-scientifique/professeurs' },
+      { label: 'Admission', href: '/formations/prepa-scientifique/admission' },
       { label: 'Hébergement & Restauration', href: '/hebergement-restauration' },
       { label: 'Boursiers', href: '/boursiers?program=mpsi', highlighted: true },
     ]}
