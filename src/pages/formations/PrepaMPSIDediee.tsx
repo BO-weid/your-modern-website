@@ -159,6 +159,15 @@ const PrepaMPSIDediee = () => {
         </div>
       </section>
 
+      {/* CTA Brochure - haut */}
+      <BrochureCTA variant="banner" text="Découvrez en détail le programme MPSI, l'équipe pédagogique et les débouchés" />
+
+      {/* Professeurs — très tôt dans la page */}
+      <ProfessorCards title="professeurs MPSI" />
+
+      {/* CTA Brochure - inline */}
+      <BrochureCTA variant="inline" text="Brochure détaillée disponible en téléchargement" />
+
       {/* Programme */}
       <section className="py-20">
         <div className="container mx-auto px-4">
@@ -207,6 +216,9 @@ const PrepaMPSIDediee = () => {
       {/* Répartition horaire 2e année */}
       <RepartitionHoraire />
 
+      {/* CTA Brochure - bandeau milieu */}
+      <BrochureCTA variant="banner" text="Retrouvez toutes les informations dans notre brochure complète" />
+
       {/* Avantages WeiD */}
       <section className="py-20 bg-muted/30">
         <div className="container mx-auto px-4">
@@ -243,9 +255,6 @@ const PrepaMPSIDediee = () => {
           </div>
         </div>
       </section>
-
-      {/* Professeurs */}
-      <ProfessorCards title="professeurs MPSI" />
 
       {/* Témoignages vidéo */}
       <section className="py-20 bg-muted/30">
