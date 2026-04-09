@@ -53,7 +53,7 @@ const ComparaisonFilieres = () => {
             Choisir sa filière
           </span>
           <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mb-4">
-            MPSI/MP ou PCSI/PSI : quelle filière choisir ?
+            MPSI/MP ou PCSI/PSI-PC : quelle filière choisir ?
           </h2>
           <p className="text-lg text-muted-foreground max-w-3xl mx-auto">
             Les deux filières permettent d'intégrer les mêmes grandes écoles d'ingénieurs
