@@ -6,6 +6,8 @@ import { Footer } from '@/components/Footer';
 import { CTASection } from '@/components/CTASection';
 import { CampusSection } from '@/components/CampusSection';
 import ComparaisonFilieres from '@/components/ComparaisonFilieres';
+import ParcoursOrganigramme from '@/components/ParcoursOrganigramme';
+import RepartitionHoraire from '@/components/RepartitionHoraire';
 import { JPOBanner } from '@/components/JPOBanner';
 import { PrepaSciSubNav } from '@/components/FormationSubNav';
 import { ProgrammeOfficielCTA } from '@/components/ProgrammeOfficielCTA';
