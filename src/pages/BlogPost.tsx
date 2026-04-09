@@ -128,10 +128,10 @@ const BlogPost = () => {
         <div className="pt-32 pb-16">
           <div className="container mx-auto px-6 text-center">
             <h1 className="text-3xl font-serif font-bold text-foreground mb-4">
-              Article non trouvÃ©
+              Article non trouvé
             </h1>
             <p className="text-muted-foreground mb-8">
-              L'article que vous recherchez n'existe pas ou a Ã©tÃ© supprimÃ©.
+              L'article que vous recherchez n'existe pas ou a été supprimé.
             </p>
             <Button asChild>
               <Link to="/blog">
@@ -280,7 +280,7 @@ const BlogPost = () => {
         <section className="py-16 bg-section-light-bg">
           <div className="container mx-auto px-6">
             <h2 className="text-2xl font-serif font-bold text-foreground mb-8 text-center">
-              Articles suggÃ©rÃ©s
+              Articles suggérés
             </h2>
             <div className="grid md:grid-cols-3 gap-6 max-w-5xl mx-auto">
               {relatedPosts.map((relatedPost) => (
