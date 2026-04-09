@@ -279,6 +279,8 @@ const PrepaMPSI = () => {
     return [...priority, ...others].slice(0, 4);
   })();
   return <main className="min-h-screen bg-background">
+      <SchemaJsonLd schema={courseSchema} />
+      <SchemaJsonLd schema={breadcrumbSchema} />
       <Navbar />
       <JPOBanner />
       <PrepaMPSISubNav />
