@@ -243,55 +243,7 @@ const PrepaPCSI = () => {
       </section>
 
       {/* Professeurs */}
-      <section className="py-20">
-        <div className="container mx-auto px-4">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="text-center mb-14"
-          >
-            <span className="text-primary text-sm font-semibold tracking-wider uppercase">Équipe pédagogique</span>
-            <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-4 mb-4">
-              Nos <span className="text-primary">professeurs</span> PCSI
-            </h2>
-            <p className="text-muted-foreground max-w-2xl mx-auto">
-              Des professeurs d'excellence issus des meilleures classes préparatoires parisiennes.
-              Profils détaillés à venir.
-            </p>
-          </motion.div>
-
-          <div className="grid md:grid-cols-3 gap-6 max-w-4xl mx-auto">
-            {professors.map((prof, index) => (
-              <motion.div
-                key={index}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: index * 0.1 }}
-                className="bg-navy-deep rounded-2xl p-6 text-center"
-              >
-                <div className="w-20 h-20 rounded-full bg-white/10 flex items-center justify-center mx-auto mb-4">
-                  <GraduationCap className="w-10 h-10 text-primary" />
-                </div>
-                <h3 className="text-lg font-semibold text-white">{prof.name}</h3>
-                <p className="text-primary text-sm font-medium mt-1">{prof.subject}</p>
-                <p className="text-white/60 text-xs mt-2">{prof.background}</p>
-              </motion.div>
-            ))}
-          </div>
-
-          <div className="text-center mt-8">
-            <Link
-              to="/formations/prepa-scientifique/professeurs"
-              className="inline-flex items-center gap-2 text-primary hover:text-primary/80 font-medium transition-colors"
-            >
-              Découvrir tous nos professeurs
-              <ArrowRight className="w-4 h-4" />
-            </Link>
-          </div>
-        </div>
-      </section>
+      <ProfessorCards title="professeurs PCSI" subtitle="Des professeurs d'excellence issus des meilleures classes préparatoires parisiennes. Profils détaillés à venir." />
 
       {/* Témoignages vidéo */}
       <section className="py-20 bg-muted/30">
