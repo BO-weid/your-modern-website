@@ -122,13 +122,17 @@ const AppContent = () => {
         <Route path="/formations/prepa-ecg/stages" element={<StagesIndex />} />
         <Route path="/formations/prepa-ecg/stages/confirmation" element={<StageConfirmation />} />
         <Route path="/formations/prepa-ecg/stages/:slug" element={<StagePage />} />
-        <Route path="/formations/prepa-mpsi" element={<PrepaMPSI />} />
-        <Route path="/formations/prepa-mpsi/professeurs" element={<PrepaMPSIProfesseurs />} />
-        <Route path="/formations/prepa-mpsi/objectifs" element={<PrepaMPSIObjectifs />} />
-        <Route path="/formations/prepa-mpsi/programme" element={<PrepaMPSIProgramme />} />
-        <Route path="/formations/prepa-mpsi/programme-officiel" element={<PrepaMPSIProgrammeOfficiel />} />
-        <Route path="/formations/prepa-mpsi/admission" element={<PrepaMPSIAdmission />} />
-        <Route path="/formations/prepa-mpsi/equipe" element={<PrepaMPSIProfesseurs />} />
+        <Route path="/formations/prepa-scientifique" element={<PrepaMPSI />} />
+        <Route path="/formations/prepa-scientifique/professeurs" element={<PrepaMPSIProfesseurs />} />
+        <Route path="/formations/prepa-scientifique/objectifs" element={<PrepaMPSIObjectifs />} />
+        <Route path="/formations/prepa-scientifique/programme" element={<PrepaMPSIProgramme />} />
+        <Route path="/formations/prepa-scientifique/programme-officiel" element={<PrepaMPSIProgrammeOfficiel />} />
+        <Route path="/formations/prepa-scientifique/admission" element={<PrepaMPSIAdmission />} />
+        <Route path="/formations/prepa-scientifique/equipe" element={<PrepaMPSIProfesseurs />} />
+                    <Route path="/formations/prepa-scientifique/mpsi" element={<PrepaMPSI />} />
+                                <Route path="/formations/prepa-scientifique/pcsi" element={<PrepaMPSI />} />
+                                            <Route path="/formations/prepa-mpsi" element={<Navigate to="/formations/prepa-scientifique" replace />} />
+                                                        <Route path="/formations/prepa-mpsi/*" element={<Navigate to="/formations/prepa-scientifique" replace />} />
         <Route path="/formations/weid-school-talents" element={<SchoolTalents />} />
         <Route path="/formations/weid-school-talents/philosophie" element={<SchoolTalentsPhilosophie />} />
         <Route path="/formations/weid-school-talents/cursus" element={<SchoolTalentsCours />} />
