@@ -26,10 +26,8 @@ const formations = [
     description: 'Classes préparatoires MPSI/MP et PCSI/PSI à effectifs réduits (28 élèves par classe)',
     subItems: [
       { label: 'Présentation', href: '/formations/prepa-scientifique' },
-            { label: 'MPSI / MP', href: '/formations/prepa-scientifique/mpsi' },
-                  { label: 'PCSI / PSI (Nouveau - Rentrée 2026)', href: '/formations/prepa-scientifique/pcsi' },
       { label: 'Équipe pédagogique', href: '/formations/prepa-scientifique/equipe' },
-            { label: 'Programme', href: '/formations/prepa-scientifique/programme' },
+      { label: 'Programme', href: '/formations/prepa-scientifique/programme' },
     ]
   },
   {

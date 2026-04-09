@@ -17,14 +17,11 @@ const filieres = [
     nom: "MPSI / MP",
     slug: "mpsi",
     url: "/formations/prepa-scientifique/mpsi",
-    couleur: "from-blue-600 to-blue-800",
-    couleurBadge: "bg-blue-100 text-blue-800",
-    couleurBorder: "border-blue-200",
-    description: "Dominante mathématiques et physique théorique. Idéale pour les profils attirés par l'abstraction et le raisonnement.",
+    description: "Dominante mathématiques et physique théorique. Idéale pour les profils attirés par l'abstraction et le raisonnement pur.",
     points: [
       "12h de mathématiques par semaine",
       "Physique théorique approfondie",
-      "Accès aux ENS, Polytechnique, Mines-Ponts",
+      "Accès à tous les concours : ENS, Polytechnique, Centrale, Mines-Ponts",
       "Double compétence maths-physique"
     ]
   },
@@ -32,14 +29,11 @@ const filieres = [
     nom: "PCSI / PSI",
     slug: "pcsi",
     url: "/formations/prepa-scientifique/pcsi",
-    couleur: "from-emerald-600 to-emerald-800",
-    couleurBadge: "bg-emerald-100 text-emerald-800",
-    couleurBorder: "border-emerald-200",
     description: "Équilibre entre physique, chimie et sciences de l'ingénieur. Parfaite pour les profils expérimentaux et polyvalents.",
     points: [
       "Physique-Chimie renforcée (12h)",
       "Sciences de l'Ingénieur intégrées",
-      "Accès Centrale, Mines, Arts et Métiers",
+      "Accès aux mêmes grandes écoles : ENS, Polytechnique, Centrale, Mines-Ponts",
       "Approche expérimentale et concrète"
     ]
   }
@@ -47,7 +41,7 @@ const filieres = [
 
 const ComparaisonFilieres = () => {
   return (
-    <section className="py-20 bg-gradient-to-b from-gray-50 to-white">
+    <section className="py-20 bg-gradient-to-b from-muted/50 to-background">
       <div className="container mx-auto px-4">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -55,15 +49,16 @@ const ComparaisonFilieres = () => {
           viewport={{ once: true }}
           className="text-center mb-16"
         >
-          <span className="inline-block px-4 py-1 bg-weid-blue/10 text-weid-blue rounded-full text-sm font-medium mb-4">
+          <span className="inline-block px-4 py-1 bg-primary/10 text-primary rounded-full text-sm font-medium mb-4">
             Choisir sa filière
           </span>
-          <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
+          <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mb-4">
             MPSI/MP ou PCSI/PSI : quelle filière choisir ?
           </h2>
-          <p className="text-lg text-gray-600 max-w-2xl mx-auto">
-            Deux parcours d'excellence, deux approches complémentaires.
-            Comparez les volumes horaires et les spécificités de chaque filière.
+          <p className="text-lg text-muted-foreground max-w-3xl mx-auto">
+            Les deux filières permettent d'intégrer les mêmes grandes écoles d'ingénieurs
+            (Polytechnique, ENS, Centrale-Supélec, Mines-Ponts, etc.).
+            La principale différence réside dans l'équilibre entre les matières.
           </p>
         </motion.div>
 
@@ -75,30 +70,30 @@ const ComparaisonFilieres = () => {
           transition={{ delay: 0.1 }}
           className="max-w-4xl mx-auto mb-16"
         >
-          <div className="bg-white rounded-2xl shadow-lg overflow-hidden border border-gray-100">
-            <div className="grid grid-cols-3 bg-gray-900 text-white">
+          <div className="bg-background rounded-2xl shadow-lg overflow-hidden border border-border">
+            <div className="grid grid-cols-3 bg-navy-deep text-white">
               <div className="px-6 py-4 font-semibold">Matière</div>
-              <div className="px-6 py-4 font-semibold text-center bg-blue-900/30">MPSI/MP</div>
-              <div className="px-6 py-4 font-semibold text-center bg-emerald-900/30">PCSI/PSI</div>
+              <div className="px-6 py-4 font-semibold text-center">MPSI/MP</div>
+              <div className="px-6 py-4 font-semibold text-center bg-white/5">PCSI/PSI</div>
             </div>
             {matieres.map((m, i) => {
               const Icon = m.icon;
               return (
                 <div
                   key={m.nom}
-                  className={`grid grid-cols-3 ${i % 2 === 0 ? "bg-gray-50" : "bg-white"} hover:bg-blue-50/50 transition-colors`}
+                  className={`grid grid-cols-3 ${i % 2 === 0 ? "bg-muted/30" : "bg-background"} hover:bg-primary/5 transition-colors`}
                 >
                   <div className="px-6 py-4 flex items-center gap-3">
-                    <Icon className="w-5 h-5 text-gray-400" />
-                    <span className="font-medium text-gray-700">{m.nom}</span>
+                    <Icon className="w-5 h-5 text-muted-foreground" />
+                    <span className="font-medium text-foreground">{m.nom}</span>
                   </div>
                   <div className="px-6 py-4 text-center">
-                    <span className="inline-flex items-center justify-center px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-sm font-semibold min-w-[50px]">
+                    <span className="inline-flex items-center justify-center px-3 py-1 bg-primary/10 text-primary rounded-full text-sm font-semibold min-w-[50px]">
                       {m.mpsi}
                     </span>
                   </div>
                   <div className="px-6 py-4 text-center">
-                    <span className="inline-flex items-center justify-center px-3 py-1 bg-emerald-100 text-emerald-800 rounded-full text-sm font-semibold min-w-[50px]">
+                    <span className="inline-flex items-center justify-center px-3 py-1 bg-primary/10 text-primary rounded-full text-sm font-semibold min-w-[50px]">
                       {m.pcsi}
                     </span>
                   </div>
@@ -117,26 +112,26 @@ const ComparaisonFilieres = () => {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ delay: i * 0.15 }}
-              className={`bg-white rounded-2xl shadow-lg overflow-hidden border ${f.couleurBorder} hover:shadow-xl transition-shadow`}
+              className="bg-background rounded-2xl shadow-lg overflow-hidden border border-border hover:shadow-xl transition-shadow"
             >
-              <div className={`bg-gradient-to-r ${f.couleur} px-6 py-5`}>
+              <div className="bg-navy-deep px-6 py-5">
                 <h3 className="text-2xl font-bold text-white">{f.nom}</h3>
               </div>
               <div className="p-6">
-                <p className="text-gray-600 mb-5">{f.description}</p>
+                <p className="text-muted-foreground mb-5">{f.description}</p>
                 <ul className="space-y-3 mb-6">
                   {f.points.map((p, j) => (
                     <li key={j} className="flex items-start gap-2">
-                      <span className={`mt-1 w-2 h-2 rounded-full ${f.slug === "mpsi" ? "bg-blue-500" : "bg-emerald-500"} flex-shrink-0`} />
-                      <span className="text-gray-700 text-sm">{p}</span>
+                      <span className="mt-1 w-2 h-2 rounded-full bg-primary flex-shrink-0" />
+                      <span className="text-foreground text-sm">{p}</span>
                     </li>
                   ))}
                 </ul>
                 <Link
                   to={f.url}
-                  className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-gradient-to-r ${f.couleur} text-white font-medium hover:opacity-90 transition-opacity`}
+                  className="inline-flex items-center gap-2 text-sm text-primary hover:text-primary/80 font-medium transition-colors"
                 >
-                  Découvrir la filière
+                  En savoir plus sur la filière {f.nom}
                   <ArrowRight className="w-4 h-4" />
                 </Link>
               </div>
