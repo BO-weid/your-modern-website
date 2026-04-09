@@ -1,5 +1,4 @@
 import { useEffect, useMemo } from 'react';
-import { Helmet } from 'react-helmet-async';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { GraduationCap, BookOpen, Users, Clock, FlaskConical, Cog, Calculator, Globe, ChevronRight, CheckCircle, Target, ArrowRight } from 'lucide-react';
@@ -46,11 +45,6 @@ const PrepaPCSI = () => {
 
   return (
     <main className="min-h-screen">
-      <Helmet>
-        <title>Prépa PCSI/PSI Paris - WeiD Éducation | Rentrée 2026</title>
-        <meta name="description" content="Prépa PCSI/PSI à Paris chez WeiD Éducation. Petites classes, suivi individualisé, préparation aux concours des grandes écoles d'ingénieurs. Rentrée 2026." />
-        <link rel="canonical" href={canonicalUrl} />
-      </Helmet>
 
       <Navbar />
 
