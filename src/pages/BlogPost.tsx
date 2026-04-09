@@ -90,8 +90,8 @@ const BlogPost = () => {
 
   useDocumentHead({
     title: post?.title ? post.title + ' | WeiD Education' : 'Blog | WeiD Education',
-    description: post?.excerpt || 'Découvrez nos articles sur les classes préparatoires et l'\'orientation post-bac.',
-    canonicalUrl: 'https://weid.education/blog/' + (post?.slug || '''),
+    description: post?.excerpt || "Découvrez nos articles sur les classes préparatoires et l'orientation post-bac.",
+    canonicalUrl: 'https://weid.education/blog/' + (post?.slug || ''),
     ogImage: post?.featured_image || undefined,
     ogType: 'article',
   });
