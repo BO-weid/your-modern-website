@@ -2,6 +2,7 @@ import { useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { GraduationCap, BookOpen, Users, Clock, FlaskConical, Cog, Calculator, Globe, ChevronRight, CheckCircle, Target, ArrowRight, Play } from 'lucide-react';
+import ProfessorCards from '@/components/ProfessorCards';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { CTASection } from '@/components/CTASection';

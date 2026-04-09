@@ -12,14 +12,8 @@ import ParcoursOrganigramme from '@/components/ParcoursOrganigramme';
 import RepartitionHoraire from '@/components/RepartitionHoraire';
 import ProfessorCards from '@/components/ProfessorCards';
 import SchemaJsonLd from '@/components/SchemaJsonLd';
-const professorEstablishments: Record<string, string> = {
-  'Pierre Rizkallah': 'Ginette',
-  'Philippe Gallic': 'Henri IV',
-  'Catherine Velay': 'Louis Le Grand',
-  'Daniel Sadoun': 'Saint-Louis',
-  'Axel Delmotte': 'WeiD',
-  'Samy Sissaid': 'Polytechnique'
-};
+
+
 
 const subjects = [
   { icon: Calculator, name: "Mathématiques", hours: "12h/semaine", description: "Analyse, algèbre, géométrie et probabilités — cœur de la MPSI" },
