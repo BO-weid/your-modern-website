@@ -1034,7 +1034,7 @@ const PrepaMPSI = () => {
           y: 0
         }} viewport={{
           once: true
-        }} className="text-center text-foreground/50 text-sm mt-8 max-w-4xl mx-auto">
+        }} className="text-center text-white/50 text-sm mt-8 max-w-4xl mx-auto">
             *L'emploi du temps des khôlles peut varier d'une semaine à l'autre (certaines sont entre 12:15 et 14:00). 
             Par ailleurs, la répartition des cours peut être amenée à évoluer à la marge. 
             Cette configuration est surtout là pour donner une idée plus précise du volume horaire type.
