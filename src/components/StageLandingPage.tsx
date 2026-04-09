@@ -91,6 +91,7 @@ export const StageLandingPage = ({ stage }: StageLandingPageProps) => {
       <section className="py-12 bg-secondary/30">
         <div className="container mx-auto px-6">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+            {(stage.price || stage.pricingTiers) && (
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
@@ -98,9 +99,25 @@ export const StageLandingPage = ({ stage }: StageLandingPageProps) => {
               className="glass-card p-6 rounded-2xl text-center"
             >
               <Euro className="w-8 h-8 text-primary mx-auto mb-3" />
-              <p className="text-2xl font-serif font-bold text-foreground">{stage.price}</p>
-              <p className="text-sm text-foreground/60">Prix</p>
+              {stage.pricingTiers ? (
+                <>
+                  <p className="text-2xl font-serif font-bold text-foreground mb-2">Prix</p>
+                  <div className="space-y-1">
+                    {stage.pricingTiers.map((tier, i) => (
+                      <p key={i} className="text-sm text-foreground/50">
+                        <span className="font-semibold">{tier.price}</span> {tier.label}
+                      </p>
+                    ))}
+                  </div>
+                </>
+              ) : (
+                <>
+                  <p className="text-2xl font-serif font-bold text-foreground">{stage.price}</p>
+                  <p className="text-sm text-foreground/60">Prix</p>
+                </>
+              )}
             </motion.div>
+            )}
             
             {stage.duration && (
             <motion.div
