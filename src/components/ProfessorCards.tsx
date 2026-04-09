@@ -23,7 +23,7 @@ const professorCVShort: Record<string, string> = {
 };
 
 interface ProfessorCardsProps {
-  filiere: 'prepa-scientifique' | 'prepa-ecg';
+  filiere?: 'prepa-scientifique' | 'prepa-ecg';
   title?: string;
   subtitle?: string;
   maxCards?: number;
