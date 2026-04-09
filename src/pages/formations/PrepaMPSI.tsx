@@ -314,7 +314,7 @@ const PrepaMPSI = () => {
             
             <div className="flex flex-wrap gap-4">
               <Button size="lg" className="rounded-full" asChild>
-                <Link to="/candidature?program=prepa-scientifique">Candidater maintenant</Link>
+                <Link to="/candidature?program=prepa-mpsi">Candidater maintenant</Link>
               </Button>
               <Button size="lg" variant="outline" className="rounded-full border-primary text-primary hover:bg-primary hover:text-primary-foreground" asChild>
                 <Link to="/brochure?program=prepa-scientifique">TÃÂ©lÃÂ©charger la brochure</Link>
