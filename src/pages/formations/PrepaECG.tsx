@@ -63,16 +63,16 @@ const PrepaECG = () => {
   const breadcrumbSchema = useMemo(() => generateBreadcrumbSchema([
     { name: 'Accueil', url: 'https://weid.education' },
     { name: 'Formations', url: 'https://weid.education/#formations' },
-    { name: 'PrÃ©pa ECG', url: 'https://weid.education/formations/prepa-ecg' }
+    { name: 'Prépa ECG', url: 'https://weid.education/formations/prepa-ecg' }
   ]), []);
 
-  const {
   useDocumentHead({
-    title: 'Pr\u00e9pa ECG Paris \u2014 Classe Pr\u00e9paratoire ECG | WeiD Education',
-    description: 'Pr\u00e9pa ECG \u00e0 Paris en classes de 28 \u00e9tudiants maximum : la pr\u00e9pa \u00e9conomique et commerciale avec les plus petits effectifs de Paris. Programme, accompagnement personnalis\u00e9 et r\u00e9sultats pour int\u00e9grer HEC, ESSEC, ESCP.',
+    title: 'Prépa ECG Paris — Classe Préparatoire ECG | WeiD Education',
+    description: 'Prépa ECG à Paris en classes de 28 étudiants maximum : la prépa économique et commerciale avec les plus petits effectifs de Paris. Programme, accompagnement personnalisé et résultats pour intégrer HEC, ESSEC, ESCP.',
     canonicalUrl: 'https://weid.education/formations/prepa-ecg',
   });
 
+  const {
     data: carreResults = []
   } = useCarreResults(true);
   const featuredResults = carreResults.slice(0, 3);
