@@ -262,7 +262,7 @@ const PrepaMPSI = () => {
   const breadcrumbSchema = useMemo(() => generateBreadcrumbSchema([
     { name: 'Accueil', url: 'https://weid.education' },
     { name: 'Formations', url: 'https://weid.education/#formations' },
-    { name: 'PrÃ©pa Scientifique', url: 'https://weid.education/formations/prepa-scientifique' }
+    { name: 'Prépa Scientifique', url: 'https://weid.education/formations/prepa-scientifique' }
   ]), []);
 
   const {
@@ -999,19 +999,19 @@ const PrepaMPSI = () => {
             </h3>
             <ul className="space-y-4 text-white/90">
               <li className="flex items-start gap-3">
-                <span className="text-primary mt-1">Ã¢ÂÂ¢</span>
+                <span className="text-primary mt-1">âÂÂ¢</span>
                 <span>
                   <strong>Volume horaire plus important en anglais et en franÃÂ§ais.</strong> Au lieu des 2 heures prÃÂ©vues initialement dans le programme, ce sont 3 heures pour les ÃÂ©tudiants de WeiD PrÃÂ©pa qui permettent de faire la diffÃÂ©rence au concours.
                 </span>
               </li>
               <li className="flex items-start gap-3">
-                <span className="text-primary mt-1">Ã¢ÂÂ¢</span>
+                <span className="text-primary mt-1">âÂÂ¢</span>
                 <span>
                   <strong>ÃÂtude surveillÃÂ©e (non-obligatoire)</strong> de 19h30 ÃÂ  21h30 pour permettre un cadre de travail le plus efficace possible.
                 </span>
               </li>
               <li className="flex items-start gap-3">
-                <span className="text-primary mt-1">Ã¢ÂÂ¢</span>
+                <span className="text-primary mt-1">âÂÂ¢</span>
                 <span>
                   <strong>Des cours en effectifs rÃÂ©duits</strong> pour faciliter l'apprentissage et le lien avec le professeur (maximum 28 ÃÂ©tudiants par classe).
                 </span>
@@ -1147,7 +1147,7 @@ const PrepaMPSI = () => {
         </div>
       </section>
 
-      {/* FiliÃÂ¨re MPSI Ã¢ÂÂ MP */}
+      {/* FiliÃÂ¨re MPSI âÂÂ MP */}
       <section className="py-20 md:py-28">
         <div className="container mx-auto px-6">
           <div className="grid lg:grid-cols-2 gap-16 items-center">
@@ -1162,7 +1162,7 @@ const PrepaMPSI = () => {
           }}>
               <span className="text-primary text-sm font-semibold tracking-wider uppercase">Notre filiÃÂ¨re</span>
               <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-4 mb-6">
-                Le parcours <span className="text-primary">MPSI Ã¢ÂÂ MP</span>
+                Le parcours <span className="text-primary">MPSI âÂÂ MP</span>
               </h2>
               <div className="space-y-4 text-foreground/70 leading-relaxed">
                 <p>
