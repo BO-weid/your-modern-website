@@ -28,7 +28,7 @@ const ParcoursOrganigramme = () => {
           viewport={{ once: true }}
           className="max-w-5xl mx-auto"
         >
-          <div className="grid md:grid-cols-2 gap-12 md:gap-16">
+        <div className="grid md:grid-cols-2 gap-12 md:gap-16">
             {/* MPSI Branch */}
             <div className="flex flex-col items-center">
               {/* 1re année */}
@@ -38,29 +38,17 @@ const ParcoursOrganigramme = () => {
                 <div className="text-sm text-white/70 mt-1">Maths, Physique, Sciences de l'Ingénieur</div>
               </div>
 
-              {/* Arrow split */}
-              <div className="relative w-full max-w-xs h-16 flex items-center justify-center">
-                <div className="absolute left-1/2 top-0 w-0.5 h-4 bg-border" />
-                <div className="absolute top-4 left-[25%] right-[25%] h-0.5 bg-border" />
-                <div className="absolute left-[25%] top-4 w-0.5 h-12 bg-border" />
-                <div className="absolute right-[25%] top-4 w-0.5 h-12 bg-border" />
+              {/* Arrow straight */}
+              <div className="relative w-full max-w-xs h-12 flex items-center justify-center">
+                <div className="absolute left-1/2 top-0 w-0.5 h-full bg-border" />
               </div>
 
-              {/* Options */}
-              <div className="grid grid-cols-2 gap-4 w-full max-w-xs">
-                <div className="text-center">
-                  <div className="text-xs text-muted-foreground mb-2 font-medium">Option Info</div>
-                  <div className="bg-primary/10 border-2 border-primary rounded-xl px-4 py-3">
-                    <div className="text-lg font-serif font-bold text-primary">MPI</div>
-                    <div className="text-[10px] text-muted-foreground mt-0.5">MPI*</div>
-                  </div>
-                </div>
-                <div className="text-center">
-                  <div className="text-xs text-muted-foreground mb-2 font-medium">Option SI</div>
-                  <div className="bg-primary/10 border-2 border-primary rounded-xl px-4 py-3">
-                    <div className="text-lg font-serif font-bold text-primary">MP</div>
-                    <div className="text-[10px] text-muted-foreground mt-0.5">MP*</div>
-                  </div>
+              {/* MP only */}
+              <div className="w-full max-w-xs">
+                <div className="bg-primary/10 border-2 border-primary rounded-xl px-6 py-4 text-center">
+                  <div className="text-xl font-serif font-bold text-primary">MP</div>
+                  <div className="text-[10px] text-muted-foreground mt-0.5">MP*</div>
+                  <div className="text-xs text-muted-foreground mt-2">Option SI ou option Informatique</div>
                 </div>
               </div>
             </div>
