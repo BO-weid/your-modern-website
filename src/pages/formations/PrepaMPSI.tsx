@@ -303,18 +303,21 @@ const PrepaMPSI = () => {
           duration: 0.8
         }} className="max-w-2xl">
             
-            <h1 className="text-4xl md:text-6xl font-serif font-bold text-foreground mb-6">
+            <h1 className="text-4xl md:text-6xl font-serif font-bold text-foreground mb-4">
               WeiD Prépa <span className="text-primary">Scientifique</span>
             </h1>
+            <p className="text-lg md:text-xl text-primary font-semibold mb-4">
+              Filières MPSI/MP et PCSI/PSI
+            </p>
             
             <p className="text-lg text-foreground/70 leading-relaxed mb-8">
               Après avoir fait de sa classe préparatoire commerciale l'une des meilleures de France dès la première année d'existence, 
-              WeiD a rassemblé les professeurs les plus expérimentés pour sa classe prépa scientifique MPSI/MP et PCSI/PSI.
+              WeiD a rassemblé les professeurs les plus expérimentés pour ses classes prépa scientifiques MPSI/MP et PCSI/PSI.
             </p>
             
             <div className="flex flex-wrap gap-4">
               <Button size="lg" className="rounded-full" asChild>
-                <Link to="/candidature?program=prepa-mpsi">Candidater maintenant</Link>
+                <Link to="/candidature?program=prepa-scientifique">Candidater maintenant</Link>
               </Button>
               <Button size="lg" variant="outline" className="rounded-full border-primary text-primary hover:bg-primary hover:text-primary-foreground" asChild>
                 <Link to="/brochure?program=prepa-scientifique">Télécharger la brochure</Link>
@@ -446,7 +449,7 @@ const PrepaMPSI = () => {
               Les <span className="text-primary">écoles cibles</span>
             </h2>
             <p className="text-section-light-muted">
-              La prépa MPSI/MP ouvre les portes des plus grandes écoles d'ingénieurs françaises, 
+              Les deux filières MPSI/MP et PCSI/PSI ouvrent les portes des mêmes grandes écoles d'ingénieurs françaises, 
               de Polytechnique aux ENS en passant par Centrale-Supélec et les Mines.
             </p>
           </motion.div>
