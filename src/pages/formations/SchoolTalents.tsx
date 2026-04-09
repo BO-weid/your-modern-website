@@ -147,7 +147,7 @@ const pourquoiChoisir = [
   },
   {
     title: "Pour une flexibilité exigeante & assumée",
-    desc: "Nous savons ce que signifie évoluer à haut niveau, dans le sport comme dans l'art. Chaque absence doit être rattrapée avec les cours enregistrés et nous veillons à ce que l'ensemble des notions soient maÃÂ®trisées.",
+    desc: "Nous savons ce que signifie évoluer à haut niveau, dans le sport comme dans l'art. Chaque absence doit être rattrapée avec les cours enregistrés et nous veillons à ce que l'ensemble des notions soient maîtrisées.",
     icon: Clock,
     image: coursInsepEcran,
   },
@@ -183,7 +183,7 @@ const apresBachelor = [
   },
 ];
 
-// Secteurs avec icÃÂ´nes pour le cercle visuel
+// Secteurs avec icônes pour le cercle visuel
 const secteursCircle = [
   { 
     title: 'Entrepreneuriat', 
@@ -206,7 +206,7 @@ const secteursCircle = [
   { 
     title: 'Finance & Gestion', 
     icon: GraduationCap,
-    postes: ['ContrÃÂ´leur de gestion junior', 'Assistant en finance d\'entreprise', 'Chargé(e) de budget ou reporting'],
+    postes: ['Contrôleur de gestion junior', 'Assistant en finance d\'entreprise', 'Chargé(e) de budget ou reporting'],
     angle: 90 // droite
   },
   { 
@@ -219,12 +219,12 @@ const secteursCircle = [
 
 const faqs = [
   {
-    question: "Quel diplÃÂ´me les étudiants obtiennent-ils précisément ?",
+    question: "Quel diplôme les étudiants obtiennent-ils précisément ?",
     answer: "Ce parcours Bachelor prépare à la certification RNCP niveau 6, Chargé de Gestion et Management. Cette certification est enregistrée au RNCP et délivrée par l'organisme FORMATIVES. WeiD est également certifié QUALIOPI."
   },
   {
     question: "La formation est-elle sur Parcoursup ?",
-    answer: "WeiD Talents n'est PAS sur Parcoursup. Pour nous, les maÃÂ®tres-mots du recrutement sont sélectivité et discernement. La sélection s'opère au terme d'un examen du dossier, de tests et d'un entretien d'une heure."
+    answer: "WeiD Talents n'est PAS sur Parcoursup. Pour nous, les maîtres-mots du recrutement sont sélectivité et discernement. La sélection s'opère au terme d'un examen du dossier, de tests et d'un entretien d'une heure."
   },
   {
     question: "Je suis entrepreneur ou j'ai un fort engagement associatif, puis-je candidater ?",
@@ -232,7 +232,7 @@ const faqs = [
   },
   {
     question: "Que se passe-t-il si je dois cesser mon activité de haut niveau ?",
-    answer: "Nous mettons tout en ÃÂuvre pour adapter le projet de l'étudiant selon ses aspirations. L'étudiant a encore toute sa place dans le parcours s'il est amené à cesser, brutalement ou non, la pratique de sa discipline."
+    answer: "Nous mettons tout en Œuvre pour adapter le projet de l'étudiant selon ses aspirations. L'étudiant a encore toute sa place dans le parcours s'il est amené à cesser, brutalement ou non, la pratique de sa discipline."
   },
   {
     question: "Est-ce possible de prendre une année de césure ?",
@@ -375,7 +375,7 @@ const SchoolTalents = () => {
               </h2>
               <div className="space-y-4 text-section-light-muted leading-relaxed">
                 <p>
-                  D'un cÃÂ´té, l'entraÃÂ®nement, les répétitions, la scène, la passion qui demande tout. 
+                  D'un côté, l'entraînement, les répétitions, la scène, la passion qui demande tout. 
                   De l'autre, des études supérieures ambitieuses qui offrent beaucoup. 
                   <strong className="text-section-light-fg"> Progresser et s'accomplir dans l'un est trop souvent renoncer à l'autre.</strong> Nous agissons pour que ce ne soit plus le cas.
                 </p>
@@ -643,7 +643,7 @@ const SchoolTalents = () => {
               </motion.div>
               )}
               
-              {/* Contenu en bas de l'image : nom, rÃÂ´le et citation */}
+              {/* Contenu en bas de l'image : nom, rôle et citation */}
               {testimonials[currentTestimonialIndex] && (
               <motion.div 
                 className="absolute bottom-0 left-0 right-0 p-6 md:p-10"
@@ -662,7 +662,7 @@ const SchoolTalents = () => {
                         {testimonials[currentTestimonialIndex].author}
                       </p>
                       <p className="text-white/70 text-sm md:text-base">
-                        {testimonials[currentTestimonialIndex].role} Ã¢ÂÂ¢ {testimonials[currentTestimonialIndex].year}
+                        {testimonials[currentTestimonialIndex].role} âÂÂ¢ {testimonials[currentTestimonialIndex].year}
                       </p>
                     </div>
                   </div>
@@ -814,7 +814,7 @@ const SchoolTalents = () => {
             </h2>
           </motion.div>
 
-          {/* 3 parcours - Cards avec icÃÂ´nes et dégradés */}
+          {/* 3 parcours - Cards avec icônes et dégradés */}
           <div className="grid md:grid-cols-3 gap-6 mb-24">
             {apresBachelor.map((item, index) => (
               <motion.div
@@ -830,7 +830,7 @@ const SchoolTalents = () => {
                   {/* Overlay pour lisibilité */}
                   <div className="absolute inset-0 bg-navy-deep/60 group-hover:bg-navy-deep/50 transition-colors duration-500" />
                   
-                  {/* IcÃÂ´ne (abaissée pour rester visible dans la carte) */}
+                  {/* Icône (abaissée pour rester visible dans la carte) */}
                   <div className="absolute top-10 md:top-12 left-1/2 -translate-x-1/2 z-10">
                     <div className={`w-12 h-12 md:w-14 md:h-14 rounded-full bg-gradient-to-br ${item.gradient} flex items-center justify-center shadow-xl ring-4 ring-navy-deep`}>
                       <item.icon className="w-6 h-6 md:w-7 md:h-7 text-white" />
@@ -870,9 +870,9 @@ const SchoolTalents = () => {
             <p className="text-white/50 text-sm">Survolez ou cliquez pour découvrir les métiers</p>
           </motion.div>
 
-          {/* Cercle resserré avec logo central et icÃÂ´nes */}
+          {/* Cercle resserré avec logo central et icônes */}
           <div className="relative max-w-2xl mx-auto" style={{ aspectRatio: '1/1' }}>
-            {/* Cercle extérieur pour les icÃÂ´nes - plus proche du centre */}
+            {/* Cercle extérieur pour les icônes - plus proche du centre */}
             <div className="absolute rounded-full border border-white/20" style={{ inset: '18%' }} />
             
             {/* Cercle central plein avec logo WeiD Talents - légèrement abaissé */}
@@ -886,7 +886,7 @@ const SchoolTalents = () => {
               </div>
             </div>
 
-            {/* IcÃÂ´nes positionnées précisément en cercle */}
+            {/* Icônes positionnées précisément en cercle */}
             {secteursCircle.map((secteur, index) => {
               // 5 éléments = 72ÃÂ° entre chaque, commence en haut (-90ÃÂ°)
               const angle = -90 + (index * 72);
@@ -921,7 +921,7 @@ const SchoolTalents = () => {
                   onMouseLeave={() => setActiveSecteur(null)}
                   onClick={() => setActiveSecteur(isActive ? null : index)}
                 >
-                  {/* IcÃÂ´ne (centrée pile sur le cercle) */}
+                  {/* Icône (centrée pile sur le cercle) */}
                   <motion.div
                     animate={{ scale: isActive ? 1.1 : 1 }}
                     transition={{ duration: 0.3 }}
@@ -934,7 +934,7 @@ const SchoolTalents = () => {
                     <secteur.icon className="w-5 h-5 md:w-6 md:h-6 text-white" />
                   </motion.div>
 
-                  {/* Label toujours visible (n'influence pas le centrage de l'icÃÂ´ne) */}
+                  {/* Label toujours visible (n'influence pas le centrage de l'icône) */}
                   <div className="absolute top-full left-1/2 -translate-x-1/2 mt-3 text-center w-28 md:w-36">
                     <p
                       className={`text-[9px] md:text-[10px] font-bold uppercase tracking-wide transition-colors duration-300 leading-tight ${
