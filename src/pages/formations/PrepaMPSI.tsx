@@ -500,6 +500,9 @@ const PrepaMPSI = () => {
         </div>
       </section>
 
+      {/* CTA Brochure - milieu */}
+      <BrochureCTA variant="inline" text="Brochure détaillée disponible en téléchargement" />
+
       {/* Bandeau Citation */}
       <section className="py-24 md:py-32 relative overflow-hidden">
         {/* Background Image */}
