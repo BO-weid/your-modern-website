@@ -1,4 +1,5 @@
 import { useDocumentHead } from '@/hooks/useDocumentHead';
+import BrochureCTA from '@/components/BrochureCTA';
 import { motion } from 'framer-motion';
 import { useState } from 'react';
 import { Navbar } from '@/components/Navbar';
