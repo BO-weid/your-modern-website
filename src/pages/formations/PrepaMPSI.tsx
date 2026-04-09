@@ -999,19 +999,19 @@ const PrepaMPSI = () => {
             </h3>
             <ul className="space-y-4 text-white/90">
               <li className="flex items-start gap-3">
-                <span className="text-primary mt-1">âÂÂ¢</span>
+                <span className="text-primary mt-1">•</span>
                 <span>
                   <strong>Volume horaire plus important en anglais et en français.</strong> Au lieu des 2 heures prévues initialement dans le programme, ce sont 3 heures pour les étudiants de WeiD Prépa qui permettent de faire la différence au concours.
                 </span>
               </li>
               <li className="flex items-start gap-3">
-                <span className="text-primary mt-1">âÂÂ¢</span>
+                <span className="text-primary mt-1">•</span>
                 <span>
                   <strong>Étude surveillée (non-obligatoire)</strong> de 19h30 à 21h30 pour permettre un cadre de travail le plus efficace possible.
                 </span>
               </li>
               <li className="flex items-start gap-3">
-                <span className="text-primary mt-1">âÂÂ¢</span>
+                <span className="text-primary mt-1">•</span>
                 <span>
                   <strong>Des cours en effectifs réduits</strong> pour faciliter l'apprentissage et le lien avec le professeur (maximum 28 étudiants par classe).
                 </span>
