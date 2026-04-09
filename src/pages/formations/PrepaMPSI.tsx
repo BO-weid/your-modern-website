@@ -888,7 +888,7 @@ const PrepaMPSI = () => {
                 once: true
               }} transition={{
                 delay: 0.7
-              }} className="bg-gradient-to-br from-violet-50 to-purple-50 rounded-xl p-3 flex items-center justify-center text-center border border-violet-200/50 shadow-sm">
+              }} className="bg-gradient-to-br from-amber-50 to-orange-50 rounded-xl p-3 flex items-center justify-center text-center border border-amber-200/50 shadow-sm">
                   <span className="font-medium text-primary text-sm">Anglais</span>
                 </motion.div>
                 <motion.div initial={{
@@ -940,7 +940,7 @@ const PrepaMPSI = () => {
                 once: true
               }} transition={{
                 delay: 0.9
-              }} className="bg-gradient-to-br from-violet-50 to-purple-50 rounded-xl p-3 flex items-center justify-center text-center border border-violet-200/50 shadow-sm">
+              }} className="bg-gradient-to-br from-amber-50 to-orange-50 rounded-xl p-3 flex items-center justify-center text-center border border-amber-200/50 shadow-sm">
                   <span className="font-medium text-primary text-sm">Anglais</span>
                 </motion.div>
 
