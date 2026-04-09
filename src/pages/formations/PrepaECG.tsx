@@ -54,7 +54,7 @@ const profils = [{
   title: 'Admission directe',
   desc: 'Certains étudiants candidatent pour intégrer directement la deuxième année.'
 }, {
-  title: 'Candidats Ã« khûbes Ã»',
+  title: 'Candidats « khûbes »',
   desc: 'Étudiants souhaitant repasser les concours après une première tentative.'
 }];
 
@@ -186,7 +186,7 @@ const PrepaECG = () => {
                     Le corps professoral en prépa ECG est constitué sans concessions. Les professeurs ont en commun la passion de la discipline qu'ils enseignent, la capacité de la transmettre, l'enthousiasme qu'ils savent susciter, leur implication auprès des étudiants et les résultats qui ont fait leur notoriété.
                   </p>
                   <p>
-                    Des professeurs ne confondant pas <span className="font-semibold text-white">émulation</span> <span className="text-white/80">et humiliation</span>. WeiD, c'est une volonté partagée de valoriser les Ã« vrais bons Ã» professeurs, les expérimentés comme ceux en devenir, ceux qui savent rendre clair ce qui peut sembler complexe, et révéler ce qu'il peut y avoir de complexe derrière ce qui paraît trop simple.
+                    Des professeurs ne confondant pas <span className="font-semibold text-white">émulation</span> <span className="text-white/80">et humiliation</span>. WeiD, c'est une volonté partagée de valoriser les « vrais bons » professeurs, les expérimentés comme ceux en devenir, ceux qui savent rendre clair ce qui peut sembler complexe, et révéler ce qu'il peut y avoir de complexe derrière ce qui paraît trop simple.
                   </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-3 mt-8">
@@ -289,7 +289,7 @@ const PrepaECG = () => {
             }} className="bg-background backdrop-blur-sm rounded-3xl p-8 md:p-10 flex flex-col justify-center border border-border/30">
               <p className="text-foreground/80 leading-relaxed mb-6">
                 WeiD a été la première prépa à vous permettre d'entrer chaque mois en relation avec d'anciens préparationnaires, 
-                et des professionnels dans le cadre de <strong className="text-foreground">majeures</strong> – Environnement, Droit, Finance, Entrepreneuriat, Ã« Tech Ã»âÂÂ¦ – 
+                et des professionnels dans le cadre de <strong className="text-foreground">majeures</strong> – Environnement, Droit, Finance, Entrepreneuriat, « Tech »âÂÂ¦ – 
                 pour donner du sens à vos années de classe préparatoire, découvrir des métiers, préparer en connaissance de cause vos entretiens de personnalité comme votre avenir.
               </p>
               <p className="text-foreground/80 leading-relaxed">
