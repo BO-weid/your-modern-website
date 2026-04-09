@@ -820,7 +820,7 @@ const PrepaMPSI = () => {
                 once: true
               }} transition={{
                 delay: 0.45
-              }} className="bg-gradient-to-br from-rose-50 to-pink-50 rounded-xl p-3 flex items-center justify-center text-center border border-rose-200/50 shadow-sm">
+              }} className="bg-gradient-to-br from-amber-50 to-orange-50 rounded-xl p-3 flex items-center justify-center text-center border border-amber-200/50 shadow-sm">
                   <span className="font-medium text-primary text-xs">Français-Philosophie</span>
                 </motion.div>
                 <motion.div initial={{
