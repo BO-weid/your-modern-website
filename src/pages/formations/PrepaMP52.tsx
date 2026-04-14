@@ -10,6 +10,7 @@ import { PrepaSciSubNav } from '@/components/FormationSubNav';
 import { JPOBanner } from '@/components/JPOBanner';
 import BrochureCTA from '@/components/BrochureCTA';
 import SchemaJsonLd from '@/components/SchemaJsonLd';
+import ProfessorCards from '@/components/ProfessorCards';
 
 const avantages = [
   {
@@ -226,8 +227,17 @@ const PrepaMP52 = () => {
         </div>
       </section>
 
+      {/* Section Professeurs */}
+      <ProfessorCards 
+        filiere="mpsi"
+        title="professeurs MP"
+        subtitle="Des professeurs d'excellence qui connaissent parfaitement les attentes des jurys des concours les plus prestigieux."
+        maxCards={4}
+        priorityNames={['Philippe Gallic', 'Catherine Velay', 'Daniel Sadoun']}
+      />
+
       {/* Profil des candidats */}
-      <section className="py-20">
+      <section className="py-20 bg-muted/30">
         <div className="container mx-auto px-4">
           <div className="max-w-3xl mx-auto">
             <motion.div
@@ -264,7 +274,7 @@ const PrepaMP52 = () => {
       </section>
 
       {/* CTA Rejoignez */}
-      <section className="py-20 bg-muted/30">
+      <section className="py-20">
         <div className="container mx-auto px-4">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
