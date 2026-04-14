@@ -3,19 +3,32 @@ import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Loader2, CreditCard } from 'lucide-react';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 import type { Tables } from '@/integrations/supabase/types';
 
+type PricingType = 'member' | 'external';
+
 interface StageCheckoutButtonProps {
   stage: Tables<'stages'>;
   variant?: 'default' | 'outline';
+  /** Permet de forcer le libellé du bouton principal. */
+  label?: string;
 }
 
-export const StageCheckoutButton = ({ stage, variant = 'default' }: StageCheckoutButtonProps) => {
+const formatEuros = (cents: number) =>
+  new Intl.NumberFormat('fr-FR', {
+    style: 'currency',
+    currency: 'EUR',
+    maximumFractionDigits: 0,
+  }).format(cents / 100);
+
+export const StageCheckoutButton = ({ stage, variant = 'default', label }: StageCheckoutButtonProps) => {
   const [isOpen, setIsOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [pricingType, setPricingType] = useState<PricingType>('external');
   const [formData, setFormData] = useState({
     firstName: '',
     lastName: '',
@@ -23,9 +36,28 @@ export const StageCheckoutButton = ({ stage, variant = 'default' }: StageCheckou
     phone: '',
   });
 
+  const hasDualPricing = stage.price_cents_member != null && stage.price_cents != null;
+  const memberPrice = stage.price_cents_member;
+  const externalPrice = stage.price_cents;
+
+  // Prix affiché dans le bouton principal (hors dialog)
+  const buttonPriceDisplay = (() => {
+    if (hasDualPricing && memberPrice && externalPrice) {
+      return `dès ${formatEuros(memberPrice)}`;
+    }
+    if (stage.price_display) return stage.price_display;
+    if (externalPrice) return formatEuros(externalPrice);
+    return '';
+  })();
+
+  // Prix appliqué à la transaction selon le choix
+  const appliedPriceCents = hasDualPricing
+    ? (pricingType === 'member' ? memberPrice : externalPrice)
+    : externalPrice;
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (!formData.firstName || !formData.lastName || !formData.email) {
       toast.error('Veuillez remplir tous les champs obligatoires');
       return;
@@ -37,6 +69,7 @@ export const StageCheckoutButton = ({ stage, variant = 'default' }: StageCheckou
       const { data, error } = await supabase.functions.invoke('create-stage-checkout', {
         body: {
           stageId: stage.id,
+          pricingType: hasDualPricing ? pricingType : undefined,
           contactInfo: {
             firstName: formData.firstName,
             lastName: formData.lastName,
@@ -63,14 +96,12 @@ export const StageCheckoutButton = ({ stage, variant = 'default' }: StageCheckou
     }
   };
 
-  const priceDisplay = stage.price_display || (stage.price_cents ? `${stage.price_cents / 100}€` : '');
-
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogTrigger asChild>
         <Button size="lg" variant={variant} className="rounded-full">
           <CreditCard className="w-4 h-4 mr-2" />
-          S'inscrire - {priceDisplay}
+          {label ?? `S'inscrire${buttonPriceDisplay ? ` - ${buttonPriceDisplay}` : ''}`}
         </Button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-md">
@@ -80,10 +111,55 @@ export const StageCheckoutButton = ({ stage, variant = 'default' }: StageCheckou
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="p-4 rounded-lg bg-secondary/50 mb-4">
             <p className="font-semibold">{stage.title}</p>
-            <p className="text-sm text-muted-foreground">{stage.subtitle}</p>
-            <p className="text-lg font-bold text-primary mt-2">{priceDisplay}</p>
+            {stage.subtitle && (
+              <p className="text-sm text-muted-foreground">{stage.subtitle}</p>
+            )}
+            {appliedPriceCents != null && (
+              <p className="text-lg font-bold text-primary mt-2">
+                {formatEuros(appliedPriceCents)}
+              </p>
+            )}
           </div>
-          
+
+          {hasDualPricing && memberPrice && externalPrice && (
+            <div className="space-y-2">
+              <Label>Tarif *</Label>
+              <RadioGroup
+                value={pricingType}
+                onValueChange={(v) => setPricingType(v as PricingType)}
+                className="gap-2"
+              >
+                <label
+                  htmlFor="pricing-member"
+                  className="flex items-center justify-between p-3 rounded-lg border border-border hover:bg-secondary/40 cursor-pointer"
+                >
+                  <div className="flex items-center gap-3">
+                    <RadioGroupItem id="pricing-member" value="member" />
+                    <span className="text-sm">Étudiant <strong>WeiD</strong></span>
+                  </div>
+                  <span className="text-sm font-semibold text-primary">
+                    {formatEuros(memberPrice)}
+                  </span>
+                </label>
+                <label
+                  htmlFor="pricing-external"
+                  className="flex items-center justify-between p-3 rounded-lg border border-border hover:bg-secondary/40 cursor-pointer"
+                >
+                  <div className="flex items-center gap-3">
+                    <RadioGroupItem id="pricing-external" value="external" />
+                    <span className="text-sm">Étudiant <strong>externe</strong></span>
+                  </div>
+                  <span className="text-sm font-semibold text-primary">
+                    {formatEuros(externalPrice)}
+                  </span>
+                </label>
+              </RadioGroup>
+              <p className="text-xs text-muted-foreground">
+                Le tarif WeiD est réservé aux étudiants inscrits à une prépa WeiD sur l'année 2026-2027.
+              </p>
+            </div>
+          )}
+
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label htmlFor="firstName">Prénom *</Label>
@@ -104,7 +180,7 @@ export const StageCheckoutButton = ({ stage, variant = 'default' }: StageCheckou
               />
             </div>
           </div>
-          
+
           <div className="space-y-2">
             <Label htmlFor="email">Email *</Label>
             <Input
@@ -115,7 +191,7 @@ export const StageCheckoutButton = ({ stage, variant = 'default' }: StageCheckou
               required
             />
           </div>
-          
+
           <div className="space-y-2">
             <Label htmlFor="phone">Téléphone</Label>
             <Input
@@ -125,7 +201,7 @@ export const StageCheckoutButton = ({ stage, variant = 'default' }: StageCheckou
               onChange={(e) => setFormData(prev => ({ ...prev, phone: e.target.value }))}
             />
           </div>
-          
+
           <Button type="submit" className="w-full" disabled={isLoading}>
             {isLoading ? (
               <>
@@ -139,9 +215,9 @@ export const StageCheckoutButton = ({ stage, variant = 'default' }: StageCheckou
               </>
             )}
           </Button>
-          
+
           <p className="text-xs text-center text-muted-foreground">
-            Paiement sécurisé par Stripe
+            Paiement sécurisé par Stripe · Facture envoyée automatiquement par email
           </p>
         </form>
       </DialogContent>

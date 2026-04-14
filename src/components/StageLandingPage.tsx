@@ -2,15 +2,19 @@ import { motion } from 'framer-motion';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { Button } from '@/components/ui/button';
-import { 
-  GraduationCap, Users, Calendar, MapPin, Euro, Clock, 
+import { StageCheckoutButton } from '@/components/StageCheckoutButton';
+import {
+  GraduationCap, Users, Calendar, MapPin, Euro, Clock,
   CheckCircle, ArrowRight, Trophy, Star, BookOpen, Target
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import type { Stage } from '@/data/stages';
+import type { Tables } from '@/integrations/supabase/types';
 
 interface StageLandingPageProps {
   stage: Stage;
+  /** Ligne Supabase correspondante (pour activer le paiement Stripe en ligne). */
+  dbStage?: Tables<'stages'> | null;
 }
 
 const values = [
@@ -19,7 +23,10 @@ const values = [
   { icon: Users, title: 'Émulation', description: 'Des effectifs réduits pour permettre l\'émergence de promotions soudées.' },
 ];
 
-export const StageLandingPage = ({ stage }: StageLandingPageProps) => {
+export const StageLandingPage = ({ stage, dbStage }: StageLandingPageProps) => {
+  // Inscription en ligne possible dès qu'on a un stage Supabase avec un prix configuré
+  const canCheckoutOnline = !!(dbStage && dbStage.price_cents && !dbStage.price_on_request);
+
   return (
     <main className="min-h-screen bg-background">
       <Navbar />
@@ -77,11 +84,15 @@ export const StageLandingPage = ({ stage }: StageLandingPageProps) => {
                   </Link>
                 </Button>
               )}
-              <Button size="lg" variant="outline" className="rounded-full" asChild>
-                <Link to="/candidature">
-                  S'inscrire
-                </Link>
-              </Button>
+              {canCheckoutOnline ? (
+                <StageCheckoutButton stage={dbStage!} variant="outline" />
+              ) : (
+                <Button size="lg" variant="outline" className="rounded-full" asChild>
+                  <Link to="/candidature">
+                    S'inscrire
+                  </Link>
+                </Button>
+              )}
             </div>
           </motion.div>
         </div>
@@ -337,11 +348,15 @@ export const StageLandingPage = ({ stage }: StageLandingPageProps) => {
                   </Link>
                 </Button>
               )}
-              <Button size="lg" variant="outline" className="rounded-full" asChild>
-                <Link to="/candidature">
-                  Réserver ma place
-                </Link>
-              </Button>
+              {canCheckoutOnline ? (
+                <StageCheckoutButton stage={dbStage!} variant="outline" label="Réserver ma place" />
+              ) : (
+                <Button size="lg" variant="outline" className="rounded-full" asChild>
+                  <Link to="/candidature">
+                    Réserver ma place
+                  </Link>
+                </Button>
+              )}
             </div>
           </motion.div>
         </div>

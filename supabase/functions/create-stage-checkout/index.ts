@@ -7,8 +7,11 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
+type PricingType = "member" | "external";
+
 interface CheckoutRequest {
   stageId: string;
+  pricingType?: PricingType; // optionnel : 'member' (WeiD) | 'external'. Absent = tarif unique
   contactInfo: {
     firstName: string;
     lastName: string;
@@ -38,9 +41,9 @@ serve(async (req) => {
     const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const supabase = createClient(supabaseUrl, supabaseKey);
 
-    const { stageId, contactInfo, successUrl, cancelUrl }: CheckoutRequest = await req.json();
+    const { stageId, pricingType, contactInfo, successUrl, cancelUrl }: CheckoutRequest = await req.json();
 
-    console.log("Creating checkout for stage:", stageId);
+    console.log("Creating checkout for stage:", stageId, "pricingType:", pricingType ?? "single");
 
     // Get stage details
     const { data: stage, error: stageError } = await supabase
@@ -54,8 +57,22 @@ serve(async (req) => {
       throw new Error("Stage not found");
     }
 
-    if (!stage.price_cents || stage.price_on_request) {
+    if (stage.price_on_request) {
       throw new Error("This stage requires contact for pricing");
+    }
+
+    // ── Résolution du tarif selon pricingType ───────────────────────────────
+    const hasDualPricing = stage.price_cents_member != null;
+    const effectivePricingType: PricingType | null = hasDualPricing
+      ? (pricingType === "member" ? "member" : "external")
+      : null; // pas de double tarif → pricing_type null en DB
+
+    const unitAmount = effectivePricingType === "member"
+      ? stage.price_cents_member
+      : stage.price_cents;
+
+    if (!unitAmount) {
+      throw new Error("Stage price is not configured");
     }
 
     // Find or create contact
@@ -110,45 +127,41 @@ serve(async (req) => {
       customerId = customer.id;
     }
 
-    // Create or get Stripe product and price
-    let priceId = stage.stripe_price_id;
+    // ── Création/récupération du produit + prix Stripe ──────────────────────
+    // On stocke 2 price IDs : stripe_price_id (externe / unique) et stripe_price_id_member (membre).
+    let productId = stage.stripe_product_id;
+    if (!productId) {
+      const product = await stripe.products.create({
+        name: stage.title,
+        description: stage.subtitle || stage.description || undefined,
+        metadata: { stage_id: stage.id },
+      });
+      productId = product.id;
+      await supabase
+        .from("stages")
+        .update({ stripe_product_id: productId })
+        .eq("id", stage.id);
+    }
+
+    // Clé du champ à utiliser selon le type de tarif
+    const priceField =
+      effectivePricingType === "member" ? "stripe_price_id_member" : "stripe_price_id";
+    let priceId: string | null = (stage as any)[priceField] ?? null;
 
     if (!priceId) {
-      // Create product if needed
-      let productId = stage.stripe_product_id;
-      
-      if (!productId) {
-        const product = await stripe.products.create({
-          name: stage.title,
-          description: stage.subtitle || stage.description || undefined,
-          metadata: {
-            stage_id: stage.id,
-          },
-        });
-        productId = product.id;
-
-        // Update stage with product ID
-        await supabase
-          .from("stages")
-          .update({ stripe_product_id: productId })
-          .eq("id", stage.id);
-      }
-
-      // Create price
       const price = await stripe.prices.create({
         product: productId,
-        unit_amount: stage.price_cents,
+        unit_amount: unitAmount,
         currency: "eur",
         metadata: {
           stage_id: stage.id,
+          pricing_type: effectivePricingType ?? "single",
         },
       });
       priceId = price.id;
-
-      // Update stage with price ID
       await supabase
         .from("stages")
-        .update({ stripe_price_id: priceId })
+        .update({ [priceField]: priceId })
         .eq("id", stage.id);
     }
 
@@ -160,6 +173,7 @@ serve(async (req) => {
         contact_id: contact.id,
         status: "pending",
         payment_status: "pending",
+        pricing_type: effectivePricingType,
       })
       .select()
       .single();
@@ -169,12 +183,22 @@ serve(async (req) => {
       throw new Error("Failed to create enrollment");
     }
 
+    // Libellé complet affiché sur la facture Stripe
+    const tierLabel = effectivePricingType === "member"
+      ? "Tarif étudiant WeiD"
+      : effectivePricingType === "external"
+        ? "Tarif étudiant externe"
+        : null;
+    const invoiceDescription = tierLabel
+      ? `Inscription - ${stage.title} (${tierLabel})`
+      : `Inscription - ${stage.title}`;
+
     // Create Stripe checkout session with automatic invoice
     const session = await stripe.checkout.sessions.create({
       customer: customerId,
       line_items: [
         {
-          price: priceId,
+          price: priceId!,
           quantity: 1,
         },
       ],
@@ -185,22 +209,25 @@ serve(async (req) => {
         stage_id: stageId,
         contact_id: contact.id,
         enrollment_id: enrollment.id,
+        pricing_type: effectivePricingType ?? "single",
       },
       payment_intent_data: {
         metadata: {
           stage_id: stageId,
           contact_id: contact.id,
           enrollment_id: enrollment.id,
+          pricing_type: effectivePricingType ?? "single",
         },
       },
       invoice_creation: {
         enabled: true,
         invoice_data: {
-          description: `Inscription - ${stage.title}`,
+          description: invoiceDescription,
           metadata: {
             stage_id: stageId,
             contact_id: contact.id,
             enrollment_id: enrollment.id,
+            pricing_type: effectivePricingType ?? "single",
           },
         },
       },
@@ -216,7 +243,7 @@ serve(async (req) => {
     console.log("Checkout session created:", session.id);
 
     return new Response(
-      JSON.stringify({ 
+      JSON.stringify({
         url: session.url,
         sessionId: session.id,
         enrollmentId: enrollment.id,
