@@ -229,7 +229,6 @@ const PrepaMP52 = () => {
 
       {/* Section Professeurs */}
       <ProfessorCards 
-        filiere="mpsi"
         title="professeurs MP"
         subtitle="Des professeurs d'excellence qui connaissent parfaitement les attentes des jurys des concours les plus prestigieux."
         maxCards={3}
