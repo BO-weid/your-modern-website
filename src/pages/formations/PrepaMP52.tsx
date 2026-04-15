@@ -16,7 +16,7 @@ const avantages = [
   {
     icon: Users,
     title: "Effectif ultra-réduit",
-    description: "5 demi-pensionnaires pour un suivi quasi-individuel. Chaque étudiant bénéficie d'une attention personnalisée."
+    description: "Un effectif très réduit en 5/2 pour un suivi quasi-individuel. Chaque étudiant bénéficie d'une attention personnalisée."
   },
   {
     icon: Award,
@@ -91,7 +91,7 @@ const PrepaMP52 = () => {
               Classe <span className="text-primary">5/2 en MP</span> — Visez les Meilleures Écoles d'Ingénieurs
             </h1>
             <p className="text-xl text-muted-foreground leading-relaxed mb-8 max-w-3xl mx-auto">
-              5 places en demi-pension pour une année décisive. Un accompagnement sur-mesure par des professeurs experts des concours les plus prestigieux.
+              Un effectif très réduit pour une année décisive. Un accompagnement sur-mesure par des professeurs experts des concours les plus prestigieux.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Link
@@ -168,7 +168,7 @@ const PrepaMP52 = () => {
 
           <div className="grid md:grid-cols-2 gap-4 max-w-4xl mx-auto">
             {[
-              { icon: Users, text: "Seulement 5 places en demi-pension : un encadrement véritablement individualisé" },
+              { icon: Users, text: "Un effectif très réduit en 5/2 : un encadrement véritablement individualisé" },
               { icon: Award, text: "Des professeurs ayant une expérience considérable dans la préparation aux concours les plus prestigieux" },
               { icon: Target, text: "Un suivi personnalisé : identification des lacunes, programme de travail adapté, entraînement ciblé" },
               { icon: Mic, text: "Préparation intensive aux épreuves orales — souvent le facteur décisif pour les 5/2" },
@@ -289,7 +289,7 @@ const PrepaMP52 = () => {
               Rejoignez nos <span className="text-primary">5/2</span>
             </h2>
             <p className="text-lg text-muted-foreground mb-8 max-w-xl mx-auto">
-              Seulement 5 places disponibles. Faites de cette année supplémentaire votre tremplin vers l'excellence.
+              Faites de cette année supplémentaire votre tremplin vers l'excellence.
             </p>
             <Link
               to="/candidature?program=mp-52"
