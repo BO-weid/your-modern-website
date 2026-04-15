@@ -56,7 +56,7 @@ serve(async (req) => {
 
     const siteUrl = Deno.env.get("SITE_URL") || 'https://weid.one';
     const confirmationUrl = `${siteUrl}/formations/prepa-ecg/stages/confirmation?enrollment_id=${enrollmentId}`;
-    const calendlyUrl = stage.calendly_url || 'https://calendly.com/weid-prepa/rendez-vous-stage';
+    const calendlyUrl = stage.calendly_url || 'https://calendly.com/simon-chaussende/rdv';
 
     const emailHtml = `
 <!DOCTYPE html>

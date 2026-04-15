@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
@@ -10,6 +10,13 @@ import { supabase } from '@/integrations/supabase/client';
 import type { Tables } from '@/integrations/supabase/types';
 
 type PricingType = 'member' | 'external';
+type PaymentPlan = 'full' | 'deposit';
+
+// Nombre de jours avant le stage où le solde est prélevé
+const BALANCE_DUE_DAYS_BEFORE_START = 30;
+// Marge de sécurité : on ne propose le plan 2x que si la date d'échéance
+// du solde est encore dans le futur avec cette marge minimum (en jours).
+const DEPOSIT_MIN_DAYS_AHEAD = 7;
 
 interface StageCheckoutButtonProps {
   stage: Tables<'stages'>;
@@ -25,10 +32,24 @@ const formatEuros = (cents: number) =>
     maximumFractionDigits: 0,
   }).format(cents / 100);
 
+const formatEurosPrecise = (cents: number) =>
+  new Intl.NumberFormat('fr-FR', {
+    style: 'currency',
+    currency: 'EUR',
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 2,
+  }).format(cents / 100);
+
+const formatDateFR = (iso: string | Date) => {
+  const d = typeof iso === 'string' ? new Date(iso + (iso.length <= 10 ? 'T00:00:00Z' : '')) : iso;
+  return d.toLocaleDateString('fr-FR', { day: '2-digit', month: 'long', year: 'numeric' });
+};
+
 export const StageCheckoutButton = ({ stage, variant = 'default', label }: StageCheckoutButtonProps) => {
   const [isOpen, setIsOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [pricingType, setPricingType] = useState<PricingType>('external');
+  const [paymentPlan, setPaymentPlan] = useState<PaymentPlan>('full');
   const [formData, setFormData] = useState({
     firstName: '',
     lastName: '',
@@ -43,7 +64,7 @@ export const StageCheckoutButton = ({ stage, variant = 'default', label }: Stage
   // Prix affiché dans le bouton principal (hors dialog)
   const buttonPriceDisplay = (() => {
     if (hasDualPricing && memberPrice && externalPrice) {
-      return `dès ${formatEuros(memberPrice)}`;
+      return `À partir de ${formatEuros(memberPrice)}`;
     }
     if (stage.price_display) return stage.price_display;
     if (externalPrice) return formatEuros(externalPrice);
@@ -54,6 +75,34 @@ export const StageCheckoutButton = ({ stage, variant = 'default', label }: Stage
   const appliedPriceCents = hasDualPricing
     ? (pricingType === 'member' ? memberPrice : externalPrice)
     : externalPrice;
+
+  // ── Disponibilité du plan "Paiement en 2 fois" ───────────────────────────
+  const depositInfo = useMemo(() => {
+    if (!stage.start_date) return { available: false as const };
+
+    const start = new Date(stage.start_date + 'T00:00:00Z');
+    const balanceDue = new Date(start);
+    balanceDue.setUTCDate(balanceDue.getUTCDate() - BALANCE_DUE_DAYS_BEFORE_START);
+
+    const now = new Date();
+    const msAhead = balanceDue.getTime() - now.getTime();
+    const daysAhead = msAhead / (1000 * 60 * 60 * 24);
+    if (daysAhead < DEPOSIT_MIN_DAYS_AHEAD) return { available: false as const };
+
+    if (appliedPriceCents == null) return { available: false as const };
+    const deposit = Math.round(appliedPriceCents * 0.3);
+    const balance = appliedPriceCents - deposit;
+    return {
+      available: true as const,
+      depositCents: deposit,
+      balanceCents: balance,
+      balanceDueDate: balanceDue,
+      startDate: start,
+    };
+  }, [stage.start_date, appliedPriceCents]);
+
+  // Si le plan deposit devient indisponible (ex. changement de tarif), on retombe sur full
+  const effectivePaymentPlan: PaymentPlan = depositInfo.available ? paymentPlan : 'full';
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -70,6 +119,7 @@ export const StageCheckoutButton = ({ stage, variant = 'default', label }: Stage
         body: {
           stageId: stage.id,
           pricingType: hasDualPricing ? pricingType : undefined,
+          paymentPlan: effectivePaymentPlan,
           contactInfo: {
             firstName: formData.firstName,
             lastName: formData.lastName,
@@ -104,7 +154,7 @@ export const StageCheckoutButton = ({ stage, variant = 'default', label }: Stage
           {label ?? `S'inscrire${buttonPriceDisplay ? ` - ${buttonPriceDisplay}` : ''}`}
         </Button>
       </DialogTrigger>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="sm:max-w-md max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Inscription au stage</DialogTitle>
         </DialogHeader>
@@ -160,6 +210,61 @@ export const StageCheckoutButton = ({ stage, variant = 'default', label }: Stage
             </div>
           )}
 
+          {depositInfo.available && (
+            <div className="space-y-2">
+              <Label>Modalité de paiement *</Label>
+              <RadioGroup
+                value={effectivePaymentPlan}
+                onValueChange={(v) => setPaymentPlan(v as PaymentPlan)}
+                className="gap-2"
+              >
+                <label
+                  htmlFor="plan-full"
+                  className="flex items-start justify-between p-3 rounded-lg border border-border hover:bg-secondary/40 cursor-pointer"
+                >
+                  <div className="flex items-start gap-3">
+                    <RadioGroupItem id="plan-full" value="full" className="mt-0.5" />
+                    <div>
+                      <div className="text-sm font-medium">Paiement intégral</div>
+                      <div className="text-xs text-muted-foreground">Une seule transaction aujourd'hui</div>
+                    </div>
+                  </div>
+                  <span className="text-sm font-semibold text-primary whitespace-nowrap">
+                    {appliedPriceCents != null ? formatEuros(appliedPriceCents) : ''}
+                  </span>
+                </label>
+                <label
+                  htmlFor="plan-deposit"
+                  className="flex items-start justify-between p-3 rounded-lg border border-border hover:bg-secondary/40 cursor-pointer"
+                >
+                  <div className="flex items-start gap-3">
+                    <RadioGroupItem id="plan-deposit" value="deposit" className="mt-0.5" />
+                    <div>
+                      <div className="text-sm font-medium">Paiement en 2 fois</div>
+                      <div className="text-xs text-muted-foreground">
+                        Acompte 30% aujourd'hui · solde 70% prélevé le {formatDateFR(depositInfo.balanceDueDate)}
+                      </div>
+                    </div>
+                  </div>
+                  <div className="text-right">
+                    <div className="text-sm font-semibold text-primary whitespace-nowrap">
+                      {formatEurosPrecise(depositInfo.depositCents)}
+                    </div>
+                    <div className="text-xs text-muted-foreground whitespace-nowrap">
+                      puis {formatEurosPrecise(depositInfo.balanceCents)}
+                    </div>
+                  </div>
+                </label>
+              </RadioGroup>
+              {effectivePaymentPlan === 'deposit' && (
+                <p className="text-xs text-muted-foreground">
+                  Votre carte sera enregistrée de façon sécurisée pour le prélèvement automatique
+                  du solde. L'acompte n'est pas remboursable en cas d'annulation.
+                </p>
+              )}
+            </div>
+          )}
+
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label htmlFor="firstName">Prénom *</Label>
@@ -211,7 +316,9 @@ export const StageCheckoutButton = ({ stage, variant = 'default', label }: Stage
             ) : (
               <>
                 <CreditCard className="w-4 h-4 mr-2" />
-                Procéder au paiement
+                {effectivePaymentPlan === 'deposit'
+                  ? `Régler l'acompte · ${depositInfo.available ? formatEurosPrecise(depositInfo.depositCents) : ''}`
+                  : 'Procéder au paiement'}
               </>
             )}
           </Button>

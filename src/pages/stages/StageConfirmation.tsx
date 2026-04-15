@@ -1,11 +1,14 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
-import { CheckCircle, Calendar, Download, Mail, ArrowLeft, Clock, MapPin, Loader2 } from 'lucide-react';
+import { CheckCircle, Calendar, Download, Mail, ArrowLeft, Clock, MapPin, Loader2, CreditCard, Info } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Alert, AlertDescription } from '@/components/ui/alert';
 import { supabase } from '@/integrations/supabase/client';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
+
+type PaymentPlan = 'full' | 'deposit';
 
 interface EnrollmentDetails {
   id: string;
@@ -26,7 +29,29 @@ interface EnrollmentDetails {
   amount_paid_cents: number;
   invoice_url: string | null;
   paid_at: string;
+  // Plan de paiement
+  payment_plan: PaymentPlan | null;
+  total_amount_cents: number | null;
+  deposit_amount_cents: number | null;
+  balance_amount_cents: number | null;
+  balance_due_date: string | null;
+  balance_status: string | null;
+  balance_paid_at: string | null;
+  balance_invoice_url: string | null;
 }
+
+const formatEuros = (cents: number) =>
+  new Intl.NumberFormat('fr-FR', {
+    style: 'currency',
+    currency: 'EUR',
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 2,
+  }).format(cents / 100);
+
+const formatDateFR = (iso: string | Date) => {
+  const d = typeof iso === 'string' ? new Date(iso + (iso.length <= 10 ? 'T00:00:00Z' : '')) : iso;
+  return d.toLocaleDateString('fr-FR', { day: '2-digit', month: 'long', year: 'numeric' });
+};
 
 const StageConfirmation = () => {
   const [searchParams] = useSearchParams();
@@ -50,6 +75,14 @@ const StageConfirmation = () => {
           amount_paid_cents,
           invoice_url,
           paid_at,
+          payment_plan,
+          total_amount_cents,
+          deposit_amount_cents,
+          balance_amount_cents,
+          balance_due_date,
+          balance_status,
+          balance_paid_at,
+          balance_invoice_url,
           stage:stages(title, subtitle, dates_text, location, address, calendly_url, duration),
           contact:contacts(first_name, last_name, email)
         `)
@@ -96,12 +129,18 @@ const StageConfirmation = () => {
     );
   }
 
-  const calendlyUrl = enrollment.stage.calendly_url || 'https://calendly.com/weid-prepa/rendez-vous-stage';
+  const calendlyUrl = enrollment.stage.calendly_url || 'https://calendly.com/simon-chaussende/rdv';
+
+  const isDepositPlan = enrollment.payment_plan === 'deposit';
+  const headerTitle = isDepositPlan ? 'Acompte réglé !' : 'Inscription confirmée !';
+  const headerSubtitle = isDepositPlan
+    ? `Merci ${enrollment.contact.first_name}, votre acompte a été enregistré avec succès. Votre place est réservée.`
+    : `Merci ${enrollment.contact.first_name}, votre inscription au stage a été validée avec succès.`;
 
   return (
     <div className="min-h-screen bg-background">
       <Navbar />
-      
+
       <main className="container mx-auto px-4 py-12 md:py-20">
         <div className="max-w-3xl mx-auto space-y-8">
           {/* Success Header */}
@@ -110,12 +149,26 @@ const StageConfirmation = () => {
               <CheckCircle className="w-12 h-12 text-green-600" />
             </div>
             <h1 className="text-3xl md:text-4xl font-bold text-foreground">
-              Inscription confirmée !
+              {headerTitle}
             </h1>
             <p className="text-lg text-muted-foreground">
-              Merci {enrollment.contact.first_name}, votre inscription au stage a été validée avec succès.
+              {headerSubtitle}
             </p>
           </div>
+
+          {/* Deposit plan notice */}
+          {isDepositPlan && enrollment.balance_due_date && enrollment.balance_amount_cents != null && (
+            <Alert className="border-primary/30 bg-primary/5">
+              <Info className="h-4 w-4 text-primary" />
+              <AlertDescription className="text-sm">
+                Le solde de <strong>{formatEuros(enrollment.balance_amount_cents)}</strong> sera prélevé
+                automatiquement sur la carte utilisée aujourd'hui le{' '}
+                <strong>{formatDateFR(enrollment.balance_due_date)}</strong>. Un email de rappel vous sera
+                envoyé quelques jours avant, et la facture du solde vous parviendra immédiatement après
+                le prélèvement.
+              </AlertDescription>
+            </Alert>
+          )}
 
           {/* Enrollment Details */}
           <Card>
@@ -171,11 +224,63 @@ const StageConfirmation = () => {
                 </div>
               </div>
 
-              {enrollment.amount_paid_cents && (
+              {/* Récap paiement — plan deposit */}
+              {isDepositPlan && enrollment.total_amount_cents != null && (
+                <div className="border-t pt-4 space-y-2">
+                  <div className="flex items-center gap-2 mb-2">
+                    <CreditCard className="w-4 h-4 text-primary" />
+                    <span className="font-medium">Plan de paiement — Paiement en 2 fois</span>
+                  </div>
+                  <div className="rounded-lg border border-border divide-y divide-border">
+                    <div className="flex justify-between items-center p-3 text-sm">
+                      <div>
+                        <div className="font-medium">Acompte (30%)</div>
+                        <div className="text-xs text-muted-foreground">
+                          Réglé aujourd'hui · {enrollment.paid_at ? formatDateFR(enrollment.paid_at) : ''}
+                        </div>
+                      </div>
+                      <div className="text-right">
+                        <div className="font-semibold text-primary">
+                          {enrollment.deposit_amount_cents != null
+                            ? formatEuros(enrollment.deposit_amount_cents)
+                            : '—'}
+                        </div>
+                        <div className="text-xs text-green-600 font-medium">Payé ✓</div>
+                      </div>
+                    </div>
+                    <div className="flex justify-between items-center p-3 text-sm">
+                      <div>
+                        <div className="font-medium">Solde (70%)</div>
+                        <div className="text-xs text-muted-foreground">
+                          Prélèvement automatique le{' '}
+                          {enrollment.balance_due_date ? formatDateFR(enrollment.balance_due_date) : ''}
+                        </div>
+                      </div>
+                      <div className="text-right">
+                        <div className="font-semibold">
+                          {enrollment.balance_amount_cents != null
+                            ? formatEuros(enrollment.balance_amount_cents)
+                            : '—'}
+                        </div>
+                        <div className="text-xs text-muted-foreground">À venir</div>
+                      </div>
+                    </div>
+                    <div className="flex justify-between items-center p-3 text-sm bg-secondary/30">
+                      <div className="font-medium">Total</div>
+                      <div className="font-bold text-primary">
+                        {formatEuros(enrollment.total_amount_cents)}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* Récap paiement — plan full */}
+              {!isDepositPlan && enrollment.amount_paid_cents != null && (
                 <div className="border-t pt-4 flex justify-between items-center">
                   <span className="font-medium">Montant payé</span>
                   <span className="text-lg font-bold text-primary">
-                    {(enrollment.amount_paid_cents / 100).toFixed(2)} €
+                    {formatEuros(enrollment.amount_paid_cents)}
                   </span>
                 </div>
               )}
@@ -184,7 +289,7 @@ const StageConfirmation = () => {
                 <Button variant="outline" className="w-full" asChild>
                   <a href={enrollment.invoice_url} target="_blank" rel="noopener noreferrer">
                     <Download className="w-4 h-4 mr-2" />
-                    Télécharger la facture
+                    {isDepositPlan ? 'Télécharger la facture de l\'acompte' : 'Télécharger la facture'}
                   </a>
                 </Button>
               )}
@@ -201,7 +306,7 @@ const StageConfirmation = () => {
             </CardHeader>
             <CardContent className="space-y-4">
               <p className="text-muted-foreground">
-                Pour préparer au mieux votre stage, nous vous invitons à prendre rendez-vous 
+                Pour préparer au mieux votre stage, nous vous invitons à prendre rendez-vous
                 avec notre équipe pédagogique. Ce rendez-vous permettra de :
               </p>
               <ul className="list-disc list-inside space-y-1 text-muted-foreground text-sm">
@@ -209,7 +314,7 @@ const StageConfirmation = () => {
                 <li>Définir vos objectifs pour le stage</li>
                 <li>Répondre à toutes vos questions</li>
               </ul>
-              
+
               {/* Calendly Embed */}
               <div className="bg-secondary/30 rounded-lg overflow-hidden">
                 <iframe
@@ -233,8 +338,24 @@ const StageConfirmation = () => {
               <ol className="list-decimal list-inside space-y-3 text-muted-foreground">
                 <li>
                   <span className="font-medium text-foreground">Email de confirmation</span>
-                  <p className="text-sm ml-5">Vous allez recevoir un email de confirmation à {enrollment.contact.email}</p>
+                  <p className="text-sm ml-5">
+                    Vous allez recevoir un email de confirmation à {enrollment.contact.email}
+                    {isDepositPlan ? ' avec la facture de votre acompte.' : '.'}
+                  </p>
                 </li>
+                {isDepositPlan && enrollment.balance_due_date && (
+                  <li>
+                    <span className="font-medium text-foreground">Prélèvement du solde</span>
+                    <p className="text-sm ml-5">
+                      Le solde de{' '}
+                      {enrollment.balance_amount_cents != null
+                        ? formatEuros(enrollment.balance_amount_cents)
+                        : ''}{' '}
+                      sera automatiquement prélevé le {formatDateFR(enrollment.balance_due_date)}. Un email
+                      et une facture vous seront envoyés immédiatement après.
+                    </p>
+                  </li>
+                )}
                 <li>
                   <span className="font-medium text-foreground">Prenez rendez-vous</span>
                   <p className="text-sm ml-5">Utilisez le calendrier ci-dessus pour planifier un entretien préalable</p>
