@@ -7,7 +7,7 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, stripe-signature",
 };
 
-// Function to send confirmation email
+// Envoie l'email de confirmation d'inscription (stage)
 async function sendConfirmationEmail(supabaseUrl: string, enrollmentId: string) {
   try {
     const response = await fetch(`${supabaseUrl}/functions/v1/send-stage-confirmation`, {
@@ -30,6 +30,29 @@ async function sendConfirmationEmail(supabaseUrl: string, enrollmentId: string) 
   }
 }
 
+// Envoie l'email de reçu pour le solde prélevé
+async function sendBalanceReceiptEmail(supabaseUrl: string, enrollmentId: string) {
+  try {
+    const response = await fetch(`${supabaseUrl}/functions/v1/send-balance-receipt`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")}`,
+      },
+      body: JSON.stringify({ enrollmentId }),
+    });
+
+    if (!response.ok) {
+      const errorText = await response.text();
+      console.error("Failed to send balance receipt email:", errorText);
+    } else {
+      console.log("Balance receipt email sent for enrollment:", enrollmentId);
+    }
+  } catch (error) {
+    console.error("Error calling send-balance-receipt:", error);
+  }
+}
+
 serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
@@ -38,7 +61,7 @@ serve(async (req) => {
   try {
     const stripeKey = Deno.env.get("STRIPE_SECRET_KEY");
     const webhookSecret = Deno.env.get("STRIPE_WEBHOOK_SECRET");
-    
+
     if (!stripeKey) {
       throw new Error("Stripe secret key not configured");
     }
@@ -58,7 +81,7 @@ serve(async (req) => {
 
     if (webhookSecret && signature) {
       try {
-        event = stripe.webhooks.constructEvent(body, signature, webhookSecret);
+        event = await stripe.webhooks.constructEventAsync(body, signature, webhookSecret);
       } catch (err) {
         console.error("Webhook signature verification failed:", err);
         return new Response(
@@ -67,7 +90,7 @@ serve(async (req) => {
         );
       }
     } else {
-      // For testing without webhook secret
+      // Mode dev sans secret (à éviter en prod)
       event = JSON.parse(body);
       console.log("Warning: Webhook signature not verified");
     }
@@ -80,43 +103,86 @@ serve(async (req) => {
         console.log("Checkout completed:", session.id);
 
         const enrollmentId = session.metadata?.enrollment_id;
-        if (enrollmentId) {
-          // Retrieve invoice URL if invoice was created
-          let invoiceUrl: string | null = null;
-          let invoiceNumber: string | null = null;
-          
-          if (session.invoice) {
-            try {
-              const invoice = await stripe.invoices.retrieve(session.invoice as string);
-              invoiceUrl = invoice.hosted_invoice_url || null;
-              invoiceNumber = invoice.number || null;
-              console.log("Invoice retrieved:", { invoiceUrl, invoiceNumber });
-            } catch (invoiceError) {
-              console.error("Error retrieving invoice:", invoiceError);
+        const paymentPlan = session.metadata?.payment_plan ?? "full";
+
+        if (!enrollmentId) {
+          console.warn("checkout.session.completed without enrollment_id metadata");
+          break;
+        }
+
+        // Récupérer invoice_url et invoice_number si une invoice a été créée par Checkout
+        let invoiceUrl: string | null = null;
+        let invoiceNumber: string | null = null;
+        if (session.invoice) {
+          try {
+            const invoice = await stripe.invoices.retrieve(session.invoice as string);
+            invoiceUrl = invoice.hosted_invoice_url || null;
+            invoiceNumber = invoice.number || null;
+            console.log("Invoice retrieved:", { invoiceUrl, invoiceNumber });
+          } catch (invoiceError) {
+            console.error("Error retrieving invoice:", invoiceError);
+          }
+        }
+
+        // Pour le plan "deposit", on récupère le PaymentMethod afin de prélever
+        // le solde off_session plus tard via charge-stage-balance.
+        let stripePaymentMethodId: string | null = null;
+        let stripeCustomerId: string | null = (session.customer as string) ?? null;
+
+        if (paymentPlan === "deposit" && session.payment_intent) {
+          try {
+            const pi = await stripe.paymentIntents.retrieve(session.payment_intent as string);
+            stripePaymentMethodId = (pi.payment_method as string) ?? null;
+            if (!stripeCustomerId) {
+              stripeCustomerId = (pi.customer as string) ?? null;
             }
+            console.log("Deposit PaymentIntent retrieved:", {
+              pi: pi.id,
+              payment_method: stripePaymentMethodId,
+              customer: stripeCustomerId,
+            });
+          } catch (piErr) {
+            console.error("Error retrieving payment intent for deposit:", piErr);
           }
+        }
 
-          const { error } = await supabase
-            .from("stage_enrollments")
-            .update({
-              status: "confirmed",
-              payment_status: "paid",
-              stripe_payment_intent_id: session.payment_intent as string,
-              amount_paid_cents: session.amount_total,
-              paid_at: new Date().toISOString(),
-              invoice_url: invoiceUrl,
-              invoice_number: invoiceNumber,
-            })
-            .eq("id", enrollmentId);
+        // Construire l'update selon le plan
+        const update: Record<string, unknown> = {
+          status: "confirmed",
+          stripe_payment_intent_id: session.payment_intent as string,
+          amount_paid_cents: session.amount_total,
+          paid_at: new Date().toISOString(),
+          invoice_url: invoiceUrl,
+          invoice_number: invoiceNumber,
+        };
 
-          if (error) {
-            console.error("Error updating enrollment:", error);
-          } else {
-            console.log("Enrollment updated successfully:", enrollmentId);
-            
-            // Send confirmation email
-            await sendConfirmationEmail(supabaseUrl, enrollmentId);
+        if (stripeCustomerId) {
+          update.stripe_customer_id = stripeCustomerId;
+        }
+
+        if (paymentPlan === "deposit") {
+          // Acompte payé : l'inscription est confirmée mais il reste le solde à venir
+          update.payment_status = "deposit_paid";
+          if (stripePaymentMethodId) {
+            update.stripe_payment_method_id = stripePaymentMethodId;
           }
+          // balance_status a déjà été mis à "scheduled" par create-stage-checkout
+        } else {
+          // Paiement intégral
+          update.payment_status = "paid";
+        }
+
+        const { error } = await supabase
+          .from("stage_enrollments")
+          .update(update)
+          .eq("id", enrollmentId);
+
+        if (error) {
+          console.error("Error updating enrollment:", error);
+        } else {
+          console.log("Enrollment updated successfully:", enrollmentId, "plan:", paymentPlan);
+          // Email de confirmation (compatible full + deposit)
+          await sendConfirmationEmail(supabaseUrl, enrollmentId);
         }
         break;
       }
@@ -126,7 +192,22 @@ serve(async (req) => {
         console.log("Payment failed:", paymentIntent.id);
 
         const enrollmentId = paymentIntent.metadata?.enrollment_id;
-        if (enrollmentId) {
+        const paymentKind = paymentIntent.metadata?.payment_kind;
+
+        if (!enrollmentId) break;
+
+        if (paymentKind === "balance") {
+          // Echec spécifique du prélèvement du solde
+          await supabase
+            .from("stage_enrollments")
+            .update({
+              balance_status: "failed",
+              balance_last_attempt_at: new Date().toISOString(),
+              balance_last_error: paymentIntent.last_payment_error?.message ?? "payment_failed",
+            })
+            .eq("id", enrollmentId);
+        } else {
+          // Echec du paiement initial (acompte ou full)
           await supabase
             .from("stage_enrollments")
             .update({
@@ -137,11 +218,91 @@ serve(async (req) => {
         break;
       }
 
+      case "invoice.payment_succeeded": {
+        const invoice = event.data.object as Stripe.Invoice;
+        const paymentKind = invoice.metadata?.payment_kind;
+        const enrollmentId = invoice.metadata?.enrollment_id;
+
+        console.log("Invoice payment succeeded:", invoice.id, "kind:", paymentKind);
+
+        // On traite ici uniquement les invoices du solde (balance).
+        // Les invoices générées par Checkout pour l'acompte sont traitées via checkout.session.completed.
+        if (paymentKind === "balance" && enrollmentId) {
+          const paymentIntentId = typeof invoice.payment_intent === "string"
+            ? invoice.payment_intent
+            : invoice.payment_intent?.id ?? null;
+
+          const { error } = await supabase
+            .from("stage_enrollments")
+            .update({
+              balance_status: "paid",
+              balance_paid_at: new Date().toISOString(),
+              balance_invoice_id: invoice.id,
+              balance_invoice_url: invoice.hosted_invoice_url ?? null,
+              balance_payment_intent_id: paymentIntentId,
+              balance_last_error: null,
+              payment_status: "paid",
+            })
+            .eq("id", enrollmentId);
+
+          if (error) {
+            console.error("Error updating enrollment after balance invoice paid:", error);
+          } else {
+            console.log("Balance marked as paid for enrollment:", enrollmentId);
+            await sendBalanceReceiptEmail(supabaseUrl, enrollmentId);
+          }
+        }
+        break;
+      }
+
+      case "invoice.payment_failed": {
+        const invoice = event.data.object as Stripe.Invoice;
+        const paymentKind = invoice.metadata?.payment_kind;
+        const enrollmentId = invoice.metadata?.enrollment_id;
+
+        console.log("Invoice payment failed:", invoice.id, "kind:", paymentKind);
+
+        if (paymentKind === "balance" && enrollmentId) {
+          const pi = invoice.payment_intent as Stripe.PaymentIntent | string | null;
+          let requiresAction = false;
+          let piId: string | null = null;
+
+          if (pi && typeof pi !== "string") {
+            requiresAction = pi.status === "requires_action";
+            piId = pi.id;
+          } else if (typeof pi === "string") {
+            piId = pi;
+            try {
+              const retrieved = await stripe.paymentIntents.retrieve(pi);
+              requiresAction = retrieved.status === "requires_action";
+            } catch (e) {
+              console.error("Error retrieving PI for failed balance invoice:", e);
+            }
+          }
+
+          const newStatus = requiresAction ? "action_required" : "failed";
+
+          await supabase
+            .from("stage_enrollments")
+            .update({
+              balance_status: newStatus,
+              balance_invoice_id: invoice.id,
+              balance_invoice_url: invoice.hosted_invoice_url ?? null,
+              balance_payment_intent_id: piId,
+              balance_last_attempt_at: new Date().toISOString(),
+              balance_last_error: invoice.last_finalization_error?.message ??
+                "invoice.payment_failed",
+            })
+            .eq("id", enrollmentId);
+        }
+        break;
+      }
+
       case "charge.refunded": {
         const charge = event.data.object as Stripe.Charge;
         console.log("Charge refunded:", charge.id);
 
-        // Find enrollment by payment intent
+        // Chercher l'enrollment via le payment_intent
         const { data: enrollment } = await supabase
           .from("stage_enrollments")
           .select("*")
