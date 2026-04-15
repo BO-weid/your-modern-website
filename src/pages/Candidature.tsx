@@ -29,7 +29,7 @@ const niveauxByProgram = {
     { value: 'terminale', label: 'Terminale' },
     { value: 'bac+1', label: 'Bac+1 (réorientation)' },
     { value: 'bac+2', label: 'Bac+2 (admission directe 2ème année)' },
-    { value: 'cube', label: 'Candidat khûbe' },
+    { value: 'cube', label: 'Cube (ou 5/2 pour les scientifiques)' },
   ],
   talents: [
     { value: 'terminale', label: 'Terminale (Bac en cours)' },
