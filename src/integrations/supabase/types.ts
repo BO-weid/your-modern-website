@@ -2397,47 +2397,92 @@ export type Database = {
       stage_enrollments: {
         Row: {
           amount_paid_cents: number | null
+          balance_amount_cents: number | null
+          balance_due_date: string | null
+          balance_invoice_id: string | null
+          balance_invoice_url: string | null
+          balance_last_attempt_at: string | null
+          balance_last_error: string | null
+          balance_paid_at: string | null
+          balance_payment_intent_id: string | null
+          balance_status: string
           contact_id: string
           created_at: string
+          deposit_amount_cents: number | null
           id: string
           invoice_number: string | null
           invoice_url: string | null
           paid_at: string | null
+          payment_plan: string
           payment_status: string
+          pricing_type: string | null
           stage_id: string
           status: string
+          stripe_customer_id: string | null
           stripe_payment_intent_id: string | null
+          stripe_payment_method_id: string | null
           stripe_session_id: string | null
+          total_amount_cents: number | null
           updated_at: string
         }
         Insert: {
           amount_paid_cents?: number | null
+          balance_amount_cents?: number | null
+          balance_due_date?: string | null
+          balance_invoice_id?: string | null
+          balance_invoice_url?: string | null
+          balance_last_attempt_at?: string | null
+          balance_last_error?: string | null
+          balance_paid_at?: string | null
+          balance_payment_intent_id?: string | null
+          balance_status?: string
           contact_id: string
           created_at?: string
+          deposit_amount_cents?: number | null
           id?: string
           invoice_number?: string | null
           invoice_url?: string | null
           paid_at?: string | null
+          payment_plan?: string
           payment_status?: string
+          pricing_type?: string | null
           stage_id: string
           status?: string
+          stripe_customer_id?: string | null
           stripe_payment_intent_id?: string | null
+          stripe_payment_method_id?: string | null
           stripe_session_id?: string | null
+          total_amount_cents?: number | null
           updated_at?: string
         }
         Update: {
           amount_paid_cents?: number | null
+          balance_amount_cents?: number | null
+          balance_due_date?: string | null
+          balance_invoice_id?: string | null
+          balance_invoice_url?: string | null
+          balance_last_attempt_at?: string | null
+          balance_last_error?: string | null
+          balance_paid_at?: string | null
+          balance_payment_intent_id?: string | null
+          balance_status?: string
           contact_id?: string
           created_at?: string
+          deposit_amount_cents?: number | null
           id?: string
           invoice_number?: string | null
           invoice_url?: string | null
           paid_at?: string | null
+          payment_plan?: string
           payment_status?: string
+          pricing_type?: string | null
           stage_id?: string
           status?: string
+          stripe_customer_id?: string | null
           stripe_payment_intent_id?: string | null
+          stripe_payment_method_id?: string | null
           stripe_session_id?: string | null
+          total_amount_cents?: number | null
           updated_at?: string
         }
         Relationships: [
@@ -2517,12 +2562,14 @@ export type Database = {
           location: string | null
           max_students: number | null
           price_cents: number | null
+          price_cents_member: number | null
           price_display: string | null
           price_on_request: boolean | null
           slug: string
           start_date: string | null
           status: string
           stripe_price_id: string | null
+          stripe_price_id_member: string | null
           stripe_product_id: string | null
           subtitle: string | null
           target_audience: string | null
@@ -2547,12 +2594,14 @@ export type Database = {
           location?: string | null
           max_students?: number | null
           price_cents?: number | null
+          price_cents_member?: number | null
           price_display?: string | null
           price_on_request?: boolean | null
           slug: string
           start_date?: string | null
           status?: string
           stripe_price_id?: string | null
+          stripe_price_id_member?: string | null
           stripe_product_id?: string | null
           subtitle?: string | null
           target_audience?: string | null
@@ -2577,12 +2626,14 @@ export type Database = {
           location?: string | null
           max_students?: number | null
           price_cents?: number | null
+          price_cents_member?: number | null
           price_display?: string | null
           price_on_request?: boolean | null
           slug?: string
           start_date?: string | null
           status?: string
           stripe_price_id?: string | null
+          stripe_price_id_member?: string | null
           stripe_product_id?: string | null
           subtitle?: string | null
           target_audience?: string | null
