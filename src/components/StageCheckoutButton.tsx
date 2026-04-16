@@ -284,7 +284,7 @@ export const StageCheckoutButton = ({ stage, variant = 'default', label }: Stage
                     <div>
                       <div className="text-sm font-medium">Paiement en 2 fois</div>
                       <div className="text-xs text-muted-foreground">
-                        Acompte 30% aujourd'hui · solde 70% prélevé le {formatDateFR(depositInfo.balanceDueDate)}
+                        {formatEurosPrecise(depositInfo.depositCents)} maintenant + {formatEurosPrecise(depositInfo.balanceCents)} le {formatDateFR(depositInfo.balanceDueDate)}
                       </div>
                     </div>
                   </div>
