@@ -1,0 +1,1 @@
+UPDATE public.professors SET photo_url = '/images/professors/paulette-laigroz.jpg' WHERE name = 'Paulette Laigroz';
