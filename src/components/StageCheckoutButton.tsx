@@ -210,61 +210,6 @@ export const StageCheckoutButton = ({ stage, variant = 'default', label }: Stage
             </div>
           )}
 
-          {depositInfo.available && (
-            <div className="space-y-2">
-              <Label>Modalité de paiement *</Label>
-              <RadioGroup
-                value={effectivePaymentPlan}
-                onValueChange={(v) => setPaymentPlan(v as PaymentPlan)}
-                className="gap-2"
-              >
-                <label
-                  htmlFor="plan-full"
-                  className="flex items-start justify-between p-3 rounded-lg border border-border hover:bg-secondary/40 cursor-pointer"
-                >
-                  <div className="flex items-start gap-3">
-                    <RadioGroupItem id="plan-full" value="full" className="mt-0.5" />
-                    <div>
-                      <div className="text-sm font-medium">Paiement intégral</div>
-                      <div className="text-xs text-muted-foreground">Une seule transaction aujourd'hui</div>
-                    </div>
-                  </div>
-                  <span className="text-sm font-semibold text-primary whitespace-nowrap">
-                    {appliedPriceCents != null ? formatEuros(appliedPriceCents) : ''}
-                  </span>
-                </label>
-                <label
-                  htmlFor="plan-deposit"
-                  className="flex items-start justify-between p-3 rounded-lg border border-border hover:bg-secondary/40 cursor-pointer"
-                >
-                  <div className="flex items-start gap-3">
-                    <RadioGroupItem id="plan-deposit" value="deposit" className="mt-0.5" />
-                    <div>
-                      <div className="text-sm font-medium">Paiement en 2 fois</div>
-                      <div className="text-xs text-muted-foreground">
-                        Acompte 30% aujourd'hui · solde 70% prélevé le {formatDateFR(depositInfo.balanceDueDate)}
-                      </div>
-                    </div>
-                  </div>
-                  <div className="text-right">
-                    <div className="text-sm font-semibold text-primary whitespace-nowrap">
-                      {formatEurosPrecise(depositInfo.depositCents)}
-                    </div>
-                    <div className="text-xs text-muted-foreground whitespace-nowrap">
-                      puis {formatEurosPrecise(depositInfo.balanceCents)}
-                    </div>
-                  </div>
-                </label>
-              </RadioGroup>
-              {effectivePaymentPlan === 'deposit' && (
-                <p className="text-xs text-muted-foreground">
-                  Votre carte sera enregistrée de façon sécurisée pour le prélèvement automatique
-                  du solde. L'acompte n'est pas remboursable en cas d'annulation.
-                </p>
-              )}
-            </div>
-          )}
-
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label htmlFor="firstName">Prénom *</Label>
