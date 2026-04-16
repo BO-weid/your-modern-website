@@ -16,7 +16,7 @@ type PaymentPlan = 'full' | 'deposit';
 const BALANCE_DUE_DAYS_BEFORE_START = 30;
 // Marge de sécurité : on ne propose le plan 2x que si la date d'échéance
 // du solde est encore dans le futur avec cette marge minimum (en jours).
-const DEPOSIT_MIN_DAYS_AHEAD = 7;
+const DEPOSIT_MIN_DAYS_AHEAD = 30;
 
 interface StageCheckoutButtonProps {
   stage: Tables<'stages'>;
