@@ -1,16 +1,402 @@
-import { StageLandingPage } from '@/components/StageLandingPage';
-import { getStageById } from '@/data/stages';
-import { useStageBySlug } from '@/hooks/useStages';
+import { useStageBySlug } from "@/hooks/useStages";
+import { StageCheckoutButton } from "@/components/StageCheckoutButton";
+import { Navbar } from "@/components/Navbar";
+import { Footer } from "@/components/Footer";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import {
+  Calendar,
+  MapPin,
+  Home,
+  Users,
+  Shield,
+  BedDouble,
+  Utensils,
+  GraduationCap,
+  Trophy,
+  Star,
+  Quote,
+} from "lucide-react";
 
 const StageSummerSchool = () => {
-  const stage = getStageById('summer-camp');
-  const { data: dbStage } = useStageBySlug('summer-camp');
+  const { data: dbStage } = useStageBySlug("summer-camp");
 
-  if (!stage) {
-    return <div>Stage non trouvé</div>;
-  }
+  const scrollToInscription = () => {
+    document.getElementById("inscription")?.scrollIntoView({ behavior: "smooth" });
+  };
 
-  return <StageLandingPage stage={stage} dbStage={dbStage} />;
+  return (
+    <div className="min-h-screen bg-background">
+      <Navbar />
+
+      {/* HERO */}
+      <section className="relative min-h-screen flex flex-col justify-center overflow-hidden">
+        <div className="absolute inset-0 bg-[#1a2744]/80" />
+        <div className="absolute top-20 left-0 right-0 z-10">
+          <div className="bg-[#c87533] text-white text-center py-2 px-4 text-sm font-semibold">
+            Places limitées — Inscription avant le 30 mai 2026
+          </div>
+        </div>
+        <div className="relative z-10 container mx-auto px-4 pt-32 pb-20 text-center text-white">
+          <div className="inline-flex items-center gap-2 bg-white/15 border border-white/30 rounded-full px-4 py-2 text-sm font-medium mb-8">
+            <Star className="w-4 h-4 text-[#c87533] fill-[#c87533]" />
+            9e meilleure prépa de France · Major Prépa 2025
+          </div>
+          <h1 className="text-4xl md:text-6xl font-bold mb-6 leading-tight max-w-4xl mx-auto">
+            Votre enfant en Terminale ?<br />
+            <span className="text-[#c87533]">Offrez-lui un été qui change tout.</span>
+          </h1>
+          <p className="text-xl md:text-2xl text-white/85 mb-10 max-w-3xl mx-auto leading-relaxed">
+            7 jours pour consolider ses maths avec un prof de prépa, progresser dans son sport, et entrer en prépa avec
+            un temps d'avance.
+          </p>
+          <div className="flex flex-wrap justify-center gap-3 mb-10">
+            <span className="bg-white/20 border border-white/30 rounded-full px-5 py-2 text-sm font-medium">
+              📅 22–29 août à Blois
+            </span>
+            <span className="bg-white/20 border border-white/30 rounded-full px-5 py-2 text-sm font-medium">
+              🏠 Tout inclus : hébergement + repas
+            </span>
+            <span className="bg-white/20 border border-white/30 rounded-full px-5 py-2 text-sm font-medium">
+              ✅ Ouvert à tous niveaux
+            </span>
+          </div>
+          {dbStage ? (
+            <StageCheckoutButton stage={dbStage} variant="default" label="Réserver ma place — À partir de 1 390 €" />
+          ) : (
+            <button
+              onClick={scrollToInscription}
+              className="bg-[#c87533] hover:bg-[#b06828] text-white font-bold text-lg px-10 py-4 rounded-full transition-colors shadow-xl"
+            >
+              Réserver ma place — À partir de 1 390 €
+            </button>
+          )}
+        </div>
+      </section>
+
+      {/* RÉASSURANCE */}
+      <section className="bg-white border-b border-gray-100 py-8">
+        <div className="container mx-auto px-4">
+          <div className="grid grid-cols-2 md:grid-cols-5 gap-6 text-center">
+            {[
+              { icon: <Calendar className="w-6 h-6" />, text: "22–29 août 2026" },
+              { icon: <MapPin className="w-6 h-6" />, text: "Blois, Châteaux de la Loire" },
+              { icon: <Home className="w-6 h-6" />, text: "Hébergement + repas inclus" },
+              { icon: <Users className="w-6 h-6" />, text: "Terminale ECG / MPSI / PCSI" },
+              { icon: <Shield className="w-6 h-6" />, text: "Places limitées" },
+            ].map((item, i) => (
+              <div key={i} className="flex flex-col items-center gap-2">
+                <div className="text-[#c87533]">{item.icon}</div>
+                <span className="text-sm font-medium text-gray-700">{item.text}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* PROGRAMME */}
+      <section className="py-20 bg-[#f5f0e8]">
+        <div className="container mx-auto px-4">
+          <div className="text-center mb-14">
+            <h2 className="text-3xl md:text-4xl font-bold text-[#1a2744] mb-4">
+              Une semaine qui combine le meilleur des deux mondes
+            </h2>
+            <p className="text-lg text-gray-600 max-w-2xl mx-auto">
+              Chaque journée : cours de mathématiques le matin ou l'après-midi, sport et activités sur l'autre créneau.
+            </p>
+          </div>
+          <div className="bg-[#2d5a3d] text-white rounded-2xl p-8 mb-8 max-w-4xl mx-auto">
+            <div className="flex items-center gap-3 mb-6">
+              <GraduationCap className="w-8 h-8 text-green-300" />
+              <h3 className="text-2xl font-bold">Mathématiques</h3>
+              <span className="bg-white/20 rounded-full px-3 py-1 text-sm">Matin ou après-midi</span>
+            </div>
+            <div className="grid md:grid-cols-3 gap-4">
+              {[
+                "5 demi-journées de cours intensifs",
+                "Avec un professeur de classe préparatoire WeiD",
+                "Consolider les acquis de Terminale",
+                "Anticiper les exigences de la prépa",
+                "Ouvert à tous les niveaux de maths",
+              ].map((item, i) => (
+                <div key={i} className="flex items-start gap-2">
+                  <span className="text-green-300 mt-1">✓</span>
+                  <span>{item}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="grid md:grid-cols-2 gap-6 max-w-4xl mx-auto">
+            <div className="bg-white rounded-2xl overflow-hidden shadow-md">
+              <div className="h-48 bg-gradient-to-br from-[#1a2744] to-[#2d4a6e] flex items-center justify-center">
+                <div className="text-center text-white p-6">
+                  <div className="text-5xl mb-2">🎾</div>
+                  <div className="text-sm text-white/70">AAJ Blois Tennis Club — 11 terrains</div>
+                </div>
+              </div>
+              <div className="p-6">
+                <div className="text-xs text-gray-500 mb-1">Matin ou après-midi selon le groupe</div>
+                <h4 className="text-xl font-bold text-[#1a2744] mb-3">Formule A — Tennis</h4>
+                <ul className="space-y-2 text-gray-700 text-sm">
+                  <li>✓ 3h d'entraînements par un moniteur diplômé</li>
+                  <li>✓ AAJ Blois Tennis Club — 11 terrains (5 couverts)</li>
+                  <li>✓ Tous niveaux, débutants bienvenus</li>
+                </ul>
+              </div>
+            </div>
+            <div className="bg-white rounded-2xl overflow-hidden shadow-md">
+              <div className="h-48 bg-gradient-to-br from-[#2d5a3d] to-[#1a3d2a] flex items-center justify-center">
+                <div className="text-center text-white p-6">
+                  <div className="text-5xl mb-2">🏕️</div>
+                  <div className="text-sm text-white/70">Accrobranche · Karting · Padel</div>
+                </div>
+              </div>
+              <div className="p-6">
+                <div className="text-xs text-gray-500 mb-1">Matin ou après-midi selon le groupe</div>
+                <h4 className="text-xl font-bold text-[#1a2744] mb-3">Formule B — Aventure</h4>
+                <ul className="space-y-2 text-gray-700 text-sm">
+                  <li>✓ Accrobranche, karting, padel et activités variées</li>
+                  <li>✓ Dans la région des Châteaux de la Loire</li>
+                  <li>✓ Esprit d'équipe garanti</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* TOUT INCLUS */}
+      <section className="py-20 bg-[#1a2744]">
+        <div className="container mx-auto px-4">
+          <h2 className="text-3xl md:text-4xl font-bold text-white text-center mb-4">
+            Un séjour clé en main, sans surprise
+          </h2>
+          <p className="text-white/70 text-center mb-14 text-lg">
+            Tout est prévu. Vous n'avez qu'à préparer les valises.
+          </p>
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-6 max-w-4xl mx-auto mb-10">
+            {[
+              {
+                icon: <BedDouble className="w-7 h-7" />,
+                title: "Hébergement",
+                desc: "Internat au cœur de Blois, en chambre partagée",
+              },
+              { icon: <Utensils className="w-7 h-7" />, title: "Repas", desc: "Pension complète sur toute la semaine" },
+              {
+                icon: <GraduationCap className="w-7 h-7" />,
+                title: "Cours de maths",
+                desc: "5 demi-journées avec un prof de prépa WeiD",
+              },
+              {
+                icon: <Trophy className="w-7 h-7" />,
+                title: "Sport encadré",
+                desc: "Tennis ou multi-sports avec moniteur diplômé",
+              },
+              {
+                icon: <MapPin className="w-7 h-7" />,
+                title: "Activités culturelles",
+                desc: "Découvertes dans la région des Châteaux de la Loire",
+              },
+              {
+                icon: <Shield className="w-7 h-7" />,
+                title: "Encadrement 7j/7",
+                desc: "Équipe pédagogique et sportive présente en permanence",
+              },
+            ].map((item, i) => (
+              <div key={i} className="bg-white/10 rounded-xl p-5 text-white">
+                <div className="text-[#c87533] mb-3">{item.icon}</div>
+                <h4 className="font-bold mb-1">{item.title}</h4>
+                <p className="text-white/70 text-sm">{item.desc}</p>
+              </div>
+            ))}
+          </div>
+          <p className="text-center text-white/50 text-sm">⚠️ Seul le transport jusqu'à Blois est à prévoir.</p>
+        </div>
+      </section>
+
+      {/* RÉSULTATS */}
+      <section className="py-20 bg-[#f5f0e8]">
+        <div className="container mx-auto px-4 text-center">
+          <h2 className="text-3xl md:text-4xl font-bold text-[#1a2744] mb-4">
+            La méthode WeiD, elle, a fait ses preuves
+          </h2>
+          <p className="text-gray-600 mb-14 text-lg max-w-2xl mx-auto">
+            Le Summer Camp est encadré par les professeurs de la prépa WeiD, 9e de France selon Major Prépa.
+          </p>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-8 max-w-3xl mx-auto mb-8">
+            {[
+              { stat: "35%", label: "intégrés au top 3 BCE" },
+              { stat: "65%", label: "intégrés au top 5 BCE" },
+              { stat: "95%", label: "intégrés au top 8 BCE" },
+              { stat: "#1", label: "progression Bac-Concours en France" },
+            ].map((item, i) => (
+              <div key={i}>
+                <div className="text-5xl font-bold text-[#c87533] mb-2">{item.stat}</div>
+                <div className="text-gray-600 text-sm">{item.label}</div>
+              </div>
+            ))}
+          </div>
+          <p className="text-gray-400 text-xs">
+            Résultats BCE selon classement SIGEM · Moyenne sur 3 ans · Source : Major Prépa
+          </p>
+        </div>
+      </section>
+
+      {/* TÉMOIGNAGES */}
+      <section className="py-20 bg-white">
+        <div className="container mx-auto px-4">
+          <h2 className="text-3xl md:text-4xl font-bold text-[#1a2744] text-center mb-14">
+            Ce que disent les étudiants et leurs parents
+          </h2>
+          <div className="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto">
+            {[
+              {
+                quote:
+                  "Ma dernière année de prépa a été absolument géniale. J'ai rarement senti autant de cohésion, d'esprit d'équipe et de bien-être. Sur le plan académique, j'ai fait l'expérience d'une prise de niveau impressionnante dans toutes les matières.",
+                name: "Lazare Hochet-Raab",
+                school: "ESSEC",
+                role: "Étudiant",
+              },
+              {
+                quote:
+                  "Mon plus grand progrès cette année fut en maths. Les cours rendent les mathématiques accessibles à tous et m'ont permis de prendre confiance face aux sujets de concours.",
+                name: "Jaime Carneiro",
+                school: "ESSEC",
+                role: "Étudiant",
+              },
+              {
+                quote:
+                  "WeiD propose un accompagnement d'excellence. La qualité des professeurs, alliée à un esprit collectif et compétitif au sens noble du terme, sont LES clés de succès. WeiD est tout simplement une pépite !",
+                name: "Natacha Hochet-Raab",
+                school: "Mère de Lazare",
+                role: "Parent",
+              },
+            ].map((t, i) => (
+              <div key={i} className="bg-[#f5f0e8] rounded-2xl p-7">
+                <Quote className="w-8 h-8 text-[#c87533] mb-4 opacity-50" />
+                <p className="text-gray-700 italic mb-6 leading-relaxed">"{t.quote}"</p>
+                <div>
+                  <div className="font-bold text-[#1a2744]">{t.name}</div>
+                  <div className="text-sm text-gray-500">
+                    {t.role} · {t.school}
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* TARIFS */}
+      <section id="inscription" className="py-20 bg-[#1a2744]">
+        <div className="container mx-auto px-4 text-center">
+          <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">Réservez la place de votre enfant</h2>
+          <div className="inline-block bg-[#c87533] text-white rounded-full px-6 py-2 text-sm font-semibold mb-12">
+            Places limitées · Clôture des inscriptions le 30 mai 2026
+          </div>
+          <div className="grid md:grid-cols-2 gap-6 max-w-3xl mx-auto mb-10">
+            <div className="bg-white rounded-2xl p-8 text-left">
+              <div className="text-xs font-bold text-[#c87533] uppercase tracking-widest mb-2">Tarif préférentiel</div>
+              <h3 className="text-xl font-bold text-[#1a2744] mb-1">Étudiant WeiD</h3>
+              <div className="text-4xl font-bold text-[#1a2744] mb-2">1 390 €</div>
+              <div className="text-sm text-gray-500 mb-4">Tout inclus sauf transport</div>
+              <div className="text-xs text-gray-400 bg-gray-50 rounded-lg p-3">
+                Réservé aux élèves inscrits en prépa WeiD 2026-2027
+              </div>
+            </div>
+            <div className="bg-white rounded-2xl p-8 text-left border-2 border-[#c87533]">
+              <div className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-2">Standard</div>
+              <h3 className="text-xl font-bold text-[#1a2744] mb-1">Étudiant externe</h3>
+              <div className="text-4xl font-bold text-[#1a2744] mb-2">1 590 €</div>
+              <div className="text-sm text-gray-500 mb-4">Tout inclus sauf transport</div>
+              <div className="text-xs text-gray-400 bg-gray-50 rounded-lg p-3">
+                Ouvert à tous les futurs préparationnaires
+              </div>
+            </div>
+          </div>
+          <p className="text-white/70 text-sm mb-8">
+            💳 Paiement en 2 fois : 30% à l'inscription · 70% le 23 juillet 2026
+          </p>
+          {dbStage ? (
+            <StageCheckoutButton stage={dbStage} variant="default" label="S'inscrire et réserver ma place" />
+          ) : (
+            <button className="bg-[#c87533] hover:bg-[#b06828] text-white font-bold text-lg px-10 py-4 rounded-full transition-colors">
+              S'inscrire et réserver ma place
+            </button>
+          )}
+        </div>
+      </section>
+
+      {/* FAQ */}
+      <section className="py-20 bg-[#f5f0e8]">
+        <div className="container mx-auto px-4 max-w-3xl">
+          <h2 className="text-3xl md:text-4xl font-bold text-[#1a2744] text-center mb-14">
+            Vos questions, nos réponses
+          </h2>
+          <Accordion type="single" collapsible className="space-y-3">
+            {[
+              {
+                q: "Quel niveau de mathématiques est requis ?",
+                a: "Aucun niveau minimum requis. Le stage est conçu pour tous les élèves de Terminale. Les cours s'adaptent au groupe.",
+              },
+              {
+                q: "Mon enfant n'a jamais joué au tennis — peut-il choisir la Formule Tennis ?",
+                a: "Oui. Les séances sont encadrées par un moniteur diplômé de l'AAJ Blois Tennis Club et accueillent tous les niveaux, des débutants complets aux joueurs confirmés.",
+              },
+              {
+                q: "Que comprend exactement le prix ?",
+                a: "Hébergement en internat à Blois, tous les repas (pension complète), 5 demi-journées de cours de maths avec un professeur de prépa, les séances sportives ou activités, et les sorties culturelles. Seul le transport est à votre charge.",
+              },
+              {
+                q: "Comment se déroule le paiement ?",
+                a: "En une fois ou en 2 fois : 30% à l'inscription (acompte), puis 70% prélevé automatiquement le 23 juillet 2026 — un mois avant le stage.",
+              },
+              {
+                q: "Quelle est la politique d'annulation ?",
+                a: "L'acompte de 30% n'est pas remboursable en cas d'annulation. Pour toute question : contact@weid.one.",
+              },
+              {
+                q: "À qui s'adresse ce stage ?",
+                a: "Aux élèves de Terminale souhaitant intégrer une classe préparatoire (ECG, MPSI, PCSI) à la rentrée 2026. Futur étudiant WeiD ou dans une autre prépa — il est le bienvenu.",
+              },
+            ].map((item, i) => (
+              <AccordionItem key={i} value={`item-${i}`} className="bg-white rounded-xl border-0 shadow-sm px-6">
+                <AccordionTrigger className="text-[#1a2744] font-semibold text-left hover:no-underline py-5">
+                  {item.q}
+                </AccordionTrigger>
+                <AccordionContent className="text-gray-600 pb-5">{item.a}</AccordionContent>
+              </AccordionItem>
+            ))}
+          </Accordion>
+        </div>
+      </section>
+
+      {/* CTA FINAL */}
+      <section className="py-16 bg-[#c87533]">
+        <div className="container mx-auto px-4 text-center">
+          <h2 className="text-3xl font-bold text-white mb-3">Une question avant de vous inscrire ?</h2>
+          <p className="text-white/85 mb-8 text-lg">Notre équipe répond sous 24h.</p>
+          <div className="flex flex-col sm:flex-row justify-center gap-4">
+            <a
+              href="mailto:contact@weid.one"
+              className="bg-white text-[#c87533] font-bold px-8 py-3 rounded-full hover:bg-gray-100 transition-colors"
+            >
+              Nous contacter
+            </a>
+            <a
+              href="https://calendly.com/simon-chaussende/rdv"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="bg-[#1a2744] text-white font-bold px-8 py-3 rounded-full hover:bg-[#0d1829] transition-colors"
+            >
+              Prendre un RDV en visio
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <Footer />
+    </div>
+  );
 };
 
 export default StageSummerSchool;
