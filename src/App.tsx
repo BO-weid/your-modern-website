@@ -45,6 +45,7 @@ import Partenaires from "./pages/Partenaires";
 import Temoignages from "./pages/Temoignages";
 import StagesIndex from "./pages/stages/StagesIndex";
 import StagePage from "./pages/stages/StagePage";
+import StageSummerSchool from "./pages/stages/StageSummerSchool";
 import StageConfirmation from "./pages/stages/StageConfirmation";
 import AdminLogin from "./pages/admin/AdminLogin";
 import AdminDashboard from "./pages/admin/AdminDashboard";
