@@ -336,11 +336,25 @@ export default function CoursParticuliersLanding() {
                       }}
                     >
                       <div className="font-semibold text-sm">{t.shortLabel}</div>
+                      <div className="mt-1 flex items-baseline gap-1.5 flex-wrap">
+                        <span
+                          className="text-xs line-through"
+                          style={{ color: active ? "rgba(255,255,255,0.6)" : "#9ca3af" }}
+                        >
+                          {t.hourlyRate} €
+                        </span>
+                        <span
+                          className="text-sm font-bold"
+                          style={{ color: active ? "white" : ORANGE }}
+                        >
+                          {Math.round(t.hourlyRate * (1 - PRICING.creditImpotRate))} €/h
+                        </span>
+                      </div>
                       <div
-                        className="text-xs mt-1"
-                        style={{ color: active ? "rgba(255,255,255,0.85)" : "#6b7280" }}
+                        className="text-[10px] mt-0.5 uppercase tracking-wide"
+                        style={{ color: active ? "rgba(255,255,255,0.7)" : "#6b7280" }}
                       >
-                        {t.hourlyRate} €/h brut
+                        net après crédit d'impôt
                       </div>
                     </button>
                   );
