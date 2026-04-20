@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { ShieldCheck, Mail, Phone, MapPin, FileText } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Footer } from "@/components/Footer";
+import { Navbar } from "@/components/Navbar";
 import { SAP_INFO } from "@/data/sapInfo";
 
 const NAVY = "#1a2744";
@@ -35,6 +36,7 @@ const cadreLegal = [
 export default function NotreAgrementSAP() {
   return (
     <div className="min-h-screen bg-white">
+      <Navbar />
       {/* HERO */}
       <section className="relative pt-32 pb-16 text-white" style={{ backgroundColor: NAVY }}>
         <div className="container mx-auto px-6 max-w-4xl text-center">

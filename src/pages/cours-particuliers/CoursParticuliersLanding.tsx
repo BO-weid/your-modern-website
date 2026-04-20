@@ -21,6 +21,7 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { Footer } from "@/components/Footer";
+import { Navbar } from "@/components/Navbar";
 import {
   SAP_INFO,
   PRICING,
@@ -166,6 +167,7 @@ export default function CoursParticuliersLanding() {
 
   return (
     <div className="min-h-screen bg-white">
+      <Navbar />
       {/* HERO */}
       <section
         className="relative pt-32 pb-20 text-white overflow-hidden"

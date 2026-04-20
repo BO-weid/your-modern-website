@@ -1,4 +1,5 @@
 import { Footer } from "@/components/Footer";
+import { Navbar } from "@/components/Navbar";
 import { SAP_INFO } from "@/data/sapInfo";
 
 const NAVY = "#1a2744";
@@ -6,6 +7,7 @@ const NAVY = "#1a2744";
 export default function CGVCoursParticuliers() {
   return (
     <div className="min-h-screen bg-white">
+      <Navbar />
       <section className="pt-32 pb-16">
         <div className="container mx-auto px-6 max-w-3xl">
           <header className="mb-10 border-b border-gray-200 pb-6">

@@ -9,6 +9,7 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { Footer } from "@/components/Footer";
+import { Navbar } from "@/components/Navbar";
 import { SAP_INFO, PRICING } from "@/data/sapInfo";
 
 const NAVY = "#1a2744";
@@ -55,6 +56,7 @@ const faq = [
 export default function CreditImpotAICI() {
   return (
     <div className="min-h-screen bg-white">
+      <Navbar />
       {/* HERO */}
       <section
         className="relative pt-32 pb-20 text-white"
