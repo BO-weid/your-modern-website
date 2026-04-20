@@ -89,6 +89,3 @@ verify_jwt = false
 
 [functions.tally-webhook-talents]
 verify_jwt = false
-
-[functions.submit-devis-cours-particuliers]
-verify_jwt = false
