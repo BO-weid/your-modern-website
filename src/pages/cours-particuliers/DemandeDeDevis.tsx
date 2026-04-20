@@ -201,21 +201,22 @@ export default function DemandeDeDevis() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    console.log("Form submitted", form);
+    console.log("[Devis] ✅ form onSubmit fired");
+    console.log("[Devis] Form state:", form);
     const err = validate();
     if (err) {
-      console.log("Form validation errors", err);
+      console.warn("[Devis] ❌ Validation rejected:", err);
       toast.error(err);
       return;
     }
+    console.log("[Devis] ✅ Validation passed, calling edge function…");
     setSubmitting(true);
     try {
-      console.log("Invoking edge function submit-devis-cours-particuliers...");
       const { data, error } = await supabase.functions.invoke(
         "submit-devis-cours-particuliers",
         { body: form }
       );
-      console.log("Edge function response:", { data, error });
+      console.log("[Devis] Edge function response:", { data, error });
       if (error) throw new Error(error.message);
       if (data && data.success === false) {
         throw new Error(data.error || "Erreur inconnue");
@@ -223,11 +224,18 @@ export default function DemandeDeDevis() {
       setSuccess(true);
       window.scrollTo({ top: 0, behavior: "smooth" });
     } catch (e: any) {
-      console.error("Error submitting devis form:", e);
+      console.error("[Devis] ❌ Error submitting:", e);
       toast.error(e?.message || "Une erreur est survenue. Réessayez.");
     } finally {
       setSubmitting(false);
     }
+  };
+
+  const handleSubmitClick = () => {
+    console.log("[Devis] 🖱️ Submit button clicked", {
+      submitting,
+      formSnapshot: form,
+    });
   };
 
   if (success) {
@@ -614,6 +622,7 @@ export default function DemandeDeDevis() {
 
               <Button
                 type="submit"
+                onClick={handleSubmitClick}
                 disabled={submitting}
                 size="lg"
                 className="w-full md:w-auto text-white"
