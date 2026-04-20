@@ -1,8 +1,14 @@
+import { useState } from "react";
 import { useStageBySlug } from "@/hooks/useStages";
 import { StageCheckoutButton } from "@/components/StageCheckoutButton";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import { Button } from "@/components/ui/button";
+import {
+  SummerCampBrochureModal,
+  type SummerCampFormula,
+} from "@/components/SummerCampBrochureModal";
 import {
   Calendar,
   MapPin,
@@ -15,10 +21,19 @@ import {
   Trophy,
   Star,
   Quote,
+  Download,
+  FileText,
 } from "lucide-react";
 
 const StageSummerSchool = () => {
   const { data: dbStage } = useStageBySlug("summer-camp");
+  const [brochureOpen, setBrochureOpen] = useState(false);
+  const [activeFormula, setActiveFormula] = useState<SummerCampFormula>("tennis");
+
+  const openBrochure = (formula: SummerCampFormula) => {
+    setActiveFormula(formula);
+    setBrochureOpen(true);
+  };
 
   const scrollToInscription = () => {
     document.getElementById("inscription")?.scrollIntoView({ behavior: "smooth" });
@@ -70,6 +85,28 @@ const StageSummerSchool = () => {
               Réserver ma place
             </button>
           )}
+
+          {/* Lien secondaire — téléchargement brochures */}
+          <div className="mt-6 flex flex-col sm:flex-row items-center justify-center gap-3 text-sm">
+            <span className="text-white/70">Ou téléchargez le programme détaillé&nbsp;:</span>
+            <div className="flex gap-2">
+              <button
+                onClick={() => openBrochure("tennis")}
+                className="inline-flex items-center gap-1.5 text-white/95 hover:text-white underline underline-offset-4 decoration-[#c87533]/60 hover:decoration-[#c87533] font-medium transition-colors"
+              >
+                <Download className="w-3.5 h-3.5" />
+                Formule Tennis
+              </button>
+              <span className="text-white/40">·</span>
+              <button
+                onClick={() => openBrochure("aventure")}
+                className="inline-flex items-center gap-1.5 text-white/95 hover:text-white underline underline-offset-4 decoration-[#c87533]/60 hover:decoration-[#c87533] font-medium transition-colors"
+              >
+                <Download className="w-3.5 h-3.5" />
+                Formule Aventure
+              </button>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -126,38 +163,52 @@ const StageSummerSchool = () => {
             </div>
           </div>
           <div className="grid md:grid-cols-2 gap-6 max-w-4xl mx-auto">
-            <div className="bg-white rounded-2xl overflow-hidden shadow-md">
+            <div className="bg-white rounded-2xl overflow-hidden shadow-md flex flex-col">
               <div className="h-48 bg-gradient-to-br from-[#1a2744] to-[#2d4a6e] flex items-center justify-center">
                 <div className="text-center text-white p-6">
                   <div className="text-5xl mb-2">🎾</div>
                   <div className="text-sm text-white/70">AAJ Blois Tennis Club — 11 terrains</div>
                 </div>
               </div>
-              <div className="p-6">
+              <div className="p-6 flex-1 flex flex-col">
                 <div className="text-xs text-gray-500 mb-1">Matin ou après-midi selon le groupe</div>
                 <h4 className="text-xl font-bold text-[#1a2744] mb-3">Formule A — Tennis</h4>
-                <ul className="space-y-2 text-gray-700 text-sm">
+                <ul className="space-y-2 text-gray-700 text-sm flex-1">
                   <li>✓ 3h d'entraînements par un moniteur diplômé</li>
                   <li>✓ AAJ Blois Tennis Club — 11 terrains (5 couverts)</li>
                   <li>✓ Tous niveaux, débutants bienvenus</li>
                 </ul>
+                <button
+                  onClick={() => openBrochure("tennis")}
+                  className="mt-5 w-full inline-flex items-center justify-center gap-2 bg-[#1a2744] hover:bg-[#0d1829] text-white font-semibold text-sm px-5 py-3 rounded-full transition-colors"
+                >
+                  <Download className="w-4 h-4" />
+                  Télécharger la brochure Tennis
+                </button>
               </div>
             </div>
-            <div className="bg-white rounded-2xl overflow-hidden shadow-md">
+            <div className="bg-white rounded-2xl overflow-hidden shadow-md flex flex-col">
               <div className="h-48 bg-gradient-to-br from-[#2d5a3d] to-[#1a3d2a] flex items-center justify-center">
                 <div className="text-center text-white p-6">
                   <div className="text-5xl mb-2">🏕️</div>
                   <div className="text-sm text-white/70">Accrobranche · Karting · Padel</div>
                 </div>
               </div>
-              <div className="p-6">
+              <div className="p-6 flex-1 flex flex-col">
                 <div className="text-xs text-gray-500 mb-1">Matin ou après-midi selon le groupe</div>
                 <h4 className="text-xl font-bold text-[#1a2744] mb-3">Formule B — Aventure</h4>
-                <ul className="space-y-2 text-gray-700 text-sm">
+                <ul className="space-y-2 text-gray-700 text-sm flex-1">
                   <li>✓ Accrobranche, karting, padel et activités variées</li>
                   <li>✓ Dans la région des Châteaux de la Loire</li>
                   <li>✓ Esprit d'équipe garanti</li>
                 </ul>
+                <button
+                  onClick={() => openBrochure("aventure")}
+                  className="mt-5 w-full inline-flex items-center justify-center gap-2 bg-[#2d5a3d] hover:bg-[#1f4029] text-white font-semibold text-sm px-5 py-3 rounded-full transition-colors"
+                >
+                  <Download className="w-4 h-4" />
+                  Télécharger la brochure Aventure
+                </button>
               </div>
             </div>
           </div>
@@ -286,6 +337,108 @@ const StageSummerSchool = () => {
         </div>
       </section>
 
+      {/* TÉLÉCHARGEMENT BROCHURES — Section dédiée */}
+      <section className="py-20 bg-white">
+        <div className="container mx-auto px-4">
+          <div className="text-center mb-12 max-w-2xl mx-auto">
+            <div className="inline-flex items-center gap-2 bg-[#c87533]/10 text-[#c87533] rounded-full px-4 py-1.5 text-xs font-bold uppercase tracking-widest mb-4">
+              <FileText className="w-3.5 h-3.5" />
+              Brochures détaillées
+            </div>
+            <h2 className="text-3xl md:text-4xl font-bold text-[#1a2744] mb-4">
+              Téléchargez le programme complet
+            </h2>
+            <p className="text-gray-600 text-lg">
+              Une brochure par formule. Choisissez celle qui correspond aux envies de votre enfant.
+            </p>
+          </div>
+
+          <div className="grid md:grid-cols-2 gap-6 max-w-4xl mx-auto">
+            {/* Brochure Tennis */}
+            <div className="group relative bg-gradient-to-br from-[#1a2744] to-[#2d4a6e] rounded-2xl p-8 text-white overflow-hidden hover:shadow-2xl transition-shadow">
+              <div className="absolute top-0 right-0 w-32 h-32 bg-white/5 rounded-full -translate-y-12 translate-x-12" />
+              <div className="relative">
+                <div className="flex items-start justify-between mb-6">
+                  <div>
+                    <div className="text-xs font-bold uppercase tracking-widest text-[#c87533] mb-2">
+                      Formule A
+                    </div>
+                    <h3 className="text-2xl font-bold mb-1">Brochure Tennis</h3>
+                    <p className="text-white/70 text-sm">PDF · 12 pages</p>
+                  </div>
+                  <div className="text-5xl">🎾</div>
+                </div>
+                <ul className="space-y-2 text-sm text-white/90 mb-7">
+                  <li className="flex gap-2">
+                    <span className="text-[#c87533]">✓</span>
+                    Détail des entraînements à l'AAJ Blois Tennis Club
+                  </li>
+                  <li className="flex gap-2">
+                    <span className="text-[#c87533]">✓</span>
+                    Programme mathématiques jour par jour
+                  </li>
+                  <li className="flex gap-2">
+                    <span className="text-[#c87533]">✓</span>
+                    Hébergement, repas et planning complet
+                  </li>
+                </ul>
+                <Button
+                  onClick={() => openBrochure("tennis")}
+                  className="w-full bg-[#c87533] hover:bg-[#b06828] text-white font-bold rounded-full"
+                  size="lg"
+                >
+                  <Download className="w-4 h-4 mr-2" />
+                  Télécharger la brochure
+                </Button>
+              </div>
+            </div>
+
+            {/* Brochure Aventure */}
+            <div className="group relative bg-gradient-to-br from-[#2d5a3d] to-[#1a3d2a] rounded-2xl p-8 text-white overflow-hidden hover:shadow-2xl transition-shadow">
+              <div className="absolute top-0 right-0 w-32 h-32 bg-white/5 rounded-full -translate-y-12 translate-x-12" />
+              <div className="relative">
+                <div className="flex items-start justify-between mb-6">
+                  <div>
+                    <div className="text-xs font-bold uppercase tracking-widest text-[#c87533] mb-2">
+                      Formule B
+                    </div>
+                    <h3 className="text-2xl font-bold mb-1">Brochure Aventure</h3>
+                    <p className="text-white/70 text-sm">PDF · 12 pages</p>
+                  </div>
+                  <div className="text-5xl">🏕️</div>
+                </div>
+                <ul className="space-y-2 text-sm text-white/90 mb-7">
+                  <li className="flex gap-2">
+                    <span className="text-[#c87533]">✓</span>
+                    Détail des activités : accrobranche, karting, padel
+                  </li>
+                  <li className="flex gap-2">
+                    <span className="text-[#c87533]">✓</span>
+                    Programme mathématiques jour par jour
+                  </li>
+                  <li className="flex gap-2">
+                    <span className="text-[#c87533]">✓</span>
+                    Sorties Châteaux de la Loire et planning complet
+                  </li>
+                </ul>
+                <Button
+                  onClick={() => openBrochure("aventure")}
+                  className="w-full bg-[#c87533] hover:bg-[#b06828] text-white font-bold rounded-full"
+                  size="lg"
+                >
+                  <Download className="w-4 h-4 mr-2" />
+                  Télécharger la brochure
+                </Button>
+              </div>
+            </div>
+          </div>
+
+          <p className="text-center text-xs text-gray-400 mt-6">
+            Envoi instantané par email · Sans engagement
+          </p>
+        </div>
+      </section>
+
       {/* TARIFS */}
       <section id="inscription" className="py-20 bg-[#1a2744]">
         <div className="container mx-auto px-4 text-center">
@@ -395,6 +548,41 @@ const StageSummerSchool = () => {
       </section>
 
       <Footer />
+
+      {/* STICKY BAR — Mobile + Desktop */}
+      <div className="fixed bottom-0 left-0 right-0 z-40 bg-[#1a2744] text-white shadow-[0_-4px_20px_rgba(0,0,0,0.15)] border-t border-white/10">
+        <div className="container mx-auto px-3 py-3 flex items-center gap-2 sm:gap-3">
+          <div className="hidden sm:flex items-center gap-2 flex-1 min-w-0">
+            <Download className="w-4 h-4 text-[#c87533] flex-shrink-0" />
+            <span className="text-sm font-medium truncate">
+              Téléchargez la brochure pour découvrir le programme complet
+            </span>
+          </div>
+          <div className="flex gap-2 flex-1 sm:flex-initial">
+            <button
+              onClick={() => openBrochure("tennis")}
+              className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 bg-[#c87533] hover:bg-[#b06828] text-white text-xs sm:text-sm font-bold px-3 sm:px-5 py-2.5 rounded-full transition-colors whitespace-nowrap"
+            >
+              🎾 <span className="hidden xs:inline">Brochure</span> Tennis
+            </button>
+            <button
+              onClick={() => openBrochure("aventure")}
+              className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 bg-white hover:bg-gray-100 text-[#1a2744] text-xs sm:text-sm font-bold px-3 sm:px-5 py-2.5 rounded-full transition-colors whitespace-nowrap"
+            >
+              🏕️ <span className="hidden xs:inline">Brochure</span> Aventure
+            </button>
+          </div>
+        </div>
+      </div>
+      {/* Padding bottom pour ne pas masquer le footer derrière la sticky bar */}
+      <div className="h-16 sm:h-14" aria-hidden="true" />
+
+      {/* Modal lead-capture */}
+      <SummerCampBrochureModal
+        open={brochureOpen}
+        onOpenChange={setBrochureOpen}
+        formula={activeFormula}
+      />
     </div>
   );
 };

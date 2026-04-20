@@ -18,6 +18,8 @@ const programs = [
   { value: 'school-talents', label: 'Brochure WeiD School Talents' },
   { value: 'prepa-scientifique', label: 'Brochure Prépa Scientifique' },
   { value: 'comparatif-sportifs', label: 'Comparatif formations sportifs de haut niveau' },
+  { value: 'summer-camp-tennis', label: 'Brochure Summer Camp — Formule Tennis' },
+  { value: 'summer-camp-aventure', label: 'Brochure Summer Camp — Formule Aventure' },
 ];
 
 interface BrochureRequestFormProps {
