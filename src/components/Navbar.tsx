@@ -169,12 +169,9 @@ export const Navbar = () => {
                             {formation.hasCoursParticuliers && (
                               <Link
                                 to="/cours-particuliers"
-                                className="flex items-center gap-2 text-sm font-semibold text-[#c87533] hover:text-[#c87533]/80 transition-colors py-1 mt-3 pt-3 border-t-2 border-[#c87533]/20"
+                                className="block text-sm text-muted-foreground hover:text-primary transition-colors py-1"
                               >
                                 Cours particuliers
-                                <span className="text-[10px] uppercase tracking-wider bg-[#c87533] text-white px-1.5 py-0.5 rounded-full">
-                                  Nouveau
-                                </span>
                               </Link>
                             )}
                           </div>
@@ -339,13 +336,10 @@ export const Navbar = () => {
                           {formation.hasCoursParticuliers && (
                             <Link
                               to="/cours-particuliers"
-                              className="flex items-center gap-2 text-[#c87533] font-semibold transition-colors py-2 mt-3 pt-3 border-t-2 border-[#c87533]/20"
+                              className="block text-muted-foreground hover:text-primary transition-colors py-2"
                               onClick={() => setIsMobileMenuOpen(false)}
                             >
                               Cours particuliers
-                              <span className="text-[10px] uppercase tracking-wider bg-[#c87533] text-white px-1.5 py-0.5 rounded-full">
-                                Nouveau
-                              </span>
                             </Link>
                           )}
                         </motion.div>
