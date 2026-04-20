@@ -189,7 +189,7 @@ export default function DemandeDeDevis() {
   } = formMethods;
 
   const update = <K extends keyof FormState>(key: K, value: FormState[K]) => {
-    formMethods.setValue(key, value, {
+    formMethods.setValue(key as any, value as any, {
       shouldDirty: true,
       shouldTouch: true,
       shouldValidate: true,
@@ -389,7 +389,7 @@ export default function DemandeDeDevis() {
           <div className="grid lg:grid-cols-3 gap-8">
             {/* FORM */}
             <form
-              onSubmit={handleSubmit}
+              onSubmit={formMethods.handleSubmit(onSubmit, onError)}
               className="lg:col-span-2 bg-white rounded-3xl p-6 md:p-10 shadow-sm space-y-12"
             >
               {/* Section 1 */}
@@ -494,14 +494,13 @@ export default function DemandeDeDevis() {
                   </div>
                   <div>
                     <Label>Niveau *</Label>
-                    <Select
-                      value={form.niveau_eleve}
-                      onValueChange={(v) => {
-                        update("niveau_eleve", v as NiveauEleve);
-                        // reset matieres when niveau change
-                        setForm((f) => ({ ...f, matieres: [] }));
-                      }}
-                    >
+                      <Select
+                        value={form.niveau_eleve}
+                        onValueChange={(v) => {
+                          update("niveau_eleve", v as NiveauEleve);
+                          update("matieres", []);
+                        }}
+                      >
                       <SelectTrigger className="mt-1.5">
                         <SelectValue placeholder="Sélectionner un niveau" />
                       </SelectTrigger>
