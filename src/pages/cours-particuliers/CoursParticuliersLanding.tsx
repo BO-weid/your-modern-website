@@ -28,6 +28,9 @@ import {
   PRICING_TIERS,
   type ProfessorTier,
 } from "@/data/sapInfo";
+import benedicteOurbak from "@/assets/professors/benedicte-ourbak.png";
+import ambroiseSoubrier from "@/assets/professors/ambroise-soubrier.png";
+import davidColle from "@/assets/david-colle.png";
 
 const NAVY = "#1a2744";
 const ORANGE = "#c87533";
@@ -102,6 +105,7 @@ const professeurs = [
   {
     nom: "Bénédicte Ourbak",
     initiales: "BO",
+    photo: benedicteOurbak,
     matiere: "HGG · HGGMC",
     tier: PRICING_TIERS.professeur,
     bio: "Professeure en classe préparatoire ECG WeiD. Expertise reconnue en histoire, géographie et géopolitique du monde contemporain.",
@@ -109,6 +113,7 @@ const professeurs = [
   {
     nom: "Ambroise Soubrier",
     initiales: "AS",
+    photo: ambroiseSoubrier,
     matiere: "Mathématiques",
     tier: PRICING_TIERS.professeur,
     bio: "Professeur de mathématiques en classe préparatoire ECG WeiD. Approche exigeante et méthodique, alignée sur les attendus des concours.",
@@ -116,6 +121,7 @@ const professeurs = [
   {
     nom: "David Cole",
     initiales: "DC",
+    photo: davidColle,
     matiere: "Économie · ESH",
     tier: PRICING_TIERS.hors_classe,
     bio: "Professeur d'ESH en classe préparatoire ECG WeiD. Capacité à construire un raisonnement économique rigoureux, attendue aux oraux parisiens.",
@@ -621,10 +627,24 @@ export default function CoursParticuliersLanding() {
                 style={{ backgroundColor: BEIGE }}
               >
                 <div
-                  className="w-20 h-20 rounded-full flex items-center justify-center text-white font-serif text-2xl font-bold mb-5 border-4"
-                  style={{ backgroundColor: NAVY, borderColor: ORANGE }}
+                  className="w-24 h-24 rounded-full overflow-hidden mb-5 border-4"
+                  style={{ borderColor: ORANGE }}
                 >
-                  {p.initiales}
+                  {p.photo ? (
+                    <img
+                      src={p.photo}
+                      alt={p.nom}
+                      className="w-full h-full object-cover"
+                      loading="lazy"
+                    />
+                  ) : (
+                    <div
+                      className="w-full h-full flex items-center justify-center text-white font-serif text-2xl font-bold"
+                      style={{ backgroundColor: NAVY }}
+                    >
+                      {p.initiales}
+                    </div>
+                  )}
                 </div>
                 <h3
                   className="font-serif text-xl font-bold mb-1"
