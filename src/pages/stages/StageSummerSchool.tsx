@@ -1,8 +1,14 @@
+import { useState } from "react";
 import { useStageBySlug } from "@/hooks/useStages";
 import { StageCheckoutButton } from "@/components/StageCheckoutButton";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import { Button } from "@/components/ui/button";
+import {
+  SummerCampBrochureModal,
+  type SummerCampFormula,
+} from "@/components/SummerCampBrochureModal";
 import {
   Calendar,
   MapPin,
@@ -15,10 +21,19 @@ import {
   Trophy,
   Star,
   Quote,
+  Download,
+  FileText,
 } from "lucide-react";
 
 const StageSummerSchool = () => {
   const { data: dbStage } = useStageBySlug("summer-camp");
+  const [brochureOpen, setBrochureOpen] = useState(false);
+  const [activeFormula, setActiveFormula] = useState<SummerCampFormula>("tennis");
+
+  const openBrochure = (formula: SummerCampFormula) => {
+    setActiveFormula(formula);
+    setBrochureOpen(true);
+  };
 
   const scrollToInscription = () => {
     document.getElementById("inscription")?.scrollIntoView({ behavior: "smooth" });
