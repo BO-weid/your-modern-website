@@ -85,6 +85,28 @@ const StageSummerSchool = () => {
               Réserver ma place
             </button>
           )}
+
+          {/* Lien secondaire — téléchargement brochures */}
+          <div className="mt-6 flex flex-col sm:flex-row items-center justify-center gap-3 text-sm">
+            <span className="text-white/70">Ou téléchargez le programme détaillé&nbsp;:</span>
+            <div className="flex gap-2">
+              <button
+                onClick={() => openBrochure("tennis")}
+                className="inline-flex items-center gap-1.5 text-white/95 hover:text-white underline underline-offset-4 decoration-[#c87533]/60 hover:decoration-[#c87533] font-medium transition-colors"
+              >
+                <Download className="w-3.5 h-3.5" />
+                Formule Tennis
+              </button>
+              <span className="text-white/40">·</span>
+              <button
+                onClick={() => openBrochure("aventure")}
+                className="inline-flex items-center gap-1.5 text-white/95 hover:text-white underline underline-offset-4 decoration-[#c87533]/60 hover:decoration-[#c87533] font-medium transition-colors"
+              >
+                <Download className="w-3.5 h-3.5" />
+                Formule Aventure
+              </button>
+            </div>
+          </div>
         </div>
       </section>
 
