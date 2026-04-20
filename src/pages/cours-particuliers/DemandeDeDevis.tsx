@@ -1,6 +1,9 @@
 import { useMemo, useState } from "react";
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
+import { Controller, type FieldErrors, useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
 import { ArrowRight, BadgeEuro, CheckCircle2, Calendar } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -133,6 +136,27 @@ interface FormState {
   commentaire: string;
 }
 
+const devisSchema = z.object({
+  civilite: z.string().trim().min(1, "Civilité requise"),
+  prenom: z.string().trim().min(1, "Prénom requis").max(100),
+  nom: z.string().trim().min(1, "Nom requis").max(100),
+  email: z.string().trim().email("Email invalide").max(255),
+  telephone: z
+    .string()
+    .trim()
+    .refine((value) => value.replace(/\D/g, "").length >= 10, "Téléphone invalide (≥ 10 chiffres)"),
+  code_postal: z.string().trim().max(20),
+  prenom_eleve: z.string().trim().min(1, "Prénom de l'élève requis").max(100),
+  niveau_eleve: z.string().trim().min(1, "Niveau de l'élève requis"),
+  etablissement: z.string().trim().max(150),
+  matieres: z.array(z.string()).min(1, "Sélectionnez au moins une matière"),
+  heures_par_semaine: z.string().trim().min(1, "Volume horaire requis"),
+  tier_souhaite: z.enum(["sans_preference", "etudiant", "professeur", "engage", "hors_classe"]),
+  date_demarrage: z.string().trim().max(100),
+  objectif: z.string().trim().max(150),
+  commentaire: z.string().trim().max(2000),
+});
+
 const INITIAL: FormState = {
   civilite: "",
   prenom: "",
@@ -152,26 +176,22 @@ const INITIAL: FormState = {
 };
 
 export default function DemandeDeDevis() {
-  const [form, setForm] = useState<FormState>(INITIAL);
+  const formMethods = useForm<FormState>({
+    resolver: zodResolver(devisSchema),
+    defaultValues: INITIAL,
+  });
+  const form = formMethods.watch();
   const [submitting, setSubmitting] = useState(false);
   const [success, setSuccess] = useState(false);
+  const [submittedData, setSubmittedData] = useState<FormState | null>(null);
+  const {
+    formState: { errors },
+  } = formMethods;
 
   const matieresOptions = useMemo(
-    () => getMatieresForNiveau(form.niveau_eleve),
+    () => getMatieresForNiveau(form.niveau_eleve as NiveauEleve),
     [form.niveau_eleve]
   );
-
-  const update = <K extends keyof FormState>(key: K, value: FormState[K]) =>
-    setForm((f) => ({ ...f, [key]: value }));
-
-  const toggleMatiere = (m: string) => {
-    setForm((f) => ({
-      ...f,
-      matieres: f.matieres.includes(m)
-        ? f.matieres.filter((x) => x !== m)
-        : [...f.matieres, m],
-    }));
-  };
 
   // Estimation tarifaire en direct
   const estimation = useMemo(() => {
@@ -185,42 +205,20 @@ export default function DemandeDeDevis() {
     return { brut, net, tierLabel: tier.shortLabel };
   }, [form.tier_souhaite, form.heures_par_semaine]);
 
-  const validate = (): string | null => {
-    if (!form.civilite) return "Civilité requise";
-    if (!form.prenom.trim()) return "Prénom requis";
-    if (!form.nom.trim()) return "Nom requis";
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) return "Email invalide";
-    const phoneDigits = form.telephone.replace(/\D/g, "");
-    if (phoneDigits.length < 10) return "Téléphone invalide (≥ 10 chiffres)";
-    if (!form.prenom_eleve.trim()) return "Prénom de l'élève requis";
-    if (!form.niveau_eleve) return "Niveau de l'élève requis";
-    if (form.matieres.length === 0) return "Sélectionnez au moins une matière";
-    if (!form.heures_par_semaine) return "Volume horaire requis";
-    return null;
-  };
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    console.log("[Devis] ✅ form onSubmit fired");
-    console.log("[Devis] Form state:", form);
-    const err = validate();
-    if (err) {
-      console.warn("[Devis] ❌ Validation rejected:", err);
-      toast.error(err);
-      return;
-    }
-    console.log("[Devis] ✅ Validation passed, calling edge function…");
+  const onSubmit = async (data: FormState) => {
+    console.log("[DEVIS] submit triggered, data:", data);
     setSubmitting(true);
     try {
       const { data, error } = await supabase.functions.invoke(
         "submit-devis-cours-particuliers",
-        { body: form }
+        { body: data }
       );
       console.log("[Devis] Edge function response:", { data, error });
       if (error) throw new Error(error.message);
       if (data && data.success === false) {
         throw new Error(data.error || "Erreur inconnue");
       }
+      setSubmittedData(data);
       setSuccess(true);
       window.scrollTo({ top: 0, behavior: "smooth" });
     } catch (e: any) {
@@ -231,16 +229,16 @@ export default function DemandeDeDevis() {
     }
   };
 
-  const handleSubmitClick = () => {
-    console.log("[Devis] 🖱️ Submit button clicked", {
-      submitting,
-      formSnapshot: form,
-    });
+  const onError = (formErrors: FieldErrors<FormState>) => {
+    console.log("[DEVIS] validation errors:", formErrors);
+    toast.error("Merci de compléter les champs requis.");
   };
+
+  const displayedForm = submittedData ?? form;
 
   if (success) {
     const niveauLabel =
-      NIVEAUX.find((n) => n.value === form.niveau_eleve)?.label || form.niveau_eleve;
+      NIVEAUX.find((n) => n.value === displayedForm.niveau_eleve)?.label || displayedForm.niveau_eleve;
     return (
       <div className="min-h-screen bg-white">
         <Navbar />
