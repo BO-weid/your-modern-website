@@ -4,9 +4,9 @@ import { ArrowRight, Calendar, Euro, Clock, MapPin, GraduationCap } from 'lucide
 import type { Tables } from '@/integrations/supabase/types';
 
 import preRentreeImg from '@/assets/travail/cours-tableau-weid.jpg';
-import mathsAppImg from '@/assets/travail/cours-encadrement.jpg';
+import mathsAppImg from '@/assets/mathematiques-tableau-vert.jpg';
 import ascensionImg from '@/assets/concours-blanc-weid.jpg';
-import suiviAnnuelImg from '@/assets/travail/coaching-individuel-1.jpg';
+import suiviAnnuelImg from '@/assets/travail/coaching-individuel-2.jpg';
 import summerCampImg from '@/assets/summer-camp/tennis.jpg';
 import fallbackImg from '@/assets/travail/groupe-travail-documents.jpg';
 
