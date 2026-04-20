@@ -20,7 +20,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import Footer from "@/components/Footer";
+import { Footer } from "@/components/Footer";
 import {
   SAP_INFO,
   PRICING,

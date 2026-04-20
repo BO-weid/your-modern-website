@@ -1,4 +1,4 @@
-import Footer from "@/components/Footer";
+import { Footer } from "@/components/Footer";
 import { SAP_INFO } from "@/data/sapInfo";
 
 const NAVY = "#1a2744";

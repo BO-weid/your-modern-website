@@ -2,7 +2,7 @@ import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import { ShieldCheck, Mail, Phone, MapPin, FileText } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import Footer from "@/components/Footer";
+import { Footer } from "@/components/Footer";
 import { SAP_INFO } from "@/data/sapInfo";
 
 const NAVY = "#1a2744";
