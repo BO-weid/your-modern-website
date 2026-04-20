@@ -105,6 +105,7 @@ import EvenementInscription from "./pages/EvenementInscription";
 import CoursParticuliersLanding from "./pages/cours-particuliers/CoursParticuliersLanding";
 import CreditImpotAICI from "./pages/cours-particuliers/CreditImpotAICI";
 import NotreAgrementSAP from "./pages/cours-particuliers/NotreAgrementSAP";
+import DemandeDeDevis from "./pages/cours-particuliers/DemandeDeDevis";
 import CGVCoursParticuliers from "./pages/CGVCoursParticuliers";
 
 const queryClient = new QueryClient();
@@ -222,6 +223,7 @@ const AppContent = () => {
         <Route path="/cours-particuliers" element={<CoursParticuliersLanding />} />
         <Route path="/cours-particuliers/credit-impot" element={<CreditImpotAICI />} />
         <Route path="/cours-particuliers/notre-agrement-sap" element={<NotreAgrementSAP />} />
+        <Route path="/cours-particuliers/demande-de-devis" element={<DemandeDeDevis />} />
         <Route path="/cgv-cours-particuliers" element={<CGVCoursParticuliers />} />
         {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
         <Route path="*" element={<NotFound />} />

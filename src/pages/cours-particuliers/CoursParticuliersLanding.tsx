@@ -209,7 +209,7 @@ export default function CoursParticuliersLanding() {
                   <ArrowRight className="w-4 h-4 ml-2" />
                 </Button>
               </a>
-              <Link to="/contact?sujet=cours-particuliers">
+              <Link to="/cours-particuliers/demande-de-devis">
                 <Button
                   size="lg"
                   variant="outline"
@@ -458,7 +458,7 @@ export default function CoursParticuliersLanding() {
             </div>
 
             <div className="flex flex-wrap gap-3 justify-center">
-              <Link to="/contact?sujet=cours-particuliers">
+              <Link to="/cours-particuliers/demande-de-devis">
                 <Button
                   size="lg"
                   className="text-white"
@@ -710,7 +710,7 @@ export default function CoursParticuliersLanding() {
             bon professeur.
           </p>
           <div className="flex flex-wrap gap-4 justify-center">
-            <Link to="/contact?sujet=cours-particuliers">
+            <Link to="/cours-particuliers/demande-de-devis">
               <Button
                 size="lg"
                 className="bg-white hover:bg-white/90"
