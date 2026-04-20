@@ -102,6 +102,10 @@ import Boursiers from "./pages/Boursiers";
 import FAQ from "./pages/FAQ";
 import Galerie from "./pages/Galerie";
 import EvenementInscription from "./pages/EvenementInscription";
+import CoursParticuliersLanding from "./pages/cours-particuliers/CoursParticuliersLanding";
+import CreditImpotAICI from "./pages/cours-particuliers/CreditImpotAICI";
+import NotreAgrementSAP from "./pages/cours-particuliers/NotreAgrementSAP";
+import CGVCoursParticuliers from "./pages/CGVCoursParticuliers";
 
 const queryClient = new QueryClient();
 
@@ -215,6 +219,10 @@ const AppContent = () => {
         <Route path="/inscription-finale" element={<InscriptionFinale />} />
         <Route path="/evenement/:slug" element={<EvenementInscription />} />
         <Route path="/test-maths" element={<InscriptionTestMaths />} />
+        <Route path="/cours-particuliers" element={<CoursParticuliersLanding />} />
+        <Route path="/cours-particuliers/credit-impot" element={<CreditImpotAICI />} />
+        <Route path="/cours-particuliers/notre-agrement-sap" element={<NotreAgrementSAP />} />
+        <Route path="/cgv-cours-particuliers" element={<CGVCoursParticuliers />} />
         {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
         <Route path="*" element={<NotFound />} />
       </Routes>
