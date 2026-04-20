@@ -175,6 +175,16 @@ const INITIAL: FormState = {
   commentaire: "",
 };
 
+function ErrorText({ message }: { message?: string }) {
+  if (!message) return null;
+
+  return (
+    <p role="alert" className="mt-2 text-sm text-destructive">
+      {message}
+    </p>
+  );
+}
+
 export default function DemandeDeDevis() {
   const formMethods = useForm<FormState>({
     resolver: zodResolver(devisSchema),
@@ -226,7 +236,7 @@ export default function DemandeDeDevis() {
   }, [form.tier_souhaite, form.heures_par_semaine]);
 
   const onSubmit = async (submissionData: FormState) => {
-    console.log("[DEVIS] submit triggered, data:", submissionData);
+    console.log("[DEVIS] VALID - calling supabase.functions.invoke with:", submissionData);
     setSubmitting(true);
     try {
       const { data, error } = await supabase.functions.invoke(
@@ -250,20 +260,8 @@ export default function DemandeDeDevis() {
   };
 
   const onError = (formErrors: FieldErrors<FormState>) => {
-    console.log("[DEVIS] validation errors:", formErrors);
+    console.error("[DEVIS] INVALID - Zod errors:", formErrors);
     toast.error("Merci de compléter les champs requis.");
-  };
-
-  const handleSubmitClick = async () => {
-    console.log("[Devis] 🖱️ Submit button clicked", {
-      submitting,
-      formSnapshot: form,
-    });
-
-    const isValid = await formMethods.trigger();
-    if (!isValid) {
-      console.log("[DEVIS] validation errors:", formMethods.formState.errors);
-    }
   };
 
   const displayedForm = submittedData ?? form;
@@ -406,36 +404,42 @@ export default function DemandeDeDevis() {
                 <div className="grid md:grid-cols-2 gap-5">
                   <div>
                     <Label>Civilité *</Label>
-                    <Select
-                      value={form.civilite}
-                      onValueChange={(v) => update("civilite", v)}
-                    >
-                      <SelectTrigger className="mt-1.5">
-                        <SelectValue placeholder="Sélectionner" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="M.">M.</SelectItem>
-                        <SelectItem value="Mme">Mme</SelectItem>
-                      </SelectContent>
-                    </Select>
+                    <Controller
+                      control={formMethods.control}
+                      name="civilite"
+                      render={({ field }) => (
+                        <Select value={field.value} onValueChange={field.onChange}>
+                          <SelectTrigger className="mt-1.5" aria-invalid={!!errors.civilite}>
+                            <SelectValue placeholder="Sélectionner" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="M.">M.</SelectItem>
+                            <SelectItem value="Mme">Mme</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      )}
+                    />
+                    <ErrorText message={errors.civilite?.message} />
                   </div>
                   <div>
                     <Label htmlFor="prenom">Prénom *</Label>
                     <Input
                       id="prenom"
                       className="mt-1.5"
-                      value={form.prenom}
-                      onChange={(e) => update("prenom", e.target.value)}
+                      aria-invalid={!!errors.prenom}
+                      {...formMethods.register("prenom")}
                     />
+                    <ErrorText message={errors.prenom?.message} />
                   </div>
                   <div>
                     <Label htmlFor="nom">Nom *</Label>
                     <Input
                       id="nom"
                       className="mt-1.5"
-                      value={form.nom}
-                      onChange={(e) => update("nom", e.target.value)}
+                      aria-invalid={!!errors.nom}
+                      {...formMethods.register("nom")}
                     />
+                    <ErrorText message={errors.nom?.message} />
                   </div>
                   <div>
                     <Label htmlFor="email">Email *</Label>
@@ -443,9 +447,10 @@ export default function DemandeDeDevis() {
                       id="email"
                       type="email"
                       className="mt-1.5"
-                      value={form.email}
-                      onChange={(e) => update("email", e.target.value)}
+                      aria-invalid={!!errors.email}
+                      {...formMethods.register("email")}
                     />
+                    <ErrorText message={errors.email?.message} />
                   </div>
                   <div>
                     <Label htmlFor="telephone">Téléphone *</Label>
@@ -453,18 +458,20 @@ export default function DemandeDeDevis() {
                       id="telephone"
                       type="tel"
                       className="mt-1.5"
-                      value={form.telephone}
-                      onChange={(e) => update("telephone", e.target.value)}
+                      aria-invalid={!!errors.telephone}
+                      {...formMethods.register("telephone")}
                     />
+                    <ErrorText message={errors.telephone?.message} />
                   </div>
                   <div>
                     <Label htmlFor="cp">Code postal</Label>
                     <Input
                       id="cp"
                       className="mt-1.5"
-                      value={form.code_postal}
-                      onChange={(e) => update("code_postal", e.target.value)}
+                      aria-invalid={!!errors.code_postal}
+                      {...formMethods.register("code_postal")}
                     />
+                    <ErrorText message={errors.code_postal?.message} />
                   </div>
                 </div>
               </div>
@@ -488,30 +495,42 @@ export default function DemandeDeDevis() {
                     <Input
                       id="prenom_eleve"
                       className="mt-1.5"
-                      value={form.prenom_eleve}
-                      onChange={(e) => update("prenom_eleve", e.target.value)}
+                      aria-invalid={!!errors.prenom_eleve}
+                      {...formMethods.register("prenom_eleve")}
                     />
+                    <ErrorText message={errors.prenom_eleve?.message} />
                   </div>
                   <div>
                     <Label>Niveau *</Label>
-                      <Select
-                        value={form.niveau_eleve}
-                        onValueChange={(v) => {
-                          update("niveau_eleve", v as NiveauEleve);
-                          update("matieres", []);
-                        }}
-                      >
-                      <SelectTrigger className="mt-1.5">
-                        <SelectValue placeholder="Sélectionner un niveau" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {NIVEAUX.map((n) => (
-                          <SelectItem key={n.value} value={n.value}>
-                            {n.label}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
+                    <Controller
+                      control={formMethods.control}
+                      name="niveau_eleve"
+                      render={({ field }) => (
+                        <Select
+                          value={field.value}
+                          onValueChange={(v) => {
+                            field.onChange(v as NiveauEleve);
+                            formMethods.setValue("matieres", [], {
+                              shouldDirty: true,
+                              shouldTouch: true,
+                              shouldValidate: true,
+                            });
+                          }}
+                        >
+                          <SelectTrigger className="mt-1.5" aria-invalid={!!errors.niveau_eleve}>
+                            <SelectValue placeholder="Sélectionner un niveau" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {NIVEAUX.map((n) => (
+                              <SelectItem key={n.value} value={n.value}>
+                                {n.label}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      )}
+                    />
+                    <ErrorText message={errors.niveau_eleve?.message} />
                   </div>
                   <div className="md:col-span-2">
                     <Label htmlFor="etab">Établissement actuel</Label>
@@ -519,9 +538,10 @@ export default function DemandeDeDevis() {
                       id="etab"
                       className="mt-1.5"
                       placeholder="Ex. Lycée Janson-de-Sailly"
-                      value={form.etablissement}
-                      onChange={(e) => update("etablissement", e.target.value)}
+                      aria-invalid={!!errors.etablissement}
+                      {...formMethods.register("etablissement")}
                     />
+                    <ErrorText message={errors.etablissement?.message} />
                   </div>
                 </div>
               </div>
@@ -542,99 +562,135 @@ export default function DemandeDeDevis() {
 
                 <div className="mb-6">
                   <Label className="mb-3 block">Matières souhaitées *</Label>
-                  <div className="grid sm:grid-cols-2 gap-x-6 gap-y-3">
-                    {matieresOptions.map((m) => {
-                      const checked = form.matieres.includes(m);
+                  <Controller
+                    control={formMethods.control}
+                    name="matieres"
+                    render={({ field }) => {
+                      const selectedMatieres = field.value ?? [];
+
                       return (
-                        <label
-                          key={m}
-                          className="flex items-center gap-3 cursor-pointer text-sm"
-                        >
-                          <Checkbox
-                            checked={checked}
-                            onCheckedChange={() => toggleMatiere(m)}
-                          />
-                          <span className="text-gray-800">{m}</span>
-                        </label>
+                        <div className="grid sm:grid-cols-2 gap-x-6 gap-y-3">
+                          {matieresOptions.map((m) => {
+                            const checked = selectedMatieres.includes(m);
+
+                            return (
+                              <label
+                                key={m}
+                                className="flex items-center gap-3 cursor-pointer text-sm"
+                              >
+                                <Checkbox
+                                  checked={checked}
+                                  aria-invalid={!!errors.matieres}
+                                  onCheckedChange={(isChecked) => {
+                                    const nextMatieres = isChecked
+                                      ? [...selectedMatieres, m]
+                                      : selectedMatieres.filter((item) => item !== m);
+
+                                    field.onChange(nextMatieres);
+                                  }}
+                                />
+                                <span className="text-gray-800">{m}</span>
+                              </label>
+                            );
+                          })}
+                        </div>
                       );
-                    })}
-                  </div>
+                    }}
+                  />
+                  <ErrorText message={errors.matieres?.message} />
                 </div>
 
                 <div className="grid md:grid-cols-2 gap-5">
                   <div>
                     <Label>Heures par semaine *</Label>
-                    <Select
-                      value={form.heures_par_semaine}
-                      onValueChange={(v) => update("heures_par_semaine", v)}
-                    >
-                      <SelectTrigger className="mt-1.5">
-                        <SelectValue placeholder="Volume horaire" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {HEURES.map((h) => (
-                          <SelectItem key={h} value={h}>
-                            {h} h/sem
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
+                    <Controller
+                      control={formMethods.control}
+                      name="heures_par_semaine"
+                      render={({ field }) => (
+                        <Select value={field.value} onValueChange={field.onChange}>
+                          <SelectTrigger className="mt-1.5" aria-invalid={!!errors.heures_par_semaine}>
+                            <SelectValue placeholder="Volume horaire" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {HEURES.map((h) => (
+                              <SelectItem key={h} value={h}>
+                                {h} h/sem
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      )}
+                    />
+                    <ErrorText message={errors.heures_par_semaine?.message} />
                   </div>
                   <div>
                     <Label>Niveau de professeur souhaité</Label>
-                    <Select
-                      value={form.tier_souhaite}
-                      onValueChange={(v) =>
-                        update("tier_souhaite", v as TierChoice)
-                      }
-                    >
-                      <SelectTrigger className="mt-1.5">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {TIERS_OPTIONS.map((t) => (
-                          <SelectItem key={t.value} value={t.value}>
-                            {t.label}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
+                    <Controller
+                      control={formMethods.control}
+                      name="tier_souhaite"
+                      render={({ field }) => (
+                        <Select
+                          value={field.value}
+                          onValueChange={(v) => field.onChange(v as TierChoice)}
+                        >
+                          <SelectTrigger className="mt-1.5" aria-invalid={!!errors.tier_souhaite}>
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {TIERS_OPTIONS.map((t) => (
+                              <SelectItem key={t.value} value={t.value}>
+                                {t.label}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      )}
+                    />
+                    <ErrorText message={errors.tier_souhaite?.message} />
                   </div>
                   <div>
                     <Label>Date de démarrage</Label>
-                    <Select
-                      value={form.date_demarrage}
-                      onValueChange={(v) => update("date_demarrage", v)}
-                    >
-                      <SelectTrigger className="mt-1.5">
-                        <SelectValue placeholder="Quand souhaitez-vous démarrer ?" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {DATES_DEMARRAGE.map((d) => (
-                          <SelectItem key={d} value={d}>
-                            {d}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
+                    <Controller
+                      control={formMethods.control}
+                      name="date_demarrage"
+                      render={({ field }) => (
+                        <Select value={field.value} onValueChange={field.onChange}>
+                          <SelectTrigger className="mt-1.5" aria-invalid={!!errors.date_demarrage}>
+                            <SelectValue placeholder="Quand souhaitez-vous démarrer ?" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {DATES_DEMARRAGE.map((d) => (
+                              <SelectItem key={d} value={d}>
+                                {d}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      )}
+                    />
+                    <ErrorText message={errors.date_demarrage?.message} />
                   </div>
                   <div>
                     <Label>Objectif principal</Label>
-                    <Select
-                      value={form.objectif}
-                      onValueChange={(v) => update("objectif", v)}
-                    >
-                      <SelectTrigger className="mt-1.5">
-                        <SelectValue placeholder="Quel est votre objectif ?" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {OBJECTIFS.map((o) => (
-                          <SelectItem key={o} value={o}>
-                            {o}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
+                    <Controller
+                      control={formMethods.control}
+                      name="objectif"
+                      render={({ field }) => (
+                        <Select value={field.value} onValueChange={field.onChange}>
+                          <SelectTrigger className="mt-1.5" aria-invalid={!!errors.objectif}>
+                            <SelectValue placeholder="Quel est votre objectif ?" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {OBJECTIFS.map((o) => (
+                              <SelectItem key={o} value={o}>
+                                {o}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      )}
+                    />
+                    <ErrorText message={errors.objectif?.message} />
                   </div>
                   <div className="md:col-span-2">
                     <Label htmlFor="commentaire">Précisions</Label>
@@ -642,16 +698,16 @@ export default function DemandeDeDevis() {
                       id="commentaire"
                       className="mt-1.5 min-h-[120px]"
                       placeholder="Précisions sur le profil de l'élève, objectifs, contraintes horaires…"
-                      value={form.commentaire}
-                      onChange={(e) => update("commentaire", e.target.value)}
+                      aria-invalid={!!errors.commentaire}
+                      {...formMethods.register("commentaire")}
                     />
+                    <ErrorText message={errors.commentaire?.message} />
                   </div>
                 </div>
               </div>
 
               <Button
                 type="submit"
-                onClick={handleSubmitClick}
                 disabled={submitting}
                 size="lg"
                 className="w-full md:w-auto text-white"
