@@ -42,11 +42,11 @@ const StageSummerSchool = () => {
             9e meilleure prépa de France · Major Prépa 2025
           </div>
           <h1 className="text-4xl md:text-6xl font-bold mb-6 leading-tight max-w-4xl mx-auto">
-            Votre enfant en Terminale ?<br />
-            <span className="text-[#c87533]">Offrez-lui un été qui change tout.</span>
+            Vous entrez en classe préparatoire ?<br />
+            <span className="text-[#c87533]">Prenez une longueur d'avance dès cet été</span>
           </h1>
           <p className="text-xl md:text-2xl text-white/85 mb-10 max-w-3xl mx-auto leading-relaxed">
-            7 jours pour consolider ses maths avec un prof de prépa, progresser dans son sport, et entrer en prépa avec
+            7 jours pour consolider ses mathématiques avec un prof de prépa, progresser dans son sport, et entrer en prépa avec
             un temps d'avance.
           </p>
           <div className="flex flex-wrap justify-center gap-3 mb-10">
@@ -61,13 +61,13 @@ const StageSummerSchool = () => {
             </span>
           </div>
           {dbStage ? (
-            <StageCheckoutButton stage={dbStage} variant="default" label="Réserver ma place — À partir de 1 390 €" />
+            <StageCheckoutButton stage={dbStage} variant="default" label="Réserver ma place" />
           ) : (
             <button
               onClick={scrollToInscription}
               className="bg-[#c87533] hover:bg-[#b06828] text-white font-bold text-lg px-10 py-4 rounded-full transition-colors shadow-xl"
             >
-              Réserver ma place — À partir de 1 390 €
+              Réserver ma place
             </button>
           )}
         </div>
