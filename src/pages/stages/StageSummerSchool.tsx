@@ -548,6 +548,41 @@ const StageSummerSchool = () => {
       </section>
 
       <Footer />
+
+      {/* STICKY BAR — Mobile + Desktop */}
+      <div className="fixed bottom-0 left-0 right-0 z-40 bg-[#1a2744] text-white shadow-[0_-4px_20px_rgba(0,0,0,0.15)] border-t border-white/10">
+        <div className="container mx-auto px-3 py-3 flex items-center gap-2 sm:gap-3">
+          <div className="hidden sm:flex items-center gap-2 flex-1 min-w-0">
+            <Download className="w-4 h-4 text-[#c87533] flex-shrink-0" />
+            <span className="text-sm font-medium truncate">
+              Téléchargez la brochure pour découvrir le programme complet
+            </span>
+          </div>
+          <div className="flex gap-2 flex-1 sm:flex-initial">
+            <button
+              onClick={() => openBrochure("tennis")}
+              className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 bg-[#c87533] hover:bg-[#b06828] text-white text-xs sm:text-sm font-bold px-3 sm:px-5 py-2.5 rounded-full transition-colors whitespace-nowrap"
+            >
+              🎾 <span className="hidden xs:inline">Brochure</span> Tennis
+            </button>
+            <button
+              onClick={() => openBrochure("aventure")}
+              className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 bg-white hover:bg-gray-100 text-[#1a2744] text-xs sm:text-sm font-bold px-3 sm:px-5 py-2.5 rounded-full transition-colors whitespace-nowrap"
+            >
+              🏕️ <span className="hidden xs:inline">Brochure</span> Aventure
+            </button>
+          </div>
+        </div>
+      </div>
+      {/* Padding bottom pour ne pas masquer le footer derrière la sticky bar */}
+      <div className="h-16 sm:h-14" aria-hidden="true" />
+
+      {/* Modal lead-capture */}
+      <SummerCampBrochureModal
+        open={brochureOpen}
+        onOpenChange={setBrochureOpen}
+        formula={activeFormula}
+      />
     </div>
   );
 };
