@@ -201,17 +201,21 @@ export default function DemandeDeDevis() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    console.log("Form submitted", form);
     const err = validate();
     if (err) {
+      console.log("Form validation errors", err);
       toast.error(err);
       return;
     }
     setSubmitting(true);
     try {
+      console.log("Invoking edge function submit-devis-cours-particuliers...");
       const { data, error } = await supabase.functions.invoke(
         "submit-devis-cours-particuliers",
         { body: form }
       );
+      console.log("Edge function response:", { data, error });
       if (error) throw new Error(error.message);
       if (data && data.success === false) {
         throw new Error(data.error || "Erreur inconnue");
@@ -219,6 +223,7 @@ export default function DemandeDeDevis() {
       setSuccess(true);
       window.scrollTo({ top: 0, behavior: "smooth" });
     } catch (e: any) {
+      console.error("Error submitting devis form:", e);
       toast.error(e?.message || "Une erreur est survenue. Réessayez.");
     } finally {
       setSubmitting(false);
