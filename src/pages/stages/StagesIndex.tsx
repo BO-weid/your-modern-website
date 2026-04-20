@@ -4,9 +4,10 @@ import { Footer } from '@/components/Footer';
 import { PageHero } from '@/components/PageHero';
 import { PrepaECGSubNav } from '@/components/FormationSubNav';
 import { Button } from '@/components/ui/button';
-import { GraduationCap, ArrowRight, Calendar, Euro, Clock, MapPin, Loader2 } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useStages } from '@/hooks/useStages';
+import { StageCard } from '@/components/StageCard';
 import heroImage1 from '@/assets/travail/groupe-travail-documents.jpg';
 import heroImage2 from '@/assets/travail/groupe-insep-travail.jpg';
 import heroImage3 from '@/assets/travail/coaching-individuel-2.jpg';
@@ -48,57 +49,7 @@ const StagesIndex = () => {
           ) : (
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
               {activeStages.map((stage, index) => (
-                <motion.div
-                  key={stage.id}
-                  initial={{ opacity: 0, y: 30 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: index * 0.1 }}
-                >
-                  <Link to={`/formations/prepa-ecg/stages/${stage.slug}`}>
-                    <div className="bg-navy-deep rounded-2xl p-8 h-full hover-lift group cursor-pointer shadow-xl border border-navy-deep/50">
-                      <div className="w-14 h-14 rounded-xl bg-primary/20 flex items-center justify-center mb-6 group-hover:bg-primary/30 transition-colors">
-                        <GraduationCap className="w-7 h-7 text-primary" />
-                      </div>
-                      
-                      <h3 className="text-2xl font-serif font-bold text-white mb-2 group-hover:text-primary transition-colors">
-                        {stage.title}
-                      </h3>
-                      
-                      <p className="text-primary font-medium mb-4">
-                        {stage.subtitle}
-                      </p>
-                      
-                      <p className="text-white/70 mb-6 line-clamp-3">
-                        {stage.description}
-                      </p>
-                      
-                      <div className="space-y-2 mb-6">
-                        <div className="flex items-center gap-2 text-sm text-white/80">
-                          <Euro className="w-4 h-4 text-primary" />
-                          <span>{stage.price_on_request ? 'Sur demande' : stage.price_display || (stage.price_cents ? `${stage.price_cents / 100}€` : 'Non défini')}</span>
-                        </div>
-                        <div className="flex items-center gap-2 text-sm text-white/80">
-                          <Clock className="w-4 h-4 text-primary" />
-                          <span>{stage.duration || 'Non défini'}</span>
-                        </div>
-                        <div className="flex items-center gap-2 text-sm text-white/80">
-                          <Calendar className="w-4 h-4 text-primary" />
-                          <span>{stage.dates_text || 'Non défini'}</span>
-                        </div>
-                        <div className="flex items-center gap-2 text-sm text-white/80">
-                          <MapPin className="w-4 h-4 text-primary" />
-                          <span className="truncate">{stage.location || 'Non défini'}</span>
-                        </div>
-                      </div>
-                      
-                      <div className="flex items-center gap-2 text-primary font-semibold">
-                        En savoir plus
-                        <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-                      </div>
-                    </div>
-                  </Link>
-                </motion.div>
+                <StageCard key={stage.id} stage={stage} index={index} />
               ))}
             </div>
           )}
