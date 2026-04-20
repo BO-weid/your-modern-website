@@ -470,7 +470,12 @@ export default function CoursParticuliersLanding() {
                 </Button>
               </Link>
               <Link to="/cours-particuliers/credit-impot">
-                <Button size="lg" variant="outline">
+                <Button
+                  size="lg"
+                  variant="outline"
+                  style={{ borderColor: NAVY, color: NAVY, backgroundColor: "white" }}
+                  className="hover:opacity-90"
+                >
                   En savoir plus sur le crédit d'impôt
                 </Button>
               </Link>
