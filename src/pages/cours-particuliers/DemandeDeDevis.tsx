@@ -188,6 +188,26 @@ export default function DemandeDeDevis() {
     formState: { errors },
   } = formMethods;
 
+  const update = <K extends keyof FormState>(key: K, value: FormState[K]) => {
+    formMethods.setValue(key, value, {
+      shouldDirty: true,
+      shouldTouch: true,
+      shouldValidate: true,
+    });
+  };
+
+  const toggleMatiere = (matiere: string) => {
+    const nextMatieres = form.matieres.includes(matiere)
+      ? form.matieres.filter((item) => item !== matiere)
+      : [...form.matieres, matiere];
+
+    formMethods.setValue("matieres", nextMatieres, {
+      shouldDirty: true,
+      shouldTouch: true,
+      shouldValidate: true,
+    });
+  };
+
   const matieresOptions = useMemo(
     () => getMatieresForNiveau(form.niveau_eleve as NiveauEleve),
     [form.niveau_eleve]
@@ -205,20 +225,20 @@ export default function DemandeDeDevis() {
     return { brut, net, tierLabel: tier.shortLabel };
   }, [form.tier_souhaite, form.heures_par_semaine]);
 
-  const onSubmit = async (data: FormState) => {
-    console.log("[DEVIS] submit triggered, data:", data);
+  const onSubmit = async (submissionData: FormState) => {
+    console.log("[DEVIS] submit triggered, data:", submissionData);
     setSubmitting(true);
     try {
       const { data, error } = await supabase.functions.invoke(
         "submit-devis-cours-particuliers",
-        { body: data }
+        { body: submissionData }
       );
       console.log("[Devis] Edge function response:", { data, error });
       if (error) throw new Error(error.message);
       if (data && data.success === false) {
         throw new Error(data.error || "Erreur inconnue");
       }
-      setSubmittedData(data);
+      setSubmittedData(submissionData);
       setSuccess(true);
       window.scrollTo({ top: 0, behavior: "smooth" });
     } catch (e: any) {
@@ -232,6 +252,18 @@ export default function DemandeDeDevis() {
   const onError = (formErrors: FieldErrors<FormState>) => {
     console.log("[DEVIS] validation errors:", formErrors);
     toast.error("Merci de compléter les champs requis.");
+  };
+
+  const handleSubmitClick = async () => {
+    console.log("[Devis] 🖱️ Submit button clicked", {
+      submitting,
+      formSnapshot: form,
+    });
+
+    const isValid = await formMethods.trigger();
+    if (!isValid) {
+      console.log("[DEVIS] validation errors:", formMethods.formState.errors);
+    }
   };
 
   const displayedForm = submittedData ?? form;
