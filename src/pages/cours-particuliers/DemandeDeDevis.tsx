@@ -15,6 +15,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Footer } from "@/components/Footer";
+import { Navbar } from "@/components/Navbar";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { PRICING, PRICING_TIERS, type ProfessorTier } from "@/data/sapInfo";
