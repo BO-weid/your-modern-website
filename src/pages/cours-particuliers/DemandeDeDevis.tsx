@@ -622,6 +622,7 @@ export default function DemandeDeDevis() {
 
               <Button
                 type="submit"
+                onClick={handleSubmitClick}
                 disabled={submitting}
                 size="lg"
                 className="w-full md:w-auto text-white"
