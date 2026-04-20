@@ -56,6 +56,7 @@ const faq = [
 export default function CreditImpotAICI() {
   return (
     <div className="min-h-screen bg-white">
+      <Navbar />
       {/* HERO */}
       <section
         className="relative pt-32 pb-20 text-white"

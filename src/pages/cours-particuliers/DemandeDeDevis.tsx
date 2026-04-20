@@ -230,6 +230,7 @@ export default function DemandeDeDevis() {
       NIVEAUX.find((n) => n.value === form.niveau_eleve)?.label || form.niveau_eleve;
     return (
       <div className="min-h-screen bg-white">
+        <Navbar />
         <section className="pt-32 pb-20" style={{ backgroundColor: NAVY }}>
           <div className="container mx-auto px-6 max-w-3xl text-center text-white">
             <motion.div
@@ -310,6 +311,7 @@ export default function DemandeDeDevis() {
 
   return (
     <div className="min-h-screen bg-white">
+      <Navbar />
       {/* HERO */}
       <section className="pt-32 pb-12" style={{ backgroundColor: NAVY }}>
         <div className="container mx-auto px-6 max-w-6xl text-white">

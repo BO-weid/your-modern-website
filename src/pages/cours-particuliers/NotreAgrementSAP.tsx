@@ -36,6 +36,7 @@ const cadreLegal = [
 export default function NotreAgrementSAP() {
   return (
     <div className="min-h-screen bg-white">
+      <Navbar />
       {/* HERO */}
       <section className="relative pt-32 pb-16 text-white" style={{ backgroundColor: NAVY }}>
         <div className="container mx-auto px-6 max-w-4xl text-center">
