@@ -102,14 +102,14 @@ const professeurs = [
     nom: "Bénédicte Ourbak",
     initiales: "BO",
     matiere: "HGG · HGGMC",
-    tier: PRICING_TIERS.hors_classe,
+    tier: PRICING_TIERS.professeur,
     bio: "Professeure en classe préparatoire ECG WeiD. Expertise reconnue en histoire, géographie et géopolitique du monde contemporain.",
   },
   {
     nom: "Ambroise Soubrier",
     initiales: "AS",
     matiere: "Mathématiques",
-    tier: PRICING_TIERS.hors_classe,
+    tier: PRICING_TIERS.professeur,
     bio: "Professeur de mathématiques en classe préparatoire ECG WeiD. Approche exigeante et méthodique, alignée sur les attendus des concours.",
   },
   {
