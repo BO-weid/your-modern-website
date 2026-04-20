@@ -292,7 +292,7 @@ export default function CreditImpotAICI() {
             Prêt à activer votre crédit d'impôt immédiat ?
           </h2>
           <div className="flex flex-wrap gap-4 justify-center">
-            <Link to="/contact?sujet=cours-particuliers">
+            <Link to="/cours-particuliers/demande-de-devis">
               <Button size="lg" className="text-white" style={{ backgroundColor: ORANGE }}>
                 Demander un devis
                 <ArrowRight className="w-4 h-4 ml-2" />
