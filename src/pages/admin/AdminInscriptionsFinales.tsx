@@ -9,9 +9,10 @@ import { format } from 'date-fns';
 import { fr } from 'date-fns/locale';
 import { useMemo, useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { toast } from 'sonner';
-import { ClipboardList, Eye, Download, Users, GraduationCap, Wallet, BookOpen, Languages, Link, Copy, Check } from 'lucide-react';
+import { ClipboardList, Eye, Download, Users, GraduationCap, Wallet, BookOpen, Languages, Link, Copy, Check, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import ManualInscriptionDialog from '@/components/admin/inscriptions/ManualInscriptionDialog';
 import * as XLSX from 'xlsx';
@@ -304,6 +305,16 @@ const AdminInscriptionsFinales = () => {
     refetch();
   };
 
+  const deleteInscription = async (id: string) => {
+    const { error } = await (supabase.from('inscriptions_finales' as any).delete().eq('id', id) as any);
+    if (error) {
+      toast.error('Erreur lors de la suppression');
+      return;
+    }
+    toast.success('Inscription supprimée');
+    refetch();
+  };
+
   const statusColor = (status: string) => {
     switch (status) {
       case 'nouveau': return 'bg-blue-500/10 text-blue-400 border-blue-500/20';
@@ -495,6 +506,30 @@ const AdminInscriptionsFinales = () => {
                               <Eye className="h-4 w-4" />
                             </Button>
                             <ManualInscriptionDialog editData={inscription} onCreated={() => refetch()} />
+                            <AlertDialog>
+                              <AlertDialogTrigger asChild>
+                                <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive hover:bg-destructive/10">
+                                  <Trash2 className="h-4 w-4" />
+                                </Button>
+                              </AlertDialogTrigger>
+                              <AlertDialogContent>
+                                <AlertDialogHeader>
+                                  <AlertDialogTitle>Supprimer cette inscription&nbsp;?</AlertDialogTitle>
+                                  <AlertDialogDescription>
+                                    L'inscription de {inscription.prenom} {inscription.nom} ({inscription.email}) sera définitivement supprimée. Cette action est irréversible.
+                                  </AlertDialogDescription>
+                                </AlertDialogHeader>
+                                <AlertDialogFooter>
+                                  <AlertDialogCancel>Annuler</AlertDialogCancel>
+                                  <AlertDialogAction
+                                    onClick={() => deleteInscription(inscription.id)}
+                                    className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                                  >
+                                    Supprimer
+                                  </AlertDialogAction>
+                                </AlertDialogFooter>
+                              </AlertDialogContent>
+                            </AlertDialog>
                           </div>
                         </TableCell>
                       </TableRow>

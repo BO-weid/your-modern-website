@@ -8,7 +8,8 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
-import { Calendar, Clock, MapPin, Users, CheckCircle2, Copy, ExternalLink, Pencil } from 'lucide-react';
+import { Calendar, Clock, MapPin, Users, CheckCircle2, Copy, ExternalLink, Pencil, Trash2 } from 'lucide-react';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
 import { format } from 'date-fns';
 import { fr } from 'date-fns/locale';
 import { toast } from 'sonner';
@@ -30,9 +31,25 @@ const InscriptionRow = ({
   inscription: any;
   onEdit: (i: any) => void;
 }) => {
+  const queryClient = useQueryClient();
   const { data: reponses } = useMathTestReponses(inscription.candidature_id);
   const normalizedProgram = normalizeProgram(inscription.program);
   const { data: config } = useMathTestConfig(normalizedProgram);
+
+  const deleteMutation = useMutation({
+    mutationFn: async () => {
+      const { error } = await (supabase
+        .from('math_test_inscriptions')
+        .delete()
+        .eq('id', inscription.id) as any);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['admin-math-test-inscriptions'] });
+      toast.success('Inscription supprimée');
+    },
+    onError: () => toast.error('Erreur lors de la suppression'),
+  });
 
   let scoreLabel: string | null = null;
   let scorePercent = 0;
@@ -91,6 +108,35 @@ const InscriptionRow = ({
       >
         <Pencil className="h-3.5 w-3.5" />
       </Button>
+      <AlertDialog>
+        <AlertDialogTrigger asChild>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="h-7 w-7 opacity-0 group-hover:opacity-100 transition-opacity shrink-0 text-destructive hover:text-destructive hover:bg-destructive/10"
+          >
+            <Trash2 className="h-3.5 w-3.5" />
+          </Button>
+        </AlertDialogTrigger>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Supprimer cette inscription&nbsp;?</AlertDialogTitle>
+            <AlertDialogDescription>
+              {inscription.first_name} {inscription.last_name} ({inscription.email}) sera retiré de cette session.
+              Cette action est irréversible.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Annuler</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => deleteMutation.mutate()}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              Supprimer
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 };
