@@ -100,14 +100,18 @@ const AdminInscriptionsFinales = () => {
       const withSignedUrls = await Promise.all(
         (data as any[]).map(async (inscription: any) => {
           if (inscription.photo_identite_url) {
-            // Extract the storage path from the URL
-            const match = inscription.photo_identite_url.match(/inscriptions-photos\/(.+)$/);
-            if (match) {
-              const { data: signedData } = await supabase.storage
-                .from('inscriptions-photos')
-                .createSignedUrl(match[1], 3600); // 1h expiry
-              return { ...inscription, photo_signed_url: signedData?.signedUrl || null };
+            // photo_identite_url is stored as the raw storage path (filename) in the bucket.
+            // Handle legacy values that might contain a full URL by stripping a bucket prefix if present.
+            const rawPath = inscription.photo_identite_url as string;
+            const match = rawPath.match(/inscriptions-photos\/(.+)$/);
+            const path = match ? match[1] : rawPath;
+            const { data: signedData, error: signedErr } = await supabase.storage
+              .from('inscriptions-photos')
+              .createSignedUrl(path, 3600); // 1h expiry
+            if (signedErr) {
+              console.warn('[Inscriptions] createSignedUrl failed for', path, signedErr);
             }
+            return { ...inscription, photo_signed_url: signedData?.signedUrl || null };
           }
           return { ...inscription, photo_signed_url: null };
         })
