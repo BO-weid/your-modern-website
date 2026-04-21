@@ -1,42 +1,39 @@
 
 
-## Audit: Remplacement de `contact@weid.education` par `contact@weid.one`
+## Photo d'identité obligatoire + affichage dans la vignette admin
 
-L'audit a identifié toutes les occurrences de `contact@weid.education` dans le projet. Seules les adresses **affichées** (sur le site et dans le contenu des emails) seront remplacées par `contact@weid.one`. Les adresses d'**expédition** (`from:`) resteront sur `weid.education`.
+### Objectif
+1. Bloquer la soumission du formulaire d'inscription finale tant que la photo n'est pas chargée (déjà partiellement en place — à durcir).
+2. Afficher correctement la photo dans l'avatar à côté du nom dans `/admin/inscriptions-finales` (actuellement cassé).
 
-### Fichiers frontend (3 fichiers)
+### Diagnostic du bug d'affichage
+Dans `InscriptionFinale.tsx` (ligne 140), on stocke `photo_identite_url = fileName` (ex. `1700000000-Dupont-Jean.jpg`).
+Dans `AdminInscriptionsFinales.tsx` (ligne 104), le regex `/inscriptions-photos\/(.+)$/` cherche le préfixe du bucket dans l'URL — qui n'existe pas → aucune signed URL générée → l'`AvatarImage` ne s'affiche jamais, on voit toujours juste les initiales.
 
-| Fichier | Changement |
-|---------|-----------|
-| `src/components/CTASection.tsx` | `mailto:` et texte affiché |
-| `src/pages/MentionsLegales.tsx` | Texte affiché |
-| `src/pages/Cookies.tsx` | `mailto:` et texte affiché |
+### Changements
 
-### Fichier footer
+**1. `src/pages/InscriptionFinale.tsx` — Validation renforcée**
+- Intégrer la validation photo dans le schéma Zod (via un état + `superRefine` ou en gardant la validation custom mais en l'exécutant **avant** `handleSubmit` pour qu'elle bloque visuellement).
+- Renforcer le bloc visuel : bordure rouge + message d'erreur sticky tant qu'aucune photo n'est sélectionnée après une tentative de submit.
+- Ajouter un astérisque rouge plus visible et un encart « Photo obligatoire » au-dessus du bouton Submit si manquante.
+- Désactiver le bouton « Soumettre » tant que `photoFile` est `null` (option : avec tooltip explicatif au survol).
+- Conserver le scroll automatique vers la section photo en cas de tentative de submit sans photo.
 
-Le footer (`src/components/Footer.tsx`) n'affiche pas d'email -- aucun changement.
+**2. `src/pages/admin/AdminInscriptionsFinales.tsx` — Fix affichage avatar**
+- Corriger la logique de signed URL : ne plus chercher de préfixe `inscriptions-photos/`, utiliser directement `photo_identite_url` comme path dans le bucket :
+  ```ts
+  const { data: signedData } = await supabase.storage
+    .from('inscriptions-photos')
+    .createSignedUrl(inscription.photo_identite_url, 3600);
+  ```
+- Garder le fallback `AvatarFallback` (initiales) si la signed URL échoue.
+- Vérifier le rendu dans la modale détail (si la photo y apparaît aussi).
 
-### Edge Functions -- contenu des emails uniquement (pas le `from:`)
+### Fichiers modifiés
+- `src/pages/InscriptionFinale.tsx`
+- `src/pages/admin/AdminInscriptionsFinales.tsx`
 
-| Fichier | Ce qui change |
-|---------|--------------|
-| `supabase/functions/send-contact-confirmation/index.ts` | Texte "📧 contact@weid.education" dans le body + adresse `to:` admin notification (`to: ["contact@weid.one"]`) |
-| `supabase/functions/submit-assister-cours/index.ts` | `mailto:` et texte dans le body |
-| `supabase/functions/submit-jpo-registration/index.ts` | `mailto:` et texte dans le body |
-| `supabase/functions/send-jpo-confirmation/index.ts` | `mailto:` et texte dans le footer email |
-| `supabase/functions/send-candidature-confirmation/index.ts` | Adresse `to:` admin notification (remplacer `contact@weid.education` par `contact@weid.one`) |
-
-### Template partagé
-
-`supabase/functions/_shared/email-templates.ts` utilise déjà `contact@weid.one` -- aucun changement.
-
-### Ce qui ne change PAS
-
-Toutes les lignes `from: "WeiD <contact@weid.education>"` restent inchangées (domaine d'expédition Resend).
-
-### Détails techniques
-
-- Remplacement textuel simple dans chaque fichier
-- Les Edge Functions modifiées seront redéployées automatiquement
-- Total : 8 fichiers modifiés
+### Validation
+- Tester un nouveau remplissage de formulaire sans photo → submit bloqué + message visible.
+- Avec photo → soumission OK, vignette s'affiche correctement dans la liste admin.
 
