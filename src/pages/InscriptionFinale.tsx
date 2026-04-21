@@ -595,7 +595,18 @@ const InscriptionFinale = () => {
               </CardContent>
             </Card>
 
-            <Button type="submit" disabled={submitting} className="w-full py-6 text-lg">
+            {!photoFile && (
+              <div className="rounded-lg border border-destructive/50 bg-destructive/10 px-4 py-3 text-sm text-destructive">
+                <strong>Photo d'identité obligatoire.</strong> Veuillez télécharger une photo avant de soumettre le formulaire.
+              </div>
+            )}
+
+            <Button
+              type="submit"
+              disabled={submitting || !photoFile}
+              title={!photoFile ? "Vous devez ajouter une photo d'identité avant de soumettre" : undefined}
+              className="w-full py-6 text-lg"
+            >
               {submitting ? 'Envoi en cours...' : "Finaliser mon inscription"}
             </Button>
           </form>
