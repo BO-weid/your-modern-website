@@ -305,6 +305,16 @@ const AdminInscriptionsFinales = () => {
     refetch();
   };
 
+  const deleteInscription = async (id: string) => {
+    const { error } = await (supabase.from('inscriptions_finales' as any).delete().eq('id', id) as any);
+    if (error) {
+      toast.error('Erreur lors de la suppression');
+      return;
+    }
+    toast.success('Inscription supprimée');
+    refetch();
+  };
+
   const statusColor = (status: string) => {
     switch (status) {
       case 'nouveau': return 'bg-blue-500/10 text-blue-400 border-blue-500/20';
