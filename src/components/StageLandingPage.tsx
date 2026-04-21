@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
@@ -8,6 +9,7 @@ import {
   CheckCircle, ArrowRight, Trophy, Star, BookOpen, Target
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { trackViewContent } from '@/hooks/useMetaPixel';
 import type { Stage } from '@/data/stages';
 import type { Tables } from '@/integrations/supabase/types';
 
@@ -26,6 +28,11 @@ const values = [
 export const StageLandingPage = ({ stage, dbStage }: StageLandingPageProps) => {
   // Inscription en ligne possible dès qu'on a un stage Supabase avec un prix configuré
   const canCheckoutOnline = !!(dbStage && dbStage.price_cents && !dbStage.price_on_request);
+
+  // ── Meta Pixel: ViewContent à l'arrivée sur la page ──────────────
+  useEffect(() => {
+    trackViewContent(stage.title, stage.id);
+  }, [stage.id, stage.title]);
 
   return (
     <main className="min-h-screen bg-background">

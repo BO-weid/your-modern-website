@@ -7,6 +7,7 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Loader2, CreditCard } from 'lucide-react';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
+import { trackInitiateCheckout, trackLead, getUtmParams } from '@/hooks/useMetaPixel';
 import type { Tables } from '@/integrations/supabase/types';
 
 type PricingType = 'member' | 'external';
@@ -56,6 +57,20 @@ export const StageCheckoutButton = ({ stage, variant = 'default', label }: Stage
     email: '',
     phone: '',
   });
+
+  // ── Meta Pixel: InitiateCheckout à l'ouverture du dialog ─────────
+  const handleDialogOpen = (open: boolean) => {
+    setIsOpen(open);
+    if (open) {
+      trackInitiateCheckout({
+        programName: stage.title ?? 'Stage',
+        landingPageSlug: stage.slug ?? 'stage',
+        value: (stage.price_cents ?? 0) / 100,
+        currency: 'EUR',
+        buttonLabel: label ?? "S'inscrire",
+      });
+    }
+  };
 
   const hasDualPricing = stage.price_cents_member != null && stage.price_cents != null;
   const memberPrice = stage.price_cents_member;
@@ -134,6 +149,19 @@ export const StageCheckoutButton = ({ stage, variant = 'default', label }: Stage
       if (error) throw error;
 
       if (data?.url) {
+        // ── Meta Pixel: Lead — formulaire checkout soumis avec succès ──
+        const utm = getUtmParams();
+        trackLead({
+          programName: stage.title ?? 'Stage',
+          landingPageSlug: stage.slug ?? 'stage',
+          value: (appliedPriceCents ?? 0) / 100,
+          currency: 'EUR',
+          utmSource: utm.utm_source,
+          utmCampaign: utm.utm_campaign,
+          utmAdset: utm.utm_adset,
+          utmContent: utm.utm_content,
+        });
+
         window.open(data.url, '_blank');
         setIsOpen(false);
         toast.success('Redirection vers le paiement...');
@@ -147,7 +175,7 @@ export const StageCheckoutButton = ({ stage, variant = 'default', label }: Stage
   };
 
   return (
-    <Dialog open={isOpen} onOpenChange={setIsOpen}>
+    <Dialog open={isOpen} onOpenChange={handleDialogOpen}>
       <DialogTrigger asChild>
         <Button size="lg" variant={variant} className="rounded-full">
           <CreditCard className="w-4 h-4 mr-2" />

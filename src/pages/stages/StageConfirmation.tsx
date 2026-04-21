@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
 import { CheckCircle, Calendar, Download, Mail, ArrowLeft, Clock, MapPin, Loader2, CreditCard, Info } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { supabase } from '@/integrations/supabase/client';
+import { trackCompleteRegistration } from '@/hooks/useMetaPixel';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 
@@ -59,6 +60,7 @@ const StageConfirmation = () => {
   const [enrollment, setEnrollment] = useState<EnrollmentDetails | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const pixelFired = useRef(false);
 
   useEffect(() => {
     const fetchEnrollment = async () => {
@@ -101,6 +103,23 @@ const StageConfirmation = () => {
 
     fetchEnrollment();
   }, [enrollmentId]);
+
+  // ── Meta Pixel: CompleteRegistration après chargement réussi ───
+  useEffect(() => {
+    if (enrollment && !pixelFired.current) {
+      pixelFired.current = true;
+      const amountCents = enrollment.payment_plan === 'deposit'
+        ? (enrollment.total_amount_cents ?? enrollment.amount_paid_cents ?? 0)
+        : (enrollment.amount_paid_cents ?? 0);
+      trackCompleteRegistration({
+        programName: enrollment.stage.title,
+        landingPageSlug: 'stage-confirmation',
+        value: amountCents / 100,
+        currency: 'EUR',
+        orderId: enrollment.id,
+      });
+    }
+  }, [enrollment]);
 
   if (isLoading) {
     return (
