@@ -135,53 +135,60 @@ const AdminInscriptionsFinales = () => {
   const { data: mathScoresMap } = useQuery({
     queryKey: ['math_test_computed_scores_for_inscriptions'],
     queryFn: async () => {
-      // Get all candidatures with their contact emails
+      const stripAccents = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      const normName = (fn?: string | null, ln?: string | null) =>
+        `${stripAccents((fn || '').toLowerCase().trim())}|${stripAccents((ln || '').toLowerCase().trim())}`;
+
+      // 1. All candidatures (program lookup) + their contacts (fallback email/name)
       const { data: cands, error: candErr } = await supabase
         .from('candidatures')
         .select('id, program, contact_id');
       if (candErr) throw candErr;
 
-      // Get contacts to map email and name
-      const contactIds = [...new Set(cands?.map((c: any) => c.contact_id) || [])];
-      if (!contactIds.length) return { byEmail: {}, byName: {} };
-      const { data: contacts, error: contErr } = await supabase
-        .from('contacts')
-        .select('id, email, first_name, last_name')
-        .in('id', contactIds);
-      if (contErr) throw contErr;
-
+      const contactIds = [...new Set((cands || []).map((c: any) => c.contact_id).filter(Boolean))];
       const contactEmailMap: Record<string, string> = {};
       const contactNameMap: Record<string, string> = {};
-      contacts?.forEach((c: any) => {
-        contactEmailMap[c.id] = c.email?.toLowerCase().trim();
-        contactNameMap[c.id] = `${(c.first_name || '').toLowerCase().trim()}|${(c.last_name || '').toLowerCase().trim()}`;
-      });
+      if (contactIds.length) {
+        const { data: contacts, error: contErr } = await supabase
+          .from('contacts')
+          .select('id, email, first_name, last_name')
+          .in('id', contactIds);
+        if (contErr) throw contErr;
+        contacts?.forEach((c: any) => {
+          contactEmailMap[c.id] = c.email?.toLowerCase().trim();
+          contactNameMap[c.id] = normName(c.first_name, c.last_name);
+        });
+      }
 
-      // Get all responses
-      const candidatureIds = cands?.map((c: any) => c.id) || [];
+      // 2. Math test inscriptions — primary source of truth (email + name typed by the student)
+      const { data: mtInscriptions, error: mtErr } = await supabase
+        .from('math_test_inscriptions')
+        .select('candidature_id, email, first_name, last_name, program');
+      if (mtErr) throw mtErr;
+
+      // 3. All responses (we'll filter by candidature_ids that exist)
+      const candidatureIds = (cands || []).map((c: any) => c.id);
       if (!candidatureIds.length) return { byEmail: {}, byName: {} };
       const { data: responses, error: respErr } = await supabase
         .from('math_test_reponses')
         .select('candidature_id, question_number, reponse')
         .in('candidature_id', candidatureIds);
       if (respErr) throw respErr;
-      if (!responses?.length) return {};
+      if (!responses?.length) return { byEmail: {}, byName: {} };
 
-      // Get active config
+      // 4. Active config
       const { data: config, error: confErr } = await supabase
         .from('math_test_config')
         .select('question_number, program, reponse_correcte, pts_correct, pts_incorrect, pts_vide')
         .eq('is_active', true);
       if (confErr) throw confErr;
 
-      // Build config lookup: program -> question_number -> config
       const configMap: Record<string, Record<number, any>> = {};
       config?.forEach((c: any) => {
         if (!configMap[c.program]) configMap[c.program] = {};
         configMap[c.program][c.question_number] = c;
       });
 
-      // Map candidature program
       const candProgramMap: Record<string, string> = {};
       const candContactMap: Record<string, string> = {};
       cands?.forEach((c: any) => {
@@ -189,17 +196,25 @@ const AdminInscriptionsFinales = () => {
         candContactMap[c.id] = c.contact_id;
       });
 
-      // Program name mapping for config lookup
+      // candidature_id -> list of math_test_inscriptions identifiers (email + name)
+      const mtByCand: Record<string, { emails: Set<string>; names: Set<string> }> = {};
+      mtInscriptions?.forEach((mt: any) => {
+        if (!mt.candidature_id) return;
+        if (!mtByCand[mt.candidature_id]) mtByCand[mt.candidature_id] = { emails: new Set(), names: new Set() };
+        const e = mt.email?.toLowerCase().trim();
+        if (e) mtByCand[mt.candidature_id].emails.add(e);
+        mtByCand[mt.candidature_id].names.add(normName(mt.first_name, mt.last_name));
+      });
+
       const programConfigKey = (prog: string) => {
         if (prog?.toLowerCase().includes('ecg')) return 'prepa-ecg';
         if (prog?.toLowerCase().includes('mpsi') || prog?.toLowerCase().includes('pcsi')) return 'prepa-mpsi';
         return prog;
       };
 
-      // Compute scores per candidature
       const scoresByEmail: Record<string, { score: number; max: number }> = {};
       const scoresByName: Record<string, { score: number; max: number }> = {};
-      
+
       // Group responses by candidature
       const respByCand: Record<string, any[]> = {};
       responses?.forEach((r: any) => {
@@ -208,47 +223,51 @@ const AdminInscriptionsFinales = () => {
       });
 
       for (const [candId, resps] of Object.entries(respByCand)) {
-        const program = programConfigKey(candProgramMap[candId]);
+        // Determine program: prefer candidature.program, fallback to math_test_inscription.program
+        let programRaw = candProgramMap[candId];
+        if (!programRaw) {
+          const mtMatch = mtInscriptions?.find((m: any) => m.candidature_id === candId);
+          programRaw = mtMatch?.program;
+        }
+        const program = programConfigKey(programRaw);
         const qConfig = configMap[program];
         if (!qConfig) continue;
 
-        const email = contactEmailMap[candContactMap[candId]];
-        const nameKey = contactNameMap[candContactMap[candId]];
-
-        // Build response map for this candidature
         const respMap: Record<number, string | null> = {};
         for (const r of resps) {
-          if (!(r.question_number in respMap)) {
-            respMap[r.question_number] = r.reponse;
-          }
+          if (!(r.question_number in respMap)) respMap[r.question_number] = r.reponse;
         }
 
-        // Iterate over ALL configured questions to compute score and max
         let score = 0;
         let max = 0;
-
         for (const [qNumStr, conf] of Object.entries(qConfig)) {
-          if (!conf.reponse_correcte) continue; // skip unconfigured questions
+          if (!conf.reponse_correcte) continue;
           max += Number(conf.pts_correct);
           const reponse = respMap[Number(qNumStr)] ?? null;
-          if (reponse == null || reponse === '') {
-            score += Number(conf.pts_vide);
-          } else if (reponse === conf.reponse_correcte) {
-            score += Number(conf.pts_correct);
-          } else {
-            score += Number(conf.pts_incorrect);
-          }
+          if (reponse == null || reponse === '') score += Number(conf.pts_vide);
+          else if (reponse === conf.reponse_correcte) score += Number(conf.pts_correct);
+          else score += Number(conf.pts_incorrect);
         }
 
         const result = { score: Math.round(score * 100) / 100, max: Math.round(max * 100) / 100 };
 
-        // Keep highest score if multiple candidatures
-        if (email && (!scoresByEmail[email] || score > scoresByEmail[email].score)) {
-          scoresByEmail[email] = result;
-        }
-        if (nameKey && (!scoresByName[nameKey] || score > scoresByName[nameKey].score)) {
-          scoresByName[nameKey] = result;
-        }
+        // Collect every email/name key tied to this candidature: contact + math_test_inscription
+        const emailKeys = new Set<string>();
+        const nameKeys = new Set<string>();
+        const contactEmail = contactEmailMap[candContactMap[candId]];
+        const contactName = contactNameMap[candContactMap[candId]];
+        if (contactEmail) emailKeys.add(contactEmail);
+        if (contactName) nameKeys.add(contactName);
+        const mtKeys = mtByCand[candId];
+        mtKeys?.emails.forEach((e) => emailKeys.add(e));
+        mtKeys?.names.forEach((n) => nameKeys.add(n));
+
+        emailKeys.forEach((e) => {
+          if (!scoresByEmail[e] || score > scoresByEmail[e].score) scoresByEmail[e] = result;
+        });
+        nameKeys.forEach((n) => {
+          if (!scoresByName[n] || score > scoresByName[n].score) scoresByName[n] = result;
+        });
       }
 
       return { byEmail: scoresByEmail, byName: scoresByName };
@@ -284,12 +303,11 @@ const AdminInscriptionsFinales = () => {
 
   const getMathScore = (email: string, prenom?: string, nom?: string) => {
     if (!mathScoresMap) return null;
-    // Try by email first
+    const stripAccents = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
     const emailKey = email?.toLowerCase().trim();
     let entry = mathScoresMap.byEmail[emailKey];
-    // Fallback: try by name
     if (!entry && prenom && nom) {
-      const nameKey = `${prenom.toLowerCase().trim()}|${nom.toLowerCase().trim()}`;
+      const nameKey = `${stripAccents(prenom.toLowerCase().trim())}|${stripAccents(nom.toLowerCase().trim())}`;
       entry = mathScoresMap.byName[nameKey];
     }
     if (!entry) return null;
