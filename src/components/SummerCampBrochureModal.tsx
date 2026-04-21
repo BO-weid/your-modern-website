@@ -11,6 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
+import { trackLead, getUtmParams } from "@/hooks/useMetaPixel";
 import { Loader2, CheckCircle2, Download } from "lucide-react";
 
 export type SummerCampFormula = "tennis" | "aventure";
@@ -88,6 +89,20 @@ export const SummerCampBrochureModal = ({
         },
       });
       if (error) throw error;
+
+      // ── Meta Pixel: Lead — brochure demandée avec succès ──
+      const utm = getUtmParams();
+      trackLead({
+        programName: `Summer Camp — ${formula === "tennis" ? "Tennis" : "Aventure"}`,
+        landingPageSlug: "summer-camp",
+        value: 0,
+        currency: "EUR",
+        utmSource: utm.utm_source,
+        utmCampaign: utm.utm_campaign,
+        utmAdset: utm.utm_adset,
+        utmContent: utm.utm_content,
+      });
+
       setIsSuccess(true);
       toast({
         title: "Brochure envoyée !",

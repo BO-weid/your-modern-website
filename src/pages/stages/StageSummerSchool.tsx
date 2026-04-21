@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useStageBySlug } from "@/hooks/useStages";
+import { trackViewContent } from "@/hooks/useMetaPixel";
 import { StageCheckoutButton } from "@/components/StageCheckoutButton";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
@@ -29,6 +30,11 @@ const StageSummerSchool = () => {
   const { data: dbStage } = useStageBySlug("summer-camp");
   const [brochureOpen, setBrochureOpen] = useState(false);
   const [activeFormula, setActiveFormula] = useState<SummerCampFormula>("tennis");
+
+  // ── Meta Pixel: ViewContent à l'arrivée sur la page ──────────────
+  useEffect(() => {
+    trackViewContent("Summer Camp Maths & Sport", "summer-camp");
+  }, []);
 
   const openBrochure = (formula: SummerCampFormula) => {
     setActiveFormula(formula);
