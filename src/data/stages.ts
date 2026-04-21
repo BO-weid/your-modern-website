@@ -74,8 +74,8 @@ export const stages: Stage[] = [
       'Travailler en petit groupe dans un cadre stimulant',
     ],
     professor: {
-      name: 'Renaud Farquois',
-      bio: "Professeur de mathématiques appliquées en première année de classe préparatoire ECG chez WeiD. Renaud Farquois enseigne les mathématiques avec rigueur et pédagogie, et connaît parfaitement les attendus du programme de première et deuxième année.",
+      name: 'Renaud Farkoa',
+      bio: "Professeur de mathématiques appliquées en première année de classe préparatoire ECG chez WeiD. Renaud Farkoa enseigne les mathématiques avec rigueur et pédagogie, et connaît parfaitement les attendus du programme de première et deuxième année.",
     },
     calendlyUrl: 'https://calendly.com/vivien-blervacque-weid/30min',
   },

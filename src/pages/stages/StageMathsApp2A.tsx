@@ -375,14 +375,14 @@ const StageMathsApp2A = () => {
               </div>
               <div>
                 <h3 className="text-2xl font-bold text-[#1a2744] mb-1">
-                  {professor?.name || "Renaud Farquois"}
+                  {professor?.name || "Renaud Farkoa"}
                 </h3>
                 <div className="text-[#c87533] font-medium text-sm mb-3">
                   Professeur de mathématiques appliquées — WeiD Prépa
                 </div>
                 <p className="text-gray-600 leading-relaxed">
                   {professor?.bio ||
-                    "Professeur de mathématiques appliquées en première année de classe préparatoire ECG chez WeiD. Renaud Farquois enseigne les mathématiques avec rigueur et pédagogie, et connaît parfaitement les attendus du programme de première et deuxième année."}
+                    "Professeur de mathématiques appliquées en première année de classe préparatoire ECG chez WeiD. Renaud Farkoa enseigne les mathématiques avec rigueur et pédagogie, et connaît parfaitement les attendus du programme de première et deuxième année."}
                 </p>
               </div>
             </div>
@@ -537,7 +537,7 @@ const StageMathsApp2A = () => {
               },
               {
                 q: "Qui est le professeur ?",
-                a: "Renaud Farquois, professeur de mathématiques appliquées en première année chez WeiD Prépa. Il connaît parfaitement les programmes de première et deuxième année et les attendus des concours.",
+                a: "Renaud Farkoa, professeur de mathématiques appliquées en première année chez WeiD Prépa. Il connaît parfaitement les programmes de première et deuxième année et les attendus des concours.",
               },
               {
                 q: "Où se déroule le stage ?",
