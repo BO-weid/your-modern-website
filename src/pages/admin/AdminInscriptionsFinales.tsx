@@ -169,12 +169,23 @@ const AdminInscriptionsFinales = () => {
       // 3. All responses (we'll filter by candidature_ids that exist)
       const candidatureIds = (cands || []).map((c: any) => c.id);
       if (!candidatureIds.length) return { byEmail: {}, byName: {} };
-      const { data: responses, error: respErr } = await supabase
-        .from('math_test_reponses')
-        .select('candidature_id, question_number, reponse')
-        .in('candidature_id', candidatureIds);
-      if (respErr) throw respErr;
-      if (!responses?.length) return { byEmail: {}, byName: {} };
+      // Paginate responses (Supabase default cap is 1000 rows per query)
+      const responses: any[] = [];
+      const PAGE_SIZE = 1000;
+      let from = 0;
+      while (true) {
+        const { data: page, error: respErr } = await supabase
+          .from('math_test_reponses')
+          .select('candidature_id, question_number, reponse')
+          .in('candidature_id', candidatureIds)
+          .range(from, from + PAGE_SIZE - 1);
+        if (respErr) throw respErr;
+        if (!page || page.length === 0) break;
+        responses.push(...page);
+        if (page.length < PAGE_SIZE) break;
+        from += PAGE_SIZE;
+      }
+      if (!responses.length) return { byEmail: {}, byName: {} };
 
       // 4. Active config
       const { data: config, error: confErr } = await supabase
