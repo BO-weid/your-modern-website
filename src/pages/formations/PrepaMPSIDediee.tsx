@@ -22,7 +22,7 @@ const subjects = [
   { icon: FlaskConical, name: "Chimie", hours: "2h/semaine", description: "Chimie générale et organique" },
   { icon: Cog, name: "Sciences de l'Ingénieur", hours: "2h/semaine", description: "Mécanique, électronique, automatique" },
   { icon: Cpu, name: "Informatique", hours: "2h/semaine", description: "Algorithmique et programmation (Python, OCaml)" },
-  { icon: Globe, name: "Français-Philosophie & Langues", hours: "4h/semaine", description: "3h de français-philo + anglais (volume renforcé chez WeiD)" },
+  { icon: Globe, name: "Français-Philosophie & Langues", hours: "4h/semaine", description: "2h de français-philo + 2h d'anglais" },
 ];
 
 const advantages = [
