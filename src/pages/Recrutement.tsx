@@ -90,10 +90,14 @@ const Recrutement = () => {
     setIsSubmitting(true);
 
     try {
+      // Generate contact ID client-side to avoid needing a SELECT policy
+      const contactId = crypto.randomUUID();
+
       // Create contact
-      const { data: contact, error: contactError } = await supabase
+      const { error: contactError } = await supabase
         .from('contacts')
         .insert({
+          id: contactId,
           civilite: formData.civilite,
           first_name: formData.prenom,
           last_name: formData.nom,
@@ -101,9 +105,7 @@ const Recrutement = () => {
           phone: formData.telephone,
           profil: 'candidat_rh',
           source: 'recrutement',
-        })
-        .select()
-        .single();
+        });
 
       if (contactError) throw contactError;
 
@@ -117,7 +119,7 @@ const Recrutement = () => {
       const { error: hrError } = await supabase
         .from('hr_applications')
         .insert({
-          contact_id: contact.id,
+          contact_id: contactId,
           position_type: formData.positionType,
           qualifications: formData.qualifications,
           motivation: formData.motivation,
@@ -129,7 +131,7 @@ const Recrutement = () => {
 
       // Create interaction
       await supabase.from('interactions').insert({
-        contact_id: contact.id,
+        contact_id: contactId,
         interaction_type: 'candidature_rh',
         comments: `Candidature pour: ${formData.positionType}`,
       });
