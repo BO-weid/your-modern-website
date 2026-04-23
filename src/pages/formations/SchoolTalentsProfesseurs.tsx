@@ -1,6 +1,9 @@
 import { motion } from "framer-motion";
+import { Link } from "react-router-dom";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
+import { Button } from "@/components/ui/button";
+import { ArrowRight } from "lucide-react";
 import { PageHero } from "@/components/PageHero";
 import { SEOHead, schoolTalentsSEO, schoolTalentsStructuredData } from "@/components/SEOHead";
 import { TalentsProfessorsSection } from "@/components/TalentsProfessorsSection";
@@ -122,6 +125,26 @@ const SchoolTalentsProfesseurs = () => {
               </div>
             </motion.div>
           </div>
+        </div>
+      </section>
+
+      {/* CTA Recrutement professeurs */}
+      <section className="py-16 bg-background">
+        <div className="container mx-auto px-4">
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="text-center max-w-2xl mx-auto"
+          >
+            <p className="text-muted-foreground mb-4">Vous êtes professeur et souhaitez rejoindre l'aventure WeiD ?</p>
+            <Button size="lg" className="rounded-full" asChild>
+              <Link to="/recrutement">
+                Candidater pour rejoindre l'équipe
+                <ArrowRight className="w-5 h-5 ml-2" />
+              </Link>
+            </Button>
+          </motion.div>
         </div>
       </section>
 

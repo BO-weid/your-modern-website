@@ -246,6 +246,14 @@ const PrepaMPSIProfesseurs = () => {
                 </Link>
               </Button>
             </div>
+            <div className="mt-8 pt-8 border-t border-white/20">
+              <p className="text-white/80 text-sm mb-4">Vous êtes professeur et souhaitez rejoindre l'aventure WeiD ?</p>
+              <Button size="lg" className="bg-transparent border-2 border-primary text-primary hover:bg-primary hover:text-white" asChild>
+                <Link to="/recrutement">
+                  Candidater pour rejoindre l'équipe
+                </Link>
+              </Button>
+            </div>
           </motion.div>
         </div>
       </section>

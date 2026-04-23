@@ -411,6 +411,15 @@ const PrepaECGProfesseurs = () => {
                 </Link>
               </Button>
             </div>
+            <div className="mt-8 pt-8 border-t border-white/20">
+              <p className="text-white/60 text-sm mb-4">Vous êtes professeur et souhaitez rejoindre l'aventure WeiD ?</p>
+              <Button size="lg" variant="outline" className="rounded-full border-primary text-primary hover:bg-primary hover:text-primary-foreground" asChild>
+                <Link to="/recrutement">
+                  Candidater pour rejoindre l'équipe
+                  <ArrowRight className="w-5 h-5 ml-2" />
+                </Link>
+              </Button>
+            </div>
           </motion.div>
         </div>
       </section>
