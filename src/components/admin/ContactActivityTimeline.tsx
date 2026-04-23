@@ -379,10 +379,11 @@ const ContactActivityTimeline = ({ contactId, contactEmail }: ContactActivityTim
           <Clock className="h-12 w-12 mx-auto mb-3 opacity-50" />
           <p className="text-sm">Aucune activité enregistrée</p>
         </div>
-        <AddActivityDialog 
-          open={addActivityOpen} 
-          onOpenChange={setAddActivityOpen} 
-          contactId={contactId} 
+        <AddActivityDialog
+          open={addActivityOpen}
+          onOpenChange={setAddActivityOpen}
+          contactId={contactId}
+          contactEmail={contactEmail}
         />
       </div>
     );

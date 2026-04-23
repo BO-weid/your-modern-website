@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import { Checkbox } from '@/components/ui/checkbox';
 import {
   Select,
   SelectContent,
@@ -19,15 +20,16 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { toast } from 'sonner';
-import { 
-  Phone, PhoneIncoming, PhoneOutgoing, Users, 
-  MessageSquare, StickyNote, Calendar, Video
+import {
+  Phone, PhoneIncoming, PhoneOutgoing, Users,
+  MessageSquare, StickyNote, Calendar, Video, Mail, Loader2
 } from 'lucide-react';
 
 interface AddActivityDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   contactId: string;
+  contactEmail?: string;
 }
 
 const activityTypes = [
@@ -40,11 +42,23 @@ const activityTypes = [
   { id: 'message', label: 'Message', icon: MessageSquare, color: 'bg-gray-500' },
 ];
 
-const AddActivityDialog = ({ open, onOpenChange, contactId }: AddActivityDialogProps) => {
+const programOptions = [
+  { value: 'prepa-ecg', label: 'Prépa ECG' },
+  { value: 'prepa-scientifique', label: 'Prépa Scientifique' },
+  { value: 'school-talents', label: 'WeiD School Talents' },
+];
+
+const AddActivityDialog = ({ open, onOpenChange, contactId, contactEmail }: AddActivityDialogProps) => {
   const [activityType, setActivityType] = useState('');
   const [notes, setNotes] = useState('');
   const [outcome, setOutcome] = useState('');
+  const [sendFollowUp, setSendFollowUp] = useState(false);
+  const [followUpProgram, setFollowUpProgram] = useState('prepa-ecg');
+  const [isSendingEmail, setIsSendingEmail] = useState(false);
   const queryClient = useQueryClient();
+
+  const isCallType = activityType.includes('appel');
+  const isAnswered = outcome === 'repondu' || outcome === 'interesse';
 
   const createActivityMutation = useMutation({
     mutationFn: async () => {
@@ -57,7 +71,7 @@ const AddActivityDialog = ({ open, onOpenChange, contactId }: AddActivityDialogP
           notes: notes || null,
           new_value: outcome || null,
         });
-      
+
       if (logError) throw logError;
 
       // Also create an interaction record for better tracking
@@ -69,14 +83,41 @@ const AddActivityDialog = ({ open, onOpenChange, contactId }: AddActivityDialogP
           comments: notes || null,
           needs_expressed: outcome || null,
         });
-      
+
       if (interactionError) throw interactionError;
+
+      // Send follow-up email if requested
+      if (sendFollowUp && isCallType && isAnswered) {
+        setIsSendingEmail(true);
+        try {
+          const { error: emailError } = await supabase.functions.invoke('send-post-call-email', {
+            body: {
+              contactId,
+              program: followUpProgram,
+            },
+          });
+          if (emailError) {
+            console.error('Error sending follow-up email:', emailError);
+            toast.error("L'activité a été ajoutée mais l'email n'a pas pu être envoyé");
+          } else {
+            toast.success('Activité ajoutée et email récapitulatif envoyé');
+          }
+        } catch (err) {
+          console.error('Error sending follow-up email:', err);
+          toast.error("L'activité a été ajoutée mais l'email n'a pas pu être envoyé");
+        } finally {
+          setIsSendingEmail(false);
+        }
+      }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['timeline-interactions', contactId] });
       queryClient.invalidateQueries({ queryKey: ['timeline-activity-logs', contactId] });
       queryClient.invalidateQueries({ queryKey: ['contact-interactions', contactId] });
-      toast.success('Activité ajoutée');
+      queryClient.invalidateQueries({ queryKey: ['contact-email-events', contactId] });
+      if (!sendFollowUp || !isCallType || !isAnswered) {
+        toast.success('Activité ajoutée');
+      }
       onOpenChange(false);
       resetForm();
     },
@@ -89,6 +130,9 @@ const AddActivityDialog = ({ open, onOpenChange, contactId }: AddActivityDialogP
     setActivityType('');
     setNotes('');
     setOutcome('');
+    setSendFollowUp(false);
+    setFollowUpProgram('prepa-ecg');
+    setIsSendingEmail(false);
   };
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -121,10 +165,15 @@ const AddActivityDialog = ({ open, onOpenChange, contactId }: AddActivityDialogP
                   <button
                     key={type.id}
                     type="button"
-                    onClick={() => setActivityType(type.id)}
+                    onClick={() => {
+                      setActivityType(type.id);
+                      if (!type.id.includes('appel')) {
+                        setSendFollowUp(false);
+                      }
+                    }}
                     className={`flex flex-col items-center gap-1 p-3 rounded-lg border transition-all ${
-                      isSelected 
-                        ? 'border-primary bg-primary/10' 
+                      isSelected
+                        ? 'border-primary bg-primary/10'
                         : 'border-border hover:border-primary/50 hover:bg-muted/50'
                     }`}
                   >
@@ -144,7 +193,7 @@ const AddActivityDialog = ({ open, onOpenChange, contactId }: AddActivityDialogP
           {activityType && (
             <div className="space-y-2">
               <Label htmlFor="outcome">
-                {activityType.includes('appel') ? 'Résultat de l\'appel' : 
+                {activityType.includes('appel') ? 'Résultat de l\'appel' :
                  activityType === 'reunion' || activityType === 'visio' ? 'Compte-rendu' :
                  activityType === 'rdv' ? 'Objet du RDV' : 'Résumé'}
               </Label>
@@ -196,20 +245,68 @@ const AddActivityDialog = ({ open, onOpenChange, contactId }: AddActivityDialogP
             />
           </div>
 
+          {/* Follow-up email option — shown only for calls with "repondu" or "interesse" */}
+          {isCallType && isAnswered && contactEmail && (
+            <div className="rounded-lg border border-blue-500/30 bg-blue-500/5 p-4 space-y-3">
+              <div className="flex items-start gap-3">
+                <Checkbox
+                  id="sendFollowUp"
+                  checked={sendFollowUp}
+                  onCheckedChange={(checked) => setSendFollowUp(checked === true)}
+                />
+                <div className="space-y-1">
+                  <label htmlFor="sendFollowUp" className="text-sm font-medium cursor-pointer flex items-center gap-2">
+                    <Mail className="h-4 w-4 text-blue-500" />
+                    Envoyer un email récapitulatif
+                  </label>
+                  <p className="text-xs text-muted-foreground">
+                    Brochure + prise de RDV + lien candidature → {contactEmail}
+                  </p>
+                </div>
+              </div>
+              {sendFollowUp && (
+                <div className="pl-7">
+                  <Label className="text-xs text-muted-foreground">Programme concerné</Label>
+                  <Select value={followUpProgram} onValueChange={setFollowUpProgram}>
+                    <SelectTrigger className="mt-1 h-8 text-xs">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {programOptions.map((p) => (
+                        <SelectItem key={p.value} value={p.value}>{p.label}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              )}
+            </div>
+          )}
+
           {/* Actions */}
           <div className="flex justify-end gap-2 pt-4">
-            <Button 
-              type="button" 
-              variant="outline" 
+            <Button
+              type="button"
+              variant="outline"
               onClick={() => onOpenChange(false)}
             >
               Annuler
             </Button>
-            <Button 
-              type="submit" 
-              disabled={!activityType || createActivityMutation.isPending}
+            <Button
+              type="submit"
+              disabled={!activityType || createActivityMutation.isPending || isSendingEmail}
             >
-              {createActivityMutation.isPending ? 'Ajout...' : 'Ajouter'}
+              {isSendingEmail ? (
+                <>
+                  <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                  Envoi de l'email...
+                </>
+              ) : createActivityMutation.isPending ? (
+                'Ajout...'
+              ) : sendFollowUp ? (
+                'Ajouter et envoyer l\'email'
+              ) : (
+                'Ajouter'
+              )}
             </Button>
           </div>
         </form>
