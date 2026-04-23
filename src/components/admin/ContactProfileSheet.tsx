@@ -9,10 +9,10 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { 
-  Save, GraduationCap, CalendarCheck, DoorOpen, Users, 
+import {
+  Save, GraduationCap, CalendarCheck, DoorOpen, Users,
   Flame, Thermometer, Snowflake, Phone, Mail, MapPin, School,
-  ChevronDown, ChevronUp, BookOpen, Clock, Bell, ListTodo
+  ChevronDown, ChevronUp, BookOpen, Clock, Bell, ListTodo, X
 } from 'lucide-react';
 import { format } from 'date-fns';
 import { fr } from 'date-fns/locale';
@@ -230,7 +230,20 @@ const ContactProfileSheet = ({ contact, open, onOpenChange }: ContactProfileShee
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent className="w-[95vw] sm:max-w-[1200px] p-0 bg-background border-border overflow-hidden">
+      <SheetContent
+        className="w-[95vw] sm:max-w-[1200px] p-0 bg-background border-border overflow-hidden"
+        hideClose
+        onPointerDownOutside={(e) => e.preventDefault()}
+        onInteractOutside={(e) => e.preventDefault()}
+      >
+        {/* Custom close button — replaces built-in Radix close to avoid double-click bug with nested Dialogs */}
+        <button
+          onClick={() => onOpenChange(false)}
+          className="absolute right-4 top-4 z-50 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
+        >
+          <X className="h-4 w-4" />
+          <span className="sr-only">Fermer</span>
+        </button>
         <div className="flex h-full">
           {/* LEFT COLUMN - Contact Info */}
           <div className="w-[280px] border-r border-border bg-[hsl(220,20%,10%)] flex flex-col">
