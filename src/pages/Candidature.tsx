@@ -213,10 +213,10 @@ const Candidature = () => {
       ];
     }
     
-    if (formData.program === 'prepa-mpsi') {
+    if (formData.program === 'prepa-mpsi' || formData.program === 'prepa-pcsi') {
       return [
         { key: 'copie1', label: 'Copie de Philosophie' },
-        { key: 'copie2', label: 'Copie de Mathématiques' },
+        { key: 'copie2', label: 'Copie de Mathématiques ou de Physique' },
       ];
     }
     
@@ -1344,11 +1344,11 @@ const Candidature = () => {
                               <li>Document complémentaire (optionnel)</li>
                             </>
                           )}
-                          {formData.program === 'prepa-mpsi' && (
+                          {(formData.program === 'prepa-mpsi' || formData.program === 'prepa-pcsi') && (
                             <>
                               <li>Bulletins scolaires (Première et Terminale)</li>
                               <li>Copie de Philosophie</li>
-                              <li>Copie de Mathématiques</li>
+                              <li>Copie de Mathématiques ou de Physique</li>
                               <li>Document complémentaire (optionnel)</li>
                             </>
                           )}
