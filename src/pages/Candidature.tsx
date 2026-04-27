@@ -213,10 +213,10 @@ const Candidature = () => {
       ];
     }
     
-    if (formData.program === 'prepa-mpsi') {
+    if (formData.program === 'prepa-mpsi' || formData.program === 'prepa-pcsi') {
       return [
         { key: 'copie1', label: 'Copie de Philosophie' },
-        { key: 'copie2', label: 'Copie de Mathématiques' },
+        { key: 'copie2', label: 'Copie de Mathématiques ou de Physique' },
       ];
     }
     
