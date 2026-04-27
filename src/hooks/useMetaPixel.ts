@@ -15,6 +15,15 @@ declare global {
   }
 }
 
+export interface DownloadBrochureParams {
+  programName: string;       // ex: "Summer Camp — Tennis"
+  landingPageSlug: string;   // ex: "summer-camp"
+  utmSource?: string;
+  utmCampaign?: string;
+  utmAdset?: string;
+  utmContent?: string;
+}
+
 export interface LeadEventParams {
   programName: string;       // ex: "Prépa MPSI", "Prépa PCSI"
   landingPageSlug: string;   // ex: "prepa-mpsi-2026"
@@ -100,6 +109,26 @@ export function useMetaPixelPageView() {
 }
 
 // ─── Événements de conversion ────────────────────────────────
+
+/**
+ * DownloadBrochure — événement custom déclenché lors du téléchargement d'une brochure.
+ * Séparé de Lead pour permettre une optimisation distincte dans Meta Ads.
+ */
+export function trackDownloadBrochure(params: DownloadBrochureParams) {
+  safeFbq('trackCustom', 'DownloadBrochure', {
+    content_name: params.programName,
+    content_category: 'Brochure',
+    content_ids: [params.landingPageSlug],
+    value: 0,
+    currency: 'EUR',
+    custom_data: {
+      landing_page: params.landingPageSlug,
+      utm_source: params.utmSource ?? '',
+      utm_campaign: params.utmCampaign ?? '',
+      utm_adset: params.utmAdset ?? '',
+    },
+  });
+}
 
 /**
  * Lead — formulaire rempli ou inscription confirmée
