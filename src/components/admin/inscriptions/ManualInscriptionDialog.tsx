@@ -338,6 +338,7 @@ export default function ManualInscriptionDialog({ onCreated, editData }: Props) 
                 <RadioGroup value={watch('programme') || ''} onValueChange={v => setValue('programme', v)} className="flex gap-3">
                   <div className="flex items-center gap-1.5"><RadioGroupItem value="ECG" id="mp-ecg" /><Label htmlFor="mp-ecg" className="text-xs font-normal">ECG</Label></div>
                   <div className="flex items-center gap-1.5"><RadioGroupItem value="MPSI" id="mp-mpsi" /><Label htmlFor="mp-mpsi" className="text-xs font-normal">MPSI</Label></div>
+                  <div className="flex items-center gap-1.5"><RadioGroupItem value="PCSI" id="mp-pcsi" /><Label htmlFor="mp-pcsi" className="text-xs font-normal">PCSI</Label></div>
                 </RadioGroup>
                 {errors.programme && <p className="text-xs text-destructive">{errors.programme.message}</p>}
               </div>

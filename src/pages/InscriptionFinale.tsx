@@ -76,7 +76,7 @@ const InscriptionFinale = () => {
   // Pre-fill programme from query params
   useEffect(() => {
     const programme = searchParams.get('programme');
-    if (programme && ['ECG', 'MPSI'].includes(programme)) {
+    if (programme && ['ECG', 'MPSI', 'PCSI'].includes(programme)) {
       setValue('programme', programme);
     }
   }, [searchParams, setValue]);
@@ -378,6 +378,10 @@ const InscriptionFinale = () => {
                       <RadioGroupItem value="MPSI" id="prog-mpsi" />
                       <Label htmlFor="prog-mpsi" className="font-normal">MPSI</Label>
                     </div>
+                    <div className="flex items-center space-x-2">
+                      <RadioGroupItem value="PCSI" id="prog-pcsi" />
+                      <Label htmlFor="prog-pcsi" className="font-normal">PCSI</Label>
+                    </div>
                   </RadioGroup>
                   {errors.programme && <p className="text-sm text-destructive">{errors.programme.message}</p>}
                 </div>
@@ -418,7 +422,7 @@ const InscriptionFinale = () => {
                   </div>
                 )}
 
-                {programme !== 'MPSI' && (
+                {programme !== 'MPSI' && programme !== 'PCSI' && (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="space-y-2">
                     <Label htmlFor="lv1">LV1 *</Label>

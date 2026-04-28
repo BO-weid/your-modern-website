@@ -1,39 +1,41 @@
-
-
-## Photo d'identité obligatoire + affichage dans la vignette admin
+## Ajouter PCSI au formulaire d'inscription finale + dashboards admin
 
 ### Objectif
-1. Bloquer la soumission du formulaire d'inscription finale tant que la photo n'est pas chargée (déjà partiellement en place — à durcir).
-2. Afficher correctement la photo dans l'avatar à côté du nom dans `/admin/inscriptions-finales` (actuellement cassé).
-
-### Diagnostic du bug d'affichage
-Dans `InscriptionFinale.tsx` (ligne 140), on stocke `photo_identite_url = fileName` (ex. `1700000000-Dupont-Jean.jpg`).
-Dans `AdminInscriptionsFinales.tsx` (ligne 104), le regex `/inscriptions-photos\/(.+)$/` cherche le préfixe du bucket dans l'URL — qui n'existe pas → aucune signed URL générée → l'`AvatarImage` ne s'affiche jamais, on voit toujours juste les initiales.
+Permettre aux candidats PCSI de s'inscrire via `/inscription-finale`, et faire apparaître la catégorie PCSI dans les dashboards admin (Inscriptions Finales et Candidatures).
 
 ### Changements
 
-**1. `src/pages/InscriptionFinale.tsx` — Validation renforcée**
-- Intégrer la validation photo dans le schéma Zod (via un état + `superRefine` ou en gardant la validation custom mais en l'exécutant **avant** `handleSubmit` pour qu'elle bloque visuellement).
-- Renforcer le bloc visuel : bordure rouge + message d'erreur sticky tant qu'aucune photo n'est sélectionnée après une tentative de submit.
-- Ajouter un astérisque rouge plus visible et un encart « Photo obligatoire » au-dessus du bouton Submit si manquante.
-- Désactiver le bouton « Soumettre » tant que `photoFile` est `null` (option : avec tooltip explicatif au survol).
-- Conserver le scroll automatique vers la section photo en cas de tentative de submit sans photo.
+**1. `src/pages/InscriptionFinale.tsx`** — formulaire public
+- Ajouter une 3ᵉ option `PCSI` dans le RadioGroup "Inscription en *" (lignes 372-381), à côté de ECG et MPSI.
+- Étendre l'autorisation des query-params (ligne 79) : `['ECG', 'MPSI', 'PCSI']`.
+- Étendre le masquage LV1/LV2 (ligne 421) pour aussi cacher pour PCSI : `programme !== 'MPSI' && programme !== 'PCSI'` (PCSI = filière scientifique sans LV2 obligatoire, comme MPSI).
 
-**2. `src/pages/admin/AdminInscriptionsFinales.tsx` — Fix affichage avatar**
-- Corriger la logique de signed URL : ne plus chercher de préfixe `inscriptions-photos/`, utiliser directement `photo_identite_url` comme path dans le bucket :
-  ```ts
-  const { data: signedData } = await supabase.storage
-    .from('inscriptions-photos')
-    .createSignedUrl(inscription.photo_identite_url, 3600);
-  ```
-- Garder le fallback `AvatarFallback` (initiales) si la signed URL échoue.
-- Vérifier le rendu dans la modale détail (si la photo y apparaît aussi).
+**2. `src/pages/admin/AdminInscriptionsFinales.tsx`** — dashboard inscriptions finales
+- Bouton "Copier le lien PCSI" : ajouter `<CopyBtn label="PCSI" programme="PCSI" />` à côté de ECG/MPSI (ligne 85).
+- Stats : ajouter `pcsi = inscriptions.filter(i => i.programme === 'PCSI').length` (ligne 292).
+- Carte breakdown Programme : ajouter `<BreakdownRow label="PCSI" value={stats?.pcsi || 0} />` (ligne 420).
 
-### Fichiers modifiés
-- `src/pages/InscriptionFinale.tsx`
-- `src/pages/admin/AdminInscriptionsFinales.tsx`
+**3. `src/components/admin/candidatures/CandidaturesDashboard.tsx`** — dashboard candidatures
+- Renommer la clé `MPSI` en deux entrées séparées dans `programs` :
+  - `{ key: 'MPSI', label: 'Prépa MPSI/MP' }`
+  - `{ key: 'PCSI', label: 'Prépa PCSI' }`
+- Affiner `matchesProgram` :
+  - `MPSI` : `lower.includes('mpsi') || lower.includes('mp2i')` (retirer le fallback "scientifique" trop large).
+  - `PCSI` : `lower.includes('pcsi')`.
+- Le calcul `autresCount` continuera de capturer toute valeur non reconnue.
 
-### Validation
-- Tester un nouveau remplissage de formulaire sans photo → submit bloqué + message visible.
-- Avec photo → soumission OK, vignette s'affiche correctement dans la liste admin.
+**4. `src/pages/admin/AdminCandidatures.tsx`** — page candidatures admin
+- `programLabels` (ligne 92) : ajouter `'prepa-pcsi': 'Prépa PCSI'`.
+- Filtre programme (Select ligne 968) : ajouter `<SelectItem value="PCSI">Prépa PCSI</SelectItem>`.
+- Sélecteur d'édition de candidature (ligne 1466) : ajouter `<SelectItem value="prepa-pcsi">Prépa PCSI</SelectItem>`.
 
+**5. `src/components/admin/AddCandidatureDialog.tsx`** — création manuelle de candidature
+- Ajouter `<SelectItem value="prepa-pcsi">Prépa PCSI</SelectItem>` (ligne 403).
+
+**6. `src/components/admin/inscriptions/ManualInscriptionDialog.tsx`** — création manuelle d'inscription finale
+- Ajouter le radio PCSI à côté de ECG/MPSI (ligne 340).
+
+### Hors scope
+- Pas de migration BDD : `inscriptions_finales.programme` et `candidatures.program` sont des `text` libres, donc PCSI s'insère tel quel.
+- L'AdminCRM affiche `programs_interested` en tags bruts → pas de modification nécessaire.
+- Le formulaire de candidature `Candidature.tsx` accepte déjà `prepa-pcsi` (vérifié dans la conversation précédente).

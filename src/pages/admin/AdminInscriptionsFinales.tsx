@@ -83,6 +83,7 @@ const InscriptionLinkCopier = () => {
       <CopyBtn label="Général" />
       <CopyBtn label="ECG" programme="ECG" />
       <CopyBtn label="MPSI" programme="MPSI" />
+      <CopyBtn label="PCSI" programme="PCSI" />
     </div>
   );
 };
@@ -290,6 +291,7 @@ const AdminInscriptionsFinales = () => {
     const total = inscriptions.length;
     const ecg = inscriptions.filter((i: any) => i.programme === 'ECG').length;
     const mpsi = inscriptions.filter((i: any) => i.programme === 'MPSI').length;
+    const pcsi = inscriptions.filter((i: any) => i.programme === 'PCSI').length;
     const premiereAnnee = inscriptions.filter((i: any) => i.niveau_inscription === 'premiere_annee').length;
     const carre = inscriptions.filter((i: any) => i.niveau_inscription === 'carre').length;
     const cube = inscriptions.filter((i: any) => i.niveau_inscription === 'cube').length;
@@ -309,7 +311,7 @@ const AdminInscriptionsFinales = () => {
     });
     const lv2Sorted = Object.entries(lv2Map).sort((a, b) => b[1] - a[1]);
 
-    return { total, ecg, mpsi, premiereAnnee, carre, cube, esh, hgg, nouveau, traite, lv2Sorted };
+    return { total, ecg, mpsi, pcsi, premiereAnnee, carre, cube, esh, hgg, nouveau, traite, lv2Sorted };
   }, [inscriptions]);
 
   const getMathScore = (email: string, prenom?: string, nom?: string) => {
@@ -418,6 +420,7 @@ const AdminInscriptionsFinales = () => {
             <CardContent className="px-4 pb-4">
               <BreakdownRow label="ECG" value={stats?.ecg || 0} />
               <BreakdownRow label="MPSI" value={stats?.mpsi || 0} />
+              <BreakdownRow label="PCSI" value={stats?.pcsi || 0} />
             </CardContent>
           </Card>
 
