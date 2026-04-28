@@ -311,7 +311,7 @@ const AdminInscriptionsFinales = () => {
     });
     const lv2Sorted = Object.entries(lv2Map).sort((a, b) => b[1] - a[1]);
 
-    return { total, ecg, mpsi, premiereAnnee, carre, cube, esh, hgg, nouveau, traite, lv2Sorted };
+    return { total, ecg, mpsi, pcsi, premiereAnnee, carre, cube, esh, hgg, nouveau, traite, lv2Sorted };
   }, [inscriptions]);
 
   const getMathScore = (email: string, prenom?: string, nom?: string) => {
