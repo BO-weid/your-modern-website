@@ -11,6 +11,7 @@ interface CandidaturesDashboardProps {
 const programs = [
   { key: 'ECG', label: 'Prépa ECG' },
   { key: 'MPSI', label: 'Prépa MPSI/MP' },
+  { key: 'PCSI', label: 'Prépa PCSI' },
   { key: 'Talents', label: 'WeiD Talents' },
 ];
 
@@ -18,7 +19,8 @@ function matchesProgram(program: string | null, key: string): boolean {
   if (!program) return false;
   const lower = program.toLowerCase();
   if (key === 'ECG') return lower.includes('ecg');
-  if (key === 'MPSI') return lower.includes('mpsi') || lower.includes('mp2i') || lower.includes('scientifique');
+  if (key === 'MPSI') return lower.includes('mpsi') || lower.includes('mp2i');
+  if (key === 'PCSI') return lower.includes('pcsi');
   if (key === 'Talents') return lower.includes('talent');
   return false;
 }

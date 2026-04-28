@@ -92,9 +92,11 @@ const defaultVisibleStatuses: CandidatureStatus[] = [
 const programLabels: Record<string, string> = {
   'prepa-ecg': 'Prépa ECG',
   'prepa-mpsi': 'Prépa MPSI/MP',
+  'prepa-pcsi': 'Prépa PCSI',
   'school-talents': 'School Talents',
   'WeiD Prépa ECG': 'Prépa ECG',
   'WeiD Prépa MPSI/MP2I': 'Prépa MPSI/MP',
+  'WeiD Prépa PCSI': 'Prépa PCSI',
   'WeiD School Talents': 'School Talents',
 };
 
@@ -969,6 +971,7 @@ const AdminCandidatures = () => {
               <SelectItem value="all">Tous les programmes</SelectItem>
               <SelectItem value="ECG">Prépa ECG</SelectItem>
               <SelectItem value="MPSI">Prépa MPSI</SelectItem>
+              <SelectItem value="PCSI">Prépa PCSI</SelectItem>
               <SelectItem value="school-talents">School Talents</SelectItem>
             </SelectContent>
           </Select>
@@ -1466,6 +1469,7 @@ const AdminCandidatures = () => {
                             <SelectContent>
                               <SelectItem value="prepa-ecg">Prépa ECG</SelectItem>
                               <SelectItem value="prepa-mpsi">Prépa MPSI/MP</SelectItem>
+                              <SelectItem value="prepa-pcsi">Prépa PCSI</SelectItem>
                               <SelectItem value="school-talents">School Talents</SelectItem>
                             </SelectContent>
                           </Select>
