@@ -18,6 +18,7 @@ import {
   Stage, StageProfessor 
 } from '@/hooks/useStages';
 import StageEnrollmentsCRM from '@/components/admin/StageEnrollmentsCRM';
+import StagesDashboard from '@/components/admin/StagesDashboard';
 
 const statusOptions = {
   active: { label: 'Actif', color: 'bg-green-500/10 text-green-600' },
@@ -157,7 +158,14 @@ const AdminStages = () => {
 
   return (
     <AdminLayout title="Stages" description="Gérez vos stages et leurs professeurs">
-      <div className="space-y-6">
+      <div className="space-y-8">
+        {/* Dashboard – taux de remplissage & KPIs */}
+        <StagesDashboard />
+
+        <hr className="border-[hsl(220,20%,20%)]" />
+
+        {/* Gestion des stages */}
+        <div className="space-y-6">
         {/* Header */}
         <div className="flex flex-col sm:flex-row gap-4 justify-between">
           <div className="relative flex-1 max-w-md">
@@ -492,6 +500,7 @@ const AdminStages = () => {
             {selectedStageForCRM && <StageEnrollmentsCRM stage={selectedStageForCRM} />}
           </DialogContent>
         </Dialog>
+        </div>{/* end space-y-6 gestion wrapper */}
       </div>
     </AdminLayout>
   );
