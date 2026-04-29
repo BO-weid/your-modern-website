@@ -23,9 +23,11 @@ interface CandidatureConfirmationRequest {
 const programLabels: Record<string, string> = {
   'prepa-ecg': 'Prépa ECG',
   'prepa-mpsi': 'Prépa MPSI',
+  'prepa-pcsi': 'Prépa PCSI (PSI/PC)',
   'school-talents': 'School Talents',
   'WeiD Prépa ECG': 'Prépa ECG',
   'WeiD Prépa MPSI/MP2I': 'Prépa MPSI/MP2I',
+  'WeiD Prépa PCSI': 'Prépa PCSI (PSI/PC)',
   'WeiD School Talents': 'School Talents',
 };
 

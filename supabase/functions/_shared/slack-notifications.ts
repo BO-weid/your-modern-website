@@ -4,7 +4,7 @@
  * Routes to different channels based on formation category
  */
 
-type FormationCategory = 'prepa' | 'talents' | 'general';
+type FormationCategory = 'prepa' | 'talents' | 'stage' | 'general';
 
 // Mapping des programmes vers catégories
 const PROGRAM_CATEGORIES: Record<string, FormationCategory> = {
@@ -13,20 +13,36 @@ const PROGRAM_CATEGORIES: Record<string, FormationCategory> = {
   'WeiD Prépa ECG': 'prepa',
   'programme-officiel-ecg': 'prepa',
   'Prépa ECG': 'prepa',
-  
-  // Prépa MPSI
+
+  // Prépa MPSI / PCSI / Scientifique
   'prepa-mpsi': 'prepa',
+  'prepa-pcsi': 'prepa',
   'prepa-scientifique': 'prepa',
   'WeiD Prépa MPSI/MP2I': 'prepa',
+  'WeiD Prépa PCSI': 'prepa',
   'programme-officiel-mpsi': 'prepa',
+  'programme-officiel-pcsi': 'prepa',
   'Prépa MPSI': 'prepa',
-  
+  'Prépa PCSI': 'prepa',
+  'PCSI': 'prepa',
+
   // School Talents
   'school-talents': 'talents',
   'WeiD School Talents': 'talents',
   'School Talents': 'talents',
   'School of Talents': 'talents',
   'comparatif-sportifs': 'talents',
+
+  // Stages (brochures use these slugs)
+  'summer-camp-tennis': 'stage',
+  'summer-camp-aventure': 'stage',
+  'stage-pre-rentree': 'stage',
+  'stage-toussaint': 'stage',
+  'stage-noel': 'stage',
+  'stage-fevrier': 'stage',
+  'stage-paques': 'stage',
+  // Generic stage routing key (used by stage enrollment notifications)
+  'stage-enrollment': 'stage',
 };
 
 /**
@@ -42,6 +58,7 @@ export function getSlackWebhookForProgram(program?: string): string | null {
   const webhooks: Record<FormationCategory, string | undefined> = {
     prepa: Deno.env.get("SLACK_WEBHOOK_PREPA"),
     talents: Deno.env.get("SLACK_WEBHOOK_TALENTS"),
+    stage: Deno.env.get("SLACK_WEBHOOK_STAGE"),
     general: Deno.env.get("SLACK_WEBHOOK_GENERAL"),
   };
   
@@ -57,12 +74,13 @@ export function getCategoryBadge(program?: string): string {
   switch (category) {
     case 'prepa': return '📚 Prépa';
     case 'talents': return '🌟 School Talents';
+    case 'stage': return '🏕️ Stage';
     default: return '📋 Général';
   }
 }
 
 interface SlackNotificationPayload {
-  leadType: 'brochure' | 'jpo' | 'candidature' | 'contact' | 'assister_cours';
+  leadType: 'brochure' | 'jpo' | 'candidature' | 'contact' | 'assister_cours' | 'stage_enrollment';
   contactName: string;
   email: string;
   program?: string;
@@ -83,7 +101,8 @@ export async function sendSlackNotification(payload: SlackNotificationPayload): 
       jpo: '🏫',
       candidature: '🎓',
       contact: '💬',
-      assister_cours: '📖'
+      assister_cours: '📖',
+      stage_enrollment: '🎯'
     };
 
     const title: Record<string, string> = {
@@ -91,7 +110,8 @@ export async function sendSlackNotification(payload: SlackNotificationPayload): 
       jpo: 'Nouvelle inscription JPO',
       candidature: 'Nouvelle candidature',
       contact: 'Nouveau message de contact',
-      assister_cours: 'Nouvelle demande d\'assister à un cours'
+      assister_cours: 'Nouvelle demande d\'assister à un cours',
+      stage_enrollment: 'Nouvelle inscription stage'
     };
 
     const color: Record<string, string> = {
@@ -99,7 +119,8 @@ export async function sendSlackNotification(payload: SlackNotificationPayload): 
       jpo: '#2ecc71',
       candidature: '#9b59b6',
       contact: '#f39c12',
-      assister_cours: '#8e44ad'
+      assister_cours: '#8e44ad',
+      stage_enrollment: '#e67e22'
     };
 
     const categoryBadge = getCategoryBadge(payload.program);
