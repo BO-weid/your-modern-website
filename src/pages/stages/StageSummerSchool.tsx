@@ -1,7 +1,5 @@
 import { useEffect, useState } from "react";
-import { useStageBySlug } from "@/hooks/useStages";
 import { trackViewContent } from "@/hooks/useMetaPixel";
-import { StageCheckoutButton } from "@/components/StageCheckoutButton";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
@@ -24,10 +22,10 @@ import {
   Quote,
   Download,
   FileText,
+  Video,
 } from "lucide-react";
 
 const StageSummerSchool = () => {
-  const { data: dbStage } = useStageBySlug("summer-camp");
   const [brochureOpen, setBrochureOpen] = useState(false);
   const [activeFormula, setActiveFormula] = useState<SummerCampFormula>("tennis");
 
@@ -39,10 +37,6 @@ const StageSummerSchool = () => {
   const openBrochure = (formula: SummerCampFormula) => {
     setActiveFormula(formula);
     setBrochureOpen(true);
-  };
-
-  const scrollToInscription = () => {
-    document.getElementById("inscription")?.scrollIntoView({ behavior: "smooth" });
   };
 
   return (
@@ -81,16 +75,15 @@ const StageSummerSchool = () => {
               ✅ Ouvert à tous niveaux
             </span>
           </div>
-          {dbStage ? (
-            <StageCheckoutButton stage={dbStage} variant="default" label="Réserver ma place" />
-          ) : (
-            <button
-              onClick={scrollToInscription}
-              className="bg-[#c87533] hover:bg-[#b06828] text-white font-bold text-lg px-10 py-4 rounded-full transition-colors shadow-xl"
-            >
-              Réserver ma place
-            </button>
-          )}
+          <a
+            href="https://calendly.com/contact-weid/30min"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 bg-[#c87533] hover:bg-[#b06828] text-white font-bold text-lg px-10 py-4 rounded-full transition-colors shadow-xl"
+          >
+            <Video className="w-5 h-5" />
+            Prendre un RDV avec l'équipe pédagogique
+          </a>
 
           {/* Lien secondaire — téléchargement brochures */}
           <div className="mt-6 flex flex-col sm:flex-row items-center justify-center gap-3 text-sm">
@@ -475,13 +468,15 @@ const StageSummerSchool = () => {
           <p className="text-white/70 text-sm mb-8">
             💳 Paiement en 2 fois : 30% à l'inscription · 70% le 23 juillet 2026
           </p>
-          {dbStage ? (
-            <StageCheckoutButton stage={dbStage} variant="default" label="S'inscrire et réserver ma place" />
-          ) : (
-            <button className="bg-[#c87533] hover:bg-[#b06828] text-white font-bold text-lg px-10 py-4 rounded-full transition-colors">
-              S'inscrire et réserver ma place
-            </button>
-          )}
+          <a
+            href="https://calendly.com/contact-weid/30min"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 bg-[#c87533] hover:bg-[#b06828] text-white font-bold text-lg px-10 py-4 rounded-full transition-colors shadow-xl"
+          >
+            <Video className="w-5 h-5" />
+            Prendre un RDV avec l'équipe pédagogique
+          </a>
         </div>
       </section>
 

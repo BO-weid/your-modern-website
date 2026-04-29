@@ -149,13 +149,14 @@ export const StageCheckoutButton = ({ stage, variant = 'default', label }: Stage
       if (error) throw error;
 
       if (data?.url) {
-        // ── Meta Pixel: Lead — formulaire checkout soumis avec succès ──
+        // ── Meta Pixel: Lead (Inscription) — formulaire checkout soumis ──
         const utm = getUtmParams();
         trackLead({
           programName: stage.title ?? 'Stage',
           landingPageSlug: stage.slug ?? 'stage',
           value: (appliedPriceCents ?? 0) / 100,
           currency: 'EUR',
+          contentCategory: 'Inscription',
           utmSource: utm.utm_source,
           utmCampaign: utm.utm_campaign,
           utmAdset: utm.utm_adset,

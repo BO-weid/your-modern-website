@@ -15,15 +15,6 @@ declare global {
   }
 }
 
-export interface DownloadBrochureParams {
-  programName: string;       // ex: "Summer Camp — Tennis"
-  landingPageSlug: string;   // ex: "summer-camp"
-  utmSource?: string;
-  utmCampaign?: string;
-  utmAdset?: string;
-  utmContent?: string;
-}
-
 export interface LeadEventParams {
   programName: string;       // ex: "Prépa MPSI", "Prépa PCSI"
   landingPageSlug: string;   // ex: "prepa-mpsi-2026"
@@ -33,6 +24,7 @@ export interface LeadEventParams {
   utmContent?: string;
   value?: number;            // valeur estimée du lead en €
   currency?: string;         // "EUR" par défaut
+  contentCategory?: string;  // "Brochure" | "Inscription" — pour Custom Conversions Meta
 }
 
 export interface CompleteRegistrationParams {
@@ -111,37 +103,20 @@ export function useMetaPixelPageView() {
 // ─── Événements de conversion ────────────────────────────────
 
 /**
- * DownloadBrochure — événement custom déclenché lors du téléchargement d'une brochure.
- * Séparé de Lead pour permettre une optimisation distincte dans Meta Ads.
- */
-export function trackDownloadBrochure(params: DownloadBrochureParams) {
-  safeFbq('trackCustom', 'DownloadBrochure', {
-    content_name: params.programName,
-    content_category: 'Brochure',
-    content_ids: [params.landingPageSlug],
-    value: 0,
-    currency: 'EUR',
-    custom_data: {
-      landing_page: params.landingPageSlug,
-      utm_source: params.utmSource ?? '',
-      utm_campaign: params.utmCampaign ?? '',
-      utm_adset: params.utmAdset ?? '',
-    },
-  });
-}
-
-/**
- * Lead — formulaire rempli ou inscription confirmée
- * À appeler après soumission réussie d'un formulaire.
+ * Lead — événement standard pour TOUTE conversion de formulaire.
+ * Différenciation brochure / inscription via content_category :
+ *   - content_category: "Brochure" → téléchargement de brochure
+ *   - content_category: "Inscription" → inscription stage / candidature
+ * Cela permet de créer des Custom Conversions dans Meta Events Manager
+ * tout en gardant un signal Lead unifié pour l'optimisation algorithmique.
  */
 export function trackLead(params: LeadEventParams) {
   safeFbq('track', 'Lead', {
     content_name: params.programName,
-    content_category: 'Programme prépa',
+    content_category: params.contentCategory ?? 'Programme prépa',
     content_ids: [params.landingPageSlug],
     value: params.value ?? 0,
     currency: params.currency ?? 'EUR',
-    // Données custom pour tes rapports
     custom_data: {
       landing_page: params.landingPageSlug,
       utm_source: params.utmSource ?? '',
