@@ -389,14 +389,19 @@ const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
                           {contact?.phone && (
                             <div className="flex items-center gap-2 text-xs text-muted-foreground">
                               <Phone className="h-3 w-3" />
-                              <a 
-                                href={`tel:${contact.phone}`} 
+                              <a
+                                href={`tel:${contact.phone}`}
                                 className="hover:text-primary"
                                 onClick={(e) => e.stopPropagation()}
                               >
                                 {contact.phone}
                               </a>
                             </div>
+                          )}
+                          {(contact?.notes || lead.followUp?.call_notes) && (
+                            <p className="text-[11px] text-muted-foreground/60 italic mt-1 line-clamp-1 max-w-[250px]">
+                              📝 {contact?.notes || lead.followUp?.call_notes}
+                            </p>
                           )}
                         </div>
                       </TableCell>

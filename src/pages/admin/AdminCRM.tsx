@@ -18,7 +18,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { format } from 'date-fns';
 import { fr } from 'date-fns/locale';
 import { cn } from '@/lib/utils';
-import ContactProfileSheet from '@/components/admin/ContactProfileSheet';
+import { useContactProfile } from '@/hooks/useContactProfile';
 import CRMKanbanView from '@/components/admin/CRMKanbanView';
 import BrochureLeadsTable from '@/components/admin/BrochureLeadsTable';
 import JPOConfirmationTable from '@/components/admin/JPOConfirmationTable';
@@ -61,8 +61,7 @@ const upcomingJPODates = [
 const AdminCRM = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [filterStatus, setFilterStatus] = useState<string>('all');
-  const [selectedContact, setSelectedContact] = useState<any>(null);
-  const [profileOpen, setProfileOpen] = useState(false);
+  const { openContactProfile } = useContactProfile();
   const [viewMode, setViewMode] = useState<'list' | 'kanban'>('list');
   const [dateFrom, setDateFrom] = useState<Date | undefined>(undefined);
   const [dateTo, setDateTo] = useState<Date | undefined>(undefined);
@@ -295,8 +294,7 @@ const AdminCRM = () => {
   const getStatusLabel = (status: string) => getStatusConfig(status).label;
 
   const handleOpenProfile = (contact: any) => {
-    setSelectedContact(contact);
-    setProfileOpen(true);
+    openContactProfile(contact);
   };
 
   // Stats (current year only)
@@ -362,6 +360,13 @@ const AdminCRM = () => {
             <span className="text-xs text-muted-foreground">{contact.classe}</span>
           )}
         </div>
+
+        {/* Notes preview */}
+        {contact.notes && (
+          <p className="mt-1.5 text-xs text-muted-foreground/70 italic line-clamp-1 max-w-xl">
+            📝 {contact.notes}
+          </p>
+        )}
       </div>
       <Button size="icon" variant="ghost">
         <Eye className="h-4 w-4" />
@@ -709,11 +714,6 @@ const AdminCRM = () => {
         </TabsContent>
       </Tabs>
 
-      <ContactProfileSheet 
-        contact={selectedContact} 
-        open={profileOpen} 
-        onOpenChange={setProfileOpen} 
-      />
     </AdminLayout>
   );
 };
