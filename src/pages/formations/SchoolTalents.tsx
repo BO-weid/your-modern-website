@@ -57,7 +57,13 @@ import seminaireGroupeForce from '@/assets/talents-action/seminaire-groupe-force
 // Logo WeiD Talents pour le cercle
 import logoWeidTalents from '@/assets/logo-weid-talents-blanc.png';
 import SchemaJsonLd from '@/components/SchemaJsonLd';
-import { generateCourseSchema, schoolTalentsCourse, generateBreadcrumbSchema } from '@/lib/schemas';
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from '@/components/ui/accordion';
+import { generateCourseSchema, schoolTalentsCourse, generateBreadcrumbSchema, generateFAQSchema } from '@/lib/schemas';
 import { useDocumentHead } from '@/hooks/useDocumentHead';
 
 const infosCles = [
@@ -250,6 +256,34 @@ const SchoolTalents = () => {
     { name: 'School Talents', url: 'https://weid.education/formations/school-talents' }
   ]), []);
 
+  const schoolTalentsFaqItems = useMemo(() => [
+    {
+      question: "Qu'est-ce que le programme School Talents de WeiD Education ?",
+      answer: "School Talents est un programme d'accompagnement scolaire personnalis\u00e9 pour les \u00e9l\u00e8ves de la 6\u00e8me \u00e0 la Terminale, propos\u00e9 par WeiD Education \u00e0 Paris 16\u00e8me. Il combine soutien scolaire, d\u00e9veloppement des comp\u00e9tences et pr\u00e9paration aux examens dans des classes \u00e0 effectifs r\u00e9duits (maximum 28 \u00e9l\u00e8ves)."
+    },
+    {
+      question: "Quelle est la taille des classes dans le programme School Talents ?",
+      answer: "Les classes School Talents de WeiD Education accueillent un maximum de 28 \u00e9l\u00e8ves, garantissant un suivi individuel de qualit\u00e9. Cette taille r\u00e9duite permet aux enseignants de s'adapter au rythme de chaque \u00e9l\u00e8ve et d'assurer un encadrement p\u00e9dagogique optimal."
+    },
+    {
+      question: "O\u00f9 se trouve WeiD Education pour le programme School Talents ?",
+      answer: "WeiD Education est situ\u00e9e dans le 16\u00e8me arrondissement de Paris, un quartier calme et accessible, id\u00e9al pour \u00e9tudier. L'\u00e9tablissement est facilement accessible en transports en commun (m\u00e9tro, bus, RER)."
+    },
+    {
+      question: "Le programme School Talents pr\u00e9pare-t-il au brevet et au baccalaur\u00e9at ?",
+      answer: "Oui, le programme School Talents de WeiD Education pr\u00e9pare sp\u00e9cifiquement les \u00e9l\u00e8ves au Brevet des coll\u00e8ges et au Baccalaur\u00e9at (g\u00e9n\u00e9ral et technologique). Les \u00e9l\u00e8ves b\u00e9n\u00e9ficient de sessions de r\u00e9vision intensives, de bacs blancs et d'un accompagnement m\u00e9thodologique personnalis\u00e9."
+    },
+    {
+      question: "Quels sont les tarifs du programme School Talents ?",
+      answer: "WeiD Education propose des tarifs adapt\u00e9s au programme School Talents, avec des options de paiement \u00e9chelonn\u00e9. Pour conna\u00eetre les tarifs d\u00e9taill\u00e9s et les modalit\u00e9s de financement, contactez directement l'\u00e9quipe WeiD Education ou consultez la page d\u00e9di\u00e9e sur le site."
+    },
+    {
+      question: "Quelle est la diff\u00e9rence entre School Talents et les cours particuliers WeiD ?",
+      answer: "Le programme School Talents est un cursus complet de scolarit\u00e9 en petits groupes (max 28 \u00e9l\u00e8ves), tandis que les cours particuliers WeiD sont des s\u00e9ances individuelles sur mesure. School Talents offre un cadre structur\u00e9 avec emploi du temps, suivi r\u00e9gulier et \u00e9valuations, alors que les cours particuliers permettent un travail cibl\u00e9 sur des lacunes pr\u00e9cises."
+    }
+  ], []);
+  const schoolTalentsFaqSchema = useMemo(() => generateFAQSchema(schoolTalentsFaqItems), [schoolTalentsFaqItems]);
+
   const [openFaq, setOpenFaq] = useState<number | null>(null);
   const [currentHeroIndex, setCurrentHeroIndex] = useState(0);
   const [currentTestimonialIndex, setCurrentTestimonialIndex] = useState(0);
@@ -285,6 +319,7 @@ const SchoolTalents = () => {
     <main className="min-h-screen bg-background">
       <SchemaJsonLd schema={courseSchema} />
       <SchemaJsonLd schema={breadcrumbSchema} />
+          <SchemaJsonLd schema={schoolTalentsFaqSchema} />
       <SEOHead 
         {...schoolTalentsSEO.presentation}
         canonical="https://weid.education/formations/weid-school-talents"
@@ -1156,7 +1191,32 @@ const SchoolTalents = () => {
         </div>
       </section>
 
-      {/* 12. CTA School Talents - Candidater */}
+      
+        {/* FAQ Section - GSEO */}
+        <section className="py-16 bg-white">
+          <div className="max-w-4xl mx-auto px-4">
+            <h2 className="text-3xl font-serif font-bold text-center text-section-light-heading mb-8">
+              Questions fr\u00e9quentes sur le programme School Talents
+            </h2>
+            <p className="text-center text-section-light-muted mb-10">
+              Retrouvez les r\u00e9ponses aux questions les plus pos\u00e9es par les parents et \u00e9l\u00e8ves sur notre programme School Talents \u00e0 Paris 16\u00e8me.
+            </p>
+            <Accordion type="single" collapsible className="space-y-3">
+              {schoolTalentsFaqItems.map((item, index) => (
+                <AccordionItem key={index} value={`faq-${index}`} className="border rounded-lg px-4">
+                  <AccordionTrigger className="text-left font-medium text-section-light-heading hover:text-primary">
+                    {item.question}
+                  </AccordionTrigger>
+                  <AccordionContent className="text-section-light-muted leading-relaxed">
+                    {item.answer}
+                  </AccordionContent>
+                </AccordionItem>
+              ))}
+            </Accordion>
+          </div>
+        </section>
+
+        {/* 12. CTA School Talents - Candidater */}
       <SchoolTalentsCTA />
       <Footer />
     </main>
