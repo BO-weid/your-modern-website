@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import {
@@ -21,6 +21,8 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { Footer } from "@/components/Footer";
+import SchemaJsonLd from '@/components/SchemaJsonLd';
+import { generateFAQSchema } from '@/lib/schemas';
 import { Navbar } from "@/components/Navbar";
 import {
   SAP_INFO,
@@ -160,6 +162,34 @@ const faq = [
 ];
 
 export default function CoursParticuliersLanding() {
+  const coursParticuliersFaqItems = useMemo(() => [
+    {
+      question: "Quels sont les avantages des cours particuliers WeiD Education \u00e0 Paris ?",
+      answer: "Les cours particuliers WeiD Education \u00e0 Paris 16\u00e8me offrent un accompagnement 100% personnalis\u00e9 avec des enseignants qualifi\u00e9s. Chaque s\u00e9ance est adapt\u00e9e au profil de l'\u00e9l\u00e8ve, \u00e0 son rythme et \u00e0 ses objectifs (rattrapage, approfondissement, pr\u00e9paration aux examens). Le suivi est r\u00e9gulier et les parents sont inform\u00e9s de la progression."
+    },
+    {
+      question: "Pour quels niveaux WeiD Education propose-t-elle des cours particuliers ?",
+      answer: "WeiD Education propose des cours particuliers pour tous les niveaux : primaire (CM1-CM2), coll\u00e8ge (6\u00e8me \u00e0 3\u00e8me), lyc\u00e9e (Seconde \u00e0 Terminale) et classes pr\u00e9paratoires (ECG, MPSI). Toutes les mati\u00e8res sont couvertes : math\u00e9matiques, fran\u00e7ais, anglais, physique-chimie, SVT, SES, philosophie, etc."
+    },
+    {
+      question: "Combien co\u00fbtent les cours particuliers chez WeiD Education ?",
+      answer: "Les tarifs des cours particuliers WeiD Education varient selon le niveau de l'\u00e9l\u00e8ve et la mati\u00e8re. WeiD Education est \u00e9ligible au Cr\u00e9dit d'Imp\u00f4t de 50% au titre des Services \u00e0 la Personne (agr\u00e9ment SAP), ce qui r\u00e9duit significativement le co\u00fbt effectif. Contactez-nous pour un devis personnalis\u00e9."
+    },
+    {
+      question: "Les cours particuliers WeiD sont-ils \u00e9ligibles au cr\u00e9dit d'imp\u00f4t ?",
+      answer: "Oui, WeiD Education dispose de l'agr\u00e9ment Services \u00e0 la Personne (SAP). Les cours particuliers \u00e0 domicile sont \u00e9ligibles au cr\u00e9dit d'imp\u00f4t de 50%, accessible \u00e0 tous les foyers fiscaux. Cela signifie que la moiti\u00e9 du montant d\u00e9pens\u00e9 vous est rembours\u00e9e par l'\u00c9tat."
+    },
+    {
+      question: "O\u00f9 se d\u00e9roulent les cours particuliers WeiD Education ?",
+      answer: "Les cours particuliers WeiD Education peuvent se d\u00e9rouler \u00e0 domicile (Paris et r\u00e9gion parisienne) ou dans nos locaux situ\u00e9s dans le 16\u00e8me arrondissement de Paris. Des cours en ligne sont \u00e9galement disponibles pour plus de flexibilit\u00e9."
+    },
+    {
+      question: "Comment choisir entre cours particuliers et le programme School Talents ?",
+      answer: "Les cours particuliers sont id\u00e9aux pour un soutien cibl\u00e9 sur une mati\u00e8re ou une difficult\u00e9 pr\u00e9cise, avec une flexibilit\u00e9 totale sur les horaires. Le programme School Talents est un cursus complet en petits groupes (max 28 \u00e9l\u00e8ves) avec un emploi du temps structur\u00e9. Les deux approches sont compl\u00e9mentaires et peuvent \u00eatre combin\u00e9es."
+    }
+  ], []);
+  const coursParticuliersFaqSchema = useMemo(() => generateFAQSchema(coursParticuliersFaqItems), [coursParticuliersFaqItems]);
+
   const [selectedTier, setSelectedTier] = useState<ProfessorTier>("professeur");
   const [hoursPerWeek, setHoursPerWeek] = useState(2);
 
@@ -174,6 +204,7 @@ export default function CoursParticuliersLanding() {
   return (
     <div className="min-h-screen bg-white">
       <Navbar />
+      <SchemaJsonLd schema={coursParticuliersFaqSchema} />
       {/* HERO */}
       <section
         className="relative pt-32 pb-20 text-white overflow-hidden"
@@ -723,6 +754,31 @@ export default function CoursParticuliersLanding() {
           >
             Consulter notre déclaration SAP
           </Link>
+        </div>
+      </section>
+
+      
+      {/* FAQ Section - GSEO */}
+      <section className="py-16 bg-gray-50">
+        <div className="max-w-4xl mx-auto px-4">
+          <h2 className="text-3xl font-serif font-bold text-center mb-8" style={{ color: '#1a1a2e' }}>
+            Questions fr\u00e9quentes sur les cours particuliers
+          </h2>
+          <p className="text-center text-gray-600 mb-10">
+            Retrouvez les r\u00e9ponses aux questions les plus pos\u00e9es par les parents sur nos cours particuliers \u00e0 Paris 16\u00e8me.
+          </p>
+          <Accordion type="single" collapsible className="space-y-3">
+            {coursParticuliersFaqItems.map((item, index) => (
+              <AccordionItem key={index} value={`faq-${index}`} className="border rounded-lg px-4 bg-white">
+                <AccordionTrigger className="text-left font-medium hover:text-orange-600">
+                  {item.question}
+                </AccordionTrigger>
+                <AccordionContent className="text-gray-600 leading-relaxed">
+                  {item.answer}
+                </AccordionContent>
+              </AccordionItem>
+            ))}
+          </Accordion>
         </div>
       </section>
 
