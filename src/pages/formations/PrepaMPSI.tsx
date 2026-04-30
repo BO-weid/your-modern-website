@@ -46,7 +46,8 @@ import logoCCINP from '@/assets/ecoles/logo-ccinp.png';
 import logoE3aPolytech from '@/assets/ecoles/logo-e3a-polytech.png';
 import { useMemo } from 'react';
 import SchemaJsonLd from '@/components/SchemaJsonLd';
-import { generateCourseSchema, prepaMPSICourse, generateBreadcrumbSchema } from '@/lib/schemas';
+import { generateCourseSchema, prepaMPSICourse, generateBreadcrumbSchema, generateFAQSchema } from '@/lib/schemas';
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';;
 const stats = [{
   value: '28',
   label: 'étudiants maximum par classe',
@@ -284,6 +285,7 @@ const PrepaMPSI = () => {
   return <main className="min-h-screen bg-background">
       <SchemaJsonLd schema={courseSchema} />
       <SchemaJsonLd schema={breadcrumbSchema} />
+      <SchemaJsonLd schema={mpsiFaqSchema} />
       <Navbar />
       <JPOBanner />
       <PrepaSciSubNav />
@@ -1296,6 +1298,39 @@ const PrepaMPSI = () => {
 
       <ComparaisonFilieres />
       <CampusSection />
+
+      {/* FAQ GSEO - Questions fréquentes Prépa MPSI */}
+      <section className="py-20 md:py-28 bg-section-light-bg">
+        <div className="container mx-auto px-6 max-w-4xl">
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="text-center mb-12"
+          >
+            <span className="text-primary text-sm font-semibold tracking-wider uppercase">Questions fréquentes</span>
+            <h2 className="text-3xl md:text-4xl font-serif font-bold text-section-light-fg mt-4 mb-6">
+              FAQ Prépa <span className="text-primary">MPSI</span>
+            </h2>
+          </motion.div>
+          <Accordion type="single" collapsible className="space-y-4">
+            {mpsiFaqItems.map((item, index) => (
+              <AccordionItem
+                key={index}
+                value={`mpsi-faq-${index}`}
+                className="bg-navy-deep border border-navy-deep/20 rounded-lg px-6"
+              >
+                <AccordionTrigger className="text-left font-serif text-lg hover:no-underline text-white">
+                  {item.question}
+                </AccordionTrigger>
+                <AccordionContent className="text-white/70 leading-relaxed">
+                  {item.answer}
+                </AccordionContent>
+              </AccordionItem>
+            ))}
+          </Accordion>
+        </div>
+      </section>
       <CTASection />
       <Footer />
     </main>;
