@@ -20,15 +20,17 @@ const corsHeaders = {
 };
 
 // Mapping programme -> fichier brochure
-const BROCHURE_MAP: Record<string, { filename: string; displayName: string; emailType?: string }> = {
+// sendAsLink: true for large files (>25MB) that can't be emailed as attachments
+const BROCHURE_MAP: Record<string, { filename: string; displayName: string; emailType?: string; sendAsLink?: boolean }> = {
   "prepa-ecg": { filename: "brochure-prepa-ecg.pdf", displayName: "Prépa ECG" },
   "school-talents": { filename: "Brochure_WeiD_School_Talents.pdf", displayName: "WeiD School Talents" },
   "prepa-scientifique": { filename: "brochure-prepa-scientifique.pdf", displayName: "Prépa Scientifique" },
   "programme-officiel-mpsi": { filename: "programme-officiel-mpsi.pdf", displayName: "Programme Officiel MPSI", emailType: "programme-officiel" },
   "programme-officiel-ecg": { filename: "programme-officiel-ecg.pdf", displayName: "Programme Officiel ECG", emailType: "programme-officiel" },
+  "programme-officiel-pcsi": { filename: "brochure-prepa-scientifique.pdf", displayName: "Programme Officiel PCSI", emailType: "programme-officiel" },
   "comparatif-sportifs": { filename: "comparatif-formations-sportifs.pdf", displayName: "Comparatif formations sportifs de haut niveau" },
-  "summer-camp-tennis": { filename: "brochure-summer-camp-tennis.pdf", displayName: "Summer Camp — Formule A Tennis" },
-  "summer-camp-aventure": { filename: "brochure-summer-camp-aventure.pdf", displayName: "Summer Camp — Formule B Aventure" },
+  "summer-camp-tennis": { filename: "brochure-summer-camp-tennis.pdf", displayName: "Summer Camp — Formule A Tennis", sendAsLink: true },
+  "summer-camp-aventure": { filename: "brochure-summer-camp-aventure.pdf", displayName: "Summer Camp — Formule B Aventure", sendAsLink: true },
 };
 
 // Fallback templates for Prépa programs
@@ -418,58 +420,85 @@ const handler = async (req: Request): Promise<Response> => {
       }
     }
 
-    // Fetch brochure PDF from storage (with fallback to public URL)
-    console.log("Fetching brochure:", brochureInfo.filename);
-    let fileData: Blob | null = null;
-    
-    const { data: storageData, error: fileError } = await supabase
-      .storage
-      .from("brochures")
-      .download(brochureInfo.filename);
+    // For large files (sendAsLink), generate a download URL instead of attaching
+    let base64Content: string | null = null;
+    let downloadUrl: string | null = null;
 
-    if (fileError || !storageData) {
-      console.warn("Storage download failed, trying public URL fallback:", fileError?.message);
-      // Fallback: fetch from the published site's public/brochures/ folder
-      const publicUrl = `https://interactive-sparkle-hub.lovable.app/brochures/${brochureInfo.filename}`;
-      try {
-        const resp = await fetch(publicUrl);
-        if (resp.ok) {
-          fileData = await resp.blob();
-          console.log("Successfully fetched from public URL fallback");
-        }
-      } catch (fetchErr) {
-        console.error("Public URL fallback also failed:", fetchErr);
+    if (brochureInfo.sendAsLink) {
+      // Large file: send a download link instead of attachment
+      console.log("Large brochure, generating download link for:", brochureInfo.filename);
+
+      // Try to get a signed URL from Supabase Storage first
+      const { data: signedUrlData, error: signedUrlError } = await supabase
+        .storage
+        .from("brochures")
+        .createSignedUrl(brochureInfo.filename, 60 * 60 * 24 * 7); // 7 days
+
+      if (signedUrlData?.signedUrl) {
+        downloadUrl = signedUrlData.signedUrl;
+        console.log("Generated signed URL for brochure download");
+      } else {
+        // Fallback to public URL on the website
+        downloadUrl = `${SITE_BASE_URL}/brochures/${brochureInfo.filename}`;
+        console.log("Using public URL fallback for brochure download:", downloadUrl);
       }
     } else {
-      fileData = storageData;
-    }
+      // Normal-sized file: download and attach to email
+      console.log("Fetching brochure:", brochureInfo.filename);
+      let fileData: Blob | null = null;
 
-    if (!fileData) {
-      console.error("Error fetching brochure PDF from all sources");
-      return new Response(
-        JSON.stringify({ error: `Brochure non trouvée: ${brochureInfo.filename}. Veuillez contacter l'administrateur.` }),
-        { status: 404, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-      );
-    }
+      const { data: storageData, error: fileError } = await supabase
+        .storage
+        .from("brochures")
+        .download(brochureInfo.filename);
 
-    // Convert blob to base64
-    const arrayBuffer = await fileData.arrayBuffer();
-    const bytes = new Uint8Array(arrayBuffer);
-    let binary = "";
-    const chunkSize = 0x8000;
-    for (let i = 0; i < bytes.length; i += chunkSize) {
-      const chunk = bytes.subarray(i, i + chunkSize);
-      binary += String.fromCharCode(...chunk);
+      if (fileError || !storageData) {
+        console.warn("Storage download failed, trying public URL fallback:", fileError?.message);
+        // Fallback: fetch from the published site's public/brochures/ folder
+        const publicUrl = `https://interactive-sparkle-hub.lovable.app/brochures/${brochureInfo.filename}`;
+        try {
+          const resp = await fetch(publicUrl);
+          if (resp.ok) {
+            fileData = await resp.blob();
+            console.log("Successfully fetched from public URL fallback");
+          }
+        } catch (fetchErr) {
+          console.error("Public URL fallback also failed:", fetchErr);
+        }
+      } else {
+        fileData = storageData;
+      }
+
+      if (!fileData) {
+        console.error("Error fetching brochure PDF from all sources");
+        return new Response(
+          JSON.stringify({ error: `Brochure non trouvée: ${brochureInfo.filename}. Veuillez contacter l'administrateur.` }),
+          { status: 404, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+        );
+      }
+
+      // Convert blob to base64
+      const arrayBuffer = await fileData.arrayBuffer();
+      const bytes = new Uint8Array(arrayBuffer);
+      let binary = "";
+      const chunkSize = 0x8000;
+      for (let i = 0; i < bytes.length; i += chunkSize) {
+        const chunk = bytes.subarray(i, i + chunkSize);
+        binary += String.fromCharCode(...chunk);
+      }
+      base64Content = btoa(binary);
     }
-    const base64Content = btoa(binary);
 
     // Determine template and content
     const isProgrammeOfficiel = brochureInfo.emailType === "programme-officiel";
     const isComparatifSportifs = data.program === "comparatif-sportifs";
     const isSchoolTalents = data.program === "school-talents";
-    
+    const isSummerCamp = data.program.startsWith("summer-camp");
+
     let templateName: string;
-    if (isComparatifSportifs) {
+    if (isSummerCamp) {
+      templateName = "Téléchargement brochure Summer Camp";
+    } else if (isComparatifSportifs) {
       templateName = "Téléchargement comparatif sportifs";
     } else if (isProgrammeOfficiel) {
       templateName = "Téléchargement programme officiel";
@@ -521,8 +550,43 @@ const handler = async (req: Request): Promise<Response> => {
     if (dbTemplate) {
       emailSubject = replaceVariables(dbTemplate.subject, variables);
       emailContent = replaceVariables(dbTemplate.html_content, variables);
+      // For sendAsLink brochures, inject the download button into template content
+      if (downloadUrl && !emailContent.includes('{{downloadUrl}}')) {
+        emailContent = emailContent.replace(
+          '</div>',
+          `<div class="cta" style="text-align: center; margin: 30px 0;">
+            <a href="${downloadUrl}" class="button" style="background: linear-gradient(135deg, #c9a227 0%, #d4af37 100%); color: #1a365d !important; padding: 14px 28px; text-decoration: none; border-radius: 8px; font-weight: 600; font-size: 14px; display: inline-block; font-family: Georgia, serif;">📥 Télécharger la brochure</a>
+          </div></div>`
+        );
+      }
+      emailContent = emailContent.replace(/\{\{downloadUrl\}\}/g, downloadUrl || '');
     } else {
-      if (isComparatifSportifs) {
+      if (isSummerCamp) {
+        emailSubject = `Votre brochure WeiD - ${brochureInfo.displayName}`;
+        emailContent = `
+          <div class="content">
+            <p>Merci de l'intérêt que vous portez au <strong>${brochureInfo.displayName}</strong> de WeiD !</p>
+            <p>Cliquez sur le bouton ci-dessous pour télécharger votre brochure :</p>
+          </div>
+          <div class="cta" style="text-align: center; margin: 30px 0;">
+            <a href="${downloadUrl}" class="button" style="background: linear-gradient(135deg, #c9a227 0%, #d4af37 100%); color: #1a365d !important; padding: 14px 28px; text-decoration: none; border-radius: 8px; font-weight: 600; font-size: 16px; display: inline-block; font-family: Georgia, serif;">📥 Télécharger la brochure</a>
+          </div>
+          <div class="content">
+            <p>Vous y découvrirez tous les détails de notre programme estival :</p>
+            <ul>
+              <li>Le programme pédagogique et les activités</li>
+              <li>L'encadrement et les intervenants</li>
+              <li>Les informations pratiques et tarifs</li>
+              <li>Le calendrier et les modalités d'inscription</li>
+            </ul>
+          </div>
+          <div class="cta">
+            <a href="https://weid.education/summer-camp" class="button">Découvrir le Summer Camp</a>
+            <a href="https://calendly.com/simon-chaussende/rdv" class="button" style="margin-left: 12px; background: #1a1a2e; color: #ffffff !important;">Prendre RDV</a>
+          </div>
+          <p>N'hésitez pas à nous contacter pour toute question.</p>
+        `;
+      } else if (isComparatifSportifs) {
         emailSubject = "Votre guide : Formations post-bac pour sportifs de haut niveau";
         emailContent = FALLBACK_COMPARATIF_SPORTIFS_CONTENT;
       } else if (isProgrammeOfficiel) {
@@ -543,20 +607,25 @@ const handler = async (req: Request): Promise<Response> => {
     // Build full email HTML - no firstName for School Talents (just "Bonjour")
     const emailHtml = getEmailWrapper(emailContent, isSchoolTalents ? '' : data.first_name, isSchoolTalents ? '' : data.civilite);
 
-    // Send email with brochure
-    console.log("Sending email to:", data.email);
-    const emailResponse = await resend.emails.send({
+    // Send email (with attachment for small files, link-only for large files)
+    console.log("Sending email to:", data.email, brochureInfo.sendAsLink ? "(link mode)" : "(attachment mode)");
+    const emailPayload: any = {
       from: "WeiD <contact@weid.education>",
       to: [data.email],
       subject: emailSubject,
       html: emailHtml,
-      attachments: [
+    };
+
+    if (base64Content) {
+      emailPayload.attachments = [
         {
           filename: brochureInfo.filename,
           content: base64Content,
         },
-      ],
-    });
+      ];
+    }
+
+    const emailResponse = await resend.emails.send(emailPayload);
 
     console.log("Email sent successfully:", emailResponse);
 
