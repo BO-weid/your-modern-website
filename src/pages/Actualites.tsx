@@ -78,6 +78,7 @@ const Actualites = () => {
       allow_registration: jpo.allow_registration,
       event_type_raw: 'reunion_info' as const,
       program: jpo.program,
+      slug: null as string | null,
     })) || [];
 
     // Webinaires School Talents
@@ -98,6 +99,7 @@ const Actualites = () => {
       allow_registration: jpo.allow_registration,
       event_type_raw: 'webinaire' as const,
       program: jpo.program,
+      slug: null as string | null,
     })) || [];
 
     // Custom events from evenements table (future only)
@@ -215,6 +217,9 @@ const Actualites = () => {
 
   // Build registration link for an event
   const getRegistrationLink = (event: typeof upcomingAllEvents[0]) => {
+    if (event.event_type_raw === 'custom' && event.slug) {
+      return `/evenement/${event.slug}`;
+    }
     if (event.event_type_raw === 'webinaire') {
       return `/portes-ouvertes?program=school-talents&date=${event.date_evenement}#formulaire-inscription`;
     }
