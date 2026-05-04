@@ -675,6 +675,7 @@ export type Database = {
           artiste_sportif: string | null
           boucle_mail: string | null
           commentaire: string | null
+          commentaire_francois: string | null
           commentaires: string | null
           created_at: string
           date_contact: string | null
@@ -701,6 +702,7 @@ export type Database = {
           artiste_sportif?: string | null
           boucle_mail?: string | null
           commentaire?: string | null
+          commentaire_francois?: string | null
           commentaires?: string | null
           created_at?: string
           date_contact?: string | null
@@ -727,6 +729,7 @@ export type Database = {
           artiste_sportif?: string | null
           boucle_mail?: string | null
           commentaire?: string | null
+          commentaire_francois?: string | null
           commentaires?: string | null
           created_at?: string
           date_contact?: string | null

@@ -1,0 +1,1 @@
+ALTER TABLE public.crm_talents ADD COLUMN IF NOT EXISTS commentaire_francois text;
