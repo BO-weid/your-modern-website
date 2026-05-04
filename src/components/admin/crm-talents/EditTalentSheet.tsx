@@ -29,6 +29,11 @@ export default function EditTalentSheet({ talent, onClose }: Props) {
     if (talent) {
       const f: Record<string, string> = {};
       Object.entries(talent).forEach(([k, v]) => { if (v != null) f[k] = String(v); });
+      // Fusion commentaire + discipline dans le champ discipline
+      const c = (talent.commentaire ?? '').toString().trim();
+      const d = (talent.discipline ?? '').toString().trim();
+      f.discipline = [c, d].filter(Boolean).join(' / ');
+      delete f.commentaire;
       setForm(f);
     }
   }, [talent]);
