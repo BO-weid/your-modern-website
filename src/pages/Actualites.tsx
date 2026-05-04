@@ -101,11 +101,9 @@ const Actualites = () => {
     })) || [];
 
     // Custom events from evenements table (future only)
-    // Exclude private events (concert/conférence with registration) — only accessible via direct link
     const events = evenements?.filter(event => {
       const eventDate = new Date(event.date_evenement);
-      const isPrivate = PRIVATE_EVENT_TYPES.includes(event.type_evenement.toLowerCase()) && event.allow_registration;
-      return (isFuture(eventDate) || isToday(eventDate)) && event.type_evenement !== 'Webinaire' && !isPrivate;
+      return (isFuture(eventDate) || isToday(eventDate)) && event.type_evenement !== 'Webinaire';
     }).map(event => ({
       id: event.id,
       type: 'custom' as const,
