@@ -93,9 +93,9 @@ const columns: { key: keyof CRMTalent; label: string; width: number; type?: 'bad
 ];
 
 const TABS = [
-  { key: 'table', label: '☰ Table' },
-  { key: 'kanban', label: '☷ Tableau kanban' },
-  { key: 'taches', label: '☑ Tâches' },
+  { key: 'table', label: 'Table', icon: TableIcon },
+  { key: 'kanban', label: 'Tableau kanban', icon: LayoutGrid },
+  { key: 'taches', label: 'Tâches', icon: CheckSquare },
 ];
 
 export default function CRMTalentsTable() {
