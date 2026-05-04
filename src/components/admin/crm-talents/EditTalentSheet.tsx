@@ -100,7 +100,7 @@ export default function EditTalentSheet({ talent, onClose }: Props) {
           <div><Label>Email</Label><Input type="email" value={form.email || ''} onChange={e => set('email', e.target.value)} className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,22%)]" /></div>
           <div><Label>Téléphone</Label><Input value={form.telephone || ''} onChange={e => set('telephone', e.target.value)} className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,22%)]" /></div>
           <div><Label>Nature du lead</Label><Input value={form.nature_lead || ''} onChange={e => set('nature_lead', e.target.value)} className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,22%)]" /></div>
-          <div><Label>Discipline</Label><Input value={form.discipline || ''} onChange={e => set('discipline', e.target.value)} className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,22%)]" /></div>
+          <div><Label>Discipline / Commentaire</Label><Input value={form.discipline || ''} onChange={e => set('discipline', e.target.value)} className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,22%)]" /></div>
           <div>
             <Label>Niveau d'études</Label>
             <Select value={form.niveau_etudes || ''} onValueChange={v => set('niveau_etudes', v)}>
