@@ -11,8 +11,8 @@ import etudiantsClasseHero from '@/assets/etudiants-classe-hero.jpg';
 import blogDefaultImage from '@/assets/blog-default-image.jpg';
 
 // Blog categories with icons and colors
-const BLOG_CATEGORIES = 
-  { 
+const BLOG_CATEGORIES = [
+  {
     id: "Tous", 
     label: "Tous les articles", 
     icon: BookOpen,
