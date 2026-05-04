@@ -132,7 +132,6 @@ export default function EditTalentSheet({ talent, onClose }: Props) {
           <div><Label>Boucle mail ?</Label><Input value={form.boucle_mail || ''} onChange={e => set('boucle_mail', e.target.value)} className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,22%)]" /></div>
           
           <div><Label>Commentaire de François</Label><Textarea value={form.commentaire_francois || ''} onChange={e => set('commentaire_francois', e.target.value)} rows={5} className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,22%)]" /></div>
-          <div><Label>Commentaires</Label><Textarea value={form.commentaires || ''} onChange={e => set('commentaires', e.target.value)} className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,22%)]" /></div>
 
           {/* Section Tâches */}
           <Separator className="my-4 bg-[hsl(220,20%,20%)]" />
