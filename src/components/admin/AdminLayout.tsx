@@ -4,6 +4,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { useAdminCheck } from '@/hooks/useAdminCheck';
 import { ContactProfileProvider, useContactProfile } from '@/hooks/useContactProfile';
 import ContactProfileSheet from '@/components/admin/ContactProfileSheet';
+import { useQueryClient } from '@tanstack/react-query';
 import { 
   LayoutDashboard, 
   FileText, 
@@ -80,11 +81,12 @@ const navigation = [
 // Inner component that uses the contact profile context
 const AdminLayoutInner = ({ children, title, description }: AdminLayoutProps) => {
   const { user, loading: authLoading, signOut } = useAuth();
-  const { isAdmin, loading: adminLoading } = useAdminCheck();
+  const { isAdmin, loading: adminLoading, error: adminError } = useAdminCheck();
   const { selectedContact, isOpen, closeContactProfile } = useContactProfile();
   const navigate = useNavigate();
   const location = useLocation();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const queryClient = useQueryClient();
 
   const loading = authLoading || adminLoading;
 
@@ -120,9 +122,20 @@ const AdminLayoutInner = ({ children, title, description }: AdminLayoutProps) =>
           </div>
           <h1 className="text-2xl font-bold text-foreground mb-2 font-serif">Accès refusé</h1>
           <p className="text-muted-foreground mb-6">
-            Votre compte ({user.email}) n'a pas les droits d'accès à l'espace d'administration.
+            {adminError
+              ? "Une erreur est survenue lors de la vérification de vos droits. Veuillez réessayer."
+              : `Votre compte (${user.email}) n'a pas les droits d'accès à l'espace d'administration.`
+            }
           </p>
           <div className="space-y-3">
+            {adminError && (
+              <Button
+                onClick={() => queryClient.invalidateQueries({ queryKey: ['admin-check'] })}
+                className="w-full"
+              >
+                Réessayer
+              </Button>
+            )}
             <Button onClick={handleSignOut} variant="outline" className="w-full border-[hsl(220,20%,25%)]">
               <LogOut className="h-4 w-4 mr-2" />
               Se déconnecter

@@ -26,6 +26,7 @@ import ContactTasksTab from './ContactTasksTab';
 import ContactRemindersTab from './ContactRemindersTab';
 import ContactScheduledTab from './ContactScheduledTab';
 import ContactEmailHistory from './ContactEmailHistory';
+import SendRecapEmailDialog from './SendRecapEmailDialog';
 import { STATUS_CONFIG, getStatusConfig as getStatusConfigFromLib } from '@/lib/contactStatus';
 import { cn } from '@/lib/utils';
 
@@ -275,6 +276,9 @@ const ContactProfileSheet = ({ contact, open, onOpenChange }: ContactProfileShee
                     <Button size="sm" variant="outline" className="h-9 w-9 p-0" asChild>
                       <a href={`tel:${contact.phone}`}><Phone className="h-4 w-4" /></a>
                     </Button>
+                  )}
+                  {contact.email && (
+                    <SendRecapEmailDialog contact={contact} />
                   )}
                 </div>
 

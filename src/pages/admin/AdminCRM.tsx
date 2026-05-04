@@ -8,9 +8,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Badge } from '@/components/ui/badge';
 import { Calendar } from '@/components/ui/calendar';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { 
+import {
   Search, Mail, Phone, Users, GraduationCap, BookOpen, CalendarCheck,
-  Eye, LayoutGrid, List, CalendarDays, History, CalendarIcon, X, AlertTriangle, Briefcase
+  Eye, LayoutGrid, List, CalendarDays, History, CalendarIcon, X, AlertTriangle, Briefcase, RefreshCw
 } from 'lucide-react';
 import CopyEmailsButton from '@/components/admin/CopyEmailsButton';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -70,7 +70,7 @@ const AdminCRM = () => {
   const queryClient = useQueryClient();
 
   // Fetch all contacts with related data
-  const { data: contacts, isLoading: contactsLoading } = useQuery({
+  const { data: contacts, isLoading: contactsLoading, error: contactsError } = useQuery({
     queryKey: ['crm-contacts'],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -80,6 +80,8 @@ const AdminCRM = () => {
       if (error) throw error;
       return data;
     },
+    retry: 2,
+    refetchOnWindowFocus: true,
   });
 
   // Fetch candidatures
@@ -96,6 +98,8 @@ const AdminCRM = () => {
       if (error) throw error;
       return data;
     },
+    retry: 2,
+    refetchOnWindowFocus: true,
   });
 
   // Fetch stage enrollments
@@ -113,6 +117,8 @@ const AdminCRM = () => {
       if (error) throw error;
       return data;
     },
+    retry: 2,
+    refetchOnWindowFocus: true,
   });
 
   // Fetch JPO registrations - only from current school year
@@ -131,6 +137,8 @@ const AdminCRM = () => {
       if (error) throw error;
       return data;
     },
+    retry: 2,
+    refetchOnWindowFocus: true,
   });
 
   // Group JPO registrations by date based on event_date field (ISO format)
@@ -376,6 +384,32 @@ const AdminCRM = () => {
 
   return (
     <AdminLayout title="CRM" description="Gestion centralisée des contacts">
+      {/* Error Banner */}
+      {contactsError && (
+        <div className="bg-red-500/10 border border-red-500/30 rounded-lg p-4 mb-4 flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <AlertTriangle className="h-4 w-4 text-red-400" />
+            <p className="text-sm text-red-400">
+              Erreur de chargement des données. Vérifiez votre connexion et réessayez.
+            </p>
+          </div>
+          <Button
+            size="sm"
+            variant="outline"
+            className="border-red-500/30 text-red-400 hover:bg-red-500/20"
+            onClick={() => {
+              queryClient.invalidateQueries({ queryKey: ['crm-contacts'] });
+              queryClient.invalidateQueries({ queryKey: ['crm-candidatures'] });
+              queryClient.invalidateQueries({ queryKey: ['crm-stage-enrollments'] });
+              queryClient.invalidateQueries({ queryKey: ['crm-jpo-registrations'] });
+            }}
+          >
+            <RefreshCw className="h-3 w-3 mr-1" />
+            Réessayer
+          </Button>
+        </div>
+      )}
+
       {/* KPI Dashboard */}
       <CRMDashboard onContactClick={handleOpenProfile} />
 

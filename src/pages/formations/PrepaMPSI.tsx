@@ -282,6 +282,35 @@ const PrepaMPSI = () => {
     const others = professors.filter(p => !priorityNames.includes(p.name));
     return [...priority, ...others].slice(0, 4);
   })();
+
+  const mpsiFaqItems = useMemo(() => [
+    {
+      question: "Qu'est-ce que la Prépa MPSI/PCSI de WeiD Education ?",
+      answer: "La Prépa MPSI/PCSI de WeiD Education est une classe préparatoire scientifique située à Paris 16ème, préparant aux concours d'entrée des grandes écoles d'ingénieurs (Polytechnique, CentraleSupélec, Mines, ENS...) dans des classes de 28 étudiants maximum."
+    },
+    {
+      question: "Quelle est la taille des classes en Prépa Scientifique à WeiD ?",
+      answer: "Les classes de Prépa Scientifique à WeiD accueillent un maximum de 28 étudiants, soit environ 50% de moins que la moyenne nationale. Cette taille réduite permet un suivi individualisé et une interaction constante avec les professeurs."
+    },
+    {
+      question: "Quelles filières sont proposées en Prépa Scientifique WeiD ?",
+      answer: "WeiD propose les filières MPSI (Mathématiques, Physique et Sciences de l'Ingénieur) et PCSI (Physique, Chimie et Sciences de l'Ingénieur) en première année, puis MP/MP*, PC/PC* et PSI/PSI* en deuxième année."
+    },
+    {
+      question: "Où se situe la Prépa Scientifique WeiD Education ?",
+      answer: "WeiD Education est située dans le 16ème arrondissement de Paris, dans un quartier calme et résidentiel propice aux études. L'établissement est facilement accessible en transports en commun (métro, bus, RER)."
+    },
+    {
+      question: "Quels sont les tarifs de la Prépa Scientifique WeiD ?",
+      answer: "WeiD Education propose des tarifs adaptés avec des possibilités de paiement échelonné et un système d'exonération des frais de scolarité. Pour connaître les tarifs détaillés, contactez directement l'équipe WeiD."
+    },
+    {
+      question: "Quels profils sont admis en Prépa Scientifique à WeiD ?",
+      answer: "La Prépa Scientifique WeiD accueille principalement des lycéens en Terminale avec les spécialités mathématiques et physique-chimie, mais aussi des étudiants en réorientation post-bac souhaitant intégrer une classe préparatoire scientifique d'excellence."
+    }
+  ], []);
+  const mpsiFaqSchema = useMemo(() => generateFAQSchema(mpsiFaqItems), [mpsiFaqItems]);
+
   return <main className="min-h-screen bg-background">
       <SchemaJsonLd schema={courseSchema} />
       <SchemaJsonLd schema={breadcrumbSchema} />

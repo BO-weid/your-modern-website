@@ -39,6 +39,8 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
       if (error) throw error;
       return data;
     },
+    retry: 2,
+    refetchOnWindowFocus: true,
   });
 
   // Fetch ALL event registrations (JPO + Réunions d'information)
@@ -53,6 +55,8 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
       if (error) throw error;
       return data;
     },
+    retry: 2,
+    refetchOnWindowFocus: true,
   });
 
   // Fetch brochure interactions
@@ -67,6 +71,8 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
       if (error) throw error;
       return data;
     },
+    retry: 2,
+    refetchOnWindowFocus: true,
   });
 
   // Fetch candidatures
@@ -80,6 +86,8 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
       if (error) throw error;
       return data;
     },
+    retry: 2,
+    refetchOnWindowFocus: true,
   });
 
   // Fetch contacts with recent email engagement
@@ -94,6 +102,8 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
       if (error) throw error;
       return data;
     },
+    retry: 2,
+    refetchOnWindowFocus: true,
   });
 
   // Fetch contacts for hot leads
@@ -107,6 +117,8 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
       if (error) throw error;
       return data;
     },
+    retry: 2,
+    refetchOnWindowFocus: true,
   });
 
   // Calculate KPIs
