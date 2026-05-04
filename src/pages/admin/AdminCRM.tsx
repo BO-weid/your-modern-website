@@ -58,7 +58,8 @@ const upcomingJPODates = [
   { value: '2026-05-30', label: '30 mai 2026', keywords: ['30 mai', 'mai 2026'] },
 ];
 
-const AdminCRM = () => {
+// Inner component rendered INSIDE AdminLayout (and thus inside ContactProfileProvider)
+const AdminCRMInner = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [filterStatus, setFilterStatus] = useState<string>('all');
   const { openContactProfile } = useContactProfile();
@@ -66,7 +67,7 @@ const AdminCRM = () => {
   const [dateFrom, setDateFrom] = useState<Date | undefined>(undefined);
   const [dateTo, setDateTo] = useState<Date | undefined>(undefined);
   const [filterJpoDate, setFilterJpoDate] = useState<string>('all');
-  
+
   const queryClient = useQueryClient();
 
   // Fetch all contacts with related data
@@ -383,7 +384,7 @@ const AdminCRM = () => {
   );
 
   return (
-    <AdminLayout title="CRM" description="Gestion centralisée des contacts">
+    <>
       {/* Error Banner */}
       {contactsError && (
         <div className="bg-red-500/10 border border-red-500/30 rounded-lg p-4 mb-4 flex items-center justify-between">
@@ -747,7 +748,15 @@ const AdminCRM = () => {
           <DuplicateContactsSection onContactClick={handleOpenProfile} />
         </TabsContent>
       </Tabs>
+    </>
+  );
+};
 
+// Outer component: wraps in AdminLayout so ContactProfileProvider is available
+const AdminCRM = () => {
+  return (
+    <AdminLayout title="CRM" description="Gestion centralisée des contacts">
+      <AdminCRMInner />
     </AdminLayout>
   );
 };

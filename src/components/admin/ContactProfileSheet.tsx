@@ -254,7 +254,7 @@ const ContactProfileSheet = ({ contact, open, onOpenChange }: ContactProfileShee
                 <div className="text-center pb-4 border-b border-border">
                   <div className="h-16 w-16 rounded-full bg-primary/20 flex items-center justify-center mx-auto mb-3">
                     <span className="text-2xl font-medium text-primary">
-                      {contact.first_name.charAt(0)}{contact.last_name.charAt(0)}
+                      {contact.first_name?.charAt(0)}{contact.last_name?.charAt(0)}
                     </span>
                   </div>
                   <h2 className="text-lg font-serif font-semibold text-foreground">
