@@ -129,7 +129,6 @@ export default function EditTalentSheet({ talent, onClose }: Props) {
           <div><Label>Dernier contact</Label><Input type="date" value={form.dernier_contact || ''} onChange={e => set('dernier_contact', e.target.value)} className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,22%)]" /></div>
           <div><Label>Priorité</Label><Input value={form.priorite || ''} onChange={e => set('priorite', e.target.value)} className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,22%)]" /></div>
           <div><Label>Boucle mail ?</Label><Input value={form.boucle_mail || ''} onChange={e => set('boucle_mail', e.target.value)} className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,22%)]" /></div>
-          <div><Label>Artiste ou sportif ?</Label><Input value={form.artiste_ou_sportif || ''} onChange={e => set('artiste_ou_sportif', e.target.value)} className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,22%)]" /></div>
           <div><Label>Commentaire</Label><Textarea value={form.commentaire || ''} onChange={e => set('commentaire', e.target.value)} className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,22%)]" /></div>
           <div><Label>Commentaires</Label><Textarea value={form.commentaires || ''} onChange={e => set('commentaires', e.target.value)} className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,22%)]" /></div>
 
