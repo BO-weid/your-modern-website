@@ -60,6 +60,7 @@ export default function EditTalentSheet({ talent, onClose }: Props) {
         priorite: data.priorite || null,
         date_next_step: data.date_next_step || null,
         dernier_contact: data.dernier_contact || null,
+        commentaire_francois: data.commentaire_francois || null,
       }).eq('id', talent!.id);
       if (error) throw error;
     },
