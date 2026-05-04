@@ -124,13 +124,6 @@ export default function EditTalentSheet({ talent, onClose }: Props) {
               <SelectContent>{ARTISTE_SPORTIF_OPTIONS.map(o => <SelectItem key={o} value={o}>{o}</SelectItem>)}</SelectContent>
             </Select>
           </div>
-          <div>
-            <Label>Quelle classe ?</Label>
-            <Select value={form.quelle_classe || ''} onValueChange={v => set('quelle_classe', v)}>
-              <SelectTrigger className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,22%)]"><SelectValue placeholder="Sélectionner" /></SelectTrigger>
-              <SelectContent>{CLASSE_OPTIONS.map(o => <SelectItem key={o} value={o}>{o}</SelectItem>)}</SelectContent>
-            </Select>
-          </div>
           <div><Label>Next Step</Label><Input value={form.next_step || ''} onChange={e => set('next_step', e.target.value)} className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,22%)]" /></div>
           <div><Label>Date Next Step</Label><Input type="date" value={form.date_next_step || ''} onChange={e => set('date_next_step', e.target.value)} className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,22%)]" /></div>
           <div><Label>Dernier contact</Label><Input type="date" value={form.dernier_contact || ''} onChange={e => set('dernier_contact', e.target.value)} className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,22%)]" /></div>
