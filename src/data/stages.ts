@@ -155,6 +155,7 @@ export const stages: Stage[] = [
       'Développer un esprit d\'équipe',
       'Profiter d\'un cadre stimulant',
     ],
+    calendlyUrl: 'https://calendly.com/genevieve-mahe/summer-camp?month=2026-05',
   },
 ];
 
