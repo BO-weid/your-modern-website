@@ -76,7 +76,7 @@ const StageSummerSchool = () => {
             </span>
           </div>
           <a
-            href="https://calendly.com/contact-weid/30min"
+            href="https://calendly.com/genevieve-mahe/summer-camp?month=2026-05"
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-2 bg-[#c87533] hover:bg-[#b06828] text-white font-bold text-lg px-10 py-4 rounded-full transition-colors shadow-xl"
@@ -469,7 +469,7 @@ const StageSummerSchool = () => {
             💳 Paiement en 2 fois : 30% à l'inscription · 70% le 23 juillet 2026
           </p>
           <a
-            href="https://calendly.com/contact-weid/30min"
+            href="https://calendly.com/genevieve-mahe/summer-camp?month=2026-05"
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-2 bg-[#c87533] hover:bg-[#b06828] text-white font-bold text-lg px-10 py-4 rounded-full transition-colors shadow-xl"
