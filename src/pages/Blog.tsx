@@ -11,7 +11,7 @@ import etudiantsClasseHero from '@/assets/etudiants-classe-hero.jpg';
 import blogDefaultImage from '@/assets/blog-default-image.jpg';
 
 // Blog categories with icons and colors
-const BLOG_CATEGORIES = [
+const BLOG_CATEGORIES = 
   { 
     id: "Tous", 
     label: "Tous les articles", 
@@ -61,6 +61,7 @@ const Blog = () => {
         .from('blog_posts')
         .select('*')
         .eq('status', 'published')
+        .eq('hidden_from_listing', false)
         .order('published_at', { ascending: false });
       if (error) throw error;
       return data;
