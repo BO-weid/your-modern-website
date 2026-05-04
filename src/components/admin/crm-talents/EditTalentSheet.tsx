@@ -29,6 +29,11 @@ export default function EditTalentSheet({ talent, onClose }: Props) {
     if (talent) {
       const f: Record<string, string> = {};
       Object.entries(talent).forEach(([k, v]) => { if (v != null) f[k] = String(v); });
+      // Fusion commentaire + discipline dans le champ discipline
+      const c = (talent.commentaire ?? '').toString().trim();
+      const d = (talent.discipline ?? '').toString().trim();
+      f.discipline = [c, d].filter(Boolean).join(' / ');
+      delete f.commentaire;
       setForm(f);
     }
   }, [talent]);
@@ -40,7 +45,7 @@ export default function EditTalentSheet({ talent, onClose }: Props) {
         nom: data.nom || null,
         email: data.email || null,
         telephone: data.telephone || null,
-        commentaire: data.commentaire || null,
+        commentaire: null,
         nature_lead: data.nature_lead || null,
         discipline: data.discipline || null,
         niveau_etudes: data.niveau_etudes || null,
@@ -51,7 +56,6 @@ export default function EditTalentSheet({ talent, onClose }: Props) {
         commentaires: data.commentaires || null,
         artiste_ou_sportif: data.artiste_ou_sportif || null,
         next_step: data.next_step || null,
-        quelle_classe: data.quelle_classe || null,
         boucle_mail: data.boucle_mail || null,
         priorite: data.priorite || null,
         date_next_step: data.date_next_step || null,
@@ -96,7 +100,7 @@ export default function EditTalentSheet({ talent, onClose }: Props) {
           <div><Label>Email</Label><Input type="email" value={form.email || ''} onChange={e => set('email', e.target.value)} className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,22%)]" /></div>
           <div><Label>Téléphone</Label><Input value={form.telephone || ''} onChange={e => set('telephone', e.target.value)} className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,22%)]" /></div>
           <div><Label>Nature du lead</Label><Input value={form.nature_lead || ''} onChange={e => set('nature_lead', e.target.value)} className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,22%)]" /></div>
-          <div><Label>Discipline</Label><Input value={form.discipline || ''} onChange={e => set('discipline', e.target.value)} className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,22%)]" /></div>
+          <div><Label>Discipline / Commentaire</Label><Input value={form.discipline || ''} onChange={e => set('discipline', e.target.value)} className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,22%)]" /></div>
           <div>
             <Label>Niveau d'études</Label>
             <Select value={form.niveau_etudes || ''} onValueChange={v => set('niveau_etudes', v)}>
@@ -120,20 +124,12 @@ export default function EditTalentSheet({ talent, onClose }: Props) {
               <SelectContent>{ARTISTE_SPORTIF_OPTIONS.map(o => <SelectItem key={o} value={o}>{o}</SelectItem>)}</SelectContent>
             </Select>
           </div>
-          <div>
-            <Label>Quelle classe ?</Label>
-            <Select value={form.quelle_classe || ''} onValueChange={v => set('quelle_classe', v)}>
-              <SelectTrigger className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,22%)]"><SelectValue placeholder="Sélectionner" /></SelectTrigger>
-              <SelectContent>{CLASSE_OPTIONS.map(o => <SelectItem key={o} value={o}>{o}</SelectItem>)}</SelectContent>
-            </Select>
-          </div>
           <div><Label>Next Step</Label><Input value={form.next_step || ''} onChange={e => set('next_step', e.target.value)} className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,22%)]" /></div>
           <div><Label>Date Next Step</Label><Input type="date" value={form.date_next_step || ''} onChange={e => set('date_next_step', e.target.value)} className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,22%)]" /></div>
           <div><Label>Dernier contact</Label><Input type="date" value={form.dernier_contact || ''} onChange={e => set('dernier_contact', e.target.value)} className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,22%)]" /></div>
           <div><Label>Priorité</Label><Input value={form.priorite || ''} onChange={e => set('priorite', e.target.value)} className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,22%)]" /></div>
           <div><Label>Boucle mail ?</Label><Input value={form.boucle_mail || ''} onChange={e => set('boucle_mail', e.target.value)} className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,22%)]" /></div>
-          <div><Label>Artiste ou sportif ?</Label><Input value={form.artiste_ou_sportif || ''} onChange={e => set('artiste_ou_sportif', e.target.value)} className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,22%)]" /></div>
-          <div><Label>Commentaire</Label><Textarea value={form.commentaire || ''} onChange={e => set('commentaire', e.target.value)} className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,22%)]" /></div>
+          
           <div><Label>Commentaires</Label><Textarea value={form.commentaires || ''} onChange={e => set('commentaires', e.target.value)} className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,22%)]" /></div>
 
           {/* Section Tâches */}
