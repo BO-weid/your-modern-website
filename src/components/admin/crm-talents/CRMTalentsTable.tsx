@@ -5,7 +5,7 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
-import { Search, Plus, Download, ArrowUp, ArrowDown, ArrowUpDown, Table as TableIcon, LayoutGrid, CheckSquare } from 'lucide-react';
+import { Search, Plus, Download, ArrowUp, ArrowDown, ArrowUpDown } from 'lucide-react';
 import { toast } from 'sonner';
 import { format } from 'date-fns';
 import { fr } from 'date-fns/locale';
@@ -93,9 +93,9 @@ const columns: { key: keyof CRMTalent; label: string; width: number; type?: 'bad
 ];
 
 const TABS = [
-  { key: 'table', label: 'Table', icon: TableIcon },
-  { key: 'kanban', label: 'Tableau kanban', icon: LayoutGrid },
-  { key: 'taches', label: 'Tâches', icon: CheckSquare },
+  { key: 'table', label: '☰ Table' },
+  { key: 'kanban', label: '☷ Tableau kanban' },
+  { key: 'taches', label: '☑ Tâches' },
 ];
 
 export default function CRMTalentsTable() {
@@ -228,152 +228,133 @@ export default function CRMTalentsTable() {
   const totalWidth = columns.reduce((s, c) => s + c.width, 0) + 40; // +40 for checkbox col
 
   return (
-    <div className="flex gap-0 -m-4 lg:-m-6 min-h-[calc(100vh-4rem)]">
-      {/* Sidebar Notion-like */}
-      <aside
-        className="w-[250px] shrink-0 border-r border-[hsl(40,8%,88%)] py-4 px-2"
-        style={{ backgroundColor: '#FBFBFA' }}
-      >
-        <div className="px-3 pb-2 text-[11px] font-semibold uppercase tracking-wider text-neutral-500">
-          Vues
-        </div>
-        <nav className="space-y-0.5">
-          {TABS.map(tab => {
-            const Icon = tab.icon;
-            const isActive = activeTab === tab.key;
-            return (
-              <button
-                key={tab.key}
-                onClick={() => setActiveTab(tab.key)}
-                className={`w-full flex items-center gap-2 px-3 py-1.5 rounded-md text-sm transition-colors text-left ${
-                  isActive
-                    ? 'bg-[hsl(40,8%,90%)] text-neutral-900 font-medium'
-                    : 'text-neutral-700 hover:bg-[hsl(40,8%,93%)]'
-                }`}
-              >
-                <Icon className="h-4 w-4 shrink-0 text-neutral-500" />
-                <span className="truncate">{tab.label}</span>
-              </button>
-            );
-          })}
-        </nav>
-      </aside>
+    <div className="space-y-0">
+      {/* Dashboard KPIs */}
+      <CRMTalentsDashboard talents={talents} onTalentClick={setEditTalent} />
 
-      {/* Main content */}
-      <div className="flex-1 min-w-0 p-4 lg:p-6 space-y-0">
-        {/* Dashboard KPIs */}
-        <CRMTalentsDashboard talents={talents} onTalentClick={setEditTalent} />
-
-        {/* Filters row */}
-        <div className="flex items-center gap-1 border-b border-[hsl(220,20%,18%)] pb-0 mb-0">
-          <CRMTalentsFilters talents={talents} filters={filters} setFilters={setFilters} />
-        </div>
-
-        {/* Toolbar */}
-        <div className="flex items-center justify-between py-2 gap-2">
-          <div className="relative w-64">
-            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
-            <Input
-              placeholder="Rechercher..."
-              value={search}
-              onChange={e => setSearch(e.target.value)}
-              className="pl-8 h-7 text-xs bg-transparent border-[hsl(220,20%,22%)]"
-            />
-          </div>
-          <div className="flex gap-1.5">
-            <Button variant="ghost" size="sm" className="h-7 text-xs text-muted-foreground" onClick={() => exportTalentsCSV(filtered)}>
-              <Download className="h-3 w-3 mr-1" /> CSV
-            </Button>
-            <Button variant="ghost" size="sm" className="h-7 text-xs text-muted-foreground" onClick={() => exportTalentsXLSX(filtered)}>
-              <Download className="h-3 w-3 mr-1" /> Excel
-            </Button>
-            <Button size="sm" className="h-7 text-xs bg-blue-600 hover:bg-blue-700 text-white" onClick={() => setAddOpen(true)}>
-              <Plus className="h-3 w-3 mr-1" /> Nouveau
-            </Button>
-          </div>
-        </div>
-
-        {activeTab === 'kanban' ? (
-          <CRMTalentsKanban talents={filtered} onTalentClick={setEditTalent} />
-        ) : activeTab === 'table' ? (
-          <>
-            {/* Table — Excel-like: fixed viewport height, horizontal + vertical scroll */}
-            <div className="border border-[hsl(220,20%,18%)] rounded-sm overflow-auto" style={{ maxHeight: 'calc(100vh - 280px)' }}>
-                <table className="text-[11px] leading-none" style={{ tableLayout: 'fixed', minWidth: 'max-content', width: totalWidth }}>
-                <thead className="sticky top-0 z-10 bg-[hsl(220,20%,13%)]">
-                  <tr className="border-b border-[hsl(220,20%,20%)]">
-                    <th style={{ width: 40 }} className="px-2 py-1">
-                      <Checkbox
-                        checked={selected.size === filtered.length && filtered.length > 0}
-                        onCheckedChange={toggleSelectAll}
-                        className="h-3.5 w-3.5"
-                      />
-                    </th>
-                    {columns.map(col => (
-                      <th
-                        key={col.key}
-                        style={{ width: col.width }}
-                        className="px-2 py-1 text-left font-medium text-muted-foreground cursor-pointer select-none hover:text-foreground whitespace-nowrap overflow-hidden text-ellipsis"
-                        onClick={() => toggleSort(col.key)}
-                      >
-                        <div className="flex items-center gap-0.5">
-                          <span className="truncate">{col.label}</span>
-                          <SortIcon colKey={col.key} />
-                        </div>
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {isLoading ? (
-                    <tr><td colSpan={columns.length + 1} className="text-center py-12 text-muted-foreground">Chargement...</td></tr>
-                  ) : filtered.length === 0 ? (
-                    <tr><td colSpan={columns.length + 1} className="text-center py-12 text-muted-foreground">Aucun talent trouvé</td></tr>
-                  ) : (
-                    filtered.map((talent, i) => (
-                      <tr
-                        key={talent.id}
-                        className={`border-b border-[hsl(220,20%,16%)] cursor-pointer transition-colors hover:bg-[hsl(220,20%,15%)] ${
-                          selected.has(talent.id) ? 'bg-blue-500/10' : i % 2 === 0 ? 'bg-[hsl(220,20%,11%)]' : 'bg-[hsl(220,20%,12%)]'
-                        }`}
-                        onClick={() => setEditTalent(talent)}
-                      >
-                        <td style={{ width: 40 }} className="px-2 py-[4px]">
-                          <Checkbox
-                            checked={selected.has(talent.id)}
-                            onCheckedChange={() => {}}
-                            onClick={(e) => toggleSelect(talent.id, e)}
-                            className="h-3.5 w-3.5"
-                          />
-                        </td>
-                        {columns.map(col => (
-                          <td
-                            key={col.key}
-                            style={{ width: col.width }}
-                            className="px-2 py-[6px] overflow-hidden text-ellipsis whitespace-nowrap"
-                          >
-                            {renderCell(talent, col)}
-                          </td>
-                        ))}
-                      </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
-            </div>
-
-            <div className="text-[10px] text-muted-foreground pt-1">
-              {filtered.length} enregistrement{filtered.length !== 1 ? 's' : ''}
-              {selected.size > 0 && ` · ${selected.size} sélectionné${selected.size !== 1 ? 's' : ''}`}
-            </div>
-          </>
-        ) : (
-          <CRMTalentsWeeklyCalendar talents={filtered} onTalentClick={setEditTalent} />
-        )}
-
-        <AddTalentDialog open={addOpen} onOpenChange={setAddOpen} />
-        <EditTalentSheet talent={editTalent} onClose={() => setEditTalent(null)} />
+      {/* Tabs row */}
+      <div className="flex items-center gap-1 border-b border-[hsl(220,20%,18%)] pb-0 mb-0">
+        {TABS.map(tab => (
+          <button
+            key={tab.key}
+            onClick={() => setActiveTab(tab.key)}
+            className={`px-3 py-2 text-xs font-medium border-b-2 transition-colors ${
+              activeTab === tab.key
+                ? 'border-foreground text-foreground'
+                : 'border-transparent text-muted-foreground hover:text-foreground'
+            }`}
+          >
+            {tab.label}
+          </button>
+        ))}
+        {/* Quick filters as pills */}
+        <CRMTalentsFilters talents={talents} filters={filters} setFilters={setFilters} />
       </div>
+
+      {/* Toolbar */}
+      <div className="flex items-center justify-between py-2 gap-2">
+        <div className="relative w-64">
+          <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
+          <Input
+            placeholder="Rechercher..."
+            value={search}
+            onChange={e => setSearch(e.target.value)}
+            className="pl-8 h-7 text-xs bg-transparent border-[hsl(220,20%,22%)]"
+          />
+        </div>
+        <div className="flex gap-1.5">
+          <Button variant="ghost" size="sm" className="h-7 text-xs text-muted-foreground" onClick={() => exportTalentsCSV(filtered)}>
+            <Download className="h-3 w-3 mr-1" /> CSV
+          </Button>
+          <Button variant="ghost" size="sm" className="h-7 text-xs text-muted-foreground" onClick={() => exportTalentsXLSX(filtered)}>
+            <Download className="h-3 w-3 mr-1" /> Excel
+          </Button>
+          <Button size="sm" className="h-7 text-xs bg-blue-600 hover:bg-blue-700 text-white" onClick={() => setAddOpen(true)}>
+            <Plus className="h-3 w-3 mr-1" /> Nouveau
+          </Button>
+        </div>
+      </div>
+
+      {activeTab === 'kanban' ? (
+        <CRMTalentsKanban talents={filtered} onTalentClick={setEditTalent} />
+      ) : activeTab === 'table' ? (
+        <>
+          {/* Table — Excel-like: fixed viewport height, horizontal + vertical scroll */}
+          <div className="border border-[hsl(220,20%,18%)] rounded-sm overflow-auto" style={{ maxHeight: 'calc(100vh - 280px)' }}>
+              <table className="text-[11px] leading-none" style={{ tableLayout: 'fixed', minWidth: 'max-content', width: totalWidth }}>
+              <thead className="sticky top-0 z-10 bg-[hsl(220,20%,13%)]">
+                <tr className="border-b border-[hsl(220,20%,20%)]">
+                  <th style={{ width: 40 }} className="px-2 py-1">
+                    <Checkbox
+                      checked={selected.size === filtered.length && filtered.length > 0}
+                      onCheckedChange={toggleSelectAll}
+                      className="h-3.5 w-3.5"
+                    />
+                  </th>
+                  {columns.map(col => (
+                    <th
+                      key={col.key}
+                      style={{ width: col.width }}
+                      className="px-2 py-1 text-left font-medium text-muted-foreground cursor-pointer select-none hover:text-foreground whitespace-nowrap overflow-hidden text-ellipsis"
+                      onClick={() => toggleSort(col.key)}
+                    >
+                      <div className="flex items-center gap-0.5">
+                        <span className="truncate">{col.label}</span>
+                        <SortIcon colKey={col.key} />
+                      </div>
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {isLoading ? (
+                  <tr><td colSpan={columns.length + 1} className="text-center py-12 text-muted-foreground">Chargement...</td></tr>
+                ) : filtered.length === 0 ? (
+                  <tr><td colSpan={columns.length + 1} className="text-center py-12 text-muted-foreground">Aucun talent trouvé</td></tr>
+                ) : (
+                  filtered.map((talent, i) => (
+                    <tr
+                      key={talent.id}
+                      className={`border-b border-[hsl(220,20%,16%)] cursor-pointer transition-colors hover:bg-[hsl(220,20%,15%)] ${
+                        selected.has(talent.id) ? 'bg-blue-500/10' : i % 2 === 0 ? 'bg-[hsl(220,20%,11%)]' : 'bg-[hsl(220,20%,12%)]'
+                      }`}
+                      onClick={() => setEditTalent(talent)}
+                    >
+                      <td style={{ width: 40 }} className="px-2 py-[4px]">
+                        <Checkbox
+                          checked={selected.has(talent.id)}
+                          onCheckedChange={() => {}}
+                          onClick={(e) => toggleSelect(talent.id, e)}
+                          className="h-3.5 w-3.5"
+                        />
+                      </td>
+                      {columns.map(col => (
+                        <td
+                          key={col.key}
+                          style={{ width: col.width }}
+                          className="px-2 py-[6px] overflow-hidden text-ellipsis whitespace-nowrap"
+                        >
+                          {renderCell(talent, col)}
+                        </td>
+                      ))}
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+
+          <div className="text-[10px] text-muted-foreground pt-1">
+            {filtered.length} enregistrement{filtered.length !== 1 ? 's' : ''}
+            {selected.size > 0 && ` · ${selected.size} sélectionné${selected.size !== 1 ? 's' : ''}`}
+          </div>
+        </>
+      ) : (
+        <CRMTalentsWeeklyCalendar talents={filtered} onTalentClick={setEditTalent} />
+      )}
+
+      <AddTalentDialog open={addOpen} onOpenChange={setAddOpen} />
+      <EditTalentSheet talent={editTalent} onClose={() => setEditTalent(null)} />
     </div>
   );
 }
