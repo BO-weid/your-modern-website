@@ -118,6 +118,7 @@ const Actualites = () => {
       allow_registration: event.allow_registration,
       event_type_raw: 'custom' as const,
       program: null as string | null,
+      slug: event.slug as string | null,
     })) || [];
 
     // Combine and sort by date
