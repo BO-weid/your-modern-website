@@ -113,10 +113,18 @@ export default function EditTalentSheet({ talent, onClose }: Props) {
           <div><Label>Qualification</Label><Input value={form.qualification || ''} onChange={e => set('qualification', e.target.value)} className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,22%)]" /></div>
           <div>
             <Label>Source</Label>
-            <Select value={form.source || ''} onValueChange={v => set('source', v)}>
-              <SelectTrigger className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,22%)]"><SelectValue placeholder="Sélectionner" /></SelectTrigger>
-              <SelectContent>{SOURCE_OPTIONS.map(o => <SelectItem key={o} value={o}>{o}</SelectItem>)}</SelectContent>
-            </Select>
+            <Input
+              value={form.source || ''}
+              onChange={e => set('source', e.target.value)}
+              list="source-options"
+              placeholder="ex: ig, fb, Bulldozer..."
+              className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,22%)]"
+            />
+            <datalist id="source-options">
+              {['Instagram', 'ig', 'Facebook', 'fb', 'Bulldozer', 'Téléc', 'Organique', 'Google', 'TikTok', 'LinkedIn', 'Bouche à oreille', 'Site web'].map(o => (
+                <option key={o} value={o} />
+              ))}
+            </datalist>
           </div>
           <div>
             <Label>Artiste/Sportif</Label>
