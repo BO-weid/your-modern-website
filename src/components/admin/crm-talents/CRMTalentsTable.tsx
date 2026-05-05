@@ -45,26 +45,36 @@ export type CRMTalent = {
   updated_at: string;
 };
 
+// Notion-style pastel tags (light bg + dark text)
 const BADGE_COLORS: Record<string, string> = {
-  'Je suis parent': 'bg-orange-500/20 text-orange-300 border-orange-500/40',
-  'Je suis élève': 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40',
-  'Autre': 'bg-gray-500/20 text-gray-300 border-gray-500/40',
-  'Terminale': 'bg-red-500/20 text-red-300 border-red-500/40',
-  'Première': 'bg-blue-500/20 text-blue-300 border-blue-500/40',
-  'Seconde': 'bg-violet-500/20 text-violet-300 border-violet-500/40',
-  'Post-Bac': 'bg-amber-500/20 text-amber-300 border-amber-500/40',
-  'Artiste': 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40',
-  'Sportif': 'bg-red-500/20 text-red-300 border-red-500/40',
-  'Bulldozer': 'bg-sky-500/20 text-sky-300 border-sky-500/40',
-  'Téléc': 'bg-purple-500/20 text-purple-300 border-purple-500/40',
-  'Organique': 'bg-green-500/20 text-green-300 border-green-500/40',
-  'A qualifier': 'bg-yellow-500/20 text-yellow-300 border-yellow-500/40',
-  'Message sur l...': 'bg-pink-500/20 text-pink-300 border-pink-500/40',
+  'Je suis élève': 'bg-[#FCE4E4] text-[#A8302D]',
+  'Je suis parent': 'bg-[#FBE4D0] text-[#9C4A1B]',
+  'Autre': 'bg-[#F5EFE0] text-[#7A6027]',
+  'Terminale': 'bg-[#FBE4C8] text-[#9C4A1B]',
+  'Première': 'bg-[#D9EFD9] text-[#2F6B2F]',
+  'Seconde': 'bg-[#E2E8F0] text-[#334155]',
+  'Post-Bac': 'bg-[#EADEF5] text-[#6B3FA0]',
+  'Artiste': 'bg-[#D9EFD9] text-[#2F6B2F]',
+  'Sportif': 'bg-[#FCE4E4] text-[#A8302D]',
+  'Bulldozer': 'bg-[#DCEBF7] text-[#1F4E7A]',
+  'Téléc': 'bg-[#EADEF5] text-[#6B3FA0]',
+  'Organique': 'bg-[#D9EFD9] text-[#2F6B2F]',
+  'A qualifier': 'bg-[#FBF1C7] text-[#8A6A12]',
+  'MQL validé': 'bg-[#D9EFD9] text-[#2F6B2F]',
+  'Deal mort': 'bg-[#EDEDED] text-[#4B4B4B]',
+  'Nouveau': 'bg-[#DCEBF7] text-[#1F4E7A]',
+  'Prospect': 'bg-[#EADEF5] text-[#6B3FA0]',
+  'Nouveau lead': 'bg-[#DCEBF7] text-[#1F4E7A]',
+  'Eu au téléphone': 'bg-[#D9EFD9] text-[#2F6B2F]',
+  'Brochure WeiD School Talents': 'bg-[#FBE4D0] text-[#9C4A1B]',
+  'Brochure WeiD Talents Site Web': 'bg-[#FBE4D0] text-[#9C4A1B]',
+  'fb': 'bg-[#F0F0F0] text-[#4B4B4B]',
+  'ig': 'bg-[#F0F0F0] text-[#4B4B4B]',
 };
 
 const getBadgeClass = (value: string | null) => {
   if (!value) return '';
-  return BADGE_COLORS[value] || 'bg-muted/50 text-muted-foreground border-border/50';
+  return BADGE_COLORS[value] || 'bg-[#F0F0F0] text-[#4B4B4B]';
 };
 
 type SortConfig = { key: keyof CRMTalent; direction: 'asc' | 'desc' };
