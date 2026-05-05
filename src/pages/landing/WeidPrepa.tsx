@@ -307,7 +307,7 @@ const WeidPrepa = () => {
       </section>
 
       {/* ─── STATS ─────────────────────────────────────────────────────── */}
-      <section className="py-16 bg-muted/30 border-y border-border">
+      <section className="py-16 bg-section-light-bg border-y border-border">
         <div className="container mx-auto px-6">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-8 max-w-4xl mx-auto">
             {STATS.map((stat, i) => (
@@ -320,8 +320,8 @@ const WeidPrepa = () => {
                 className="text-center"
               >
                 <stat.icon className="w-8 h-8 mx-auto text-primary mb-3" />
-                <div className="text-3xl font-bold text-foreground">{stat.value}</div>
-                <div className="text-sm text-muted-foreground mt-1">{stat.label}</div>
+                <div className="text-3xl font-bold text-navy-deep">{stat.value}</div>
+                <div className="text-sm text-navy-deep/70 mt-1">{stat.label}</div>
               </motion.div>
             ))}
           </div>
@@ -329,7 +329,7 @@ const WeidPrepa = () => {
       </section>
 
       {/* ─── PROGRAM CARDS ─────────────────────────────────────────────── */}
-      <section className="py-20">
+      <section className="py-20 md:py-28 bg-navy-deep">
         <div className="container mx-auto px-6">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -337,10 +337,11 @@ const WeidPrepa = () => {
             viewport={{ once: true }}
             className="text-center mb-12"
           >
-            <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mb-4">
-              Deux filières d'excellence
+            <span className="text-sm uppercase tracking-[0.2em] text-white/60 font-medium">Un temps d'avance</span>
+            <h2 className="text-3xl md:text-5xl font-serif font-semibold text-white mt-4 mb-4">
+              Deux <span className="text-primary">filières</span> d'excellence
             </h2>
-            <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
+            <p className="text-lg text-white/70 max-w-2xl mx-auto">
               Que vous visiez les grandes écoles d'ingénieurs ou de commerce,
               WeiD vous accompagne avec la même exigence et le même soin.
             </p>
@@ -349,95 +350,109 @@ const WeidPrepa = () => {
           <div className="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
             {/* MPSI/PCSI Card */}
             <motion.div
-              initial={{ opacity: 0, x: -20 }}
-              whileInView={{ opacity: 1, x: 0 }}
+              initial={{ opacity: 0, y: 40 }}
+              whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              className="bg-card border border-border rounded-2xl overflow-hidden hover:shadow-lg transition-shadow flex flex-col"
+              transition={{ duration: 0.6 }}
+              className="group relative"
             >
-              <div className="relative h-48 overflow-hidden">
-                <img src={scientifiqueImage} alt="WeiD Prépa Scientifique" className="w-full h-full object-cover" loading="lazy" />
-              </div>
-              <div className="p-8 flex flex-col flex-1">
-              <div className="w-14 h-14 bg-blue-100 dark:bg-blue-950 rounded-xl flex items-center justify-center mb-6">
-                <FlaskConical className="w-7 h-7 text-blue-600" />
-              </div>
-              <h3 className="text-2xl font-serif font-bold text-foreground mb-3">
-                Prépa Scientifique
-              </h3>
-              <p className="text-sm font-medium text-primary mb-4">MPSI / PCSI → MP, PSI, PC</p>
-              <ul className="space-y-3 mb-6">
-                <li className="flex items-start gap-2 text-sm text-muted-foreground">
-                  <CheckCircle2 className="w-4 h-4 text-green-500 mt-0.5 flex-shrink-0" />
-                  <span>Effectifs réduits à 28 étudiants</span>
-                </li>
-                <li className="flex items-start gap-2 text-sm text-muted-foreground">
-                  <CheckCircle2 className="w-4 h-4 text-green-500 mt-0.5 flex-shrink-0" />
-                  <span>Colles quasi-quotidiennes</span>
-                </li>
-                <li className="flex items-start gap-2 text-sm text-muted-foreground">
-                  <CheckCircle2 className="w-4 h-4 text-green-500 mt-0.5 flex-shrink-0" />
-                  <span>Polytechnique, Centrale, Mines, ENS</span>
-                </li>
-                <li className="flex items-start gap-2 text-sm text-muted-foreground">
-                  <CheckCircle2 className="w-4 h-4 text-green-500 mt-0.5 flex-shrink-0" />
-                  <span>3h de langues vivantes / semaine</span>
-                </li>
-              </ul>
-              <Button
-                variant="outline"
-                className="w-full rounded-full mt-auto"
-                onClick={() => { setSelectedProgram('prepa-scientifique'); scrollToForm(); }}
-              >
-                Recevoir la brochure Scientifique
-                <ChevronRight className="w-4 h-4 ml-1" />
-              </Button>
+              <div className="bg-section-light-bg rounded-3xl h-full flex flex-col overflow-hidden shadow-lg hover-lift">
+                <div className="relative h-56 overflow-hidden">
+                  <img
+                    src={scientifiqueImage}
+                    alt="WeiD Prépa Scientifique"
+                    loading="lazy"
+                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-section-light-bg to-transparent" />
+                  <div className="absolute top-4 right-4">
+                    <span className="px-3 py-1 rounded-full text-xs font-semibold bg-primary text-primary-foreground">
+                      28 max.
+                    </span>
+                  </div>
+                </div>
+                <div className="p-8 flex flex-col flex-1">
+                  <p className="text-primary text-sm font-medium mb-2">MPSI · PCSI → MP, PSI, PC</p>
+                  <h3 className="text-2xl font-serif font-semibold text-navy-deep mb-4">
+                    WeiD Prépa Scientifique
+                  </h3>
+                  <ul className="space-y-2 mb-6 flex-1">
+                    <li className="flex items-start gap-2 text-sm text-navy-deep/70">
+                      <CheckCircle2 className="w-4 h-4 text-primary mt-0.5 flex-shrink-0" />
+                      <span>Effectifs réduits à 28 étudiants</span>
+                    </li>
+                    <li className="flex items-start gap-2 text-sm text-navy-deep/70">
+                      <CheckCircle2 className="w-4 h-4 text-primary mt-0.5 flex-shrink-0" />
+                      <span>Colles quasi-quotidiennes</span>
+                    </li>
+                    <li className="flex items-start gap-2 text-sm text-navy-deep/70">
+                      <CheckCircle2 className="w-4 h-4 text-primary mt-0.5 flex-shrink-0" />
+                      <span>Polytechnique, Centrale, Mines, ENS</span>
+                    </li>
+                  </ul>
+                  <Button
+                    size="lg"
+                    className="w-full rounded-full text-base shadow-md"
+                    onClick={() => { setSelectedProgram('prepa-scientifique'); scrollToForm(); }}
+                  >
+                    Recevoir la brochure
+                    <ArrowDown className="w-4 h-4 ml-2" />
+                  </Button>
+                </div>
               </div>
             </motion.div>
 
             {/* ECG Card */}
             <motion.div
-              initial={{ opacity: 0, x: 20 }}
-              whileInView={{ opacity: 1, x: 0 }}
+              initial={{ opacity: 0, y: 40 }}
+              whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              className="bg-card border border-border rounded-2xl overflow-hidden hover:shadow-lg transition-shadow flex flex-col"
+              transition={{ duration: 0.6, delay: 0.15 }}
+              className="group relative"
             >
-              <div className="relative h-48 overflow-hidden">
-                <img src={ecgImage} alt="WeiD Prépa ECG" className="w-full h-full object-cover" loading="lazy" />
-              </div>
-              <div className="p-8 flex flex-col flex-1">
-              <div className="w-14 h-14 bg-amber-100 dark:bg-amber-950 rounded-xl flex items-center justify-center mb-6">
-                <TrendingUp className="w-7 h-7 text-amber-600" />
-              </div>
-              <h3 className="text-2xl font-serif font-bold text-foreground mb-3">
-                Prépa ECG
-              </h3>
-              <p className="text-sm font-medium text-primary mb-4">Économique et Commerciale Générale</p>
-              <ul className="space-y-3 mb-6">
-                <li className="flex items-start gap-2 text-sm text-muted-foreground">
-                  <CheckCircle2 className="w-4 h-4 text-green-500 mt-0.5 flex-shrink-0" />
-                  <span>Effectifs réduits à 28 étudiants</span>
-                </li>
-                <li className="flex items-start gap-2 text-sm text-muted-foreground">
-                  <CheckCircle2 className="w-4 h-4 text-green-500 mt-0.5 flex-shrink-0" />
-                  <span>Dispositif Khûbe pour les 5/2</span>
-                </li>
-                <li className="flex items-start gap-2 text-sm text-muted-foreground">
-                  <CheckCircle2 className="w-4 h-4 text-green-500 mt-0.5 flex-shrink-0" />
-                  <span>HEC, ESSEC, ESCP, EM Lyon, EDHEC</span>
-                </li>
-                <li className="flex items-start gap-2 text-sm text-muted-foreground">
-                  <CheckCircle2 className="w-4 h-4 text-green-500 mt-0.5 flex-shrink-0" />
-                  <span>Majeures Maths appliquées ou approfondies</span>
-                </li>
-              </ul>
-              <Button
-                variant="outline"
-                className="w-full rounded-full mt-auto"
-                onClick={() => { setSelectedProgram('prepa-ecg'); scrollToForm(); }}
-              >
-                Recevoir la brochure ECG
-                <ChevronRight className="w-4 h-4 ml-1" />
-              </Button>
+              <div className="bg-section-light-bg rounded-3xl h-full flex flex-col overflow-hidden shadow-lg hover-lift">
+                <div className="relative h-56 overflow-hidden">
+                  <img
+                    src={ecgImage}
+                    alt="WeiD Prépa ECG"
+                    loading="lazy"
+                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-section-light-bg to-transparent" />
+                  <div className="absolute top-4 right-4">
+                    <span className="px-3 py-1 rounded-full text-xs font-semibold bg-primary text-primary-foreground">
+                      35% Top 3
+                    </span>
+                  </div>
+                </div>
+                <div className="p-8 flex flex-col flex-1">
+                  <p className="text-primary text-sm font-medium mb-2">Classes Préparatoires Économiques</p>
+                  <h3 className="text-2xl font-serif font-semibold text-navy-deep mb-4">
+                    WeiD Prépa ECG
+                  </h3>
+                  <ul className="space-y-2 mb-6 flex-1">
+                    <li className="flex items-start gap-2 text-sm text-navy-deep/70">
+                      <CheckCircle2 className="w-4 h-4 text-primary mt-0.5 flex-shrink-0" />
+                      <span>Effectifs réduits à 28 étudiants</span>
+                    </li>
+                    <li className="flex items-start gap-2 text-sm text-navy-deep/70">
+                      <CheckCircle2 className="w-4 h-4 text-primary mt-0.5 flex-shrink-0" />
+                      <span>Dispositif Khûbe pour les 5/2</span>
+                    </li>
+                    <li className="flex items-start gap-2 text-sm text-navy-deep/70">
+                      <CheckCircle2 className="w-4 h-4 text-primary mt-0.5 flex-shrink-0" />
+                      <span>HEC, ESSEC, ESCP, EM Lyon, EDHEC</span>
+                    </li>
+                  </ul>
+                  <Button
+                    size="lg"
+                    className="w-full rounded-full text-base shadow-md"
+                    onClick={() => { setSelectedProgram('prepa-ecg'); scrollToForm(); }}
+                  >
+                    Recevoir la brochure
+                    <ArrowDown className="w-4 h-4 ml-2" />
+                  </Button>
+                </div>
               </div>
             </motion.div>
           </div>
@@ -462,7 +477,7 @@ const WeidPrepa = () => {
       </section>
 
       {/* ─── MÉTHODE WEID ──────────────────────────────────────────────── */}
-      <section className="py-20 bg-muted/30">
+      <section className="py-20 md:py-28 bg-section-light-bg">
         <div className="container mx-auto px-6">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -470,10 +485,11 @@ const WeidPrepa = () => {
             viewport={{ once: true }}
             className="text-center mb-12"
           >
-            <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mb-4">
-              La méthode WeiD
+            <span className="text-sm uppercase tracking-[0.2em] text-primary font-medium">Réagir et agir</span>
+            <h2 className="text-3xl md:text-5xl font-serif font-semibold text-navy-deep mt-4 mb-4">
+              La méthode <span className="text-primary">WeiD</span>
             </h2>
-            <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
+            <p className="text-lg text-navy-deep/70 max-w-2xl mx-auto">
               Une exigence ancienne, défendue avec une méthode nouvelle.
             </p>
           </motion.div>
@@ -502,11 +518,13 @@ const WeidPrepa = () => {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: i * 0.15 }}
-                className="bg-card border border-border rounded-xl p-6 text-center"
+                className="bg-white border border-border/40 rounded-2xl p-8 text-center shadow-md hover-lift"
               >
-                <item.icon className="w-10 h-10 mx-auto text-primary mb-4" />
-                <h3 className="text-lg font-bold text-foreground mb-2">{item.title}</h3>
-                <p className="text-sm text-muted-foreground leading-relaxed">{item.description}</p>
+                <div className="w-14 h-14 bg-primary/10 rounded-xl flex items-center justify-center mx-auto mb-4">
+                  <item.icon className="w-7 h-7 text-primary" />
+                </div>
+                <h3 className="text-lg font-serif font-semibold text-navy-deep mb-3">{item.title}</h3>
+                <p className="text-sm text-navy-deep/70 leading-relaxed">{item.description}</p>
               </motion.div>
             ))}
           </div>
@@ -514,7 +532,7 @@ const WeidPrepa = () => {
       </section>
 
       {/* ─── TESTIMONIALS ──────────────────────────────────────────────── */}
-      <section className="py-20">
+      <section className="py-20 md:py-28 bg-navy-deep">
         <div className="container mx-auto px-6">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -522,8 +540,9 @@ const WeidPrepa = () => {
             viewport={{ once: true }}
             className="text-center mb-12"
           >
-            <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mb-4">
-              Ils ont intégré grâce à WeiD
+            <span className="text-sm uppercase tracking-[0.2em] text-white/60 font-medium">Témoignages</span>
+            <h2 className="text-3xl md:text-5xl font-serif font-semibold text-white mt-4">
+              Ils ont intégré <span className="text-primary">grâce à WeiD</span>
             </h2>
           </motion.div>
 
@@ -540,7 +559,7 @@ const WeidPrepa = () => {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                   transition={{ delay: i * 0.1 }}
-                  className="bg-card border border-border rounded-xl p-6 flex flex-col"
+                  className="bg-section-light-bg rounded-2xl p-6 flex flex-col shadow-lg hover-lift"
                 >
                   <div className="flex gap-1 mb-4">
                     {[...Array(5)].map((_, j) => (
@@ -548,7 +567,7 @@ const WeidPrepa = () => {
                     ))}
                   </div>
                   <Quote className="w-5 h-5 text-primary/40 mb-2" />
-                  <p className="text-sm text-muted-foreground leading-relaxed mb-4 italic line-clamp-6">
+                  <p className="text-sm text-navy-deep/80 leading-relaxed mb-4 italic line-clamp-6">
                     "{t.quote}"
                   </p>
                   <div className="flex items-center gap-3 mt-auto">
@@ -565,12 +584,12 @@ const WeidPrepa = () => {
                       </div>
                     )}
                     <div>
-                      <p className="text-sm font-semibold text-foreground">{fullName}</p>
+                      <p className="text-sm font-semibold text-navy-deep">{fullName}</p>
                       {t.school_integrated && (
                         <p className="text-xs text-primary font-medium">{t.school_integrated}</p>
                       )}
                       {t.role && (
-                        <p className="text-xs text-muted-foreground">{t.role}</p>
+                        <p className="text-xs text-navy-deep/60">{t.role}</p>
                       )}
                     </div>
                   </div>
@@ -582,7 +601,7 @@ const WeidPrepa = () => {
       </section>
 
       {/* ─── FORM SECTION ──────────────────────────────────────────────── */}
-      <section id="formulaire" ref={formRef} className="py-20 bg-muted/30">
+      <section id="formulaire" ref={formRef} className="py-20 md:py-28 bg-section-light-bg">
         <div className="container mx-auto px-6">
           <div className="max-w-lg mx-auto">
             <motion.div
