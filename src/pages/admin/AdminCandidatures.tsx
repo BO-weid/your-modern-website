@@ -31,7 +31,7 @@ import {
   FileText, Calendar, Search, ExternalLink, GripVertical, 
   Settings2, ChevronDown, Phone, Mail, MapPin, School, 
   MessageSquare, Clock, User, CheckCircle, AlertCircle, Palette, Trophy,
-  Upload, Plus, Trash2, Pencil, Save, X, Move, GraduationCap
+  Upload, Plus, Trash2, Pencil, Save, X, Move, GraduationCap, Flag
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { format, subDays, startOfMonth, startOfDay, endOfDay } from 'date-fns';
