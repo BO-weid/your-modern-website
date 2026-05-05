@@ -52,9 +52,10 @@ const AdminLandingPageStats = () => {
     enabled: !!page?.slug,
   });
 
-  // Fetch leads (interactions)
+  // Fetch leads (interactions) — use the actual form_source from the landing page record
+  const effectiveFormSource = page?.form_source || `landing_page_${page?.slug}`;
   const { data: leads = [] } = useQuery({
-    queryKey: ['landing-page-leads', page?.slug],
+    queryKey: ['landing-page-leads', effectiveFormSource],
     queryFn: async () => {
       const { data, error } = await supabase
         .from('interactions')
@@ -62,12 +63,12 @@ const AdminLandingPageStats = () => {
           *,
           contact:contacts(id, first_name, last_name, email, phone)
         `)
-        .eq('form_source', `landing_page_${page!.slug}`)
+        .eq('form_source', effectiveFormSource)
         .order('created_at', { ascending: false });
       if (error) throw error;
       return data;
     },
-    enabled: !!page?.slug,
+    enabled: !!page,
   });
 
   // Compute stats

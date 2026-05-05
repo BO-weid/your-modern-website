@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import AdminLayout from '@/components/admin/AdminLayout';
@@ -34,6 +34,8 @@ import { useNavigate } from 'react-router-dom';
 import { format } from 'date-fns';
 import { fr } from 'date-fns/locale';
 import { Badge } from '@/components/ui/badge';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from 'recharts';
 
 type LandingPage = {
   id: string;
@@ -153,26 +155,32 @@ const AdminLandingPages = () => {
     enabled: slugs.length > 0,
   });
 
+  // Build form_source lookup from actual landing page records
+  const formSourceMap: Record<string, string> = {};
+  pages.forEach((p) => {
+    formSourceMap[p.slug] = p.form_source || `landing_page_${p.slug}`;
+  });
+  const formSources = Object.values(formSourceMap);
+
   const { data: allLeads = [] } = useQuery({
-    queryKey: ['admin-lp-leads', slugs],
+    queryKey: ['admin-lp-leads', formSources],
     queryFn: async () => {
-      if (slugs.length === 0) return [];
-      const sources = slugs.map((s) => `landing_page_${s}`);
+      if (formSources.length === 0) return [];
       const { data, error } = await supabase
         .from('interactions')
-        .select('form_source')
-        .in('form_source', sources);
+        .select('form_source, created_at')
+        .in('form_source', formSources);
       if (error) throw error;
       return data;
     },
-    enabled: slugs.length > 0,
+    enabled: formSources.length > 0,
   });
 
   // Build stats map per slug
   const statsMap: Record<string, { visits: number; leads: number }> = {};
   slugs.forEach((s) => {
     const visits = allViews.filter((v: any) => v.page_path === `/lp/${s}`).length;
-    const leads = allLeads.filter((l: any) => l.form_source === `landing_page_${s}`).length;
+    const leads = allLeads.filter((l: any) => l.form_source === formSourceMap[s]).length;
     statsMap[s] = { visits, leads };
   });
 
@@ -485,6 +493,96 @@ const AdminLandingPages = () => {
                   ))}
                 </TableBody>
               </Table>
+            </div>
+          )}
+
+          {/* ─── Comparative view ─── */}
+          {pages.length > 0 && (
+            <div className="mt-8 space-y-6">
+              {/* Summary KPIs */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <Card className="bg-card border-border">
+                  <CardContent className="p-4">
+                    <div className="flex items-center gap-3">
+                      <div className="h-10 w-10 rounded-lg bg-blue-500/20 flex items-center justify-center">
+                        <Eye className="h-5 w-5 text-blue-400" />
+                      </div>
+                      <div>
+                        <p className="text-2xl font-bold text-foreground">
+                          {Object.values(statsMap).reduce((sum, s) => sum + s.visits, 0)}
+                        </p>
+                        <p className="text-sm text-muted-foreground">Visites totales</p>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+                <Card className="bg-card border-border">
+                  <CardContent className="p-4">
+                    <div className="flex items-center gap-3">
+                      <div className="h-10 w-10 rounded-lg bg-green-500/20 flex items-center justify-center">
+                        <Users className="h-5 w-5 text-green-400" />
+                      </div>
+                      <div>
+                        <p className="text-2xl font-bold text-foreground">
+                          {Object.values(statsMap).reduce((sum, s) => sum + s.leads, 0)}
+                        </p>
+                        <p className="text-sm text-muted-foreground">Leads totaux</p>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+                <Card className="bg-card border-border">
+                  <CardContent className="p-4">
+                    <div className="flex items-center gap-3">
+                      <div className="h-10 w-10 rounded-lg bg-primary/20 flex items-center justify-center">
+                        <TrendingUp className="h-5 w-5 text-primary" />
+                      </div>
+                      <div>
+                        <p className="text-2xl font-bold text-foreground">
+                          {(() => {
+                            const totalV = Object.values(statsMap).reduce((sum, s) => sum + s.visits, 0);
+                            const totalL = Object.values(statsMap).reduce((sum, s) => sum + s.leads, 0);
+                            return totalV > 0 ? ((totalL / totalV) * 100).toFixed(1) : '0';
+                          })()}%
+                        </p>
+                        <p className="text-sm text-muted-foreground">Taux de conversion moyen</p>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
+
+              {/* Comparative bar chart */}
+              <Card className="bg-card border-border">
+                <CardHeader>
+                  <CardTitle className="text-foreground font-serif">Comparaison des landing pages</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="h-72">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <BarChart
+                        data={pages.map((p) => ({
+                          name: p.title.length > 25 ? p.title.slice(0, 22) + '…' : p.title,
+                          Visites: statsMap[p.slug]?.visits ?? 0,
+                          Leads: statsMap[p.slug]?.leads ?? 0,
+                        }))}
+                        margin={{ top: 5, right: 20, left: 0, bottom: 5 }}
+                      >
+                        <CartesianGrid strokeDasharray="3 3" stroke="hsl(220,20%,20%)" />
+                        <XAxis dataKey="name" stroke="hsl(220,10%,50%)" fontSize={12} />
+                        <YAxis stroke="hsl(220,10%,50%)" fontSize={12} />
+                        <Tooltip
+                          contentStyle={{ backgroundColor: 'hsl(220,20%,14%)', border: '1px solid hsl(220,20%,20%)', borderRadius: '8px' }}
+                          labelStyle={{ color: 'hsl(220,10%,80%)' }}
+                        />
+                        <Legend />
+                        <Bar dataKey="Visites" fill="hsl(210,80%,60%)" radius={[4, 4, 0, 0]} />
+                        <Bar dataKey="Leads" fill="hsl(140,70%,50%)" radius={[4, 4, 0, 0]} />
+                      </BarChart>
+                    </ResponsiveContainer>
+                  </div>
+                </CardContent>
+              </Card>
             </div>
           )}
         </>
