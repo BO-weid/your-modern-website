@@ -77,6 +77,10 @@ const Tag = ({ className, children }: { className: string; children: React.React
 );
 
 export default function CRMTalentsKanban({ talents, onTalentClick }: Props) {
+  const queryClient = useQueryClient();
+  const [draggedId, setDraggedId] = useState<string | null>(null);
+  const [dragOverCol, setDragOverCol] = useState<string | null>(null);
+
   const grouped = useMemo(() => {
     const map: Record<string, CRMTalent[]> = {};
     KANBAN_COLUMNS.forEach(c => { map[c.id] = []; });
@@ -86,6 +90,35 @@ export default function CRMTalentsKanban({ talents, onTalentClick }: Props) {
     });
     return map;
   }, [talents]);
+
+  const handleDrop = async (colId: string) => {
+    const id = draggedId;
+    setDraggedId(null);
+    setDragOverCol(null);
+    if (!id) return;
+    const talent = talents.find(t => t.id === id);
+    if (!talent) return;
+    const currentCol = normalizeQualification(talent.qualification);
+    if (currentCol === colId) return;
+    const newQual = colId === 'Sans qualification' ? null : colId;
+
+    // Optimistic update
+    queryClient.setQueryData<CRMTalent[]>(['crm-talents'], (prev) =>
+      prev ? prev.map(t => t.id === id ? { ...t, qualification: newQual } : t) : prev
+    );
+
+    const { error } = await supabase
+      .from('crm_talents')
+      .update({ qualification: newQual })
+      .eq('id', id);
+
+    if (error) {
+      toast.error('Erreur lors de la mise à jour');
+      queryClient.invalidateQueries({ queryKey: ['crm-talents'] });
+    } else {
+      toast.success(`Déplacé vers « ${KANBAN_COLUMNS.find(c => c.id === colId)?.label || colId} »`);
+    }
+  };
 
   return (
     <div className="flex gap-3 overflow-x-auto pb-4" style={{ minHeight: 'calc(100vh - 360px)' }}>
@@ -99,8 +132,13 @@ export default function CRMTalentsKanban({ talents, onTalentClick }: Props) {
             </span>
           </div>
           <div
-            className="flex-1 overflow-y-auto space-y-2 p-2 border border-t-0 border-[#EAEAEA] rounded-b-lg bg-[#FAFAF7]"
+            className={`flex-1 overflow-y-auto space-y-2 p-2 border border-t-0 border-[#EAEAEA] rounded-b-lg transition-colors ${
+              dragOverCol === col.id ? 'bg-[#EFF4FB]' : 'bg-[#FAFAF7]'
+            }`}
             style={{ maxHeight: 'calc(100vh - 420px)' }}
+            onDragOver={(e) => { e.preventDefault(); setDragOverCol(col.id); }}
+            onDragLeave={() => setDragOverCol(prev => prev === col.id ? null : prev)}
+            onDrop={(e) => { e.preventDefault(); handleDrop(col.id); }}
           >
             {grouped[col.id]?.length === 0 && (
               <div className="text-center py-6 text-[11px] text-[#6B6B6B]">Aucun contact</div>
@@ -109,7 +147,15 @@ export default function CRMTalentsKanban({ talents, onTalentClick }: Props) {
               <button
                 key={talent.id}
                 type="button"
-                className="w-full text-left p-3 rounded-lg bg-white border border-[#EAEAEA] hover:border-[#D4D4D4] hover:shadow-[0_1px_3px_rgba(0,0,0,0.06)] transition-all cursor-pointer space-y-1.5"
+                draggable
+                onDragStart={(e) => {
+                  setDraggedId(talent.id);
+                  e.dataTransfer.effectAllowed = 'move';
+                }}
+                onDragEnd={() => { setDraggedId(null); setDragOverCol(null); }}
+                className={`w-full text-left p-3 rounded-lg bg-white border border-[#EAEAEA] hover:border-[#D4D4D4] hover:shadow-[0_1px_3px_rgba(0,0,0,0.06)] transition-all cursor-grab active:cursor-grabbing space-y-1.5 ${
+                  draggedId === talent.id ? 'opacity-40 shadow-lg' : ''
+                }`}
                 onClick={() => onTalentClick(talent)}
               >
                 <div className="font-semibold text-[13px] text-[#1A1A1A] leading-tight">
