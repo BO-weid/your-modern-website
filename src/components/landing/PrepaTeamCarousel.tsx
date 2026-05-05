@@ -1,6 +1,6 @@
 import { motion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
-import { Award, User as UserIcon } from "lucide-react";
+import { Award, User as UserIcon, ChevronLeft, ChevronRight } from "lucide-react";
 import { useProfessors, type Professor } from "@/hooks/useProfessors";
 
 import catherineVelay from "@/assets/professors/catherine-velay.png";
