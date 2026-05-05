@@ -82,6 +82,8 @@ import Admin404Audit from "./pages/admin/Admin404Audit";
 import AdminLandingPages from "./pages/admin/AdminLandingPages";
 import LandingPage from "./pages/LandingPage";
 import LandingPageThankYou from "./pages/LandingPageThankYou";
+import WeidPrepa from "./pages/landing/WeidPrepa";
+import WeidPrepaThankYou from "./pages/landing/WeidPrepaThankYou";
 import AdminLandingPageStats from "./pages/admin/AdminLandingPageStats";
 import AdminPublicite from "./pages/admin/AdminPublicite";
 import AdminInscriptionsFinales from "./pages/admin/AdminInscriptionsFinales";
@@ -120,6 +122,8 @@ const AppContent = () => {
     <Layout>
       <Routes>
         <Route path="/" element={<Index />} />
+        <Route path="/lp/weid-prepa" element={<WeidPrepa />} />
+        <Route path="/lp/weid-prepa/merci" element={<WeidPrepaThankYou />} />
         <Route path="/lp/:slug" element={<LandingPage />} />
         <Route path="/lp/:slug/merci" element={<LandingPageThankYou />} />
         <Route path="/formations/prepa-ecg" element={<PrepaECG />} />

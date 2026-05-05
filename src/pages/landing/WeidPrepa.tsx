@@ -1,0 +1,817 @@
+import { useState, useEffect, useRef } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { useNavigate } from 'react-router-dom';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { ChevronRight, CheckCircle2, ArrowLeft, ArrowDown, GraduationCap, FlaskConical, TrendingUp, Users, Clock, Trophy, Star, BookOpen } from 'lucide-react';
+import { supabase } from '@/integrations/supabase/client';
+import { toast } from '@/hooks/use-toast';
+import { trackLead, trackViewContent } from '@/hooks/useMetaPixel';
+// Navbar intentionally omitted for conversion-focused landing page
+import { Footer } from '@/components/Footer';
+import campusImage from '@/assets/mathematiques-tableau-vert.jpg';
+
+// Meta Pixel est géré globalement via useMetaPixel hooks
+
+// ─── PROGRAMS ───────────────────────────────────────────────────────────────────
+type ProgramChoice = 'prepa-scientifique' | 'prepa-ecg' | 'both';
+
+const PROGRAM_LABELS: Record<ProgramChoice, string> = {
+  'prepa-scientifique': 'Prépa Scientifique (MPSI/PCSI)',
+  'prepa-ecg': 'Prépa ECG',
+  'both': 'Les deux programmes',
+};
+
+// ─── HIGHLIGHTS PER PROGRAM ─────────────────────────────────────────────────────
+const HIGHLIGHTS: Record<ProgramChoice, string[]> = {
+  'prepa-scientifique': [
+    'Programme détaillé MPSI/PCSI et emploi du temps type',
+    'Profil et parcours de chaque professeur',
+    'Méthode pédagogique WeiD : effectifs réduits à 28',
+    'Résultats aux concours et écoles intégrées',
+  ],
+  'prepa-ecg': [
+    'Programme complet ECG et spécialités proposées',
+    'Méthode WeiD appliquée à la filière économique',
+    'Résultats HEC, ESSEC, ESCP et top écoles',
+    'Le dispositif Khûbe pour les 5/2',
+  ],
+  'both': [
+    'Programmes détaillés des deux filières (Scientifique + ECG)',
+    'Emplois du temps types et organisation des cours',
+    'Résultats complets aux concours (Ingénieurs + Commerce)',
+    'Méthode pédagogique WeiD et suivi individuel',
+  ],
+};
+
+// ─── STATS ──────────────────────────────────────────────────────────────────────
+const STATS = [
+  { value: '28', label: 'Élèves par classe', icon: Users },
+  { value: '100%', label: 'Taux de réussite', icon: Trophy },
+  { value: '35h', label: 'De cours / semaine', icon: Clock },
+  { value: '3h', label: 'De langues / semaine', icon: BookOpen },
+];
+
+// ─── TESTIMONIALS ───────────────────────────────────────────────────────────────
+const TESTIMONIALS = [
+  {
+    name: 'Lucas M.',
+    program: 'MPSI → Centrale Lyon',
+    quote: "L'accompagnement individualisé de WeiD m'a permis de progresser beaucoup plus vite qu'en prépa classique. Les effectifs réduits changent tout.",
+  },
+  {
+    name: 'Emma D.',
+    program: 'ECG → HEC Paris',
+    quote: "La méthode WeiD allie rigueur académique et bien-être. J'ai intégré HEC en me sentant préparée et confiante.",
+  },
+  {
+    name: 'Antoine R.',
+    program: 'PCSI → Mines Paris',
+    quote: "Les colles quasi-quotidiennes et le suivi des profs font qu'on ne peut pas décrocher. C'est exigeant mais on progresse tous les jours.",
+  },
+];
+
+// ─── UTM HELPER ─────────────────────────────────────────────────────────────────
+const getUtmParams = () => {
+  const params = new URLSearchParams(window.location.search);
+  return {
+    utm_source: params.get('utm_source') || 'meta',
+    utm_medium: params.get('utm_medium') || 'paid',
+    utm_campaign: params.get('utm_campaign') || 'weid-prepa',
+    utm_content: params.get('utm_content') || null,
+    fbclid: params.get('fbclid') || null,
+  };
+};
+
+// ═══════════════════════════════════════════════════════════════════════════════════
+// LANDING PAGE COMPONENT
+// ═══════════════════════════════════════════════════════════════════════════════════
+
+const WeidPrepa = () => {
+  const navigate = useNavigate();
+  const formRef = useRef<HTMLDivElement>(null);
+  const heroRef = useRef<HTMLElement>(null);
+  const [showFloatingCta, setShowFloatingCta] = useState(false);
+  const [selectedProgram, setSelectedProgram] = useState<ProgramChoice | null>(null);
+  const [step, setStep] = useState<0 | 1 | 2>(0); // 0 = choose program, 1 = email, 2 = phone
+  const [isLoading, setIsLoading] = useState(false);
+  const [formData, setFormData] = useState({
+    firstName: '',
+    email: '',
+    lastName: '',
+    phone: '',
+  });
+
+  // Track page view
+  useEffect(() => {
+    // Analytics event
+    supabase.from('analytics_events').insert({
+      event_type: 'landing_page_view',
+      page_path: '/lp/weid-prepa',
+      metadata: { slug: 'weid-prepa', ...getUtmParams() },
+      referrer: document.referrer || null,
+      user_agent: navigator.userAgent,
+    }).then(() => {});
+
+    // Meta Pixel ViewContent
+    trackViewContent('WeiD Prépa', 'weid-prepa');
+  }, []);
+
+  // Floating CTA visibility
+  useEffect(() => {
+    const handleScroll = () => {
+      const heroHeight = heroRef.current?.offsetHeight || 600;
+      setShowFloatingCta(window.scrollY > heroHeight * 0.8);
+    };
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  const scrollToForm = () => {
+    formRef.current?.scrollIntoView({ behavior: 'smooth' });
+  };
+
+  const selectProgram = (program: ProgramChoice) => {
+    setSelectedProgram(program);
+    setStep(1);
+  };
+
+  // ─── FORM HANDLERS ──────────────────────────────────────────────────────────
+  const handleStep1 = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!formData.firstName.trim() || !formData.email.trim()) return;
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(formData.email)) {
+      toast({ title: 'Email invalide', description: 'Veuillez entrer une adresse email valide.', variant: 'destructive' });
+      return;
+    }
+
+    setIsLoading(true);
+    try {
+      const utm = getUtmParams();
+      const { data: existingContact } = await supabase
+        .from('contacts')
+        .select('id')
+        .eq('email', formData.email.toLowerCase().trim())
+        .single();
+
+      let contactId: string;
+      if (existingContact) {
+        contactId = existingContact.id;
+        await supabase.from('contacts').update({
+          first_name: formData.firstName.trim(),
+          utm_source: utm.utm_source || undefined,
+          utm_medium: utm.utm_medium || undefined,
+          utm_campaign: utm.utm_campaign || undefined,
+          utm_content: utm.utm_content || undefined,
+          fbclid: utm.fbclid || undefined,
+        }).eq('id', contactId);
+      } else {
+        const { data: newContact } = await supabase.from('contacts').insert({
+          first_name: formData.firstName.trim(),
+          last_name: '',
+          email: formData.email.toLowerCase().trim(),
+          source: 'brochure',
+          status: 'new',
+          utm_source: utm.utm_source || null,
+          utm_medium: utm.utm_medium || null,
+          utm_campaign: utm.utm_campaign || null,
+          utm_content: utm.utm_content || null,
+          fbclid: utm.fbclid || null,
+          first_interaction_at: new Date().toISOString(),
+        }).select('id').single();
+        contactId = newContact?.id || '';
+      }
+
+      // Create partial interaction for the selected program(s)
+      if (contactId && selectedProgram) {
+        const programs = selectedProgram === 'both'
+          ? ['prepa-scientifique', 'prepa-ecg']
+          : [selectedProgram];
+
+        for (const prog of programs) {
+          await supabase.from('interactions').insert({
+            contact_id: contactId,
+            interaction_type: 'brochure',
+            program: prog,
+            form_source: 'landing_weid-prepa',
+            utm_source: utm.utm_source || null,
+            utm_medium: utm.utm_medium || null,
+            utm_campaign: utm.utm_campaign || null,
+            utm_content: utm.utm_content || null,
+            fbclid: utm.fbclid || null,
+          });
+        }
+      }
+
+      setStep(2);
+    } catch (err) {
+      console.error('Error saving partial lead:', err);
+      setStep(2);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!formData.lastName.trim() || !formData.phone.trim()) return;
+
+    setIsLoading(true);
+    try {
+      const utm = getUtmParams();
+      const programs = selectedProgram === 'both'
+        ? ['prepa-scientifique', 'prepa-ecg']
+        : [selectedProgram!];
+
+      // Send brochure(s)
+      for (const prog of programs) {
+        await supabase.functions.invoke('send-brochure', {
+          body: {
+            first_name: formData.firstName.trim(),
+            last_name: formData.lastName.trim(),
+            email: formData.email.toLowerCase().trim(),
+            phone: formData.phone.trim(),
+            program: prog,
+            form_source: 'landing_weid-prepa',
+            landing_page_slug: 'weid-prepa',
+            utm_source: utm.utm_source,
+            utm_medium: utm.utm_medium,
+            utm_campaign: utm.utm_campaign,
+            utm_content: utm.utm_content,
+            fbclid: utm.fbclid,
+          },
+        });
+      }
+
+      // Track conversion
+      trackLead({
+        programName: PROGRAM_LABELS[selectedProgram!],
+        landingPageSlug: 'weid-prepa',
+      });
+
+      navigate('/lp/weid-prepa/merci');
+    } catch (error: any) {
+      console.error('Error sending brochure:', error);
+      // Fallback: redirect anyway since partial lead saved
+      navigate('/lp/weid-prepa/merci');
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  // ─── RENDER ───────────────────────────────────────────────────────────────────
+  return (
+    <div className="min-h-screen bg-background">
+      {/* ─── HERO ──────────────────────────────────────────────────────── */}
+      <section ref={heroRef} className="relative min-h-[90vh] flex items-center overflow-hidden">
+        <div className="absolute inset-0 z-0">
+          <img src={campusImage} alt="" className="w-full h-full object-cover" />
+          <div className="absolute inset-0 bg-gradient-to-r from-background/95 via-background/80 to-background/40" />
+        </div>
+
+        <div className="container mx-auto px-6 py-20 relative z-10">
+          <div className="max-w-3xl">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6 }}
+            >
+              <span className="inline-block px-4 py-1.5 bg-primary/10 text-primary text-sm font-medium rounded-full mb-6">
+                Rentrée 2025 — Places limitées
+              </span>
+              <h1 className="text-4xl md:text-5xl lg:text-6xl font-serif font-bold text-foreground leading-tight mb-6">
+                Intégrez les meilleures écoles<br />
+                <span className="text-primary">avec WeiD Prépa</span>
+              </h1>
+              <p className="text-lg md:text-xl text-muted-foreground leading-relaxed mb-8 max-w-2xl">
+                Prépa scientifique (MPSI/PCSI) et prépa ECG en effectifs réduits de 28 élèves.
+                Un accompagnement sur-mesure pour maximiser vos chances aux concours.
+              </p>
+              <Button
+                size="lg"
+                className="rounded-full text-base px-8 py-6"
+                onClick={scrollToForm}
+              >
+                Recevoir le programme détaillé
+                <ArrowDown className="w-4 h-4 ml-2" />
+              </Button>
+            </motion.div>
+          </div>
+        </div>
+      </section>
+
+      {/* ─── STATS ─────────────────────────────────────────────────────── */}
+      <section className="py-16 bg-muted/30 border-y border-border">
+        <div className="container mx-auto px-6">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
+            {STATS.map((stat, i) => (
+              <motion.div
+                key={i}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: i * 0.1 }}
+                className="text-center"
+              >
+                <stat.icon className="w-8 h-8 mx-auto text-primary mb-3" />
+                <div className="text-3xl font-bold text-foreground">{stat.value}</div>
+                <div className="text-sm text-muted-foreground mt-1">{stat.label}</div>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ─── PROGRAM CARDS ─────────────────────────────────────────────── */}
+      <section className="py-20">
+        <div className="container mx-auto px-6">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="text-center mb-12"
+          >
+            <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mb-4">
+              Deux filières d'excellence
+            </h2>
+            <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
+              Que vous visiez les grandes écoles d'ingénieurs ou de commerce,
+              WeiD vous accompagne avec la même exigence et le même soin.
+            </p>
+          </motion.div>
+
+          <div className="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
+            {/* MPSI/PCSI Card */}
+            <motion.div
+              initial={{ opacity: 0, x: -20 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true }}
+              className="bg-card border border-border rounded-2xl p-8 hover:shadow-lg transition-shadow"
+            >
+              <div className="w-14 h-14 bg-blue-100 dark:bg-blue-950 rounded-xl flex items-center justify-center mb-6">
+                <FlaskConical className="w-7 h-7 text-blue-600" />
+              </div>
+              <h3 className="text-2xl font-serif font-bold text-foreground mb-3">
+                Prépa Scientifique
+              </h3>
+              <p className="text-sm font-medium text-primary mb-4">MPSI / PCSI → MP, PSI, PC</p>
+              <ul className="space-y-3 mb-6">
+                <li className="flex items-start gap-2 text-sm text-muted-foreground">
+                  <CheckCircle2 className="w-4 h-4 text-green-500 mt-0.5 flex-shrink-0" />
+                  <span>Effectifs réduits à 28 étudiants</span>
+                </li>
+                <li className="flex items-start gap-2 text-sm text-muted-foreground">
+                  <CheckCircle2 className="w-4 h-4 text-green-500 mt-0.5 flex-shrink-0" />
+                  <span>Colles quasi-quotidiennes</span>
+                </li>
+                <li className="flex items-start gap-2 text-sm text-muted-foreground">
+                  <CheckCircle2 className="w-4 h-4 text-green-500 mt-0.5 flex-shrink-0" />
+                  <span>Polytechnique, Centrale, Mines, ENS</span>
+                </li>
+                <li className="flex items-start gap-2 text-sm text-muted-foreground">
+                  <CheckCircle2 className="w-4 h-4 text-green-500 mt-0.5 flex-shrink-0" />
+                  <span>3h de langues vivantes / semaine</span>
+                </li>
+              </ul>
+              <Button
+                variant="outline"
+                className="w-full rounded-full"
+                onClick={() => { setSelectedProgram('prepa-scientifique'); scrollToForm(); }}
+              >
+                Recevoir la brochure Scientifique
+                <ChevronRight className="w-4 h-4 ml-1" />
+              </Button>
+            </motion.div>
+
+            {/* ECG Card */}
+            <motion.div
+              initial={{ opacity: 0, x: 20 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true }}
+              className="bg-card border border-border rounded-2xl p-8 hover:shadow-lg transition-shadow"
+            >
+              <div className="w-14 h-14 bg-amber-100 dark:bg-amber-950 rounded-xl flex items-center justify-center mb-6">
+                <TrendingUp className="w-7 h-7 text-amber-600" />
+              </div>
+              <h3 className="text-2xl font-serif font-bold text-foreground mb-3">
+                Prépa ECG
+              </h3>
+              <p className="text-sm font-medium text-primary mb-4">Économique et Commerciale Générale</p>
+              <ul className="space-y-3 mb-6">
+                <li className="flex items-start gap-2 text-sm text-muted-foreground">
+                  <CheckCircle2 className="w-4 h-4 text-green-500 mt-0.5 flex-shrink-0" />
+                  <span>Effectifs réduits à 28 étudiants</span>
+                </li>
+                <li className="flex items-start gap-2 text-sm text-muted-foreground">
+                  <CheckCircle2 className="w-4 h-4 text-green-500 mt-0.5 flex-shrink-0" />
+                  <span>Dispositif Khûbe pour les 5/2</span>
+                </li>
+                <li className="flex items-start gap-2 text-sm text-muted-foreground">
+                  <CheckCircle2 className="w-4 h-4 text-green-500 mt-0.5 flex-shrink-0" />
+                  <span>HEC, ESSEC, ESCP, EM Lyon, EDHEC</span>
+                </li>
+                <li className="flex items-start gap-2 text-sm text-muted-foreground">
+                  <CheckCircle2 className="w-4 h-4 text-green-500 mt-0.5 flex-shrink-0" />
+                  <span>Majeures Maths appliquées ou approfondies</span>
+                </li>
+              </ul>
+              <Button
+                variant="outline"
+                className="w-full rounded-full"
+                onClick={() => { setSelectedProgram('prepa-ecg'); scrollToForm(); }}
+              >
+                Recevoir la brochure ECG
+                <ChevronRight className="w-4 h-4 ml-1" />
+              </Button>
+            </motion.div>
+          </div>
+
+          {/* Both CTA */}
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="text-center mt-8"
+          >
+            <Button
+              size="lg"
+              className="rounded-full"
+              onClick={() => { setSelectedProgram('both'); scrollToForm(); }}
+            >
+              <GraduationCap className="w-5 h-5 mr-2" />
+              Recevoir les deux brochures
+            </Button>
+          </motion.div>
+        </div>
+      </section>
+
+      {/* ─── MÉTHODE WEID ──────────────────────────────────────────────── */}
+      <section className="py-20 bg-muted/30">
+        <div className="container mx-auto px-6">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="text-center mb-12"
+          >
+            <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mb-4">
+              La méthode WeiD
+            </h2>
+            <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
+              Une pédagogie pensée pour révéler le potentiel de chaque élève.
+            </p>
+          </motion.div>
+
+          <div className="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto">
+            {[
+              {
+                icon: Users,
+                title: 'Effectifs réduits',
+                description: 'Maximum 28 élèves par classe pour un suivi personnalisé et une attention individuelle de chaque professeur.',
+              },
+              {
+                icon: Star,
+                title: 'Excellence académique',
+                description: "Des professeurs issus de l'ENS, Polytechnique et HEC. Un encadrement d'élite pour des résultats d'élite.",
+              },
+              {
+                icon: Trophy,
+                title: 'Résultats prouvés',
+                description: "100% de nos élèves intègrent une école du top 15. Des résultats qui parlent d'eux-mêmes.",
+              },
+            ].map((item, i) => (
+              <motion.div
+                key={i}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: i * 0.15 }}
+                className="bg-card border border-border rounded-xl p-6 text-center"
+              >
+                <item.icon className="w-10 h-10 mx-auto text-primary mb-4" />
+                <h3 className="text-lg font-bold text-foreground mb-2">{item.title}</h3>
+                <p className="text-sm text-muted-foreground leading-relaxed">{item.description}</p>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ─── TESTIMONIALS ──────────────────────────────────────────────── */}
+      <section className="py-20">
+        <div className="container mx-auto px-6">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="text-center mb-12"
+          >
+            <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mb-4">
+              Ils ont intégré grâce à WeiD
+            </h2>
+          </motion.div>
+
+          <div className="grid md:grid-cols-3 gap-6 max-w-5xl mx-auto">
+            {TESTIMONIALS.map((t, i) => (
+              <motion.div
+                key={i}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: i * 0.1 }}
+                className="bg-card border border-border rounded-xl p-6"
+              >
+                <div className="flex gap-1 mb-4">
+                  {[...Array(5)].map((_, j) => (
+                    <Star key={j} className="w-4 h-4 fill-amber-400 text-amber-400" />
+                  ))}
+                </div>
+                <p className="text-sm text-muted-foreground leading-relaxed mb-4 italic">
+                  "{t.quote}"
+                </p>
+                <div>
+                  <p className="text-sm font-semibold text-foreground">{t.name}</p>
+                  <p className="text-xs text-primary">{t.program}</p>
+                </div>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ─── FORM SECTION ──────────────────────────────────────────────── */}
+      <section id="formulaire" ref={formRef} className="py-20 bg-muted/30">
+        <div className="container mx-auto px-6">
+          <div className="max-w-lg mx-auto">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+            >
+              <div className="bg-card border border-border rounded-2xl p-6 md:p-8 shadow-xl">
+                {/* Progress */}
+                <div className="flex items-center gap-2 mb-6">
+                  <div className={`w-2 h-2 rounded-full ${step >= 0 ? 'bg-primary' : 'bg-muted'}`} />
+                  <div className={`flex-1 h-0.5 ${step >= 1 ? 'bg-primary' : 'bg-muted'}`} />
+                  <div className={`w-2 h-2 rounded-full ${step >= 1 ? 'bg-primary' : 'bg-muted'}`} />
+                  <div className={`flex-1 h-0.5 ${step >= 2 ? 'bg-primary' : 'bg-muted'}`} />
+                  <div className={`w-2 h-2 rounded-full ${step >= 2 ? 'bg-primary' : 'bg-muted'}`} />
+                  <span className="text-xs text-muted-foreground ml-2">
+                    Étape {step === 0 ? 1 : step === 1 ? 2 : 3} sur 3
+                  </span>
+                </div>
+
+                <AnimatePresence mode="wait">
+                  {/* STEP 0: Choose program */}
+                  {step === 0 && (
+                    <motion.div
+                      key="step0"
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      exit={{ opacity: 0, x: -20 }}
+                    >
+                      <h3 className="text-xl md:text-2xl font-serif font-bold text-foreground mb-2">
+                        Quelle brochure souhaitez-vous recevoir ?
+                      </h3>
+                      <p className="text-sm text-muted-foreground mb-6">
+                        Sélectionnez votre filière pour recevoir le programme détaillé par email.
+                      </p>
+
+                      <div className="space-y-3">
+                        <button
+                          onClick={() => selectProgram('prepa-scientifique')}
+                          className="w-full flex items-center gap-4 p-4 border border-border rounded-xl hover:border-primary hover:bg-primary/5 transition-all text-left"
+                        >
+                          <FlaskConical className="w-6 h-6 text-blue-600 flex-shrink-0" />
+                          <div>
+                            <p className="font-semibold text-foreground">Prépa Scientifique</p>
+                            <p className="text-xs text-muted-foreground">MPSI / PCSI → MP, PSI, PC</p>
+                          </div>
+                          <ChevronRight className="w-4 h-4 text-muted-foreground ml-auto" />
+                        </button>
+
+                        <button
+                          onClick={() => selectProgram('prepa-ecg')}
+                          className="w-full flex items-center gap-4 p-4 border border-border rounded-xl hover:border-primary hover:bg-primary/5 transition-all text-left"
+                        >
+                          <TrendingUp className="w-6 h-6 text-amber-600 flex-shrink-0" />
+                          <div>
+                            <p className="font-semibold text-foreground">Prépa ECG</p>
+                            <p className="text-xs text-muted-foreground">Économique et Commerciale Générale</p>
+                          </div>
+                          <ChevronRight className="w-4 h-4 text-muted-foreground ml-auto" />
+                        </button>
+
+                        <button
+                          onClick={() => selectProgram('both')}
+                          className="w-full flex items-center gap-4 p-4 border border-primary/50 bg-primary/5 rounded-xl hover:border-primary hover:bg-primary/10 transition-all text-left"
+                        >
+                          <GraduationCap className="w-6 h-6 text-primary flex-shrink-0" />
+                          <div>
+                            <p className="font-semibold text-foreground">Les deux programmes</p>
+                            <p className="text-xs text-muted-foreground">Scientifique + ECG — comparez les filières</p>
+                          </div>
+                          <ChevronRight className="w-4 h-4 text-muted-foreground ml-auto" />
+                        </button>
+                      </div>
+                    </motion.div>
+                  )}
+
+                  {/* STEP 1: Email */}
+                  {step === 1 && selectedProgram && (
+                    <motion.div
+                      key="step1"
+                      initial={{ opacity: 0, x: 20 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      exit={{ opacity: 0, x: -20 }}
+                    >
+                      <h3 className="text-xl font-serif font-bold text-foreground mb-1">
+                        {PROGRAM_LABELS[selectedProgram]}
+                      </h3>
+                      <p className="text-sm text-muted-foreground mb-5">
+                        Recevez le programme détaillé directement dans votre boîte mail.
+                      </p>
+
+                      {/* Highlights */}
+                      <div className="bg-muted/40 border border-border rounded-xl p-4 mb-6">
+                        <p className="text-xs uppercase tracking-wide font-semibold text-muted-foreground mb-3">
+                          Ce que vous recevrez
+                        </p>
+                        <ul className="space-y-2">
+                          {HIGHLIGHTS[selectedProgram].map((item, i) => (
+                            <li key={i} className="flex items-start gap-2 text-sm text-foreground">
+                              <CheckCircle2 className="w-4 h-4 text-primary mt-0.5 flex-shrink-0" />
+                              <span>{item}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+
+                      <form onSubmit={handleStep1} className="space-y-4">
+                        <div>
+                          <Label htmlFor="lp-firstName" className="text-sm font-medium">Prénom</Label>
+                          <Input
+                            id="lp-firstName"
+                            value={formData.firstName}
+                            onChange={(e) => setFormData(prev => ({ ...prev, firstName: e.target.value }))}
+                            placeholder="Votre prénom"
+                            required
+                            className="mt-1"
+                          />
+                        </div>
+                        <div>
+                          <Label htmlFor="lp-email" className="text-sm font-medium">Email</Label>
+                          <Input
+                            id="lp-email"
+                            type="email"
+                            value={formData.email}
+                            onChange={(e) => setFormData(prev => ({ ...prev, email: e.target.value }))}
+                            placeholder="votre@email.com"
+                            required
+                            className="mt-1"
+                          />
+                        </div>
+                        <Button type="submit" size="lg" className="w-full rounded-full text-base" disabled={isLoading}>
+                          {isLoading ? 'Chargement…' : 'Continuer'}
+                          {!isLoading && <ChevronRight className="w-4 h-4 ml-1" />}
+                        </Button>
+                      </form>
+
+                      <button
+                        type="button"
+                        onClick={() => setStep(0)}
+                        className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground mt-4 mx-auto transition-colors"
+                      >
+                        <ArrowLeft className="w-3 h-3" />
+                        Changer de filière
+                      </button>
+                    </motion.div>
+                  )}
+
+                  {/* STEP 2: Phone */}
+                  {step === 2 && (
+                    <motion.div
+                      key="step2"
+                      initial={{ opacity: 0, x: 20 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      exit={{ opacity: 0, x: 20 }}
+                    >
+                      <h3 className="text-xl font-serif font-bold text-foreground mb-1">
+                        Dernière étape
+                      </h3>
+                      <p className="text-sm text-muted-foreground mb-6">
+                        Ces informations nous permettent de vous contacter si vous avez des questions.
+                      </p>
+
+                      <form onSubmit={handleSubmit} className="space-y-4">
+                        <div>
+                          <Label htmlFor="lp-lastName" className="text-sm font-medium">Nom</Label>
+                          <Input
+                            id="lp-lastName"
+                            value={formData.lastName}
+                            onChange={(e) => setFormData(prev => ({ ...prev, lastName: e.target.value }))}
+                            placeholder="Votre nom"
+                            required
+                            className="mt-1"
+                          />
+                        </div>
+                        <div>
+                          <Label htmlFor="lp-phone" className="text-sm font-medium">Téléphone</Label>
+                          <Input
+                            id="lp-phone"
+                            type="tel"
+                            value={formData.phone}
+                            onChange={(e) => setFormData(prev => ({ ...prev, phone: e.target.value }))}
+                            placeholder="06 12 34 56 78"
+                            required
+                            className="mt-1"
+                          />
+                        </div>
+                        <Button type="submit" size="lg" className="w-full rounded-full text-base" disabled={isLoading}>
+                          {isLoading ? 'Envoi en cours…' : 'Recevoir le programme →'}
+                          {!isLoading && <ChevronRight className="w-4 h-4 ml-1" />}
+                        </Button>
+                      </form>
+
+                      <button
+                        type="button"
+                        onClick={() => setStep(1)}
+                        className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground mt-4 mx-auto transition-colors"
+                      >
+                        <ArrowLeft className="w-3 h-3" />
+                        Modifier mes informations
+                      </button>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+
+                {/* Legal */}
+                <p className="text-[10px] text-muted-foreground mt-5 leading-relaxed text-center">
+                  En soumettant ce formulaire, vous acceptez de recevoir des informations de WeiD.{' '}
+                  <a href="/politique-confidentialite" className="underline hover:text-foreground">
+                    Politique de confidentialité
+                  </a>
+                </p>
+              </div>
+
+              {/* Scarcity */}
+              <p className="text-xs text-center text-muted-foreground mt-4 italic">
+                Places limitées — effectifs volontairement réduits à 28 étudiants par classe
+              </p>
+            </motion.div>
+          </div>
+        </div>
+      </section>
+
+      {/* ─── JPO BANNER ────────────────────────────────────────────────── */}
+      <section className="py-16 bg-primary/5 border-t border-border">
+        <div className="container mx-auto px-6 text-center">
+          <h2 className="text-2xl md:text-3xl font-serif font-bold text-foreground mb-4">
+            Découvrez WeiD en personne
+          </h2>
+          <p className="text-muted-foreground mb-6 max-w-xl mx-auto">
+            Venez visiter notre campus, rencontrer nos professeurs et assister à un cours.
+          </p>
+          <div className="flex flex-col sm:flex-row gap-4 justify-center">
+            <Button variant="outline" size="lg" className="rounded-full" asChild>
+              <a href="/portes-ouvertes">Journées Portes Ouvertes</a>
+            </Button>
+            <Button variant="outline" size="lg" className="rounded-full" asChild>
+              <a href="/assister-cours">Assister à un cours</a>
+            </Button>
+          </div>
+        </div>
+      </section>
+
+      {/* ─── FOOTER ────────────────────────────────────────────────────── */}
+      <Footer />
+
+      {/* ─── FLOATING CTA ──────────────────────────────────────────────── */}
+      <AnimatePresence>
+        {showFloatingCta && (
+          <motion.div
+            initial={{ y: 100, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            exit={{ y: 100, opacity: 0 }}
+            transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+            className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50"
+          >
+            <Button
+              size="lg"
+              className="text-base px-8 py-5 rounded-full shadow-2xl ring-1 ring-primary/20"
+              onClick={scrollToForm}
+            >
+              <ArrowDown className="w-4 h-4 mr-2 animate-bounce" />
+              Recevoir le programme
+            </Button>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+};
+
+export default WeidPrepa;
