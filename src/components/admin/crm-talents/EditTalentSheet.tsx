@@ -55,7 +55,32 @@ const QUALIFICATION_OPTIONS = [
   { value: 'Confirmation finale', cls: 'bg-green-100 text-green-800 border-green-200' },
 ];
 
-const NATURE_OPTIONS = ['Candidature', 'Test', 'JPO', 'Autre'];
+const BEIGE = 'bg-amber-50 text-amber-900 border-amber-200';
+const ORANGE = 'bg-orange-100 text-orange-800 border-orange-200';
+const PINK = 'bg-pink-100 text-pink-800 border-pink-200';
+const PURPLE = 'bg-purple-100 text-purple-800 border-purple-200';
+const GREEN = 'bg-green-100 text-green-800 border-green-200';
+
+const NATURE_OPTIONS = [
+  { value: 'Je suis élève', cls: PINK },
+  { value: 'Je suis parent', cls: ORANGE },
+  { value: 'Je suis une entreprise', cls: ORANGE },
+  { value: 'Autre', cls: BEIGE },
+];
+
+const NIVEAU_ETUDES_OPTIONS = [
+  { value: 'Post-Bac', cls: PURPLE },
+  { value: 'Terminale', cls: ORANGE },
+  { value: 'Première', cls: PINK },
+  { value: 'Seconde', cls: GREEN },
+  { value: 'Autre', cls: BEIGE },
+];
+
+const ARTISTE_SPORTIF_COLORED_OPTIONS = [
+  { value: 'Artiste', cls: ORANGE },
+  { value: 'Sportif', cls: PURPLE },
+  { value: 'Autre', cls: BEIGE },
+];
 
 // ---------- Notion-style primitives ----------
 
