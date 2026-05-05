@@ -90,12 +90,49 @@ const inputBase =
   "focus-visible:ring-0 focus-visible:ring-offset-0 focus-visible:border-[#9CA3AF]";
 
 function FieldLabel({
-  icon: Icon, children,
-}: { icon: React.ComponentType<{ className?: string }>; children: React.ReactNode }) {
+  icon: Icon, children, menu,
+}: { icon: React.ComponentType<{ className?: string }>; children: React.ReactNode; menu?: React.ReactNode }) {
   return (
-    <div className="flex items-center gap-1.5 mb-1 text-[12px] text-[#6B6B6B] font-medium">
+    <div className="group flex items-center gap-1.5 mb-1 text-[12px] text-[#6B6B6B] font-medium">
       <Icon className="h-3.5 w-3.5 text-[#9CA3AF]" />
       <span>{children}</span>
+      {menu}
+    </div>
+  );
+}
+
+function PropField({
+  fieldKey, defaultLabel, defaultOptions, icon, children,
+}: {
+  fieldKey: string;
+  defaultLabel: string;
+  defaultOptions?: SelectOption[];
+  icon: React.ComponentType<{ className?: string }>;
+  children: (opts?: SelectOption[]) => React.ReactNode;
+}) {
+  const p = useProperty(fieldKey, defaultLabel, defaultOptions);
+  if (p.hidden) return null;
+  return (
+    <div>
+      <FieldLabel
+        icon={icon}
+        menu={
+          <PropertyContextMenu
+            fieldKey={fieldKey}
+            label={p.label}
+            hidden={p.hidden}
+            options={p.options}
+            onRename={p.rename}
+            onHide={p.hide}
+            onShow={p.show}
+            onSetOptions={defaultOptions ? p.setOptions : undefined}
+            onReset={p.reset}
+          />
+        }
+      >
+        {p.label}
+      </FieldLabel>
+      {children(p.options)}
     </div>
   );
 }
