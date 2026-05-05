@@ -94,6 +94,18 @@ const WeidPrepa = () => {
     phone: '',
   });
 
+  // Real testimonials from DB
+  const { data: allTestimonials } = useFeaturedTestimonials(true);
+  const testimonials = FEATURED_TESTIMONIAL_NAMES
+    .map(({ first, last }) =>
+      allTestimonials?.find(
+        (t) =>
+          t.author_first_name?.trim().toLowerCase() === first.toLowerCase() &&
+          t.author_last_name?.trim().toLowerCase() === last.toLowerCase()
+      )
+    )
+    .filter(Boolean) as NonNullable<typeof allTestimonials>;
+
   // Track page view
   useEffect(() => {
     // Analytics event
@@ -516,29 +528,55 @@ const WeidPrepa = () => {
           </motion.div>
 
           <div className="grid md:grid-cols-3 gap-6 max-w-5xl mx-auto">
-            {TESTIMONIALS.map((t, i) => (
-              <motion.div
-                key={i}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: i * 0.1 }}
-                className="bg-card border border-border rounded-xl p-6"
-              >
-                <div className="flex gap-1 mb-4">
-                  {[...Array(5)].map((_, j) => (
-                    <Star key={j} className="w-4 h-4 fill-amber-400 text-amber-400" />
-                  ))}
-                </div>
-                <p className="text-sm text-muted-foreground leading-relaxed mb-4 italic">
-                  "{t.quote}"
-                </p>
-                <div>
-                  <p className="text-sm font-semibold text-foreground">{t.name}</p>
-                  <p className="text-xs text-primary">{t.program}</p>
-                </div>
-              </motion.div>
-            ))}
+            {testimonials.map((t, i) => {
+              const fullName = `${t.author_first_name} ${t.author_last_name}`;
+              const photo = t.photo_url?.startsWith('http')
+                ? t.photo_url
+                : getTestimonialPhoto(t.author_first_name, t.author_last_name);
+              return (
+                <motion.div
+                  key={t.id}
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: i * 0.1 }}
+                  className="bg-card border border-border rounded-xl p-6 flex flex-col"
+                >
+                  <div className="flex gap-1 mb-4">
+                    {[...Array(5)].map((_, j) => (
+                      <Star key={j} className="w-4 h-4 fill-amber-400 text-amber-400" />
+                    ))}
+                  </div>
+                  <Quote className="w-5 h-5 text-primary/40 mb-2" />
+                  <p className="text-sm text-muted-foreground leading-relaxed mb-4 italic line-clamp-6">
+                    "{t.quote}"
+                  </p>
+                  <div className="flex items-center gap-3 mt-auto">
+                    {photo ? (
+                      <img
+                        src={photo}
+                        alt={fullName}
+                        className="w-12 h-12 rounded-full object-cover border-2 border-primary/20"
+                        loading="lazy"
+                      />
+                    ) : (
+                      <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center border-2 border-primary/20">
+                        <UserIcon className="w-6 h-6 text-primary" />
+                      </div>
+                    )}
+                    <div>
+                      <p className="text-sm font-semibold text-foreground">{fullName}</p>
+                      {t.school_integrated && (
+                        <p className="text-xs text-primary font-medium">{t.school_integrated}</p>
+                      )}
+                      {t.role && (
+                        <p className="text-xs text-muted-foreground">{t.role}</p>
+                      )}
+                    </div>
+                  </div>
+                </motion.div>
+              );
+            })}
           </div>
         </div>
       </section>
