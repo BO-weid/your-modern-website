@@ -208,6 +208,7 @@ export type Database = {
           objectifs_academiques: string | null
           objectifs_discipline: string | null
           objectifs_professionnels: string | null
+          parcoursup_relance: boolean
           profil_details: string | null
           profil_type: string | null
           program: string
@@ -248,6 +249,7 @@ export type Database = {
           objectifs_academiques?: string | null
           objectifs_discipline?: string | null
           objectifs_professionnels?: string | null
+          parcoursup_relance?: boolean
           profil_details?: string | null
           profil_type?: string | null
           program: string
@@ -288,6 +290,7 @@ export type Database = {
           objectifs_academiques?: string | null
           objectifs_discipline?: string | null
           objectifs_professionnels?: string | null
+          parcoursup_relance?: boolean
           profil_details?: string | null
           profil_type?: string | null
           program?: string
