@@ -4,13 +4,17 @@ import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { ChevronRight, CheckCircle2, ArrowLeft, ArrowDown, GraduationCap, FlaskConical, TrendingUp, Users, Clock, Trophy, Star, BookOpen } from 'lucide-react';
+import { ChevronRight, CheckCircle2, ArrowLeft, ArrowDown, GraduationCap, FlaskConical, TrendingUp, Users, Trophy, Star, Shield, Quote, User as UserIcon } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from '@/hooks/use-toast';
 import { trackLead, trackViewContent } from '@/hooks/useMetaPixel';
+import { useFeaturedTestimonials } from '@/hooks/useTestimonials';
+import { getTestimonialPhoto } from '@/lib/testimonialPhotos';
 // Navbar intentionally omitted for conversion-focused landing page
 import { Footer } from '@/components/Footer';
 import campusImage from '@/assets/mathematiques-tableau-vert.jpg';
+import scientifiqueImage from '@/assets/campus-blackboard-2.jpg';
+import ecgImage from '@/assets/campus-working-2.jpg';
 
 // Meta Pixel est géré globalement via useMetaPixel hooks
 
@@ -48,28 +52,15 @@ const HIGHLIGHTS: Record<ProgramChoice, string[]> = {
 // ─── STATS ──────────────────────────────────────────────────────────────────────
 const STATS = [
   { value: '28', label: 'Élèves par classe', icon: Users },
-  { value: '100%', label: 'Taux de réussite', icon: Trophy },
-  { value: '35h', label: 'De cours / semaine', icon: Clock },
-  { value: '3h', label: 'De langues / semaine', icon: BookOpen },
+  { value: '65%', label: 'Intégrés au top 5', icon: Trophy },
+  { value: '100%', label: "D'étudiants inscrits sous un même nom", icon: Shield },
 ];
 
-// ─── TESTIMONIALS ───────────────────────────────────────────────────────────────
-const TESTIMONIALS = [
-  {
-    name: 'Lucas M.',
-    program: 'MPSI → Centrale Lyon',
-    quote: "L'accompagnement individualisé de WeiD m'a permis de progresser beaucoup plus vite qu'en prépa classique. Les effectifs réduits changent tout.",
-  },
-  {
-    name: 'Emma D.',
-    program: 'ECG → HEC Paris',
-    quote: "La méthode WeiD allie rigueur académique et bien-être. J'ai intégré HEC en me sentant préparée et confiante.",
-  },
-  {
-    name: 'Antoine R.',
-    program: 'PCSI → Mines Paris',
-    quote: "Les colles quasi-quotidiennes et le suivi des profs font qu'on ne peut pas décrocher. C'est exigeant mais on progresse tous les jours.",
-  },
+// ─── TESTIMONIAL FILTER ─────────────────────────────────────────────────────────
+const FEATURED_TESTIMONIAL_NAMES = [
+  { first: 'Adrien', last: 'Hajeri' },
+  { first: 'Carla', last: 'Filippi' },
+  { first: 'Benjamin', last: 'Mephon' },
 ];
 
 // ─── UTM HELPER ─────────────────────────────────────────────────────────────────
