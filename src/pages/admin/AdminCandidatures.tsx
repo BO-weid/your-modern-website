@@ -31,7 +31,7 @@ import {
   FileText, Calendar, Search, ExternalLink, GripVertical, 
   Settings2, ChevronDown, Phone, Mail, MapPin, School, 
   MessageSquare, Clock, User, CheckCircle, AlertCircle, Palette, Trophy,
-  Upload, Plus, Trash2, Pencil, Save, X, Move, GraduationCap
+  Upload, Plus, Trash2, Pencil, Save, X, Move, GraduationCap, Flag
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { format, subDays, startOfMonth, startOfDay, endOfDay } from 'date-fns';
@@ -670,6 +670,32 @@ const AdminCandidatures = () => {
     },
   });
 
+  // Update Parcoursup relance flag
+  const updateParcoursupRelance = useMutation({
+    mutationFn: async ({ candidatureId, value }: { candidatureId: string; value: boolean }) => {
+      const { error } = await supabase
+        .from('candidatures')
+        .update({ parcoursup_relance: value } as any)
+        .eq('id', candidatureId);
+      if (error) throw error;
+    },
+    onSuccess: async () => {
+      queryClient.invalidateQueries({ queryKey: ['admin-candidatures'] });
+      toast({ title: 'Flag Parcoursup mis à jour' });
+      if (selectedCandidature) {
+        const { data: refreshed } = await supabase
+          .from('candidatures')
+          .select(`*, contacts (*)`)
+          .eq('id', selectedCandidature.id)
+          .single();
+        if (refreshed) setSelectedCandidature(refreshed);
+      }
+    },
+    onError: (error: any) => {
+      toast({ title: 'Erreur', description: error.message, variant: 'destructive' });
+    },
+  });
+
   const [isUploadingDoc, setIsUploadingDoc] = useState(false);
 
   // Upload additional document
@@ -1154,6 +1180,12 @@ const AdminCandidatures = () => {
                                           <div className="flex items-center gap-1.5 mt-2 text-xs text-green-400">
                                             <CheckCircle className="w-3 h-3" />
                                             Inscription finalisée
+                                          </div>
+                                        )}
+                                        {(candidature as any).parcoursup_relance && (
+                                          <div className="inline-flex items-center gap-1 mt-2 px-2 py-0.5 rounded-full bg-orange-500/20 text-orange-300 text-xs font-semibold border border-orange-500/40">
+                                            <Flag className="w-3 h-3" />
+                                            Parcoursup
                                           </div>
                                         )}
                                         <div className="flex items-center justify-between mt-2">
@@ -1807,6 +1839,43 @@ const AdminCandidatures = () => {
                     {(selectedCandidature as any).inscription_finalisee && (
                       <p className="text-xs text-green-400 mt-2">
                         ✓ L'étudiant a complété son inscription finale
+                      </p>
+                    )}
+                  </div>
+                </div>
+
+                {/* Parcoursup relance flag */}
+                <div className="space-y-3">
+                  <h4 className="font-medium text-foreground flex items-center gap-2">
+                    <Flag className="w-4 h-4 text-orange-400" /> Parcoursup
+                  </h4>
+                  <div className="bg-orange-500/10 border border-orange-500/30 p-4 rounded-lg">
+                    <div className="flex items-center gap-3">
+                      <Checkbox
+                        id="parcoursup-relance"
+                        checked={(selectedCandidature as any).parcoursup_relance || false}
+                        onCheckedChange={(checked) => {
+                          updateParcoursupRelance.mutate({
+                            candidatureId: selectedCandidature.id,
+                            value: checked === true,
+                          });
+                          setSelectedCandidature({
+                            ...selectedCandidature,
+                            parcoursup_relance: checked === true,
+                          });
+                        }}
+                        className="h-5 w-5"
+                      />
+                      <Label
+                        htmlFor="parcoursup-relance"
+                        className="text-foreground font-medium cursor-pointer"
+                      >
+                        À rappeler pour Parcoursup
+                      </Label>
+                    </div>
+                    {(selectedCandidature as any).parcoursup_relance && (
+                      <p className="text-xs text-orange-300 mt-2">
+                        🚩 Ce lead sera relancé au moment de Parcoursup
                       </p>
                     )}
                   </div>
