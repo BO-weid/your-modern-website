@@ -1844,6 +1844,43 @@ const AdminCandidatures = () => {
                   </div>
                 </div>
 
+                {/* Parcoursup relance flag */}
+                <div className="space-y-3">
+                  <h4 className="font-medium text-foreground flex items-center gap-2">
+                    <Flag className="w-4 h-4 text-orange-400" /> Parcoursup
+                  </h4>
+                  <div className="bg-orange-500/10 border border-orange-500/30 p-4 rounded-lg">
+                    <div className="flex items-center gap-3">
+                      <Checkbox
+                        id="parcoursup-relance"
+                        checked={(selectedCandidature as any).parcoursup_relance || false}
+                        onCheckedChange={(checked) => {
+                          updateParcoursupRelance.mutate({
+                            candidatureId: selectedCandidature.id,
+                            value: checked === true,
+                          });
+                          setSelectedCandidature({
+                            ...selectedCandidature,
+                            parcoursup_relance: checked === true,
+                          });
+                        }}
+                        className="h-5 w-5"
+                      />
+                      <Label
+                        htmlFor="parcoursup-relance"
+                        className="text-foreground font-medium cursor-pointer"
+                      >
+                        À rappeler pour Parcoursup
+                      </Label>
+                    </div>
+                    {(selectedCandidature as any).parcoursup_relance && (
+                      <p className="text-xs text-orange-300 mt-2">
+                        🚩 Ce lead sera relancé au moment de Parcoursup
+                      </p>
+                    )}
+                  </div>
+                </div>
+
                 {/* School Talents specific info */}
                 {selectedCandidature.profil_type && (
                   <div className="space-y-3">
