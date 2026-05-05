@@ -4,29 +4,29 @@ import { supabase } from '@/integrations/supabase/client';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { toast } from 'sonner';
-import { Trash2, Calendar } from 'lucide-react';
-import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
+import { Trash2, Type, AtSign, Phone, Calendar, ChevronDown } from 'lucide-react';
+import {
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
+  AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger,
+} from '@/components/ui/alert-dialog';
 import type { CRMTalent } from './CRMTalentsTable';
 import { NIVEAU_OPTIONS, ARTISTE_SPORTIF_OPTIONS } from './talentFormConfig';
-import { Separator } from '@/components/ui/separator';
-import { Badge } from '@/components/ui/badge';
 
 interface Props {
   talent: CRMTalent | null;
   onClose: () => void;
 }
 
-const PRIORITE_OPTIONS: { value: string; label: string; cls: string }[] = [
+const PRIORITE_OPTIONS = [
   { value: "P3 don't know", label: "P3 (don't know)", cls: 'bg-purple-100 text-purple-800 border-purple-200' },
   { value: 'P2 MQL potentiel', label: 'P2 (MQL potentiel)', cls: 'bg-blue-100 text-blue-800 border-blue-200' },
   { value: 'P1 MQL', label: 'P1 (MQL)', cls: 'bg-green-100 text-green-800 border-green-200' },
 ];
 
-const STATUT_CONTACT_OPTIONS: { value: string; cls: string }[] = [
+const STATUT_CONTACT_OPTIONS = [
   { value: 'Eu au téléphone', cls: 'bg-green-100 text-green-800 border-green-200' },
   { value: 'Message sur le répondeur', cls: 'bg-orange-100 text-orange-800 border-orange-200' },
   { value: 'SMS envoyé', cls: 'bg-amber-50 text-amber-900 border-amber-200' },
@@ -37,7 +37,7 @@ const STATUT_CONTACT_OPTIONS: { value: string; cls: string }[] = [
   { value: 'Déchet', cls: 'bg-gray-200 text-gray-800 border-gray-300' },
 ];
 
-const QUALIFICATION_OPTIONS: { value: string; cls: string }[] = [
+const QUALIFICATION_OPTIONS = [
   { value: 'Déchet', cls: 'bg-red-100 text-red-800 border-red-200' },
   { value: 'Deal mort', cls: 'bg-red-100 text-red-800 border-red-200' },
   { value: 'Candidature refusée', cls: 'bg-orange-100 text-orange-800 border-orange-200' },
@@ -55,38 +55,78 @@ const QUALIFICATION_OPTIONS: { value: string; cls: string }[] = [
   { value: 'Confirmation finale', cls: 'bg-green-100 text-green-800 border-green-200' },
 ];
 
-function getCls(opts: { value: string; cls: string }[], val?: string) {
-  return opts.find(o => o.value === val)?.cls;
+const NATURE_OPTIONS = ['Candidature', 'Test', 'JPO', 'Autre'];
+
+// ---------- Notion-style primitives ----------
+
+const inputBase =
+  "h-8 text-[13px] bg-white border border-[#EAEAEA] rounded-md px-2.5 text-[#1A1A1A] " +
+  "placeholder:text-[#B0B0B0] placeholder:italic " +
+  "focus-visible:ring-0 focus-visible:ring-offset-0 focus-visible:border-[#9CA3AF]";
+
+function FieldLabel({
+  icon: Icon, children,
+}: { icon: React.ComponentType<{ className?: string }>; children: React.ReactNode }) {
+  return (
+    <div className="flex items-center gap-1.5 mb-1 text-[12px] text-[#6B6B6B] font-medium">
+      <Icon className="h-3.5 w-3.5 text-[#9CA3AF]" />
+      <span>{children}</span>
+    </div>
+  );
 }
 
-function ColoredSelect({
+function SectionHeader({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="text-[11px] font-semibold uppercase tracking-wider text-[#1A1A1A] mb-2">
+      {children}
+    </div>
+  );
+}
+
+function NotionInput(props: React.ComponentProps<'input'>) {
+  return <Input {...props} placeholder={props.placeholder ?? 'Vide'} className={inputBase} />;
+}
+
+function NotionSelect({
   value, onChange, options, placeholder,
 }: {
   value?: string;
   onChange: (v: string) => void;
-  options: { value: string; label?: string; cls: string }[];
+  options: { value: string; label?: string; cls?: string }[];
   placeholder?: string;
 }) {
   const current = options.find(o => o.value === value);
   return (
     <Select value={value || ''} onValueChange={onChange}>
       <SelectTrigger
-        className={`h-8 text-xs border ${current ? current.cls : 'bg-[hsl(220,20%,14%)] border-[hsl(220,20%,22%)]'}`}
+        className={`h-8 text-[13px] bg-white border border-[#EAEAEA] rounded-md px-2.5 text-[#1A1A1A] focus:ring-0 focus:ring-offset-0 data-[placeholder]:text-[#B0B0B0] data-[placeholder]:italic`}
       >
-        <SelectValue placeholder={placeholder || 'Sélectionner'} />
+        {current && current.cls ? (
+          <span className={`inline-block px-2 py-0.5 rounded border text-xs ${current.cls}`}>
+            {current.label || current.value}
+          </span>
+        ) : (
+          <SelectValue placeholder={placeholder ?? 'Vide'} />
+        )}
       </SelectTrigger>
-      <SelectContent className="max-h-64">
+      <SelectContent className="max-h-64 bg-white">
         {options.map(o => (
-          <SelectItem key={o.value} value={o.value}>
-            <span className={`inline-block px-2 py-0.5 rounded border text-xs ${o.cls}`}>
-              {o.label || o.value}
-            </span>
+          <SelectItem key={o.value} value={o.value} className="text-[13px]">
+            {o.cls ? (
+              <span className={`inline-block px-2 py-0.5 rounded border text-xs ${o.cls}`}>
+                {o.label || o.value}
+              </span>
+            ) : (
+              o.label || o.value
+            )}
           </SelectItem>
         ))}
       </SelectContent>
     </Select>
   );
 }
+
+// ---------- Component ----------
 
 export default function EditTalentSheet({ talent, onClose }: Props) {
   const queryClient = useQueryClient();
@@ -120,10 +160,7 @@ export default function EditTalentSheet({ talent, onClose }: Props) {
         artiste_sportif: data.artiste_sportif || null,
         commentaires: data.commentaires || null,
         artiste_ou_sportif: data.artiste_ou_sportif || null,
-        next_step: data.next_step || null,
-        boucle_mail: data.boucle_mail || null,
         priorite: data.priorite || null,
-        date_next_step: data.date_next_step || null,
         dernier_contact: data.dernier_contact || null,
         commentaire_francois: data.commentaire_francois || null,
       }).eq('id', talent!.id);
@@ -152,116 +189,160 @@ export default function EditTalentSheet({ talent, onClose }: Props) {
 
   const set = (key: string, val: string) => setForm(prev => ({ ...prev, [key]: val }));
 
-  const inputCls = "h-8 text-xs bg-[hsl(220,20%,14%)] border-[hsl(220,20%,22%)]";
-  const labelCls = "text-[11px] text-muted-foreground mb-0.5 block";
-
   return (
     <Sheet open={!!talent} onOpenChange={open => !open && onClose()}>
-      <SheetContent className="w-[900px] sm:max-w-[900px] overflow-y-auto bg-[hsl(220,20%,12%)] border-[hsl(220,20%,20%)] p-4">
-        <SheetHeader className="mb-3">
-          <SheetTitle className="font-serif text-base">Modifier le talent</SheetTitle>
+      <SheetContent
+        className="w-[920px] sm:max-w-[920px] bg-white border-l border-[#EAEAEA] p-0 flex flex-col h-screen"
+      >
+        <SheetHeader className="px-6 pt-5 pb-3 border-b border-[#EAEAEA]">
+          <SheetTitle className="font-serif text-[18px] text-[#1A1A1A]">Modifier le talent</SheetTitle>
         </SheetHeader>
 
-        <div className="grid grid-cols-3 gap-x-4 gap-y-2">
-          {/* Col 1: Identité */}
-          <div className="space-y-2">
-            <div className="grid grid-cols-2 gap-2">
-              <div><Label className={labelCls}>Prénom</Label><Input className={inputCls} value={form.prenom || ''} onChange={e => set('prenom', e.target.value)} /></div>
-              <div><Label className={labelCls}>Nom</Label><Input className={inputCls} value={form.nom || ''} onChange={e => set('nom', e.target.value)} /></div>
-            </div>
-            <div><Label className={labelCls}>Email</Label><Input type="email" className={inputCls} value={form.email || ''} onChange={e => set('email', e.target.value)} /></div>
-            <div><Label className={labelCls}>Téléphone</Label><Input className={inputCls} value={form.telephone || ''} onChange={e => set('telephone', e.target.value)} /></div>
-            <div><Label className={labelCls}>Nature du lead</Label><Input className={inputCls} value={form.nature_lead || ''} onChange={e => set('nature_lead', e.target.value)} /></div>
-            <div><Label className={labelCls}>Discipline / Commentaire</Label><Input className={inputCls} value={form.discipline || ''} onChange={e => set('discipline', e.target.value)} /></div>
-            <div>
-              <Label className={labelCls}>Niveau d'études</Label>
-              <Select value={form.niveau_etudes || ''} onValueChange={v => set('niveau_etudes', v)}>
-                <SelectTrigger className={inputCls}><SelectValue placeholder="Sélectionner" /></SelectTrigger>
-                <SelectContent>{NIVEAU_OPTIONS.map(o => <SelectItem key={o} value={o}>{o}</SelectItem>)}</SelectContent>
-              </Select>
-            </div>
-            <div>
-              <Label className={labelCls}>Artiste/Sportif</Label>
-              <Select value={form.artiste_sportif || ''} onValueChange={v => set('artiste_sportif', v)}>
-                <SelectTrigger className={inputCls}><SelectValue placeholder="Sélectionner" /></SelectTrigger>
-                <SelectContent>{ARTISTE_SPORTIF_OPTIONS.map(o => <SelectItem key={o} value={o}>{o}</SelectItem>)}</SelectContent>
-              </Select>
-            </div>
-          </div>
+        <div className="flex-1 overflow-y-auto px-6 py-4">
+          <div className="grid grid-cols-2 gap-x-6 gap-y-5">
+            {/* Identité */}
+            <section>
+              <SectionHeader>Identité</SectionHeader>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <FieldLabel icon={Type}>Prénom</FieldLabel>
+                  <NotionInput value={form.prenom || ''} onChange={e => set('prenom', e.target.value)} />
+                </div>
+                <div>
+                  <FieldLabel icon={Type}>Nom</FieldLabel>
+                  <NotionInput value={form.nom || ''} onChange={e => set('nom', e.target.value)} />
+                </div>
+                <div>
+                  <FieldLabel icon={AtSign}>Email</FieldLabel>
+                  <NotionInput type="email" value={form.email || ''} onChange={e => set('email', e.target.value)} />
+                </div>
+                <div>
+                  <FieldLabel icon={Phone}>Téléphone</FieldLabel>
+                  <NotionInput value={form.telephone || ''} onChange={e => set('telephone', e.target.value)} />
+                </div>
+              </div>
+            </section>
 
-          {/* Col 2: Statuts */}
-          <div className="space-y-2">
-            <div>
-              <Label className={labelCls}>Statut Contact</Label>
-              <ColoredSelect value={form.statut_contact} onChange={v => set('statut_contact', v)} options={STATUT_CONTACT_OPTIONS} />
-            </div>
-            <div>
-              <Label className={labelCls}>Qualification</Label>
-              <ColoredSelect value={form.qualification} onChange={v => set('qualification', v)} options={QUALIFICATION_OPTIONS} />
-            </div>
-            <div>
-              <Label className={labelCls}>Priorité</Label>
-              <ColoredSelect value={form.priorite} onChange={v => set('priorite', v)} options={PRIORITE_OPTIONS} />
-            </div>
-            <div><Label className={labelCls}>Dernier contact</Label><Input type="date" className={inputCls} value={form.dernier_contact || ''} onChange={e => set('dernier_contact', e.target.value)} /></div>
-            <div>
-              <Label className={labelCls}>Commentaire de François</Label>
-              <Textarea
-                value={form.commentaire_francois || ''}
-                onChange={e => set('commentaire_francois', e.target.value)}
-                rows={3}
-                className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,22%)] text-xs min-h-[70px]"
-              />
-            </div>
-          </div>
+            {/* Suivi commercial */}
+            <section>
+              <SectionHeader>Suivi commercial</SectionHeader>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <FieldLabel icon={ChevronDown}>Statut Contact</FieldLabel>
+                  <NotionSelect value={form.statut_contact} onChange={v => set('statut_contact', v)} options={STATUT_CONTACT_OPTIONS} />
+                </div>
+                <div>
+                  <FieldLabel icon={ChevronDown}>Qualification</FieldLabel>
+                  <NotionSelect value={form.qualification} onChange={v => set('qualification', v)} options={QUALIFICATION_OPTIONS} />
+                </div>
+                <div>
+                  <FieldLabel icon={ChevronDown}>Priorité</FieldLabel>
+                  <NotionSelect value={form.priorite} onChange={v => set('priorite', v)} options={PRIORITE_OPTIONS} />
+                </div>
+                <div>
+                  <FieldLabel icon={Calendar}>Dernier contact</FieldLabel>
+                  <NotionInput type="date" value={form.dernier_contact || ''} onChange={e => set('dernier_contact', e.target.value)} />
+                </div>
+              </div>
+            </section>
 
-          {/* Col 3: Tâches */}
-          <div className="space-y-2">
-            <h3 className="text-xs font-semibold text-foreground flex items-center gap-1">
-              <Calendar className="h-3.5 w-3.5" /> Tâches
-            </h3>
-            {form.next_step && (
-              <div className={`p-2 rounded border text-xs ${
-                form.priorite?.toLowerCase().includes('p1') ? 'border-l-4 border-l-red-500 bg-red-500/10 border-red-500/30' :
-                form.priorite?.toLowerCase().includes('p2') ? 'border-l-4 border-l-amber-500 bg-amber-500/10 border-amber-500/30' :
-                'border-[hsl(220,20%,22%)] bg-[hsl(220,20%,14%)]'
-              }`}>
-                <div className="text-xs font-medium text-foreground">{form.next_step}</div>
-                {form.date_next_step && <span className="text-[10px] text-muted-foreground">{form.date_next_step}</span>}
+            {/* Profil candidat */}
+            <section className="col-span-2 pt-1 border-t border-[#EAEAEA]">
+              <div className="pt-4">
+                <SectionHeader>Profil candidat</SectionHeader>
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <FieldLabel icon={ChevronDown}>Nature du lead</FieldLabel>
+                    <NotionSelect
+                      value={form.nature_lead}
+                      onChange={v => set('nature_lead', v)}
+                      options={NATURE_OPTIONS.map(o => ({ value: o }))}
+                    />
+                  </div>
+                  <div>
+                    <FieldLabel icon={ChevronDown}>Niveau d'études</FieldLabel>
+                    <NotionSelect
+                      value={form.niveau_etudes}
+                      onChange={v => set('niveau_etudes', v)}
+                      options={NIVEAU_OPTIONS.map(o => ({ value: o }))}
+                    />
+                  </div>
+                  <div>
+                    <FieldLabel icon={ChevronDown}>Artiste / Sportif</FieldLabel>
+                    <NotionSelect
+                      value={form.artiste_sportif}
+                      onChange={v => set('artiste_sportif', v)}
+                      options={ARTISTE_SPORTIF_OPTIONS.map(o => ({ value: o }))}
+                    />
+                  </div>
+                  <div>
+                    <FieldLabel icon={Type}>Discipline / Commentaire</FieldLabel>
+                    <NotionInput value={form.discipline || ''} onChange={e => set('discipline', e.target.value)} />
+                  </div>
+                  <div className="col-span-2">
+                    <FieldLabel icon={Type}>Message du candidat</FieldLabel>
+                    <Textarea
+                      value={form.commentaires || ''}
+                      onChange={e => set('commentaires', e.target.value)}
+                      rows={3}
+                      placeholder="Vide"
+                      className="bg-white border border-[#EAEAEA] rounded-md text-[13px] text-[#1A1A1A] placeholder:text-[#B0B0B0] placeholder:italic min-h-[70px] focus-visible:ring-0 focus-visible:ring-offset-0 focus-visible:border-[#9CA3AF]"
+                    />
+                  </div>
+                </div>
               </div>
-            )}
-            <div className="space-y-2 p-2 rounded bg-[hsl(220,20%,13%)] border border-[hsl(220,20%,20%)]">
-              <div>
-                <Label className={labelCls}>Next Step</Label>
-                <Input value={form.next_step || ''} onChange={e => set('next_step', e.target.value)} placeholder="Description..." className={inputCls} />
+            </section>
+
+            {/* Notes internes */}
+            <section className="col-span-2 pt-1 border-t border-[#EAEAEA]">
+              <div className="pt-4">
+                <SectionHeader>Notes internes</SectionHeader>
+                <FieldLabel icon={Type}>Commentaire de François</FieldLabel>
+                <Textarea
+                  value={form.commentaire_francois || ''}
+                  onChange={e => set('commentaire_francois', e.target.value)}
+                  rows={3}
+                  placeholder="Vide"
+                  className="bg-white border border-[#EAEAEA] rounded-md text-[13px] text-[#1A1A1A] placeholder:text-[#B0B0B0] placeholder:italic min-h-[70px] focus-visible:ring-0 focus-visible:ring-offset-0 focus-visible:border-[#9CA3AF]"
+                />
               </div>
-              <div>
-                <Label className={labelCls}>Date Next Step</Label>
-                <Input type="date" value={form.date_next_step || ''} onChange={e => set('date_next_step', e.target.value)} className={inputCls} />
-              </div>
-            </div>
+            </section>
           </div>
         </div>
 
-        <Separator className="my-3 bg-[hsl(220,20%,20%)]" />
-
-        <div className="flex justify-between">
+        <div className="flex justify-between items-center px-6 py-4 border-t border-[#EAEAEA] bg-white">
           <AlertDialog>
             <AlertDialogTrigger asChild>
-              <Button variant="destructive" size="sm"><Trash2 className="h-4 w-4 mr-1" /> Supprimer</Button>
+              <Button
+                variant="outline"
+                size="sm"
+                className="bg-white border border-red-300 text-red-600 hover:bg-red-50 hover:text-red-700"
+              >
+                <Trash2 className="h-4 w-4 mr-1.5" /> Supprimer
+              </Button>
             </AlertDialogTrigger>
-            <AlertDialogContent className="bg-[hsl(220,20%,12%)] border-[hsl(220,20%,20%)]">
+            <AlertDialogContent className="bg-white">
               <AlertDialogHeader>
                 <AlertDialogTitle>Supprimer ce talent ?</AlertDialogTitle>
                 <AlertDialogDescription>Cette action est irréversible.</AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>
-                <AlertDialogCancel className="border-[hsl(220,20%,25%)]">Annuler</AlertDialogCancel>
-                <AlertDialogAction onClick={() => deleteMutation.mutate()} className="bg-destructive text-destructive-foreground">Supprimer</AlertDialogAction>
+                <AlertDialogCancel>Annuler</AlertDialogCancel>
+                <AlertDialogAction
+                  onClick={() => deleteMutation.mutate()}
+                  className="bg-red-600 hover:bg-red-700 text-white"
+                >
+                  Supprimer
+                </AlertDialogAction>
               </AlertDialogFooter>
             </AlertDialogContent>
           </AlertDialog>
-          <Button variant="primary" onClick={() => updateMutation.mutate(form)} disabled={updateMutation.isPending}>
+
+          <Button
+            onClick={() => updateMutation.mutate(form)}
+            disabled={updateMutation.isPending}
+            className="bg-[#1A1A1A] hover:bg-black text-white px-5"
+          >
             {updateMutation.isPending ? 'Enregistrement...' : 'Enregistrer'}
           </Button>
         </div>
