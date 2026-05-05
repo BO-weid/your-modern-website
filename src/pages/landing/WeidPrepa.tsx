@@ -297,7 +297,7 @@ const WeidPrepa = () => {
       {/* ─── STATS ─────────────────────────────────────────────────────── */}
       <section className="py-16 bg-muted/30 border-y border-border">
         <div className="container mx-auto px-6">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-8 max-w-4xl mx-auto">
             {STATS.map((stat, i) => (
               <motion.div
                 key={i}
@@ -340,8 +340,12 @@ const WeidPrepa = () => {
               initial={{ opacity: 0, x: -20 }}
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true }}
-              className="bg-card border border-border rounded-2xl p-8 hover:shadow-lg transition-shadow"
+              className="bg-card border border-border rounded-2xl overflow-hidden hover:shadow-lg transition-shadow flex flex-col"
             >
+              <div className="relative h-48 overflow-hidden">
+                <img src={scientifiqueImage} alt="WeiD Prépa Scientifique" className="w-full h-full object-cover" loading="lazy" />
+              </div>
+              <div className="p-8 flex flex-col flex-1">
               <div className="w-14 h-14 bg-blue-100 dark:bg-blue-950 rounded-xl flex items-center justify-center mb-6">
                 <FlaskConical className="w-7 h-7 text-blue-600" />
               </div>
@@ -369,12 +373,13 @@ const WeidPrepa = () => {
               </ul>
               <Button
                 variant="outline"
-                className="w-full rounded-full"
+                className="w-full rounded-full mt-auto"
                 onClick={() => { setSelectedProgram('prepa-scientifique'); scrollToForm(); }}
               >
                 Recevoir la brochure Scientifique
                 <ChevronRight className="w-4 h-4 ml-1" />
               </Button>
+              </div>
             </motion.div>
 
             {/* ECG Card */}
@@ -382,8 +387,12 @@ const WeidPrepa = () => {
               initial={{ opacity: 0, x: 20 }}
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true }}
-              className="bg-card border border-border rounded-2xl p-8 hover:shadow-lg transition-shadow"
+              className="bg-card border border-border rounded-2xl overflow-hidden hover:shadow-lg transition-shadow flex flex-col"
             >
+              <div className="relative h-48 overflow-hidden">
+                <img src={ecgImage} alt="WeiD Prépa ECG" className="w-full h-full object-cover" loading="lazy" />
+              </div>
+              <div className="p-8 flex flex-col flex-1">
               <div className="w-14 h-14 bg-amber-100 dark:bg-amber-950 rounded-xl flex items-center justify-center mb-6">
                 <TrendingUp className="w-7 h-7 text-amber-600" />
               </div>
@@ -411,12 +420,13 @@ const WeidPrepa = () => {
               </ul>
               <Button
                 variant="outline"
-                className="w-full rounded-full"
+                className="w-full rounded-full mt-auto"
                 onClick={() => { setSelectedProgram('prepa-ecg'); scrollToForm(); }}
               >
                 Recevoir la brochure ECG
                 <ChevronRight className="w-4 h-4 ml-1" />
               </Button>
+              </div>
             </motion.div>
           </div>
 
@@ -452,26 +462,26 @@ const WeidPrepa = () => {
               La méthode WeiD
             </h2>
             <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-              Une pédagogie pensée pour révéler le potentiel de chaque élève.
+              Une exigence ancienne, défendue avec une méthode nouvelle.
             </p>
           </motion.div>
 
           <div className="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto">
             {[
               {
-                icon: Users,
-                title: 'Effectifs réduits',
-                description: 'Maximum 28 élèves par classe pour un suivi personnalisé et une attention individuelle de chaque professeur.',
-              },
-              {
-                icon: Star,
-                title: 'Excellence académique',
-                description: "Des professeurs issus de l'ENS, Polytechnique et HEC. Un encadrement d'élite pour des résultats d'élite.",
-              },
-              {
                 icon: Trophy,
-                title: 'Résultats prouvés',
-                description: "100% de nos élèves intègrent une école du top 15. Des résultats qui parlent d'eux-mêmes.",
+                title: 'Concourir pour grandir',
+                description: "La prépa, bastion de l'exigence. Des professeurs qui ne confondent pas émulation et humiliation, et qui savent rendre clair ce qui peut sembler complexe.",
+              },
+              {
+                icon: Users,
+                title: 'Classes bien faites, non bien pleines',
+                description: '28 élèves maximum par classe. Un suivi individualisé impossible ailleurs, des colles quasi-quotidiennes, une attention réelle portée à chaque étudiant.',
+              },
+              {
+                icon: Shield,
+                title: "Le privé défendant l'esprit du service public",
+                description: "WeiD Prépa est la seule prépa privée hors contrat à n'avoir jamais eu qu'un seul nom et aucun candidat non déclaré au concours pour fausser les résultats. Une transparence totale.",
               },
             ].map((item, i) => (
               <motion.div
