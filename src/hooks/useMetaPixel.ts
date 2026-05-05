@@ -160,6 +160,26 @@ export function trackInitiateCheckout(params: InitiateCheckoutParams) {
 }
 
 /**
+ * Schedule — clic sur un bouton de prise de rendez-vous (Calendly, etc.)
+ * Événement custom Meta (trackCustom) pour tracker les RDV comme conversion.
+ * Dans Meta Events Manager → Conversions personnalisées → événement "Schedule".
+ */
+export function trackSchedule(params: {
+  programName: string;
+  landingPageSlug: string;
+  buttonLabel?: string;
+}) {
+  safeFbq('trackCustom', 'Schedule', {
+    content_name: params.programName,
+    content_ids: [params.landingPageSlug],
+    custom_data: {
+      button_label: params.buttonLabel ?? 'Prendre RDV',
+      landing_page: params.landingPageSlug,
+    },
+  });
+}
+
+/**
  * ViewContent — arrivée sur une landing page spécifique
  * À appeler dans le useEffect du composant LandingPage.
  */

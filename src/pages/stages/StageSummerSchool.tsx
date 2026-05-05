@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { trackViewContent } from "@/hooks/useMetaPixel";
+import { trackViewContent, trackSchedule } from "@/hooks/useMetaPixel";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
@@ -79,6 +79,7 @@ const StageSummerSchool = () => {
             href="https://calendly.com/genevieve-mahe/summer-camp?month=2026-05"
             target="_blank"
             rel="noopener noreferrer"
+            onClick={() => trackSchedule({ programName: 'Summer Camp Maths & Sport', landingPageSlug: 'summer-camp', buttonLabel: 'Hero — Prendre RDV équipe pédagogique' })}
             className="inline-flex items-center gap-2 bg-[#c87533] hover:bg-[#b06828] text-white font-bold text-lg px-10 py-4 rounded-full transition-colors shadow-xl"
           >
             <Video className="w-5 h-5" />
@@ -472,6 +473,7 @@ const StageSummerSchool = () => {
             href="https://calendly.com/genevieve-mahe/summer-camp?month=2026-05"
             target="_blank"
             rel="noopener noreferrer"
+            onClick={() => trackSchedule({ programName: 'Summer Camp Maths & Sport', landingPageSlug: 'summer-camp', buttonLabel: 'Tarifs — Prendre RDV équipe pédagogique' })}
             className="inline-flex items-center gap-2 bg-[#c87533] hover:bg-[#b06828] text-white font-bold text-lg px-10 py-4 rounded-full transition-colors shadow-xl"
           >
             <Video className="w-5 h-5" />
@@ -540,6 +542,7 @@ const StageSummerSchool = () => {
               href="https://calendly.com/simon-chaussende/rdv"
               target="_blank"
               rel="noopener noreferrer"
+              onClick={() => trackSchedule({ programName: 'Summer Camp Maths & Sport', landingPageSlug: 'summer-camp', buttonLabel: 'CTA final — Prendre RDV visio' })}
               className="bg-[#1a2744] text-white font-bold px-8 py-3 rounded-full hover:bg-[#0d1829] transition-colors"
             >
               Prendre un RDV en visio
