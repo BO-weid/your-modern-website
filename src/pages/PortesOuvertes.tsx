@@ -74,21 +74,48 @@ const PortesOuvertes = () => {
   const showReunionInfo = selectedPrograms.some(p => ['prepa-ecg', 'prepa-mpsi'].includes(p));
   const showWebinaires = selectedPrograms.includes('school-talents');
 
-  // Filter available dates
-  const availableJpoDates = useMemo(() => 
-    (eventDates?.jpo || []).filter(d => isDateAvailable(d.date_evenement)), 
+  // Dates "Spécial Première" gérées séparément (cards dédiées)
+  const SPECIAL_PREMIERE_JPO_DATE = '2026-07-01';
+  const SPECIAL_PREMIERE_WEBINAIRE_DATE = '2026-07-02';
+
+  // Filter available dates (et exclure les dates "Spécial Première" des listes standard)
+  const availableJpoDates = useMemo(() =>
+    (eventDates?.jpo || []).filter(d => isDateAvailable(d.date_evenement) && d.date_evenement !== SPECIAL_PREMIERE_JPO_DATE),
     [eventDates?.jpo]
   );
-  
-  const availableReunionDates = useMemo(() => 
-    (eventDates?.reunions || []).filter(d => isDateAvailable(d.date_evenement)), 
+
+  const availableReunionDates = useMemo(() =>
+    (eventDates?.reunions || []).filter(d => isDateAvailable(d.date_evenement)),
     [eventDates?.reunions]
   );
 
-  const availableWebinaireDates = useMemo(() => 
-    (eventDates?.webinaires || []).filter(d => isDateAvailable(d.date_evenement)), 
+  const availableWebinaireDates = useMemo(() =>
+    (eventDates?.webinaires || []).filter(d => isDateAvailable(d.date_evenement) && d.date_evenement !== SPECIAL_PREMIERE_WEBINAIRE_DATE),
     [eventDates?.webinaires]
   );
+
+  // Récupérer les événements "Spécial Première" depuis la BDD (avec fallback hardcodé)
+  const specialPremiereJpo: EventDate = useMemo(() => {
+    const fromDb = (eventDates?.jpo || []).find(d => d.date_evenement === SPECIAL_PREMIERE_JPO_DATE);
+    if (fromDb) return { ...fromDb, label: 'Mercredi 1er juillet 2026', time: '18h - 20h30' };
+    return {
+      id: 'special-premiere-jpo', date_evenement: SPECIAL_PREMIERE_JPO_DATE, event_type: 'jpo',
+      description: null, heure_debut: '18h', heure_fin: '20h30', lieu: null, program: 'school-talents',
+      is_active: true, max_participants: null,
+      label: 'Mercredi 1er juillet 2026', typeLabel: 'JPO', time: '18h - 20h30',
+    };
+  }, [eventDates?.jpo]);
+
+  const specialPremiereWebinaire: EventDate = useMemo(() => {
+    const fromDb = (eventDates?.webinaires || []).find(d => d.date_evenement === SPECIAL_PREMIERE_WEBINAIRE_DATE);
+    if (fromDb) return { ...fromDb, label: 'Jeudi 2 juillet 2026', time: '18h30 - 19h30' };
+    return {
+      id: 'special-premiere-webinaire', date_evenement: SPECIAL_PREMIERE_WEBINAIRE_DATE, event_type: 'webinaire',
+      description: null, heure_debut: '18h30', heure_fin: '19h30', lieu: null, program: 'school-talents',
+      is_active: true, max_participants: null,
+      label: 'Jeudi 2 juillet 2026', typeLabel: 'Réunion info en ligne', time: '18h30 - 19h30',
+    };
+  }, [eventDates?.webinaires]);
 
   // Événements "Spécial Première" (School Talents)
   const specialPremiereJpo: EventDate = {
