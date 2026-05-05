@@ -202,25 +202,25 @@ function ClassementCard({
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-px bg-[hsl(220,20%,20%)] border-b border-[hsl(220,20%,20%)]">
             <StatCell
               label="Moyenne"
-              value={`${avg.toFixed(1)} / ${scoreMax}`}
+              value={`${avg.toFixed(0)} / ${scoreMax}`}
               sub={`${avgPct}%`}
               icon={<TrendingUp className="h-3.5 w-3.5" />}
             />
             <StatCell
               label="Médiane"
-              value={`${med.toFixed(1)} / ${scoreMax}`}
+              value={`${med.toFixed(0)} / ${scoreMax}`}
               sub={`${medPct}%`}
               icon={<ArrowDownUp className="h-3.5 w-3.5" />}
             />
             <StatCell
               label="Meilleur"
-              value={`${max.toFixed(1)}`}
+              value={`${max.toFixed(0)}`}
               sub={`${Math.round((max / scoreMax) * 100)}%`}
               valueClass="text-emerald-400"
             />
             <StatCell
               label="Plus bas"
-              value={`${min.toFixed(1)}`}
+              value={`${min.toFixed(0)}`}
               sub={`${Math.round((min / scoreMax) * 100)}%`}
               valueClass="text-red-400"
             />
@@ -272,7 +272,7 @@ function ClassementCard({
                     />
                   </div>
                   <span className="text-xs font-mono text-foreground w-20 text-right tabular-nums">
-                    {c.score_total.toFixed(1)} / {c.score_max}
+                    {c.score_total.toFixed(0)} / {c.score_max}
                   </span>
                   <Badge
                     variant="outline"
