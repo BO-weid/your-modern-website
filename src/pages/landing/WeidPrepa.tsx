@@ -4,13 +4,17 @@ import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { ChevronRight, CheckCircle2, ArrowLeft, ArrowDown, GraduationCap, FlaskConical, TrendingUp, Users, Clock, Trophy, Star, BookOpen } from 'lucide-react';
+import { ChevronRight, CheckCircle2, ArrowLeft, ArrowDown, GraduationCap, FlaskConical, TrendingUp, Users, Trophy, Star, Shield, Quote, User as UserIcon } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from '@/hooks/use-toast';
 import { trackLead, trackViewContent } from '@/hooks/useMetaPixel';
+import { useFeaturedTestimonials } from '@/hooks/useTestimonials';
+import { getTestimonialPhoto } from '@/lib/testimonialPhotos';
 // Navbar intentionally omitted for conversion-focused landing page
 import { Footer } from '@/components/Footer';
 import campusImage from '@/assets/mathematiques-tableau-vert.jpg';
+import scientifiqueImage from '@/assets/campus-blackboard-2.jpg';
+import ecgImage from '@/assets/campus-working-2.jpg';
 
 // Meta Pixel est géré globalement via useMetaPixel hooks
 
@@ -48,28 +52,15 @@ const HIGHLIGHTS: Record<ProgramChoice, string[]> = {
 // ─── STATS ──────────────────────────────────────────────────────────────────────
 const STATS = [
   { value: '28', label: 'Élèves par classe', icon: Users },
-  { value: '100%', label: 'Taux de réussite', icon: Trophy },
-  { value: '35h', label: 'De cours / semaine', icon: Clock },
-  { value: '3h', label: 'De langues / semaine', icon: BookOpen },
+  { value: '65%', label: 'Intégrés au top 5', icon: Trophy },
+  { value: '100%', label: "D'étudiants inscrits sous un même nom", icon: Shield },
 ];
 
-// ─── TESTIMONIALS ───────────────────────────────────────────────────────────────
-const TESTIMONIALS = [
-  {
-    name: 'Lucas M.',
-    program: 'MPSI → Centrale Lyon',
-    quote: "L'accompagnement individualisé de WeiD m'a permis de progresser beaucoup plus vite qu'en prépa classique. Les effectifs réduits changent tout.",
-  },
-  {
-    name: 'Emma D.',
-    program: 'ECG → HEC Paris',
-    quote: "La méthode WeiD allie rigueur académique et bien-être. J'ai intégré HEC en me sentant préparée et confiante.",
-  },
-  {
-    name: 'Antoine R.',
-    program: 'PCSI → Mines Paris',
-    quote: "Les colles quasi-quotidiennes et le suivi des profs font qu'on ne peut pas décrocher. C'est exigeant mais on progresse tous les jours.",
-  },
+// ─── TESTIMONIAL FILTER ─────────────────────────────────────────────────────────
+const FEATURED_TESTIMONIAL_NAMES = [
+  { first: 'Adrien', last: 'Hajeri' },
+  { first: 'Carla', last: 'Filippi' },
+  { first: 'Benjamin', last: 'Mephon' },
 ];
 
 // ─── UTM HELPER ─────────────────────────────────────────────────────────────────
@@ -102,6 +93,18 @@ const WeidPrepa = () => {
     lastName: '',
     phone: '',
   });
+
+  // Real testimonials from DB
+  const { data: allTestimonials } = useFeaturedTestimonials(true);
+  const testimonials = FEATURED_TESTIMONIAL_NAMES
+    .map(({ first, last }) =>
+      allTestimonials?.find(
+        (t) =>
+          t.author_first_name?.trim().toLowerCase() === first.toLowerCase() &&
+          t.author_last_name?.trim().toLowerCase() === last.toLowerCase()
+      )
+    )
+    .filter(Boolean) as NonNullable<typeof allTestimonials>;
 
   // Track page view
   useEffect(() => {
@@ -306,7 +309,7 @@ const WeidPrepa = () => {
       {/* ─── STATS ─────────────────────────────────────────────────────── */}
       <section className="py-16 bg-muted/30 border-y border-border">
         <div className="container mx-auto px-6">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-8 max-w-4xl mx-auto">
             {STATS.map((stat, i) => (
               <motion.div
                 key={i}
@@ -349,8 +352,12 @@ const WeidPrepa = () => {
               initial={{ opacity: 0, x: -20 }}
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true }}
-              className="bg-card border border-border rounded-2xl p-8 hover:shadow-lg transition-shadow"
+              className="bg-card border border-border rounded-2xl overflow-hidden hover:shadow-lg transition-shadow flex flex-col"
             >
+              <div className="relative h-48 overflow-hidden">
+                <img src={scientifiqueImage} alt="WeiD Prépa Scientifique" className="w-full h-full object-cover" loading="lazy" />
+              </div>
+              <div className="p-8 flex flex-col flex-1">
               <div className="w-14 h-14 bg-blue-100 dark:bg-blue-950 rounded-xl flex items-center justify-center mb-6">
                 <FlaskConical className="w-7 h-7 text-blue-600" />
               </div>
@@ -378,12 +385,13 @@ const WeidPrepa = () => {
               </ul>
               <Button
                 variant="outline"
-                className="w-full rounded-full"
+                className="w-full rounded-full mt-auto"
                 onClick={() => { setSelectedProgram('prepa-scientifique'); scrollToForm(); }}
               >
                 Recevoir la brochure Scientifique
                 <ChevronRight className="w-4 h-4 ml-1" />
               </Button>
+              </div>
             </motion.div>
 
             {/* ECG Card */}
@@ -391,8 +399,12 @@ const WeidPrepa = () => {
               initial={{ opacity: 0, x: 20 }}
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true }}
-              className="bg-card border border-border rounded-2xl p-8 hover:shadow-lg transition-shadow"
+              className="bg-card border border-border rounded-2xl overflow-hidden hover:shadow-lg transition-shadow flex flex-col"
             >
+              <div className="relative h-48 overflow-hidden">
+                <img src={ecgImage} alt="WeiD Prépa ECG" className="w-full h-full object-cover" loading="lazy" />
+              </div>
+              <div className="p-8 flex flex-col flex-1">
               <div className="w-14 h-14 bg-amber-100 dark:bg-amber-950 rounded-xl flex items-center justify-center mb-6">
                 <TrendingUp className="w-7 h-7 text-amber-600" />
               </div>
@@ -420,12 +432,13 @@ const WeidPrepa = () => {
               </ul>
               <Button
                 variant="outline"
-                className="w-full rounded-full"
+                className="w-full rounded-full mt-auto"
                 onClick={() => { setSelectedProgram('prepa-ecg'); scrollToForm(); }}
               >
                 Recevoir la brochure ECG
                 <ChevronRight className="w-4 h-4 ml-1" />
               </Button>
+              </div>
             </motion.div>
           </div>
 
@@ -461,26 +474,26 @@ const WeidPrepa = () => {
               La méthode WeiD
             </h2>
             <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-              Une pédagogie pensée pour révéler le potentiel de chaque élève.
+              Une exigence ancienne, défendue avec une méthode nouvelle.
             </p>
           </motion.div>
 
           <div className="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto">
             {[
               {
-                icon: Users,
-                title: 'Effectifs réduits',
-                description: 'Maximum 28 élèves par classe pour un suivi personnalisé et une attention individuelle de chaque professeur.',
-              },
-              {
-                icon: Star,
-                title: 'Excellence académique',
-                description: "Des professeurs issus de l'ENS, Polytechnique et HEC. Un encadrement d'élite pour des résultats d'élite.",
-              },
-              {
                 icon: Trophy,
-                title: 'Résultats prouvés',
-                description: "100% de nos élèves intègrent une école du top 15. Des résultats qui parlent d'eux-mêmes.",
+                title: 'Concourir pour grandir',
+                description: "La prépa, bastion de l'exigence. Des professeurs qui ne confondent pas émulation et humiliation, et qui savent rendre clair ce qui peut sembler complexe.",
+              },
+              {
+                icon: Users,
+                title: 'Classes bien faites, non bien pleines',
+                description: '28 élèves maximum par classe. Un suivi individualisé impossible ailleurs, des colles quasi-quotidiennes, une attention réelle portée à chaque étudiant.',
+              },
+              {
+                icon: Shield,
+                title: "Le privé défendant l'esprit du service public",
+                description: "WeiD Prépa est la seule prépa privée hors contrat à n'avoir jamais eu qu'un seul nom et aucun candidat non déclaré au concours pour fausser les résultats. Une transparence totale.",
               },
             ].map((item, i) => (
               <motion.div
@@ -515,29 +528,55 @@ const WeidPrepa = () => {
           </motion.div>
 
           <div className="grid md:grid-cols-3 gap-6 max-w-5xl mx-auto">
-            {TESTIMONIALS.map((t, i) => (
-              <motion.div
-                key={i}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: i * 0.1 }}
-                className="bg-card border border-border rounded-xl p-6"
-              >
-                <div className="flex gap-1 mb-4">
-                  {[...Array(5)].map((_, j) => (
-                    <Star key={j} className="w-4 h-4 fill-amber-400 text-amber-400" />
-                  ))}
-                </div>
-                <p className="text-sm text-muted-foreground leading-relaxed mb-4 italic">
-                  "{t.quote}"
-                </p>
-                <div>
-                  <p className="text-sm font-semibold text-foreground">{t.name}</p>
-                  <p className="text-xs text-primary">{t.program}</p>
-                </div>
-              </motion.div>
-            ))}
+            {testimonials.map((t, i) => {
+              const fullName = `${t.author_first_name} ${t.author_last_name}`;
+              const photo = t.photo_url?.startsWith('http')
+                ? t.photo_url
+                : getTestimonialPhoto(t.author_first_name, t.author_last_name);
+              return (
+                <motion.div
+                  key={t.id}
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: i * 0.1 }}
+                  className="bg-card border border-border rounded-xl p-6 flex flex-col"
+                >
+                  <div className="flex gap-1 mb-4">
+                    {[...Array(5)].map((_, j) => (
+                      <Star key={j} className="w-4 h-4 fill-amber-400 text-amber-400" />
+                    ))}
+                  </div>
+                  <Quote className="w-5 h-5 text-primary/40 mb-2" />
+                  <p className="text-sm text-muted-foreground leading-relaxed mb-4 italic line-clamp-6">
+                    "{t.quote}"
+                  </p>
+                  <div className="flex items-center gap-3 mt-auto">
+                    {photo ? (
+                      <img
+                        src={photo}
+                        alt={fullName}
+                        className="w-12 h-12 rounded-full object-cover border-2 border-primary/20"
+                        loading="lazy"
+                      />
+                    ) : (
+                      <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center border-2 border-primary/20">
+                        <UserIcon className="w-6 h-6 text-primary" />
+                      </div>
+                    )}
+                    <div>
+                      <p className="text-sm font-semibold text-foreground">{fullName}</p>
+                      {t.school_integrated && (
+                        <p className="text-xs text-primary font-medium">{t.school_integrated}</p>
+                      )}
+                      {t.role && (
+                        <p className="text-xs text-muted-foreground">{t.role}</p>
+                      )}
+                    </div>
+                  </div>
+                </motion.div>
+              );
+            })}
           </div>
         </div>
       </section>
