@@ -389,10 +389,13 @@ export default function EditTalentSheet({ talent, onClose }: Props) {
                   </div>
                 </div>
               </div>
-            </section>
 
+            <div className="col-span-2">
+              <HiddenPropertiesPanel />
+            </div>
           </div>
         </div>
+
 
         <div className="flex justify-between items-center px-6 py-4 border-t border-[#EAEAEA] bg-white">
           <AlertDialog>
