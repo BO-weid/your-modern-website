@@ -29,10 +29,11 @@ import {
   TabsList,
   TabsTrigger,
 } from '@/components/ui/tabs';
-import { Plus, Edit, ExternalLink, Copy, Trash2, Eye, EyeOff, BarChart3 } from 'lucide-react';
+import { Plus, Edit, ExternalLink, Copy, Trash2, Eye, EyeOff, BarChart3, Users, TrendingUp } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { format } from 'date-fns';
 import { fr } from 'date-fns/locale';
+import { Badge } from '@/components/ui/badge';
 
 type LandingPage = {
   id: string;
@@ -131,6 +132,48 @@ const AdminLandingPages = () => {
       if (error) throw error;
       return data as LandingPage[];
     },
+  });
+
+  // Fetch inline stats for all landing pages (visits + leads)
+  const slugs = pages.map((p) => p.slug);
+
+  const { data: allViews = [] } = useQuery({
+    queryKey: ['admin-lp-views', slugs],
+    queryFn: async () => {
+      if (slugs.length === 0) return [];
+      const paths = slugs.map((s) => `/lp/${s}`);
+      const { data, error } = await supabase
+        .from('analytics_events')
+        .select('page_path')
+        .eq('event_type', 'landing_page_view')
+        .in('page_path', paths);
+      if (error) throw error;
+      return data;
+    },
+    enabled: slugs.length > 0,
+  });
+
+  const { data: allLeads = [] } = useQuery({
+    queryKey: ['admin-lp-leads', slugs],
+    queryFn: async () => {
+      if (slugs.length === 0) return [];
+      const sources = slugs.map((s) => `landing_page_${s}`);
+      const { data, error } = await supabase
+        .from('interactions')
+        .select('form_source')
+        .in('form_source', sources);
+      if (error) throw error;
+      return data;
+    },
+    enabled: slugs.length > 0,
+  });
+
+  // Build stats map per slug
+  const statsMap: Record<string, { visits: number; leads: number }> = {};
+  slugs.forEach((s) => {
+    const visits = allViews.filter((v: any) => v.page_path === `/lp/${s}`).length;
+    const leads = allLeads.filter((l: any) => l.form_source === `landing_page_${s}`).length;
+    statsMap[s] = { visits, leads };
   });
 
   const { data: emailTemplates = [] } = useQuery({
@@ -344,7 +387,9 @@ const AdminLandingPages = () => {
                     <TableHead>Titre</TableHead>
                     <TableHead>Slug</TableHead>
                     <TableHead>Statut</TableHead>
-                    <TableHead>Programme</TableHead>
+                    <TableHead className="text-center">Visites</TableHead>
+                    <TableHead className="text-center">Leads</TableHead>
+                    <TableHead className="text-center">Taux</TableHead>
                     <TableHead>Créée le</TableHead>
                     <TableHead className="text-right">Actions</TableHead>
                   </TableRow>
@@ -366,7 +411,30 @@ const AdminLandingPages = () => {
                           {page.status === 'published' ? 'Publiée' : 'Brouillon'}
                         </span>
                       </TableCell>
-                      <TableCell className="text-muted-foreground">{page.form_program || '—'}</TableCell>
+                      <TableCell className="text-center">
+                        <span className="inline-flex items-center gap-1 text-blue-400 font-medium">
+                          <Eye className="h-3.5 w-3.5" />
+                          {statsMap[page.slug]?.visits ?? 0}
+                        </span>
+                      </TableCell>
+                      <TableCell className="text-center">
+                        <span className="inline-flex items-center gap-1 text-green-400 font-medium">
+                          <Users className="h-3.5 w-3.5" />
+                          {statsMap[page.slug]?.leads ?? 0}
+                        </span>
+                      </TableCell>
+                      <TableCell className="text-center">
+                        {(() => {
+                          const s = statsMap[page.slug];
+                          if (!s || s.visits === 0) return <span className="text-muted-foreground">—</span>;
+                          const rate = ((s.leads / s.visits) * 100).toFixed(1);
+                          return (
+                            <Badge variant="outline" className={Number(rate) >= 5 ? 'border-green-500/50 text-green-400' : 'border-border text-muted-foreground'}>
+                              {rate}%
+                            </Badge>
+                          );
+                        })()}
+                      </TableCell>
                       <TableCell className="text-muted-foreground">
                         {format(new Date(page.created_at), 'dd MMM yyyy', { locale: fr })}
                       </TableCell>
