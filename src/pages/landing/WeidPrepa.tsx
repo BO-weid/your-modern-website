@@ -477,7 +477,7 @@ const WeidPrepa = () => {
       </section>
 
       {/* ─── MÉTHODE WEID ──────────────────────────────────────────────── */}
-      <section className="py-20 bg-muted/30">
+      <section className="py-20 md:py-28 bg-section-light-bg">
         <div className="container mx-auto px-6">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -485,10 +485,11 @@ const WeidPrepa = () => {
             viewport={{ once: true }}
             className="text-center mb-12"
           >
-            <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mb-4">
-              La méthode WeiD
+            <span className="text-sm uppercase tracking-[0.2em] text-primary font-medium">Réagir et agir</span>
+            <h2 className="text-3xl md:text-5xl font-serif font-semibold text-navy-deep mt-4 mb-4">
+              La méthode <span className="text-primary">WeiD</span>
             </h2>
-            <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
+            <p className="text-lg text-navy-deep/70 max-w-2xl mx-auto">
               Une exigence ancienne, défendue avec une méthode nouvelle.
             </p>
           </motion.div>
@@ -517,11 +518,13 @@ const WeidPrepa = () => {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: i * 0.15 }}
-                className="bg-card border border-border rounded-xl p-6 text-center"
+                className="bg-white border border-border/40 rounded-2xl p-8 text-center shadow-md hover-lift"
               >
-                <item.icon className="w-10 h-10 mx-auto text-primary mb-4" />
-                <h3 className="text-lg font-bold text-foreground mb-2">{item.title}</h3>
-                <p className="text-sm text-muted-foreground leading-relaxed">{item.description}</p>
+                <div className="w-14 h-14 bg-primary/10 rounded-xl flex items-center justify-center mx-auto mb-4">
+                  <item.icon className="w-7 h-7 text-primary" />
+                </div>
+                <h3 className="text-lg font-serif font-semibold text-navy-deep mb-3">{item.title}</h3>
+                <p className="text-sm text-navy-deep/70 leading-relaxed">{item.description}</p>
               </motion.div>
             ))}
           </div>
