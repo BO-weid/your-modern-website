@@ -11,6 +11,7 @@ const WeidPrepaThankYou = () => {
     trackCompleteRegistration({
       programName: 'WeiD Prépa',
       landingPageSlug: 'weid-prepa',
+      value: 0,
     });
   }, []);
 
