@@ -3,7 +3,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
+
 import { Checkbox } from '@/components/ui/checkbox';
 import { Search, Plus, Download, ArrowUp, ArrowDown, ArrowUpDown } from 'lucide-react';
 import { toast } from 'sonner';
@@ -45,26 +45,36 @@ export type CRMTalent = {
   updated_at: string;
 };
 
+// Notion-style pastel tags (light bg + dark text)
 const BADGE_COLORS: Record<string, string> = {
-  'Je suis parent': 'bg-orange-500/20 text-orange-300 border-orange-500/40',
-  'Je suis élève': 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40',
-  'Autre': 'bg-gray-500/20 text-gray-300 border-gray-500/40',
-  'Terminale': 'bg-red-500/20 text-red-300 border-red-500/40',
-  'Première': 'bg-blue-500/20 text-blue-300 border-blue-500/40',
-  'Seconde': 'bg-violet-500/20 text-violet-300 border-violet-500/40',
-  'Post-Bac': 'bg-amber-500/20 text-amber-300 border-amber-500/40',
-  'Artiste': 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40',
-  'Sportif': 'bg-red-500/20 text-red-300 border-red-500/40',
-  'Bulldozer': 'bg-sky-500/20 text-sky-300 border-sky-500/40',
-  'Téléc': 'bg-purple-500/20 text-purple-300 border-purple-500/40',
-  'Organique': 'bg-green-500/20 text-green-300 border-green-500/40',
-  'A qualifier': 'bg-yellow-500/20 text-yellow-300 border-yellow-500/40',
-  'Message sur l...': 'bg-pink-500/20 text-pink-300 border-pink-500/40',
+  'Je suis élève': 'bg-[#FCE4E4] text-[#A8302D]',
+  'Je suis parent': 'bg-[#FBE4D0] text-[#9C4A1B]',
+  'Autre': 'bg-[#F5EFE0] text-[#7A6027]',
+  'Terminale': 'bg-[#FBE4C8] text-[#9C4A1B]',
+  'Première': 'bg-[#D9EFD9] text-[#2F6B2F]',
+  'Seconde': 'bg-[#E2E8F0] text-[#334155]',
+  'Post-Bac': 'bg-[#EADEF5] text-[#6B3FA0]',
+  'Artiste': 'bg-[#D9EFD9] text-[#2F6B2F]',
+  'Sportif': 'bg-[#FCE4E4] text-[#A8302D]',
+  'Bulldozer': 'bg-[#DCEBF7] text-[#1F4E7A]',
+  'Téléc': 'bg-[#EADEF5] text-[#6B3FA0]',
+  'Organique': 'bg-[#D9EFD9] text-[#2F6B2F]',
+  'A qualifier': 'bg-[#FBF1C7] text-[#8A6A12]',
+  'MQL validé': 'bg-[#D9EFD9] text-[#2F6B2F]',
+  'Deal mort': 'bg-[#EDEDED] text-[#4B4B4B]',
+  'Nouveau': 'bg-[#DCEBF7] text-[#1F4E7A]',
+  'Prospect': 'bg-[#EADEF5] text-[#6B3FA0]',
+  'Nouveau lead': 'bg-[#DCEBF7] text-[#1F4E7A]',
+  'Eu au téléphone': 'bg-[#D9EFD9] text-[#2F6B2F]',
+  'Brochure WeiD School Talents': 'bg-[#FBE4D0] text-[#9C4A1B]',
+  'Brochure WeiD Talents Site Web': 'bg-[#FBE4D0] text-[#9C4A1B]',
+  'fb': 'bg-[#F0F0F0] text-[#4B4B4B]',
+  'ig': 'bg-[#F0F0F0] text-[#4B4B4B]',
 };
 
 const getBadgeClass = (value: string | null) => {
   if (!value) return '';
-  return BADGE_COLORS[value] || 'bg-muted/50 text-muted-foreground border-border/50';
+  return BADGE_COLORS[value] || 'bg-[#F0F0F0] text-[#4B4B4B]';
 };
 
 type SortConfig = { key: keyof CRMTalent; direction: 'asc' | 'desc' };
@@ -222,24 +232,24 @@ export default function CRMTalentsTable() {
     }
     if (col.type === 'badge' && val) {
       return (
-        <Badge variant="outline" className={`text-[10px] px-1.5 py-0 h-5 whitespace-nowrap rounded-sm font-medium ${getBadgeClass(val)}`}>
+        <span className={`inline-flex items-center text-[11px] px-1.5 py-0.5 rounded font-medium whitespace-nowrap ${getBadgeClass(val)}`}>
           {val}
-        </Badge>
+        </span>
       );
     }
-    if (col.type === 'date') return <span className="text-muted-foreground">{fmtDate(val)}</span>;
-    if (col.type === 'datetime') return <span className="text-muted-foreground">{fmtDateTime(val)}</span>;
-    return <span className="truncate">{val || ''}</span>;
+    if (col.type === 'date') return <span className="text-[#6B6B6B]">{fmtDate(val)}</span>;
+    if (col.type === 'datetime') return <span className="text-[#6B6B6B]">{fmtDateTime(val)}</span>;
+    return <span className="truncate text-[#1A1A1A]">{val || ''}</span>;
   };
 
   const SortIcon = ({ colKey }: { colKey: keyof CRMTalent }) => {
     if (sort.key !== colKey) return <ArrowUpDown className="h-3 w-3 ml-0.5 opacity-30 shrink-0" />;
     return sort.direction === 'asc'
-      ? <ArrowUp className="h-3 w-3 ml-0.5 text-primary shrink-0" />
-      : <ArrowDown className="h-3 w-3 ml-0.5 text-primary shrink-0" />;
+      ? <ArrowUp className="h-3 w-3 ml-0.5 text-[#1A1A1A] shrink-0" />
+      : <ArrowDown className="h-3 w-3 ml-0.5 text-[#1A1A1A] shrink-0" />;
   };
 
-  const totalWidth = columns.reduce((s, c) => s + c.width, 0) + 40; // +40 for checkbox col
+  const totalWidth = columns.reduce((s, c) => s + c.width, 0) + 40;
 
   return (
     <div className="space-y-0">
@@ -247,44 +257,43 @@ export default function CRMTalentsTable() {
       <CRMTalentsDashboard talents={talents} onTalentClick={setEditTalent} />
 
       {/* Tabs row */}
-      <div className="flex items-center gap-1 border-b border-[hsl(220,20%,18%)] pb-0 mb-0">
+      <div className="flex items-center gap-1 border-b border-[#EAEAEA] pb-0 mb-0">
         {TABS.map(tab => (
           <button
             key={tab.key}
             onClick={() => setActiveTab(tab.key)}
-            className={`px-3 py-2 text-xs font-medium border-b-2 transition-colors ${
+            className={`px-3 py-2 text-[13px] font-medium border-b-2 transition-colors -mb-px ${
               activeTab === tab.key
-                ? 'border-foreground text-foreground'
-                : 'border-transparent text-muted-foreground hover:text-foreground'
+                ? 'border-[#1A1A1A] text-[#1A1A1A]'
+                : 'border-transparent text-[#6B6B6B] hover:text-[#1A1A1A]'
             }`}
           >
             {tab.label}
           </button>
         ))}
-        {/* Quick filters as pills */}
         <CRMTalentsFilters talents={talents} filters={filters} setFilters={setFilters} />
       </div>
 
       {/* Toolbar */}
-      <div className="flex items-center justify-between py-2 gap-2">
-        <div className="relative w-64">
-          <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
+      <div className="flex items-center justify-between py-3 gap-2">
+        <div className="relative w-72">
+          <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#6B6B6B]" />
           <Input
             placeholder="Rechercher..."
             value={search}
             onChange={e => setSearch(e.target.value)}
-            className="pl-8 h-7 text-xs bg-transparent border-[hsl(220,20%,22%)]"
+            className="pl-8 h-8 text-[13px] bg-white border border-[#EAEAEA] text-[#1A1A1A] placeholder:text-[#6B6B6B] focus-visible:ring-1 focus-visible:ring-[#1A1A1A]/20 focus-visible:ring-offset-0"
           />
         </div>
         <div className="flex gap-1.5">
-          <Button variant="ghost" size="sm" className="h-7 text-xs text-muted-foreground" onClick={() => exportTalentsCSV(filtered)}>
-            <Download className="h-3 w-3 mr-1" /> CSV
+          <Button variant="ghost" size="sm" className="h-8 text-[13px] bg-white border border-[#EAEAEA] text-[#1A1A1A] hover:bg-[#F5F5F3]" onClick={() => exportTalentsCSV(filtered)}>
+            <Download className="h-3.5 w-3.5 mr-1" /> CSV
           </Button>
-          <Button variant="ghost" size="sm" className="h-7 text-xs text-muted-foreground" onClick={() => exportTalentsXLSX(filtered)}>
-            <Download className="h-3 w-3 mr-1" /> Excel
+          <Button variant="ghost" size="sm" className="h-8 text-[13px] bg-white border border-[#EAEAEA] text-[#1A1A1A] hover:bg-[#F5F5F3]" onClick={() => exportTalentsXLSX(filtered)}>
+            <Download className="h-3.5 w-3.5 mr-1" /> Excel
           </Button>
-          <Button size="sm" className="h-7 text-xs bg-blue-600 hover:bg-blue-700 text-white" onClick={() => setAddOpen(true)}>
-            <Plus className="h-3 w-3 mr-1" /> Nouveau
+          <Button size="sm" className="h-8 text-[13px] rounded-lg bg-[#1A1A1A] hover:bg-[#000] text-white" onClick={() => setAddOpen(true)}>
+            <Plus className="h-3.5 w-3.5 mr-1" /> Nouveau
           </Button>
         </div>
       </div>
@@ -293,23 +302,22 @@ export default function CRMTalentsTable() {
         <CRMTalentsKanban talents={filtered} onTalentClick={setEditTalent} />
       ) : activeTab === 'table' ? (
         <>
-          {/* Table — Excel-like: fixed viewport height, horizontal + vertical scroll */}
-          <div className="border border-[hsl(220,20%,18%)] rounded-sm overflow-auto" style={{ maxHeight: 'calc(100vh - 280px)' }}>
-              <table className="text-[11px] leading-none" style={{ tableLayout: 'fixed', minWidth: 'max-content', width: totalWidth }}>
-              <thead className="sticky top-0 z-10 bg-[hsl(220,20%,13%)]">
-                <tr className="border-b border-[hsl(220,20%,20%)]">
-                  <th style={{ width: 40 }} className="px-2 py-1">
+          <div className="border border-[#EAEAEA] rounded-lg overflow-auto bg-white shadow-[0_1px_3px_rgba(0,0,0,0.04)]" style={{ maxHeight: 'calc(100vh - 320px)' }}>
+            <table className="text-[13px] leading-none" style={{ tableLayout: 'fixed', minWidth: 'max-content', width: totalWidth }}>
+              <thead className="sticky top-0 z-10 bg-white">
+                <tr className="border-b border-[#EAEAEA]">
+                  <th style={{ width: 40 }} className="px-2 py-2.5">
                     <Checkbox
                       checked={selected.size === filtered.length && filtered.length > 0}
                       onCheckedChange={toggleSelectAll}
-                      className="h-3.5 w-3.5"
+                      className="h-3.5 w-3.5 border-[#D4D4D4]"
                     />
                   </th>
                   {columns.map(col => (
                     <th
                       key={col.key}
                       style={{ width: col.width }}
-                      className="px-2 py-1 text-left font-medium text-muted-foreground cursor-pointer select-none hover:text-foreground whitespace-nowrap overflow-hidden text-ellipsis"
+                      className="px-3 py-2.5 text-left font-medium text-[12px] uppercase tracking-wide text-[#6B6B6B] cursor-pointer select-none hover:text-[#1A1A1A] whitespace-nowrap overflow-hidden text-ellipsis"
                       onClick={() => toggleSort(col.key)}
                     >
                       <div className="flex items-center gap-0.5">
@@ -322,31 +330,32 @@ export default function CRMTalentsTable() {
               </thead>
               <tbody>
                 {isLoading ? (
-                  <tr><td colSpan={columns.length + 1} className="text-center py-12 text-muted-foreground">Chargement...</td></tr>
+                  <tr><td colSpan={columns.length + 1} className="text-center py-12 text-[#6B6B6B]">Chargement...</td></tr>
                 ) : filtered.length === 0 ? (
-                  <tr><td colSpan={columns.length + 1} className="text-center py-12 text-muted-foreground">Aucun talent trouvé</td></tr>
+                  <tr><td colSpan={columns.length + 1} className="text-center py-12 text-[#6B6B6B]">Aucun talent trouvé</td></tr>
                 ) : (
-                  filtered.map((talent, i) => (
+                  filtered.map((talent) => (
                     <tr
                       key={talent.id}
-                      className={`border-b border-[hsl(220,20%,16%)] cursor-pointer transition-colors hover:bg-[hsl(220,20%,15%)] ${
-                        selected.has(talent.id) ? 'bg-blue-500/10' : i % 2 === 0 ? 'bg-[hsl(220,20%,11%)]' : 'bg-[hsl(220,20%,12%)]'
+                      className={`border-b border-[#EAEAEA] cursor-pointer transition-colors hover:bg-[#F5F5F3] ${
+                        selected.has(talent.id) ? 'bg-[#EFF4FB]' : 'bg-white'
                       }`}
                       onClick={() => setEditTalent(talent)}
+                      style={{ height: 42 }}
                     >
-                      <td style={{ width: 40 }} className="px-2 py-[4px]">
+                      <td style={{ width: 40 }} className="px-2">
                         <Checkbox
                           checked={selected.has(talent.id)}
                           onCheckedChange={() => {}}
                           onClick={(e) => toggleSelect(talent.id, e)}
-                          className="h-3.5 w-3.5"
+                          className="h-3.5 w-3.5 border-[#D4D4D4]"
                         />
                       </td>
                       {columns.map(col => (
                         <td
                           key={col.key}
                           style={{ width: col.width }}
-                          className="px-2 py-[6px] overflow-hidden text-ellipsis whitespace-nowrap"
+                          className="px-3 overflow-hidden text-ellipsis whitespace-nowrap text-[#1A1A1A]"
                         >
                           {renderCell(talent, col)}
                         </td>
@@ -358,7 +367,7 @@ export default function CRMTalentsTable() {
             </table>
           </div>
 
-          <div className="text-[10px] text-muted-foreground pt-1">
+          <div className="text-[12px] text-[#6B6B6B] pt-2">
             {filtered.length} enregistrement{filtered.length !== 1 ? 's' : ''}
             {selected.size > 0 && ` · ${selected.size} sélectionné${selected.size !== 1 ? 's' : ''}`}
           </div>
