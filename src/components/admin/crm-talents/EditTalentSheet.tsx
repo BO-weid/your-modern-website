@@ -1,4 +1,6 @@
 import { useState, useEffect } from 'react';
+import { useProperty, type SelectOption } from './usePropertyConfig';
+import { PropertyContextMenu } from './PropertyContextMenu';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
@@ -90,12 +92,49 @@ const inputBase =
   "focus-visible:ring-0 focus-visible:ring-offset-0 focus-visible:border-[#9CA3AF]";
 
 function FieldLabel({
-  icon: Icon, children,
-}: { icon: React.ComponentType<{ className?: string }>; children: React.ReactNode }) {
+  icon: Icon, children, menu,
+}: { icon: React.ComponentType<{ className?: string }>; children: React.ReactNode; menu?: React.ReactNode }) {
   return (
-    <div className="flex items-center gap-1.5 mb-1 text-[12px] text-[#6B6B6B] font-medium">
+    <div className="group flex items-center gap-1.5 mb-1 text-[12px] text-[#6B6B6B] font-medium">
       <Icon className="h-3.5 w-3.5 text-[#9CA3AF]" />
       <span>{children}</span>
+      {menu}
+    </div>
+  );
+}
+
+function PropField({
+  fieldKey, defaultLabel, defaultOptions, icon, children,
+}: {
+  fieldKey: string;
+  defaultLabel: string;
+  defaultOptions?: SelectOption[];
+  icon: React.ComponentType<{ className?: string }>;
+  children: (opts?: SelectOption[]) => React.ReactNode;
+}) {
+  const p = useProperty(fieldKey, defaultLabel, defaultOptions);
+  if (p.hidden) return null;
+  return (
+    <div>
+      <FieldLabel
+        icon={icon}
+        menu={
+          <PropertyContextMenu
+            fieldKey={fieldKey}
+            label={p.label}
+            hidden={p.hidden}
+            options={p.options}
+            onRename={p.rename}
+            onHide={p.hide}
+            onShow={p.show}
+            onSetOptions={defaultOptions ? p.setOptions : undefined}
+            onReset={p.reset}
+          />
+        }
+      >
+        {p.label}
+      </FieldLabel>
+      {children(p.options)}
     </div>
   );
 }
@@ -231,22 +270,18 @@ export default function EditTalentSheet({ talent, onClose }: Props) {
             <section>
               <SectionHeader>Identité</SectionHeader>
               <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <FieldLabel icon={Type}>Prénom</FieldLabel>
-                  <NotionInput value={form.prenom || ''} onChange={e => set('prenom', e.target.value)} />
-                </div>
-                <div>
-                  <FieldLabel icon={Type}>Nom</FieldLabel>
-                  <NotionInput value={form.nom || ''} onChange={e => set('nom', e.target.value)} />
-                </div>
-                <div>
-                  <FieldLabel icon={AtSign}>Email</FieldLabel>
-                  <NotionInput type="email" value={form.email || ''} onChange={e => set('email', e.target.value)} />
-                </div>
-                <div>
-                  <FieldLabel icon={Phone}>Téléphone</FieldLabel>
-                  <NotionInput value={form.telephone || ''} onChange={e => set('telephone', e.target.value)} />
-                </div>
+                <PropField fieldKey="prenom" defaultLabel="Prénom" icon={Type}>
+                  {() => <NotionInput value={form.prenom || ''} onChange={e => set('prenom', e.target.value)} />}
+                </PropField>
+                <PropField fieldKey="nom" defaultLabel="Nom" icon={Type}>
+                  {() => <NotionInput value={form.nom || ''} onChange={e => set('nom', e.target.value)} />}
+                </PropField>
+                <PropField fieldKey="email" defaultLabel="Email" icon={AtSign}>
+                  {() => <NotionInput type="email" value={form.email || ''} onChange={e => set('email', e.target.value)} />}
+                </PropField>
+                <PropField fieldKey="telephone" defaultLabel="Téléphone" icon={Phone}>
+                  {() => <NotionInput value={form.telephone || ''} onChange={e => set('telephone', e.target.value)} />}
+                </PropField>
               </div>
             </section>
 
@@ -254,22 +289,18 @@ export default function EditTalentSheet({ talent, onClose }: Props) {
             <section>
               <SectionHeader>Suivi commercial</SectionHeader>
               <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <FieldLabel icon={ChevronDown}>Statut Contact</FieldLabel>
-                  <NotionSelect value={form.statut_contact} onChange={v => set('statut_contact', v)} options={STATUT_CONTACT_OPTIONS} />
-                </div>
-                <div>
-                  <FieldLabel icon={ChevronDown}>Qualification</FieldLabel>
-                  <NotionSelect value={form.qualification} onChange={v => set('qualification', v)} options={QUALIFICATION_OPTIONS} />
-                </div>
-                <div>
-                  <FieldLabel icon={ChevronDown}>Priorité</FieldLabel>
-                  <NotionSelect value={form.priorite} onChange={v => set('priorite', v)} options={PRIORITE_OPTIONS} />
-                </div>
-                <div>
-                  <FieldLabel icon={Calendar}>Dernier contact</FieldLabel>
-                  <NotionInput type="date" value={form.dernier_contact || ''} onChange={e => set('dernier_contact', e.target.value)} />
-                </div>
+                <PropField fieldKey="statut_contact" defaultLabel="Statut Contact" icon={ChevronDown} defaultOptions={STATUT_CONTACT_OPTIONS}>
+                  {opts => <NotionSelect value={form.statut_contact} onChange={v => set('statut_contact', v)} options={opts!} />}
+                </PropField>
+                <PropField fieldKey="qualification" defaultLabel="Qualification" icon={ChevronDown} defaultOptions={QUALIFICATION_OPTIONS}>
+                  {opts => <NotionSelect value={form.qualification} onChange={v => set('qualification', v)} options={opts!} />}
+                </PropField>
+                <PropField fieldKey="priorite" defaultLabel="Priorité" icon={ChevronDown} defaultOptions={PRIORITE_OPTIONS}>
+                  {opts => <NotionSelect value={form.priorite} onChange={v => set('priorite', v)} options={opts!} />}
+                </PropField>
+                <PropField fieldKey="dernier_contact" defaultLabel="Dernier contact" icon={Calendar}>
+                  {() => <NotionInput type="date" value={form.dernier_contact || ''} onChange={e => set('dernier_contact', e.target.value)} />}
+                </PropField>
               </div>
             </section>
 
@@ -278,43 +309,30 @@ export default function EditTalentSheet({ talent, onClose }: Props) {
               <div className="pt-4">
                 <SectionHeader>Profil candidat</SectionHeader>
                 <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <FieldLabel icon={ChevronDown}>Nature du lead</FieldLabel>
-                    <NotionSelect
-                      value={form.nature_lead}
-                      onChange={v => set('nature_lead', v)}
-                      options={NATURE_OPTIONS}
-                    />
-                  </div>
-                  <div>
-                    <FieldLabel icon={ChevronDown}>Niveau d'études</FieldLabel>
-                    <NotionSelect
-                      value={form.niveau_etudes}
-                      onChange={v => set('niveau_etudes', v)}
-                      options={NIVEAU_ETUDES_OPTIONS}
-                    />
-                  </div>
-                  <div>
-                    <FieldLabel icon={ChevronDown}>Artiste / Sportif</FieldLabel>
-                    <NotionSelect
-                      value={form.artiste_sportif}
-                      onChange={v => set('artiste_sportif', v)}
-                      options={ARTISTE_SPORTIF_COLORED_OPTIONS}
-                    />
-                  </div>
-                  <div>
-                    <FieldLabel icon={Type}>Discipline / Commentaire</FieldLabel>
-                    <NotionInput value={form.discipline || ''} onChange={e => set('discipline', e.target.value)} />
-                  </div>
+                  <PropField fieldKey="nature_lead" defaultLabel="Nature du lead" icon={ChevronDown} defaultOptions={NATURE_OPTIONS}>
+                    {opts => <NotionSelect value={form.nature_lead} onChange={v => set('nature_lead', v)} options={opts!} />}
+                  </PropField>
+                  <PropField fieldKey="niveau_etudes" defaultLabel="Niveau d'études" icon={ChevronDown} defaultOptions={NIVEAU_ETUDES_OPTIONS}>
+                    {opts => <NotionSelect value={form.niveau_etudes} onChange={v => set('niveau_etudes', v)} options={opts!} />}
+                  </PropField>
+                  <PropField fieldKey="artiste_sportif" defaultLabel="Artiste / Sportif" icon={ChevronDown} defaultOptions={ARTISTE_SPORTIF_COLORED_OPTIONS}>
+                    {opts => <NotionSelect value={form.artiste_sportif} onChange={v => set('artiste_sportif', v)} options={opts!} />}
+                  </PropField>
+                  <PropField fieldKey="discipline" defaultLabel="Discipline / Commentaire" icon={Type}>
+                    {() => <NotionInput value={form.discipline || ''} onChange={e => set('discipline', e.target.value)} />}
+                  </PropField>
                   <div className="col-span-2">
-                    <FieldLabel icon={Type}>Message du candidat</FieldLabel>
-                    <Textarea
-                      value={form.commentaires || ''}
-                      onChange={e => set('commentaires', e.target.value)}
-                      rows={3}
-                      placeholder="Vide"
-                      className="bg-white border border-[#EAEAEA] rounded-md text-[13px] text-[#1A1A1A] placeholder:text-[#B0B0B0] placeholder:italic min-h-[70px] focus-visible:ring-0 focus-visible:ring-offset-0 focus-visible:border-[#9CA3AF]"
-                    />
+                    <PropField fieldKey="commentaires" defaultLabel="Message du candidat" icon={Type}>
+                      {() => (
+                        <Textarea
+                          value={form.commentaires || ''}
+                          onChange={e => set('commentaires', e.target.value)}
+                          rows={3}
+                          placeholder="Vide"
+                          className="bg-white border border-[#EAEAEA] rounded-md text-[13px] text-[#1A1A1A] placeholder:text-[#B0B0B0] placeholder:italic min-h-[70px] focus-visible:ring-0 focus-visible:ring-offset-0 focus-visible:border-[#9CA3AF]"
+                        />
+                      )}
+                    </PropField>
                   </div>
                 </div>
               </div>
@@ -324,14 +342,17 @@ export default function EditTalentSheet({ talent, onClose }: Props) {
             <section className="pt-1 border-t border-[#EAEAEA]">
               <div className="pt-4">
                 <SectionHeader>Notes internes</SectionHeader>
-                <FieldLabel icon={Type}>Commentaire de François</FieldLabel>
-                <Textarea
-                  value={form.commentaire_francois || ''}
-                  onChange={e => set('commentaire_francois', e.target.value)}
-                  rows={3}
-                  placeholder="Vide"
-                  className="bg-white border border-[#EAEAEA] rounded-md text-[13px] text-[#1A1A1A] placeholder:text-[#B0B0B0] placeholder:italic min-h-[70px] focus-visible:ring-0 focus-visible:ring-offset-0 focus-visible:border-[#9CA3AF]"
-                />
+                <PropField fieldKey="commentaire_francois" defaultLabel="Commentaire de François" icon={Type}>
+                  {() => (
+                    <Textarea
+                      value={form.commentaire_francois || ''}
+                      onChange={e => set('commentaire_francois', e.target.value)}
+                      rows={3}
+                      placeholder="Vide"
+                      className="bg-white border border-[#EAEAEA] rounded-md text-[13px] text-[#1A1A1A] placeholder:text-[#B0B0B0] placeholder:italic min-h-[70px] focus-visible:ring-0 focus-visible:ring-offset-0 focus-visible:border-[#9CA3AF]"
+                    />
+                  )}
+                </PropField>
               </div>
             </section>
 
@@ -343,27 +364,28 @@ export default function EditTalentSheet({ talent, onClose }: Props) {
                   <span className="text-[11px] font-semibold uppercase tracking-wider text-[#1A1A1A]">Tâches</span>
                 </div>
                 <div className="space-y-3">
-                  <div>
-                    <FieldLabel icon={Type}>Next Step</FieldLabel>
-                    <NotionInput
-                      value={form.next_step || ''}
-                      onChange={e => set('next_step', e.target.value)}
-                      placeholder="Description de la tâche..."
-                    />
-                  </div>
-                  <div className="grid grid-cols-2 gap-3">
-                    <div>
-                      <FieldLabel icon={Calendar}>Date Next Step</FieldLabel>
+                  <PropField fieldKey="next_step" defaultLabel="Next Step" icon={Type}>
+                    {() => (
                       <NotionInput
-                        type="date"
-                        value={form.date_next_step || ''}
-                        onChange={e => set('date_next_step', e.target.value)}
+                        value={form.next_step || ''}
+                        onChange={e => set('next_step', e.target.value)}
+                        placeholder="Description de la tâche..."
                       />
-                    </div>
-                    <div>
-                      <FieldLabel icon={ChevronDown}>Priorité</FieldLabel>
-                      <NotionSelect value={form.priorite} onChange={v => set('priorite', v)} options={PRIORITE_OPTIONS} />
-                    </div>
+                    )}
+                  </PropField>
+                  <div className="grid grid-cols-2 gap-3">
+                    <PropField fieldKey="date_next_step" defaultLabel="Date Next Step" icon={Calendar}>
+                      {() => (
+                        <NotionInput
+                          type="date"
+                          value={form.date_next_step || ''}
+                          onChange={e => set('date_next_step', e.target.value)}
+                        />
+                      )}
+                    </PropField>
+                    <PropField fieldKey="priorite_tasks" defaultLabel="Priorité" icon={ChevronDown} defaultOptions={PRIORITE_OPTIONS}>
+                      {opts => <NotionSelect value={form.priorite} onChange={v => set('priorite', v)} options={opts!} />}
+                    </PropField>
                   </div>
                 </div>
               </div>
