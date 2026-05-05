@@ -86,6 +86,7 @@ export const PrepaTeamCarousel = () => {
   const { data: mpsi } = useProfessors("prepa-mpsi");
   const [scroll, setScroll] = useState(0);
   const [paused, setPaused] = useState(false);
+  const [expandedKey, setExpandedKey] = useState<string | null>(null);
   const trackRef = useRef<HTMLDivElement>(null);
 
   // Merge & dedupe
