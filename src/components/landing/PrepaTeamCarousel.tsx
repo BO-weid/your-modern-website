@@ -1,6 +1,6 @@
 import { motion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
-import { Award, User as UserIcon } from "lucide-react";
+import { Award, User as UserIcon, ChevronLeft, ChevronRight } from "lucide-react";
 import { useProfessors, type Professor } from "@/hooks/useProfessors";
 
 import catherineVelay from "@/assets/professors/catherine-velay.png";
@@ -109,10 +109,12 @@ export const PrepaTeamCarousel = () => {
     return (a.sort_order ?? 999) - (b.sort_order ?? 999);
   });
 
+  const CARD_WIDTH = 240; // largeur card + gap approx
+  const CARD_STEP = CARD_WIDTH + 24; // gap-6 = 24px
+
   useEffect(() => {
     if (!professors.length || paused) return;
-    const cardWidth = 320;
-    const total = professors.length * cardWidth;
+    const total = professors.length * CARD_STEP;
     const id = setInterval(() => {
       setScroll((p) => (p + 0.6 >= total ? 0 : p + 0.6));
     }, 30);
@@ -122,6 +124,20 @@ export const PrepaTeamCarousel = () => {
   if (!professors.length) return null;
 
   const display = [...professors, ...professors];
+  const totalWidth = professors.length * CARD_STEP;
+
+  const goPrev = () => {
+    setScroll((p) => {
+      const next = p - CARD_STEP;
+      return next < 0 ? totalWidth + next : next;
+    });
+  };
+  const goNext = () => {
+    setScroll((p) => {
+      const next = p + CARD_STEP;
+      return next >= totalWidth ? next - totalWidth : next;
+    });
+  };
 
   return (
     <section className="py-20 md:py-28 bg-section-light-bg overflow-hidden">
@@ -153,11 +169,29 @@ export const PrepaTeamCarousel = () => {
           <div className="absolute left-0 top-0 bottom-0 w-16 md:w-24 bg-gradient-to-r from-section-light-bg to-transparent z-10 pointer-events-none" />
           <div className="absolute right-0 top-0 bottom-0 w-16 md:w-24 bg-gradient-to-l from-section-light-bg to-transparent z-10 pointer-events-none" />
 
+          {/* Flèches de navigation */}
+          <button
+            type="button"
+            onClick={goPrev}
+            aria-label="Professeur précédent"
+            className="absolute left-2 md:left-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 md:w-11 md:h-11 rounded-full bg-white shadow-lg border border-border/40 flex items-center justify-center text-navy-deep hover:bg-primary hover:text-primary-foreground transition-colors"
+          >
+            <ChevronLeft className="w-5 h-5" />
+          </button>
+          <button
+            type="button"
+            onClick={goNext}
+            aria-label="Professeur suivant"
+            className="absolute right-2 md:right-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 md:w-11 md:h-11 rounded-full bg-white shadow-lg border border-border/40 flex items-center justify-center text-navy-deep hover:bg-primary hover:text-primary-foreground transition-colors"
+          >
+            <ChevronRight className="w-5 h-5" />
+          </button>
+
           <div className="overflow-hidden">
             <div
               ref={trackRef}
               className="flex gap-6"
-              style={{ transform: `translateX(-${scroll}px)` }}
+              style={{ transform: `translateX(-${scroll}px)`, transition: paused ? 'transform 0.4s ease' : undefined }}
             >
               {display.map((prof, idx) => {
                 const photo = photoBySlug[prof.slug];
@@ -165,7 +199,7 @@ export const PrepaTeamCarousel = () => {
                 return (
                   <article
                     key={`${prof.id}-${idx}`}
-                    className="w-[300px] flex-shrink-0 bg-white rounded-2xl overflow-hidden shadow-md hover:shadow-xl transition-all duration-300 border border-border/30 flex flex-col"
+                    className="w-[240px] flex-shrink-0 bg-white rounded-2xl overflow-hidden shadow-md hover:shadow-xl transition-all duration-300 border border-border/30 flex flex-col"
                   >
                     <div className="aspect-[4/5] bg-gradient-to-b from-navy-deep/5 to-navy-deep/10 flex items-end justify-center overflow-hidden relative">
                       {photo ? (
@@ -176,8 +210,8 @@ export const PrepaTeamCarousel = () => {
                         />
                       ) : (
                         <div className="flex flex-col items-center justify-center w-full h-full">
-                          <div className="w-24 h-24 rounded-full bg-primary/10 flex items-center justify-center mb-2">
-                            <span className="text-2xl font-serif font-bold text-primary">
+                          <div className="w-20 h-20 rounded-full bg-primary/10 flex items-center justify-center mb-2">
+                            <span className="text-xl font-serif font-bold text-primary">
                               {getInitials(prof.name)}
                             </span>
                           </div>
@@ -198,8 +232,8 @@ export const PrepaTeamCarousel = () => {
                         </div>
                       )}
                     </div>
-                    <div className="p-5 flex flex-col flex-1">
-                      <h3 className="text-lg font-serif font-semibold text-navy-deep">
+                    <div className="p-4 flex flex-col flex-1">
+                      <h3 className="text-base font-serif font-semibold text-navy-deep">
                         {prof.name}
                       </h3>
                       <p className="text-sm text-primary font-medium mb-2">
@@ -210,7 +244,7 @@ export const PrepaTeamCarousel = () => {
                           {prof.qualifications}
                         </p>
                       )}
-                      <p className="text-sm text-navy-deep/70 leading-relaxed line-clamp-4 flex-1">
+                      <p className="text-xs text-navy-deep/70 leading-relaxed line-clamp-4 flex-1">
                         {cleanBio(prof.bio)}
                       </p>
                     </div>
