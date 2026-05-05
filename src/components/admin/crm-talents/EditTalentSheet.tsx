@@ -389,6 +389,7 @@ export default function EditTalentSheet({ talent, onClose }: Props) {
                   </div>
                 </div>
               </div>
+            </section>
 
             <div className="col-span-2">
               <HiddenPropertiesPanel />
