@@ -15,6 +15,9 @@ const STORAGE_KEY = 'crm-talent-property-config-v1';
 let cache: ConfigMap | null = null;
 const listeners = new Set<() => void>();
 
+const MIGRATION_KEY = 'crm-talent-property-config-migrations';
+const MIGRATIONS = ['unhide-nature_lead-2026-05'];
+
 function load(): ConfigMap {
   if (cache) return cache;
   try {
@@ -23,6 +26,18 @@ function load(): ConfigMap {
   } catch {
     cache = {};
   }
+  // One-shot migration: ensure nature_lead is not stuck hidden
+  try {
+    const done = JSON.parse(localStorage.getItem(MIGRATION_KEY) || '[]') as string[];
+    const pending = MIGRATIONS.filter(m => !done.includes(m));
+    if (pending.includes('unhide-nature_lead-2026-05')) {
+      if (cache!.nature_lead?.hidden) {
+        cache!.nature_lead = { ...cache!.nature_lead, hidden: false };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(cache));
+      }
+      localStorage.setItem(MIGRATION_KEY, JSON.stringify([...done, 'unhide-nature_lead-2026-05']));
+    }
+  } catch { /* ignore */ }
   return cache!;
 }
 
