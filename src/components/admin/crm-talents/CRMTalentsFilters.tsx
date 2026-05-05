@@ -68,32 +68,32 @@ function FilterDropdown({
       <button
         type="button"
         onClick={() => setOpen(!open)}
-        className={`h-6 text-[10px] px-2 gap-1 rounded-sm border flex items-center min-w-0 w-auto whitespace-nowrap ${
+        className={`h-7 text-[12px] px-2.5 gap-1 rounded-full border flex items-center min-w-0 w-auto whitespace-nowrap transition-colors ${
           isActive
-            ? 'bg-blue-500/15 border-blue-500/40 text-blue-300'
-            : 'bg-transparent border-[hsl(220,20%,22%)] text-muted-foreground'
+            ? 'bg-[#EFF4FB] border-[#C9DDF1] text-[#1F4E7A]'
+            : 'bg-white border-[#EAEAEA] text-[#6B6B6B] hover:text-[#1A1A1A]'
         }`}
       >
         {isActive ? `${field.label} (${selected.length})` : field.label}
         <ChevronDown className="h-3 w-3 shrink-0" />
       </button>
       {open && (
-        <div className="absolute top-full left-0 mt-1 z-50 bg-popover border border-border rounded-md shadow-lg p-1 min-w-[180px] max-h-60 overflow-y-auto">
+        <div className="absolute top-full left-0 mt-1 z-50 bg-white border border-[#EAEAEA] rounded-md shadow-[0_4px_12px_rgba(0,0,0,0.08)] p-1 min-w-[200px] max-h-60 overflow-y-auto">
           {values.map(v => (
             <label
               key={v}
-              className="flex items-center gap-2 px-2 py-1 text-[11px] text-foreground hover:bg-muted/50 rounded-sm cursor-pointer"
+              className="flex items-center gap-2 px-2 py-1.5 text-[12px] text-[#1A1A1A] hover:bg-[#F5F5F3] rounded-sm cursor-pointer"
             >
               <Checkbox
                 checked={selected.includes(v)}
                 onCheckedChange={() => toggle(v)}
-                className="h-3.5 w-3.5"
+                className="h-3.5 w-3.5 border-[#D4D4D4]"
               />
               <span className="truncate">{v}</span>
             </label>
           ))}
           {values.length === 0 && (
-            <div className="text-[10px] text-muted-foreground px-2 py-1">Aucune valeur</div>
+            <div className="text-[11px] text-[#6B6B6B] px-2 py-1">Aucune valeur</div>
           )}
         </div>
       )}
