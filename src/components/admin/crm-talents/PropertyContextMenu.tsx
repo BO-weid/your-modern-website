@@ -167,7 +167,7 @@ export function PropertyContextMenu({
               </Button>
             </div>
             <DialogFooter>
-              <Button variant="outline" onClick={() => setOptionsOpen(false)}>Annuler</Button>
+              <Button variant="outline" onClick={() => setOptionsOpen(false)} className="bg-white border border-[#EAEAEA] text-[#1A1A1A] hover:bg-[#F7F7F7] rounded-md">Annuler</Button>
               <Button
                 className="bg-[#1A1A1A] hover:bg-black text-white"
                 onClick={() => {
