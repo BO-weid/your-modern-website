@@ -1,58 +1,63 @@
-## Contexte
+## Objectif
 
-La page concernée est `src/pages/landing/WeidPrepa.tsx` (route `/lp/weid-prepa`). C'est une page React indépendante (pas une landing dynamique en BDD), donc toutes les modifications se font dans ce fichier.
+Dans `/admin/test-maths`, ajouter un nouvel onglet **Classement** affichant deux tableaux (ECG et MPSI) où chaque ligne correspond à un candidat ayant passé le test, classé par score décroissant. Au-dessus de chaque tableau : la **moyenne** et la **médiane** des scores de la filière, plus quelques indicateurs (nb de candidats, meilleur score, plus bas score).
 
-## Modifications à apporter
+## Emplacement UI
 
-### 1. Bandeau de statistiques (section STATS)
+Nouveau `TabsTrigger` "Classement" (icône `Trophy`) ajouté dans `src/pages/admin/AdminTestMaths.tsx`, placé entre "Candidatures" et "Barème & Correction".
 
-Remplacer les 4 chiffres actuels par :
+## Composant à créer
 
-| Avant | Après |
-|---|---|
-| 28 — Élèves par classe | 28 — Élèves par classe (inchangé) |
-| 100 % — Taux de réussite | **65 % — Intégrés au top 5** |
-| 35 h — De cours / semaine | **100 % — D'étudiants inscrits sous un même nom** |
-| 3 h — De langues / semaine | **Supprimer** (passer à 3 colonnes) |
+`src/components/admin/MathTestClassementTab.tsx`
 
-Le grid passe de `grid-cols-2 md:grid-cols-4` à `grid-cols-1 md:grid-cols-3`.
+### Données récupérées (en une seule passe, sans N requêtes)
+- Toutes les `candidatures` (id, program, contacts) où `program` ∈ {prepa-ecg, prepa-mpsi}.
+- Toutes les `math_test_reponses` (jointes via `candidature_id`).
+- Toutes les `math_test_config` (les deux programmes, toutes versions).
 
-### 2. Cartes "Deux filières d'excellence" — ajouter des images
+Puis pour chaque candidature ayant des réponses :
+- Détecter `bareme_version` depuis ses réponses.
+- Calculer le score via `computeMathScore(config, reponses, program)` (réutilisé tel quel).
+- Conserver `{ nom, prénom, email, score_total, score_max, percent, bareme_version }`.
 
-Reprendre les visuels de la page d'accueil (`src/components/FormationsSection.tsx`) :
-- **Prépa Scientifique** → `src/assets/campus-blackboard-2.jpg`
-- **Prépa ECG** → `src/assets/campus-working-2.jpg`
+### Rendu par filière (ECG / MPSI)
 
-Ajouter une zone image en haut de chaque carte (h-48, rounded-2xl overflow-hidden, object-cover) avant l'icône, dans le même style que les cartes de la home.
+```
+┌─ Prépa ECG ──────────────────────────────────────────┐
+│ 12 candidats | Moyenne 28.4/150 (19%) | Médiane 26  │
+│ Min 4 · Max 84                                       │
+├──────────────────────────────────────────────────────┤
+│ #1  Nom Prénom        82 / 150  (55%)  ▓▓▓▓░░░       │
+│ #2  ...                                               │
+└──────────────────────────────────────────────────────┘
+```
 
-### 3. Section "La méthode WeiD" — réécrire le texte
+- Tri par `score_total` décroissant.
+- Barre de progression colorée (vert ≥ 70%, ambre ≥ 50%, rouge sinon — mêmes seuils que `CandidatureRow` existant).
+- Cliquer sur une ligne ouvre la même `Sheet` que l'onglet Candidatures (saisie/résultats), donc on remonte le `selectedCandidature` au parent OU on duplique l'état localement (préférence : remonter via prop `onSelect`).
 
-S'inspirer de `src/components/RaisonsEtreSection.tsx` (Nos raisons d'être). Garder 3 cartes mais nouveaux contenus :
-
-1. **Concourir pour grandir** — La prépa, bastion de l'exigence. Des professeurs qui ne confondent pas émulation et humiliation, et qui savent rendre clair ce qui peut sembler complexe.
-2. **Classes bien faites, non bien pleines** — 28 élèves maximum par classe. Un suivi individualisé impossible ailleurs, des colles quasi-quotidiennes, une attention réelle portée à chaque étudiant.
-3. **Le privé défendant l'esprit du service public** — WeiD Prépa est la seule prépa privée hors contrat à n'avoir jamais eu qu'un seul nom et aucun candidat non déclaré au concours pour fausser les résultats. Une transparence totale.
-
-Sous-titre de la section : remplacer par « Une exigence ancienne, défendue avec une méthode nouvelle. »
-
-### 4. Témoignages — utiliser les vrais témoignages
-
-Remplacer les 3 témoignages fictifs (Lucas M., Emma D., Antoine R.) par les vrais étudiants déjà présents en BDD :
-
-- **Adrien Hajeri** — Maths Appro / ESH → HEC
-- **Carla Filippi** — Maths Appli / ESH → ESCP
-- **Benjamin Mephon** — Maths Appli / HGG → ESSEC
-
-Deux options possibles :
-- **Option A (recommandée)** : récupérer dynamiquement via le hook `useFeaturedTestimonials` (déjà utilisé dans `LandingSections.tsx`) en filtrant par nom, avec photos via `getTestimonialPhoto`. Reste à jour automatiquement.
-- **Option B** : injecter les 3 quotes en dur dans le tableau `TESTIMONIALS` du fichier.
-
-Je pars sur **Option A** pour rester cohérent avec le reste du site et bénéficier des photos.
+### Statistiques
+- **Moyenne** = `sum(score_total) / n` (arrondi 1 décimale).
+- **Médiane** = valeur centrale après tri (moyenne des 2 centrales si pair).
+- Affichées en valeur absolue ET en pourcentage du `score_max` (constant par filière : 150 pour ECG = 50q × 3, 165 pour MPSI = 55q × 3).
+- Filtrage : seuls les candidats avec au moins 1 réponse saisie ET un barème valide (`score_max > 0`) sont inclus dans les stats et le classement. Les autres listés en dessous dans une section "Test non passé" repliable (optionnel — par défaut masqué).
 
 ## Détails techniques
 
-- Fichier modifié : `src/pages/landing/WeidPrepa.tsx`
-- Imports ajoutés : `campusBlackboard2`, `campusWorking2` depuis `@/assets/`, `useFeaturedTestimonials` depuis `@/hooks/useTestimonials`, `getTestimonialPhoto` depuis `@/lib/testimonialPhotos`.
-- Constante `STATS` réduite à 3 entrées, icônes `Trophy` (top 5) et `Users` (un seul nom).
-- Constante `TESTIMONIALS` supprimée ; remplacée par un filtre des 3 noms depuis le hook.
-- Aucun changement BDD ni autre page.
+- Une seule `useQuery` `['math-test-classement']` qui exécute en parallèle :
+  ```ts
+  const [c, r, cfg] = await Promise.all([
+    supabase.from('candidatures').select('id,program,contacts(first_name,last_name,email)').in('program', [...]),
+    supabase.from('math_test_reponses').select('*'),
+    supabase.from('math_test_config').select('*'),
+  ]);
+  ```
+- Calcul réalisé côté client avec `computeMathScore` existant (importé depuis `@/hooks/useMathTest`).
+- Helpers `mean(arr)` / `median(arr)` définis localement dans le composant.
+
+## Fichiers modifiés
+
+- **Créé** : `src/components/admin/MathTestClassementTab.tsx`
+- **Édité** : `src/pages/admin/AdminTestMaths.tsx` — ajout du TabsTrigger + TabsContent "classement", import de `Trophy`, et passage d'un callback `onSelect` au composant pour ouvrir la `Sheet` existante.
+
+Aucun changement de schéma de base de données nécessaire.
