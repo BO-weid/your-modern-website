@@ -16,12 +16,13 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import { Search, GraduationCap, CheckCircle2, XCircle, MinusCircle, HelpCircle, Settings2, CalendarDays } from 'lucide-react';
+import { Search, GraduationCap, CheckCircle2, XCircle, MinusCircle, HelpCircle, Settings2, CalendarDays, Trophy } from 'lucide-react';
 import { MathTestTab } from '@/components/math-test/MathTestTab';
 import { MathTestBaremeAdmin } from '@/components/math-test/MathTestBaremeAdmin';
 import { useMathTestReponses, useMathTestConfig, computeMathScore } from '@/hooks/useMathTest';
 import { normalizeProgram } from '@/types/mathTest';
 import { MathTestSessionsTab } from '@/components/admin/MathTestSessionsTab';
+import { MathTestClassementTab } from '@/components/admin/MathTestClassementTab';
 
 // ─── Ligne candidat avec score inline ────────────────────────────────────────
 const CandidatureRow = ({
@@ -151,6 +152,10 @@ const AdminTestMaths = () => {
             <GraduationCap className="h-4 w-4" />
             Candidatures
           </TabsTrigger>
+          <TabsTrigger value="classement" className="gap-2">
+            <Trophy className="h-4 w-4" />
+            Classement
+          </TabsTrigger>
           <TabsTrigger value="bareme" className="gap-2">
             <Settings2 className="h-4 w-4" />
             Barème & Correction
@@ -269,6 +274,11 @@ const AdminTestMaths = () => {
               )}
             </div>
           )}
+        </TabsContent>
+
+        {/* ── Onglet Classement ── */}
+        <TabsContent value="classement">
+          <MathTestClassementTab onSelect={(c) => setSelectedCandidature(c)} />
         </TabsContent>
 
         {/* ── Onglet Barème ── */}
