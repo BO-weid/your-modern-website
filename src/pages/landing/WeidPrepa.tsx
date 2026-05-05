@@ -532,7 +532,7 @@ const WeidPrepa = () => {
       </section>
 
       {/* ─── TESTIMONIALS ──────────────────────────────────────────────── */}
-      <section className="py-20">
+      <section className="py-20 md:py-28 bg-navy-deep">
         <div className="container mx-auto px-6">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -540,8 +540,9 @@ const WeidPrepa = () => {
             viewport={{ once: true }}
             className="text-center mb-12"
           >
-            <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mb-4">
-              Ils ont intégré grâce à WeiD
+            <span className="text-sm uppercase tracking-[0.2em] text-white/60 font-medium">Témoignages</span>
+            <h2 className="text-3xl md:text-5xl font-serif font-semibold text-white mt-4">
+              Ils ont intégré <span className="text-primary">grâce à WeiD</span>
             </h2>
           </motion.div>
 
@@ -558,7 +559,7 @@ const WeidPrepa = () => {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                   transition={{ delay: i * 0.1 }}
-                  className="bg-card border border-border rounded-xl p-6 flex flex-col"
+                  className="bg-section-light-bg rounded-2xl p-6 flex flex-col shadow-lg hover-lift"
                 >
                   <div className="flex gap-1 mb-4">
                     {[...Array(5)].map((_, j) => (
@@ -566,7 +567,7 @@ const WeidPrepa = () => {
                     ))}
                   </div>
                   <Quote className="w-5 h-5 text-primary/40 mb-2" />
-                  <p className="text-sm text-muted-foreground leading-relaxed mb-4 italic line-clamp-6">
+                  <p className="text-sm text-navy-deep/80 leading-relaxed mb-4 italic line-clamp-6">
                     "{t.quote}"
                   </p>
                   <div className="flex items-center gap-3 mt-auto">
@@ -583,12 +584,12 @@ const WeidPrepa = () => {
                       </div>
                     )}
                     <div>
-                      <p className="text-sm font-semibold text-foreground">{fullName}</p>
+                      <p className="text-sm font-semibold text-navy-deep">{fullName}</p>
                       {t.school_integrated && (
                         <p className="text-xs text-primary font-medium">{t.school_integrated}</p>
                       )}
                       {t.role && (
-                        <p className="text-xs text-muted-foreground">{t.role}</p>
+                        <p className="text-xs text-navy-deep/60">{t.role}</p>
                       )}
                     </div>
                   </div>
@@ -600,7 +601,7 @@ const WeidPrepa = () => {
       </section>
 
       {/* ─── FORM SECTION ──────────────────────────────────────────────── */}
-      <section id="formulaire" ref={formRef} className="py-20 bg-muted/30">
+      <section id="formulaire" ref={formRef} className="py-20 md:py-28 bg-section-light-bg">
         <div className="container mx-auto px-6">
           <div className="max-w-lg mx-auto">
             <motion.div
