@@ -152,6 +152,10 @@ const AdminTestMaths = () => {
             <GraduationCap className="h-4 w-4" />
             Candidatures
           </TabsTrigger>
+          <TabsTrigger value="classement" className="gap-2">
+            <Trophy className="h-4 w-4" />
+            Classement
+          </TabsTrigger>
           <TabsTrigger value="bareme" className="gap-2">
             <Settings2 className="h-4 w-4" />
             Barème & Correction
