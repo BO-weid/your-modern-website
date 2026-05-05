@@ -1,0 +1,226 @@
+import { motion } from "framer-motion";
+import { useEffect, useRef, useState } from "react";
+import { Award, User as UserIcon } from "lucide-react";
+import { useProfessors, type Professor } from "@/hooks/useProfessors";
+
+import catherineVelay from "@/assets/professors/catherine-velay.png";
+import pauletteLaigroz from "@/assets/professors/paulette-laigroz.webp";
+import danielSaadoun from "@/assets/professors/daniel-saadoun.png";
+import francoisRatte from "@/assets/professors/francois-ratte.png";
+import jaimeAvila from "@/assets/professors/jaime-avila-martinez.png";
+import benedicteOurbak from "@/assets/professors/benedicte-ourbak.png";
+import auroreBoni from "@/assets/professors/aurore-boni.png";
+import samySissaid from "@/assets/professors/samy-sissaid.png";
+import danSarfati from "@/assets/professors/dan-sarfati.png";
+import wenqi from "@/assets/professors/kang-wang.png";
+import axelDelmotte from "@/assets/professors/axel-delmotte.png";
+import marinaBurke from "@/assets/professors/charlotte-audiard.png"; // fallback
+import jbChaniot from "@/assets/professors/jean-baptiste-chaniot.png";
+import albanMoreau from "@/assets/professors/teo-dagher.png"; // fallback
+import pierreRizkallah from "@/assets/professors/pierre-rizkallah.png";
+import anneGaelle from "@/assets/professors/anne-gaelle.png";
+import antoineDesj from "@/assets/professors/antoine-desjonqueres.png";
+
+const photoBySlug: Record<string, string> = {
+  "catherine-velay": catherineVelay,
+  "Paulette Laigroz": pauletteLaigroz,
+  "paulette-laigroz": pauletteLaigroz,
+  "daniel-saadoun": danielSaadoun,
+  "francois-ratte": francoisRatte,
+  "jaime-avila-martinez": jaimeAvila,
+  "benedicte-ourbak": benedicteOurbak,
+  "aurore-boni": auroreBoni,
+  "samy-sissaid": samySissaid,
+  "dan-sarfati": danSarfati,
+  "axel-delmotte": axelDelmotte,
+  "jean-baptiste-chaniot": jbChaniot,
+  "pierre-rizkallah": pierreRizkallah,
+  "anne-gaelle-delhaye": anneGaelle,
+  "antoine-desjonqueres": antoineDesj,
+};
+
+// Manual prestige tags for the highlighted teachers
+const PRESTIGE_TAGS: Record<string, string[]> = {
+  "catherine-velay": ["Louis-le-Grand", "ENS Lyon"],
+  "Paulette Laigroz": ["Louis-le-Grand", "ENS"],
+  "paulette-laigroz": ["Louis-le-Grand", "ENS"],
+  "philippe-gallic": ["Henri IV"],
+  "jacques-malet": ["Saint-Louis"],
+  "daniel-saadoun": ["Saint-Louis", "Sciences Po"],
+  "francois-ratte": ["Louis-le-Grand", "ENS"],
+  "jaime-avila-martinez": ["Stanislas", "ENS Lyon"],
+  "benedicte-ourbak": ["Saint-Louis", "HEC Paris"],
+  "samy-sissaid": ["Polytechnique", "Mines Paris"],
+  "dan-sarfati": ["Polytechnique", "ENS"],
+  "wenqi-shu-quartier-dit-maire": ["Louis-le-Grand", "ENS"],
+};
+
+// Priority order: prestige profs first
+const PRIORITY_SLUGS = [
+  "catherine-velay",
+  "Paulette Laigroz",
+  "paulette-laigroz",
+  "philippe-gallic",
+  "jacques-malet",
+  "daniel-saadoun",
+  "francois-ratte",
+  "jaime-avila-martinez",
+  "benedicte-ourbak",
+];
+
+const cleanBio = (bio: string | null) => {
+  if (!bio) return "";
+  return bio.replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
+};
+
+const getInitials = (name: string) =>
+  name
+    .split(" ")
+    .map((n) => n[0])
+    .filter(Boolean)
+    .slice(0, 2)
+    .join("");
+
+export const PrepaTeamCarousel = () => {
+  const { data: ecg } = useProfessors("prepa-ecg");
+  const { data: mpsi } = useProfessors("prepa-mpsi");
+  const [scroll, setScroll] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const trackRef = useRef<HTMLDivElement>(null);
+
+  // Merge & dedupe
+  const merged: Professor[] = [];
+  const seen = new Set<string>();
+  for (const list of [ecg ?? [], mpsi ?? []]) {
+    for (const p of list) {
+      if (seen.has(p.id)) continue;
+      seen.add(p.id);
+      merged.push(p);
+    }
+  }
+
+  // Sort: priority slugs first, then by sort_order
+  const professors = merged.sort((a, b) => {
+    const ai = PRIORITY_SLUGS.indexOf(a.slug);
+    const bi = PRIORITY_SLUGS.indexOf(b.slug);
+    const aRank = ai === -1 ? 999 : ai;
+    const bRank = bi === -1 ? 999 : bi;
+    if (aRank !== bRank) return aRank - bRank;
+    return (a.sort_order ?? 999) - (b.sort_order ?? 999);
+  });
+
+  useEffect(() => {
+    if (!professors.length || paused) return;
+    const cardWidth = 320;
+    const total = professors.length * cardWidth;
+    const id = setInterval(() => {
+      setScroll((p) => (p + 0.6 >= total ? 0 : p + 0.6));
+    }, 30);
+    return () => clearInterval(id);
+  }, [professors.length, paused]);
+
+  if (!professors.length) return null;
+
+  const display = [...professors, ...professors];
+
+  return (
+    <section className="py-20 md:py-28 bg-section-light-bg overflow-hidden">
+      <div className="container mx-auto px-6">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          className="text-center mb-12 max-w-3xl mx-auto"
+        >
+          <span className="text-sm uppercase tracking-[0.2em] text-primary font-semibold">
+            Équipe pédagogique
+          </span>
+          <h2 className="text-3xl md:text-5xl font-serif font-semibold text-navy-deep mt-4 mb-5">
+            Des professeurs <span className="text-primary">d'exception</span>
+          </h2>
+          <p className="text-navy-deep/70 leading-relaxed">
+            Agrégés, normaliens, polytechniciens — venus de Louis-le-Grand, Henri IV,
+            Saint-Louis, Stanislas. Ils ont choisi WeiD pour transmettre dans des
+            classes à taille humaine.
+          </p>
+        </motion.div>
+
+        <div
+          className="relative"
+          onMouseEnter={() => setPaused(true)}
+          onMouseLeave={() => setPaused(false)}
+        >
+          <div className="absolute left-0 top-0 bottom-0 w-16 md:w-24 bg-gradient-to-r from-section-light-bg to-transparent z-10 pointer-events-none" />
+          <div className="absolute right-0 top-0 bottom-0 w-16 md:w-24 bg-gradient-to-l from-section-light-bg to-transparent z-10 pointer-events-none" />
+
+          <div className="overflow-hidden">
+            <div
+              ref={trackRef}
+              className="flex gap-6"
+              style={{ transform: `translateX(-${scroll}px)` }}
+            >
+              {display.map((prof, idx) => {
+                const photo = photoBySlug[prof.slug];
+                const tags = PRESTIGE_TAGS[prof.slug] || [];
+                return (
+                  <article
+                    key={`${prof.id}-${idx}`}
+                    className="w-[300px] flex-shrink-0 bg-white rounded-2xl overflow-hidden shadow-md hover:shadow-xl transition-all duration-300 border border-border/30 flex flex-col"
+                  >
+                    <div className="aspect-[4/5] bg-gradient-to-b from-navy-deep/5 to-navy-deep/10 flex items-end justify-center overflow-hidden relative">
+                      {photo ? (
+                        <img
+                          src={photo}
+                          alt={prof.name}
+                          className="w-full h-full object-cover object-top"
+                        />
+                      ) : (
+                        <div className="flex flex-col items-center justify-center w-full h-full">
+                          <div className="w-24 h-24 rounded-full bg-primary/10 flex items-center justify-center mb-2">
+                            <span className="text-2xl font-serif font-bold text-primary">
+                              {getInitials(prof.name)}
+                            </span>
+                          </div>
+                          <UserIcon className="w-6 h-6 text-primary/40" />
+                        </div>
+                      )}
+                      {tags.length > 0 && (
+                        <div className="absolute top-3 left-3 right-3 flex flex-wrap gap-1.5">
+                          {tags.map((t) => (
+                            <span
+                              key={t}
+                              className="inline-flex items-center gap-1 bg-primary text-primary-foreground text-[11px] font-semibold px-2 py-1 rounded-full shadow-md"
+                            >
+                              <Award className="w-3 h-3" />
+                              {t}
+                            </span>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                    <div className="p-5 flex flex-col flex-1">
+                      <h3 className="text-lg font-serif font-semibold text-navy-deep">
+                        {prof.name}
+                      </h3>
+                      <p className="text-sm text-primary font-medium mb-2">
+                        {prof.subject}
+                      </p>
+                      {prof.qualifications && (
+                        <p className="text-xs text-navy-deep/60 italic mb-2 line-clamp-2">
+                          {prof.qualifications}
+                        </p>
+                      )}
+                      <p className="text-sm text-navy-deep/70 leading-relaxed line-clamp-4 flex-1">
+                        {cleanBio(prof.bio)}
+                      </p>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+};

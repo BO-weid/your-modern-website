@@ -12,6 +12,7 @@ import { useFeaturedTestimonials } from '@/hooks/useTestimonials';
 import { getTestimonialPhoto } from '@/lib/testimonialPhotos';
 // Navbar intentionally omitted for conversion-focused landing page
 import { Footer } from '@/components/Footer';
+import { PrepaTeamCarousel } from '@/components/landing/PrepaTeamCarousel';
 import campusImage from '@/assets/mathematiques-tableau-vert.jpg';
 import scientifiqueImage from '@/assets/campus-blackboard-2.jpg';
 import ecgImage from '@/assets/campus-working-2.jpg';
@@ -530,6 +531,9 @@ const WeidPrepa = () => {
           </div>
         </div>
       </section>
+
+      {/* ─── ÉQUIPE PÉDAGOGIQUE ───────────────────────────────────────── */}
+      <PrepaTeamCarousel />
 
       {/* ─── TESTIMONIALS ──────────────────────────────────────────────── */}
       <section className="py-20 md:py-28 bg-navy-deep">
