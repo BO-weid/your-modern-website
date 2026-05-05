@@ -283,7 +283,7 @@ export default function EditTalentSheet({ talent, onClose }: Props) {
                     <NotionSelect
                       value={form.nature_lead}
                       onChange={v => set('nature_lead', v)}
-                      options={NATURE_OPTIONS.map(o => ({ value: o }))}
+                      options={NATURE_OPTIONS}
                     />
                   </div>
                   <div>
@@ -291,7 +291,7 @@ export default function EditTalentSheet({ talent, onClose }: Props) {
                     <NotionSelect
                       value={form.niveau_etudes}
                       onChange={v => set('niveau_etudes', v)}
-                      options={NIVEAU_OPTIONS.map(o => ({ value: o }))}
+                      options={NIVEAU_ETUDES_OPTIONS}
                     />
                   </div>
                   <div>
@@ -299,7 +299,7 @@ export default function EditTalentSheet({ talent, onClose }: Props) {
                     <NotionSelect
                       value={form.artiste_sportif}
                       onChange={v => set('artiste_sportif', v)}
-                      options={ARTISTE_SPORTIF_OPTIONS.map(o => ({ value: o }))}
+                      options={ARTISTE_SPORTIF_COLORED_OPTIONS}
                     />
                   </div>
                   <div>
