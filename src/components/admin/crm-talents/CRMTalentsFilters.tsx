@@ -116,15 +116,14 @@ export default function CRMTalentsFilters({ talents, filters, setFilters }: Prop
   };
 
   return (
-    <div className="flex items-center gap-1 ml-2 flex-wrap">
-      {/* Quick filter for brochure site leads */}
+    <div className="flex items-center gap-1.5 ml-3 flex-wrap">
       <button
         type="button"
         onClick={toggleBrochureSite}
-        className={`h-6 text-[10px] px-2 gap-1 rounded-sm border flex items-center whitespace-nowrap ${
+        className={`h-7 text-[12px] px-2.5 gap-1 rounded-full border flex items-center whitespace-nowrap transition-colors ${
           isBrochureSiteActive
-            ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300'
-            : 'bg-transparent border-[hsl(220,20%,22%)] text-muted-foreground hover:text-foreground'
+            ? 'bg-[#D9EFD9] border-[#B6DCB6] text-[#2F6B2F]'
+            : 'bg-white border-[#EAEAEA] text-[#6B6B6B] hover:text-[#1A1A1A]'
         }`}
       >
         🆕 Brochure site
@@ -149,7 +148,7 @@ export default function CRMTalentsFilters({ talents, filters, setFilters }: Prop
       {activeCount > 0 && (
         <button
           onClick={() => setFilters({})}
-          className="text-[10px] text-muted-foreground hover:text-foreground ml-1 flex items-center gap-0.5"
+          className="text-[12px] text-[#6B6B6B] hover:text-[#1A1A1A] ml-1 flex items-center gap-0.5"
         >
           <X className="h-3 w-3" /> Réinitialiser
         </button>
