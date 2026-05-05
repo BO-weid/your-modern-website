@@ -134,9 +134,15 @@ export default function CRMTalentsKanban({ talents, onTalentClick }: Props) {
                   )}
                 </div>
 
-                {talent.discipline && (
-                  <p className="text-[12px] text-[#1A1A1A] leading-snug">
-                    {talent.discipline}
+                {talent.commentaire && (
+                  <p className="text-[12px] text-[#1A1A1A] leading-snug" title={talent.commentaire}>
+                    {talent.commentaire}
+                  </p>
+                )}
+
+                {talent.commentaires && (
+                  <p className="text-[11px] text-[#4B4B4B] leading-snug line-clamp-3 italic" title={talent.commentaires}>
+                    💬 {talent.commentaires}
                   </p>
                 )}
 
