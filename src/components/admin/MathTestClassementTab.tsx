@@ -47,19 +47,35 @@ export const MathTestClassementTab = ({ onSelect }: Props) => {
   const { data, isLoading } = useQuery({
     queryKey: ['math-test-classement'],
     queryFn: async () => {
-      const [candRes, repRes, cfgRes] = await Promise.all([
-        supabase
-          .from('candidatures')
-          .select('id, program, contacts(id, first_name, last_name, email)'),
-        supabase.from('math_test_reponses').select('*'),
+      // Pagination récursive pour dépasser la limite Supabase de 1000 lignes
+      const fetchAll = async <T,>(table: string, select: string): Promise<T[]> => {
+        const pageSize = 1000;
+        const all: T[] = [];
+        let from = 0;
+        // eslint-disable-next-line no-constant-condition
+        while (true) {
+          const { data, error } = await supabase
+            .from(table as any)
+            .select(select)
+            .range(from, from + pageSize - 1);
+          if (error) throw error;
+          const chunk = (data || []) as T[];
+          all.push(...chunk);
+          if (chunk.length < pageSize) break;
+          from += pageSize;
+        }
+        return all;
+      };
+
+      const [candidatures, reponses, cfgRes] = await Promise.all([
+        fetchAll<any>('candidatures', 'id, program, contacts(id, first_name, last_name, email)'),
+        fetchAll<any>('math_test_reponses', '*'),
         supabase.from('math_test_config').select('*'),
       ]);
-      if (candRes.error) throw candRes.error;
-      if (repRes.error) throw repRes.error;
       if (cfgRes.error) throw cfgRes.error;
       return {
-        candidatures: candRes.data || [],
-        reponses: repRes.data || [],
+        candidatures,
+        reponses,
         config: cfgRes.data || [],
       };
     },
