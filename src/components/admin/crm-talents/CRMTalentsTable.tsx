@@ -232,14 +232,14 @@ export default function CRMTalentsTable() {
     }
     if (col.type === 'badge' && val) {
       return (
-        <Badge variant="outline" className={`text-[10px] px-1.5 py-0 h-5 whitespace-nowrap rounded-sm font-medium ${getBadgeClass(val)}`}>
+        <span className={`inline-flex items-center text-[11px] px-1.5 py-0.5 rounded font-medium whitespace-nowrap ${getBadgeClass(val)}`}>
           {val}
-        </Badge>
+        </span>
       );
     }
-    if (col.type === 'date') return <span className="text-muted-foreground">{fmtDate(val)}</span>;
-    if (col.type === 'datetime') return <span className="text-muted-foreground">{fmtDateTime(val)}</span>;
-    return <span className="truncate">{val || ''}</span>;
+    if (col.type === 'date') return <span className="text-[#6B6B6B]">{fmtDate(val)}</span>;
+    if (col.type === 'datetime') return <span className="text-[#6B6B6B]">{fmtDateTime(val)}</span>;
+    return <span className="truncate text-[#1A1A1A]">{val || ''}</span>;
   };
 
   const SortIcon = ({ colKey }: { colKey: keyof CRMTalent }) => {
