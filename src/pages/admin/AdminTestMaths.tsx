@@ -276,6 +276,11 @@ const AdminTestMaths = () => {
           )}
         </TabsContent>
 
+        {/* ── Onglet Classement ── */}
+        <TabsContent value="classement">
+          <MathTestClassementTab onSelect={(c) => setSelectedCandidature(c)} />
+        </TabsContent>
+
         {/* ── Onglet Barème ── */}
         <TabsContent value="bareme">
           <div className="grid lg:grid-cols-2 gap-6 max-w-5xl">
