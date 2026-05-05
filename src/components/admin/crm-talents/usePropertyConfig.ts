@@ -1,4 +1,5 @@
 import { useEffect, useState, useCallback } from 'react';
+import { supabase } from '@/integrations/supabase/client';
 
 export type SelectOption = { value: string; label?: string; cls: string };
 
@@ -10,45 +11,83 @@ export type PropertyConfig = {
 
 type ConfigMap = Record<string, PropertyConfig>;
 
-const STORAGE_KEY = 'crm-talent-property-config-v1';
-
-let cache: ConfigMap | null = null;
-const listeners = new Set<() => void>();
-
+const SCOPE = 'crm-talent-properties';
+const STORAGE_KEY = 'crm-talent-property-config-v1'; // legacy local cache fallback
 const MIGRATION_KEY = 'crm-talent-property-config-migrations';
 const MIGRATIONS = ['unhide-nature_lead-2026-05'];
 
-function load(): ConfigMap {
-  if (cache) return cache;
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    cache = raw ? JSON.parse(raw) : {};
-  } catch {
-    cache = {};
-  }
-  // One-shot migration: ensure nature_lead is not stuck hidden
+let cache: ConfigMap | null = null;
+let loaded = false;
+let loadingPromise: Promise<void> | null = null;
+const listeners = new Set<() => void>();
+
+function notify() { listeners.forEach(l => l()); }
+
+function applyMigrations(map: ConfigMap): ConfigMap {
   try {
     const done = JSON.parse(localStorage.getItem(MIGRATION_KEY) || '[]') as string[];
     const pending = MIGRATIONS.filter(m => !done.includes(m));
-    if (pending.includes('unhide-nature_lead-2026-05')) {
-      if (cache!.nature_lead?.hidden) {
-        cache!.nature_lead = { ...cache!.nature_lead, hidden: false };
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(cache));
-      }
-      localStorage.setItem(MIGRATION_KEY, JSON.stringify([...done, 'unhide-nature_lead-2026-05']));
+    if (pending.includes('unhide-nature_lead-2026-05') && map.nature_lead?.hidden) {
+      map.nature_lead = { ...map.nature_lead, hidden: false };
     }
+    localStorage.setItem(MIGRATION_KEY, JSON.stringify(MIGRATIONS));
   } catch { /* ignore */ }
-  return cache!;
+  return map;
 }
 
-function save(next: ConfigMap) {
-  cache = next;
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-  } catch {
-    /* ignore */
+async function loadFromDb(): Promise<ConfigMap> {
+  const { data: auth } = await supabase.auth.getUser();
+  const userId = auth?.user?.id;
+  if (!userId) {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      return applyMigrations(raw ? JSON.parse(raw) : {});
+    } catch { return {}; }
   }
-  listeners.forEach(l => l());
+  const { data } = await supabase
+    .from('user_ui_preferences')
+    .select('preferences')
+    .eq('user_id', userId)
+    .eq('scope', SCOPE)
+    .maybeSingle();
+  let map: ConfigMap = (data?.preferences as ConfigMap) || {};
+  // Merge any local-only legacy data on first load
+  if (!data) {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) map = { ...JSON.parse(raw), ...map };
+    } catch { /* ignore */ }
+  }
+  return applyMigrations(map);
+}
+
+async function persist(next: ConfigMap) {
+  cache = next;
+  notify();
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(next)); } catch { /* ignore */ }
+  const { data: auth } = await supabase.auth.getUser();
+  const userId = auth?.user?.id;
+  if (!userId) return;
+  await supabase.from('user_ui_preferences').upsert(
+    { user_id: userId, scope: SCOPE, preferences: next },
+    { onConflict: 'user_id,scope' },
+  );
+}
+
+function ensureLoaded() {
+  if (loaded || loadingPromise) return loadingPromise;
+  loadingPromise = loadFromDb().then(map => {
+    cache = map;
+    loaded = true;
+    // Persist back if migrations changed something
+    persist(map).catch(() => {});
+    notify();
+  }).catch(() => {
+    cache = {};
+    loaded = true;
+    notify();
+  });
+  return loadingPromise;
 }
 
 export function usePropertyConfig() {
@@ -56,24 +95,25 @@ export function usePropertyConfig() {
   useEffect(() => {
     const l = () => force(x => x + 1);
     listeners.add(l);
+    ensureLoaded();
     return () => { listeners.delete(l); };
   }, []);
 
-  const config = load();
+  const config = cache || {};
 
   const update = useCallback((key: string, patch: Partial<PropertyConfig>) => {
-    const next = { ...load() };
+    const next = { ...(cache || {}) };
     next[key] = { ...next[key], ...patch };
-    save(next);
+    persist(next);
   }, []);
 
   const reset = useCallback((key: string) => {
-    const next = { ...load() };
+    const next = { ...(cache || {}) };
     delete next[key];
-    save(next);
+    persist(next);
   }, []);
 
-  return { config, update, reset };
+  return { config, update, reset, loaded };
 }
 
 export function useProperty(key: string, defaultLabel: string, defaultOptions?: SelectOption[]) {
@@ -89,9 +129,4 @@ export function useProperty(key: string, defaultLabel: string, defaultOptions?: 
     setOptions: (options: SelectOption[]) => update(key, { options }),
     reset: () => reset(key),
   };
-}
-
-export function useHiddenProperties(allKeys: { key: string; defaultLabel: string }[]) {
-  const { config } = usePropertyConfig();
-  return allKeys.filter(k => config[k.key]?.hidden);
 }

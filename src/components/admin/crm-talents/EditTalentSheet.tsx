@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useProperty, type SelectOption } from './usePropertyConfig';
+import { useProperty, usePropertyConfig, type SelectOption } from './usePropertyConfig';
 import { PropertyContextMenu } from './PropertyContextMenu';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -9,7 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { toast } from 'sonner';
-import { Trash2, Type, AtSign, Phone, Calendar, ChevronDown } from 'lucide-react';
+import { Trash2, Type, AtSign, Phone, Calendar, ChevronDown, Eye, EyeOff } from 'lucide-react';
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger,
@@ -135,6 +135,70 @@ function PropField({
         {p.label}
       </FieldLabel>
       {children(p.options)}
+    </div>
+  );
+}
+
+// Registry of all configurable properties — must match PropField usages below
+const PROPERTY_REGISTRY: { key: string; defaultLabel: string; icon: React.ComponentType<{ className?: string }> }[] = [
+  { key: 'prenom', defaultLabel: 'Prénom', icon: Type },
+  { key: 'nom', defaultLabel: 'Nom', icon: Type },
+  { key: 'email', defaultLabel: 'Email', icon: AtSign },
+  { key: 'telephone', defaultLabel: 'Téléphone', icon: Phone },
+  { key: 'statut_contact', defaultLabel: 'Statut Contact', icon: ChevronDown },
+  { key: 'qualification', defaultLabel: 'Qualification', icon: ChevronDown },
+  { key: 'priorite', defaultLabel: 'Priorité', icon: ChevronDown },
+  { key: 'dernier_contact', defaultLabel: 'Dernier contact', icon: Calendar },
+  { key: 'nature_lead', defaultLabel: 'Nature du lead', icon: ChevronDown },
+  { key: 'niveau_etudes', defaultLabel: "Niveau d'études", icon: ChevronDown },
+  { key: 'artiste_sportif', defaultLabel: 'Artiste / Sportif', icon: ChevronDown },
+  { key: 'discipline', defaultLabel: 'Discipline / Commentaire', icon: Type },
+  { key: 'commentaires', defaultLabel: 'Message du candidat', icon: Type },
+  { key: 'commentaire_francois', defaultLabel: 'Commentaire de François', icon: Type },
+  { key: 'next_step', defaultLabel: 'Next Step', icon: Type },
+  { key: 'date_next_step', defaultLabel: 'Date Next Step', icon: Calendar },
+  { key: 'priorite_tasks', defaultLabel: 'Priorité', icon: ChevronDown },
+];
+
+function HiddenPropertiesPanel() {
+  const { config, update } = usePropertyConfig();
+  const [open, setOpen] = useState(false);
+  const hidden = PROPERTY_REGISTRY.filter(p => config[p.key]?.hidden);
+  if (hidden.length === 0) return null;
+  return (
+    <div className="mt-4 pt-3 border-t border-[#EAEAEA]">
+      <button
+        type="button"
+        onClick={() => setOpen(o => !o)}
+        className="text-[11px] text-[#6B6B6B] hover:text-[#1A1A1A] inline-flex items-center gap-1.5"
+      >
+        <EyeOff className="h-3 w-3" />
+        Propriétés masquées ({hidden.length})
+        <ChevronDown className={`h-3 w-3 transition-transform ${open ? 'rotate-180' : ''}`} />
+      </button>
+      {open && (
+        <div className="mt-2 rounded-md bg-[#F7F7F5] border border-[#EAEAEA] p-2 space-y-1">
+          {hidden.map(p => {
+            const label = config[p.key]?.label ?? p.defaultLabel;
+            const Icon = p.icon;
+            return (
+              <div key={p.key} className="flex items-center justify-between px-2 py-1.5 rounded hover:bg-white">
+                <div className="flex items-center gap-1.5 text-[12px] text-[#1A1A1A]">
+                  <Icon className="h-3.5 w-3.5 text-[#9CA3AF]" />
+                  <span>{label}</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => update(p.key, { hidden: false })}
+                  className="inline-flex items-center gap-1 text-[11px] text-[#1A1A1A] hover:text-[#000] px-2 py-0.5 rounded border border-[#EAEAEA] bg-white"
+                >
+                  <Eye className="h-3 w-3" /> Afficher
+                </button>
+              </div>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }
@@ -391,8 +455,12 @@ export default function EditTalentSheet({ talent, onClose }: Props) {
               </div>
             </section>
 
+            <div className="col-span-2">
+              <HiddenPropertiesPanel />
+            </div>
           </div>
         </div>
+
 
         <div className="flex justify-between items-center px-6 py-4 border-t border-[#EAEAEA] bg-white">
           <AlertDialog>
