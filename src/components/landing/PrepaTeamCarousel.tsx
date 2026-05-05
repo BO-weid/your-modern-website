@@ -86,6 +86,7 @@ export const PrepaTeamCarousel = () => {
   const { data: mpsi } = useProfessors("prepa-mpsi");
   const [scroll, setScroll] = useState(0);
   const [paused, setPaused] = useState(false);
+  const [expandedKey, setExpandedKey] = useState<string | null>(null);
   const trackRef = useRef<HTMLDivElement>(null);
 
   // Merge & dedupe
@@ -196,12 +197,15 @@ export const PrepaTeamCarousel = () => {
               {display.map((prof, idx) => {
                 const photo = photoBySlug[prof.slug];
                 const tags = PRESTIGE_TAGS[prof.slug] || [];
+                const cardKey = `${prof.id}-${idx}`;
+                const expanded = expandedKey === cardKey;
+                const bio = cleanBio(prof.bio);
                 return (
                   <article
-                    key={`${prof.id}-${idx}`}
+                    key={cardKey}
                     className="w-[240px] flex-shrink-0 bg-white rounded-2xl overflow-hidden shadow-md hover:shadow-xl transition-all duration-300 border border-border/30 flex flex-col"
                   >
-                    <div className="aspect-[4/5] bg-gradient-to-b from-navy-deep/5 to-navy-deep/10 flex items-end justify-center overflow-hidden relative">
+                    <div className="aspect-[4/3] bg-gradient-to-b from-navy-deep/5 to-navy-deep/10 flex items-end justify-center overflow-hidden relative">
                       {photo ? (
                         <img
                           src={photo}
@@ -210,22 +214,22 @@ export const PrepaTeamCarousel = () => {
                         />
                       ) : (
                         <div className="flex flex-col items-center justify-center w-full h-full">
-                          <div className="w-20 h-20 rounded-full bg-primary/10 flex items-center justify-center mb-2">
-                            <span className="text-xl font-serif font-bold text-primary">
+                          <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center mb-2">
+                            <span className="text-lg font-serif font-bold text-primary">
                               {getInitials(prof.name)}
                             </span>
                           </div>
-                          <UserIcon className="w-6 h-6 text-primary/40" />
+                          <UserIcon className="w-5 h-5 text-primary/40" />
                         </div>
                       )}
                       {tags.length > 0 && (
-                        <div className="absolute top-3 left-3 right-3 flex flex-wrap gap-1.5">
+                        <div className="absolute top-2 left-2 right-2 flex flex-wrap gap-1">
                           {tags.map((t) => (
                             <span
                               key={t}
-                              className="inline-flex items-center gap-1 bg-primary text-primary-foreground text-[11px] font-semibold px-2 py-1 rounded-full shadow-md"
+                              className="inline-flex items-center gap-1 bg-primary text-primary-foreground text-[10px] font-semibold px-1.5 py-0.5 rounded-full shadow-md"
                             >
-                              <Award className="w-3 h-3" />
+                              <Award className="w-2.5 h-2.5" />
                               {t}
                             </span>
                           ))}
@@ -244,9 +248,18 @@ export const PrepaTeamCarousel = () => {
                           {prof.qualifications}
                         </p>
                       )}
-                      <p className="text-xs text-navy-deep/70 leading-relaxed line-clamp-4 flex-1">
-                        {cleanBio(prof.bio)}
+                      <p className={`text-xs text-navy-deep/70 leading-relaxed flex-1 ${expanded ? '' : 'line-clamp-3'}`}>
+                        {bio}
                       </p>
+                      {bio.length > 140 && (
+                        <button
+                          type="button"
+                          onClick={() => setExpandedKey(expanded ? null : cardKey)}
+                          className="mt-2 self-start text-xs font-semibold text-primary hover:underline"
+                        >
+                          {expanded ? 'Voir moins' : 'Voir plus'}
+                        </button>
+                      )}
                     </div>
                   </article>
                 );
