@@ -117,38 +117,6 @@ const PortesOuvertes = () => {
     };
   }, [eventDates?.webinaires]);
 
-  // Événements "Spécial Première" (School Talents)
-  const specialPremiereJpo: EventDate = {
-    id: 'special-premiere-jpo',
-    date_evenement: '2026-07-01',
-    event_type: 'jpo',
-    description: null,
-    heure_debut: '18:00',
-    heure_fin: '20:30',
-    lieu: null,
-    program: 'school-talents',
-    is_active: true,
-    max_participants: null,
-    label: 'Mercredi 1er juillet 2026',
-    typeLabel: 'JPO',
-    time: '18h - 20h30',
-  };
-  const specialPremiereWebinaire: EventDate = {
-    id: 'special-premiere-webinaire',
-    date_evenement: '2026-07-02',
-    event_type: 'webinaire',
-    description: null,
-    heure_debut: '18:30',
-    heure_fin: '19:30',
-    lieu: null,
-    program: 'school-talents',
-    is_active: true,
-    max_participants: null,
-    label: 'Jeudi 2 juillet 2026',
-    typeLabel: 'Réunion info en ligne',
-    time: '18h30 - 19h30',
-  };
-
   // Combine available dates based on selected programs
   const allAvailableDates = useMemo(() => {
     const dates: (EventDate & { typeLabel: string })[] = [];
