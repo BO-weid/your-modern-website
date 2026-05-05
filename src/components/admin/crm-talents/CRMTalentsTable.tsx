@@ -133,10 +133,19 @@ export default function CRMTalentsTable() {
   const filtered = useMemo(() => {
     let result = talents;
     if (search) {
-      const s = search.toLowerCase();
-      result = result.filter(t =>
-        [t.prenom, t.nom, t.email, t.telephone].some(v => v?.toLowerCase().includes(s))
-      );
+      const s = search.toLowerCase().trim();
+      result = result.filter(t => {
+        const prenom = (t.prenom || '').toLowerCase();
+        const nom = (t.nom || '').toLowerCase();
+        const combined1 = `${prenom} ${nom}`.trim();
+        const combined2 = `${nom} ${prenom}`.trim();
+        return (
+          combined1.includes(s) ||
+          combined2.includes(s) ||
+          t.email?.toLowerCase().includes(s) ||
+          t.telephone?.toLowerCase().includes(s)
+        );
+      });
     }
     Object.entries(filters).forEach(([key, values]) => {
       if (values && values.length > 0) {
