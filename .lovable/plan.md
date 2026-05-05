@@ -1,41 +1,58 @@
-## Ajouter PCSI au formulaire d'inscription finale + dashboards admin
+## Contexte
 
-### Objectif
-Permettre aux candidats PCSI de s'inscrire via `/inscription-finale`, et faire apparaître la catégorie PCSI dans les dashboards admin (Inscriptions Finales et Candidatures).
+La page concernée est `src/pages/landing/WeidPrepa.tsx` (route `/lp/weid-prepa`). C'est une page React indépendante (pas une landing dynamique en BDD), donc toutes les modifications se font dans ce fichier.
 
-### Changements
+## Modifications à apporter
 
-**1. `src/pages/InscriptionFinale.tsx`** — formulaire public
-- Ajouter une 3ᵉ option `PCSI` dans le RadioGroup "Inscription en *" (lignes 372-381), à côté de ECG et MPSI.
-- Étendre l'autorisation des query-params (ligne 79) : `['ECG', 'MPSI', 'PCSI']`.
-- Étendre le masquage LV1/LV2 (ligne 421) pour aussi cacher pour PCSI : `programme !== 'MPSI' && programme !== 'PCSI'` (PCSI = filière scientifique sans LV2 obligatoire, comme MPSI).
+### 1. Bandeau de statistiques (section STATS)
 
-**2. `src/pages/admin/AdminInscriptionsFinales.tsx`** — dashboard inscriptions finales
-- Bouton "Copier le lien PCSI" : ajouter `<CopyBtn label="PCSI" programme="PCSI" />` à côté de ECG/MPSI (ligne 85).
-- Stats : ajouter `pcsi = inscriptions.filter(i => i.programme === 'PCSI').length` (ligne 292).
-- Carte breakdown Programme : ajouter `<BreakdownRow label="PCSI" value={stats?.pcsi || 0} />` (ligne 420).
+Remplacer les 4 chiffres actuels par :
 
-**3. `src/components/admin/candidatures/CandidaturesDashboard.tsx`** — dashboard candidatures
-- Renommer la clé `MPSI` en deux entrées séparées dans `programs` :
-  - `{ key: 'MPSI', label: 'Prépa MPSI/MP' }`
-  - `{ key: 'PCSI', label: 'Prépa PCSI' }`
-- Affiner `matchesProgram` :
-  - `MPSI` : `lower.includes('mpsi') || lower.includes('mp2i')` (retirer le fallback "scientifique" trop large).
-  - `PCSI` : `lower.includes('pcsi')`.
-- Le calcul `autresCount` continuera de capturer toute valeur non reconnue.
+| Avant | Après |
+|---|---|
+| 28 — Élèves par classe | 28 — Élèves par classe (inchangé) |
+| 100 % — Taux de réussite | **65 % — Intégrés au top 5** |
+| 35 h — De cours / semaine | **100 % — D'étudiants inscrits sous un même nom** |
+| 3 h — De langues / semaine | **Supprimer** (passer à 3 colonnes) |
 
-**4. `src/pages/admin/AdminCandidatures.tsx`** — page candidatures admin
-- `programLabels` (ligne 92) : ajouter `'prepa-pcsi': 'Prépa PCSI'`.
-- Filtre programme (Select ligne 968) : ajouter `<SelectItem value="PCSI">Prépa PCSI</SelectItem>`.
-- Sélecteur d'édition de candidature (ligne 1466) : ajouter `<SelectItem value="prepa-pcsi">Prépa PCSI</SelectItem>`.
+Le grid passe de `grid-cols-2 md:grid-cols-4` à `grid-cols-1 md:grid-cols-3`.
 
-**5. `src/components/admin/AddCandidatureDialog.tsx`** — création manuelle de candidature
-- Ajouter `<SelectItem value="prepa-pcsi">Prépa PCSI</SelectItem>` (ligne 403).
+### 2. Cartes "Deux filières d'excellence" — ajouter des images
 
-**6. `src/components/admin/inscriptions/ManualInscriptionDialog.tsx`** — création manuelle d'inscription finale
-- Ajouter le radio PCSI à côté de ECG/MPSI (ligne 340).
+Reprendre les visuels de la page d'accueil (`src/components/FormationsSection.tsx`) :
+- **Prépa Scientifique** → `src/assets/campus-blackboard-2.jpg`
+- **Prépa ECG** → `src/assets/campus-working-2.jpg`
 
-### Hors scope
-- Pas de migration BDD : `inscriptions_finales.programme` et `candidatures.program` sont des `text` libres, donc PCSI s'insère tel quel.
-- L'AdminCRM affiche `programs_interested` en tags bruts → pas de modification nécessaire.
-- Le formulaire de candidature `Candidature.tsx` accepte déjà `prepa-pcsi` (vérifié dans la conversation précédente).
+Ajouter une zone image en haut de chaque carte (h-48, rounded-2xl overflow-hidden, object-cover) avant l'icône, dans le même style que les cartes de la home.
+
+### 3. Section "La méthode WeiD" — réécrire le texte
+
+S'inspirer de `src/components/RaisonsEtreSection.tsx` (Nos raisons d'être). Garder 3 cartes mais nouveaux contenus :
+
+1. **Concourir pour grandir** — La prépa, bastion de l'exigence. Des professeurs qui ne confondent pas émulation et humiliation, et qui savent rendre clair ce qui peut sembler complexe.
+2. **Classes bien faites, non bien pleines** — 28 élèves maximum par classe. Un suivi individualisé impossible ailleurs, des colles quasi-quotidiennes, une attention réelle portée à chaque étudiant.
+3. **Le privé défendant l'esprit du service public** — WeiD Prépa est la seule prépa privée hors contrat à n'avoir jamais eu qu'un seul nom et aucun candidat non déclaré au concours pour fausser les résultats. Une transparence totale.
+
+Sous-titre de la section : remplacer par « Une exigence ancienne, défendue avec une méthode nouvelle. »
+
+### 4. Témoignages — utiliser les vrais témoignages
+
+Remplacer les 3 témoignages fictifs (Lucas M., Emma D., Antoine R.) par les vrais étudiants déjà présents en BDD :
+
+- **Adrien Hajeri** — Maths Appro / ESH → HEC
+- **Carla Filippi** — Maths Appli / ESH → ESCP
+- **Benjamin Mephon** — Maths Appli / HGG → ESSEC
+
+Deux options possibles :
+- **Option A (recommandée)** : récupérer dynamiquement via le hook `useFeaturedTestimonials` (déjà utilisé dans `LandingSections.tsx`) en filtrant par nom, avec photos via `getTestimonialPhoto`. Reste à jour automatiquement.
+- **Option B** : injecter les 3 quotes en dur dans le tableau `TESTIMONIALS` du fichier.
+
+Je pars sur **Option A** pour rester cohérent avec le reste du site et bénéficier des photos.
+
+## Détails techniques
+
+- Fichier modifié : `src/pages/landing/WeidPrepa.tsx`
+- Imports ajoutés : `campusBlackboard2`, `campusWorking2` depuis `@/assets/`, `useFeaturedTestimonials` depuis `@/hooks/useTestimonials`, `getTestimonialPhoto` depuis `@/lib/testimonialPhotos`.
+- Constante `STATS` réduite à 3 entrées, icônes `Trophy` (top 5) et `Users` (un seul nom).
+- Constante `TESTIMONIALS` supprimée ; remplacée par un filtre des 3 noms depuis le hook.
+- Aucun changement BDD ni autre page.
