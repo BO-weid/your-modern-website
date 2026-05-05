@@ -218,6 +218,7 @@ export const useSaveAllReponses = () => {
       queryClient.invalidateQueries({
         queryKey: ['math_test_reponses', variables.candidature_id],
       });
+      queryClient.invalidateQueries({ queryKey: ['math-test-classement'] });
       toast.success('Réponses enregistrées');
     },
     onError: () => toast.error("Erreur lors de l'enregistrement des réponses"),
