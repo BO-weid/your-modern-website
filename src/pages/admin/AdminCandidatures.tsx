@@ -670,6 +670,32 @@ const AdminCandidatures = () => {
     },
   });
 
+  // Update Parcoursup relance flag
+  const updateParcoursupRelance = useMutation({
+    mutationFn: async ({ candidatureId, value }: { candidatureId: string; value: boolean }) => {
+      const { error } = await supabase
+        .from('candidatures')
+        .update({ parcoursup_relance: value } as any)
+        .eq('id', candidatureId);
+      if (error) throw error;
+    },
+    onSuccess: async () => {
+      queryClient.invalidateQueries({ queryKey: ['admin-candidatures'] });
+      toast({ title: 'Flag Parcoursup mis à jour' });
+      if (selectedCandidature) {
+        const { data: refreshed } = await supabase
+          .from('candidatures')
+          .select(`*, contacts (*)`)
+          .eq('id', selectedCandidature.id)
+          .single();
+        if (refreshed) setSelectedCandidature(refreshed);
+      }
+    },
+    onError: (error: any) => {
+      toast({ title: 'Erreur', description: error.message, variant: 'destructive' });
+    },
+  });
+
   const [isUploadingDoc, setIsUploadingDoc] = useState(false);
 
   // Upload additional document
