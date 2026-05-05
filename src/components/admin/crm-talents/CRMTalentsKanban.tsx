@@ -1,48 +1,47 @@
 import { useMemo } from 'react';
-import { Badge } from '@/components/ui/badge';
 import type { CRMTalent } from './CRMTalentsTable';
 
 const NATURE_BADGE: Record<string, string> = {
-  'Je suis parent': 'bg-orange-500/20 text-orange-300 border-orange-500/40',
-  'Je suis élève': 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40',
+  'Je suis parent': 'bg-[#FBE4D0] text-[#9C4A1B]',
+  'Je suis élève': 'bg-[#FCE4E4] text-[#A8302D]',
 };
 
 const NIVEAU_BADGE: Record<string, string> = {
-  'Terminale': 'bg-red-500/20 text-red-300 border-red-500/40',
-  'Première': 'bg-blue-500/20 text-blue-300 border-blue-500/40',
-  'Seconde': 'bg-violet-500/20 text-violet-300 border-violet-500/40',
-  'Post-Bac': 'bg-amber-500/20 text-amber-300 border-amber-500/40',
+  'Terminale': 'bg-[#FBE4C8] text-[#9C4A1B]',
+  'Première': 'bg-[#D9EFD9] text-[#2F6B2F]',
+  'Seconde': 'bg-[#E2E8F0] text-[#334155]',
+  'Post-Bac': 'bg-[#EADEF5] text-[#6B3FA0]',
 };
 
 const SOURCE_BADGE: Record<string, string> = {
-  'Bulldozer': 'bg-sky-500/20 text-sky-300 border-sky-500/40',
-  'Téléc': 'bg-purple-500/20 text-purple-300 border-purple-500/40',
-  'Organique': 'bg-green-500/20 text-green-300 border-green-500/40',
+  'Bulldozer': 'bg-[#DCEBF7] text-[#1F4E7A]',
+  'Téléc': 'bg-[#EADEF5] text-[#6B3FA0]',
+  'Organique': 'bg-[#D9EFD9] text-[#2F6B2F]',
 };
 
 const QUAL_BADGE: Record<string, string> = {
-  'MQL potentiel (dans 1 an)': 'bg-orange-500/20 text-orange-300 border-orange-500/40',
-  'MQL potentiel (année pro)': 'bg-orange-500/20 text-orange-300 border-orange-500/40',
-  'MQL validé': 'bg-green-500/20 text-green-300 border-green-500/40',
-  'A qualifier': 'bg-yellow-500/20 text-yellow-300 border-yellow-500/40',
-  'Candidature effectuée': 'bg-blue-500/20 text-blue-300 border-blue-500/40',
-  'Entretien planifié': 'bg-indigo-500/20 text-indigo-300 border-indigo-500/40',
-  'Candidature en cours': 'bg-purple-500/20 text-purple-300 border-purple-500/40',
-  'Déchet': 'bg-red-500/20 text-red-300 border-red-500/40',
-  'Deal mort': 'bg-gray-500/20 text-gray-300 border-gray-500/40',
+  'MQL potentiel (dans 1 an)': 'bg-[#FBE4D0] text-[#9C4A1B]',
+  'MQL potentiel (année pro)': 'bg-[#FBE4D0] text-[#9C4A1B]',
+  'MQL validé': 'bg-[#D9EFD9] text-[#2F6B2F]',
+  'A qualifier': 'bg-[#FBF1C7] text-[#8A6A12]',
+  'Candidature effectuée': 'bg-[#DCEBF7] text-[#1F4E7A]',
+  'Entretien planifié': 'bg-[#DDE2F5] text-[#3A4699]',
+  'Candidature en cours': 'bg-[#EADEF5] text-[#6B3FA0]',
+  'Déchet': 'bg-[#FCE4E4] text-[#A8302D]',
+  'Deal mort': 'bg-[#EDEDED] text-[#4B4B4B]',
 };
 
 const KANBAN_COLUMNS = [
-  { id: 'Deal mort', label: 'Deal mort', color: 'bg-gray-500' },
-  { id: 'Sans qualification', label: 'Sans « Qualification »', color: 'bg-slate-400' },
-  { id: 'A qualifier', label: 'À qualifier', color: 'bg-yellow-500' },
-  { id: 'Déchet', label: 'Déchet', color: 'bg-red-500' },
-  { id: 'MQL potentiel (dans 1 an)', label: 'MQL potentiel (dans 1 a…)', color: 'bg-orange-400' },
-  { id: 'MQL potentiel (année pro)', label: 'MQL potentiel (année pr…)', color: 'bg-orange-500' },
-  { id: 'MQL validé', label: 'MQL validé', color: 'bg-green-500' },
-  { id: 'Candidature effectuée', label: 'Candidature effectuée', color: 'bg-blue-500' },
-  { id: 'Entretien planifié', label: 'Entretien planifié', color: 'bg-indigo-500' },
-  { id: 'Candidature en cours', label: 'Candidature en cours', color: 'bg-purple-500' },
+  { id: 'Deal mort', label: 'Deal mort', color: 'bg-[#9CA3AF]' },
+  { id: 'Sans qualification', label: 'Sans « Qualification »', color: 'bg-[#CBD5E1]' },
+  { id: 'A qualifier', label: 'À qualifier', color: 'bg-[#EAB308]' },
+  { id: 'Déchet', label: 'Déchet', color: 'bg-[#EF4444]' },
+  { id: 'MQL potentiel (dans 1 an)', label: 'MQL potentiel (dans 1 a…)', color: 'bg-[#FB923C]' },
+  { id: 'MQL potentiel (année pro)', label: 'MQL potentiel (année pr…)', color: 'bg-[#F97316]' },
+  { id: 'MQL validé', label: 'MQL validé', color: 'bg-[#22C55E]' },
+  { id: 'Candidature effectuée', label: 'Candidature effectuée', color: 'bg-[#3B82F6]' },
+  { id: 'Entretien planifié', label: 'Entretien planifié', color: 'bg-[#6366F1]' },
+  { id: 'Candidature en cours', label: 'Candidature en cours', color: 'bg-[#A855F7]' },
 ];
 
 const normalizeQualification = (val: string | null | undefined): string => {
@@ -68,91 +67,90 @@ interface Props {
   onTalentClick: (talent: CRMTalent) => void;
 }
 
+const Tag = ({ className, children }: { className: string; children: React.ReactNode }) => (
+  <span className={`inline-flex items-center text-[11px] px-1.5 py-0.5 rounded font-medium ${className}`}>
+    {children}
+  </span>
+);
+
 export default function CRMTalentsKanban({ talents, onTalentClick }: Props) {
   const grouped = useMemo(() => {
     const map: Record<string, CRMTalent[]> = {};
     KANBAN_COLUMNS.forEach(c => { map[c.id] = []; });
     talents.forEach(t => {
       const col = normalizeQualification(t.qualification);
-      if (map[col]) {
-        map[col].push(t);
-      }
+      if (map[col]) map[col].push(t);
     });
     return map;
   }, [talents]);
 
   return (
-    <div className="flex gap-3 overflow-x-auto pb-4" style={{ minHeight: 'calc(100vh - 340px)' }}>
+    <div className="flex gap-3 overflow-x-auto pb-4" style={{ minHeight: 'calc(100vh - 360px)' }}>
       {KANBAN_COLUMNS.map(col => (
-        <div key={col.id} className="flex-shrink-0 w-60 flex flex-col">
-          <div className="flex items-center gap-2 px-2 py-2 rounded-t-md bg-[hsl(220,20%,14%)] border border-b-0 border-[hsl(220,20%,20%)]">
+        <div key={col.id} className="flex-shrink-0 w-64 flex flex-col">
+          <div className="flex items-center gap-2 px-3 py-2 rounded-t-lg bg-white border border-b-0 border-[#EAEAEA]">
             <div className={`w-2 h-2 rounded-full ${col.color}`} />
-            <span className="text-xs font-medium text-foreground truncate">{col.label}</span>
-            <Badge variant="secondary" className="text-[10px] ml-auto px-1.5 py-0">
+            <span className="text-[13px] font-medium text-[#1A1A1A] truncate">{col.label}</span>
+            <span className="text-[11px] text-[#6B6B6B] ml-auto bg-[#F5F5F3] px-1.5 py-0.5 rounded">
               {grouped[col.id]?.length || 0}
-            </Badge>
+            </span>
           </div>
           <div
-            className="flex-1 overflow-y-auto space-y-2 p-2 border border-t-0 border-[hsl(220,20%,20%)] rounded-b-md bg-[hsl(220,20%,11%)]"
-            style={{ maxHeight: 'calc(100vh - 400px)' }}
+            className="flex-1 overflow-y-auto space-y-2 p-2 border border-t-0 border-[#EAEAEA] rounded-b-lg bg-[#FAFAF7]"
+            style={{ maxHeight: 'calc(100vh - 420px)' }}
           >
             {grouped[col.id]?.length === 0 && (
-              <div className="text-center py-6 text-[10px] text-muted-foreground">Aucun contact</div>
+              <div className="text-center py-6 text-[11px] text-[#6B6B6B]">Aucun contact</div>
             )}
             {grouped[col.id]?.map(talent => (
               <button
                 key={talent.id}
                 type="button"
-                className="w-full text-left p-3 rounded-lg bg-[hsl(220,20%,14%)] border border-[hsl(220,20%,20%)] hover:border-primary/50 transition-all cursor-pointer space-y-1.5"
+                className="w-full text-left p-3 rounded-lg bg-white border border-[#EAEAEA] hover:border-[#D4D4D4] hover:shadow-[0_1px_3px_rgba(0,0,0,0.06)] transition-all cursor-pointer space-y-1.5"
                 onClick={() => onTalentClick(talent)}
               >
-                {/* Name */}
-                <div className="font-semibold text-xs text-foreground leading-tight">
+                <div className="font-semibold text-[13px] text-[#1A1A1A] leading-tight">
                   {talent.nom || '—'}
                 </div>
-                <div className="text-xs text-muted-foreground leading-tight">
+                <div className="text-[12px] text-[#6B6B6B] leading-tight">
                   {talent.prenom || ''}
                 </div>
 
-                {/* Badges row */}
                 <div className="flex flex-wrap gap-1 pt-1">
                   {talent.niveau_etudes && (
-                    <Badge variant="outline" className={`text-[9px] px-1.5 py-0 rounded-full font-medium ${NIVEAU_BADGE[talent.niveau_etudes] || 'bg-muted text-muted-foreground border-border'}`}>
+                    <Tag className={NIVEAU_BADGE[talent.niveau_etudes] || 'bg-[#F0F0F0] text-[#4B4B4B]'}>
                       {talent.niveau_etudes}
-                    </Badge>
+                    </Tag>
                   )}
                   {talent.source && (
-                    <Badge variant="outline" className={`text-[9px] px-1.5 py-0 rounded-full font-medium ${SOURCE_BADGE[talent.source] || 'bg-muted text-muted-foreground border-border'}`}>
+                    <Tag className={SOURCE_BADGE[talent.source] || 'bg-[#F0F0F0] text-[#4B4B4B]'}>
                       {talent.source}
-                    </Badge>
+                    </Tag>
                   )}
                   {talent.nature_lead && (
-                    <Badge variant="outline" className={`text-[9px] px-1.5 py-0 rounded-full font-medium ${NATURE_BADGE[talent.nature_lead] || 'bg-muted text-muted-foreground border-border'}`}>
+                    <Tag className={NATURE_BADGE[talent.nature_lead] || 'bg-[#F0F0F0] text-[#4B4B4B]'}>
                       {talent.nature_lead}
-                    </Badge>
+                    </Tag>
                   )}
                 </div>
 
-                {/* Discipline */}
                 {talent.discipline && (
-                  <p className="text-[11px] text-foreground/80 leading-snug">
+                  <p className="text-[12px] text-[#1A1A1A] leading-snug">
                     {talent.discipline}
                   </p>
                 )}
 
-                {/* Comment */}
                 {talent.commentaire && (
-                  <p className="text-[10px] text-muted-foreground leading-snug line-clamp-4">
+                  <p className="text-[11px] text-[#6B6B6B] leading-snug line-clamp-4">
                     {talent.commentaire}
                   </p>
                 )}
 
-                {/* Qualification badge at bottom */}
                 {talent.qualification && (
                   <div className="pt-1">
-                    <Badge variant="outline" className={`text-[9px] px-1.5 py-0 rounded-full font-medium ${QUAL_BADGE[talent.qualification] || 'bg-muted text-muted-foreground border-border'}`}>
+                    <Tag className={QUAL_BADGE[talent.qualification] || 'bg-[#F0F0F0] text-[#4B4B4B]'}>
                       {talent.qualification}
-                    </Badge>
+                    </Tag>
                   </div>
                 )}
               </button>
