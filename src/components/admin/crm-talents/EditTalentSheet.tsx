@@ -296,7 +296,7 @@ export default function EditTalentSheet({ talent, onClose }: Props) {
             </section>
 
             {/* Notes internes */}
-            <section className="col-span-2 pt-1 border-t border-[#EAEAEA]">
+            <section className="pt-1 border-t border-[#EAEAEA]">
               <div className="pt-4">
                 <SectionHeader>Notes internes</SectionHeader>
                 <FieldLabel icon={Type}>Commentaire de François</FieldLabel>
@@ -309,6 +309,41 @@ export default function EditTalentSheet({ talent, onClose }: Props) {
                 />
               </div>
             </section>
+
+            {/* Tâches */}
+            <section className="pt-1 border-t border-[#EAEAEA]">
+              <div className="pt-4">
+                <div className="flex items-center gap-1.5 mb-2">
+                  <Calendar className="h-3.5 w-3.5 text-[#1A1A1A]" />
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-[#1A1A1A]">Tâches</span>
+                </div>
+                <div className="space-y-3">
+                  <div>
+                    <FieldLabel icon={Type}>Next Step</FieldLabel>
+                    <NotionInput
+                      value={form.next_step || ''}
+                      onChange={e => set('next_step', e.target.value)}
+                      placeholder="Description de la tâche..."
+                    />
+                  </div>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <FieldLabel icon={Calendar}>Date Next Step</FieldLabel>
+                      <NotionInput
+                        type="date"
+                        value={form.date_next_step || ''}
+                        onChange={e => set('date_next_step', e.target.value)}
+                      />
+                    </div>
+                    <div>
+                      <FieldLabel icon={ChevronDown}>Priorité</FieldLabel>
+                      <NotionSelect value={form.priorite} onChange={v => set('priorite', v)} options={PRIORITE_OPTIONS} />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
           </div>
         </div>
 
