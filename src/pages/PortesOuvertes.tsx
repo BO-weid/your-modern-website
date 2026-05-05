@@ -90,6 +90,38 @@ const PortesOuvertes = () => {
     [eventDates?.webinaires]
   );
 
+  // Événements "Spécial Première" (School Talents)
+  const specialPremiereJpo: EventDate = {
+    id: 'special-premiere-jpo',
+    date_evenement: '2026-07-01',
+    event_type: 'jpo',
+    description: null,
+    heure_debut: '18:00',
+    heure_fin: '20:30',
+    lieu: null,
+    program: 'school-talents',
+    is_active: true,
+    max_participants: null,
+    label: 'Mercredi 1er juillet 2026',
+    typeLabel: 'JPO',
+    time: '18h - 20h30',
+  };
+  const specialPremiereWebinaire: EventDate = {
+    id: 'special-premiere-webinaire',
+    date_evenement: '2026-07-02',
+    event_type: 'webinaire',
+    description: null,
+    heure_debut: '18:30',
+    heure_fin: '19:30',
+    lieu: null,
+    program: 'school-talents',
+    is_active: true,
+    max_participants: null,
+    label: 'Jeudi 2 juillet 2026',
+    typeLabel: 'Réunion info en ligne',
+    time: '18h30 - 19h30',
+  };
+
   // Combine available dates based on selected programs
   const allAvailableDates = useMemo(() => {
     const dates: (EventDate & { typeLabel: string })[] = [];
@@ -102,6 +134,7 @@ const PortesOuvertes = () => {
     }
     if (showWebinaires) {
       dates.push(...availableWebinaireDates);
+      dates.push(specialPremiereJpo, specialPremiereWebinaire);
     }
     
     return dates.sort((a, b) => a.date_evenement.localeCompare(b.date_evenement));
@@ -581,6 +614,110 @@ const PortesOuvertes = () => {
                     )}
                   </div>
                 </div>
+
+                {/* Section dédiée aux élèves de Première (School Talents) */}
+                {showWebinaires && (
+                  <div className="grid md:grid-cols-2 gap-8 mt-8">
+                    {/* Card 1 - JPO Spécial Première (en présentiel) */}
+                    <div className="bg-section-light-bg rounded-2xl p-6 md:p-8 border border-border">
+                      <div className="flex items-center gap-2 mb-4">
+                        <MapPin className="w-5 h-5 text-primary" />
+                        <span className="text-sm font-semibold text-primary uppercase tracking-wide">
+                          En présentiel
+                        </span>
+                      </div>
+                      <h3 className="text-xl font-serif font-semibold text-navy-deep mb-2">
+                        Journée Portes Ouvertes — Spécial Première
+                      </h3>
+                      <p className="text-gray-600 mb-4">
+                        Durée : 2h30 — Une session pensée tout particulièrement pour les élèves de Première : venez découvrir le campus, échanger avec les professeurs et les étudiants, et anticiper sereinement votre orientation post-bac.
+                      </p>
+                      <div className="inline-flex items-center gap-2 bg-primary/10 border border-primary/20 rounded-full px-3 py-1.5 text-xs text-navy-deep mb-6">
+                        <GraduationCap className="w-3.5 h-3.5 text-primary" />
+                        <span>Spécial élèves de Première</span>
+                      </div>
+
+                      <div className="grid gap-3">
+                        <motion.button
+                          initial={{ opacity: 0, y: 10 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          onClick={() => handleDateClick(specialPremiereJpo)}
+                          className={`p-4 rounded-xl border-2 transition-all duration-300 text-left ${
+                            selectedDate === specialPremiereJpo.date_evenement
+                              ? 'border-primary bg-primary/10 shadow-md'
+                              : 'border-border bg-white hover:border-primary/50'
+                          }`}
+                        >
+                          <div className="flex items-center gap-3">
+                            <Calendar className={`w-6 h-6 flex-shrink-0 ${selectedDate === specialPremiereJpo.date_evenement ? 'text-primary' : 'text-navy-deep'}`} />
+                            <div className="flex-1 min-w-0">
+                              <p className="font-semibold text-navy-deep">{specialPremiereJpo.label}</p>
+                              <p className="text-gray-600 text-sm flex items-center gap-1 mt-0.5">
+                                <Clock className="w-3.5 h-3.5" />
+                                {specialPremiereJpo.time}
+                              </p>
+                            </div>
+                            {selectedDate === specialPremiereJpo.date_evenement && (
+                              <CheckCircle2 className="w-5 h-5 text-primary flex-shrink-0" />
+                            )}
+                          </div>
+                        </motion.button>
+                      </div>
+                    </div>
+
+                    {/* Card 2 - Réunion en ligne Spécial Première */}
+                    <div className="bg-purple-50 rounded-2xl p-6 md:p-8 border border-purple-100">
+                      <div className="flex items-center gap-2 mb-4">
+                        <Video className="w-5 h-5 text-purple-600" />
+                        <span className="text-sm font-semibold text-purple-600 uppercase tracking-wide">
+                          En ligne
+                        </span>
+                      </div>
+                      <h3 className="text-xl font-serif font-semibold text-purple-900 mb-2">
+                        Réunion d'information en ligne — Spécial Première
+                      </h3>
+                      <div className="text-gray-600 mb-4 space-y-2 text-sm">
+                        <p>
+                          Au cours de cette réunion, le directeur de l'école, accompagné d'un étudiant, présente les fondamentaux du Bachelor : philosophie, pédagogie, cours, admission, débouchés… Une session pensée spécialement pour accompagner les élèves de Première dans leur réflexion d'orientation.
+                        </p>
+                        <p>
+                          La présentation est suivie d'un temps d'échange pour répondre à vos questions.
+                        </p>
+                      </div>
+                      <div className="inline-flex items-center gap-2 bg-purple-100 border border-purple-200 rounded-full px-3 py-1.5 text-xs text-purple-800 mb-6">
+                        <Video className="w-3.5 h-3.5" />
+                        <span>Spécial élèves de Première</span>
+                      </div>
+
+                      <div className="grid gap-3">
+                        <motion.button
+                          initial={{ opacity: 0, y: 10 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          onClick={() => handleDateClick(specialPremiereWebinaire)}
+                          className={`p-4 rounded-xl border-2 transition-all duration-300 text-left ${
+                            selectedDate === specialPremiereWebinaire.date_evenement
+                              ? 'border-purple-500 bg-purple-100 shadow-md'
+                              : 'border-purple-200 bg-white hover:border-purple-400'
+                          }`}
+                        >
+                          <div className="flex items-center gap-3">
+                            <Video className={`w-6 h-6 flex-shrink-0 ${selectedDate === specialPremiereWebinaire.date_evenement ? 'text-purple-600' : 'text-purple-400'}`} />
+                            <div className="flex-1 min-w-0">
+                              <p className="font-semibold text-purple-900">{specialPremiereWebinaire.label}</p>
+                              <p className="text-gray-600 text-sm flex items-center gap-1 mt-0.5">
+                                <Clock className="w-3.5 h-3.5" />
+                                {specialPremiereWebinaire.time}
+                              </p>
+                            </div>
+                            {selectedDate === specialPremiereWebinaire.date_evenement && (
+                              <CheckCircle2 className="w-5 h-5 text-purple-600 flex-shrink-0" />
+                            )}
+                          </div>
+                        </motion.button>
+                      </div>
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
           </motion.section>
