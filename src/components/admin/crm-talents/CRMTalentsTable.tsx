@@ -84,6 +84,7 @@ const columns: { key: keyof CRMTalent; label: string; width: number; type?: 'bad
   { key: 'nom', label: 'Nom', width: 120 },
   { key: 'prenom', label: 'Prénom', width: 100 },
   { key: 'commentaire', label: 'Commentaire / Discipline', width: 200 },
+  { key: 'commentaires', label: 'Message du candidat', width: 220 },
   { key: 'commentaire_francois', label: 'Commentaire de François', width: 220 },
   { key: 'nature_lead', label: 'Nature du lead', width: 130, type: 'badge' },
   { key: 'niveau_etudes', label: "Niveau d'études", width: 90, type: 'badge' },
@@ -351,15 +352,23 @@ export default function CRMTalentsTable() {
                           className="h-3.5 w-3.5 border-[#D4D4D4]"
                         />
                       </td>
-                      {columns.map(col => (
+                      {columns.map(col => {
+                        const rawVal = (talent as any)[col.key];
+                        const titleAttr = (col.key === 'commentaire' || col.key === 'commentaires' || col.key === 'commentaire_francois')
+                          ? (col.key === 'commentaire'
+                              ? [talent.commentaire?.trim(), talent.discipline?.trim()].filter(Boolean).join(' / ')
+                              : (rawVal || ''))
+                          : undefined;
+                        return (
                         <td
                           key={col.key}
                           style={{ width: col.width }}
                           className="px-3 overflow-hidden text-ellipsis whitespace-nowrap text-[#1A1A1A]"
+                          title={titleAttr || undefined}
                         >
                           {renderCell(talent, col)}
                         </td>
-                      ))}
+                      );})}
                     </tr>
                   ))
                 )}
