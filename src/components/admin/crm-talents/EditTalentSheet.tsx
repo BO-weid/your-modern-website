@@ -161,6 +161,8 @@ export default function EditTalentSheet({ talent, onClose }: Props) {
         commentaires: data.commentaires || null,
         artiste_ou_sportif: data.artiste_ou_sportif || null,
         priorite: data.priorite || null,
+        next_step: data.next_step || null,
+        date_next_step: data.date_next_step || null,
         dernier_contact: data.dernier_contact || null,
         commentaire_francois: data.commentaire_francois || null,
       }).eq('id', talent!.id);
