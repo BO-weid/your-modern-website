@@ -84,6 +84,7 @@ const columns: { key: keyof CRMTalent; label: string; width: number; type?: 'bad
   { key: 'nom', label: 'Nom', width: 120 },
   { key: 'prenom', label: 'Prénom', width: 100 },
   { key: 'commentaire', label: 'Commentaire / Discipline', width: 200 },
+  { key: 'commentaires', label: 'Message du candidat', width: 220 },
   { key: 'commentaire_francois', label: 'Commentaire de François', width: 220 },
   { key: 'nature_lead', label: 'Nature du lead', width: 130, type: 'badge' },
   { key: 'niveau_etudes', label: "Niveau d'études", width: 90, type: 'badge' },
