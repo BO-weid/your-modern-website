@@ -14,18 +14,18 @@ interface Props {
 const getPriorityStyle = (priorite: string | null) => {
   const p = priorite?.trim().toLowerCase() || '';
   if (p.includes('p1') || p === 'mql' || p.includes('p1 mql'))
-    return 'border-l-4 border-l-red-500 bg-red-500/10';
+    return 'border-l-4 border-l-[#EF4444] bg-[#FCE4E4]';
   if (p.includes('p2') || p.includes('potentiel'))
-    return 'border-l-4 border-l-amber-500 bg-amber-500/10';
-  return 'border-l-4 border-l-muted bg-muted/10';
+    return 'border-l-4 border-l-[#F59E0B] bg-[#FBF1C7]';
+  return 'border-l-4 border-l-[#D4D4D4] bg-[#F5F5F3]';
 };
 
 const getPriorityBadge = (priorite: string | null) => {
   const p = priorite?.trim().toLowerCase() || '';
   if (p.includes('p1') || p === 'mql' || p.includes('p1 mql'))
-    return <Badge className="bg-red-500/20 text-red-300 border-red-500/40 text-[9px] px-1 py-0">P1 MQL</Badge>;
+    return <span className="inline-flex items-center text-[10px] px-1.5 py-0.5 rounded font-medium bg-[#FCE4E4] text-[#A8302D]">P1 MQL</span>;
   if (p.includes('p2') || p.includes('potentiel'))
-    return <Badge className="bg-amber-500/20 text-amber-300 border-amber-500/40 text-[9px] px-1 py-0">P2 Potentiel</Badge>;
+    return <span className="inline-flex items-center text-[10px] px-1.5 py-0.5 rounded font-medium bg-[#FBF1C7] text-[#8A6A12]">P2 Potentiel</span>;
   return null;
 };
 
