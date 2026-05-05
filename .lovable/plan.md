@@ -1,16 +1,59 @@
-## Bugs à corriger
+## Ajouter 2 cards "Spécial Première" dans la section School Talents
 
-1. **Données manquantes** : la table `math_test_reponses` contient 1685 lignes alors que la requête Supabase est limitée à 1000 par défaut → certains candidats (notamment ceux du 15 avril) sont absents du classement.
-2. **Classement non rafraîchi** après saisie d'une note dans l'onglet Candidatures.
-3. **Décimales inutiles** sur les scores (ex. "61,5") — l'utilisateur veut des entiers.
+### Contexte
+Sur `/portes-ouvertes`, lorsque l'utilisateur sélectionne **WeiD School Talents**, deux cards s'affichent côte à côte :
+- gauche (orange/beige) : "Journées Portes Ouvertes"
+- droite (violet) : "Réunions d'information en ligne"
 
-## Modifications
+On ajoute en dessous une seconde rangée de 2 cards reproduisant exactement le même style, mais dédiées aux élèves de Première.
 
-### `src/components/admin/MathTestClassementTab.tsx`
-- Charger `math_test_reponses` (et `candidatures`) avec **pagination `.range()` récursive** (par paquets de 1000) pour récupérer toutes les lignes. `math_test_config` reste petit, pas besoin.
-- Afficher tous les scores **sans décimales** (`Math.round(score_total)` au lieu de `.toFixed(1)`), idem pour moyenne / médiane / min / max et `score_max`.
+### Modifications
 
-### `src/hooks/useMathTest.ts`
-- Dans `useSaveAllReponses.onSuccess`, invalider en plus la query `['math-test-classement']` pour que le classement soit rafraîchi automatiquement à chaque sauvegarde.
+**1. `src/pages/PortesOuvertes.tsx`**
 
-Aucun changement de schéma DB.
+a) Ajouter deux entrées synthétiques (hardcodées) typées `EventDate` pour les deux nouveaux événements :
+   - JPO Spécial Première — `2026-07-01`, `18h - 20h30`, `event_type: 'jpo'`
+   - Webinaire Spécial Première — `2026-07-02`, `18h30 - 19h30`, `event_type: 'webinaire'`
+
+   Ces objets ne sont pas mélangés aux listes existantes : ils sont stockés à part (`specialPremiereJpo`, `specialPremiereWebinaire`).
+
+b) Sous la grille existante (après `</div>` de fermeture de la grid `md:grid-cols-2` ligne ~571), ajouter, **conditionné à `showWebinaires`**, un nouveau bloc :
+
+```text
+<div className="grid md:grid-cols-2 gap-8 mt-8">
+  ├── Card 1 — copie EXACTE du markup de la card JPO (lignes 372-431)
+  │   • Badge "EN PRÉSENTIEL" + MapPin orange (inchangé)
+  │   • Titre : "Journée Portes Ouvertes — Spécial Première"
+  │   • Description : "Durée : 2h30 — Une session pensée tout particulièrement
+  │     pour les élèves de Première : venez découvrir le campus, échanger avec
+  │     les professeurs et les étudiants, et anticiper sereinement votre
+  │     orientation post-bac."
+  │   • Tag (même style que "Toutes les formations") :
+  │     icône GraduationCap + "Spécial élèves de Première"
+  │   • Bouton date unique : "Mercredi 1er juillet 2026" — "18h - 20h30"
+  │
+  └── Card 2 — copie EXACTE du markup de la card Webinaire (lignes 444-508)
+      • Badge "EN LIGNE" + Video violet (inchangé)
+      • Titre : "Réunion d'information en ligne — Spécial Première"
+      • Description (2 paragraphes identiques aux fournis)
+      • Tag (même style que "Exclusif WeiD School Talents") :
+        icône Video + "Spécial élèves de Première"
+      • Bouton date unique : "Jeudi 2 juillet 2026" — "18h30 - 19h30"
+```
+
+c) Les deux boutons date utilisent le même `handleDateClick(...)` que les cards existantes pour :
+   - mettre à jour `selectedDate`
+   - pré-remplir `form.date_jpo`
+   - scroller vers `#formulaire-inscription`
+
+d) Inclure ces deux dates dans `allAvailableDates` (afin que `onSubmit` puisse retrouver `event_type` et `event_time`) lorsque `showWebinaires` est vrai.
+
+### Détails techniques
+- Aucun changement de schéma BDD : les événements sont rendus côté front uniquement (comme les `fallbackJPODates`).
+- Aucune nouvelle dépendance, aucun nouvel import (tous les icônes — `MapPin`, `Video`, `GraduationCap`, `Calendar`, `Clock`, `CheckCircle2` — sont déjà importés).
+- Classes Tailwind copiées à l'identique pour garantir une charte graphique strictement identique (arrondis, ombres, espacements, typographies, couleurs).
+- Les nouveaux libellés sont en dur dans le JSX (pas de table de traduction nécessaire).
+
+### Hors scope
+- Pas d'ajout dans la table `jpo_dates` ni dans l'admin Portes Ouvertes (à faire ultérieurement si besoin de tracking).
+- Pas de modification du composant Admin ni de `useEventDates`.
