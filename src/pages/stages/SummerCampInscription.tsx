@@ -208,42 +208,25 @@ const SummerCampInscription = () => {
                   </div>
                 </div>
 
-                <div className="grid sm:grid-cols-2 gap-4">
-                  <div>
-                    <Label className="text-gray-900" htmlFor="classe">Classe actuelle *</Label>
-                    <Select value={form.classe} onValueChange={(v) => update("classe", v)}>
-                      <SelectTrigger id="classe" className="bg-white text-gray-900 border-gray-300">
-                        <SelectValue placeholder="Choisir…" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {CLASSES.map((c) => (
-                          <SelectItem key={c} value={c}>
-                            {c}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
-                  <div>
-                    <Label className="text-gray-900" htmlFor="filiere_prepa">
-                      Filière de prépa visée (rentrée 2026) *
-                    </Label>
-                    <Select
-                      value={form.filiere_prepa}
-                      onValueChange={(v) => update("filiere_prepa", v)}
-                    >
-                      <SelectTrigger id="filiere_prepa" className="bg-white text-gray-900 border-gray-300">
-                        <SelectValue placeholder="Choisir une filière…" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {FILIERES.map((f) => (
-                          <SelectItem key={f} value={f}>
-                            {f}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
+                <div>
+                  <Label className="text-gray-900" htmlFor="filiere_prepa">
+                    Filière de prépa visée (rentrée 2026) *
+                  </Label>
+                  <Select
+                    value={form.filiere_prepa}
+                    onValueChange={(v) => update("filiere_prepa", v)}
+                  >
+                    <SelectTrigger id="filiere_prepa" className="bg-white text-gray-900 border-gray-300">
+                      <SelectValue placeholder="Choisir une filière…" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {FILIERES.map((f) => (
+                        <SelectItem key={f} value={f}>
+                          {f}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                 </div>
 
                 <div>
