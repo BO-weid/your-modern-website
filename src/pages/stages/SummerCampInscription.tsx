@@ -161,8 +161,9 @@ const SummerCampInscription = () => {
               <form onSubmit={onSubmit} className="space-y-5">
                 <div className="grid sm:grid-cols-2 gap-4">
                   <div>
-                    <Label htmlFor="first_name">Prénom *</Label>
+                    <Label className="text-gray-900" htmlFor="first_name">Prénom *</Label>
                     <Input
+                      className="bg-white text-gray-900 border-gray-300"
                       id="first_name"
                       value={form.first_name}
                       onChange={(e) => update("first_name", e.target.value)}
@@ -170,8 +171,9 @@ const SummerCampInscription = () => {
                     />
                   </div>
                   <div>
-                    <Label htmlFor="last_name">Nom *</Label>
+                    <Label className="text-gray-900" htmlFor="last_name">Nom *</Label>
                     <Input
+                      className="bg-white text-gray-900 border-gray-300"
                       id="last_name"
                       value={form.last_name}
                       onChange={(e) => update("last_name", e.target.value)}
@@ -182,8 +184,9 @@ const SummerCampInscription = () => {
 
                 <div className="grid sm:grid-cols-2 gap-4">
                   <div>
-                    <Label htmlFor="email">Email *</Label>
+                    <Label className="text-gray-900" htmlFor="email">Email *</Label>
                     <Input
+                      className="bg-white text-gray-900 border-gray-300"
                       id="email"
                       type="email"
                       value={form.email}
@@ -192,8 +195,9 @@ const SummerCampInscription = () => {
                     />
                   </div>
                   <div>
-                    <Label htmlFor="phone">Téléphone *</Label>
+                    <Label className="text-gray-900" htmlFor="phone">Téléphone *</Label>
                     <Input
+                      className="bg-white text-gray-900 border-gray-300"
                       id="phone"
                       type="tel"
                       value={form.phone}
@@ -206,9 +210,9 @@ const SummerCampInscription = () => {
 
                 <div className="grid sm:grid-cols-2 gap-4">
                   <div>
-                    <Label htmlFor="classe">Classe actuelle *</Label>
+                    <Label className="text-gray-900" htmlFor="classe">Classe actuelle *</Label>
                     <Select value={form.classe} onValueChange={(v) => update("classe", v)}>
-                      <SelectTrigger id="classe">
+                      <SelectTrigger id="classe" className="bg-white text-gray-900 border-gray-300">
                         <SelectValue placeholder="Choisir…" />
                       </SelectTrigger>
                       <SelectContent>
@@ -221,14 +225,14 @@ const SummerCampInscription = () => {
                     </Select>
                   </div>
                   <div>
-                    <Label htmlFor="filiere_prepa">
+                    <Label className="text-gray-900" htmlFor="filiere_prepa">
                       Filière de prépa visée (rentrée 2026) *
                     </Label>
                     <Select
                       value={form.filiere_prepa}
                       onValueChange={(v) => update("filiere_prepa", v)}
                     >
-                      <SelectTrigger id="filiere_prepa">
+                      <SelectTrigger id="filiere_prepa" className="bg-white text-gray-900 border-gray-300">
                         <SelectValue placeholder="Choisir une filière…" />
                       </SelectTrigger>
                       <SelectContent>
@@ -243,12 +247,12 @@ const SummerCampInscription = () => {
                 </div>
 
                 <div>
-                  <Label htmlFor="formule">Formule choisie *</Label>
+                  <Label className="text-gray-900" htmlFor="formule">Formule choisie *</Label>
                   <Select
                     value={form.formule}
                     onValueChange={(v) => update("formule", v)}
                   >
-                    <SelectTrigger id="formule">
+                    <SelectTrigger id="formule" className="bg-white text-gray-900 border-gray-300">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -259,10 +263,11 @@ const SummerCampInscription = () => {
                 </div>
 
                 <div>
-                  <Label htmlFor="comments">
+                  <Label className="text-gray-900" htmlFor="comments">
                     Commentaires (intolérances alimentaires, allergies, infos utiles…)
                   </Label>
                   <Textarea
+                    className="bg-white text-gray-900 border-gray-300"
                     id="comments"
                     value={form.comments}
                     onChange={(e) => update("comments", e.target.value)}
