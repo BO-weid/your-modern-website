@@ -265,7 +265,7 @@ const StageSummerSchool = () => {
                 title: 'Tennis',
                 desc: "Mathématiques + 3h d'entraînement encadrées par Maxime Debacker, entraîneur diplômé d'État (4/6 à son meilleur classement).",
                 bullets: ['5 demi-journées de cours intensifs', 'Avec un professeur de prépa WeiD', 'Tennis Club AAJ Blois', 'Hébergement & planning complet'],
-                img: '/placeholder.svg',
+                img: summerCampTennis,
               },
               {
                 key: 'aventure' as const,
@@ -274,7 +274,7 @@ const StageSummerSchool = () => {
                 title: 'Aventure',
                 desc: 'Mathématiques + activités variées : accrobranche, karting, padel et découverte de la région des châteaux de la Loire.',
                 bullets: ['5 demi-journées de cours intensifs', 'Activités multiples chaque jour', 'Sorties dans la région', 'Hébergement & planning complet'],
-                img: '/placeholder.svg',
+                img: summerCampAventure,
               },
             ].map((f) => (
               <div key={f.key} className="relative rounded-3xl overflow-hidden shadow-xl min-h-[520px] flex flex-col">
