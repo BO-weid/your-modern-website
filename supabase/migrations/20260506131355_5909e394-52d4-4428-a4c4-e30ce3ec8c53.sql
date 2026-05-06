@@ -1,0 +1,2 @@
+UPDATE crm_talents SET statut_contact = NULL WHERE statut_contact IN ('Nouveau', 'Nouveau lead', 'Nouveau prospect');
+UPDATE crm_talents SET qualification = NULL WHERE qualification IN ('Nouveau', 'Nouveau lead', 'Nouveau prospect');
