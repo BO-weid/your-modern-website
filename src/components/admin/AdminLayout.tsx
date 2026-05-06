@@ -55,6 +55,7 @@ const navigation = [
   { name: 'Inscriptions Finales', href: '/admin/inscriptions-finales', icon: ClipboardList },
   { name: 'Inscriptions Événements', href: '/admin/inscriptions-evenements', icon: CalendarDays },
   { name: 'Stages', href: '/admin/stages', icon: CalendarDays },
+  { name: 'Summer Camp', href: '/admin/summer-camp', icon: CalendarDays },
   { name: 'Portes Ouvertes', href: '/admin/portes-ouvertes', icon: CalendarDays },
   { name: 'Événements', href: '/admin/evenements', icon: CalendarDays },
   { name: 'Workflows', href: '/admin/workflows', icon: GitBranch },
