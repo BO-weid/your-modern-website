@@ -447,6 +447,98 @@ export default function CRMTalentsTable() {
   };
 
 
+  // ===== Column drag & drop =====
+  const [dragKey, setDragKey] = useState<string | null>(null);
+  const [dropTarget, setDropTarget] = useState<{ key: string; side: 'left' | 'right' } | null>(null);
+  const dragStateRef = useRef<{
+    key: string;
+    startX: number;
+    startY: number;
+    started: boolean;
+  } | null>(null);
+  const headerRowRef = useRef<HTMLTableRowElement>(null);
+
+  const reorderColumn = useCallback((sourceKey: string, targetKey: string, side: 'left' | 'right') => {
+    if (sourceKey === targetKey) return;
+    pushPrefsUndo(`le déplacement de colonne`);
+    update(p => {
+      const baseOrder = p.order && p.order.length ? p.order : allColumns.map(c => c.key);
+      const order = baseOrder.filter(k => k !== sourceKey);
+      const tIdx = order.indexOf(targetKey);
+      if (tIdx === -1) {
+        order.push(sourceKey);
+      } else {
+        const insertAt = side === 'left' ? tIdx : tIdx + 1;
+        order.splice(insertAt, 0, sourceKey);
+      }
+      return { ...p, order };
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [allColumns, update]);
+
+  const findColAtPoint = (clientX: number): { key: string; side: 'left' | 'right' } | null => {
+    const row = headerRowRef.current;
+    if (!row) return null;
+    const ths = Array.from(row.querySelectorAll<HTMLTableCellElement>('th[data-col-key]'));
+    for (const th of ths) {
+      const r = th.getBoundingClientRect();
+      if (clientX >= r.left && clientX <= r.right) {
+        const side: 'left' | 'right' = clientX < r.left + r.width / 2 ? 'left' : 'right';
+        return { key: th.dataset.colKey!, side };
+      }
+    }
+    return null;
+  };
+
+  const onHeaderPointerDown = (e: React.PointerEvent<HTMLTableCellElement>, colKey: string) => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    dragStateRef.current = {
+      key: colKey,
+      startX: e.clientX,
+      startY: e.clientY,
+      started: false,
+    };
+
+    const onMove = (ev: PointerEvent) => {
+      const st = dragStateRef.current;
+      if (!st) return;
+      const dx = ev.clientX - st.startX;
+      const dy = ev.clientY - st.startY;
+      if (!st.started) {
+        if (Math.abs(dx) < 5 || Math.abs(dx) < Math.abs(dy)) return;
+        st.started = true;
+        setDragKey(st.key);
+        document.body.style.cursor = 'grabbing';
+        document.body.style.userSelect = 'none';
+      }
+      const tgt = findColAtPoint(ev.clientX);
+      setDropTarget(tgt && tgt.key !== st.key ? tgt : null);
+    };
+    const onUp = (ev: PointerEvent) => {
+      const st = dragStateRef.current;
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+      document.body.style.cursor = '';
+      document.body.style.userSelect = '';
+      if (st?.started) {
+        const tgt = findColAtPoint(ev.clientX);
+        if (tgt && tgt.key !== st.key) reorderColumn(st.key, tgt.key, tgt.side);
+        // Suppress the click that follows pointerup
+        const clickBlocker = (cev: MouseEvent) => {
+          cev.stopPropagation();
+          cev.preventDefault();
+          window.removeEventListener('click', clickBlocker, true);
+        };
+        window.addEventListener('click', clickBlocker, true);
+      }
+      setDragKey(null);
+      setDropTarget(null);
+      dragStateRef.current = null;
+    };
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
+  };
+
   return (
     <div className="space-y-0">
       <CRMTalentsDashboard talents={talents} onTalentClick={setEditTalent} />
