@@ -386,14 +386,17 @@ export default function CRMTalentsTable() {
 
   // Column actions
   const setSort = (key: string, direction: 'asc' | 'desc' | null) => {
+    pushPrefsUndo(direction ? `le tri sur ${key}` : `la suppression du tri`);
     update(p => ({ ...p, sort: direction ? { key, direction } : null }));
   };
   const setFilter = (key: string, vals: string[]) => {
+    pushPrefsUndo(`le filtre sur ${key}`);
     update(p => ({ ...p, filters: { ...(p.filters || {}), [key]: vals } }));
   };
   const insertColumn = (refKey: string, side: 'left' | 'right') => {
     const id = `custom_${Date.now()}`;
     const newLabel = 'Nouvelle colonne';
+    pushPrefsUndo(`l'insertion de colonne`);
     update(p => {
       const baseOrder = p.order && p.order.length ? p.order : allColumns.map(c => c.key);
       const idx = baseOrder.indexOf(refKey);
@@ -405,6 +408,7 @@ export default function CRMTalentsTable() {
     });
   };
   const deleteCustomColumn = (key: string) => {
+    pushPrefsUndo(`la suppression de colonne`);
     update(p => ({
       ...p,
       customColumns: (p.customColumns || []).filter(c => c.key !== key),
@@ -412,6 +416,36 @@ export default function CRMTalentsTable() {
       columns: Object.fromEntries(Object.entries(p.columns || {}).filter(([k]) => k !== key)),
     }));
   };
+
+  // Keyboard shortcut Cmd/Ctrl+Z
+  useEffect(() => {
+    const handler = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && !e.shiftKey && (e.key === 'z' || e.key === 'Z')) {
+        const target = e.target as HTMLElement | null;
+        const tag = target?.tagName;
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || (target as any)?.isContentEditable) return;
+        if (undoHistory.size() === 0) return;
+        e.preventDefault();
+        handleUndo();
+      }
+    };
+    window.addEventListener('keydown', handler);
+    return () => window.removeEventListener('keydown', handler);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const handleUndo = async () => {
+    const a = undoHistory.peek();
+    if (!a) return;
+    try {
+      await undoHistory.undo();
+      queryClient.invalidateQueries({ queryKey: ['crm-talents'] });
+      toast.success(`Annulé : ${a.label}`);
+    } catch {
+      toast.error("Impossible d'annuler l'action");
+    }
+  };
+
 
   return (
     <div className="space-y-0">
