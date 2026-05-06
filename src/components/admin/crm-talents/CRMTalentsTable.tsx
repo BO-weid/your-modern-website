@@ -611,8 +611,8 @@ export default function CRMTalentsTable() {
                           ? (rawVal || '')
                           : undefined;
                         const wrapStyle: React.CSSProperties = cp.wrap
-                          ? { whiteSpace: 'normal', wordBreak: 'break-word', verticalAlign: 'top', paddingTop: 8, paddingBottom: 8 }
-                          : { whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', height: 42 };
+                          ? { whiteSpace: 'normal', wordBreak: 'break-word', verticalAlign: 'top', paddingTop: 10, paddingBottom: 10 }
+                          : { whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', height: 44 };
                         return (
                           <td
                             key={col.key}
