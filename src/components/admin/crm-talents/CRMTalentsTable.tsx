@@ -33,7 +33,7 @@ export type CRMTalent = {
   statut_contact: string | null;
   qualification: string | null;
   source: string | null;
-  artiste_sportif: string | null;
+  
   email: string | null;
   telephone: string | null;
   commentaires: string | null;

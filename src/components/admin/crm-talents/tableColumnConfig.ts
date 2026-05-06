@@ -72,7 +72,6 @@ export const COLUMN_SELECT_OPTIONS: Record<string, ColumnOption[]> = {
   niveau_etudes: NIVEAU_ETUDES_OPTIONS,
   statut_contact: STATUT_CONTACT_OPTIONS,
   qualification: QUALIFICATION_OPTIONS,
-  artiste_sportif: ARTISTE_SPORTIF_OPTIONS,
   artiste_ou_sportif: ARTISTE_SPORTIF_OPTIONS,
   priorite: PRIORITE_OPTIONS,
 };

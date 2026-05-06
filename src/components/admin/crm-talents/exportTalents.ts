@@ -5,14 +5,14 @@ import type { CRMTalent } from './CRMTalentsTable';
 
 const HEADERS = [
   'Date Contact', 'Prénom', 'Nom', 'Commentaire', 'Nature du lead', 'Discipline',
-  "Niveau d'études", 'Statut Contact', 'Qualification', 'Source', 'Artiste/Sportif',
-  'Email', 'Téléphone', 'Commentaires', 'Date Next Step', 'Artiste ou sportif ?',
+  "Niveau d'études", 'Statut Contact', 'Qualification', 'Source',
+  'Email', 'Téléphone', 'Commentaires', 'Date Next Step', 'Artiste / Sportif',
   'Dernier contact', 'Next Step', 'Quelle classe ?', 'Boucle mail ?', 'Priorité',
 ];
 
 const KEYS: (keyof CRMTalent)[] = [
   'date_contact', 'prenom', 'nom', 'commentaire', 'nature_lead', 'discipline',
-  'niveau_etudes', 'statut_contact', 'qualification', 'source', 'artiste_sportif',
+  'niveau_etudes', 'statut_contact', 'qualification', 'source',
   'email', 'telephone', 'commentaires', 'date_next_step', 'artiste_ou_sportif',
   'dernier_contact', 'next_step', 'quelle_classe', 'boucle_mail', 'priorite',
 ];

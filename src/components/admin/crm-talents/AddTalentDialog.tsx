@@ -34,7 +34,6 @@ export default function AddTalentDialog({ open, onOpenChange }: Props) {
         statut_contact: data.statut_contact || null,
         qualification: data.qualification || null,
         source: data.source || null,
-        artiste_sportif: data.artiste_sportif || null,
         commentaires: data.commentaires || null,
         artiste_ou_sportif: data.artiste_ou_sportif || null,
         next_step: data.next_step || null,
@@ -95,8 +94,8 @@ export default function AddTalentDialog({ open, onOpenChange }: Props) {
             </Select>
           </div>
           <div>
-            <Label>Artiste/Sportif</Label>
-            <Select value={form.artiste_sportif || ''} onValueChange={v => set('artiste_sportif', v)}>
+            <Label>Artiste / Sportif</Label>
+            <Select value={form.artiste_ou_sportif || ''} onValueChange={v => set('artiste_ou_sportif', v)}>
               <SelectTrigger className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,22%)]"><SelectValue placeholder="Sélectionner" /></SelectTrigger>
               <SelectContent>{ARTISTE_SPORTIF_OPTIONS.map(o => <SelectItem key={o} value={o}>{o}</SelectItem>)}</SelectContent>
             </Select>
@@ -113,7 +112,6 @@ export default function AddTalentDialog({ open, onOpenChange }: Props) {
           <div><Label>Dernier contact</Label><Input type="date" value={form.dernier_contact || ''} onChange={e => set('dernier_contact', e.target.value)} className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,22%)]" /></div>
           <div><Label>Priorité</Label><Input value={form.priorite || ''} onChange={e => set('priorite', e.target.value)} className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,22%)]" /></div>
           <div><Label>Boucle mail ?</Label><Input value={form.boucle_mail || ''} onChange={e => set('boucle_mail', e.target.value)} className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,22%)]" /></div>
-          <div><Label>Artiste ou sportif ?</Label><Input value={form.artiste_ou_sportif || ''} onChange={e => set('artiste_ou_sportif', e.target.value)} className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,22%)]" /></div>
           <div className="col-span-2"><Label>Commentaire</Label><Textarea value={form.commentaire || ''} onChange={e => set('commentaire', e.target.value)} className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,22%)]" /></div>
           <div className="col-span-2"><Label>Commentaires</Label><Textarea value={form.commentaires || ''} onChange={e => set('commentaires', e.target.value)} className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,22%)]" /></div>
         </div>

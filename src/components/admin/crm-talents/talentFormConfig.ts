@@ -15,7 +15,6 @@ export type TalentFormFields = {
   statut_contact: string;
   qualification: string;
   source: string;
-  artiste_sportif: string;
   commentaires: string;
   date_next_step: string;
   artiste_ou_sportif: string;
