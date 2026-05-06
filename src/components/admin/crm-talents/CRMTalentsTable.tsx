@@ -5,17 +5,18 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 
 import { Checkbox } from '@/components/ui/checkbox';
-import { Search, Plus, Download, ArrowUp, ArrowDown, ArrowUpDown } from 'lucide-react';
+import { Search, Plus, Download, Type, AtSign, Phone, Calendar, ChevronDown } from 'lucide-react';
 import { toast } from 'sonner';
 import { format } from 'date-fns';
 import { fr } from 'date-fns/locale';
 import AddTalentDialog from './AddTalentDialog';
 import EditTalentSheet from './EditTalentSheet';
-import CRMTalentsFilters from './CRMTalentsFilters';
 import CRMTalentsDashboard from './CRMTalentsDashboard';
 import CRMTalentsKanban from './CRMTalentsKanban';
 import CRMTalentsWeeklyCalendar from './CRMTalentsWeeklyCalendar';
 import { exportTalentsCSV, exportTalentsXLSX } from './exportTalents';
+import ColumnHeaderMenu from './ColumnHeaderMenu';
+import { COLUMN_SELECT_OPTIONS, type ColumnKind } from './tableColumnConfig';
 
 export type CRMTalent = {
   id: string;
