@@ -478,6 +478,16 @@ export default function CRMTalentsTable() {
           />
         </div>
         <div className="flex gap-1.5 items-center">
+          <Button
+            variant="ghost"
+            size="sm"
+            disabled={!canUndo}
+            onClick={handleUndo}
+            title={canUndo && last ? `Annuler ${last.label}` : 'Aucune action à annuler'}
+            className="h-8 text-[13px] bg-white border border-[#EAEAEA] text-[#1A1A1A] hover:bg-[#F5F5F3] disabled:opacity-50 disabled:cursor-not-allowed rounded-lg"
+          >
+            <Undo2 className="h-3.5 w-3.5 mr-1 text-[#6B6B6B]" /> Annuler
+          </Button>
           {hiddenColumns.length > 0 && (
             <div className="relative">
               <Button
