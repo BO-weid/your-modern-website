@@ -31,7 +31,7 @@ const schema = z.object({
 });
 
 const CLASSES = ["Seconde", "Première", "Terminale", "Post-Bac", "Autre"];
-const FILIERES = ["ECG", "MPSI", "PCSI", "BCPST", "Khâgne / Hypokhâgne", "Je ne sais pas encore", "Autre"];
+const FILIERES = ["ECG", "MPSI", "PCSI"];
 
 const SummerCampInscription = () => {
   const navigate = useNavigate();
