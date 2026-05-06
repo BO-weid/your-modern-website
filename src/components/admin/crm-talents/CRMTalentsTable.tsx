@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo, useEffect, useRef, useCallback } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { Input } from '@/components/ui/input';
@@ -447,6 +447,98 @@ export default function CRMTalentsTable() {
   };
 
 
+  // ===== Column drag & drop =====
+  const [dragKey, setDragKey] = useState<string | null>(null);
+  const [dropTarget, setDropTarget] = useState<{ key: string; side: 'left' | 'right' } | null>(null);
+  const dragStateRef = useRef<{
+    key: string;
+    startX: number;
+    startY: number;
+    started: boolean;
+  } | null>(null);
+  const headerRowRef = useRef<HTMLTableRowElement>(null);
+
+  const reorderColumn = useCallback((sourceKey: string, targetKey: string, side: 'left' | 'right') => {
+    if (sourceKey === targetKey) return;
+    pushPrefsUndo(`le déplacement de colonne`);
+    update(p => {
+      const baseOrder = p.order && p.order.length ? p.order : allColumns.map(c => c.key);
+      const order = baseOrder.filter(k => k !== sourceKey);
+      const tIdx = order.indexOf(targetKey);
+      if (tIdx === -1) {
+        order.push(sourceKey);
+      } else {
+        const insertAt = side === 'left' ? tIdx : tIdx + 1;
+        order.splice(insertAt, 0, sourceKey);
+      }
+      return { ...p, order };
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [allColumns, update]);
+
+  const findColAtPoint = (clientX: number): { key: string; side: 'left' | 'right' } | null => {
+    const row = headerRowRef.current;
+    if (!row) return null;
+    const ths = Array.from(row.querySelectorAll<HTMLTableCellElement>('th[data-col-key]'));
+    for (const th of ths) {
+      const r = th.getBoundingClientRect();
+      if (clientX >= r.left && clientX <= r.right) {
+        const side: 'left' | 'right' = clientX < r.left + r.width / 2 ? 'left' : 'right';
+        return { key: th.dataset.colKey!, side };
+      }
+    }
+    return null;
+  };
+
+  const onHeaderPointerDown = (e: React.PointerEvent<HTMLTableCellElement>, colKey: string) => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    dragStateRef.current = {
+      key: colKey,
+      startX: e.clientX,
+      startY: e.clientY,
+      started: false,
+    };
+
+    const onMove = (ev: PointerEvent) => {
+      const st = dragStateRef.current;
+      if (!st) return;
+      const dx = ev.clientX - st.startX;
+      const dy = ev.clientY - st.startY;
+      if (!st.started) {
+        if (Math.abs(dx) < 5 || Math.abs(dx) < Math.abs(dy)) return;
+        st.started = true;
+        setDragKey(st.key);
+        document.body.style.cursor = 'grabbing';
+        document.body.style.userSelect = 'none';
+      }
+      const tgt = findColAtPoint(ev.clientX);
+      setDropTarget(tgt && tgt.key !== st.key ? tgt : null);
+    };
+    const onUp = (ev: PointerEvent) => {
+      const st = dragStateRef.current;
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+      document.body.style.cursor = '';
+      document.body.style.userSelect = '';
+      if (st?.started) {
+        const tgt = findColAtPoint(ev.clientX);
+        if (tgt && tgt.key !== st.key) reorderColumn(st.key, tgt.key, tgt.side);
+        // Suppress the click that follows pointerup
+        const clickBlocker = (cev: MouseEvent) => {
+          cev.stopPropagation();
+          cev.preventDefault();
+          window.removeEventListener('click', clickBlocker, true);
+        };
+        window.addEventListener('click', clickBlocker, true);
+      }
+      setDragKey(null);
+      setDropTarget(null);
+      dragStateRef.current = null;
+    };
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
+  };
+
   return (
     <div className="space-y-0">
       <CRMTalentsDashboard talents={talents} onTalentClick={setEditTalent} />
@@ -535,7 +627,7 @@ export default function CRMTalentsTable() {
           <div className="border border-[#EAEAEA] rounded-lg overflow-auto bg-white shadow-[0_1px_3px_rgba(0,0,0,0.04)]" style={{ maxHeight: 'calc(100vh - 320px)' }}>
             <table className="text-[13px] leading-none" style={{ tableLayout: 'fixed', minWidth: 'max-content', width: totalWidth }}>
               <thead className="sticky top-0 z-10 bg-white">
-                <tr className="border-b border-[#EAEAEA]">
+                <tr ref={headerRowRef} className="border-b border-[#EAEAEA]">
                   <th style={{ width: 40 }} className="px-2 py-2.5 bg-white">
                     <Checkbox
                       checked={selected.size === filtered.length && filtered.length > 0}
@@ -545,12 +637,30 @@ export default function CRMTalentsTable() {
                   </th>
                   {orderedColumns.map(col => {
                     const cp = prefs.columns?.[col.key] || {};
+                    const isDragging = dragKey === col.key;
+                    const showLeftIndicator = dropTarget?.key === col.key && dropTarget.side === 'left';
+                    const showRightIndicator = dropTarget?.key === col.key && dropTarget.side === 'right';
                     return (
                       <th
                         key={col.key}
-                        style={{ width: col.width, ...(cp.frozen ? { position: 'sticky', left: 40, zIndex: 11, background: 'white' } : {}) }}
-                        className={`px-3 py-2.5 text-left font-medium text-[12px] uppercase tracking-wide text-[#6B6B6B] select-none whitespace-nowrap overflow-visible ${cp.frozen ? 'border-r border-[#EAEAEA]' : ''}`}
+                        data-col-key={col.key}
+                        onPointerDown={(e) => onHeaderPointerDown(e, col.key)}
+                        style={{
+                          width: col.width,
+                          cursor: dragKey ? 'grabbing' : 'grab',
+                          touchAction: 'none',
+                          opacity: isDragging ? 0.5 : 1,
+                          boxShadow: isDragging ? '0 4px 12px rgba(0,0,0,0.12)' : undefined,
+                          ...(cp.frozen ? { position: 'sticky', left: 40, zIndex: 11, background: 'white' } : {}),
+                        }}
+                        className={`relative px-3 py-2.5 text-left font-medium text-[12px] uppercase tracking-wide text-[#6B6B6B] select-none whitespace-nowrap overflow-visible ${cp.frozen ? 'border-r border-[#EAEAEA]' : ''}`}
                       >
+                        {showLeftIndicator && (
+                          <span className="pointer-events-none absolute top-0 bottom-0 left-0 w-0.5 bg-[#1F4E7A] z-20" />
+                        )}
+                        {showRightIndicator && (
+                          <span className="pointer-events-none absolute top-0 bottom-0 right-0 w-0.5 bg-[#1F4E7A] z-20" />
+                        )}
                         <ColumnHeaderMenu
                           colKey={col.key}
                           label={col.label}
