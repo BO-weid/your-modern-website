@@ -16,7 +16,7 @@ import CRMTalentsKanban from './CRMTalentsKanban';
 import CRMTalentsWeeklyCalendar from './CRMTalentsWeeklyCalendar';
 import { exportTalentsCSV, exportTalentsXLSX } from './exportTalents';
 import ColumnHeaderMenu from './ColumnHeaderMenu';
-import { COLUMN_SELECT_OPTIONS, type ColumnKind } from './tableColumnConfig';
+import { COLUMN_SELECT_OPTIONS, PRIORITE_OPTIONS, type ColumnKind } from './tableColumnConfig';
 
 export type CRMTalent = {
   id: string;
@@ -94,7 +94,7 @@ const columns: ColumnDef[] = [
   { key: 'date_contact', label: 'Date', width: 140, type: 'datetime', kind: 'date', icon: Calendar, iconChar: '📅' },
   { key: 'nom', label: 'Nom', width: 120, kind: 'text', icon: Type },
   { key: 'prenom', label: 'Prénom', width: 100, kind: 'text', icon: Type },
-  { key: 'discipline', label: 'Discipline', width: 140, kind: 'text', icon: Type },
+  { key: 'discipline', label: 'Discipline / Commentaire', width: 200, kind: 'text', icon: Type },
   { key: 'commentaires', label: 'Message du candidat', width: 160, kind: 'text', icon: Type },
   { key: 'nature_lead', label: 'Nature du lead', width: 130, type: 'badge', kind: 'select', icon: ChevronDown, iconChar: '🔘' },
   { key: 'niveau_etudes', label: "Niveau d'études", width: 90, type: 'badge', kind: 'select', icon: ChevronDown, iconChar: '🔘' },
@@ -108,7 +108,6 @@ const columns: ColumnDef[] = [
   { key: 'date_next_step', label: 'Date Next Step', width: 130, type: 'date', kind: 'date', icon: Calendar, iconChar: '📅' },
   { key: 'dernier_contact', label: 'Dernier contact', width: 130, type: 'date', kind: 'date', icon: Calendar, iconChar: '📅' },
   { key: 'priorite', label: 'Priorité', width: 150, type: 'badge', kind: 'select', icon: ChevronDown, iconChar: '🔘' },
-  { key: 'commentaire', label: 'Commentaire', width: 200, kind: 'text', icon: Type },
   { key: 'next_step', label: 'Next Step', width: 120, kind: 'text', icon: Type },
   { key: 'boucle_mail', label: 'Boucle mail ?', width: 90, kind: 'text', icon: Type },
 ];
@@ -233,6 +232,20 @@ export default function CRMTalentsTable() {
         <span className="flex items-center gap-1.5 truncate">
           {showDot && <span className="inline-block w-2 h-2 rounded-full bg-emerald-400 shrink-0 animate-pulse" />}
           {val || ''}
+        </span>
+      );
+    }
+    if (col.key === 'discipline') {
+      const d = (talent.discipline || '').trim();
+      const c = (talent.commentaire || '').trim();
+      const merged = [d, c].filter(Boolean).join(' — ');
+      return <span className="truncate text-[#1A1A1A]">{merged}</span>;
+    }
+    if (col.key === 'priorite' && val) {
+      const opt = PRIORITE_OPTIONS.find(o => o.value === val);
+      return (
+        <span className={`inline-flex items-center text-[11px] px-1.5 py-0.5 rounded border font-medium whitespace-nowrap ${opt?.cls || ''}`}>
+          {opt?.label || val}
         </span>
       );
     }
@@ -373,7 +386,9 @@ export default function CRMTalentsTable() {
                       </td>
                       {columns.map(col => {
                         const rawVal = (talent as any)[col.key];
-                        const titleAttr = (col.key === 'commentaire' || col.key === 'commentaires' || col.key === 'commentaire_francois')
+                        const titleAttr = col.key === 'discipline'
+                          ? [(talent.discipline || '').trim(), (talent.commentaire || '').trim()].filter(Boolean).join(' — ')
+                          : (col.key === 'commentaires' || col.key === 'commentaire_francois')
                           ? (rawVal || '')
                           : undefined;
                         return (
