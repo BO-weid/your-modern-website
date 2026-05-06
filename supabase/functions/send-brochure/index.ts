@@ -686,6 +686,7 @@ const handler = async (req: Request): Promise<Response> => {
 
     // Start active workflow for brochure trigger
     try {
+      if (!contactId) throw new Error("__skip_workflow__");
       let activeWorkflow = null;
       
       const { data: specificWorkflow } = await supabase
