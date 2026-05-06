@@ -143,60 +143,7 @@ const StageSummerSchool = () => {
         </div>
       </section>
 
-      {/* SECTION 1 — MATHÉMATIQUES (bannière verte) */}
-      <section className="py-20 bg-[#FAF6EC]">
-        <div className="container mx-auto px-4">
-          <div className="rounded-3xl overflow-hidden shadow-xl bg-[#2D4A3E] grid md:grid-cols-2 max-w-6xl mx-auto">
-            {/* Gauche — texte */}
-            <div className="p-10 md:p-14 text-white flex flex-col">
-              <span className="self-start inline-flex items-center text-[11px] font-medium uppercase tracking-[0.18em] text-white/80 border border-white/25 rounded-full px-4 py-1.5 mb-8">
-                Le cœur du stage · Matin ou après-midi
-              </span>
-              <h2 style={{ fontFamily: "'Fraunces', serif" }} className="text-5xl md:text-6xl font-bold mb-8 leading-none">
-                Mathématiques.
-              </h2>
-              <ul className="space-y-4 border-l-2 border-white/30 pl-5 mb-10">
-                {[
-                  <><strong>5 demi-journées</strong> de cours intensifs en petit comité.</>,
-                  <>Avec un <strong>professeur de prépa</strong> et khôlleur WeiD.</>,
-                  <>Maîtriser les <strong>acquis de Terminale</strong>.</>,
-                  <>Anticiper les <strong>exigences de la prépa</strong>.</>,
-                ].map((item, i) => (
-                  <li key={i} className="text-white/90 text-[15px] leading-relaxed" style={{ fontFamily: "'Inter', sans-serif" }}>
-                    {item}
-                  </li>
-                ))}
-              </ul>
-              <div className="mt-auto pt-6 border-t border-white/15 flex items-center gap-4">
-                <div className="w-11 h-11 rounded-full bg-[#E08948] flex items-center justify-center text-white font-bold" style={{ fontFamily: "'Fraunces', serif" }}>
-                  A
-                </div>
-                <div>
-                  <div className="font-semibold text-white text-sm">Ambroise Soubrier</div>
-                  <div className="text-white/65 text-xs">Professeur & khôlleur de mathématiques chez WeiD</div>
-                </div>
-              </div>
-            </div>
-            {/* Droite — photo + triangle */}
-            <div className="relative min-h-[320px] md:min-h-full bg-[#1a3328] overflow-hidden">
-              {/* TODO: Remplacer par la vraie photo de l'élève vu de dos devant le tableau */}
-              <img
-                src="/placeholder.svg"
-                alt="Élève WeiD devant un tableau de mathématiques"
-                className="absolute inset-0 w-full h-full object-cover"
-              />
-              {/* Triangle vert pointant vers la droite, mordant sur la photo */}
-              <div
-                className="absolute inset-y-0 left-0 w-1/3 bg-[#2D4A3E]"
-                style={{ clipPath: 'polygon(0 0, 100% 50%, 0 100%)' }}
-                aria-hidden="true"
-              />
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* SECTION 2 — TIMELINE JOURNÉE TYPE */}
+      {/* SECTION — TIMELINE JOURNÉE TYPE (Le meilleur des deux mondes) */}
       <section className="py-20 bg-[#FAF6EC]">
         <div className="container mx-auto px-4 max-w-6xl">
           <div className="text-[11px] font-medium uppercase tracking-[0.18em] text-[#E08948] mb-4">
@@ -245,7 +192,58 @@ const StageSummerSchool = () => {
         </div>
       </section>
 
-      {/* SECTION 3 — FORMULES SPORTIVES */}
+      {/* SECTION — MATHÉMATIQUES (bannière verte) */}
+      <section className="py-20 bg-[#FAF6EC]">
+        <div className="container mx-auto px-4">
+          <div className="rounded-3xl overflow-hidden shadow-xl bg-[#2D4A3E] grid md:grid-cols-2 max-w-6xl mx-auto">
+            {/* Gauche — texte */}
+            <div className="p-10 md:p-14 text-white flex flex-col">
+              <span className="self-start inline-flex items-center text-[11px] font-medium uppercase tracking-[0.18em] text-white/80 border border-white/25 rounded-full px-4 py-1.5 mb-8">
+                Le cœur du stage · Matin ou après-midi
+              </span>
+              <h2 style={{ fontFamily: "'Fraunces', serif" }} className="text-5xl md:text-6xl font-bold mb-8 leading-none">
+                Mathématiques.
+              </h2>
+              <ul className="space-y-4 border-l-2 border-white/30 pl-5 mb-10">
+                {[
+                  <><strong>5 demi-journées</strong> de cours intensifs en petit comité.</>,
+                  <>Avec un <strong>professeur de prépa</strong> et khôlleur WeiD.</>,
+                  <>Maîtriser les <strong>acquis de Terminale</strong>.</>,
+                  <>Anticiper les <strong>exigences de la prépa</strong>.</>,
+                ].map((item, i) => (
+                  <li key={i} className="text-white/90 text-[15px] leading-relaxed" style={{ fontFamily: "'Inter', sans-serif" }}>
+                    {item}
+                  </li>
+                ))}
+              </ul>
+              <div className="mt-auto pt-6 border-t border-white/15 flex items-center gap-4">
+                <div className="w-11 h-11 rounded-full bg-[#E08948] flex items-center justify-center text-white font-bold" style={{ fontFamily: "'Fraunces', serif" }}>
+                  A
+                </div>
+                <div>
+                  <div className="font-semibold text-white text-sm">Ambroise Soubrier</div>
+                  <div className="text-white/65 text-xs">Professeur & khôlleur de mathématiques chez WeiD</div>
+                </div>
+              </div>
+            </div>
+            {/* Droite — photo + triangle */}
+            <div className="relative min-h-[320px] md:min-h-full bg-[#1a3328] overflow-hidden">
+              <img
+                src={summerCampMaths}
+                alt="Élève WeiD devant un tableau de mathématiques"
+                className="absolute inset-0 w-full h-full object-cover"
+              />
+              {/* Triangle vert pointant vers la droite, mordant sur la photo */}
+              <div
+                className="absolute inset-y-0 left-0 w-1/3 bg-[#2D4A3E]"
+                style={{ clipPath: 'polygon(0 0, 100% 50%, 0 100%)' }}
+                aria-hidden="true"
+              />
+            </div>
+          </div>
+        </div>
+      </section>
+
       <section className="py-20 bg-[#FAF6EC]">
         <div className="container mx-auto px-4 max-w-6xl">
           <div className="text-[11px] font-medium uppercase tracking-[0.18em] text-[#E08948] mb-4">
