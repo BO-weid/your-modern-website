@@ -16,6 +16,7 @@ import {
 } from '@/components/ui/alert-dialog';
 import type { CRMTalent } from './CRMTalentsTable';
 import { NIVEAU_OPTIONS, ARTISTE_SPORTIF_OPTIONS } from './talentFormConfig';
+import { undoHistory } from './useUndoHistory';
 
 interface Props {
   talent: CRMTalent | null;
