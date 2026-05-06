@@ -80,28 +80,38 @@ const getBadgeClass = (value: string | null) => {
 
 type SortConfig = { key: keyof CRMTalent; direction: 'asc' | 'desc' };
 
-const columns: { key: keyof CRMTalent; label: string; width: number; type?: 'badge' | 'date' | 'datetime' }[] = [
-  { key: 'date_contact', label: 'Date', width: 140, type: 'datetime' },
-  { key: 'nom', label: 'Nom', width: 120 },
-  { key: 'prenom', label: 'Prénom', width: 100 },
-  { key: 'discipline', label: 'Discipline', width: 140 },
-  { key: 'commentaires', label: 'Message du candidat', width: 220 },
-  { key: 'nature_lead', label: 'Nature du lead', width: 130, type: 'badge' },
-  { key: 'niveau_etudes', label: "Niveau d'études", width: 90, type: 'badge' },
-  { key: 'statut_contact', label: 'Statut Contact', width: 120, type: 'badge' },
-  { key: 'qualification', label: 'Qualification', width: 110, type: 'badge' },
-  { key: 'source', label: 'Source', width: 130, type: 'badge' },
-  { key: 'artiste_sportif', label: 'Artiste/Sportif', width: 110, type: 'badge' },
-  { key: 'email', label: 'Adresse mail', width: 180 },
-  { key: 'telephone', label: 'Téléphone', width: 120 },
-  { key: 'commentaire_francois', label: 'Commentaire de François', width: 220 },
-  { key: 'date_next_step', label: 'Date Next Step', width: 130, type: 'date' },
-  { key: 'dernier_contact', label: 'Dernier contact', width: 130, type: 'date' },
-  { key: 'priorite', label: 'Priorité', width: 80 },
-  { key: 'commentaire', label: 'Commentaire', width: 200 },
-  { key: 'artiste_ou_sportif', label: 'Artiste ou sportif', width: 110, type: 'badge' },
-  { key: 'next_step', label: 'Next Step', width: 120 },
-  { key: 'boucle_mail', label: 'Boucle mail ?', width: 90 },
+type ColumnDef = {
+  key: keyof CRMTalent;
+  label: string;
+  width: number;
+  type?: 'badge' | 'date' | 'datetime';
+  kind: ColumnKind;
+  icon: React.ComponentType<{ className?: string }>;
+  iconChar?: string;
+};
+
+const columns: ColumnDef[] = [
+  { key: 'date_contact', label: 'Date', width: 140, type: 'datetime', kind: 'date', icon: Calendar, iconChar: '📅' },
+  { key: 'nom', label: 'Nom', width: 120, kind: 'text', icon: Type },
+  { key: 'prenom', label: 'Prénom', width: 100, kind: 'text', icon: Type },
+  { key: 'discipline', label: 'Discipline', width: 140, kind: 'text', icon: Type },
+  { key: 'commentaires', label: 'Message du candidat', width: 220, kind: 'text', icon: Type },
+  { key: 'nature_lead', label: 'Nature du lead', width: 130, type: 'badge', kind: 'select', icon: ChevronDown, iconChar: '🔘' },
+  { key: 'niveau_etudes', label: "Niveau d'études", width: 90, type: 'badge', kind: 'select', icon: ChevronDown, iconChar: '🔘' },
+  { key: 'statut_contact', label: 'Statut Contact', width: 120, type: 'badge', kind: 'select', icon: ChevronDown, iconChar: '🔘' },
+  { key: 'qualification', label: 'Qualification', width: 110, type: 'badge', kind: 'select', icon: ChevronDown, iconChar: '🔘' },
+  { key: 'source', label: 'Source', width: 130, type: 'badge', kind: 'text', icon: Type },
+  { key: 'artiste_sportif', label: 'Artiste/Sportif', width: 110, type: 'badge', kind: 'select', icon: ChevronDown, iconChar: '🔘' },
+  { key: 'email', label: 'Adresse mail', width: 180, kind: 'email', icon: AtSign, iconChar: '@' },
+  { key: 'telephone', label: 'Téléphone', width: 120, kind: 'phone', icon: Phone, iconChar: '📞' },
+  { key: 'commentaire_francois', label: 'Commentaire de François', width: 220, kind: 'text', icon: Type },
+  { key: 'date_next_step', label: 'Date Next Step', width: 130, type: 'date', kind: 'date', icon: Calendar, iconChar: '📅' },
+  { key: 'dernier_contact', label: 'Dernier contact', width: 130, type: 'date', kind: 'date', icon: Calendar, iconChar: '📅' },
+  { key: 'priorite', label: 'Priorité', width: 80, type: 'badge', kind: 'select', icon: ChevronDown, iconChar: '🔘' },
+  { key: 'commentaire', label: 'Commentaire', width: 200, kind: 'text', icon: Type },
+  { key: 'artiste_ou_sportif', label: 'Artiste ou sportif', width: 110, type: 'badge', kind: 'select', icon: ChevronDown, iconChar: '🔘' },
+  { key: 'next_step', label: 'Next Step', width: 120, kind: 'text', icon: Type },
+  { key: 'boucle_mail', label: 'Boucle mail ?', width: 90, kind: 'text', icon: Type },
 ];
 
 const TABS = [
