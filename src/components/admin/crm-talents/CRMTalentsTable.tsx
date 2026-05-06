@@ -80,27 +80,27 @@ const getBadgeClass = (value: string | null) => {
 type SortConfig = { key: keyof CRMTalent; direction: 'asc' | 'desc' };
 
 const columns: { key: keyof CRMTalent; label: string; width: number; type?: 'badge' | 'date' | 'datetime' }[] = [
-  { key: 'date_contact', label: 'Date Contact', width: 140, type: 'datetime' },
+  { key: 'date_contact', label: 'Date', width: 140, type: 'datetime' },
   { key: 'nom', label: 'Nom', width: 120 },
   { key: 'prenom', label: 'Prénom', width: 100 },
-  { key: 'commentaire', label: 'Commentaire / Discipline', width: 200 },
-  { key: 'commentaires', label: 'Message du candidat', width: 220 },
-  { key: 'commentaire_francois', label: 'Commentaire de François', width: 220 },
+  { key: 'discipline', label: 'Discipline', width: 140 },
+  { key: 'commentaire', label: 'Commentaire', width: 200 },
   { key: 'nature_lead', label: 'Nature du lead', width: 130, type: 'badge' },
   { key: 'niveau_etudes', label: "Niveau d'études", width: 90, type: 'badge' },
   { key: 'statut_contact', label: 'Statut Contact', width: 120, type: 'badge' },
   { key: 'qualification', label: 'Qualification', width: 110, type: 'badge' },
   { key: 'source', label: 'Source', width: 130, type: 'badge' },
-  
+  { key: 'artiste_sportif', label: 'Artiste/Sportif', width: 110, type: 'badge' },
   { key: 'email', label: 'Adresse mail', width: 180 },
   { key: 'telephone', label: 'Téléphone', width: 120 },
+  { key: 'commentaire_francois', label: 'Commentaire de François', width: 220 },
   { key: 'date_next_step', label: 'Date Next Step', width: 130, type: 'date' },
-  { key: 'artiste_ou_sportif', label: 'Artiste ou sportif', width: 110, type: 'badge' },
   { key: 'dernier_contact', label: 'Dernier contact', width: 130, type: 'date' },
-  { key: 'next_step', label: 'Next Step', width: 120 },
-  
-  { key: 'boucle_mail', label: 'Boucle mail ?', width: 90 },
   { key: 'priorite', label: 'Priorité', width: 80 },
+  { key: 'commentaires', label: 'Message du candidat', width: 220 },
+  { key: 'artiste_ou_sportif', label: 'Artiste ou sportif', width: 110, type: 'badge' },
+  { key: 'next_step', label: 'Next Step', width: 120 },
+  { key: 'boucle_mail', label: 'Boucle mail ?', width: 90 },
 ];
 
 const TABS = [
@@ -217,11 +217,6 @@ export default function CRMTalentsTable() {
 
   const renderCell = (talent: CRMTalent, col: typeof columns[number]) => {
     let val = (talent as any)[col.key];
-    if (col.key === 'commentaire') {
-      const c = talent.commentaire?.trim();
-      const d = talent.discipline?.trim();
-      val = [c, d].filter(Boolean).join(' / ');
-    }
     if (col.key === 'prenom' || col.key === 'nom') {
       const showDot = isNewBrochureLead(talent);
       return (
@@ -355,9 +350,7 @@ export default function CRMTalentsTable() {
                       {columns.map(col => {
                         const rawVal = (talent as any)[col.key];
                         const titleAttr = (col.key === 'commentaire' || col.key === 'commentaires' || col.key === 'commentaire_francois')
-                          ? (col.key === 'commentaire'
-                              ? [talent.commentaire?.trim(), talent.discipline?.trim()].filter(Boolean).join(' / ')
-                              : (rawVal || ''))
+                          ? (rawVal || '')
                           : undefined;
                         return (
                         <td
