@@ -43,7 +43,7 @@ const QUAL_BADGE: Record<string, string> = {
   'Entretien planifié': 'bg-[#DDE2F5] text-[#3A4699]',
   'Candidature en cours': 'bg-[#EADEF5] text-[#6B3FA0]',
   'Déchet': 'bg-[#FCE4E4] text-[#A8302D]',
-  'Deal mort': 'bg-[#EDEDED] text-[#4B4B4B]',
+  'Deal mort': 'bg-[#FCE4E4] text-[#A8302D]',
 };
 
 const KANBAN_COLUMNS = [
