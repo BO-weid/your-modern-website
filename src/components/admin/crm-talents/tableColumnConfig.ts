@@ -38,21 +38,21 @@ export const STATUT_CONTACT_OPTIONS: ColumnOption[] = [
 ];
 
 export const QUALIFICATION_OPTIONS: ColumnOption[] = [
-  { value: 'Déchet', cls: RED },
-  { value: 'Deal mort', cls: RED },
-  { value: 'Candidature refusée', cls: ORANGE },
-  { value: 'Contact intéressant', cls: GRAY },
-  { value: 'A qualifier', cls: GRAY },
-  { value: 'MQL potentiel (dans 1 an min)', cls: PURPLE },
-  { value: 'MQL potentiel (année pro)', cls: PURPLE },
-  { value: 'MQL validé', cls: BLUE },
-  { value: 'MQL validé +++', cls: BLUE },
-  { value: 'Candidature en cours', cls: ORANGE },
-  { value: 'Candidature effectuée', cls: ORANGE },
-  { value: 'Entretien planifié', cls: PURPLE },
-  { value: 'En attente de confirmation', cls: PURPLE },
-  { value: 'Confirmation - sans acompte', cls: BLUE },
-  { value: 'Confirmation finale', cls: GREEN },
+  { value: 'Déchet', cls: 'bg-[#FCE4E4] text-[#A8302D] border-[#F5C9C9]' },
+  { value: 'Deal mort', cls: 'bg-[#F8D7DB] text-[#9B2D4F] border-[#F0BFC6]' },
+  { value: 'Candidature refusée', cls: 'bg-[#FBE4D0] text-[#9C4A1B] border-[#F4CFAF]' },
+  { value: 'Contact intéressant', cls: 'bg-[#EFEFEF] text-[#3F3F3F] border-[#DCDCDC]' },
+  { value: 'A qualifier', cls: 'bg-[#F5EFE0] text-[#7A6027] border-[#E6DCC0]' },
+  { value: 'MQL potentiel (dans 1 an min)', cls: 'bg-[#FBF8C8] text-[#8A6D1B] border-[#EFE8A6]' },
+  { value: 'MQL potentiel (année pro)', cls: 'bg-[#EADEF5] text-[#6B3FA0] border-[#D6C4ED]' },
+  { value: 'MQL validé', cls: 'bg-[#D6E4F5] text-[#1E4A8C] border-[#BBD0EC]' },
+  { value: 'MQL validé +++', cls: 'bg-[#CCE9E3] text-[#1F6F6B] border-[#AFD9D2]' },
+  { value: 'Candidature en cours', cls: 'bg-[#FBDBC8] text-[#A8451B] border-[#F4C4A8]' },
+  { value: 'Candidature effectuée', cls: 'bg-[#E8DAF5] text-[#4F3F8C] border-[#D2C0EC]' },
+  { value: 'Entretien planifié', cls: 'bg-[#F8D2E2] text-[#A03868] border-[#F0B8CD]' },
+  { value: 'En attente de confirmation', cls: 'bg-[#FBE8CC] text-[#9C5A1B] border-[#F4D6AB]' },
+  { value: 'Confirmation - sans acompte', cls: 'bg-[#D0E8F5] text-[#1B6B9C] border-[#B2D6EC]' },
+  { value: 'Confirmation finale', cls: 'bg-[#D9EFD9] text-[#2F6B2F] border-[#BFE0BF]' },
 ];
 
 export const ARTISTE_SPORTIF_OPTIONS: ColumnOption[] = [
