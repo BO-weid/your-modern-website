@@ -23,6 +23,17 @@ const SOURCE_BADGE: Record<string, string> = {
   'Organique': 'bg-[#D9EFD9] text-[#2F6B2F]',
 };
 
+const STATUT_CONTACT_BADGE: Record<string, string> = {
+  'Eu au téléphone': 'bg-[#D9EFD9] text-[#2F6B2F]',
+  'Message sur le répondeur': 'bg-[#FBE4D0] text-[#9C4A1B]',
+  'SMS envoyé': 'bg-[#FBF1C7] text-[#8A6A12]',
+  'Appelé sans réponse': 'bg-[#FBE4D0] text-[#9C4A1B]',
+  'Vu en direct': 'bg-[#FCE4E4] text-[#A8302D]',
+  'Faux numéro': 'bg-[#FCE4E4] text-[#A8302D]',
+  'Mail envoyé': 'bg-[#EDEDED] text-[#4B4B4B]',
+  'Déchet': 'bg-[#EDEDED] text-[#4B4B4B]',
+};
+
 const QUAL_BADGE: Record<string, string> = {
   'MQL potentiel (dans 1 an)': 'bg-[#FBE4D0] text-[#9C4A1B]',
   'MQL potentiel (année pro)': 'bg-[#FBE4D0] text-[#9C4A1B]',
