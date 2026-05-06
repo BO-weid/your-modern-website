@@ -25,25 +25,32 @@ const SOURCE_BADGE: Record<string, string> = {
 
 const STATUT_CONTACT_BADGE: Record<string, string> = {
   'Eu au téléphone': 'bg-[#D9EFD9] text-[#2F6B2F]',
-  'Message sur le répondeur': 'bg-[#FBE4D0] text-[#9C4A1B]',
-  'SMS envoyé': 'bg-[#FBF1C7] text-[#8A6A12]',
-  'Appelé sans réponse': 'bg-[#FBE4D0] text-[#9C4A1B]',
-  'Vu en direct': 'bg-[#FCE4E4] text-[#A8302D]',
+  'Message sur le répondeur': 'bg-[#FBE0CC] text-[#9C5A1B]',
+  'SMS envoyé': 'bg-[#FBF0C8] text-[#8A6D1B]',
+  'Appelé sans réponse': 'bg-[#FBDBC8] text-[#A8451B]',
+  'Vu en direct': 'bg-[#CCE9E8] text-[#1F6F6B]',
   'Faux numéro': 'bg-[#FCE4E4] text-[#A8302D]',
-  'Mail envoyé': 'bg-[#EDEDED] text-[#4B4B4B]',
-  'Déchet': 'bg-[#EDEDED] text-[#4B4B4B]',
+  'Mail envoyé': 'bg-[#D0E8F5] text-[#1B6B9C]',
+  'Déchet': 'bg-[#EFEFEF] text-[#3F3F3F]',
 };
 
 const QUAL_BADGE: Record<string, string> = {
-  'MQL potentiel (dans 1 an)': 'bg-[#FBE4D0] text-[#9C4A1B]',
-  'MQL potentiel (année pro)': 'bg-[#FBE4D0] text-[#9C4A1B]',
-  'MQL validé': 'bg-[#D9EFD9] text-[#2F6B2F]',
-  'A qualifier': 'bg-[#FBF1C7] text-[#8A6A12]',
-  'Candidature effectuée': 'bg-[#DCEBF7] text-[#1F4E7A]',
-  'Entretien planifié': 'bg-[#DDE2F5] text-[#3A4699]',
-  'Candidature en cours': 'bg-[#EADEF5] text-[#6B3FA0]',
   'Déchet': 'bg-[#FCE4E4] text-[#A8302D]',
-  'Deal mort': 'bg-[#FCE4E4] text-[#A8302D]',
+  'Deal mort': 'bg-[#F8D7DB] text-[#9B2D4F]',
+  'Candidature refusée': 'bg-[#FBE4D0] text-[#9C4A1B]',
+  'Contact intéressant': 'bg-[#EFEFEF] text-[#3F3F3F]',
+  'A qualifier': 'bg-[#F5EFE0] text-[#7A6027]',
+  'MQL potentiel (dans 1 an)': 'bg-[#FBF8C8] text-[#8A6D1B]',
+  'MQL potentiel (dans 1 an min)': 'bg-[#FBF8C8] text-[#8A6D1B]',
+  'MQL potentiel (année pro)': 'bg-[#EADEF5] text-[#6B3FA0]',
+  'MQL validé': 'bg-[#D6E4F5] text-[#1E4A8C]',
+  'MQL validé +++': 'bg-[#CCE9E3] text-[#1F6F6B]',
+  'Candidature en cours': 'bg-[#FBDBC8] text-[#A8451B]',
+  'Candidature effectuée': 'bg-[#E8DAF5] text-[#4F3F8C]',
+  'Entretien planifié': 'bg-[#F8D2E2] text-[#A03868]',
+  'En attente de confirmation': 'bg-[#FBE8CC] text-[#9C5A1B]',
+  'Confirmation - sans acompte': 'bg-[#D0E8F5] text-[#1B6B9C]',
+  'Confirmation finale': 'bg-[#D9EFD9] text-[#2F6B2F]',
 };
 
 const KANBAN_COLUMNS = [
