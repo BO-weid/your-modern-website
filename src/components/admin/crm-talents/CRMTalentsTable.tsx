@@ -217,11 +217,6 @@ export default function CRMTalentsTable() {
 
   const renderCell = (talent: CRMTalent, col: typeof columns[number]) => {
     let val = (talent as any)[col.key];
-    if (col.key === 'commentaire') {
-      const c = talent.commentaire?.trim();
-      const d = talent.discipline?.trim();
-      val = [c, d].filter(Boolean).join(' / ');
-    }
     if (col.key === 'prenom' || col.key === 'nom') {
       const showDot = isNewBrochureLead(talent);
       return (
