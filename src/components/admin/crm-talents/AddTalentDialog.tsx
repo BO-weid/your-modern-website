@@ -22,7 +22,7 @@ export default function AddTalentDialog({ open, onOpenChange }: Props) {
 
   const mutation = useMutation({
     mutationFn: async (data: Record<string, string>) => {
-      const { error } = await supabase.from('crm_talents').insert([{
+      const { data: inserted, error } = await supabase.from('crm_talents').insert([{
         prenom: data.prenom || null,
         nom: data.nom || null,
         email: data.email || null,
@@ -43,10 +43,18 @@ export default function AddTalentDialog({ open, onOpenChange }: Props) {
         priorite: data.priorite || null,
         date_next_step: data.date_next_step || null,
         dernier_contact: data.dernier_contact || null,
-      }]);
+      }]).select('id, prenom, nom').single();
       if (error) throw error;
+      return inserted as { id: string; prenom: string | null; nom: string | null };
     },
-    onSuccess: () => {
+    onSuccess: (created) => {
+      undoHistory.push({
+        label: `la création de ${(created.prenom || '') + ' ' + (created.nom || '')}`.trim() || 'la création du lead',
+        undo: async () => {
+          await supabase.from('crm_talents').delete().eq('id', created.id);
+          queryClient.invalidateQueries({ queryKey: ['crm-talents'] });
+        },
+      });
       queryClient.invalidateQueries({ queryKey: ['crm-talents'] });
       toast.success('Talent ajouté');
       setForm({});
