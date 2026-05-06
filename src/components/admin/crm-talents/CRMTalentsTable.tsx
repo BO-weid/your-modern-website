@@ -249,14 +249,22 @@ export default function CRMTalentsTable() {
     return <span className="truncate text-[#1A1A1A]">{val || ''}</span>;
   };
 
-  const SortIcon = ({ colKey }: { colKey: keyof CRMTalent }) => {
-    if (sort.key !== colKey) return <ArrowUpDown className="h-3 w-3 ml-0.5 opacity-30 shrink-0" />;
-    return sort.direction === 'asc'
-      ? <ArrowUp className="h-3 w-3 ml-0.5 text-[#1A1A1A] shrink-0" />
-      : <ArrowDown className="h-3 w-3 ml-0.5 text-[#1A1A1A] shrink-0" />;
-  };
-
   const totalWidth = columns.reduce((s, c) => s + c.width, 0) + 40;
+
+  // Distinct values for non-select columns (used in filter menus)
+  const distinctValuesByCol = useMemo(() => {
+    const map: Record<string, string[]> = {};
+    for (const col of columns) {
+      if (col.kind === 'select' || col.kind === 'date' || COLUMN_SELECT_OPTIONS[col.key as string]) continue;
+      const set = new Set<string>();
+      for (const t of talents) {
+        const v = (t as any)[col.key];
+        if (v != null && String(v).trim() !== '') set.add(String(v));
+      }
+      map[col.key as string] = Array.from(set).sort();
+    }
+    return map;
+  }, [talents]);
 
   return (
     <div className="space-y-0">
@@ -278,7 +286,6 @@ export default function CRMTalentsTable() {
             {tab.label}
           </button>
         ))}
-        <CRMTalentsFilters talents={talents} filters={filters} setFilters={setFilters} />
       </div>
 
       {/* Toolbar */}
