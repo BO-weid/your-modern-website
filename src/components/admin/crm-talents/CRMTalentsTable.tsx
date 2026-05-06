@@ -95,7 +95,7 @@ const columns: ColumnDef[] = [
   { key: 'nom', label: 'Nom', width: 120, kind: 'text', icon: Type },
   { key: 'prenom', label: 'Prénom', width: 100, kind: 'text', icon: Type },
   { key: 'discipline', label: 'Discipline', width: 140, kind: 'text', icon: Type },
-  { key: 'commentaires', label: 'Message du candidat', width: 220, kind: 'text', icon: Type },
+  { key: 'commentaires', label: 'Message du candidat', width: 160, kind: 'text', icon: Type },
   { key: 'nature_lead', label: 'Nature du lead', width: 130, type: 'badge', kind: 'select', icon: ChevronDown, iconChar: '🔘' },
   { key: 'niveau_etudes', label: "Niveau d'études", width: 90, type: 'badge', kind: 'select', icon: ChevronDown, iconChar: '🔘' },
   { key: 'statut_contact', label: 'Statut Contact', width: 120, type: 'badge', kind: 'select', icon: ChevronDown, iconChar: '🔘' },
