@@ -41,21 +41,21 @@ const STATUT_CONTACT_OPTIONS = [
 ];
 
 const QUALIFICATION_OPTIONS = [
-  { value: 'Déchet', cls: 'bg-red-100 text-red-800 border-red-200' },
-  { value: 'Deal mort', cls: 'bg-red-100 text-red-800 border-red-200' },
-  { value: 'Candidature refusée', cls: 'bg-orange-100 text-orange-800 border-orange-200' },
-  { value: 'Contact intéressant', cls: 'bg-gray-200 text-gray-800 border-gray-300' },
-  { value: 'A qualifier', cls: 'bg-gray-200 text-gray-800 border-gray-300' },
-  { value: 'MQL potentiel (dans 1 an min)', cls: 'bg-purple-100 text-purple-800 border-purple-200' },
-  { value: 'MQL potentiel (année pro)', cls: 'bg-purple-100 text-purple-800 border-purple-200' },
-  { value: 'MQL validé', cls: 'bg-blue-100 text-blue-800 border-blue-200' },
-  { value: 'MQL validé +++', cls: 'bg-blue-100 text-blue-800 border-blue-200' },
-  { value: 'Candidature en cours', cls: 'bg-orange-100 text-orange-800 border-orange-200' },
-  { value: 'Candidature effectuée', cls: 'bg-orange-100 text-orange-800 border-orange-200' },
-  { value: 'Entretien planifié', cls: 'bg-purple-100 text-purple-800 border-purple-200' },
-  { value: 'En attente de confirmation', cls: 'bg-purple-100 text-purple-800 border-purple-200' },
-  { value: 'Confirmation - sans acompte', cls: 'bg-blue-100 text-blue-800 border-blue-200' },
-  { value: 'Confirmation finale', cls: 'bg-green-100 text-green-800 border-green-200' },
+  { value: 'Déchet', cls: 'bg-[#FCE4E4] text-[#A8302D] border-[#F5C9C9]' },
+  { value: 'Deal mort', cls: 'bg-[#F8D7DB] text-[#9B2D4F] border-[#F0BFC6]' },
+  { value: 'Candidature refusée', cls: 'bg-[#FBE4D0] text-[#9C4A1B] border-[#F4CFAF]' },
+  { value: 'Contact intéressant', cls: 'bg-[#EFEFEF] text-[#3F3F3F] border-[#DCDCDC]' },
+  { value: 'A qualifier', cls: 'bg-[#F5EFE0] text-[#7A6027] border-[#E6DCC0]' },
+  { value: 'MQL potentiel (dans 1 an min)', cls: 'bg-[#FBF8C8] text-[#8A6D1B] border-[#EFE8A6]' },
+  { value: 'MQL potentiel (année pro)', cls: 'bg-[#EADEF5] text-[#6B3FA0] border-[#D6C4ED]' },
+  { value: 'MQL validé', cls: 'bg-[#D6E4F5] text-[#1E4A8C] border-[#BBD0EC]' },
+  { value: 'MQL validé +++', cls: 'bg-[#CCE9E3] text-[#1F6F6B] border-[#AFD9D2]' },
+  { value: 'Candidature en cours', cls: 'bg-[#FBDBC8] text-[#A8451B] border-[#F4C4A8]' },
+  { value: 'Candidature effectuée', cls: 'bg-[#E8DAF5] text-[#4F3F8C] border-[#D2C0EC]' },
+  { value: 'Entretien planifié', cls: 'bg-[#F8D2E2] text-[#A03868] border-[#F0B8CD]' },
+  { value: 'En attente de confirmation', cls: 'bg-[#FBE8CC] text-[#9C5A1B] border-[#F4D6AB]' },
+  { value: 'Confirmation - sans acompte', cls: 'bg-[#D0E8F5] text-[#1B6B9C] border-[#B2D6EC]' },
+  { value: 'Confirmation finale', cls: 'bg-[#D9EFD9] text-[#2F6B2F] border-[#BFE0BF]' },
 ];
 
 const BEIGE = 'bg-amber-50 text-amber-900 border-amber-200';
