@@ -331,13 +331,20 @@ export default function CRMTalentsTable() {
                     <th
                       key={col.key}
                       style={{ width: col.width }}
-                      className="px-3 py-2.5 text-left font-medium text-[12px] uppercase tracking-wide text-[#6B6B6B] cursor-pointer select-none hover:text-[#1A1A1A] whitespace-nowrap overflow-hidden text-ellipsis"
-                      onClick={() => toggleSort(col.key)}
+                      className="px-3 py-2.5 text-left font-medium text-[12px] uppercase tracking-wide text-[#6B6B6B] select-none whitespace-nowrap overflow-visible"
                     >
-                      <div className="flex items-center gap-0.5">
-                        <span className="truncate">{col.label}</span>
-                        <SortIcon colKey={col.key} />
-                      </div>
+                      <ColumnHeaderMenu
+                        colKey={col.key as string}
+                        label={col.label}
+                        kind={col.kind}
+                        Icon={col.icon}
+                        iconChar={col.iconChar}
+                        sortDirection={sort.key === col.key ? sort.direction : null}
+                        onSort={(dir) => setSort({ key: col.key, direction: dir })}
+                        selected={filters[col.key as string] || []}
+                        onChangeSelected={(vals) => setFilters({ ...filters, [col.key as string]: vals })}
+                        distinctValues={distinctValuesByCol[col.key as string] || []}
+                      />
                     </th>
                   ))}
                 </tr>
