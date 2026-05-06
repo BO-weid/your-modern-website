@@ -39,6 +39,8 @@ const programLabels: Record<string, string> = {
   'prepa-scientifique': 'Prépa Scientifique',
   'programme-officiel-mpsi': 'Programme MPSI',
   'programme-officiel-ecg': 'Programme ECG',
+  'summer-camp-tennis': 'Summer Camp — Tennis',
+  'summer-camp-aventure': 'Summer Camp — Aventure',
 };
 
 const callStatusConfig: Record<string, { label: string; color: string; icon: any }> = {
