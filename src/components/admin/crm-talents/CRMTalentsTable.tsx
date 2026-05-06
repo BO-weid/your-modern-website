@@ -128,7 +128,25 @@ export default function CRMTalentsTable() {
   const [showHidden, setShowHidden] = useState(false);
   const [dateRanges, setDateRanges] = useState<Record<string, { from: string; to: string }>>({});
 
-  const { prefs, update, setColumn } = useTablePreferences();
+  const { prefs, update, setColumn: setColumnRaw } = useTablePreferences();
+  const queryClient = useQueryClient();
+  const { canUndo, last, undo } = useUndoHistory();
+
+  // Wrap pref mutations with undo snapshots
+  const pushPrefsUndo = (label: string) => {
+    const before = getPrefsSnapshot();
+    undoHistory.push({ label, undo: () => setPrefs(before) });
+  };
+  const setColumn: typeof setColumnRaw = (key, patch) => {
+    let label = 'la modification de colonne';
+    if ('hidden' in patch) label = patch.hidden ? `le masquage de la colonne` : `l'affichage de la colonne`;
+    else if ('label' in patch) label = `le renommage de colonne`;
+    else if ('frozen' in patch) label = patch.frozen ? `le figeage de colonne` : `le défigeage de colonne`;
+    else if ('wrap' in patch) label = `le retour à la ligne de colonne`;
+    else if ('footerCalc' in patch) label = `le calcul de pied de colonne`;
+    pushPrefsUndo(label);
+    setColumnRaw(key, patch);
+  };
 
   const { data: talents = [], isLoading } = useQuery({
     queryKey: ['crm-talents'],
