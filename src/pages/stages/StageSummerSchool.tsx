@@ -107,6 +107,16 @@ const StageSummerSchool = () => {
               </button>
             </div>
           </div>
+
+          {/* CTA Inscription */}
+          <div className="mt-5 text-center">
+            <a
+              href="/formations/prepa-ecg/stages/summer-camp/inscription"
+              className="inline-flex items-center gap-2 text-white font-semibold underline underline-offset-4 decoration-[#c87533] hover:decoration-2 transition-all"
+            >
+              → S'inscrire au Summer Camp
+            </a>
+          </div>
         </div>
       </section>
 
