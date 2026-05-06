@@ -26,12 +26,12 @@ export type TablePrefs = {
   customColumns?: CustomColumn[];
 };
 
-export function snapshotPrefs(): TablePrefs {
-  return JSON.parse(JSON.stringify(getCache()));
+export function getPrefsSnapshot(): TablePrefs {
+  return JSON.parse(JSON.stringify(cache || {}));
 }
-
-function getCache(): TablePrefs { return cacheRef(); }
-let cacheRef: () => TablePrefs = () => ({});
+export function setPrefs(next: TablePrefs) {
+  persist(next);
+}
 
 
 const SCOPE = 'crm-talents-table-v2';
