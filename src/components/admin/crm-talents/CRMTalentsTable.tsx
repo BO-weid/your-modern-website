@@ -16,7 +16,7 @@ import CRMTalentsKanban from './CRMTalentsKanban';
 import CRMTalentsWeeklyCalendar from './CRMTalentsWeeklyCalendar';
 import { exportTalentsCSV, exportTalentsXLSX } from './exportTalents';
 import ColumnHeaderMenu from './ColumnHeaderMenu';
-import { COLUMN_SELECT_OPTIONS, type ColumnKind } from './tableColumnConfig';
+import { COLUMN_SELECT_OPTIONS, PRIORITE_OPTIONS, type ColumnKind } from './tableColumnConfig';
 
 export type CRMTalent = {
   id: string;
