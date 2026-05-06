@@ -19,6 +19,7 @@ import { COLUMN_SELECT_OPTIONS, PRIORITE_OPTIONS, type ColumnKind } from './tabl
 import { useTablePreferences, type FooterCalc, type TablePrefs } from './useTablePreferences';
 import { useUndoHistory, undoHistory } from './useUndoHistory';
 import { toast } from 'sonner';
+import { getPrefsSnapshot, setPrefs } from './useTablePreferences';
 
 export type CRMTalent = {
   id: string;
