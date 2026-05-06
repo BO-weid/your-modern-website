@@ -105,11 +105,11 @@ const baseColumns: ColumnDef[] = [
   { key: 'artiste_ou_sportif', label: 'Artiste/Sportif', width: 110, type: 'badge', kind: 'select', icon: ChevronDown, iconChar: '🔘' },
   { key: 'email', label: 'Adresse mail', width: 180, kind: 'email', icon: AtSign, iconChar: '@' },
   { key: 'telephone', label: 'Téléphone', width: 120, kind: 'phone', icon: Phone, iconChar: '📞' },
-  { key: 'commentaire_francois', label: 'Commentaire de François', width: 160, kind: 'text', icon: Type },
-  { key: 'date_next_step', label: 'Date Next Step', width: 130, type: 'date', kind: 'date', icon: Calendar, iconChar: '📅' },
-  { key: 'dernier_contact', label: 'Dernier contact', width: 130, type: 'date', kind: 'date', icon: Calendar, iconChar: '📅' },
-  { key: 'priorite', label: 'Priorité', width: 150, type: 'badge', kind: 'select', icon: ChevronDown, iconChar: '🔘' },
-  { key: 'next_step', label: 'Next Step', width: 120, kind: 'text', icon: Type },
+  { key: 'commentaire_francois', label: 'Commentaire de François', width: 120, kind: 'text', icon: Type },
+  { key: 'date_next_step', label: 'Date Next Step', width: 100, type: 'date', kind: 'date', icon: Calendar, iconChar: '📅' },
+  { key: 'dernier_contact', label: 'Dernier contact', width: 100, type: 'date', kind: 'date', icon: Calendar, iconChar: '📅' },
+  { key: 'priorite', label: 'Priorité', width: 110, type: 'badge', kind: 'select', icon: ChevronDown, iconChar: '🔘' },
+  { key: 'next_step', label: 'Next Step', width: 90, kind: 'text', icon: Type },
   { key: 'boucle_mail', label: 'Boucle mail ?', width: 90, kind: 'text', icon: Type },
 ];
 
