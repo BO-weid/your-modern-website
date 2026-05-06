@@ -409,8 +409,8 @@ const handler = async (req: Request): Promise<Response> => {
             discipline: data.discipline || null,
             quelle_classe: data.classe || null,
             artiste_ou_sportif: data.profil_type || null,
-            statut_contact: "Nouveau",
-            qualification: "Prospect",
+            statut_contact: null,
+            qualification: null,
             date_contact: new Date().toISOString(),
             commentaires: data.comments || null,
           });

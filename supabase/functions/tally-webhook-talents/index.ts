@@ -106,8 +106,8 @@ Deno.serve(async (req) => {
       niveau_etudes: getFieldExact("Niveau d'études") || getField("niveau"),
       quelle_classe: getFieldExact("En quelle classe êtes-vous ?") || getFieldExact("En quelle classe est votre enfant ?") || getField("classe"),
       commentaire: getField("avez-vous des commentaires") || getField("commentaire") || getField("message") || getField("précisions"),
-      statut_contact: "Nouveau",
-      qualification: "Nouveau lead",
+      statut_contact: null,
+      qualification: null,
     };
 
     console.log("Mapped talent:", JSON.stringify(talent));
