@@ -44,6 +44,7 @@ interface AdminLayoutProps {
   children: ReactNode;
   title: string;
   description?: string;
+  lightHeader?: boolean;
 }
 
 const navigation = [
@@ -80,7 +81,7 @@ const navigation = [
 ];
 
 // Inner component that uses the contact profile context
-const AdminLayoutInner = ({ children, title, description }: AdminLayoutProps) => {
+const AdminLayoutInner = ({ children, title, description, lightHeader }: AdminLayoutProps) => {
   const { user, loading: authLoading, signOut } = useAuth();
   const { isAdmin, loading: adminLoading, error: adminError } = useAdminCheck();
   const { selectedContact, isOpen, closeContactProfile } = useContactProfile();
@@ -230,23 +231,40 @@ const AdminLayoutInner = ({ children, title, description }: AdminLayoutProps) =>
       </aside>
 
       <div className="lg:pl-64">
-        <header className="sticky top-0 z-30 h-16 bg-[hsl(220,20%,10%)]/80 backdrop-blur-lg border-b border-[hsl(220,20%,18%)]">
+        <header className={cn(
+          "sticky top-0 z-30 h-16 backdrop-blur-lg border-b",
+          lightHeader
+            ? "bg-[#FAFAF7] border-[#EAEAEA]"
+            : "bg-[hsl(220,20%,10%)]/80 border-[hsl(220,20%,18%)]"
+        )}>
           <div className="flex items-center justify-between h-full px-4 lg:px-6">
             <div className="flex items-center gap-4">
               <button
                 onClick={() => setSidebarOpen(true)}
-                className="lg:hidden text-muted-foreground hover:text-foreground"
+                className={cn("lg:hidden", lightHeader ? "text-[#6B6B6B] hover:text-[#1A1A1A]" : "text-muted-foreground hover:text-foreground")}
               >
                 <Menu className="h-6 w-6" />
               </button>
               <div>
-                <h1 className="text-lg font-semibold text-foreground font-serif">{title}</h1>
+                <h1 className={cn(
+                  "text-lg font-semibold",
+                  lightHeader ? "text-[#1A1A1A] font-bold tracking-tight" : "text-foreground font-serif"
+                )}>{title}</h1>
                 {description && (
-                  <p className="text-sm text-muted-foreground">{description}</p>
+                  <p className={cn("text-sm", lightHeader ? "text-[#6B6B6B]" : "text-muted-foreground")}>{description}</p>
                 )}
               </div>
             </div>
-            <Link to="/" target="_blank" className="text-sm text-muted-foreground hover:text-primary transition-colors">
+            <Link
+              to="/"
+              target="_blank"
+              className={cn(
+                "text-sm transition-colors",
+                lightHeader
+                  ? "text-[#4B4B4B] hover:underline"
+                  : "text-muted-foreground hover:text-primary"
+              )}
+            >
               Voir le site →
             </Link>
           </div>
@@ -273,5 +291,7 @@ const AdminLayout = (props: AdminLayoutProps) => {
     </ContactProfileProvider>
   );
 };
+
+export type { AdminLayoutProps };
 
 export default AdminLayout;
