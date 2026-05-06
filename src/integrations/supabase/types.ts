@@ -675,7 +675,6 @@ export type Database = {
       crm_talents: {
         Row: {
           artiste_ou_sportif: string | null
-          artiste_sportif: string | null
           boucle_mail: string | null
           commentaire: string | null
           commentaire_francois: string | null
@@ -702,7 +701,6 @@ export type Database = {
         }
         Insert: {
           artiste_ou_sportif?: string | null
-          artiste_sportif?: string | null
           boucle_mail?: string | null
           commentaire?: string | null
           commentaire_francois?: string | null
@@ -729,7 +727,6 @@ export type Database = {
         }
         Update: {
           artiste_ou_sportif?: string | null
-          artiste_sportif?: string | null
           boucle_mail?: string | null
           commentaire?: string | null
           commentaire_francois?: string | null
