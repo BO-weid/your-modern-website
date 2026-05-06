@@ -152,7 +152,7 @@ const PROPERTY_REGISTRY: { key: string; defaultLabel: string; icon: React.Compon
   { key: 'dernier_contact', defaultLabel: 'Dernier contact', icon: Calendar },
   { key: 'nature_lead', defaultLabel: 'Nature du lead', icon: ChevronDown },
   { key: 'niveau_etudes', defaultLabel: "Niveau d'études", icon: ChevronDown },
-  { key: 'artiste_sportif', defaultLabel: 'Artiste / Sportif', icon: ChevronDown },
+  { key: 'artiste_ou_sportif', defaultLabel: 'Artiste / Sportif', icon: ChevronDown },
   { key: 'discipline', defaultLabel: 'Discipline / Commentaire', icon: Type },
   { key: 'commentaires', defaultLabel: 'Message du candidat', icon: Type },
   { key: 'commentaire_francois', defaultLabel: 'Commentaire de François', icon: Type },
@@ -287,7 +287,6 @@ export default function EditTalentSheet({ talent, onClose }: Props) {
         niveau_etudes: data.niveau_etudes || null,
         statut_contact: data.statut_contact || null,
         qualification: data.qualification || null,
-        artiste_sportif: data.artiste_sportif || null,
         commentaires: data.commentaires || null,
         artiste_ou_sportif: data.artiste_ou_sportif || null,
         priorite: data.priorite || null,
@@ -400,8 +399,8 @@ export default function EditTalentSheet({ talent, onClose }: Props) {
                   <PropField fieldKey="niveau_etudes" defaultLabel="Niveau d'études" icon={ChevronDown} defaultOptions={NIVEAU_ETUDES_OPTIONS}>
                     {opts => <NotionSelect value={form.niveau_etudes} onChange={v => set('niveau_etudes', v)} options={opts!} />}
                   </PropField>
-                  <PropField fieldKey="artiste_sportif" defaultLabel="Artiste / Sportif" icon={ChevronDown} defaultOptions={ARTISTE_SPORTIF_COLORED_OPTIONS}>
-                    {opts => <NotionSelect value={form.artiste_sportif} onChange={v => set('artiste_sportif', v)} options={opts!} />}
+                  <PropField fieldKey="artiste_ou_sportif" defaultLabel="Artiste / Sportif" icon={ChevronDown} defaultOptions={ARTISTE_SPORTIF_COLORED_OPTIONS}>
+                    {opts => <NotionSelect value={form.artiste_ou_sportif} onChange={v => set('artiste_ou_sportif', v)} options={opts!} />}
                   </PropField>
                   <PropField fieldKey="discipline" defaultLabel="Discipline / Commentaire" icon={Type}>
                     {() => <NotionInput value={form.discipline || ''} onChange={e => set('discipline', e.target.value)} />}
