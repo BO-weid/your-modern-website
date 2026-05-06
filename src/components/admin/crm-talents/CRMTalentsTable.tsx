@@ -350,9 +350,7 @@ export default function CRMTalentsTable() {
                       {columns.map(col => {
                         const rawVal = (talent as any)[col.key];
                         const titleAttr = (col.key === 'commentaire' || col.key === 'commentaires' || col.key === 'commentaire_francois')
-                          ? (col.key === 'commentaire'
-                              ? [talent.commentaire?.trim(), talent.discipline?.trim()].filter(Boolean).join(' / ')
-                              : (rawVal || ''))
+                          ? (rawVal || '')
                           : undefined;
                         return (
                         <td
