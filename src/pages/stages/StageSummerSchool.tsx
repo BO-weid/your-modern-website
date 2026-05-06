@@ -26,7 +26,7 @@ import {
 } from "lucide-react";
 import summerCampAventure from "@/assets/summer-camp-aventure.jpeg";
 import summerCampTennis from "@/assets/summer-camp-tennis.jpeg";
-import summerCampMaths from "@/assets/summer-camp-maths.png";
+import summerCampMaths from "@/assets/summer-camp-maths.jpeg";
 
 const StageSummerSchool = () => {
   const [brochureOpen, setBrochureOpen] = useState(false);
