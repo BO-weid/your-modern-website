@@ -137,6 +137,7 @@ const AppContent = () => {
         <Route path="/formations/prepa-ecg/stages" element={<StagesIndex />} />
         <Route path="/formations/prepa-ecg/stages/confirmation" element={<StageConfirmation />} />
         <Route path="/formations/prepa-ecg/stages/summer-camp" element={<StageSummerSchool />} />
+        <Route path="/formations/prepa-ecg/stages/summer-camp/inscription" element={<SummerCampInscription />} />
         <Route path="/formations/prepa-ecg/stages/maths-appliquees-2a" element={<StageMathsApp2A />} />
         <Route path="/formations/prepa-ecg/stages/:slug" element={<StagePage />} />
         <Route path="/formations/prepa-scientifique" element={<PrepaMPSI />} />
