@@ -660,24 +660,28 @@ const handler = async (req: Request): Promise<Response> => {
       details: slackDetails,
     }).catch(err => console.error("Slack notification error:", err));
 
-    // Record email event
-    const { data: emailEvent, error: emailEventError } = await supabase
-      .from("email_events")
-      .insert({
-        contact_id: contactId,
-        email_type: "brochure",
-        program: data.program,
-        subject: emailSubject,
-        recipient_email: data.email,
-        resend_email_id: emailResponse.data?.id || null,
-        status: "sent",
-        sent_at: new Date().toISOString(),
-      })
-      .select("id")
-      .single();
+    // Record email event (skip when no Prepa CRM contact, e.g. School Talents)
+    let emailEvent: { id: string } | null = null;
+    if (contactId) {
+      const { data: ee, error: emailEventError } = await supabase
+        .from("email_events")
+        .insert({
+          contact_id: contactId,
+          email_type: "brochure",
+          program: data.program,
+          subject: emailSubject,
+          recipient_email: data.email,
+          resend_email_id: emailResponse.data?.id || null,
+          status: "sent",
+          sent_at: new Date().toISOString(),
+        })
+        .select("id")
+        .single();
 
-    if (emailEventError) {
-      console.error("Error recording email event:", emailEventError);
+      if (emailEventError) {
+        console.error("Error recording email event:", emailEventError);
+      }
+      emailEvent = ee;
     }
 
     // Start active workflow for brochure trigger
