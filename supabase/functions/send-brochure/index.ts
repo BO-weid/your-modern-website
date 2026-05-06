@@ -759,8 +759,10 @@ const handler = async (req: Request): Promise<Response> => {
           }
         }
       }
-    } catch (workflowError) {
-      console.error("Error starting workflow:", workflowError);
+    } catch (workflowError: any) {
+      if (workflowError?.message !== "__skip_workflow__") {
+        console.error("Error starting workflow:", workflowError);
+      }
     }
 
     return new Response(
