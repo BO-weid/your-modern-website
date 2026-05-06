@@ -115,7 +115,7 @@ export function PropertyContextMenu({
                       next[i] = { ...next[i], value: e.target.value };
                       setDraftOptions(next);
                     }}
-                    className="h-8 text-[13px] bg-white border-[#EAEAEA] flex-1"
+                    className="h-8 text-[13px] bg-white border-[#EAEAEA] flex-1 text-[#1A1A1A] placeholder:text-[#B0B0B0]"
                   />
                   <Popover>
                     <PopoverTrigger asChild>
