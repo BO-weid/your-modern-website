@@ -274,6 +274,7 @@ export default function EditTalentSheet({ talent, onClose }: Props) {
 
   const updateMutation = useMutation({
     mutationFn: async (data: Record<string, string>) => {
+      const before = talent!;
       const { error } = await supabase.from('crm_talents').update({
         prenom: data.prenom || null,
         nom: data.nom || null,
@@ -295,8 +296,17 @@ export default function EditTalentSheet({ talent, onClose }: Props) {
         commentaire_francois: data.commentaire_francois || null,
       }).eq('id', talent!.id);
       if (error) throw error;
+      return before;
     },
-    onSuccess: () => {
+    onSuccess: (before) => {
+      undoHistory.push({
+        label: `la modification de ${(before.prenom || '') + ' ' + (before.nom || '')}`.trim(),
+        undo: async () => {
+          const { id, created_at, updated_at, ...rest } = before as any;
+          await supabase.from('crm_talents').update(rest).eq('id', id);
+          queryClient.invalidateQueries({ queryKey: ['crm-talents'] });
+        },
+      });
       queryClient.invalidateQueries({ queryKey: ['crm-talents'] });
       toast.success('Talent mis à jour');
       onClose();
@@ -306,10 +316,20 @@ export default function EditTalentSheet({ talent, onClose }: Props) {
 
   const deleteMutation = useMutation({
     mutationFn: async () => {
+      const before = talent!;
       const { error } = await supabase.from('crm_talents').delete().eq('id', talent!.id);
       if (error) throw error;
+      return before;
     },
-    onSuccess: () => {
+    onSuccess: (before) => {
+      undoHistory.push({
+        label: `la suppression de ${(before.prenom || '') + ' ' + (before.nom || '')}`.trim(),
+        undo: async () => {
+          const { id, created_at, updated_at, ...rest } = before as any;
+          await supabase.from('crm_talents').insert([{ id, ...rest }]);
+          queryClient.invalidateQueries({ queryKey: ['crm-talents'] });
+        },
+      });
       queryClient.invalidateQueries({ queryKey: ['crm-talents'] });
       toast.success('Talent supprimé');
       onClose();
