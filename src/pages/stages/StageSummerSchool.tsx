@@ -140,87 +140,172 @@ const StageSummerSchool = () => {
         </div>
       </section>
 
-      {/* PROGRAMME */}
-      <section className="py-20 bg-[#f5f0e8]">
+      {/* SECTION 1 — MATHÉMATIQUES (bannière verte) */}
+      <section className="py-20 bg-[#FAF6EC]">
         <div className="container mx-auto px-4">
-          <div className="text-center mb-14">
-            <h2 className="text-3xl md:text-4xl font-bold text-[#1a2744] mb-4">
-              Une semaine qui combine le meilleur des deux mondes
-            </h2>
-            <p className="text-lg text-gray-600 max-w-2xl mx-auto">
-              Chaque journée : cours de mathématiques le matin ou l'après-midi, sport et activités sur l'autre créneau.
-            </p>
-          </div>
-          <div className="bg-[#2d5a3d] text-white rounded-2xl p-8 mb-8 max-w-4xl mx-auto">
-            <div className="flex items-center gap-3 mb-6">
-              <GraduationCap className="w-8 h-8 text-green-300" />
-              <h3 className="text-2xl font-bold">Mathématiques</h3>
-              <span className="bg-white/20 rounded-full px-3 py-1 text-sm">Matin ou après-midi</span>
+          <div className="rounded-3xl overflow-hidden shadow-xl bg-[#2D4A3E] grid md:grid-cols-2 max-w-6xl mx-auto">
+            {/* Gauche — texte */}
+            <div className="p-10 md:p-14 text-white flex flex-col">
+              <span className="self-start inline-flex items-center text-[11px] font-medium uppercase tracking-[0.18em] text-white/80 border border-white/25 rounded-full px-4 py-1.5 mb-8">
+                Le cœur du stage · Matin ou après-midi
+              </span>
+              <h2 style={{ fontFamily: "'Fraunces', serif" }} className="text-5xl md:text-6xl font-bold mb-8 leading-none">
+                Mathématiques.
+              </h2>
+              <ul className="space-y-4 border-l-2 border-white/30 pl-5 mb-10">
+                {[
+                  <><strong>5 demi-journées</strong> de cours intensifs en petit comité.</>,
+                  <>Avec un <strong>professeur de prépa</strong> et khôlleur WeiD.</>,
+                  <>Maîtriser les <strong>acquis de Terminale</strong>.</>,
+                  <>Anticiper les <strong>exigences de la prépa</strong>.</>,
+                ].map((item, i) => (
+                  <li key={i} className="text-white/90 text-[15px] leading-relaxed" style={{ fontFamily: "'Inter', sans-serif" }}>
+                    {item}
+                  </li>
+                ))}
+              </ul>
+              <div className="mt-auto pt-6 border-t border-white/15 flex items-center gap-4">
+                <div className="w-11 h-11 rounded-full bg-[#E08948] flex items-center justify-center text-white font-bold" style={{ fontFamily: "'Fraunces', serif" }}>
+                  A
+                </div>
+                <div>
+                  <div className="font-semibold text-white text-sm">Ambroise Soubrier</div>
+                  <div className="text-white/65 text-xs">Professeur & khôlleur de mathématiques chez WeiD</div>
+                </div>
+              </div>
             </div>
-            <div className="grid md:grid-cols-3 gap-4">
+            {/* Droite — photo + triangle */}
+            <div className="relative min-h-[320px] md:min-h-full bg-[#1a3328] overflow-hidden">
+              {/* TODO: Remplacer par la vraie photo de l'élève vu de dos devant le tableau */}
+              <img
+                src="/placeholder.svg"
+                alt="Élève WeiD devant un tableau de mathématiques"
+                className="absolute inset-0 w-full h-full object-cover"
+              />
+              {/* Triangle vert pointant vers la droite, mordant sur la photo */}
+              <div
+                className="absolute inset-y-0 left-0 w-1/3 bg-[#2D4A3E]"
+                style={{ clipPath: 'polygon(0 0, 100% 50%, 0 100%)' }}
+                aria-hidden="true"
+              />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* SECTION 2 — TIMELINE JOURNÉE TYPE */}
+      <section className="py-20 bg-[#FAF6EC]">
+        <div className="container mx-auto px-4 max-w-6xl">
+          <div className="text-[11px] font-medium uppercase tracking-[0.18em] text-[#E08948] mb-4">
+            Une journée au Summer Camp
+          </div>
+          <h2 style={{ fontFamily: "'Fraunces', serif" }} className="text-4xl md:text-5xl font-bold text-[#0F1F3A] mb-4 leading-tight">
+            Le meilleur des <em className="text-[#E08948] font-medium">deux mondes</em>.
+          </h2>
+          <p className="text-[#0F1F3A]/70 max-w-2xl mb-14 leading-relaxed">
+            Chaque journée combine cours de mathématiques en petit comité, sport encadré et activités collectives — un rythme exigeant mais équilibré.
+          </p>
+
+          <div className="relative">
+            <div className="hidden md:block absolute top-9 left-[10%] right-[10%] border-t-2 border-dashed border-[#0F1F3A]/25" aria-hidden="true" />
+            <div className="grid grid-cols-2 md:grid-cols-5 gap-8 md:gap-4 relative">
               {[
-                "5 demi-journées de cours intensifs",
-                "Avec un professeur de classe préparatoire WeiD",
-                "Consolider les acquis de Terminale",
-                "Anticiper les exigences de la prépa",
-                "Ouvert à tous les niveaux de maths",
-              ].map((item, i) => (
-                <div key={i} className="flex items-start gap-2">
-                  <span className="text-green-300 mt-1">✓</span>
-                  <span>{item}</span>
-                </div>
-              ))}
+                { time: '8h', title: 'Petit-déjeuner', desc: "À l'internat, au cœur de Blois", variant: 'white' },
+                { time: '9h', title: 'Mathématiques', desc: 'Cours intensif avec un prof de prépa', variant: 'green' },
+                { time: '12h', title: 'Déjeuner', desc: 'Repas équilibré, temps libre', variant: 'white' },
+                { time: '14h', title: 'Sport / Aventure', desc: 'Tennis ou multi-activités', variant: 'orange' },
+                { time: '19h', title: 'Soirée', desc: 'Dîner & moments collectifs', variant: 'white' },
+              ].map((step, i) => {
+                const circle =
+                  step.variant === 'green'
+                    ? 'bg-[#2D4A3E] text-white border-[#2D4A3E]'
+                    : step.variant === 'orange'
+                    ? 'bg-[#E08948] text-white border-[#E08948]'
+                    : 'bg-white text-[#0F1F3A] border-[#0F1F3A]/20';
+                return (
+                  <div key={i} className="flex flex-col items-center text-center">
+                    <div
+                      className={`w-[72px] h-[72px] rounded-full border-2 flex items-center justify-center shadow-md ${circle}`}
+                      style={{ fontFamily: "'Fraunces', serif" }}
+                    >
+                      <span className="text-xl font-semibold">{step.time}</span>
+                    </div>
+                    <div className="mt-5 font-semibold text-[#0F1F3A]" style={{ fontFamily: "'Fraunces', serif" }}>
+                      {step.title}
+                    </div>
+                    <div className="text-xs text-[#0F1F3A]/60 mt-1.5 max-w-[180px] leading-relaxed">{step.desc}</div>
+                  </div>
+                );
+              })}
             </div>
           </div>
-          <div className="grid md:grid-cols-2 gap-6 max-w-4xl mx-auto">
-            <div className="bg-white rounded-2xl overflow-hidden shadow-md flex flex-col">
-              <div className="h-48 bg-gradient-to-br from-[#1a2744] to-[#2d4a6e] flex items-center justify-center">
-                <div className="text-center text-white p-6">
-                  <div className="text-5xl mb-2">🎾</div>
-                  <div className="text-sm text-white/70">AAJ Blois Tennis Club — 11 terrains</div>
+        </div>
+      </section>
+
+      {/* SECTION 3 — FORMULES SPORTIVES */}
+      <section className="py-20 bg-[#FAF6EC]">
+        <div className="container mx-auto px-4 max-w-6xl">
+          <div className="text-[11px] font-medium uppercase tracking-[0.18em] text-[#E08948] mb-4">
+            Deux formules, une exigence commune
+          </div>
+          <h2 style={{ fontFamily: "'Fraunces', serif" }} className="text-4xl md:text-5xl font-bold text-[#0F1F3A] mb-4 leading-tight">
+            Choisis ta <em className="text-[#E08948] font-medium">voie sportive</em>.
+          </h2>
+          <p className="text-[#0F1F3A]/70 max-w-2xl mb-12 leading-relaxed">
+            Mathématiques le matin ou l'après-midi — et l'autre demi-journée consacrée à ta passion sportive ou à l'aventure.
+          </p>
+
+          <div className="grid md:grid-cols-2 gap-8">
+            {[
+              {
+                key: 'tennis' as const,
+                badge: 'Formule A',
+                badgeCls: 'bg-[#E08948] text-white',
+                title: 'Tennis',
+                desc: "Mathématiques + 3h d'entraînement encadrées par Maxime Debacker, entraîneur diplômé d'État (4/6 à son meilleur classement).",
+                bullets: ['5 demi-journées de cours intensifs', 'Avec un professeur de prépa WeiD', 'Tennis Club AAJ Blois', 'Hébergement & planning complet'],
+                img: '/placeholder.svg',
+              },
+              {
+                key: 'aventure' as const,
+                badge: 'Formule B',
+                badgeCls: 'bg-[#2D4A3E] text-white',
+                title: 'Aventure',
+                desc: 'Mathématiques + activités variées : accrobranche, karting, padel et découverte de la région des châteaux de la Loire.',
+                bullets: ['5 demi-journées de cours intensifs', 'Activités multiples chaque jour', 'Sorties dans la région', 'Hébergement & planning complet'],
+                img: '/placeholder.svg',
+              },
+            ].map((f) => (
+              <div key={f.key} className="relative rounded-3xl overflow-hidden shadow-xl min-h-[520px] flex flex-col">
+                {/* TODO: Remplacer par la vraie photo de la formule */}
+                <img src={f.img} alt={f.title} className="absolute inset-0 w-full h-full object-cover" />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#0F1F3A]/95 via-[#0F1F3A]/60 to-[#0F1F3A]/20" aria-hidden="true" />
+
+                <div className="relative z-10 p-8 md:p-10 flex flex-col h-full text-white mt-auto">
+                  <span className={`self-start inline-flex items-center text-[11px] font-bold uppercase tracking-[0.15em] rounded-full px-4 py-1.5 mb-6 ${f.badgeCls}`}>
+                    {f.badge}
+                  </span>
+                  <h3 style={{ fontFamily: "'Fraunces', serif" }} className="text-4xl md:text-5xl italic font-medium mb-4">
+                    {f.title}
+                  </h3>
+                  <p className="text-white/85 mb-6 leading-relaxed max-w-md">{f.desc}</p>
+                  <ul className="space-y-2 mb-8">
+                    {f.bullets.map((b, i) => (
+                      <li key={i} className="flex items-start gap-3 text-white/90 text-sm">
+                        <span className="text-[#E08948] mt-0.5">→</span>
+                        <span>{b}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  <button
+                    onClick={() => openBrochure(f.key)}
+                    className="self-start inline-flex items-center gap-2 bg-white/10 hover:bg-white/20 backdrop-blur-sm border border-white/30 text-white font-medium text-sm px-6 py-3 rounded-full transition-colors"
+                  >
+                    Télécharger la brochure {f.title} <Download className="w-3.5 h-3.5" />
+                  </button>
                 </div>
               </div>
-              <div className="p-6 flex-1 flex flex-col">
-                <div className="text-xs text-gray-500 mb-1">Matin ou après-midi selon le groupe</div>
-                <h4 className="text-xl font-bold text-[#1a2744] mb-3">Formule A — Tennis</h4>
-                <ul className="space-y-2 text-gray-700 text-sm flex-1">
-                  <li>✓ 3h d'entraînements par un moniteur diplômé</li>
-                  <li>✓ AAJ Blois Tennis Club — 11 terrains (5 couverts)</li>
-                  <li>✓ Tous niveaux, débutants bienvenus</li>
-                </ul>
-                <button
-                  onClick={() => openBrochure("tennis")}
-                  className="mt-5 w-full inline-flex items-center justify-center gap-2 bg-[#1a2744] hover:bg-[#0d1829] text-white font-semibold text-sm px-5 py-3 rounded-full transition-colors"
-                >
-                  <Download className="w-4 h-4" />
-                  Télécharger la brochure Tennis
-                </button>
-              </div>
-            </div>
-            <div className="bg-white rounded-2xl overflow-hidden shadow-md flex flex-col">
-              <div className="h-48 bg-gradient-to-br from-[#2d5a3d] to-[#1a3d2a] flex items-center justify-center">
-                <div className="text-center text-white p-6">
-                  <div className="text-5xl mb-2">🏕️</div>
-                  <div className="text-sm text-white/70">Accrobranche · Karting · Padel</div>
-                </div>
-              </div>
-              <div className="p-6 flex-1 flex flex-col">
-                <div className="text-xs text-gray-500 mb-1">Matin ou après-midi selon le groupe</div>
-                <h4 className="text-xl font-bold text-[#1a2744] mb-3">Formule B — Aventure</h4>
-                <ul className="space-y-2 text-gray-700 text-sm flex-1">
-                  <li>✓ Accrobranche, karting, padel et activités variées</li>
-                  <li>✓ Dans la région des Châteaux de la Loire</li>
-                  <li>✓ Esprit d'équipe garanti</li>
-                </ul>
-                <button
-                  onClick={() => openBrochure("aventure")}
-                  className="mt-5 w-full inline-flex items-center justify-center gap-2 bg-[#2d5a3d] hover:bg-[#1f4029] text-white font-semibold text-sm px-5 py-3 rounded-full transition-colors"
-                >
-                  <Download className="w-4 h-4" />
-                  Télécharger la brochure Aventure
-                </button>
-              </div>
-            </div>
+            ))}
           </div>
         </div>
       </section>
