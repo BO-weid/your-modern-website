@@ -469,16 +469,24 @@ const StageSummerSchool = () => {
           <p className="text-white/70 text-sm mb-8">
             💳 Paiement en 2 fois : 30% à l'inscription · 70% le 23 juillet 2026
           </p>
-          <a
-            href="https://calendly.com/genevieve-mahe/summer-camp?month=2026-05"
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={() => trackSchedule({ programName: 'Summer Camp Maths & Sport', landingPageSlug: 'summer-camp', buttonLabel: 'Tarifs — Prendre RDV équipe pédagogique' })}
-            className="inline-flex items-center gap-2 bg-[#c87533] hover:bg-[#b06828] text-white font-bold text-lg px-10 py-4 rounded-full transition-colors shadow-xl"
-          >
-            <Video className="w-5 h-5" />
-            Prendre un RDV avec l'équipe pédagogique
-          </a>
+          <div className="flex flex-col sm:flex-row justify-center gap-4">
+            <a
+              href="/formations/prepa-ecg/stages/summer-camp/inscription"
+              className="inline-flex items-center justify-center gap-2 bg-[#c87533] hover:bg-[#b06828] text-white font-bold text-lg px-10 py-4 rounded-full transition-colors shadow-xl"
+            >
+              S'inscrire au Summer Camp
+            </a>
+            <a
+              href="https://calendly.com/genevieve-mahe/summer-camp?month=2026-05"
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => trackSchedule({ programName: 'Summer Camp Maths & Sport', landingPageSlug: 'summer-camp', buttonLabel: 'Tarifs — Prendre RDV équipe pédagogique' })}
+              className="inline-flex items-center justify-center gap-2 bg-white/10 hover:bg-white/20 border border-white/30 text-white font-bold text-lg px-10 py-4 rounded-full transition-colors"
+            >
+              <Video className="w-5 h-5" />
+              Prendre un RDV
+            </a>
+          </div>
         </div>
       </section>
 
