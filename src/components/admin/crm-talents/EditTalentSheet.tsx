@@ -30,14 +30,14 @@ const PRIORITE_OPTIONS = [
 ];
 
 const STATUT_CONTACT_OPTIONS = [
-  { value: 'Eu au téléphone', cls: 'bg-green-100 text-green-800 border-green-200' },
-  { value: 'Message sur le répondeur', cls: 'bg-orange-100 text-orange-800 border-orange-200' },
-  { value: 'SMS envoyé', cls: 'bg-amber-50 text-amber-900 border-amber-200' },
-  { value: 'Appelé sans réponse', cls: 'bg-orange-100 text-orange-800 border-orange-200' },
-  { value: 'Vu en direct', cls: 'bg-pink-100 text-pink-800 border-pink-200' },
-  { value: 'Faux numéro', cls: 'bg-red-100 text-red-800 border-red-200' },
-  { value: 'Mail envoyé', cls: 'bg-gray-200 text-gray-800 border-gray-300' },
-  { value: 'Déchet', cls: 'bg-gray-200 text-gray-800 border-gray-300' },
+  { value: 'Eu au téléphone', cls: 'bg-[#D9EFD9] text-[#2F6B2F] border-[#BFE0BF]' },
+  { value: 'Message sur le répondeur', cls: 'bg-[#FBE0CC] text-[#9C5A1B] border-[#F4D6AB]' },
+  { value: 'SMS envoyé', cls: 'bg-[#FBF0C8] text-[#8A6D1B] border-[#EFE3A6]' },
+  { value: 'Appelé sans réponse', cls: 'bg-[#FBDBC8] text-[#A8451B] border-[#F4C4A8]' },
+  { value: 'Vu en direct', cls: 'bg-[#CCE9E8] text-[#1F6F6B] border-[#AFD9D8]' },
+  { value: 'Faux numéro', cls: 'bg-[#FCE4E4] text-[#A8302D] border-[#F5C9C9]' },
+  { value: 'Mail envoyé', cls: 'bg-[#D0E8F5] text-[#1B6B9C] border-[#B2D6EC]' },
+  { value: 'Déchet', cls: 'bg-[#EFEFEF] text-[#3F3F3F] border-[#DCDCDC]' },
 ];
 
 const QUALIFICATION_OPTIONS = [
