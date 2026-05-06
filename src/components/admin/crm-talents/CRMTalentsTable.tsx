@@ -1,11 +1,11 @@
-import { useState, useMemo } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useState, useMemo, useEffect } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 
 import { Checkbox } from '@/components/ui/checkbox';
-import { Search, Plus, Download, Type, AtSign, Phone, Calendar, ChevronDown, Eye } from 'lucide-react';
+import { Search, Plus, Download, Type, AtSign, Phone, Calendar, ChevronDown, Eye, Undo2 } from 'lucide-react';
 import { format } from 'date-fns';
 import { fr } from 'date-fns/locale';
 import AddTalentDialog from './AddTalentDialog';
@@ -16,7 +16,9 @@ import CRMTalentsWeeklyCalendar from './CRMTalentsWeeklyCalendar';
 import { exportTalentsCSV, exportTalentsXLSX } from './exportTalents';
 import ColumnHeaderMenu from './ColumnHeaderMenu';
 import { COLUMN_SELECT_OPTIONS, PRIORITE_OPTIONS, type ColumnKind } from './tableColumnConfig';
-import { useTablePreferences, type FooterCalc } from './useTablePreferences';
+import { useTablePreferences, type FooterCalc, type TablePrefs } from './useTablePreferences';
+import { useUndoHistory, undoHistory } from './useUndoHistory';
+import { toast } from 'sonner';
 
 export type CRMTalent = {
   id: string;
