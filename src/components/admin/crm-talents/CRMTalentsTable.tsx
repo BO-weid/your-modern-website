@@ -1,11 +1,11 @@
-import { useState, useMemo } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useState, useMemo, useEffect } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 
 import { Checkbox } from '@/components/ui/checkbox';
-import { Search, Plus, Download, Type, AtSign, Phone, Calendar, ChevronDown, Eye } from 'lucide-react';
+import { Search, Plus, Download, Type, AtSign, Phone, Calendar, ChevronDown, Eye, Undo2 } from 'lucide-react';
 import { format } from 'date-fns';
 import { fr } from 'date-fns/locale';
 import AddTalentDialog from './AddTalentDialog';
@@ -16,7 +16,10 @@ import CRMTalentsWeeklyCalendar from './CRMTalentsWeeklyCalendar';
 import { exportTalentsCSV, exportTalentsXLSX } from './exportTalents';
 import ColumnHeaderMenu from './ColumnHeaderMenu';
 import { COLUMN_SELECT_OPTIONS, PRIORITE_OPTIONS, type ColumnKind } from './tableColumnConfig';
-import { useTablePreferences, type FooterCalc } from './useTablePreferences';
+import { useTablePreferences, type FooterCalc, type TablePrefs } from './useTablePreferences';
+import { useUndoHistory, undoHistory } from './useUndoHistory';
+import { toast } from 'sonner';
+import { getPrefsSnapshot, setPrefs } from './useTablePreferences';
 
 export type CRMTalent = {
   id: string;
@@ -125,7 +128,25 @@ export default function CRMTalentsTable() {
   const [showHidden, setShowHidden] = useState(false);
   const [dateRanges, setDateRanges] = useState<Record<string, { from: string; to: string }>>({});
 
-  const { prefs, update, setColumn } = useTablePreferences();
+  const { prefs, update, setColumn: setColumnRaw } = useTablePreferences();
+  const queryClient = useQueryClient();
+  const { canUndo, last, undo } = useUndoHistory();
+
+  // Wrap pref mutations with undo snapshots
+  const pushPrefsUndo = (label: string) => {
+    const before = getPrefsSnapshot();
+    undoHistory.push({ label, undo: () => setPrefs(before) });
+  };
+  const setColumn: typeof setColumnRaw = (key, patch) => {
+    let label = 'la modification de colonne';
+    if ('hidden' in patch) label = patch.hidden ? `le masquage de la colonne` : `l'affichage de la colonne`;
+    else if ('label' in patch) label = `le renommage de colonne`;
+    else if ('frozen' in patch) label = patch.frozen ? `le figeage de colonne` : `le défigeage de colonne`;
+    else if ('wrap' in patch) label = `le retour à la ligne de colonne`;
+    else if ('footerCalc' in patch) label = `le calcul de pied de colonne`;
+    pushPrefsUndo(label);
+    setColumnRaw(key, patch);
+  };
 
   const { data: talents = [], isLoading } = useQuery({
     queryKey: ['crm-talents'],
@@ -365,14 +386,17 @@ export default function CRMTalentsTable() {
 
   // Column actions
   const setSort = (key: string, direction: 'asc' | 'desc' | null) => {
+    pushPrefsUndo(direction ? `le tri sur ${key}` : `la suppression du tri`);
     update(p => ({ ...p, sort: direction ? { key, direction } : null }));
   };
   const setFilter = (key: string, vals: string[]) => {
+    pushPrefsUndo(`le filtre sur ${key}`);
     update(p => ({ ...p, filters: { ...(p.filters || {}), [key]: vals } }));
   };
   const insertColumn = (refKey: string, side: 'left' | 'right') => {
     const id = `custom_${Date.now()}`;
     const newLabel = 'Nouvelle colonne';
+    pushPrefsUndo(`l'insertion de colonne`);
     update(p => {
       const baseOrder = p.order && p.order.length ? p.order : allColumns.map(c => c.key);
       const idx = baseOrder.indexOf(refKey);
@@ -384,6 +408,7 @@ export default function CRMTalentsTable() {
     });
   };
   const deleteCustomColumn = (key: string) => {
+    pushPrefsUndo(`la suppression de colonne`);
     update(p => ({
       ...p,
       customColumns: (p.customColumns || []).filter(c => c.key !== key),
@@ -391,6 +416,36 @@ export default function CRMTalentsTable() {
       columns: Object.fromEntries(Object.entries(p.columns || {}).filter(([k]) => k !== key)),
     }));
   };
+
+  // Keyboard shortcut Cmd/Ctrl+Z
+  useEffect(() => {
+    const handler = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && !e.shiftKey && (e.key === 'z' || e.key === 'Z')) {
+        const target = e.target as HTMLElement | null;
+        const tag = target?.tagName;
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || (target as any)?.isContentEditable) return;
+        if (undoHistory.size() === 0) return;
+        e.preventDefault();
+        handleUndo();
+      }
+    };
+    window.addEventListener('keydown', handler);
+    return () => window.removeEventListener('keydown', handler);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const handleUndo = async () => {
+    const a = undoHistory.peek();
+    if (!a) return;
+    try {
+      await undoHistory.undo();
+      queryClient.invalidateQueries({ queryKey: ['crm-talents'] });
+      toast.success(`Annulé : ${a.label}`);
+    } catch {
+      toast.error("Impossible d'annuler l'action");
+    }
+  };
+
 
   return (
     <div className="space-y-0">
@@ -423,6 +478,16 @@ export default function CRMTalentsTable() {
           />
         </div>
         <div className="flex gap-1.5 items-center">
+          <Button
+            variant="ghost"
+            size="sm"
+            disabled={!canUndo}
+            onClick={handleUndo}
+            title={canUndo && last ? `Annuler ${last.label}` : 'Aucune action à annuler'}
+            className="h-8 text-[13px] bg-white border border-[#EAEAEA] text-[#1A1A1A] hover:bg-[#F5F5F3] disabled:opacity-50 disabled:cursor-not-allowed rounded-lg"
+          >
+            <Undo2 className="h-3.5 w-3.5 mr-1 text-[#6B6B6B]" /> Annuler
+          </Button>
           {hiddenColumns.length > 0 && (
             <div className="relative">
               <Button

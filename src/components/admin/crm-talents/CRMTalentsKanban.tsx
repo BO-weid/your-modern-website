@@ -3,6 +3,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import type { CRMTalent } from './CRMTalentsTable';
+import { undoHistory } from './useUndoHistory';
 
 const NATURE_BADGE: Record<string, string> = {
   'Je suis parent': 'bg-[#FBE4D0] text-[#9C4A1B]',
@@ -116,6 +117,15 @@ export default function CRMTalentsKanban({ talents, onTalentClick }: Props) {
       toast.error('Erreur lors de la mise à jour');
       queryClient.invalidateQueries({ queryKey: ['crm-talents'] });
     } else {
+      const prevQual = talent.qualification;
+      const labelName = `${talent.prenom || ''} ${talent.nom || ''}`.trim() || 'le lead';
+      undoHistory.push({
+        label: `le déplacement de ${labelName} vers « ${KANBAN_COLUMNS.find(c => c.id === colId)?.label || colId} »`,
+        undo: async () => {
+          await supabase.from('crm_talents').update({ qualification: prevQual }).eq('id', id);
+          queryClient.invalidateQueries({ queryKey: ['crm-talents'] });
+        },
+      });
       toast.success(`Déplacé vers « ${KANBAN_COLUMNS.find(c => c.id === colId)?.label || colId} »`);
     }
   };
