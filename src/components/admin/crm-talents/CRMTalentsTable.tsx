@@ -235,6 +235,20 @@ export default function CRMTalentsTable() {
         </span>
       );
     }
+    if (col.key === 'discipline') {
+      const d = (talent.discipline || '').trim();
+      const c = (talent.commentaire || '').trim();
+      const merged = [d, c].filter(Boolean).join(' — ');
+      return <span className="truncate text-[#1A1A1A]">{merged}</span>;
+    }
+    if (col.key === 'priorite' && val) {
+      const opt = PRIORITE_OPTIONS.find(o => o.value === val);
+      return (
+        <span className={`inline-flex items-center text-[11px] px-1.5 py-0.5 rounded border font-medium whitespace-nowrap ${opt?.cls || ''}`}>
+          {opt?.label || val}
+        </span>
+      );
+    }
     if (col.type === 'badge' && val) {
       return (
         <span className={`inline-flex items-center text-[11px] px-1.5 py-0.5 rounded font-medium whitespace-nowrap ${getBadgeClass(val)}`}>
