@@ -64,7 +64,7 @@ const BADGE_COLORS: Record<string, string> = {
   'Organique': 'bg-[#D9EFD9] text-[#2F6B2F]',
   'A qualifier': 'bg-[#FBF1C7] text-[#8A6A12]',
   'MQL validé': 'bg-[#D9EFD9] text-[#2F6B2F]',
-  'Deal mort': 'bg-[#EDEDED] text-[#4B4B4B]',
+  'Deal mort': 'bg-[#FCE4E4] text-[#A8302D]',
   'Prospect': 'bg-[#EADEF5] text-[#6B3FA0]',
   'Eu au téléphone': 'bg-[#D9EFD9] text-[#2F6B2F]',
   'Brochure WeiD School Talents': 'bg-[#FBE4D0] text-[#9C4A1B]',
