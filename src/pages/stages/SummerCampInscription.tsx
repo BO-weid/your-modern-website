@@ -1,0 +1,301 @@
+import { useEffect, useState } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
+import { z } from "zod";
+import { Navbar } from "@/components/Navbar";
+import { Footer } from "@/components/Footer";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { useToast } from "@/hooks/use-toast";
+import { supabase } from "@/integrations/supabase/client";
+import { trackLead, getUtmParams } from "@/hooks/useMetaPixel";
+import { CheckCircle2, Loader2, ArrowLeft } from "lucide-react";
+
+const schema = z.object({
+  first_name: z.string().trim().min(1, "Prénom requis").max(100),
+  last_name: z.string().trim().min(1, "Nom requis").max(100),
+  email: z.string().trim().email("Email invalide").max(255),
+  phone: z.string().trim().min(6, "Numéro requis").max(30),
+  classe: z.string().min(1, "Classe requise"),
+  filiere_prepa: z.string().min(1, "Filière requise"),
+  formule: z.enum(["aventure", "tennis"]),
+  comments: z.string().max(2000).optional(),
+});
+
+const CLASSES = ["Seconde", "Première", "Terminale", "Post-Bac", "Autre"];
+const FILIERES = ["ECG", "MPSI", "PCSI", "BCPST", "Khâgne / Hypokhâgne", "Je ne sais pas encore", "Autre"];
+
+const SummerCampInscription = () => {
+  const navigate = useNavigate();
+  const { toast } = useToast();
+  const [params] = useSearchParams();
+  const initialFormula = params.get("formule") === "tennis" ? "tennis" : "aventure";
+
+  const [submitting, setSubmitting] = useState(false);
+  const [success, setSuccess] = useState(false);
+  const [form, setForm] = useState({
+    first_name: "",
+    last_name: "",
+    email: "",
+    phone: "",
+    classe: "Terminale",
+    filiere_prepa: "",
+    formule: initialFormula as "aventure" | "tennis",
+    comments: "",
+  });
+
+  useEffect(() => {
+    document.title = "Inscription — Summer Camp WeiD";
+  }, []);
+
+  const update = (k: keyof typeof form, v: string) =>
+    setForm((p) => ({ ...p, [k]: v }));
+
+  const onSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const parsed = schema.safeParse(form);
+    if (!parsed.success) {
+      toast({
+        title: "Champs invalides",
+        description: parsed.error.errors[0]?.message ?? "Vérifiez les champs.",
+        variant: "destructive",
+      });
+      return;
+    }
+    setSubmitting(true);
+    try {
+      const utm = getUtmParams();
+      const { error } = await supabase
+        .from("summer_camp_registrations")
+        .insert({
+          first_name: parsed.data.first_name,
+          last_name: parsed.data.last_name,
+          email: parsed.data.email.toLowerCase(),
+          phone: parsed.data.phone,
+          classe: parsed.data.classe,
+          filiere_prepa: parsed.data.filiere_prepa,
+          formule: parsed.data.formule,
+          comments: parsed.data.comments || null,
+          utm_source: utm.utm_source || null,
+          utm_medium: utm.utm_medium || null,
+          utm_campaign: utm.utm_campaign || null,
+          utm_content: utm.utm_content || null,
+          utm_adset: utm.utm_adset || null,
+        });
+      if (error) throw error;
+
+      trackLead({
+        programName: `Summer Camp — ${parsed.data.formule === "tennis" ? "Tennis" : "Aventure"}`,
+        landingPageSlug: "summer-camp",
+        value: 0,
+        currency: "EUR",
+        contentCategory: "Inscription",
+        utmSource: utm.utm_source,
+        utmCampaign: utm.utm_campaign,
+        utmAdset: utm.utm_adset,
+        utmContent: utm.utm_content,
+      });
+
+      setSuccess(true);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } catch (err: any) {
+      console.error("Summer camp registration error:", err);
+      toast({
+        title: "Erreur",
+        description: err.message || "Une erreur est survenue. Réessayez.",
+        variant: "destructive",
+      });
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-[#f5f0e8]">
+      <Navbar />
+      <section className="pt-32 pb-20">
+        <div className="container mx-auto px-4 max-w-2xl">
+          <button
+            onClick={() => navigate("/formations/prepa-ecg/stages/summer-camp")}
+            className="inline-flex items-center gap-2 text-[#1a2744] hover:text-[#c87533] mb-6 text-sm font-medium"
+          >
+            <ArrowLeft className="w-4 h-4" /> Retour à la page Summer Camp
+          </button>
+
+          {success ? (
+            <div className="bg-white rounded-2xl shadow-sm p-10 text-center">
+              <div className="w-16 h-16 rounded-full bg-green-100 flex items-center justify-center mx-auto mb-4">
+                <CheckCircle2 className="w-8 h-8 text-green-600" />
+              </div>
+              <h1 className="text-2xl font-bold text-[#1a2744] mb-3">
+                Votre demande d'inscription est enregistrée&nbsp;!
+              </h1>
+              <p className="text-gray-600 mb-6">
+                Notre équipe vous recontacte sous 24h pour finaliser votre inscription au
+                Summer Camp et vous transmettre les modalités de paiement.
+              </p>
+              <Button
+                onClick={() => navigate("/formations/prepa-ecg/stages/summer-camp")}
+                className="bg-[#1a2744] hover:bg-[#0d1829] text-white rounded-full"
+              >
+                Retour
+              </Button>
+            </div>
+          ) : (
+            <div className="bg-white rounded-2xl shadow-sm p-6 sm:p-10">
+              <h1 className="text-3xl font-bold text-[#1a2744] mb-2">
+                Inscription au Summer Camp
+              </h1>
+              <p className="text-gray-600 mb-8">
+                7 jours à Blois · 22–29 août 2026 · Places limitées
+              </p>
+
+              <form onSubmit={onSubmit} className="space-y-5">
+                <div className="grid sm:grid-cols-2 gap-4">
+                  <div>
+                    <Label htmlFor="first_name">Prénom *</Label>
+                    <Input
+                      id="first_name"
+                      value={form.first_name}
+                      onChange={(e) => update("first_name", e.target.value)}
+                      required
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="last_name">Nom *</Label>
+                    <Input
+                      id="last_name"
+                      value={form.last_name}
+                      onChange={(e) => update("last_name", e.target.value)}
+                      required
+                    />
+                  </div>
+                </div>
+
+                <div className="grid sm:grid-cols-2 gap-4">
+                  <div>
+                    <Label htmlFor="email">Email *</Label>
+                    <Input
+                      id="email"
+                      type="email"
+                      value={form.email}
+                      onChange={(e) => update("email", e.target.value)}
+                      required
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="phone">Téléphone *</Label>
+                    <Input
+                      id="phone"
+                      type="tel"
+                      value={form.phone}
+                      onChange={(e) => update("phone", e.target.value)}
+                      placeholder="06 12 34 56 78"
+                      required
+                    />
+                  </div>
+                </div>
+
+                <div className="grid sm:grid-cols-2 gap-4">
+                  <div>
+                    <Label htmlFor="classe">Classe actuelle *</Label>
+                    <Select value={form.classe} onValueChange={(v) => update("classe", v)}>
+                      <SelectTrigger id="classe">
+                        <SelectValue placeholder="Choisir…" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {CLASSES.map((c) => (
+                          <SelectItem key={c} value={c}>
+                            {c}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div>
+                    <Label htmlFor="filiere_prepa">
+                      Filière de prépa visée (rentrée 2026) *
+                    </Label>
+                    <Select
+                      value={form.filiere_prepa}
+                      onValueChange={(v) => update("filiere_prepa", v)}
+                    >
+                      <SelectTrigger id="filiere_prepa">
+                        <SelectValue placeholder="Choisir une filière…" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {FILIERES.map((f) => (
+                          <SelectItem key={f} value={f}>
+                            {f}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+
+                <div>
+                  <Label htmlFor="formule">Formule choisie *</Label>
+                  <Select
+                    value={form.formule}
+                    onValueChange={(v) => update("formule", v)}
+                  >
+                    <SelectTrigger id="formule">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="aventure">🏕️ Formule Aventure</SelectItem>
+                      <SelectItem value="tennis">🎾 Formule Tennis</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div>
+                  <Label htmlFor="comments">
+                    Commentaires (intolérances alimentaires, allergies, infos utiles…)
+                  </Label>
+                  <Textarea
+                    id="comments"
+                    value={form.comments}
+                    onChange={(e) => update("comments", e.target.value)}
+                    rows={4}
+                    placeholder="Précisez ici toute information importante."
+                  />
+                </div>
+
+                <Button
+                  type="submit"
+                  disabled={submitting}
+                  className="w-full bg-[#c87533] hover:bg-[#b06828] text-white font-bold rounded-full py-6 text-base"
+                >
+                  {submitting ? (
+                    <>
+                      <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                      Envoi en cours…
+                    </>
+                  ) : (
+                    "Envoyer ma demande d'inscription"
+                  )}
+                </Button>
+                <p className="text-xs text-gray-500 text-center">
+                  Notre équipe vous recontacte sous 24h pour finaliser l'inscription.
+                </p>
+              </form>
+            </div>
+          )}
+        </div>
+      </section>
+      <Footer />
+    </div>
+  );
+};
+
+export default SummerCampInscription;

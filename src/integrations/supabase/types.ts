@@ -2740,6 +2740,63 @@ export type Database = {
         }
         Relationships: []
       }
+      summer_camp_registrations: {
+        Row: {
+          classe: string
+          comments: string | null
+          created_at: string
+          email: string
+          filiere_prepa: string
+          first_name: string
+          formule: string
+          id: string
+          last_name: string
+          phone: string
+          updated_at: string
+          utm_adset: string | null
+          utm_campaign: string | null
+          utm_content: string | null
+          utm_medium: string | null
+          utm_source: string | null
+        }
+        Insert: {
+          classe: string
+          comments?: string | null
+          created_at?: string
+          email: string
+          filiere_prepa: string
+          first_name: string
+          formule: string
+          id?: string
+          last_name: string
+          phone: string
+          updated_at?: string
+          utm_adset?: string | null
+          utm_campaign?: string | null
+          utm_content?: string | null
+          utm_medium?: string | null
+          utm_source?: string | null
+        }
+        Update: {
+          classe?: string
+          comments?: string | null
+          created_at?: string
+          email?: string
+          filiere_prepa?: string
+          first_name?: string
+          formule?: string
+          id?: string
+          last_name?: string
+          phone?: string
+          updated_at?: string
+          utm_adset?: string | null
+          utm_campaign?: string | null
+          utm_content?: string | null
+          utm_medium?: string | null
+          utm_source?: string | null
+        }
+        Relationships: []
+      }
       testimonials: {
         Row: {
           author_first_name: string

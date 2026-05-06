@@ -46,6 +46,7 @@ import Temoignages from "./pages/Temoignages";
 import StagesIndex from "./pages/stages/StagesIndex";
 import StagePage from "./pages/stages/StagePage";
 import StageSummerSchool from "./pages/stages/StageSummerSchool";
+import SummerCampInscription from "./pages/stages/SummerCampInscription";
 import StageConfirmation from "./pages/stages/StageConfirmation";
 import StageMathsApp2A from "./pages/stages/StageMathsApp2A";
 import AdminLogin from "./pages/admin/AdminLogin";
@@ -136,6 +137,7 @@ const AppContent = () => {
         <Route path="/formations/prepa-ecg/stages" element={<StagesIndex />} />
         <Route path="/formations/prepa-ecg/stages/confirmation" element={<StageConfirmation />} />
         <Route path="/formations/prepa-ecg/stages/summer-camp" element={<StageSummerSchool />} />
+        <Route path="/formations/prepa-ecg/stages/summer-camp/inscription" element={<SummerCampInscription />} />
         <Route path="/formations/prepa-ecg/stages/maths-appliquees-2a" element={<StageMathsApp2A />} />
         <Route path="/formations/prepa-ecg/stages/:slug" element={<StagePage />} />
         <Route path="/formations/prepa-scientifique" element={<PrepaMPSI />} />
