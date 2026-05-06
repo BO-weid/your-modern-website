@@ -46,6 +46,7 @@ import Temoignages from "./pages/Temoignages";
 import StagesIndex from "./pages/stages/StagesIndex";
 import StagePage from "./pages/stages/StagePage";
 import StageSummerSchool from "./pages/stages/StageSummerSchool";
+import SummerCampInscription from "./pages/stages/SummerCampInscription";
 import StageConfirmation from "./pages/stages/StageConfirmation";
 import StageMathsApp2A from "./pages/stages/StageMathsApp2A";
 import AdminLogin from "./pages/admin/AdminLogin";
