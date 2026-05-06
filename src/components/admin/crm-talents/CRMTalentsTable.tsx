@@ -648,6 +648,7 @@ export default function CRMTalentsTable() {
                         style={{
                           width: col.width,
                           cursor: dragKey ? 'grabbing' : 'grab',
+                          touchAction: 'none',
                           opacity: isDragging ? 0.5 : 1,
                           boxShadow: isDragging ? '0 4px 12px rgba(0,0,0,0.12)' : undefined,
                           ...(cp.frozen ? { position: 'sticky', left: 40, zIndex: 11, background: 'white' } : {}),
