@@ -26,6 +26,14 @@ export type TablePrefs = {
   customColumns?: CustomColumn[];
 };
 
+export function snapshotPrefs(): TablePrefs {
+  return JSON.parse(JSON.stringify(getCache()));
+}
+
+function getCache(): TablePrefs { return cacheRef(); }
+let cacheRef: () => TablePrefs = () => ({});
+
+
 const SCOPE = 'crm-talents-table-v2';
 const STORAGE_KEY = 'crm-talents-table-prefs-v2';
 
