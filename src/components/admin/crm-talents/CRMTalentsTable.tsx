@@ -1,12 +1,11 @@
 import { useState, useMemo } from 'react';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 
 import { Checkbox } from '@/components/ui/checkbox';
-import { Search, Plus, Download, Type, AtSign, Phone, Calendar, ChevronDown } from 'lucide-react';
-import { toast } from 'sonner';
+import { Search, Plus, Download, Type, AtSign, Phone, Calendar, ChevronDown, Eye } from 'lucide-react';
 import { format } from 'date-fns';
 import { fr } from 'date-fns/locale';
 import AddTalentDialog from './AddTalentDialog';
@@ -17,6 +16,7 @@ import CRMTalentsWeeklyCalendar from './CRMTalentsWeeklyCalendar';
 import { exportTalentsCSV, exportTalentsXLSX } from './exportTalents';
 import ColumnHeaderMenu from './ColumnHeaderMenu';
 import { COLUMN_SELECT_OPTIONS, PRIORITE_OPTIONS, type ColumnKind } from './tableColumnConfig';
+import { useTablePreferences, type FooterCalc } from './useTablePreferences';
 
 export type CRMTalent = {
   id: string;
@@ -46,7 +46,6 @@ export type CRMTalent = {
   updated_at: string;
 };
 
-// Notion-style pastel tags (light bg + dark text)
 const BADGE_COLORS: Record<string, string> = {
   'Je suis élève': 'bg-[#FCE4E4] text-[#A8302D]',
   'Je suis parent': 'bg-[#FBE4D0] text-[#9C4A1B]',
@@ -78,19 +77,18 @@ const getBadgeClass = (value: string | null) => {
   return BADGE_COLORS[value] || 'bg-[#F0F0F0] text-[#4B4B4B]';
 };
 
-type SortConfig = { key: keyof CRMTalent; direction: 'asc' | 'desc' };
-
 type ColumnDef = {
-  key: keyof CRMTalent;
+  key: string;
   label: string;
   width: number;
   type?: 'badge' | 'date' | 'datetime';
   kind: ColumnKind;
   icon: React.ComponentType<{ className?: string }>;
   iconChar?: string;
+  isCustom?: boolean;
 };
 
-const columns: ColumnDef[] = [
+const baseColumns: ColumnDef[] = [
   { key: 'date_contact', label: 'Date', width: 140, type: 'datetime', kind: 'date', icon: Calendar, iconChar: '📅' },
   { key: 'nom', label: 'Nom', width: 120, kind: 'text', icon: Type },
   { key: 'prenom', label: 'Prénom', width: 100, kind: 'text', icon: Type },
@@ -119,14 +117,15 @@ const TABS = [
 ];
 
 export default function CRMTalentsTable() {
-  const queryClient = useQueryClient();
   const [search, setSearch] = useState('');
-  const [sort, setSort] = useState<SortConfig>({ key: 'date_contact', direction: 'desc' });
   const [addOpen, setAddOpen] = useState(false);
   const [editTalent, setEditTalent] = useState<CRMTalent | null>(null);
-  const [filters, setFilters] = useState<Record<string, string[]>>({});
   const [activeTab, setActiveTab] = useState('table');
   const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [showHidden, setShowHidden] = useState(false);
+  const [dateRanges, setDateRanges] = useState<Record<string, { from: string; to: string }>>({});
+
+  const { prefs, update, setColumn } = useTablePreferences();
 
   const { data: talents = [], isLoading } = useQuery({
     queryKey: ['crm-talents'],
@@ -150,6 +149,48 @@ export default function CRMTalentsTable() {
     },
   });
 
+  // Build columns from base + custom, apply order + per-column prefs
+  const allColumns: ColumnDef[] = useMemo(() => {
+    const customs: ColumnDef[] = (prefs.customColumns || []).map(c => ({
+      key: c.key,
+      label: c.label,
+      width: 140,
+      kind: 'text' as ColumnKind,
+      icon: Type,
+      isCustom: true,
+    }));
+    let merged: ColumnDef[] = [...baseColumns, ...customs];
+    // Apply custom order
+    if (prefs.order && prefs.order.length) {
+      const map = new Map(merged.map(c => [c.key, c]));
+      const ordered: ColumnDef[] = [];
+      for (const k of prefs.order) {
+        const c = map.get(k);
+        if (c) { ordered.push(c); map.delete(k); }
+      }
+      ordered.push(...map.values());
+      merged = ordered;
+    }
+    // Apply per-column prefs (label + width)
+    return merged.map(c => {
+      const p = prefs.columns?.[c.key];
+      return {
+        ...c,
+        label: p?.label ?? c.label,
+        width: p?.width ?? c.width,
+      };
+    });
+  }, [prefs]);
+
+  const columns = useMemo(() => allColumns.filter(c => !prefs.columns?.[c.key]?.hidden), [allColumns, prefs.columns]);
+  const hiddenColumns = useMemo(() => allColumns.filter(c => !!prefs.columns?.[c.key]?.hidden), [allColumns, prefs.columns]);
+  const frozenColumns = useMemo(() => columns.filter(c => prefs.columns?.[c.key]?.frozen), [columns, prefs.columns]);
+  const unfrozenColumns = useMemo(() => columns.filter(c => !prefs.columns?.[c.key]?.frozen), [columns, prefs.columns]);
+  const orderedColumns = useMemo(() => [...frozenColumns, ...unfrozenColumns], [frozenColumns, unfrozenColumns]);
+
+  const sort = prefs.sort || null;
+  const filters = prefs.filters || {};
+
   const filtered = useMemo(() => {
     let result = talents;
     if (search) {
@@ -157,11 +198,9 @@ export default function CRMTalentsTable() {
       result = result.filter(t => {
         const prenom = (t.prenom || '').toLowerCase();
         const nom = (t.nom || '').toLowerCase();
-        const combined1 = `${prenom} ${nom}`.trim();
-        const combined2 = `${nom} ${prenom}`.trim();
         return (
-          combined1.includes(s) ||
-          combined2.includes(s) ||
+          `${prenom} ${nom}`.includes(s) ||
+          `${nom} ${prenom}`.includes(s) ||
           t.email?.toLowerCase().includes(s) ||
           t.telephone?.toLowerCase().includes(s)
         );
@@ -172,27 +211,33 @@ export default function CRMTalentsTable() {
         result = result.filter(t => {
           const raw = (t as any)[key];
           if (!raw) return false;
-          const normalized = /^post[\s-]?bac$/i.test(raw.trim()) ? 'Post-Bac' : raw.trim();
+          const normalized = /^post[\s-]?bac$/i.test(String(raw).trim()) ? 'Post-Bac' : String(raw).trim();
           return values.includes(normalized);
         });
       }
     });
-    result = [...result].sort((a, b) => {
-      const aVal = (a as any)[sort.key] ?? '';
-      const bVal = (b as any)[sort.key] ?? '';
-      const cmp = String(aVal).localeCompare(String(bVal));
-      return sort.direction === 'asc' ? cmp : -cmp;
+    // Date range filters
+    Object.entries(dateRanges).forEach(([key, range]) => {
+      if (!range.from && !range.to) return;
+      result = result.filter(t => {
+        const v = (t as any)[key];
+        if (!v) return false;
+        const d = new Date(v).getTime();
+        if (range.from && d < new Date(range.from).getTime()) return false;
+        if (range.to && d > new Date(range.to).getTime() + 86399999) return false;
+        return true;
+      });
     });
+    if (sort) {
+      result = [...result].sort((a, b) => {
+        const aVal = (a as any)[sort.key] ?? '';
+        const bVal = (b as any)[sort.key] ?? '';
+        const cmp = String(aVal).localeCompare(String(bVal));
+        return sort.direction === 'asc' ? cmp : -cmp;
+      });
+    }
     return result;
-  }, [talents, search, sort, filters]);
-
-  const toggleSort = (key: keyof CRMTalent) => {
-    setSort(prev =>
-      prev.key === key
-        ? { key, direction: prev.direction === 'asc' ? 'desc' : 'asc' }
-        : { key, direction: 'asc' }
-    );
-  };
+  }, [talents, search, sort, filters, dateRanges]);
 
   const toggleSelectAll = () => {
     if (selected.size === filtered.length) setSelected(new Set());
@@ -212,19 +257,18 @@ export default function CRMTalentsTable() {
     if (!val) return '';
     try { return format(new Date(val), 'dd/MM/yyyy', { locale: fr }); } catch { return val; }
   };
-
   const fmtDateTime = (val: string | null) => {
     if (!val) return '';
     try { return format(new Date(val), 'd MMM yyyy HH:mm', { locale: fr }); } catch { return val; }
   };
 
-  // Temporary highlight: show a colored dot for brochure site leads (today only — remove after 2026-04-04)
   const isNewBrochureLead = (talent: CRMTalent) => {
     const today = new Date().toISOString().slice(0, 10);
     return today <= '2026-04-04' && talent.source === 'Brochure WeiD Talents Site Web';
   };
 
-  const renderCell = (talent: CRMTalent, col: typeof columns[number]) => {
+  const renderCell = (talent: CRMTalent, col: ColumnDef) => {
+    if (col.isCustom) return <span className="truncate text-[#9CA3AF] italic"></span>;
     let val = (talent as any)[col.key];
     if (col.key === 'prenom' || col.key === 'nom') {
       const showDot = isNewBrochureLead(talent);
@@ -261,29 +305,85 @@ export default function CRMTalentsTable() {
     return <span className="truncate text-[#1A1A1A]">{val || ''}</span>;
   };
 
-  const totalWidth = columns.reduce((s, c) => s + c.width, 0) + 40;
+  const totalWidth = orderedColumns.reduce((s, c) => s + c.width, 0) + 40;
 
-  // Distinct values for non-select columns (used in filter menus)
   const distinctValuesByCol = useMemo(() => {
     const map: Record<string, string[]> = {};
-    for (const col of columns) {
-      if (col.kind === 'select' || col.kind === 'date' || COLUMN_SELECT_OPTIONS[col.key as string]) continue;
+    for (const col of orderedColumns) {
+      if (col.kind === 'select' || col.kind === 'date' || COLUMN_SELECT_OPTIONS[col.key]) continue;
       const set = new Set<string>();
       for (const t of talents) {
         const v = (t as any)[col.key];
         if (v != null && String(v).trim() !== '') set.add(String(v));
       }
-      map[col.key as string] = Array.from(set).sort();
+      map[col.key] = Array.from(set).sort();
     }
     return map;
-  }, [talents]);
+  }, [talents, orderedColumns]);
+
+  // Footer row computations
+  const hasFooter = useMemo(
+    () => orderedColumns.some(c => (prefs.columns?.[c.key]?.footerCalc || 'none') !== 'none'),
+    [orderedColumns, prefs.columns],
+  );
+
+  const footerValue = (col: ColumnDef): string => {
+    const calc = prefs.columns?.[col.key]?.footerCalc || 'none';
+    if (calc === 'none') return '';
+    if (col.isCustom) return calc === 'count' ? '0' : '';
+    if (calc === 'count') {
+      const n = filtered.reduce((acc, t) => {
+        const v = (t as any)[col.key];
+        return v != null && String(v).trim() !== '' ? acc + 1 : acc;
+      }, 0);
+      return `${n}`;
+    }
+    if (calc === 'min' || calc === 'max') {
+      const dates = filtered
+        .map(t => (t as any)[col.key])
+        .filter(Boolean)
+        .map(v => new Date(v).getTime())
+        .filter(n => !isNaN(n));
+      if (!dates.length) return '—';
+      const t = calc === 'min' ? Math.min(...dates) : Math.max(...dates);
+      return fmtDate(new Date(t).toISOString());
+    }
+    return '';
+  };
+
+  // Column actions
+  const setSort = (key: string, direction: 'asc' | 'desc' | null) => {
+    update(p => ({ ...p, sort: direction ? { key, direction } : null }));
+  };
+  const setFilter = (key: string, vals: string[]) => {
+    update(p => ({ ...p, filters: { ...(p.filters || {}), [key]: vals } }));
+  };
+  const insertColumn = (refKey: string, side: 'left' | 'right') => {
+    const id = `custom_${Date.now()}`;
+    const newLabel = 'Nouvelle colonne';
+    update(p => {
+      const baseOrder = p.order && p.order.length ? p.order : allColumns.map(c => c.key);
+      const idx = baseOrder.indexOf(refKey);
+      const insertAt = side === 'left' ? idx : idx + 1;
+      const order = [...baseOrder];
+      order.splice(insertAt, 0, id);
+      const customColumns = [...(p.customColumns || []), { key: id, label: newLabel, insertedAfter: refKey }];
+      return { ...p, order, customColumns };
+    });
+  };
+  const deleteCustomColumn = (key: string) => {
+    update(p => ({
+      ...p,
+      customColumns: (p.customColumns || []).filter(c => c.key !== key),
+      order: (p.order || []).filter(k => k !== key),
+      columns: Object.fromEntries(Object.entries(p.columns || {}).filter(([k]) => k !== key)),
+    }));
+  };
 
   return (
     <div className="space-y-0">
-      {/* Dashboard KPIs */}
       <CRMTalentsDashboard talents={talents} onTalentClick={setEditTalent} />
 
-      {/* Tabs row */}
       <div className="flex items-center gap-1 border-b border-[#EAEAEA] pb-0 mb-0">
         {TABS.map(tab => (
           <button
@@ -300,7 +400,6 @@ export default function CRMTalentsTable() {
         ))}
       </div>
 
-      {/* Toolbar */}
       <div className="flex items-center justify-between py-3 gap-2">
         <div className="relative w-72">
           <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#6B6B6B]" />
@@ -311,7 +410,33 @@ export default function CRMTalentsTable() {
             className="pl-8 h-8 text-[13px] bg-white border border-[#EAEAEA] text-[#1A1A1A] placeholder:text-[#6B6B6B] focus-visible:ring-1 focus-visible:ring-[#1A1A1A]/20 focus-visible:ring-offset-0"
           />
         </div>
-        <div className="flex gap-1.5">
+        <div className="flex gap-1.5 items-center">
+          {hiddenColumns.length > 0 && (
+            <div className="relative">
+              <Button
+                variant="ghost"
+                size="sm"
+                className="h-8 text-[13px] bg-white border border-[#EAEAEA] text-[#1A1A1A] hover:bg-[#F5F5F3]"
+                onClick={() => setShowHidden(s => !s)}
+              >
+                <Eye className="h-3.5 w-3.5 mr-1" /> Colonnes masquées ({hiddenColumns.length})
+              </Button>
+              {showHidden && (
+                <div className="absolute right-0 mt-1 z-50 bg-white border border-[#EAEAEA] rounded-lg shadow-[0_4px_20px_rgba(0,0,0,0.12)] w-[240px] p-1">
+                  {hiddenColumns.map(c => (
+                    <button
+                      key={c.key}
+                      onClick={() => setColumn(c.key, { hidden: false })}
+                      className="w-full flex items-center gap-2 px-2 py-1.5 text-[12px] hover:bg-[#F5F5F3] rounded-sm text-[#1A1A1A]"
+                    >
+                      <Eye className="h-3.5 w-3.5 text-[#9CA3AF]" />
+                      <span className="truncate text-left flex-1">{c.label}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
           <Button variant="ghost" size="sm" className="h-8 text-[13px] bg-white border border-[#EAEAEA] text-[#1A1A1A] hover:bg-[#F5F5F3]" onClick={() => exportTalentsCSV(filtered)}>
             <Download className="h-3.5 w-3.5 mr-1" /> CSV
           </Button>
@@ -332,40 +457,55 @@ export default function CRMTalentsTable() {
             <table className="text-[13px] leading-none" style={{ tableLayout: 'fixed', minWidth: 'max-content', width: totalWidth }}>
               <thead className="sticky top-0 z-10 bg-white">
                 <tr className="border-b border-[#EAEAEA]">
-                  <th style={{ width: 40 }} className="px-2 py-2.5">
+                  <th style={{ width: 40 }} className="px-2 py-2.5 bg-white">
                     <Checkbox
                       checked={selected.size === filtered.length && filtered.length > 0}
                       onCheckedChange={toggleSelectAll}
                       className="h-3.5 w-3.5 border-[#D4D4D4]"
                     />
                   </th>
-                  {columns.map(col => (
-                    <th
-                      key={col.key}
-                      style={{ width: col.width }}
-                      className="px-3 py-2.5 text-left font-medium text-[12px] uppercase tracking-wide text-[#6B6B6B] select-none whitespace-nowrap overflow-visible"
-                    >
-                      <ColumnHeaderMenu
-                        colKey={col.key as string}
-                        label={col.label}
-                        kind={col.kind}
-                        Icon={col.icon}
-                        iconChar={col.iconChar}
-                        sortDirection={sort.key === col.key ? sort.direction : null}
-                        onSort={(dir) => setSort({ key: col.key, direction: dir })}
-                        selected={filters[col.key as string] || []}
-                        onChangeSelected={(vals) => setFilters({ ...filters, [col.key as string]: vals })}
-                        distinctValues={distinctValuesByCol[col.key as string] || []}
-                      />
-                    </th>
-                  ))}
+                  {orderedColumns.map(col => {
+                    const cp = prefs.columns?.[col.key] || {};
+                    return (
+                      <th
+                        key={col.key}
+                        style={{ width: col.width, ...(cp.frozen ? { position: 'sticky', left: 40, zIndex: 11, background: 'white' } : {}) }}
+                        className={`px-3 py-2.5 text-left font-medium text-[12px] uppercase tracking-wide text-[#6B6B6B] select-none whitespace-nowrap overflow-visible ${cp.frozen ? 'border-r border-[#EAEAEA]' : ''}`}
+                      >
+                        <ColumnHeaderMenu
+                          colKey={col.key}
+                          label={col.label}
+                          kind={col.kind}
+                          Icon={col.icon}
+                          iconChar={col.iconChar}
+                          prefs={cp}
+                          isCustom={col.isCustom}
+                          sortDirection={sort?.key === col.key ? sort.direction : null}
+                          onSort={(dir) => setSort(col.key, dir)}
+                          selected={filters[col.key] || []}
+                          onChangeSelected={(vals) => setFilter(col.key, vals)}
+                          distinctValues={distinctValuesByCol[col.key] || []}
+                          dateRange={dateRanges[col.key]}
+                          onChangeDateRange={(r) => setDateRanges(prev => ({ ...prev, [col.key]: r }))}
+                          onRename={(label) => setColumn(col.key, { label })}
+                          onToggleFreeze={() => setColumn(col.key, { frozen: !cp.frozen })}
+                          onHide={() => setColumn(col.key, { hidden: true })}
+                          onToggleWrap={() => setColumn(col.key, { wrap: !cp.wrap })}
+                          onInsertLeft={() => insertColumn(col.key, 'left')}
+                          onInsertRight={() => insertColumn(col.key, 'right')}
+                          onSetFooterCalc={(calc: FooterCalc) => setColumn(col.key, { footerCalc: calc })}
+                          onDelete={() => col.isCustom && deleteCustomColumn(col.key)}
+                        />
+                      </th>
+                    );
+                  })}
                 </tr>
               </thead>
               <tbody>
                 {isLoading ? (
-                  <tr><td colSpan={columns.length + 1} className="text-center py-12 text-[#6B6B6B]">Chargement...</td></tr>
+                  <tr><td colSpan={orderedColumns.length + 1} className="text-center py-12 text-[#6B6B6B]">Chargement...</td></tr>
                 ) : filtered.length === 0 ? (
-                  <tr><td colSpan={columns.length + 1} className="text-center py-12 text-[#6B6B6B]">Aucun talent trouvé</td></tr>
+                  <tr><td colSpan={orderedColumns.length + 1} className="text-center py-12 text-[#6B6B6B]">Aucun talent trouvé</td></tr>
                 ) : (
                   filtered.map((talent) => (
                     <tr
@@ -374,9 +514,8 @@ export default function CRMTalentsTable() {
                         selected.has(talent.id) ? 'bg-[#EFF4FB]' : 'bg-white'
                       }`}
                       onClick={() => setEditTalent(talent)}
-                      style={{ height: 42 }}
                     >
-                      <td style={{ width: 40 }} className="px-2">
+                      <td style={{ width: 40 }} className="px-2 bg-inherit">
                         <Checkbox
                           checked={selected.has(talent.id)}
                           onCheckedChange={() => {}}
@@ -384,27 +523,67 @@ export default function CRMTalentsTable() {
                           className="h-3.5 w-3.5 border-[#D4D4D4]"
                         />
                       </td>
-                      {columns.map(col => {
+                      {orderedColumns.map(col => {
+                        const cp = prefs.columns?.[col.key] || {};
                         const rawVal = (talent as any)[col.key];
                         const titleAttr = col.key === 'discipline'
                           ? [(talent.discipline || '').trim(), (talent.commentaire || '').trim()].filter(Boolean).join(' — ')
                           : (col.key === 'commentaires' || col.key === 'commentaire_francois')
                           ? (rawVal || '')
                           : undefined;
+                        const wrapStyle: React.CSSProperties = cp.wrap
+                          ? { whiteSpace: 'normal', wordBreak: 'break-word', verticalAlign: 'top', paddingTop: 8, paddingBottom: 8 }
+                          : { whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', height: 42 };
                         return (
-                        <td
-                          key={col.key}
-                          style={{ width: col.width }}
-                          className="px-3 overflow-hidden text-ellipsis whitespace-nowrap text-[#1A1A1A]"
-                          title={titleAttr || undefined}
-                        >
-                          {renderCell(talent, col)}
-                        </td>
-                      );})}
+                          <td
+                            key={col.key}
+                            style={{
+                              width: col.width,
+                              ...wrapStyle,
+                              ...(cp.frozen ? { position: 'sticky', left: 40, zIndex: 1, background: selected.has(talent.id) ? '#EFF4FB' : 'white' } : {}),
+                            }}
+                            className={`px-3 text-[#1A1A1A] ${cp.frozen ? 'border-r border-[#EAEAEA]' : ''}`}
+                            title={titleAttr || undefined}
+                          >
+                            {renderCell(talent, col)}
+                          </td>
+                        );
+                      })}
                     </tr>
                   ))
                 )}
               </tbody>
+              {hasFooter && (
+                <tfoot className="sticky bottom-0 bg-[#FAFAF9] border-t-2 border-[#EAEAEA]">
+                  <tr>
+                    <td style={{ width: 40 }} className="px-2 py-2" />
+                    {orderedColumns.map(col => {
+                      const cp = prefs.columns?.[col.key] || {};
+                      const calc = cp.footerCalc || 'none';
+                      const v = footerValue(col);
+                      return (
+                        <td
+                          key={col.key}
+                          style={{
+                            width: col.width,
+                            ...(cp.frozen ? { position: 'sticky', left: 40, zIndex: 1, background: '#FAFAF9' } : {}),
+                          }}
+                          className="px-3 py-2 text-[12px] text-[#6B6B6B] whitespace-nowrap overflow-hidden text-ellipsis"
+                        >
+                          {calc !== 'none' && (
+                            <span>
+                              <span className="text-[10px] uppercase tracking-wide mr-1">
+                                {calc === 'count' ? 'Total' : calc === 'min' ? 'Min' : 'Max'}
+                              </span>
+                              <span className="text-[#1A1A1A] font-medium">{v}</span>
+                            </span>
+                          )}
+                        </td>
+                      );
+                    })}
+                  </tr>
+                </tfoot>
+              )}
             </table>
           </div>
 
