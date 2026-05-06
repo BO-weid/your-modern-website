@@ -3,6 +3,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import type { CRMTalent } from './CRMTalentsTable';
+import { undoHistory } from './useUndoHistory';
 
 const NATURE_BADGE: Record<string, string> = {
   'Je suis parent': 'bg-[#FBE4D0] text-[#9C4A1B]',
