@@ -5,17 +5,18 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 
 import { Checkbox } from '@/components/ui/checkbox';
-import { Search, Plus, Download, ArrowUp, ArrowDown, ArrowUpDown } from 'lucide-react';
+import { Search, Plus, Download, Type, AtSign, Phone, Calendar, ChevronDown } from 'lucide-react';
 import { toast } from 'sonner';
 import { format } from 'date-fns';
 import { fr } from 'date-fns/locale';
 import AddTalentDialog from './AddTalentDialog';
 import EditTalentSheet from './EditTalentSheet';
-import CRMTalentsFilters from './CRMTalentsFilters';
 import CRMTalentsDashboard from './CRMTalentsDashboard';
 import CRMTalentsKanban from './CRMTalentsKanban';
 import CRMTalentsWeeklyCalendar from './CRMTalentsWeeklyCalendar';
 import { exportTalentsCSV, exportTalentsXLSX } from './exportTalents';
+import ColumnHeaderMenu from './ColumnHeaderMenu';
+import { COLUMN_SELECT_OPTIONS, type ColumnKind } from './tableColumnConfig';
 
 export type CRMTalent = {
   id: string;
@@ -79,28 +80,38 @@ const getBadgeClass = (value: string | null) => {
 
 type SortConfig = { key: keyof CRMTalent; direction: 'asc' | 'desc' };
 
-const columns: { key: keyof CRMTalent; label: string; width: number; type?: 'badge' | 'date' | 'datetime' }[] = [
-  { key: 'date_contact', label: 'Date', width: 140, type: 'datetime' },
-  { key: 'nom', label: 'Nom', width: 120 },
-  { key: 'prenom', label: 'Prénom', width: 100 },
-  { key: 'discipline', label: 'Discipline', width: 140 },
-  { key: 'commentaires', label: 'Message du candidat', width: 220 },
-  { key: 'nature_lead', label: 'Nature du lead', width: 130, type: 'badge' },
-  { key: 'niveau_etudes', label: "Niveau d'études", width: 90, type: 'badge' },
-  { key: 'statut_contact', label: 'Statut Contact', width: 120, type: 'badge' },
-  { key: 'qualification', label: 'Qualification', width: 110, type: 'badge' },
-  { key: 'source', label: 'Source', width: 130, type: 'badge' },
-  { key: 'artiste_sportif', label: 'Artiste/Sportif', width: 110, type: 'badge' },
-  { key: 'email', label: 'Adresse mail', width: 180 },
-  { key: 'telephone', label: 'Téléphone', width: 120 },
-  { key: 'commentaire_francois', label: 'Commentaire de François', width: 220 },
-  { key: 'date_next_step', label: 'Date Next Step', width: 130, type: 'date' },
-  { key: 'dernier_contact', label: 'Dernier contact', width: 130, type: 'date' },
-  { key: 'priorite', label: 'Priorité', width: 80 },
-  { key: 'commentaire', label: 'Commentaire', width: 200 },
-  { key: 'artiste_ou_sportif', label: 'Artiste ou sportif', width: 110, type: 'badge' },
-  { key: 'next_step', label: 'Next Step', width: 120 },
-  { key: 'boucle_mail', label: 'Boucle mail ?', width: 90 },
+type ColumnDef = {
+  key: keyof CRMTalent;
+  label: string;
+  width: number;
+  type?: 'badge' | 'date' | 'datetime';
+  kind: ColumnKind;
+  icon: React.ComponentType<{ className?: string }>;
+  iconChar?: string;
+};
+
+const columns: ColumnDef[] = [
+  { key: 'date_contact', label: 'Date', width: 140, type: 'datetime', kind: 'date', icon: Calendar, iconChar: '📅' },
+  { key: 'nom', label: 'Nom', width: 120, kind: 'text', icon: Type },
+  { key: 'prenom', label: 'Prénom', width: 100, kind: 'text', icon: Type },
+  { key: 'discipline', label: 'Discipline', width: 140, kind: 'text', icon: Type },
+  { key: 'commentaires', label: 'Message du candidat', width: 220, kind: 'text', icon: Type },
+  { key: 'nature_lead', label: 'Nature du lead', width: 130, type: 'badge', kind: 'select', icon: ChevronDown, iconChar: '🔘' },
+  { key: 'niveau_etudes', label: "Niveau d'études", width: 90, type: 'badge', kind: 'select', icon: ChevronDown, iconChar: '🔘' },
+  { key: 'statut_contact', label: 'Statut Contact', width: 120, type: 'badge', kind: 'select', icon: ChevronDown, iconChar: '🔘' },
+  { key: 'qualification', label: 'Qualification', width: 110, type: 'badge', kind: 'select', icon: ChevronDown, iconChar: '🔘' },
+  { key: 'source', label: 'Source', width: 130, type: 'badge', kind: 'text', icon: Type },
+  { key: 'artiste_sportif', label: 'Artiste/Sportif', width: 110, type: 'badge', kind: 'select', icon: ChevronDown, iconChar: '🔘' },
+  { key: 'email', label: 'Adresse mail', width: 180, kind: 'email', icon: AtSign, iconChar: '@' },
+  { key: 'telephone', label: 'Téléphone', width: 120, kind: 'phone', icon: Phone, iconChar: '📞' },
+  { key: 'commentaire_francois', label: 'Commentaire de François', width: 220, kind: 'text', icon: Type },
+  { key: 'date_next_step', label: 'Date Next Step', width: 130, type: 'date', kind: 'date', icon: Calendar, iconChar: '📅' },
+  { key: 'dernier_contact', label: 'Dernier contact', width: 130, type: 'date', kind: 'date', icon: Calendar, iconChar: '📅' },
+  { key: 'priorite', label: 'Priorité', width: 80, type: 'badge', kind: 'select', icon: ChevronDown, iconChar: '🔘' },
+  { key: 'commentaire', label: 'Commentaire', width: 200, kind: 'text', icon: Type },
+  { key: 'artiste_ou_sportif', label: 'Artiste ou sportif', width: 110, type: 'badge', kind: 'select', icon: ChevronDown, iconChar: '🔘' },
+  { key: 'next_step', label: 'Next Step', width: 120, kind: 'text', icon: Type },
+  { key: 'boucle_mail', label: 'Boucle mail ?', width: 90, kind: 'text', icon: Type },
 ];
 
 const TABS = [
@@ -238,14 +249,22 @@ export default function CRMTalentsTable() {
     return <span className="truncate text-[#1A1A1A]">{val || ''}</span>;
   };
 
-  const SortIcon = ({ colKey }: { colKey: keyof CRMTalent }) => {
-    if (sort.key !== colKey) return <ArrowUpDown className="h-3 w-3 ml-0.5 opacity-30 shrink-0" />;
-    return sort.direction === 'asc'
-      ? <ArrowUp className="h-3 w-3 ml-0.5 text-[#1A1A1A] shrink-0" />
-      : <ArrowDown className="h-3 w-3 ml-0.5 text-[#1A1A1A] shrink-0" />;
-  };
-
   const totalWidth = columns.reduce((s, c) => s + c.width, 0) + 40;
+
+  // Distinct values for non-select columns (used in filter menus)
+  const distinctValuesByCol = useMemo(() => {
+    const map: Record<string, string[]> = {};
+    for (const col of columns) {
+      if (col.kind === 'select' || col.kind === 'date' || COLUMN_SELECT_OPTIONS[col.key as string]) continue;
+      const set = new Set<string>();
+      for (const t of talents) {
+        const v = (t as any)[col.key];
+        if (v != null && String(v).trim() !== '') set.add(String(v));
+      }
+      map[col.key as string] = Array.from(set).sort();
+    }
+    return map;
+  }, [talents]);
 
   return (
     <div className="space-y-0">
@@ -267,7 +286,6 @@ export default function CRMTalentsTable() {
             {tab.label}
           </button>
         ))}
-        <CRMTalentsFilters talents={talents} filters={filters} setFilters={setFilters} />
       </div>
 
       {/* Toolbar */}
@@ -313,13 +331,20 @@ export default function CRMTalentsTable() {
                     <th
                       key={col.key}
                       style={{ width: col.width }}
-                      className="px-3 py-2.5 text-left font-medium text-[12px] uppercase tracking-wide text-[#6B6B6B] cursor-pointer select-none hover:text-[#1A1A1A] whitespace-nowrap overflow-hidden text-ellipsis"
-                      onClick={() => toggleSort(col.key)}
+                      className="px-3 py-2.5 text-left font-medium text-[12px] uppercase tracking-wide text-[#6B6B6B] select-none whitespace-nowrap overflow-visible"
                     >
-                      <div className="flex items-center gap-0.5">
-                        <span className="truncate">{col.label}</span>
-                        <SortIcon colKey={col.key} />
-                      </div>
+                      <ColumnHeaderMenu
+                        colKey={col.key as string}
+                        label={col.label}
+                        kind={col.kind}
+                        Icon={col.icon}
+                        iconChar={col.iconChar}
+                        sortDirection={sort.key === col.key ? sort.direction : null}
+                        onSort={(dir) => setSort({ key: col.key, direction: dir })}
+                        selected={filters[col.key as string] || []}
+                        onChangeSelected={(vals) => setFilters({ ...filters, [col.key as string]: vals })}
+                        distinctValues={distinctValuesByCol[col.key as string] || []}
+                      />
                     </th>
                   ))}
                 </tr>
