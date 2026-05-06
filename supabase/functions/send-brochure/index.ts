@@ -262,113 +262,118 @@ const handler = async (req: Request): Promise<Response> => {
     const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
-    // Deduplicate contact by email
-    const { data: existingContact } = await supabase
-      .from("contacts")
-      .select("id")
-      .eq("email", data.email.toLowerCase().trim())
-      .single();
+    // School Talents brochure → goes ONLY to crm_talents (not to the Prepa CRM contacts/interactions tables)
+    const isSchoolTalentsLead = data.program === "school-talents";
+    let contactId: string | null = null;
 
-    let contactId: string;
-
-    if (existingContact) {
-      console.log("Updating existing contact:", existingContact.id);
-      const { error: updateError } = await supabase
+    if (!isSchoolTalentsLead) {
+      // Deduplicate contact by email
+      const { data: existingContact } = await supabase
         .from("contacts")
-        .update({
-          civilite: data.civilite || undefined,
-          first_name: data.first_name.trim(),
-          last_name: (data.last_name || '').trim() || undefined,
-          phone: data.phone || undefined,
-          profil: data.profil || undefined,
-          classe: data.classe || undefined,
-          discipline_artistique: data.discipline || undefined,
-          utm_source: data.utm_source || undefined,
-          utm_medium: data.utm_medium || undefined,
-          utm_campaign: data.utm_campaign || undefined,
-          utm_content: data.utm_content || undefined,
-          fbclid: data.fbclid || undefined,
-          updated_at: new Date().toISOString(),
-        })
-        .eq("id", existingContact.id);
-
-      if (updateError) {
-        console.error("Error updating contact:", updateError);
-      }
-      contactId = existingContact.id;
-    } else {
-      console.log("Creating new contact for:", data.email);
-      const { data: newContact, error: insertError } = await supabase
-        .from("contacts")
-        .insert({
-          civilite: data.civilite || null,
-          first_name: data.first_name.trim(),
-          last_name: (data.last_name || '').trim(),
-          email: data.email.toLowerCase().trim(),
-          phone: data.phone || null,
-          profil: data.profil || null,
-          classe: data.classe || null,
-          discipline_artistique: data.discipline || null,
-          source: "brochure",
-          status: "new",
-          utm_source: data.utm_source || null,
-          utm_medium: data.utm_medium || null,
-          utm_campaign: data.utm_campaign || null,
-          utm_content: data.utm_content || null,
-          fbclid: data.fbclid || null,
-          first_interaction_at: new Date().toISOString(),
-        })
         .select("id")
+        .eq("email", data.email.toLowerCase().trim())
         .single();
 
-      if (insertError || !newContact) {
-        console.error("Error creating contact:", insertError);
-        return new Response(
-          JSON.stringify({ error: "Erreur lors de la création du contact" }),
-          { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-        );
+      if (existingContact) {
+        console.log("Updating existing contact:", existingContact.id);
+        const { error: updateError } = await supabase
+          .from("contacts")
+          .update({
+            civilite: data.civilite || undefined,
+            first_name: data.first_name.trim(),
+            last_name: (data.last_name || '').trim() || undefined,
+            phone: data.phone || undefined,
+            profil: data.profil || undefined,
+            classe: data.classe || undefined,
+            discipline_artistique: data.discipline || undefined,
+            utm_source: data.utm_source || undefined,
+            utm_medium: data.utm_medium || undefined,
+            utm_campaign: data.utm_campaign || undefined,
+            utm_content: data.utm_content || undefined,
+            fbclid: data.fbclid || undefined,
+            updated_at: new Date().toISOString(),
+          })
+          .eq("id", existingContact.id);
+
+        if (updateError) {
+          console.error("Error updating contact:", updateError);
+        }
+        contactId = existingContact.id;
+      } else {
+        console.log("Creating new contact for:", data.email);
+        const { data: newContact, error: insertError } = await supabase
+          .from("contacts")
+          .insert({
+            civilite: data.civilite || null,
+            first_name: data.first_name.trim(),
+            last_name: (data.last_name || '').trim(),
+            email: data.email.toLowerCase().trim(),
+            phone: data.phone || null,
+            profil: data.profil || null,
+            classe: data.classe || null,
+            discipline_artistique: data.discipline || null,
+            source: "brochure",
+            status: "new",
+            utm_source: data.utm_source || null,
+            utm_medium: data.utm_medium || null,
+            utm_campaign: data.utm_campaign || null,
+            utm_content: data.utm_content || null,
+            fbclid: data.fbclid || null,
+            first_interaction_at: new Date().toISOString(),
+          })
+          .select("id")
+          .single();
+
+        if (insertError || !newContact) {
+          console.error("Error creating contact:", insertError);
+          return new Response(
+            JSON.stringify({ error: "Erreur lors de la création du contact" }),
+            { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+          );
+        }
+        contactId = newContact.id;
       }
-      contactId = newContact.id;
-    }
 
-    // Create or update interaction
-    if (data.interaction_id) {
-      // Update existing partial interaction
-      console.log("Updating existing interaction:", data.interaction_id);
-      const { error: interactionError } = await supabase
-        .from("interactions")
-        .update({
-          comments: data.comments || null,
-          submitted_at: new Date().toISOString(),
-        })
-        .eq("id", data.interaction_id);
+      // Create or update interaction (Prepa CRM only)
+      if (data.interaction_id) {
+        console.log("Updating existing interaction:", data.interaction_id);
+        const { error: interactionError } = await supabase
+          .from("interactions")
+          .update({
+            comments: data.comments || null,
+            submitted_at: new Date().toISOString(),
+          })
+          .eq("id", data.interaction_id);
 
-      if (interactionError) {
-        console.error("Error updating interaction:", interactionError);
+        if (interactionError) {
+          console.error("Error updating interaction:", interactionError);
+        }
+      } else {
+        console.log("Creating brochure interaction for contact:", contactId);
+        const { error: interactionError } = await supabase
+          .from("interactions")
+          .insert({
+            contact_id: contactId,
+            interaction_type: "brochure",
+            program: data.program,
+            form_source: data.form_source || "website",
+            comments: data.comments || null,
+            utm_source: data.utm_source || null,
+            utm_medium: data.utm_medium || null,
+            utm_campaign: data.utm_campaign || null,
+            utm_content: data.utm_content || null,
+            fbclid: data.fbclid || null,
+            submitted_at: new Date().toISOString(),
+          });
+
+        if (interactionError) {
+          console.error("Error creating interaction:", interactionError);
+        }
       }
     } else {
-      // Create new interaction
-      console.log("Creating brochure interaction for contact:", contactId);
-      const { error: interactionError } = await supabase
-        .from("interactions")
-        .insert({
-          contact_id: contactId,
-          interaction_type: "brochure",
-          program: data.program,
-          form_source: data.form_source || "website",
-          comments: data.comments || null,
-          utm_source: data.utm_source || null,
-          utm_medium: data.utm_medium || null,
-          utm_campaign: data.utm_campaign || null,
-          utm_content: data.utm_content || null,
-          fbclid: data.fbclid || null,
-          submitted_at: new Date().toISOString(),
-        });
-
-      if (interactionError) {
-        console.error("Error creating interaction:", interactionError);
-      }
+      console.log("School Talents lead — skipping Prepa CRM (contacts/interactions) insertion");
     }
+
 
     // Auto-sync School Talents brochure leads to crm_talents table
     if (data.program === "school-talents") {
