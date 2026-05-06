@@ -627,7 +627,7 @@ export default function CRMTalentsTable() {
           <div className="border border-[#EAEAEA] rounded-lg overflow-auto bg-white shadow-[0_1px_3px_rgba(0,0,0,0.04)]" style={{ maxHeight: 'calc(100vh - 320px)' }}>
             <table className="text-[13px] leading-none" style={{ tableLayout: 'fixed', minWidth: 'max-content', width: totalWidth }}>
               <thead className="sticky top-0 z-10 bg-white">
-                <tr className="border-b border-[#EAEAEA]">
+                <tr ref={headerRowRef} className="border-b border-[#EAEAEA]">
                   <th style={{ width: 40 }} className="px-2 py-2.5 bg-white">
                     <Checkbox
                       checked={selected.size === filtered.length && filtered.length > 0}
@@ -637,12 +637,29 @@ export default function CRMTalentsTable() {
                   </th>
                   {orderedColumns.map(col => {
                     const cp = prefs.columns?.[col.key] || {};
+                    const isDragging = dragKey === col.key;
+                    const showLeftIndicator = dropTarget?.key === col.key && dropTarget.side === 'left';
+                    const showRightIndicator = dropTarget?.key === col.key && dropTarget.side === 'right';
                     return (
                       <th
                         key={col.key}
-                        style={{ width: col.width, ...(cp.frozen ? { position: 'sticky', left: 40, zIndex: 11, background: 'white' } : {}) }}
-                        className={`px-3 py-2.5 text-left font-medium text-[12px] uppercase tracking-wide text-[#6B6B6B] select-none whitespace-nowrap overflow-visible ${cp.frozen ? 'border-r border-[#EAEAEA]' : ''}`}
+                        data-col-key={col.key}
+                        onPointerDown={(e) => onHeaderPointerDown(e, col.key)}
+                        style={{
+                          width: col.width,
+                          cursor: dragKey ? 'grabbing' : 'grab',
+                          opacity: isDragging ? 0.5 : 1,
+                          boxShadow: isDragging ? '0 4px 12px rgba(0,0,0,0.12)' : undefined,
+                          ...(cp.frozen ? { position: 'sticky', left: 40, zIndex: 11, background: 'white' } : {}),
+                        }}
+                        className={`relative px-3 py-2.5 text-left font-medium text-[12px] uppercase tracking-wide text-[#6B6B6B] select-none whitespace-nowrap overflow-visible ${cp.frozen ? 'border-r border-[#EAEAEA]' : ''}`}
                       >
+                        {showLeftIndicator && (
+                          <span className="pointer-events-none absolute top-0 bottom-0 left-0 w-0.5 bg-[#1F4E7A] z-20" />
+                        )}
+                        {showRightIndicator && (
+                          <span className="pointer-events-none absolute top-0 bottom-0 right-0 w-0.5 bg-[#1F4E7A] z-20" />
+                        )}
                         <ColumnHeaderMenu
                           colKey={col.key}
                           label={col.label}
