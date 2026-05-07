@@ -89,3 +89,6 @@ verify_jwt = false
 
 [functions.tally-webhook-talents]
 verify_jwt = false
+
+[functions.admin-upload-brochure]
+verify_jwt = false
