@@ -52,7 +52,7 @@ const BrochureRequestForm = ({ defaultProgram, className }: BrochureRequestFormP
   const isSchoolTalents = formData.program === 'school-talents';
   const needsStep2 = isSchoolTalents;
   const showProfilDetails = formData.profil === 'eleve' || formData.profil === 'parent';
-  const isPrepa = ['prepa-ecg', 'programme-officiel-ecg', 'programme-officiel-mpsi', 'programme-officiel-pcsi'].includes(formData.program);
+  const isPrepa = ['prepa-ecg', 'programme-officiel-ecg', 'programme-officiel-mpsi', 'programme-officiel-pcsi', 'prepa-scientifique'].includes(formData.program);
 
   const handleStep1Next = async (e: React.FormEvent) => {
     e.preventDefault();
