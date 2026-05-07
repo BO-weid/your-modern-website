@@ -58,6 +58,20 @@ const qualificationConfig: Record<string, { label: string; color: string }> = {
   'cold': { label: 'Froid', color: 'bg-blue-500/20 text-blue-400' },
 };
 
+const userTypeLabels: Record<string, string> = {
+  parent: 'Parent',
+  etudiant: 'Étudiant',
+  autre: 'Autre',
+};
+
+const studentLevelLabels: Record<string, string> = {
+  seconde: 'Seconde',
+  premiere: 'Première',
+  terminale: 'Terminale',
+  superieur: 'Études supérieures',
+  autre: 'Autre',
+};
+
 interface BrochureLeadsTableProps {
   onContactClick?: (contact: any) => void;
 }
@@ -78,6 +92,8 @@ const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
   const [filterProgram, setFilterProgram] = useState<string>('all');
   const [filterFirstCall, setFilterFirstCall] = useState<string>('all');
   const [filterSecondCall, setFilterSecondCall] = useState<string>('all');
+  const [filterUserType, setFilterUserType] = useState<string>('all');
+  const [filterStudentLevel, setFilterStudentLevel] = useState<string>('all');
   const queryClient = useQueryClient();
   const { openContactProfile } = useContactProfile();
 
@@ -98,6 +114,8 @@ const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
           program,
           created_at,
           contact_id,
+          user_type,
+          student_level,
           contacts (
             id,
             first_name,
@@ -241,7 +259,11 @@ const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
       (filterFirstCall === 'none' ? !lead.followUp?.first_call_status : lead.followUp?.first_call_status === filterFirstCall);
     const matchesSecondCall = filterSecondCall === 'all' || 
       (filterSecondCall === 'none' ? !lead.followUp?.second_call_status : lead.followUp?.second_call_status === filterSecondCall);
-    return matchesSearch && matchesStatus && matchesProgram && matchesFirstCall && matchesSecondCall;
+    const matchesUserType = filterUserType === 'all' ||
+      (filterUserType === 'none' ? !lead.user_type : lead.user_type === filterUserType);
+    const matchesStudentLevel = filterStudentLevel === 'all' ||
+      (filterStudentLevel === 'none' ? !lead.student_level : lead.student_level === filterStudentLevel);
+    return matchesSearch && matchesStatus && matchesProgram && matchesFirstCall && matchesSecondCall && matchesUserType && matchesStudentLevel;
   });
 
   // Stats based on filtered data
@@ -339,6 +361,30 @@ const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
             ))}
           </SelectContent>
         </Select>
+        <Select value={filterUserType} onValueChange={setFilterUserType}>
+          <SelectTrigger className="w-full sm:w-40 bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
+            <SelectValue placeholder="Statut contact" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">Statut : Tous</SelectItem>
+            <SelectItem value="none">Non renseigné</SelectItem>
+            {Object.entries(userTypeLabels).map(([value, label]) => (
+              <SelectItem key={value} value={value}>{label}</SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <Select value={filterStudentLevel} onValueChange={setFilterStudentLevel}>
+          <SelectTrigger className="w-full sm:w-44 bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
+            <SelectValue placeholder="Niveau d'études" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">Niveau : Tous</SelectItem>
+            <SelectItem value="none">Non renseigné</SelectItem>
+            {Object.entries(studentLevelLabels).map(([value, label]) => (
+              <SelectItem key={value} value={value}>{label}</SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
       </div>
 
       {/* Table */}
@@ -350,6 +396,8 @@ const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
                 <TableHead className="text-muted-foreground">Contact</TableHead>
                 <TableHead className="text-muted-foreground">Programme</TableHead>
                 <TableHead className="text-muted-foreground">Date demande</TableHead>
+                <TableHead className="text-muted-foreground">Statut contact</TableHead>
+                <TableHead className="text-muted-foreground">Niveau d'études</TableHead>
                 <TableHead className="text-muted-foreground">Email</TableHead>
                 <TableHead className="text-muted-foreground">1er appel</TableHead>
                 <TableHead className="text-muted-foreground">2e appel</TableHead>
@@ -361,7 +409,7 @@ const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
             <TableBody>
               {isLoading ? (
                 <TableRow>
-                   <TableCell colSpan={9} className="text-center py-8 text-muted-foreground">
+                   <TableCell colSpan={11} className="text-center py-8 text-muted-foreground">
                     Chargement...
                   </TableCell>
                 </TableRow>
@@ -414,6 +462,24 @@ const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
                       </TableCell>
                       <TableCell className="text-sm text-muted-foreground">
                         {format(new Date(lead.created_at), 'dd MMM yyyy', { locale: fr })}
+                      </TableCell>
+                      <TableCell className="text-sm">
+                        {lead.user_type ? (
+                          <Badge variant="outline" className="text-xs">
+                            {userTypeLabels[lead.user_type] || lead.user_type}
+                          </Badge>
+                        ) : (
+                          <span className="text-muted-foreground">—</span>
+                        )}
+                      </TableCell>
+                      <TableCell className="text-sm">
+                        {lead.student_level ? (
+                          <Badge variant="outline" className="text-xs">
+                            {studentLevelLabels[lead.student_level] || lead.student_level}
+                          </Badge>
+                        ) : (
+                          <span className="text-muted-foreground">—</span>
+                        )}
                       </TableCell>
                       <TableCell>
                         <div className="flex items-center gap-1">
@@ -641,7 +707,7 @@ const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
                 })
               ) : (
                 <TableRow>
-                  <TableCell colSpan={7} className="text-center py-8 text-muted-foreground">
+                  <TableCell colSpan={11} className="text-center py-8 text-muted-foreground">
                     Aucune demande de brochure
                   </TableCell>
                 </TableRow>
