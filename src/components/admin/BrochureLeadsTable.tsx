@@ -58,6 +58,20 @@ const qualificationConfig: Record<string, { label: string; color: string }> = {
   'cold': { label: 'Froid', color: 'bg-blue-500/20 text-blue-400' },
 };
 
+const userTypeLabels: Record<string, string> = {
+  parent: 'Parent',
+  etudiant: 'Étudiant',
+  autre: 'Autre',
+};
+
+const studentLevelLabels: Record<string, string> = {
+  seconde: 'Seconde',
+  premiere: 'Première',
+  terminale: 'Terminale',
+  superieur: 'Études supérieures',
+  autre: 'Autre',
+};
+
 interface BrochureLeadsTableProps {
   onContactClick?: (contact: any) => void;
 }
