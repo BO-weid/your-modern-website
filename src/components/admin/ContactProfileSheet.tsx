@@ -281,6 +281,9 @@ const ContactProfileSheet = ({ contact, open, onOpenChange }: ContactProfileShee
                   {contact.email && (
                     <SendRecapEmailDialog contact={contact} />
                   )}
+                  {contact.email && (
+                    <SendBrochureReminderButton contactId={contact.id} contactEmail={contact.email} />
+                  )}
                 </div>
 
                 {/* Heat Score */}
