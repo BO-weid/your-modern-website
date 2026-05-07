@@ -409,7 +409,7 @@ const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
             <TableBody>
               {isLoading ? (
                 <TableRow>
-                   <TableCell colSpan={9} className="text-center py-8 text-muted-foreground">
+                   <TableCell colSpan={11} className="text-center py-8 text-muted-foreground">
                     Chargement...
                   </TableCell>
                 </TableRow>
@@ -707,7 +707,7 @@ const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
                 })
               ) : (
                 <TableRow>
-                  <TableCell colSpan={7} className="text-center py-8 text-muted-foreground">
+                  <TableCell colSpan={11} className="text-center py-8 text-muted-foreground">
                     Aucune demande de brochure
                   </TableCell>
                 </TableRow>
