@@ -44,6 +44,8 @@ const BrochureRequestForm = ({ defaultProgram, className }: BrochureRequestFormP
     profilType: '',
     discipline: '',
     classe: '',
+    userType: '',
+    studentLevel: '',
   });
   const { toast } = useToast();
 
@@ -53,7 +55,7 @@ const BrochureRequestForm = ({ defaultProgram, className }: BrochureRequestFormP
 
   const handleStep1Next = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!formData.firstName || !formData.lastName || !formData.email || !formData.phone || !formData.program) {
+    if (!formData.firstName || !formData.lastName || !formData.email || !formData.phone || !formData.userType || !formData.studentLevel || !formData.program) {
       toast({ title: 'Erreur', description: 'Veuillez remplir tous les champs obligatoires', variant: 'destructive' });
       return;
     }
@@ -116,6 +118,8 @@ const BrochureRequestForm = ({ defaultProgram, className }: BrochureRequestFormP
           phone: formData.phone,
           comments: formData.comments,
           program: formData.program,
+          user_type: formData.userType,
+          student_level: formData.studentLevel,
           // Pass interaction_id if partial was saved
           ...(partialIds && { interaction_id: partialIds.interaction_id }),
           // WST-specific fields
@@ -154,7 +158,7 @@ const BrochureRequestForm = ({ defaultProgram, className }: BrochureRequestFormP
             setIsSuccess(false);
             setStep(1);
             setPartialIds(null);
-            setFormData({ firstName: '', lastName: '', email: '', phone: '', comments: '', program: defaultProgram || '', profil: '', profilType: '', discipline: '', classe: '' });
+            setFormData({ firstName: '', lastName: '', email: '', phone: '', comments: '', program: defaultProgram || '', profil: '', profilType: '', discipline: '', classe: '', userType: '', studentLevel: '' });
           }}
         >
           Demander une autre brochure

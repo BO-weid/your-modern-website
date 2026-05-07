@@ -1617,7 +1617,9 @@ export type Database = {
           no_response: boolean | null
           program: string | null
           raw_data: Json | null
+          student_level: string | null
           submitted_at: string | null
+          user_type: string | null
           utm_campaign: string | null
           utm_content: string | null
           utm_medium: string | null
@@ -1642,7 +1644,9 @@ export type Database = {
           no_response?: boolean | null
           program?: string | null
           raw_data?: Json | null
+          student_level?: string | null
           submitted_at?: string | null
+          user_type?: string | null
           utm_campaign?: string | null
           utm_content?: string | null
           utm_medium?: string | null
@@ -1667,7 +1671,9 @@ export type Database = {
           no_response?: boolean | null
           program?: string | null
           raw_data?: Json | null
+          student_level?: string | null
           submitted_at?: string | null
+          user_type?: string | null
           utm_campaign?: string | null
           utm_content?: string | null
           utm_medium?: string | null
