@@ -44,6 +44,8 @@ const BrochureRequestForm = ({ defaultProgram, className }: BrochureRequestFormP
     profilType: '',
     discipline: '',
     classe: '',
+    userType: '',
+    studentLevel: '',
   });
   const { toast } = useToast();
 
@@ -53,7 +55,7 @@ const BrochureRequestForm = ({ defaultProgram, className }: BrochureRequestFormP
 
   const handleStep1Next = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!formData.firstName || !formData.lastName || !formData.email || !formData.phone || !formData.program) {
+    if (!formData.firstName || !formData.lastName || !formData.email || !formData.phone || !formData.userType || !formData.studentLevel || !formData.program) {
       toast({ title: 'Erreur', description: 'Veuillez remplir tous les champs obligatoires', variant: 'destructive' });
       return;
     }
@@ -116,6 +118,8 @@ const BrochureRequestForm = ({ defaultProgram, className }: BrochureRequestFormP
           phone: formData.phone,
           comments: formData.comments,
           program: formData.program,
+          user_type: formData.userType,
+          student_level: formData.studentLevel,
           // Pass interaction_id if partial was saved
           ...(partialIds && { interaction_id: partialIds.interaction_id }),
           // WST-specific fields
@@ -154,7 +158,7 @@ const BrochureRequestForm = ({ defaultProgram, className }: BrochureRequestFormP
             setIsSuccess(false);
             setStep(1);
             setPartialIds(null);
-            setFormData({ firstName: '', lastName: '', email: '', phone: '', comments: '', program: defaultProgram || '', profil: '', profilType: '', discipline: '', classe: '' });
+            setFormData({ firstName: '', lastName: '', email: '', phone: '', comments: '', program: defaultProgram || '', profil: '', profilType: '', discipline: '', classe: '', userType: '', studentLevel: '' });
           }}
         >
           Demander une autre brochure
@@ -210,6 +214,42 @@ const BrochureRequestForm = ({ defaultProgram, className }: BrochureRequestFormP
               <Label htmlFor="phone">Téléphone *</Label>
               <Input id="phone" type="tel" value={formData.phone} onChange={(e) => setFormData({ ...formData, phone: e.target.value })} placeholder="06 12 34 56 78" required />
             </div>
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="userType">Votre statut *</Label>
+            <Select value={formData.userType} onValueChange={(value) => setFormData({ ...formData, userType: value })}>
+              <SelectTrigger id="userType">
+                <SelectValue placeholder="Sélectionnez votre statut" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="parent">Parent</SelectItem>
+                <SelectItem value="etudiant">Étudiant</SelectItem>
+                <SelectItem value="autre">Autre</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="studentLevel">
+              {formData.userType === 'parent'
+                ? "Niveau d'études de votre enfant *"
+                : formData.userType === 'autre'
+                ? "Niveau d'études concerné *"
+                : "Votre niveau d'études actuel *"}
+            </Label>
+            <Select value={formData.studentLevel} onValueChange={(value) => setFormData({ ...formData, studentLevel: value })}>
+              <SelectTrigger id="studentLevel">
+                <SelectValue placeholder="Sélectionnez le niveau" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="seconde">Seconde</SelectItem>
+                <SelectItem value="premiere">Première</SelectItem>
+                <SelectItem value="terminale">Terminale</SelectItem>
+                <SelectItem value="superieur">Études supérieures</SelectItem>
+                <SelectItem value="autre">Autre</SelectItem>
+              </SelectContent>
+            </Select>
           </div>
 
           <div className="space-y-2">

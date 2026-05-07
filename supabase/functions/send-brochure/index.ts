@@ -215,6 +215,8 @@ interface BrochureRequest {
   fbclid?: string;
   form_source?: string;
   landing_page_slug?: string;
+  user_type?: string;
+  student_level?: string;
 }
 
 const handler = async (req: Request): Promise<Response> => {
@@ -341,6 +343,8 @@ const handler = async (req: Request): Promise<Response> => {
           .from("interactions")
           .update({
             comments: data.comments || null,
+            user_type: data.user_type || null,
+            student_level: data.student_level || null,
             submitted_at: new Date().toISOString(),
           })
           .eq("id", data.interaction_id);
@@ -358,6 +362,8 @@ const handler = async (req: Request): Promise<Response> => {
             program: data.program,
             form_source: data.form_source || "website",
             comments: data.comments || null,
+            user_type: data.user_type || null,
+            student_level: data.student_level || null,
             utm_source: data.utm_source || null,
             utm_medium: data.utm_medium || null,
             utm_campaign: data.utm_campaign || null,
@@ -646,6 +652,14 @@ const handler = async (req: Request): Promise<Response> => {
       'Source': data.utm_source || 'Direct',
       'Profil': data.profil || 'Non spécifié',
     };
+    if (data.user_type) {
+      const userTypeLabel = data.user_type === 'parent' ? '👨‍👩‍👧 Parent' : data.user_type === 'etudiant' ? '🎓 Étudiant' : '📋 Autre';
+      slackDetails['Statut'] = userTypeLabel;
+    }
+    if (data.student_level) {
+      const levelMap: Record<string, string> = { seconde: 'Seconde', premiere: 'Première', terminale: 'Terminale', superieur: 'Études supérieures', autre: 'Autre' };
+      slackDetails["Niveau d'études"] = levelMap[data.student_level] || data.student_level;
+    }
     if (data.profil_type) {
       slackDetails['Type'] = data.profil_type === 'sportif' ? '⚽ Sportif' : '🎨 Artiste';
     }
