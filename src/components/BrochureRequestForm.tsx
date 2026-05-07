@@ -52,10 +52,11 @@ const BrochureRequestForm = ({ defaultProgram, className }: BrochureRequestFormP
   const isSchoolTalents = formData.program === 'school-talents';
   const needsStep2 = isSchoolTalents;
   const showProfilDetails = formData.profil === 'eleve' || formData.profil === 'parent';
+  const isPrepa = ['prepa-ecg', 'programme-officiel-ecg', 'programme-officiel-mpsi', 'programme-officiel-pcsi'].includes(formData.program);
 
   const handleStep1Next = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!formData.firstName || !formData.lastName || !formData.email || !formData.phone || !formData.userType || !formData.studentLevel || !formData.program) {
+    if (!formData.firstName || !formData.lastName || !formData.email || !formData.phone || !formData.program || (isPrepa && (!formData.userType || !formData.studentLevel))) {
       toast({ title: 'Erreur', description: 'Veuillez remplir tous les champs obligatoires', variant: 'destructive' });
       return;
     }
@@ -216,41 +217,45 @@ const BrochureRequestForm = ({ defaultProgram, className }: BrochureRequestFormP
             </div>
           </div>
 
-          <div className="space-y-2">
-            <Label htmlFor="userType">Votre statut *</Label>
-            <Select value={formData.userType} onValueChange={(value) => setFormData({ ...formData, userType: value })}>
-              <SelectTrigger id="userType">
-                <SelectValue placeholder="Sélectionnez votre statut" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="parent">Parent</SelectItem>
-                <SelectItem value="etudiant">Étudiant</SelectItem>
-                <SelectItem value="autre">Autre</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
+          {isPrepa && (
+            <>
+              <div className="space-y-2">
+                <Label htmlFor="userType">Votre statut *</Label>
+                <Select value={formData.userType} onValueChange={(value) => setFormData({ ...formData, userType: value })}>
+                  <SelectTrigger id="userType">
+                    <SelectValue placeholder="Sélectionnez votre statut" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="parent">Parent</SelectItem>
+                    <SelectItem value="etudiant">Étudiant</SelectItem>
+                    <SelectItem value="autre">Autre</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
 
-          <div className="space-y-2">
-            <Label htmlFor="studentLevel">
-              {formData.userType === 'parent'
-                ? "Niveau d'études de votre enfant *"
-                : formData.userType === 'autre'
-                ? "Niveau d'études concerné *"
-                : "Votre niveau d'études actuel *"}
-            </Label>
-            <Select value={formData.studentLevel} onValueChange={(value) => setFormData({ ...formData, studentLevel: value })}>
-              <SelectTrigger id="studentLevel">
-                <SelectValue placeholder="Sélectionnez le niveau" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="seconde">Seconde</SelectItem>
-                <SelectItem value="premiere">Première</SelectItem>
-                <SelectItem value="terminale">Terminale</SelectItem>
-                <SelectItem value="superieur">Études supérieures</SelectItem>
-                <SelectItem value="autre">Autre</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
+              <div className="space-y-2">
+                <Label htmlFor="studentLevel">
+                  {formData.userType === 'parent'
+                    ? "Niveau d'études de votre enfant *"
+                    : formData.userType === 'autre'
+                    ? "Niveau d'études concerné *"
+                    : "Votre niveau d'études actuel *"}
+                </Label>
+                <Select value={formData.studentLevel} onValueChange={(value) => setFormData({ ...formData, studentLevel: value })}>
+                  <SelectTrigger id="studentLevel">
+                    <SelectValue placeholder="Sélectionnez le niveau" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="seconde">Seconde</SelectItem>
+                    <SelectItem value="premiere">Première</SelectItem>
+                    <SelectItem value="terminale">Terminale</SelectItem>
+                    <SelectItem value="superieur">Études supérieures</SelectItem>
+                    <SelectItem value="autre">Autre</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </>
+          )}
 
           <div className="space-y-2">
             <Label htmlFor="program">Formation *</Label>
