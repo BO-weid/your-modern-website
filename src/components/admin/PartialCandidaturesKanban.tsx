@@ -1,0 +1,303 @@
+import { format, formatDistanceToNow } from 'date-fns';
+import { fr } from 'date-fns/locale';
+import { Mail, Phone, Clock, AlertCircle, CalendarIcon, RotateCcw, FileText } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Calendar } from '@/components/ui/calendar';
+import { cn } from '@/lib/utils';
+import type { DatePreset } from '@/pages/admin/AdminCandidatures';
+
+interface PartialCandidature {
+  id: string;
+  program: string;
+  current_step: number | null;
+  created_at: string;
+  bulletins_urls: string[] | null;
+  copies_bac_urls: string[] | null;
+  contacts: {
+    id: string;
+    first_name: string;
+    last_name: string;
+    email: string;
+    phone?: string;
+  } | null;
+}
+
+interface Props {
+  candidatures: PartialCandidature[];
+  onCandidatureClick: (candidature: PartialCandidature) => void;
+  onViewDocuments: (candidature: PartialCandidature) => void;
+  programLabels: Record<string, string>;
+  datePreset: DatePreset;
+  dateFrom: Date;
+  dateTo: Date;
+  onDatePresetChange: (preset: DatePreset) => void;
+  onDateFromChange: (date: Date | undefined) => void;
+  onDateToChange: (date: Date | undefined) => void;
+  onResetDateFilters: () => void;
+}
+
+const presetLabels: Record<DatePreset, string> = {
+  '7days': '7 derniers jours',
+  '30days': '30 derniers jours',
+  'thisMonth': 'Ce mois-ci',
+  'all': 'Toutes les dates',
+};
+
+const programGroups = [
+  { key: 'ECG', label: 'Prépa ECG', dot: 'bg-blue-400' },
+  { key: 'MPSI', label: 'Prépa MPSI/MP', dot: 'bg-purple-400' },
+  { key: 'PCSI', label: 'Prépa PCSI', dot: 'bg-cyan-400' },
+  { key: 'Talents', label: 'School Talents', dot: 'bg-pink-400' },
+  { key: 'Autres', label: 'Autres', dot: 'bg-gray-400' },
+];
+
+function matchesProgram(program: string | null, key: string): boolean {
+  if (!program) return key === 'Autres';
+  const lower = program.toLowerCase();
+  if (key === 'ECG') return lower.includes('ecg');
+  if (key === 'MPSI') return lower.includes('mpsi') || lower.includes('mp2i');
+  if (key === 'PCSI') return lower.includes('pcsi');
+  if (key === 'Talents') return lower.includes('talent');
+  return false;
+}
+
+const getStepColor = (step: number | null) => {
+  const s = step || 1;
+  if (s === 1) return 'bg-red-500/20 text-red-400';
+  if (s === 2) return 'bg-orange-500/20 text-orange-400';
+  if (s === 3) return 'bg-yellow-500/20 text-yellow-400';
+  return 'bg-green-500/20 text-green-400';
+};
+
+const PartialCandidaturesKanban = ({
+  candidatures,
+  onCandidatureClick,
+  onViewDocuments,
+  programLabels,
+  datePreset,
+  dateFrom,
+  dateTo,
+  onDatePresetChange,
+  onDateFromChange,
+  onDateToChange,
+  onResetDateFilters,
+}: Props) => {
+  const filtered = candidatures.filter((c) => {
+    const d = new Date(c.created_at);
+    return d >= dateFrom && d <= dateTo;
+  });
+
+  const grouped = programGroups.map((g) => ({
+    ...g,
+    items:
+      g.key === 'Autres'
+        ? filtered.filter(
+            (c) => !['ECG', 'MPSI', 'PCSI', 'Talents'].some((k) => matchesProgram(c.program, k)),
+          )
+        : filtered.filter((c) => matchesProgram(c.program, g.key)),
+  }));
+
+  const handleEmail = (e: React.MouseEvent, email: string) => {
+    e.stopPropagation();
+    window.location.href = `mailto:${email}?subject=Votre candidature WeiD&body=Bonjour,%0A%0ANous avons remarqué que vous avez commencé une candidature sur notre site. Souhaitez-vous la finaliser ?%0A%0ACordialement,%0AL'équipe WeiD`;
+  };
+
+  const handlePhone = (e: React.MouseEvent, phone: string) => {
+    e.stopPropagation();
+    window.location.href = `tel:${phone}`;
+  };
+
+  return (
+    <Card className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
+      <CardHeader className="pb-3">
+        <div className="flex flex-col gap-4">
+          <CardTitle className="text-lg flex items-center gap-2">
+            <AlertCircle className="h-5 w-5 text-amber-400" />
+            Candidatures partielles ({filtered.length})
+          </CardTitle>
+          <p className="text-sm text-muted-foreground">
+            Vue Kanban — regroupées par programme
+          </p>
+
+          {/* Date filters */}
+          <div className="flex flex-wrap items-center gap-3 pt-2 border-t border-[hsl(220,20%,20%)]">
+            <span className="text-sm text-muted-foreground">Période :</span>
+            <Select value={datePreset} onValueChange={(v) => onDatePresetChange(v as DatePreset)}>
+              <SelectTrigger className="w-[180px] h-9 bg-[hsl(220,20%,18%)] border-[hsl(220,20%,25%)]">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
+                <SelectItem value="7days">{presetLabels['7days']}</SelectItem>
+                <SelectItem value="30days">{presetLabels['30days']}</SelectItem>
+                <SelectItem value="thisMonth">{presetLabels['thisMonth']}</SelectItem>
+                <SelectItem value="all">{presetLabels['all']}</SelectItem>
+              </SelectContent>
+            </Select>
+
+            <span className="text-sm text-muted-foreground">Du :</span>
+            <Popover>
+              <PopoverTrigger asChild>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className={cn(
+                    'h-9 justify-start text-left font-normal bg-[hsl(220,20%,18%)] border-[hsl(220,20%,25%)]',
+                    !dateFrom && 'text-muted-foreground',
+                  )}
+                >
+                  <CalendarIcon className="mr-2 h-4 w-4" />
+                  {dateFrom ? format(dateFrom, 'd MMM yyyy', { locale: fr }) : 'Choisir'}
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent className="w-auto p-0 bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]" align="start">
+                <Calendar mode="single" selected={dateFrom} onSelect={onDateFromChange} initialFocus className="pointer-events-auto" />
+              </PopoverContent>
+            </Popover>
+
+            <span className="text-sm text-muted-foreground">Au :</span>
+            <Popover>
+              <PopoverTrigger asChild>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className={cn(
+                    'h-9 justify-start text-left font-normal bg-[hsl(220,20%,18%)] border-[hsl(220,20%,25%)]',
+                    !dateTo && 'text-muted-foreground',
+                  )}
+                >
+                  <CalendarIcon className="mr-2 h-4 w-4" />
+                  {dateTo ? format(dateTo, 'd MMM yyyy', { locale: fr }) : 'Choisir'}
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent className="w-auto p-0 bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]" align="start">
+                <Calendar mode="single" selected={dateTo} onSelect={onDateToChange} initialFocus className="pointer-events-auto" />
+              </PopoverContent>
+            </Popover>
+
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={onResetDateFilters}
+              className="h-9 gap-1 text-muted-foreground hover:text-foreground"
+            >
+              <RotateCcw className="h-4 w-4" />
+              Réinitialiser
+            </Button>
+          </div>
+        </div>
+      </CardHeader>
+
+      <CardContent>
+        {filtered.length === 0 ? (
+          <div className="flex flex-col items-center justify-center py-12">
+            <AlertCircle className="h-12 w-12 text-muted-foreground mb-4" />
+            <p className="text-muted-foreground">Aucune candidature partielle trouvée pour cette période</p>
+          </div>
+        ) : (
+          <div className="flex gap-4 overflow-x-auto pb-2">
+            {grouped.map((col) => (
+              <div key={col.key} className="flex-shrink-0 w-[300px]">
+                <div className="flex items-center justify-between mb-3 px-1">
+                  <div className="flex items-center gap-2">
+                    <span className={`w-2 h-2 rounded-full ${col.dot}`} />
+                    <h3 className="font-semibold text-foreground text-sm">{col.label}</h3>
+                  </div>
+                  <Badge variant="secondary">{col.items.length}</Badge>
+                </div>
+
+                <div className="space-y-3 min-h-[200px] max-h-[calc(100vh-340px)] overflow-y-auto p-2 rounded-lg border bg-[hsl(220,20%,12%)] border-[hsl(220,20%,18%)]">
+                  {col.items.map((c) => (
+                    <Card
+                      key={c.id}
+                      onClick={() => onCandidatureClick(c)}
+                      className="bg-[hsl(220,20%,16%)] border-[hsl(220,20%,22%)] cursor-pointer hover:border-primary/50 transition-colors"
+                    >
+                      <CardContent className="p-3 space-y-2">
+                        <div>
+                          <p className="font-medium text-foreground text-sm truncate">
+                            {c.contacts?.first_name} {c.contacts?.last_name}
+                          </p>
+                          <p className="text-xs text-muted-foreground truncate">
+                            {c.contacts?.email}
+                          </p>
+                        </div>
+
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <Badge variant="outline" className="text-xs">
+                            {programLabels[c.program] || c.program}
+                          </Badge>
+                          <Badge className={`text-xs ${getStepColor(c.current_step)}`}>
+                            {(c.current_step || 1)}/4
+                          </Badge>
+                        </div>
+
+                        {(c.bulletins_urls?.length || c.copies_bac_urls?.length) ? (
+                          <button
+                            className="flex items-center gap-1 text-xs text-primary hover:underline"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onViewDocuments(c);
+                            }}
+                          >
+                            <FileText className="h-3 w-3" />
+                            {(c.bulletins_urls?.length || 0) + (c.copies_bac_urls?.length || 0)} doc(s)
+                          </button>
+                        ) : null}
+
+                        <div className="flex items-center justify-between pt-1">
+                          <span className="text-xs text-muted-foreground flex items-center gap-1">
+                            <Clock className="h-3 w-3" />
+                            {formatDistanceToNow(new Date(c.created_at), { addSuffix: true, locale: fr })}
+                          </span>
+                          <div className="flex items-center gap-1">
+                            {c.contacts?.email && (
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                className="h-7 w-7 p-0"
+                                onClick={(e) => handleEmail(e, c.contacts!.email)}
+                                title="Envoyer un email"
+                              >
+                                <Mail className="h-3.5 w-3.5 text-muted-foreground hover:text-primary" />
+                              </Button>
+                            )}
+                            {c.contacts?.phone && (
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                className="h-7 w-7 p-0"
+                                onClick={(e) => handlePhone(e, c.contacts!.phone!)}
+                                title="Appeler"
+                              >
+                                <Phone className="h-3.5 w-3.5 text-muted-foreground hover:text-primary" />
+                              </Button>
+                            )}
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  ))}
+                  {col.items.length === 0 && (
+                    <p className="text-xs text-muted-foreground text-center py-4">Aucune</p>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </CardContent>
+    </Card>
+  );
+};
+
+export default PartialCandidaturesKanban;
