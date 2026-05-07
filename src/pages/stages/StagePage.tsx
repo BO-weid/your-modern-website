@@ -377,14 +377,17 @@ const StagePage = () => {
               >
                 <div className="glass-card rounded-3xl p-8">
                   <h3 className="text-2xl font-serif font-semibold text-foreground mb-6">
-                    Encadrement
+                    {slug === 'summer-camp' ? 'Encadrement' : 'Ce que comprend le stage'}
                   </h3>
                   <div className="space-y-4">
-                    {[
-                      'Cours de tennis à l\'AAJ Tennis Blois',
-                      'Hébergement au cœur de Blois dans un internat',
-                      'Activités variées prévues dans la région des châteaux de la Loire',
-                    ].map((item, index) => (
+                    {(slug === 'summer-camp'
+                      ? [
+                          'Cours de tennis à l\'AAJ Tennis Blois',
+                          'Hébergement au cœur de Blois dans un internat',
+                          'Activités variées prévues dans la région des châteaux de la Loire',
+                        ]
+                      : features
+                    ).map((item, index) => (
                       <motion.div
                         key={index}
                         initial={{ opacity: 0, x: 20 }}
