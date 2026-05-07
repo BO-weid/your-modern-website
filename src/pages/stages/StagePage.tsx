@@ -333,11 +333,15 @@ const StagePage = () => {
 
       {/* Target Audience */}
       <section className="py-20 md:py-28 bg-secondary/30 relative overflow-hidden">
-        <div 
-          className="absolute inset-0 bg-cover bg-center opacity-20"
-          style={{ backgroundImage: `url(${chateauBlois})` }}
-        />
-        <div className="absolute inset-0 bg-secondary/60" />
+        {slug === 'summer-camp' && (
+          <>
+            <div 
+              className="absolute inset-0 bg-cover bg-center opacity-20"
+              style={{ backgroundImage: `url(${chateauBlois})` }}
+            />
+            <div className="absolute inset-0 bg-secondary/60" />
+          </>
+        )}
         {/* Gradient fade top */}
         <div className="absolute top-0 left-0 right-0 h-32 bg-gradient-to-b from-background to-transparent z-[1]" />
         {/* Gradient fade bottom */}
