@@ -114,6 +114,8 @@ const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
           program,
           created_at,
           contact_id,
+          user_type,
+          student_level,
           contacts (
             id,
             first_name,
