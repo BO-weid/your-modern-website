@@ -463,6 +463,24 @@ const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
                       <TableCell className="text-sm text-muted-foreground">
                         {format(new Date(lead.created_at), 'dd MMM yyyy', { locale: fr })}
                       </TableCell>
+                      <TableCell className="text-sm">
+                        {lead.user_type ? (
+                          <Badge variant="outline" className="text-xs">
+                            {userTypeLabels[lead.user_type] || lead.user_type}
+                          </Badge>
+                        ) : (
+                          <span className="text-muted-foreground">—</span>
+                        )}
+                      </TableCell>
+                      <TableCell className="text-sm">
+                        {lead.student_level ? (
+                          <Badge variant="outline" className="text-xs">
+                            {studentLevelLabels[lead.student_level] || lead.student_level}
+                          </Badge>
+                        ) : (
+                          <span className="text-muted-foreground">—</span>
+                        )}
+                      </TableCell>
                       <TableCell>
                         <div className="flex items-center gap-1">
                           {lead.emailOpened ? (
