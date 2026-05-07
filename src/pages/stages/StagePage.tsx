@@ -333,11 +333,15 @@ const StagePage = () => {
 
       {/* Target Audience */}
       <section className="py-20 md:py-28 bg-secondary/30 relative overflow-hidden">
-        <div 
-          className="absolute inset-0 bg-cover bg-center opacity-20"
-          style={{ backgroundImage: `url(${chateauBlois})` }}
-        />
-        <div className="absolute inset-0 bg-secondary/60" />
+        {slug === 'summer-camp' && (
+          <>
+            <div 
+              className="absolute inset-0 bg-cover bg-center opacity-20"
+              style={{ backgroundImage: `url(${chateauBlois})` }}
+            />
+            <div className="absolute inset-0 bg-secondary/60" />
+          </>
+        )}
         {/* Gradient fade top */}
         <div className="absolute top-0 left-0 right-0 h-32 bg-gradient-to-b from-background to-transparent z-[1]" />
         {/* Gradient fade bottom */}
@@ -373,14 +377,17 @@ const StagePage = () => {
               >
                 <div className="glass-card rounded-3xl p-8">
                   <h3 className="text-2xl font-serif font-semibold text-foreground mb-6">
-                    Encadrement
+                    {slug === 'summer-camp' ? 'Encadrement' : 'Ce que comprend le stage'}
                   </h3>
                   <div className="space-y-4">
-                    {[
-                      'Cours de tennis à l\'AAJ Tennis Blois',
-                      'Hébergement au cœur de Blois dans un internat',
-                      'Activités variées prévues dans la région des châteaux de la Loire',
-                    ].map((item, index) => (
+                    {(slug === 'summer-camp'
+                      ? [
+                          'Cours de tennis à l\'AAJ Tennis Blois',
+                          'Hébergement au cœur de Blois dans un internat',
+                          'Activités variées prévues dans la région des châteaux de la Loire',
+                        ]
+                      : features
+                    ).map((item, index) => (
                       <motion.div
                         key={index}
                         initial={{ opacity: 0, x: 20 }}
@@ -454,7 +461,7 @@ const StagePage = () => {
               Prêt à rejoindre le <span className="text-gradient">stage</span> ?
             </h2>
             <p className="text-foreground/70 mb-8 max-w-2xl mx-auto">
-              Le nombre de places étant limité, inscrivez-vous dès maintenant pour garantir votre participation au summer camp.
+              Le nombre de places étant limité, inscrivez-vous dès maintenant pour garantir votre participation.
             </p>
             <div className="flex flex-wrap gap-4 justify-center">
               {stage.calendly_url ? (
