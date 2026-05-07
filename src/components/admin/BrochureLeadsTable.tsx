@@ -396,6 +396,8 @@ const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
                 <TableHead className="text-muted-foreground">Contact</TableHead>
                 <TableHead className="text-muted-foreground">Programme</TableHead>
                 <TableHead className="text-muted-foreground">Date demande</TableHead>
+                <TableHead className="text-muted-foreground">Statut contact</TableHead>
+                <TableHead className="text-muted-foreground">Niveau d'études</TableHead>
                 <TableHead className="text-muted-foreground">Email</TableHead>
                 <TableHead className="text-muted-foreground">1er appel</TableHead>
                 <TableHead className="text-muted-foreground">2e appel</TableHead>
