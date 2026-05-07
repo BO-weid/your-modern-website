@@ -29,6 +29,14 @@ const PRIORITE_OPTIONS = [
   { value: 'P1 MQL', label: 'P1 (MQL)', cls: 'bg-green-100 text-green-800 border-green-200' },
 ];
 
+const NEXT_STEP_OPTIONS = [
+  { value: 'Appel', cls: 'bg-[#D9EFD9] text-[#2F6B2F] border-[#BFE0BF]' },
+  { value: 'Appel si pas de réponse', cls: 'bg-[#FBDBC8] text-[#A8451B] border-[#F4C4A8]' },
+  { value: 'Mail', cls: 'bg-[#D0E8F5] text-[#1B6B9C] border-[#B2D6EC]' },
+  { value: 'Mail followup', cls: 'bg-[#EADEF5] text-[#6B3FA0] border-[#D6C4ED]' },
+  { value: 'Mail si appel manqué', cls: 'bg-[#FBF0C8] text-[#8A6D1B] border-[#EFE3A6]' },
+];
+
 const STATUT_CONTACT_OPTIONS = [
   { value: 'Eu au téléphone', cls: 'bg-[#D9EFD9] text-[#2F6B2F] border-[#BFE0BF]' },
   { value: 'Message sur le répondeur', cls: 'bg-[#FBE0CC] text-[#9C5A1B] border-[#F4D6AB]' },
