@@ -27,7 +27,7 @@ const BROCHURE_MAP: Record<string, { filename: string; displayName: string; emai
   "prepa-scientifique": { filename: "brochure-prepa-scientifique.pdf", displayName: "Prépa Scientifique" },
   "programme-officiel-mpsi": { filename: "programme-officiel-mpsi.pdf", displayName: "Programme Officiel MPSI", emailType: "programme-officiel" },
   "programme-officiel-ecg": { filename: "programme-officiel-ecg.pdf", displayName: "Programme Officiel ECG", emailType: "programme-officiel" },
-  "programme-officiel-pcsi": { filename: "brochure-prepa-scientifique.pdf", displayName: "Programme Officiel PCSI", emailType: "programme-officiel" },
+  "programme-officiel-pcsi": { filename: "programme-officiel-pcsi.pdf", displayName: "Programme Officiel PCSI", emailType: "programme-officiel" },
   "comparatif-sportifs": { filename: "comparatif-formations-sportifs.pdf", displayName: "Comparatif formations sportifs de haut niveau" },
   "summer-camp-tennis": { filename: "brochure-summer-camp-tennis.pdf", displayName: "Summer Camp — Formule A Tennis", sendAsLink: true },
   "summer-camp-aventure": { filename: "brochure-summer-camp-aventure.pdf", displayName: "Summer Camp — Formule B Aventure", sendAsLink: true },
@@ -162,18 +162,18 @@ const FALLBACK_SCHOOL_TALENTS_BROCHURE_CONTENT = `
 
 const FALLBACK_PROGRAMME_CONTENT = `
   <div class="content">
-    <p>Merci de l'intérêt que vous portez à la <strong>prépa MPSI de WeiD</strong>.</p>
-    <p>Vous trouverez en pièce jointe le <strong>programme officiel MPSI</strong> tel que défini par le Ministère de l'Enseignement Supérieur.</p>
+    <p>Merci de l'intérêt que vous portez à la <strong>prépa {{filiere}} de WeiD</strong>.</p>
+    <p>Vous trouverez en pièce jointe le <strong>programme officiel {{filiere}}</strong> tel que défini par le Ministère de l'Enseignement Supérieur.</p>
     <p>Ce document vous permettra de découvrir :</p>
     <ul>
-      <li>Le programme complet de mathématiques, physique et chimie</li>
-      <li>Les objectifs pédagogiques de chaque discipline</li>
+      <li>Le programme complet des disciplines enseignées</li>
+      <li>Les objectifs pédagogiques de chaque matière</li>
       <li>L'organisation des enseignements sur les 2 années</li>
       <li>Les compétences visées pour les concours</li>
     </ul>
   </div>
   <div class="cta">
-    <a href="https://www.weid.education/formations/prepa-mpsi" class="button">Découvrir notre prépa MPSI</a>
+    <a href="https://www.weid.education" class="button">Découvrir nos prépas</a>
   </div>
   <p>Chez WeiD, nous allons au-delà du programme officiel en proposant <strong>+1h de langues et de français</strong> par semaine, des <strong>classes de 24 étudiants maximum</strong> et un accompagnement personnalisé.</p>
 `;
@@ -541,12 +541,17 @@ const handler = async (req: Request): Promise<Response> => {
       dbTemplate = await getEmailTemplate(supabase, templateName);
     }
     
+    const filiere = isProgrammeOfficiel
+      ? brochureInfo.displayName.replace(/^Programme Officiel\s+/i, '').trim()
+      : '';
+
     const variables = {
       firstName: data.first_name,
       lastName: data.last_name || '',
       civilite: data.civilite || '',
       program: data.program,
       programDisplayName: brochureInfo.displayName,
+      filiere,
     };
 
     let emailSubject: string;
@@ -595,7 +600,7 @@ const handler = async (req: Request): Promise<Response> => {
         emailSubject = "Votre guide : Formations post-bac pour sportifs de haut niveau";
         emailContent = FALLBACK_COMPARATIF_SPORTIFS_CONTENT;
       } else if (isProgrammeOfficiel) {
-        emailSubject = `Votre Programme Officiel MPSI - WeiD`;
+        emailSubject = `Votre Programme Officiel ${filiere} - WeiD`;
         emailContent = FALLBACK_PROGRAMME_CONTENT;
       } else if (isSchoolTalents) {
         emailSubject = `Votre brochure WeiD School Talents`;

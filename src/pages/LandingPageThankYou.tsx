@@ -18,6 +18,7 @@ const BROCHURE_FILES: Record<string, string> = {
   'school-talents': 'Brochure_WeiD_School_Talents.pdf',
   'prepa-scientifique': 'brochure-prepa-scientifiq.pdf',
   'programme-officiel-mpsi': 'programme-officiel-mpsi.pdf',
+  'programme-officiel-pcsi': 'programme-officiel-pcsi.pdf',
   'programme-officiel-ecg': 'programme-officiel-ecg.pdf',
   'comparatif-sportifs': 'comparatif-formations-sp.pdf',
   'summer-camp': 'PLAQUETTE_SUMMERCAMP_WEID.pdf',
