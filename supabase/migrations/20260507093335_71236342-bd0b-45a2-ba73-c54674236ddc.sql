@@ -1,0 +1,1 @@
+UPDATE professors SET bio = REPLACE(bio, 'David a commencé à enseigner', 'David Colle a commencé à enseigner') WHERE id = '95cf49c8-e2e0-4f5a-af4d-7c307f244833';
