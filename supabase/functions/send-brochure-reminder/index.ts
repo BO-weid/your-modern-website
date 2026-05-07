@@ -27,8 +27,8 @@ function buildHtml(prenom: string, filiere: string, jpoUrl: string) {
   <table width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#f4f4f4;padding:30px 0;">
     <tr><td align="center">
       <table width="600" cellpadding="0" cellspacing="0" border="0" style="background:#ffffff;border-radius:8px;overflow:hidden;">
-        <tr><td style="background:#1a1a2e;padding:24px;text-align:center;">
-          <span style="color:#d4af37;font-size:22px;font-weight:bold;letter-spacing:2px;">WeiD</span>
+        <tr><td style="background:#ffffff;padding:32px 24px;text-align:center;">
+          <span style="color:#1a1a2e;font-family:Georgia,'Times New Roman',serif;font-size:28px;font-weight:bold;letter-spacing:1px;">WeiD</span>
         </td></tr>
         <tr><td style="padding:32px 36px;font-size:15px;line-height:1.6;color:#1a1a2e;">
           <p style="margin:0 0 16px;">Bonjour ${prenom},</p>
