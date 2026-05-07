@@ -175,7 +175,7 @@ const FALLBACK_PROGRAMME_CONTENT = `
   <div class="cta">
     <a href="https://www.weid.education" class="button">Découvrir nos prépas</a>
   </div>
-  <p>Chez WeiD, nous allons au-delà du programme officiel en proposant <strong>+1h de langues et de français</strong> par semaine, des <strong>classes de 24 étudiants maximum</strong> et un accompagnement personnalisé.</p>
+  <p>Chez WeiD, nous allons au-delà du programme officiel grâce à des <strong>classes à effectif réduit</strong>, <strong>les meilleurs professeurs</strong> et un <strong>accompagnement personnalisé</strong> pour chaque étudiant.</p>
 `;
 
 const FALLBACK_COMPARATIF_SPORTIFS_CONTENT = `
