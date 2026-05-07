@@ -456,12 +456,12 @@ export default function EditTalentSheet({ talent, onClose }: Props) {
                   <span className="text-[11px] font-semibold uppercase tracking-wider text-[#1A1A1A]">Tâches</span>
                 </div>
                 <div className="space-y-3">
-                  <PropField fieldKey="next_step" defaultLabel="Next Step" icon={Type}>
-                    {() => (
-                      <NotionInput
-                        value={form.next_step || ''}
-                        onChange={e => set('next_step', e.target.value)}
-                        placeholder="Description de la tâche..."
+                  <PropField fieldKey="next_step" defaultLabel="Next Step" icon={ChevronDown} defaultOptions={NEXT_STEP_OPTIONS}>
+                    {opts => (
+                      <NotionSelect
+                        value={form.next_step}
+                        onChange={v => set('next_step', v)}
+                        options={opts!}
                       />
                     )}
                   </PropField>
