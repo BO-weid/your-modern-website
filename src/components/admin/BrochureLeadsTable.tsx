@@ -361,6 +361,30 @@ const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
             ))}
           </SelectContent>
         </Select>
+        <Select value={filterUserType} onValueChange={setFilterUserType}>
+          <SelectTrigger className="w-full sm:w-40 bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
+            <SelectValue placeholder="Statut contact" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">Statut : Tous</SelectItem>
+            <SelectItem value="none">Non renseigné</SelectItem>
+            {Object.entries(userTypeLabels).map(([value, label]) => (
+              <SelectItem key={value} value={value}>{label}</SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <Select value={filterStudentLevel} onValueChange={setFilterStudentLevel}>
+          <SelectTrigger className="w-full sm:w-44 bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
+            <SelectValue placeholder="Niveau d'études" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">Niveau : Tous</SelectItem>
+            <SelectItem value="none">Non renseigné</SelectItem>
+            {Object.entries(studentLevelLabels).map(([value, label]) => (
+              <SelectItem key={value} value={value}>{label}</SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
       </div>
 
       {/* Table */}
