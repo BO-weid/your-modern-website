@@ -26,6 +26,7 @@ import {
 import summerCampAventure from "@/assets/summer-camp-aventure.jpeg";
 import summerCampTennis from "@/assets/summer-camp-tennis.jpeg";
 import summerCampMaths from "@/assets/summer-camp-maths.jpeg";
+import summerCampHero from "@/assets/summer-camp-hero.png";
 
 const StageSummerSchool = () => {
   const [brochureOpen, setBrochureOpen] = useState(false);
@@ -47,7 +48,12 @@ const StageSummerSchool = () => {
 
       {/* HERO */}
       <section className="relative min-h-screen flex flex-col justify-center overflow-hidden">
-        <div className="absolute inset-0 bg-[#1a2744]/80" />
+        <img
+          src={summerCampHero}
+          alt="Summer Camp WeiD à Blois"
+          className="absolute inset-0 w-full h-full object-cover"
+        />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#0F1F3A]/85 via-[#0F1F3A]/70 to-[#0F1F3A]/90" />
         <div className="absolute top-20 left-0 right-0 z-10">
           <div className="bg-[#c87533] text-white text-center py-2 px-4 text-sm font-semibold">
             Places limitées — Inscription avant le 30 mai 2026
