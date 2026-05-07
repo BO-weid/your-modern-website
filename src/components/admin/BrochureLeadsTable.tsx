@@ -259,7 +259,11 @@ const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
       (filterFirstCall === 'none' ? !lead.followUp?.first_call_status : lead.followUp?.first_call_status === filterFirstCall);
     const matchesSecondCall = filterSecondCall === 'all' || 
       (filterSecondCall === 'none' ? !lead.followUp?.second_call_status : lead.followUp?.second_call_status === filterSecondCall);
-    return matchesSearch && matchesStatus && matchesProgram && matchesFirstCall && matchesSecondCall;
+    const matchesUserType = filterUserType === 'all' ||
+      (filterUserType === 'none' ? !lead.user_type : lead.user_type === filterUserType);
+    const matchesStudentLevel = filterStudentLevel === 'all' ||
+      (filterStudentLevel === 'none' ? !lead.student_level : lead.student_level === filterStudentLevel);
+    return matchesSearch && matchesStatus && matchesProgram && matchesFirstCall && matchesSecondCall && matchesUserType && matchesStudentLevel;
   });
 
   // Stats based on filtered data
