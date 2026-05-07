@@ -74,11 +74,11 @@ const PortesOuvertes = () => {
   const showReunionInfo = selectedPrograms.some(p => ['prepa-ecg', 'prepa-mpsi'].includes(p));
   const showWebinaires = selectedPrograms.includes('school-talents');
 
-  // Dates "Élèves de Première" gérées séparément (cards dédiées)
-  const SPECIAL_PREMIERE_JPO_DATE = '2026-07-01';
+  // Dates "Dédiée aux élèves de Première" gérées séparément (cards dédiées)
+  const SPECIAL_PREMIERE_JPO_DATE = '2026-07-08';
   const SPECIAL_PREMIERE_WEBINAIRE_DATE = '2026-07-02';
 
-  // Filter available dates (et exclure les dates "Élèves de Première" des listes standard)
+  // Filter available dates (et exclure les dates "Dédiée aux élèves de Première" des listes standard)
   const availableJpoDates = useMemo(() =>
     (eventDates?.jpo || []).filter(d => isDateAvailable(d.date_evenement) && d.date_evenement !== SPECIAL_PREMIERE_JPO_DATE),
     [eventDates?.jpo]
@@ -94,10 +94,10 @@ const PortesOuvertes = () => {
     [eventDates?.webinaires]
   );
 
-  // Récupérer les événements "Élèves de Première" depuis la BDD (avec fallback hardcodé)
+  // Récupérer les événements "Dédiée aux élèves de Première" depuis la BDD (avec fallback hardcodé)
   const specialPremiereJpo: EventDate = useMemo(() => {
     const fromDb = (eventDates?.jpo || []).find(d => d.date_evenement === SPECIAL_PREMIERE_JPO_DATE);
-    if (fromDb) return { ...fromDb, label: 'Mercredi 1er juillet 2026', time: '18h - 20h30' };
+    if (fromDb) return { ...fromDb, label: 'Mercredi 8 juillet 2026', time: '18h - 20h30' };
     return {
       id: 'special-premiere-jpo', date_evenement: SPECIAL_PREMIERE_JPO_DATE, event_type: 'jpo',
       description: null, heure_debut: '18h', heure_fin: '20h30', lieu: null, program: 'school-talents',
@@ -613,7 +613,7 @@ const PortesOuvertes = () => {
                 {/* Section dédiée aux élèves de Première (School Talents) */}
                 {showWebinaires && (
                   <div className="grid md:grid-cols-2 gap-8 mt-8">
-                    {/* Card 1 - JPO Élèves de Première (en présentiel) */}
+                    {/* Card 1 - JPO Dédiée aux élèves de Première (en présentiel) */}
                     <div className="bg-section-light-bg rounded-2xl p-6 md:p-8 border border-border">
                       <div className="flex items-center gap-2 mb-4">
                         <MapPin className="w-5 h-5 text-primary" />
@@ -622,14 +622,14 @@ const PortesOuvertes = () => {
                         </span>
                       </div>
                       <h3 className="text-xl font-serif font-semibold text-navy-deep mb-2">
-                        Journée Portes Ouvertes — Élèves de Première
+                        Journée Portes Ouvertes — Dédiée aux élèves de Première
                       </h3>
                       <p className="text-gray-600 mb-4">
                         Durée : 2h30 — Une session pensée tout particulièrement pour les élèves de Première : venez découvrir le campus, échanger avec les professeurs et les étudiants, et anticiper sereinement votre orientation post-bac.
                       </p>
                       <div className="inline-flex items-center gap-2 bg-primary/10 border border-primary/20 rounded-full px-3 py-1.5 text-xs text-navy-deep mb-6">
                         <GraduationCap className="w-3.5 h-3.5 text-primary" />
-                        <span>Spécial élèves de Première</span>
+                        <span>Dédiée aux élèves de Première</span>
                       </div>
 
                       <div className="grid gap-3">
@@ -660,7 +660,7 @@ const PortesOuvertes = () => {
                       </div>
                     </div>
 
-                    {/* Card 2 - Réunion en ligne Élèves de Première */}
+                    {/* Card 2 - Réunion en ligne Dédiée aux élèves de Première */}
                     <div className="bg-purple-50 rounded-2xl p-6 md:p-8 border border-purple-100">
                       <div className="flex items-center gap-2 mb-4">
                         <Video className="w-5 h-5 text-purple-600" />
@@ -669,7 +669,7 @@ const PortesOuvertes = () => {
                         </span>
                       </div>
                       <h3 className="text-xl font-serif font-semibold text-purple-900 mb-2">
-                        Réunion d'information en ligne — Élèves de Première
+                        Réunion d'information en ligne — Dédiée aux élèves de Première
                       </h3>
                       <div className="text-gray-600 mb-4 space-y-2 text-sm">
                         <p>
