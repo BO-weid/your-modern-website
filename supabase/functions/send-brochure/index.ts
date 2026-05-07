@@ -541,12 +541,17 @@ const handler = async (req: Request): Promise<Response> => {
       dbTemplate = await getEmailTemplate(supabase, templateName);
     }
     
+    const filiere = isProgrammeOfficiel
+      ? brochureInfo.displayName.replace(/^Programme Officiel\s+/i, '').trim()
+      : '';
+
     const variables = {
       firstName: data.first_name,
       lastName: data.last_name || '',
       civilite: data.civilite || '',
       program: data.program,
       programDisplayName: brochureInfo.displayName,
+      filiere,
     };
 
     let emailSubject: string;
@@ -595,7 +600,7 @@ const handler = async (req: Request): Promise<Response> => {
         emailSubject = "Votre guide : Formations post-bac pour sportifs de haut niveau";
         emailContent = FALLBACK_COMPARATIF_SPORTIFS_CONTENT;
       } else if (isProgrammeOfficiel) {
-        emailSubject = `Votre Programme Officiel MPSI - WeiD`;
+        emailSubject = `Votre Programme Officiel ${filiere} - WeiD`;
         emailContent = FALLBACK_PROGRAMME_CONTENT;
       } else if (isSchoolTalents) {
         emailSubject = `Votre brochure WeiD School Talents`;
