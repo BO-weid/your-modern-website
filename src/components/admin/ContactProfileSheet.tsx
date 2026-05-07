@@ -471,7 +471,7 @@ const ContactProfileSheet = ({ contact, open, onOpenChange }: ContactProfileShee
           </div>
 
           {/* RIGHT COLUMN - Related Records */}
-          <div className="w-[280px] border-l border-border bg-[hsl(220,20%,10%)] flex flex-col">
+          <div className="w-[280px] shrink-0 border-l-2 border-[hsl(220,20%,18%)] bg-[hsl(220,20%,10%)] flex flex-col shadow-[-4px_0_12px_-6px_rgba(0,0,0,0.5)] z-10">
             <ScrollArea className="flex-1">
               <div className="p-4 space-y-4">
                 {/* Candidatures */}
