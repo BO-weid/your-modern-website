@@ -392,15 +392,18 @@ const ContactActivityTimeline = ({ contactId, contactEmail }: ContactActivityTim
 
   return (
     <div className="space-y-6">
-      {/* Add Activity Button */}
-      <Button 
-        onClick={() => setAddActivityOpen(true)} 
-        className="w-full"
-        variant="outline"
-      >
-        <Plus className="h-4 w-4 mr-2" />
-        Ajouter une activité
-      </Button>
+      {/* Action Buttons */}
+      <div className="space-y-2">
+        <SendBrochureReminderButton contactId={contactId} contactEmail={contactEmail} />
+        <Button 
+          onClick={() => setAddActivityOpen(true)} 
+          className="w-full"
+          variant="outline"
+        >
+          <Plus className="h-4 w-4 mr-2" />
+          Ajouter une activité
+        </Button>
+      </div>
 
       {groupedActivities.map((group, groupIdx) => (
         <div key={group.label}>
