@@ -1,59 +1,43 @@
-## Ajouter 2 cards "Spécial Première" dans la section School Talents
+## Objectif
 
-### Contexte
-Sur `/portes-ouvertes`, lorsque l'utilisateur sélectionne **WeiD School Talents**, deux cards s'affichent côte à côte :
-- gauche (orange/beige) : "Journées Portes Ouvertes"
-- droite (violet) : "Réunions d'information en ligne"
+Ajouter une vue **Kanban** (en plus de la vue Tableau actuelle) pour les **candidatures partielles** dans `/admin/candidatures`, avec sur chaque carte les infos contact et les raccourcis rapides mail / téléphone.
 
-On ajoute en dessous une seconde rangée de 2 cards reproduisant exactement le même style, mais dédiées aux élèves de Première.
+## Comportement
 
-### Modifications
+Sur l'onglet "Partielles", ajouter un toggle **Tableau / Kanban** (sélecteur en haut à droite, à côté du filtre de période).
 
-**1. `src/pages/PortesOuvertes.tsx`**
+- **Tableau** : vue actuelle inchangée (`PartialCandidaturesTable`).
+- **Kanban** : nouvelle grille de cartes par programme (Prépa ECG, Prépa MPSI/MP, Prépa PCSI, School Talents, Autres) — colonnes scrollables comme la vue Kanban des candidatures complètes.
 
-a) Ajouter deux entrées synthétiques (hardcodées) typées `EventDate` pour les deux nouveaux événements :
-   - JPO Spécial Première — `2026-07-01`, `18h - 20h30`, `event_type: 'jpo'`
-   - Webinaire Spécial Première — `2026-07-02`, `18h30 - 19h30`, `event_type: 'webinaire'`
+## Contenu de chaque carte (vue Kanban partielles)
 
-   Ces objets ne sont pas mélangés aux listes existantes : ils sont stockés à part (`specialPremiereJpo`, `specialPremiereWebinaire`).
+- Nom + prénom du candidat
+- Email (tronqué)
+- Badge programme
+- Badge étape (ex: 2/4, 3/4)
+- Date de création (relative : "il y a X jours")
+- **Raccourcis contact** alignés à droite :
+  - Icône **Mail** → `mailto:{email}` (si email présent)
+  - Icône **Téléphone** → `tel:{phone}` (si téléphone présent)
+  - Les boutons doivent `stopPropagation` pour ne pas ouvrir la fiche détail au clic
+- Clic sur le reste de la carte → ouvre la fiche détail (comme aujourd'hui)
 
-b) Sous la grille existante (après `</div>` de fermeture de la grid `md:grid-cols-2` ligne ~571), ajouter, **conditionné à `showWebinaires`**, un nouveau bloc :
+## Implémentation technique
 
-```text
-<div className="grid md:grid-cols-2 gap-8 mt-8">
-  ├── Card 1 — copie EXACTE du markup de la card JPO (lignes 372-431)
-  │   • Badge "EN PRÉSENTIEL" + MapPin orange (inchangé)
-  │   • Titre : "Journée Portes Ouvertes — Spécial Première"
-  │   • Description : "Durée : 2h30 — Une session pensée tout particulièrement
-  │     pour les élèves de Première : venez découvrir le campus, échanger avec
-  │     les professeurs et les étudiants, et anticiper sereinement votre
-  │     orientation post-bac."
-  │   • Tag (même style que "Toutes les formations") :
-  │     icône GraduationCap + "Spécial élèves de Première"
-  │   • Bouton date unique : "Mercredi 1er juillet 2026" — "18h - 20h30"
-  │
-  └── Card 2 — copie EXACTE du markup de la card Webinaire (lignes 444-508)
-      • Badge "EN LIGNE" + Video violet (inchangé)
-      • Titre : "Réunion d'information en ligne — Spécial Première"
-      • Description (2 paragraphes identiques aux fournis)
-      • Tag (même style que "Exclusif WeiD School Talents") :
-        icône Video + "Spécial élèves de Première"
-      • Bouton date unique : "Jeudi 2 juillet 2026" — "18h30 - 19h30"
-```
+1. **`src/components/admin/PartialCandidaturesTable.tsx`**
+   - Ajouter une prop `viewMode: 'table' | 'kanban'` OU créer un composant frère `PartialCandidaturesKanban.tsx` (préféré pour clarté).
+2. **Nouveau fichier** `src/components/admin/PartialCandidaturesKanban.tsx`
+   - Reçoit les mêmes props que la table (candidatures filtrées + handlers).
+   - Regroupe les candidatures par programme via la même logique que `CandidaturesDashboard` (`matchesProgram`).
+   - Réutilise les filtres date (header partagé) — soit le header est extrait dans un composant commun, soit dupliqué simplement.
+   - Style cohérent avec le Kanban existant (cards `bg-[hsl(220,20%,16%)]`, badges).
+3. **`src/pages/admin/AdminCandidatures.tsx`**
+   - Ajouter un état `partialViewMode: 'table' | 'kanban'` (défaut : `'table'`).
+   - Toggle `<Tabs>` ou deux boutons `Table / Kanban` à côté du sélecteur de période.
+   - Brancher conditionnellement `PartialCandidaturesTable` ou `PartialCandidaturesKanban`.
 
-c) Les deux boutons date utilisent le même `handleDateClick(...)` que les cards existantes pour :
-   - mettre à jour `selectedDate`
-   - pré-remplir `form.date_jpo`
-   - scroller vers `#formulaire-inscription`
+## Hors scope
 
-d) Inclure ces deux dates dans `allAvailableDates` (afin que `onSubmit` puisse retrouver `event_type` et `event_time`) lorsque `showWebinaires` est vrai.
-
-### Détails techniques
-- Aucun changement de schéma BDD : les événements sont rendus côté front uniquement (comme les `fallbackJPODates`).
-- Aucune nouvelle dépendance, aucun nouvel import (tous les icônes — `MapPin`, `Video`, `GraduationCap`, `Calendar`, `Clock`, `CheckCircle2` — sont déjà importés).
-- Classes Tailwind copiées à l'identique pour garantir une charte graphique strictement identique (arrondis, ombres, espacements, typographies, couleurs).
-- Les nouveaux libellés sont en dur dans le JSX (pas de table de traduction nécessaire).
-
-### Hors scope
-- Pas d'ajout dans la table `jpo_dates` ni dans l'admin Portes Ouvertes (à faire ultérieurement si besoin de tracking).
-- Pas de modification du composant Admin ni de `useEventDates`.
+- Pas de drag & drop dans le Kanban partielles (les cartes ne changent pas de colonne — le programme est figé par candidature).
+- Aucun changement de logique métier ni de schéma DB.
+- Aucune modification des autres vues (Toutes / Complètes).
