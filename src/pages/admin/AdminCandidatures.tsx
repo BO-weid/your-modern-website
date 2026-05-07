@@ -112,6 +112,7 @@ const AdminCandidatures = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [filterProgram, setFilterProgram] = useState<string>('all');
   const [filterType, setFilterType] = useState<'all' | 'complete' | 'partial'>('all');
+  const [partialViewMode, setPartialViewMode] = useState<'table' | 'kanban'>('table');
   const [selectedCandidature, setSelectedCandidature] = useState<any>(null);
   const [notes, setNotes] = useState('');
   const [visibleStatuses, setVisibleStatuses] = useState<CandidatureStatus[]>(() => {
