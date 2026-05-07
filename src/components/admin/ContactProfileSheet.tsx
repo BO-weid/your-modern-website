@@ -411,7 +411,7 @@ const ContactProfileSheet = ({ contact, open, onOpenChange }: ContactProfileShee
           </div>
 
           {/* CENTER COLUMN - Activity Timeline with Tabs */}
-          <div className="flex-1 flex flex-col min-w-0">
+          <div className="flex-1 flex flex-col min-w-0 bg-[hsl(220,20%,13%)]">
             <Tabs defaultValue="activity" className="flex-1 flex flex-col">
               <div className="p-4 border-b border-border bg-[hsl(220,20%,12%)]">
                 <TabsList className="grid w-full grid-cols-5 bg-[hsl(220,20%,10%)]">
