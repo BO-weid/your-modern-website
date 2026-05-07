@@ -126,6 +126,7 @@ const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
           )
         `)
         .eq('interaction_type', 'brochure')
+        .neq('program', 'school-talents')
         .order('created_at', { ascending: false });
 
       if (interactionsError) throw interactionsError;
