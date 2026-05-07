@@ -37,6 +37,8 @@ import { useToast } from '@/hooks/use-toast';
 import { format, subDays, startOfMonth, startOfDay, endOfDay } from 'date-fns';
 import { fr } from 'date-fns/locale';
 import PartialCandidaturesTable from '@/components/admin/PartialCandidaturesTable';
+import PartialCandidaturesKanban from '@/components/admin/PartialCandidaturesKanban';
+import { LayoutGrid, List } from 'lucide-react';
 import CandidaturesDashboard from '@/components/admin/candidatures/CandidaturesDashboard';
 import AddCandidatureDialog from '@/components/admin/AddCandidatureDialog';
 import { MathTestTab } from '@/components/math-test/MathTestTab';
