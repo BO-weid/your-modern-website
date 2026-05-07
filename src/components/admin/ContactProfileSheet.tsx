@@ -246,9 +246,9 @@ const ContactProfileSheet = ({ contact, open, onOpenChange }: ContactProfileShee
           <X className="h-4 w-4" />
           <span className="sr-only">Fermer</span>
         </button>
-        <div className="flex h-full">
+        <div className="flex h-full bg-[hsl(220,20%,8%)]">
           {/* LEFT COLUMN - Contact Info */}
-          <div className="w-[280px] border-r border-border bg-[hsl(220,20%,10%)] flex flex-col">
+          <div className="w-[280px] shrink-0 border-r-2 border-[hsl(220,20%,18%)] bg-[hsl(220,20%,10%)] flex flex-col shadow-[4px_0_12px_-6px_rgba(0,0,0,0.5)] z-10">
             <ScrollArea className="flex-1">
               <div className="p-4 space-y-4">
                 {/* Avatar & Name */}
@@ -411,7 +411,7 @@ const ContactProfileSheet = ({ contact, open, onOpenChange }: ContactProfileShee
           </div>
 
           {/* CENTER COLUMN - Activity Timeline with Tabs */}
-          <div className="flex-1 flex flex-col min-w-0">
+          <div className="flex-1 flex flex-col min-w-0 bg-[hsl(220,20%,13%)]">
             <Tabs defaultValue="activity" className="flex-1 flex flex-col">
               <div className="p-4 border-b border-border bg-[hsl(220,20%,12%)]">
                 <TabsList className="grid w-full grid-cols-5 bg-[hsl(220,20%,10%)]">
@@ -471,7 +471,7 @@ const ContactProfileSheet = ({ contact, open, onOpenChange }: ContactProfileShee
           </div>
 
           {/* RIGHT COLUMN - Related Records */}
-          <div className="w-[280px] border-l border-border bg-[hsl(220,20%,10%)] flex flex-col">
+          <div className="w-[280px] shrink-0 border-l-2 border-[hsl(220,20%,18%)] bg-[hsl(220,20%,10%)] flex flex-col shadow-[-4px_0_12px_-6px_rgba(0,0,0,0.5)] z-10">
             <ScrollArea className="flex-1">
               <div className="p-4 space-y-4">
                 {/* Candidatures */}
