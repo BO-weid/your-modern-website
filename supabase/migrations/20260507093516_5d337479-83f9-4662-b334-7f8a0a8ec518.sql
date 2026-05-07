@@ -1,0 +1,1 @@
+UPDATE professors SET name = 'Massimiliano Mattera', slug = 'massimiliano-mattera', subject = 'Mathématiques' WHERE id = '4d84126e-01ba-4303-b4b1-4087ae8ce7b3';
