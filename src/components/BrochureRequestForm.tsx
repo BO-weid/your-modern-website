@@ -52,10 +52,11 @@ const BrochureRequestForm = ({ defaultProgram, className }: BrochureRequestFormP
   const isSchoolTalents = formData.program === 'school-talents';
   const needsStep2 = isSchoolTalents;
   const showProfilDetails = formData.profil === 'eleve' || formData.profil === 'parent';
+  const isPrepa = ['prepa-ecg', 'programme-officiel-ecg', 'programme-officiel-mpsi', 'programme-officiel-pcsi'].includes(formData.program);
 
   const handleStep1Next = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!formData.firstName || !formData.lastName || !formData.email || !formData.phone || !formData.userType || !formData.studentLevel || !formData.program) {
+    if (!formData.firstName || !formData.lastName || !formData.email || !formData.phone || !formData.program || (isPrepa && (!formData.userType || !formData.studentLevel))) {
       toast({ title: 'Erreur', description: 'Veuillez remplir tous les champs obligatoires', variant: 'destructive' });
       return;
     }
