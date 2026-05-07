@@ -91,14 +91,13 @@ const SendBrochureReminderButton = ({ contactId, contactEmail }: Props) => {
   return (
     <>
       <Button
-        size="sm"
         variant="outline"
-        className="h-9 w-9 p-0"
+        className="w-full gap-2"
         onClick={handleOpen}
         disabled={!contactEmail}
-        title="Envoyer une relance brochure"
       >
         <Send className="h-4 w-4" />
+        Envoyer une relance
       </Button>
 
       <Dialog open={open} onOpenChange={setOpen}>
