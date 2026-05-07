@@ -235,8 +235,6 @@ const ContactProfileSheet = ({ contact, open, onOpenChange }: ContactProfileShee
       <SheetContent
         className="w-[95vw] sm:max-w-[1200px] p-0 bg-background border-border overflow-hidden"
         hideClose
-        onPointerDownOutside={(e) => e.preventDefault()}
-        onInteractOutside={(e) => e.preventDefault()}
       >
         {/* Custom close button — replaces built-in Radix close to avoid double-click bug with nested Dialogs */}
         <button
