@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import AddActivityDialog from './AddActivityDialog';
+import SendBrochureReminderButton from './SendBrochureReminderButton';
 
 interface ContactActivityTimelineProps {
   contactId: string;
@@ -367,14 +368,17 @@ const ContactActivityTimeline = ({ contactId, contactEmail }: ContactActivityTim
   if (activities.length === 0) {
     return (
       <div className="space-y-4">
-        <Button 
-          onClick={() => setAddActivityOpen(true)} 
-          className="w-full"
-          variant="outline"
-        >
-          <Plus className="h-4 w-4 mr-2" />
-          Ajouter une activité
-        </Button>
+        <div className="space-y-2">
+          <SendBrochureReminderButton contactId={contactId} contactEmail={contactEmail} />
+          <Button 
+            onClick={() => setAddActivityOpen(true)} 
+            className="w-full"
+            variant="outline"
+          >
+            <Plus className="h-4 w-4 mr-2" />
+            Ajouter une activité
+          </Button>
+        </div>
         <div className="text-center py-12 text-muted-foreground">
           <Clock className="h-12 w-12 mx-auto mb-3 opacity-50" />
           <p className="text-sm">Aucune activité enregistrée</p>
@@ -391,15 +395,18 @@ const ContactActivityTimeline = ({ contactId, contactEmail }: ContactActivityTim
 
   return (
     <div className="space-y-6">
-      {/* Add Activity Button */}
-      <Button 
-        onClick={() => setAddActivityOpen(true)} 
-        className="w-full"
-        variant="outline"
-      >
-        <Plus className="h-4 w-4 mr-2" />
-        Ajouter une activité
-      </Button>
+      {/* Action Buttons */}
+      <div className="space-y-2">
+        <SendBrochureReminderButton contactId={contactId} contactEmail={contactEmail} />
+        <Button 
+          onClick={() => setAddActivityOpen(true)} 
+          className="w-full"
+          variant="outline"
+        >
+          <Plus className="h-4 w-4 mr-2" />
+          Ajouter une activité
+        </Button>
+      </div>
 
       {groupedActivities.map((group, groupIdx) => (
         <div key={group.label}>
