@@ -1058,21 +1058,61 @@ const AdminCandidatures = () => {
         </div>
       </div>
 
-      {/* Partial Candidatures Table View */}
+      {/* Partial Candidatures View */}
       {filterType === 'partial' ? (
-        <PartialCandidaturesTable
-          candidatures={filteredCandidatures || []}
-          onCandidatureClick={openCandidatureDetail}
-          onViewDocuments={(candidature) => openCandidatureDetail(candidature, "documents")}
-          programLabels={programLabels}
-          datePreset={datePreset}
-          dateFrom={dateFrom}
-          dateTo={dateTo}
-          onDatePresetChange={handleDatePresetChange}
-          onDateFromChange={handleDateFromChange}
-          onDateToChange={handleDateToChange}
-          onResetDateFilters={resetDateFilters}
-        />
+        <div className="space-y-3">
+          <div className="flex justify-end">
+            <div className="inline-flex rounded-md border border-[hsl(220,20%,22%)] bg-[hsl(220,20%,14%)] p-1">
+              <Button
+                variant={partialViewMode === 'table' ? 'default' : 'ghost'}
+                size="sm"
+                className="h-8 gap-1"
+                onClick={() => setPartialViewMode('table')}
+              >
+                <List className="h-4 w-4" />
+                Tableau
+              </Button>
+              <Button
+                variant={partialViewMode === 'kanban' ? 'default' : 'ghost'}
+                size="sm"
+                className="h-8 gap-1"
+                onClick={() => setPartialViewMode('kanban')}
+              >
+                <LayoutGrid className="h-4 w-4" />
+                Kanban
+              </Button>
+            </div>
+          </div>
+          {partialViewMode === 'table' ? (
+            <PartialCandidaturesTable
+              candidatures={filteredCandidatures || []}
+              onCandidatureClick={openCandidatureDetail}
+              onViewDocuments={(candidature) => openCandidatureDetail(candidature, "documents")}
+              programLabels={programLabels}
+              datePreset={datePreset}
+              dateFrom={dateFrom}
+              dateTo={dateTo}
+              onDatePresetChange={handleDatePresetChange}
+              onDateFromChange={handleDateFromChange}
+              onDateToChange={handleDateToChange}
+              onResetDateFilters={resetDateFilters}
+            />
+          ) : (
+            <PartialCandidaturesKanban
+              candidatures={filteredCandidatures || []}
+              onCandidatureClick={openCandidatureDetail}
+              onViewDocuments={(candidature) => openCandidatureDetail(candidature, "documents")}
+              programLabels={programLabels}
+              datePreset={datePreset}
+              dateFrom={dateFrom}
+              dateTo={dateTo}
+              onDatePresetChange={handleDatePresetChange}
+              onDateFromChange={handleDateFromChange}
+              onDateToChange={handleDateToChange}
+              onResetDateFilters={resetDateFilters}
+            />
+          )}
+        </div>
       ) : (
         <DragDropContext onDragEnd={handleColumnDragEnd}>
           <Droppable droppableId="kanban-columns" direction="horizontal" type="COLUMN">
