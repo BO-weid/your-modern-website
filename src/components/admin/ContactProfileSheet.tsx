@@ -27,6 +27,7 @@ import ContactRemindersTab from './ContactRemindersTab';
 import ContactScheduledTab from './ContactScheduledTab';
 import ContactEmailHistory from './ContactEmailHistory';
 import SendRecapEmailDialog from './SendRecapEmailDialog';
+import SendBrochureReminderButton from './SendBrochureReminderButton';
 import { STATUS_CONFIG, getStatusConfig as getStatusConfigFromLib } from '@/lib/contactStatus';
 import { cn } from '@/lib/utils';
 
