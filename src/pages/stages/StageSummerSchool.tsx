@@ -19,7 +19,6 @@ import {
   GraduationCap,
   Trophy,
   Star,
-  Quote,
   Download,
   FileText,
   Video,
