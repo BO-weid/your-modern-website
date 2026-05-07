@@ -461,7 +461,7 @@ const StagePage = () => {
               Prêt à rejoindre le <span className="text-gradient">stage</span> ?
             </h2>
             <p className="text-foreground/70 mb-8 max-w-2xl mx-auto">
-              Le nombre de places étant limité, inscrivez-vous dès maintenant pour garantir votre participation au summer camp.
+              Le nombre de places étant limité, inscrivez-vous dès maintenant pour garantir votre participation.
             </p>
             <div className="flex flex-wrap gap-4 justify-center">
               {stage.calendly_url ? (
