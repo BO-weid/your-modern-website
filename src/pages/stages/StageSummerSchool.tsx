@@ -388,50 +388,6 @@ const StageSummerSchool = () => {
         </div>
       </section>
 
-      {/* TÉMOIGNAGES */}
-      <section className="py-20 bg-white">
-        <div className="container mx-auto px-4">
-          <h2 className="text-3xl md:text-4xl font-bold text-[#1a2744] text-center mb-14">
-            Ce que disent les étudiants et leurs parents
-          </h2>
-          <div className="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto">
-            {[
-              {
-                quote:
-                  "Ma dernière année de prépa a été absolument géniale. J'ai rarement senti autant de cohésion, d'esprit d'équipe et de bien-être. Sur le plan académique, j'ai fait l'expérience d'une prise de niveau impressionnante dans toutes les matières.",
-                name: "Lazare Hochet-Raab",
-                school: "ESSEC",
-                role: "Étudiant",
-              },
-              {
-                quote:
-                  "Mon plus grand progrès cette année fut en maths. Les cours rendent les mathématiques accessibles à tous et m'ont permis de prendre confiance face aux sujets de concours.",
-                name: "Jaime Carneiro",
-                school: "ESSEC",
-                role: "Étudiant",
-              },
-              {
-                quote:
-                  "WeiD propose un accompagnement d'excellence. La qualité des professeurs, alliée à un esprit collectif et compétitif au sens noble du terme, sont LES clés de succès. WeiD est tout simplement une pépite !",
-                name: "Natacha Hochet-Raab",
-                school: "Mère de Lazare",
-                role: "Parent",
-              },
-            ].map((t, i) => (
-              <div key={i} className="bg-[#f5f0e8] rounded-2xl p-7">
-                <Quote className="w-8 h-8 text-[#c87533] mb-4 opacity-50" />
-                <p className="text-gray-700 italic mb-6 leading-relaxed">"{t.quote}"</p>
-                <div>
-                  <div className="font-bold text-[#1a2744]">{t.name}</div>
-                  <div className="text-sm text-gray-500">
-                    {t.role} · {t.school}
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
 
       {/* TÉLÉCHARGEMENT BROCHURES — Section dédiée */}
       <section className="py-20 bg-white">
