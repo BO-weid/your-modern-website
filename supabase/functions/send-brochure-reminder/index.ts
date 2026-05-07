@@ -68,24 +68,35 @@ const handler = async (req: Request): Promise<Response> => {
     );
 
     const { data: contact, error: ce } = await supabase
-      .from("contacts").select("id, first_name, email").eq("id", contactId).single();
+      .from("contacts").select("id, first_name, email, programs_interested, source").eq("id", contactId).single();
     if (ce || !contact) {
       return new Response(JSON.stringify({ error: "Contact introuvable" }), {
         status: 404, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
 
-    // List brochure interactions
+    // List brochure interactions (any type that suggests brochure download)
     const { data: brochures } = await supabase
       .from("interactions")
-      .select("id, program, created_at")
+      .select("id, program, interaction_type, created_at")
       .eq("contact_id", contactId)
-      .eq("interaction_type", "brochure")
+      .or("interaction_type.eq.brochure,interaction_type.eq.brochure_download,interaction_type.eq.programme_officiel,interaction_type.eq.rankings_download")
       .order("created_at", { ascending: false });
 
-    const availablePrograms = (brochures || [])
+    const fromInteractions = (brochures || [])
       .map(b => b.program)
       .filter((p): p is string => !!p && !!BROCHURE_MAP[p]);
+
+    // Fallback: programs_interested on the contact
+    const fromInterests = ((contact as any).programs_interested || [])
+      .filter((p: string) => !!BROCHURE_MAP[p]);
+
+    let availablePrograms = [...new Set([...fromInteractions, ...fromInterests])];
+
+    // Ultimate fallback: allow admin to pick any brochure
+    if (availablePrograms.length === 0) {
+      availablePrograms = Object.keys(BROCHURE_MAP);
+    }
 
     const chosen = program && BROCHURE_MAP[program]
       ? program
