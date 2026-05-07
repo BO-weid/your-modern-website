@@ -92,6 +92,8 @@ const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
   const [filterProgram, setFilterProgram] = useState<string>('all');
   const [filterFirstCall, setFilterFirstCall] = useState<string>('all');
   const [filterSecondCall, setFilterSecondCall] = useState<string>('all');
+  const [filterUserType, setFilterUserType] = useState<string>('all');
+  const [filterStudentLevel, setFilterStudentLevel] = useState<string>('all');
   const queryClient = useQueryClient();
   const { openContactProfile } = useContactProfile();
 
