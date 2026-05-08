@@ -49,7 +49,7 @@ const callStatusConfig: Record<string, { label: string; color: string; icon: any
   'no_answer': { label: 'Pas de réponse', color: 'bg-orange-500/10 text-orange-400 border-orange-500/30', icon: PhoneOff },
   'called': { label: 'Appelé', color: 'bg-blue-500/10 text-blue-400 border-blue-500/30', icon: PhoneCall },
   'qualified': { label: 'Qualifié', color: 'bg-green-500/10 text-green-400 border-green-500/30', icon: UserCheck },
-  'follow_up': { label: 'À relancer', color: 'bg-purple-500/10 text-purple-400 border-purple-500/30', icon: Clock },
+  'follow_up': { label: 'À relancer', color: 'bg-fuchsia-500/10 text-fuchsia-400 border-fuchsia-500/30', icon: Clock },
   'lost': { label: 'Perdu', color: 'bg-red-500/10 text-red-400 border-red-500/30', icon: XCircle },
 };
 
