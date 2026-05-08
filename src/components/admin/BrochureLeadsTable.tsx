@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import { format } from 'date-fns';
+import { format, formatDistanceToNow, startOfDay } from 'date-fns';
 import { fr } from 'date-fns/locale';
 import { 
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow 
@@ -16,7 +16,8 @@ import { Calendar } from '@/components/ui/calendar';
 import { Card, CardContent } from '@/components/ui/card';
 import { 
   Phone, Mail, Search, PhoneCall, PhoneOff, UserCheck, Clock, 
-  XCircle, MailOpen, MailX, CalendarIcon, MessageSquare, ChevronDown, Trash2
+  XCircle, MailOpen, MailX, CalendarIcon, MessageSquare, ChevronDown, Trash2,
+  History, GraduationCap, Eye
 } from 'lucide-react';
 import { toast } from 'sonner';
 import {
@@ -50,6 +51,12 @@ const callStatusConfig: Record<string, { label: string; color: string; icon: any
   'qualified': { label: 'Qualifié', color: 'bg-green-500/10 text-green-400 border-green-500/30', icon: UserCheck },
   'follow_up': { label: 'À relancer', color: 'bg-purple-500/10 text-purple-400 border-purple-500/30', icon: Clock },
   'lost': { label: 'Perdu', color: 'bg-red-500/10 text-red-400 border-red-500/30', icon: XCircle },
+};
+
+// Statuts dérivés (calculés dynamiquement, non stockés)
+const derivedStatusConfig: Record<string, { label: string; color: string; icon: any }> = {
+  'candidate': { label: 'Candidat', color: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30', icon: GraduationCap },
+  'to_follow': { label: 'À suivre', color: 'bg-cyan-500/10 text-cyan-400 border-cyan-500/30', icon: Eye },
 };
 
 const qualificationConfig: Record<string, { label: string; color: string }> = {
@@ -141,12 +148,45 @@ const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
       if (followUpsError) throw followUpsError;
 
       // Get email events
-      const contactIds = interactions?.map(i => i.contact_id).filter(Boolean) || [];
-      const { data: emailEvents } = await supabase
-        .from('email_events')
-        .select('*')
-        .in('contact_id', contactIds)
-        .eq('email_type', 'brochure');
+      const contactIds = interactions?.map(i => i.contact_id).filter(Boolean) as string[];
+      const uniqueContactIds = Array.from(new Set(contactIds));
+
+      const [
+        { data: emailEvents },
+        { data: activityLogs },
+        { data: candidaturesRows },
+        { data: tasksRows },
+        { data: remindersRows },
+        { data: scheduledRows },
+      ] = await Promise.all([
+        supabase.from('email_events').select('*')
+          .in('contact_id', uniqueContactIds).eq('email_type', 'brochure'),
+        supabase.from('contact_activity_logs')
+          .select('contact_id, action_type, created_at')
+          .in('contact_id', uniqueContactIds)
+          .or('action_type.ilike.%call%,action_type.ilike.%appel%,action_type.ilike.%phone%')
+          .order('created_at', { ascending: false }),
+        supabase.from('candidatures').select('contact_id').in('contact_id', uniqueContactIds),
+        supabase.from('contact_tasks').select('contact_id, status').in('contact_id', uniqueContactIds).eq('status', 'pending'),
+        supabase.from('contact_reminders').select('contact_id, status').in('contact_id', uniqueContactIds).eq('status', 'pending'),
+        supabase.from('contact_scheduled_activities').select('contact_id, status').in('contact_id', uniqueContactIds).eq('status', 'scheduled'),
+      ]);
+
+      const candidateSet = new Set((candidaturesRows || []).map(r => r.contact_id));
+      const plannedSet = new Set<string>([
+        ...(tasksRows || []).map(r => r.contact_id),
+        ...(remindersRows || []).map(r => r.contact_id),
+        ...(scheduledRows || []).map(r => r.contact_id),
+      ]);
+      // Latest call-like activity per contact
+      const lastActivityByContact = new Map<string, string>();
+      (activityLogs || []).forEach(log => {
+        if (!lastActivityByContact.has(log.contact_id)) {
+          lastActivityByContact.set(log.contact_id, log.created_at);
+        }
+      });
+      // Activity log existence (even non-call) → indicateur d'échange : on réutilise activityLogs
+      const hasAnyActivity = new Set((activityLogs || []).map(r => r.contact_id));
 
       // Merge data
       return interactions?.map(interaction => {
@@ -154,11 +194,38 @@ const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
         const emailEvent = emailEvents?.find(
           e => e.contact_id === interaction.contact_id && e.program === interaction.program
         );
+        const cid = interaction.contact_id as string | null;
+        const lastActivityDate = cid ? lastActivityByContact.get(cid) : undefined;
+        const followUpCallDate = followUp?.call_date as string | undefined;
+        const lastCallDate = [followUpCallDate, lastActivityDate]
+          .filter(Boolean)
+          .sort()
+          .reverse()[0];
+
+        const isCandidate = !!cid && candidateSet.has(cid);
+        const hasInteractionNoted = !!(
+          followUp?.first_call_status ||
+          followUp?.second_call_status ||
+          (followUp?.call_notes && followUp.call_notes.trim()) ||
+          (cid && hasAnyActivity.has(cid))
+        );
+        const hasPlanned = !!cid && plannedSet.has(cid);
+        const rawStatus = followUp?.call_status || 'pending';
+        const isExcludedFromToFollow =
+          isCandidate ||
+          rawStatus === 'qualified' ||
+          rawStatus === 'lost' ||
+          !!followUp?.qualification;
+        const isToFollow = !isExcludedFromToFollow && (hasInteractionNoted || hasPlanned);
+
         return {
           ...interaction,
           followUp,
           emailOpened: !!emailEvent?.opened_at,
           emailStatus: emailEvent?.status || 'pending',
+          lastCallDate,
+          isCandidate,
+          isToFollow,
         };
       }) || [];
     },
@@ -248,13 +315,38 @@ const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
     },
   });
 
+  // Statut dérivé prioritaire (candidat > lost > qualified > to_follow > à rappeler aujourd'hui > brut)
+  const getDerivedStatus = (lead: any): string => {
+    if (lead.isCandidate) return 'candidate';
+    const raw = lead.followUp?.call_status || 'pending';
+    if (raw === 'lost') return 'lost';
+    if (raw === 'qualified' || lead.followUp?.qualification) return 'qualified';
+    if (lead.isToFollow) return 'to_follow';
+
+    // À rappeler aujourd'hui : a déjà été appelé OU demande d'avant aujourd'hui,
+    // ET dernière date d'appel strictement antérieure à aujourd'hui
+    const todayStart = startOfDay(new Date());
+    const last = lead.lastCallDate ? new Date(lead.lastCallDate) : null;
+    const requested = lead.created_at ? new Date(lead.created_at) : null;
+    const hasBeenCalled = !!last;
+    const requestedBeforeToday = requested ? requested < todayStart : false;
+    const lastBeforeToday = last ? last < todayStart : true;
+    const isToCallToday =
+      raw !== 'qualified' && raw !== 'lost' &&
+      (hasBeenCalled || requestedBeforeToday) &&
+      lastBeforeToday;
+    if (isToCallToday) return 'pending';
+    return raw;
+  };
+
   const filteredLeads = brochureLeads?.filter(lead => {
     const contact = lead.contacts as any;
     const matchesSearch = 
       contact?.first_name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
       contact?.last_name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
       contact?.email?.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesStatus = filterStatus === 'all' || (lead.followUp?.call_status || 'pending') === filterStatus;
+    const derived = getDerivedStatus(lead);
+    const matchesStatus = filterStatus === 'all' || derived === filterStatus;
     const matchesProgram = filterProgram === 'all' || lead.program === filterProgram;
     const matchesFirstCall = filterFirstCall === 'all' || 
       (filterFirstCall === 'none' ? !lead.followUp?.first_call_status : lead.followUp?.first_call_status === filterFirstCall);
@@ -267,37 +359,51 @@ const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
     return matchesSearch && matchesStatus && matchesProgram && matchesFirstCall && matchesSecondCall && matchesUserType && matchesStudentLevel;
   });
 
-  // Stats based on filtered data
+  // Stats based on filtered data — utilisent le statut dérivé
   const stats = {
     total: filteredLeads?.length || 0,
-    pending: filteredLeads?.filter(l => !l.followUp || l.followUp.call_status === 'pending').length || 0,
-    qualified: filteredLeads?.filter(l => l.followUp?.call_status === 'qualified').length || 0,
-    followUp: filteredLeads?.filter(l => l.followUp?.call_status === 'follow_up').length || 0,
+    pending: filteredLeads?.filter(l => getDerivedStatus(l) === 'pending').length || 0,
+    qualified: filteredLeads?.filter(l => getDerivedStatus(l) === 'qualified').length || 0,
+    followUp: filteredLeads?.filter(l => getDerivedStatus(l) === 'follow_up').length || 0,
+    toFollow: filteredLeads?.filter(l => getDerivedStatus(l) === 'to_follow').length || 0,
+    candidate: filteredLeads?.filter(l => getDerivedStatus(l) === 'candidate').length || 0,
   };
 
   return (
     <div className="space-y-4">
       {/* Stats Cards */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <Card className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
+      <div className="grid grid-cols-2 md:grid-cols-6 gap-4">
+        <Card className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)] cursor-pointer" onClick={() => setFilterStatus('all')}>
           <CardContent className="p-4">
             <p className="text-2xl font-bold text-foreground">{stats.total}</p>
             <p className="text-xs text-muted-foreground">Total brochures</p>
           </CardContent>
         </Card>
-        <Card className="bg-amber-500/10 border-amber-500/30">
+        <Card className="bg-emerald-500/10 border-emerald-500/30 cursor-pointer" onClick={() => setFilterStatus('candidate')}>
+          <CardContent className="p-4">
+            <p className="text-2xl font-bold text-emerald-400">{stats.candidate}</p>
+            <p className="text-xs text-emerald-400/70">Candidat</p>
+          </CardContent>
+        </Card>
+        <Card className="bg-amber-500/10 border-amber-500/30 cursor-pointer" onClick={() => setFilterStatus('pending')}>
           <CardContent className="p-4">
             <p className="text-2xl font-bold text-amber-400">{stats.pending}</p>
             <p className="text-xs text-amber-400/70">À rappeler</p>
           </CardContent>
         </Card>
-        <Card className="bg-green-500/10 border-green-500/30">
+        <Card className="bg-cyan-500/10 border-cyan-500/30 cursor-pointer" onClick={() => setFilterStatus('to_follow')}>
+          <CardContent className="p-4">
+            <p className="text-2xl font-bold text-cyan-400">{stats.toFollow}</p>
+            <p className="text-xs text-cyan-400/70">À suivre</p>
+          </CardContent>
+        </Card>
+        <Card className="bg-green-500/10 border-green-500/30 cursor-pointer" onClick={() => setFilterStatus('qualified')}>
           <CardContent className="p-4">
             <p className="text-2xl font-bold text-green-400">{stats.qualified}</p>
             <p className="text-xs text-green-400/70">Qualifiés</p>
           </CardContent>
         </Card>
-        <Card className="bg-purple-500/10 border-purple-500/30">
+        <Card className="bg-purple-500/10 border-purple-500/30 cursor-pointer" onClick={() => setFilterStatus('follow_up')}>
           <CardContent className="p-4">
             <p className="text-2xl font-bold text-purple-400">{stats.followUp}</p>
             <p className="text-xs text-purple-400/70">À relancer</p>
@@ -322,6 +428,9 @@ const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="all">Tous</SelectItem>
+            {Object.entries(derivedStatusConfig).map(([value, config]) => (
+              <SelectItem key={value} value={value}>{config.label}</SelectItem>
+            ))}
             {Object.entries(callStatusConfig).map(([value, config]) => (
               <SelectItem key={value} value={value}>{config.label}</SelectItem>
             ))}
@@ -402,6 +511,7 @@ const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
                 <TableHead className="text-muted-foreground">Email</TableHead>
                 <TableHead className="text-muted-foreground">1er appel</TableHead>
                 <TableHead className="text-muted-foreground">2e appel</TableHead>
+                <TableHead className="text-muted-foreground">Dernier appel</TableHead>
                 <TableHead className="text-muted-foreground">Statut appel</TableHead>
                 <TableHead className="text-muted-foreground">Qualification</TableHead>
                 <TableHead className="text-muted-foreground">Actions</TableHead>
@@ -410,7 +520,7 @@ const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
             <TableBody>
               {isLoading ? (
                 <TableRow>
-                   <TableCell colSpan={11} className="text-center py-8 text-muted-foreground">
+                   <TableCell colSpan={12} className="text-center py-8 text-muted-foreground">
                     Chargement...
                   </TableCell>
                 </TableRow>
@@ -418,9 +528,11 @@ const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
                 filteredLeads.map((lead: any) => {
                   const contact = lead.contacts;
                   const callStatus = lead.followUp?.call_status || 'pending';
-                  const statusConfig = callStatusConfig[callStatus];
+                  const derivedStatus = getDerivedStatus(lead);
+                  const statusConfig = derivedStatusConfig[derivedStatus] || callStatusConfig[derivedStatus] || callStatusConfig['pending'];
                   const StatusIcon = statusConfig?.icon || Phone;
                   const qualification = lead.followUp?.qualification;
+                  const isDerivedOverride = derivedStatus === 'candidate' || derivedStatus === 'to_follow';
 
                   return (
                     <TableRow 
@@ -547,6 +659,18 @@ const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
                           </SelectContent>
                         </Select>
                       </TableCell>
+                      <TableCell className="text-xs">
+                        {lead.lastCallDate ? (
+                          <div className="flex items-center gap-1 text-muted-foreground">
+                            <History className="h-3 w-3" />
+                            <span title={format(new Date(lead.lastCallDate), 'dd MMM yyyy HH:mm', { locale: fr })}>
+                              {formatDistanceToNow(new Date(lead.lastCallDate), { locale: fr, addSuffix: true })}
+                            </span>
+                          </div>
+                        ) : (
+                          <span className="text-muted-foreground">—</span>
+                        )}
+                      </TableCell>
                       <TableCell onClick={(e) => e.stopPropagation()}>
                         <Select 
                           value={callStatus}
@@ -558,9 +682,13 @@ const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
                             });
                           }}
                         >
-                          <SelectTrigger className={cn("w-[140px] h-8 text-xs", statusConfig?.color)}>
+                          <SelectTrigger className={cn("w-[150px] h-8 text-xs", statusConfig?.color)}>
                             <StatusIcon className="h-3 w-3 mr-1" />
-                            <SelectValue />
+                            {isDerivedOverride ? (
+                              <span className="truncate">{statusConfig.label}</span>
+                            ) : (
+                              <SelectValue />
+                            )}
                           </SelectTrigger>
                           <SelectContent>
                             {Object.entries(callStatusConfig).map(([value, config]) => {
@@ -708,7 +836,7 @@ const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
                 })
               ) : (
                 <TableRow>
-                  <TableCell colSpan={11} className="text-center py-8 text-muted-foreground">
+                  <TableCell colSpan={12} className="text-center py-8 text-muted-foreground">
                     Aucune demande de brochure
                   </TableCell>
                 </TableRow>
