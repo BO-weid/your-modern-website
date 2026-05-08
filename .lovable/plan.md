@@ -1,43 +1,54 @@
 ## Objectif
 
-Ajouter une vue **Kanban** (en plus de la vue Tableau actuelle) pour les **candidatures partielles** dans `/admin/candidatures`, avec sur chaque carte les infos contact et les raccourcis rapides mail / téléphone.
+Refondre la **vue Kanban des candidatures partielles** dans `/admin/candidatures` :
+
+1. **Colonnes par statut** (et non plus par programme).
+2. Afficher la **majeure / spécialité** (ESH, HGG, etc.) sur chaque carte.
 
 ## Comportement
 
-Sur l'onglet "Partielles", ajouter un toggle **Tableau / Kanban** (sélecteur en haut à droite, à côté du filtre de période).
+### Colonnes dynamiques par statut
 
-- **Tableau** : vue actuelle inchangée (`PartialCandidaturesTable`).
-- **Kanban** : nouvelle grille de cartes par programme (Prépa ECG, Prépa MPSI/MP, Prépa PCSI, School Talents, Autres) — colonnes scrollables comme la vue Kanban des candidatures complètes.
+- Les colonnes du Kanban partielles utilisent désormais la **même liste de statuts** que la vue Kanban des candidatures complètes (`allStatuses` + `visibleStatuses` mémorisés dans localStorage).
+- Une candidature partielle est placée dans la colonne correspondant à son champ `status` (par défaut `en_cours`).
+- Le sélecteur de colonnes visibles déjà présent en haut de la page (« Colonnes visibles ») pilote aussi le Kanban partielles → tout est dynamique.
+- Les colonnes vides affichent « Aucune ».
 
-## Contenu de chaque carte (vue Kanban partielles)
+### Carte (contenu)
 
-- Nom + prénom du candidat
-- Email (tronqué)
-- Badge programme
-- Badge étape (ex: 2/4, 3/4)
-- Date de création (relative : "il y a X jours")
-- **Raccourcis contact** alignés à droite :
-  - Icône **Mail** → `mailto:{email}` (si email présent)
-  - Icône **Téléphone** → `tel:{phone}` (si téléphone présent)
-  - Les boutons doivent `stopPropagation` pour ne pas ouvrir la fiche détail au clic
-- Clic sur le reste de la carte → ouvre la fiche détail (comme aujourd'hui)
+Inchangé sauf pour le badge programme :
+- Nom + prénom
+- Email tronqué
+- **Badge programme** (Prépa ECG, MPSI/MP, PCSI, Talents…)
+- **NOUVEAU : badge(s) majeure / spécialité** lus dans `candidature.majeures` (ex : ESH, HGG, Maths Approfondies). Si vide, on affiche les `specialites` de Terminale en fallback. Si rien, pas de badge.
+- Badge étape (`current_step/4`)
+- Date relative
+- Raccourcis Mail / Téléphone (inchangés)
+
+### Hors scope
+
+- Pas de drag & drop pour changer le statut depuis le Kanban partielles (cohérent avec la version actuelle, qui ne fait pas de DnD non plus).
+- Aucun changement DB ni de logique métier.
+- La vue Tableau des partielles reste inchangée.
 
 ## Implémentation technique
 
-1. **`src/components/admin/PartialCandidaturesTable.tsx`**
-   - Ajouter une prop `viewMode: 'table' | 'kanban'` OU créer un composant frère `PartialCandidaturesKanban.tsx` (préféré pour clarté).
-2. **Nouveau fichier** `src/components/admin/PartialCandidaturesKanban.tsx`
-   - Reçoit les mêmes props que la table (candidatures filtrées + handlers).
-   - Regroupe les candidatures par programme via la même logique que `CandidaturesDashboard` (`matchesProgram`).
-   - Réutilise les filtres date (header partagé) — soit le header est extrait dans un composant commun, soit dupliqué simplement.
-   - Style cohérent avec le Kanban existant (cards `bg-[hsl(220,20%,16%)]`, badges).
-3. **`src/pages/admin/AdminCandidatures.tsx`**
-   - Ajouter un état `partialViewMode: 'table' | 'kanban'` (défaut : `'table'`).
-   - Toggle `<Tabs>` ou deux boutons `Table / Kanban` à côté du sélecteur de période.
-   - Brancher conditionnellement `PartialCandidaturesTable` ou `PartialCandidaturesKanban`.
+1. **`src/components/admin/PartialCandidaturesKanban.tsx`**
+   - Étendre l'interface `PartialCandidature` avec `status: string`, `majeures: string[] | null`, `specialites: string[] | null`.
+   - Nouvelles props : `allStatuses` (liste avec `id`, `label`, `color`) et `visibleStatuses: string[]`.
+   - Supprimer `programGroups` / `matchesProgram` / logique de regroupement par programme.
+   - Construire `grouped` à partir de `allStatuses.filter(s => visibleStatuses.includes(s.id))` et regrouper les candidatures via `c.status === status.id` (fallback `en_cours` si null).
+   - Sur chaque carte, après le badge programme, mapper `c.majeures` (ou fallback `c.specialites`) en `<Badge variant="outline" className="text-xs bg-primary/10">{m}</Badge>`.
 
-## Hors scope
+2. **`src/pages/admin/AdminCandidatures.tsx`**
+   - Passer les nouvelles props au composant :
+     ```tsx
+     <PartialCandidaturesKanban
+       …existing props
+       allStatuses={allStatuses}
+       visibleStatuses={visibleStatuses}
+     />
+     ```
+   - Aucune autre modification (le sélecteur de colonnes existant continue de mettre à jour `visibleStatuses`).
 
-- Pas de drag & drop dans le Kanban partielles (les cartes ne changent pas de colonne — le programme est figé par candidature).
-- Aucun changement de logique métier ni de schéma DB.
-- Aucune modification des autres vues (Toutes / Complètes).
+3. **Aucun changement** dans `PartialCandidaturesTable.tsx`, hooks, ou requête Supabase (les champs `status`, `majeures`, `specialites` sont déjà chargés sur `candidatures`).
