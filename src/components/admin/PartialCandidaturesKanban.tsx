@@ -304,7 +304,7 @@ L'équipe WeiD
                                   variant="ghost"
                                   size="sm"
                                   className="h-7 w-7 p-0"
-                                  onClick={(e) => handleEmail(e, c.contacts!.email)}
+                                  onClick={(e) => handleEmail(e, c)}
                                   title="Envoyer un email"
                                 >
                                   <Mail className="h-3.5 w-3.5 text-muted-foreground hover:text-primary" />
