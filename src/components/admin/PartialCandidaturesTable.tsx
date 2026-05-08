@@ -361,6 +361,40 @@ L'équipe WeiD
                         </span>
                       </div>
                     </TableCell>
+                    <TableCell>
+                      {candidature.relance_envoyee_at ? (
+                        <div className="flex flex-col gap-1">
+                          <Badge className="bg-green-500/20 text-green-400 gap-1 w-fit">
+                            <CheckCircle2 className="h-3 w-3" />
+                            Relancé{(candidature.relance_count || 0) > 1 ? ` ×${candidature.relance_count}` : ''}
+                          </Badge>
+                          <span className="text-xs text-muted-foreground">
+                            {formatDistanceToNow(new Date(candidature.relance_envoyee_at), { addSuffix: true, locale: fr })}
+                          </span>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            className="h-6 px-2 text-xs gap-1 w-fit text-muted-foreground hover:text-foreground"
+                            onClick={(e) => markRelance(e, candidature)}
+                            title="Marquer une nouvelle relance"
+                          >
+                            <Send className="h-3 w-3" />
+                            Relancer à nouveau
+                          </Button>
+                        </div>
+                      ) : (
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          className="gap-1 h-8"
+                          onClick={(e) => markRelance(e, candidature)}
+                          title="Marquer comme relancé"
+                        >
+                          <Send className="h-3 w-3" />
+                          Marquer relancé
+                        </Button>
+                      )}
+                    </TableCell>
                     <TableCell className="text-right">
                       <div className="flex items-center justify-end gap-1">
                         {(candidature.bulletins_urls?.length || candidature.copies_bac_urls?.length) ? (
