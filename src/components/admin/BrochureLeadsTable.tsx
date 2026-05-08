@@ -322,12 +322,17 @@ const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
     if (raw === 'qualified' || lead.followUp?.qualification) return 'qualified';
     if (lead.isToFollow) return 'to_follow';
 
-    // Deux appels successifs sans réponse (no_answer / voicemail) → no_answer (plus à rappeler)
+    // Règle « Pas de réponse » :
+    // - Un voicemail (1er ou 2e appel) → Pas de réponse
+    // - Un 2e appel sans réponse (quel qu'il soit) → Pas de réponse
+    // Seul cas qui reste « À rappeler » : 1er appel = no_response, sans 2e appel.
     const fc = lead.followUp?.first_call_status;
     const sc = lead.followUp?.second_call_status;
-    const noResponseValues = new Set(['no_response', 'no_answer', 'voicemail']);
-    if (fc && sc && noResponseValues.has(fc) && noResponseValues.has(sc)) {
-      return 'no_answer';
+    const noResp = new Set(['no_response', 'no_answer', 'voicemail']);
+    const hasSuccess = fc === 'done' || sc === 'done';
+    if (!hasSuccess) {
+      if (sc && noResp.has(sc)) return 'no_answer';
+      if (fc === 'voicemail') return 'no_answer';
     }
 
     // À rappeler aujourd'hui : a déjà été appelé OU demande d'avant aujourd'hui,
