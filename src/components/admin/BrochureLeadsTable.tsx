@@ -237,6 +237,7 @@ const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
       nextFollowUpDate,
       firstCallStatus,
       secondCallStatus,
+      manualToFollow,
     }: {
       interactionId: string; 
       contactId: string;
@@ -246,6 +247,7 @@ const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
       nextFollowUpDate?: Date | null;
       firstCallStatus?: string | null;
       secondCallStatus?: string | null;
+      manualToFollow?: boolean;
     }) => {
       // Check if follow-up exists
       const { data: existing } = await supabase
@@ -263,6 +265,7 @@ const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
       }
       if (firstCallStatus !== undefined) updateData.first_call_status = firstCallStatus;
       if (secondCallStatus !== undefined) updateData.second_call_status = secondCallStatus;
+      if (manualToFollow !== undefined) updateData.manual_to_follow = manualToFollow;
       if (callStatus && callStatus !== 'pending') {
         updateData.call_date = new Date().toISOString();
       }
