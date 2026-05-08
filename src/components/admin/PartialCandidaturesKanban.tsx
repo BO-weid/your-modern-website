@@ -19,10 +19,13 @@ import type { DatePreset } from '@/pages/admin/AdminCandidatures';
 interface PartialCandidature {
   id: string;
   program: string;
+  status: string | null;
   current_step: number | null;
   created_at: string;
   bulletins_urls: string[] | null;
   copies_bac_urls: string[] | null;
+  majeures: string[] | null;
+  specialites: string[] | null;
   contacts: {
     id: string;
     first_name: string;
@@ -30,6 +33,12 @@ interface PartialCandidature {
     email: string;
     phone?: string;
   } | null;
+}
+
+interface StatusInfo {
+  id: string;
+  label: string;
+  color: string;
 }
 
 interface Props {
@@ -44,6 +53,8 @@ interface Props {
   onDateFromChange: (date: Date | undefined) => void;
   onDateToChange: (date: Date | undefined) => void;
   onResetDateFilters: () => void;
+  allStatuses: StatusInfo[];
+  visibleStatuses: string[];
 }
 
 const presetLabels: Record<DatePreset, string> = {
@@ -52,24 +63,6 @@ const presetLabels: Record<DatePreset, string> = {
   'thisMonth': 'Ce mois-ci',
   'all': 'Toutes les dates',
 };
-
-const programGroups = [
-  { key: 'ECG', label: 'Prépa ECG', dot: 'bg-blue-400' },
-  { key: 'MPSI', label: 'Prépa MPSI/MP', dot: 'bg-purple-400' },
-  { key: 'PCSI', label: 'Prépa PCSI', dot: 'bg-cyan-400' },
-  { key: 'Talents', label: 'School Talents', dot: 'bg-pink-400' },
-  { key: 'Autres', label: 'Autres', dot: 'bg-gray-400' },
-];
-
-function matchesProgram(program: string | null, key: string): boolean {
-  if (!program) return key === 'Autres';
-  const lower = program.toLowerCase();
-  if (key === 'ECG') return lower.includes('ecg');
-  if (key === 'MPSI') return lower.includes('mpsi') || lower.includes('mp2i');
-  if (key === 'PCSI') return lower.includes('pcsi');
-  if (key === 'Talents') return lower.includes('talent');
-  return false;
-}
 
 const getStepColor = (step: number | null) => {
   const s = step || 1;
@@ -91,20 +84,19 @@ const PartialCandidaturesKanban = ({
   onDateFromChange,
   onDateToChange,
   onResetDateFilters,
+  allStatuses,
+  visibleStatuses,
 }: Props) => {
   const filtered = candidatures.filter((c) => {
     const d = new Date(c.created_at);
     return d >= dateFrom && d <= dateTo;
   });
 
-  const grouped = programGroups.map((g) => ({
-    ...g,
-    items:
-      g.key === 'Autres'
-        ? filtered.filter(
-            (c) => !['ECG', 'MPSI', 'PCSI', 'Talents'].some((k) => matchesProgram(c.program, k)),
-          )
-        : filtered.filter((c) => matchesProgram(c.program, g.key)),
+  const columns = allStatuses.filter((s) => visibleStatuses.includes(s.id));
+
+  const grouped = columns.map((col) => ({
+    ...col,
+    items: filtered.filter((c) => (c.status || 'en_cours') === col.id),
   }));
 
   const handleEmail = (e: React.MouseEvent, email: string) => {
@@ -126,7 +118,7 @@ const PartialCandidaturesKanban = ({
             Candidatures partielles ({filtered.length})
           </CardTitle>
           <p className="text-sm text-muted-foreground">
-            Vue Kanban — regroupées par programme
+            Vue Kanban — regroupées par statut
           </p>
 
           {/* Date filters */}
@@ -203,90 +195,110 @@ const PartialCandidaturesKanban = ({
             <AlertCircle className="h-12 w-12 text-muted-foreground mb-4" />
             <p className="text-muted-foreground">Aucune candidature partielle trouvée pour cette période</p>
           </div>
+        ) : columns.length === 0 ? (
+          <div className="flex flex-col items-center justify-center py-12">
+            <p className="text-muted-foreground">Aucune colonne visible — sélectionnez des statuts via « Colonnes visibles »</p>
+          </div>
         ) : (
           <div className="flex gap-4 overflow-x-auto pb-2">
             {grouped.map((col) => (
-              <div key={col.key} className="flex-shrink-0 w-[300px]">
+              <div key={col.id} className="flex-shrink-0 w-[300px]">
                 <div className="flex items-center justify-between mb-3 px-1">
-                  <div className="flex items-center gap-2">
-                    <span className={`w-2 h-2 rounded-full ${col.dot}`} />
-                    <h3 className="font-semibold text-foreground text-sm">{col.label}</h3>
-                  </div>
-                  <Badge variant="secondary">{col.items.length}</Badge>
+                  <h3 className="font-semibold text-foreground text-sm">{col.label}</h3>
+                  <Badge className={col.color}>{col.items.length}</Badge>
                 </div>
 
                 <div className="space-y-3 min-h-[200px] max-h-[calc(100vh-340px)] overflow-y-auto p-2 rounded-lg border bg-[hsl(220,20%,12%)] border-[hsl(220,20%,18%)]">
-                  {col.items.map((c) => (
-                    <Card
-                      key={c.id}
-                      onClick={() => onCandidatureClick(c)}
-                      className="bg-[hsl(220,20%,16%)] border-[hsl(220,20%,22%)] cursor-pointer hover:border-primary/50 transition-colors"
-                    >
-                      <CardContent className="p-3 space-y-2">
-                        <div>
-                          <p className="font-medium text-foreground text-sm truncate">
-                            {c.contacts?.first_name} {c.contacts?.last_name}
-                          </p>
-                          <p className="text-xs text-muted-foreground truncate">
-                            {c.contacts?.email}
-                          </p>
-                        </div>
-
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <Badge variant="outline" className="text-xs">
-                            {programLabels[c.program] || c.program}
-                          </Badge>
-                          <Badge className={`text-xs ${getStepColor(c.current_step)}`}>
-                            {(c.current_step || 1)}/4
-                          </Badge>
-                        </div>
-
-                        {(c.bulletins_urls?.length || c.copies_bac_urls?.length) ? (
-                          <button
-                            className="flex items-center gap-1 text-xs text-primary hover:underline"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              onViewDocuments(c);
-                            }}
-                          >
-                            <FileText className="h-3 w-3" />
-                            {(c.bulletins_urls?.length || 0) + (c.copies_bac_urls?.length || 0)} doc(s)
-                          </button>
-                        ) : null}
-
-                        <div className="flex items-center justify-between pt-1">
-                          <span className="text-xs text-muted-foreground flex items-center gap-1">
-                            <Clock className="h-3 w-3" />
-                            {formatDistanceToNow(new Date(c.created_at), { addSuffix: true, locale: fr })}
-                          </span>
-                          <div className="flex items-center gap-1">
-                            {c.contacts?.email && (
-                              <Button
-                                variant="ghost"
-                                size="sm"
-                                className="h-7 w-7 p-0"
-                                onClick={(e) => handleEmail(e, c.contacts!.email)}
-                                title="Envoyer un email"
-                              >
-                                <Mail className="h-3.5 w-3.5 text-muted-foreground hover:text-primary" />
-                              </Button>
-                            )}
-                            {c.contacts?.phone && (
-                              <Button
-                                variant="ghost"
-                                size="sm"
-                                className="h-7 w-7 p-0"
-                                onClick={(e) => handlePhone(e, c.contacts!.phone!)}
-                                title="Appeler"
-                              >
-                                <Phone className="h-3.5 w-3.5 text-muted-foreground hover:text-primary" />
-                              </Button>
-                            )}
+                  {col.items.map((c) => {
+                    const specs = (c.majeures && c.majeures.length > 0)
+                      ? c.majeures
+                      : (c.specialites || []);
+                    return (
+                      <Card
+                        key={c.id}
+                        onClick={() => onCandidatureClick(c)}
+                        className="bg-[hsl(220,20%,16%)] border-[hsl(220,20%,22%)] cursor-pointer hover:border-primary/50 transition-colors"
+                      >
+                        <CardContent className="p-3 space-y-2">
+                          <div>
+                            <p className="font-medium text-foreground text-sm truncate">
+                              {c.contacts?.first_name} {c.contacts?.last_name}
+                            </p>
+                            <p className="text-xs text-muted-foreground truncate">
+                              {c.contacts?.email}
+                            </p>
                           </div>
-                        </div>
-                      </CardContent>
-                    </Card>
-                  ))}
+
+                          <div className="flex items-center gap-1.5 flex-wrap">
+                            <Badge variant="outline" className="text-xs">
+                              {programLabels[c.program] || c.program}
+                            </Badge>
+                            <Badge className={`text-xs ${getStepColor(c.current_step)}`}>
+                              {(c.current_step || 1)}/4
+                            </Badge>
+                          </div>
+
+                          {specs.length > 0 && (
+                            <div className="flex items-center gap-1 flex-wrap">
+                              {specs.map((s, i) => (
+                                <Badge
+                                  key={`${c.id}-spec-${i}`}
+                                  variant="outline"
+                                  className="text-[10px] bg-primary/10 border-primary/30 text-primary"
+                                >
+                                  {s}
+                                </Badge>
+                              ))}
+                            </div>
+                          )}
+
+                          {(c.bulletins_urls?.length || c.copies_bac_urls?.length) ? (
+                            <button
+                              className="flex items-center gap-1 text-xs text-primary hover:underline"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                onViewDocuments(c);
+                              }}
+                            >
+                              <FileText className="h-3 w-3" />
+                              {(c.bulletins_urls?.length || 0) + (c.copies_bac_urls?.length || 0)} doc(s)
+                            </button>
+                          ) : null}
+
+                          <div className="flex items-center justify-between pt-1">
+                            <span className="text-xs text-muted-foreground flex items-center gap-1">
+                              <Clock className="h-3 w-3" />
+                              {formatDistanceToNow(new Date(c.created_at), { addSuffix: true, locale: fr })}
+                            </span>
+                            <div className="flex items-center gap-1">
+                              {c.contacts?.email && (
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
+                                  className="h-7 w-7 p-0"
+                                  onClick={(e) => handleEmail(e, c.contacts!.email)}
+                                  title="Envoyer un email"
+                                >
+                                  <Mail className="h-3.5 w-3.5 text-muted-foreground hover:text-primary" />
+                                </Button>
+                              )}
+                              {c.contacts?.phone && (
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
+                                  className="h-7 w-7 p-0"
+                                  onClick={(e) => handlePhone(e, c.contacts!.phone!)}
+                                  title="Appeler"
+                                >
+                                  <Phone className="h-3.5 w-3.5 text-muted-foreground hover:text-primary" />
+                                </Button>
+                              )}
+                            </div>
+                          </div>
+                        </CardContent>
+                      </Card>
+                    );
+                  })}
                   {col.items.length === 0 && (
                     <p className="text-xs text-muted-foreground text-center py-4">Aucune</p>
                   )}

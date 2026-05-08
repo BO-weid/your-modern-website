@@ -1110,6 +1110,8 @@ const AdminCandidatures = () => {
               onDateFromChange={handleDateFromChange}
               onDateToChange={handleDateToChange}
               onResetDateFilters={resetDateFilters}
+              allStatuses={allStatuses}
+              visibleStatuses={visibleStatuses}
             />
           )}
         </div>
