@@ -59,32 +59,55 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
     refetchOnWindowFocus: true,
   });
 
-  // Fetch brochure interactions
+  // Fetch brochure interactions (avec pagination .range pour dépasser la limite Supabase de 1000 lignes)
   const { data: brochureInteractions } = useQuery({
     queryKey: ['crm-dashboard-brochures'],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from('interactions')
-        .select('contact_id, created_at')
-        .eq('interaction_type', 'brochure')
-        .gte('created_at', new Date(new Date().getFullYear(), 8, 1).toISOString());
-      if (error) throw error;
-      return data;
+      const since = new Date(new Date().getFullYear(), 8, 1).toISOString();
+      const all: any[] = [];
+      const pageSize = 1000;
+      let from = 0;
+      // boucle paginée
+      while (true) {
+        const { data, error } = await supabase
+          .from('interactions')
+          .select('contact_id, created_at')
+          .eq('interaction_type', 'brochure')
+          .gte('created_at', since)
+          .range(from, from + pageSize - 1);
+        if (error) throw error;
+        if (!data || data.length === 0) break;
+        all.push(...data);
+        if (data.length < pageSize) break;
+        from += pageSize;
+      }
+      return all;
     },
     retry: 2,
     refetchOnWindowFocus: true,
   });
 
-  // Fetch candidatures
+  // Fetch candidatures (avec pagination)
   const { data: candidatures } = useQuery({
     queryKey: ['crm-dashboard-candidatures'],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from('candidatures')
-        .select('contact_id, source_type, created_at')
-        .gte('created_at', new Date(new Date().getFullYear(), 8, 1).toISOString());
-      if (error) throw error;
-      return data;
+      const since = new Date(new Date().getFullYear(), 8, 1).toISOString();
+      const all: any[] = [];
+      const pageSize = 1000;
+      let from = 0;
+      while (true) {
+        const { data, error } = await supabase
+          .from('candidatures')
+          .select('contact_id, source_type, created_at')
+          .gte('created_at', since)
+          .range(from, from + pageSize - 1);
+        if (error) throw error;
+        if (!data || data.length === 0) break;
+        all.push(...data);
+        if (data.length < pageSize) break;
+        from += pageSize;
+      }
+      return all;
     },
     retry: 2,
     refetchOnWindowFocus: true,
