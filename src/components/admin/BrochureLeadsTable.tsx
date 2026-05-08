@@ -564,10 +564,6 @@ const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
                     callStatusConfig['pending'];
                   const StatusIcon = statusConfig?.icon || Phone;
                   const qualification = lead.followUp?.qualification;
-                  const isDerivedOverride =
-                    displayedStatus === 'candidate' ||
-                    displayedStatus === 'to_follow' ||
-                    displayedStatus === 'no_answer';
 
                   return (
                     <TableRow 
