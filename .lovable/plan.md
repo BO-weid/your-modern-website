@@ -1,59 +1,41 @@
-## Harmonisation des statuts « Pas de réponse » (règle clarifiée)
+## Harmonisation couleurs CRM brochures
 
-### Règle métier
+### 1. Cartes stats — hiérarchiser les 3 importantes
 
-Pour un lead brochure, le statut dérivé final dépend de la combinaison `first_call_status` (fc) × `second_call_status` (sc) :
+Dans `BrochureLeadsTable.tsx` (lignes 388-431), garder les 7 cartes mais :
 
-| fc            | sc           | Statut dérivé        |
-|---------------|--------------|----------------------|
-| `no_response` | (vide)       | **`pending`** (À rappeler) |
-| `no_response` | `voicemail`  | **`no_answer`** (Pas de réponse) |
-| (vide)        | `voicemail`  | **`no_answer`** (Pas de réponse) |
-| `no_response` | `no_response`/`no_answer` | **`no_answer`** (Pas de réponse) |
-| `voicemail`   | n'importe quoi non `done` | **`no_answer`** (Pas de réponse) |
-| `done` ou sc=`done` | —      | statut brut (appel abouti) |
+- **En avant (couleur pleine, conservées telles quelles)** :
+  - À rappeler (amber)
+  - À suivre (cyan)
+  - Qualifiés (green)
 
-**Règle synthétique** à appliquer dans `getDerivedStatus` (après les exclusions prioritaires `candidate` / `lost` / `qualified` / `to_follow`, et avant la branche « À rappeler aujourd'hui ») :
+- **En discret (fond neutre `bg-[hsl(220,20%,14%)]`, bordure `border-[hsl(220,20%,20%)]`, texte `text-muted-foreground` pour le label, valeur en couleur de la catégorie mais atténuée `text-{color}-400/60`)** :
+  - Total brochures
+  - Candidat
+  - Pas de réponse
+  - À relancer
 
-```text
-noResp = { 'no_response', 'no_answer', 'voicemail' }
-hasSuccess = (fc === 'done') || (sc === 'done')
+### 2. « À relancer » → fuchsia
 
-si !hasSuccess et:
-  - sc ∈ noResp                          → 'no_answer'   (couvre voicemail seul, no_response+voicemail, 2 pas-de-réponse)
-  - fc === 'voicemail' et sc vide        → 'no_answer'
-  - fc === 'no_response' et sc vide      → laisser passer en 'pending' (À rappeler)
-```
+Remplacer partout `purple-500` par `fuchsia-500` pour le statut `follow_up` :
+- `callStatusConfig['follow_up']` (ligne 52) : `bg-fuchsia-500/10 text-fuchsia-400 border-fuchsia-500/30`
+- Carte stat À relancer (lignes 425-430) : version discrète (cf. point 1) avec accent fuchsia atténué
 
-Autrement dit : **dès qu'il y a un `voicemail` (n'importe où) OU un second appel sans réponse, c'est `no_answer`**. Le seul cas qui reste « À rappeler » est `first_call = no_response` sans aucun second appel.
+### 3. « Pas de réponse » — orange unifié
 
-### Code (BrochureLeadsTable.tsx, fonction `getDerivedStatus`)
+Tous les badges « Pas de réponse » utilisent la même classe orange :
+- `callStatusConfig['no_answer']` ligne 49 : déjà `bg-orange-500/10 text-orange-400 border-orange-500/30` ✓
+- `firstCallOptions['no_response']` ligne 87 : déjà orange ✓
+- Carte stat Pas de réponse (lignes 401-406) : passe en version discrète
 
-Remplacer le bloc actuel « Deux appels successifs sans réponse → no_answer » par :
-
-```ts
-const noResp = new Set(['no_response', 'no_answer', 'voicemail']);
-const hasSuccess = fc === 'done' || sc === 'done';
-if (!hasSuccess) {
-  // Un voicemail (1er ou 2e) OU un second appel sans réponse → Pas de réponse
-  if (sc && noResp.has(sc)) return 'no_answer';
-  if (fc === 'voicemail') return 'no_answer';
-}
-// fc === 'no_response' sans sc → continue vers la branche « À rappeler aujourd'hui »
-```
-
-### Stat « Pas de réponse »
-
-Ajouter une carte stat « Pas de réponse » (palette orange `bg-orange-500/10 text-orange-400 border-orange-500/30`) cliquable → `setFilterStatus('no_answer')`. Compteur : `filteredLeads.filter(l => getDerivedStatus(l) === 'no_answer').length`.
-
-La grille `grid-cols-2 md:grid-cols-6` passe à `md:grid-cols-7` pour accueillir la nouvelle carte (Total / Candidat / À rappeler / À suivre / Pas de réponse / Qualifié / Perdu).
+Le badge **Message vocal** (`secondCallOptions['voicemail']`, ligne 92) **conserve l'amber** pour le distinguer visuellement (il déclenche bien le statut dérivé `no_answer`, mais reste un libellé différent).
 
 ### Hors périmètre
 
-- Pas de changement de palette (les badges orange existent déjà).
-- Pas de modification de `candidate` / `qualified` / `lost` / `to_follow`.
-- Pas de migration SQL ni de modif du `CRMDashboard`.
+- Pas de modification de la logique `getDerivedStatus` (déjà correcte).
+- Pas de migration SQL.
+- Pas de modification de `CRMDashboard.tsx`.
 
 ### Fichier modifié
 
-- `src/components/admin/BrochureLeadsTable.tsx` — règle clarifiée dans `getDerivedStatus`, ajout de la carte stat « Pas de réponse ».
+- `src/components/admin/BrochureLeadsTable.tsx`

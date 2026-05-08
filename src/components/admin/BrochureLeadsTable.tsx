@@ -49,7 +49,7 @@ const callStatusConfig: Record<string, { label: string; color: string; icon: any
   'no_answer': { label: 'Pas de réponse', color: 'bg-orange-500/10 text-orange-400 border-orange-500/30', icon: PhoneOff },
   'called': { label: 'Appelé', color: 'bg-blue-500/10 text-blue-400 border-blue-500/30', icon: PhoneCall },
   'qualified': { label: 'Qualifié', color: 'bg-green-500/10 text-green-400 border-green-500/30', icon: UserCheck },
-  'follow_up': { label: 'À relancer', color: 'bg-purple-500/10 text-purple-400 border-purple-500/30', icon: Clock },
+  'follow_up': { label: 'À relancer', color: 'bg-fuchsia-500/10 text-fuchsia-400 border-fuchsia-500/30', icon: Clock },
   'lost': { label: 'Perdu', color: 'bg-red-500/10 text-red-400 border-red-500/30', icon: XCircle },
 };
 
@@ -392,16 +392,16 @@ const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
             <p className="text-xs text-muted-foreground">Total brochures</p>
           </CardContent>
         </Card>
-        <Card className="bg-emerald-500/10 border-emerald-500/30 cursor-pointer" onClick={() => setFilterStatus('candidate')}>
+        <Card className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)] cursor-pointer" onClick={() => setFilterStatus('candidate')}>
           <CardContent className="p-4">
-            <p className="text-2xl font-bold text-emerald-400">{stats.candidate}</p>
-            <p className="text-xs text-emerald-400/70">Candidat</p>
+            <p className="text-2xl font-bold text-emerald-400/60">{stats.candidate}</p>
+            <p className="text-xs text-muted-foreground">Candidat</p>
           </CardContent>
         </Card>
-        <Card className="bg-orange-500/10 border-orange-500/30 cursor-pointer" onClick={() => setFilterStatus('no_answer')}>
+        <Card className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)] cursor-pointer" onClick={() => setFilterStatus('no_answer')}>
           <CardContent className="p-4">
-            <p className="text-2xl font-bold text-orange-400">{stats.noAnswer}</p>
-            <p className="text-xs text-orange-400/70">Pas de réponse</p>
+            <p className="text-2xl font-bold text-orange-400/60">{stats.noAnswer}</p>
+            <p className="text-xs text-muted-foreground">Pas de réponse</p>
           </CardContent>
         </Card>
         <Card className="bg-amber-500/10 border-amber-500/30 cursor-pointer" onClick={() => setFilterStatus('pending')}>
@@ -422,10 +422,10 @@ const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
             <p className="text-xs text-green-400/70">Qualifiés</p>
           </CardContent>
         </Card>
-        <Card className="bg-purple-500/10 border-purple-500/30 cursor-pointer" onClick={() => setFilterStatus('follow_up')}>
+        <Card className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)] cursor-pointer" onClick={() => setFilterStatus('follow_up')}>
           <CardContent className="p-4">
-            <p className="text-2xl font-bold text-purple-400">{stats.followUp}</p>
-            <p className="text-xs text-purple-400/70">À relancer</p>
+            <p className="text-2xl font-bold text-fuchsia-400/60">{stats.followUp}</p>
+            <p className="text-xs text-muted-foreground">À relancer</p>
           </CardContent>
         </Card>
       </div>
