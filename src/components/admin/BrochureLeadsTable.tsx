@@ -680,13 +680,23 @@ const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
                       </TableCell>
                       <TableCell onClick={(e) => e.stopPropagation()}>
                         <Select 
-                          value={callStatus}
+                          value={derivedStatus === 'to_follow' ? 'to_follow' : callStatus}
                           onValueChange={(value) => {
-                            updateFollowUpMutation.mutate({
-                              interactionId: lead.id,
-                              contactId: lead.contact_id,
-                              callStatus: value,
-                            });
+                            if (value === 'to_follow') {
+                              updateFollowUpMutation.mutate({
+                                interactionId: lead.id,
+                                contactId: lead.contact_id,
+                                manualToFollow: true,
+                              });
+                            } else {
+                              updateFollowUpMutation.mutate({
+                                interactionId: lead.id,
+                                contactId: lead.contact_id,
+                                callStatus: value,
+                                // Reset le marquage manuel si l'admin choisit un autre statut
+                                manualToFollow: false,
+                              });
+                            }
                           }}
                         >
                           <SelectTrigger className={cn("w-[150px] h-8 text-xs", statusConfig?.color)}>
@@ -698,6 +708,12 @@ const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
                             )}
                           </SelectTrigger>
                           <SelectContent>
+                            <SelectItem value="to_follow">
+                              <div className="flex items-center gap-2">
+                                <Eye className="h-3 w-3" />
+                                À suivre
+                              </div>
+                            </SelectItem>
                             {Object.entries(callStatusConfig).map(([value, config]) => {
                               const Icon = config.icon;
                               return (
