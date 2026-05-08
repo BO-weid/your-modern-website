@@ -172,13 +172,6 @@ const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
         ...(remindersRows || []).map(r => r.contact_id),
         ...(scheduledRows || []).map(r => r.contact_id),
       ]);
-      // Latest call-like activity per contact
-      const lastActivityByContact = new Map<string, string>();
-      (activityLogs || []).forEach(log => {
-        if (!lastActivityByContact.has(log.contact_id)) {
-          lastActivityByContact.set(log.contact_id, log.created_at);
-        }
-      });
 
       // Merge data
       return interactions?.map(interaction => {
@@ -187,12 +180,10 @@ const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
           e => e.contact_id === interaction.contact_id && e.program === interaction.program
         );
         const cid = interaction.contact_id as string | null;
-        const lastActivityDate = cid ? lastActivityByContact.get(cid) : undefined;
-        const followUpCallDate = followUp?.call_date as string | undefined;
-        const lastCallDate = [followUpCallDate, lastActivityDate]
-          .filter(Boolean)
-          .sort()
-          .reverse()[0];
+        // « Dernier appel » = uniquement l'appel enregistré pour CETTE brochure.
+        // Ne pas mélanger avec les activités d'appel cross-programme du contact.
+        const lastCallDate = followUp?.call_date as string | undefined;
+
 
         const isCandidate = !!cid && candidateSet.has(cid);
         const hasPlanned = !!cid && plannedSet.has(cid);
