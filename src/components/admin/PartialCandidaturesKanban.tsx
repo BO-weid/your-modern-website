@@ -28,6 +28,8 @@ interface PartialCandidature {
   copies_bac_urls: string[] | null;
   majeures: string[] | null;
   specialites: string[] | null;
+  relance_envoyee_at?: string | null;
+  relance_count?: number | null;
   contacts: {
     id: string;
     first_name: string;
