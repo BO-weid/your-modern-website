@@ -315,11 +315,22 @@ const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
 
   // Statut dérivé prioritaire (candidat > lost > qualified > to_follow > à rappeler aujourd'hui > brut)
   const getDerivedStatus = (lead: any): string => {
+  // Statut dérivé prioritaire
+  // (candidat > lost > qualified > to_follow > no_answer (2 pas-de-réponse) > à rappeler aujourd'hui > brut)
+  const getDerivedStatus = (lead: any): string => {
     if (lead.isCandidate) return 'candidate';
     const raw = lead.followUp?.call_status || 'pending';
     if (raw === 'lost') return 'lost';
     if (raw === 'qualified' || lead.followUp?.qualification) return 'qualified';
     if (lead.isToFollow) return 'to_follow';
+
+    // Deux appels successifs sans réponse (no_answer / voicemail) → no_answer (plus à rappeler)
+    const fc = lead.followUp?.first_call_status;
+    const sc = lead.followUp?.second_call_status;
+    const noResponseValues = new Set(['no_response', 'no_answer', 'voicemail']);
+    if (fc && sc && noResponseValues.has(fc) && noResponseValues.has(sc)) {
+      return 'no_answer';
+    }
 
     // À rappeler aujourd'hui : a déjà été appelé OU demande d'avant aujourd'hui,
     // ET dernière date d'appel strictement antérieure à aujourd'hui
