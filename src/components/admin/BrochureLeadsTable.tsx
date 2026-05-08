@@ -16,7 +16,8 @@ import { Calendar } from '@/components/ui/calendar';
 import { Card, CardContent } from '@/components/ui/card';
 import { 
   Phone, Mail, Search, PhoneCall, PhoneOff, UserCheck, Clock, 
-  XCircle, MailOpen, MailX, CalendarIcon, MessageSquare, ChevronDown, Trash2
+  XCircle, MailOpen, MailX, CalendarIcon, MessageSquare, ChevronDown, Trash2,
+  History, GraduationCap, Eye
 } from 'lucide-react';
 import { toast } from 'sonner';
 import {
