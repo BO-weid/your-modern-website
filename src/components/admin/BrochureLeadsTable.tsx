@@ -548,10 +548,26 @@ const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
                   const contact = lead.contacts;
                   const callStatus = lead.followUp?.call_status || 'pending';
                   const derivedStatus = getDerivedStatus(lead);
-                  const statusConfig = derivedStatusConfig[derivedStatus] || callStatusConfig[derivedStatus] || callStatusConfig['pending'];
+                  // Statut effectivement affiché dans le bouton "Statut appel".
+                  // On veut que la couleur corresponde TOUJOURS au libellé visible.
+                  // - "candidate" / "to_follow" → overrides visibles
+                  // - "no_answer" dérivé → on affiche bien "Pas de réponse" en orange foncé
+                  //   (même si la valeur brute en base est "pending")
+                  // - sinon → on affiche le statut brut enregistré
+                  const displayedStatus =
+                    derivedStatus === 'candidate' || derivedStatus === 'to_follow' || derivedStatus === 'no_answer'
+                      ? derivedStatus
+                      : callStatus;
+                  const statusConfig =
+                    derivedStatusConfig[displayedStatus] ||
+                    callStatusConfig[displayedStatus] ||
+                    callStatusConfig['pending'];
                   const StatusIcon = statusConfig?.icon || Phone;
                   const qualification = lead.followUp?.qualification;
-                  const isDerivedOverride = derivedStatus === 'candidate' || derivedStatus === 'to_follow';
+                  const isDerivedOverride =
+                    displayedStatus === 'candidate' ||
+                    displayedStatus === 'to_follow' ||
+                    displayedStatus === 'no_answer';
 
                   return (
                     <TableRow 
@@ -712,12 +728,8 @@ const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
                           }}
                         >
                           <SelectTrigger className={cn("w-[150px] h-8 text-xs", statusConfig?.color)}>
-                            <StatusIcon className="h-3 w-3 mr-1" />
-                            {isDerivedOverride ? (
-                              <span className="truncate">{statusConfig.label}</span>
-                            ) : (
-                              <SelectValue />
-                            )}
+                            <StatusIcon className="h-3 w-3 mr-1 shrink-0" />
+                            <span className="truncate flex-1 text-left">{statusConfig.label}</span>
                           </SelectTrigger>
                           <SelectContent>
                             <SelectItem value="to_follow">
