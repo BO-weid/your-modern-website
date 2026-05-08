@@ -1,0 +1,1 @@
+ALTER TABLE public.brochure_follow_ups ADD COLUMN IF NOT EXISTS manual_to_follow boolean NOT NULL DEFAULT false;

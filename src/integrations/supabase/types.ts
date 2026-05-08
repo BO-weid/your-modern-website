@@ -131,6 +131,7 @@ export type Database = {
           first_call_status: string | null
           id: string
           interaction_id: string | null
+          manual_to_follow: boolean
           next_follow_up_date: string | null
           qualification: string | null
           second_call_status: string | null
@@ -145,6 +146,7 @@ export type Database = {
           first_call_status?: string | null
           id?: string
           interaction_id?: string | null
+          manual_to_follow?: boolean
           next_follow_up_date?: string | null
           qualification?: string | null
           second_call_status?: string | null
@@ -159,6 +161,7 @@ export type Database = {
           first_call_status?: string | null
           id?: string
           interaction_id?: string | null
+          manual_to_follow?: boolean
           next_follow_up_date?: string | null
           qualification?: string | null
           second_call_status?: string | null
