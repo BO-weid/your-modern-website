@@ -385,7 +385,7 @@ const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
   return (
     <div className="space-y-4">
       {/* Stats Cards */}
-      <div className="grid grid-cols-2 md:grid-cols-6 gap-4">
+      <div className="grid grid-cols-2 md:grid-cols-7 gap-4">
         <Card className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)] cursor-pointer" onClick={() => setFilterStatus('all')}>
           <CardContent className="p-4">
             <p className="text-2xl font-bold text-foreground">{stats.total}</p>
