@@ -1,49 +1,82 @@
-## Suivi des relances pour candidatures partielles
+## Tableau brochures — Dernier appel, « À rappeler » revu, « À suivre » et « Candidat »
 
-### Objectif
+Modifications dans `src/components/admin/BrochureLeadsTable.tsx` (sans changement de schéma DB).
 
-Permettre de marquer (et voir) si une candidature partielle a été relancée par mail, depuis la vue Tableau et la vue Kanban, en dynamique.
+### 1. Nouvelle colonne « Dernier appel »
 
-### Base de données (migration)
+- Insérer une colonne entre « 2e appel » et « Statut appel ».
+- Affiche dynamiquement la date la plus récente parmi :
+  - `brochure_follow_ups.call_date`,
+  - dernière entrée pertinente de `contact_activity_logs` du contact dont `action_type` correspond à un appel/tentative.
+- Format : « il y a X jours » + date courte. `—` si jamais appelé.
+- Étendre le `useQuery` pour récupérer `contact_activity_logs` filtrés sur les `contact_id` de la liste.
 
-Ajouter sur `candidatures` :
-- `relance_envoyee_at` (timestamptz, nullable) — date de la dernière relance
-- `relance_count` (integer, default 0) — nombre de relances envoyées
-- `relance_par` (uuid, nullable) — `auth.uid()` de l'admin ayant relancé (traçabilité)
+### 2. Condition « À rappeler aujourd'hui » revue
 
-Pas de nouvelle policy : les policies admin existantes sur `candidatures` couvrent déjà `UPDATE`.
+Un lead est « à rappeler aujourd'hui » si **toutes** les conditions :
+- statut d'appel n'est ni `qualified`, `lost`, ni « candidat » (cf. §4),
+- au moins un appel a été noté **OU** la demande date d'avant aujourd'hui,
+- la dernière date d'appel est **strictement antérieure à aujourd'hui** (date du jour exclue).
 
-### UI — Vue Tableau (`PartialCandidaturesTable.tsx`)
+Quelqu'un appelé aujourd'hui n'apparaît plus comme à rappeler.
 
-- Nouvelle colonne **« Relance »** :
-  - Si `relance_envoyee_at` est `null` → bouton outline « Marquer relancé » (icône `Send`)
-  - Sinon → badge vert « Relancé · {date relative} » + petit bouton « Relancer à nouveau » (incrémente `relance_count`, met à jour la date)
-- Au clic sur l'icône Mail (envoi mailto) : on **ne change pas** automatiquement le statut de relance (le mailto ne garantit pas l'envoi). L'admin clique explicitement sur « Marquer relancé » après envoi.
-- Tri/filtre possible plus tard (hors scope ici).
+### 3. Catégorie dynamique « À suivre » (exclut les perdus)
 
-### UI — Vue Kanban (`PartialCandidaturesKanban.tsx`)
+Ajouts UI :
+- Nouvelle carte stat « À suivre ».
+- Nouvelle valeur de filtre `to_follow` + badge dans la colonne statut, calculé dynamiquement (jamais stocké).
 
-Sur chaque carte, sous la ligne contact :
-- Si `relance_envoyee_at` est `null` → petit bouton ghost « Relancer » (icône `Send`)
-- Sinon → petit badge vert « Relancé {date courte} » cliquable pour incrémenter
+**Exclusions strictes** — un lead n'est jamais « à suivre » si :
+- `call_status === 'qualified'`, ou `'lost'`,
+- `qualification` est renseignée,
+- le contact est « Candidat » (cf. §4).
 
-### Logique commune
+Sinon, est « à suivre » si **l'un** des cas :
+- un échange noté (`first_call_status`, `second_call_status`, `call_notes` non vides, ou une entrée `contact_activity_logs`),
+- ou contact avec une ligne active dans `contact_tasks` (pending), `contact_reminders` (pending) ou `contact_scheduled_activities` (scheduled).
 
-- Hook ou handler local `markRelance(candidatureId)` :
-  - `UPDATE candidatures SET relance_envoyee_at = now(), relance_count = COALESCE(relance_count,0) + 1, relance_par = auth.uid() WHERE id = ?`
-  - Toast succès + refetch (réutiliser le mécanisme existant qui charge `candidatures` dans `AdminCandidatures.tsx`).
-- Type local `PartialCandidature` étendu avec les 3 nouveaux champs.
+Trois requêtes parallèles ajoutées au `useQuery` pour construire un `Set` de contacts « à suivre ».
+
+### 4. Nouvelle catégorie dynamique « Candidat »
+
+Ajouts UI :
+- Nouvelle carte stat « Candidat » (couleur emerald/teal, distincte de qualifié).
+- Nouvelle valeur dans le select « Statut appel » et nouveau badge dans la colonne statut.
+
+Définition (calculée côté front, jamais stockée, **prioritaire sur tout le reste** — y compris « pending », « À suivre », statuts d'appel manuels) :
+
+Un lead est « Candidat » si le contact a au moins une ligne dans `candidatures` (peu importe `submitted_at`/`status`, dès qu'une candidature existe).
+
+Le `useQuery` ajoute une requête `candidatures` filtrée sur `contact_id IN (...)` pour construire un `Set` de contacts ayant candidaté.
+
+Conséquence : à l'arrivée d'une nouvelle demande de brochure d'un contact qui a déjà candidaté, son statut affiché est d'emblée « Candidat » et non « À rappeler ».
+
+### Ordre de priorité d'affichage du statut (de haut en bas)
+
+1. **Candidat** — si une candidature existe
+2. **Lost** — si `call_status === 'lost'`
+3. **Qualified** — si `call_status === 'qualified'` ou `qualification` renseignée
+4. **À suivre** — si conditions §3
+5. **À rappeler** — si conditions §2
+6. Sinon : statut brut existant (no_answer, called, follow_up, ou pending par défaut)
+
+### 5. Impact sur le compteur « brochures → candidatures » du dashboard CRM
+
+Vérification dans `src/components/admin/CRMDashboard.tsx` (ligne ~193) :
+
+```
+candidaturesFromBrochure = candidatures.filter(c =>
+  brochureContactIds.has(c.contact_id) || c.source_type === 'brochure'
+)
+```
+
+Le compteur **utilise déjà la même règle** (présence d'une candidature pour un contact ayant demandé une brochure). Donc :
+- afficher le badge « Candidat » dans le tableau **n'altère rien** au compteur,
+- toute personne notée « Candidat » dans le tableau est déjà comptabilisée dans le « X candidatures / Y brochures » du dashboard,
+- aucune modification à faire dans `CRMDashboard.tsx`.
 
 ### Hors périmètre
 
-- Pas d'historique multi-relance détaillé (juste compteur + dernière date)
-- Pas de modification du mail lui-même
-- Pas de notification automatique
-- Pas de filtre dédié dans l'UI (peut être ajouté plus tard si besoin)
-
-### Fichiers touchés
-
-- Migration SQL (nouvelle)
-- `src/components/admin/PartialCandidaturesTable.tsx`
-- `src/components/admin/PartialCandidaturesKanban.tsx`
-- `src/pages/admin/AdminCandidatures.tsx` (étendre le `select` Supabase et le type)
+- Aucun changement de schéma DB.
+- Pas de modification du composant brochures School Talents partielles.
+- Pas de modification de la logique du compteur dashboard (déjà cohérente).
