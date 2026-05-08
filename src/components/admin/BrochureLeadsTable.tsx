@@ -398,6 +398,12 @@ const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
             <p className="text-xs text-emerald-400/70">Candidat</p>
           </CardContent>
         </Card>
+        <Card className="bg-orange-500/10 border-orange-500/30 cursor-pointer" onClick={() => setFilterStatus('no_answer')}>
+          <CardContent className="p-4">
+            <p className="text-2xl font-bold text-orange-400">{stats.noAnswer}</p>
+            <p className="text-xs text-orange-400/70">Pas de réponse</p>
+          </CardContent>
+        </Card>
         <Card className="bg-amber-500/10 border-amber-500/30 cursor-pointer" onClick={() => setFilterStatus('pending')}>
           <CardContent className="p-4">
             <p className="text-2xl font-bold text-amber-400">{stats.pending}</p>
