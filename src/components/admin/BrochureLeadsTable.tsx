@@ -185,8 +185,6 @@ const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
           lastActivityByContact.set(log.contact_id, log.created_at);
         }
       });
-      // Activity log existence (even non-call) → indicateur d'échange : on réutilise activityLogs
-      const hasAnyActivity = new Set((activityLogs || []).map(r => r.contact_id));
 
       // Merge data
       return interactions?.map(interaction => {
@@ -203,20 +201,17 @@ const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
           .reverse()[0];
 
         const isCandidate = !!cid && candidateSet.has(cid);
-        const hasInteractionNoted = !!(
-          followUp?.first_call_status ||
-          followUp?.second_call_status ||
-          (followUp?.call_notes && followUp.call_notes.trim()) ||
-          (cid && hasAnyActivity.has(cid))
-        );
         const hasPlanned = !!cid && plannedSet.has(cid);
+        const isManualToFollow = !!(followUp as any)?.manual_to_follow;
         const rawStatus = followUp?.call_status || 'pending';
         const isExcludedFromToFollow =
           isCandidate ||
           rawStatus === 'qualified' ||
           rawStatus === 'lost' ||
           !!followUp?.qualification;
-        const isToFollow = !isExcludedFromToFollow && (hasInteractionNoted || hasPlanned);
+        // « À suivre » UNIQUEMENT si planifié (tâche/rappel/activité) ou marqué manuellement.
+        // Les pas-de-réponse / messages vocaux ne déclenchent plus « À suivre ».
+        const isToFollow = !isExcludedFromToFollow && (hasPlanned || isManualToFollow);
 
         return {
           ...interaction,
@@ -242,6 +237,7 @@ const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
       nextFollowUpDate,
       firstCallStatus,
       secondCallStatus,
+      manualToFollow,
     }: {
       interactionId: string; 
       contactId: string;
@@ -251,6 +247,7 @@ const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
       nextFollowUpDate?: Date | null;
       firstCallStatus?: string | null;
       secondCallStatus?: string | null;
+      manualToFollow?: boolean;
     }) => {
       // Check if follow-up exists
       const { data: existing } = await supabase
@@ -268,6 +265,7 @@ const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
       }
       if (firstCallStatus !== undefined) updateData.first_call_status = firstCallStatus;
       if (secondCallStatus !== undefined) updateData.second_call_status = secondCallStatus;
+      if (manualToFollow !== undefined) updateData.manual_to_follow = manualToFollow;
       if (callStatus && callStatus !== 'pending') {
         updateData.call_date = new Date().toISOString();
       }
@@ -315,13 +313,22 @@ const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
     },
   });
 
-  // Statut dérivé prioritaire (candidat > lost > qualified > to_follow > à rappeler aujourd'hui > brut)
+  // Statut dérivé prioritaire
+  // (candidat > lost > qualified > to_follow > no_answer (2 pas-de-réponse) > à rappeler aujourd'hui > brut)
   const getDerivedStatus = (lead: any): string => {
     if (lead.isCandidate) return 'candidate';
     const raw = lead.followUp?.call_status || 'pending';
     if (raw === 'lost') return 'lost';
     if (raw === 'qualified' || lead.followUp?.qualification) return 'qualified';
     if (lead.isToFollow) return 'to_follow';
+
+    // Deux appels successifs sans réponse (no_answer / voicemail) → no_answer (plus à rappeler)
+    const fc = lead.followUp?.first_call_status;
+    const sc = lead.followUp?.second_call_status;
+    const noResponseValues = new Set(['no_response', 'no_answer', 'voicemail']);
+    if (fc && sc && noResponseValues.has(fc) && noResponseValues.has(sc)) {
+      return 'no_answer';
+    }
 
     // À rappeler aujourd'hui : a déjà été appelé OU demande d'avant aujourd'hui,
     // ET dernière date d'appel strictement antérieure à aujourd'hui
@@ -673,13 +680,23 @@ const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
                       </TableCell>
                       <TableCell onClick={(e) => e.stopPropagation()}>
                         <Select 
-                          value={callStatus}
+                          value={derivedStatus === 'to_follow' ? 'to_follow' : callStatus}
                           onValueChange={(value) => {
-                            updateFollowUpMutation.mutate({
-                              interactionId: lead.id,
-                              contactId: lead.contact_id,
-                              callStatus: value,
-                            });
+                            if (value === 'to_follow') {
+                              updateFollowUpMutation.mutate({
+                                interactionId: lead.id,
+                                contactId: lead.contact_id,
+                                manualToFollow: true,
+                              });
+                            } else {
+                              updateFollowUpMutation.mutate({
+                                interactionId: lead.id,
+                                contactId: lead.contact_id,
+                                callStatus: value,
+                                // Reset le marquage manuel si l'admin choisit un autre statut
+                                manualToFollow: false,
+                              });
+                            }
                           }}
                         >
                           <SelectTrigger className={cn("w-[150px] h-8 text-xs", statusConfig?.color)}>
@@ -691,6 +708,12 @@ const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
                             )}
                           </SelectTrigger>
                           <SelectContent>
+                            <SelectItem value="to_follow">
+                              <div className="flex items-center gap-2">
+                                <Eye className="h-3 w-3" />
+                                À suivre
+                              </div>
+                            </SelectItem>
                             {Object.entries(callStatusConfig).map(([value, config]) => {
                               const Icon = config.icon;
                               return (
