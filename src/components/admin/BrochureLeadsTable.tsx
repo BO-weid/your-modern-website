@@ -322,12 +322,17 @@ const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
     if (raw === 'qualified' || lead.followUp?.qualification) return 'qualified';
     if (lead.isToFollow) return 'to_follow';
 
-    // Deux appels successifs sans réponse (no_answer / voicemail) → no_answer (plus à rappeler)
+    // Règle « Pas de réponse » :
+    // - Un voicemail (1er ou 2e appel) → Pas de réponse
+    // - Un 2e appel sans réponse (quel qu'il soit) → Pas de réponse
+    // Seul cas qui reste « À rappeler » : 1er appel = no_response, sans 2e appel.
     const fc = lead.followUp?.first_call_status;
     const sc = lead.followUp?.second_call_status;
-    const noResponseValues = new Set(['no_response', 'no_answer', 'voicemail']);
-    if (fc && sc && noResponseValues.has(fc) && noResponseValues.has(sc)) {
-      return 'no_answer';
+    const noResp = new Set(['no_response', 'no_answer', 'voicemail']);
+    const hasSuccess = fc === 'done' || sc === 'done';
+    if (!hasSuccess) {
+      if (sc && noResp.has(sc)) return 'no_answer';
+      if (fc === 'voicemail') return 'no_answer';
     }
 
     // À rappeler aujourd'hui : a déjà été appelé OU demande d'avant aujourd'hui,
@@ -374,12 +379,13 @@ const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
     followUp: filteredLeads?.filter(l => getDerivedStatus(l) === 'follow_up').length || 0,
     toFollow: filteredLeads?.filter(l => getDerivedStatus(l) === 'to_follow').length || 0,
     candidate: filteredLeads?.filter(l => getDerivedStatus(l) === 'candidate').length || 0,
+    noAnswer: filteredLeads?.filter(l => getDerivedStatus(l) === 'no_answer').length || 0,
   };
 
   return (
     <div className="space-y-4">
       {/* Stats Cards */}
-      <div className="grid grid-cols-2 md:grid-cols-6 gap-4">
+      <div className="grid grid-cols-2 md:grid-cols-7 gap-4">
         <Card className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)] cursor-pointer" onClick={() => setFilterStatus('all')}>
           <CardContent className="p-4">
             <p className="text-2xl font-bold text-foreground">{stats.total}</p>
@@ -390,6 +396,12 @@ const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
           <CardContent className="p-4">
             <p className="text-2xl font-bold text-emerald-400">{stats.candidate}</p>
             <p className="text-xs text-emerald-400/70">Candidat</p>
+          </CardContent>
+        </Card>
+        <Card className="bg-orange-500/10 border-orange-500/30 cursor-pointer" onClick={() => setFilterStatus('no_answer')}>
+          <CardContent className="p-4">
+            <p className="text-2xl font-bold text-orange-400">{stats.noAnswer}</p>
+            <p className="text-xs text-orange-400/70">Pas de réponse</p>
           </CardContent>
         </Card>
         <Card className="bg-amber-500/10 border-amber-500/30 cursor-pointer" onClick={() => setFilterStatus('pending')}>

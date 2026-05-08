@@ -1,65 +1,59 @@
-## Révision « À suivre » + correction compteur conversion brochures
+## Harmonisation des statuts « Pas de réponse » (règle clarifiée)
 
-### 1. « À suivre » — logique resserrée (BrochureLeadsTable.tsx)
+### Règle métier
 
-Trop de leads tombent en « À suivre » parce que tout appel noté (même `no_answer` ou `voicemail`) déclenche le statut. Nouvelle règle :
+Pour un lead brochure, le statut dérivé final dépend de la combinaison `first_call_status` (fc) × `second_call_status` (sc) :
 
-**Un lead est « À suivre » uniquement si l'une de ces conditions est vraie :**
-- une tâche `pending` dans `contact_tasks`, ou
-- un rappel `pending` dans `contact_reminders`, ou
-- une activité `scheduled` dans `contact_scheduled_activities`, ou
-- l'utilisateur l'a manuellement classé « À suivre » (nouveau champ stocké, cf. §2).
+| fc            | sc           | Statut dérivé        |
+|---------------|--------------|----------------------|
+| `no_response` | (vide)       | **`pending`** (À rappeler) |
+| `no_response` | `voicemail`  | **`no_answer`** (Pas de réponse) |
+| (vide)        | `voicemail`  | **`no_answer`** (Pas de réponse) |
+| `no_response` | `no_response`/`no_answer` | **`no_answer`** (Pas de réponse) |
+| `voicemail`   | n'importe quoi non `done` | **`no_answer`** (Pas de réponse) |
+| `done` ou sc=`done` | —      | statut brut (appel abouti) |
 
-**Ne déclenchent plus « À suivre » automatiquement** :
-- un `first_call_status` à `no_answer` / `voicemail`,
-- deux appels successifs (`no_answer` + `voicemail` ou toute combinaison de pas-de-réponse),
-- la simple présence de `call_notes`,
-- une entrée dans `contact_activity_logs`.
-
-Exclusions inchangées : `candidate`, `qualified`, `lost`, `qualification` renseignée → jamais « À suivre ».
-
-`hasInteractionNoted` est supprimée. `isToFollow = !exclu && (hasPlanned || isManuallyToFollow)`.
-
-### 1bis. « À rappeler » — exclusion des deux pas-de-réponse
-
-Quand les **deux** appels (`first_call_status` ET `second_call_status`) sont renseignés en `no_answer` ou `voicemail`, le lead **ne doit plus apparaître en « À rappeler »**. Il bascule automatiquement en statut dérivé `no_answer` (badge gris/neutre déjà existant) jusqu'à ce que l'utilisateur reprenne contact ou planifie une action.
-
-Règle appliquée dans `getDerivedStatus` :
-- si `first_call_status` ∈ {`no_answer`,`voicemail`} ET `second_call_status` ∈ {`no_answer`,`voicemail`} → renvoyer `no_answer` (et donc ni `pending`/à rappeler, ni `to_follow`).
-- un seul `no_answer`/`voicemail` (sans 2e appel) → reste en « À rappeler ».
-
-Cas couvert : « no_answer + no_answer », « no_answer + voicemail », « voicemail + voicemail », « voicemail + no_answer ».
-
-### 2. Classement manuel « À suivre »
-
-- Migration : `ALTER TABLE brochure_follow_ups ADD COLUMN manual_to_follow boolean NOT NULL DEFAULT false;`
-- Dans la colonne « Statut appel » du tableau, ajout d'une option `to_follow` dans le `Select`. La sélectionner met `manual_to_follow = true`.
-- Le badge dérivé « À suivre » s'affiche dès que `manual_to_follow` est vrai (et hors exclusions).
-- Repasser sur un autre statut → `manual_to_follow = false`.
-
-### 3. Correction du compteur « brochures → candidatures » (CRMDashboard.tsx)
-
-Diagnostic : la requête `brochureInteractions` (`from('interactions').eq('interaction_type','brochure')`) est plafonnée à 1000 lignes par défaut Supabase. Si la table dépasse 1000 brochures sur l'année, les `contact_id` des candidats récents peuvent ne pas figurer dans `brochureContactIds` ; le `||` fallback `c.source_type === 'brochure'` ne matche jamais (les candidatures n'ont pas ce `source_type`). Résultat : compteur à 0 malgré la présence de candidats.
-
-Corrections :
-- Pagination par `.range()` récursive (pattern conforme à la mémoire projet) sur `brochureInteractions`.
-- Idem sur `candidatures` par sécurité.
-- Conserver la fenêtre `gte('created_at', 1er sept de l'année courante)` (cohorte rentrée).
-
-### Ordre de priorité d'affichage du statut
+**Règle synthétique** à appliquer dans `getDerivedStatus` (après les exclusions prioritaires `candidate` / `lost` / `qualified` / `to_follow`, et avant la branche « À rappeler aujourd'hui ») :
 
 ```text
-Candidate > Lost > Qualified > À suivre (manuel ou planifié)
-  > no_answer (2 pas-de-réponse) > À rappeler > pending brut
+noResp = { 'no_response', 'no_answer', 'voicemail' }
+hasSuccess = (fc === 'done') || (sc === 'done')
+
+si !hasSuccess et:
+  - sc ∈ noResp                          → 'no_answer'   (couvre voicemail seul, no_response+voicemail, 2 pas-de-réponse)
+  - fc === 'voicemail' et sc vide        → 'no_answer'
+  - fc === 'no_response' et sc vide      → laisser passer en 'pending' (À rappeler)
 ```
+
+Autrement dit : **dès qu'il y a un `voicemail` (n'importe où) OU un second appel sans réponse, c'est `no_answer`**. Le seul cas qui reste « À rappeler » est `first_call = no_response` sans aucun second appel.
+
+### Code (BrochureLeadsTable.tsx, fonction `getDerivedStatus`)
+
+Remplacer le bloc actuel « Deux appels successifs sans réponse → no_answer » par :
+
+```ts
+const noResp = new Set(['no_response', 'no_answer', 'voicemail']);
+const hasSuccess = fc === 'done' || sc === 'done';
+if (!hasSuccess) {
+  // Un voicemail (1er ou 2e) OU un second appel sans réponse → Pas de réponse
+  if (sc && noResp.has(sc)) return 'no_answer';
+  if (fc === 'voicemail') return 'no_answer';
+}
+// fc === 'no_response' sans sc → continue vers la branche « À rappeler aujourd'hui »
+```
+
+### Stat « Pas de réponse »
+
+Ajouter une carte stat « Pas de réponse » (palette orange `bg-orange-500/10 text-orange-400 border-orange-500/30`) cliquable → `setFilterStatus('no_answer')`. Compteur : `filteredLeads.filter(l => getDerivedStatus(l) === 'no_answer').length`.
+
+La grille `grid-cols-2 md:grid-cols-6` passe à `md:grid-cols-7` pour accueillir la nouvelle carte (Total / Candidat / À rappeler / À suivre / Pas de réponse / Qualifié / Perdu).
 
 ### Hors périmètre
 
-- Pas de modification des logiques `qualified`, `lost`, `candidate`.
-- Pas de touche au composant brochures School Talents partielles.
+- Pas de changement de palette (les badges orange existent déjà).
+- Pas de modification de `candidate` / `qualified` / `lost` / `to_follow`.
+- Pas de migration SQL ni de modif du `CRMDashboard`.
 
-### Fichiers à modifier
+### Fichier modifié
 
-- `src/components/admin/BrochureLeadsTable.tsx` — refonte `isToFollow`, nouvelle règle 2 pas-de-réponse → `no_answer`, option `to_follow` dans le Select, mutation `manual_to_follow`.
-- `src/components/admin/CRMDashboard.tsx` — pagination `.range()` récursive.
-- Migration SQL : ajout `brochure_follow_ups.manual_to_follow`.
+- `src/components/admin/BrochureLeadsTable.tsx` — règle clarifiée dans `getDerivedStatus`, ajout de la carte stat « Pas de réponse ».
