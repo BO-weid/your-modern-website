@@ -372,26 +372,38 @@ const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
   return (
     <div className="space-y-4">
       {/* Stats Cards */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <Card className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
+      <div className="grid grid-cols-2 md:grid-cols-6 gap-4">
+        <Card className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)] cursor-pointer" onClick={() => setFilterStatus('all')}>
           <CardContent className="p-4">
             <p className="text-2xl font-bold text-foreground">{stats.total}</p>
             <p className="text-xs text-muted-foreground">Total brochures</p>
           </CardContent>
         </Card>
-        <Card className="bg-amber-500/10 border-amber-500/30">
+        <Card className="bg-emerald-500/10 border-emerald-500/30 cursor-pointer" onClick={() => setFilterStatus('candidate')}>
+          <CardContent className="p-4">
+            <p className="text-2xl font-bold text-emerald-400">{stats.candidate}</p>
+            <p className="text-xs text-emerald-400/70">Candidat</p>
+          </CardContent>
+        </Card>
+        <Card className="bg-amber-500/10 border-amber-500/30 cursor-pointer" onClick={() => setFilterStatus('pending')}>
           <CardContent className="p-4">
             <p className="text-2xl font-bold text-amber-400">{stats.pending}</p>
             <p className="text-xs text-amber-400/70">À rappeler</p>
           </CardContent>
         </Card>
-        <Card className="bg-green-500/10 border-green-500/30">
+        <Card className="bg-cyan-500/10 border-cyan-500/30 cursor-pointer" onClick={() => setFilterStatus('to_follow')}>
+          <CardContent className="p-4">
+            <p className="text-2xl font-bold text-cyan-400">{stats.toFollow}</p>
+            <p className="text-xs text-cyan-400/70">À suivre</p>
+          </CardContent>
+        </Card>
+        <Card className="bg-green-500/10 border-green-500/30 cursor-pointer" onClick={() => setFilterStatus('qualified')}>
           <CardContent className="p-4">
             <p className="text-2xl font-bold text-green-400">{stats.qualified}</p>
             <p className="text-xs text-green-400/70">Qualifiés</p>
           </CardContent>
         </Card>
-        <Card className="bg-purple-500/10 border-purple-500/30">
+        <Card className="bg-purple-500/10 border-purple-500/30 cursor-pointer" onClick={() => setFilterStatus('follow_up')}>
           <CardContent className="p-4">
             <p className="text-2xl font-bold text-purple-400">{stats.followUp}</p>
             <p className="text-xs text-purple-400/70">À relancer</p>
