@@ -1,6 +1,8 @@
 import { format, formatDistanceToNow } from 'date-fns';
 import { fr } from 'date-fns/locale';
-import { Mail, Phone, User, Clock, AlertCircle, ExternalLink, CalendarIcon, RotateCcw, FileText } from 'lucide-react';
+import { Mail, Phone, User, Clock, AlertCircle, ExternalLink, CalendarIcon, RotateCcw, FileText, Send, CheckCircle2 } from 'lucide-react';
+import { supabase } from '@/integrations/supabase/client';
+import { toast } from '@/hooks/use-toast';
 import {
   Table,
   TableBody,
@@ -31,6 +33,8 @@ interface PartialCandidature {
   created_at: string;
   bulletins_urls: string[] | null;
   copies_bac_urls: string[] | null;
+  relance_envoyee_at?: string | null;
+  relance_count?: number | null;
   contacts: {
     id: string;
     first_name: string;
@@ -130,6 +134,25 @@ L'équipe WeiD
     e.stopPropagation();
     window.location.href = `tel:${phone}`;
   };
+
+  const markRelance = async (e: React.MouseEvent, c: PartialCandidature) => {
+    e.stopPropagation();
+    const { data: userData } = await supabase.auth.getUser();
+    const { error } = await supabase
+      .from('candidatures')
+      .update({
+        relance_envoyee_at: new Date().toISOString(),
+        relance_count: (c.relance_count || 0) + 1,
+        relance_par: userData.user?.id ?? null,
+      })
+      .eq('id', c.id);
+    if (error) {
+      toast({ title: 'Erreur', description: error.message, variant: 'destructive' });
+      return;
+    }
+    toast({ title: 'Relance enregistrée', description: `${c.contacts?.first_name || ''} marqué(e) comme relancé(e).` });
+  };
+
 
   return (
     <Card className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
@@ -249,6 +272,7 @@ L'équipe WeiD
                   <TableHead className="text-muted-foreground">Programme</TableHead>
                   <TableHead className="text-muted-foreground text-center">Étape</TableHead>
                   <TableHead className="text-muted-foreground">Date</TableHead>
+                  <TableHead className="text-muted-foreground">Relance</TableHead>
                   <TableHead className="text-muted-foreground text-right">Actions</TableHead>
                 </TableRow>
               </TableHeader>
@@ -336,6 +360,40 @@ L'équipe WeiD
                           })}
                         </span>
                       </div>
+                    </TableCell>
+                    <TableCell>
+                      {candidature.relance_envoyee_at ? (
+                        <div className="flex flex-col gap-1">
+                          <Badge className="bg-green-500/20 text-green-400 gap-1 w-fit">
+                            <CheckCircle2 className="h-3 w-3" />
+                            Relancé{(candidature.relance_count || 0) > 1 ? ` ×${candidature.relance_count}` : ''}
+                          </Badge>
+                          <span className="text-xs text-muted-foreground">
+                            {formatDistanceToNow(new Date(candidature.relance_envoyee_at), { addSuffix: true, locale: fr })}
+                          </span>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            className="h-6 px-2 text-xs gap-1 w-fit text-muted-foreground hover:text-foreground"
+                            onClick={(e) => markRelance(e, candidature)}
+                            title="Marquer une nouvelle relance"
+                          >
+                            <Send className="h-3 w-3" />
+                            Relancer à nouveau
+                          </Button>
+                        </div>
+                      ) : (
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          className="gap-1 h-8"
+                          onClick={(e) => markRelance(e, candidature)}
+                          title="Marquer comme relancé"
+                        >
+                          <Send className="h-3 w-3" />
+                          Marquer relancé
+                        </Button>
+                      )}
                     </TableCell>
                     <TableCell className="text-right">
                       <div className="flex items-center justify-end gap-1">

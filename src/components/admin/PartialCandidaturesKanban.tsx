@@ -1,6 +1,8 @@
 import { format, formatDistanceToNow } from 'date-fns';
 import { fr } from 'date-fns/locale';
-import { Mail, Phone, Clock, AlertCircle, CalendarIcon, RotateCcw, FileText } from 'lucide-react';
+import { Mail, Phone, Clock, AlertCircle, CalendarIcon, RotateCcw, FileText, Send, CheckCircle2 } from 'lucide-react';
+import { supabase } from '@/integrations/supabase/client';
+import { toast } from '@/hooks/use-toast';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -26,6 +28,8 @@ interface PartialCandidature {
   copies_bac_urls: string[] | null;
   majeures: string[] | null;
   specialites: string[] | null;
+  relance_envoyee_at?: string | null;
+  relance_count?: number | null;
   contacts: {
     id: string;
     first_name: string;
@@ -136,6 +140,25 @@ L'équipe WeiD
     e.stopPropagation();
     window.location.href = `tel:${phone}`;
   };
+
+  const markRelance = async (e: React.MouseEvent, c: PartialCandidature) => {
+    e.stopPropagation();
+    const { data: userData } = await supabase.auth.getUser();
+    const { error } = await supabase
+      .from('candidatures')
+      .update({
+        relance_envoyee_at: new Date().toISOString(),
+        relance_count: (c.relance_count || 0) + 1,
+        relance_par: userData.user?.id ?? null,
+      })
+      .eq('id', c.id);
+    if (error) {
+      toast({ title: 'Erreur', description: error.message, variant: 'destructive' });
+      return;
+    }
+    toast({ title: 'Relance enregistrée', description: `${c.contacts?.first_name || ''} marqué(e) comme relancé(e).` });
+  };
+
 
   return (
     <Card className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
@@ -292,6 +315,26 @@ L'équipe WeiD
                               {(c.bulletins_urls?.length || 0) + (c.copies_bac_urls?.length || 0)} doc(s)
                             </button>
                           ) : null}
+
+                          {c.relance_envoyee_at ? (
+                            <button
+                              onClick={(e) => markRelance(e, c)}
+                              className="flex items-center gap-1 text-xs text-green-400 hover:underline w-fit"
+                              title="Marquer une nouvelle relance"
+                            >
+                              <CheckCircle2 className="h-3 w-3" />
+                              Relancé{(c.relance_count || 0) > 1 ? ` ×${c.relance_count}` : ''} · {formatDistanceToNow(new Date(c.relance_envoyee_at), { addSuffix: true, locale: fr })}
+                            </button>
+                          ) : (
+                            <button
+                              onClick={(e) => markRelance(e, c)}
+                              className="flex items-center gap-1 text-xs text-muted-foreground hover:text-primary w-fit"
+                              title="Marquer comme relancé"
+                            >
+                              <Send className="h-3 w-3" />
+                              Marquer relancé
+                            </button>
+                          )}
 
                           <div className="flex items-center justify-between pt-1">
                             <span className="text-xs text-muted-foreground flex items-center gap-1">

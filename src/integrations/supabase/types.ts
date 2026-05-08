@@ -213,6 +213,9 @@ export type Database = {
           profil_type: string | null
           program: string
           qualite_atout: string | null
+          relance_count: number
+          relance_envoyee_at: string | null
+          relance_par: string | null
           source_interaction_id: string | null
           source_type: string | null
           specialites: string[] | null
@@ -254,6 +257,9 @@ export type Database = {
           profil_type?: string | null
           program: string
           qualite_atout?: string | null
+          relance_count?: number
+          relance_envoyee_at?: string | null
+          relance_par?: string | null
           source_interaction_id?: string | null
           source_type?: string | null
           specialites?: string[] | null
@@ -295,6 +301,9 @@ export type Database = {
           profil_type?: string | null
           program?: string
           qualite_atout?: string | null
+          relance_count?: number
+          relance_envoyee_at?: string | null
+          relance_par?: string | null
           source_interaction_id?: string | null
           source_type?: string | null
           specialites?: string[] | null
