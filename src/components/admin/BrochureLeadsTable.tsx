@@ -153,7 +153,6 @@ const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
 
       const [
         { data: emailEvents },
-        { data: activityLogs },
         { data: candidaturesRows },
         { data: tasksRows },
         { data: remindersRows },
@@ -161,11 +160,6 @@ const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
       ] = await Promise.all([
         supabase.from('email_events').select('*')
           .in('contact_id', uniqueContactIds).eq('email_type', 'brochure'),
-        supabase.from('contact_activity_logs')
-          .select('contact_id, action_type, created_at')
-          .in('contact_id', uniqueContactIds)
-          .or('action_type.ilike.%call%,action_type.ilike.%appel%,action_type.ilike.%phone%')
-          .order('created_at', { ascending: false }),
         supabase.from('candidatures').select('contact_id').in('contact_id', uniqueContactIds),
         supabase.from('contact_tasks').select('contact_id, status').in('contact_id', uniqueContactIds).eq('status', 'pending'),
         supabase.from('contact_reminders').select('contact_id, status').in('contact_id', uniqueContactIds).eq('status', 'pending'),
@@ -178,13 +172,6 @@ const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
         ...(remindersRows || []).map(r => r.contact_id),
         ...(scheduledRows || []).map(r => r.contact_id),
       ]);
-      // Latest call-like activity per contact
-      const lastActivityByContact = new Map<string, string>();
-      (activityLogs || []).forEach(log => {
-        if (!lastActivityByContact.has(log.contact_id)) {
-          lastActivityByContact.set(log.contact_id, log.created_at);
-        }
-      });
 
       // Merge data
       return interactions?.map(interaction => {
@@ -193,12 +180,10 @@ const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
           e => e.contact_id === interaction.contact_id && e.program === interaction.program
         );
         const cid = interaction.contact_id as string | null;
-        const lastActivityDate = cid ? lastActivityByContact.get(cid) : undefined;
-        const followUpCallDate = followUp?.call_date as string | undefined;
-        const lastCallDate = [followUpCallDate, lastActivityDate]
-          .filter(Boolean)
-          .sort()
-          .reverse()[0];
+        // « Dernier appel » = uniquement l'appel enregistré pour CETTE brochure.
+        // Ne pas mélanger avec les activités d'appel cross-programme du contact.
+        const lastCallDate = followUp?.call_date as string | undefined;
+
 
         const isCandidate = !!cid && candidateSet.has(cid);
         const hasPlanned = !!cid && plannedSet.has(cid);
