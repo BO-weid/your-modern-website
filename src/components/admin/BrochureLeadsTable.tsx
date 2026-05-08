@@ -428,6 +428,9 @@ const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="all">Tous</SelectItem>
+            {Object.entries(derivedStatusConfig).map(([value, config]) => (
+              <SelectItem key={value} value={value}>{config.label}</SelectItem>
+            ))}
             {Object.entries(callStatusConfig).map(([value, config]) => (
               <SelectItem key={value} value={value}>{config.label}</SelectItem>
             ))}
