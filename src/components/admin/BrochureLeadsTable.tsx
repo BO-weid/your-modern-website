@@ -315,13 +315,38 @@ const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
     },
   });
 
+  // Statut dérivé prioritaire (candidat > lost > qualified > to_follow > à rappeler aujourd'hui > brut)
+  const getDerivedStatus = (lead: any): string => {
+    if (lead.isCandidate) return 'candidate';
+    const raw = lead.followUp?.call_status || 'pending';
+    if (raw === 'lost') return 'lost';
+    if (raw === 'qualified' || lead.followUp?.qualification) return 'qualified';
+    if (lead.isToFollow) return 'to_follow';
+
+    // À rappeler aujourd'hui : a déjà été appelé OU demande d'avant aujourd'hui,
+    // ET dernière date d'appel strictement antérieure à aujourd'hui
+    const todayStart = startOfDay(new Date());
+    const last = lead.lastCallDate ? new Date(lead.lastCallDate) : null;
+    const requested = lead.created_at ? new Date(lead.created_at) : null;
+    const hasBeenCalled = !!last;
+    const requestedBeforeToday = requested ? requested < todayStart : false;
+    const lastBeforeToday = last ? last < todayStart : true;
+    const isToCallToday =
+      raw !== 'qualified' && raw !== 'lost' &&
+      (hasBeenCalled || requestedBeforeToday) &&
+      lastBeforeToday;
+    if (isToCallToday) return 'pending';
+    return raw;
+  };
+
   const filteredLeads = brochureLeads?.filter(lead => {
     const contact = lead.contacts as any;
     const matchesSearch = 
       contact?.first_name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
       contact?.last_name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
       contact?.email?.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesStatus = filterStatus === 'all' || (lead.followUp?.call_status || 'pending') === filterStatus;
+    const derived = getDerivedStatus(lead);
+    const matchesStatus = filterStatus === 'all' || derived === filterStatus;
     const matchesProgram = filterProgram === 'all' || lead.program === filterProgram;
     const matchesFirstCall = filterFirstCall === 'all' || 
       (filterFirstCall === 'none' ? !lead.followUp?.first_call_status : lead.followUp?.first_call_status === filterFirstCall);
@@ -334,12 +359,14 @@ const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
     return matchesSearch && matchesStatus && matchesProgram && matchesFirstCall && matchesSecondCall && matchesUserType && matchesStudentLevel;
   });
 
-  // Stats based on filtered data
+  // Stats based on filtered data — utilisent le statut dérivé
   const stats = {
     total: filteredLeads?.length || 0,
-    pending: filteredLeads?.filter(l => !l.followUp || l.followUp.call_status === 'pending').length || 0,
-    qualified: filteredLeads?.filter(l => l.followUp?.call_status === 'qualified').length || 0,
-    followUp: filteredLeads?.filter(l => l.followUp?.call_status === 'follow_up').length || 0,
+    pending: filteredLeads?.filter(l => getDerivedStatus(l) === 'pending').length || 0,
+    qualified: filteredLeads?.filter(l => getDerivedStatus(l) === 'qualified').length || 0,
+    followUp: filteredLeads?.filter(l => getDerivedStatus(l) === 'follow_up').length || 0,
+    toFollow: filteredLeads?.filter(l => getDerivedStatus(l) === 'to_follow').length || 0,
+    candidate: filteredLeads?.filter(l => getDerivedStatus(l) === 'candidate').length || 0,
   };
 
   return (
