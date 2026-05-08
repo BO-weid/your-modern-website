@@ -528,9 +528,11 @@ const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
                 filteredLeads.map((lead: any) => {
                   const contact = lead.contacts;
                   const callStatus = lead.followUp?.call_status || 'pending';
-                  const statusConfig = callStatusConfig[callStatus];
+                  const derivedStatus = getDerivedStatus(lead);
+                  const statusConfig = derivedStatusConfig[derivedStatus] || callStatusConfig[derivedStatus] || callStatusConfig['pending'];
                   const StatusIcon = statusConfig?.icon || Phone;
                   const qualification = lead.followUp?.qualification;
+                  const isDerivedOverride = derivedStatus === 'candidate' || derivedStatus === 'to_follow';
 
                   return (
                     <TableRow 
