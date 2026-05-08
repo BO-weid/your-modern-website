@@ -659,6 +659,18 @@ const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
                           </SelectContent>
                         </Select>
                       </TableCell>
+                      <TableCell className="text-xs">
+                        {lead.lastCallDate ? (
+                          <div className="flex items-center gap-1 text-muted-foreground">
+                            <History className="h-3 w-3" />
+                            <span title={format(new Date(lead.lastCallDate), 'dd MMM yyyy HH:mm', { locale: fr })}>
+                              {formatDistanceToNow(new Date(lead.lastCallDate), { locale: fr, addSuffix: true })}
+                            </span>
+                          </div>
+                        ) : (
+                          <span className="text-muted-foreground">—</span>
+                        )}
+                      </TableCell>
                       <TableCell onClick={(e) => e.stopPropagation()}>
                         <Select 
                           value={callStatus}
@@ -670,9 +682,13 @@ const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
                             });
                           }}
                         >
-                          <SelectTrigger className={cn("w-[140px] h-8 text-xs", statusConfig?.color)}>
+                          <SelectTrigger className={cn("w-[150px] h-8 text-xs", statusConfig?.color)}>
                             <StatusIcon className="h-3 w-3 mr-1" />
-                            <SelectValue />
+                            {isDerivedOverride ? (
+                              <span className="truncate">{statusConfig.label}</span>
+                            ) : (
+                              <SelectValue />
+                            )}
                           </SelectTrigger>
                           <SelectContent>
                             {Object.entries(callStatusConfig).map(([value, config]) => {
