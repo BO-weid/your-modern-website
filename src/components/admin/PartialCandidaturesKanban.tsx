@@ -316,6 +316,26 @@ L'équipe WeiD
                             </button>
                           ) : null}
 
+                          {c.relance_envoyee_at ? (
+                            <button
+                              onClick={(e) => markRelance(e, c)}
+                              className="flex items-center gap-1 text-xs text-green-400 hover:underline w-fit"
+                              title="Marquer une nouvelle relance"
+                            >
+                              <CheckCircle2 className="h-3 w-3" />
+                              Relancé{(c.relance_count || 0) > 1 ? ` ×${c.relance_count}` : ''} · {formatDistanceToNow(new Date(c.relance_envoyee_at), { addSuffix: true, locale: fr })}
+                            </button>
+                          ) : (
+                            <button
+                              onClick={(e) => markRelance(e, c)}
+                              className="flex items-center gap-1 text-xs text-muted-foreground hover:text-primary w-fit"
+                              title="Marquer comme relancé"
+                            >
+                              <Send className="h-3 w-3" />
+                              Marquer relancé
+                            </button>
+                          )}
+
                           <div className="flex items-center justify-between pt-1">
                             <span className="text-xs text-muted-foreground flex items-center gap-1">
                               <Clock className="h-3 w-3" />
