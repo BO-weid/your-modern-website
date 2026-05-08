@@ -313,8 +313,6 @@ const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
     },
   });
 
-  // Statut dérivé prioritaire (candidat > lost > qualified > to_follow > à rappeler aujourd'hui > brut)
-  const getDerivedStatus = (lead: any): string => {
   // Statut dérivé prioritaire
   // (candidat > lost > qualified > to_follow > no_answer (2 pas-de-réponse) > à rappeler aujourd'hui > brut)
   const getDerivedStatus = (lead: any): string => {
