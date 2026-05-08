@@ -185,8 +185,6 @@ const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
           lastActivityByContact.set(log.contact_id, log.created_at);
         }
       });
-      // Activity log existence (even non-call) → indicateur d'échange : on réutilise activityLogs
-      const hasAnyActivity = new Set((activityLogs || []).map(r => r.contact_id));
 
       // Merge data
       return interactions?.map(interaction => {
@@ -203,20 +201,17 @@ const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
           .reverse()[0];
 
         const isCandidate = !!cid && candidateSet.has(cid);
-        const hasInteractionNoted = !!(
-          followUp?.first_call_status ||
-          followUp?.second_call_status ||
-          (followUp?.call_notes && followUp.call_notes.trim()) ||
-          (cid && hasAnyActivity.has(cid))
-        );
         const hasPlanned = !!cid && plannedSet.has(cid);
+        const isManualToFollow = !!(followUp as any)?.manual_to_follow;
         const rawStatus = followUp?.call_status || 'pending';
         const isExcludedFromToFollow =
           isCandidate ||
           rawStatus === 'qualified' ||
           rawStatus === 'lost' ||
           !!followUp?.qualification;
-        const isToFollow = !isExcludedFromToFollow && (hasInteractionNoted || hasPlanned);
+        // « À suivre » UNIQUEMENT si planifié (tâche/rappel/activité) ou marqué manuellement.
+        // Les pas-de-réponse / messages vocaux ne déclenchent plus « À suivre ».
+        const isToFollow = !isExcludedFromToFollow && (hasPlanned || isManualToFollow);
 
         return {
           ...interaction,
