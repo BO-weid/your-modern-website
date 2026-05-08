@@ -1,33 +1,31 @@
-Deux compteurs faussés sur `/admin/crm`. Deux corrections distinctes, sans toucher à la logique des autres cartes.
+Bug confirmé sur l'onglet Brochures du CRM : la colonne « Dernier appel » affiche « il y a X jours » sur des fiches qui n'ont jamais été appelées pour cette brochure.
 
-## 1. Onglet Brochures : « À rappeler » gonflé, « À relancer » à 0
+## Cause
 
-Dans `BrochureLeadsTable.tsx`, `getDerivedStatus()` applique la règle « À rappeler aujourd'hui » même quand le statut brut est déjà `follow_up` (À relancer) ou `no_answer` (Pas de réponse). Résultat : toute fiche `follow_up` qui a déjà été appelée est reclassée en `pending` → la carte « À relancer » tombe à 0 et la carte « À rappeler » de l'onglet Brochures gonfle.
+Dans `BrochureLeadsTable.tsx` (lignes ~182-201), `lastCallDate` est construit à partir de **deux** sources :
 
-Correction ciblée, ligne ~346 :
-- La règle `isToCallToday` ne doit s'appliquer que si `raw === 'pending'`.
-- Tous les autres statuts bruts (`follow_up`, `no_answer`, `called`, etc.) passent directement au `return raw` final.
+1. `followUp.call_date` — date d'appel propre à cette brochure (correct).
+2. `lastActivityByContact.get(cid)` — dernière activité d'appel du **contact**, **toutes brochures et programmes confondus**.
+
+La 2e source pollue la valeur : si un contact a été appelé pour une autre brochure, une candidature, un événement, etc., toutes ses fiches brochures héritent de cette date d'appel — y compris celles sans `brochure_follow_ups` (donc jamais appelées dans ce contexte).
+
+Vérifié en base : on trouve des interactions brochure sans `brochure_follow_ups` mais avec une activité `appel_sortant` récente sur le même contact pour une autre raison.
+
+## Correction
+
+Dans la construction du lead (lignes ~182-201, fichier `BrochureLeadsTable.tsx`) :
+
+- Supprimer l'utilisation de `lastActivityByContact` pour `lastCallDate`.
+- `lastCallDate` = uniquement `followUp?.call_date` (présent seulement si un appel a été enregistré pour cette brochure).
+- Ne plus charger ni construire `lastActivityByContact` / `activityLogs` si plus utilisé ailleurs (à vérifier avec une recherche sur la variable). S'il n'est plus référencé, retirer aussi la requête `contact_activity_logs` du `Promise.all` pour alléger.
 
 Effets :
-- Carte **« À relancer »** (onglet Brochures) : remonte au vrai nombre de `follow_up`.
-- Carte **« À rappeler »** (onglet Brochures) : ne contient plus que les vrais pending. Baisse mécaniquement.
-- Cartes **« À suivre »**, **« Qualifiés »**, **« Candidat »**, **« Pas de réponse »** : inchangées.
-- Carte **« À rappeler aujourd'hui »** du dashboard CRM (composant séparé `CRMDashboard.tsx`) : **non touchée**, elle reste basée sur `next_follow_up_date` due/échue.
+- Les fiches sans appel pour cette brochure n'afficheront plus « il y a X jours » → affichent « Jamais » comme prévu (branche `else` du rendu ligne ~696).
+- Les fiches avec un appel enregistré gardent leur date correcte.
+- La logique `getDerivedStatus` qui s'appuie sur `lead.lastCallDate` reste cohérente : « À rappeler aujourd'hui » ne se déclenchera plus à cause d'un appel cross-programme.
 
-## 2. Dashboard CRM : Conversion Brochure bloquée à 0 %
+## Fichier modifié
 
-Dans `CRMDashboard.tsx`, les requêtes brochures et candidatures filtrent sur `since = new Date(new Date().getFullYear(), 8, 1)`. En mai 2026 ça donne **1er sept 2026** (futur) → 0 brochure, 0 candidature, 0 %.
-
-Correction : calculer le début d'année académique correctement.
-- Si mois courant ≥ septembre → 1er sept de l'année courante.
-- Sinon → 1er sept de l'année précédente.
-
-À appliquer aux 4 endroits qui utilisent ce `since` (`brochureInteractions`, `candidatures`, `allEventRegistrations`, `contacts`). Idéalement extrait dans un petit helper local `getAcademicYearStart()`.
-
-Vérifié en base : 246 brochures et 234 candidatures depuis sept 2025, donc le taux passera à une valeur réaliste.
-
-## Fichiers modifiés
-- `src/components/admin/BrochureLeadsTable.tsx` — ajustement de la règle `isToCallToday` dans `getDerivedStatus`.
-- `src/components/admin/CRMDashboard.tsx` — helper `getAcademicYearStart()` + remplacement des 4 occurrences du `since`.
+- `src/components/admin/BrochureLeadsTable.tsx` — restriction de `lastCallDate` à `followUp.call_date`, retrait éventuel de la requête `contact_activity_logs` si devenue inutile.
 
 Aucun changement de schéma, aucune migration.
