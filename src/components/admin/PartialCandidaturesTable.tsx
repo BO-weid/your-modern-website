@@ -33,6 +33,8 @@ interface PartialCandidature {
   created_at: string;
   bulletins_urls: string[] | null;
   copies_bac_urls: string[] | null;
+  relance_envoyee_at?: string | null;
+  relance_count?: number | null;
   contacts: {
     id: string;
     first_name: string;
