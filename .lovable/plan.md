@@ -1,31 +1,19 @@
-Bug confirmé sur l'onglet Brochures du CRM : la colonne « Dernier appel » affiche « il y a X jours » sur des fiches qui n'ont jamais été appelées pour cette brochure.
+Constat : la correction précédente a bien supprimé les appels cross-programmes, mais `call_date` reste insuffisant car il est rempli dès qu’un statut global non-`pending` est choisi. Résultat : une fiche peut afficher “il y a X jours” même si aucun 1er ou 2e appel n’est renseigné.
 
-## Cause
+Plan de correction :
 
-Dans `BrochureLeadsTable.tsx` (lignes ~182-201), `lastCallDate` est construit à partir de **deux** sources :
+1. Dans `BrochureLeadsTable.tsx`, créer une règle explicite `hasActualCallAttempt` basée sur les vrais champs d’appel :
+   - `first_call_status` renseigné, ou
+   - `second_call_status` renseigné.
 
-1. `followUp.call_date` — date d'appel propre à cette brochure (correct).
-2. `lastActivityByContact.get(cid)` — dernière activité d'appel du **contact**, **toutes brochures et programmes confondus**.
+2. Modifier `lastCallDate` pour n’utiliser `followUp.call_date` que si `hasActualCallAttempt` est vrai.
+   - Si aucun 1er/2e appel n’est renseigné, afficher `—`, même si `call_date` existe.
+   - Cela correspond aux lignes de la capture où les appels sont vides mais où “il y a 3 jours” apparaît quand même.
 
-La 2e source pollue la valeur : si un contact a été appelé pour une autre brochure, une candidature, un événement, etc., toutes ses fiches brochures héritent de cette date d'appel — y compris celles sans `brochure_follow_ups` (donc jamais appelées dans ce contexte).
+3. Adapter la logique “À rappeler aujourd’hui” pour ne plus considérer `call_date` comme preuve d’appel si aucun vrai statut d’appel n’existe.
+   - Une demande ancienne non appelée peut toujours remonter en “À rappeler”.
+   - Mais elle ne sera plus traitée comme “déjà appelée” à cause d’un `call_date` pollué.
 
-Vérifié en base : on trouve des interactions brochure sans `brochure_follow_ups` mais avec une activité `appel_sortant` récente sur le même contact pour une autre raison.
+4. Empêcher de polluer de nouvelles fiches : dans la mutation de mise à jour, ne remplir `call_date` que lorsqu’on modifie `first_call_status` ou `second_call_status`, pas lorsqu’on change seulement le statut global (`À relancer`, `Qualifié`, `Perdu`, etc.).
 
-## Correction
-
-Dans la construction du lead (lignes ~182-201, fichier `BrochureLeadsTable.tsx`) :
-
-- Supprimer l'utilisation de `lastActivityByContact` pour `lastCallDate`.
-- `lastCallDate` = uniquement `followUp?.call_date` (présent seulement si un appel a été enregistré pour cette brochure).
-- Ne plus charger ni construire `lastActivityByContact` / `activityLogs` si plus utilisé ailleurs (à vérifier avec une recherche sur la variable). S'il n'est plus référencé, retirer aussi la requête `contact_activity_logs` du `Promise.all` pour alléger.
-
-Effets :
-- Les fiches sans appel pour cette brochure n'afficheront plus « il y a X jours » → affichent « Jamais » comme prévu (branche `else` du rendu ligne ~696).
-- Les fiches avec un appel enregistré gardent leur date correcte.
-- La logique `getDerivedStatus` qui s'appuie sur `lead.lastCallDate` reste cohérente : « À rappeler aujourd'hui » ne se déclenchera plus à cause d'un appel cross-programme.
-
-## Fichier modifié
-
-- `src/components/admin/BrochureLeadsTable.tsx` — restriction de `lastCallDate` à `followUp.call_date`, retrait éventuel de la requête `contact_activity_logs` si devenue inutile.
-
-Aucun changement de schéma, aucune migration.
+5. Garder les données existantes intactes : pas de migration destructive. La correction se fait côté logique d’affichage/calcul pour éviter d’effacer d’éventuels historiques utiles.

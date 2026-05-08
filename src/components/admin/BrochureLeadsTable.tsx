@@ -180,9 +180,14 @@ const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
           e => e.contact_id === interaction.contact_id && e.program === interaction.program
         );
         const cid = interaction.contact_id as string | null;
-        // « Dernier appel » = uniquement l'appel enregistré pour CETTE brochure.
-        // Ne pas mélanger avec les activités d'appel cross-programme du contact.
-        const lastCallDate = followUp?.call_date as string | undefined;
+        // « Dernier appel » = uniquement si un vrai appel (1er ou 2e) a été enregistré
+        // pour CETTE brochure. `call_date` seul ne suffit pas car il est rempli aussi
+        // lors d'un changement de statut global (Qualifié, Perdu, etc.).
+        const hasActualCallAttempt =
+          !!followUp?.first_call_status || !!followUp?.second_call_status;
+        const lastCallDate = hasActualCallAttempt
+          ? (followUp?.call_date as string | undefined)
+          : undefined;
 
 
         const isCandidate = !!cid && candidateSet.has(cid);
@@ -251,7 +256,10 @@ const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
       if (firstCallStatus !== undefined) updateData.first_call_status = firstCallStatus;
       if (secondCallStatus !== undefined) updateData.second_call_status = secondCallStatus;
       if (manualToFollow !== undefined) updateData.manual_to_follow = manualToFollow;
-      if (callStatus && callStatus !== 'pending') {
+      // Ne mettre à jour `call_date` que lorsqu'on enregistre réellement un appel
+      // (1er ou 2e tentative). Un changement de statut global (Qualifié, Perdu, À relancer…)
+      // ne doit plus polluer la date du dernier appel.
+      if (firstCallStatus !== undefined || secondCallStatus !== undefined) {
         updateData.call_date = new Date().toISOString();
       }
 
