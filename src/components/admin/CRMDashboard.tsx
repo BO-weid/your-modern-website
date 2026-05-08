@@ -16,6 +16,12 @@ interface CRMDashboardProps {
   onContactClick?: (contact: any) => void;
 }
 
+const getAcademicYearStart = () => {
+  const now = new Date();
+  const year = now.getMonth() >= 8 ? now.getFullYear() : now.getFullYear() - 1;
+  return new Date(year, 8, 1).toISOString();
+};
+
 const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
   const { openContactProfile } = useContactProfile();
   const { data: eventDates } = useEventDates();
