@@ -93,9 +93,37 @@ const PartialCandidaturesTable = ({
     return 'bg-green-500/20 text-green-400';
   };
 
-  const handleEmailClick = (e: React.MouseEvent, email: string) => {
+  const getProgramLabel = (program: string): string => {
+    const p = (program || '').toLowerCase();
+    if (p.includes('ecg')) return 'classe préparatoire ECG';
+    if (p.includes('mpsi') || p.includes('pcsi') || p.includes('mp2i') || p.includes('scientifique'))
+      return 'classe préparatoire scientifique';
+    if (p.includes('talents')) return 'School Talents';
+    return 'classe préparatoire';
+  };
+
+  const handleEmailClick = (e: React.MouseEvent, c: PartialCandidature) => {
     e.stopPropagation();
-    window.location.href = `mailto:${email}?subject=Votre candidature WeiD&body=Bonjour,%0A%0ANous avons remarqué que vous avez commencé une candidature sur notre site. Souhaitez-vous la finaliser ?%0A%0ACordialement,%0AL'équipe WeiD`;
+    const email = c.contacts?.email;
+    if (!email) return;
+    const firstName = c.contacts?.first_name || '';
+    const programLabel = getProgramLabel(c.program);
+    const subject = 'Votre candidature WeiD';
+    const body = `Bonjour ${firstName},
+
+Vous avez commencé une candidature en ${programLabel} chez WeiD. Souhaitez-vous la continuer ?
+
+👉 https://weid.education/candidature
+
+En l'état, votre candidature ne peut être étudiée par la commission pédagogique.
+
+Si vous souhaitez en discuter, vous pouvez prendre rendez-vous ici :
+https://calendly.com/benedicte-ourbak-weid/30min
+
+À très bientôt,
+L'équipe WeiD
++33 7 56 84 67 57`;
+    window.location.href = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
   };
 
   const handlePhoneClick = (e: React.MouseEvent, phone: string) => {
@@ -253,7 +281,7 @@ const PartialCandidaturesTable = ({
                             variant="ghost"
                             size="sm"
                             className="h-7 w-7 p-0"
-                            onClick={(e) => handleEmailClick(e, candidature.contacts!.email)}
+                            onClick={(e) => handleEmailClick(e, candidature)}
                             title="Envoyer un email"
                           >
                             <Mail className="h-4 w-4 text-muted-foreground hover:text-primary" />

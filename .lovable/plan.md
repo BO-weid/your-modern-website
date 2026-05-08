@@ -1,54 +1,50 @@
-## Objectif
+## Modification du mail de relance (mailto en dur)
 
-Refondre la **vue Kanban des candidatures partielles** dans `/admin/candidatures` :
+### Fichiers à modifier
 
-1. **Colonnes par statut** (et non plus par programme).
-2. Afficher la **majeure / spécialité** (ESH, HGG, etc.) sur chaque carte.
+- `src/components/admin/PartialCandidaturesTable.tsx` — fonction `handleEmailClick`
+- `src/components/admin/PartialCandidaturesKanban.tsx` — fonction `handleEmail`
 
-## Comportement
+### Contenu dynamique
 
-### Colonnes dynamiques par statut
+Helper local `getProgramLabel(program)` :
+- `prepa-mpsi`, `prepa-pcsi`, `WeiD Prépa MPSI/MP2I` → **"classe préparatoire scientifique"**
+- `prepa-ecg`, `WeiD Prépa ECG` → **"classe préparatoire ECG"**
+- `school-talents` → **"School Talents"**
+- fallback : `"classe préparatoire"`
 
-- Les colonnes du Kanban partielles utilisent désormais la **même liste de statuts** que la vue Kanban des candidatures complètes (`allStatuses` + `visibleStatuses` mémorisés dans localStorage).
-- Une candidature partielle est placée dans la colonne correspondant à son champ `status` (par défaut `en_cours`).
-- Le sélecteur de colonnes visibles déjà présent en haut de la page (« Colonnes visibles ») pilote aussi le Kanban partielles → tout est dynamique.
-- Les colonnes vides affichent « Aucune ».
+Le prénom est lu sur `candidature.contacts?.first_name` (fallback vide).
 
-### Carte (contenu)
+### Nouveau corps du mail
 
-Inchangé sauf pour le badge programme :
-- Nom + prénom
-- Email tronqué
-- **Badge programme** (Prépa ECG, MPSI/MP, PCSI, Talents…)
-- **NOUVEAU : badge(s) majeure / spécialité** lus dans `candidature.majeures` (ex : ESH, HGG, Maths Approfondies). Si vide, on affiche les `specialites` de Terminale en fallback. Si rien, pas de badge.
-- Badge étape (`current_step/4`)
-- Date relative
-- Raccourcis Mail / Téléphone (inchangés)
+```
+Sujet : Votre candidature WeiD
 
-### Hors scope
+Bonjour {prénom},
 
-- Pas de drag & drop pour changer le statut depuis le Kanban partielles (cohérent avec la version actuelle, qui ne fait pas de DnD non plus).
-- Aucun changement DB ni de logique métier.
-- La vue Tableau des partielles reste inchangée.
+Vous avez commencé une candidature en {libellé programme} chez WeiD. Souhaitez-vous la continuer ?
 
-## Implémentation technique
+👉 https://weid.education/candidature
 
-1. **`src/components/admin/PartialCandidaturesKanban.tsx`**
-   - Étendre l'interface `PartialCandidature` avec `status: string`, `majeures: string[] | null`, `specialites: string[] | null`.
-   - Nouvelles props : `allStatuses` (liste avec `id`, `label`, `color`) et `visibleStatuses: string[]`.
-   - Supprimer `programGroups` / `matchesProgram` / logique de regroupement par programme.
-   - Construire `grouped` à partir de `allStatuses.filter(s => visibleStatuses.includes(s.id))` et regrouper les candidatures via `c.status === status.id` (fallback `en_cours` si null).
-   - Sur chaque carte, après le badge programme, mapper `c.majeures` (ou fallback `c.specialites`) en `<Badge variant="outline" className="text-xs bg-primary/10">{m}</Badge>`.
+En l'état, votre candidature ne peut être étudiée par la commission pédagogique.
 
-2. **`src/pages/admin/AdminCandidatures.tsx`**
-   - Passer les nouvelles props au composant :
-     ```tsx
-     <PartialCandidaturesKanban
-       …existing props
-       allStatuses={allStatuses}
-       visibleStatuses={visibleStatuses}
-     />
-     ```
-   - Aucune autre modification (le sélecteur de colonnes existant continue de mettre à jour `visibleStatuses`).
+Si vous souhaitez en discuter, vous pouvez prendre rendez-vous ici :
+https://calendly.com/benedicte-ourbak-weid/30min
 
-3. **Aucun changement** dans `PartialCandidaturesTable.tsx`, hooks, ou requête Supabase (les champs `status`, `majeures`, `specialites` sont déjà chargés sur `candidatures`).
+À très bientôt,
+L'équipe WeiD
++33 7 56 84 67 57
+```
+
+### Implémentation technique
+
+- Mettre à jour les deux signatures pour recevoir l'objet `candidature` complet (et non plus juste l'email).
+- Mettre à jour les appels (`onClick={(e) => handleEmailClick(e, candidature)}`).
+- Construire `body` via un template literal puis `encodeURIComponent(body)` pour le `mailto:` (évite l'encodage manuel `%0A` fragile).
+- Mettre à jour aussi le `subject` via `encodeURIComponent`.
+
+### Hors périmètre
+
+- Pas de mail test (demande explicite)
+- Pas d'edge function, pas de Supabase
+- Aucun autre changement
