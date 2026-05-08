@@ -148,12 +148,45 @@ const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
       if (followUpsError) throw followUpsError;
 
       // Get email events
-      const contactIds = interactions?.map(i => i.contact_id).filter(Boolean) || [];
-      const { data: emailEvents } = await supabase
-        .from('email_events')
-        .select('*')
-        .in('contact_id', contactIds)
-        .eq('email_type', 'brochure');
+      const contactIds = interactions?.map(i => i.contact_id).filter(Boolean) as string[];
+      const uniqueContactIds = Array.from(new Set(contactIds));
+
+      const [
+        { data: emailEvents },
+        { data: activityLogs },
+        { data: candidaturesRows },
+        { data: tasksRows },
+        { data: remindersRows },
+        { data: scheduledRows },
+      ] = await Promise.all([
+        supabase.from('email_events').select('*')
+          .in('contact_id', uniqueContactIds).eq('email_type', 'brochure'),
+        supabase.from('contact_activity_logs')
+          .select('contact_id, action_type, created_at')
+          .in('contact_id', uniqueContactIds)
+          .or('action_type.ilike.%call%,action_type.ilike.%appel%,action_type.ilike.%phone%')
+          .order('created_at', { ascending: false }),
+        supabase.from('candidatures').select('contact_id').in('contact_id', uniqueContactIds),
+        supabase.from('contact_tasks').select('contact_id, status').in('contact_id', uniqueContactIds).eq('status', 'pending'),
+        supabase.from('contact_reminders').select('contact_id, status').in('contact_id', uniqueContactIds).eq('status', 'pending'),
+        supabase.from('contact_scheduled_activities').select('contact_id, status').in('contact_id', uniqueContactIds).eq('status', 'scheduled'),
+      ]);
+
+      const candidateSet = new Set((candidaturesRows || []).map(r => r.contact_id));
+      const plannedSet = new Set<string>([
+        ...(tasksRows || []).map(r => r.contact_id),
+        ...(remindersRows || []).map(r => r.contact_id),
+        ...(scheduledRows || []).map(r => r.contact_id),
+      ]);
+      // Latest call-like activity per contact
+      const lastActivityByContact = new Map<string, string>();
+      (activityLogs || []).forEach(log => {
+        if (!lastActivityByContact.has(log.contact_id)) {
+          lastActivityByContact.set(log.contact_id, log.created_at);
+        }
+      });
+      // Activity log existence (even non-call) → indicateur d'échange : on réutilise activityLogs
+      const hasAnyActivity = new Set((activityLogs || []).map(r => r.contact_id));
 
       // Merge data
       return interactions?.map(interaction => {
@@ -161,11 +194,38 @@ const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
         const emailEvent = emailEvents?.find(
           e => e.contact_id === interaction.contact_id && e.program === interaction.program
         );
+        const cid = interaction.contact_id as string | null;
+        const lastActivityDate = cid ? lastActivityByContact.get(cid) : undefined;
+        const followUpCallDate = followUp?.call_date as string | undefined;
+        const lastCallDate = [followUpCallDate, lastActivityDate]
+          .filter(Boolean)
+          .sort()
+          .reverse()[0];
+
+        const isCandidate = !!cid && candidateSet.has(cid);
+        const hasInteractionNoted = !!(
+          followUp?.first_call_status ||
+          followUp?.second_call_status ||
+          (followUp?.call_notes && followUp.call_notes.trim()) ||
+          (cid && hasAnyActivity.has(cid))
+        );
+        const hasPlanned = !!cid && plannedSet.has(cid);
+        const rawStatus = followUp?.call_status || 'pending';
+        const isExcludedFromToFollow =
+          isCandidate ||
+          rawStatus === 'qualified' ||
+          rawStatus === 'lost' ||
+          !!followUp?.qualification;
+        const isToFollow = !isExcludedFromToFollow && (hasInteractionNoted || hasPlanned);
+
         return {
           ...interaction,
           followUp,
           emailOpened: !!emailEvent?.opened_at,
           emailStatus: emailEvent?.status || 'pending',
+          lastCallDate,
+          isCandidate,
+          isToFollow,
         };
       }) || [];
     },
