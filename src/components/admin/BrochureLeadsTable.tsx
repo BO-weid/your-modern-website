@@ -343,8 +343,10 @@ const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
     const hasBeenCalled = !!last;
     const requestedBeforeToday = requested ? requested < todayStart : false;
     const lastBeforeToday = last ? last < todayStart : true;
+    // N'applique la règle « À rappeler aujourd'hui » que si le statut brut est déjà pending.
+    // Sinon on préserve follow_up / no_answer / called / etc.
     const isToCallToday =
-      raw !== 'qualified' && raw !== 'lost' &&
+      raw === 'pending' &&
       (hasBeenCalled || requestedBeforeToday) &&
       lastBeforeToday;
     if (isToCallToday) return 'pending';
