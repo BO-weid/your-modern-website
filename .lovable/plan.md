@@ -1,28 +1,33 @@
-Je vais corriger le problème à la source : aujourd’hui, la couleur du bouton “Statut appel” est parfois calculée avec le statut dérivé, alors que le texte affiché vient du statut réel enregistré. C’est ce qui crée les incohérences visibles dans ta capture.
+Deux compteurs faussés sur `/admin/crm`. Deux corrections distinctes, sans toucher à la logique des autres cartes.
 
-Plan de correction :
+## 1. Onglet Brochures : « À rappeler » gonflé, « À relancer » à 0
 
-1. Découpler le statut utilisé pour les stats/filtres du statut affiché dans la colonne “Statut appel”
-   - Garder `getDerivedStatus()` pour les cartes et les filtres.
-   - Ajouter une logique dédiée au rendu visible du bouton de statut.
-   - Le bouton devra utiliser la couleur du statut réellement affiché, sauf pour les vrais overrides visibles comme “À suivre”.
+Dans `BrochureLeadsTable.tsx`, `getDerivedStatus()` applique la règle « À rappeler aujourd'hui » même quand le statut brut est déjà `follow_up` (À relancer) ou `no_answer` (Pas de réponse). Résultat : toute fiche `follow_up` qui a déjà été appelée est reclassée en `pending` → la carte « À relancer » tombe à 0 et la carte « À rappeler » de l'onglet Brochures gonfle.
 
-2. Corriger “Pas de réponse”
-   - Si le bouton affiche “Pas de réponse”, il sera toujours orange foncé (`no_answer`).
-   - Cas visés dans ta capture :
-     - `Pas de réponse` + `Message vocal` → bouton final orange foncé.
-     - `Pas de réponse` + rien → peut rester classé “À rappeler” côté logique si besoin, mais si le bouton affiche “Pas de réponse”, il sera orange foncé, pas ambre.
-   - “Message vocal” garde sa couleur amber dans la colonne “2e appel”.
+Correction ciblée, ligne ~346 :
+- La règle `isToCallToday` ne doit s'appliquer que si `raw === 'pending'`.
+- Tous les autres statuts bruts (`follow_up`, `no_answer`, `called`, etc.) passent directement au `return raw` final.
 
-3. Corriger “À relancer”
-   - Si le bouton affiche “À relancer”, il sera fuchsia.
-   - Même si la ligne a une qualification “Tiède/Chaud/Froid”, la couleur visible du bouton ne devra plus passer au vert “Qualifié”.
+Effets :
+- Carte **« À relancer »** (onglet Brochures) : remonte au vrai nombre de `follow_up`.
+- Carte **« À rappeler »** (onglet Brochures) : ne contient plus que les vrais pending. Baisse mécaniquement.
+- Cartes **« À suivre »**, **« Qualifiés »**, **« Candidat »**, **« Pas de réponse »** : inchangées.
+- Carte **« À rappeler aujourd'hui »** du dashboard CRM (composant séparé `CRMDashboard.tsx`) : **non touchée**, elle reste basée sur `next_follow_up_date` due/échue.
 
-4. Nettoyer les doubles icônes dans le bouton de statut
-   - La capture montre des icônes doublées/mélangées car le bouton injecte une icône manuelle puis Radix affiche aussi le contenu sélectionné.
-   - Je remplacerai ça par un rendu contrôlé : une seule icône + un seul libellé, avec la bonne couleur.
+## 2. Dashboard CRM : Conversion Brochure bloquée à 0 %
 
-Fichier concerné :
-- `src/components/admin/BrochureLeadsTable.tsx`
+Dans `CRMDashboard.tsx`, les requêtes brochures et candidatures filtrent sur `since = new Date(new Date().getFullYear(), 8, 1)`. En mai 2026 ça donne **1er sept 2026** (futur) → 0 brochure, 0 candidature, 0 %.
 
-Pas de migration ni changement de données : uniquement le rendu/couleur de l’interface CRM.
+Correction : calculer le début d'année académique correctement.
+- Si mois courant ≥ septembre → 1er sept de l'année courante.
+- Sinon → 1er sept de l'année précédente.
+
+À appliquer aux 4 endroits qui utilisent ce `since` (`brochureInteractions`, `candidatures`, `allEventRegistrations`, `contacts`). Idéalement extrait dans un petit helper local `getAcademicYearStart()`.
+
+Vérifié en base : 246 brochures et 234 candidatures depuis sept 2025, donc le taux passera à une valeur réaliste.
+
+## Fichiers modifiés
+- `src/components/admin/BrochureLeadsTable.tsx` — ajustement de la règle `isToCallToday` dans `getDerivedStatus`.
+- `src/components/admin/CRMDashboard.tsx` — helper `getAcademicYearStart()` + remplacement des 4 occurrences du `since`.
+
+Aucun changement de schéma, aucune migration.

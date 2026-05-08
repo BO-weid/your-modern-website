@@ -16,6 +16,12 @@ interface CRMDashboardProps {
   onContactClick?: (contact: any) => void;
 }
 
+const getAcademicYearStart = () => {
+  const now = new Date();
+  const year = now.getMonth() >= 8 ? now.getFullYear() : now.getFullYear() - 1;
+  return new Date(year, 8, 1).toISOString();
+};
+
 const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
   const { openContactProfile } = useContactProfile();
   const { data: eventDates } = useEventDates();
@@ -51,7 +57,7 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
         .from('interactions')
         .select('*, contact:contacts(*)')
         .or('interaction_type.eq.jpo,interaction_type.eq.reunion_info,event_type.ilike.%journée portes ouvertes%,event_type.ilike.%jpo%,event_type.ilike.%réunion%')
-        .gte('created_at', new Date(new Date().getFullYear(), 8, 1).toISOString());
+        .gte('created_at', getAcademicYearStart());
       if (error) throw error;
       return data;
     },
@@ -63,7 +69,7 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
   const { data: brochureInteractions } = useQuery({
     queryKey: ['crm-dashboard-brochures'],
     queryFn: async () => {
-      const since = new Date(new Date().getFullYear(), 8, 1).toISOString();
+      const since = getAcademicYearStart();
       const all: any[] = [];
       const pageSize = 1000;
       let from = 0;
@@ -91,7 +97,7 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
   const { data: candidatures } = useQuery({
     queryKey: ['crm-dashboard-candidatures'],
     queryFn: async () => {
-      const since = new Date(new Date().getFullYear(), 8, 1).toISOString();
+      const since = getAcademicYearStart();
       const all: any[] = [];
       const pageSize = 1000;
       let from = 0;
@@ -136,7 +142,7 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
       const { data, error } = await supabase
         .from('contacts')
         .select('*')
-        .gte('created_at', new Date(new Date().getFullYear(), 8, 1).toISOString());
+        .gte('created_at', getAcademicYearStart());
       if (error) throw error;
       return data;
     },
