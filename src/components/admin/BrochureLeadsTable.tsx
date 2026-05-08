@@ -379,6 +379,7 @@ const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
     followUp: filteredLeads?.filter(l => getDerivedStatus(l) === 'follow_up').length || 0,
     toFollow: filteredLeads?.filter(l => getDerivedStatus(l) === 'to_follow').length || 0,
     candidate: filteredLeads?.filter(l => getDerivedStatus(l) === 'candidate').length || 0,
+    noAnswer: filteredLeads?.filter(l => getDerivedStatus(l) === 'no_answer').length || 0,
   };
 
   return (
