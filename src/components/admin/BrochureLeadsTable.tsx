@@ -53,6 +53,12 @@ const callStatusConfig: Record<string, { label: string; color: string; icon: any
   'lost': { label: 'Perdu', color: 'bg-red-500/10 text-red-400 border-red-500/30', icon: XCircle },
 };
 
+// Statuts dérivés (calculés dynamiquement, non stockés)
+const derivedStatusConfig: Record<string, { label: string; color: string; icon: any }> = {
+  'candidate': { label: 'Candidat', color: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30', icon: GraduationCap },
+  'to_follow': { label: 'À suivre', color: 'bg-cyan-500/10 text-cyan-400 border-cyan-500/30', icon: Eye },
+};
+
 const qualificationConfig: Record<string, { label: string; color: string }> = {
   'hot': { label: 'Chaud', color: 'bg-red-500/20 text-red-400' },
   'warm': { label: 'Tiède', color: 'bg-amber-500/20 text-amber-400' },
