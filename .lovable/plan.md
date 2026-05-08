@@ -1,50 +1,49 @@
-## Modification du mail de relance (mailto en dur)
+## Suivi des relances pour candidatures partielles
 
-### Fichiers à modifier
+### Objectif
 
-- `src/components/admin/PartialCandidaturesTable.tsx` — fonction `handleEmailClick`
-- `src/components/admin/PartialCandidaturesKanban.tsx` — fonction `handleEmail`
+Permettre de marquer (et voir) si une candidature partielle a été relancée par mail, depuis la vue Tableau et la vue Kanban, en dynamique.
 
-### Contenu dynamique
+### Base de données (migration)
 
-Helper local `getProgramLabel(program)` :
-- `prepa-mpsi`, `prepa-pcsi`, `WeiD Prépa MPSI/MP2I` → **"classe préparatoire scientifique"**
-- `prepa-ecg`, `WeiD Prépa ECG` → **"classe préparatoire ECG"**
-- `school-talents` → **"School Talents"**
-- fallback : `"classe préparatoire"`
+Ajouter sur `candidatures` :
+- `relance_envoyee_at` (timestamptz, nullable) — date de la dernière relance
+- `relance_count` (integer, default 0) — nombre de relances envoyées
+- `relance_par` (uuid, nullable) — `auth.uid()` de l'admin ayant relancé (traçabilité)
 
-Le prénom est lu sur `candidature.contacts?.first_name` (fallback vide).
+Pas de nouvelle policy : les policies admin existantes sur `candidatures` couvrent déjà `UPDATE`.
 
-### Nouveau corps du mail
+### UI — Vue Tableau (`PartialCandidaturesTable.tsx`)
 
-```
-Sujet : Votre candidature WeiD
+- Nouvelle colonne **« Relance »** :
+  - Si `relance_envoyee_at` est `null` → bouton outline « Marquer relancé » (icône `Send`)
+  - Sinon → badge vert « Relancé · {date relative} » + petit bouton « Relancer à nouveau » (incrémente `relance_count`, met à jour la date)
+- Au clic sur l'icône Mail (envoi mailto) : on **ne change pas** automatiquement le statut de relance (le mailto ne garantit pas l'envoi). L'admin clique explicitement sur « Marquer relancé » après envoi.
+- Tri/filtre possible plus tard (hors scope ici).
 
-Bonjour {prénom},
+### UI — Vue Kanban (`PartialCandidaturesKanban.tsx`)
 
-Vous avez commencé une candidature en {libellé programme} chez WeiD. Souhaitez-vous la continuer ?
+Sur chaque carte, sous la ligne contact :
+- Si `relance_envoyee_at` est `null` → petit bouton ghost « Relancer » (icône `Send`)
+- Sinon → petit badge vert « Relancé {date courte} » cliquable pour incrémenter
 
-👉 https://weid.education/candidature
+### Logique commune
 
-En l'état, votre candidature ne peut être étudiée par la commission pédagogique.
-
-Si vous souhaitez en discuter, vous pouvez prendre rendez-vous ici :
-https://calendly.com/benedicte-ourbak-weid/30min
-
-À très bientôt,
-L'équipe WeiD
-+33 7 56 84 67 57
-```
-
-### Implémentation technique
-
-- Mettre à jour les deux signatures pour recevoir l'objet `candidature` complet (et non plus juste l'email).
-- Mettre à jour les appels (`onClick={(e) => handleEmailClick(e, candidature)}`).
-- Construire `body` via un template literal puis `encodeURIComponent(body)` pour le `mailto:` (évite l'encodage manuel `%0A` fragile).
-- Mettre à jour aussi le `subject` via `encodeURIComponent`.
+- Hook ou handler local `markRelance(candidatureId)` :
+  - `UPDATE candidatures SET relance_envoyee_at = now(), relance_count = COALESCE(relance_count,0) + 1, relance_par = auth.uid() WHERE id = ?`
+  - Toast succès + refetch (réutiliser le mécanisme existant qui charge `candidatures` dans `AdminCandidatures.tsx`).
+- Type local `PartialCandidature` étendu avec les 3 nouveaux champs.
 
 ### Hors périmètre
 
-- Pas de mail test (demande explicite)
-- Pas d'edge function, pas de Supabase
-- Aucun autre changement
+- Pas d'historique multi-relance détaillé (juste compteur + dernière date)
+- Pas de modification du mail lui-même
+- Pas de notification automatique
+- Pas de filtre dédié dans l'UI (peut être ajouté plus tard si besoin)
+
+### Fichiers touchés
+
+- Migration SQL (nouvelle)
+- `src/components/admin/PartialCandidaturesTable.tsx`
+- `src/components/admin/PartialCandidaturesKanban.tsx`
+- `src/pages/admin/AdminCandidatures.tsx` (étendre le `select` Supabase et le type)
