@@ -1,6 +1,8 @@
 import { format, formatDistanceToNow } from 'date-fns';
 import { fr } from 'date-fns/locale';
-import { Mail, Phone, User, Clock, AlertCircle, ExternalLink, CalendarIcon, RotateCcw, FileText } from 'lucide-react';
+import { Mail, Phone, User, Clock, AlertCircle, ExternalLink, CalendarIcon, RotateCcw, FileText, Send, CheckCircle2 } from 'lucide-react';
+import { supabase } from '@/integrations/supabase/client';
+import { toast } from '@/hooks/use-toast';
 import {
   Table,
   TableBody,
