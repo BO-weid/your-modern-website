@@ -153,7 +153,6 @@ const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
 
       const [
         { data: emailEvents },
-        { data: activityLogs },
         { data: candidaturesRows },
         { data: tasksRows },
         { data: remindersRows },
@@ -161,11 +160,6 @@ const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
       ] = await Promise.all([
         supabase.from('email_events').select('*')
           .in('contact_id', uniqueContactIds).eq('email_type', 'brochure'),
-        supabase.from('contact_activity_logs')
-          .select('contact_id, action_type, created_at')
-          .in('contact_id', uniqueContactIds)
-          .or('action_type.ilike.%call%,action_type.ilike.%appel%,action_type.ilike.%phone%')
-          .order('created_at', { ascending: false }),
         supabase.from('candidatures').select('contact_id').in('contact_id', uniqueContactIds),
         supabase.from('contact_tasks').select('contact_id, status').in('contact_id', uniqueContactIds).eq('status', 'pending'),
         supabase.from('contact_reminders').select('contact_id, status').in('contact_id', uniqueContactIds).eq('status', 'pending'),
