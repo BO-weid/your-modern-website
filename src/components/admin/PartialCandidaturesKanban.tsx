@@ -141,6 +141,25 @@ L'équipe WeiD
     window.location.href = `tel:${phone}`;
   };
 
+  const markRelance = async (e: React.MouseEvent, c: PartialCandidature) => {
+    e.stopPropagation();
+    const { data: userData } = await supabase.auth.getUser();
+    const { error } = await supabase
+      .from('candidatures')
+      .update({
+        relance_envoyee_at: new Date().toISOString(),
+        relance_count: (c.relance_count || 0) + 1,
+        relance_par: userData.user?.id ?? null,
+      })
+      .eq('id', c.id);
+    if (error) {
+      toast({ title: 'Erreur', description: error.message, variant: 'destructive' });
+      return;
+    }
+    toast({ title: 'Relance enregistrée', description: `${c.contacts?.first_name || ''} marqué(e) comme relancé(e).` });
+  };
+
+
   return (
     <Card className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
       <CardHeader className="pb-3">
