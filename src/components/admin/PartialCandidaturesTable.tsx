@@ -272,6 +272,7 @@ L'équipe WeiD
                   <TableHead className="text-muted-foreground">Programme</TableHead>
                   <TableHead className="text-muted-foreground text-center">Étape</TableHead>
                   <TableHead className="text-muted-foreground">Date</TableHead>
+                  <TableHead className="text-muted-foreground">Relance</TableHead>
                   <TableHead className="text-muted-foreground text-right">Actions</TableHead>
                 </TableRow>
               </TableHeader>
