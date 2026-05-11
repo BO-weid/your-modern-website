@@ -93,7 +93,7 @@ export function useWeeklyChartData() {
 
       const [brochures, followUps, jpos, candidatures] = await Promise.all([
         supabase.from('interactions').select('created_at').eq('interaction_type', 'brochure').gte('created_at', eightWeeksAgo.toISOString()),
-        supabase.from('brochure_follow_ups').select('created_at').neq('call_status', 'pending').gte('created_at', eightWeeksAgo.toISOString()),
+        supabase.from('contact_activity_logs').select('contact_id, created_at').eq('action_type', 'appel_sortant').gte('created_at', eightWeeksAgo.toISOString()),
         supabase.from('interactions').select('created_at').eq('interaction_type', 'jpo').gte('created_at', eightWeeksAgo.toISOString()),
         supabase.from('candidatures').select('created_at').gte('created_at', eightWeeksAgo.toISOString()),
       ]);
@@ -105,10 +105,16 @@ export function useWeeklyChartData() {
         const range = getWeekRange(i);
         const label = format(range.start, 'd MMM', { locale: fr });
 
+        const followUpsInWeek = (followUps.data || []).filter((d) => {
+          const dt = new Date(d.created_at);
+          return dt >= range.start && dt <= range.end;
+        });
+        const distinctFollowUps = new Set(followUpsInWeek.map((r) => r.contact_id)).size;
+
         weeks.push({
           label,
           brochures: countInRange(brochures.data, range.start, range.end),
-          followUps: countInRange(followUps.data, range.start, range.end),
+          followUps: distinctFollowUps,
           jpo: countInRange(jpos.data, range.start, range.end),
           candidatures: countInRange(candidatures.data, range.start, range.end),
         });
