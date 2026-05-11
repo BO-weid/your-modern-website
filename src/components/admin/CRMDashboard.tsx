@@ -154,6 +154,8 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
   const kpis = useMemo(() => {
     // Brochures to call today
     const todayFollowUps = followUps?.filter(f => {
+      // Already called today → exclude from today's card (reappears tomorrow if still to-call)
+      if (f.call_date && isToday(new Date(f.call_date))) return false;
       if (!f.next_follow_up_date) {
         // No follow-up date set, check if it's a new pending lead
         return f.call_status === 'pending';
