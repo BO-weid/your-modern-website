@@ -29,8 +29,8 @@ export function useWeeklyStats() {
       ] = await Promise.all([
         supabase.from('interactions').select('id, program').eq('interaction_type', 'brochure').gte('created_at', thisWeek.start.toISOString()).lte('created_at', thisWeek.end.toISOString()),
         supabase.from('interactions').select('id', { count: 'exact', head: true }).eq('interaction_type', 'brochure').gte('created_at', lastWeek.start.toISOString()).lte('created_at', lastWeek.end.toISOString()),
-        supabase.from('brochure_follow_ups').select('id', { count: 'exact', head: true }).neq('call_status', 'pending').gte('created_at', thisWeek.start.toISOString()).lte('created_at', thisWeek.end.toISOString()),
-        supabase.from('brochure_follow_ups').select('id', { count: 'exact', head: true }).neq('call_status', 'pending').gte('created_at', lastWeek.start.toISOString()).lte('created_at', lastWeek.end.toISOString()),
+        supabase.from('contact_activity_logs').select('contact_id').eq('action_type', 'appel_sortant').gte('created_at', thisWeek.start.toISOString()).lte('created_at', thisWeek.end.toISOString()),
+        supabase.from('contact_activity_logs').select('contact_id').eq('action_type', 'appel_sortant').gte('created_at', lastWeek.start.toISOString()).lte('created_at', lastWeek.end.toISOString()),
         supabase.from('interactions').select('id', { count: 'exact', head: true }).eq('interaction_type', 'jpo').gte('created_at', thisWeek.start.toISOString()).lte('created_at', thisWeek.end.toISOString()),
         supabase.from('interactions').select('id', { count: 'exact', head: true }).eq('interaction_type', 'jpo').gte('created_at', lastWeek.start.toISOString()).lte('created_at', lastWeek.end.toISOString()),
         supabase.from('candidatures').select('id', { count: 'exact', head: true }).gte('created_at', thisWeek.start.toISOString()).lte('created_at', thisWeek.end.toISOString()),
