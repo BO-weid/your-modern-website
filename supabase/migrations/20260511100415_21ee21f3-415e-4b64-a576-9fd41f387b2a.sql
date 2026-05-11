@@ -1,0 +1,1 @@
+DELETE FROM landing_pages WHERE slug = 'summer-camp';
