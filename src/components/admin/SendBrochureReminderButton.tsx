@@ -78,7 +78,7 @@ const SendBrochureReminderButton = ({ contactId, contactEmail }: Props) => {
       });
       if (error) throw error;
       if (data?.error) throw new Error(data.error);
-      toast({ title: 'Relance envoyée', description: `Email envoyé à ${preview?.recipient}` });
+      toast({ title: 'Brochure renvoyée', description: `Email envoyé à ${preview?.recipient}` });
       qc.invalidateQueries({ queryKey: ['contact-email-events', contactId] });
       setOpen(false);
     } catch (e: any) {
@@ -97,13 +97,13 @@ const SendBrochureReminderButton = ({ contactId, contactEmail }: Props) => {
         disabled={!contactEmail}
       >
         <Send className="h-4 w-4" />
-        Envoyer une relance
+        Renvoyer la brochure
       </Button>
 
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-w-3xl max-h-[85vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>Relance brochure — prévisualisation</DialogTitle>
+            <DialogTitle>Renvoi brochure — prévisualisation</DialogTitle>
           </DialogHeader>
 
           {loading && !preview && (

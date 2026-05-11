@@ -1,54 +1,116 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
 import { Resend } from "https://esm.sh/resend@2.0.0";
+import { getEmailTemplate, replaceVariables, getEmailWrapper } from "../_shared/email-templates.ts";
 
 const resend = new Resend(Deno.env.get("RESEND_API_KEY"));
+
+const SITE_BASE_URL = "https://weid.education";
+const normalizeEmailLinks = (html: string): string =>
+  html
+    .replace(/https?:\/\/www\.weid\.education/gi, SITE_BASE_URL)
+    .replace(/https?:\/\/weid\.one/gi, SITE_BASE_URL);
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
-const BROCHURE_MAP: Record<string, { filename: string; filiere: string }> = {
-  "prepa-ecg": { filename: "brochure-prepa-ecg.pdf", filiere: "ECG" },
-  "school-talents": { filename: "Brochure_WeiD_School_Talents.pdf", filiere: "WeiD School Talents" },
-  "prepa-scientifique": { filename: "brochure-prepa-scientifique.pdf", filiere: "Prépa Scientifique" },
-  "programme-officiel-mpsi": { filename: "programme-officiel-mpsi.pdf", filiere: "MPSI" },
-  "programme-officiel-ecg": { filename: "programme-officiel-ecg.pdf", filiere: "ECG" },
-  "programme-officiel-pcsi": { filename: "programme-officiel-pcsi.pdf", filiere: "PCSI" },
-  "comparatif-sportifs": { filename: "comparatif-formations-sportifs.pdf", filiere: "WeiD School Talents" },
+const BROCHURE_MAP: Record<string, { filename: string; displayName: string; filiere: string; emailType?: string }> = {
+  "prepa-ecg": { filename: "brochure-prepa-ecg.pdf", displayName: "Prépa ECG", filiere: "ECG" },
+  "school-talents": { filename: "Brochure_WeiD_School_Talents.pdf", displayName: "WeiD School Talents", filiere: "WeiD School Talents" },
+  "prepa-scientifique": { filename: "brochure-prepa-scientifique.pdf", displayName: "Prépa Scientifique", filiere: "Prépa Scientifique" },
+  "programme-officiel-mpsi": { filename: "programme-officiel-mpsi.pdf", displayName: "Programme Officiel MPSI", filiere: "MPSI", emailType: "programme-officiel" },
+  "programme-officiel-ecg": { filename: "programme-officiel-ecg.pdf", displayName: "Programme Officiel ECG", filiere: "ECG", emailType: "programme-officiel" },
+  "programme-officiel-pcsi": { filename: "programme-officiel-pcsi.pdf", displayName: "Programme Officiel PCSI", filiere: "PCSI", emailType: "programme-officiel" },
+  "comparatif-sportifs": { filename: "comparatif-formations-sportifs.pdf", displayName: "Comparatif formations sportifs de haut niveau", filiere: "WeiD School Talents" },
 };
 
-function buildHtml(prenom: string, filiere: string, jpoUrl: string) {
-  return `<!DOCTYPE html>
-<html>
-<head><meta charset="utf-8"><title>Votre brochure ${filiere}</title></head>
-<body style="margin:0;padding:0;background:#f4f4f4;font-family:Georgia,serif;color:#1a1a2e;">
-  <table width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#f4f4f4;padding:30px 0;">
-    <tr><td align="center">
-      <table width="600" cellpadding="0" cellspacing="0" border="0" style="background:#ffffff;border-radius:8px;overflow:hidden;">
-        <tr><td style="background:#ffffff;padding:32px 24px;text-align:center;">
-          <span style="color:#1a1a2e;font-family:Georgia,'Times New Roman',serif;font-size:28px;font-weight:bold;letter-spacing:1px;">WeiD</span>
-        </td></tr>
-        <tr><td style="padding:32px 36px;font-size:15px;line-height:1.6;color:#1a1a2e;">
-          <p style="margin:0 0 16px;">Bonjour ${prenom},</p>
-          <p style="margin:0 0 16px;">Il y a quelque temps, vous nous aviez demandé notre brochure <strong>${filiere}</strong>. Il est possible que vous ne l'ayez jamais reçue ou que notre précédent email se soit perdu — veuillez nous en excuser.</p>
-          <p style="margin:0 0 16px;">Vous trouverez en pièce jointe la brochure <strong>${filiere}</strong> que vous aviez demandée, pour que vous puissiez (re)découvrir notre programme.</p>
-          <p style="margin:0 0 16px;">Par ailleurs, nous organisons régulièrement des <strong>Journées Portes Ouvertes</strong> : un moment privilégié pour visiter notre campus, rencontrer nos professeurs et échanger avec nos étudiants.</p>
-          <div style="text-align:center;margin:28px 0;">
-            <a href="${jpoUrl}" style="background:linear-gradient(135deg,#c9a227 0%,#d4af37 100%);color:#1a365d;padding:14px 28px;text-decoration:none;border-radius:8px;font-weight:600;display:inline-block;">Réserver ma place à une JPO</a>
-          </div>
-          <p style="margin:0 0 16px;">Si vous avez la moindre question, notre équipe reste disponible pour échanger avec vous.</p>
-          <p style="margin:24px 0 0;">À très bientôt,<br/><strong>L'équipe WeiD</strong></p>
-        </td></tr>
-        <tr><td style="background:#f8f7f4;padding:20px;text-align:center;font-size:12px;color:#666;border-top:1px solid #e8e4dc;">
-          <p style="margin:0 0 6px;">Des questions ? Contactez-nous à <a href="mailto:contact@weid.one" style="color:#c9a227;">contact@weid.one</a></p>
-          <p style="margin:0;">© 2026 WeiD &middot; 67 avenue Raymond Poincaré, 75016 Paris</p>
-        </td></tr>
-      </table>
-    </td></tr>
-  </table>
-</body></html>`;
+// Minimal fallbacks (used only if DB template absent — kept short to mirror send-brochure intent)
+const FALLBACK_PREPA = `
+  <div class="content">
+    <p>Merci de l'intérêt que vous portez à <strong>WeiD</strong> et à notre programme <strong>{{programDisplayName}}</strong>.</p>
+    <p>Vous trouverez en pièce jointe notre brochure.</p>
+  </div>`;
+const FALLBACK_PROGRAMME = `
+  <div class="content">
+    <p>Merci de l'intérêt que vous portez à la <strong>prépa {{filiere}} de WeiD</strong>.</p>
+    <p>Vous trouverez en pièce jointe le <strong>programme officiel {{filiere}}</strong>.</p>
+  </div>`;
+const FALLBACK_SCHOOL_TALENTS = `
+  <div class="content">
+    <p>Merci de l'intérêt que vous portez à <strong>WeiD School Talents</strong>.</p>
+    <p>Vous trouverez en pièce jointe notre brochure.</p>
+  </div>`;
+const FALLBACK_COMPARATIF = `
+  <div class="content">
+    <p>Merci de l'intérêt que vous portez aux <strong>formations post-bac pour sportifs de haut niveau</strong>.</p>
+    <p>Vous trouverez en pièce jointe notre guide comparatif.</p>
+  </div>`;
+
+const RESEND_BANNER = `
+  <p style="font-style: italic; color: #888; font-size: 13px; margin: 0 0 18px 0; padding: 10px 14px; border-left: 3px solid #e8e4dc; background: #faf9f6;">
+    Pour faire suite à votre demande, voici à nouveau notre brochure — au cas où notre précédent envoi vous aurait échappé.
+  </p>
+`;
+
+async function buildBrochureEmail(
+  supabase: any,
+  program: string,
+  firstName: string,
+  civilite: string
+): Promise<{ subject: string; html: string; filename: string; filiere: string } | null> {
+  const info = BROCHURE_MAP[program];
+  if (!info) return null;
+
+  const isProgrammeOfficiel = info.emailType === "programme-officiel";
+  const isComparatifSportifs = program === "comparatif-sportifs";
+  const isSchoolTalents = program === "school-talents";
+
+  let templateName: string;
+  if (isComparatifSportifs) templateName = "Téléchargement comparatif sportifs";
+  else if (isProgrammeOfficiel) templateName = "Téléchargement programme officiel";
+  else if (isSchoolTalents) templateName = "Téléchargement brochure School Talents";
+  else templateName = "Téléchargement brochure";
+
+  const dbTemplate = await getEmailTemplate(supabase, templateName);
+
+  const variables: Record<string, string> = {
+    firstName,
+    civilite: civilite || "",
+    program,
+    programDisplayName: info.displayName,
+    filiere: info.filiere,
+  };
+
+  let subject: string;
+  let content: string;
+  if (dbTemplate) {
+    subject = replaceVariables(dbTemplate.subject, variables);
+    content = replaceVariables(dbTemplate.html_content, variables);
+  } else {
+    if (isComparatifSportifs) {
+      subject = "Votre guide : Formations post-bac pour sportifs de haut niveau";
+      content = FALLBACK_COMPARATIF;
+    } else if (isProgrammeOfficiel) {
+      subject = `Votre Programme Officiel ${info.filiere} - WeiD`;
+      content = FALLBACK_PROGRAMME;
+    } else if (isSchoolTalents) {
+      subject = "Votre brochure WeiD School Talents";
+      content = FALLBACK_SCHOOL_TALENTS;
+    } else {
+      subject = `Votre brochure WeiD - ${info.displayName}`;
+      content = FALLBACK_PREPA;
+    }
+    content = replaceVariables(content, variables);
+  }
+
+  // Inject the discreet "resend" mention at the very top of the content
+  content = RESEND_BANNER + content;
+  content = normalizeEmailLinks(content);
+
+  const html = getEmailWrapper(content, isSchoolTalents ? "" : firstName, isSchoolTalents ? "" : civilite);
+  return { subject, html, filename: info.filename, filiere: info.filiere };
 }
 
 const handler = async (req: Request): Promise<Response> => {
@@ -68,14 +130,16 @@ const handler = async (req: Request): Promise<Response> => {
     );
 
     const { data: contact, error: ce } = await supabase
-      .from("contacts").select("id, first_name, email, programs_interested, source").eq("id", contactId).single();
+      .from("contacts")
+      .select("id, first_name, civilite, email, programs_interested, source")
+      .eq("id", contactId)
+      .single();
     if (ce || !contact) {
       return new Response(JSON.stringify({ error: "Contact introuvable" }), {
         status: 404, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
 
-    // List brochure interactions (any type that suggests brochure download)
     const { data: brochures } = await supabase
       .from("interactions")
       .select("id, program, interaction_type, created_at")
@@ -84,46 +148,47 @@ const handler = async (req: Request): Promise<Response> => {
       .order("created_at", { ascending: false });
 
     const fromInteractions = (brochures || [])
-      .map(b => b.program)
-      .filter((p): p is string => !!p && !!BROCHURE_MAP[p]);
-
-    // Fallback: programs_interested on the contact
+      .map((b: any) => b.program)
+      .filter((p: any): p is string => !!p && !!BROCHURE_MAP[p]);
     const fromInterests = ((contact as any).programs_interested || [])
       .filter((p: string) => !!BROCHURE_MAP[p]);
 
     let availablePrograms = [...new Set([...fromInteractions, ...fromInterests])];
+    if (availablePrograms.length === 0) availablePrograms = Object.keys(BROCHURE_MAP);
 
-    // Ultimate fallback: allow admin to pick any brochure
-    if (availablePrograms.length === 0) {
-      availablePrograms = Object.keys(BROCHURE_MAP);
-    }
-
-    const chosen = program && BROCHURE_MAP[program]
-      ? program
-      : availablePrograms[0];
-
+    const chosen = program && BROCHURE_MAP[program] ? program : availablePrograms[0];
     if (!chosen || !BROCHURE_MAP[chosen]) {
       return new Response(JSON.stringify({ error: "Aucune brochure connue à renvoyer pour ce contact" }), {
         status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
 
-    const info = BROCHURE_MAP[chosen];
-    const jpoUrl = "https://weid.education/portes-ouvertes";
-    const subject = `Votre brochure ${info.filiere} — venez nous rencontrer en JPO`;
-    const html = buildHtml(contact.first_name || "", info.filiere, jpoUrl);
+    const built = await buildBrochureEmail(
+      supabase,
+      chosen,
+      contact.first_name || "",
+      (contact as any).civilite || ""
+    );
+    if (!built) {
+      return new Response(JSON.stringify({ error: "Programme non géré" }), {
+        status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
 
     if (preview) {
       return new Response(JSON.stringify({
-        subject, html, program: chosen, filiere: info.filiere,
+        subject: built.subject,
+        html: built.html,
+        program: chosen,
+        filiere: built.filiere,
         recipient: contact.email,
         availablePrograms: [...new Set(availablePrograms)],
       }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
     }
 
-    // Download brochure attachment
+    // Download attachment
     let base64: string | null = null;
-    const { data: file } = await supabase.storage.from("brochures").download(info.filename);
+    const { data: file } = await supabase.storage.from("brochures").download(built.filename);
     if (file) {
       const buf = new Uint8Array(await file.arrayBuffer());
       let bin = "";
@@ -131,7 +196,7 @@ const handler = async (req: Request): Promise<Response> => {
       base64 = btoa(bin);
     } else {
       try {
-        const r = await fetch(`https://interactive-sparkle-hub.lovable.app/brochures/${info.filename}`);
+        const r = await fetch(`https://interactive-sparkle-hub.lovable.app/brochures/${built.filename}`);
         if (r.ok) {
           const buf = new Uint8Array(await (await r.blob()).arrayBuffer());
           let bin = "";
@@ -144,10 +209,10 @@ const handler = async (req: Request): Promise<Response> => {
     const payload: any = {
       from: "WeiD <contact@weid.education>",
       to: [contact.email],
-      subject,
-      html,
+      subject: built.subject,
+      html: built.html,
     };
-    if (base64) payload.attachments = [{ filename: info.filename, content: base64 }];
+    if (base64) payload.attachments = [{ filename: built.filename, content: base64 }];
 
     const sent = await resend.emails.send(payload);
     if ((sent as any).error) {
@@ -160,9 +225,9 @@ const handler = async (req: Request): Promise<Response> => {
     const resendId = sent.data?.id || null;
     await supabase.from("email_events").insert({
       contact_id: contactId,
-      email_type: "brochure_reminder_manual",
+      email_type: "brochure_resend_manual",
       program: chosen,
-      subject,
+      subject: built.subject,
       recipient_email: contact.email,
       resend_email_id: resendId,
       status: "sent",
@@ -171,7 +236,7 @@ const handler = async (req: Request): Promise<Response> => {
     await supabase.from("email_reminders").insert({
       contact_id: contactId,
       reminder_type: "manual",
-      trigger_reason: "admin_manual_brochure_reminder",
+      trigger_reason: "admin_manual_brochure_resend",
       email_type: "brochure",
       program: chosen,
       status: "sent",
