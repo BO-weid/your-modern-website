@@ -117,13 +117,12 @@ const PartialCandidaturesKanban = ({
     const email = c.contacts?.email;
     if (!email) return;
     const firstName = c.contacts?.first_name || '';
-    const programLabel = getProgramLabel(c.program);
     const subject = 'Votre candidature WeiD';
     const body = `Bonjour ${firstName},
 
-Vous avez commencé une candidature en ${programLabel} chez WeiD. Souhaitez-vous la continuer ?
+Vous avez commencé une candidature en classe préparatoire ECG chez WeiD. Souhaitez-vous la poursuivre ?
 
-👉 https://weid.education/candidature
+Je vous invite à la finaliser sur : https://weid.education/candidature
 
 En l'état, votre candidature ne peut être étudiée par la commission pédagogique.
 
