@@ -29,8 +29,8 @@ export function useWeeklyStats() {
       ] = await Promise.all([
         supabase.from('interactions').select('id, program').eq('interaction_type', 'brochure').gte('created_at', thisWeek.start.toISOString()).lte('created_at', thisWeek.end.toISOString()),
         supabase.from('interactions').select('id', { count: 'exact', head: true }).eq('interaction_type', 'brochure').gte('created_at', lastWeek.start.toISOString()).lte('created_at', lastWeek.end.toISOString()),
-        supabase.from('brochure_follow_ups').select('id', { count: 'exact', head: true }).neq('call_status', 'pending').gte('created_at', thisWeek.start.toISOString()).lte('created_at', thisWeek.end.toISOString()),
-        supabase.from('brochure_follow_ups').select('id', { count: 'exact', head: true }).neq('call_status', 'pending').gte('created_at', lastWeek.start.toISOString()).lte('created_at', lastWeek.end.toISOString()),
+        supabase.from('contact_activity_logs').select('contact_id').eq('action_type', 'appel_sortant').gte('created_at', thisWeek.start.toISOString()).lte('created_at', thisWeek.end.toISOString()),
+        supabase.from('contact_activity_logs').select('contact_id').eq('action_type', 'appel_sortant').gte('created_at', lastWeek.start.toISOString()).lte('created_at', lastWeek.end.toISOString()),
         supabase.from('interactions').select('id', { count: 'exact', head: true }).eq('interaction_type', 'jpo').gte('created_at', thisWeek.start.toISOString()).lte('created_at', thisWeek.end.toISOString()),
         supabase.from('interactions').select('id', { count: 'exact', head: true }).eq('interaction_type', 'jpo').gte('created_at', lastWeek.start.toISOString()).lte('created_at', lastWeek.end.toISOString()),
         supabase.from('candidatures').select('id', { count: 'exact', head: true }).gte('created_at', thisWeek.start.toISOString()).lte('created_at', thisWeek.end.toISOString()),
@@ -46,9 +46,15 @@ export function useWeeklyStats() {
 
       const totalBrochures = brochuresThisWeek.data?.length || 0;
 
+      const distinctCount = (rows: { contact_id: string }[] | null | undefined) =>
+        new Set((rows || []).map((r) => r.contact_id)).size;
+
       return {
         leads: { current: totalBrochures, previous: brochuresLastWeek.count || 0 },
-        followUps: { current: followUpsThisWeek.count || 0, previous: followUpsLastWeek.count || 0 },
+        followUps: {
+          current: distinctCount(followUpsThisWeek.data),
+          previous: distinctCount(followUpsLastWeek.data),
+        },
         jpo: { current: jpoThisWeek.count || 0, previous: jpoLastWeek.count || 0 },
         candidatures: { current: candidaturesThisWeek.count || 0, previous: candidaturesLastWeek.count || 0 },
         brochuresByProgram,
@@ -87,7 +93,7 @@ export function useWeeklyChartData() {
 
       const [brochures, followUps, jpos, candidatures] = await Promise.all([
         supabase.from('interactions').select('created_at').eq('interaction_type', 'brochure').gte('created_at', eightWeeksAgo.toISOString()),
-        supabase.from('brochure_follow_ups').select('created_at').neq('call_status', 'pending').gte('created_at', eightWeeksAgo.toISOString()),
+        supabase.from('contact_activity_logs').select('contact_id, created_at').eq('action_type', 'appel_sortant').gte('created_at', eightWeeksAgo.toISOString()),
         supabase.from('interactions').select('created_at').eq('interaction_type', 'jpo').gte('created_at', eightWeeksAgo.toISOString()),
         supabase.from('candidatures').select('created_at').gte('created_at', eightWeeksAgo.toISOString()),
       ]);
@@ -99,10 +105,16 @@ export function useWeeklyChartData() {
         const range = getWeekRange(i);
         const label = format(range.start, 'd MMM', { locale: fr });
 
+        const followUpsInWeek = (followUps.data || []).filter((d) => {
+          const dt = new Date(d.created_at);
+          return dt >= range.start && dt <= range.end;
+        });
+        const distinctFollowUps = new Set(followUpsInWeek.map((r) => r.contact_id)).size;
+
         weeks.push({
           label,
           brochures: countInRange(brochures.data, range.start, range.end),
-          followUps: countInRange(followUps.data, range.start, range.end),
+          followUps: distinctFollowUps,
           jpo: countInRange(jpos.data, range.start, range.end),
           candidatures: countInRange(candidatures.data, range.start, range.end),
         });
