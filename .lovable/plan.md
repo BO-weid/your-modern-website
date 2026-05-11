@@ -1,32 +1,41 @@
-## Diagnostic
+# Modifier le mail de relance des candidatures partielles
 
-Cas Inès (vérifié en base) : `call_status = 'pending'`, `call_date = aujourd'hui 13:16`, `next_follow_up_date = NULL`.
+Le mail concerné est celui déclenché par le bouton « Email » dans la section **Candidatures partielles** de l'admin. Il est défini en dur dans deux composants (la vue Tableau et la vue Kanban). Aucun envoi serveur n'est en jeu — c'est un `mailto:` pré-rempli.
 
-Dans `src/components/admin/CRMDashboard.tsx` (l. 156-163), le filtre `todayFollowUps` inclut tout lead `pending` sans `next_follow_up_date`, sans jamais regarder `call_date`. Inès apparaît donc dans la carte « À rappeler aujourd'hui » alors qu'elle vient d'être appelée.
+## Fichiers à modifier
 
-## Correction (ciblée)
+- `src/components/admin/PartialCandidaturesTable.tsx` (lignes ~116-129)
+- `src/components/admin/PartialCandidaturesKanban.tsx` (lignes ~122-135)
 
-**Un seul fichier modifié** : `src/components/admin/CRMDashboard.tsx`.
+## Nouveau corps du mail
 
-Dans le filtre `todayFollowUps`, ajouter en tête une exclusion : si `call_date` existe et tombe aujourd'hui, le lead n'apparaît pas dans la carte. Demain, il réapparaîtra automatiquement.
+Salutation, prise de RDV Calendly et signature inchangées. Seul le bloc central change :
 
-```ts
-const todayFollowUps = followUps?.filter(f => {
-  // Déjà appelé aujourd'hui → ne plus afficher dans la carte du jour
-  if (f.call_date && isToday(new Date(f.call_date))) return false;
-  if (!f.next_follow_up_date) return f.call_status === 'pending';
-  const followUpDate = new Date(f.next_follow_up_date);
-  return isToday(followUpDate) || followUpDate < new Date();
-}) || [];
+```
+Bonjour {firstName},
+
+Vous avez commencé une candidature en classe préparatoire ECG chez WeiD. Souhaitez-vous la poursuivre ?
+
+Je vous invite à la finaliser sur : https://weid.education/candidature
+
+En l'état, votre candidature ne peut être étudiée par la commission pédagogique.
+
+Si vous souhaitez en discuter, vous pouvez prendre rendez-vous ici :
+https://calendly.com/benedicte-ourbak-weid/30min
+
+À très bientôt,
+L'équipe WeiD
++33 7 56 84 67 57
 ```
 
-## Hors scope (volontairement)
+Changements vs. version actuelle :
+- Suppression du smiley/emoji 👉 devant le lien
+- « continuer » → « poursuivre »
+- Lien introduit par la phrase « Je vous invite à la finaliser sur : … »
+- La mention dynamique du programme (`getProgramLabel(c.program)`) est remplacée par le libellé fixe « classe préparatoire ECG » conformément au texte fourni
 
-- **`BrochureLeadsTable` n'est PAS modifié.** Inès doit continuer à apparaître avec le statut « À rappeler » dans la liste call status — c'est son statut absolu, seul l'affichage de la carte du jour change.
-- Pas de changement de schéma, pas de modification de `call_status` / logique d'appel.
+Le sujet (`Votre candidature WeiD`) reste identique.
 
 ## Vérification
 
-- Recharger `/admin/crm` : Inès ne doit plus apparaître dans « À rappeler aujourd'hui », et le compteur baisse.
-- Dans le tableau des brochures plus bas, son badge reste « À rappeler ».
-- Demain, sans nouvel appel, elle réapparaîtra dans la carte du jour.
+Après modification, ouvrir un candidat dans `/admin/candidatures` (vue Table et vue Kanban), cliquer sur l'icône email et confirmer le nouveau contenu pré-rempli.
