@@ -46,9 +46,15 @@ export function useWeeklyStats() {
 
       const totalBrochures = brochuresThisWeek.data?.length || 0;
 
+      const distinctCount = (rows: { contact_id: string }[] | null | undefined) =>
+        new Set((rows || []).map((r) => r.contact_id)).size;
+
       return {
         leads: { current: totalBrochures, previous: brochuresLastWeek.count || 0 },
-        followUps: { current: followUpsThisWeek.count || 0, previous: followUpsLastWeek.count || 0 },
+        followUps: {
+          current: distinctCount(followUpsThisWeek.data),
+          previous: distinctCount(followUpsLastWeek.data),
+        },
         jpo: { current: jpoThisWeek.count || 0, previous: jpoLastWeek.count || 0 },
         candidatures: { current: candidaturesThisWeek.count || 0, previous: candidaturesLastWeek.count || 0 },
         brochuresByProgram,
