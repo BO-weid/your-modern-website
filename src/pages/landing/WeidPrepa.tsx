@@ -86,7 +86,7 @@ const WeidPrepa = () => {
   const heroRef = useRef<HTMLElement>(null);
   const [showFloatingCta, setShowFloatingCta] = useState(false);
   const [selectedProgram, setSelectedProgram] = useState<ProgramChoice | null>(null);
-  const [step, setStep] = useState<0 | 1 | 2>(0); // 0 = choose program, 1 = email, 2 = phone
+  const [step, setStep] = useState<1 | 2>(1); // 1 = program + email, 2 = phone
   const [isLoading, setIsLoading] = useState(false);
   const [formData, setFormData] = useState({
     firstName: '',
@@ -138,7 +138,6 @@ const WeidPrepa = () => {
 
   const selectProgram = (program: ProgramChoice) => {
     setSelectedProgram(program);
-    setStep(1);
   };
 
   // ─── FORM HANDLERS ──────────────────────────────────────────────────────────
@@ -284,7 +283,7 @@ const WeidPrepa = () => {
               transition={{ duration: 0.6 }}
             >
               <span className="inline-block px-4 py-1.5 bg-primary/10 text-primary text-sm font-medium rounded-full mb-6">
-                Rentrée 2025 — Places limitées
+                Rentrée 2026 — Places limitées
               </span>
               <h1 className="text-4xl md:text-5xl lg:text-6xl font-serif font-bold text-foreground leading-tight mb-6">
                 Intégrez les meilleures écoles<br />
@@ -616,101 +615,82 @@ const WeidPrepa = () => {
               <div className="bg-card border border-border rounded-2xl p-6 md:p-8 shadow-xl">
                 {/* Progress */}
                 <div className="flex items-center gap-2 mb-6">
-                  <div className={`w-2 h-2 rounded-full ${step >= 0 ? 'bg-primary' : 'bg-muted'}`} />
-                  <div className={`flex-1 h-0.5 ${step >= 1 ? 'bg-primary' : 'bg-muted'}`} />
                   <div className={`w-2 h-2 rounded-full ${step >= 1 ? 'bg-primary' : 'bg-muted'}`} />
                   <div className={`flex-1 h-0.5 ${step >= 2 ? 'bg-primary' : 'bg-muted'}`} />
                   <div className={`w-2 h-2 rounded-full ${step >= 2 ? 'bg-primary' : 'bg-muted'}`} />
                   <span className="text-xs text-muted-foreground ml-2">
-                    Étape {step === 0 ? 1 : step === 1 ? 2 : 3} sur 3
+                    Étape {step} sur 2
                   </span>
                 </div>
 
                 <AnimatePresence mode="wait">
-                  {/* STEP 0: Choose program */}
-                  {step === 0 && (
+                  {/* STEP 1: Program + Name + Email */}
+                  {step === 1 && (
                     <motion.div
-                      key="step0"
+                      key="step1"
                       initial={{ opacity: 0 }}
                       animate={{ opacity: 1 }}
                       exit={{ opacity: 0, x: -20 }}
                     >
-                      <h3 className="text-xl md:text-2xl font-serif font-bold text-foreground mb-2">
-                        Quelle brochure souhaitez-vous recevoir ?
-                      </h3>
-                      <p className="text-sm text-muted-foreground mb-6">
-                        Sélectionnez votre filière pour recevoir le programme détaillé par email.
-                      </p>
-
-                      <div className="space-y-3">
-                        <button
-                          onClick={() => selectProgram('prepa-scientifique')}
-                          className="w-full flex items-center gap-4 p-4 border border-border rounded-xl hover:border-primary hover:bg-primary/5 transition-all text-left"
-                        >
-                          <FlaskConical className="w-6 h-6 text-blue-600 flex-shrink-0" />
-                          <div>
-                            <p className="font-semibold text-foreground">Prépa Scientifique</p>
-                            <p className="text-xs text-muted-foreground">MPSI / PCSI → MP, PSI, PC</p>
-                          </div>
-                          <ChevronRight className="w-4 h-4 text-muted-foreground ml-auto" />
-                        </button>
-
-                        <button
-                          onClick={() => selectProgram('prepa-ecg')}
-                          className="w-full flex items-center gap-4 p-4 border border-border rounded-xl hover:border-primary hover:bg-primary/5 transition-all text-left"
-                        >
-                          <TrendingUp className="w-6 h-6 text-amber-600 flex-shrink-0" />
-                          <div>
-                            <p className="font-semibold text-foreground">Prépa ECG</p>
-                            <p className="text-xs text-muted-foreground">Économique et Commerciale Générale</p>
-                          </div>
-                          <ChevronRight className="w-4 h-4 text-muted-foreground ml-auto" />
-                        </button>
-
-                        <button
-                          onClick={() => selectProgram('both')}
-                          className="w-full flex items-center gap-4 p-4 border border-primary/50 bg-primary/5 rounded-xl hover:border-primary hover:bg-primary/10 transition-all text-left"
-                        >
-                          <GraduationCap className="w-6 h-6 text-primary flex-shrink-0" />
-                          <div>
-                            <p className="font-semibold text-foreground">Les deux programmes</p>
-                            <p className="text-xs text-muted-foreground">Scientifique + ECG — comparez les filières</p>
-                          </div>
-                          <ChevronRight className="w-4 h-4 text-muted-foreground ml-auto" />
-                        </button>
-                      </div>
-                    </motion.div>
-                  )}
-
-                  {/* STEP 1: Email */}
-                  {step === 1 && selectedProgram && (
-                    <motion.div
-                      key="step1"
-                      initial={{ opacity: 0, x: 20 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      exit={{ opacity: 0, x: -20 }}
-                    >
-                      <h3 className="text-xl font-serif font-bold text-foreground mb-1">
-                        {PROGRAM_LABELS[selectedProgram]}
+                      <h3 className="text-xl md:text-2xl font-serif font-bold text-foreground mb-1">
+                        Recevez le programme détaillé
                       </h3>
                       <p className="text-sm text-muted-foreground mb-5">
-                        Recevez le programme détaillé directement dans votre boîte mail.
+                        Sélectionnez votre filière et recevez la brochure directement par email.
                       </p>
 
-                      {/* Highlights */}
-                      <div className="bg-muted/40 border border-border rounded-xl p-4 mb-6">
-                        <p className="text-xs uppercase tracking-wide font-semibold text-muted-foreground mb-3">
-                          Ce que vous recevrez
-                        </p>
-                        <ul className="space-y-2">
-                          {HIGHLIGHTS[selectedProgram].map((item, i) => (
-                            <li key={i} className="flex items-start gap-2 text-sm text-foreground">
-                              <CheckCircle2 className="w-4 h-4 text-primary mt-0.5 flex-shrink-0" />
-                              <span>{item}</span>
-                            </li>
+                      {/* Program selector */}
+                      <div className="space-y-2 mb-5">
+                        <Label className="text-sm font-medium">Filière souhaitée</Label>
+                        <div className="grid grid-cols-1 gap-2">
+                          {([
+                            { value: 'prepa-scientifique' as ProgramChoice, icon: FlaskConical, label: 'Prépa Scientifique', sub: 'MPSI / PCSI', color: 'text-blue-600' },
+                            { value: 'prepa-ecg' as ProgramChoice, icon: TrendingUp, label: 'Prépa ECG', sub: 'Économique et Commerciale', color: 'text-amber-600' },
+                            { value: 'both' as ProgramChoice, icon: GraduationCap, label: 'Les deux programmes', sub: 'Scientifique + ECG', color: 'text-primary' },
+                          ]).map(({ value, icon: Icon, label, sub, color }) => (
+                            <button
+                              key={value}
+                              type="button"
+                              onClick={() => selectProgram(value)}
+                              className={`w-full flex items-center gap-3 p-3 border rounded-xl transition-all text-left ${
+                                selectedProgram === value
+                                  ? 'border-primary bg-primary/5 ring-1 ring-primary/20'
+                                  : 'border-border hover:border-primary/40 hover:bg-primary/5'
+                              }`}
+                            >
+                              <Icon className={`w-5 h-5 ${color} flex-shrink-0`} />
+                              <div className="flex-1 min-w-0">
+                                <p className="font-semibold text-sm text-foreground">{label}</p>
+                                <p className="text-xs text-muted-foreground">{sub}</p>
+                              </div>
+                              {selectedProgram === value && (
+                                <CheckCircle2 className="w-4 h-4 text-primary flex-shrink-0" />
+                              )}
+                            </button>
                           ))}
-                        </ul>
+                        </div>
                       </div>
+
+                      {/* Highlights (show when program selected) */}
+                      {selectedProgram && (
+                        <motion.div
+                          initial={{ opacity: 0, height: 0 }}
+                          animate={{ opacity: 1, height: 'auto' }}
+                          className="bg-muted/40 border border-border rounded-xl p-4 mb-5"
+                        >
+                          <p className="text-xs uppercase tracking-wide font-semibold text-muted-foreground mb-2">
+                            Ce que vous recevrez
+                          </p>
+                          <ul className="space-y-1.5">
+                            {HIGHLIGHTS[selectedProgram].map((item, i) => (
+                              <li key={i} className="flex items-start gap-2 text-sm text-foreground">
+                                <CheckCircle2 className="w-3.5 h-3.5 text-primary mt-0.5 flex-shrink-0" />
+                                <span>{item}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        </motion.div>
+                      )}
 
                       <form onSubmit={handleStep1} className="space-y-4">
                         <div>
@@ -736,20 +716,21 @@ const WeidPrepa = () => {
                             className="mt-1"
                           />
                         </div>
-                        <Button type="submit" size="lg" className="w-full rounded-full text-base" disabled={isLoading}>
+                        <Button
+                          type="submit"
+                          size="lg"
+                          className="w-full rounded-full text-base"
+                          disabled={isLoading || !selectedProgram}
+                        >
                           {isLoading ? 'Chargement…' : 'Continuer'}
                           {!isLoading && <ChevronRight className="w-4 h-4 ml-1" />}
                         </Button>
+                        {!selectedProgram && (
+                          <p className="text-xs text-center text-muted-foreground">
+                            Sélectionnez une filière ci-dessus pour continuer
+                          </p>
+                        )}
                       </form>
-
-                      <button
-                        type="button"
-                        onClick={() => setStep(0)}
-                        className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground mt-4 mx-auto transition-colors"
-                      >
-                        <ArrowLeft className="w-3 h-3" />
-                        Changer de filière
-                      </button>
                     </motion.div>
                   )}
 
@@ -762,10 +743,10 @@ const WeidPrepa = () => {
                       exit={{ opacity: 0, x: 20 }}
                     >
                       <h3 className="text-xl font-serif font-bold text-foreground mb-1">
-                        Dernière étape
+                        Dernière étape — presque fini !
                       </h3>
                       <p className="text-sm text-muted-foreground mb-6">
-                        Ces informations nous permettent de vous contacter si vous avez des questions.
+                        Plus qu'une info pour recevoir votre brochure.
                       </p>
 
                       <form onSubmit={handleSubmit} className="space-y-4">
@@ -791,6 +772,9 @@ const WeidPrepa = () => {
                             required
                             className="mt-1"
                           />
+                          <p className="text-xs text-muted-foreground mt-1.5">
+                            Un conseiller pédagogique vous appellera pour répondre à vos questions
+                          </p>
                         </div>
                         <Button type="submit" size="lg" className="w-full rounded-full text-base" disabled={isLoading}>
                           {isLoading ? 'Envoi en cours…' : 'Recevoir le programme →'}
@@ -821,7 +805,7 @@ const WeidPrepa = () => {
 
               {/* Scarcity */}
               <p className="text-xs text-center text-muted-foreground mt-4 italic">
-                Places limitées — effectifs volontairement réduits à 28 étudiants par classe
+                Rentrée 2026 — Classes limitées à 28 étudiants. Inscriptions ouvertes.
               </p>
             </motion.div>
           </div>
