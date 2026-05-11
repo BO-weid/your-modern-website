@@ -209,6 +209,8 @@ export const redirectRules: RedirectRule[] = [
   { from: '/stage-intensif', to: '/stages' },
   { from: '/summer-school', to: '/stages/summer-camp' },
   { from: '/summer-camp', to: '/stages/summer-camp' },
+  { from: '/lp/summer-camp', to: '/formations/prepa-ecg/stages/summer-camp' },
+  { from: '/lp/summer-camp/merci', to: '/formations/prepa-ecg/stages/summer-camp' },
   
   // ===== PÉDAGOGIE =====
   { from: '/notre-pedagogie', to: '/vision-pedagogique' },
