@@ -355,11 +355,25 @@ export default function EditTalentSheet({ talent, onClose }: Props) {
       <SheetContent
         className="w-[920px] sm:max-w-[920px] bg-white border-l border-[#EAEAEA] p-0 flex flex-col h-screen"
       >
-        <SheetHeader className="px-6 pt-5 pb-3 border-b border-[#EAEAEA]">
-          <SheetTitle className="font-serif text-[18px] text-[#1A1A1A]">Modifier le talent</SheetTitle>
+        <SheetHeader className="px-6 pt-5 pb-0 border-b border-[#EAEAEA]">
+          <SheetTitle className="font-serif text-[18px] text-[#1A1A1A] mb-3">Modifier le talent</SheetTitle>
+          <TabsList className="bg-transparent p-0 h-auto justify-start gap-4 border-b-0 -mb-px">
+            <TabsTrigger
+              value="details"
+              className="rounded-none border-b-2 border-transparent data-[state=active]:border-[#1A1A1A] data-[state=active]:bg-transparent data-[state=active]:shadow-none px-1 pb-2 text-[13px] text-[#6B6B6B] data-[state=active]:text-[#1A1A1A]"
+            >
+              Détails
+            </TabsTrigger>
+            <TabsTrigger
+              value="activity"
+              className="rounded-none border-b-2 border-transparent data-[state=active]:border-[#1A1A1A] data-[state=active]:bg-transparent data-[state=active]:shadow-none px-1 pb-2 text-[13px] text-[#6B6B6B] data-[state=active]:text-[#1A1A1A]"
+            >
+              Activité
+            </TabsTrigger>
+          </TabsList>
         </SheetHeader>
 
-        <div className="flex-1 overflow-y-auto px-6 py-4">
+        <TabsContent value="details" className="flex-1 overflow-y-auto px-6 py-4 mt-0 data-[state=inactive]:hidden" forceMount>
           <div className="grid grid-cols-2 gap-x-6 gap-y-5">
             {/* Identité */}
             <section>
