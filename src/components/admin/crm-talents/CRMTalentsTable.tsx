@@ -13,6 +13,7 @@ import EditTalentSheet from './EditTalentSheet';
 import CRMTalentsDashboard from './CRMTalentsDashboard';
 import CRMTalentsKanban from './CRMTalentsKanban';
 import CRMTalentsWeeklyCalendar from './CRMTalentsWeeklyCalendar';
+import GmailIntegrationsPanel from './GmailIntegrationsPanel';
 import { exportTalentsCSV, exportTalentsXLSX } from './exportTalents';
 import ColumnHeaderMenu from './ColumnHeaderMenu';
 import { COLUMN_SELECT_OPTIONS, PRIORITE_OPTIONS, type ColumnKind } from './tableColumnConfig';
