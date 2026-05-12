@@ -110,7 +110,7 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
           .from('brochure_follow_ups')
           .select('interaction_id, contact_id, call_status, qualification, first_call_status, second_call_status, manual_to_follow, call_date, next_follow_up_date, updated_at, created_at')
           .in('interaction_id', interactionIds),
-        supabase.from('candidatures').select('contact_id').in('contact_id', contactIds),
+        supabase.from('candidatures').select('contact_id, created_at').in('contact_id', contactIds),
         supabase.from('contact_tasks').select('contact_id').in('contact_id', contactIds).eq('status', 'pending'),
         supabase.from('contact_reminders').select('contact_id').in('contact_id', contactIds).eq('status', 'pending'),
         supabase.from('contact_scheduled_activities').select('contact_id').in('contact_id', contactIds).eq('status', 'scheduled'),
