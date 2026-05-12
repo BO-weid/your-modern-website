@@ -1,144 +1,195 @@
-# Lead score : explication + nouveau KPI « Conversion appels → candidatures »
+# Affiner « Conversion appels » et « Leads chauds » du dashboard CRM
 
-Deux sujets dans ce ticket. Le premier est une explication (lecture seule, aucun changement). Le second est un nouveau KPI dans `CRMDashboard`.
-
----
-
-## Partie 1 — Comment est calculé le « lead score » aujourd'hui
-
-Il y a en réalité **deux choses différentes** appelées « lead chaud » dans le projet, et c'est probablement ce qui te paraît discutable.
-
-### A) « Heat score » de la fiche contact (`LeadTimeline.tsx`)
-
-Score de 0 à 100 affiché dans le panneau latéral d'un contact. Calcul (lignes 251-294) :
-
-| Signal | Points |
-|---|---|
-| par brochure téléchargée | +5 |
-| par inscription JPO | +10 |
-| par JPO « venu » (`attended=true`) | +15 bonus |
-| par candidature | +25 |
-| par inscription à un stage | +15 |
-| par stage payé | +10 bonus |
-| par email **ouvert** (chaque ligne `email_events.opened_at`) | +2 |
-| par email **cliqué** | +5 |
-| dernière interaction ≤ 7 j | +10 bonus |
-| dernière interaction ≤ 30 j | +5 bonus |
-| candidature acceptée / inscrit / acompte / inscription finalisée | +20 bonus |
-
-Plafonné à 100. Niveau dérivé : `Chaud ≥ 70`, `Tiède ≥ 40`, sinon `Froid`.
-
-**Limites visibles** :
-- Un contact qui a juste téléchargé 4 brochures + ouvert 5 mails = 30 pts → noté « Froid » alors qu'il est très actif côté navigation.
-- Un contact qui a candidaté = 25 + 20 si accepté = 45 → seulement « Tiède ».
-- Aucun signal téléphonique : un appel réussi, un appel qualifié « chaud », des notes positives n'augmentent **pas** le score. C'est probablement ce qui te paraît bizarre.
-- Les ouvertures d'email sont comptées par ligne `email_events`, pas par mail unique : 1 mail ouvert 4 fois compte 4×2 = 8 pts.
-
-### B) « Leads chauds » du dashboard CRM (carte « 5 à prioriser » sur ta capture)
-
-Logique totalement différente, dans `CRMDashboard.tsx` lignes 247-259 :
-
-Un contact est listé si **au moins une** de ces conditions est vraie :
-1. **Engagement email récent** : sur les 7 derniers jours, `open_count ≥ 2` OU `click_count ≥ 1` dans `email_events`.
-2. **Lead récent + multi-programmes** : `created_at` ≤ 7 jours ET `programs_interested.length ≥ 2`.
-
-Puis on prend les 5 premiers retournés par la base (pas de tri par score). Ce n'est donc **pas** lié au heat score de la fiche, et ça n'inclut **aucun signal d'appel ou de candidature**.
-
-**Limites** :
-- Bénédicte Ourbak / Christian Girardon / Eugénie Mwangelu ressortent uniquement parce qu'ils ouvrent leurs mails ou qu'ils ont coché plusieurs filières — pas parce qu'ils sont qualitativement « chauds ».
-- Un lead qualifié manuellement « hot » par l'équipe n'apparaît pas ici.
-- L'ordre est arbitraire (`slice(0, 5)` sans `ORDER BY`).
-
-> **À noter** : il n'y a pas, aujourd'hui, de score unifié stocké en base. Tout est recalculé à chaque chargement.
-
-Si tu veux, on peut faire passer ces règles en revue et réécrire les pondérations (par exemple : appel « done » + qualification = +30, ajouter le statut manuel `qualification = hot` du `brochure_follow_ups`, plafonner les ouvertures email, etc.). Dis-moi simplement ce qu'on doit pousser ou retirer et je propose un plan d'écriture séparé.
+Toutes les modifs dans `**src/components/admin/CRMDashboard.tsx**` uniquement. Aucune migration, aucun nouveau composant.
 
 ---
 
-## Partie 2 — Nouveau KPI « Conversion appels effectifs → candidatures »
+## 1. Conversion appels — restreindre aux prépas
 
-Objectif demandé : sur les leads brochure **réellement parlés au téléphone** (pas un voicemail, pas un « pas de réponse »), combien finissent par candidater **après** l'appel.
+Aujourd'hui la carte « Conversion appels » prend tous les leads brochure (sauf school-talents). On la restreint aux brochures prépa.
 
-### Définitions retenues
+**Programmes considérés comme « prépa »** :
 
-**Lead « appelé pour de vrai »** = il existe un `brochure_follow_ups` lié à l'`interaction` brochure qui remplit AU MOINS UNE des conditions :
+- `prepa-scientifique` (MPSI/PCSI)
+- `prepa-ecg`
+- `programme-officiel-mpsi`
+- `programme-officiel-ecg`
 
-- `first_call_status = 'done'` ou `second_call_status = 'done'` (échange réussi enregistré), OU
-- `call_notes` non vide (notes saisies après l'appel — preuve d'une vraie conversation).
+(les `summer-camp-*`, `comparatif-sportifs`, `school-talents` sont exclus)
 
-On ignore explicitement : `pending`, `no_answer`, `voicemail`, `no_response`, follow-ups vides.
+### Implémentation
 
-**Conversion comptée** = ce lead a une `candidature` dont `created_at > date du call retenue`.
+Dans le `useMemo` des KPIs, juste avant le calcul `calledByContact`, ajouter :
 
-- « Date du call » = `brochure_follow_ups.call_date` du follow-up qui satisfait la règle ci-dessus (sinon `updated_at`).
-- On ne compte qu'**une fois** par contact (un contact = soit converti, soit non).
-- Toutes filières confondues sauf `program = 'school-talents'` (cohérent avec l'onglet Brochures juste en dessous).
+```ts
+const PREPA_PROGRAMS = new Set([
+  'prepa-scientifique',
+  'prepa-ecg',
+  'programme-officiel-mpsi',
+  'programme-officiel-ecg',
+]);
+const prepaContactIds = new Set<string>(
+  (brochureLeads || [])
+    .filter((l: any) => PREPA_PROGRAMS.has(l.program))
+    .map((l: any) => l.contact_id)
+    .filter(Boolean)
+);
+```
 
-### Affichage
+Puis dans la boucle qui remplit `calledByContact`, ignorer les contacts hors prépa :
 
-Nouvelle 5ᵉ carte dans `CRMDashboard`, après « Conversion Brochure ». Format :
+```ts
+if (!prepaContactIds.has(cid)) continue;
+```
+
+Le calcul du `callConversionRate`, des compteurs `calledTotal` / `calledThenCandidated` reste identique — il portera mécaniquement uniquement sur les contacts prépa.
+
+### UI
+
+Sous-titre de la carte « Conversion appels » mis à jour :
+
+> « Appels avec échange réel · Prépa Scientifique & ECG uniquement »
+
+---
+
+## 2. Leads chauds — nouveau scoring
+
+Remplace la règle actuelle (`engaged || (recent && multi-programmes)` puis `slice(0,5)`) par un vrai score, avec exclusion des candidats.
+
+### Règles
+
+**Exclusions absolues** :
+
+- Contact ayant déjà candidaté → jamais un lead chaud (on retire les `contact_id` présents dans `candidaturesRows`).
+- Contact appelé pour de vrai (`first_call_status='done'` OU `second_call_status='done'` OU `call_notes` non vide) **dans les 5 derniers jours** → exclu (on les a déjà eus).
+
+**Score (0-100, plafonné)** :
+
+
+| Signal                                                            | Points                                         |
+| ----------------------------------------------------------------- | ---------------------------------------------- |
+| 1 ouverture email récente (≤ 7 j)                                 | +5 par ouverture, plafonné à +20               |
+| 1 clic email récent (≤ 7 j)                                       | +10 par clic, plafonné à +20                   |
+| Inscrit à une JPO (à venir ou récente, depuis l'année académique) | +25                                            |
+| JPO « venu » (`attended=true`)                                    | +10 bonus                                      |
+| Inscrit à une réunion d'info                                      | +15                                            |
+| 2ᵉ brochure téléchargée et +                                      | +10 par brochure additionnelle, plafonné à +20 |
+| &nbsp;                                                            | &nbsp;                                         |
+| &nbsp;                                                            | &nbsp;                                         |
+
+
+Tri décroissant par score, on garde les 5 premiers avec `score ≥ 20` (en-dessous, pas vraiment chaud).
+
+### Données nécessaires (déjà chargées sauf une)
+
+- `emailEvents` ✅ (déjà chargé, 7 derniers jours)
+- `allEventRegistrations` ✅ (JPO + réunions de l'année académique, avec `attended` et `interaction_type`)
+- `brochureLeads` ✅ (compte les brochures par contact, on a les `followUp` pour les appels)
+- `contacts` ✅
+- `candidaturesRows` : déjà calculé à l'intérieur de la query `brochureLeads` (`candidateSet`) — on l'expose en sortant un `Set<contact_id>` au niveau `kpis`. Pour rester simple : le `brochureLeads` retourne déjà `isCandidate` par lead → on construit `candidatedContactIds = new Set(brochureLeads.filter(l => l.isCandidate).map(l => l.contact_id))`. **Limite** : un candidat qui n'a jamais demandé de brochure ne sera pas exclu. Acceptable car les leads chauds proviennent essentiellement de la base `contacts` qui a aussi `programs_interested`. Si tu veux une exclusion stricte, on ajoute une requête supplémentaire `select contact_id from candidatures` (un seul appel léger). **Je propose d'ajouter cette mini-query dédiée** pour être propre.
+
+### Pseudo-code
+
+```ts
+// Nouvelle query légère
+const { data: allCandidatureContacts } = useQuery({
+  queryKey: ['crm-dashboard-candidatures-contact-ids'],
+  queryFn: async () => {
+    const { data } = await supabase.from('candidatures').select('contact_id');
+    return new Set((data || []).map(r => r.contact_id).filter(Boolean));
+  },
+});
+
+// Dans kpis :
+const recentCallByContact = new Map<string, Date>(); // dernier appel effectif par contact
+for (const lead of brochureLeads) {
+  const fu = lead.followUp;
+  if (!fu || !lead.contact_id) continue;
+  const isReal = fu.first_call_status === 'done' || fu.second_call_status === 'done' || !!fu.call_notes?.trim();
+  if (!isReal) continue;
+  const d = fu.call_date ? new Date(fu.call_date) : new Date(fu.updated_at);
+  const prev = recentCallByContact.get(lead.contact_id);
+  if (!prev || d > prev) recentCallByContact.set(lead.contact_id, d);
+}
+
+const fiveDaysAgo = subDays(new Date(), 5);
+const brochureCountByContact = new Map<string, number>();
+brochureLeads.forEach(l => {
+  if (!l.contact_id) return;
+  brochureCountByContact.set(l.contact_id, (brochureCountByContact.get(l.contact_id) || 0) + 1);
+});
+
+const jpoByContact = new Map<string, { registered: boolean; attended: boolean }>();
+const reunionByContact = new Set<string>();
+allEventRegistrations.forEach(r => {
+  const cid = r.contact_id;
+  if (!cid) return;
+  const isReunion = r.interaction_type === 'reunion_info' || r.event_type?.toLowerCase().includes('réunion');
+  if (isReunion) reunionByContact.add(cid);
+  else {
+    const prev = jpoByContact.get(cid) || { registered: false, attended: false };
+    jpoByContact.set(cid, { registered: true, attended: prev.attended || !!r.attended });
+  }
+});
+
+const emailByContact = new Map<string, { opens: number; clicks: number }>();
+emailEvents.forEach(e => {
+  const prev = emailByContact.get(e.contact_id) || { opens: 0, clicks: 0 };
+  prev.opens += e.open_count || 0;
+  prev.clicks += e.click_count || 0;
+  emailByContact.set(e.contact_id, prev);
+});
+
+const scored = (contacts || [])
+  .filter(c => !allCandidatureContacts.has(c.id))
+  .filter(c => {
+    const last = recentCallByContact.get(c.id);
+    return !last || last < fiveDaysAgo;
+  })
+  .map(c => {
+    const em = emailByContact.get(c.id) || { opens: 0, clicks: 0 };
+    const jp = jpoByContact.get(c.id);
+    const brochures = brochureCountByContact.get(c.id) || 0;
+    const lastCall = recentCallByContact.get(c.id);
+    let score = 0;
+    score += Math.min(em.opens * 5, 20);
+    score += Math.min(em.clicks * 10, 20);
+    if (jp?.registered) score += 25;
+    if (jp?.attended) score += 10;
+    if (reunionByContact.has(c.id)) score += 15;
+    if (brochures >= 2) score += Math.min((brochures - 1) * 10, 20);
+    if (lastCall && lastCall < fiveDaysAgo && lastCall > subDays(new Date(), 30)) score += 5;
+    if (!lastCall && em.opens + em.clicks > 0) score += 10;
+    return { contact: c, score };
+  })
+  .filter(x => x.score >= 20)
+  .sort((a, b) => b.score - a.score)
+  .slice(0, 5);
+
+const hotLeads = scored.map(s => ({ ...s.contact, _score: s.score }));
+```
+
+### UI
+
+Carte « Leads chauds » : afficher le score à droite du nom.
 
 ```
-┌────────────────────────────────┐
-│ 📞 Conversion appels           │
-│ 28 %                           │
-│ 25 appelés → 7 candidats       │
-│ ▓▓▓▓▓▓░░░░░░░░░░░░░            │
-└────────────────────────────────┘
+🔥 Bénédicte Ourbak     · 65
+🔥 Christian Girardon   · 50
 ```
 
-- Grand chiffre = taux.
-- Sous-titre : `N appelés → M candidats`.
-- Couleur : vert (cohérent avec les autres cartes de conversion).
+Remplace l'icône flame seule par `score · 🔥`.
 
-### Implémentation technique
+---
 
-Fichier impacté : **`src/components/admin/CRMDashboard.tsx`** uniquement. Pas de migration, pas de nouvelle table.
+## Vérification
 
-1. Réutiliser la query `brochureLeads` ajoutée lors du précédent fix (qui renvoie déjà les `brochure_follow_ups` complets et les `candidatures` par contact, avec le bon scope « hors school-talents »).
-2. Étendre la query pour récupérer **la date de candidature par contact** : ajouter `created_at` au `select` de `candidatures` puis stocker une `Map<contact_id, earliestCandidatureDate>`.
-3. Dans `kpis`, calculer :
-   ```ts
-   // 1 ligne par contact (dédupliquer les brochures multiples)
-   const byContact = new Map<string, { calledAt: Date | null }>();
-   for (const lead of brochureLeads) {
-     const fu = lead.followUp;
-     const isRealCall =
-       fu?.first_call_status === 'done' ||
-       fu?.second_call_status === 'done' ||
-       !!(fu?.call_notes && fu.call_notes.trim());
-     if (!isRealCall || !lead.contact_id) continue;
-     const callDate = fu?.call_date ? new Date(fu.call_date)
-                    : fu?.updated_at ? new Date(fu.updated_at)
-                    : null;
-     const existing = byContact.get(lead.contact_id);
-     // garde la date d'appel la plus ancienne
-     if (!existing || (callDate && existing.calledAt && callDate < existing.calledAt)) {
-       byContact.set(lead.contact_id, { calledAt: callDate });
-     } else if (!existing) {
-       byContact.set(lead.contact_id, { calledAt: callDate });
-     }
-   }
-   const calledTotal = byContact.size;
-   const calledThenCandidated = [...byContact].filter(([cid, { calledAt }]) => {
-     const candDate = candidatureDateByContact.get(cid);
-     if (!candDate) return false;
-     return calledAt ? candDate > calledAt : true; // si pas de date d'appel fiable, on accepte
-   }).length;
-   const callConversionRate = calledTotal > 0
-     ? Math.round((calledThenCandidated / calledTotal) * 100)
-     : 0;
-   ```
-4. Insérer la carte UI après la carte « Conversion Brochure » (entre lignes ~430 et ~455 actuelles), même style que les autres.
-5. La grille passe de `lg:grid-cols-4` à `lg:grid-cols-5` (sur ta capture il y a déjà 5 cartes en réalité, dont « Leads chauds » qui déborde — vérifier le rendu et adapter en `xl:grid-cols-5` si trop serré sur les écrans courants).
+1. Recharger `/admin/crm`.
+2. Carte « Conversion appels » : `N appelés` doit être ≤ au nombre de contacts ayant fait une demande sur prépa-scientifique / prepa-ecg / programme-officiel-*. Le numérateur doit baisser proportionnellement.
+3. Carte « Leads chauds » : aucun candidat ne doit apparaître. Aucun contact appelé dans les 5 derniers jours ne doit apparaître. Les scores doivent être visibles et cohérents.
 
-### Vérification
+## Hors scope
 
-- Recharger `/admin/crm`, lire la nouvelle carte.
-- Cross-check rapide : le nombre « N appelés » doit être ≤ au nombre de leads ayant un follow-up non-`pending` (filtre `À rappeler` du tableau Brochures). Si `M candidats` > nombre total de candidatures dans la barre verte (33), il y a un bug et je débugue avec un `supabase--read_query`.
-
-### Hors scope
-
-- Pas de modification du heat score de la fiche contact (Partie 1 = explication seulement).
-- Pas de modification des autres cartes du dashboard.
-- Pas de prise en compte des appels logués dans `contact_activity_logs` (action_type `appel_sortant`) — uniquement les `brochure_follow_ups`. Si tu veux qu'on inclue aussi les appels passés depuis la fiche contact (hors brochure), c'est une variante à traiter dans un second temps.
+- Pas de modification du heat score de la fiche contact (`LeadTimeline`).
+- Pas de modification des autres cartes (À recontacter, JPO, Réunions, Conversion Brochure).
+- Pas de prise en compte des appels logués hors `brochure_follow_ups` (ex. `contact_activity_logs`).

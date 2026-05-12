@@ -175,6 +175,18 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
     refetchOnWindowFocus: true,
   });
 
+  // All candidature contact ids (strict exclusion for hot leads)
+  const { data: allCandidatureContacts } = useQuery({
+    queryKey: ['crm-dashboard-candidatures-contact-ids'],
+    queryFn: async () => {
+      const { data, error } = await supabase.from('candidatures').select('contact_id');
+      if (error) throw error;
+      return new Set((data || []).map(r => r.contact_id).filter(Boolean) as string[]);
+    },
+    retry: 2,
+    refetchOnWindowFocus: true,
+  });
+
   // Fetch contacts for hot leads
   const { data: contacts } = useQuery({
     queryKey: ['crm-dashboard-contacts'],
