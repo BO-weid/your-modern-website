@@ -12,6 +12,7 @@ import { isToday, isTomorrow, differenceInDays, subDays, startOfDay } from 'date
 import { useNavigate } from 'react-router-dom';
 import { useContactProfile } from '@/hooks/useContactProfile';
 import { useEventDates } from '@/hooks/useEventDates';
+import { getDerivedBrochureStatus, computeLastCallDate } from '@/lib/brochureLeadStatus';
 
 interface CRMDashboardProps {
   onContactClick?: (contact: any) => void;
