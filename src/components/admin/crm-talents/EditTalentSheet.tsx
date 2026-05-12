@@ -504,7 +504,11 @@ export default function EditTalentSheet({ talent, onClose }: Props) {
               <HiddenPropertiesPanel />
             </div>
           </div>
-        </div>
+        </TabsContent>
+
+        <TabsContent value="activity" className="flex-1 overflow-y-auto px-6 py-4 mt-0 data-[state=inactive]:hidden" forceMount>
+          <TalentActivityTab email={talent?.email || null} />
+        </TabsContent>
 
 
         <div className="flex justify-between items-center px-6 py-4 border-t border-[#EAEAEA] bg-white">
