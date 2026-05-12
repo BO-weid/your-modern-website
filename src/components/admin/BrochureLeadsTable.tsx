@@ -34,6 +34,7 @@ import {
 } from '@/components/ui/alert-dialog';
 import { cn } from '@/lib/utils';
 import { useContactProfile } from '@/hooks/useContactProfile';
+import { getDerivedBrochureStatus, computeLastCallDate } from '@/lib/brochureLeadStatus';
 
 const programLabels: Record<string, string> = {
   'prepa-ecg': 'Prépa ECG',
@@ -195,14 +196,7 @@ const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
           e => e.contact_id === interaction.contact_id && e.program === interaction.program
         );
         const cid = interaction.contact_id as string | null;
-        // « Dernier appel » = uniquement si un vrai appel (1er ou 2e) a été enregistré
-        // pour CETTE brochure. `call_date` seul ne suffit pas car il est rempli aussi
-        // lors d'un changement de statut global (Qualifié, Perdu, etc.).
-        const hasActualCallAttempt =
-          !!followUp?.first_call_status || !!followUp?.second_call_status;
-        const lastCallDate = hasActualCallAttempt
-          ? (followUp?.call_date as string | undefined)
-          : undefined;
+        const lastCallDate = computeLastCallDate(followUp);
 
 
         const isCandidate = !!cid && candidateSet.has(cid);
@@ -214,8 +208,6 @@ const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
           rawStatus === 'qualified' ||
           rawStatus === 'lost' ||
           !!followUp?.qualification;
-        // « À suivre » UNIQUEMENT si planifié (tâche/rappel/activité) ou marqué manuellement.
-        // Les pas-de-réponse / messages vocaux ne déclenchent plus « À suivre ».
         const isToFollow = !isExcludedFromToFollow && (hasPlanned || isManualToFollow);
 
         return {
@@ -321,48 +313,8 @@ const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
     },
   });
 
-  // Statut dérivé prioritaire
-  // (candidat > lost > qualified > to_follow > no_answer (2 pas-de-réponse) > à rappeler aujourd'hui > brut)
-  const getDerivedStatus = (lead: any): string => {
-    if (lead.isCandidate) return 'candidate';
-    const raw = lead.followUp?.call_status || 'pending';
-    if (raw === 'lost') return 'lost';
-    // « À relancer » est une action future explicitement choisie par l'utilisateur :
-    // elle prime sur la qualification (qui est un attribut, pas une action).
-    if (raw === 'follow_up') return 'follow_up';
-    if (raw === 'qualified' || lead.followUp?.qualification) return 'qualified';
-    if (lead.isToFollow) return 'to_follow';
-
-    // Règle « Pas de réponse » :
-    // - Un voicemail (1er ou 2e appel) → Pas de réponse
-    // - Un 2e appel sans réponse (quel qu'il soit) → Pas de réponse
-    // Seul cas qui reste « À rappeler » : 1er appel = no_response, sans 2e appel.
-    const fc = lead.followUp?.first_call_status;
-    const sc = lead.followUp?.second_call_status;
-    const noResp = new Set(['no_response', 'no_answer', 'voicemail']);
-    const hasSuccess = fc === 'done' || sc === 'done';
-    if (!hasSuccess) {
-      if (sc && noResp.has(sc)) return 'no_answer';
-      if (fc === 'voicemail') return 'no_answer';
-    }
-
-    // À rappeler aujourd'hui : a déjà été appelé OU demande d'avant aujourd'hui,
-    // ET dernière date d'appel strictement antérieure à aujourd'hui
-    const todayStart = startOfDay(new Date());
-    const last = lead.lastCallDate ? new Date(lead.lastCallDate) : null;
-    const requested = lead.created_at ? new Date(lead.created_at) : null;
-    const hasBeenCalled = !!last;
-    const requestedBeforeToday = requested ? requested < todayStart : false;
-    const lastBeforeToday = last ? last < todayStart : true;
-    // N'applique la règle « À rappeler aujourd'hui » que si le statut brut est déjà pending.
-    // Sinon on préserve follow_up / no_answer / called / etc.
-    const isToCallToday =
-      raw === 'pending' &&
-      (hasBeenCalled || requestedBeforeToday) &&
-      lastBeforeToday;
-    if (isToCallToday) return 'pending';
-    return raw;
-  };
+  // Statut dérivé prioritaire — voir src/lib/brochureLeadStatus.ts
+  const getDerivedStatus = (lead: any): string => getDerivedBrochureStatus(lead);
 
   const filteredLeads = brochureLeads?.filter(lead => {
     const contact = lead.contacts as any;
