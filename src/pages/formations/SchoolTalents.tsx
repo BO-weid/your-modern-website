@@ -254,7 +254,7 @@ const faqs = [
   },
   {
     question: "Où se trouve WeiD Education pour le programme School Talents ?",
-    answer: "WeiD Education est situées dans le 16ème arrondissement de Paris, un quartier calme et accessible, idéal pour étudier. L'établissement est facilement accessible en transports en commun (métro, bus, RER)."
+    answer: "WeiD Education est située dans le 16ème arrondissement de Paris, un quartier calme et accessible, idéal pour étudier. L'établissement est facilement accessible en transports en commun (métro, bus, RER)."
   },
   {
     question: "Le programme School Talents prépare-t-il au brevet et au baccalauréat ?",
