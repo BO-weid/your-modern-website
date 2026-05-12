@@ -20,7 +20,7 @@ interface ContactActivityTimelineProps {
   contactEmail?: string;
 }
 
-type ActivityType = 'brochure' | 'jpo' | 'candidature' | 'stage' | 'email_sent' | 'email_received' | 'contact' | 'status_change' | 'assister_cours' | 'appel_entrant' | 'appel_sortant' | 'reunion' | 'visio' | 'note' | 'rdv' | 'message' | 'lead_meta';
+type ActivityType = 'brochure' | 'jpo' | 'candidature' | 'stage' | 'email_sent' | 'email_received' | 'gmail_in' | 'gmail_out' | 'contact' | 'status_change' | 'assister_cours' | 'appel_entrant' | 'appel_sortant' | 'reunion' | 'visio' | 'note' | 'rdv' | 'message' | 'lead_meta';
 
 interface Activity {
   id: string;
@@ -44,6 +44,8 @@ const activityConfig: Record<ActivityType, { icon: any; iconBg: string; iconColo
   stage: { icon: CalendarCheck, iconBg: 'bg-green-100', iconColor: 'text-green-700', label: 'Stage' },
   email_sent: { icon: Send, iconBg: 'bg-cyan-100', iconColor: 'text-cyan-700', label: 'Email envoyé' },
   email_received: { icon: Inbox, iconBg: 'bg-teal-100', iconColor: 'text-teal-700', label: 'Email reçu' },
+  gmail_in: { icon: Inbox, iconBg: 'bg-teal-100', iconColor: 'text-teal-700', label: 'Email reçu' },
+  gmail_out: { icon: Send, iconBg: 'bg-orange-100', iconColor: 'text-orange-700', label: 'Email envoyé' },
   contact: { icon: MessageSquare, iconBg: 'bg-gray-100', iconColor: 'text-gray-600', label: 'Contact' },
   status_change: { icon: ArrowRightLeft, iconBg: 'bg-orange-100', iconColor: 'text-orange-700', label: 'Statut' },
   assister_cours: { icon: Eye, iconBg: 'bg-indigo-100', iconColor: 'text-indigo-700', label: 'Assister cours' },
@@ -356,6 +358,25 @@ const ContactActivityTimeline = ({ contactId, contactEmail }: ContactActivityTim
           icon: activityConfig.brochure.icon,
           iconBg: activityConfig.brochure.iconBg,
           iconColor: activityConfig.brochure.iconColor,
+        });
+      } else if (log.action_type === 'email_entrant' || log.action_type === 'email_sortant') {
+        const meta: any = (log as any).metadata || {};
+        const isOut = log.action_type === 'email_sortant';
+        const type: ActivityType = isOut ? 'gmail_out' : 'gmail_in';
+        const cfg = activityConfig[type];
+        items.push({
+          id: `log-${log.id}`,
+          type,
+          title: isOut ? 'Email envoyé' : 'Email reçu',
+          subtitle: meta.subject || log.new_value || '(Sans objet)',
+          description: meta.preview || log.notes || undefined,
+          date: new Date(meta.occurred_at || log.created_at),
+          icon: cfg.icon,
+          iconBg: cfg.iconBg,
+          iconColor: cfg.iconColor,
+          author: meta.from_name || meta.from_email || undefined,
+          recipient: meta.to_email || undefined,
+          metadata: meta,
         });
       }
     });
