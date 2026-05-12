@@ -1215,30 +1215,7 @@ const SchoolTalents = () => {
         </div>
       </section>
 
-      
-        {/* FAQ Section - GSEO */}
-        <section className="py-16 bg-white">
-          <div className="max-w-4xl mx-auto px-4">
-            <h2 className="text-3xl font-serif font-bold text-center text-section-light-heading mb-8">
-              Questions fr\u00e9quentes sur le programme School Talents
-            </h2>
-            <p className="text-center text-section-light-muted mb-10">
-              Retrouvez les r\u00e9ponses aux questions les plus pos\u00e9es par les parents et \u00e9l\u00e8ves sur notre programme School Talents \u00e0 Paris 16\u00e8me.
-            </p>
-            <Accordion type="single" collapsible className="space-y-3">
-              {schoolTalentsFaqItems.map((item, index) => (
-                <AccordionItem key={index} value={`faq-${index}`} className="border rounded-lg px-4">
-                  <AccordionTrigger className="text-left font-medium text-section-light-heading hover:text-primary">
-                    {item.question}
-                  </AccordionTrigger>
-                  <AccordionContent className="text-section-light-muted leading-relaxed">
-                    {item.answer}
-                  </AccordionContent>
-                </AccordionItem>
-              ))}
-            </Accordion>
-          </div>
-        </section>
+
 
         {/* 12. CTA School Talents - Candidater */}
       <SchoolTalentsCTA />
