@@ -326,8 +326,8 @@ export const TalentsProfessorsSection = ({
                       ? 'ring-3 ring-primary ring-offset-2 scale-110' 
                       : 'opacity-50 hover:opacity-100 hover:scale-105'
                   }`}
+                  style={{ backgroundColor: '#0d2138' }}
                 >
-                  <div className="absolute inset-0 bg-gradient-to-b from-navy-deep to-navy-deep/90" />
                   {professorPhotos[prof.slug] ? (
                     <img 
                       src={professorPhotos[prof.slug]} 
@@ -336,8 +336,8 @@ export const TalentsProfessorsSection = ({
                     />
                   ) : (
                     <div className="absolute inset-0 flex items-center justify-center">
-                      <span className="text-white/50 text-xs font-bold">
-                        {prof.name.split(' ').map(n => n[0]).join('')}
+                      <span className="text-white text-sm font-bold tracking-wide">
+                        {prof.name.split(' ').map(n => n[0]?.toUpperCase()).slice(0, 2).join('')}
                       </span>
                     </div>
                   )}
