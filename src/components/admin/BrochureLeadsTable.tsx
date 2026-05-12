@@ -34,6 +34,7 @@ import {
 } from '@/components/ui/alert-dialog';
 import { cn } from '@/lib/utils';
 import { useContactProfile } from '@/hooks/useContactProfile';
+import { getDerivedBrochureStatus, computeLastCallDate } from '@/lib/brochureLeadStatus';
 
 const programLabels: Record<string, string> = {
   'prepa-ecg': 'Prépa ECG',
