@@ -196,14 +196,7 @@ const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
           e => e.contact_id === interaction.contact_id && e.program === interaction.program
         );
         const cid = interaction.contact_id as string | null;
-        // « Dernier appel » = uniquement si un vrai appel (1er ou 2e) a été enregistré
-        // pour CETTE brochure. `call_date` seul ne suffit pas car il est rempli aussi
-        // lors d'un changement de statut global (Qualifié, Perdu, etc.).
-        const hasActualCallAttempt =
-          !!followUp?.first_call_status || !!followUp?.second_call_status;
-        const lastCallDate = hasActualCallAttempt
-          ? (followUp?.call_date as string | undefined)
-          : undefined;
+        const lastCallDate = computeLastCallDate(followUp);
 
 
         const isCandidate = !!cid && candidateSet.has(cid);
@@ -215,8 +208,6 @@ const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
           rawStatus === 'qualified' ||
           rawStatus === 'lost' ||
           !!followUp?.qualification;
-        // « À suivre » UNIQUEMENT si planifié (tâche/rappel/activité) ou marqué manuellement.
-        // Les pas-de-réponse / messages vocaux ne déclenchent plus « À suivre ».
         const isToFollow = !isExcludedFromToFollow && (hasPlanned || isManualToFollow);
 
         return {
