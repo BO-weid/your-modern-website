@@ -554,7 +554,11 @@ export default function EditTalentSheet({ talent, onClose }: Props) {
   );
 }
 
-function TalentActivityTab({ email }: { email: string | null }) {
+function TalentActivityTab({ talent }: { talent: CRMTalent | null }) {
+  const email = talent?.email || null;
+  const queryClient = useQueryClient();
+  const [createdContactId, setCreatedContactId] = useState<string | null>(null);
+
   const { data: contact, isLoading } = useQuery({
     queryKey: ['talent-activity-contact', email],
     queryFn: async () => {
@@ -570,6 +574,32 @@ function TalentActivityTab({ email }: { email: string | null }) {
     enabled: !!email,
   });
 
+  const createContactMutation = useMutation({
+    mutationFn: async () => {
+      if (!email || !talent) throw new Error('Missing data');
+      const { data, error } = await supabase
+        .from('contacts')
+        .insert({
+          email: email.trim(),
+          first_name: talent.prenom || '',
+          last_name: talent.nom || '',
+          phone: talent.telephone || null,
+          status: 'Nouveau',
+          source: 'school-talents',
+        })
+        .select('id, email')
+        .single();
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: (data) => {
+      setCreatedContactId(data.id);
+      queryClient.invalidateQueries({ queryKey: ['talent-activity-contact', email] });
+    },
+  });
+
+  const effectiveContact = contact || (createdContactId ? { id: createdContactId, email: email! } : null);
+
   if (!email) {
     return (
       <div className="text-center py-12 text-[#6B6B6B] text-sm">
@@ -582,17 +612,42 @@ function TalentActivityTab({ email }: { email: string | null }) {
     return <div className="text-center py-12 text-[#6B6B6B] text-sm">Chargement…</div>;
   }
 
-  if (!contact) {
+  if (!effectiveContact && createContactMutation.isPending) {
+    return <div className="text-center py-12 text-[#6B6B6B] text-sm">Création du contact…</div>;
+  }
+
+  if (!effectiveContact) {
+    // No contact exists yet — show buttons + empty state, create contact on interaction
     return (
-      <div className="text-center py-12 text-[#6B6B6B] text-sm">
-        Aucune activité enregistrée pour <span className="font-medium">{email}</span>.
-        <div className="text-xs mt-2 text-[#9CA3AF]">
-          (Aucun contact correspondant n'a encore été créé dans le CRM principal.)
+      <div className="space-y-6">
+        <div className="space-y-2">
+          <Button
+            className="w-full gap-2 bg-[#1A1A1A] text-white hover:bg-[#333333] border-none"
+            onClick={() => createContactMutation.mutate()}
+            disabled={createContactMutation.isPending}
+          >
+            <Send className="h-4 w-4" />
+            Renvoyer la brochure
+          </Button>
+          <Button
+            className="w-full bg-white text-[#1A1A1A] border border-[#EAEAEA] hover:bg-[#F5F5F3] hover:text-[#1A1A1A]"
+            onClick={() => createContactMutation.mutate()}
+            disabled={createContactMutation.isPending}
+          >
+            <Plus className="h-4 w-4 mr-2" />
+            Ajouter une activité
+          </Button>
+        </div>
+        <div className="text-center py-12 text-[#6B6B6B] text-sm">
+          Aucune activité enregistrée pour <span className="font-medium">{email}</span>.
+          <div className="text-xs mt-2 text-[#9CA3AF]">
+            (Aucun contact correspondant n'a encore été créé dans le CRM principal.)
+          </div>
         </div>
       </div>
     );
   }
 
-  return <ContactActivityTimeline contactId={contact.id} contactEmail={contact.email} />;
+  return <ContactActivityTimeline contactId={effectiveContact.id} contactEmail={effectiveContact.email} />;
 }
 
