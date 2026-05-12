@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { CheckSquare, CheckCircle, UserPlus, GraduationCap, Mail, Phone, MessageSquare, Calendar as CalendarIcon, Clock, X, Check, ExternalLink } from 'lucide-react';
+import { CheckSquare, CheckCircle, UserPlus, GraduationCap, Mail, Phone, MessageSquare, Calendar as CalendarIcon, Clock, Check, ExternalLink } from 'lucide-react';
 import { isToday, subDays, startOfDay, format } from 'date-fns';
 import { fr } from 'date-fns/locale';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
