@@ -99,7 +99,7 @@ const years: Year[] = [
       'Macroéconomie III : enjeux contemporains',
       'Éthique, sens et décision managériale',
       'Build his (her) career in business (English)',
-      { text: 'Option à choisir : Mathématiques appliquées', note: 'plus de volume horaire', suffix: ', Mathématiques approfondies, ou Sciences économiques et managériales approfondies' },
+      { text: 'Option à choisir : Mathématiques appliquées', note: 'volume horaire renforcé', suffix: ', Mathématiques approfondies, ou Sciences économiques et managériales approfondies' },
     ],
     valorisation: [
       'Ateliers en séminaire',
@@ -179,13 +179,12 @@ const styles = `
 .cursus-v2 .va .ph .ic{background:#e67e22}
 .cursus-v2 .ph h4{font-size:15px;font-weight:700;letter-spacing:.3px;color:#0d2138;margin:0;font-family:inherit}
 .cursus-v2 .ph .ct{margin-left:auto;font-size:11px;color:#94a3b8;font-weight:600;background:#f8fafc;padding:4px 10px;border-radius:12px}
-.cursus-v2 .pillar ul{list-style:none;margin:0;padding:0}
-.cursus-v2 .pillar li{padding:10px 0;display:flex;align-items:center;gap:12px;border-bottom:1px solid #f5f5f5}
-.cursus-v2 .pillar li:last-child{border:none}
-.cursus-v2 .pillar li:first-child{padding-top:0}
-.cursus-v2 .pillar li .dot{width:6px;height:6px;background:#e67e22;border-radius:50%;flex-shrink:0}
-.cursus-v2 .pillar li .t{font-size:14px;color:#1a2138;line-height:1.4;font-weight:500;letter-spacing:-.1px}
-.cursus-v2 .pillar li .t em{color:#94a3b8;font-style:italic;font-weight:400;font-size:12.5px;margin-left:4px}
+.cursus-v2 .pillar ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.cursus-v2 .pillar li{background:#fff;border:1px solid #e8eef5;border-left:3px solid #e67e22;border-radius:0 8px 8px 0;padding:10px 14px;transition:all .15s;list-style:none}
+.cursus-v2 .pillar li::before{content:none}
+.cursus-v2 .pillar li:hover{border-left-width:5px;padding-left:12px;background:#fefaf5}
+.cursus-v2 .pillar li .t{font-size:13.5px;color:#1a2138;font-weight:500;line-height:1.4}
+.cursus-v2 .pillar li .t em{color:#94a3b8;font-style:italic;font-weight:400;font-size:12px;margin-left:4px}
 .cursus-v2 .stage{background:linear-gradient(135deg,rgba(230,126,34,.18),rgba(230,126,34,.06));border:1px dashed rgba(230,126,34,.4);border-radius:14px;padding:18px 24px;display:flex;align-items:center;gap:16px}
 .cursus-v2 .stage .sic{width:44px;height:44px;background:#e67e22;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
 .cursus-v2 .stage .t{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#e67e22;font-weight:700}
@@ -301,7 +300,6 @@ export const CursusV2 = () => {
             <ul>
               {y.management.map((c) => (
                 <li key={courseKey(c)}>
-                  <span className="dot" />
                   <span className="t">{renderCourse(c)}</span>
                 </li>
               ))}
@@ -316,7 +314,6 @@ export const CursusV2 = () => {
             <ul>
               {y.humanites.map((c) => (
                 <li key={courseKey(c)}>
-                  <span className="dot" />
                   <span className="t">{renderCourse(c)}</span>
                 </li>
               ))}
@@ -331,7 +328,6 @@ export const CursusV2 = () => {
             <ul>
               {y.valorisation.map((c) => (
                 <li key={courseKey(c)}>
-                  <span className="dot" />
                   <span className="t">{renderCourse(c)}</span>
                 </li>
               ))}
