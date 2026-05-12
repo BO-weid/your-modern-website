@@ -829,6 +829,7 @@ export default function CRMTalentsTable() {
       ) : (
         <CRMTalentsWeeklyCalendar talents={filtered} onTalentClick={setEditTalent} />
       )}
+      </>)}
 
       <AddTalentDialog open={addOpen} onOpenChange={setAddOpen} />
       <EditTalentSheet talent={editTalent} onClose={() => setEditTalent(null)} />
