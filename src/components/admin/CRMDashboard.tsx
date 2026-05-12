@@ -494,7 +494,36 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
         </CardContent>
       </Card>
 
-      {/* Hot Leads */}
+      {/* Conversion appels effectifs → candidatures */}
+      <Card className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
+        <CardHeader className="pb-2">
+          <CardTitle className="text-sm font-medium text-muted-foreground flex items-center gap-2">
+            <Phone className="h-4 w-4 text-green-400" />
+            Conversion appels
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="flex items-baseline gap-2">
+            <span className="text-3xl font-bold text-foreground">
+              {kpis.callConversionRate}%
+            </span>
+          </div>
+          <div className="flex items-center gap-2 mt-2 text-xs text-muted-foreground">
+            <Phone className="h-3 w-3" />
+            <span>{kpis.calledTotal} appelés</span>
+            <ArrowRight className="h-3 w-3" />
+            <span>{kpis.calledThenCandidated} candidats</span>
+          </div>
+          <Progress
+            value={kpis.callConversionRate}
+            className="h-2 mt-3"
+          />
+          <p className="text-[10px] text-muted-foreground mt-2 leading-tight">
+            Appels avec échange réel (statut « done » ou notes saisies)
+          </p>
+        </CardContent>
+      </Card>
+
       <Card className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
         <CardHeader className="pb-2">
           <CardTitle className="text-sm font-medium text-muted-foreground flex items-center gap-2">
