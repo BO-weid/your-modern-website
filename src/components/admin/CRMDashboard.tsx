@@ -261,6 +261,7 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
     return {
       todayFollowUps,
       tomorrowFollowUps,
+      noAnswerOverdue,
       jpoStats,
       reunionStats,
       totalJpo: jpoRegistrations.reduce((sum, r) => sum + getNbParticipants(r), 0),
