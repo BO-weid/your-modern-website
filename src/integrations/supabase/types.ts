@@ -341,6 +341,7 @@ export type Database = {
           contact_id: string
           created_at: string
           id: string
+          metadata: Json
           new_value: string | null
           notes: string | null
           old_value: string | null
@@ -351,6 +352,7 @@ export type Database = {
           contact_id: string
           created_at?: string
           id?: string
+          metadata?: Json
           new_value?: string | null
           notes?: string | null
           old_value?: string | null
@@ -361,6 +363,7 @@ export type Database = {
           contact_id?: string
           created_at?: string
           id?: string
+          metadata?: Json
           new_value?: string | null
           notes?: string | null
           old_value?: string | null
