@@ -68,55 +68,83 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
     refetchOnWindowFocus: true,
   });
 
-  // Fetch brochure interactions (avec pagination .range pour dépasser la limite Supabase de 1000 lignes)
-  const { data: brochureInteractions } = useQuery({
-    queryKey: ['crm-dashboard-brochures'],
+  // Fetch brochure leads (mêmes règles de scope que BrochureLeadsTable :
+  // toutes les demandes de brochure SAUF school-talents, sans filtre date)
+  const { data: brochureLeads } = useQuery({
+    queryKey: ['crm-dashboard-brochure-leads'],
     queryFn: async () => {
-      const since = getAcademicYearStart();
-      const all: any[] = [];
+      // 1) Toutes les interactions brochure (paginé pour dépasser 1000)
+      const interactions: any[] = [];
       const pageSize = 1000;
       let from = 0;
-      // boucle paginée
       while (true) {
         const { data, error } = await supabase
           .from('interactions')
-          .select('contact_id, created_at')
+          .select('id, contact_id, created_at, program')
           .eq('interaction_type', 'brochure')
-          .gte('created_at', since)
+          .neq('program', 'school-talents')
           .range(from, from + pageSize - 1);
         if (error) throw error;
         if (!data || data.length === 0) break;
-        all.push(...data);
+        interactions.push(...data);
         if (data.length < pageSize) break;
         from += pageSize;
       }
-      return all;
-    },
-    retry: 2,
-    refetchOnWindowFocus: true,
-  });
 
-  // Fetch candidatures (avec pagination)
-  const { data: candidatures } = useQuery({
-    queryKey: ['crm-dashboard-candidatures'],
-    queryFn: async () => {
-      const since = getAcademicYearStart();
-      const all: any[] = [];
-      const pageSize = 1000;
-      let from = 0;
-      while (true) {
-        const { data, error } = await supabase
-          .from('candidatures')
-          .select('contact_id, source_type, created_at')
-          .gte('created_at', since)
-          .range(from, from + pageSize - 1);
-        if (error) throw error;
-        if (!data || data.length === 0) break;
-        all.push(...data);
-        if (data.length < pageSize) break;
-        from += pageSize;
-      }
-      return all;
+      const interactionIds = interactions.map(i => i.id);
+      const contactIds = Array.from(
+        new Set(interactions.map(i => i.contact_id).filter(Boolean) as string[])
+      );
+
+      if (interactionIds.length === 0) return [];
+
+      // 2) Follow-ups + candidatures + tâches/rappels/activités planifiées
+      const [
+        { data: followUps },
+        { data: candidaturesRows },
+        { data: tasksRows },
+        { data: remindersRows },
+        { data: scheduledRows },
+      ] = await Promise.all([
+        supabase
+          .from('brochure_follow_ups')
+          .select('interaction_id, contact_id, call_status, qualification, first_call_status, second_call_status, manual_to_follow, call_date, next_follow_up_date, updated_at, created_at')
+          .in('interaction_id', interactionIds),
+        supabase.from('candidatures').select('contact_id').in('contact_id', contactIds),
+        supabase.from('contact_tasks').select('contact_id').in('contact_id', contactIds).eq('status', 'pending'),
+        supabase.from('contact_reminders').select('contact_id').in('contact_id', contactIds).eq('status', 'pending'),
+        supabase.from('contact_scheduled_activities').select('contact_id').in('contact_id', contactIds).eq('status', 'scheduled'),
+      ]);
+
+      const candidateSet = new Set((candidaturesRows || []).map(r => r.contact_id));
+      const plannedSet = new Set<string>([
+        ...(tasksRows || []).map(r => r.contact_id),
+        ...(remindersRows || []).map(r => r.contact_id),
+        ...(scheduledRows || []).map(r => r.contact_id),
+      ]);
+
+      return interactions.map(interaction => {
+        const followUp = (followUps || []).find(f => f.interaction_id === interaction.id);
+        const cid = interaction.contact_id as string | null;
+        const isCandidate = !!cid && candidateSet.has(cid);
+        const hasPlanned = !!cid && plannedSet.has(cid);
+        const isManualToFollow = !!(followUp as any)?.manual_to_follow;
+        const rawStatus = followUp?.call_status || 'pending';
+        const isExcludedFromToFollow =
+          isCandidate ||
+          rawStatus === 'qualified' ||
+          rawStatus === 'lost' ||
+          !!followUp?.qualification;
+        const isToFollow = !isExcludedFromToFollow && (hasPlanned || isManualToFollow);
+
+        return {
+          ...interaction,
+          followUp,
+          lastCallDate: computeLastCallDate(followUp),
+          isCandidate,
+          isToFollow,
+        };
+      });
     },
     retry: 2,
     refetchOnWindowFocus: true,
