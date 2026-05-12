@@ -121,12 +121,12 @@ const FALLBACK_SCHOOL_TALENTS_BROCHURE_CONTENT = `
             </tr>
             <tr>
               <td style="font-family: Georgia, serif; font-size: 12px; color: #666; text-align: center; padding: 4px 10px 12px 10px; line-height: 1.4;">
-                Prochaine date&nbsp;: 14&nbsp;mars 2026 sur notre campus à Paris
+                {{jpoText}}
               </td>
             </tr>
             <tr>
               <td style="text-align: center; padding: 0 12px 20px 12px;">
-                <a href="https://weid.education/portes-ouvertes?program=school-talents#formulaire-inscription" style="background: linear-gradient(135deg, #c9a227 0%, #d4af37 100%); color: #1a365d !important; padding: 10px 16px; text-decoration: none; border-radius: 6px; font-weight: 600; font-size: 12px; display: inline-block; font-family: Georgia, serif;">S'inscrire</a>
+                <a href="https://weid.education/portes-ouvertes?program=school-talents#formulaire-inscription" style="background: linear-gradient(135deg, #c9a227 0%, #d4af37 100%); color: #1a365d !important; padding: 10px 16px; text-decoration: none; border-radius: 6px; font-weight: 600; font-size: 12px; display: inline-block; font-family: Georgia, serif;">{{jpoCta}}</a>
               </td>
             </tr>
           </table>
@@ -614,6 +614,36 @@ const handler = async (req: Request): Promise<Response> => {
       } else {
         emailSubject = `Votre brochure WeiD - ${brochureInfo.displayName}`;
         emailContent = FALLBACK_PREPA_BROCHURE_CONTENT;
+      }
+      // Inject dynamic next JPO info for School Talents fallback content
+      if (isSchoolTalents) {
+        let jpoText = "Nous organisons régulièrement des JPO sur notre campus à Paris";
+        let jpoCta = "Voir les prochaines dates";
+        try {
+          const today = new Date();
+          const todayIso = today.toISOString().slice(0, 10);
+          const max = new Date(today.getTime() + 90 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+          const { data: nextJpo } = await supabase
+            .from("jpo_dates")
+            .select("date_evenement, heure_debut, heure_fin")
+            .eq("event_type", "jpo")
+            .eq("is_active", true)
+            .gt("date_evenement", todayIso)
+            .lte("date_evenement", max)
+            .order("date_evenement", { ascending: true })
+            .limit(1)
+            .maybeSingle();
+          if (nextJpo?.date_evenement) {
+            const d = new Date(nextJpo.date_evenement + "T00:00:00");
+            const dateLabel = d.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+            const timeLabel = nextJpo.heure_debut && nextJpo.heure_fin ? ` de ${nextJpo.heure_debut} à ${nextJpo.heure_fin}` : "";
+            jpoText = `Prochaine date&nbsp;: ${dateLabel}${timeLabel} sur notre campus à Paris`;
+            jpoCta = "Je m'inscris";
+          }
+        } catch (e) {
+          console.error("Error fetching next JPO date:", e);
+        }
+        emailContent = emailContent.replace(/\{\{jpoText\}\}/g, jpoText).replace(/\{\{jpoCta\}\}/g, jpoCta);
       }
       emailContent = replaceVariables(emailContent, variables);
     }
