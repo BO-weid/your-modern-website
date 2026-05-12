@@ -7,10 +7,12 @@ import { Send, Loader2 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { useQueryClient } from '@tanstack/react-query';
+import { cn } from '@/lib/utils';
 
 interface Props {
   contactId: string;
   contactEmail?: string;
+  className?: string;
 }
 
 interface Preview {
@@ -32,7 +34,7 @@ const PROGRAM_LABELS: Record<string, string> = {
   'comparatif-sportifs': 'Comparatif sportifs de haut niveau',
 };
 
-const SendBrochureReminderButton = ({ contactId, contactEmail }: Props) => {
+const SendBrochureReminderButton = ({ contactId, contactEmail, className }: Props) => {
   const { toast } = useToast();
   const qc = useQueryClient();
   const [open, setOpen] = useState(false);
@@ -92,7 +94,7 @@ const SendBrochureReminderButton = ({ contactId, contactEmail }: Props) => {
     <>
       <Button
         variant="outline"
-        className="w-full gap-2"
+        className={cn("w-full gap-2", className)}
         onClick={handleOpen}
         disabled={!contactEmail}
       >
