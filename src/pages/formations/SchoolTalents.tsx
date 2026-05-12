@@ -244,6 +244,30 @@ const faqs = [
     question: "Est-ce possible de prendre une année de césure ?",
     answer: "OUI. Il est tout à fait possible de prendre une année de césure. Nous apportons notre expérience et notre réseau à ceux qui voudraient la mettre à profit pour effectuer des stages, en France ou à l'étranger."
   },
+  {
+    question: "Qu'est-ce que le programme School Talents de WeiD Education ?",
+    answer: "School Talents est un programme d'accompagnement scolaire personnalisé pour les élèves de la 6ème à la Terminale, proposé par WeiD Education à Paris 16ème. Il combine soutien scolaire, développement des compétences et préparation aux examens dans des classes à effectifs réduits (maximum 28 élèves)."
+  },
+  {
+    question: "Quelle est la taille des classes dans le programme School Talents ?",
+    answer: "Les classes School Talents de WeiD Education accueillent un maximum de 28 élèves, garantissant un suivi individuel de qualité. Cette taille réduite permet aux enseignants de s'adapter au rythme de chaque élève et d'assurer un encadrement pédagogique optimal."
+  },
+  {
+    question: "Où se trouve WeiD Education pour le programme School Talents ?",
+    answer: "WeiD Education est situées dans le 16ème arrondissement de Paris, un quartier calme et accessible, idéal pour étudier. L'établissement est facilement accessible en transports en commun (métro, bus, RER)."
+  },
+  {
+    question: "Le programme School Talents prépare-t-il au brevet et au baccalauréat ?",
+    answer: "Oui, le programme School Talents de WeiD Education prépare spécifiquement les élèves au Brevet des collèges et au Baccalauréat (général et technologique). Les élèves bénéficient de sessions de révision intensives, de bacs blancs et d'un accompagnement méthodologique personnalisé."
+  },
+  {
+    question: "Quels sont les tarifs du programme School Talents ?",
+    answer: "WeiD Education propose des tarifs adaptés au programme School Talents, avec des options de paiement échelonné. Pour connaître les tarifs détaillés et les modalités de financement, contactez directement l'équipe WeiD Education ou consultez la page dédiée sur le site."
+  },
+  {
+    question: "Quelle est la différence entre School Talents et les cours particuliers WeiD ?",
+    answer: "Le programme School Talents est un cursus complet de scolarité en petits groupes (max 28 élèves), tandis que les cours particuliers WeiD sont des séances individuelles sur mesure. School Talents offre un cadre structuré avec emploi du temps, suivi régulier et évaluations, alors que les cours particuliers permettent un travail ciblé sur des lacunes précises."
+  },
 ];
 
 const heroImages = [heroKayak, heroEquestre, heroPiano, heroBoxe, heroVolley, heroCheval];
