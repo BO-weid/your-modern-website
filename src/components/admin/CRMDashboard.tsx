@@ -175,6 +175,18 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
     refetchOnWindowFocus: true,
   });
 
+  // All candidature contact ids (strict exclusion for hot leads)
+  const { data: allCandidatureContacts } = useQuery({
+    queryKey: ['crm-dashboard-candidatures-contact-ids'],
+    queryFn: async () => {
+      const { data, error } = await supabase.from('candidatures').select('contact_id');
+      if (error) throw error;
+      return new Set((data || []).map(r => r.contact_id).filter(Boolean) as string[]);
+    },
+    retry: 2,
+    refetchOnWindowFocus: true,
+  });
+
   // Fetch contacts for hot leads
   const { data: contacts } = useQuery({
     queryKey: ['crm-dashboard-contacts'],
@@ -275,10 +287,22 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
       ? Math.round((candidaturesFromBrochure / totalBrochures) * 100)
       : 0;
 
-    // Conversion appels effectifs → candidatures
-    // « Appel effectif » = first_call_status='done' OU second_call_status='done' OU call_notes non vide.
-    // 1 ligne par contact. Conversion = candidature dont created_at > date d'appel (si pas de date fiable, on accepte).
+    // Conversion appels effectifs → candidatures (PRÉPA UNIQUEMENT)
+    const PREPA_PROGRAMS = new Set([
+      'prepa-scientifique',
+      'prepa-ecg',
+      'programme-officiel-mpsi',
+      'programme-officiel-ecg',
+    ]);
+    const prepaContactIds = new Set<string>(
+      ((brochureLeads || []) as any[])
+        .filter(l => PREPA_PROGRAMS.has(l.program))
+        .map(l => l.contact_id)
+        .filter(Boolean)
+    );
+
     const calledByContact = new Map<string, { calledAt: Date | null }>();
+    const recentCallByContact = new Map<string, Date>(); // dernier appel effectif (tous programmes, pour leads chauds)
     for (const lead of (brochureLeads || []) as any[]) {
       const fu = lead.followUp;
       const cid = lead.contact_id as string | null;
@@ -291,6 +315,13 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
       const callDate = fu.call_date ? new Date(fu.call_date)
                      : fu.updated_at ? new Date(fu.updated_at)
                      : null;
+      // Track most recent call (for hot-leads exclusion)
+      if (callDate) {
+        const prevRecent = recentCallByContact.get(cid);
+        if (!prevRecent || callDate > prevRecent) recentCallByContact.set(cid, callDate);
+      }
+      // Conversion appels: prépa uniquement, garde la date la plus ancienne
+      if (!prepaContactIds.has(cid)) continue;
       const existing = calledByContact.get(cid);
       if (!existing) {
         calledByContact.set(cid, { calledAt: callDate });
@@ -310,20 +341,69 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
       ? Math.round((calledThenCandidated / calledTotal) * 100)
       : 0;
 
-    // Hot leads - contacts with high engagement
-    const engagedContactIds = new Set<string>();
-    emailEvents?.forEach(e => {
-      if ((e.open_count || 0) >= 2 || (e.click_count || 0) >= 1) {
-        engagedContactIds.add(e.contact_id);
+    // Hot leads — nouveau scoring
+    const fiveDaysAgo = subDays(new Date(), 5);
+    const thirtyDaysAgo = subDays(new Date(), 30);
+
+    const brochureCountByContact = new Map<string, number>();
+    ((brochureLeads || []) as any[]).forEach(l => {
+      if (!l.contact_id) return;
+      brochureCountByContact.set(l.contact_id, (brochureCountByContact.get(l.contact_id) || 0) + 1);
+    });
+
+    const jpoByContact = new Map<string, { registered: boolean; attended: boolean }>();
+    const reunionByContact = new Set<string>();
+    (allEventRegistrations || []).forEach(r => {
+      const cid = r.contact_id;
+      if (!cid) return;
+      const isReunion = r.interaction_type === 'reunion_info' ||
+        (r.event_type && r.event_type.toLowerCase().includes('réunion'));
+      if (isReunion) {
+        reunionByContact.add(cid);
+      } else {
+        const prev = jpoByContact.get(cid) || { registered: false, attended: false };
+        jpoByContact.set(cid, { registered: true, attended: prev.attended || !!r.attended });
       }
     });
 
-    const hotLeads = contacts?.filter(c => {
-      const isEngaged = engagedContactIds.has(c.id);
-      const isRecent = differenceInDays(new Date(), new Date(c.created_at)) <= 7;
-      const hasMultiplePrograms = (c.programs_interested?.length || 0) >= 2;
-      return isEngaged || (isRecent && hasMultiplePrograms);
-    }).slice(0, 5) || [];
+    const emailByContact = new Map<string, { opens: number; clicks: number }>();
+    (emailEvents || []).forEach(e => {
+      if (!e.contact_id) return;
+      const prev = emailByContact.get(e.contact_id) || { opens: 0, clicks: 0 };
+      prev.opens += e.open_count || 0;
+      prev.clicks += e.click_count || 0;
+      emailByContact.set(e.contact_id, prev);
+    });
+
+    const candidatedSet = allCandidatureContacts || new Set<string>();
+
+    const scored = (contacts || [])
+      .filter(c => !candidatedSet.has(c.id))
+      .filter(c => {
+        const last = recentCallByContact.get(c.id);
+        return !last || last < fiveDaysAgo;
+      })
+      .map(c => {
+        const em = emailByContact.get(c.id) || { opens: 0, clicks: 0 };
+        const jp = jpoByContact.get(c.id);
+        const brochures = brochureCountByContact.get(c.id) || 0;
+        const lastCall = recentCallByContact.get(c.id);
+        let score = 0;
+        score += Math.min(em.opens * 5, 20);
+        score += Math.min(em.clicks * 10, 20);
+        if (jp?.registered) score += 25;
+        if (jp?.attended) score += 10;
+        if (reunionByContact.has(c.id)) score += 15;
+        if (brochures >= 2) score += Math.min((brochures - 1) * 10, 20);
+        if (lastCall && lastCall < fiveDaysAgo && lastCall > thirtyDaysAgo) score += 5;
+        if (!lastCall && em.opens + em.clicks > 0) score += 10;
+        return { contact: c, score: Math.min(score, 100) };
+      })
+      .filter(x => x.score >= 20)
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 5);
+
+    const hotLeads = scored.map(s => ({ ...s.contact, _score: s.score }));
 
     return {
       todayFollowUps,
@@ -341,7 +421,7 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
       calledThenCandidated,
       hotLeads,
     };
-  }, [followUps, allEventRegistrations, eventDates, brochureLeads, emailEvents, contacts]);
+  }, [followUps, allEventRegistrations, eventDates, brochureLeads, emailEvents, contacts, allCandidatureContacts]);
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4 mb-6">
@@ -519,7 +599,7 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
             className="h-2 mt-3"
           />
           <p className="text-[10px] text-muted-foreground mt-2 leading-tight">
-            Appels avec échange réel (statut « done » ou notes saisies)
+            Appels avec échange réel · Prépa Scientifique &amp; ECG uniquement
           </p>
         </CardContent>
       </Card>
@@ -551,7 +631,10 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
                   <span className="text-foreground truncate">
                     {lead.first_name} {lead.last_name}
                   </span>
-                  <Flame className="h-3 w-3 text-red-400" />
+                  <span className="flex items-center gap-1 text-red-300 font-semibold">
+                    {(lead as any)._score ?? ''}
+                    <Flame className="h-3 w-3 text-red-400" />
+                  </span>
                 </div>
               ))}
             </div>
