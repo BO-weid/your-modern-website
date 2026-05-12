@@ -44,6 +44,8 @@ const activityConfig: Record<ActivityType, { icon: any; iconBg: string; iconColo
   stage: { icon: CalendarCheck, iconBg: 'bg-green-100', iconColor: 'text-green-700', label: 'Stage' },
   email_sent: { icon: Send, iconBg: 'bg-cyan-100', iconColor: 'text-cyan-700', label: 'Email envoyé' },
   email_received: { icon: Inbox, iconBg: 'bg-teal-100', iconColor: 'text-teal-700', label: 'Email reçu' },
+  gmail_in: { icon: Inbox, iconBg: 'bg-teal-100', iconColor: 'text-teal-700', label: 'Email reçu' },
+  gmail_out: { icon: Send, iconBg: 'bg-orange-100', iconColor: 'text-orange-700', label: 'Email envoyé' },
   contact: { icon: MessageSquare, iconBg: 'bg-gray-100', iconColor: 'text-gray-600', label: 'Contact' },
   status_change: { icon: ArrowRightLeft, iconBg: 'bg-orange-100', iconColor: 'text-orange-700', label: 'Statut' },
   assister_cours: { icon: Eye, iconBg: 'bg-indigo-100', iconColor: 'text-indigo-700', label: 'Assister cours' },
