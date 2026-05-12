@@ -153,7 +153,7 @@ const styles = `
 .cursus-v2 .head{text-align:center;margin-bottom:40px}
 .cursus-v2 .eyebrow{font-size:11px;letter-spacing:3px;color:#e67e22;text-transform:uppercase;font-weight:700;margin-bottom:12px}
 .cursus-v2 h2{font-size:42px;font-weight:300;letter-spacing:-1px;line-height:1.1;margin:0;font-family:'Playfair Display',serif;color:#fff}
-.cursus-v2 h2 b{font-weight:700;font-style:italic;color:#e67e22}
+.cursus-v2 h2 b{font-weight:700;color:#e67e22}
 .cursus-v2 .sub{color:#a8b8c8;font-size:16px;margin-top:16px;max-width:640px;margin-left:auto;margin-right:auto}
 .cursus-v2 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:48px}
 .cursus-v2 .stat{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:24px 20px;text-align:center}
