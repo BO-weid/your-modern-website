@@ -355,6 +355,7 @@ export default function EditTalentSheet({ talent, onClose }: Props) {
       <SheetContent
         className="w-[920px] sm:max-w-[920px] bg-white border-l border-[#EAEAEA] p-0 flex flex-col h-screen"
       >
+        <Tabs defaultValue="details" className="flex-1 flex flex-col min-h-0">
         <SheetHeader className="px-6 pt-5 pb-0 border-b border-[#EAEAEA]">
           <SheetTitle className="font-serif text-[18px] text-[#1A1A1A] mb-3">Modifier le talent</SheetTitle>
           <TabsList className="bg-transparent p-0 h-auto justify-start gap-4 border-b-0 -mb-px">
