@@ -155,9 +155,69 @@ export default function ColumnHeaderMenu(props: Props) {
             )}
           </div>
 
-          <Sep />
+          {/* Filter (select-style) */}
+          {kind !== 'date' && items.length > 0 && (
+            <>
+              <Sep />
+              <div className="p-1">
+                <div className="flex items-center gap-1.5 px-2 pt-1 pb-1 text-[11px] text-[#6B6B6B] uppercase tracking-wide">
+                  <Filter className="h-3 w-3" /> Filtrer
+                  {selected.length > 0 && (
+                    <button
+                      onClick={() => onChangeSelected([])}
+                      className="ml-auto inline-flex items-center gap-0.5 text-[10px] normal-case tracking-normal text-[#1F4E7A] hover:underline"
+                    >
+                      <X className="h-2.5 w-2.5" /> Effacer
+                    </button>
+                  )}
+                </div>
+                <div className="px-2 pb-1.5">
+                  <div className="relative">
+                    <Search className="absolute left-1.5 top-1/2 -translate-y-1/2 h-3 w-3 text-[#9CA3AF]" />
+                    <input
+                      value={search}
+                      onChange={e => setSearch(e.target.value)}
+                      placeholder="Rechercher..."
+                      className="w-full h-7 pl-6 pr-2 text-[12px] border border-[#EAEAEA] rounded-sm focus:outline-none focus:border-[#9CA3AF] text-[#1A1A1A]"
+                    />
+                  </div>
+                </div>
+                <div className="max-h-56 overflow-y-auto px-1 pb-1">
+                  {filteredItems.length === 0 ? (
+                    <div className="px-2 py-1.5 text-[11px] text-[#9CA3AF] italic">Aucune option</div>
+                  ) : filteredItems.map(item => {
+                    const checked = selected.includes(item.value);
+                    return (
+                      <label
+                        key={item.value}
+                        className="flex items-center gap-2 px-2 py-1 text-[12px] rounded-sm hover:bg-[#F5F5F3] cursor-pointer"
+                      >
+                        <Checkbox
+                          checked={checked}
+                          onCheckedChange={(c) => {
+                            const next = c
+                              ? [...selected, item.value]
+                              : selected.filter(v => v !== item.value);
+                            onChangeSelected(next);
+                          }}
+                          className="h-3.5 w-3.5 border-[#D4D4D4]"
+                        />
+                        {item.cls ? (
+                          <span className={`inline-flex items-center text-[11px] px-1.5 py-0.5 rounded font-medium ${item.cls}`}>
+                            {item.label}
+                          </span>
+                        ) : (
+                          <span className="truncate text-[#1A1A1A]">{item.label}</span>
+                        )}
+                      </label>
+                    );
+                  })}
+                </div>
+              </div>
+            </>
+          )}
 
-          {/* Hide / Freeze / Wrap */}
+          <Sep />
           <div className="p-1">
             <MenuItem icon={Pin} active={!!prefs.frozen} onClick={() => { onToggleFreeze(); }}>
               {prefs.frozen ? 'Défiger la colonne' : 'Figer à gauche'}
