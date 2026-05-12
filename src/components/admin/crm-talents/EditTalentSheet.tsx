@@ -1,9 +1,12 @@
 import { useState, useEffect } from 'react';
 import { useProperty, usePropertyConfig, type SelectOption } from './usePropertyConfig';
 import { PropertyContextMenu } from './PropertyContextMenu';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
+import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
+
+import ContactActivityTimeline from '@/components/admin/ContactActivityTimeline';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -352,11 +355,26 @@ export default function EditTalentSheet({ talent, onClose }: Props) {
       <SheetContent
         className="w-[920px] sm:max-w-[920px] bg-white border-l border-[#EAEAEA] p-0 flex flex-col h-screen"
       >
-        <SheetHeader className="px-6 pt-5 pb-3 border-b border-[#EAEAEA]">
-          <SheetTitle className="font-serif text-[18px] text-[#1A1A1A]">Modifier le talent</SheetTitle>
+        <Tabs defaultValue="details" className="flex-1 flex flex-col min-h-0">
+        <SheetHeader className="px-6 pt-5 pb-0 border-b border-[#EAEAEA]">
+          <SheetTitle className="font-serif text-[18px] text-[#1A1A1A] mb-3">Modifier le talent</SheetTitle>
+          <TabsList className="bg-transparent p-0 h-auto justify-start gap-4 border-b-0 -mb-px">
+            <TabsTrigger
+              value="details"
+              className="rounded-none border-b-2 border-transparent data-[state=active]:border-[#1A1A1A] data-[state=active]:bg-transparent data-[state=active]:shadow-none px-1 pb-2 text-[13px] text-[#6B6B6B] data-[state=active]:text-[#1A1A1A]"
+            >
+              Détails
+            </TabsTrigger>
+            <TabsTrigger
+              value="activity"
+              className="rounded-none border-b-2 border-transparent data-[state=active]:border-[#1A1A1A] data-[state=active]:bg-transparent data-[state=active]:shadow-none px-1 pb-2 text-[13px] text-[#6B6B6B] data-[state=active]:text-[#1A1A1A]"
+            >
+              Activité
+            </TabsTrigger>
+          </TabsList>
         </SheetHeader>
 
-        <div className="flex-1 overflow-y-auto px-6 py-4">
+        <TabsContent value="details" className="flex-1 overflow-y-auto px-6 py-4 mt-0 data-[state=inactive]:hidden" forceMount>
           <div className="grid grid-cols-2 gap-x-6 gap-y-5">
             {/* Identité */}
             <section>
@@ -487,7 +505,11 @@ export default function EditTalentSheet({ talent, onClose }: Props) {
               <HiddenPropertiesPanel />
             </div>
           </div>
-        </div>
+        </TabsContent>
+
+        <TabsContent value="activity" className="flex-1 overflow-y-auto px-6 py-4 mt-0 data-[state=inactive]:hidden" forceMount>
+          <TalentActivityTab email={talent?.email || null} />
+        </TabsContent>
 
 
         <div className="flex justify-between items-center px-6 py-4 border-t border-[#EAEAEA] bg-white">
@@ -526,7 +548,51 @@ export default function EditTalentSheet({ talent, onClose }: Props) {
             {updateMutation.isPending ? 'Enregistrement...' : 'Enregistrer'}
           </Button>
         </div>
+        </Tabs>
       </SheetContent>
     </Sheet>
   );
 }
+
+function TalentActivityTab({ email }: { email: string | null }) {
+  const { data: contact, isLoading } = useQuery({
+    queryKey: ['talent-activity-contact', email],
+    queryFn: async () => {
+      if (!email) return null;
+      const { data, error } = await supabase
+        .from('contacts')
+        .select('id, email')
+        .ilike('email', email.trim())
+        .maybeSingle();
+      if (error) throw error;
+      return data;
+    },
+    enabled: !!email,
+  });
+
+  if (!email) {
+    return (
+      <div className="text-center py-12 text-[#6B6B6B] text-sm">
+        Ajoutez une adresse email pour consulter l'activité.
+      </div>
+    );
+  }
+
+  if (isLoading) {
+    return <div className="text-center py-12 text-[#6B6B6B] text-sm">Chargement…</div>;
+  }
+
+  if (!contact) {
+    return (
+      <div className="text-center py-12 text-[#6B6B6B] text-sm">
+        Aucune activité enregistrée pour <span className="font-medium">{email}</span>.
+        <div className="text-xs mt-2 text-[#9CA3AF]">
+          (Aucun contact correspondant n'a encore été créé dans le CRM principal.)
+        </div>
+      </div>
+    );
+  }
+
+  return <ContactActivityTimeline contactId={contact.id} contactEmail={contact.email} />;
+}
+
