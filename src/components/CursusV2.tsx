@@ -1,14 +1,15 @@
 import { useState, useRef, useEffect, KeyboardEvent } from 'react';
 
+type Course = string | { text: string; note?: string; suffix?: string };
+
 type Year = {
   num: string;
   label: string;
   title: string;
   description: string;
-  ects: { n: string; l: string };
-  management: string[];
-  humanites: string[];
-  valorisation: string[];
+  management: Course[];
+  humanites: Course[];
+  valorisation: Course[];
   managementCount: string;
   humanitesCount: string;
   valorisationCount: string;
@@ -22,9 +23,8 @@ const years: Year[] = [
     title: 'Édifier',
     description:
       "Poser les fondations académiques et personnelles. Comprendre l'entreprise, maîtriser les bases analytiques, organiser sa double vie passion/études.",
-    ects: { n: '50', l: 'ECTS' },
     managementCount: '3 cours',
-    humanitesCount: '7 cours',
+    humanitesCount: '6 cours',
     valorisationCount: '6 modules',
     management: [
       "L'entreprise : comprendre son fonctionnement",
@@ -32,13 +32,12 @@ const years: Year[] = [
       'Data modelization (Excel)',
     ],
     humanites: [
-      'Mathématiques appliquées',
       'Global issues & geopolitics (English)',
       'Géopolitique et géostratégie',
       'Microéconomie',
       'Macroéconomie',
       'Philosophie & littérature I',
-      'Option Maths ou Sciences éco',
+      'Option à choisir : Mathématiques appliquées, Mathématiques approfondies, ou Sciences économiques et managériales approfondies',
     ],
     valorisation: [
       "Méthodes de travail et d'organisation",
@@ -55,9 +54,8 @@ const years: Year[] = [
     title: 'Élever',
     description:
       "Approfondir et s'ouvrir à l'international. Stratégie, marketing, IA, prise de parole : tu montes en compétence sur tous les fronts.",
-    ects: { n: '51', l: 'ECTS' },
     managementCount: '4 cours',
-    humanitesCount: '6 cours',
+    humanitesCount: '5 cours',
     valorisationCount: '4 modules',
     management: [
       'Gestion de projet',
@@ -66,12 +64,11 @@ const years: Year[] = [
       'Stratégie marketing et création de valeur',
     ],
     humanites: [
-      'Mathématiques appliquées II',
       'Global issues & geopolitics II (English)',
       'Géopolitique et business international',
       'Macroéconomie II',
       'Philosophie & littérature II',
-      'Option Maths ou Sciences éco II',
+      'Option à choisir : Mathématiques appliquées II, Mathématiques approfondies II, ou Sciences économiques et managériales approfondies II',
     ],
     valorisation: [
       "Concevoir un produit avec l'IA",
@@ -87,7 +84,6 @@ const years: Year[] = [
     title: 'Consolider',
     description:
       "Te spécialiser et te professionnaliser. Finance, marketing science, data, product management. Tu prépares aussi les concours d'écoles.",
-    ects: { n: '51', l: 'ECTS' },
     managementCount: '6 cours',
     humanitesCount: '4 cours',
     valorisationCount: '5 modules',
@@ -103,7 +99,7 @@ const years: Year[] = [
       'Macroéconomie III : enjeux contemporains',
       'Éthique, sens et décision managériale',
       'Build his (her) career in business (English)',
-      'Option Maths ou Sciences éco II',
+      { text: 'Option à choisir : Mathématiques appliquées', note: 'plus de volume horaire', suffix: ', Mathématiques approfondies, ou Sciences économiques et managériales approfondies' },
     ],
     valorisation: [
       'Ateliers en séminaire',
@@ -120,7 +116,6 @@ const years: Year[] = [
     title: 'Se projeter',
     description:
       'Préparer la suite. Tu choisis ta voie : Master en Grande École, international, vie active. Tu construis ton dossier et passes tes entretiens.',
-    ects: { n: '∞', l: 'Projet' },
     managementCount: '5 cours',
     humanitesCount: '3 cours',
     valorisationCount: '4 modules',
@@ -142,15 +137,15 @@ const years: Year[] = [
       'Stratégies spécifiques et évaluations nationales',
       'Préparation aux entretiens Master',
     ],
-    stage: { icon: '💼', title: 'EXPÉRIENCE PRO', desc: '8 mois en entreprise' },
+    stage: { icon: '💼', title: 'EXPÉRIENCE PRO', desc: '6 mois en entreprise' },
   },
 ];
 
 const stats = [
   { big: '4', lab: 'Années' },
-  { big: '200+', lab: 'Crédits ECTS' },
+  { big: '180', lab: 'Crédits ECTS' },
   { big: '3', lab: 'Piliers' },
-  { big: '14 mois', lab: 'De terrain' },
+  { big: '12 mois', lab: 'De terrain' },
 ];
 
 const styles = `
@@ -159,7 +154,7 @@ const styles = `
 .cursus-v2 .eyebrow{font-size:11px;letter-spacing:3px;color:#e67e22;text-transform:uppercase;font-weight:700;margin-bottom:12px}
 .cursus-v2 h2{font-size:42px;font-weight:300;letter-spacing:-1px;line-height:1.1;margin:0;font-family:'Playfair Display',serif;color:#fff}
 .cursus-v2 h2 b{font-weight:700;font-style:italic;color:#e67e22}
-.cursus-v2 .sub{color:#a8b8c8;font-size:16px;margin-top:16px;max-width:580px;margin-left:auto;margin-right:auto}
+.cursus-v2 .sub{color:#a8b8c8;font-size:16px;margin-top:16px;max-width:640px;margin-left:auto;margin-right:auto}
 .cursus-v2 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:48px}
 .cursus-v2 .stat{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:24px 20px;text-align:center}
 .cursus-v2 .stat .big{font-size:36px;font-weight:700;color:#e67e22;line-height:1;margin-bottom:6px}
@@ -170,14 +165,11 @@ const styles = `
 .cursus-v2 .tab.active{background:#e67e22;border-color:#e67e22;color:#fff}
 .cursus-v2 .yblock{animation:cursusv2fade .3s ease}
 @keyframes cursusv2fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
-.cursus-v2 .yhead{background:linear-gradient(135deg,#1a2f4a 0%,#0d2138 100%);border:1px solid rgba(230,126,34,.2);border-radius:16px;padding:28px 32px;margin-bottom:16px;display:grid;grid-template-columns:auto 1fr auto;gap:24px;align-items:center}
+.cursus-v2 .yhead{background:linear-gradient(135deg,#1a2f4a 0%,#0d2138 100%);border:1px solid rgba(230,126,34,.2);border-radius:16px;padding:28px 32px;margin-bottom:16px;display:grid;grid-template-columns:auto 1fr;gap:24px;align-items:center}
 .cursus-v2 .yhead .num{font-size:56px;font-weight:700;color:#e67e22;line-height:1;letter-spacing:-2px}
 .cursus-v2 .yhead .et{font-size:11px;letter-spacing:3px;color:#a8b8c8;text-transform:uppercase;font-weight:600;margin-bottom:4px}
 .cursus-v2 .yhead h3{font-size:28px;font-weight:600;letter-spacing:-.5px;margin:0 0 8px;font-family:'Playfair Display',serif;color:#fff}
-.cursus-v2 .yhead p{font-size:14px;color:#a8b8c8;line-height:1.5;max-width:540px;margin:0}
-.cursus-v2 .yects{background:rgba(230,126,34,.15);border:1px solid rgba(230,126,34,.3);border-radius:12px;padding:14px 18px;text-align:center;min-width:100px}
-.cursus-v2 .yects .n{font-size:24px;font-weight:700;color:#e67e22;line-height:1}
-.cursus-v2 .yects .l{font-size:10px;color:#ffb472;letter-spacing:1.5px;text-transform:uppercase;margin-top:4px}
+.cursus-v2 .yhead p{font-size:14px;color:#a8b8c8;line-height:1.5;margin:0}
 .cursus-v2 .pillars{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:16px}
 .cursus-v2 .pillar{background:#fff;border-radius:16px;padding:24px;color:#0d2138}
 .cursus-v2 .ph{display:flex;align-items:center;gap:10px;margin-bottom:16px;padding-bottom:12px;border-bottom:2px solid #f0f0f0}
@@ -188,15 +180,31 @@ const styles = `
 .cursus-v2 .ph h4{font-size:15px;font-weight:700;letter-spacing:.3px;color:#0d2138;margin:0;font-family:inherit}
 .cursus-v2 .ph .ct{margin-left:auto;font-size:11px;color:#94a3b8;font-weight:600;background:#f8fafc;padding:4px 10px;border-radius:12px}
 .cursus-v2 .pillar ul{list-style:none;margin:0;padding:0}
-.cursus-v2 .pillar li{font-size:13.5px;color:#334155;line-height:1.45;padding:8px 0;border-bottom:1px dashed #eef2f6;display:flex;gap:8px}
+.cursus-v2 .pillar li{padding:10px 0;display:flex;align-items:center;gap:12px;border-bottom:1px solid #f5f5f5}
 .cursus-v2 .pillar li:last-child{border:none}
-.cursus-v2 .pillar li::before{content:"•";color:#e67e22;font-weight:700;flex-shrink:0}
+.cursus-v2 .pillar li:first-child{padding-top:0}
+.cursus-v2 .pillar li .dot{width:6px;height:6px;background:#e67e22;border-radius:50%;flex-shrink:0}
+.cursus-v2 .pillar li .t{font-size:14px;color:#1a2138;line-height:1.4;font-weight:500;letter-spacing:-.1px}
+.cursus-v2 .pillar li .t em{color:#94a3b8;font-style:italic;font-weight:400;font-size:12.5px;margin-left:4px}
 .cursus-v2 .stage{background:linear-gradient(135deg,rgba(230,126,34,.18),rgba(230,126,34,.06));border:1px dashed rgba(230,126,34,.4);border-radius:14px;padding:18px 24px;display:flex;align-items:center;gap:16px}
 .cursus-v2 .stage .sic{width:44px;height:44px;background:#e67e22;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
 .cursus-v2 .stage .t{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#e67e22;font-weight:700}
 .cursus-v2 .stage .d{font-size:15px;font-weight:600;margin-top:2px;color:#fff}
 @media(max-width:780px){.cursus-v2{padding:40px 20px}.cursus-v2 .stats{grid-template-columns:repeat(2,1fr)}.cursus-v2 .pillars{grid-template-columns:1fr}.cursus-v2 .yhead{grid-template-columns:1fr;text-align:center}.cursus-v2 h2{font-size:32px}}
 `;
+
+const renderCourse = (c: Course) => {
+  if (typeof c === 'string') return c;
+  return (
+    <>
+      {c.text}
+      {c.note && <em> ({c.note})</em>}
+      {c.suffix && <>{c.suffix}</>}
+    </>
+  );
+};
+
+const courseKey = (c: Course) => (typeof c === 'string' ? c : c.text);
 
 export const CursusV2 = () => {
   const [active, setActive] = useState(0);
@@ -205,7 +213,8 @@ export const CursusV2 = () => {
   useEffect(() => {
     if (typeof document === 'undefined') return;
     const id = 'cursus-v2-styles';
-    if (document.getElementById(id)) return;
+    const existing = document.getElementById(id);
+    if (existing) existing.remove();
     const tag = document.createElement('style');
     tag.id = id;
     tag.innerHTML = styles;
@@ -231,10 +240,10 @@ export const CursusV2 = () => {
       <div className="head">
         <div className="eyebrow">Le cursus</div>
         <h2>
-          Un <b>programme dense</b>, pensé pour ton avenir
+          Le <b>détail du cursus</b>
         </h2>
         <p className="sub">
-          4 années, 200+ crédits ECTS, 3 piliers fondamentaux, 14 mois de terrain. Le programme le plus complet pour artistes et sportifs de haut niveau.
+          4 années, 180 crédits ECTS, 3 piliers fondamentaux et 12 mois de terrain pour construire ton avenir.
         </p>
       </div>
 
@@ -280,10 +289,6 @@ export const CursusV2 = () => {
             <h3>{y.title}</h3>
             <p>{y.description}</p>
           </div>
-          <div className="yects">
-            <div className="n">{y.ects.n}</div>
-            <div className="l">{y.ects.l}</div>
-          </div>
         </div>
 
         <div className="pillars">
@@ -293,7 +298,14 @@ export const CursusV2 = () => {
               <h4>Management</h4>
               <span className="ct">{y.managementCount}</span>
             </div>
-            <ul>{y.management.map((c) => <li key={c}>{c}</li>)}</ul>
+            <ul>
+              {y.management.map((c) => (
+                <li key={courseKey(c)}>
+                  <span className="dot" />
+                  <span className="t">{renderCourse(c)}</span>
+                </li>
+              ))}
+            </ul>
           </div>
           <div className="pillar hu">
             <div className="ph">
@@ -301,7 +313,14 @@ export const CursusV2 = () => {
               <h4>Humanités</h4>
               <span className="ct">{y.humanitesCount}</span>
             </div>
-            <ul>{y.humanites.map((c) => <li key={c}>{c}</li>)}</ul>
+            <ul>
+              {y.humanites.map((c) => (
+                <li key={courseKey(c)}>
+                  <span className="dot" />
+                  <span className="t">{renderCourse(c)}</span>
+                </li>
+              ))}
+            </ul>
           </div>
           <div className="pillar va">
             <div className="ph">
@@ -309,7 +328,14 @@ export const CursusV2 = () => {
               <h4>Valorisation</h4>
               <span className="ct">{y.valorisationCount}</span>
             </div>
-            <ul>{y.valorisation.map((c) => <li key={c}>{c}</li>)}</ul>
+            <ul>
+              {y.valorisation.map((c) => (
+                <li key={courseKey(c)}>
+                  <span className="dot" />
+                  <span className="t">{renderCourse(c)}</span>
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
 
