@@ -8,7 +8,8 @@ import {
 } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import { isToday, isTomorrow, differenceInDays, subDays } from 'date-fns';
+import { isToday, isTomorrow, differenceInDays, subDays, startOfDay } from 'date-fns';
+import { useNavigate } from 'react-router-dom';
 import { useContactProfile } from '@/hooks/useContactProfile';
 import { useEventDates } from '@/hooks/useEventDates';
 
@@ -25,6 +26,7 @@ const getAcademicYearStart = () => {
 const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
   const { openContactProfile } = useContactProfile();
   const { data: eventDates } = useEventDates();
+  const navigate = useNavigate();
   
   const handleContactClick = (contact: any) => {
     openContactProfile(contact);
@@ -152,16 +154,27 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
 
   // Calculate KPIs
   const kpis = useMemo(() => {
-    // Brochures to call today
+    // À rappeler aujourd'hui — aligné sur l'onglet « À rappeler » du CRM :
+    // statut brut 'pending', déjà appelé OU demande d'avant aujourd'hui,
+    // ET dernier appel strictement antérieur à aujourd'hui.
+    const todayStart = startOfDay(new Date());
     const todayFollowUps = followUps?.filter(f => {
-      // Already called today → exclude from today's card (reappears tomorrow if still to-call)
-      if (f.call_date && isToday(new Date(f.call_date))) return false;
-      if (!f.next_follow_up_date) {
-        // No follow-up date set, check if it's a new pending lead
-        return f.call_status === 'pending';
-      }
-      const followUpDate = new Date(f.next_follow_up_date);
-      return isToday(followUpDate) || followUpDate < new Date();
+      if ((f.call_status || 'pending') !== 'pending') return false;
+      const last = f.call_date ? new Date(f.call_date) : null;
+      const created = f.created_at ? new Date(f.created_at) : null;
+      const hasBeenCalled = !!last;
+      const requestedBeforeToday = created ? created < todayStart : false;
+      const lastBeforeToday = last ? last < todayStart : true;
+      return (hasBeenCalled || requestedBeforeToday) && lastBeforeToday;
+    }) || [];
+
+    // Sans réponse depuis +21 jours — leads en no_answer dont le dernier appel
+    // (ou la dernière mise à jour si pas d'appel) date d'il y a plus de 21 jours.
+    const cutoff21 = subDays(new Date(), 21);
+    const noAnswerOverdue = followUps?.filter(f => {
+      if (f.call_status !== 'no_answer') return false;
+      const ref = f.call_date ? new Date(f.call_date) : (f.updated_at ? new Date(f.updated_at) : null);
+      return ref ? ref <= cutoff21 : false;
     }) || [];
 
     const tomorrowFollowUps = followUps?.filter(f => {
@@ -248,6 +261,7 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
     return {
       todayFollowUps,
       tomorrowFollowUps,
+      noAnswerOverdue,
       jpoStats,
       reunionStats,
       totalJpo: jpoRegistrations.reduce((sum, r) => sum + getNbParticipants(r), 0),
@@ -261,18 +275,18 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-      {/* Brochures à rappeler */}
+      {/* À recontacter — synthèse rappels du jour + sans réponse > 21 jours */}
       <Card className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
         <CardHeader className="pb-2">
           <CardTitle className="text-sm font-medium text-muted-foreground flex items-center gap-2">
             <Phone className="h-4 w-4 text-orange-400" />
-            À rappeler aujourd'hui
+            À recontacter
           </CardTitle>
         </CardHeader>
         <CardContent>
           <div className="flex items-baseline gap-2">
             <span className="text-3xl font-bold text-foreground">
-              {kpis.todayFollowUps.length}
+              {kpis.todayFollowUps.length + kpis.noAnswerOverdue.length}
             </span>
             {kpis.tomorrowFollowUps.length > 0 && (
               <span className="text-sm text-muted-foreground">
@@ -280,32 +294,38 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
               </span>
             )}
           </div>
-          {kpis.todayFollowUps.length > 0 && (
-            <div className="mt-3 space-y-1.5 max-h-24 overflow-y-auto">
-              {kpis.todayFollowUps.slice(0, 3).map(f => (
-                <div 
-                  key={f.id}
-                  className="text-xs flex items-center justify-between p-1.5 rounded bg-orange-500/10 cursor-pointer hover:bg-orange-500/20"
-                  onClick={() => f.contact && handleContactClick(f.contact)}
-                >
-                  <span className="text-foreground truncate">
-                    {f.contact?.first_name} {f.contact?.last_name}
-                  </span>
-                  {f.qualification && (
-                    <Badge variant="outline" className="text-[10px] px-1 py-0">
-                      {f.qualification}
-                    </Badge>
-                  )}
-                </div>
-              ))}
-              {kpis.todayFollowUps.length > 3 && (
-                <p className="text-[10px] text-muted-foreground">
-                  +{kpis.todayFollowUps.length - 3} autres
-                </p>
-              )}
-            </div>
-          )}
-          {kpis.todayFollowUps.length === 0 && (
+
+          <div className="mt-3 space-y-1.5">
+            <button
+              type="button"
+              onClick={() => navigate('/admin/crm?leadStatus=pending')}
+              className="w-full flex items-center justify-between p-2 rounded bg-amber-500/10 hover:bg-amber-500/20 transition-colors text-left"
+            >
+              <span className="text-xs text-amber-300 flex items-center gap-1.5">
+                <Phone className="h-3 w-3" />
+                À rappeler aujourd'hui
+              </span>
+              <span className="text-sm font-semibold text-amber-300">
+                {kpis.todayFollowUps.length}
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => navigate('/admin/crm?leadStatus=no_answer')}
+              className="w-full flex items-center justify-between p-2 rounded bg-orange-500/10 hover:bg-orange-500/20 transition-colors text-left"
+            >
+              <span className="text-xs text-orange-300 flex items-center gap-1.5">
+                <Clock className="h-3 w-3" />
+                Sans réponse depuis +21j
+              </span>
+              <span className="text-sm font-semibold text-orange-300">
+                {kpis.noAnswerOverdue.length}
+              </span>
+            </button>
+          </div>
+
+          {kpis.todayFollowUps.length === 0 && kpis.noAnswerOverdue.length === 0 && (
             <p className="text-xs text-green-400 mt-2 flex items-center gap-1">
               <CalendarCheck className="h-3 w-3" /> Tout est à jour !
             </p>

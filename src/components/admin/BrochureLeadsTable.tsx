@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { format, formatDistanceToNow, startOfDay } from 'date-fns';
@@ -95,8 +96,22 @@ const secondCallOptions: Record<string, { label: string; color: string }> = {
 
 const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
   const [searchTerm, setSearchTerm] = useState('');
-  const [filterStatus, setFilterStatus] = useState<string>('all');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [filterStatus, setFilterStatus] = useState<string>(searchParams.get('leadStatus') || 'all');
   const [filterProgram, setFilterProgram] = useState<string>('all');
+
+  // Sync filter from URL (allows dashboard to deep-link to a specific filter)
+  useEffect(() => {
+    const urlStatus = searchParams.get('leadStatus');
+    if (urlStatus && urlStatus !== filterStatus) {
+      setFilterStatus(urlStatus);
+      // Clean the URL once consumed
+      const next = new URLSearchParams(searchParams);
+      next.delete('leadStatus');
+      setSearchParams(next, { replace: true });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchParams]);
   const [filterFirstCall, setFilterFirstCall] = useState<string>('all');
   const [filterSecondCall, setFilterSecondCall] = useState<string>('all');
   const [filterUserType, setFilterUserType] = useState<string>('all');
@@ -312,6 +327,9 @@ const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
     if (lead.isCandidate) return 'candidate';
     const raw = lead.followUp?.call_status || 'pending';
     if (raw === 'lost') return 'lost';
+    // « À relancer » est une action future explicitement choisie par l'utilisateur :
+    // elle prime sur la qualification (qui est un attribut, pas une action).
+    if (raw === 'follow_up') return 'follow_up';
     if (raw === 'qualified' || lead.followUp?.qualification) return 'qualified';
     if (lead.isToFollow) return 'to_follow';
 
