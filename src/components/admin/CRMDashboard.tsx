@@ -344,7 +344,7 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
   }, [followUps, allEventRegistrations, eventDates, brochureLeads, emailEvents, contacts]);
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4 mb-6">
       {/* À recontacter — synthèse rappels du jour + sans réponse > 21 jours */}
       <Card className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
         <CardHeader className="pb-2">
