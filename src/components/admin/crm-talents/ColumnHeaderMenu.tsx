@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect, useMemo } from 'react';
 import {
-  ArrowUp, ArrowDown, ArrowUpDown, Search, X, Pencil, Filter, Pin, EyeOff,
+  ArrowUp, ArrowDown, ArrowUpDown, Search, X, Pencil, Filter, ListFilter, Pin, EyeOff,
   WrapText, ArrowLeftToLine, ArrowRightToLine, Sigma, Trash2, RotateCcw, Check,
 } from 'lucide-react';
 import { Checkbox } from '@/components/ui/checkbox';
