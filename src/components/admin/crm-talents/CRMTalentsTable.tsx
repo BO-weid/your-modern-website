@@ -5,7 +5,7 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 
 import { Checkbox } from '@/components/ui/checkbox';
-import { Search, Plus, Download, Type, AtSign, Phone, Calendar, ChevronDown, Eye, Undo2 } from 'lucide-react';
+import { Search, Plus, Download, Type, AtSign, Phone, Calendar, ChevronDown, Eye, Undo2, FilterX } from 'lucide-react';
 import { format } from 'date-fns';
 import { fr } from 'date-fns/locale';
 import AddTalentDialog from './AddTalentDialog';
@@ -591,6 +591,27 @@ export default function CRMTalentsTable() {
           />
         </div>
         <div className="flex gap-1.5 items-center">
+          {(() => {
+            const activeFilterCount =
+              Object.values(filters).filter(v => v && v.length > 0).length +
+              Object.values(dateRanges).filter(r => r && (r.from || r.to)).length;
+            if (activeFilterCount === 0) return null;
+            return (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => {
+                  pushPrefsUndo('la réinitialisation des filtres');
+                  update(p => ({ ...p, filters: {} }));
+                  setDateRanges({});
+                }}
+                className="h-8 text-[13px] bg-white border border-[#1F4E7A]/30 text-[#1F4E7A] hover:bg-[#EFF4FB] rounded-lg"
+                title="Réinitialiser tous les filtres"
+              >
+                <FilterX className="h-3.5 w-3.5 mr-1" /> Réinitialiser ({activeFilterCount})
+              </Button>
+            );
+          })()}
           <Button
             variant="ghost"
             size="sm"
