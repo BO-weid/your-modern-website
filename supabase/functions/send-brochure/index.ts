@@ -615,6 +615,36 @@ const handler = async (req: Request): Promise<Response> => {
         emailSubject = `Votre brochure WeiD - ${brochureInfo.displayName}`;
         emailContent = FALLBACK_PREPA_BROCHURE_CONTENT;
       }
+      // Inject dynamic next JPO info for School Talents fallback content
+      if (isSchoolTalents) {
+        let jpoText = "Nous organisons régulièrement des JPO sur notre campus à Paris";
+        let jpoCta = "Voir les prochaines dates";
+        try {
+          const today = new Date();
+          const todayIso = today.toISOString().slice(0, 10);
+          const max = new Date(today.getTime() + 90 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+          const { data: nextJpo } = await supabase
+            .from("jpo_dates")
+            .select("date_evenement, heure_debut, heure_fin")
+            .eq("event_type", "jpo")
+            .eq("is_active", true)
+            .gt("date_evenement", todayIso)
+            .lte("date_evenement", max)
+            .order("date_evenement", { ascending: true })
+            .limit(1)
+            .maybeSingle();
+          if (nextJpo?.date_evenement) {
+            const d = new Date(nextJpo.date_evenement + "T00:00:00");
+            const dateLabel = d.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+            const timeLabel = nextJpo.heure_debut && nextJpo.heure_fin ? ` de ${nextJpo.heure_debut} à ${nextJpo.heure_fin}` : "";
+            jpoText = `Prochaine date&nbsp;: ${dateLabel}${timeLabel} sur notre campus à Paris`;
+            jpoCta = "Je m'inscris";
+          }
+        } catch (e) {
+          console.error("Error fetching next JPO date:", e);
+        }
+        emailContent = emailContent.replace(/\{\{jpoText\}\}/g, jpoText).replace(/\{\{jpoCta\}\}/g, jpoCta);
+      }
       emailContent = replaceVariables(emailContent, variables);
     }
 
