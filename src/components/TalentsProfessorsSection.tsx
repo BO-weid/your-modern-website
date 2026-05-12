@@ -222,8 +222,8 @@ export const TalentsProfessorsSection = ({
 
               {/* Contenu principal */}
               <div className="flex-1 flex flex-col md:flex-row items-center gap-6 md:gap-10">
-                {/* Photo avec fond bleu - à gauche */}
-                <div className="relative w-40 h-52 md:w-48 md:h-64 flex-shrink-0 rounded-2xl overflow-hidden" style={{ backgroundColor: '#0d2138' }}>
+                {/* Photo avec fond blanc - à gauche */}
+                <div className="relative w-40 h-52 md:w-48 md:h-64 flex-shrink-0 rounded-2xl overflow-hidden" style={{ backgroundColor: '#FFFFFF' }}>
                   <div className="absolute top-0 right-0 w-16 h-16 bg-primary/20 rounded-full blur-2xl" />
                   <div className="absolute bottom-8 left-0 w-12 h-12 bg-primary/10 rounded-full blur-xl" />
                   
@@ -244,7 +244,7 @@ export const TalentsProfessorsSection = ({
                           style={{ filter: 'drop-shadow(0 10px 25px rgba(0, 0, 0, 0.3))' }}
                         />
                       ) : (
-                        <div className="w-full h-full flex items-center justify-center">
+                        <div className="w-full h-full flex items-center justify-center" style={{ backgroundColor: '#0d2138' }}>
                           <span className="text-white text-4xl md:text-5xl font-serif font-bold tracking-wide">
                             {teachingProfessors[activeProfIndex]?.name?.split(' ').map(n => n[0]?.toUpperCase()).slice(0, 2).join('') || ''}
                           </span>
@@ -326,7 +326,7 @@ export const TalentsProfessorsSection = ({
                       ? 'ring-3 ring-primary ring-offset-2 scale-110' 
                       : 'opacity-50 hover:opacity-100 hover:scale-105'
                   }`}
-                  style={{ backgroundColor: '#0d2138' }}
+                  style={{ backgroundColor: '#FFFFFF' }}
                 >
                   {professorPhotos[prof.slug] ? (
                     <img 
@@ -335,7 +335,7 @@ export const TalentsProfessorsSection = ({
                       className="absolute inset-0 w-full h-full object-contain object-bottom"
                     />
                   ) : (
-                    <div className="absolute inset-0 flex items-center justify-center">
+                    <div className="absolute inset-0 flex items-center justify-center" style={{ backgroundColor: '#0d2138' }}>
                       <span className="text-white text-sm font-bold tracking-wide">
                         {prof.name.split(' ').map(n => n[0]?.toUpperCase()).slice(0, 2).join('')}
                       </span>
