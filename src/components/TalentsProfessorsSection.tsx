@@ -223,7 +223,7 @@ export const TalentsProfessorsSection = ({
               {/* Contenu principal */}
               <div className="flex-1 flex flex-col md:flex-row items-center gap-6 md:gap-10">
                 {/* Photo avec fond bleu - à gauche */}
-                <div className="relative w-40 h-52 md:w-48 md:h-64 flex-shrink-0 rounded-2xl overflow-hidden bg-gradient-to-b from-navy-deep via-navy-deep/95 to-navy-deep">
+                <div className="relative w-40 h-52 md:w-48 md:h-64 flex-shrink-0 rounded-2xl overflow-hidden" style={{ backgroundColor: '#0d2138' }}>
                   <div className="absolute top-0 right-0 w-16 h-16 bg-primary/20 rounded-full blur-2xl" />
                   <div className="absolute bottom-8 left-0 w-12 h-12 bg-primary/10 rounded-full blur-xl" />
                   
@@ -245,7 +245,9 @@ export const TalentsProfessorsSection = ({
                         />
                       ) : (
                         <div className="w-full h-full flex items-center justify-center">
-                          <GraduationCap className="w-16 h-16 text-white/30" />
+                          <span className="text-white text-4xl md:text-5xl font-serif font-bold tracking-wide">
+                            {teachingProfessors[activeProfIndex]?.name?.split(' ').map(n => n[0]?.toUpperCase()).slice(0, 2).join('') || ''}
+                          </span>
                         </div>
                       )}
                     </motion.div>
@@ -324,8 +326,8 @@ export const TalentsProfessorsSection = ({
                       ? 'ring-3 ring-primary ring-offset-2 scale-110' 
                       : 'opacity-50 hover:opacity-100 hover:scale-105'
                   }`}
+                  style={{ backgroundColor: '#0d2138' }}
                 >
-                  <div className="absolute inset-0 bg-gradient-to-b from-navy-deep to-navy-deep/90" />
                   {professorPhotos[prof.slug] ? (
                     <img 
                       src={professorPhotos[prof.slug]} 
@@ -334,8 +336,8 @@ export const TalentsProfessorsSection = ({
                     />
                   ) : (
                     <div className="absolute inset-0 flex items-center justify-center">
-                      <span className="text-white/50 text-xs font-bold">
-                        {prof.name.split(' ').map(n => n[0]).join('')}
+                      <span className="text-white text-sm font-bold tracking-wide">
+                        {prof.name.split(' ').map(n => n[0]?.toUpperCase()).slice(0, 2).join('')}
                       </span>
                     </div>
                   )}
