@@ -154,16 +154,27 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
 
   // Calculate KPIs
   const kpis = useMemo(() => {
-    // Brochures to call today
+    // À rappeler aujourd'hui — aligné sur l'onglet « À rappeler » du CRM :
+    // statut brut 'pending', déjà appelé OU demande d'avant aujourd'hui,
+    // ET dernier appel strictement antérieur à aujourd'hui.
+    const todayStart = startOfDay(new Date());
     const todayFollowUps = followUps?.filter(f => {
-      // Already called today → exclude from today's card (reappears tomorrow if still to-call)
-      if (f.call_date && isToday(new Date(f.call_date))) return false;
-      if (!f.next_follow_up_date) {
-        // No follow-up date set, check if it's a new pending lead
-        return f.call_status === 'pending';
-      }
-      const followUpDate = new Date(f.next_follow_up_date);
-      return isToday(followUpDate) || followUpDate < new Date();
+      if ((f.call_status || 'pending') !== 'pending') return false;
+      const last = f.call_date ? new Date(f.call_date) : null;
+      const created = f.created_at ? new Date(f.created_at) : null;
+      const hasBeenCalled = !!last;
+      const requestedBeforeToday = created ? created < todayStart : false;
+      const lastBeforeToday = last ? last < todayStart : true;
+      return (hasBeenCalled || requestedBeforeToday) && lastBeforeToday;
+    }) || [];
+
+    // Sans réponse depuis +21 jours — leads en no_answer dont le dernier appel
+    // (ou la dernière mise à jour si pas d'appel) date d'il y a plus de 21 jours.
+    const cutoff21 = subDays(new Date(), 21);
+    const noAnswerOverdue = followUps?.filter(f => {
+      if (f.call_status !== 'no_answer') return false;
+      const ref = f.call_date ? new Date(f.call_date) : (f.updated_at ? new Date(f.updated_at) : null);
+      return ref ? ref <= cutoff21 : false;
     }) || [];
 
     const tomorrowFollowUps = followUps?.filter(f => {
