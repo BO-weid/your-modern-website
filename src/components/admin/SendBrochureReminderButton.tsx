@@ -11,6 +11,7 @@ import { useQueryClient } from '@tanstack/react-query';
 interface Props {
   contactId: string;
   contactEmail?: string;
+  className?: string;
 }
 
 interface Preview {
