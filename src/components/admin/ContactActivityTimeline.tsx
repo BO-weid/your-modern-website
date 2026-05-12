@@ -1,14 +1,14 @@
 import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import { format, formatDistanceToNow, isToday, isYesterday, isSameMonth, isSameYear } from 'date-fns';
+import { format, isToday, isYesterday, isSameMonth, isSameYear } from 'date-fns';
 import { fr } from 'date-fns/locale';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { 
-  BookOpen, DoorOpen, GraduationCap, CalendarCheck, Mail, 
-  MailOpen, Phone, MessageSquare, Clock, ArrowRightLeft,
-  Inbox, Eye, MousePointer, AlertTriangle, CheckCircle, Send,
+  BookOpen, DoorOpen, GraduationCap, CalendarCheck,
+  MessageSquare, Clock, ArrowRightLeft,
+  Inbox, Eye, MousePointer, CheckCircle, Send,
   Plus, PhoneIncoming, PhoneOutgoing, Users, StickyNote, Video, Calendar
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -31,28 +31,29 @@ interface Activity {
   date: Date;
   icon: any;
   iconBg: string;
+  iconColor: string;
   metadata?: Record<string, any>;
   author?: string;
   recipient?: string;
 }
 
-const activityConfig: Record<ActivityType, { icon: any; iconBg: string; label: string }> = {
-  brochure: { icon: BookOpen, iconBg: 'bg-blue-500', label: 'Brochure' },
-  jpo: { icon: DoorOpen, iconBg: 'bg-amber-500', label: 'JPO' },
-  candidature: { icon: GraduationCap, iconBg: 'bg-purple-500', label: 'Candidature' },
-  stage: { icon: CalendarCheck, iconBg: 'bg-green-500', label: 'Stage' },
-  email_sent: { icon: Send, iconBg: 'bg-cyan-500', label: 'Email envoyé' },
-  email_received: { icon: Inbox, iconBg: 'bg-teal-500', label: 'Email reçu' },
-  contact: { icon: MessageSquare, iconBg: 'bg-gray-500', label: 'Contact' },
-  status_change: { icon: ArrowRightLeft, iconBg: 'bg-orange-500', label: 'Statut' },
-  assister_cours: { icon: Eye, iconBg: 'bg-indigo-500', label: 'Assister cours' },
-  appel_entrant: { icon: PhoneIncoming, iconBg: 'bg-green-500', label: 'Appel entrant' },
-  appel_sortant: { icon: PhoneOutgoing, iconBg: 'bg-blue-500', label: 'Appel sortant' },
-  reunion: { icon: Users, iconBg: 'bg-purple-500', label: 'Réunion' },
-  visio: { icon: Video, iconBg: 'bg-indigo-500', label: 'Visio' },
-  note: { icon: StickyNote, iconBg: 'bg-amber-500', label: 'Note' },
-  rdv: { icon: Calendar, iconBg: 'bg-teal-500', label: 'RDV' },
-  message: { icon: MessageSquare, iconBg: 'bg-gray-500', label: 'Message' },
+const activityConfig: Record<ActivityType, { icon: any; iconBg: string; iconColor: string; label: string }> = {
+  brochure: { icon: BookOpen, iconBg: 'bg-blue-100', iconColor: 'text-blue-600', label: 'Brochure' },
+  jpo: { icon: DoorOpen, iconBg: 'bg-amber-100', iconColor: 'text-amber-700', label: 'JPO' },
+  candidature: { icon: GraduationCap, iconBg: 'bg-purple-100', iconColor: 'text-purple-700', label: 'Candidature' },
+  stage: { icon: CalendarCheck, iconBg: 'bg-green-100', iconColor: 'text-green-700', label: 'Stage' },
+  email_sent: { icon: Send, iconBg: 'bg-cyan-100', iconColor: 'text-cyan-700', label: 'Email envoyé' },
+  email_received: { icon: Inbox, iconBg: 'bg-teal-100', iconColor: 'text-teal-700', label: 'Email reçu' },
+  contact: { icon: MessageSquare, iconBg: 'bg-gray-100', iconColor: 'text-gray-600', label: 'Contact' },
+  status_change: { icon: ArrowRightLeft, iconBg: 'bg-orange-100', iconColor: 'text-orange-700', label: 'Statut' },
+  assister_cours: { icon: Eye, iconBg: 'bg-indigo-100', iconColor: 'text-indigo-700', label: 'Assister cours' },
+  appel_entrant: { icon: PhoneIncoming, iconBg: 'bg-green-100', iconColor: 'text-green-700', label: 'Appel entrant' },
+  appel_sortant: { icon: PhoneOutgoing, iconBg: 'bg-blue-100', iconColor: 'text-blue-700', label: 'Appel sortant' },
+  reunion: { icon: Users, iconBg: 'bg-purple-100', iconColor: 'text-purple-700', label: 'Réunion' },
+  visio: { icon: Video, iconBg: 'bg-indigo-100', iconColor: 'text-indigo-700', label: 'Visio' },
+  note: { icon: StickyNote, iconBg: 'bg-amber-100', iconColor: 'text-amber-700', label: 'Note' },
+  rdv: { icon: Calendar, iconBg: 'bg-teal-100', iconColor: 'text-teal-700', label: 'RDV' },
+  message: { icon: MessageSquare, iconBg: 'bg-gray-100', iconColor: 'text-gray-600', label: 'Message' },
 };
 
 const ContactActivityTimeline = ({ contactId, contactEmail }: ContactActivityTimelineProps) => {
@@ -218,6 +219,7 @@ const ContactActivityTimeline = ({ contactId, contactEmail }: ContactActivityTim
         date: new Date(interaction.created_at),
         icon: activityConfig[type].icon,
         iconBg: activityConfig[type].iconBg,
+        iconColor: activityConfig[type].iconColor,
         metadata: {
           program: interaction.program,
           call_confirmed: interaction.call_confirmed,
@@ -237,6 +239,7 @@ const ContactActivityTimeline = ({ contactId, contactEmail }: ContactActivityTim
         date: new Date(candidature.created_at),
         icon: activityConfig.candidature.icon,
         iconBg: activityConfig.candidature.iconBg,
+        iconColor: activityConfig.candidature.iconColor,
         metadata: {
           status: candidature.status,
           program: candidature.program,
@@ -255,6 +258,7 @@ const ContactActivityTimeline = ({ contactId, contactEmail }: ContactActivityTim
         date: new Date(enrollment.created_at),
         icon: activityConfig.stage.icon,
         iconBg: activityConfig.stage.iconBg,
+        iconColor: activityConfig.stage.iconColor,
         metadata: {
           payment_status: enrollment.payment_status,
           amount: enrollment.amount_paid_cents,
@@ -273,6 +277,7 @@ const ContactActivityTimeline = ({ contactId, contactEmail }: ContactActivityTim
         date: new Date(email.sent_at || email.created_at),
         icon: activityConfig.email_sent.icon,
         iconBg: activityConfig.email_sent.iconBg,
+        iconColor: activityConfig.email_sent.iconColor,
         author: 'Weid Prep',
         recipient: email.recipient_email || contactEmail,
         metadata: {
@@ -303,6 +308,7 @@ const ContactActivityTimeline = ({ contactId, contactEmail }: ContactActivityTim
         date: new Date(email.received_at),
         icon: activityConfig.email_received.icon,
         iconBg: activityConfig.email_received.iconBg,
+        iconColor: activityConfig.email_received.iconColor,
         author: email.from_name || email.from_email,
         recipient: email.to_email,
         metadata: {
@@ -324,6 +330,7 @@ const ContactActivityTimeline = ({ contactId, contactEmail }: ContactActivityTim
           date: new Date(log.created_at),
           icon: activityConfig.status_change.icon,
           iconBg: activityConfig.status_change.iconBg,
+          iconColor: activityConfig.status_change.iconColor,
           metadata: {
             old_value: log.old_value,
             new_value: log.new_value,
@@ -365,54 +372,41 @@ const ContactActivityTimeline = ({ contactId, contactEmail }: ContactActivityTim
     return groups;
   }, [activities]);
 
-  if (activities.length === 0) {
-    return (
-      <div className="space-y-4">
-        <div className="space-y-2">
-          <SendBrochureReminderButton contactId={contactId} contactEmail={contactEmail} />
-          <Button 
-            onClick={() => setAddActivityOpen(true)} 
-            className="w-full"
-            variant="outline"
-          >
-            <Plus className="h-4 w-4 mr-2" />
-            Ajouter une activité
-          </Button>
-        </div>
-        <div className="text-center py-12 text-muted-foreground">
-          <Clock className="h-12 w-12 mx-auto mb-3 opacity-50" />
-          <p className="text-sm">Aucune activité enregistrée</p>
-        </div>
-        <AddActivityDialog
-          open={addActivityOpen}
-          onOpenChange={setAddActivityOpen}
-          contactId={contactId}
-          contactEmail={contactEmail}
-        />
-      </div>
-    );
-  }
+  const ActionButtons = () => (
+    <div className="space-y-2">
+      <SendBrochureReminderButton 
+        contactId={contactId} 
+        contactEmail={contactEmail} 
+        className="w-full gap-2 bg-[#1A1A1A] text-white hover:bg-[#333333] border-none"
+      />
+      <Button 
+        onClick={() => setAddActivityOpen(true)} 
+        className="w-full bg-white text-[#1A1A1A] border border-[#EAEAEA] hover:bg-[#F5F5F3] hover:text-[#1A1A1A]"
+        variant="outline"
+      >
+        <Plus className="h-4 w-4 mr-2" />
+        Ajouter une activité
+      </Button>
+    </div>
+  );
 
   return (
     <div className="space-y-6">
-      {/* Action Buttons */}
-      <div className="space-y-2">
-        <SendBrochureReminderButton contactId={contactId} contactEmail={contactEmail} />
-        <Button 
-          onClick={() => setAddActivityOpen(true)} 
-          className="w-full"
-          variant="outline"
-        >
-          <Plus className="h-4 w-4 mr-2" />
-          Ajouter une activité
-        </Button>
-      </div>
+      {/* Action Buttons — always at top */}
+      <ActionButtons />
 
-      {groupedActivities.map((group, groupIdx) => (
+      {activities.length === 0 && (
+        <div className="text-center py-12">
+          <Clock className="h-12 w-12 mx-auto mb-3 text-[#B0B0B0]" />
+          <p className="text-sm text-[#6B6B6B]">Aucune activité enregistrée</p>
+        </div>
+      )}
+
+      {groupedActivities.map((group) => (
         <div key={group.label}>
           {/* Date group header */}
-          <div className="sticky top-0 z-10 bg-background/95 backdrop-blur-sm py-2 mb-3">
-            <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+          <div className="sticky top-0 z-10 bg-[#F5F5F3] rounded-md py-1.5 px-3 mb-3">
+            <h3 className="text-[11px] font-semibold text-[#6B6B6B] uppercase tracking-wider">
               {group.label}
             </h3>
           </div>
@@ -420,10 +414,10 @@ const ContactActivityTimeline = ({ contactId, contactEmail }: ContactActivityTim
           {/* Activities in this group */}
           <div className="relative">
             {/* Timeline line */}
-            <div className="absolute left-[15px] top-0 bottom-0 w-0.5 bg-border" />
+            <div className="absolute left-[15px] top-0 bottom-0 w-0.5 bg-[#EAEAEA]" />
 
             <div className="space-y-4">
-              {group.activities.map((activity, idx) => {
+              {group.activities.map((activity) => {
                 const Icon = activity.icon;
                 
                 return (
@@ -433,39 +427,39 @@ const ContactActivityTimeline = ({ contactId, contactEmail }: ContactActivityTim
                       "absolute left-0 h-8 w-8 rounded-full flex items-center justify-center",
                       activity.iconBg
                     )}>
-                      <Icon className="h-4 w-4 text-white" />
+                      <Icon className={cn("h-4 w-4", activity.iconColor)} />
                     </div>
 
                     {/* Activity content */}
-                    <div className="p-4 rounded-lg bg-[hsl(220,20%,14%)] border border-[hsl(220,20%,20%)] hover:border-[hsl(220,20%,25%)] transition-colors">
+                    <div className="p-4 rounded-lg bg-white border border-[#EAEAEA] shadow-sm hover:border-[#D0D0D0] transition-colors">
                       <div className="flex items-start justify-between gap-3">
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2 flex-wrap">
-                            <span className="font-medium text-foreground text-sm">
+                            <span className="font-medium text-[#1A1A1A] text-sm">
                               {activity.title}
                             </span>
-                            <Badge variant="outline" className="text-[10px]">
+                            <Badge variant="outline" className="text-[10px] text-[#6B6B6B] border-[#EAEAEA]">
                               {activityConfig[activity.type].label}
                             </Badge>
                           </div>
                           
                           {activity.subtitle && (
-                            <p className="text-sm text-foreground/80 mt-1">
+                            <p className="text-sm text-[#1A1A1A]/80 mt-1">
                               {activity.subtitle}
                             </p>
                           )}
 
                           {/* Author/Recipient info */}
                           {(activity.author || activity.recipient) && (
-                            <p className="text-xs text-muted-foreground mt-1">
-                              {activity.author && <span className="font-medium">{activity.author}</span>}
+                            <p className="text-xs text-[#6B6B6B] mt-1">
+                              {activity.author && <span className="font-medium text-[#1A1A1A]">{activity.author}</span>}
                               {activity.author && activity.recipient && ' → '}
                               {activity.recipient && <span>{activity.recipient}</span>}
                             </p>
                           )}
                           
                           {activity.description && (
-                            <p className="text-xs text-muted-foreground mt-1 line-clamp-2">
+                            <p className="text-xs text-[#6B6B6B] mt-1 line-clamp-2">
                               {activity.description}
                             </p>
                           )}
@@ -474,24 +468,24 @@ const ContactActivityTimeline = ({ contactId, contactEmail }: ContactActivityTim
                           {activity.metadata && (
                             <div className="flex flex-wrap gap-1 mt-2">
                               {activity.metadata.call_confirmed && (
-                                <Badge className="text-[10px] bg-green-500/10 text-green-400 border-green-500/20">
-                                  <Phone className="h-2.5 w-2.5 mr-1" />
+                                <Badge className="text-[10px] bg-green-50 text-green-700 border-green-200">
+                                  <PhoneIncoming className="h-2.5 w-2.5 mr-1" />
                                   Confirmé
                                 </Badge>
                               )}
                               {activity.metadata.attended && (
-                                <Badge className="text-[10px] bg-blue-500/10 text-blue-400 border-blue-500/20">
+                                <Badge className="text-[10px] bg-blue-50 text-blue-700 border-blue-200">
                                   <CheckCircle className="h-2.5 w-2.5 mr-1" />
                                   Présent
                                 </Badge>
                               )}
                               {activity.metadata.payment_status === 'paid' && (
-                                <Badge className="text-[10px] bg-green-500/10 text-green-400 border-green-500/20">
+                                <Badge className="text-[10px] bg-green-50 text-green-700 border-green-200">
                                   Payé
                                 </Badge>
                               )}
                               {activity.metadata.open_count > 0 && (
-                                <Badge className="text-[10px] bg-purple-500/10 text-purple-400 border-purple-500/20" title={
+                                <Badge className="text-[10px] bg-purple-50 text-purple-700 border-purple-200" title={
                                   [
                                     activity.metadata.opened_at && `1ère ouverture: ${format(new Date(activity.metadata.opened_at), "d MMM HH:mm", { locale: fr })}`,
                                     activity.metadata.last_opened_at && activity.metadata.open_count > 1 && `Dernière: ${format(new Date(activity.metadata.last_opened_at), "d MMM HH:mm", { locale: fr })}`,
@@ -502,7 +496,7 @@ const ContactActivityTimeline = ({ contactId, contactEmail }: ContactActivityTim
                                 </Badge>
                               )}
                               {activity.metadata.click_count > 0 && (
-                                <Badge className="text-[10px] bg-indigo-500/10 text-indigo-400 border-indigo-500/20" title={
+                                <Badge className="text-[10px] bg-indigo-50 text-indigo-700 border-indigo-200" title={
                                   activity.metadata.clicked_at ? `1er clic: ${format(new Date(activity.metadata.clicked_at), "d MMM HH:mm", { locale: fr })}` : undefined
                                 }>
                                   <MousePointer className="h-2.5 w-2.5 mr-1" />
@@ -513,7 +507,7 @@ const ContactActivityTimeline = ({ contactId, contactEmail }: ContactActivityTim
                           )}
                         </div>
 
-                        <span className="text-[11px] text-muted-foreground whitespace-nowrap">
+                        <span className="text-[11px] text-[#6B6B6B] whitespace-nowrap">
                           {format(activity.date, "HH:mm", { locale: fr })}
                         </span>
                       </div>
