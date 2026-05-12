@@ -320,7 +320,7 @@ const ContactActivityTimeline = ({ contactId, contactEmail }: ContactActivityTim
       });
     });
 
-    // Add status changes
+    // Add status changes & autres logs
     activityLogs?.forEach(log => {
       if (log.action_type === 'status_change') {
         items.push({
@@ -332,10 +332,30 @@ const ContactActivityTimeline = ({ contactId, contactEmail }: ContactActivityTim
           icon: activityConfig.status_change.icon,
           iconBg: activityConfig.status_change.iconBg,
           iconColor: activityConfig.status_change.iconColor,
-          metadata: {
-            old_value: log.old_value,
-            new_value: log.new_value,
-          },
+          metadata: { old_value: log.old_value, new_value: log.new_value },
+        });
+      } else if (log.action_type === 'lead_meta_recu') {
+        items.push({
+          id: `log-${log.id}`,
+          type: 'lead_meta',
+          title: 'Lead Meta reçu',
+          subtitle: log.new_value || undefined,
+          description: log.notes || undefined,
+          date: new Date(log.created_at),
+          icon: activityConfig.lead_meta.icon,
+          iconBg: activityConfig.lead_meta.iconBg,
+          iconColor: activityConfig.lead_meta.iconColor,
+        });
+      } else if (log.action_type === 'brochure_demande_email_meta') {
+        items.push({
+          id: `log-${log.id}`,
+          type: 'brochure',
+          title: 'Brochure demandée (email Meta)',
+          subtitle: log.new_value || undefined,
+          date: new Date(log.created_at),
+          icon: activityConfig.brochure.icon,
+          iconBg: activityConfig.brochure.iconBg,
+          iconColor: activityConfig.brochure.iconColor,
         });
       }
     });
