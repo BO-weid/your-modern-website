@@ -26,6 +26,7 @@ const getAcademicYearStart = () => {
 const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
   const { openContactProfile } = useContactProfile();
   const { data: eventDates } = useEventDates();
+  const navigate = useNavigate();
   
   const handleContactClick = (contact: any) => {
     openContactProfile(contact);
