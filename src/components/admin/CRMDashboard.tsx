@@ -117,6 +117,13 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
       ]);
 
       const candidateSet = new Set((candidaturesRows || []).map(r => r.contact_id));
+      const candidatureDateByContact = new Map<string, Date>();
+      (candidaturesRows || []).forEach(r => {
+        if (!r.contact_id || !r.created_at) return;
+        const d = new Date(r.created_at);
+        const existing = candidatureDateByContact.get(r.contact_id);
+        if (!existing || d < existing) candidatureDateByContact.set(r.contact_id, d);
+      });
       const plannedSet = new Set<string>([
         ...(tasksRows || []).map(r => r.contact_id),
         ...(remindersRows || []).map(r => r.contact_id),
@@ -136,6 +143,7 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
           rawStatus === 'lost' ||
           !!followUp?.qualification;
         const isToFollow = !isExcludedFromToFollow && (hasPlanned || isManualToFollow);
+        const candidatureDate = cid ? candidatureDateByContact.get(cid) || null : null;
 
         return {
           ...interaction,
@@ -143,6 +151,7 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
           lastCallDate: computeLastCallDate(followUp),
           isCandidate,
           isToFollow,
+          candidatureDate,
         };
       });
     },
