@@ -631,7 +631,10 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
                   <span className="text-foreground truncate">
                     {lead.first_name} {lead.last_name}
                   </span>
-                  <Flame className="h-3 w-3 text-red-400" />
+                  <span className="flex items-center gap-1 text-red-300 font-semibold">
+                    {(lead as any)._score ?? ''}
+                    <Flame className="h-3 w-3 text-red-400" />
+                  </span>
                 </div>
               ))}
             </div>
