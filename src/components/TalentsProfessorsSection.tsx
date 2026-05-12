@@ -157,7 +157,7 @@ export const TalentsProfessorsSection = ({
                 </div>
 
                 {/* Rôle - badge épuré bleu marine */}
-                <div className="bg-white/10 border border-white/20 rounded-xl px-4 py-3 mb-4 inline-block backdrop-blur-sm">
+                <div className="bg-white/10 border border-white/20 rounded-xl px-4 py-3 mb-4 block w-fit mx-auto backdrop-blur-sm">
                   <p className="text-white font-semibold text-sm leading-tight">
                     {member.role}
                   </p>
