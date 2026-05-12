@@ -1,55 +1,72 @@
-## Objectif
+## Contexte
 
-Le bouton « Envoyer une relance » du CRM doit **renvoyer le mail brochure d'origine** (même sujet, même corps, même pièce jointe) au lieu d'envoyer un mail « relance » différent. Une **mini-mention discrète** sera ajoutée en tête de mail pour que le destinataire comprenne pourquoi il le reçoit à nouveau. Le **sélecteur de brochure** est conservé quand le contact a téléchargé plusieurs brochures.
+Refonte de la carte du haut du dashboard CRM (`src/components/admin/CRMDashboard.tsx`) et correction du compteur "À relancer".
 
-Côté adresse postale : tous les mails affichent déjà « 67 avenue Raymond Poincaré, 75016 Paris » (wrapper partagé + mail de relance actuel). Aucune autre adresse codée en dur. Rien à corriger sur ce point — le renvoi reprenant le mail original, le sujet sera de toute façon résolu.
+## Diagnostic complémentaire — pourquoi un lead "follow_up" peut ne pas apparaître dans "À relancer"
 
-## Plan
+Dans `BrochureLeadsTable.tsx` (`getDerivedStatus`, lignes 311-347), l'ordre de priorité est :
 
-### 1. Refactor partagé
-
-Création de `supabase/functions/_shared/brochure-email.ts` exposant :
-
-```ts
-buildBrochureEmail({ supabase, program, firstName, civilite, resend? })
-  → { subject, html, filename, filiere }
+```
+candidate > lost > qualified (incluant tout lead avec qualification renseignée) 
+   > to_follow > no_answer > pending > raw (follow_up)
 ```
 
-- Reprend la logique actuelle de `send-brochure` (templates DB `Téléchargement brochure` / `Téléchargement programme officiel`, fallbacks Prépa / School Talents / Programme officiel / Comparatif sportifs, wrapper partagé `getEmailWrapper`).
-- Si `resend: true`, insère **en tout début de corps** une mini-mention discrète, en italique, gris clair :
+Conséquence : si un lead a `call_status = 'follow_up'` **mais aussi** un champ `qualification` renseigné (chaud / tiède / froid…), il bascule en `qualified` et disparaît du compteur "À relancer". C'est très probablement le cas d'Olivia Hababou.
 
-  > *Pour faire suite à votre demande, voici à nouveau notre brochure — au cas où notre précédent envoi vous aurait échappé.*
+## Spécification de la nouvelle carte "À recontacter"
 
-- Sujet inchangé par rapport à l'envoi initial (préfixe « Re : » non ajouté pour rester strictement identique visuellement).
+Remplace la carte actuelle "À rappeler aujourd'hui" en haut à gauche du `CRMDashboard`.
 
-### 2. Refonte de `send-brochure-reminder` en « renvoi »
+**Format** : un grand chiffre (somme) + 2 sous-lignes cliquables.
 
-L'edge function devient un simple renvoi :
+```
+📞 À recontacter
+   42
+   ─────────────────
+   • 25 à rappeler aujourd'hui
+   • 17 sans réponse depuis +21j
+```
 
-1. Charger le contact (`first_name`, `civilite`, `email`, `programs_interested`).
-2. Lister les brochures déjà envoyées (logique actuelle conservée : interactions de type `brochure / brochure_download / programme_officiel / rankings_download`, fallback `programs_interested`, fallback ultime = liste complète).
-3. Mode `preview: true` → renvoyer `{ subject, html, program, filiere, recipient, availablePrograms }` construits via `buildBrochureEmail({ resend: true })`.
-4. Mode envoi → télécharger la même pièce jointe (`brochures` bucket, même filename), envoyer via Resend depuis `contact@weid.education`, puis tracer dans `email_events` (`email_type: brochure_resend_manual`) et `email_reminders` (`trigger_reason: admin_manual_brochure_resend`).
-5. `send-brochure` est lui aussi refactoré pour utiliser `buildBrochureEmail({ resend: false })` — aucun changement visible côté envoi initial.
+### Sous-compteur 1 — "À rappeler aujourd'hui"
+Logique inchangée, alignée sur l'onglet (statut dérivé `pending`) :
+- `call_status = 'pending'` (brut)
+- ET (déjà appelé au moins une fois OU `created_at` < aujourd'hui)
+- ET dernier appel (`call_date`) strictement antérieur à aujourd'hui
 
-### 3. UI
+### Sous-compteur 2 — "Sans réponse depuis +21j" (nouveau)
+- statut dérivé = `no_answer` (voicemail, ou 2e appel sans réponse)
+- ET `call_date` (dernier appel passé) ≤ aujourd'hui − **21 jours**
+- Si pas de `call_date` mais un voicemail enregistré, on prend `updated_at` du `brochure_follow_ups`
 
-`src/components/admin/SendBrochureReminderButton.tsx` :
-- Bouton : « Envoyer une relance » → « Renvoyer la brochure »
-- Titre dialog : « Relance brochure — prévisualisation » → « Renvoi brochure — prévisualisation »
-- Toast : « Relance envoyée » → « Brochure renvoyée »
-- Sélecteur de brochure conservé tel quel.
+Les deux sous-compteurs sont cliquables et appliquent automatiquement le filtre correspondant dans `BrochureLeadsTable` (filterStatus = `pending` ou `no_answer_overdue`).
 
-### 4. Test d'envoi vers benedicte.ourbak@weid.one
+## Correction du compteur "À relancer"
 
-Une fois le code en place, je déclencherai un envoi réel via `supabase--curl_edge_functions` :
-- Cible : un contact existant (ou je crée temporairement un contact `benedicte.ourbak@weid.one` avec une interaction brochure `prepa-ecg`, puis je le supprime après test).
-- Appel `POST /send-brochure-reminder` avec `{ contactId, program: "prepa-ecg" }`.
-- Vérifications : statut Resend, présence de l'événement dans `email_events`, et confirmation visuelle dans votre boîte mail.
+Dans `getDerivedStatus`, modifier la priorité pour que **`call_status = 'follow_up'` ne soit plus écrasé par la simple présence d'une qualification** :
 
-## Vérification finale
+```
+candidate > lost > follow_up (raw explicite) > qualified > to_follow > no_answer > pending
+```
 
-1. `/admin/crm` → fiche contact → « Renvoyer la brochure ».
-2. L'aperçu affiche le mail brochure d'origine + mini-mention en italique en haut.
-3. Sélecteur fonctionnel si plusieurs brochures.
-4. Mail reçu sur benedicte.ourbak@weid.one identique à l'original (sujet, corps, PDF), avec la mini-mention discrète en intro.
+Justification : "À relancer" est une **action future** explicitement choisie par le user, alors que "Qualifié" est un attribut du lead. Les deux ne sont pas exclusifs.
+
+Effet : tous les leads où l'utilisateur a sélectionné le statut "À relancer" via le menu d'appel apparaîtront désormais dans le compteur fuchsia "À relancer", même s'ils ont une qualification chaude/tiède.
+
+## Fichiers à modifier
+
+1. **`src/components/admin/CRMDashboard.tsx`** — lignes 154-165 (calcul `kpis.todayFollowUps`) :
+   - Garder le calcul actuel pour `todayFollowUps`
+   - Ajouter `noAnswerOverdue` (no_answer + dernier appel ≤ J-21)
+   - Refondre le JSX de la carte (lignes 264-314) avec 2 sous-lignes
+   - Ajouter `onClick` sur chaque sous-ligne pour naviguer vers `/admin/crm` avec un filtre pré-appliqué (via querystring ou état partagé selon ce qui existe)
+
+2. **`src/components/admin/BrochureLeadsTable.tsx`** :
+   - Lignes 311-347 : déplacer le test `raw === 'follow_up'` **avant** le test `qualified`
+   - Vérifier que la stats card "À relancer" se met à jour correctement après ce changement
+   - (Optionnel) Lire un paramètre URL `?status=pending` ou `?status=no_answer` pour pré-sélectionner le filtre quand on arrive depuis le dashboard
+
+## Hors scope
+
+- Pas de changement de schéma DB
+- Pas de changement des règles `pending` / `no_answer` elles-mêmes (uniquement ajout du seuil 21j pour la mise en avant dashboard)
+- Pas de détection par mot-clé dans les notes
