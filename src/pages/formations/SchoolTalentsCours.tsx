@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useState } from 'react';
+import { CursusV2 } from '@/components/CursusV2';
 
 // Images pour le hero dynamique
 import heroKayak from '@/assets/talents-action/talents-kayak-slalom-1.jpg';
