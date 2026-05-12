@@ -599,7 +599,7 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
             className="h-2 mt-3"
           />
           <p className="text-[10px] text-muted-foreground mt-2 leading-tight">
-            Appels avec échange réel (statut « done » ou notes saisies)
+            Appels avec échange réel · Prépa Scientifique &amp; ECG uniquement
           </p>
         </CardContent>
       </Card>
