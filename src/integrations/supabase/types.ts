@@ -598,7 +598,15 @@ export type Database = {
           lv1: string | null
           lv2: string | null
           lycee_origine: string | null
+          meta_ad_id: string | null
+          meta_ad_name: string | null
+          meta_adset_id: string | null
+          meta_adset_name: string | null
           meta_campaign_id: string | null
+          meta_campaign_name: string | null
+          meta_form_id: string | null
+          meta_lead_id: string | null
+          meta_placement: string | null
           notes: string | null
           phone: string | null
           profil: string | null
@@ -632,7 +640,15 @@ export type Database = {
           lv1?: string | null
           lv2?: string | null
           lycee_origine?: string | null
+          meta_ad_id?: string | null
+          meta_ad_name?: string | null
+          meta_adset_id?: string | null
+          meta_adset_name?: string | null
           meta_campaign_id?: string | null
+          meta_campaign_name?: string | null
+          meta_form_id?: string | null
+          meta_lead_id?: string | null
+          meta_placement?: string | null
           notes?: string | null
           phone?: string | null
           profil?: string | null
@@ -666,7 +682,15 @@ export type Database = {
           lv1?: string | null
           lv2?: string | null
           lycee_origine?: string | null
+          meta_ad_id?: string | null
+          meta_ad_name?: string | null
+          meta_adset_id?: string | null
+          meta_adset_name?: string | null
           meta_campaign_id?: string | null
+          meta_campaign_name?: string | null
+          meta_form_id?: string | null
+          meta_lead_id?: string | null
+          meta_placement?: string | null
           notes?: string | null
           phone?: string | null
           profil?: string | null
@@ -691,6 +715,7 @@ export type Database = {
           commentaire: string | null
           commentaire_francois: string | null
           commentaires: string | null
+          contact_id: string | null
           created_at: string
           date_contact: string | null
           date_next_step: string | null
@@ -698,6 +723,16 @@ export type Database = {
           discipline: string | null
           email: string | null
           id: string
+          meta_ad_id: string | null
+          meta_ad_name: string | null
+          meta_adset_id: string | null
+          meta_adset_name: string | null
+          meta_campaign_id: string | null
+          meta_campaign_name: string | null
+          meta_form_id: string | null
+          meta_lead_id: string | null
+          meta_placement: string | null
+          meta_submission_date: string | null
           nature_lead: string | null
           next_step: string | null
           niveau_etudes: string | null
@@ -710,6 +745,10 @@ export type Database = {
           statut_contact: string | null
           telephone: string | null
           updated_at: string
+          utm_campaign: string | null
+          utm_content: string | null
+          utm_medium: string | null
+          utm_source: string | null
         }
         Insert: {
           artiste_ou_sportif?: string | null
@@ -717,6 +756,7 @@ export type Database = {
           commentaire?: string | null
           commentaire_francois?: string | null
           commentaires?: string | null
+          contact_id?: string | null
           created_at?: string
           date_contact?: string | null
           date_next_step?: string | null
@@ -724,6 +764,16 @@ export type Database = {
           discipline?: string | null
           email?: string | null
           id?: string
+          meta_ad_id?: string | null
+          meta_ad_name?: string | null
+          meta_adset_id?: string | null
+          meta_adset_name?: string | null
+          meta_campaign_id?: string | null
+          meta_campaign_name?: string | null
+          meta_form_id?: string | null
+          meta_lead_id?: string | null
+          meta_placement?: string | null
+          meta_submission_date?: string | null
           nature_lead?: string | null
           next_step?: string | null
           niveau_etudes?: string | null
@@ -736,6 +786,10 @@ export type Database = {
           statut_contact?: string | null
           telephone?: string | null
           updated_at?: string
+          utm_campaign?: string | null
+          utm_content?: string | null
+          utm_medium?: string | null
+          utm_source?: string | null
         }
         Update: {
           artiste_ou_sportif?: string | null
@@ -743,6 +797,7 @@ export type Database = {
           commentaire?: string | null
           commentaire_francois?: string | null
           commentaires?: string | null
+          contact_id?: string | null
           created_at?: string
           date_contact?: string | null
           date_next_step?: string | null
@@ -750,6 +805,16 @@ export type Database = {
           discipline?: string | null
           email?: string | null
           id?: string
+          meta_ad_id?: string | null
+          meta_ad_name?: string | null
+          meta_adset_id?: string | null
+          meta_adset_name?: string | null
+          meta_campaign_id?: string | null
+          meta_campaign_name?: string | null
+          meta_form_id?: string | null
+          meta_lead_id?: string | null
+          meta_placement?: string | null
+          meta_submission_date?: string | null
           nature_lead?: string | null
           next_step?: string | null
           niveau_etudes?: string | null
@@ -762,6 +827,10 @@ export type Database = {
           statut_contact?: string | null
           telephone?: string | null
           updated_at?: string
+          utm_campaign?: string | null
+          utm_content?: string | null
+          utm_medium?: string | null
+          utm_source?: string | null
         }
         Relationships: []
       }
