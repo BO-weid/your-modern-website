@@ -448,6 +448,9 @@ export default function EditTalentSheet({ talent, onClose }: Props) {
               </div>
             </section>
 
+            {/* Provenance (Meta / UTM) — repliée par défaut */}
+            <ProvenanceSection talent={talent as any} />
+
             {/* Notes internes */}
             <section className="pt-1 border-t border-[#EAEAEA]">
               <div className="pt-4">
