@@ -136,6 +136,7 @@ const TABS = [
   { key: 'table', label: '☰ Table' },
   { key: 'kanban', label: '☷ Tableau kanban' },
   { key: 'taches', label: '☑ Tâches' },
+  { key: 'integrations', label: '✉ Intégrations email' },
 ];
 
 export default function CRMTalentsTable() {
