@@ -258,14 +258,12 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
       };
     }).filter(d => d.total > 0);
 
-    // Brochure to candidature conversion
-    const brochureContactIds = new Set(brochureInteractions?.map(b => b.contact_id) || []);
-    const candidaturesFromBrochure = candidatures?.filter(c => 
-      brochureContactIds.has(c.contact_id) || c.source_type === 'brochure'
-    ).length || 0;
-    const totalBrochures = brochureContactIds.size;
-    const conversionRate = totalBrochures > 0 
-      ? Math.round((candidaturesFromBrochure / totalBrochures) * 100) 
+    // Brochure → candidature : aligné sur les compteurs du tableau Brochures.
+    // Dénominateur = nombre de demandes de brochure ; numérateur = celles dont le contact a candidaté.
+    const totalBrochures = leadsWithDerived.length;
+    const candidaturesFromBrochure = leadsWithDerived.filter(x => x.derived === 'candidate').length;
+    const conversionRate = totalBrochures > 0
+      ? Math.round((candidaturesFromBrochure / totalBrochures) * 100)
       : 0;
 
     // Hot leads - contacts with high engagement
