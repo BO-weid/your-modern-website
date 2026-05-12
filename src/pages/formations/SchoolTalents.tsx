@@ -306,7 +306,7 @@ const SchoolTalents = () => {
       answer: "Le programme School Talents est un cursus complet de scolarit\u00e9 en petits groupes (max 28 \u00e9l\u00e8ves), tandis que les cours particuliers WeiD sont des s\u00e9ances individuelles sur mesure. School Talents offre un cadre structur\u00e9 avec emploi du temps, suivi r\u00e9gulier et \u00e9valuations, alors que les cours particuliers permettent un travail cibl\u00e9 sur des lacunes pr\u00e9cises."
     }
   ], []);
-  const schoolTalentsFaqSchema = useMemo(() => generateFAQSchema(schoolTalentsFaqItems), [schoolTalentsFaqItems]);
+  const schoolTalentsFaqSchema = useMemo(() => generateFAQSchema(faqs), []);
 
   const [openFaq, setOpenFaq] = useState<number | null>(null);
   const [currentHeroIndex, setCurrentHeroIndex] = useState(0);
