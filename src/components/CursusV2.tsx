@@ -300,7 +300,6 @@ export const CursusV2 = () => {
             <ul>
               {y.management.map((c) => (
                 <li key={courseKey(c)}>
-                  <span className="dot" />
                   <span className="t">{renderCourse(c)}</span>
                 </li>
               ))}
@@ -315,7 +314,6 @@ export const CursusV2 = () => {
             <ul>
               {y.humanites.map((c) => (
                 <li key={courseKey(c)}>
-                  <span className="dot" />
                   <span className="t">{renderCourse(c)}</span>
                 </li>
               ))}
@@ -330,7 +328,6 @@ export const CursusV2 = () => {
             <ul>
               {y.valorisation.map((c) => (
                 <li key={courseKey(c)}>
-                  <span className="dot" />
                   <span className="t">{renderCourse(c)}</span>
                 </li>
               ))}
