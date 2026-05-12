@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect, KeyboardEvent } from 'react';
 
-type Course = string | { text: string; note?: string };
+type Course = string | { text: string; note?: string; suffix?: string };
 
 type Year = {
   num: string;
@@ -99,7 +99,7 @@ const years: Year[] = [
       'Macroéconomie III : enjeux contemporains',
       'Éthique, sens et décision managériale',
       'Build his (her) career in business (English)',
-      { text: 'Option à choisir : Mathématiques appliquées', note: 'plus de volume horaire', suffix: ', Mathématiques approfondies, ou Sciences économiques et managériales approfondies' } as any,
+      { text: 'Option à choisir : Mathématiques appliquées', note: 'plus de volume horaire', suffix: ', Mathématiques approfondies, ou Sciences économiques et managériales approfondies' },
     ],
     valorisation: [
       'Ateliers en séminaire',
@@ -140,17 +140,6 @@ const years: Year[] = [
     stage: { icon: '💼', title: 'EXPÉRIENCE PRO', desc: '6 mois en entreprise' },
   },
 ];
-
-// Year 3 humanités: complete with the rest of the option text rendered after the note
-years[2].humanites[3] = {
-  text: 'Option à choisir : Mathématiques appliquées',
-  note: 'plus de volume horaire',
-};
-// Append two remaining options on a second part
-(years[2].humanites as Course[]).splice(3, 1, {
-  text: 'Option à choisir : Mathématiques appliquées',
-  note: 'plus de volume horaire — ou Mathématiques approfondies, ou Sciences économiques et managériales approfondies',
-});
 
 const stats = [
   { big: '4', lab: 'Années' },
