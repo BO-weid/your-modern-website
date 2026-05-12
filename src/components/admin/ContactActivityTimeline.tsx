@@ -359,6 +359,25 @@ const ContactActivityTimeline = ({ contactId, contactEmail }: ContactActivityTim
           iconBg: activityConfig.brochure.iconBg,
           iconColor: activityConfig.brochure.iconColor,
         });
+      } else if (log.action_type === 'email_entrant' || log.action_type === 'email_sortant') {
+        const meta: any = (log as any).metadata || {};
+        const isOut = log.action_type === 'email_sortant';
+        const type: ActivityType = isOut ? 'gmail_out' : 'gmail_in';
+        const cfg = activityConfig[type];
+        items.push({
+          id: `log-${log.id}`,
+          type,
+          title: isOut ? 'Email envoyé' : 'Email reçu',
+          subtitle: meta.subject || log.new_value || '(Sans objet)',
+          description: meta.preview || log.notes || undefined,
+          date: new Date(meta.occurred_at || log.created_at),
+          icon: cfg.icon,
+          iconBg: cfg.iconBg,
+          iconColor: cfg.iconColor,
+          author: meta.from_name || meta.from_email || undefined,
+          recipient: meta.to_email || undefined,
+          metadata: meta,
+        });
       }
     });
 
