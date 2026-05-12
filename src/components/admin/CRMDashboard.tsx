@@ -110,13 +110,20 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
           .from('brochure_follow_ups')
           .select('interaction_id, contact_id, call_status, qualification, first_call_status, second_call_status, manual_to_follow, call_date, next_follow_up_date, updated_at, created_at')
           .in('interaction_id', interactionIds),
-        supabase.from('candidatures').select('contact_id').in('contact_id', contactIds),
+        supabase.from('candidatures').select('contact_id, created_at').in('contact_id', contactIds),
         supabase.from('contact_tasks').select('contact_id').in('contact_id', contactIds).eq('status', 'pending'),
         supabase.from('contact_reminders').select('contact_id').in('contact_id', contactIds).eq('status', 'pending'),
         supabase.from('contact_scheduled_activities').select('contact_id').in('contact_id', contactIds).eq('status', 'scheduled'),
       ]);
 
       const candidateSet = new Set((candidaturesRows || []).map(r => r.contact_id));
+      const candidatureDateByContact = new Map<string, Date>();
+      (candidaturesRows || []).forEach(r => {
+        if (!r.contact_id || !r.created_at) return;
+        const d = new Date(r.created_at);
+        const existing = candidatureDateByContact.get(r.contact_id);
+        if (!existing || d < existing) candidatureDateByContact.set(r.contact_id, d);
+      });
       const plannedSet = new Set<string>([
         ...(tasksRows || []).map(r => r.contact_id),
         ...(remindersRows || []).map(r => r.contact_id),
@@ -136,6 +143,7 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
           rawStatus === 'lost' ||
           !!followUp?.qualification;
         const isToFollow = !isExcludedFromToFollow && (hasPlanned || isManualToFollow);
+        const candidatureDate = cid ? candidatureDateByContact.get(cid) || null : null;
 
         return {
           ...interaction,
@@ -143,6 +151,7 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
           lastCallDate: computeLastCallDate(followUp),
           isCandidate,
           isToFollow,
+          candidatureDate,
         };
       });
     },
@@ -266,6 +275,41 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
       ? Math.round((candidaturesFromBrochure / totalBrochures) * 100)
       : 0;
 
+    // Conversion appels effectifs → candidatures
+    // « Appel effectif » = first_call_status='done' OU second_call_status='done' OU call_notes non vide.
+    // 1 ligne par contact. Conversion = candidature dont created_at > date d'appel (si pas de date fiable, on accepte).
+    const calledByContact = new Map<string, { calledAt: Date | null }>();
+    for (const lead of (brochureLeads || []) as any[]) {
+      const fu = lead.followUp;
+      const cid = lead.contact_id as string | null;
+      if (!cid || !fu) continue;
+      const isRealCall =
+        fu.first_call_status === 'done' ||
+        fu.second_call_status === 'done' ||
+        !!(fu.call_notes && String(fu.call_notes).trim());
+      if (!isRealCall) continue;
+      const callDate = fu.call_date ? new Date(fu.call_date)
+                     : fu.updated_at ? new Date(fu.updated_at)
+                     : null;
+      const existing = calledByContact.get(cid);
+      if (!existing) {
+        calledByContact.set(cid, { calledAt: callDate });
+      } else if (callDate && existing.calledAt && callDate < existing.calledAt) {
+        calledByContact.set(cid, { calledAt: callDate });
+      }
+    }
+    const calledTotal = calledByContact.size;
+    let calledThenCandidated = 0;
+    calledByContact.forEach(({ calledAt }, cid) => {
+      const lead = (brochureLeads || []).find((l: any) => l.contact_id === cid && l.candidatureDate);
+      const candDate = lead?.candidatureDate as Date | null;
+      if (!candDate) return;
+      if (!calledAt || candDate > calledAt) calledThenCandidated += 1;
+    });
+    const callConversionRate = calledTotal > 0
+      ? Math.round((calledThenCandidated / calledTotal) * 100)
+      : 0;
+
     // Hot leads - contacts with high engagement
     const engagedContactIds = new Set<string>();
     emailEvents?.forEach(e => {
@@ -292,12 +336,15 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
       conversionRate,
       candidaturesFromBrochure,
       totalBrochures,
+      callConversionRate,
+      calledTotal,
+      calledThenCandidated,
       hotLeads,
     };
   }, [followUps, allEventRegistrations, eventDates, brochureLeads, emailEvents, contacts]);
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4 mb-6">
       {/* À recontacter — synthèse rappels du jour + sans réponse > 21 jours */}
       <Card className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
         <CardHeader className="pb-2">
@@ -447,7 +494,36 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
         </CardContent>
       </Card>
 
-      {/* Hot Leads */}
+      {/* Conversion appels effectifs → candidatures */}
+      <Card className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
+        <CardHeader className="pb-2">
+          <CardTitle className="text-sm font-medium text-muted-foreground flex items-center gap-2">
+            <Phone className="h-4 w-4 text-green-400" />
+            Conversion appels
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="flex items-baseline gap-2">
+            <span className="text-3xl font-bold text-foreground">
+              {kpis.callConversionRate}%
+            </span>
+          </div>
+          <div className="flex items-center gap-2 mt-2 text-xs text-muted-foreground">
+            <Phone className="h-3 w-3" />
+            <span>{kpis.calledTotal} appelés</span>
+            <ArrowRight className="h-3 w-3" />
+            <span>{kpis.calledThenCandidated} candidats</span>
+          </div>
+          <Progress
+            value={kpis.callConversionRate}
+            className="h-2 mt-3"
+          />
+          <p className="text-[10px] text-muted-foreground mt-2 leading-tight">
+            Appels avec échange réel (statut « done » ou notes saisies)
+          </p>
+        </CardContent>
+      </Card>
+
       <Card className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
         <CardHeader className="pb-2">
           <CardTitle className="text-sm font-medium text-muted-foreground flex items-center gap-2">
