@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useProperty, usePropertyConfig, type SelectOption } from './usePropertyConfig';
 import { PropertyContextMenu } from './PropertyContextMenu';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
