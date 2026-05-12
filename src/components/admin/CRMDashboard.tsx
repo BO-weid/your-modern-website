@@ -275,6 +275,41 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
       ? Math.round((candidaturesFromBrochure / totalBrochures) * 100)
       : 0;
 
+    // Conversion appels effectifs → candidatures
+    // « Appel effectif » = first_call_status='done' OU second_call_status='done' OU call_notes non vide.
+    // 1 ligne par contact. Conversion = candidature dont created_at > date d'appel (si pas de date fiable, on accepte).
+    const calledByContact = new Map<string, { calledAt: Date | null }>();
+    for (const lead of (brochureLeads || []) as any[]) {
+      const fu = lead.followUp;
+      const cid = lead.contact_id as string | null;
+      if (!cid || !fu) continue;
+      const isRealCall =
+        fu.first_call_status === 'done' ||
+        fu.second_call_status === 'done' ||
+        !!(fu.call_notes && String(fu.call_notes).trim());
+      if (!isRealCall) continue;
+      const callDate = fu.call_date ? new Date(fu.call_date)
+                     : fu.updated_at ? new Date(fu.updated_at)
+                     : null;
+      const existing = calledByContact.get(cid);
+      if (!existing) {
+        calledByContact.set(cid, { calledAt: callDate });
+      } else if (callDate && existing.calledAt && callDate < existing.calledAt) {
+        calledByContact.set(cid, { calledAt: callDate });
+      }
+    }
+    const calledTotal = calledByContact.size;
+    let calledThenCandidated = 0;
+    calledByContact.forEach(({ calledAt }, cid) => {
+      const lead = (brochureLeads || []).find((l: any) => l.contact_id === cid && l.candidatureDate);
+      const candDate = lead?.candidatureDate as Date | null;
+      if (!candDate) return;
+      if (!calledAt || candDate > calledAt) calledThenCandidated += 1;
+    });
+    const callConversionRate = calledTotal > 0
+      ? Math.round((calledThenCandidated / calledTotal) * 100)
+      : 0;
+
     // Hot leads - contacts with high engagement
     const engagedContactIds = new Set<string>();
     emailEvents?.forEach(e => {
@@ -301,6 +336,9 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
       conversionRate,
       candidaturesFromBrochure,
       totalBrochures,
+      callConversionRate,
+      calledTotal,
+      calledThenCandidated,
       hotLeads,
     };
   }, [followUps, allEventRegistrations, eventDates, brochureLeads, emailEvents, contacts]);
