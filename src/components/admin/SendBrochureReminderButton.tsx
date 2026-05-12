@@ -33,7 +33,7 @@ const PROGRAM_LABELS: Record<string, string> = {
   'comparatif-sportifs': 'Comparatif sportifs de haut niveau',
 };
 
-const SendBrochureReminderButton = ({ contactId, contactEmail }: Props) => {
+const SendBrochureReminderButton = ({ contactId, contactEmail, className }: Props) => {
   const { toast } = useToast();
   const qc = useQueryClient();
   const [open, setOpen] = useState(false);
