@@ -548,7 +548,51 @@ export default function EditTalentSheet({ talent, onClose }: Props) {
             {updateMutation.isPending ? 'Enregistrement...' : 'Enregistrer'}
           </Button>
         </div>
+        </Tabs>
       </SheetContent>
     </Sheet>
   );
 }
+
+function TalentActivityTab({ email }: { email: string | null }) {
+  const { data: contact, isLoading } = useQuery({
+    queryKey: ['talent-activity-contact', email],
+    queryFn: async () => {
+      if (!email) return null;
+      const { data, error } = await supabase
+        .from('contacts')
+        .select('id, email')
+        .ilike('email', email.trim())
+        .maybeSingle();
+      if (error) throw error;
+      return data;
+    },
+    enabled: !!email,
+  });
+
+  if (!email) {
+    return (
+      <div className="text-center py-12 text-[#6B6B6B] text-sm">
+        Ajoutez une adresse email pour consulter l'activité.
+      </div>
+    );
+  }
+
+  if (isLoading) {
+    return <div className="text-center py-12 text-[#6B6B6B] text-sm">Chargement…</div>;
+  }
+
+  if (!contact) {
+    return (
+      <div className="text-center py-12 text-[#6B6B6B] text-sm">
+        Aucune activité enregistrée pour <span className="font-medium">{email}</span>.
+        <div className="text-xs mt-2 text-[#9CA3AF]">
+          (Aucun contact correspondant n'a encore été créé dans le CRM principal.)
+        </div>
+      </div>
+    );
+  }
+
+  return <ContactActivityTimeline contactId={contact.id} contactEmail={contact.email} />;
+}
+
