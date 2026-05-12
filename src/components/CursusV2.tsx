@@ -99,7 +99,7 @@ const years: Year[] = [
       'Macroéconomie III : enjeux contemporains',
       'Éthique, sens et décision managériale',
       'Build his (her) career in business (English)',
-      { text: 'Option à choisir : Mathématiques appliquées', note: 'plus de volume horaire' },
+      { text: 'Option à choisir : Mathématiques appliquées', note: 'plus de volume horaire', suffix: ', Mathématiques approfondies, ou Sciences économiques et managériales approfondies' } as any,
     ],
     valorisation: [
       'Ateliers en séminaire',
