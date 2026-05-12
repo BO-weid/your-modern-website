@@ -380,14 +380,14 @@ const SchoolTalents = () => {
             </p>
             
             <div className="flex flex-wrap gap-4">
-              <Button size="lg" className="rounded-full" asChild>
-                <Link to="/candidature?program=school-talents">
-                  Candidater
-                </Link>
-              </Button>
-              <Button size="lg" variant="outline" className="rounded-full border-primary text-primary hover:bg-primary hover:text-primary-foreground" asChild>
+              <Button size="lg" variant="primary" className="rounded-full px-10" asChild>
                 <Link to="/brochure?program=school-talents">
                   Télécharger la brochure
+                </Link>
+              </Button>
+              <Button size="lg" variant="heroOutline" className="rounded-full" asChild>
+                <Link to="/candidature?program=school-talents">
+                  Candidater
                 </Link>
               </Button>
             </div>
