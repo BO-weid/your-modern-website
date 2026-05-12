@@ -94,7 +94,7 @@ const SendBrochureReminderButton = ({ contactId, contactEmail, className }: Prop
     <>
       <Button
         variant="outline"
-        className="w-full gap-2"
+        className={cn("w-full gap-2", className)}
         onClick={handleOpen}
         disabled={!contactEmail}
       >
