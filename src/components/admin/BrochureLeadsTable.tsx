@@ -96,8 +96,22 @@ const secondCallOptions: Record<string, { label: string; color: string }> = {
 
 const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
   const [searchTerm, setSearchTerm] = useState('');
-  const [filterStatus, setFilterStatus] = useState<string>('all');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [filterStatus, setFilterStatus] = useState<string>(searchParams.get('leadStatus') || 'all');
   const [filterProgram, setFilterProgram] = useState<string>('all');
+
+  // Sync filter from URL (allows dashboard to deep-link to a specific filter)
+  useEffect(() => {
+    const urlStatus = searchParams.get('leadStatus');
+    if (urlStatus && urlStatus !== filterStatus) {
+      setFilterStatus(urlStatus);
+      // Clean the URL once consumed
+      const next = new URLSearchParams(searchParams);
+      next.delete('leadStatus');
+      setSearchParams(next, { replace: true });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchParams]);
   const [filterFirstCall, setFilterFirstCall] = useState<string>('all');
   const [filterSecondCall, setFilterSecondCall] = useState<string>('all');
   const [filterUserType, setFilterUserType] = useState<string>('all');
