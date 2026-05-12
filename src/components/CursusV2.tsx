@@ -199,6 +199,7 @@ const renderCourse = (c: Course) => {
     <>
       {c.text}
       {c.note && <em> ({c.note})</em>}
+      {c.suffix && <>{c.suffix}</>}
     </>
   );
 };
