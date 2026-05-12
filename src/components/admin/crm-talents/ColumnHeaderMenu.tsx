@@ -112,7 +112,10 @@ export default function ColumnHeaderMenu(props: Props) {
         <span className="truncate">{label}</span>
         <SortIcon className={`h-3 w-3 ml-0.5 shrink-0 ${sortDirection ? 'text-[#1A1A1A]' : 'opacity-30'}`} />
         {selected.length > 0 && (
-          <span className="ml-auto text-[10px] bg-[#EFF4FB] text-[#1F4E7A] px-1 rounded shrink-0">{selected.length}</span>
+          <span className="ml-auto inline-flex items-center gap-0.5 text-[10px] bg-[#EFF4FB] text-[#1F4E7A] px-1 rounded shrink-0" title={`${selected.length} filtre${selected.length > 1 ? 's' : ''} actif${selected.length > 1 ? 's' : ''}`}>
+            <ListFilter className="h-2.5 w-2.5" />
+            {selected.length}
+          </span>
         )}
       </button>
 
