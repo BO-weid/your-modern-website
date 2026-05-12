@@ -8,7 +8,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { useStageEnrollments, Stage } from '@/hooks/useStages';
 import { supabase } from '@/integrations/supabase/client';
-import { Search, Users, Euro, CheckCircle, XCircle, Clock, FileText, ExternalLink, Mail, RefreshCw, Loader2 } from 'lucide-react';
+import { Search, Users, Euro, CheckCircle, XCircle, Clock, FileText, ExternalLink, Mail, RefreshCw, Loader2, Link, Copy, Check } from 'lucide-react';
 import { format } from 'date-fns';
 import { fr } from 'date-fns/locale';
 import { toast } from 'sonner';
@@ -40,6 +40,7 @@ const StageEnrollmentsCRM = ({ stage }: StageEnrollmentsCRMProps) => {
   const [refundDialogOpen, setRefundDialogOpen] = useState(false);
   const [selectedEnrollment, setSelectedEnrollment] = useState<any>(null);
   const [isSendingAllReminders, setIsSendingAllReminders] = useState(false);
+  const [copiedLink, setCopiedLink] = useState(false);
   
   const queryClient = useQueryClient();
   const { data: enrollments, isLoading } = useStageEnrollments(stage.id);
@@ -129,12 +130,57 @@ const StageEnrollmentsCRM = ({ stage }: StageEnrollmentsCRMProps) => {
     setRefundDialogOpen(true);
   };
 
+  const handleCopyPaymentLink = async () => {
+    if (!stage.payment_link) return;
+    try {
+      await navigator.clipboard.writeText(stage.payment_link);
+      setCopiedLink(true);
+      toast.success('Lien de paiement copié !');
+      setTimeout(() => setCopiedLink(false), 2000);
+    } catch {
+      toast.error('Erreur lors de la copie');
+    }
+  };
+
   if (isLoading) {
     return <div className="text-center py-10 text-muted-foreground">Chargement...</div>;
   }
 
   return (
     <div className="space-y-6">
+      {/* Payment Link Banner */}
+      {stage.payment_link && (
+        <Card className="border-blue-500/30 bg-blue-500/5">
+          <CardContent className="p-4 flex items-center gap-3">
+            <div className="p-2 rounded-lg bg-blue-500/10">
+              <Link className="w-5 h-5 text-blue-600" />
+            </div>
+            <div className="flex-1 min-w-0">
+              <p className="text-sm font-medium">Lien de paiement</p>
+              <p className="text-xs text-muted-foreground truncate">{stage.payment_link}</p>
+            </div>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={handleCopyPaymentLink}
+              className="flex-shrink-0"
+            >
+              {copiedLink ? (
+                <>
+                  <Check className="w-4 h-4 mr-1 text-green-600" />
+                  Copié !
+                </>
+              ) : (
+                <>
+                  <Copy className="w-4 h-4 mr-1" />
+                  Copier le lien
+                </>
+              )}
+            </Button>
+          </CardContent>
+        </Card>
+      )}
+
       {/* Stats */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         <Card>

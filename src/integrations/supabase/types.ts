@@ -2657,6 +2657,7 @@ export type Database = {
           is_remote: boolean | null
           location: string | null
           max_students: number | null
+          payment_link: string | null
           price_cents: number | null
           price_cents_member: number | null
           price_display: string | null
@@ -2689,6 +2690,7 @@ export type Database = {
           is_remote?: boolean | null
           location?: string | null
           max_students?: number | null
+          payment_link?: string | null
           price_cents?: number | null
           price_cents_member?: number | null
           price_display?: string | null
@@ -2721,6 +2723,7 @@ export type Database = {
           is_remote?: boolean | null
           location?: string | null
           max_students?: number | null
+          payment_link?: string | null
           price_cents?: number | null
           price_cents_member?: number | null
           price_display?: string | null

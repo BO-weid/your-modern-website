@@ -9,7 +9,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
 import { Badge } from '@/components/ui/badge';
-import { Plus, Search, Edit, Trash2, Users, Euro, Calendar, MapPin, CreditCard, ClipboardList } from 'lucide-react';
+import { Plus, Search, Edit, Trash2, Users, Euro, Calendar, MapPin, CreditCard, ClipboardList, Link, Copy, Check } from 'lucide-react';
 import { toast } from 'sonner';
 import { 
   useStages, useCreateStage, useUpdateStage, useDeleteStage,
@@ -34,6 +34,7 @@ const AdminStages = () => {
   const [isProfDialogOpen, setIsProfDialogOpen] = useState(false);
   const [editingProfessor, setEditingProfessor] = useState<StageProfessor | null>(null);
   const [selectedStageForCRM, setSelectedStageForCRM] = useState<Stage | null>(null);
+  const [copiedLinkId, setCopiedLinkId] = useState<string | null>(null);
 
   const { data: stages, isLoading } = useStages();
   const createStage = useCreateStage();
@@ -74,6 +75,7 @@ const AdminStages = () => {
       is_remote: formData.get('is_remote') === 'on',
       calendly_url: formData.get('calendly_url') as string || null,
       form_url: formData.get('form_url') as string || null,
+      payment_link: formData.get('payment_link') as string || null,
       status: formData.get('status') as string || 'active',
       image_url: editingStage?.image_url || null,
       stripe_price_id: editingStage?.stripe_price_id || null,
@@ -146,6 +148,17 @@ const AdminStages = () => {
       } catch (error) {
         toast.error('Erreur lors de la suppression');
       }
+    }
+  };
+
+  const handleCopyPaymentLink = async (stageId: string, link: string) => {
+    try {
+      await navigator.clipboard.writeText(link);
+      setCopiedLinkId(stageId);
+      toast.success('Lien de paiement copié !');
+      setTimeout(() => setCopiedLinkId(null), 2000);
+    } catch {
+      toast.error('Erreur lors de la copie');
     }
   };
 
@@ -298,6 +311,17 @@ const AdminStages = () => {
                 </div>
 
                 <div className="space-y-2">
+                  <Label htmlFor="payment_link">Lien de paiement Stripe</Label>
+                  <Input
+                    id="payment_link"
+                    name="payment_link"
+                    defaultValue={editingStage?.payment_link || ''}
+                    placeholder="https://buy.stripe.com/..."
+                  />
+                  <p className="text-xs text-muted-foreground">Collez ici le Payment Link Stripe à partager aux inscrits</p>
+                </div>
+
+                <div className="space-y-2">
                   <Label htmlFor="features">Caractéristiques (JSON)</Label>
                   <Textarea 
                     id="features" 
@@ -381,7 +405,32 @@ const AdminStages = () => {
                         Paiement Stripe actif
                       </div>
                     )}
+                    {stage.payment_link && (
+                      <div className="flex items-center gap-1 text-blue-600">
+                        <Link className="w-4 h-4" />
+                        Lien paiement configuré
+                      </div>
+                    )}
                   </div>
+                  {stage.payment_link && (
+                    <div className="mb-3 flex items-center gap-2 bg-blue-500/5 border border-blue-500/20 rounded-lg px-3 py-2">
+                      <Link className="w-4 h-4 text-blue-600 flex-shrink-0" />
+                      <span className="text-sm text-muted-foreground truncate flex-1">{stage.payment_link}</span>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="flex-shrink-0 h-8"
+                        onClick={() => handleCopyPaymentLink(stage.id, stage.payment_link!)}
+                      >
+                        {copiedLinkId === stage.id ? (
+                          <Check className="w-4 h-4 text-green-600" />
+                        ) : (
+                          <Copy className="w-4 h-4" />
+                        )}
+                        <span className="ml-1 text-xs">{copiedLinkId === stage.id ? 'Copié !' : 'Copier'}</span>
+                      </Button>
+                    </div>
+                  )}
                   <div className="flex gap-2">
                     <Button
                       variant="outline"
