@@ -54,6 +54,7 @@ const activityConfig: Record<ActivityType, { icon: any; iconBg: string; iconColo
   note: { icon: StickyNote, iconBg: 'bg-amber-100', iconColor: 'text-amber-700', label: 'Note' },
   rdv: { icon: Calendar, iconBg: 'bg-teal-100', iconColor: 'text-teal-700', label: 'RDV' },
   message: { icon: MessageSquare, iconBg: 'bg-gray-100', iconColor: 'text-gray-600', label: 'Message' },
+  lead_meta: { icon: MessageSquare, iconBg: 'bg-pink-100', iconColor: 'text-pink-700', label: 'Lead Meta' },
 };
 
 const ContactActivityTimeline = ({ contactId, contactEmail }: ContactActivityTimelineProps) => {
