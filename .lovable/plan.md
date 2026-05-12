@@ -1,60 +1,144 @@
-# Fix dashboard CRM — Conversion Brochure & À rappeler aujourd'hui
+# Lead score : explication + nouveau KPI « Conversion appels → candidatures »
 
-Deux KPIs du `CRMDashboard` (haut de la page `/admin/crm`) sont incohérents avec les compteurs de l'onglet **Brochures** affichés juste en dessous (252 / 36 / 24 / 3 / 43 / 4). Cette plan corrige les deux pour qu'ils soient calculés sur les mêmes règles dynamiques que `BrochureLeadsTable`.
+Deux sujets dans ce ticket. Le premier est une explication (lecture seule, aucun changement). Le second est un nouveau KPI dans `CRMDashboard`.
 
-## Problème 1 — Conversion Brochure (13 % = 251 brochures → 33 candidatures)
+---
 
-**État actuel (`src/components/admin/CRMDashboard.tsx`)**
-- Dénominateur = nombre de `contact_id` uniques dans `interactions` (brochures) → **251**
-- Numérateur = nombre de lignes `candidatures` dont `contact_id` est dans la liste brochure OU `source_type='brochure'` → **33**
+## Partie 1 — Comment est calculé le « lead score » aujourd'hui
 
-**État attendu (cohérent avec le tableau Brochures juste en dessous)**
-- Dénominateur = **nombre de demandes de brochures** (lignes `interactions` de type brochure de l'année académique) → **252**
-- Numérateur = **nombre de demandes de brochures dont le contact a au moins une candidature** (= `stats.candidate` du tableau) → **36**
-- Taux affiché = `36 / 252 = 14 %`
+Il y a en réalité **deux choses différentes** appelées « lead chaud » dans le projet, et c'est probablement ce qui te paraît discutable.
 
-Si une personne a fait 2 brochures et 1 candidature, elle compte pour 2/2 (mêmes règles que le tableau).
+### A) « Heat score » de la fiche contact (`LeadTimeline.tsx`)
 
-## Problème 2 — À rappeler aujourd'hui (33) > À rappeler du tableau (24)
+Score de 0 à 100 affiché dans le panneau latéral d'un contact. Calcul (lignes 251-294) :
 
-**État actuel** : la carte additionne tous les `brochure_follow_ups` avec `call_status = 'pending'` + une règle de date, sans tenir compte du statut **dérivé**. Du coup elle inclut des leads qui sont en réalité « À suivre », « À relancer », « Qualifié » ou « Pas de réponse » dans le tableau.
+| Signal | Points |
+|---|---|
+| par brochure téléchargée | +5 |
+| par inscription JPO | +10 |
+| par JPO « venu » (`attended=true`) | +15 bonus |
+| par candidature | +25 |
+| par inscription à un stage | +15 |
+| par stage payé | +10 bonus |
+| par email **ouvert** (chaque ligne `email_events.opened_at`) | +2 |
+| par email **cliqué** | +5 |
+| dernière interaction ≤ 7 j | +10 bonus |
+| dernière interaction ≤ 30 j | +5 bonus |
+| candidature acceptée / inscrit / acompte / inscription finalisée | +20 bonus |
 
-**État attendu** : appliquer exactement la même cascade de statut dérivé que `getDerivedStatus()` dans `BrochureLeadsTable.tsx` :
+Plafonné à 100. Niveau dérivé : `Chaud ≥ 70`, `Tiède ≥ 40`, sinon `Froid`.
 
-```text
-candidate > lost > follow_up > qualified > to_follow > no_answer > pending > raw
+**Limites visibles** :
+- Un contact qui a juste téléchargé 4 brochures + ouvert 5 mails = 30 pts → noté « Froid » alors qu'il est très actif côté navigation.
+- Un contact qui a candidaté = 25 + 20 si accepté = 45 → seulement « Tiède ».
+- Aucun signal téléphonique : un appel réussi, un appel qualifié « chaud », des notes positives n'augmentent **pas** le score. C'est probablement ce qui te paraît bizarre.
+- Les ouvertures d'email sont comptées par ligne `email_events`, pas par mail unique : 1 mail ouvert 4 fois compte 4×2 = 8 pts.
+
+### B) « Leads chauds » du dashboard CRM (carte « 5 à prioriser » sur ta capture)
+
+Logique totalement différente, dans `CRMDashboard.tsx` lignes 247-259 :
+
+Un contact est listé si **au moins une** de ces conditions est vraie :
+1. **Engagement email récent** : sur les 7 derniers jours, `open_count ≥ 2` OU `click_count ≥ 1` dans `email_events`.
+2. **Lead récent + multi-programmes** : `created_at` ≤ 7 jours ET `programs_interested.length ≥ 2`.
+
+Puis on prend les 5 premiers retournés par la base (pas de tri par score). Ce n'est donc **pas** lié au heat score de la fiche, et ça n'inclut **aucun signal d'appel ou de candidature**.
+
+**Limites** :
+- Bénédicte Ourbak / Christian Girardon / Eugénie Mwangelu ressortent uniquement parce qu'ils ouvrent leurs mails ou qu'ils ont coché plusieurs filières — pas parce qu'ils sont qualitativement « chauds ».
+- Un lead qualifié manuellement « hot » par l'équipe n'apparaît pas ici.
+- L'ordre est arbitraire (`slice(0, 5)` sans `ORDER BY`).
+
+> **À noter** : il n'y a pas, aujourd'hui, de score unifié stocké en base. Tout est recalculé à chaque chargement.
+
+Si tu veux, on peut faire passer ces règles en revue et réécrire les pondérations (par exemple : appel « done » + qualification = +30, ajouter le statut manuel `qualification = hot` du `brochure_follow_ups`, plafonner les ouvertures email, etc.). Dis-moi simplement ce qu'on doit pousser ou retirer et je propose un plan d'écriture séparé.
+
+---
+
+## Partie 2 — Nouveau KPI « Conversion appels effectifs → candidatures »
+
+Objectif demandé : sur les leads brochure **réellement parlés au téléphone** (pas un voicemail, pas un « pas de réponse »), combien finissent par candidater **après** l'appel.
+
+### Définitions retenues
+
+**Lead « appelé pour de vrai »** = il existe un `brochure_follow_ups` lié à l'`interaction` brochure qui remplit AU MOINS UNE des conditions :
+
+- `first_call_status = 'done'` ou `second_call_status = 'done'` (échange réussi enregistré), OU
+- `call_notes` non vide (notes saisies après l'appel — preuve d'une vraie conversation).
+
+On ignore explicitement : `pending`, `no_answer`, `voicemail`, `no_response`, follow-ups vides.
+
+**Conversion comptée** = ce lead a une `candidature` dont `created_at > date du call retenue`.
+
+- « Date du call » = `brochure_follow_ups.call_date` du follow-up qui satisfait la règle ci-dessus (sinon `updated_at`).
+- On ne compte qu'**une fois** par contact (un contact = soit converti, soit non).
+- Toutes filières confondues sauf `program = 'school-talents'` (cohérent avec l'onglet Brochures juste en dessous).
+
+### Affichage
+
+Nouvelle 5ᵉ carte dans `CRMDashboard`, après « Conversion Brochure ». Format :
+
+```
+┌────────────────────────────────┐
+│ 📞 Conversion appels           │
+│ 28 %                           │
+│ 25 appelés → 7 candidats       │
+│ ▓▓▓▓▓▓░░░░░░░░░░░░░            │
+└────────────────────────────────┘
 ```
 
-Un lead n'est compté dans « À rappeler aujourd'hui » **que si** son statut dérivé final = `pending`, c'est-à-dire :
-- pas candidat, pas perdu, pas à relancer, pas qualifié, pas à suivre, pas pas-de-réponse
-- raw `call_status = 'pending'`
-- a déjà été appelé OU demande créée avant aujourd'hui
-- dernier appel strictement antérieur à aujourd'hui (donc pas déjà rappelé aujourd'hui)
+- Grand chiffre = taux.
+- Sous-titre : `N appelés → M candidats`.
+- Couleur : vert (cohérent avec les autres cartes de conversion).
 
-Résultat attendu : carte = `stats.pending` du tableau (24 dans la capture).
+### Implémentation technique
 
-## Implémentation technique
+Fichier impacté : **`src/components/admin/CRMDashboard.tsx`** uniquement. Pas de migration, pas de nouvelle table.
 
-Fichier impacté : `src/components/admin/CRMDashboard.tsx` uniquement (UI/calcul, pas de changement DB).
+1. Réutiliser la query `brochureLeads` ajoutée lors du précédent fix (qui renvoie déjà les `brochure_follow_ups` complets et les `candidatures` par contact, avec le bon scope « hors school-talents »).
+2. Étendre la query pour récupérer **la date de candidature par contact** : ajouter `created_at` au `select` de `candidatures` puis stocker une `Map<contact_id, earliestCandidatureDate>`.
+3. Dans `kpis`, calculer :
+   ```ts
+   // 1 ligne par contact (dédupliquer les brochures multiples)
+   const byContact = new Map<string, { calledAt: Date | null }>();
+   for (const lead of brochureLeads) {
+     const fu = lead.followUp;
+     const isRealCall =
+       fu?.first_call_status === 'done' ||
+       fu?.second_call_status === 'done' ||
+       !!(fu?.call_notes && fu.call_notes.trim());
+     if (!isRealCall || !lead.contact_id) continue;
+     const callDate = fu?.call_date ? new Date(fu.call_date)
+                    : fu?.updated_at ? new Date(fu.updated_at)
+                    : null;
+     const existing = byContact.get(lead.contact_id);
+     // garde la date d'appel la plus ancienne
+     if (!existing || (callDate && existing.calledAt && callDate < existing.calledAt)) {
+       byContact.set(lead.contact_id, { calledAt: callDate });
+     } else if (!existing) {
+       byContact.set(lead.contact_id, { calledAt: callDate });
+     }
+   }
+   const calledTotal = byContact.size;
+   const calledThenCandidated = [...byContact].filter(([cid, { calledAt }]) => {
+     const candDate = candidatureDateByContact.get(cid);
+     if (!candDate) return false;
+     return calledAt ? candDate > calledAt : true; // si pas de date d'appel fiable, on accepte
+   }).length;
+   const callConversionRate = calledTotal > 0
+     ? Math.round((calledThenCandidated / calledTotal) * 100)
+     : 0;
+   ```
+4. Insérer la carte UI après la carte « Conversion Brochure » (entre lignes ~430 et ~455 actuelles), même style que les autres.
+5. La grille passe de `lg:grid-cols-4` à `lg:grid-cols-5` (sur ta capture il y a déjà 5 cartes en réalité, dont « Leads chauds » qui déborde — vérifier le rendu et adapter en `xl:grid-cols-5` si trop serré sur les écrans courants).
 
-1. **Enrichir les requêtes existantes** pour disposer des mêmes signaux que `BrochureLeadsTable` :
-   - `interactions` (type brochure, année académique, paginé) : ajouter `id`, `contact_id`, `created_at`
-   - `brochure_follow_ups` : ajouter `interaction_id`, `call_status`, `qualification`, `first_call_status`, `second_call_status`, `manual_to_follow`, `call_date`
-   - `candidatures` : déjà OK (utilisé pour `candidateSet`)
-   - `contact_tasks` (status `pending`), `contact_reminders` (status `pending`), `contact_scheduled_activities` (status `scheduled`) sur les `contact_id` brochure → `plannedSet`
+### Vérification
 
-2. **Reproduire `getDerivedStatus`** dans le hook `useMemo` (ou extraire la fonction dans `src/lib/brochureLeadStatus.ts` partagé entre les deux composants pour éviter la duplication — **recommandé**).
+- Recharger `/admin/crm`, lire la nouvelle carte.
+- Cross-check rapide : le nombre « N appelés » doit être ≤ au nombre de leads ayant un follow-up non-`pending` (filtre `À rappeler` du tableau Brochures). Si `M candidats` > nombre total de candidatures dans la barre verte (33), il y a un bug et je débugue avec un `supabase--read_query`.
 
-3. **Recalculer les KPIs** :
-   - `totalBrochures = interactions.length` (toutes les demandes, pas les contact_ids uniques)
-   - `candidaturesFromBrochure = interactions.filter(derived === 'candidate').length`
-   - `conversionRate = round(candidaturesFromBrochure / totalBrochures * 100)`
-   - `todayFollowUps = interactions.filter(derived === 'pending')`
+### Hors scope
 
-4. **Vérifier dynamiquement** : recharger `/admin/crm`, vérifier que la carte « Conversion Brochure » affiche 252 / 36 / 14 % et que « À rappeler aujourd'hui » = 24 (= compteur du tableau).
-
-## Hors scope
-
-- Pas de changement aux autres cartes (JPO, Réunions, Sans réponse +21j, Leads chauds).
-- Pas de migration DB.
-- Pas de modification du tableau Brochures.
+- Pas de modification du heat score de la fiche contact (Partie 1 = explication seulement).
+- Pas de modification des autres cartes du dashboard.
+- Pas de prise en compte des appels logués dans `contact_activity_logs` (action_type `appel_sortant`) — uniquement les `brochure_follow_ups`. Si tu veux qu'on inclue aussi les appels passés depuis la fiche contact (hors brochure), c'est une variante à traiter dans un second temps.
