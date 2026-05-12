@@ -205,7 +205,14 @@ const SchoolTalentsCours = () => {
         overlayOpacity={45}
       />
 
-      {/* 1. Les trois piliers - Fond beige/crème */}
+      {/* 1. Cursus interactif (V2) */}
+      <section className="py-16 md:py-24">
+        <div className="container mx-auto px-6 md:px-10 max-w-6xl">
+          <CursusV2 />
+        </div>
+      </section>
+
+      {/* 2. Les trois piliers - Fond beige/crème */}
       <section className="py-12 md:py-16 bg-section-light-bg">
         <div className="container mx-auto px-6 md:px-10">
           <motion.div
@@ -254,13 +261,6 @@ const SchoolTalentsCours = () => {
               </motion.div>
             ))}
           </div>
-        </div>
-      </section>
-
-      {/* 2. Cursus interactif (V2) */}
-      <section className="py-16 md:py-24">
-        <div className="container mx-auto px-6 md:px-10 max-w-6xl">
-          <CursusV2 />
         </div>
       </section>
 
