@@ -183,19 +183,15 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
 
   // Calculate KPIs
   const kpis = useMemo(() => {
-    // À rappeler aujourd'hui — aligné sur l'onglet « À rappeler » du CRM :
-    // statut brut 'pending', déjà appelé OU demande d'avant aujourd'hui,
-    // ET dernier appel strictement antérieur à aujourd'hui.
-    const todayStart = startOfDay(new Date());
-    const todayFollowUps = followUps?.filter(f => {
-      if ((f.call_status || 'pending') !== 'pending') return false;
-      const last = f.call_date ? new Date(f.call_date) : null;
-      const created = f.created_at ? new Date(f.created_at) : null;
-      const hasBeenCalled = !!last;
-      const requestedBeforeToday = created ? created < todayStart : false;
-      const lastBeforeToday = last ? last < todayStart : true;
-      return (hasBeenCalled || requestedBeforeToday) && lastBeforeToday;
-    }) || [];
+    // Statut dérivé par lead brochure (mêmes règles que BrochureLeadsTable)
+    const leadsWithDerived = (brochureLeads || []).map(l => ({
+      lead: l,
+      derived: getDerivedBrochureStatus(l),
+    }));
+
+    // À rappeler aujourd'hui — strictement = `stats.pending` du tableau Brochures.
+    // Exclut donc candidat / lost / follow_up / qualified / to_follow / no_answer.
+    const todayFollowUps = leadsWithDerived.filter(x => x.derived === 'pending').map(x => x.lead);
 
     // Sans réponse depuis +21 jours — leads en no_answer dont le dernier appel
     // (ou la dernière mise à jour si pas d'appel) date d'il y a plus de 21 jours.
