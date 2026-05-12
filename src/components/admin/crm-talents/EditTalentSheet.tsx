@@ -508,7 +508,7 @@ export default function EditTalentSheet({ talent, onClose }: Props) {
         </TabsContent>
 
         <TabsContent value="activity" className="flex-1 overflow-y-auto px-6 py-4 mt-0 data-[state=inactive]:hidden" forceMount>
-          <TalentActivityTab email={talent?.email || null} />
+          <TalentActivityTab talent={talent} />
         </TabsContent>
 
 
