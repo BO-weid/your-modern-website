@@ -312,6 +312,9 @@ const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
     if (lead.isCandidate) return 'candidate';
     const raw = lead.followUp?.call_status || 'pending';
     if (raw === 'lost') return 'lost';
+    // « À relancer » est une action future explicitement choisie par l'utilisateur :
+    // elle prime sur la qualification (qui est un attribut, pas une action).
+    if (raw === 'follow_up') return 'follow_up';
     if (raw === 'qualified' || lead.followUp?.qualification) return 'qualified';
     if (lead.isToFollow) return 'to_follow';
 
