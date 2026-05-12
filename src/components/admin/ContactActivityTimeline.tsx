@@ -382,7 +382,6 @@ const ContactActivityTimeline = ({ contactId, contactEmail }: ContactActivityTim
       <Button 
         onClick={() => setAddActivityOpen(true)} 
         className="w-full bg-white text-[#1A1A1A] border border-[#EAEAEA] hover:bg-[#F5F5F3] hover:text-[#1A1A1A]"
-        variant="outline"
       >
         <Plus className="h-4 w-4 mr-2" />
         Ajouter une activité
