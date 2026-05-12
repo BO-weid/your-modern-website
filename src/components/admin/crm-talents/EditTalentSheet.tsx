@@ -448,6 +448,9 @@ export default function EditTalentSheet({ talent, onClose }: Props) {
               </div>
             </section>
 
+            {/* Provenance (Meta / UTM) — repliée par défaut */}
+            <ProvenanceSection talent={talent as any} />
+
             {/* Notes internes */}
             <section className="pt-1 border-t border-[#EAEAEA]">
               <div className="pt-4">
@@ -649,5 +652,49 @@ function TalentActivityTab({ talent }: { talent: CRMTalent | null }) {
   }
 
   return <ContactActivityTimeline contactId={effectiveContact.id} contactEmail={effectiveContact.email} />;
+}
+
+function ProvenanceSection({ talent }: { talent: any }) {
+  const [open, setOpen] = useState(false);
+  if (!talent) return null;
+  const fields: Array<[string, string | null | undefined]> = [
+    ['Source', talent.source],
+    ['Campagne', talent.meta_campaign_name || talent.meta_campaign_id],
+    ['Adset', talent.meta_adset_name || talent.meta_adset_id],
+    ['Ad', talent.meta_ad_name || talent.meta_ad_id],
+    ['Placement', talent.meta_placement],
+    ['Form ID', talent.meta_form_id],
+    ['Lead ID Meta', talent.meta_lead_id],
+    ['Date soumission Meta', talent.meta_submission_date],
+    ['UTM source', talent.utm_source],
+    ['UTM medium', talent.utm_medium],
+    ['UTM campaign', talent.utm_campaign],
+    ['UTM content', talent.utm_content],
+  ];
+  const hasAny = fields.some(([, v]) => v != null && v !== '');
+  return (
+    <section className="pt-1 border-t border-[#EAEAEA]">
+      <button
+        type="button"
+        onClick={() => setOpen(o => !o)}
+        className="w-full pt-4 flex items-center justify-between group"
+      >
+        <span className="text-[11px] font-semibold uppercase tracking-wider text-[#1A1A1A]">
+          Provenance{!hasAny && <span className="ml-2 text-[#9CA3AF] normal-case font-normal">(aucune métadonnée)</span>}
+        </span>
+        <ChevronDown className={`h-4 w-4 text-[#6B7280] transition-transform ${open ? 'rotate-180' : ''}`} />
+      </button>
+      {open && (
+        <div className="mt-3 grid grid-cols-2 gap-x-6 gap-y-2 bg-white border border-[#EAEAEA] rounded-md p-4">
+          {fields.map(([label, value]) => (
+            <div key={label} className="text-[12px]">
+              <div className="text-[#6B7280] uppercase tracking-wide text-[10px]">{label}</div>
+              <div className="text-[#1A1A1A] truncate" title={value || ''}>{value || <span className="text-[#B0B0B0] italic">—</span>}</div>
+            </div>
+          ))}
+        </div>
+      )}
+    </section>
+  );
 }
 

@@ -20,7 +20,7 @@ interface ContactActivityTimelineProps {
   contactEmail?: string;
 }
 
-type ActivityType = 'brochure' | 'jpo' | 'candidature' | 'stage' | 'email_sent' | 'email_received' | 'contact' | 'status_change' | 'assister_cours' | 'appel_entrant' | 'appel_sortant' | 'reunion' | 'visio' | 'note' | 'rdv' | 'message';
+type ActivityType = 'brochure' | 'jpo' | 'candidature' | 'stage' | 'email_sent' | 'email_received' | 'contact' | 'status_change' | 'assister_cours' | 'appel_entrant' | 'appel_sortant' | 'reunion' | 'visio' | 'note' | 'rdv' | 'message' | 'lead_meta';
 
 interface Activity {
   id: string;
@@ -54,6 +54,7 @@ const activityConfig: Record<ActivityType, { icon: any; iconBg: string; iconColo
   note: { icon: StickyNote, iconBg: 'bg-amber-100', iconColor: 'text-amber-700', label: 'Note' },
   rdv: { icon: Calendar, iconBg: 'bg-teal-100', iconColor: 'text-teal-700', label: 'RDV' },
   message: { icon: MessageSquare, iconBg: 'bg-gray-100', iconColor: 'text-gray-600', label: 'Message' },
+  lead_meta: { icon: MessageSquare, iconBg: 'bg-pink-100', iconColor: 'text-pink-700', label: 'Lead Meta' },
 };
 
 const ContactActivityTimeline = ({ contactId, contactEmail }: ContactActivityTimelineProps) => {
@@ -319,7 +320,7 @@ const ContactActivityTimeline = ({ contactId, contactEmail }: ContactActivityTim
       });
     });
 
-    // Add status changes
+    // Add status changes & autres logs
     activityLogs?.forEach(log => {
       if (log.action_type === 'status_change') {
         items.push({
@@ -331,10 +332,30 @@ const ContactActivityTimeline = ({ contactId, contactEmail }: ContactActivityTim
           icon: activityConfig.status_change.icon,
           iconBg: activityConfig.status_change.iconBg,
           iconColor: activityConfig.status_change.iconColor,
-          metadata: {
-            old_value: log.old_value,
-            new_value: log.new_value,
-          },
+          metadata: { old_value: log.old_value, new_value: log.new_value },
+        });
+      } else if (log.action_type === 'lead_meta_recu') {
+        items.push({
+          id: `log-${log.id}`,
+          type: 'lead_meta',
+          title: 'Lead Meta reçu',
+          subtitle: log.new_value || undefined,
+          description: log.notes || undefined,
+          date: new Date(log.created_at),
+          icon: activityConfig.lead_meta.icon,
+          iconBg: activityConfig.lead_meta.iconBg,
+          iconColor: activityConfig.lead_meta.iconColor,
+        });
+      } else if (log.action_type === 'brochure_demande_email_meta') {
+        items.push({
+          id: `log-${log.id}`,
+          type: 'brochure',
+          title: 'Brochure demandée (email Meta)',
+          subtitle: log.new_value || undefined,
+          date: new Date(log.created_at),
+          icon: activityConfig.brochure.icon,
+          iconBg: activityConfig.brochure.iconBg,
+          iconColor: activityConfig.brochure.iconColor,
         });
       }
     });
