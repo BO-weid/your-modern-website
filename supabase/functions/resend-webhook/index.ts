@@ -328,6 +328,7 @@ async function unsubscribeContact(
   reason: string,
 ) {
   const norm = email.trim().toLowerCase();
+  const now = new Date().toISOString();
   // Avoid duplicate
   const { data: existing } = await supabase
     .from("email_unsubscribes")
@@ -343,12 +344,33 @@ async function unsubscribeContact(
       reason,
     });
   }
+  let wasNewlyUnsubscribed = false;
   if (contactId) {
+    const { data: before } = await supabase
+      .from("contacts").select("unsubscribed").eq("id", contactId).maybeSingle();
+    wasNewlyUnsubscribed = before?.unsubscribed !== true;
     await supabase
       .from("contacts")
-      .update({ unsubscribed: true, unsubscribed_at: new Date().toISOString() })
+      .update({ unsubscribed: true, unsubscribed_at: now })
       .eq("id", contactId)
       .eq("unsubscribed", false);
+  }
+  if (contactId && wasNewlyUnsubscribed) {
+    let campaignName: string | null = null;
+    if (campaignId) {
+      const { data: c } = await supabase
+        .from("email_campaigns").select("name").eq("id", campaignId).maybeSingle();
+      campaignName = c?.name ?? null;
+    }
+    const sourceLabel = reason === "spam_complaint" ? "complaint" : "hard_bounce";
+    await supabase.from("contact_activity_logs").insert({
+      contact_id: contactId,
+      action_type: "campaign_unsubscribed",
+      notes: campaignName
+        ? `S'est désabonné (${sourceLabel}) suite à la campagne : ${campaignName}`
+        : `Désabonné automatiquement (${sourceLabel})`,
+      metadata: { campaign_id: campaignId, source: sourceLabel },
+    });
   }
 }
 
