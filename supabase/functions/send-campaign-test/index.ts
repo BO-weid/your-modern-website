@@ -31,8 +31,18 @@ const RESEND_API = "https://api.resend.com/emails";
 
 interface TestPayload {
   campaignId: string;
-  toEmail?: string; // ignoré côté serveur, on force l'email de l'admin
+  toEmail?: string; // si fourni, doit être dans la whitelist ou être l'email de l'admin
   sampleContactId?: string;
+}
+
+function parseWhitelist(envValue: string | undefined): Set<string> {
+  if (!envValue) return new Set();
+  return new Set(
+    envValue
+      .split(",")
+      .map((e) => e.trim().toLowerCase())
+      .filter((e) => e.length > 0),
+  );
 }
 
 const VARIABLE_PATTERN = /\{\{\s*([a-zA-Z_][a-zA-Z0-9_]*)\s*\}\}/g;
