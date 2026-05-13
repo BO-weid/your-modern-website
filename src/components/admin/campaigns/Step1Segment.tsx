@@ -24,17 +24,18 @@ interface Props {
   setExcludeRecentDays: (n: number) => void;
 }
 
-// Display labels for source values (technical value kept in DB)
+// Source buckets (normalisés depuis crm_talents.source via SQL normalize_talent_source())
 const SOURCE_LABELS: Record<string, string> = {
-  crm_talents_backfill: 'Importé (CRM Talents)',
-  website: 'Site web',
-  meta_ads: 'Publicité Meta',
-  manual: 'Saisie manuelle',
+  meta_ads: 'Publicité Meta (FB / Instagram)',
+  site_web: 'Site web',
   tally: 'Formulaire Tally',
+  evenement: 'Événements (Salons, JPO)',
+  organique_manuel: 'Organique / Saisie manuelle',
+  autre: 'Autre / Inconnu',
 };
 const labelFor = (v: string) => SOURCE_LABELS[v] ?? v;
 
-const SOURCE_OPTIONS = ['crm_talents_backfill', 'website', 'meta_ads', 'manual', 'tally'];
+const SOURCE_OPTIONS = ['meta_ads', 'site_web', 'tally', 'evenement', 'organique_manuel', 'autre'];
 const NATURE_OPTIONS = ['Je suis élève', 'Je suis parent', 'Je suis une entreprise', 'Autre'];
 const ARTISTE_SPORTIF_OPTIONS = ['Sportif', 'Artiste', 'Autre'];
 const CLASSE_OPTIONS = ['Seconde', 'Première', 'Terminale', 'Post-Bac', '2ème année ECG', 'Autre'];
@@ -150,7 +151,7 @@ function DateRangeBlock({
               </button>
             </TooltipTrigger>
             <TooltipContent className="max-w-xs">
-              Filtre sur la date de création du contact (lead) dans le CRM.
+              Filtre sur la vraie date d'arrivée du lead dans le CRM Talents (crm_talents.created_at).
             </TooltipContent>
           </Tooltip>
         </TooltipProvider>

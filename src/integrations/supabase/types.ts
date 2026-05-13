@@ -3681,6 +3681,7 @@ export type Database = {
         Returns: boolean
       }
       is_admin: { Args: never; Returns: boolean }
+      normalize_talent_source: { Args: { p_source: string }; Returns: string }
       update_session_time: {
         Args: {
           p_bounce?: boolean
