@@ -1,0 +1,240 @@
+import { useEffect, useMemo, useState } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
+import AdminLayout from '@/components/admin/AdminLayout';
+import { useCampaign } from '@/hooks/useCampaigns';
+import { supabase } from '@/integrations/supabase/client';
+import { Card, CardContent } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Input } from '@/components/ui/input';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { ArrowLeft, Mail, MailCheck, MailOpen, MousePointerClick, AlertTriangle, Search } from 'lucide-react';
+import { format } from 'date-fns';
+import { fr } from 'date-fns/locale';
+
+type Recipient = {
+  id: string;
+  email: string;
+  status: string;
+  sent_at: string | null;
+  delivered_at: string | null;
+  opened_at: string | null;
+  last_opened_at: string | null;
+  open_count: number;
+  clicked_at: string | null;
+  last_clicked_at: string | null;
+  click_count: number;
+  last_clicked_url: string | null;
+  bounced_at: string | null;
+  bounce_reason: string | null;
+  complained_at: string | null;
+  error_message: string | null;
+  personalization_data: any;
+};
+
+const STATUS_FILTERS = [
+  { key: 'all', label: 'Tous' },
+  { key: 'pending', label: 'En attente' },
+  { key: 'sent', label: 'Envoyés' },
+  { key: 'delivered', label: 'Délivrés' },
+  { key: 'opened', label: 'Ouverts' },
+  { key: 'clicked', label: 'Cliqués' },
+  { key: 'bounced', label: 'Bounces' },
+  { key: 'complained', label: 'Plaintes' },
+  { key: 'failed', label: 'Erreurs' },
+];
+
+const STATUS_BADGE: Record<string, string> = {
+  pending: 'bg-amber-500/10 text-amber-400',
+  sent: 'bg-slate-500/10 text-slate-300',
+  delivered: 'bg-blue-500/10 text-blue-400',
+  opened: 'bg-emerald-500/10 text-emerald-400',
+  clicked: 'bg-indigo-500/10 text-indigo-400',
+  bounced: 'bg-red-500/10 text-red-400',
+  complained: 'bg-pink-500/10 text-pink-400',
+  failed: 'bg-red-500/10 text-red-400',
+};
+
+const PAGE_SIZE = 50;
+
+export default function AdminCampaignDetail() {
+  const { id } = useParams<{ id: string }>();
+  const navigate = useNavigate();
+  const { data: campaign, isLoading: campaignLoading, refetch: refetchCampaign } = useCampaign(id);
+
+  const [recipients, setRecipients] = useState<Recipient[]>([]);
+  const [total, setTotal] = useState(0);
+  const [page, setPage] = useState(0);
+  const [statusFilter, setStatusFilter] = useState<string>('all');
+  const [search, setSearch] = useState('');
+  const [loading, setLoading] = useState(false);
+
+  const fetchRecipients = async () => {
+    if (!id) return;
+    setLoading(true);
+    let q = supabase
+      .from('email_campaign_recipients')
+      .select('*', { count: 'exact' })
+      .eq('campaign_id', id)
+      .order('sent_at', { ascending: false, nullsFirst: false })
+      .range(page * PAGE_SIZE, page * PAGE_SIZE + PAGE_SIZE - 1);
+    if (statusFilter !== 'all') q = q.eq('status', statusFilter);
+    if (search) q = q.ilike('email', `%${search}%`);
+    const { data, count } = await q;
+    setRecipients((data as any) || []);
+    setTotal(count || 0);
+    setLoading(false);
+  };
+
+  useEffect(() => { fetchRecipients(); }, [id, page, statusFilter, search]);
+
+  // Auto-refresh while sending
+  useEffect(() => {
+    if (campaign?.status !== 'sending') return;
+    const t = setInterval(() => { refetchCampaign(); fetchRecipients(); }, 5000);
+    return () => clearInterval(t);
+  }, [campaign?.status]);
+
+  const sent = campaign?.recipient_count ?? 0;
+  const kpis = useMemo(() => ([
+    { label: 'Envoyés', value: sent, icon: Mail, color: 'text-slate-300' },
+    { label: 'Délivrés', value: (campaign as any)?.delivered_count ?? 0, icon: MailCheck, color: 'text-blue-400' },
+    { label: 'Ouverts', value: (campaign as any)?.opened_count ?? 0, icon: MailOpen, color: 'text-emerald-400' },
+    { label: 'Cliqués', value: (campaign as any)?.clicked_count ?? 0, icon: MousePointerClick, color: 'text-indigo-400' },
+    { label: 'Bounces / Plaintes', value: (campaign?.bounce_count ?? 0) + ((campaign as any)?.complained_count ?? 0), icon: AlertTriangle, color: 'text-red-400' },
+  ]), [campaign, sent]);
+
+  const pct = (n: number) => sent > 0 ? `${Math.round((n / sent) * 100)}%` : '—';
+  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+
+  return (
+    <AdminLayout title={campaign?.name || 'Campagne'} description="Statistiques d'envoi en temps réel">
+      <div className="space-y-6">
+        <Button variant="ghost" onClick={() => navigate('/admin/campaigns')} className="gap-2 -ml-2">
+          <ArrowLeft className="h-4 w-4" /> Retour aux campagnes
+        </Button>
+
+        <div>
+          <h1 className="text-3xl font-serif text-foreground">{campaign?.name || '...'}</h1>
+          <p className="text-sm text-muted-foreground mt-1">{campaign?.subject || ''}</p>
+          {campaign?.sent_at && (
+            <p className="text-xs text-muted-foreground mt-1">
+              Envoyée le {format(new Date(campaign.sent_at), 'dd MMM yyyy à HH:mm', { locale: fr })}
+            </p>
+          )}
+        </div>
+
+        <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
+          {kpis.map((k) => (
+            <Card key={k.label} className="bg-[hsl(220,20%,12%)] border-[hsl(220,20%,18%)]">
+              <CardContent className="p-4">
+                <div className="flex items-center gap-2 text-muted-foreground text-xs">
+                  <k.icon className={`h-4 w-4 ${k.color}`} />
+                  {k.label}
+                </div>
+                <div className="text-2xl font-semibold mt-2 tabular-nums">{k.value}</div>
+                <div className="text-xs text-muted-foreground mt-1">{pct(k.value)}</div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+
+        <div className="flex flex-wrap gap-3 items-center">
+          <div className="relative flex-1 max-w-md">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Input
+              placeholder="Rechercher par email..."
+              value={search}
+              onChange={(e) => { setSearch(e.target.value); setPage(0); }}
+              className="pl-10 bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]"
+            />
+          </div>
+          <div className="flex gap-1 flex-wrap">
+            {STATUS_FILTERS.map((s) => (
+              <Button
+                key={s.key}
+                size="sm"
+                variant={statusFilter === s.key ? 'default' : 'outline'}
+                onClick={() => { setStatusFilter(s.key); setPage(0); }}
+              >
+                {s.label}
+              </Button>
+            ))}
+          </div>
+        </div>
+
+        <Card className="bg-[hsl(220,20%,12%)] border-[hsl(220,20%,18%)]">
+          <CardContent className="p-0">
+            <Table>
+              <TableHeader>
+                <TableRow className="border-[hsl(220,20%,18%)] hover:bg-transparent">
+                  <TableHead>Destinataire</TableHead>
+                  <TableHead>Statut</TableHead>
+                  <TableHead>Envoyé</TableHead>
+                  <TableHead>Délivré</TableHead>
+                  <TableHead>1er ouvert</TableHead>
+                  <TableHead className="text-right">Ouv.</TableHead>
+                  <TableHead>1er clic</TableHead>
+                  <TableHead className="text-right">Clics</TableHead>
+                  <TableHead>Erreur</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {loading || campaignLoading ? (
+                  <TableRow><TableCell colSpan={9} className="text-center py-10 text-muted-foreground">Chargement…</TableCell></TableRow>
+                ) : recipients.length === 0 ? (
+                  <TableRow><TableCell colSpan={9} className="text-center py-10 text-muted-foreground">Aucun destinataire pour ce filtre.</TableCell></TableRow>
+                ) : (
+                  recipients.map((r) => {
+                    const fmt = (d: string | null) => d ? format(new Date(d), 'dd/MM HH:mm', { locale: fr }) : '—';
+                    const pData = r.personalization_data || {};
+                    return (
+                      <TableRow key={r.id} className="border-[hsl(220,20%,18%)]">
+                        <TableCell>
+                          <div className="font-medium text-foreground text-sm">{r.email}</div>
+                          {(pData.prenom || pData.nom) && (
+                            <div className="text-xs text-muted-foreground">{pData.prenom} {pData.nom}</div>
+                          )}
+                        </TableCell>
+                        <TableCell>
+                          <Badge variant="outline" className={STATUS_BADGE[r.status] || 'bg-muted'}>
+                            {r.status}
+                          </Badge>
+                        </TableCell>
+                        <TableCell className="text-xs text-muted-foreground">{fmt(r.sent_at)}</TableCell>
+                        <TableCell className="text-xs text-muted-foreground">{fmt(r.delivered_at)}</TableCell>
+                        <TableCell className="text-xs text-muted-foreground">{fmt(r.opened_at)}</TableCell>
+                        <TableCell className="text-right tabular-nums">{r.open_count || 0}</TableCell>
+                        <TableCell className="text-xs text-muted-foreground">{fmt(r.clicked_at)}</TableCell>
+                        <TableCell className="text-right tabular-nums">{r.click_count || 0}</TableCell>
+                        <TableCell className="text-xs text-red-400 max-w-[180px] truncate" title={r.error_message || r.bounce_reason || ''}>
+                          {r.error_message || r.bounce_reason || '—'}
+                        </TableCell>
+                      </TableRow>
+                    );
+                  })
+                )}
+              </TableBody>
+            </Table>
+          </CardContent>
+        </Card>
+
+        {totalPages > 1 && (
+          <div className="flex items-center justify-between">
+            <p className="text-sm text-muted-foreground">
+              {total} destinataire{total > 1 ? 's' : ''} • Page {page + 1} / {totalPages}
+            </p>
+            <div className="flex gap-2">
+              <Button size="sm" variant="outline" disabled={page === 0} onClick={() => setPage((p) => p - 1)}>
+                Précédent
+              </Button>
+              <Button size="sm" variant="outline" disabled={page + 1 >= totalPages} onClick={() => setPage((p) => p + 1)}>
+                Suivant
+              </Button>
+            </div>
+          </div>
+        )}
+      </div>
+    </AdminLayout>
+  );
+}
