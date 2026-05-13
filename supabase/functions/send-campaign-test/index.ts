@@ -253,7 +253,7 @@ Deno.serve(async (req) => {
       },
       body: JSON.stringify({
         from: `${campaign.from_name} <${campaign.from_email}>`,
-        to: [adminEmail], // ⚠️ forcé à l'email de l'admin connecté, pas une adresse arbitraire
+        to: [targetEmail],
         subject: `[TEST] ${renderedSubject}`,
         html,
         reply_to: campaign.reply_to || undefined,
@@ -279,7 +279,7 @@ Deno.serve(async (req) => {
       .eq("id", campaignId);
 
     return new Response(
-      JSON.stringify({ success: true, resend_id: result.id, sent_to: adminEmail, sample: sampleVars }),
+      JSON.stringify({ success: true, resend_id: result.id, sent_to: targetEmail, sample: sampleVars }),
       { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } },
     );
   } catch (e) {
