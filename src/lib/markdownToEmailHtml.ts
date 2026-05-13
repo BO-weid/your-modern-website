@@ -2,7 +2,7 @@
 // Convertit du Markdown étendu (avec syntaxe [BOUTON: texte](url)) en HTML
 // avec styles INLINE compatibles clients mail (Gmail, Outlook, Apple Mail).
 // Miroir de src/lib/markdownToEmailHtml.ts (logique identique).
-import { marked } from "npm:marked@12.0.2";
+import { marked } from "marked";
 
 const STYLES = {
   h1: "color:#0d2138;font-family:Georgia,serif;font-size:28px;margin:24px 0 16px;font-weight:bold;line-height:1.25;",
