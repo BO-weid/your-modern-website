@@ -48,9 +48,11 @@ function renderTemplate(input: string, vars: Record<string, string | null | unde
 
 // Mêmes helpers que process-campaign-batch — rendu identique au mail réel.
 function textToHtml(text: string): string {
+  // Escape HTML entities FIRST, then convert newlines to <br> so the tags survive.
+  const escape = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   return text
     .split(/\n{2,}/)
-    .map((p) => `<p>${p.replace(/\n/g, "<br>").replace(/</g, "&lt;")}</p>`)
+    .map((p) => `<p>${escape(p).replace(/\n/g, "<br>")}</p>`)
     .join("\n");
 }
 

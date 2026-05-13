@@ -1,91 +1,129 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Card } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { CheckCircle2, AlertCircle } from 'lucide-react';
+import { CheckCircle2, AlertCircle, Loader2 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 
-// Decodes a base64url token of the form base64url(contact_id|campaign_id|hmac).
-// HMAC verification will happen server-side in Phase A.5 (webhook + edge function).
-// For now, we record the unsubscribe in email_unsubscribes via the contact_id parsed from the token.
-function decodeToken(t: string): { contactId: string; campaignId: string } | null {
-  try {
-    const padded = t.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((t.length + 3) % 4);
-    const raw = atob(padded);
-    const [contactId, campaignId] = raw.split('|');
-    if (!contactId || !campaignId) return null;
-    return { contactId, campaignId };
-  } catch {
-    return null;
-  }
-}
+type State = 'idle' | 'submitting' | 'ok' | 'invalid' | 'error';
 
 export default function Unsubscribe() {
   const [params] = useSearchParams();
-  const [state, setState] = useState<'loading' | 'ok' | 'error' | 'invalid'>('loading');
+  const token = params.get('t') ?? '';
+  const [state, setState] = useState<State>(token ? 'idle' : 'invalid');
+  const [errorMsg, setErrorMsg] = useState<string>('');
+  const [confirmedEmail, setConfirmedEmail] = useState<string | null>(null);
 
+  // Auto-confirm: la majorité des gens cliquent et veulent juste être désabonnés.
+  // Pour conformité One-Click (RFC 8058) on agit dès l'arrivée sur la page.
   useEffect(() => {
-    const token = params.get('t');
-    if (!token) { setState('invalid'); return; }
-    const decoded = decodeToken(token);
-    if (!decoded) { setState('invalid'); return; }
-
+    if (!token) return;
     (async () => {
-      // Look up contact email
-      const { data: contact } = await supabase
-        .from('contacts')
-        .select('email')
-        .eq('id', decoded.contactId)
-        .maybeSingle();
-      if (!contact?.email) { setState('error'); return; }
-
-      const { error } = await supabase.from('email_unsubscribes').insert({
-        contact_id: decoded.contactId,
-        email: contact.email,
-        source: 'campaign_link',
-        source_campaign_id: decoded.campaignId,
-      });
-      if (error && !error.message?.toLowerCase().includes('duplicate')) {
-        setState('error');
-      } else {
+      setState('submitting');
+      try {
+        const { data, error } = await supabase.functions.invoke('unsubscribe-verify', {
+          body: { token },
+        });
+        if (error) {
+          setErrorMsg(error.message || 'Erreur inconnue');
+          setState('error');
+          return;
+        }
+        if (!data?.ok) {
+          setState(data?.reason === 'bad_signature' || data?.reason === 'invalid_token' ? 'invalid' : 'error');
+          setErrorMsg(data?.reason ?? '');
+          return;
+        }
+        setConfirmedEmail(data.email ?? null);
         setState('ok');
+      } catch (e) {
+        setErrorMsg((e as Error).message);
+        setState('error');
       }
     })();
-  }, [params]);
+  }, [token]);
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-muted/20 px-4">
-      <Card className="max-w-md w-full p-8 text-center space-y-4">
-        {state === 'loading' && <p className="text-muted-foreground">Désabonnement en cours…</p>}
-        {state === 'ok' && (
-          <>
-            <CheckCircle2 className="h-12 w-12 text-emerald-500 mx-auto" />
-            <h1 className="text-xl font-semibold">Désabonnement confirmé</h1>
-            <p className="text-sm text-muted-foreground">
-              Vous ne recevrez plus d'emails de notre part. Merci de votre attention jusqu'ici.
-            </p>
-          </>
-        )}
-        {state === 'invalid' && (
-          <>
-            <AlertCircle className="h-12 w-12 text-amber-500 mx-auto" />
-            <h1 className="text-xl font-semibold">Lien invalide</h1>
-            <p className="text-sm text-muted-foreground">Ce lien de désabonnement est incorrect ou a expiré.</p>
-          </>
-        )}
-        {state === 'error' && (
-          <>
-            <AlertCircle className="h-12 w-12 text-destructive mx-auto" />
-            <h1 className="text-xl font-semibold">Erreur</h1>
-            <p className="text-sm text-muted-foreground">
-              Impossible d'enregistrer votre demande. Contactez-nous à contact@weid.one.
-            </p>
-          </>
-        )}
-        <Button asChild variant="outline" className="mt-4">
-          <a href="https://weid.education">Retour au site</a>
-        </Button>
-      </Card>
+    <div
+      className="min-h-screen flex items-center justify-center px-4"
+      style={{ backgroundColor: '#f8f7f4', fontFamily: 'Georgia, serif' }}
+    >
+      <div className="w-full max-w-lg">
+        <div className="text-center mb-8">
+          <h1 className="text-4xl" style={{ color: '#1a1a2e', fontFamily: 'Georgia, serif' }}>WeiD</h1>
+          <p className="text-sm mt-1" style={{ color: '#b8860b' }}>L'école des talents</p>
+        </div>
+
+        <div
+          className="rounded-xl p-10 text-center"
+          style={{ backgroundColor: '#ffffff', boxShadow: '0 4px 20px rgba(0,0,0,0.08)' }}
+        >
+          {(state === 'idle' || state === 'submitting') && (
+            <>
+              <Loader2 className="h-10 w-10 animate-spin mx-auto" style={{ color: '#1a1a2e' }} />
+              <h2 className="text-xl mt-4" style={{ color: '#1a1a2e' }}>Désabonnement en cours…</h2>
+              <p className="text-sm mt-2" style={{ color: '#666' }}>
+                Nous traitons votre demande, merci de patienter.
+              </p>
+            </>
+          )}
+
+          {state === 'ok' && (
+            <>
+              <CheckCircle2 className="h-12 w-12 mx-auto" style={{ color: '#10b981' }} />
+              <h2 className="text-2xl mt-4" style={{ color: '#1a1a2e' }}>Désabonnement confirmé</h2>
+              <p className="text-base mt-3" style={{ color: '#333', lineHeight: 1.6 }}>
+                Vous ne recevrez plus d'emails de notre part
+                {confirmedEmail ? <> à <strong>{confirmedEmail}</strong></> : null}.
+              </p>
+              <p className="text-sm mt-2" style={{ color: '#666' }}>
+                Merci de l'attention que vous nous avez portée.
+              </p>
+            </>
+          )}
+
+          {state === 'invalid' && (
+            <>
+              <AlertCircle className="h-12 w-12 mx-auto" style={{ color: '#f59e0b' }} />
+              <h2 className="text-2xl mt-4" style={{ color: '#1a1a2e' }}>Lien invalide</h2>
+              <p className="text-base mt-3" style={{ color: '#333' }}>
+                Ce lien de désabonnement est incorrect ou a expiré.
+              </p>
+              <p className="text-sm mt-2" style={{ color: '#666' }}>
+                Contactez-nous à{' '}
+                <a href="mailto:contact@weid.one" style={{ color: '#b8860b' }}>contact@weid.one</a>{' '}
+                pour être désabonné manuellement.
+              </p>
+            </>
+          )}
+
+          {state === 'error' && (
+            <>
+              <AlertCircle className="h-12 w-12 mx-auto" style={{ color: '#dc2626' }} />
+              <h2 className="text-2xl mt-4" style={{ color: '#1a1a2e' }}>Une erreur est survenue</h2>
+              <p className="text-base mt-3" style={{ color: '#333' }}>
+                Nous n'avons pas pu enregistrer votre demande.
+              </p>
+              <p className="text-sm mt-2" style={{ color: '#666' }}>
+                Écrivez-nous à{' '}
+                <a href="mailto:contact@weid.one" style={{ color: '#b8860b' }}>contact@weid.one</a>{' '}
+                et nous nous en occupons.
+              </p>
+              {errorMsg && (
+                <p className="text-xs mt-3" style={{ color: '#999' }}>Détail : {errorMsg}</p>
+              )}
+            </>
+          )}
+        </div>
+
+        <div className="text-center mt-6">
+          <a
+            href="https://weid.education"
+            className="text-sm underline"
+            style={{ color: '#1a1a2e', fontFamily: 'Georgia, serif' }}
+          >
+            Retour sur weid.education
+          </a>
+        </div>
+      </div>
     </div>
   );
 }

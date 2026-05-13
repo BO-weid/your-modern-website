@@ -45,10 +45,11 @@ function renderTemplate(input: string, vars: Record<string, string>): string {
 }
 
 function textToHtml(text: string): string {
-  // Convert plain text body to simple <p> blocks
+  // Escape HTML entities FIRST, then convert newlines to <br> so the tags survive.
+  const escape = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   return text
     .split(/\n{2,}/)
-    .map((p) => `<p>${p.replace(/\n/g, "<br>").replace(/</g, "&lt;")}</p>`)
+    .map((p) => `<p>${escape(p).replace(/\n/g, "<br>")}</p>`)
     .join("\n");
 }
 
