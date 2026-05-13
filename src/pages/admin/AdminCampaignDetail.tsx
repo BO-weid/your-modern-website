@@ -1,16 +1,24 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import AdminLayout from '@/components/admin/AdminLayout';
-import { useCampaign } from '@/hooks/useCampaigns';
+import { useCampaign, useDeleteCampaign } from '@/hooks/useCampaigns';
 import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { ArrowLeft, Mail, MailCheck, MailOpen, MousePointerClick, AlertTriangle, Search, UserMinus, MessageSquareWarning } from 'lucide-react';
+import {
+  ArrowLeft, Mail, MailCheck, MailOpen, MousePointerClick, AlertTriangle, Search,
+  UserMinus, MessageSquareWarning, Trash2, Pencil,
+} from 'lucide-react';
 import { format } from 'date-fns';
 import { fr } from 'date-fns/locale';
+import { toast } from 'sonner';
+import {
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
+  AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 
 type Recipient = {
   id: string;
@@ -95,6 +103,8 @@ export default function AdminCampaignDetail() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { data: campaign, isLoading: campaignLoading, refetch: refetchCampaign } = useCampaign(id);
+  const del = useDeleteCampaign();
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
 
   const [recipients, setRecipients] = useState<Recipient[]>([]);
   const [contactUnsubMap, setContactUnsubMap] = useState<Record<string, boolean>>({});
@@ -176,14 +186,36 @@ export default function AdminCampaignDetail() {
           <ArrowLeft className="h-4 w-4" /> Retour aux campagnes
         </Button>
 
-        <div>
-          <h1 className="text-3xl font-serif text-foreground">{campaign?.name || '...'}</h1>
-          <p className="text-sm text-muted-foreground mt-1">{campaign?.subject || ''}</p>
-          {campaign?.sent_at && (
-            <p className="text-xs text-muted-foreground mt-1">
-              Envoyée le {format(new Date(campaign.sent_at), 'dd MMM yyyy à HH:mm', { locale: fr })}
-            </p>
-          )}
+        <div className="flex items-start justify-between">
+          <div>
+            <h1 className="text-3xl font-serif text-foreground">{campaign?.name || '...'}</h1>
+            <p className="text-sm text-muted-foreground mt-1">{campaign?.subject || ''}</p>
+            {campaign?.sent_at && (
+              <p className="text-xs text-muted-foreground mt-1">
+                Envoyée le {format(new Date(campaign.sent_at), 'dd MMM yyyy à HH:mm', { locale: fr })}
+              </p>
+            )}
+          </div>
+          <div className="flex gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => navigate(`/admin/campaigns/${id}/edit`)}
+              disabled={campaign?.status === 'sent' || campaign?.status === 'sending'}
+              className="gap-1"
+            >
+              <Pencil className="h-4 w-4" /> Modifier
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setShowDeleteConfirm(true)}
+              disabled={campaign?.status === 'sending'}
+              className="gap-1 text-destructive border-destructive/30 hover:bg-destructive/10"
+            >
+              <Trash2 className="h-4 w-4" /> Supprimer
+            </Button>
+          </div>
         </div>
 
         <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-4">
@@ -310,6 +342,35 @@ export default function AdminCampaignDetail() {
           </div>
         )}
       </div>
+
+      <AlertDialog open={showDeleteConfirm} onOpenChange={setShowDeleteConfirm}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Supprimer cette campagne ?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Cette action est irréversible. Les statistiques d'envoi et la liste des destinataires seront définitivement supprimées.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel onClick={() => setShowDeleteConfirm(false)}>Annuler</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={async () => {
+                if (!id) return;
+                try {
+                  await del.mutateAsync(id);
+                  toast.success('Campagne supprimée');
+                  navigate('/admin/campaigns');
+                } catch (e: any) {
+                  toast.error(`Erreur : ${e.message}`);
+                }
+              }}
+              className="bg-destructive"
+            >
+              Supprimer
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </AdminLayout>
   );
 }

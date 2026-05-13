@@ -75,6 +75,13 @@ export const useDeleteCampaign = () => {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async (id: string) => {
+      // Supprimer d'abord les recipients pour éviter les FK errors
+      const { error: rErr } = await supabase
+        .from('email_campaign_recipients')
+        .delete()
+        .eq('campaign_id', id);
+      if (rErr) throw rErr;
+      // Puis supprimer la campagne
       const { error } = await supabase.from('email_campaigns').delete().eq('id', id);
       if (error) throw error;
       return id;
