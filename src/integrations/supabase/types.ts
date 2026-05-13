@@ -617,7 +617,9 @@ export type Database = {
       }
       contacts: {
         Row: {
+          artiste_ou_sportif: string | null
           assigned_to: string | null
+          backfill_executed_at: string | null
           civilite: string | null
           classe: string | null
           code_postal: string | null
@@ -643,7 +645,9 @@ export type Database = {
           meta_form_id: string | null
           meta_lead_id: string | null
           meta_placement: string | null
+          nature_lead: string | null
           notes: string | null
+          original_created_at: string | null
           phone: string | null
           profil: string | null
           programs_interested: string[] | null
@@ -661,7 +665,9 @@ export type Database = {
           ville: string | null
         }
         Insert: {
+          artiste_ou_sportif?: string | null
           assigned_to?: string | null
+          backfill_executed_at?: string | null
           civilite?: string | null
           classe?: string | null
           code_postal?: string | null
@@ -687,7 +693,9 @@ export type Database = {
           meta_form_id?: string | null
           meta_lead_id?: string | null
           meta_placement?: string | null
+          nature_lead?: string | null
           notes?: string | null
+          original_created_at?: string | null
           phone?: string | null
           profil?: string | null
           programs_interested?: string[] | null
@@ -705,7 +713,9 @@ export type Database = {
           ville?: string | null
         }
         Update: {
+          artiste_ou_sportif?: string | null
           assigned_to?: string | null
+          backfill_executed_at?: string | null
           civilite?: string | null
           classe?: string | null
           code_postal?: string | null
@@ -731,7 +741,9 @@ export type Database = {
           meta_form_id?: string | null
           meta_lead_id?: string | null
           meta_placement?: string | null
+          nature_lead?: string | null
           notes?: string | null
+          original_created_at?: string | null
           phone?: string | null
           profil?: string | null
           programs_interested?: string[] | null
@@ -750,6 +762,141 @@ export type Database = {
         }
         Relationships: []
       }
+      contacts_backup_20260513: {
+        Row: {
+          assigned_to: string | null
+          civilite: string | null
+          classe: string | null
+          code_postal: string | null
+          company: string | null
+          created_at: string | null
+          date_naissance: string | null
+          discipline_artistique: string | null
+          email: string | null
+          fbclid: string | null
+          first_interaction_at: string | null
+          first_name: string | null
+          id: string | null
+          last_name: string | null
+          lv1: string | null
+          lv2: string | null
+          lycee_origine: string | null
+          meta_ad_id: string | null
+          meta_ad_name: string | null
+          meta_adset_id: string | null
+          meta_adset_name: string | null
+          meta_campaign_id: string | null
+          meta_campaign_name: string | null
+          meta_form_id: string | null
+          meta_lead_id: string | null
+          meta_placement: string | null
+          notes: string | null
+          phone: string | null
+          profil: string | null
+          programs_interested: string[] | null
+          source: string | null
+          specialites: string[] | null
+          status: string | null
+          tags: string[] | null
+          unsubscribed: boolean | null
+          unsubscribed_at: string | null
+          updated_at: string | null
+          utm_campaign: string | null
+          utm_content: string | null
+          utm_medium: string | null
+          utm_source: string | null
+          ville: string | null
+        }
+        Insert: {
+          assigned_to?: string | null
+          civilite?: string | null
+          classe?: string | null
+          code_postal?: string | null
+          company?: string | null
+          created_at?: string | null
+          date_naissance?: string | null
+          discipline_artistique?: string | null
+          email?: string | null
+          fbclid?: string | null
+          first_interaction_at?: string | null
+          first_name?: string | null
+          id?: string | null
+          last_name?: string | null
+          lv1?: string | null
+          lv2?: string | null
+          lycee_origine?: string | null
+          meta_ad_id?: string | null
+          meta_ad_name?: string | null
+          meta_adset_id?: string | null
+          meta_adset_name?: string | null
+          meta_campaign_id?: string | null
+          meta_campaign_name?: string | null
+          meta_form_id?: string | null
+          meta_lead_id?: string | null
+          meta_placement?: string | null
+          notes?: string | null
+          phone?: string | null
+          profil?: string | null
+          programs_interested?: string[] | null
+          source?: string | null
+          specialites?: string[] | null
+          status?: string | null
+          tags?: string[] | null
+          unsubscribed?: boolean | null
+          unsubscribed_at?: string | null
+          updated_at?: string | null
+          utm_campaign?: string | null
+          utm_content?: string | null
+          utm_medium?: string | null
+          utm_source?: string | null
+          ville?: string | null
+        }
+        Update: {
+          assigned_to?: string | null
+          civilite?: string | null
+          classe?: string | null
+          code_postal?: string | null
+          company?: string | null
+          created_at?: string | null
+          date_naissance?: string | null
+          discipline_artistique?: string | null
+          email?: string | null
+          fbclid?: string | null
+          first_interaction_at?: string | null
+          first_name?: string | null
+          id?: string | null
+          last_name?: string | null
+          lv1?: string | null
+          lv2?: string | null
+          lycee_origine?: string | null
+          meta_ad_id?: string | null
+          meta_ad_name?: string | null
+          meta_adset_id?: string | null
+          meta_adset_name?: string | null
+          meta_campaign_id?: string | null
+          meta_campaign_name?: string | null
+          meta_form_id?: string | null
+          meta_lead_id?: string | null
+          meta_placement?: string | null
+          notes?: string | null
+          phone?: string | null
+          profil?: string | null
+          programs_interested?: string[] | null
+          source?: string | null
+          specialites?: string[] | null
+          status?: string | null
+          tags?: string[] | null
+          unsubscribed?: boolean | null
+          unsubscribed_at?: string | null
+          updated_at?: string | null
+          utm_campaign?: string | null
+          utm_content?: string | null
+          utm_medium?: string | null
+          utm_source?: string | null
+          ville?: string | null
+        }
+        Relationships: []
+      }
       crm_talents: {
         Row: {
           artiste_ou_sportif: string | null
@@ -759,6 +906,7 @@ export type Database = {
           commentaires: string | null
           contact_id: string | null
           created_at: string
+          data_quality_issue: string | null
           date_contact: string | null
           date_next_step: string | null
           dernier_contact: string | null
@@ -800,6 +948,7 @@ export type Database = {
           commentaires?: string | null
           contact_id?: string | null
           created_at?: string
+          data_quality_issue?: string | null
           date_contact?: string | null
           date_next_step?: string | null
           dernier_contact?: string | null
@@ -841,6 +990,7 @@ export type Database = {
           commentaires?: string | null
           contact_id?: string | null
           created_at?: string
+          data_quality_issue?: string | null
           date_contact?: string | null
           date_next_step?: string | null
           dernier_contact?: string | null
@@ -869,6 +1019,132 @@ export type Database = {
           statut_contact?: string | null
           telephone?: string | null
           updated_at?: string
+          utm_campaign?: string | null
+          utm_content?: string | null
+          utm_medium?: string | null
+          utm_source?: string | null
+        }
+        Relationships: []
+      }
+      crm_talents_backup_20260513: {
+        Row: {
+          artiste_ou_sportif: string | null
+          boucle_mail: string | null
+          commentaire: string | null
+          commentaire_francois: string | null
+          commentaires: string | null
+          contact_id: string | null
+          created_at: string | null
+          date_contact: string | null
+          date_next_step: string | null
+          dernier_contact: string | null
+          discipline: string | null
+          email: string | null
+          id: string | null
+          meta_ad_id: string | null
+          meta_ad_name: string | null
+          meta_adset_id: string | null
+          meta_adset_name: string | null
+          meta_campaign_id: string | null
+          meta_campaign_name: string | null
+          meta_form_id: string | null
+          meta_lead_id: string | null
+          meta_placement: string | null
+          meta_submission_date: string | null
+          nature_lead: string | null
+          next_step: string | null
+          niveau_etudes: string | null
+          nom: string | null
+          prenom: string | null
+          priorite: string | null
+          qualification: string | null
+          quelle_classe: string | null
+          source: string | null
+          statut_contact: string | null
+          telephone: string | null
+          updated_at: string | null
+          utm_campaign: string | null
+          utm_content: string | null
+          utm_medium: string | null
+          utm_source: string | null
+        }
+        Insert: {
+          artiste_ou_sportif?: string | null
+          boucle_mail?: string | null
+          commentaire?: string | null
+          commentaire_francois?: string | null
+          commentaires?: string | null
+          contact_id?: string | null
+          created_at?: string | null
+          date_contact?: string | null
+          date_next_step?: string | null
+          dernier_contact?: string | null
+          discipline?: string | null
+          email?: string | null
+          id?: string | null
+          meta_ad_id?: string | null
+          meta_ad_name?: string | null
+          meta_adset_id?: string | null
+          meta_adset_name?: string | null
+          meta_campaign_id?: string | null
+          meta_campaign_name?: string | null
+          meta_form_id?: string | null
+          meta_lead_id?: string | null
+          meta_placement?: string | null
+          meta_submission_date?: string | null
+          nature_lead?: string | null
+          next_step?: string | null
+          niveau_etudes?: string | null
+          nom?: string | null
+          prenom?: string | null
+          priorite?: string | null
+          qualification?: string | null
+          quelle_classe?: string | null
+          source?: string | null
+          statut_contact?: string | null
+          telephone?: string | null
+          updated_at?: string | null
+          utm_campaign?: string | null
+          utm_content?: string | null
+          utm_medium?: string | null
+          utm_source?: string | null
+        }
+        Update: {
+          artiste_ou_sportif?: string | null
+          boucle_mail?: string | null
+          commentaire?: string | null
+          commentaire_francois?: string | null
+          commentaires?: string | null
+          contact_id?: string | null
+          created_at?: string | null
+          date_contact?: string | null
+          date_next_step?: string | null
+          dernier_contact?: string | null
+          discipline?: string | null
+          email?: string | null
+          id?: string | null
+          meta_ad_id?: string | null
+          meta_ad_name?: string | null
+          meta_adset_id?: string | null
+          meta_adset_name?: string | null
+          meta_campaign_id?: string | null
+          meta_campaign_name?: string | null
+          meta_form_id?: string | null
+          meta_lead_id?: string | null
+          meta_placement?: string | null
+          meta_submission_date?: string | null
+          nature_lead?: string | null
+          next_step?: string | null
+          niveau_etudes?: string | null
+          nom?: string | null
+          prenom?: string | null
+          priorite?: string | null
+          qualification?: string | null
+          quelle_classe?: string | null
+          source?: string | null
+          statut_contact?: string | null
+          telephone?: string | null
+          updated_at?: string | null
           utm_campaign?: string | null
           utm_content?: string | null
           utm_medium?: string | null
@@ -3318,6 +3594,7 @@ export type Database = {
     }
     Functions: {
       backfill_talents_dry_run: { Args: never; Returns: Json }
+      backfill_talents_real: { Args: never; Returns: Json }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
