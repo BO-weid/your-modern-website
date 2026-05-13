@@ -1,0 +1,256 @@
+// @ts-nocheck
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.4";
+import { getEmailWrapper } from "../_shared/email-templates.ts";
+
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+};
+
+const RESEND_API = "https://api.resend.com/emails";
+const BATCH_SIZE = 100;
+const MAX_RETRIES = 3;
+const VARIABLE_PATTERN = /\{\{\s*([a-zA-Z_][a-zA-Z0-9_]*)\s*\}\}/g;
+
+function renderTemplate(input: string, vars: Record<string, string>): string {
+  if (!input) return "";
+  // Line-aware fallback: if a line contains a template var that's empty,
+  // remove the variable. If after rendering the line becomes empty, drop the line.
+  return input
+    .split("\n")
+    .map((line) => {
+      let lineHasEmptyVar = false;
+      const rendered = line.replace(VARIABLE_PATTERN, (_m, name) => {
+        const v = vars[name];
+        if (v === undefined || v === null || String(v).trim() === "") {
+          lineHasEmptyVar = true;
+          return "";
+        }
+        return String(v);
+      });
+      // If line was a template-only line that's now empty, mark for removal
+      if (lineHasEmptyVar && rendered.trim() === "") return null;
+      return rendered;
+    })
+    .filter((l) => l !== null)
+    .join("\n");
+}
+
+function textToHtml(text: string): string {
+  // Convert plain text body to simple <p> blocks
+  return text
+    .split(/\n{2,}/)
+    .map((p) => `<p>${p.replace(/\n/g, "<br>").replace(/</g, "&lt;")}</p>`)
+    .join("\n");
+}
+
+async function makeUnsubscribeToken(contactId: string, campaignId: string, secret: string): Promise<string> {
+  const enc = new TextEncoder();
+  const key = await crypto.subtle.importKey(
+    "raw",
+    enc.encode(secret),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"],
+  );
+  const payload = `${contactId}|${campaignId}`;
+  const sigBuf = await crypto.subtle.sign("HMAC", key, enc.encode(payload));
+  const sigHex = Array.from(new Uint8Array(sigBuf)).map((b) => b.toString(16).padStart(2, "0")).join("");
+  const raw = `${payload}|${sigHex}`;
+  // base64url
+  return btoa(raw).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+function injectUnsubscribeFooter(html: string, unsubUrl: string): string {
+  const footer = `
+    <p class="footer-small" style="text-align:center;color:#999;font-size:11px;margin-top:30px;">
+      Vous ne souhaitez plus recevoir nos emails ?
+      <a href="${unsubUrl}" style="color:#999;text-decoration:underline;">Se désabonner</a>
+    </p>`;
+  if (html.includes("</body>")) {
+    return html.replace("</body>", `${footer}</body>`);
+  }
+  return html + footer;
+}
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
+
+  const supabase = createClient(
+    Deno.env.get("SUPABASE_URL")!,
+    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+  );
+
+  const resendKey = Deno.env.get("RESEND_API_KEY");
+  const hmacSecret = Deno.env.get("UNSUBSCRIBE_HMAC_SECRET");
+  if (!resendKey || !hmacSecret) {
+    return new Response(JSON.stringify({ error: "missing_secrets" }), {
+      status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  }
+
+  // Pick batch with FOR UPDATE SKIP LOCKED via raw SQL? Use simple select + update lock by status flip.
+  // Approach: select pending → mark as 'sending' before processing to reduce concurrency races.
+  const { data: candidates, error: selErr } = await supabase
+    .from("email_campaign_recipients")
+    .select("id, campaign_id, contact_id, email, personalization_data, retry_count")
+    .eq("status", "pending")
+    .or(`next_retry_at.is.null,next_retry_at.lte.${new Date().toISOString()}`)
+    .order("created_at", { ascending: true })
+    .limit(BATCH_SIZE);
+
+  if (selErr) {
+    return new Response(JSON.stringify({ error: "select_failed", reason: selErr.message }), {
+      status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  }
+  if (!candidates || candidates.length === 0) {
+    return new Response(JSON.stringify({ ok: true, processed: 0 }), {
+      status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  }
+
+  // Lock candidates by flipping status to 'sending'. Filter by current status to avoid double-pickup.
+  const ids = candidates.map((c) => c.id);
+  const { data: locked, error: lockErr } = await supabase
+    .from("email_campaign_recipients")
+    .update({ status: "sending", updated_at: new Date().toISOString() })
+    .in("id", ids)
+    .eq("status", "pending")
+    .select("id, campaign_id, contact_id, email, personalization_data, retry_count");
+
+  if (lockErr) {
+    return new Response(JSON.stringify({ error: "lock_failed", reason: lockErr.message }), {
+      status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  }
+
+  // Cache campaigns
+  const campaignIds = [...new Set((locked ?? []).map((r) => r.campaign_id))];
+  const { data: campaigns } = await supabase
+    .from("email_campaigns")
+    .select("id, name, subject, body_text, from_name, from_email, reply_to")
+    .in("id", campaignIds);
+  const campMap = new Map((campaigns ?? []).map((c) => [c.id, c]));
+
+  let sent = 0, errored = 0, retried = 0, throttled = false;
+  const touchedCampaigns = new Set<string>();
+
+  for (const rec of locked ?? []) {
+    const camp = campMap.get(rec.campaign_id);
+    if (!camp) {
+      await supabase.from("email_campaign_recipients").update({
+        status: "error",
+        error_message: "campaign_not_found",
+        updated_at: new Date().toISOString(),
+      }).eq("id", rec.id);
+      errored++;
+      continue;
+    }
+
+    const vars = (rec.personalization_data ?? {}) as Record<string, string>;
+    const renderedSubject = renderTemplate(camp.subject ?? "", vars).trim();
+    const renderedBodyText = renderTemplate(camp.body_text ?? "", vars);
+    const innerHtml = textToHtml(renderedBodyText);
+    const civilite = (vars.civilite ?? "").trim() || undefined;
+    const prenom = (vars.prenom ?? "").trim();
+    let html = getEmailWrapper(innerHtml, prenom, civilite);
+
+    const token = await makeUnsubscribeToken(rec.contact_id ?? "", rec.campaign_id, hmacSecret);
+    const unsubUrl = `https://weid.education/unsubscribe?t=${token}`;
+    html = injectUnsubscribeFooter(html, unsubUrl);
+
+    try {
+      const res = await fetch(RESEND_API, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${resendKey}`,
+        },
+        body: JSON.stringify({
+          from: `${camp.from_name} <${camp.from_email}>`,
+          to: [rec.email],
+          subject: renderedSubject,
+          html,
+          reply_to: camp.reply_to || undefined,
+          headers: {
+            "List-Unsubscribe": `<${unsubUrl}>`,
+            "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+          },
+        }),
+      });
+
+      touchedCampaigns.add(rec.campaign_id);
+
+      if (res.status === 429) {
+        // Rate-limited: revert this and remaining to pending, stop batch.
+        const remainingIds = (locked ?? []).slice((locked ?? []).indexOf(rec)).map((r) => r.id);
+        await supabase.from("email_campaign_recipients").update({
+          status: "pending",
+          next_retry_at: new Date(Date.now() + 60_000).toISOString(),
+          updated_at: new Date().toISOString(),
+        }).in("id", remainingIds);
+        throttled = true;
+        break;
+      }
+
+      const json = await res.json().catch(() => ({}));
+
+      if (res.ok && json?.id) {
+        // Update unsubscribe_token + status sent
+        await supabase.from("email_campaign_recipients").update({
+          status: "sent",
+          sent_at: new Date().toISOString(),
+          resend_email_id: json.id,
+          unsubscribe_token: token,
+          error_message: null,
+          updated_at: new Date().toISOString(),
+        }).eq("id", rec.id);
+        sent++;
+      } else if (res.status >= 500) {
+        // Transient: retry
+        const newRetry = (rec.retry_count ?? 0) + 1;
+        const isFinal = newRetry >= MAX_RETRIES;
+        await supabase.from("email_campaign_recipients").update({
+          status: isFinal ? "error" : "pending",
+          retry_count: newRetry,
+          next_retry_at: isFinal ? null : new Date(Date.now() + 5 * 60_000).toISOString(),
+          error_message: `5xx: ${json?.message ?? res.statusText}`,
+          updated_at: new Date().toISOString(),
+        }).eq("id", rec.id);
+        if (isFinal) errored++; else retried++;
+      } else {
+        // 4xx hard error
+        await supabase.from("email_campaign_recipients").update({
+          status: "error",
+          error_message: `${res.status}: ${json?.message ?? json?.name ?? res.statusText}`,
+          updated_at: new Date().toISOString(),
+        }).eq("id", rec.id);
+        errored++;
+      }
+    } catch (e) {
+      // Network/timeout: retry
+      const newRetry = (rec.retry_count ?? 0) + 1;
+      const isFinal = newRetry >= MAX_RETRIES;
+      await supabase.from("email_campaign_recipients").update({
+        status: isFinal ? "error" : "pending",
+        retry_count: newRetry,
+        next_retry_at: isFinal ? null : new Date(Date.now() + 5 * 60_000).toISOString(),
+        error_message: `network: ${(e as Error).message}`,
+        updated_at: new Date().toISOString(),
+      }).eq("id", rec.id);
+      if (isFinal) errored++; else retried++;
+    }
+  }
+
+  // Finalize campaigns that may now be done
+  for (const cid of touchedCampaigns) {
+    await supabase.rpc("finalize_campaign_if_done", { p_campaign_id: cid });
+  }
+
+  return new Response(JSON.stringify({
+    ok: true, processed: (locked ?? []).length, sent, errored, retried, throttled,
+  }), {
+    status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" },
+  });
+});
