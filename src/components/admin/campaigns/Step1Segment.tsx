@@ -5,10 +5,17 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Calendar } from '@/components/ui/calendar';
 import { useCampaignSegment, type SegmentFilters } from '@/hooks/useCampaignSegment';
-import { useState } from 'react';
-import { AlertCircle, Info, Users } from 'lucide-react';
+import { useState, useMemo } from 'react';
+import { AlertCircle, Info, Users, CalendarIcon } from 'lucide-react';
+import { format, startOfWeek, startOfMonth, subDays } from 'date-fns';
+import { fr } from 'date-fns/locale';
 import NonTargetableSheet from './NonTargetableSheet';
+import SampleRecipientsSheet from './SampleRecipientsSheet';
+import { cn } from '@/lib/utils';
 
 interface Props {
   filters: SegmentFilters;
@@ -17,19 +24,63 @@ interface Props {
   setExcludeRecentDays: (n: number) => void;
 }
 
+// Display labels for source values (technical value kept in DB)
+const SOURCE_LABELS: Record<string, string> = {
+  crm_talents_backfill: 'Importé (CRM Talents)',
+  website: 'Site web',
+  meta_ads: 'Publicité Meta',
+  manual: 'Saisie manuelle',
+  tally: 'Formulaire Tally',
+};
+const labelFor = (v: string) => SOURCE_LABELS[v] ?? v;
+
 const SOURCE_OPTIONS = ['crm_talents_backfill', 'website', 'meta_ads', 'manual', 'tally'];
 const NATURE_OPTIONS = ['Je suis élève', 'Je suis parent', 'Je suis une entreprise', 'Autre'];
 const ARTISTE_SPORTIF_OPTIONS = ['Sportif', 'Artiste', 'Autre'];
 const CLASSE_OPTIONS = ['Seconde', 'Première', 'Terminale', 'Post-Bac', '2ème année ECG', 'Autre'];
 
-function MultiToggle({ label, options, value, onChange }: {
-  label: string; options: string[]; value: string[] | undefined; onChange: (v: string[]) => void;
+const BLOCK_TOOLTIP = "Cocher plusieurs options dans ce bloc revient à les additionner (logique OU). Entre les blocs, c'est une logique ET.";
+
+function MultiToggle({
+  label,
+  options,
+  value,
+  onChange,
+  renderLabel,
+}: {
+  label: string;
+  options: string[];
+  value: string[] | undefined;
+  onChange: (v: string[]) => void;
+  renderLabel?: (v: string) => string;
 }) {
   const active = value ?? [];
+  const allOn = active.length === options.length;
   return (
     <div>
-      <Label className="text-sm">{label}</Label>
-      <div className="flex flex-wrap gap-2 mt-2">
+      <div className="flex items-center justify-between mb-2">
+        <div className="flex items-center gap-1.5">
+          <Label className="text-sm">{label}</Label>
+          <TooltipProvider>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <button type="button" className="text-muted-foreground hover:text-foreground" aria-label="Aide">
+                  <Info className="h-3.5 w-3.5" />
+                </button>
+              </TooltipTrigger>
+              <TooltipContent className="max-w-xs">{BLOCK_TOOLTIP}</TooltipContent>
+            </Tooltip>
+          </TooltipProvider>
+        </div>
+        <button
+          type="button"
+          className="text-xs text-muted-foreground hover:text-foreground underline"
+          onClick={() => onChange(allOn ? [] : [...options])}
+        >
+          {allOn ? 'Tout décocher' : 'Tout cocher'}
+        </button>
+      </div>
+      <div className="flex flex-wrap gap-2">
         {options.map((o) => {
           const isOn = active.includes(o);
           return (
@@ -39,22 +90,129 @@ function MultiToggle({ label, options, value, onChange }: {
               className="cursor-pointer select-none"
               onClick={() => onChange(isOn ? active.filter((x) => x !== o) : [...active, o])}
             >
-              {o}
+              {renderLabel ? renderLabel(o) : o}
             </Badge>
           );
         })}
-        {active.length > 0 && (
-          <Button size="sm" variant="ghost" className="h-6 text-xs" onClick={() => onChange([])}>
-            Effacer
-          </Button>
-        )}
       </div>
+    </div>
+  );
+}
+
+type DatePreset = 'all' | 'week' | 'month' | 'last30' | 'custom';
+
+function DateRangeBlock({
+  filters,
+  update,
+}: {
+  filters: SegmentFilters;
+  update: (patch: Partial<SegmentFilters>) => void;
+}) {
+  const preset = useMemo<DatePreset>(() => {
+    if (!filters.created_from && !filters.created_to) return 'all';
+    const now = new Date();
+    if (!filters.created_to) {
+      const from = new Date(filters.created_from!);
+      const isSame = (d: Date) => Math.abs(from.getTime() - d.getTime()) < 60_000;
+      if (isSame(startOfWeek(now, { weekStartsOn: 1 }))) return 'week';
+      if (isSame(startOfMonth(now))) return 'month';
+      if (isSame(subDays(now, 30))) return 'last30';
+    }
+    return 'custom';
+  }, [filters.created_from, filters.created_to]);
+
+  const setPreset = (p: DatePreset) => {
+    const now = new Date();
+    if (p === 'all') return update({ created_from: undefined, created_to: undefined });
+    if (p === 'week') return update({ created_from: startOfWeek(now, { weekStartsOn: 1 }).toISOString(), created_to: undefined });
+    if (p === 'month') return update({ created_from: startOfMonth(now).toISOString(), created_to: undefined });
+    if (p === 'last30') return update({ created_from: subDays(now, 30).toISOString(), created_to: undefined });
+    // custom: keep current values
+  };
+
+  const presets: { id: DatePreset; label: string }[] = [
+    { id: 'all', label: 'Tous' },
+    { id: 'week', label: 'Cette semaine' },
+    { id: 'month', label: 'Ce mois-ci' },
+    { id: 'last30', label: '30 derniers jours' },
+    { id: 'custom', label: 'Plage perso.' },
+  ];
+
+  return (
+    <div>
+      <div className="flex items-center gap-1.5 mb-2">
+        <Label className="text-sm">Date d'arrivée du lead</Label>
+        <TooltipProvider>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <button type="button" className="text-muted-foreground hover:text-foreground" aria-label="Aide">
+                <Info className="h-3.5 w-3.5" />
+              </button>
+            </TooltipTrigger>
+            <TooltipContent className="max-w-xs">
+              Filtre sur la date de création du contact (lead) dans le CRM.
+            </TooltipContent>
+          </Tooltip>
+        </TooltipProvider>
+      </div>
+      <div className="flex flex-wrap gap-2">
+        {presets.map((p) => (
+          <Badge
+            key={p.id}
+            variant={preset === p.id ? 'default' : 'outline'}
+            className="cursor-pointer select-none"
+            onClick={() => setPreset(p.id)}
+          >
+            {p.label}
+          </Badge>
+        ))}
+      </div>
+
+      {preset === 'custom' && (
+        <div className="flex flex-wrap gap-2 mt-3">
+          <Popover>
+            <PopoverTrigger asChild>
+              <Button variant="outline" size="sm" className={cn('justify-start text-left font-normal', !filters.created_from && 'text-muted-foreground')}>
+                <CalendarIcon className="mr-2 h-3.5 w-3.5" />
+                {filters.created_from ? format(new Date(filters.created_from), 'dd MMM yyyy', { locale: fr }) : 'Date de début'}
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent className="w-auto p-0" align="start">
+              <Calendar
+                mode="single"
+                selected={filters.created_from ? new Date(filters.created_from) : undefined}
+                onSelect={(d) => update({ created_from: d ? d.toISOString() : undefined })}
+                initialFocus
+                className={cn('p-3 pointer-events-auto')}
+              />
+            </PopoverContent>
+          </Popover>
+          <Popover>
+            <PopoverTrigger asChild>
+              <Button variant="outline" size="sm" className={cn('justify-start text-left font-normal', !filters.created_to && 'text-muted-foreground')}>
+                <CalendarIcon className="mr-2 h-3.5 w-3.5" />
+                {filters.created_to ? format(new Date(filters.created_to), 'dd MMM yyyy', { locale: fr }) : 'Date de fin'}
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent className="w-auto p-0" align="start">
+              <Calendar
+                mode="single"
+                selected={filters.created_to ? new Date(filters.created_to) : undefined}
+                onSelect={(d) => update({ created_to: d ? d.toISOString() : undefined })}
+                initialFocus
+                className={cn('p-3 pointer-events-auto')}
+              />
+            </PopoverContent>
+          </Popover>
+        </div>
+      )}
     </div>
   );
 }
 
 export default function Step1Segment({ filters, setFilters, excludeRecentDays, setExcludeRecentDays }: Props) {
   const [showNonTargetable, setShowNonTargetable] = useState(false);
+  const [showSample, setShowSample] = useState(false);
   const { data: summary, isLoading } = useCampaignSegment(filters, excludeRecentDays, null);
 
   const update = (patch: Partial<SegmentFilters>) => setFilters({ ...filters, ...patch });
@@ -69,14 +227,32 @@ export default function Step1Segment({ filters, setFilters, excludeRecentDays, s
       </div>
 
       <Card className="p-5 space-y-5 bg-muted/20">
-        <MultiToggle label="Source du contact" options={SOURCE_OPTIONS} value={filters.source_in}
-          onChange={(v) => update({ source_in: v.length ? v : undefined })} />
-        <MultiToggle label="Nature du lead" options={NATURE_OPTIONS} value={filters.nature_lead_in}
-          onChange={(v) => update({ nature_lead_in: v.length ? v : undefined })} />
-        <MultiToggle label="Profil" options={ARTISTE_SPORTIF_OPTIONS} value={filters.artiste_ou_sportif_in}
-          onChange={(v) => update({ artiste_ou_sportif_in: v.length ? v : undefined })} />
-        <MultiToggle label="Classe / niveau" options={CLASSE_OPTIONS} value={filters.classe_in}
-          onChange={(v) => update({ classe_in: v.length ? v : undefined })} />
+        <MultiToggle
+          label="Source du lead"
+          options={SOURCE_OPTIONS}
+          value={filters.source_in}
+          onChange={(v) => update({ source_in: v.length ? v : undefined })}
+          renderLabel={labelFor}
+        />
+        <MultiToggle
+          label="Nature du lead"
+          options={NATURE_OPTIONS}
+          value={filters.nature_lead_in}
+          onChange={(v) => update({ nature_lead_in: v.length ? v : undefined })}
+        />
+        <MultiToggle
+          label="Profil"
+          options={ARTISTE_SPORTIF_OPTIONS}
+          value={filters.artiste_ou_sportif_in}
+          onChange={(v) => update({ artiste_ou_sportif_in: v.length ? v : undefined })}
+        />
+        <MultiToggle
+          label="Classe / niveau"
+          options={CLASSE_OPTIONS}
+          value={filters.classe_in}
+          onChange={(v) => update({ classe_in: v.length ? v : undefined })}
+        />
+        <DateRangeBlock filters={filters} update={update} />
       </Card>
 
       <Card className="p-5 space-y-4 bg-muted/20">
@@ -129,40 +305,51 @@ export default function Step1Segment({ filters, setFilters, excludeRecentDays, s
 
       <Alert className="border-primary/30 bg-primary/5">
         <Users className="h-4 w-4" />
-        <AlertDescription className="space-y-2">
+        <AlertDescription>
           {isLoading ? (
             <span>Calcul du segment…</span>
           ) : summary ? (
-            <>
+            <div className="space-y-2">
               <div className="text-lg font-semibold text-foreground">
-                {summary.unique_recipients.toLocaleString('fr-FR')} destinataires uniques
+                {summary.unique_recipients.toLocaleString('fr-FR')} destinataires uniques sélectionnés
               </div>
-              <div className="text-xs text-muted-foreground space-x-2">
-                <span>· {summary.duplicates_merged} talents-doublons fusionnés</span>
-                <span>·</span>
-                <button
-                  type="button"
-                  className="underline hover:text-foreground"
-                  onClick={() => setShowNonTargetable(true)}
-                >
-                  {summary.non_targetable_talents} non ciblables (voir la liste)
-                </button>
-                {summary.excluded_internal_team > 0 && (
-                  <span>· {summary.excluded_internal_team} membres d'équipe exclus</span>
-                )}
+              <ul className="text-xs text-muted-foreground space-y-1 list-none">
+                <li>• {summary.duplicates_merged} talents fusionnés (même email → 1 destinataire)</li>
+                <li>
+                  •{' '}
+                  <button
+                    type="button"
+                    className="underline hover:text-foreground"
+                    onClick={() => setShowNonTargetable(true)}
+                  >
+                    {summary.non_targetable_talents} non ciblables → voir la liste
+                  </button>
+                </li>
+                <li>
+                  • {summary.excluded_internal_team} membre{summary.excluded_internal_team > 1 ? 's' : ''} de l'équipe exclu{summary.excluded_internal_team > 1 ? 's' : ''} automatiquement (@weid.one/.education/.fr)
+                </li>
                 {summary.excluded_unsubscribed > 0 && (
-                  <span>· {summary.excluded_unsubscribed} désabonnés exclus</span>
+                  <li>• {summary.excluded_unsubscribed} désabonnés exclus (RGPD)</li>
                 )}
                 {summary.excluded_recent > 0 && (
-                  <span>· {summary.excluded_recent} récemment contactés exclus</span>
+                  <li>• {summary.excluded_recent} récemment contactés exclus</li>
                 )}
-              </div>
+              </ul>
               {summary.first_contact && (
                 <div className="text-xs text-muted-foreground flex items-center gap-1 pt-1">
                   <Info className="h-3 w-3" /> Premier destinataire : {summary.first_contact.first_name} {summary.first_contact.last_name} ({summary.first_contact.email})
                 </div>
               )}
-            </>
+              <div className="pt-1">
+                <button
+                  type="button"
+                  className="text-xs text-primary hover:underline"
+                  onClick={() => setShowSample(true)}
+                >
+                  Voir un échantillon de 10 destinataires →
+                </button>
+              </div>
+            </div>
           ) : (
             <span>Aucune donnée disponible</span>
           )}
@@ -170,6 +357,12 @@ export default function Step1Segment({ filters, setFilters, excludeRecentDays, s
       </Alert>
 
       <NonTargetableSheet open={showNonTargetable} onOpenChange={setShowNonTargetable} />
+      <SampleRecipientsSheet
+        open={showSample}
+        onOpenChange={setShowSample}
+        filters={filters}
+        excludeRecentDays={excludeRecentDays}
+      />
     </div>
   );
 }
