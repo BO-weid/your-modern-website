@@ -1,7 +1,7 @@
 // @ts-nocheck
 // Convertit du Markdown étendu (avec syntaxe [BOUTON: texte](url)) en HTML
 // avec styles INLINE compatibles clients mail (Gmail, Outlook, Apple Mail).
-// Identique en logique au converter dans supabase/functions/_shared/markdownToEmailHtml.ts
+// Miroir de supabase/functions/_shared/markdownToEmailHtml.ts (logique identique).
 import { marked } from 'marked';
 
 const STYLES = {
@@ -23,67 +23,62 @@ const STYLES = {
 const CTA_PLACEHOLDER_RE = /\[BOUTON:\s*([^\]]+)\]\(([^)]+)\)/g;
 const CTA_HTML_PLACEHOLDER_RE = /<!--CTA::([^|]+)\|\|([^>]+?)-->/g;
 
-function escapeAttr(s: string) {
-  return s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+function escapeAttr(s) {
+  return String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
-function escapeHtml(s: string) {
-  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+function escapeHtml(s) {
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
-function buildRenderer() {
-  const r = new marked.Renderer();
-  // marked v12+ renderer methods receive token objects.
-  // @ts-expect-error – signature varie selon version
-  r.heading = ({ tokens, depth }) => {
-    // @ts-expect-error
-    const text = r.parser.parseInline(tokens);
-    const d = Math.min(Math.max(depth, 1), 3);
-    const style = (STYLES as any)[`h${d}`];
-    return `<h${d} style="${style}">${text}</h${d}>`;
-  };
-  // @ts-expect-error
-  r.paragraph = ({ tokens }) => `<p style="${STYLES.p}">${r.parser.parseInline(tokens)}</p>`;
-  // @ts-expect-error
-  r.link = ({ href, title, tokens }) => {
-    const text = r.parser.parseInline(tokens);
-    const t = title ? ` title="${escapeAttr(title)}"` : '';
-    return `<a href="${escapeAttr(href)}"${t} style="${STYLES.a}">${text}</a>`;
-  };
-  // @ts-expect-error
-  r.list = ({ ordered, items }) => {
-    const tag = ordered ? 'ol' : 'ul';
-    const style = ordered ? STYLES.ol : STYLES.ul;
-    const body = items.map((it: any) => {
-      const itemText = r.parser.parse(it.tokens, !!it.loose);
+const renderer = {
+  heading(token) {
+    const text = this.parser.parseInline(token.tokens);
+    const d = Math.min(Math.max(token.depth, 1), 3);
+    return `<h${d} style="${STYLES['h' + d]}">${text}</h${d}>`;
+  },
+  paragraph(token) {
+    return `<p style="${STYLES.p}">${this.parser.parseInline(token.tokens)}</p>`;
+  },
+  link(token) {
+    const text = this.parser.parseInline(token.tokens);
+    const t = token.title ? ` title="${escapeAttr(token.title)}"` : '';
+    return `<a href="${escapeAttr(token.href)}"${t} style="${STYLES.a}">${text}</a>`;
+  },
+  list(token) {
+    const tag = token.ordered ? 'ol' : 'ul';
+    const style = token.ordered ? STYLES.ol : STYLES.ul;
+    const body = token.items.map((it) => {
+      const itemText = this.parser.parse(it.tokens, !!it.loose);
       return `<li style="${STYLES.li}">${itemText}</li>`;
     }).join('');
     return `<${tag} style="${style}">${body}</${tag}>`;
-  };
-  r.hr = () => `<hr style="${STYLES.hr}">`;
-  // @ts-expect-error
-  r.blockquote = ({ tokens }) => `<blockquote style="${STYLES.blockquote}">${r.parser.parse(tokens)}</blockquote>`;
-  // @ts-expect-error
-  r.image = ({ href, title, text }) => {
-    const alt = escapeAttr(text || '');
-    const t = title ? ` title="${escapeAttr(title)}"` : '';
-    return `<img src="${escapeAttr(href)}" alt="${alt}"${t} style="${STYLES.img}">`;
-  };
-  r.strong = ({ tokens }: any) => `<strong style="font-weight:bold;">${r.parser.parseInline(tokens)}</strong>`;
-  r.em = ({ tokens }: any) => `<em style="font-style:italic;">${r.parser.parseInline(tokens)}</em>`;
-  r.codespan = ({ text }: any) => `<code style="${STYLES.code}">${escapeHtml(text)}</code>`;
-  r.code = ({ text }: any) => `<pre style="${STYLES.pre}"><code>${escapeHtml(text)}</code></pre>`;
-  return r;
-}
+  },
+  hr() { return `<hr style="${STYLES.hr}">`; },
+  blockquote(token) {
+    return `<blockquote style="${STYLES.blockquote}">${this.parser.parse(token.tokens)}</blockquote>`;
+  },
+  image(token) {
+    const alt = escapeAttr(token.text || '');
+    const t = token.title ? ` title="${escapeAttr(token.title)}"` : '';
+    return `<img src="${escapeAttr(token.href)}" alt="${alt}"${t} style="${STYLES.img}">`;
+  },
+  strong(token) {
+    return `<strong style="font-weight:bold;">${this.parser.parseInline(token.tokens)}</strong>`;
+  },
+  em(token) {
+    return `<em style="font-style:italic;">${this.parser.parseInline(token.tokens)}</em>`;
+  },
+  codespan(token) { return `<code style="${STYLES.code}">${escapeHtml(token.text)}</code>`; },
+  code(token) { return `<pre style="${STYLES.pre}"><code>${escapeHtml(token.text)}</code></pre>`; },
+};
 
-const renderer = buildRenderer();
 marked.use({ renderer, gfm: true, breaks: true });
 
-function preprocessCta(md: string): string {
+function preprocessCta(md) {
   return md.replace(CTA_PLACEHOLDER_RE, (_, text, url) =>
     `<!--CTA::${String(text).trim()}||${String(url).trim()}-->`);
 }
-
-function postprocessCta(html: string): string {
+function postprocessCta(html) {
   return html.replace(CTA_HTML_PLACEHOLDER_RE, (_, text, url) => {
     const t = escapeHtml(String(text).trim());
     const u = escapeAttr(String(url).trim());
@@ -91,13 +86,9 @@ function postprocessCta(html: string): string {
   });
 }
 
-/**
- * Convertit du Markdown (avec syntaxe CTA personnalisée) en HTML inline-stylisé
- * prêt à être inséré dans un wrapper email.
- */
-export function markdownToEmailHtml(markdown: string): string {
+export function markdownToEmailHtml(markdown) {
   if (!markdown) return '';
   const pre = preprocessCta(markdown);
-  const html = marked.parse(pre, { async: false }) as string;
+  const html = marked.parse(pre, { async: false });
   return postprocessCta(html);
 }
