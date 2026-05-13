@@ -14,7 +14,9 @@
 //   3. Pas de refresh OAuth — clé API stable, sous notre contrôle direct.
 // Si tu lis ceci en pensant "je vais brancher le gateway", relis ce paragraphe.
 //
-// Sécurité : le test ne peut être envoyé QU'À l'email de l'admin authentifié.
+// Sécurité : le test ne peut être envoyé qu'à l'email de l'admin connecté
+// OU aux adresses figurant dans la whitelist CAMPAIGN_TEST_WHITELIST_EMAILS
+// (liste d'emails séparés par des virgules, stockée dans les secrets Supabase).
 // Le filtre d'exclusion d'équipe (@weid.one/.education/.fr) s'applique aux
 // envois en masse, pas aux tests admin (qui sont par définition internes).
 
