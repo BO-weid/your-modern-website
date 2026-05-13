@@ -86,6 +86,30 @@ export type Database = {
         }
         Relationships: []
       }
+      backfill_talents_runs: {
+        Row: {
+          duration_ms: number
+          ended_at: string
+          id: string
+          result: Json
+          started_at: string
+        }
+        Insert: {
+          duration_ms: number
+          ended_at: string
+          id?: string
+          result: Json
+          started_at: string
+        }
+        Update: {
+          duration_ms?: number
+          ended_at?: string
+          id?: string
+          result?: Json
+          started_at?: string
+        }
+        Relationships: []
+      }
       blog_posts: {
         Row: {
           author_id: string | null
