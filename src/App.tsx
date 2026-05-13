@@ -13,6 +13,7 @@ import AnalyticsTracker from "@/hooks/useAnalyticsTracker";
 import { useMetaPixelPageView } from "@/hooks/useMetaPixel";
 import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
+import Unsubscribe from "./pages/Unsubscribe";
 import PrepaECG from "./pages/formations/PrepaECG";
 import PrepaECGResultats from "./pages/formations/PrepaECGResultats";
 import PrepaECGProfesseurs from "./pages/formations/PrepaECGProfesseurs";
