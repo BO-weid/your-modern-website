@@ -54,6 +54,7 @@ export const QUESTIONS_PAR_PROGRAMME: Record<string, number> = {
   'prepa-mpsi': 55,
   'WeiD Prépa ECG': 50,
   'WeiD Prépa MPSI/MP2I': 55,
+  'WeiD Prépa PCSI': 55,
   'school-talents': 50,
 };
 
