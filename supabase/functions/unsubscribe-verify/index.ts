@@ -118,14 +118,76 @@ Deno.serve(async (req) => {
       });
     }
 
-    await supabase.from("email_unsubscribes").insert({
-      contact_id: contactId,
-      email: contact.email,
-      source: "campaign_link",
-      source_campaign_id: UUID_RE.test(campaignId) ? campaignId : null,
-    });
+    const now = new Date().toISOString();
+    const validCampaignId = UUID_RE.test(campaignId) ? campaignId : null;
 
-    await supabase.from("contacts").update({ unsubscribed: true, updated_at: new Date().toISOString() }).eq("id", contactId);
+    // 1. Insert unsubscribe record (idempotent: skip if already exists)
+    const { data: existingUnsub } = await supabase
+      .from("email_unsubscribes")
+      .select("id")
+      .eq("email", contact.email.trim().toLowerCase())
+      .maybeSingle();
+    if (!existingUnsub) {
+      await supabase.from("email_unsubscribes").insert({
+        contact_id: contactId,
+        email: contact.email.trim().toLowerCase(),
+        source: "campaign_link",
+        source_campaign_id: validCampaignId,
+      });
+    }
+
+    // 2. Mark contact as unsubscribed (only if not already)
+    const { data: contactBefore } = await supabase
+      .from("contacts").select("unsubscribed").eq("id", contactId).maybeSingle();
+    const wasAlreadyUnsubscribed = contactBefore?.unsubscribed === true;
+
+    await supabase.from("contacts").update({
+      unsubscribed: true,
+      unsubscribed_at: now,
+      updated_at: now,
+    }).eq("id", contactId);
+
+    // 3. Update campaign recipient row + increment campaign counter (only first time)
+    if (validCampaignId && !wasAlreadyUnsubscribed) {
+      const { data: recipient } = await supabase
+        .from("email_campaign_recipients")
+        .select("id")
+        .eq("campaign_id", validCampaignId)
+        .eq("contact_id", contactId)
+        .maybeSingle();
+      if (recipient) {
+        await supabase
+          .from("email_campaign_recipients")
+          .update({ status: "unsubscribed" })
+          .eq("id", recipient.id);
+      }
+      // Increment campaign unsubscribe_count
+      const { data: camp } = await supabase
+        .from("email_campaigns").select("unsubscribe_count").eq("id", validCampaignId).maybeSingle();
+      const cur = (camp?.unsubscribe_count as number) ?? 0;
+      await supabase
+        .from("email_campaigns")
+        .update({ unsubscribe_count: cur + 1, updated_at: now })
+        .eq("id", validCampaignId);
+    }
+
+    // 4. Activity log
+    if (!wasAlreadyUnsubscribed) {
+      let campaignName: string | null = null;
+      if (validCampaignId) {
+        const { data: c } = await supabase
+          .from("email_campaigns").select("name").eq("id", validCampaignId).maybeSingle();
+        campaignName = c?.name ?? null;
+      }
+      await supabase.from("contact_activity_logs").insert({
+        contact_id: contactId,
+        action_type: "campaign_unsubscribed",
+        notes: campaignName
+          ? `S'est désabonné via la campagne : ${campaignName}`
+          : `S'est désabonné via un lien de campagne`,
+        metadata: { campaign_id: validCampaignId, source: "unsubscribe_link" },
+      });
+    }
 
     return new Response(JSON.stringify({ ok: true, email: contact.email }), {
       status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" },
