@@ -1190,12 +1190,15 @@ export type Database = {
           id: string
           last_clicked_at: string | null
           last_opened_at: string | null
+          next_retry_at: string | null
           open_count: number
           opened_at: string | null
           personalization_data: Json
           resend_email_id: string | null
+          retry_count: number
           sent_at: string | null
           status: string
+          unsubscribe_token: string | null
           updated_at: string
         }
         Insert: {
@@ -1211,12 +1214,15 @@ export type Database = {
           id?: string
           last_clicked_at?: string | null
           last_opened_at?: string | null
+          next_retry_at?: string | null
           open_count?: number
           opened_at?: string | null
           personalization_data?: Json
           resend_email_id?: string | null
+          retry_count?: number
           sent_at?: string | null
           status?: string
+          unsubscribe_token?: string | null
           updated_at?: string
         }
         Update: {
@@ -1232,12 +1238,15 @@ export type Database = {
           id?: string
           last_clicked_at?: string | null
           last_opened_at?: string | null
+          next_retry_at?: string | null
           open_count?: number
           opened_at?: string | null
           personalization_data?: Json
           resend_email_id?: string | null
+          retry_count?: number
           sent_at?: string | null
           status?: string
+          unsubscribe_token?: string | null
           updated_at?: string
         }
         Relationships: [
@@ -3626,6 +3635,14 @@ export type Database = {
           p_manual_recipient_ids?: string[]
         }
         Returns: Json
+      }
+      enqueue_campaign_recipients: {
+        Args: { p_campaign_id: string }
+        Returns: Json
+      }
+      finalize_campaign_if_done: {
+        Args: { p_campaign_id: string }
+        Returns: boolean
       }
       get_campaign_recipients: {
         Args: {

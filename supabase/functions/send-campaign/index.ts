@@ -1,0 +1,147 @@
+// @ts-nocheck
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.4";
+
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+};
+
+const RESEND_API = "https://api.resend.com";
+const VERIFIED_DOMAIN = "weid.education";
+const RESEND_FREE_QUOTA_MONTHLY = 3000;
+
+async function checkResendDomain(apiKey: string): Promise<{ ok: boolean; reason?: string }> {
+  try {
+    const res = await fetch(`${RESEND_API}/domains`, {
+      headers: { Authorization: `Bearer ${apiKey}` },
+    });
+    if (!res.ok) {
+      const txt = await res.text();
+      return { ok: false, reason: `Resend /domains a renvoyé ${res.status}: ${txt.slice(0, 200)}` };
+    }
+    const json = await res.json();
+    const domains = json?.data ?? json ?? [];
+    const dom = (Array.isArray(domains) ? domains : []).find((d: any) =>
+      (d.name ?? "").toLowerCase() === VERIFIED_DOMAIN
+    );
+    if (!dom) return { ok: false, reason: `Domaine ${VERIFIED_DOMAIN} introuvable côté Resend` };
+    if ((dom.status ?? "").toLowerCase() !== "verified") {
+      return { ok: false, reason: `Domaine ${VERIFIED_DOMAIN} non vérifié (statut: ${dom.status})` };
+    }
+    return { ok: true };
+  } catch (e) {
+    return { ok: false, reason: `Health check Resend impossible : ${(e as Error).message}` };
+  }
+}
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
+
+  try {
+    const authHeader = req.headers.get("Authorization");
+    if (!authHeader) {
+      return new Response(JSON.stringify({ error: "missing_auth" }), {
+        status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
+    const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+    const anonKey = Deno.env.get("SUPABASE_ANON_KEY")!;
+
+    // Auth: verify JWT
+    const userClient = createClient(supabaseUrl, anonKey, {
+      global: { headers: { Authorization: authHeader } },
+    });
+    const { data: userData, error: userErr } = await userClient.auth.getUser();
+    if (userErr || !userData?.user) {
+      return new Response(JSON.stringify({ error: "invalid_token" }), {
+        status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    // Service client for admin check + RPC
+    const supabase = createClient(supabaseUrl, serviceKey);
+    const { data: roleRows } = await supabase
+      .from("user_roles")
+      .select("role")
+      .eq("user_id", userData.user.id)
+      .eq("role", "admin")
+      .maybeSingle();
+    if (!roleRows) {
+      return new Response(JSON.stringify({ error: "forbidden" }), {
+        status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    const body = await req.json().catch(() => ({}));
+    const campaignId = body?.campaign_id;
+    if (!campaignId || typeof campaignId !== "string") {
+      return new Response(JSON.stringify({ error: "campaign_id requis" }), {
+        status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    // Health check Resend
+    const resendKey = Deno.env.get("RESEND_API_KEY");
+    if (!resendKey) {
+      return new Response(JSON.stringify({ error: "resend_not_configured" }), {
+        status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    const dom = await checkResendDomain(resendKey);
+    if (!dom.ok) {
+      return new Response(JSON.stringify({ error: "resend_domain_check_failed", reason: dom.reason }), {
+        status: 412, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    // Quota check (best-effort): count messages sent this month from email_campaign_recipients
+    const monthStart = new Date();
+    monthStart.setUTCDate(1);
+    monthStart.setUTCHours(0, 0, 0, 0);
+    const { count: monthCount } = await supabase
+      .from("email_campaign_recipients")
+      .select("id", { count: "exact", head: true })
+      .gte("sent_at", monthStart.toISOString())
+      .eq("status", "sent");
+    if ((monthCount ?? 0) >= RESEND_FREE_QUOTA_MONTHLY) {
+      return new Response(JSON.stringify({
+        error: "resend_quota_exceeded",
+        reason: `${monthCount}/${RESEND_FREE_QUOTA_MONTHLY} mails déjà envoyés ce mois`,
+      }), {
+        status: 412, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    // Enqueue
+    const { data: result, error: rpcErr } = await supabase.rpc("enqueue_campaign_recipients", {
+      p_campaign_id: campaignId,
+    });
+    if (rpcErr) {
+      const msg = rpcErr.message ?? String(rpcErr);
+      let code = 400;
+      if (msg.includes("campaign_already_dispatched")) code = 409;
+      if (msg.includes("campaign_too_large")) code = 413;
+      return new Response(JSON.stringify({ error: "enqueue_failed", reason: msg }), {
+        status: code, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    return new Response(JSON.stringify({
+      ok: true,
+      queued: result?.inserted ?? 0,
+      total: result?.total ?? 0,
+      campaign_id: campaignId,
+      monthly_quota_used: monthCount,
+    }), {
+      status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  } catch (e) {
+    return new Response(JSON.stringify({ error: "internal_error", reason: (e as Error).message }), {
+      status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  }
+});
