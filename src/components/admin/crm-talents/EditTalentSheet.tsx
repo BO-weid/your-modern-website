@@ -272,6 +272,20 @@ export default function EditTalentSheet({ talent, onClose }: Props) {
   const queryClient = useQueryClient();
   const [form, setForm] = useState<Record<string, string>>({});
 
+  // Fetch unsubscribed status from linked contact
+  const { data: linkedContact } = useQuery({
+    queryKey: ['talent-contact-unsub', talent?.contact_id],
+    enabled: !!talent?.contact_id,
+    queryFn: async () => {
+      const { data } = await supabase
+        .from('contacts')
+        .select('id, unsubscribed, unsubscribed_at')
+        .eq('id', talent!.contact_id!)
+        .maybeSingle();
+      return data as { id: string; unsubscribed: boolean; unsubscribed_at: string | null } | null;
+    },
+  });
+
   useEffect(() => {
     if (talent) {
       const f: Record<string, string> = {};
