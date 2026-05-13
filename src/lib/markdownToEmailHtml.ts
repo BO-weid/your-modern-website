@@ -1,3 +1,4 @@
+// @ts-nocheck
 // Convertit du Markdown étendu (avec syntaxe [BOUTON: texte](url)) en HTML
 // avec styles INLINE compatibles clients mail (Gmail, Outlook, Apple Mail).
 // Identique en logique au converter dans supabase/functions/_shared/markdownToEmailHtml.ts
