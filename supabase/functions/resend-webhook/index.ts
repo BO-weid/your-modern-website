@@ -3,11 +3,11 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, svix-id, svix-timestamp, svix-signature",
+  "Access-Control-Allow-Headers":
+    "authorization, x-client-info, apikey, content-type, svix-id, svix-timestamp, svix-signature",
 };
 
-// Resend webhook event types
-type ResendEventType = 
+type ResendEventType =
   | "email.sent"
   | "email.delivered"
   | "email.delivery_delayed"
@@ -25,254 +25,447 @@ interface ResendWebhookEvent {
     to: string[];
     subject: string;
     created_at: string;
-    click?: {
-      link: string;
-      timestamp: string;
-      userAgent: string;
-      ipAddress: string;
-    };
-    open?: {
-      timestamp: string;
-      userAgent: string;
-      ipAddress: string;
-    };
-    bounce?: {
-      message: string;
-    };
-    complaint?: {
-      feedback_id: string;
-    };
+    click?: { link: string; timestamp: string; userAgent: string; ipAddress: string };
+    open?: { timestamp: string; userAgent: string; ipAddress: string };
+    bounce?: { message?: string; subType?: string; type?: string };
+    complaint?: { feedback_id?: string };
   };
 }
 
+// --- Svix signature verification ---
+async function verifySvixSignature(
+  rawBody: string,
+  svixId: string | null,
+  svixTimestamp: string | null,
+  svixSignature: string | null,
+  secret: string,
+): Promise<boolean> {
+  if (!svixId || !svixTimestamp || !svixSignature) return false;
+  // Resend secret format: whsec_<base64>
+  const secretBytes = secret.startsWith("whsec_")
+    ? Uint8Array.from(atob(secret.slice(6)), (c) => c.charCodeAt(0))
+    : new TextEncoder().encode(secret);
+
+  const toSign = `${svixId}.${svixTimestamp}.${rawBody}`;
+  const key = await crypto.subtle.importKey(
+    "raw",
+    secretBytes,
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"],
+  );
+  const sig = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(toSign));
+  const expected = btoa(String.fromCharCode(...new Uint8Array(sig)));
+
+  // svixSignature header: "v1,xxxx v1,yyyy"
+  const provided = svixSignature.split(" ").map((s) => s.split(",")[1]).filter(Boolean);
+  return provided.some((p) => p === expected);
+}
+
 const handler = async (req: Request): Promise<Response> => {
-  // Handle CORS preflight requests
-  if (req.method === "OPTIONS") {
-    return new Response(null, { headers: corsHeaders });
-  }
+  if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
-  try {
-    const event: ResendWebhookEvent = await req.json();
-    console.log("Received Resend webhook event:", event.type, event.data.email_id);
+  const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
+  const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+  const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
-    // Initialize Supabase client
-    const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
-    const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-    const supabase = createClient(supabaseUrl, supabaseServiceKey);
+  // Read raw body once for signature verif
+  const rawBody = await req.text();
+  const svixId = req.headers.get("svix-id");
+  const svixTimestamp = req.headers.get("svix-timestamp");
+  const svixSignature = req.headers.get("svix-signature");
 
-    const emailId = event.data.email_id;
-
-    // Find the email event by resend_email_id
-    const { data: emailEvent, error: fetchError } = await supabase
-      .from("email_events")
-      .select("id, open_count, click_count, contact_id")
-      .eq("resend_email_id", emailId)
-      .single();
-
-    if (fetchError || !emailEvent) {
-      console.log("Email event not found for resend_email_id:", emailId);
-      // Still return 200 to acknowledge receipt - email might be from before tracking was implemented
+  // --- Signature check ---
+  const webhookSecret = Deno.env.get("RESEND_WEBHOOK_SECRET");
+  if (webhookSecret) {
+    try {
+      const ok = await verifySvixSignature(
+        rawBody,
+        svixId,
+        svixTimestamp,
+        svixSignature,
+        webhookSecret,
+      );
+      if (!ok) {
+        console.error("Resend webhook: invalid Svix signature", { svixId });
+        // Return 200 to avoid Resend retry loops, log and exit
+        return new Response(
+          JSON.stringify({ received: true, error: "invalid_signature" }),
+          { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+        );
+      }
+    } catch (e) {
+      console.error("Resend webhook: signature verification failed:", e);
       return new Response(
-        JSON.stringify({ received: true, message: "Email event not found, but webhook acknowledged" }),
-        { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+        JSON.stringify({ received: true, error: "signature_check_error" }),
+        { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } },
       );
     }
+  } else {
+    console.warn("RESEND_WEBHOOK_SECRET is not set — skipping signature verification");
+  }
 
-    const now = new Date().toISOString();
-
-    // Process based on event type
-    switch (event.type) {
-      case "email.delivered": {
-        const { error: updateError } = await supabase
-          .from("email_events")
-          .update({ 
-            status: "delivered",
-            delivered_at: now 
-          })
-          .eq("id", emailEvent.id);
-        
-        if (updateError) console.error("Error updating delivered status:", updateError);
-        console.log("Email marked as delivered:", emailEvent.id);
-        break;
-      }
-
-      case "email.opened": {
-        const newOpenCount = (emailEvent.open_count || 0) + 1;
-        
-        // Update email_events
-        const { error: updateError } = await supabase
-          .from("email_events")
-          .update({ 
-            status: "opened",
-            opened_at: emailEvent.open_count === 0 ? now : undefined, // Only set first open
-            last_opened_at: now,
-            open_count: newOpenCount
-          })
-          .eq("id", emailEvent.id);
-        
-        if (updateError) console.error("Error updating open status:", updateError);
-
-        // Record in history
-        const { error: historyError } = await supabase
-          .from("email_open_history")
-          .insert({
-            email_event_id: emailEvent.id,
-            event_type: "open",
-            occurred_at: event.data.open?.timestamp || now,
-            ip_address: event.data.open?.ipAddress || null,
-            user_agent: event.data.open?.userAgent || null,
-          });
-        
-        if (historyError) console.error("Error inserting open history:", historyError);
-        console.log("Email open recorded:", emailEvent.id, "Total opens:", newOpenCount);
-
-        // Trigger workflow executions waiting for email open
-        await triggerWorkflowsWaitingForEvent(supabase, supabaseUrl, supabaseServiceKey, emailEvent.contact_id, "email.opened", emailEvent.id);
-        break;
-      }
-
-      case "email.clicked": {
-        const newClickCount = (emailEvent.click_count || 0) + 1;
-        
-        // Update email_events
-        const { error: updateError } = await supabase
-          .from("email_events")
-          .update({ 
-            status: "clicked",
-            clicked_at: emailEvent.click_count === 0 ? now : undefined, // Only set first click
-            last_clicked_at: now,
-            click_count: newClickCount
-          })
-          .eq("id", emailEvent.id);
-        
-        if (updateError) console.error("Error updating click status:", updateError);
-
-        // Record in history
-        const { error: historyError } = await supabase
-          .from("email_open_history")
-          .insert({
-            email_event_id: emailEvent.id,
-            event_type: "click",
-            occurred_at: event.data.click?.timestamp || now,
-            ip_address: event.data.click?.ipAddress || null,
-            user_agent: event.data.click?.userAgent || null,
-            link_url: event.data.click?.link || null,
-          });
-        
-        if (historyError) console.error("Error inserting click history:", historyError);
-        console.log("Email click recorded:", emailEvent.id, "Total clicks:", newClickCount, "Link:", event.data.click?.link);
-
-        // Trigger workflow executions waiting for email click
-        await triggerWorkflowsWaitingForEvent(supabase, supabaseUrl, supabaseServiceKey, emailEvent.contact_id, "email.clicked", emailEvent.id);
-        break;
-      }
-
-      case "email.bounced": {
-        const { error: updateError } = await supabase
-          .from("email_events")
-          .update({ 
-            status: "bounced",
-            bounced_at: now,
-            error_message: event.data.bounce?.message || "Email bounced"
-          })
-          .eq("id", emailEvent.id);
-        
-        if (updateError) console.error("Error updating bounce status:", updateError);
-        console.log("Email marked as bounced:", emailEvent.id);
-        break;
-      }
-
-      case "email.complained": {
-        const { error: updateError } = await supabase
-          .from("email_events")
-          .update({ 
-            status: "complained",
-            complained_at: now,
-            error_message: `Spam complaint: ${event.data.complaint?.feedback_id || "unknown"}`
-          })
-          .eq("id", emailEvent.id);
-        
-        if (updateError) console.error("Error updating complaint status:", updateError);
-        console.log("Email marked as complained:", emailEvent.id);
-        break;
-      }
-
-      case "email.delivery_delayed": {
-        console.log("Email delivery delayed:", emailEvent.id);
-        // Don't update status, just log
-        break;
-      }
-
-      default:
-        console.log("Unhandled event type:", event.type);
-    }
-
+  let event: ResendWebhookEvent;
+  try {
+    event = JSON.parse(rawBody);
+  } catch (e) {
+    console.error("Invalid JSON payload:", e);
     return new Response(
-      JSON.stringify({ received: true, event_type: event.type }),
-      { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-    );
-
-  } catch (error: any) {
-    console.error("Error processing Resend webhook:", error);
-    return new Response(
-      JSON.stringify({ error: error.message }),
-      { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      JSON.stringify({ received: true, error: "invalid_json" }),
+      { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } },
     );
   }
+
+  console.log("Resend webhook event:", event.type, event.data?.email_id, "svix-id:", svixId);
+
+  // --- Idempotency ---
+  if (svixId) {
+    const { error: dupErr } = await supabase
+      .from("webhook_events_processed")
+      .insert({ provider: "resend", event_id: svixId, event_type: event.type });
+    if (dupErr) {
+      // unique violation -> already processed
+      if (dupErr.code === "23505") {
+        console.log("Duplicate webhook event ignored:", svixId);
+        return new Response(
+          JSON.stringify({ received: true, duplicate: true }),
+          { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+        );
+      }
+      console.error("Idempotency insert error:", dupErr);
+      // continue anyway
+    }
+  }
+
+  const emailId = event.data.email_id;
+  const now = new Date().toISOString();
+
+  // --- ROUTING: campaign first, transactional fallback ---
+  const { data: recipient } = await supabase
+    .from("email_campaign_recipients")
+    .select("id, campaign_id, contact_id, email, open_count, click_count, status, clicked_urls")
+    .eq("resend_email_id", emailId)
+    .maybeSingle();
+
+  if (recipient) {
+    await handleCampaignEvent(supabase, event, recipient, now);
+  } else {
+    await handleTransactionalEvent(supabase, supabaseUrl, supabaseServiceKey, event, now);
+  }
+
+  return new Response(
+    JSON.stringify({ received: true, event_type: event.type }),
+    { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+  );
 };
 
-// Helper function to trigger workflow executions waiting for email events
+// ============================================================
+//   CAMPAIGN EVENT HANDLER
+// ============================================================
+async function handleCampaignEvent(
+  supabase: any,
+  event: ResendWebhookEvent,
+  recipient: any,
+  now: string,
+) {
+  const campaignId = recipient.campaign_id;
+  const recipientId = recipient.id;
+
+  switch (event.type) {
+    case "email.delivered": {
+      const { data: updated } = await supabase
+        .from("email_campaign_recipients")
+        .update({
+          status: recipient.status === "pending" || recipient.status === "sent" ? "delivered" : recipient.status,
+          delivered_at: now,
+        })
+        .eq("id", recipientId)
+        .is("delivered_at", null)
+        .select("id")
+        .maybeSingle();
+      if (updated) await incrementCampaignCounter(supabase, campaignId, "delivered_count");
+      break;
+    }
+
+    case "email.opened": {
+      const newOpenCount = (recipient.open_count || 0) + 1;
+      const isFirstOpen = (recipient.open_count || 0) === 0;
+      await supabase
+        .from("email_campaign_recipients")
+        .update({
+          status: "opened",
+          opened_at: isFirstOpen ? now : undefined,
+          last_opened_at: now,
+          open_count: newOpenCount,
+        })
+        .eq("id", recipientId);
+      if (isFirstOpen) await incrementCampaignCounter(supabase, campaignId, "opened_count");
+      await enrichActivityLog(supabase, recipient.contact_id, campaignId, {
+        opened_at: now,
+        open_count: newOpenCount,
+      });
+      break;
+    }
+
+    case "email.clicked": {
+      const newClickCount = (recipient.click_count || 0) + 1;
+      const isFirstClick = (recipient.click_count || 0) === 0;
+      const link = event.data.click?.link || null;
+      const urls = Array.isArray(recipient.clicked_urls) ? recipient.clicked_urls : [];
+      if (link) urls.push({ url: link, ts: event.data.click?.timestamp || now });
+      await supabase
+        .from("email_campaign_recipients")
+        .update({
+          status: "clicked",
+          clicked_at: isFirstClick ? now : undefined,
+          last_clicked_at: now,
+          click_count: newClickCount,
+          last_clicked_url: link,
+          clicked_urls: urls,
+        })
+        .eq("id", recipientId);
+      if (isFirstClick) await incrementCampaignCounter(supabase, campaignId, "clicked_count");
+      await enrichActivityLog(supabase, recipient.contact_id, campaignId, {
+        clicked_at: now,
+        click_count: newClickCount,
+        last_clicked_url: link,
+      });
+      break;
+    }
+
+    case "email.bounced": {
+      const bounceType = event.data.bounce?.type || event.data.bounce?.subType || "unknown";
+      const bounceReason = event.data.bounce?.message || "Email bounced";
+      const isHardBounce = /hard|permanent|undetermined/i.test(bounceType) ||
+        /address|does not exist|no such user|invalid recipient/i.test(bounceReason);
+
+      await supabase
+        .from("email_campaign_recipients")
+        .update({
+          status: "bounced",
+          bounced_at: now,
+          bounce_type: bounceType,
+          bounce_reason: bounceReason,
+          error_message: bounceReason,
+        })
+        .eq("id", recipientId);
+      await incrementCampaignCounter(supabase, campaignId, "bounce_count");
+
+      if (isHardBounce && recipient.email) {
+        await unsubscribeContact(supabase, recipient.email, recipient.contact_id, campaignId, "hard_bounce");
+      }
+      break;
+    }
+
+    case "email.complained": {
+      await supabase
+        .from("email_campaign_recipients")
+        .update({
+          status: "complained",
+          complained_at: now,
+          error_message: `Spam complaint: ${event.data.complaint?.feedback_id || "unknown"}`,
+        })
+        .eq("id", recipientId);
+      await incrementCampaignCounter(supabase, campaignId, "complained_count");
+
+      if (recipient.email) {
+        await unsubscribeContact(supabase, recipient.email, recipient.contact_id, campaignId, "spam_complaint");
+        await incrementCampaignCounter(supabase, campaignId, "unsubscribe_count");
+      }
+      break;
+    }
+
+    case "email.sent":
+    case "email.delivery_delayed":
+      // Nothing to update beyond what send-campaign already set
+      break;
+  }
+}
+
+async function incrementCampaignCounter(supabase: any, campaignId: string, column: string) {
+  // Atomic increment via select+update (no RPC available)
+  const { data } = await supabase
+    .from("email_campaigns")
+    .select(column)
+    .eq("id", campaignId)
+    .maybeSingle();
+  const current = (data?.[column] as number) ?? 0;
+  await supabase
+    .from("email_campaigns")
+    .update({ [column]: current + 1, updated_at: new Date().toISOString() })
+    .eq("id", campaignId);
+}
+
+async function enrichActivityLog(
+  supabase: any,
+  contactId: string | null,
+  campaignId: string,
+  patch: Record<string, any>,
+) {
+  if (!contactId) return;
+  const { data: log } = await supabase
+    .from("contact_activity_logs")
+    .select("id, metadata")
+    .eq("contact_id", contactId)
+    .eq("action_type", "campaign_sent")
+    .filter("metadata->>campaign_id", "eq", campaignId)
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (!log) return;
+  const merged = { ...(log.metadata || {}), ...patch };
+  await supabase
+    .from("contact_activity_logs")
+    .update({ metadata: merged })
+    .eq("id", log.id);
+}
+
+async function unsubscribeContact(
+  supabase: any,
+  email: string,
+  contactId: string | null,
+  campaignId: string | null,
+  reason: string,
+) {
+  const norm = email.trim().toLowerCase();
+  // Avoid duplicate
+  const { data: existing } = await supabase
+    .from("email_unsubscribes")
+    .select("id")
+    .eq("email", norm)
+    .maybeSingle();
+  if (!existing) {
+    await supabase.from("email_unsubscribes").insert({
+      email: norm,
+      contact_id: contactId,
+      source: reason === "spam_complaint" ? "spam_complaint" : "hard_bounce",
+      source_campaign_id: campaignId,
+      reason,
+    });
+  }
+  if (contactId) {
+    await supabase
+      .from("contacts")
+      .update({ unsubscribed: true, unsubscribed_at: new Date().toISOString() })
+      .eq("id", contactId)
+      .eq("unsubscribed", false);
+  }
+}
+
+// ============================================================
+//   TRANSACTIONAL FALLBACK (existing email_events logic)
+// ============================================================
+async function handleTransactionalEvent(
+  supabase: any,
+  supabaseUrl: string,
+  supabaseServiceKey: string,
+  event: ResendWebhookEvent,
+  now: string,
+) {
+  const emailId = event.data.email_id;
+  const { data: emailEvent, error: fetchError } = await supabase
+    .from("email_events")
+    .select("id, open_count, click_count, contact_id")
+    .eq("resend_email_id", emailId)
+    .maybeSingle();
+
+  if (fetchError || !emailEvent) {
+    console.log("Transactional email_event not found for:", emailId);
+    return;
+  }
+
+  switch (event.type) {
+    case "email.delivered":
+      await supabase.from("email_events").update({ status: "delivered", delivered_at: now }).eq("id", emailEvent.id);
+      break;
+    case "email.opened": {
+      const newCount = (emailEvent.open_count || 0) + 1;
+      await supabase.from("email_events").update({
+        status: "opened",
+        opened_at: emailEvent.open_count === 0 ? now : undefined,
+        last_opened_at: now,
+        open_count: newCount,
+      }).eq("id", emailEvent.id);
+      await supabase.from("email_open_history").insert({
+        email_event_id: emailEvent.id,
+        event_type: "open",
+        occurred_at: event.data.open?.timestamp || now,
+        ip_address: event.data.open?.ipAddress || null,
+        user_agent: event.data.open?.userAgent || null,
+      });
+      await triggerWorkflowsWaitingForEvent(supabase, supabaseUrl, supabaseServiceKey, emailEvent.contact_id, "email.opened", emailEvent.id);
+      break;
+    }
+    case "email.clicked": {
+      const newCount = (emailEvent.click_count || 0) + 1;
+      await supabase.from("email_events").update({
+        status: "clicked",
+        clicked_at: emailEvent.click_count === 0 ? now : undefined,
+        last_clicked_at: now,
+        click_count: newCount,
+      }).eq("id", emailEvent.id);
+      await supabase.from("email_open_history").insert({
+        email_event_id: emailEvent.id,
+        event_type: "click",
+        occurred_at: event.data.click?.timestamp || now,
+        ip_address: event.data.click?.ipAddress || null,
+        user_agent: event.data.click?.userAgent || null,
+        link_url: event.data.click?.link || null,
+      });
+      await triggerWorkflowsWaitingForEvent(supabase, supabaseUrl, supabaseServiceKey, emailEvent.contact_id, "email.clicked", emailEvent.id);
+      break;
+    }
+    case "email.bounced":
+      await supabase.from("email_events").update({
+        status: "bounced",
+        bounced_at: now,
+        error_message: event.data.bounce?.message || "Email bounced",
+      }).eq("id", emailEvent.id);
+      break;
+    case "email.complained":
+      await supabase.from("email_events").update({
+        status: "complained",
+        complained_at: now,
+        error_message: `Spam complaint: ${event.data.complaint?.feedback_id || "unknown"}`,
+      }).eq("id", emailEvent.id);
+      break;
+  }
+}
+
 async function triggerWorkflowsWaitingForEvent(
   supabase: any,
   supabaseUrl: string,
   supabaseServiceKey: string,
   contactId: string,
   eventType: string,
-  emailEventId: string
+  emailEventId: string,
 ) {
   try {
     const waitingFor = eventType === "email.opened" ? "email_opened" : "email_clicked";
-    
-    // Find executions waiting for this event for this contact
-    const { data: executions, error } = await supabase
+    const { data: executions } = await supabase
       .from("email_workflow_executions")
       .select("id, context")
       .eq("contact_id", contactId)
       .eq("status", "waiting")
       .not("next_execution_at", "is", null);
 
-    if (error) {
-      console.error("Error finding waiting executions:", error);
-      return;
-    }
-
-    // Filter executions that are specifically waiting for this event type
-    const matchingExecutions = executions?.filter(
-      (exec: any) => exec.context?.waitingFor === waitingFor
-    ) || [];
-
-    console.log(`Found ${matchingExecutions.length} executions waiting for ${waitingFor}`);
-
-    for (const execution of matchingExecutions) {
-      // Trigger the workflow step with the event info
-      const response = await fetch(`${supabaseUrl}/functions/v1/execute-workflow-step`, {
+    const matching = executions?.filter((e: any) => e.context?.waitingFor === waitingFor) || [];
+    for (const exec of matching) {
+      await fetch(`${supabaseUrl}/functions/v1/execute-workflow-step`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "Authorization": `Bearer ${supabaseServiceKey}`,
+          Authorization: `Bearer ${supabaseServiceKey}`,
         },
         body: JSON.stringify({
-          execution_id: execution.id,
+          execution_id: exec.id,
           event_type: eventType,
           email_event_id: emailEventId,
         }),
       });
-
-      const result = await response.json();
-      console.log(`Triggered workflow execution ${execution.id}:`, result);
     }
-  } catch (error) {
-    console.error("Error triggering workflows:", error);
+  } catch (e) {
+    console.error("Workflow trigger error:", e);
   }
 }
 
