@@ -3063,80 +3063,6 @@ export type Database = {
           },
         ]
       }
-      professor_filieres: {
-        Row: {
-          id: string
-          professor_id: string
-          program: string
-          created_at: string
-        }
-        Insert: {
-          id?: string
-          professor_id: string
-          program: string
-          created_at?: string
-        }
-        Update: {
-          id?: string
-          professor_id?: string
-          program?: string
-          created_at?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "professor_filieres_professor_id_fkey"
-            columns: ["professor_id"]
-            isOneToOne: false
-            referencedRelation: "professors"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      professor_reviews: {
-        Row: {
-          id: string
-          professor_id: string
-          candidature_id: string
-          verdict: string
-          comment: string | null
-          created_at: string
-          updated_at: string
-        }
-        Insert: {
-          id?: string
-          professor_id: string
-          candidature_id: string
-          verdict: string
-          comment?: string | null
-          created_at?: string
-          updated_at?: string
-        }
-        Update: {
-          id?: string
-          professor_id?: string
-          candidature_id?: string
-          verdict?: string
-          comment?: string | null
-          created_at?: string
-          updated_at?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "professor_reviews_professor_id_fkey"
-            columns: ["professor_id"]
-            isOneToOne: false
-            referencedRelation: "professors"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "professor_reviews_candidature_id_fkey"
-            columns: ["candidature_id"]
-            isOneToOne: false
-            referencedRelation: "candidatures"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       professors: {
         Row: {
           bio: string | null
@@ -3875,7 +3801,7 @@ export type Database = {
         }
         Returns: Json
       }
-      get_my_professor_id: { Args: never; Returns: string | null }
+      get_my_professor_id: { Args: never; Returns: string }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
