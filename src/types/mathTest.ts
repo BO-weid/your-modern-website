@@ -59,7 +59,7 @@ export const QUESTIONS_PAR_PROGRAMME: Record<string, number> = {
 };
 
 export const getQuestionsCount = (program: string): number =>
-  QUESTIONS_PAR_PROGRAMME[program] ?? 50;
+  QUESTIONS_PAR_PROGRAMME[normalizeProgram(program)] ?? QUESTIONS_PAR_PROGRAMME[program] ?? 50;
 
 export const normalizeProgram = (program: string): string => {
   if (program.toLowerCase().includes('ecg')) return 'prepa-ecg';
