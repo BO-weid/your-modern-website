@@ -64,7 +64,8 @@ export const normalizeProgram = (program: string): string => {
   if (program.toLowerCase().includes('ecg')) return 'prepa-ecg';
   if (
     program.toLowerCase().includes('mpsi') ||
-    program.toLowerCase().includes('mp2i')
+    program.toLowerCase().includes('mp2i') ||
+    program.toLowerCase().includes('pcsi')
   )
     return 'prepa-mpsi';
   return program;
