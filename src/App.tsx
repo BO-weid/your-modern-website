@@ -13,6 +13,7 @@ import AnalyticsTracker from "@/hooks/useAnalyticsTracker";
 import { useMetaPixelPageView } from "@/hooks/useMetaPixel";
 import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
+import Unsubscribe from "./pages/Unsubscribe";
 import PrepaECG from "./pages/formations/PrepaECG";
 import PrepaECGResultats from "./pages/formations/PrepaECGResultats";
 import PrepaECGProfesseurs from "./pages/formations/PrepaECGProfesseurs";
@@ -127,6 +128,7 @@ const AppContent = () => {
     <Layout>
       <Routes>
         <Route path="/" element={<Index />} />
+        <Route path="/unsubscribe" element={<Unsubscribe />} />
         <Route path="/lp/weid-prepa" element={<WeidPrepa />} />
         <Route path="/lp/weid-prepa/merci" element={<WeidPrepaThankYou />} />
         <Route path="/lp/:slug" element={<LandingPage />} />
