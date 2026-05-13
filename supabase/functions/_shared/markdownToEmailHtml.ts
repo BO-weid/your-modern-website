@@ -18,6 +18,8 @@ const STYLES = {
   img: "max-width:100%;height:auto;border-radius:4px;margin:16px 0;display:block;",
   code: "background:#f3f0e8;padding:2px 6px;border-radius:3px;font-family:Menlo,Consolas,monospace;font-size:14px;",
   pre: "background:#f3f0e8;padding:12px;border-radius:6px;overflow-x:auto;font-family:Menlo,Consolas,monospace;font-size:14px;margin:0 0 16px;",
+  strong: "font-weight:bold;",
+  em: "font-style:italic;",
 };
 
 const CTA_PLACEHOLDER_RE = /\[BOUTON:\s*([^\]]+)\]\(([^)]+)\)/g;
@@ -25,42 +27,6 @@ const CTA_HTML_PLACEHOLDER_RE = /<!--CTA::([^|]+)\|\|([^>]+?)-->/g;
 
 function escapeAttr(s) { return String(s).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
 function escapeHtml(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
-
-const renderer = {
-  heading(token) {
-    const text = this.parser.parseInline(token.tokens);
-    const d = Math.min(Math.max(token.depth, 1), 3);
-    return `<h${d} style="${STYLES["h" + d]}">${text}</h${d}>`;
-  },
-  paragraph(token) { return `<p style="${STYLES.p}">${this.parser.parseInline(token.tokens)}</p>`; },
-  link(token) {
-    const text = this.parser.parseInline(token.tokens);
-    const t = token.title ? ` title="${escapeAttr(token.title)}"` : "";
-    return `<a href="${escapeAttr(token.href)}"${t} style="${STYLES.a}">${text}</a>`;
-  },
-  list(token) {
-    const tag = token.ordered ? "ol" : "ul";
-    const style = token.ordered ? STYLES.ol : STYLES.ul;
-    const body = token.items.map((it) => {
-      const itemText = this.parser.parse(it.tokens, !!it.loose);
-      return `<li style="${STYLES.li}">${itemText}</li>`;
-    }).join("");
-    return `<${tag} style="${style}">${body}</${tag}>`;
-  },
-  hr() { return `<hr style="${STYLES.hr}">`; },
-  blockquote(token) { return `<blockquote style="${STYLES.blockquote}">${this.parser.parse(token.tokens)}</blockquote>`; },
-  image(token) {
-    const alt = escapeAttr(token.text || "");
-    const t = token.title ? ` title="${escapeAttr(token.title)}"` : "";
-    return `<img src="${escapeAttr(token.href)}" alt="${alt}"${t} style="${STYLES.img}">`;
-  },
-  strong(token) { return `<strong style="font-weight:bold;">${this.parser.parseInline(token.tokens)}</strong>`; },
-  em(token) { return `<em style="font-style:italic;">${this.parser.parseInline(token.tokens)}</em>`; },
-  codespan(token) { return `<code style="${STYLES.code}">${escapeHtml(token.text)}</code>`; },
-  code(token) { return `<pre style="${STYLES.pre}"><code>${escapeHtml(token.text)}</code></pre>`; },
-};
-
-marked.use({ renderer, gfm: true, breaks: true });
 
 function preprocessCta(md) {
   return md.replace(CTA_PLACEHOLDER_RE, (_, text, url) =>
@@ -74,9 +40,37 @@ function postprocessCta(html) {
   });
 }
 
+// Inject inline styles by rewriting opening tags. Robust across marked versions.
+function injectInlineStyles(html) {
+  const tags = ["h1", "h2", "h3", "p", "a", "ul", "ol", "li", "hr", "blockquote", "img", "code", "pre", "strong", "em"];
+  let out = html;
+  for (const tag of tags) {
+    const style = STYLES[tag];
+    if (!style) continue;
+    // Self-closing <hr> / <img>
+    if (tag === "hr" || tag === "img") {
+      const re = new RegExp(`<${tag}([^>]*?)\\s*/?>`, "g");
+      out = out.replace(re, (_m, attrs) => {
+        if (/\sstyle=/i.test(attrs)) return `<${tag}${attrs}>`;
+        return `<${tag}${attrs} style="${style}">`;
+      });
+    } else {
+      const re = new RegExp(`<${tag}(\\s[^>]*)?>`, "g");
+      out = out.replace(re, (_m, attrs) => {
+        const a = attrs || "";
+        if (/\sstyle=/i.test(a)) return `<${tag}${a}>`;
+        return `<${tag}${a} style="${style}">`;
+      });
+    }
+  }
+  // <code> inside <pre> shouldn't get codespan padding twice — leave as-is (acceptable in mail).
+  return out;
+}
+
 export function markdownToEmailHtml(markdown) {
   if (!markdown) return "";
   const pre = preprocessCta(markdown);
-  const html = marked.parse(pre, { async: false });
-  return postprocessCta(html);
+  const rawHtml = marked.parse(pre, { async: false, gfm: true, breaks: true });
+  const styled = injectInlineStyles(rawHtml);
+  return postprocessCta(styled);
 }
