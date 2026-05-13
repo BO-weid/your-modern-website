@@ -83,6 +83,7 @@ const AdminStages = () => {
       stripe_price_id_member: editingStage?.stripe_price_id_member || null,
       features: JSON.parse(formData.get('features') as string || '[]'),
       benefits: JSON.parse(formData.get('benefits') as string || '[]'),
+      payment_link: editingStage?.payment_link || '',
     };
 
     try {
