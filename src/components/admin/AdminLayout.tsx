@@ -34,7 +34,8 @@ import {
   AlertTriangle,
   Megaphone,
   ClipboardList,
-  Calculator
+  Calculator,
+  Send
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useState } from 'react';
@@ -62,6 +63,7 @@ const navigation = [
   { name: 'Workflows', href: '/admin/workflows', icon: GitBranch },
   { name: 'Inbox', href: '/admin/inbox', icon: Inbox },
   { name: 'Emails', href: '/admin/emails', icon: Mail },
+  { name: 'Campagnes', href: '/admin/campaigns', icon: Send },
   { name: 'Professeurs', href: '/admin/professeurs', icon: User },
   { name: 'Témoignages', href: '/admin/temoignages', icon: MessageSquareQuote },
   { name: 'Recrutement RH', href: '/admin/recrutement', icon: Briefcase },
