@@ -23,6 +23,7 @@
 import "https://deno.land/x/xhr@0.1.0/mod.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.4";
 import { getEmailWrapper } from "../_shared/email-templates.ts";
+import { markdownToEmailHtml } from "../_shared/markdownToEmailHtml.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -58,15 +59,7 @@ function renderTemplate(input: string, vars: Record<string, string | null | unde
   });
 }
 
-// Mêmes helpers que process-campaign-batch — rendu identique au mail réel.
-function textToHtml(text: string): string {
-  // Escape HTML entities FIRST, then convert newlines to <br> so the tags survive.
-  const escape = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-  return text
-    .split(/\n{2,}/)
-    .map((p) => `<p>${escape(p).replace(/\n/g, "<br>")}</p>`)
-    .join("\n");
-}
+// Conversion Markdown → HTML inline-stylisé déléguée à markdownToEmailHtml.
 
 async function makeUnsubscribeToken(contactId: string, campaignId: string, secret: string): Promise<string> {
   const enc = new TextEncoder();
@@ -231,7 +224,7 @@ Deno.serve(async (req) => {
 
     const renderedSubject = renderTemplate(campaign.subject ?? "", sampleVars);
     const renderedBody = renderTemplate(campaign.body_text ?? "", sampleVars);
-    const innerHtml = textToHtml(renderedBody);
+    const innerHtml = markdownToEmailHtml(renderedBody);
     const civilite = (sampleVars.civilite ?? "").trim() || undefined;
     const prenom = (sampleVars.prenom ?? "").trim();
     let html = getEmailWrapper(innerHtml, prenom, civilite);
