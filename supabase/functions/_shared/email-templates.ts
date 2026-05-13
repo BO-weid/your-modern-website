@@ -36,7 +36,12 @@ export const getEmailWrapper = (content: string, firstName: string, civilite?: s
           <h1>WeiD</h1>
         </div>
         <div class="content-wrapper">
-          <h2 class="greeting">Bonjour ${civilite ? civilite + ' ' : ''}${firstName},</h2>
+          <h2 class="greeting">${(() => {
+            const c = (civilite || '').trim();
+            const f = (firstName || '').trim();
+            const suffix = [c, f].filter(Boolean).join(' ');
+            return suffix ? `Bonjour ${suffix},` : 'Bonjour,';
+          })()}</h2>
           <div class="content">
             ${content}
           </div>
