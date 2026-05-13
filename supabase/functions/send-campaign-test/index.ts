@@ -140,12 +140,33 @@ Deno.serve(async (req) => {
     const adminEmail = userData.user.email;
 
     // 2. Payload
-    const { campaignId, sampleContactId } = (await req.json()) as TestPayload;
+    const { campaignId, toEmail, sampleContactId } = (await req.json()) as TestPayload;
     if (!campaignId) {
       return new Response(JSON.stringify({ error: "campaignId requis" }), {
         status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
+
+    // 2b. Vérifier l'autorisation de l'adresse de test
+    const whitelistRaw = Deno.env.get("CAMPAIGN_TEST_WHITELIST_EMAILS");
+    const whitelist = parseWhitelist(whitelistRaw);
+    const testTarget = (toEmail ?? "").trim().toLowerCase();
+    const adminEmailLower = adminEmail.toLowerCase();
+    const allowedEmails = [adminEmailLower, ...Array.from(whitelist)].filter((v, i, a) => a.indexOf(v) === i);
+
+    if (testTarget && testTarget !== adminEmailLower && !whitelist.has(testTarget)) {
+      return new Response(
+        JSON.stringify({
+          error: `Email de test non autorisé : ${toEmail}`,
+          allowed: allowedEmails,
+        }),
+        { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+      );
+    }
+
+    const targetEmail = testTarget && (testTarget === adminEmailLower || whitelist.has(testTarget))
+      ? toEmail!.trim()
+      : adminEmail;
 
     // 3. Charger la campagne
     const { data: campaign, error: campErr } = await supabase
