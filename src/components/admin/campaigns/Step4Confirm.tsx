@@ -169,7 +169,7 @@ export default function Step4Confirm(props: Props) {
         <Button
           size="lg"
           className="gap-2 bg-orange-600 hover:bg-orange-700 text-white"
-          onClick={() => { setConfirmText(''); setOpen(true); }}
+          onClick={() => { resetConfirmState(); setOpen(true); }}
           disabled={!allRequired}
         >
           <Send className="h-4 w-4" />
@@ -177,10 +177,15 @@ export default function Step4Confirm(props: Props) {
         </Button>
       </div>
 
-      <AlertDialog open={open} onOpenChange={setOpen}>
+      <AlertDialog open={open} onOpenChange={(o) => { setOpen(o); if (!o) resetConfirmState(); }}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Confirmer l'envoi de la campagne ?</AlertDialogTitle>
+            <AlertDialogTitle>
+              Confirmer l'envoi de la campagne
+              {tier === 1 && <span className="ml-2 text-sm text-amber-500">(palier 1)</span>}
+              {tier === 2 && <span className="ml-2 text-sm text-orange-500">(palier 2 — risque élevé)</span>}
+              {tier === 3 && <span className="ml-2 text-sm text-red-500">(palier 3 — envoi massif)</span>}
+            </AlertDialogTitle>
             <AlertDialogDescription className="space-y-3" asChild>
               <div>
                 <div>
@@ -200,10 +205,11 @@ export default function Step4Confirm(props: Props) {
                   Les désabonnés et les emails invalides sont automatiquement exclus.
                   Le domaine Resend et le quota mensuel sont vérifiés avant le lancement.
                 </div>
+
                 {needsTypedConfirm && (
                   <div className="space-y-2 pt-2">
                     <p className="text-sm font-medium">
-                      Plus de {DOUBLE_CONFIRM_THRESHOLD} destinataires : tapez <strong>ENVOYER</strong> pour confirmer.
+                      Tapez <strong>ENVOYER</strong> pour confirmer.
                     </p>
                     <Input
                       value={confirmText}
@@ -213,6 +219,34 @@ export default function Step4Confirm(props: Props) {
                     />
                   </div>
                 )}
+
+                {needs2Checks && (
+                  <div className="space-y-2 pt-3 border-t border-border/40">
+                    <p className="text-sm font-medium text-orange-500">
+                      Confirmations supplémentaires requises :
+                    </p>
+                    <div className="flex items-start gap-2">
+                      <Checkbox id="chk1" checked={check1} onCheckedChange={(v) => setCheck1(!!v)} disabled={sending} />
+                      <Label htmlFor="chk1" className="text-sm font-normal cursor-pointer leading-tight">
+                        Je confirme avoir vérifié le segment ciblé.
+                      </Label>
+                    </div>
+                    <div className="flex items-start gap-2">
+                      <Checkbox id="chk2" checked={check2} onCheckedChange={(v) => setCheck2(!!v)} disabled={sending} />
+                      <Label htmlFor="chk2" className="text-sm font-normal cursor-pointer leading-tight">
+                        Je confirme avoir effectué un test à mon adresse au préalable.
+                      </Label>
+                    </div>
+                    {needs3rdCheck && (
+                      <div className="flex items-start gap-2">
+                        <Checkbox id="chk3" checked={check3} onCheckedChange={(v) => setCheck3(!!v)} disabled={sending} />
+                        <Label htmlFor="chk3" className="text-sm font-normal cursor-pointer leading-tight">
+                          Je confirme avoir prévenu l'équipe de cet envoi.
+                        </Label>
+                      </div>
+                    )}
+                  </div>
+                )}
               </div>
             </AlertDialogDescription>
           </AlertDialogHeader>
@@ -220,7 +254,7 @@ export default function Step4Confirm(props: Props) {
             <AlertDialogCancel disabled={sending}>Annuler</AlertDialogCancel>
             <AlertDialogAction
               onClick={(e) => { e.preventDefault(); handleConfirm(); }}
-              disabled={sending || (needsTypedConfirm && confirmText.trim().toUpperCase() !== 'ENVOYER')}
+              disabled={sending || !canConfirm}
               className="bg-orange-600 hover:bg-orange-700"
             >
               {sending ? 'Envoi…' : 'Confirmer l\'envoi'}
