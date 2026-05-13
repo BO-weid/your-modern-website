@@ -89,3 +89,42 @@ export const useDeleteCampaign = () => {
     onSuccess: () => qc.invalidateQueries({ queryKey: ['admin-campaigns'] }),
   });
 };
+
+export const useDuplicateCampaign = () => {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (source: Campaign): Promise<Campaign> => {
+      const payload: CampaignInsert = {
+        name: `Copie de ${source.name}`,
+        subject: source.subject,
+        body_text: source.body_text ?? '',
+        from_name: source.from_name,
+        from_email: source.from_email,
+        reply_to: source.reply_to,
+        segment_filters: source.segment_filters ?? {},
+        manual_recipient_ids: source.manual_recipient_ids ?? null,
+        status: 'draft',
+        // compteurs et timestamps réinitialisés (defaults DB)
+        recipient_count: 0,
+        delivered_count: 0,
+        opened_count: 0,
+        clicked_count: 0,
+        bounce_count: 0,
+        complained_count: 0,
+        unsubscribe_count: 0,
+        sent_at: null,
+        sending_started_at: null,
+        scheduled_at: null,
+        test_sent_at: null,
+      };
+      const { data, error } = await supabase
+        .from('email_campaigns')
+        .insert(payload)
+        .select()
+        .single();
+      if (error) throw error;
+      return data as Campaign;
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['admin-campaigns'] }),
+  });
+};
