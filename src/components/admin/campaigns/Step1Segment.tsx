@@ -147,6 +147,9 @@ export default function Step1Segment({ filters, setFilters, excludeRecentDays, s
                 >
                   {summary.non_targetable_talents} non ciblables (voir la liste)
                 </button>
+                {summary.excluded_internal_team > 0 && (
+                  <span>· {summary.excluded_internal_team} membres d'équipe exclus</span>
+                )}
                 {summary.excluded_unsubscribed > 0 && (
                   <span>· {summary.excluded_unsubscribed} désabonnés exclus</span>
                 )}
