@@ -2485,6 +2485,9 @@ const AdminCandidatures = () => {
                 <MathTestTab
                   candidatureId={selectedCandidature.id}
                   program={selectedCandidature.program}
+                  contactEmail={selectedCandidature.contacts?.email}
+                  contactFirstName={selectedCandidature.contacts?.first_name}
+                  contactLastName={selectedCandidature.contacts?.last_name}
                 />
               </TabsContent>
 
