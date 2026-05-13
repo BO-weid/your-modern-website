@@ -2933,6 +2933,80 @@ export type Database = {
           },
         ]
       }
+      professor_filieres: {
+        Row: {
+          created_at: string | null
+          id: string
+          professor_id: string
+          program: string
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string
+          professor_id: string
+          program: string
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          professor_id?: string
+          program?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "professor_filieres_professor_id_fkey"
+            columns: ["professor_id"]
+            isOneToOne: false
+            referencedRelation: "professors"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      professor_reviews: {
+        Row: {
+          candidature_id: string
+          comment: string | null
+          created_at: string | null
+          id: string
+          professor_id: string
+          updated_at: string | null
+          verdict: string
+        }
+        Insert: {
+          candidature_id: string
+          comment?: string | null
+          created_at?: string | null
+          id?: string
+          professor_id: string
+          updated_at?: string | null
+          verdict: string
+        }
+        Update: {
+          candidature_id?: string
+          comment?: string | null
+          created_at?: string | null
+          id?: string
+          professor_id?: string
+          updated_at?: string | null
+          verdict?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "professor_reviews_candidature_id_fkey"
+            columns: ["candidature_id"]
+            isOneToOne: false
+            referencedRelation: "candidatures"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "professor_reviews_professor_id_fkey"
+            columns: ["professor_id"]
+            isOneToOne: false
+            referencedRelation: "professors"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       professor_testimonials: {
         Row: {
           created_at: string
@@ -3005,6 +3079,7 @@ export type Database = {
           subject: string | null
           title: string | null
           updated_at: string
+          user_id: string | null
         }
         Insert: {
           bio?: string | null
@@ -3021,6 +3096,7 @@ export type Database = {
           subject?: string | null
           title?: string | null
           updated_at?: string
+          user_id?: string | null
         }
         Update: {
           bio?: string | null
@@ -3037,6 +3113,7 @@ export type Database = {
           subject?: string | null
           title?: string | null
           updated_at?: string
+          user_id?: string | null
         }
         Relationships: []
       }
@@ -3724,6 +3801,7 @@ export type Database = {
         }
         Returns: Json
       }
+      get_my_professor_id: { Args: never; Returns: string }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -3732,6 +3810,7 @@ export type Database = {
         Returns: boolean
       }
       is_admin: { Args: never; Returns: boolean }
+      is_professor: { Args: never; Returns: boolean }
       normalize_talent_source: { Args: { p_source: string }; Returns: string }
       update_session_time: {
         Args: {
@@ -3744,7 +3823,7 @@ export type Database = {
       }
     }
     Enums: {
-      app_role: "admin" | "moderator" | "user"
+      app_role: "admin" | "moderator" | "user" | "professor"
       candidature_status:
         | "en_cours"
         | "complete"
@@ -3925,7 +4004,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      app_role: ["admin", "moderator", "user"],
+      app_role: ["admin", "moderator", "user", "professor"],
       candidature_status: [
         "en_cours",
         "complete",
