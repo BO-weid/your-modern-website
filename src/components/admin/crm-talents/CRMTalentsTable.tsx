@@ -46,6 +46,7 @@ export type CRMTalent = {
   boucle_mail: string | null;
   priorite: string | null;
   commentaire_francois: string | null;
+  contact_id: string | null;
   created_at: string;
   updated_at: string;
 };

@@ -20,7 +20,7 @@ interface ContactActivityTimelineProps {
   contactEmail?: string;
 }
 
-type ActivityType = 'brochure' | 'jpo' | 'candidature' | 'stage' | 'email_sent' | 'email_received' | 'gmail_in' | 'gmail_out' | 'contact' | 'status_change' | 'assister_cours' | 'appel_entrant' | 'appel_sortant' | 'reunion' | 'visio' | 'note' | 'rdv' | 'message' | 'lead_meta';
+type ActivityType = 'brochure' | 'jpo' | 'candidature' | 'stage' | 'email_sent' | 'email_received' | 'gmail_in' | 'gmail_out' | 'contact' | 'status_change' | 'assister_cours' | 'appel_entrant' | 'appel_sortant' | 'reunion' | 'visio' | 'note' | 'rdv' | 'message' | 'lead_meta' | 'campaign_unsubscribed';
 
 interface Activity {
   id: string;
@@ -57,6 +57,7 @@ const activityConfig: Record<ActivityType, { icon: any; iconBg: string; iconColo
   rdv: { icon: Calendar, iconBg: 'bg-teal-100', iconColor: 'text-teal-700', label: 'RDV' },
   message: { icon: MessageSquare, iconBg: 'bg-gray-100', iconColor: 'text-gray-600', label: 'Message' },
   lead_meta: { icon: MessageSquare, iconBg: 'bg-pink-100', iconColor: 'text-pink-700', label: 'Lead Meta' },
+  campaign_unsubscribed: { icon: ArrowRightLeft, iconBg: 'bg-orange-100', iconColor: 'text-orange-700', label: 'Désabonnement' },
 };
 
 const ContactActivityTimeline = ({ contactId, contactEmail }: ContactActivityTimelineProps) => {
@@ -376,6 +377,24 @@ const ContactActivityTimeline = ({ contactId, contactEmail }: ContactActivityTim
           iconColor: cfg.iconColor,
           author: meta.from_name || meta.from_email || undefined,
           recipient: meta.to_email || undefined,
+          metadata: meta,
+        });
+      } else if (log.action_type === 'campaign_unsubscribed') {
+        const meta: any = (log as any).metadata || {};
+        const sourceLabel = meta.source === 'complaint'
+          ? 'plainte spam'
+          : meta.source === 'hard_bounce'
+            ? 'bounce permanent'
+            : 'lien de désabonnement';
+        items.push({
+          id: `log-${log.id}`,
+          type: 'campaign_unsubscribed',
+          title: 'Contact désabonné',
+          subtitle: log.notes || `Désabonné via ${sourceLabel}`,
+          date: new Date(log.created_at),
+          icon: activityConfig.campaign_unsubscribed.icon,
+          iconBg: activityConfig.campaign_unsubscribed.iconBg,
+          iconColor: activityConfig.campaign_unsubscribed.iconColor,
           metadata: meta,
         });
       }

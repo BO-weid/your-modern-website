@@ -272,6 +272,20 @@ export default function EditTalentSheet({ talent, onClose }: Props) {
   const queryClient = useQueryClient();
   const [form, setForm] = useState<Record<string, string>>({});
 
+  // Fetch unsubscribed status from linked contact
+  const { data: linkedContact } = useQuery({
+    queryKey: ['talent-contact-unsub', talent?.contact_id],
+    enabled: !!talent?.contact_id,
+    queryFn: async () => {
+      const { data } = await supabase
+        .from('contacts')
+        .select('id, unsubscribed, unsubscribed_at')
+        .eq('id', talent!.contact_id!)
+        .maybeSingle();
+      return data as { id: string; unsubscribed: boolean; unsubscribed_at: string | null } | null;
+    },
+  });
+
   useEffect(() => {
     if (talent) {
       const f: Record<string, string> = {};
@@ -357,7 +371,20 @@ export default function EditTalentSheet({ talent, onClose }: Props) {
       >
         <Tabs defaultValue="details" className="flex-1 flex flex-col min-h-0">
         <SheetHeader className="px-6 pt-5 pb-0 border-b border-[#EAEAEA]">
-          <SheetTitle className="font-serif text-[18px] text-[#1A1A1A] mb-3">Modifier le talent</SheetTitle>
+          <div className="flex items-center justify-between mb-3">
+            <SheetTitle className="font-serif text-[18px] text-[#1A1A1A]">Modifier le talent</SheetTitle>
+            {linkedContact?.unsubscribed && (
+              <span
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-orange-100 text-orange-800 border border-orange-200 text-[11px] font-semibold"
+                title={linkedContact.unsubscribed_at ? `Désabonné le ${new Date(linkedContact.unsubscribed_at).toLocaleString('fr-FR')}` : 'Désabonné'}
+              >
+                ⛔ Désabonné
+                {linkedContact.unsubscribed_at && (
+                  <span className="font-normal opacity-75">· {new Date(linkedContact.unsubscribed_at).toLocaleDateString('fr-FR')}</span>
+                )}
+              </span>
+            )}
+          </div>
           <TabsList className="bg-transparent p-0 h-auto justify-start gap-4 border-b-0 -mb-px">
             <TabsTrigger
               value="details"
