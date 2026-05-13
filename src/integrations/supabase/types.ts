@@ -1178,10 +1178,14 @@ export type Database = {
       }
       email_campaign_recipients: {
         Row: {
+          bounce_reason: string | null
+          bounce_type: string | null
           bounced_at: string | null
           campaign_id: string
           click_count: number
           clicked_at: string | null
+          clicked_urls: Json
+          complained_at: string | null
           contact_id: string | null
           created_at: string
           delivered_at: string | null
@@ -1189,6 +1193,7 @@ export type Database = {
           error_message: string | null
           id: string
           last_clicked_at: string | null
+          last_clicked_url: string | null
           last_opened_at: string | null
           next_retry_at: string | null
           open_count: number
@@ -1202,10 +1207,14 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          bounce_reason?: string | null
+          bounce_type?: string | null
           bounced_at?: string | null
           campaign_id: string
           click_count?: number
           clicked_at?: string | null
+          clicked_urls?: Json
+          complained_at?: string | null
           contact_id?: string | null
           created_at?: string
           delivered_at?: string | null
@@ -1213,6 +1222,7 @@ export type Database = {
           error_message?: string | null
           id?: string
           last_clicked_at?: string | null
+          last_clicked_url?: string | null
           last_opened_at?: string | null
           next_retry_at?: string | null
           open_count?: number
@@ -1226,10 +1236,14 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          bounce_reason?: string | null
+          bounce_type?: string | null
           bounced_at?: string | null
           campaign_id?: string
           click_count?: number
           clicked_at?: string | null
+          clicked_urls?: Json
+          complained_at?: string | null
           contact_id?: string | null
           created_at?: string
           delivered_at?: string | null
@@ -1237,6 +1251,7 @@ export type Database = {
           error_message?: string | null
           id?: string
           last_clicked_at?: string | null
+          last_clicked_url?: string | null
           last_opened_at?: string | null
           next_retry_at?: string | null
           open_count?: number
@@ -1270,13 +1285,17 @@ export type Database = {
         Row: {
           body_text: string
           bounce_count: number
+          clicked_count: number
+          complained_count: number
           created_at: string
           created_by: string | null
+          delivered_count: number
           from_email: string
           from_name: string
           id: string
           manual_recipient_ids: string[] | null
           name: string
+          opened_count: number
           recipient_count: number
           reply_to: string
           scheduled_at: string | null
@@ -1292,13 +1311,17 @@ export type Database = {
         Insert: {
           body_text?: string
           bounce_count?: number
+          clicked_count?: number
+          complained_count?: number
           created_at?: string
           created_by?: string | null
+          delivered_count?: number
           from_email?: string
           from_name?: string
           id?: string
           manual_recipient_ids?: string[] | null
           name: string
+          opened_count?: number
           recipient_count?: number
           reply_to?: string
           scheduled_at?: string | null
@@ -1314,13 +1337,17 @@ export type Database = {
         Update: {
           body_text?: string
           bounce_count?: number
+          clicked_count?: number
+          complained_count?: number
           created_at?: string
           created_by?: string | null
+          delivered_count?: number
           from_email?: string
           from_name?: string
           id?: string
           manual_recipient_ids?: string[] | null
           name?: string
+          opened_count?: number
           recipient_count?: number
           reply_to?: string
           scheduled_at?: string | null
@@ -3592,6 +3619,30 @@ export type Database = {
           title?: string
           updated_at?: string
           youtube_id?: string
+        }
+        Relationships: []
+      }
+      webhook_events_processed: {
+        Row: {
+          event_id: string
+          event_type: string | null
+          id: string
+          processed_at: string
+          provider: string
+        }
+        Insert: {
+          event_id: string
+          event_type?: string | null
+          id?: string
+          processed_at?: string
+          provider: string
+        }
+        Update: {
+          event_id?: string
+          event_type?: string | null
+          id?: string
+          processed_at?: string
+          provider?: string
         }
         Relationships: []
       }
