@@ -1,16 +1,24 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import AdminLayout from '@/components/admin/AdminLayout';
-import { useCampaign } from '@/hooks/useCampaigns';
+import { useCampaign, useDeleteCampaign } from '@/hooks/useCampaigns';
 import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { ArrowLeft, Mail, MailCheck, MailOpen, MousePointerClick, AlertTriangle, Search, UserMinus, MessageSquareWarning } from 'lucide-react';
+import {
+  ArrowLeft, Mail, MailCheck, MailOpen, MousePointerClick, AlertTriangle, Search,
+  UserMinus, MessageSquareWarning, Trash2, Pencil,
+} from 'lucide-react';
 import { format } from 'date-fns';
 import { fr } from 'date-fns/locale';
+import { toast } from 'sonner';
+import {
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
+  AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 
 type Recipient = {
   id: string;
