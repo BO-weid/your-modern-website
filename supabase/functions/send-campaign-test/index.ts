@@ -14,7 +14,9 @@
 //   3. Pas de refresh OAuth — clé API stable, sous notre contrôle direct.
 // Si tu lis ceci en pensant "je vais brancher le gateway", relis ce paragraphe.
 //
-// Sécurité : le test ne peut être envoyé QU'À l'email de l'admin authentifié.
+// Sécurité : le test ne peut être envoyé qu'à l'email de l'admin connecté
+// OU aux adresses figurant dans la whitelist CAMPAIGN_TEST_WHITELIST_EMAILS
+// (liste d'emails séparés par des virgules, stockée dans les secrets Supabase).
 // Le filtre d'exclusion d'équipe (@weid.one/.education/.fr) s'applique aux
 // envois en masse, pas aux tests admin (qui sont par définition internes).
 
@@ -31,8 +33,18 @@ const RESEND_API = "https://api.resend.com/emails";
 
 interface TestPayload {
   campaignId: string;
-  toEmail?: string; // ignoré côté serveur, on force l'email de l'admin
+  toEmail?: string; // si fourni, doit être dans la whitelist ou être l'email de l'admin
   sampleContactId?: string;
+}
+
+function parseWhitelist(envValue: string | undefined): Set<string> {
+  if (!envValue) return new Set();
+  return new Set(
+    envValue
+      .split(",")
+      .map((e) => e.trim().toLowerCase())
+      .filter((e) => e.length > 0),
+  );
 }
 
 const VARIABLE_PATTERN = /\{\{\s*([a-zA-Z_][a-zA-Z0-9_]*)\s*\}\}/g;
@@ -130,12 +142,33 @@ Deno.serve(async (req) => {
     const adminEmail = userData.user.email;
 
     // 2. Payload
-    const { campaignId, sampleContactId } = (await req.json()) as TestPayload;
+    const { campaignId, toEmail, sampleContactId } = (await req.json()) as TestPayload;
     if (!campaignId) {
       return new Response(JSON.stringify({ error: "campaignId requis" }), {
         status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
+
+    // 2b. Vérifier l'autorisation de l'adresse de test
+    const whitelistRaw = Deno.env.get("CAMPAIGN_TEST_WHITELIST_EMAILS");
+    const whitelist = parseWhitelist(whitelistRaw);
+    const testTarget = (toEmail ?? "").trim().toLowerCase();
+    const adminEmailLower = adminEmail.toLowerCase();
+    const allowedEmails = [adminEmailLower, ...Array.from(whitelist)].filter((v, i, a) => a.indexOf(v) === i);
+
+    if (testTarget && testTarget !== adminEmailLower && !whitelist.has(testTarget)) {
+      return new Response(
+        JSON.stringify({
+          error: `Email de test non autorisé : ${toEmail}`,
+          allowed: allowedEmails,
+        }),
+        { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+      );
+    }
+
+    const targetEmail = testTarget && (testTarget === adminEmailLower || whitelist.has(testTarget))
+      ? toEmail!.trim()
+      : adminEmail;
 
     // 3. Charger la campagne
     const { data: campaign, error: campErr } = await supabase
@@ -220,7 +253,7 @@ Deno.serve(async (req) => {
       },
       body: JSON.stringify({
         from: `${campaign.from_name} <${campaign.from_email}>`,
-        to: [adminEmail], // ⚠️ forcé à l'email de l'admin connecté, pas une adresse arbitraire
+        to: [targetEmail],
         subject: `[TEST] ${renderedSubject}`,
         html,
         reply_to: campaign.reply_to || undefined,
@@ -246,7 +279,7 @@ Deno.serve(async (req) => {
       .eq("id", campaignId);
 
     return new Response(
-      JSON.stringify({ success: true, resend_id: result.id, sent_to: adminEmail, sample: sampleVars }),
+      JSON.stringify({ success: true, resend_id: result.id, sent_to: targetEmail, sample: sampleVars }),
       { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } },
     );
   } catch (e) {
