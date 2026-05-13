@@ -342,6 +342,35 @@ export default function AdminCampaignDetail() {
           </div>
         )}
       </div>
+
+      <AlertDialog open={showDeleteConfirm} onOpenChange={setShowDeleteConfirm}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Supprimer cette campagne ?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Cette action est irréversible. Les statistiques d'envoi et la liste des destinataires seront définitivement supprimées.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel onClick={() => setShowDeleteConfirm(false)}>Annuler</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={async () => {
+                if (!id) return;
+                try {
+                  await del.mutateAsync(id);
+                  toast.success('Campagne supprimée');
+                  navigate('/admin/campaigns');
+                } catch (e: any) {
+                  toast.error(`Erreur : ${e.message}`);
+                }
+              }}
+              className="bg-destructive"
+            >
+              Supprimer
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </AdminLayout>
   );
 }
