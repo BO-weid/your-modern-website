@@ -34,12 +34,18 @@ export default function Step3Test({ campaignId, testSentAt, onTestSent, saveDraf
       const { data, error } = await supabase.functions.invoke('send-campaign-test', {
         body: { campaignId: id, toEmail },
       });
+      // Surface l'erreur réelle renvoyée par l'edge function (ex : email non whitelisté).
+      const fnError = (data && (data as any).error) || (error as any)?.context?.error;
+      if (fnError) {
+        const allowed = (data as any)?.allowed as string[] | undefined;
+        const detail = allowed?.length ? ` Liste autorisée : ${allowed.join(', ')}` : '';
+        throw new Error(`${fnError}.${detail}`);
+      }
       if (error) throw error;
-      if (data?.error) throw new Error(data.error);
       toast.success(`Test envoyé à ${toEmail}`);
       onTestSent();
     } catch (e: any) {
-      toast.error(`Échec : ${e.message ?? e}`);
+      toast.error(`Échec : ${e.message ?? e}`, { duration: 10000 });
     } finally {
       setSending(false);
     }
