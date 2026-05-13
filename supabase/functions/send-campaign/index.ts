@@ -1,4 +1,12 @@
 // @ts-nocheck
+//
+// send-campaign — déclenche l'enqueue d'une campagne de masse.
+//
+// IMPORTANT — NE PAS REVENIR AU CONNECTOR GATEWAY LOVABLE.
+// On appelle directement https://api.resend.com avec RESEND_API_KEY (secret Supabase),
+// par cohérence avec toutes les autres edge functions Resend du projet.
+// Voir send-campaign-test/index.ts pour le détail des raisons.
+//
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.4";
 
 const corsHeaders = {

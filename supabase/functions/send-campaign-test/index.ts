@@ -1,4 +1,23 @@
 // @ts-nocheck
+//
+// send-campaign-test
+// ------------------
+// Envoie un test de la campagne au seul email de l'admin connecté.
+//
+// IMPORTANT — NE PAS REVENIR AU CONNECTOR GATEWAY LOVABLE
+// Toutes nos fonctions Resend (send-brochure, mails Tally, send-campaign,
+// process-campaign-batch, etc.) appellent directement https://api.resend.com
+// avec la clé `RESEND_API_KEY` stockée dans les secrets Supabase.
+// Raisons :
+//   1. Une seule façon de parler à Resend dans le projet (cohérence).
+//   2. Pas de dépendance au statut Workspace Owner Lovable.
+//   3. Pas de refresh OAuth — clé API stable, sous notre contrôle direct.
+// Si tu lis ceci en pensant "je vais brancher le gateway", relis ce paragraphe.
+//
+// Sécurité : le test ne peut être envoyé QU'À l'email de l'admin authentifié.
+// Le filtre d'exclusion d'équipe (@weid.one/.education/.fr) s'applique aux
+// envois en masse, pas aux tests admin (qui sont par définition internes).
+
 import "https://deno.land/x/xhr@0.1.0/mod.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.4";
 
@@ -7,29 +26,21 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
-const GATEWAY_URL = "https://connector-gateway.lovable.dev/resend";
+const RESEND_API = "https://api.resend.com/emails";
 
 interface TestPayload {
   campaignId: string;
-  toEmail: string;
-  // Optional: render with this contact's variables. If absent, uses first contact in segment.
+  toEmail?: string; // ignoré côté serveur, on force l'email de l'admin
   sampleContactId?: string;
 }
 
 const VARIABLE_PATTERN = /\{\{\s*([a-zA-Z_][a-zA-Z0-9_]*)\s*\}\}/g;
 
-// Renders {{var}} in template with vars map. Smart fallbacks for empty values.
 function renderTemplate(input: string, vars: Record<string, string | null | undefined>) {
   if (!input) return "";
-  // First, sentence-level fallback: if a line contains only a variable that's empty,
-  // we just render to empty string (the line stays present but the variable disappears).
   return input.replace(VARIABLE_PATTERN, (_m, name) => {
     const v = vars[name];
-    if (v === undefined || v === null || String(v).trim() === "") {
-      // Special case: prenom -> graceful greeting
-      if (name === "prenom") return "";
-      return "";
-    }
+    if (v === undefined || v === null || String(v).trim() === "") return "";
     return String(v);
   });
 }
@@ -40,20 +51,61 @@ Deno.serve(async (req) => {
   }
 
   try {
-    const supabase = createClient(
-      Deno.env.get("SUPABASE_URL")!,
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
-    );
+    const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
+    if (!RESEND_API_KEY) {
+      console.error("RESEND_API_KEY non configurée");
+      return new Response(
+        JSON.stringify({ error: "RESEND_API_KEY non configurée côté serveur" }),
+        { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+      );
+    }
 
-    const { campaignId, toEmail, sampleContactId } = (await req.json()) as TestPayload;
-    if (!campaignId || !toEmail) {
-      return new Response(JSON.stringify({ error: "campaignId et toEmail requis" }), {
-        status: 400,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
+    const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
+    const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+    const anonKey = Deno.env.get("SUPABASE_ANON_KEY")!;
+
+    // 1. Auth — l'utilisateur doit être connecté ET admin
+    const authHeader = req.headers.get("Authorization");
+    if (!authHeader) {
+      return new Response(JSON.stringify({ error: "Authentification requise" }), {
+        status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
 
-    // Fetch campaign
+    const userClient = createClient(supabaseUrl, anonKey, {
+      global: { headers: { Authorization: authHeader } },
+    });
+    const { data: userData, error: userErr } = await userClient.auth.getUser();
+    if (userErr || !userData?.user?.email) {
+      return new Response(JSON.stringify({ error: "Token invalide" }), {
+        status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    const supabase = createClient(supabaseUrl, serviceKey);
+    const { data: roleRow } = await supabase
+      .from("user_roles")
+      .select("role")
+      .eq("user_id", userData.user.id)
+      .eq("role", "admin")
+      .maybeSingle();
+    if (!roleRow) {
+      return new Response(JSON.stringify({ error: "Accès admin requis" }), {
+        status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    const adminEmail = userData.user.email;
+
+    // 2. Payload
+    const { campaignId, sampleContactId } = (await req.json()) as TestPayload;
+    if (!campaignId) {
+      return new Response(JSON.stringify({ error: "campaignId requis" }), {
+        status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    // 3. Charger la campagne
     const { data: campaign, error: campErr } = await supabase
       .from("email_campaigns")
       .select("*")
@@ -61,25 +113,20 @@ Deno.serve(async (req) => {
       .maybeSingle();
     if (campErr || !campaign) {
       return new Response(JSON.stringify({ error: "Campagne introuvable" }), {
-        status: 404,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
+        status: 404, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
 
-    // Resolve sample contact: explicit -> first in segment
+    // 4. Variables d'échantillon (premier contact du segment ou contact explicite)
     let sampleVars: Record<string, string | null> = {
-      prenom: "",
-      nom: "",
-      niveau_etudes: "",
-      discipline: "",
-      nature_lead: "",
-      artiste_ou_sportif: "",
+      prenom: "", nom: "", niveau_etudes: "", discipline: "",
+      nature_lead: "", artiste_ou_sportif: "", civilite: "",
     };
 
     if (sampleContactId) {
       const { data: c } = await supabase
         .from("contacts")
-        .select("first_name,last_name,classe,discipline_artistique,nature_lead,artiste_ou_sportif")
+        .select("first_name,last_name,classe,discipline_artistique,nature_lead,artiste_ou_sportif,civilite")
         .eq("id", sampleContactId)
         .maybeSingle();
       if (c) {
@@ -90,6 +137,7 @@ Deno.serve(async (req) => {
           discipline: c.discipline_artistique ?? "",
           nature_lead: c.nature_lead ?? "",
           artiste_ou_sportif: c.artiste_ou_sportif ?? "",
+          civilite: c.civilite ?? "",
         };
       }
     } else {
@@ -111,6 +159,7 @@ Deno.serve(async (req) => {
           discipline: first.discipline_artistique ?? first.discipline_talent ?? "",
           nature_lead: first.nature_lead ?? "",
           artiste_ou_sportif: first.artiste_ou_sportif ?? "",
+          civilite: "",
         };
       }
     }
@@ -119,17 +168,16 @@ Deno.serve(async (req) => {
     const renderedBody = renderTemplate(campaign.body_text ?? "", sampleVars);
     const htmlBody = `<div style="font-family:Inter,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.6;color:#0f172a">${renderedBody.replace(/\n/g, "<br/>")}</div>`;
 
-    // Send via Resend gateway
-    const resp = await fetch(`${GATEWAY_URL}/emails`, {
+    // 5. Envoi direct via Resend API (PAS le connector gateway — voir header de fichier)
+    const resp = await fetch(RESEND_API, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${Deno.env.get("LOVABLE_API_KEY")}`,
-        "X-Connection-Api-Key": Deno.env.get("RESEND_API_KEY")!,
+        Authorization: `Bearer ${RESEND_API_KEY}`,
       },
       body: JSON.stringify({
         from: `${campaign.from_name} <${campaign.from_email}>`,
-        to: [toEmail],
+        to: [adminEmail], // ⚠️ forcé à l'email de l'admin connecté, pas une adresse arbitraire
         subject: `[TEST] ${renderedSubject}`,
         html: htmlBody,
         reply_to: campaign.reply_to,
@@ -141,26 +189,23 @@ Deno.serve(async (req) => {
     if (!resp.ok) {
       console.error("Resend error", result);
       return new Response(JSON.stringify({ error: "Échec envoi Resend", detail: result }), {
-        status: 502,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
+        status: 502, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
 
-    // Update test_sent_at on the campaign — not a real send, so no email_campaign_recipients row
     await supabase
       .from("email_campaigns")
       .update({ test_sent_at: new Date().toISOString() })
       .eq("id", campaignId);
 
     return new Response(
-      JSON.stringify({ success: true, resend_id: result.id, sample: sampleVars }),
+      JSON.stringify({ success: true, resend_id: result.id, sent_to: adminEmail, sample: sampleVars }),
       { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } },
     );
   } catch (e) {
     console.error("send-campaign-test error", e);
     return new Response(JSON.stringify({ error: (e as Error).message }), {
-      status: 500,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
+      status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   }
 });
