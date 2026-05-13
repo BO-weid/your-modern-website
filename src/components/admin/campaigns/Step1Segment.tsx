@@ -151,7 +151,7 @@ function DateRangeBlock({
               </button>
             </TooltipTrigger>
             <TooltipContent className="max-w-xs">
-              Filtre sur la date de création du contact (lead) dans le CRM.
+              Filtre sur la vraie date d'arrivée du lead dans le CRM Talents (crm_talents.created_at).
             </TooltipContent>
           </Tooltip>
         </TooltipProvider>
