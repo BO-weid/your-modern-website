@@ -38,7 +38,7 @@ const labelFor = (v: string) => SOURCE_LABELS[v] ?? v;
 const SOURCE_OPTIONS = ['meta_ads', 'site_web', 'tally', 'evenement', 'organique_manuel', 'autre'];
 const NATURE_OPTIONS = ['Je suis élève', 'Je suis parent', 'Je suis une entreprise', 'Autre'];
 const ARTISTE_SPORTIF_OPTIONS = ['Sportif', 'Artiste', 'Autre'];
-const CLASSE_OPTIONS = ['Seconde', 'Première', 'Terminale', 'Post-Bac', '2ème année ECG', 'Autre'];
+const CLASSE_OPTIONS = ['Seconde', 'Première', 'Terminale', 'Post-Bac', 'Autre'];
 
 const BLOCK_TOOLTIP = "Cocher plusieurs options dans ce bloc revient à les additionner (logique OU). Entre les blocs, c'est une logique ET.";
 
