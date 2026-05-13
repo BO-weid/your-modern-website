@@ -1,6 +1,8 @@
 // src/components/math-test/MathTestTab.tsx
 
 import { useState, useEffect } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -46,7 +48,88 @@ const REPONSE_COLORS: Record<string, string> = {
 interface MathTestTabProps {
   candidatureId: string;
   program: string;
+  contactEmail?: string | null;
+  contactFirstName?: string | null;
+  contactLastName?: string | null;
 }
+
+const normalizeIdentityText = (value: string) =>
+  value
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
+
+const useEffectiveMathTestProgram = ({
+  candidatureId,
+  program,
+  contactEmail,
+  contactFirstName,
+  contactLastName,
+}: MathTestTabProps) => {
+  const candidatureProgram = normalizeProgram(program);
+  const contactNameKey = normalizeIdentityText(`${contactFirstName ?? ''} ${contactLastName ?? ''}`);
+
+  const { data: inscriptionProgram } = useQuery({
+    queryKey: ['math-test-effective-program', candidatureId, contactEmail, contactNameKey],
+    queryFn: async () => {
+      const rows: Array<{
+        program: string;
+        updated_at: string | null;
+        created_at: string | null;
+        email: string | null;
+        first_name: string | null;
+        last_name: string | null;
+        candidature_id: string | null;
+      }> = [];
+
+      const { data: linked, error: linkedError } = await (supabase
+        .from('math_test_inscriptions')
+        .select('program, updated_at, created_at, email, first_name, last_name, candidature_id')
+        .eq('candidature_id', candidatureId)
+        .order('updated_at', { ascending: false })
+        .limit(5) as any);
+      if (linkedError) throw linkedError;
+      rows.push(...((linked as any[]) ?? []));
+
+      const email = contactEmail?.trim();
+      if (email) {
+        const { data: byEmail, error: emailError } = await (supabase
+          .from('math_test_inscriptions')
+          .select('program, updated_at, created_at, email, first_name, last_name, candidature_id')
+          .ilike('email', email)
+          .order('updated_at', { ascending: false })
+          .limit(5) as any);
+        if (emailError) throw emailError;
+        rows.push(...((byEmail as any[]) ?? []));
+      }
+
+      const candidates = rows
+        .filter(row => ['prepa-ecg', 'prepa-mpsi'].includes(normalizeProgram(row.program)))
+        .sort((a, b) => {
+          const aLinked = a.candidature_id === candidatureId ? 2 : 0;
+          const bLinked = b.candidature_id === candidatureId ? 2 : 0;
+          const aName = contactNameKey && normalizeIdentityText(`${a.first_name ?? ''} ${a.last_name ?? ''}`) === contactNameKey ? 1 : 0;
+          const bName = contactNameKey && normalizeIdentityText(`${b.first_name ?? ''} ${b.last_name ?? ''}`) === contactNameKey ? 1 : 0;
+          const aTime = new Date(a.updated_at ?? a.created_at ?? 0).getTime();
+          const bTime = new Date(b.updated_at ?? b.created_at ?? 0).getTime();
+          return (bLinked + bName) - (aLinked + aName) || bTime - aTime;
+        });
+
+      return candidates[0]?.program ?? null;
+    },
+    enabled: !!candidatureId,
+  });
+
+  const normalizedInscriptionProgram = inscriptionProgram ? normalizeProgram(inscriptionProgram) : null;
+
+  if (candidatureProgram === 'prepa-ecg' && normalizedInscriptionProgram === 'prepa-mpsi') {
+    return 'prepa-mpsi';
+  }
+
+  return candidatureProgram;
+};
 
 // ─── Onglet saisie ────────────────────────────────────────────────────────────
 function SaisieReponses({ candidatureId, program }: MathTestTabProps) {
