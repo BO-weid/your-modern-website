@@ -29,13 +29,18 @@ interface Props {
 }
 
 const HARD_CAP = 5000;
-const DOUBLE_CONFIRM_THRESHOLD = 500;
+const TIER_TYPED = 50;       // 50–500: tape ENVOYER
+const TIER_2_CHECKS = 500;   // 500–2000: tape ENVOYER + 2 cases
+const TIER_3_CHECKS = 2000;  // > 2000: + 3e case
 
 export default function Step4Confirm(props: Props) {
   const { campaignId, name, subject, body, fromName, fromEmail, testSentAt, filters, excludeRecentDays } = props;
   const [open, setOpen] = useState(false);
   const [sending, setSending] = useState(false);
   const [confirmText, setConfirmText] = useState('');
+  const [check1, setCheck1] = useState(false); // segment vérifié
+  const [check2, setCheck2] = useState(false); // test envoyé à mon adresse
+  const [check3, setCheck3] = useState(false); // équipe prévenue
   const navigate = useNavigate();
   const { data: summary } = useCampaignSegment(filters, excludeRecentDays, null);
   const recipients = summary?.unique_recipients ?? 0;
@@ -49,12 +54,36 @@ export default function Step4Confirm(props: Props) {
     hasCampaignId: !!campaignId,
   };
   const allRequired = checks.name && checks.subject && checks.body && checks.recipients && checks.capOk && checks.hasCampaignId;
-  const needsTypedConfirm = recipients > DOUBLE_CONFIRM_THRESHOLD;
+
+  // Tier escalating confirmation
+  const tier = useMemo(() => {
+    if (recipients > TIER_3_CHECKS) return 3;
+    if (recipients > TIER_2_CHECKS) return 2;
+    if (recipients > TIER_TYPED) return 1;
+    return 0;
+  }, [recipients]);
+
+  const needsTypedConfirm = tier >= 1;
+  const needs2Checks = tier >= 2;
+  const needs3rdCheck = tier >= 3;
+
+  const typedOk = !needsTypedConfirm || confirmText.trim().toUpperCase() === 'ENVOYER';
+  const checksOk =
+    (!needs2Checks || (check1 && check2)) &&
+    (!needs3rdCheck || check3);
+  const canConfirm = typedOk && checksOk;
+
+  const resetConfirmState = () => {
+    setConfirmText('');
+    setCheck1(false);
+    setCheck2(false);
+    setCheck3(false);
+  };
 
   const handleConfirm = async () => {
     if (!campaignId) { toast.error('Sauvegardez d\'abord la campagne.'); return; }
-    if (needsTypedConfirm && confirmText.trim().toUpperCase() !== 'ENVOYER') {
-      toast.error('Tapez « ENVOYER » pour confirmer.');
+    if (!canConfirm) {
+      toast.error('Complétez toutes les confirmations requises.');
       return;
     }
     setSending(true);
