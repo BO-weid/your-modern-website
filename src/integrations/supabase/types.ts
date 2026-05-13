@@ -3619,6 +3619,35 @@ export type Database = {
     Functions: {
       backfill_talents_dry_run: { Args: never; Returns: Json }
       backfill_talents_real: { Args: never; Returns: Json }
+      compute_campaign_segment: {
+        Args: {
+          p_exclude_recent_days?: number
+          p_filters?: Json
+          p_manual_recipient_ids?: string[]
+        }
+        Returns: Json
+      }
+      get_campaign_recipients: {
+        Args: {
+          p_exclude_recent_days?: number
+          p_filters?: Json
+          p_limit?: number
+          p_manual_recipient_ids?: string[]
+          p_offset?: number
+        }
+        Returns: {
+          artiste_ou_sportif: string
+          classe: string
+          contact_id: string
+          discipline_artistique: string
+          discipline_talent: string
+          email: string
+          first_name: string
+          last_name: string
+          nature_lead: string
+          niveau_etudes_talent: string
+        }[]
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
