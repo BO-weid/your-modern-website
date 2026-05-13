@@ -3648,6 +3648,14 @@ export type Database = {
           niveau_etudes_talent: string
         }[]
       }
+      get_campaign_segment_sample: {
+        Args: {
+          p_exclude_recent_days?: number
+          p_filters?: Json
+          p_limit?: number
+        }
+        Returns: Json
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]

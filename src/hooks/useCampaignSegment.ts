@@ -6,6 +6,8 @@ export interface SegmentFilters {
   nature_lead_in?: string[];
   artiste_ou_sportif_in?: string[];
   classe_in?: string[];
+  created_from?: string; // ISO timestamp
+  created_to?: string;   // ISO timestamp (exclusive)
 }
 
 export interface SegmentSummary {
@@ -17,6 +19,18 @@ export interface SegmentSummary {
   excluded_unsubscribed: number;
   excluded_recent: number;
   first_contact: any | null;
+}
+
+export interface SegmentSampleRow {
+  id: string;
+  first_name: string | null;
+  last_name: string | null;
+  email: string | null;
+  source: string | null;
+  classe: string | null;
+  discipline: string | null;
+  niveau_etudes: string | null;
+  talent_source: string | null;
 }
 
 export const useCampaignSegment = (
@@ -51,5 +65,25 @@ export const useNonTargetableTalents = (open: boolean) =>
         .order('created_at', { ascending: false });
       if (error) throw error;
       return data;
+    },
+  });
+
+export const useCampaignSegmentSample = (
+  filters: SegmentFilters,
+  excludeRecentDays: number,
+  enabled: boolean,
+  limit = 10,
+) =>
+  useQuery({
+    queryKey: ['campaign-segment-sample', filters, excludeRecentDays, limit, enabled],
+    enabled,
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc('get_campaign_segment_sample', {
+        p_filters: filters as any,
+        p_exclude_recent_days: excludeRecentDays,
+        p_limit: limit,
+      });
+      if (error) throw error;
+      return (data as unknown as SegmentSampleRow[]) ?? [];
     },
   });
