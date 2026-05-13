@@ -93,6 +93,7 @@ import AdminInscriptionsFinales from "./pages/admin/AdminInscriptionsFinales";
 import AdminCRMTalents from "./pages/admin/AdminCRMTalents";
 import AdminCampaigns from "./pages/admin/AdminCampaigns";
 import AdminCampaignWizard from "./pages/admin/AdminCampaignWizard";
+import AdminCampaignDetail from "./pages/admin/AdminCampaignDetail";
 import AdminSummerCamp from "./pages/admin/AdminSummerCamp";
 import InscriptionFinale from "./pages/InscriptionFinale";
 import InscriptionTestMaths from "./pages/InscriptionTestMaths";
