@@ -13,6 +13,7 @@ export interface SegmentSummary {
   total_talents_matching: number;
   duplicates_merged: number;
   non_targetable_talents: number;
+  excluded_internal_team: number;
   excluded_unsubscribed: number;
   excluded_recent: number;
   first_contact: any | null;
