@@ -1,7 +1,7 @@
 // @ts-nocheck
 // Convertit du Markdown étendu (avec syntaxe [BOUTON: texte](url)) en HTML
 // avec styles INLINE compatibles clients mail (Gmail, Outlook, Apple Mail).
-// Miroir de src/lib/markdownToEmailHtml.ts — gardé identique.
+// Miroir de src/lib/markdownToEmailHtml.ts (logique identique).
 import { marked } from "npm:marked@12.0.2";
 
 const STYLES = {
@@ -23,56 +23,41 @@ const STYLES = {
 const CTA_PLACEHOLDER_RE = /\[BOUTON:\s*([^\]]+)\]\(([^)]+)\)/g;
 const CTA_HTML_PLACEHOLDER_RE = /<!--CTA::([^|]+)\|\|([^>]+?)-->/g;
 
-function escapeAttr(s) {
-  return String(s).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-}
-function escapeHtml(s) {
-  return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-}
+function escapeAttr(s) { return String(s).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+function escapeHtml(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
 
-const renderer = new marked.Renderer();
-renderer.heading = function ({ tokens, depth }) {
-  const text = this.parser.parseInline(tokens);
-  const d = Math.min(Math.max(depth, 1), 3);
-  return `<h${d} style="${STYLES[`h${d}`]}">${text}</h${d}>`;
-};
-renderer.paragraph = function ({ tokens }) {
-  return `<p style="${STYLES.p}">${this.parser.parseInline(tokens)}</p>`;
-};
-renderer.link = function ({ href, title, tokens }) {
-  const text = this.parser.parseInline(tokens);
-  const t = title ? ` title="${escapeAttr(title)}"` : "";
-  return `<a href="${escapeAttr(href)}"${t} style="${STYLES.a}">${text}</a>`;
-};
-renderer.list = function ({ ordered, items }) {
-  const tag = ordered ? "ol" : "ul";
-  const style = ordered ? STYLES.ol : STYLES.ul;
-  const body = items.map((it) => {
-    const itemText = this.parser.parse(it.tokens, !!it.loose);
-    return `<li style="${STYLES.li}">${itemText}</li>`;
-  }).join("");
-  return `<${tag} style="${style}">${body}</${tag}>`;
-};
-renderer.hr = function () { return `<hr style="${STYLES.hr}">`; };
-renderer.blockquote = function ({ tokens }) {
-  return `<blockquote style="${STYLES.blockquote}">${this.parser.parse(tokens)}</blockquote>`;
-};
-renderer.image = function ({ href, title, text }) {
-  const alt = escapeAttr(text || "");
-  const t = title ? ` title="${escapeAttr(title)}"` : "";
-  return `<img src="${escapeAttr(href)}" alt="${alt}"${t} style="${STYLES.img}">`;
-};
-renderer.strong = function ({ tokens }) {
-  return `<strong style="font-weight:bold;">${this.parser.parseInline(tokens)}</strong>`;
-};
-renderer.em = function ({ tokens }) {
-  return `<em style="font-style:italic;">${this.parser.parseInline(tokens)}</em>`;
-};
-renderer.codespan = function ({ text }) {
-  return `<code style="${STYLES.code}">${escapeHtml(text)}</code>`;
-};
-renderer.code = function ({ text }) {
-  return `<pre style="${STYLES.pre}"><code>${escapeHtml(text)}</code></pre>`;
+const renderer = {
+  heading(token) {
+    const text = this.parser.parseInline(token.tokens);
+    const d = Math.min(Math.max(token.depth, 1), 3);
+    return `<h${d} style="${STYLES["h" + d]}">${text}</h${d}>`;
+  },
+  paragraph(token) { return `<p style="${STYLES.p}">${this.parser.parseInline(token.tokens)}</p>`; },
+  link(token) {
+    const text = this.parser.parseInline(token.tokens);
+    const t = token.title ? ` title="${escapeAttr(token.title)}"` : "";
+    return `<a href="${escapeAttr(token.href)}"${t} style="${STYLES.a}">${text}</a>`;
+  },
+  list(token) {
+    const tag = token.ordered ? "ol" : "ul";
+    const style = token.ordered ? STYLES.ol : STYLES.ul;
+    const body = token.items.map((it) => {
+      const itemText = this.parser.parse(it.tokens, !!it.loose);
+      return `<li style="${STYLES.li}">${itemText}</li>`;
+    }).join("");
+    return `<${tag} style="${style}">${body}</${tag}>`;
+  },
+  hr() { return `<hr style="${STYLES.hr}">`; },
+  blockquote(token) { return `<blockquote style="${STYLES.blockquote}">${this.parser.parse(token.tokens)}</blockquote>`; },
+  image(token) {
+    const alt = escapeAttr(token.text || "");
+    const t = token.title ? ` title="${escapeAttr(token.title)}"` : "";
+    return `<img src="${escapeAttr(token.href)}" alt="${alt}"${t} style="${STYLES.img}">`;
+  },
+  strong(token) { return `<strong style="font-weight:bold;">${this.parser.parseInline(token.tokens)}</strong>`; },
+  em(token) { return `<em style="font-style:italic;">${this.parser.parseInline(token.tokens)}</em>`; },
+  codespan(token) { return `<code style="${STYLES.code}">${escapeHtml(token.text)}</code>`; },
+  code(token) { return `<pre style="${STYLES.pre}"><code>${escapeHtml(token.text)}</code></pre>`; },
 };
 
 marked.use({ renderer, gfm: true, breaks: true });
