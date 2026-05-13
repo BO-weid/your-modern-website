@@ -524,11 +524,13 @@ function QuestionResultRow({ q }: { q: MathTestQuestionResult }) {
 }
 
 // ─── Composant principal ──────────────────────────────────────────────────────
-export function MathTestTab({ candidatureId, program }: MathTestTabProps) {
+export function MathTestTab(props: MathTestTabProps) {
+  const { candidatureId } = props;
+  const effectiveProgram = useEffectiveMathTestProgram(props);
   const { data: reponses } = useMathTestReponses(candidatureId);
   const candidateVersion =
     reponses && reponses.length > 0 ? reponses[0].bareme_version ?? 1 : undefined;
-  const { data: config } = useMathTestConfig(program, candidateVersion);
+  const { data: config } = useMathTestConfig(effectiveProgram, candidateVersion);
 
   const hasScore =
     reponses &&
@@ -538,7 +540,7 @@ export function MathTestTab({ candidatureId, program }: MathTestTabProps) {
 
   let quickScore: string | null = null;
   if (hasScore) {
-    const score = computeMathScore(config!, reponses!, program);
+    const score = computeMathScore(config!, reponses!, effectiveProgram);
     quickScore = `${score.score_total.toFixed(1)}/${score.score_max.toFixed(0)}`;
   }
 
@@ -573,10 +575,10 @@ export function MathTestTab({ candidatureId, program }: MathTestTabProps) {
             </TabsTrigger>
           </TabsList>
           <TabsContent value="saisie">
-            <SaisieReponses candidatureId={candidatureId} program={program} />
+            <SaisieReponses {...props} />
           </TabsContent>
           <TabsContent value="resultats">
-            <ResultatsTest candidatureId={candidatureId} program={program} />
+            <ResultatsTest {...props} />
           </TabsContent>
         </Tabs>
       </CardContent>
