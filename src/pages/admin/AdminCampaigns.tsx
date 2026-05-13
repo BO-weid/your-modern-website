@@ -189,14 +189,33 @@ export default function AdminCampaigns() {
                         <div className="text-[10px] text-muted-foreground">{pct(n)}</div>
                       </TableCell>
                     );
+                    const health = computeHealth(c);
                     return (
                       <TableRow
                         key={c.id}
-                        className="border-[hsl(220,20%,18%)] cursor-pointer hover:bg-[hsl(220,20%,14%)]"
+                        className={`border-[hsl(220,20%,18%)] cursor-pointer hover:bg-[hsl(220,20%,14%)] ${health ? HEALTH_META[health].border : ''}`}
                         onClick={() => navigate(`/admin/campaigns/${c.id}`)}
                       >
                         <TableCell className="font-medium text-foreground">
-                          <div>{c.name}</div>
+                          <div className="flex items-center gap-2">
+                            {health && (
+                              <TooltipProvider>
+                                <Tooltip>
+                                  <TooltipTrigger asChild>
+                                    <span
+                                      className={`inline-block h-2.5 w-2.5 rounded-full shrink-0 ${HEALTH_META[health].dot}`}
+                                      aria-label={HEALTH_META[health].label}
+                                    />
+                                  </TooltipTrigger>
+                                  <TooltipContent>
+                                    <p className="text-xs font-semibold">{HEALTH_META[health].label}</p>
+                                    <p className="text-[10px] text-muted-foreground">{HEALTH_META[health].description}</p>
+                                  </TooltipContent>
+                                </Tooltip>
+                              </TooltipProvider>
+                            )}
+                            <span>{c.name}</span>
+                          </div>
                           <div className="text-xs text-muted-foreground truncate max-w-[280px]">{c.subject || '—'}</div>
                         </TableCell>
                         <TableCell>
@@ -229,14 +248,25 @@ export default function AdminCampaigns() {
                               variant="ghost"
                               onClick={() => navigate(`/admin/campaigns/${c.id}/edit`)}
                               disabled={c.status === 'sent' || c.status === 'sending'}
+                              title="Modifier"
                             >
                               <Pencil className="h-4 w-4" />
                             </Button>
                             <Button
                               size="sm"
                               variant="ghost"
+                              onClick={() => handleDuplicate(c)}
+                              disabled={dup.isPending}
+                              title="Dupliquer"
+                            >
+                              <Copy className="h-4 w-4 text-blue-400" />
+                            </Button>
+                            <Button
+                              size="sm"
+                              variant="ghost"
                               onClick={() => setConfirmId(c.id)}
                               disabled={c.status === 'sending'}
+                              title="Supprimer"
                             >
                               <Trash2 className="h-4 w-4 text-destructive" />
                             </Button>
