@@ -53,6 +53,39 @@ export type Database = {
         }
         Relationships: []
       }
+      backfill_talents_log: {
+        Row: {
+          action: string
+          contact_id: string | null
+          dry_run: boolean
+          error_message: string | null
+          executed_at: string
+          id: string
+          talent_email: string | null
+          talent_id: string
+        }
+        Insert: {
+          action: string
+          contact_id?: string | null
+          dry_run?: boolean
+          error_message?: string | null
+          executed_at?: string
+          id?: string
+          talent_email?: string | null
+          talent_id: string
+        }
+        Update: {
+          action?: string
+          contact_id?: string | null
+          dry_run?: boolean
+          error_message?: string | null
+          executed_at?: string
+          id?: string
+          talent_email?: string | null
+          talent_id?: string
+        }
+        Relationships: []
+      }
       blog_posts: {
         Row: {
           author_id: string | null
@@ -849,7 +882,7 @@ export type Database = {
           campaign_id: string
           click_count: number
           clicked_at: string | null
-          contact_id: string
+          contact_id: string | null
           created_at: string
           delivered_at: string | null
           email: string
@@ -870,7 +903,7 @@ export type Database = {
           campaign_id: string
           click_count?: number
           clicked_at?: string | null
-          contact_id: string
+          contact_id?: string | null
           created_at?: string
           delivered_at?: string | null
           email: string
@@ -891,7 +924,7 @@ export type Database = {
           campaign_id?: string
           click_count?: number
           clicked_at?: string | null
-          contact_id?: string
+          contact_id?: string | null
           created_at?: string
           delivered_at?: string | null
           email?: string
@@ -909,6 +942,13 @@ export type Database = {
         }
         Relationships: [
           {
+            foreignKeyName: "ecr_contact_id_fkey"
+            columns: ["contact_id"]
+            isOneToOne: false
+            referencedRelation: "contacts"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "email_campaign_recipients_campaign_id_fkey"
             columns: ["campaign_id"]
             isOneToOne: false
@@ -920,6 +960,7 @@ export type Database = {
       email_campaigns: {
         Row: {
           body_text: string
+          bounce_count: number
           created_at: string
           created_by: string | null
           from_email: string
@@ -935,10 +976,13 @@ export type Database = {
           sent_at: string | null
           status: string
           subject: string
+          test_sent_at: string | null
+          unsubscribe_count: number
           updated_at: string
         }
         Insert: {
           body_text?: string
+          bounce_count?: number
           created_at?: string
           created_by?: string | null
           from_email?: string
@@ -954,10 +998,13 @@ export type Database = {
           sent_at?: string | null
           status?: string
           subject: string
+          test_sent_at?: string | null
+          unsubscribe_count?: number
           updated_at?: string
         }
         Update: {
           body_text?: string
+          bounce_count?: number
           created_at?: string
           created_by?: string | null
           from_email?: string
@@ -973,6 +1020,8 @@ export type Database = {
           sent_at?: string | null
           status?: string
           subject?: string
+          test_sent_at?: string | null
+          unsubscribe_count?: number
           updated_at?: string
         }
         Relationships: []
@@ -1247,6 +1296,13 @@ export type Database = {
             columns: ["source_campaign_id"]
             isOneToOne: false
             referencedRelation: "email_campaigns"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "eu_contact_id_fkey"
+            columns: ["contact_id"]
+            isOneToOne: false
+            referencedRelation: "contacts"
             referencedColumns: ["id"]
           },
         ]
@@ -3261,6 +3317,7 @@ export type Database = {
       }
     }
     Functions: {
+      backfill_talents_dry_run: { Args: never; Returns: Json }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
