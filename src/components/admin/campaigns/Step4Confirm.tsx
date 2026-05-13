@@ -1,7 +1,8 @@
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { AlertTriangle, CheckCircle2, Send, Mail } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Send, Mail, Ban } from 'lucide-react';
 import { useState } from 'react';
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
@@ -9,6 +10,8 @@ import {
 } from '@/components/ui/alert-dialog';
 import { useCampaignSegment, type SegmentFilters } from '@/hooks/useCampaignSegment';
 import { toast } from 'sonner';
+import { supabase } from '@/integrations/supabase/client';
+import { useNavigate } from 'react-router-dom';
 
 interface Props {
   campaignId?: string;
@@ -20,29 +23,58 @@ interface Props {
   testSentAt: string | null;
   filters: SegmentFilters;
   excludeRecentDays: number;
-  onConfirmSend: () => Promise<void>;
+  onConfirmSend?: () => Promise<void>;
 }
 
+const HARD_CAP = 5000;
+const DOUBLE_CONFIRM_THRESHOLD = 500;
+
 export default function Step4Confirm(props: Props) {
-  const { name, subject, body, fromName, fromEmail, testSentAt, filters, excludeRecentDays, onConfirmSend } = props;
+  const { campaignId, name, subject, body, fromName, fromEmail, testSentAt, filters, excludeRecentDays } = props;
   const [open, setOpen] = useState(false);
   const [sending, setSending] = useState(false);
+  const [confirmText, setConfirmText] = useState('');
+  const navigate = useNavigate();
   const { data: summary } = useCampaignSegment(filters, excludeRecentDays, null);
+  const recipients = summary?.unique_recipients ?? 0;
 
   const checks = {
     name: name.trim().length > 0,
     subject: subject.trim().length > 0,
     body: body.trim().length > 0,
-    test: !!testSentAt,
-    recipients: (summary?.unique_recipients ?? 0) > 0,
+    recipients: recipients > 0,
+    capOk: recipients <= HARD_CAP,
+    hasCampaignId: !!campaignId,
   };
-  const allRequired = checks.name && checks.subject && checks.body && checks.recipients;
+  const allRequired = checks.name && checks.subject && checks.body && checks.recipients && checks.capOk && checks.hasCampaignId;
+  const needsTypedConfirm = recipients > DOUBLE_CONFIRM_THRESHOLD;
 
   const handleConfirm = async () => {
+    if (!campaignId) { toast.error('Sauvegardez d\'abord la campagne.'); return; }
+    if (needsTypedConfirm && confirmText.trim().toUpperCase() !== 'ENVOYER') {
+      toast.error('Tapez « ENVOYER » pour confirmer.');
+      return;
+    }
     setSending(true);
     try {
-      await onConfirmSend();
+      const { data, error } = await supabase.functions.invoke('send-campaign', {
+        body: { campaign_id: campaignId },
+      });
+      if (error) {
+        const ctx: any = (error as any).context;
+        let reason = error.message;
+        try {
+          if (ctx?.body) {
+            const parsed = typeof ctx.body === 'string' ? JSON.parse(ctx.body) : ctx.body;
+            reason = parsed?.reason || parsed?.error || reason;
+          }
+        } catch { /* ignore */ }
+        toast.error(`Échec : ${reason}`);
+        return;
+      }
+      toast.success(`Campagne lancée — ${data?.queued ?? 0} destinataires en file d'attente.`);
       setOpen(false);
+      navigate('/admin/campaigns');
     } catch (e: any) {
       toast.error(`Erreur : ${e.message ?? e}`);
     } finally {
@@ -65,7 +97,7 @@ export default function Step4Confirm(props: Props) {
           <div><span className="text-muted-foreground">Expéditeur :</span> <strong>{fromName} &lt;{fromEmail}&gt;</strong></div>
           <div className="col-span-2"><span className="text-muted-foreground">Sujet :</span> <strong>{subject || <em className="text-amber-500">manquant</em>}</strong></div>
           <div className="col-span-2"><span className="text-muted-foreground">Destinataires uniques :</span>{' '}
-            <strong className="text-lg">{(summary?.unique_recipients ?? 0).toLocaleString('fr-FR')}</strong>
+            <strong className="text-lg">{recipients.toLocaleString('fr-FR')}</strong>
             {summary && (
               <span className="text-xs text-muted-foreground ml-2">
                 ({summary.duplicates_merged} doublons fusionnés, {summary.excluded_unsubscribed} désabonnés exclus)
@@ -74,6 +106,16 @@ export default function Step4Confirm(props: Props) {
           </div>
         </div>
       </Card>
+
+      {!checks.capOk && (
+        <Alert variant="destructive">
+          <Ban className="h-4 w-4" />
+          <AlertDescription>
+            Limite dépassée : {recipients.toLocaleString('fr-FR')} destinataires (max {HARD_CAP.toLocaleString('fr-FR')} par campagne).
+            Restreignez votre segment.
+          </AlertDescription>
+        </Alert>
+      )}
 
       {!testSentAt && (
         <Alert className="border-amber-500/30 bg-amber-500/5">
@@ -96,11 +138,11 @@ export default function Step4Confirm(props: Props) {
         <Button
           size="lg"
           className="gap-2 bg-orange-600 hover:bg-orange-700 text-white"
-          onClick={() => setOpen(true)}
+          onClick={() => { setConfirmText(''); setOpen(true); }}
           disabled={!allRequired}
         >
           <Send className="h-4 w-4" />
-          Confirmer l'envoi à {(summary?.unique_recipients ?? 0).toLocaleString('fr-FR')} destinataires
+          Confirmer l'envoi à {recipients.toLocaleString('fr-FR')} destinataires
         </Button>
       </div>
 
@@ -108,22 +150,38 @@ export default function Step4Confirm(props: Props) {
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Confirmer l'envoi de la campagne ?</AlertDialogTitle>
-            <AlertDialogDescription className="space-y-3">
+            <AlertDialogDescription className="space-y-3" asChild>
               <div>
-                Vous êtes sur le point d'envoyer cette campagne à{' '}
-                <strong>{(summary?.unique_recipients ?? 0).toLocaleString('fr-FR')} destinataires uniques</strong>.
-                <br />
-                <strong className="text-destructive">Cette action est irréversible.</strong>
-              </div>
-              {!testSentAt && (
-                <div className="text-amber-500 text-sm flex items-start gap-2">
-                  <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
-                  Aucun test n'a été envoyé. Confirmer quand même ?
+                <div>
+                  Vous êtes sur le point d'envoyer cette campagne à{' '}
+                  <strong>{recipients.toLocaleString('fr-FR')} destinataires uniques</strong>.
+                  <br />
+                  <strong className="text-destructive">Cette action est irréversible.</strong>
                 </div>
-              )}
-              <div className="text-xs text-muted-foreground flex items-start gap-2">
-                <CheckCircle2 className="h-4 w-4 shrink-0 mt-0.5" />
-                Les désabonnés et les emails invalides sont automatiquement exclus.
+                {!testSentAt && (
+                  <div className="text-amber-500 text-sm flex items-start gap-2">
+                    <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
+                    Aucun test n'a été envoyé. Confirmer quand même ?
+                  </div>
+                )}
+                <div className="text-xs text-muted-foreground flex items-start gap-2">
+                  <CheckCircle2 className="h-4 w-4 shrink-0 mt-0.5" />
+                  Les désabonnés et les emails invalides sont automatiquement exclus.
+                  Le domaine Resend et le quota mensuel sont vérifiés avant le lancement.
+                </div>
+                {needsTypedConfirm && (
+                  <div className="space-y-2 pt-2">
+                    <p className="text-sm font-medium">
+                      Plus de {DOUBLE_CONFIRM_THRESHOLD} destinataires : tapez <strong>ENVOYER</strong> pour confirmer.
+                    </p>
+                    <Input
+                      value={confirmText}
+                      onChange={(e) => setConfirmText(e.target.value)}
+                      placeholder="ENVOYER"
+                      disabled={sending}
+                    />
+                  </div>
+                )}
               </div>
             </AlertDialogDescription>
           </AlertDialogHeader>
@@ -131,7 +189,7 @@ export default function Step4Confirm(props: Props) {
             <AlertDialogCancel disabled={sending}>Annuler</AlertDialogCancel>
             <AlertDialogAction
               onClick={(e) => { e.preventDefault(); handleConfirm(); }}
-              disabled={sending}
+              disabled={sending || (needsTypedConfirm && confirmText.trim().toUpperCase() !== 'ENVOYER')}
               className="bg-orange-600 hover:bg-orange-700"
             >
               {sending ? 'Envoi…' : 'Confirmer l\'envoi'}
