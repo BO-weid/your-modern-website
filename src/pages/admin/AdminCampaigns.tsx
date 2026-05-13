@@ -72,6 +72,7 @@ export default function AdminCampaigns() {
   const navigate = useNavigate();
   const { data: campaigns, isLoading } = useCampaigns();
   const del = useDeleteCampaign();
+  const dup = useDuplicateCampaign();
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [confirmId, setConfirmId] = useState<string | null>(null);
@@ -97,6 +98,16 @@ export default function AdminCampaigns() {
       toast.error(`Erreur : ${e.message}`);
     } finally {
       setConfirmId(null);
+    }
+  };
+
+  const handleDuplicate = async (c: any) => {
+    try {
+      const copy = await dup.mutateAsync(c);
+      toast.success('Campagne dupliquée');
+      navigate(`/admin/campaigns/${copy.id}/edit`);
+    } catch (e: any) {
+      toast.error(`Erreur : ${e.message}`);
     }
   };
 
