@@ -486,15 +486,24 @@ const ProfessorAccountSection = ({ professor }: { professor: Professor }) => {
         },
       });
 
-      if (error) throw error;
-      if (data?.error) throw new Error(data.error);
+      if (error) {
+        // FunctionsHttpError — extract message from context if available
+        const errMsg = error?.message || error?.context?.body || 'Erreur lors de l\'appel à la fonction';
+        toast.error('Erreur: ' + errMsg);
+        return;
+      }
+      if (data?.error) {
+        toast.error('Erreur: ' + data.error);
+        return;
+      }
 
       toast.success(`Compte créé pour ${professor.name}`);
       setEmail('');
       setPassword('');
       queryClient.invalidateQueries({ queryKey: ['professor-detail-account', professor.id] });
     } catch (err: any) {
-      toast.error('Erreur: ' + (err.message || 'Impossible de créer le compte'));
+      console.error('create-professor-account error:', err);
+      toast.error('Erreur: ' + (err?.message || 'Impossible de créer le compte'));
     } finally {
       setIsCreating(false);
     }
