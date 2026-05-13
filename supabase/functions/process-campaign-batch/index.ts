@@ -1,4 +1,12 @@
 // @ts-nocheck
+//
+// process-campaign-batch — cron, traite 100 destinataires/min.
+//
+// IMPORTANT — NE PAS REVENIR AU CONNECTOR GATEWAY LOVABLE.
+// Appel direct à https://api.resend.com avec RESEND_API_KEY (secret Supabase),
+// par cohérence avec toutes les autres edge functions Resend du projet.
+// Voir send-campaign-test/index.ts pour le détail des raisons.
+//
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.4";
 import { getEmailWrapper } from "../_shared/email-templates.ts";
 
