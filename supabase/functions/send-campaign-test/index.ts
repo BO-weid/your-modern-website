@@ -196,7 +196,18 @@ Deno.serve(async (req) => {
 
     const renderedSubject = renderTemplate(campaign.subject ?? "", sampleVars);
     const renderedBody = renderTemplate(campaign.body_text ?? "", sampleVars);
-    const htmlBody = `<div style="font-family:Inter,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.6;color:#0f172a">${renderedBody.replace(/\n/g, "<br/>")}</div>`;
+    const innerHtml = textToHtml(renderedBody);
+    const civilite = (sampleVars.civilite ?? "").trim() || undefined;
+    const prenom = (sampleVars.prenom ?? "").trim();
+    let html = getEmailWrapper(innerHtml, prenom, civilite);
+
+    // Footer désabonnement avec token HMAC factice (campaign_id seul, pas de contact réel
+    // pour un test admin) — le rendu HTML est identique au mail final.
+    const hmacSecret = Deno.env.get("UNSUBSCRIBE_HMAC_SECRET") ?? "test-secret";
+    const fakeContactId = `test-${userData.user.id}`;
+    const token = await makeUnsubscribeToken(fakeContactId, campaignId, hmacSecret);
+    const unsubUrl = `https://weid.education/unsubscribe?t=${token}`;
+    html = injectUnsubscribeFooter(html, unsubUrl);
 
     // 5. Envoi direct via Resend API (PAS le connector gateway — voir header de fichier)
     const resp = await fetch(RESEND_API, {
@@ -209,8 +220,12 @@ Deno.serve(async (req) => {
         from: `${campaign.from_name} <${campaign.from_email}>`,
         to: [adminEmail], // ⚠️ forcé à l'email de l'admin connecté, pas une adresse arbitraire
         subject: `[TEST] ${renderedSubject}`,
-        html: htmlBody,
-        reply_to: campaign.reply_to,
+        html,
+        reply_to: campaign.reply_to || undefined,
+        headers: {
+          "List-Unsubscribe": `<${unsubUrl}>`,
+          "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+        },
         tags: [{ name: "kind", value: "campaign-test" }],
       }),
     });
