@@ -57,6 +57,7 @@ const activityConfig: Record<ActivityType, { icon: any; iconBg: string; iconColo
   rdv: { icon: Calendar, iconBg: 'bg-teal-100', iconColor: 'text-teal-700', label: 'RDV' },
   message: { icon: MessageSquare, iconBg: 'bg-gray-100', iconColor: 'text-gray-600', label: 'Message' },
   lead_meta: { icon: MessageSquare, iconBg: 'bg-pink-100', iconColor: 'text-pink-700', label: 'Lead Meta' },
+  campaign_unsubscribed: { icon: ArrowRightLeft, iconBg: 'bg-orange-100', iconColor: 'text-orange-700', label: 'Désabonnement' },
 };
 
 const ContactActivityTimeline = ({ contactId, contactEmail }: ContactActivityTimelineProps) => {
