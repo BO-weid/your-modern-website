@@ -75,7 +75,6 @@ const AdminStages = () => {
       is_remote: formData.get('is_remote') === 'on',
       calendly_url: formData.get('calendly_url') as string || null,
       form_url: formData.get('form_url') as string || null,
-      payment_link: formData.get('payment_link') as string || null,
       status: formData.get('status') as string || 'active',
       image_url: editingStage?.image_url || null,
       stripe_price_id: editingStage?.stripe_price_id || null,
@@ -311,17 +310,6 @@ const AdminStages = () => {
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="payment_link">Lien de paiement Stripe</Label>
-                  <Input
-                    id="payment_link"
-                    name="payment_link"
-                    defaultValue={editingStage?.payment_link || ''}
-                    placeholder="https://buy.stripe.com/..."
-                  />
-                  <p className="text-xs text-muted-foreground">Collez ici le Payment Link Stripe à partager aux inscrits</p>
-                </div>
-
-                <div className="space-y-2">
                   <Label htmlFor="features">Caractéristiques (JSON)</Label>
                   <Textarea 
                     id="features" 
@@ -405,32 +393,26 @@ const AdminStages = () => {
                         Paiement Stripe actif
                       </div>
                     )}
-                    {stage.payment_link && (
-                      <div className="flex items-center gap-1 text-blue-600">
-                        <Link className="w-4 h-4" />
-                        Lien paiement configuré
-                      </div>
-                    )}
                   </div>
-                  {stage.payment_link && (
-                    <div className="mb-3 flex items-center gap-2 bg-blue-500/5 border border-blue-500/20 rounded-lg px-3 py-2">
-                      <Link className="w-4 h-4 text-blue-600 flex-shrink-0" />
-                      <span className="text-sm text-muted-foreground truncate flex-1">{stage.payment_link}</span>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        className="flex-shrink-0 h-8"
-                        onClick={() => handleCopyPaymentLink(stage.id, stage.payment_link!)}
-                      >
-                        {copiedLinkId === stage.id ? (
-                          <Check className="w-4 h-4 text-green-600" />
-                        ) : (
-                          <Copy className="w-4 h-4" />
-                        )}
-                        <span className="ml-1 text-xs">{copiedLinkId === stage.id ? 'Copié !' : 'Copier'}</span>
-                      </Button>
-                    </div>
-                  )}
+                  <div className="mb-3 flex items-center gap-2 bg-blue-500/5 border border-blue-500/20 rounded-lg px-3 py-2">
+                    <Link className="w-4 h-4 text-blue-600 flex-shrink-0" />
+                    <span className="text-sm text-muted-foreground truncate flex-1">
+                      {window.location.origin}/formations/prepa-ecg/stages/{stage.slug}/paiement
+                    </span>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="flex-shrink-0 h-8"
+                      onClick={() => handleCopyPaymentLink(stage.id, `${window.location.origin}/formations/prepa-ecg/stages/${stage.slug}/paiement`)}
+                    >
+                      {copiedLinkId === stage.id ? (
+                        <Check className="w-4 h-4 text-green-600" />
+                      ) : (
+                        <Copy className="w-4 h-4" />
+                      )}
+                      <span className="ml-1 text-xs">{copiedLinkId === stage.id ? 'Copié !' : 'Copier'}</span>
+                    </Button>
+                  </div>
                   <div className="flex gap-2">
                     <Button
                       variant="outline"

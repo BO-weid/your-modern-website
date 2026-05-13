@@ -130,10 +130,11 @@ const StageEnrollmentsCRM = ({ stage }: StageEnrollmentsCRMProps) => {
     setRefundDialogOpen(true);
   };
 
+  const paymentUrl = `${window.location.origin}/formations/prepa-ecg/stages/${stage.slug}/paiement`;
+
   const handleCopyPaymentLink = async () => {
-    if (!stage.payment_link) return;
     try {
-      await navigator.clipboard.writeText(stage.payment_link);
+      await navigator.clipboard.writeText(paymentUrl);
       setCopiedLink(true);
       toast.success('Lien de paiement copié !');
       setTimeout(() => setCopiedLink(false), 2000);
@@ -149,16 +150,15 @@ const StageEnrollmentsCRM = ({ stage }: StageEnrollmentsCRMProps) => {
   return (
     <div className="space-y-6">
       {/* Payment Link Banner */}
-      {stage.payment_link && (
-        <Card className="border-blue-500/30 bg-blue-500/5">
-          <CardContent className="p-4 flex items-center gap-3">
-            <div className="p-2 rounded-lg bg-blue-500/10">
-              <Link className="w-5 h-5 text-blue-600" />
-            </div>
-            <div className="flex-1 min-w-0">
-              <p className="text-sm font-medium">Lien de paiement</p>
-              <p className="text-xs text-muted-foreground truncate">{stage.payment_link}</p>
-            </div>
+      <Card className="border-blue-500/30 bg-blue-500/5">
+        <CardContent className="p-4 flex items-center gap-3">
+          <div className="p-2 rounded-lg bg-blue-500/10">
+            <Link className="w-5 h-5 text-blue-600" />
+          </div>
+          <div className="flex-1 min-w-0">
+            <p className="text-sm font-medium">Lien de paiement à envoyer aux inscrits</p>
+            <p className="text-xs text-muted-foreground truncate">{paymentUrl}</p>
+          </div>
             <Button
               variant="outline"
               size="sm"
@@ -179,7 +179,6 @@ const StageEnrollmentsCRM = ({ stage }: StageEnrollmentsCRMProps) => {
             </Button>
           </CardContent>
         </Card>
-      )}
 
       {/* Stats */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
