@@ -244,8 +244,8 @@ const AppContent = () => {
         <Route path="/admin/campaigns/:id" element={<AdminCampaignDetail />} />
         {/* Professor routes */}
         <Route path="/professeur/login" element={<ProfessorLogin />} />
-        <Route path="/professeur" element={<ProfessorLayout><ProfessorCandidatures /></ProfessorLayout>} />
-        <Route path="/professeur/candidature/:id" element={<ProfessorLayout><ProfessorCandidatureDetail /></ProfessorLayout>} />
+        <Route path="/professeur" element={<ProfessorLayout title="Candidatures"><ProfessorCandidatures /></ProfessorLayout>} />
+        <Route path="/professeur/candidature/:id" element={<ProfessorLayout title="Détail candidature"><ProfessorCandidatureDetail /></ProfessorLayout>} />
         <Route path="/inscription-finale" element={<InscriptionFinale />} />
         <Route path="/evenement/:slug" element={<EvenementInscription />} />
         <Route path="/test-maths" element={<InscriptionTestMaths />} />
