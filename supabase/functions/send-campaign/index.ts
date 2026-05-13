@@ -124,8 +124,9 @@ Deno.serve(async (req) => {
       });
     }
 
-    // Enqueue
-    const { data: result, error: rpcErr } = await supabase.rpc("enqueue_campaign_recipients", {
+    // Enqueue — use the user-authenticated client so is_admin()/auth.uid()
+    // inside the SECURITY DEFINER function resolves correctly.
+    const { data: result, error: rpcErr } = await userClient.rpc("enqueue_campaign_recipients", {
       p_campaign_id: campaignId,
     });
     if (rpcErr) {
