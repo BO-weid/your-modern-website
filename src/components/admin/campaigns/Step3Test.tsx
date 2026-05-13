@@ -34,12 +34,29 @@ export default function Step3Test({ campaignId, testSentAt, onTestSent, saveDraf
       const { data, error } = await supabase.functions.invoke('send-campaign-test', {
         body: { campaignId: id, toEmail },
       });
-      if (error) throw error;
+      if (error) {
+        // Tente de lire le body JSON de la réponse pour afficher l'erreur métier réelle
+        let detail = '';
+        try {
+          const ctx: any = (error as any).context;
+          if (ctx?.json) {
+            const body = await ctx.json();
+            if (body?.error) {
+              const allowed = body.allowed as string[] | undefined;
+              detail = allowed?.length ? ` Liste autorisée : ${allowed.join(', ')}` : '';
+              throw new Error(`${body.error}.${detail}`);
+            }
+          }
+        } catch (inner: any) {
+          if (inner?.message) throw inner;
+        }
+        throw error;
+      }
       if (data?.error) throw new Error(data.error);
       toast.success(`Test envoyé à ${toEmail}`);
       onTestSent();
     } catch (e: any) {
-      toast.error(`Échec : ${e.message ?? e}`);
+      toast.error(`Échec : ${e.message ?? e}`, { duration: 10000 });
     } finally {
       setSending(false);
     }
