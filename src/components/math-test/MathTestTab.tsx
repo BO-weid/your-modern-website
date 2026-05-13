@@ -132,10 +132,12 @@ const useEffectiveMathTestProgram = ({
 };
 
 // ─── Onglet saisie ────────────────────────────────────────────────────────────
-function SaisieReponses({ candidatureId, program }: MathTestTabProps) {
-  const nbQuestions = getQuestionsCount(program);
+function SaisieReponses(props: MathTestTabProps) {
+  const { candidatureId } = props;
+  const effectiveProgram = useEffectiveMathTestProgram(props);
+  const nbQuestions = getQuestionsCount(effectiveProgram);
   const { data: reponses, isLoading } = useMathTestReponses(candidatureId);
-  const { data: activeVersion } = useActiveBaremeVersion(program);
+  const { data: activeVersion } = useActiveBaremeVersion(effectiveProgram);
   const saveAll = useSaveAllReponses();
 
   const [localReponses, setLocalReponses] = useState<Record<number, MathReponse>>({});
@@ -301,7 +303,9 @@ function SaisieReponses({ candidatureId, program }: MathTestTabProps) {
 }
 
 // ─── Onglet résultats ─────────────────────────────────────────────────────────
-function ResultatsTest({ candidatureId, program }: MathTestTabProps) {
+function ResultatsTest(props: MathTestTabProps) {
+  const { candidatureId } = props;
+  const effectiveProgram = useEffectiveMathTestProgram(props);
   const { data: reponses, isLoading: loadingReponses } = useMathTestReponses(candidatureId);
 
   // Version utilisée = celle stockée dans les réponses du candidat
@@ -310,7 +314,7 @@ function ResultatsTest({ candidatureId, program }: MathTestTabProps) {
 
   // On charge la config de LA version du candidat (pas forcément la version active)
   const { data: config, isLoading: loadingConfig } = useMathTestConfig(
-    program,
+    effectiveProgram,
     reponses && reponses.length > 0 ? candidateVersion : undefined
   );
 
@@ -337,7 +341,7 @@ function ResultatsTest({ candidatureId, program }: MathTestTabProps) {
       </div>
     );
 
-  const score = computeMathScore(config, reponses, program);
+  const score = computeMathScore(config, reponses, effectiveProgram);
   const scorePercent =
     score.score_max > 0
       ? Math.round((score.score_total / score.score_max) * 100)
