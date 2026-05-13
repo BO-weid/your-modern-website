@@ -379,6 +379,24 @@ const ContactActivityTimeline = ({ contactId, contactEmail }: ContactActivityTim
           recipient: meta.to_email || undefined,
           metadata: meta,
         });
+      } else if (log.action_type === 'campaign_unsubscribed') {
+        const meta: any = (log as any).metadata || {};
+        const sourceLabel = meta.source === 'complaint'
+          ? 'plainte spam'
+          : meta.source === 'hard_bounce'
+            ? 'bounce permanent'
+            : 'lien de désabonnement';
+        items.push({
+          id: `log-${log.id}`,
+          type: 'campaign_unsubscribed',
+          title: 'Contact désabonné',
+          subtitle: log.notes || `Désabonné via ${sourceLabel}`,
+          date: new Date(log.created_at),
+          icon: activityConfig.campaign_unsubscribed.icon,
+          iconBg: activityConfig.campaign_unsubscribed.iconBg,
+          iconColor: activityConfig.campaign_unsubscribed.iconColor,
+          metadata: meta,
+        });
       }
     });
 
