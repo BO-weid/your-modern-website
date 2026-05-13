@@ -93,6 +93,7 @@ import AdminInscriptionsFinales from "./pages/admin/AdminInscriptionsFinales";
 import AdminCRMTalents from "./pages/admin/AdminCRMTalents";
 import AdminCampaigns from "./pages/admin/AdminCampaigns";
 import AdminCampaignWizard from "./pages/admin/AdminCampaignWizard";
+import AdminCampaignDetail from "./pages/admin/AdminCampaignDetail";
 import AdminSummerCamp from "./pages/admin/AdminSummerCamp";
 import InscriptionFinale from "./pages/InscriptionFinale";
 import InscriptionTestMaths from "./pages/InscriptionTestMaths";
@@ -236,6 +237,7 @@ const AppContent = () => {
         <Route path="/admin/campaigns" element={<AdminCampaigns />} />
         <Route path="/admin/campaigns/new" element={<AdminCampaignWizard />} />
         <Route path="/admin/campaigns/:id/edit" element={<AdminCampaignWizard />} />
+        <Route path="/admin/campaigns/:id" element={<AdminCampaignDetail />} />
         <Route path="/inscription-finale" element={<InscriptionFinale />} />
         <Route path="/evenement/:slug" element={<EvenementInscription />} />
         <Route path="/test-maths" element={<InscriptionTestMaths />} />

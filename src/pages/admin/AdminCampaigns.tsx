@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Plus, Search, Pencil, Trash2, Send, Clock, FileEdit, CheckCircle2 } from 'lucide-react';
+import { Plus, Search, Pencil, Trash2, Send, Clock, FileEdit, CheckCircle2, BarChart3 } from 'lucide-react';
 import { format } from 'date-fns';
 import { fr } from 'date-fns/locale';
 import { toast } from 'sonner';
@@ -101,46 +101,73 @@ export default function AdminCampaigns() {
               <TableHeader>
                 <TableRow className="border-[hsl(220,20%,18%)] hover:bg-transparent">
                   <TableHead>Nom</TableHead>
-                  <TableHead>Sujet</TableHead>
                   <TableHead>Statut</TableHead>
-                  <TableHead>Destinataires</TableHead>
-                  <TableHead>Test envoyé</TableHead>
+                  <TableHead className="text-right">Envoyés</TableHead>
+                  <TableHead className="text-right">Délivrés</TableHead>
+                  <TableHead className="text-right">Ouverts</TableHead>
+                  <TableHead className="text-right">Cliqués</TableHead>
+                  <TableHead className="text-right">Bounces</TableHead>
+                  <TableHead className="text-right">Désabos</TableHead>
                   <TableHead>Créée le</TableHead>
                   <TableHead className="text-right">Actions</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {isLoading ? (
-                  <TableRow><TableCell colSpan={7} className="text-center py-10 text-muted-foreground">Chargement…</TableCell></TableRow>
+                  <TableRow><TableCell colSpan={10} className="text-center py-10 text-muted-foreground">Chargement…</TableCell></TableRow>
                 ) : filtered.length === 0 ? (
                   <TableRow>
-                    <TableCell colSpan={7} className="text-center py-10 text-muted-foreground">
+                    <TableCell colSpan={10} className="text-center py-10 text-muted-foreground">
                       Aucune campagne. Cliquez sur « Nouvelle campagne » pour commencer.
                     </TableCell>
                   </TableRow>
                 ) : (
-                  filtered.map((c) => {
+                  filtered.map((c: any) => {
                     const meta = STATUS_META[c.status] ?? STATUS_META.draft;
                     const Icon = meta.icon;
+                    const sent = c.recipient_count ?? 0;
+                    const pct = (n: number) => sent > 0 ? `${Math.round((n / sent) * 100)}%` : '—';
+                    const Cell = ({ n }: { n: number }) => (
+                      <TableCell className="text-right tabular-nums">
+                        <div className="font-medium">{n}</div>
+                        <div className="text-[10px] text-muted-foreground">{pct(n)}</div>
+                      </TableCell>
+                    );
                     return (
-                      <TableRow key={c.id} className="border-[hsl(220,20%,18%)]">
-                        <TableCell className="font-medium text-foreground">{c.name}</TableCell>
-                        <TableCell className="max-w-[280px] truncate text-muted-foreground">{c.subject || '—'}</TableCell>
+                      <TableRow
+                        key={c.id}
+                        className="border-[hsl(220,20%,18%)] cursor-pointer hover:bg-[hsl(220,20%,14%)]"
+                        onClick={() => navigate(`/admin/campaigns/${c.id}`)}
+                      >
+                        <TableCell className="font-medium text-foreground">
+                          <div>{c.name}</div>
+                          <div className="text-xs text-muted-foreground truncate max-w-[280px]">{c.subject || '—'}</div>
+                        </TableCell>
                         <TableCell>
                           <Badge variant="outline" className={`${meta.cls} gap-1`}>
                             <Icon className="h-3 w-3" />
                             {meta.label}
                           </Badge>
                         </TableCell>
-                        <TableCell>{c.recipient_count ?? 0}</TableCell>
-                        <TableCell className="text-xs text-muted-foreground">
-                          {c.test_sent_at ? format(new Date(c.test_sent_at), 'dd MMM HH:mm', { locale: fr }) : '—'}
-                        </TableCell>
+                        <TableCell className="text-right tabular-nums font-medium">{sent}</TableCell>
+                        <Cell n={c.delivered_count ?? 0} />
+                        <Cell n={c.opened_count ?? 0} />
+                        <Cell n={c.clicked_count ?? 0} />
+                        <Cell n={c.bounce_count ?? 0} />
+                        <Cell n={c.unsubscribe_count ?? 0} />
                         <TableCell className="text-xs text-muted-foreground">
                           {format(new Date(c.created_at), 'dd MMM yyyy', { locale: fr })}
                         </TableCell>
-                        <TableCell className="text-right">
+                        <TableCell className="text-right" onClick={(e) => e.stopPropagation()}>
                           <div className="flex justify-end gap-1">
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              onClick={() => navigate(`/admin/campaigns/${c.id}`)}
+                              title="Voir le détail"
+                            >
+                              <BarChart3 className="h-4 w-4" />
+                            </Button>
                             <Button
                               size="sm"
                               variant="ghost"
