@@ -58,9 +58,6 @@ export const QUESTIONS_PAR_PROGRAMME: Record<string, number> = {
   'school-talents': 50,
 };
 
-export const getQuestionsCount = (program: string): number =>
-  QUESTIONS_PAR_PROGRAMME[program] ?? 50;
-
 export const normalizeProgram = (program: string): string => {
   if (program.toLowerCase().includes('ecg')) return 'prepa-ecg';
   if (
@@ -71,3 +68,6 @@ export const normalizeProgram = (program: string): string => {
     return 'prepa-mpsi';
   return program;
 };
+
+export const getQuestionsCount = (program: string): number =>
+  QUESTIONS_PAR_PROGRAMME[normalizeProgram(program)] ?? QUESTIONS_PAR_PROGRAMME[program] ?? 50;
