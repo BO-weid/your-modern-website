@@ -1,13 +1,13 @@
 import { useNavigate } from 'react-router-dom';
 import { useState, useMemo } from 'react';
 import AdminLayout from '@/components/admin/AdminLayout';
-import { useCampaigns, useDeleteCampaign } from '@/hooks/useCampaigns';
+import { useCampaigns, useDeleteCampaign, useDuplicateCampaign } from '@/hooks/useCampaigns';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Plus, Search, Pencil, Trash2, Send, Clock, FileEdit, CheckCircle2, BarChart3 } from 'lucide-react';
+import { Plus, Search, Pencil, Trash2, Send, Clock, FileEdit, CheckCircle2, BarChart3, Copy } from 'lucide-react';
 import { format } from 'date-fns';
 import { fr } from 'date-fns/locale';
 import { toast } from 'sonner';
@@ -15,6 +15,7 @@ import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
 const STATUS_META: Record<string, { label: string; icon: any; cls: string }> = {
   draft: { label: 'Brouillon', icon: FileEdit, cls: 'text-amber-400 bg-amber-500/10' },
@@ -22,6 +23,50 @@ const STATUS_META: Record<string, { label: string; icon: any; cls: string }> = {
   sending: { label: 'Envoi en cours', icon: Send, cls: 'text-indigo-400 bg-indigo-500/10' },
   sent: { label: 'Envoyée', icon: CheckCircle2, cls: 'text-emerald-400 bg-emerald-500/10' },
 };
+
+type HealthLevel = 'excellent' | 'correct' | 'watch' | 'critical';
+
+const HEALTH_META: Record<HealthLevel, { label: string; dot: string; border: string; description: string }> = {
+  excellent: {
+    label: 'Excellent',
+    dot: 'bg-emerald-500',
+    border: 'border-l-4 border-l-emerald-500',
+    description: 'Ouverture > 30% • désabo < 0,5%',
+  },
+  correct: {
+    label: 'Correct',
+    dot: 'bg-yellow-400',
+    border: 'border-l-4 border-l-yellow-400',
+    description: 'Ouverture 15–30% • désabo 0,5–1%',
+  },
+  watch: {
+    label: 'À surveiller',
+    dot: 'bg-orange-500',
+    border: 'border-l-4 border-l-orange-500',
+    description: 'Ouverture < 15% OU désabo 1–2%',
+  },
+  critical: {
+    label: 'Critique',
+    dot: 'bg-red-500',
+    border: 'border-l-4 border-l-red-500',
+    description: 'Désabo > 2% OU bounces > 5%',
+  },
+};
+
+function computeHealth(c: any): HealthLevel | null {
+  if (c.status !== 'sent') return null;
+  const sent = c.recipient_count ?? 0;
+  if (sent === 0) return null;
+  const openRate = ((c.opened_count ?? 0) / sent) * 100;
+  const unsubRate = ((c.unsubscribe_count ?? 0) / sent) * 100;
+  const bounceRate = ((c.bounce_count ?? 0) / sent) * 100;
+
+  if (unsubRate > 2 || bounceRate > 5) return 'critical';
+  if (openRate < 15 || (unsubRate >= 1 && unsubRate <= 2)) return 'watch';
+  if (openRate >= 15 && openRate <= 30 && unsubRate <= 1) return 'correct';
+  if (openRate > 30 && unsubRate < 0.5) return 'excellent';
+  return 'correct';
+}
 
 export default function AdminCampaigns() {
   const navigate = useNavigate();
