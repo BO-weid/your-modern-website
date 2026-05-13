@@ -186,14 +186,36 @@ export default function AdminCampaignDetail() {
           <ArrowLeft className="h-4 w-4" /> Retour aux campagnes
         </Button>
 
-        <div>
-          <h1 className="text-3xl font-serif text-foreground">{campaign?.name || '...'}</h1>
-          <p className="text-sm text-muted-foreground mt-1">{campaign?.subject || ''}</p>
-          {campaign?.sent_at && (
-            <p className="text-xs text-muted-foreground mt-1">
-              Envoyée le {format(new Date(campaign.sent_at), 'dd MMM yyyy à HH:mm', { locale: fr })}
-            </p>
-          )}
+        <div className="flex items-start justify-between">
+          <div>
+            <h1 className="text-3xl font-serif text-foreground">{campaign?.name || '...'}</h1>
+            <p className="text-sm text-muted-foreground mt-1">{campaign?.subject || ''}</p>
+            {campaign?.sent_at && (
+              <p className="text-xs text-muted-foreground mt-1">
+                Envoyée le {format(new Date(campaign.sent_at), 'dd MMM yyyy à HH:mm', { locale: fr })}
+              </p>
+            )}
+          </div>
+          <div className="flex gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => navigate(`/admin/campaigns/${id}/edit`)}
+              disabled={campaign?.status === 'sent' || campaign?.status === 'sending'}
+              className="gap-1"
+            >
+              <Pencil className="h-4 w-4" /> Modifier
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setShowDeleteConfirm(true)}
+              disabled={campaign?.status === 'sending'}
+              className="gap-1 text-destructive border-destructive/30 hover:bg-destructive/10"
+            >
+              <Trash2 className="h-4 w-4" /> Supprimer
+            </Button>
+          </div>
         </div>
 
         <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-4">
