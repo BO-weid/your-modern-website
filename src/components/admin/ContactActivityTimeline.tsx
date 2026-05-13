@@ -20,7 +20,7 @@ interface ContactActivityTimelineProps {
   contactEmail?: string;
 }
 
-type ActivityType = 'brochure' | 'jpo' | 'candidature' | 'stage' | 'email_sent' | 'email_received' | 'gmail_in' | 'gmail_out' | 'contact' | 'status_change' | 'assister_cours' | 'appel_entrant' | 'appel_sortant' | 'reunion' | 'visio' | 'note' | 'rdv' | 'message' | 'lead_meta';
+type ActivityType = 'brochure' | 'jpo' | 'candidature' | 'stage' | 'email_sent' | 'email_received' | 'gmail_in' | 'gmail_out' | 'contact' | 'status_change' | 'assister_cours' | 'appel_entrant' | 'appel_sortant' | 'reunion' | 'visio' | 'note' | 'rdv' | 'message' | 'lead_meta' | 'campaign_unsubscribed';
 
 interface Activity {
   id: string;
