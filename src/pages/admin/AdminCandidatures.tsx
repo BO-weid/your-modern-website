@@ -42,6 +42,73 @@ import { LayoutGrid, List } from 'lucide-react';
 import CandidaturesDashboard from '@/components/admin/candidatures/CandidaturesDashboard';
 import AddCandidatureDialog from '@/components/admin/AddCandidatureDialog';
 import { MathTestTab } from '@/components/math-test/MathTestTab';
+import { useReviewsByCandidature, type ProfessorReview } from '@/hooks/useProfessorReviews';
+
+// Inline component for professor reviews in admin panel
+const ProfessorReviewsPanel = ({ candidatureId }: { candidatureId: string }) => {
+  const { data: reviews = [], isLoading } = useReviewsByCandidature(candidatureId);
+
+  const verdictConfig: Record<string, { label: string; className: string }> = {
+    favorable: { label: 'Favorable', className: 'bg-emerald-600 text-white' },
+    reserve: { label: 'Réservé', className: 'bg-amber-600 text-white' },
+    defavorable: { label: 'Défavorable', className: 'bg-red-600 text-white' },
+  };
+
+  if (isLoading) {
+    return (
+      <div className="flex justify-center py-8">
+        <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-primary" />
+      </div>
+    );
+  }
+
+  if (reviews.length === 0) {
+    return (
+      <div className="text-center py-8 text-muted-foreground">
+        <GraduationCap className="w-10 h-10 mx-auto mb-3 opacity-40" />
+        <p className="text-sm">Aucun avis de professeur pour cette candidature</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-3">
+      <p className="text-sm text-muted-foreground">
+        {reviews.length} avis de professeur{reviews.length > 1 ? 's' : ''}
+      </p>
+      {reviews.map((review: ProfessorReview) => {
+        const config = verdictConfig[review.verdict] || { label: review.verdict, className: 'bg-gray-600' };
+        return (
+          <div
+            key={review.id}
+            className="p-3 rounded-lg bg-[hsl(220,20%,16%)] border border-[hsl(220,20%,22%)] space-y-2"
+          >
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <GraduationCap className="w-4 h-4 text-primary" />
+                <span className="font-medium text-sm text-foreground">
+                  {review.professor?.name || 'Professeur'}
+                </span>
+                {review.professor?.subject && (
+                  <span className="text-xs text-muted-foreground">({review.professor.subject})</span>
+                )}
+              </div>
+              <Badge className={config.className}>{config.label}</Badge>
+            </div>
+            {review.comment && (
+              <p className="text-sm text-muted-foreground pl-6">{review.comment}</p>
+            )}
+            <p className="text-xs text-muted-foreground pl-6">
+              {new Date(review.updated_at).toLocaleDateString('fr-FR', {
+                day: 'numeric', month: 'long', year: 'numeric'
+              })}
+            </p>
+          </div>
+        );
+      })}
+    </div>
+  );
+};
 
 export type DatePreset = '7days' | '30days' | 'thisMonth' | 'all';
 
@@ -1337,12 +1404,13 @@ const AdminCandidatures = () => {
           
           {selectedCandidature && (
             <Tabs value={detailDefaultTab} onValueChange={setDetailDefaultTab} className="mt-6">
-              <TabsList className="grid w-full grid-cols-5 bg-[hsl(220,20%,16%)]">
+              <TabsList className="grid w-full grid-cols-6 bg-[hsl(220,20%,16%)]">
                 <TabsTrigger value="info">Infos</TabsTrigger>
                 <TabsTrigger value="documents">Documents</TabsTrigger>
                 <TabsTrigger value="historique">Historique</TabsTrigger>
                 <TabsTrigger value="notes">Notes</TabsTrigger>
                 <TabsTrigger value="test-maths">Test maths</TabsTrigger>
+                <TabsTrigger value="avis-profs">Avis profs</TabsTrigger>
               </TabsList>
 
               {/* Tab: Info */}
@@ -2418,6 +2486,11 @@ const AdminCandidatures = () => {
                   candidatureId={selectedCandidature.id}
                   program={selectedCandidature.program}
                 />
+              </TabsContent>
+
+              {/* Tab: Avis professeurs */}
+              <TabsContent value="avis-profs" className="mt-4">
+                <ProfessorReviewsPanel candidatureId={selectedCandidature.id} />
               </TabsContent>
 
             </Tabs>

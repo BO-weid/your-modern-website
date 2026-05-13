@@ -11,9 +11,11 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
-import { 
-  Plus, Edit, Trash2, User, Quote, GraduationCap, 
-  MessageSquare, Eye, EyeOff, ChevronDown, Search, Filter, Users
+import { Separator } from '@/components/ui/separator';
+import {
+  Plus, Edit, Trash2, User, Quote, GraduationCap,
+  MessageSquare, Eye, EyeOff, ChevronDown, Search, Filter, Users,
+  KeyRound, Shield, Loader2, CheckCircle2, XCircle, BookOpen
 } from 'lucide-react';
 import { toast } from 'sonner';
 import {
@@ -33,6 +35,8 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from '@/components/ui/collapsible';
+import { supabase } from '@/integrations/supabase/client';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 
 const PROGRAMS = [
   { value: 'prepa-ecg', label: 'Prépa ECG', color: 'bg-blue-500' },
@@ -392,6 +396,213 @@ const TestimonialForm = ({
         </Button>
       </div>
     </form>
+  );
+};
+
+// --- Professor Account & Filières Management ---
+
+const useProfessorFilieres = (professorId: string | undefined) => {
+  return useQuery({
+    queryKey: ['professor-filieres', professorId],
+    queryFn: async () => {
+      if (!professorId) return [];
+      const { data, error } = await supabase
+        .from('professor_filieres')
+        .select('*')
+        .eq('professor_id', professorId);
+      if (error) throw error;
+      return data ?? [];
+    },
+    enabled: !!professorId,
+  });
+};
+
+const ProfessorAccountSection = ({ professor }: { professor: Professor }) => {
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [isCreating, setIsCreating] = useState(false);
+  const queryClient = useQueryClient();
+
+  // Check if professor has a user_id (account linked)
+  const { data: professorDetail } = useQuery({
+    queryKey: ['professor-detail-account', professor.id],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('professors')
+        .select('user_id')
+        .eq('id', professor.id)
+        .single();
+      if (error) throw error;
+      return data;
+    },
+  });
+
+  const hasAccount = !!professorDetail?.user_id;
+
+  // Filières référentes
+  const { data: filieres = [] } = useProfessorFilieres(professor.id);
+
+  const toggleFiliere = useMutation({
+    mutationFn: async ({ program, add }: { program: string; add: boolean }) => {
+      if (add) {
+        const { error } = await supabase
+          .from('professor_filieres')
+          .insert({ professor_id: professor.id, program });
+        if (error) throw error;
+      } else {
+        const { error } = await supabase
+          .from('professor_filieres')
+          .delete()
+          .eq('professor_id', professor.id)
+          .eq('program', program);
+        if (error) throw error;
+      }
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['professor-filieres', professor.id] });
+    },
+    onError: (err: any) => {
+      toast.error('Erreur: ' + err.message);
+    },
+  });
+
+  const handleCreateAccount = async () => {
+    if (!email || !password) {
+      toast.error('Email et mot de passe requis');
+      return;
+    }
+    if (password.length < 6) {
+      toast.error('Le mot de passe doit faire au moins 6 caractères');
+      return;
+    }
+
+    setIsCreating(true);
+    try {
+      const { data, error } = await supabase.functions.invoke('create-professor-account', {
+        body: {
+          professorId: professor.id,
+          email,
+          password,
+        },
+      });
+
+      if (error) throw error;
+      if (data?.error) throw new Error(data.error);
+
+      toast.success(`Compte créé pour ${professor.name}`);
+      setEmail('');
+      setPassword('');
+      queryClient.invalidateQueries({ queryKey: ['professor-detail-account', professor.id] });
+    } catch (err: any) {
+      toast.error('Erreur: ' + (err.message || 'Impossible de créer le compte'));
+    } finally {
+      setIsCreating(false);
+    }
+  };
+
+  const filierePrograms = filieres.map((f: any) => f.program);
+
+  return (
+    <div className="border-t pt-4 mt-4 space-y-4">
+      <h4 className="font-medium flex items-center gap-2">
+        <Shield className="w-4 h-4 text-primary" />
+        Compte & Accès portail
+      </h4>
+
+      {/* Account status */}
+      <div className="flex items-center gap-2">
+        {hasAccount ? (
+          <Badge className="gap-1 bg-emerald-600">
+            <CheckCircle2 className="w-3 h-3" />
+            Compte actif
+          </Badge>
+        ) : (
+          <Badge variant="secondary" className="gap-1">
+            <XCircle className="w-3 h-3" />
+            Aucun compte
+          </Badge>
+        )}
+      </div>
+
+      {/* Create account form (only if no account yet) */}
+      {!hasAccount && (
+        <div className="p-3 bg-muted/30 rounded-lg space-y-3">
+          <p className="text-sm text-muted-foreground">
+            Créer un compte pour donner accès au portail professeur
+          </p>
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <Label htmlFor={`email-${professor.id}`} className="text-xs">Email</Label>
+              <Input
+                id={`email-${professor.id}`}
+                type="email"
+                placeholder="professeur@weid.fr"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="h-8 text-sm"
+              />
+            </div>
+            <div>
+              <Label htmlFor={`pwd-${professor.id}`} className="text-xs">Mot de passe</Label>
+              <Input
+                id={`pwd-${professor.id}`}
+                type="text"
+                placeholder="Min. 6 caractères"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="h-8 text-sm"
+              />
+            </div>
+          </div>
+          <Button
+            size="sm"
+            onClick={handleCreateAccount}
+            disabled={isCreating || !email || !password}
+            className="gap-1"
+          >
+            {isCreating ? (
+              <Loader2 className="w-3 h-3 animate-spin" />
+            ) : (
+              <KeyRound className="w-3 h-3" />
+            )}
+            Créer le compte
+          </Button>
+        </div>
+      )}
+
+      {/* Filières référentes */}
+      <div>
+        <h5 className="text-sm font-medium mb-2 flex items-center gap-1.5">
+          <BookOpen className="w-3.5 h-3.5" />
+          Filières référentes (accès candidatures)
+        </h5>
+        <div className="flex flex-wrap gap-2">
+          {PROGRAMS.map(p => {
+            const isAssigned = filierePrograms.includes(p.value);
+            return (
+              <label
+                key={p.value}
+                className="flex items-center gap-2 cursor-pointer p-2 rounded-lg border hover:bg-muted/50 transition-colors text-sm"
+              >
+                <Checkbox
+                  checked={isAssigned}
+                  onCheckedChange={(checked) => {
+                    toggleFiliere.mutate({ program: p.value, add: !!checked });
+                  }}
+                  disabled={!hasAccount}
+                />
+                <span className={!hasAccount ? 'text-muted-foreground' : ''}>{p.label}</span>
+              </label>
+            );
+          })}
+        </div>
+        {!hasAccount && (
+          <p className="text-xs text-muted-foreground mt-1">
+            Créez d'abord un compte pour assigner des filières
+          </p>
+        )}
+      </div>
+    </div>
   );
 };
 
@@ -766,6 +977,9 @@ const AdminProfessors = () => {
                             </div>
                           </div>
                         )}
+
+                        {/* Compte & Accès portail */}
+                        <ProfessorAccountSection professor={professor} />
                       </CardContent>
                     </CollapsibleContent>
                   </Collapsible>

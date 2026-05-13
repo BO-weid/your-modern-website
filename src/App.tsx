@@ -83,6 +83,10 @@ import AdminBlogImport from "./pages/admin/AdminBlogImport";
 import AdminInscriptionsEvenements from "./pages/admin/AdminInscriptionsEvenements";
 import Admin404Audit from "./pages/admin/Admin404Audit";
 import AdminLandingPages from "./pages/admin/AdminLandingPages";
+import ProfessorLogin from "./pages/professor/ProfessorLogin";
+import ProfessorCandidatures from "./pages/professor/ProfessorCandidatures";
+import ProfessorCandidatureDetail from "./pages/professor/ProfessorCandidatureDetail";
+import ProfessorLayout from "./components/professor/ProfessorLayout";
 import LandingPage from "./pages/LandingPage";
 import LandingPageThankYou from "./pages/LandingPageThankYou";
 import WeidPrepa from "./pages/landing/WeidPrepa";
@@ -238,6 +242,10 @@ const AppContent = () => {
         <Route path="/admin/campaigns/new" element={<AdminCampaignWizard />} />
         <Route path="/admin/campaigns/:id/edit" element={<AdminCampaignWizard />} />
         <Route path="/admin/campaigns/:id" element={<AdminCampaignDetail />} />
+        {/* Professor routes */}
+        <Route path="/professeur/login" element={<ProfessorLogin />} />
+        <Route path="/professeur" element={<ProfessorLayout><ProfessorCandidatures /></ProfessorLayout>} />
+        <Route path="/professeur/candidature/:id" element={<ProfessorLayout><ProfessorCandidatureDetail /></ProfessorLayout>} />
         <Route path="/inscription-finale" element={<InscriptionFinale />} />
         <Route path="/evenement/:slug" element={<EvenementInscription />} />
         <Route path="/test-maths" element={<InscriptionTestMaths />} />
