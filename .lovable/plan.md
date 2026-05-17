@@ -1,85 +1,56 @@
-# Phase A.4 — Envoi en masse de campagnes
+## Contexte
 
-## 1. Migration SQL
+Les professeurs sont stockés en base (`professors`) et affichés via `TalentsProfessorsSection.tsx` (carrousel filtré par `program = 'school-talents'`). Les photos sont importées statiquement et mappées par `slug` dans `professorPhotos`. Le fallback initiales (cercle bleu nuit + initiales blanches) existe déjà.
 
-**Nouvelles colonnes**
-- `email_campaign_recipients` : ajouter `retry_count int default 0`, `next_retry_at timestamptz`, `unsubscribe_token text`
-- Index unique `(campaign_id, contact_id)` (pour ON CONFLICT DO NOTHING) + index unique `(campaign_id, email)` en filet anti-doublons par email
-- Index partiel `(status, next_retry_at)` pour le batch picker
+État actuel en base :
 
-**Nouveau secret** : `UNSUBSCRIBE_HMAC_SECRET` (à ajouter après validation du plan)
+- **Ambroise Soubrier** existe (slug `ambroise-soubrier`, photo OK).
+- **Daniel Saadoun** existe (orthographe "Saadoun" en DB, multi-programmes incl. school-talents).
+- **David Colle** : deux fiches distinctes — celle `program='school-talents'` (id `3e63efe4…`) sera modifiée.
+- **Bénédicte Ourbak** existe mais en `prepa-ecg` uniquement, avec un titre/bio génériques.
+- **Flore Tirinzoni** : absente.
+- **Aleth Mandula** : absente.
 
-**Nouvelle fonction RPC `enqueue_campaign_recipients(p_campaign_id uuid)`** (security definer) :
-- Vérifie `is_admin()`
-- Vérifie statut campagne ∈ {`draft`, `scheduled`} sinon raise
-- Recalcule le segment via la même logique que `compute_campaign_segment` (INNER JOIN crm_talents, exclusions @weid.*, désabonnés, anti-récents)
-- Si > 5000 destinataires → raise exception explicite
-- INSERT ... ON CONFLICT (campaign_id, contact_id) DO NOTHING vers `email_campaign_recipients` avec `personalization_data` snapshot (prenom, nom, niveau_etudes, discipline, nature_lead, artiste_ou_sportif, civilite)
-- Met `email_campaigns.status = 'sending'`, `sending_started_at = now()`, `recipient_count = COUNT`
-- Retourne `{ inserted: int, total: int }`
-- Idempotent : 2e appel sur campagne déjà `sending`/`sent` → raise `campaign_already_dispatched`
+## Modifications
 
-**Fonction `finalize_campaign_if_done(p_campaign_id)`** : passe la campagne à `sent` quand plus aucun recipient en `pending`, met `sent_at`, recalcule `recipient_count`.
+### 1. Ambroise Soubrier (UPDATE)
 
-## 2. Edge function `send-campaign`
+- `title` → `Professeur de mathématiques`
+- `bio` → nouveau texte fourni
 
-Trigger manuel depuis le wizard étape 4.
+### 2. Daniel Saadoun (UPDATE)
 
-Body : `{ campaign_id }`
+- Préfixer la `bio` actuelle par : `Daniel Sadoun enseigne la philosophie à WeiD School Talents.`  (le reste inchangé)
 
-Flow :
-1. Auth admin (vérifier JWT côté code via `supabase.auth.getUser` puis `is_admin` RPC)
-2. **Health checks Resend** :
-   - GET `/domains` : vérifier que `weid.education` est `verified`
-   - GET `/emails` ou compteur custom : vérifier quota mensuel < 3000 (best-effort, on log si l'API ne donne pas le quota)
-3. Appel RPC `enqueue_campaign_recipients` → si erreur → 409/400 avec message
-4. Insertion d'un log `contact_activity_logs` par recipient (type `campaign_sent`, statut initial `pending`) — fait par la même RPC dans une boucle pour atomicité
-5. Retour immédiat `{ ok: true, queued: N }` (pas d'envoi inline)
+### 3. David Colle — fiche School Talents (UPDATE de l'id `3e63efe4…` uniquement)
 
-## 3. Edge function `process-campaign-batch`
+- Préfixer la `bio` par : `David Colle enseigne l'économie à WeiD School Talents.` 
+- L'autre fiche (prepa-ecg) reste inchangée
 
-Tournée par cron toutes les minutes (pg_cron + pg_net).
+### 4. Bénédicte Ourbak (NOUVELLE fiche dédiée School Talents)
 
-Flow :
-1. SELECT 100 recipients où `status='pending' AND (next_retry_at IS NULL OR next_retry_at <= now())` ORDER BY created_at, FOR UPDATE SKIP LOCKED
-2. Pour chaque :
-   - Charger campagne (en cache pour le batch)
-   - Render `subject` et `body` avec `personalization_data` (variables vides → suppression silencieuse, déjà fait dans `templateUtils.ts`, à dupliquer côté Deno)
-   - Wrapper via `getEmailWrapper(content, prenom, civilite)` du `_shared/email-templates.ts`
-   - Générer token unsubscribe = `base64url(contact_id|campaign_id|hex_hmac_sha256)` avec `UNSUBSCRIBE_HMAC_SECRET`
-   - Injecter `<a href="https://weid.education/unsubscribe?t=TOKEN">Se désabonner</a>` dans le footer
-   - POST Resend `/emails`
-   - **429** : break du batch, log warn, return (le prochain cron reprend dans 60s — naturellement throttlé puisque le cron tourne toutes les minutes)
-   - **200** : UPDATE recipient `status='sent', sent_at=now(), resend_email_id=...`
-   - **4xx (400/422)** : `status='error', error_message=code+msg`, pas de retry
-   - **5xx/timeout** : `retry_count += 1`, `next_retry_at = now() + interval '5 minutes'`. Si `retry_count >= 3` → `status='error'`
-3. Appel `finalize_campaign_if_done(campaign_id)` à la fin
+Pour ne pas impacter la page Prépa ECG, créer une **2ᵉ fiche** (slug `benedicte-ourbak-talents`), `program='school-talents'`, `programs=['school-talents']`, avec le titre et la bio fournis. Photo : `user-uploads://1758617978623.jpeg` → copiée dans `src/assets/professors/benedicte-ourbak.png`, puis ajoutée au map `professorPhotos`.
 
-Cron job créé via `INSERT` (pas migration) car contient l'anon key.
+### 5. Flore Tirinzoni (CREATE)
 
-## 4. UI — Étape 4 confirmation
+Nouvelle fiche `program='school-talents'`, slug `flore-tirinzoni`, titre + bio fournis. Pas de photo : le fallback initiales "FT" existant s'appliquera automatiquement (aucun ajout dans `professorPhotos`).
 
-- Si `recipient_count > 5000` : bouton désactivé + alert "Limite 5000"
-- Si `recipient_count > 500` : modale de double confirmation existante mutée en input texte « tapez ENVOYER »
-- Au clic confirmé : `supabase.functions.invoke('send-campaign', { body: { campaign_id }})`
-- Toast succès → redirection vers `/admin/campaigns/:id` (page de monitoring — déjà ou à créer minimal)
-- Affichage des erreurs health-check (domaine non verified, quota dépassé)
+### 6. Aleth Mandula (CREATE)
 
-## 5. Endpoint unsubscribe (hors scope strict mais nécessaire au token)
+Nouvelle fiche `program='school-talents'`, slug `aleth-mandula`, titre + bio fournis. Photo : `user-uploads://1765064486731.jpeg` → `src/assets/professors/aleth-mandula.png`, mappée par slug.
 
-**Garde pour A.5**, je crée juste le **token** ici et un placeholder route `/unsubscribe` côté front qui dit "fonction en cours d'implémentation". Le token est vérifiable plus tard car déterministe via le secret.
+### Ordre d'affichage
 
-## 6. Pause après livraison
+Mise à jour du `sort_order` pour que les profs school-talents apparaissent par ordre alphabétique dans le carrousel.
 
-Après deploy, je m'arrête. Tu fais ton test sur 5 destinataires. Pas d'enchaînement A.5.
+## Fichiers techniques touchés
 
-## Ordre d'exécution
+- **Migration SQL** (1 fichier) : UPDATE Ambroise/Daniel/David, INSERT Bénédicte-talents/Flore/Aleth, recalcul `sort_order` pour `school-talents`.
+- `**src/components/TalentsProfessorsSection.tsx**` : 3 imports d'images + 3 entrées dans `professorPhotos` (aleth-mandula, benedicte-ourbak, et rien pour Flore — fallback initiales).
+- **Assets** : 2 fichiers copiés dans `src/assets/professors/`.
 
-1. Tu approuves le plan
-2. J'ajoute le secret `UNSUBSCRIBE_HMAC_SECRET`
-3. Migration SQL (RPC + colonnes + index)
-4. Edge function `send-campaign`
-5. Edge function `process-campaign-batch`
-6. Cron job (insert SQL)
-7. UI étape 4 mise à jour
-8. Stop pour ton test
+## Hors périmètre
+
+- Aucune modification du composant lui-même (layout, fallback déjà en place).
+- Aucun changement sur les autres pages (Prépa ECG, MPSI, etc.).
+- Le badge `subject` (matière) du carrousel sera renseigné cohéremment (`Mathématiques`, `Philosophie`, `Économie`, `Géopolitique`, `Anglais`, `Lettres / Écriture`).
