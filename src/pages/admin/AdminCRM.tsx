@@ -494,8 +494,8 @@ const AdminCRMInner = () => {
       // Normalize status for filtering
       const normalizedContactStatus = normalizeStatus(contact.status);
       const matchesStatus = filterStatus === 'all' || normalizedContactStatus === filterStatus;
-      const sig = contactSignals.get(contact.id);
-      const matchesUniverse = filterUniverse === 'all' || sig?.universe === filterUniverse;
+      const universe = contactSignals.get(contact.id)?.universe ?? 'autre';
+      const matchesUniverse = filterUniverse === 'all' || universe === filterUniverse;
       return matchesSearch && matchesStatus && matchesUniverse;
     });
   }, [currentYearContacts, searchTerm, filterStatus, filterUniverse, contactSignals]);
