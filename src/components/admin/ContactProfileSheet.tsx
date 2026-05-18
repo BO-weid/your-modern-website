@@ -30,6 +30,7 @@ import SendRecapEmailDialog from './SendRecapEmailDialog';
 import SendBrochureReminderButton from './SendBrochureReminderButton';
 import { STATUS_CONFIG, getStatusConfig as getStatusConfigFromLib } from '@/lib/contactStatus';
 import { cn } from '@/lib/utils';
+import { NiveauBadge } from './NiveauBadge';
 
 interface Contact {
   id: string;
