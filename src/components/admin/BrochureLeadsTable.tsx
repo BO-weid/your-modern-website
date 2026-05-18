@@ -327,6 +327,7 @@ const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
     const derived = getDerivedStatus(lead);
     const matchesStatus = filterStatus === 'all' || derived === filterStatus;
     const matchesProgram = filterProgram === 'all' || lead.program === filterProgram;
+    const matchesUniverse = filterUniverse === 'all' || classifyProgram(lead.program) === filterUniverse;
     const matchesFirstCall = filterFirstCall === 'all' || 
       (filterFirstCall === 'none' ? !lead.followUp?.first_call_status : lead.followUp?.first_call_status === filterFirstCall);
     const matchesSecondCall = filterSecondCall === 'all' || 
