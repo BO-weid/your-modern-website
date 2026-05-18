@@ -891,7 +891,12 @@ export default function CRMTalentsTable() {
       </>)}
 
       <AddTalentDialog open={addOpen} onOpenChange={setAddOpen} />
-      <EditTalentSheet talent={editTalent} onClose={() => setEditTalent(null)} />
+      <EditTalentSheet
+        talent={editTalent}
+        onClose={() => setEditTalent(null)}
+        siblings={editTalent ? (siblingsByPrimaryId.get(editTalent.id) || talents.filter(t => editTalent.email && t.email && t.email.trim().toLowerCase() === editTalent.email.trim().toLowerCase())) : undefined}
+        onSwitch={(t) => setEditTalent(t)}
+      />
     </div>
   );
 }
