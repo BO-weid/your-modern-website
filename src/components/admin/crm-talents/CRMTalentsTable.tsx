@@ -234,43 +234,76 @@ export default function CRMTalentsTable() {
   const sort = prefs.sort || null;
   const filters = prefs.filters || {};
 
-  const filtered = useMemo(() => {
-    let result = talents;
-    if (search) {
-      const s = search.toLowerCase().trim();
-      result = result.filter(t => {
-        const prenom = (t.prenom || '').toLowerCase();
-        const nom = (t.nom || '').toLowerCase();
-        return (
-          `${prenom} ${nom}`.includes(s) ||
-          `${nom} ${prenom}`.includes(s) ||
-          t.email?.toLowerCase().includes(s) ||
-          t.telephone?.toLowerCase().includes(s)
-        );
+  // Group talents by lower(email). Entries without email stay as their own group.
+  const groups = useMemo(() => {
+    const map = new Map<string, CRMTalent[]>();
+    for (const t of talents) {
+      const key = t.email && t.email.trim()
+        ? `e:${t.email.trim().toLowerCase()}`
+        : `id:${t.id}`;
+      const arr = map.get(key);
+      if (arr) arr.push(t); else map.set(key, [t]);
+    }
+    // Sort each group by date_contact desc so primary = most recent
+    for (const arr of map.values()) {
+      arr.sort((a, b) => {
+        const da = a.date_contact ? new Date(a.date_contact).getTime() : 0;
+        const db = b.date_contact ? new Date(b.date_contact).getTime() : 0;
+        return db - da;
       });
     }
-    Object.entries(filters).forEach(([key, values]) => {
-      if (values && values.length > 0) {
-        result = result.filter(t => {
-          const raw = (t as any)[key];
-          if (!raw) return false;
-          const normalized = /^post[\s-]?bac$/i.test(String(raw).trim()) ? 'Post-Bac' : String(raw).trim();
-          return values.includes(normalized);
-        });
+    return map;
+  }, [talents]);
+
+  // Map from primary id -> full entries list (for the sheet)
+  const siblingsByPrimaryId = useMemo(() => {
+    const m = new Map<string, CRMTalent[]>();
+    for (const arr of groups.values()) {
+      if (arr.length > 0) m.set(arr[0].id, arr);
+    }
+    return m;
+  }, [groups]);
+
+  const totalEntries = talents.length;
+  const uniqueGroups = groups.size;
+  const duplicatesMerged = totalEntries - uniqueGroups;
+
+  const filtered = useMemo(() => {
+    // Build list of [primary, entries] then filter groups (match if ANY entry matches)
+    const primaries: CRMTalent[] = [];
+    const matchEntry = (t: CRMTalent) => {
+      if (search) {
+        const s = search.toLowerCase().trim();
+        const prenom = (t.prenom || '').toLowerCase();
+        const nom = (t.nom || '').toLowerCase();
+        const ok =
+          `${prenom} ${nom}`.includes(s) ||
+          `${nom} ${prenom}`.includes(s) ||
+          (t.email || '').toLowerCase().includes(s) ||
+          (t.telephone || '').toLowerCase().includes(s);
+        if (!ok) return false;
       }
-    });
-    // Date range filters
-    Object.entries(dateRanges).forEach(([key, range]) => {
-      if (!range.from && !range.to) return;
-      result = result.filter(t => {
+      for (const [key, values] of Object.entries(filters)) {
+        if (!values || values.length === 0) continue;
+        const raw = (t as any)[key];
+        if (!raw) return false;
+        const normalized = /^post[\s-]?bac$/i.test(String(raw).trim()) ? 'Post-Bac' : String(raw).trim();
+        if (!values.includes(normalized)) return false;
+      }
+      for (const [key, range] of Object.entries(dateRanges)) {
+        if (!range.from && !range.to) continue;
         const v = (t as any)[key];
         if (!v) return false;
         const d = new Date(v).getTime();
         if (range.from && d < new Date(range.from).getTime()) return false;
         if (range.to && d > new Date(range.to).getTime() + 86399999) return false;
-        return true;
-      });
-    });
+      }
+      return true;
+    };
+    for (const arr of groups.values()) {
+      if (arr.some(matchEntry)) primaries.push(arr[0]);
+    }
+    let result = primaries;
     if (sort) {
       result = [...result].sort((a, b) => {
         const aVal = (a as any)[sort.key] ?? '';
@@ -278,9 +311,15 @@ export default function CRMTalentsTable() {
         const cmp = String(aVal).localeCompare(String(bVal));
         return sort.direction === 'asc' ? cmp : -cmp;
       });
+    } else {
+      result = [...result].sort((a, b) => {
+        const da = a.date_contact ? new Date(a.date_contact).getTime() : 0;
+        const db = b.date_contact ? new Date(b.date_contact).getTime() : 0;
+        return db - da;
+      });
     }
     return result;
-  }, [talents, search, sort, filters, dateRanges]);
+  }, [groups, search, sort, filters, dateRanges]);
 
   const toggleSelectAll = () => {
     if (selected.size === filtered.length) setSelected(new Set());
