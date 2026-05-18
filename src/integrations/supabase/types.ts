@@ -656,6 +656,7 @@ export type Database = {
           first_interaction_at: string | null
           first_name: string
           id: string
+          is_priority: boolean
           last_name: string
           lv1: string | null
           lv2: string | null
@@ -704,6 +705,7 @@ export type Database = {
           first_interaction_at?: string | null
           first_name: string
           id?: string
+          is_priority?: boolean
           last_name: string
           lv1?: string | null
           lv2?: string | null
@@ -752,6 +754,7 @@ export type Database = {
           first_interaction_at?: string | null
           first_name?: string
           id?: string
+          is_priority?: boolean
           last_name?: string
           lv1?: string | null
           lv2?: string | null
