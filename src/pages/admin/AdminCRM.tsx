@@ -398,6 +398,29 @@ const AdminCRMInner = () => {
     return m;
   }, [brochureFollowUps]);
 
+  // Latest brochure interaction per contact (for follow-up linkage + user_type / student_level).
+  const brochureInteractionByContact = useMemo(() => {
+    const m = new Map<string, any>();
+    (brochureInteractions || []).forEach((i: any) => {
+      if (!i.contact_id) return;
+      const prev = m.get(i.contact_id);
+      if (!prev) { m.set(i.contact_id, i); return; }
+      const a = new Date(prev.created_at || 0).getTime();
+      const b = new Date(i.created_at || 0).getTime();
+      if (b >= a) m.set(i.contact_id, i);
+    });
+    return m;
+  }, [brochureInteractions]);
+
+  // Contacts who opened at least one brochure email.
+  const emailOpenedContactIds = useMemo(() => {
+    const s = new Set<string>();
+    (brochureEmailEvents || []).forEach((e: any) => {
+      if (e.contact_id && e.opened_at) s.add(e.contact_id);
+    });
+    return s;
+  }, [brochureEmailEvents]);
+
   // Set des contacts inscrits à un événement à venir (JPO/réunion/webinaire).
   const upcomingEventContactIds = useMemo(() => {
     const s = new Set<string>();
