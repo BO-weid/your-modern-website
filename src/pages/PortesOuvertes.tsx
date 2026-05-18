@@ -76,7 +76,7 @@ const PortesOuvertes = () => {
 
   // Dates "Dédiée aux élèves de Première" gérées séparément (cards dédiées)
   const SPECIAL_PREMIERE_JPO_DATE = '2026-07-08';
-  const SPECIAL_PREMIERE_WEBINAIRE_DATE = '2026-07-02';
+  const SPECIAL_PREMIERE_WEBINAIRE_DATE = '2026-06-30';
 
   // Filter available dates (et exclure les dates "Dédiée aux élèves de Première" des listes standard)
   const availableJpoDates = useMemo(() =>
