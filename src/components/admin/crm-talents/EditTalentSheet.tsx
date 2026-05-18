@@ -534,6 +534,11 @@ export default function EditTalentSheet({ talent, onClose, siblings, onSwitch }:
             </section>
 
             <div className="col-span-2">
+              <OtherEntriesSection
+                currentId={talent?.id}
+                siblings={siblings}
+                onSwitch={onSwitch}
+              />
               <HiddenPropertiesPanel />
             </div>
           </div>
