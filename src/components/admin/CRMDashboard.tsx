@@ -4,8 +4,9 @@ import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
 import { 
   Phone, CalendarCheck, TrendingUp, Flame, 
-  Users, ArrowRight, Clock, CalendarDays
+  Users, ArrowRight, Clock, CalendarDays, Info
 } from 'lucide-react';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { isToday, isTomorrow, differenceInDays, subDays, startOfDay } from 'date-fns';
