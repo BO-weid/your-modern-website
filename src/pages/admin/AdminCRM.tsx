@@ -367,6 +367,62 @@ const AdminCRMInner = () => {
   }, [previousYearContacts, searchTerm, filterStatus, dateFrom, dateTo]);
 
 
+  // Priority toggle mutation
+  const togglePriorityMutation = useMutation({
+    mutationFn: async ({ contactId, isPriority }: { contactId: string; isPriority: boolean }) => {
+      const { error } = await supabase
+        .from('contacts')
+        .update({ is_priority: isPriority } as any)
+        .eq('id', contactId);
+      if (error) throw error;
+    },
+    onSuccess: (_, vars) => {
+      queryClient.invalidateQueries({ queryKey: ['crm-contacts'] });
+      toast.success(vars.isPriority ? 'Ajouté aux prioritaires' : 'Retiré des prioritaires');
+    },
+    onError: (e: any) => toast.error(`Erreur : ${e?.message || 'inconnue'}`),
+  });
+
+  // Compute "À prioriser" contacts (manuels + brochures chaud/tiède + JPO, hors candidats)
+  const priorityContacts = useMemo(() => {
+    if (!currentYearContacts) return [] as any[];
+    const candSet = new Set<string>(
+      (candidatures || []).map((c: any) => c.contact_id).filter(Boolean)
+    );
+    const hotWarmSet = new Set<string>(
+      (brochureFollowUps || [])
+        .filter((f: any) => f.qualification === 'hot' || f.qualification === 'warm')
+        .map((f: any) => f.contact_id)
+        .filter(Boolean)
+    );
+    const jpoSet = new Set<string>(
+      (jpoRegistrations || []).map((r: any) => r.contact_id).filter(Boolean)
+    );
+    return currentYearContacts
+      .filter((c: any) => {
+        if (candSet.has(c.id)) return false;
+        return c.is_priority || hotWarmSet.has(c.id) || jpoSet.has(c.id);
+      })
+      .filter((c: any) => {
+        const matchesSearch =
+          c.first_name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          c.last_name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          c.email?.toLowerCase().includes(searchTerm.toLowerCase());
+        const norm = normalizeStatus(c.status);
+        const matchesStatus = filterStatus === 'all' || norm === filterStatus;
+        const sig = contactSignals.get(c.id);
+        const matchesUniverse = filterUniverse === 'all' || sig?.universe === filterUniverse;
+        return matchesSearch && matchesStatus && matchesUniverse;
+      })
+      .sort((a: any, b: any) => {
+        // Manuels d'abord, puis par dernière interaction
+        if (a.is_priority !== b.is_priority) return a.is_priority ? -1 : 1;
+        const la = contactSignals.get(a.id)?.lastInteraction?.getTime() || 0;
+        const lb = contactSignals.get(b.id)?.lastInteraction?.getTime() || 0;
+        return lb - la;
+      });
+  }, [currentYearContacts, candidatures, brochureFollowUps, jpoRegistrations, searchTerm, filterStatus, filterUniverse, contactSignals]);
+
   // Update contact status mutation with activity logging
   const updateStatusMutation = useMutation({
     mutationFn: async ({ contactId, newStatus, oldStatus }: { contactId: string; newStatus: ContactStatus; oldStatus?: string }) => {
