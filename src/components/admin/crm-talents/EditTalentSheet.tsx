@@ -732,3 +732,69 @@ function ProvenanceSection({ talent }: { talent: any }) {
   );
 }
 
+function OtherEntriesSection({
+  currentId,
+  siblings,
+  onSwitch,
+}: {
+  currentId?: string;
+  siblings?: CRMTalent[];
+  onSwitch?: (t: CRMTalent) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const others = (siblings || []).filter(s => s.id !== currentId);
+  if (others.length === 0) return null;
+  return (
+    <section className="mt-4 pt-3 border-t border-[#EAEAEA]">
+      <button
+        type="button"
+        onClick={() => setOpen(o => !o)}
+        className="w-full flex items-center justify-between group"
+      >
+        <span className="text-[11px] font-semibold uppercase tracking-wider text-[#1A1A1A] inline-flex items-center gap-2">
+          Autres entrées
+          <span className="inline-flex items-center text-[10px] px-1.5 py-0.5 rounded-full bg-[#FBE8CC] text-[#9C5A1B] border border-[#F4D6AB] normal-case font-medium">
+            {others.length}
+          </span>
+        </span>
+        <ChevronDown className={`h-4 w-4 text-[#6B7280] transition-transform ${open ? 'rotate-180' : ''}`} />
+      </button>
+      {open && (
+        <div className="mt-3 space-y-2">
+          {others.map(o => {
+            const date = o.date_contact
+              ? new Date(o.date_contact).toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', year: 'numeric' })
+              : '—';
+            return (
+              <div
+                key={o.id}
+                className="flex items-center justify-between bg-white border border-[#EAEAEA] rounded-md px-3 py-2 text-[12px]"
+              >
+                <div className="flex-1 min-w-0 flex items-center gap-3">
+                  <span className="text-[#6B7280] shrink-0 w-24">{date}</span>
+                  <span className="text-[#1A1A1A] truncate flex-1">{o.source || <span className="text-[#B0B0B0] italic">Sans source</span>}</span>
+                  {o.statut_contact && (
+                    <span className="text-[11px] px-1.5 py-0.5 rounded bg-[#F0F0F0] text-[#4B4B4B] truncate max-w-[160px]">
+                      {o.statut_contact}
+                    </span>
+                  )}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => onSwitch?.(o)}
+                  className="ml-2 text-[11px] text-[#1F4E7A] hover:underline shrink-0"
+                >
+                  Voir cette entrée
+                </button>
+              </div>
+            );
+          })}
+          <div className="text-[10px] text-[#9CA3AF] italic pt-1">
+            Lecture seule — aucune fusion n'est appliquée.
+          </div>
+        </div>
+      )}
+    </section>
+  );
+}
+
