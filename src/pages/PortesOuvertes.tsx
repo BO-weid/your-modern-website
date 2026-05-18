@@ -237,6 +237,8 @@ const PortesOuvertes = () => {
           programme: data.programme,
           date_jpo: data.date_jpo,
           nombre_personnes: data.nombre_personnes,
+          classe: data.classe || undefined,
+
           event_type: eventType,
           event_time: eventTime,
           source: data.source || undefined,
