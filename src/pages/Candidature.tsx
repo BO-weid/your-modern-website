@@ -14,6 +14,9 @@ import { supabase } from '@/integrations/supabase/client';
 import { GraduationCap, Upload, CheckCircle, User, School, FileText, Users, Sparkles, BookOpen, Palette, Trophy, Info, ArrowRight } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
 import weidStudentsGroup from '@/assets/weid-students-group.jpg';
+import { CandidatureGratuiteBanner } from '@/components/admission/CandidatureGratuiteBanner';
+import { ProcessusCandidatureGrid } from '@/components/admission/ProcessusCandidatureGrid';
+import { PourquoiGratuitCard } from '@/components/admission/PourquoiGratuitCard';
 
 // Programs configuration
 const programs = [
@@ -1181,6 +1184,10 @@ const Candidature = () => {
             </div>
           </div>
         </section>
+
+        <CandidatureGratuiteBanner variant="full" />
+        <ProcessusCandidatureGrid />
+        <PourquoiGratuitCard />
 
         <Footer />
       </main>

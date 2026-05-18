@@ -12,6 +12,7 @@ import {
   Euro, Award, Heart, ArrowRight, Download, CheckCircle2
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { CandidatureGratuiteBanner } from '@/components/admission/CandidatureGratuiteBanner';
 
 // Images pour le hero dynamique
 import heroKayak from '@/assets/talents-action/talents-kayak-slalom-1.jpg';
@@ -82,6 +83,8 @@ const SchoolTalentsAdmission = () => {
         minHeight="min-h-[50vh]"
         overlayOpacity={45}
       />
+
+      <CandidatureGratuiteBanner variant="compact" />
 
       {/* Section: Recrutement hors Parcoursup */}
       <section className="py-20 md:py-28 bg-muted/30">
