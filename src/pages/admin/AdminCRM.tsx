@@ -34,6 +34,8 @@ import {
   normalizeStatus,
   type ContactStatus 
 } from '@/lib/contactStatus';
+import { classifyContact, UNIVERSE_LABELS, type Universe } from '@/lib/contactUniverse';
+import { formatDistanceToNowStrict } from 'date-fns';
 
 // Helper to get the school year start date (September 1st)
 const getSchoolYearStartDate = (): Date => {
