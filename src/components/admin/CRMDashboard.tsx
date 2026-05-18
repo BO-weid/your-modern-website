@@ -610,14 +610,20 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
         <CardContent>
           <div className="flex items-baseline gap-2">
             <span className="text-3xl font-bold text-foreground">
-              {kpis.callConversionRate}%
+              {kpis.callsThisWeek}
             </span>
+            <span className="text-xs text-muted-foreground">appels (7j)</span>
+            {kpis.weeklyDelta !== 0 && (
+              <span className={`text-[11px] font-medium ${kpis.weeklyDelta > 0 ? 'text-green-400' : 'text-red-400'}`}>
+                {kpis.weeklyDelta > 0 ? '↑' : '↓'} {Math.abs(kpis.weeklyDelta)} vs sem. préc.
+              </span>
+            )}
           </div>
-          <div className="flex items-center gap-2 mt-2 text-xs text-muted-foreground">
+          <div className="flex items-center gap-2 mt-2 text-xs text-muted-foreground flex-wrap">
             <Phone className="h-3 w-3" />
-            <span>{kpis.calledTotal} appelés</span>
+            <span>Total : {kpis.calledTotal} appelés</span>
             <ArrowRight className="h-3 w-3" />
-            <span>{kpis.calledThenCandidated} candidats</span>
+            <span>{kpis.calledThenCandidated} candidats · {kpis.callConversionRate}%</span>
           </div>
           <Progress
             value={kpis.callConversionRate}
