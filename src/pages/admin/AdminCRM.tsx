@@ -70,16 +70,26 @@ const AdminCRMInner = () => {
 
   const queryClient = useQueryClient();
 
-  // Fetch all contacts with related data
+  // Fetch all contacts with related data — paginated to bypass the 1000-row Supabase cap
   const { data: contacts, isLoading: contactsLoading, error: contactsError } = useQuery({
     queryKey: ['crm-contacts'],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from('contacts')
-        .select('*')
-        .order('created_at', { ascending: false });
-      if (error) throw error;
-      return data;
+      const all: any[] = [];
+      const pageSize = 1000;
+      let from = 0;
+      while (true) {
+        const { data, error } = await supabase
+          .from('contacts')
+          .select('*')
+          .order('created_at', { ascending: false })
+          .range(from, from + pageSize - 1);
+        if (error) throw error;
+        if (!data || data.length === 0) break;
+        all.push(...data);
+        if (data.length < pageSize) break;
+        from += pageSize;
+      }
+      return all;
     },
     retry: 2,
     refetchOnWindowFocus: true,
