@@ -52,6 +52,7 @@ const validate = (payload: any): { ok: true; data: JpoRegistrationRequest } | { 
   const date_jpo = safeString(payload?.date_jpo);
   const nombre_personnes = safeString(payload?.nombre_personnes) || "1";
   const source = payload?.source ? safeString(payload.source) : undefined;
+  const classe = payload?.classe ? safeString(payload.classe) : undefined;
 
   const event_type_raw = safeString(payload?.event_type);
   const event_type = (event_type_raw === "reunion_info" ? "reunion_info" : "portes-ouvertes") as
