@@ -166,6 +166,7 @@ const handler = async (req: Request): Promise<Response> => {
           phone: data.telephone,
           civilite: data.civilite,
           programs_interested: [data.programme],
+          ...(data.classe ? { classe: data.classe } : {}),
           source: "jpo",
           utm_source: data.utm_source,
           utm_medium: data.utm_medium,
