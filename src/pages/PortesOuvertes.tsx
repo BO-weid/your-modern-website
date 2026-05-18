@@ -113,7 +113,7 @@ const PortesOuvertes = () => {
       id: 'special-premiere-webinaire', date_evenement: SPECIAL_PREMIERE_WEBINAIRE_DATE, event_type: 'webinaire',
       description: null, heure_debut: '18h30', heure_fin: '19h30', lieu: null, program: 'school-talents',
       is_active: true, max_participants: null,
-      label: 'Jeudi 2 juillet 2026', typeLabel: 'Réunion info en ligne', time: '18h30 - 19h30',
+      label: 'Mardi 30 juin 2026', typeLabel: 'Réunion info en ligne', time: '18h30 - 19h30',
     };
   }, [eventDates?.webinaires]);
 
