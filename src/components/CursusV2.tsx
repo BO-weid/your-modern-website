@@ -137,7 +137,7 @@ const years: Year[] = [
       'Stratégies spécifiques et évaluations nationales',
       'Préparation aux entretiens Master',
     ],
-    stage: { icon: '💼', title: 'EXPÉRIENCE PRO', desc: '6 mois en entreprise' },
+    
   },
 ];
 
