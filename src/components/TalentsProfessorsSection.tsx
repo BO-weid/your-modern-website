@@ -15,6 +15,8 @@ import pierreLouisGourdouxPhoto from "@/assets/professors/pierre-louis-gourdoux.
 import taniaSanchezPhoto from "@/assets/professors/tania-sanchez.png";
 import charlotteAudiardPhoto from "@/assets/professors/charlotte-audiard.png";
 import francoisFillettePhoto from "@/assets/professors/francois-fillette.png";
+import benedicteOurbakPhoto from "@/assets/professors/benedicte-ourbak.jpg";
+import alethMandulaPhoto from "@/assets/professors/aleth-mandula.jpg";
 
 // Photos équipe de direction
 import simonChaussendePhoto from "@/assets/simon-chaussende.png";
@@ -31,6 +33,8 @@ const professorPhotos: Record<string, string> = {
   'tania-sanchez': taniaSanchezPhoto,
   'charlotte-audiard': charlotteAudiardPhoto,
   'francois-fillette': francoisFillettePhoto,
+  'benedicte-ourbak-talents': benedicteOurbakPhoto,
+  'aleth-mandula': alethMandulaPhoto,
 };
 
 // Équipe de direction - François au centre
