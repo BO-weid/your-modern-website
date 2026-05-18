@@ -837,11 +837,45 @@ const AdminCRMInner = () => {
                 ))}
               </SelectContent>
             </Select>
-            <CopyEmailsButton emails={priorityContacts.map((c: any) => c.email)} />
+            <div className="ml-auto flex items-center gap-2">
+              <div className="inline-flex rounded-md border border-[hsl(220,20%,20%)] bg-[hsl(220,20%,14%)] p-0.5">
+                <Button
+                  variant={priorityView === 'list' ? 'secondary' : 'ghost'}
+                  size="sm"
+                  className="h-8 px-3"
+                  onClick={() => setPriorityView('list')}
+                >
+                  <List className="h-4 w-4" />
+                </Button>
+                <Button
+                  variant={priorityView === 'kanban' ? 'secondary' : 'ghost'}
+                  size="sm"
+                  className="h-8 px-3"
+                  onClick={() => setPriorityView('kanban')}
+                >
+                  <LayoutGrid className="h-4 w-4" />
+                </Button>
+              </div>
+              <CopyEmailsButton emails={priorityContacts.map((c: any) => c.email)} />
+            </div>
           </div>
           <p className="text-xs text-muted-foreground mb-3">
             Leads à plus forte intention : marqués ⭐ manuellement, brochures qualifiées chaud/tiède, ou inscrits à un événement. Hors candidats déjà soumis.
           </p>
+          {priorityView === 'kanban' ? (
+            <PriorityKanbanView
+              contacts={priorityContacts as any}
+              signalsMap={contactSignals as any}
+              callNotesMap={
+                new Map(
+                  (brochureFollowUps || [])
+                    .filter((f: any) => f.contact_id && f.call_notes)
+                    .map((f: any) => [f.contact_id, f.call_notes as string])
+                )
+              }
+              onContactClick={handleOpenProfile}
+            />
+          ) : (
           <Card className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
             <CardContent className="p-0">
               {priorityContacts.length > 0 ? (
