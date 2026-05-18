@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { logWebhookReceived, markWebhookProcessed, markWebhookFailed } from "../_shared/webhook-log.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -67,8 +68,24 @@ function buildWelcomeEmailHtml(firstName: string, brochureUrl: string): string {
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
+  const supabase = createClient(
+    Deno.env.get("SUPABASE_URL")!,
+    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+  );
+
+  let rawBody: unknown = null;
+  let logId: string | null = null;
   try {
-    const payload = await req.json();
+    rawBody = await req.json();
+    const payload: any = rawBody;
+    const logged = await logWebhookReceived(
+      supabase,
+      "tally",
+      payload?.eventType ?? null,
+      req,
+      payload,
+    );
+    logId = logged.id;
     console.log("Tally webhook received:", JSON.stringify(payload).slice(0, 2000));
 
     if (payload.eventType !== "FORM_RESPONSE") {
@@ -166,11 +183,6 @@ Deno.serve(async (req) => {
 
     console.log("Mapped talent:", JSON.stringify({ ...talent, ...metaMeta }));
 
-    const supabase = createClient(
-      Deno.env.get("SUPABASE_URL")!,
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
-    );
-
     const { data: insertedTalent, error } = await supabase
       .from("crm_talents")
       .insert(talent)
@@ -179,6 +191,7 @@ Deno.serve(async (req) => {
 
     if (error) {
       console.error("Insert crm_talents error:", error);
+      await markWebhookFailed(supabase, logId, "tally", `crm_talents insert: ${error.message}`);
       return new Response(JSON.stringify({ error: error.message }), {
         status: 400,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -329,12 +342,14 @@ Deno.serve(async (req) => {
       }
     }
 
+    await markWebhookProcessed(supabase, logId, insertedTalent.id);
     return new Response(JSON.stringify({ ok: true, id: insertedTalent.id, isMeta }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   } catch (err: any) {
     console.error("Webhook error:", err);
-    return new Response(JSON.stringify({ error: err.message }), {
+    await markWebhookFailed(supabase, logId, "tally", err);
+    return new Response(JSON.stringify({ error: err?.message ?? String(err) }), {
       status: 500,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
