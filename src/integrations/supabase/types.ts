@@ -3726,6 +3726,51 @@ export type Database = {
         }
         Relationships: []
       }
+      webhook_events_received: {
+        Row: {
+          created_at: string
+          error_message: string | null
+          event_type: string | null
+          id: string
+          last_retry_at: string | null
+          processed_record_id: string | null
+          provider: string
+          received_at: string
+          request_body: Json | null
+          request_headers: Json | null
+          retry_count: number
+          status: string
+        }
+        Insert: {
+          created_at?: string
+          error_message?: string | null
+          event_type?: string | null
+          id?: string
+          last_retry_at?: string | null
+          processed_record_id?: string | null
+          provider: string
+          received_at?: string
+          request_body?: Json | null
+          request_headers?: Json | null
+          retry_count?: number
+          status?: string
+        }
+        Update: {
+          created_at?: string
+          error_message?: string | null
+          event_type?: string | null
+          id?: string
+          last_retry_at?: string | null
+          processed_record_id?: string | null
+          provider?: string
+          received_at?: string
+          request_body?: Json | null
+          request_headers?: Json | null
+          retry_count?: number
+          status?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       lp_stats_by_campaign: {
