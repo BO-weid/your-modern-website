@@ -79,6 +79,7 @@ const validate = (payload: any): { ok: true; data: JpoRegistrationRequest } | { 
       programme,
       date_jpo,
       nombre_personnes,
+      classe: classe || undefined,
       event_type,
       event_time,
       source,
