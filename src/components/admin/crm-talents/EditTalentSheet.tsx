@@ -24,6 +24,8 @@ import { undoHistory } from './useUndoHistory';
 interface Props {
   talent: CRMTalent | null;
   onClose: () => void;
+  siblings?: CRMTalent[];
+  onSwitch?: (t: CRMTalent) => void;
 }
 
 const PRIORITE_OPTIONS = [
