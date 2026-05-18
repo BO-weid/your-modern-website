@@ -156,6 +156,29 @@ const AdminCRMInner = () => {
     refetchOnWindowFocus: true,
   });
 
+  // Fetch brochure follow-ups for "À prioriser" tab (hot/warm qualifications)
+  const { data: brochureFollowUps } = useQuery({
+    queryKey: ['crm-brochure-followups-qual'],
+    queryFn: async () => {
+      const all: any[] = [];
+      const pageSize = 1000;
+      let from = 0;
+      while (true) {
+        const { data, error } = await supabase
+          .from('brochure_follow_ups')
+          .select('contact_id, qualification')
+          .range(from, from + pageSize - 1);
+        if (error) throw error;
+        if (!data || data.length === 0) break;
+        all.push(...data);
+        if (data.length < pageSize) break;
+        from += pageSize;
+      }
+      return all;
+    },
+    retry: 2,
+  });
+
   // Group JPO registrations by date based on event_date field (ISO format)
   const jpoByDate = useMemo(() => {
     if (!jpoRegistrations) return { all: [], byDate: {} as Record<string, any[]> };
