@@ -1,0 +1,1 @@
+UPDATE public.professors SET photo_url = '/src/assets/professors/daniel-saadoun.jpg' WHERE id = '83b5089d-5cf0-4344-958c-fe1ba7127afe';
