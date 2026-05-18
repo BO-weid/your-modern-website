@@ -8,6 +8,7 @@ import { PageHero } from '@/components/PageHero';
 import { Button } from '@/components/ui/button';
 import { FileText, Users, Calculator, MessageSquare, CheckCircle, ArrowRight, Calendar, BookOpen, Euro, AlertCircle, Clock, GraduationCap, Building, UserCheck, FileCheck } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { CandidatureGratuiteBanner } from '@/components/admission/CandidatureGratuiteBanner';
 import weidStudentsGroup from '@/assets/weid-students-group.jpg';
 
 const etapes = [
