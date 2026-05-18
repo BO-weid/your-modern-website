@@ -76,7 +76,7 @@ const PortesOuvertes = () => {
 
   // Dates "Dédiée aux élèves de Première" gérées séparément (cards dédiées)
   const SPECIAL_PREMIERE_JPO_DATE = '2026-07-08';
-  const SPECIAL_PREMIERE_WEBINAIRE_DATE = '2026-07-02';
+  const SPECIAL_PREMIERE_WEBINAIRE_DATE = '2026-06-30';
 
   // Filter available dates (et exclure les dates "Dédiée aux élèves de Première" des listes standard)
   const availableJpoDates = useMemo(() =>
@@ -108,12 +108,12 @@ const PortesOuvertes = () => {
 
   const specialPremiereWebinaire: EventDate = useMemo(() => {
     const fromDb = (eventDates?.webinaires || []).find(d => d.date_evenement === SPECIAL_PREMIERE_WEBINAIRE_DATE);
-    if (fromDb) return { ...fromDb, label: 'Jeudi 2 juillet 2026', time: '18h30 - 19h30' };
+    if (fromDb) return { ...fromDb, label: 'Mardi 30 juin 2026', time: '18h30 - 19h30' };
     return {
       id: 'special-premiere-webinaire', date_evenement: SPECIAL_PREMIERE_WEBINAIRE_DATE, event_type: 'webinaire',
       description: null, heure_debut: '18h30', heure_fin: '19h30', lieu: null, program: 'school-talents',
       is_active: true, max_participants: null,
-      label: 'Jeudi 2 juillet 2026', typeLabel: 'Réunion info en ligne', time: '18h30 - 19h30',
+      label: 'Mardi 30 juin 2026', typeLabel: 'Réunion info en ligne', time: '18h30 - 19h30',
     };
   }, [eventDates?.webinaires]);
 
