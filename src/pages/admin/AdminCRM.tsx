@@ -326,6 +326,14 @@ const AdminCRMInner = () => {
       jpoByContact.set(r.contact_id, arr);
     });
 
+    const brochureByContact = new Map<string, any[]>();
+    (brochureInteractions || []).forEach((i: any) => {
+      if (!i.contact_id) return;
+      const arr = brochureByContact.get(i.contact_id) || [];
+      arr.push(i);
+      brochureByContact.set(i.contact_id, arr);
+    });
+
     const map = new Map<string, {
       badges: { key: string; label: string; cls: string }[];
       universe: Universe;
@@ -336,11 +344,34 @@ const AdminCRMInner = () => {
       const cands = candByContact.get(c.id) || [];
       const stages = stageByContact.get(c.id) || [];
       const jpos = jpoByContact.get(c.id) || [];
+      const brochures = brochureByContact.get(c.id) || [];
       const src = (c.source || '').toLowerCase();
 
+      const universe = classifyContact({
+        source: c.source,
+        programs_interested: c.programs_interested,
+        hasStageEnrollment: stages.length > 0,
+        candidaturePrograms: cands.map((x: any) => x.program).filter(Boolean),
+        brochurePrograms: brochures.map((x: any) => x.program).filter(Boolean),
+      });
+
       const badges: { key: string; label: string; cls: string }[] = [];
-      // Brochure : source ou interactions implicites — on garde simple : source contient brochure
-      if (src.includes('brochure')) {
+
+      // Badge Univers (toujours en premier, pour audit visuel rapide)
+      const universeBadgeCls: Record<Universe, string> = {
+        prepa: 'bg-indigo-500/15 text-indigo-300 border-indigo-500/40',
+        talents: 'bg-orange-500/15 text-orange-300 border-orange-500/40',
+        stage: 'bg-amber-500/15 text-amber-300 border-amber-500/40',
+        autre: 'bg-slate-500/15 text-slate-300 border-slate-500/40',
+      };
+      badges.push({
+        key: 'universe',
+        label: `🧭 ${UNIVERSE_LABELS[universe]}`,
+        cls: universeBadgeCls[universe],
+      });
+
+      // Badges d'origine (signaux)
+      if (src.includes('brochure') || brochures.length > 0) {
         badges.push({ key: 'brochure', label: '📘 Brochure', cls: 'bg-blue-500/10 text-blue-400 border-blue-500/30' });
       }
       if (jpos.length > 0) {
@@ -353,7 +384,7 @@ const AdminCRMInner = () => {
         badges.push({ key: 'stage', label: '🎒 Stage', cls: 'bg-amber-500/10 text-amber-400 border-amber-500/30' });
       }
       if (src.startsWith('crm_talents') || src.includes('talents')) {
-        badges.push({ key: 'talents', label: '⭐ Talents', cls: 'bg-orange-500/10 text-orange-400 border-orange-500/30' });
+        badges.push({ key: 'talents-src', label: '⭐ Talents (import)', cls: 'bg-orange-500/10 text-orange-400 border-orange-500/30' });
       }
       if (src.includes('landing_page') || src === 'ig' || src === 'meta' || c.utm_source) {
         if (!badges.some(b => b.key === 'pub'))
@@ -362,13 +393,6 @@ const AdminCRMInner = () => {
       if (src === 'admin_manual') {
         badges.push({ key: 'manuel', label: '✋ Manuel', cls: 'bg-gray-500/10 text-gray-400 border-gray-500/30' });
       }
-
-      const universe = classifyContact({
-        source: c.source,
-        programs_interested: c.programs_interested,
-        hasStageEnrollment: stages.length > 0,
-        candidaturePrograms: cands.map((x: any) => x.program).filter(Boolean),
-      });
 
       const candidates: number[] = [];
       if (c.last_interaction_at) candidates.push(new Date(c.last_interaction_at).getTime());
@@ -382,7 +406,7 @@ const AdminCRMInner = () => {
     });
 
     return map;
-  }, [contacts, candidatures, stageEnrollments, jpoRegistrations]);
+  }, [contacts, candidatures, stageEnrollments, jpoRegistrations, brochureInteractions]);
 
   // Index follow_ups par contact (dernier par updated_at).
   const followUpsByContact = useMemo(() => {
