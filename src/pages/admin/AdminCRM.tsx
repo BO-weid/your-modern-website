@@ -21,6 +21,8 @@ import { fr } from 'date-fns/locale';
 import { cn } from '@/lib/utils';
 import { useContactProfile } from '@/hooks/useContactProfile';
 import CRMKanbanView from '@/components/admin/CRMKanbanView';
+import PriorityKanbanView from '@/components/admin/PriorityKanbanView';
+import { NiveauBadge } from '@/components/admin/NiveauBadge';
 import BrochureLeadsTable from '@/components/admin/BrochureLeadsTable';
 import JPOConfirmationTable from '@/components/admin/JPOConfirmationTable';
 import CandidatureSourceView from '@/components/admin/CandidatureSourceView';
