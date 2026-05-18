@@ -138,6 +138,21 @@ const ContactActivityTimeline = ({ contactId, contactEmail }: ContactActivityTim
     enabled: !!contactId,
   });
 
+  // Fetch all crm_talents entries sharing the same email (consolidated lead history)
+  const { data: talentEntries } = useQuery({
+    queryKey: ['timeline-talents', contactEmail?.toLowerCase().trim()],
+    queryFn: async () => {
+      if (!contactEmail) return [];
+      const { data, error } = await supabase
+        .from('crm_talents')
+        .select('id, created_at, date_contact, source, meta_campaign_name, meta_placement, statut_contact, qualification')
+        .ilike('email', contactEmail.trim());
+      if (error) throw error;
+      return data || [];
+    },
+    enabled: !!contactEmail,
+  });
+
 
   // Fetch activity logs (status changes)
   const { data: activityLogs } = useQuery({

@@ -1,0 +1,1 @@
+CREATE INDEX IF NOT EXISTS idx_crm_talents_email_lower ON public.crm_talents (lower(email));
