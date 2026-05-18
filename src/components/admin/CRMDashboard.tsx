@@ -187,16 +187,28 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
     refetchOnWindowFocus: true,
   });
 
-  // Fetch contacts for hot leads
+  // Fetch contacts for hot leads — paginated to bypass the 1000-row Supabase cap
   const { data: contacts } = useQuery({
     queryKey: ['crm-dashboard-contacts'],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from('contacts')
-        .select('*')
-        .gte('created_at', getAcademicYearStart());
-      if (error) throw error;
-      return data;
+      const all: any[] = [];
+      const pageSize = 1000;
+      let from = 0;
+      const yearStart = getAcademicYearStart();
+      while (true) {
+        const { data, error } = await supabase
+          .from('contacts')
+          .select('*')
+          .gte('created_at', yearStart)
+          .order('created_at', { ascending: false })
+          .range(from, from + pageSize - 1);
+        if (error) throw error;
+        if (!data || data.length === 0) break;
+        all.push(...data);
+        if (data.length < pageSize) break;
+        from += pageSize;
+      }
+      return all;
     },
     retry: 2,
     refetchOnWindowFocus: true,
