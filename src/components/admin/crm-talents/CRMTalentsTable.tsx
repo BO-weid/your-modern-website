@@ -234,43 +234,76 @@ export default function CRMTalentsTable() {
   const sort = prefs.sort || null;
   const filters = prefs.filters || {};
 
-  const filtered = useMemo(() => {
-    let result = talents;
-    if (search) {
-      const s = search.toLowerCase().trim();
-      result = result.filter(t => {
-        const prenom = (t.prenom || '').toLowerCase();
-        const nom = (t.nom || '').toLowerCase();
-        return (
-          `${prenom} ${nom}`.includes(s) ||
-          `${nom} ${prenom}`.includes(s) ||
-          t.email?.toLowerCase().includes(s) ||
-          t.telephone?.toLowerCase().includes(s)
-        );
+  // Group talents by lower(email). Entries without email stay as their own group.
+  const groups = useMemo(() => {
+    const map = new Map<string, CRMTalent[]>();
+    for (const t of talents) {
+      const key = t.email && t.email.trim()
+        ? `e:${t.email.trim().toLowerCase()}`
+        : `id:${t.id}`;
+      const arr = map.get(key);
+      if (arr) arr.push(t); else map.set(key, [t]);
+    }
+    // Sort each group by date_contact desc so primary = most recent
+    for (const arr of map.values()) {
+      arr.sort((a, b) => {
+        const da = a.date_contact ? new Date(a.date_contact).getTime() : 0;
+        const db = b.date_contact ? new Date(b.date_contact).getTime() : 0;
+        return db - da;
       });
     }
-    Object.entries(filters).forEach(([key, values]) => {
-      if (values && values.length > 0) {
-        result = result.filter(t => {
-          const raw = (t as any)[key];
-          if (!raw) return false;
-          const normalized = /^post[\s-]?bac$/i.test(String(raw).trim()) ? 'Post-Bac' : String(raw).trim();
-          return values.includes(normalized);
-        });
+    return map;
+  }, [talents]);
+
+  // Map from primary id -> full entries list (for the sheet)
+  const siblingsByPrimaryId = useMemo(() => {
+    const m = new Map<string, CRMTalent[]>();
+    for (const arr of groups.values()) {
+      if (arr.length > 0) m.set(arr[0].id, arr);
+    }
+    return m;
+  }, [groups]);
+
+  const totalEntries = talents.length;
+  const uniqueGroups = groups.size;
+  const duplicatesMerged = totalEntries - uniqueGroups;
+
+  const filtered = useMemo(() => {
+    // Build list of [primary, entries] then filter groups (match if ANY entry matches)
+    const primaries: CRMTalent[] = [];
+    const matchEntry = (t: CRMTalent) => {
+      if (search) {
+        const s = search.toLowerCase().trim();
+        const prenom = (t.prenom || '').toLowerCase();
+        const nom = (t.nom || '').toLowerCase();
+        const ok =
+          `${prenom} ${nom}`.includes(s) ||
+          `${nom} ${prenom}`.includes(s) ||
+          (t.email || '').toLowerCase().includes(s) ||
+          (t.telephone || '').toLowerCase().includes(s);
+        if (!ok) return false;
       }
-    });
-    // Date range filters
-    Object.entries(dateRanges).forEach(([key, range]) => {
-      if (!range.from && !range.to) return;
-      result = result.filter(t => {
+      for (const [key, values] of Object.entries(filters)) {
+        if (!values || values.length === 0) continue;
+        const raw = (t as any)[key];
+        if (!raw) return false;
+        const normalized = /^post[\s-]?bac$/i.test(String(raw).trim()) ? 'Post-Bac' : String(raw).trim();
+        if (!values.includes(normalized)) return false;
+      }
+      for (const [key, range] of Object.entries(dateRanges)) {
+        if (!range.from && !range.to) continue;
         const v = (t as any)[key];
         if (!v) return false;
         const d = new Date(v).getTime();
         if (range.from && d < new Date(range.from).getTime()) return false;
         if (range.to && d > new Date(range.to).getTime() + 86399999) return false;
-        return true;
-      });
-    });
+      }
+      return true;
+    };
+    for (const arr of groups.values()) {
+      if (arr.some(matchEntry)) primaries.push(arr[0]);
+    }
+    let result = primaries;
     if (sort) {
       result = [...result].sort((a, b) => {
         const aVal = (a as any)[sort.key] ?? '';
@@ -278,9 +311,15 @@ export default function CRMTalentsTable() {
         const cmp = String(aVal).localeCompare(String(bVal));
         return sort.direction === 'asc' ? cmp : -cmp;
       });
+    } else {
+      result = [...result].sort((a, b) => {
+        const da = a.date_contact ? new Date(a.date_contact).getTime() : 0;
+        const db = b.date_contact ? new Date(b.date_contact).getTime() : 0;
+        return db - da;
+      });
     }
     return result;
-  }, [talents, search, sort, filters, dateRanges]);
+  }, [groups, search, sort, filters, dateRanges]);
 
   const toggleSelectAll = () => {
     if (selected.size === filtered.length) setSelected(new Set());
@@ -313,7 +352,7 @@ export default function CRMTalentsTable() {
   const renderCell = (talent: CRMTalent, col: ColumnDef) => {
     if (col.isCustom) return <span className="truncate text-[#9CA3AF] italic"></span>;
     let val = (talent as any)[col.key];
-    if (col.key === 'prenom' || col.key === 'nom') {
+    if (col.key === 'nom') {
       const showDot = isNewBrochureLead(talent);
       return (
         <span className="flex items-center gap-1.5 truncate">
@@ -345,6 +384,25 @@ export default function CRMTalentsTable() {
       return (
         <span className={`inline-flex items-center text-[11px] px-1.5 py-0.5 rounded border font-medium whitespace-nowrap ${cls}`}>
           {label}
+        </span>
+      );
+    }
+    if (col.key === 'prenom') {
+      const entries = siblingsByPrimaryId.get(talent.id);
+      const dupCount = entries ? entries.length : 1;
+      const showDot = isNewBrochureLead(talent);
+      return (
+        <span className="flex items-center gap-1.5 truncate">
+          {showDot && <span className="inline-block w-2 h-2 rounded-full bg-emerald-400 shrink-0 animate-pulse" />}
+          <span className="truncate">{val || ''}</span>
+          {dupCount > 1 && (
+            <span
+              className="inline-flex items-center text-[10px] px-1.5 py-0.5 rounded-full font-medium bg-[#FBE8CC] text-[#9C5A1B] border border-[#F4D6AB] shrink-0"
+              title={`${dupCount} entrées avec ce même email`}
+            >
+              {dupCount} entrées
+            </span>
+          )}
         </span>
       );
     }
@@ -587,14 +645,25 @@ export default function CRMTalentsTable() {
         <GmailIntegrationsPanel />
       ) : (<>
       <div className="flex items-center justify-between py-3 gap-2">
-        <div className="relative w-72">
-          <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#6B6B6B]" />
-          <Input
-            placeholder="Rechercher..."
-            value={search}
-            onChange={e => setSearch(e.target.value)}
-            className="pl-8 h-8 text-[13px] bg-white border border-[#EAEAEA] text-[#1A1A1A] placeholder:text-[#6B6B6B] focus-visible:ring-1 focus-visible:ring-[#1A1A1A]/20 focus-visible:ring-offset-0"
-          />
+        <div className="flex items-center gap-3">
+          <div className="relative w-72">
+            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#6B6B6B]" />
+            <Input
+              placeholder="Rechercher..."
+              value={search}
+              onChange={e => setSearch(e.target.value)}
+              className="pl-8 h-8 text-[13px] bg-white border border-[#EAEAEA] text-[#1A1A1A] placeholder:text-[#6B6B6B] focus-visible:ring-1 focus-visible:ring-[#1A1A1A]/20 focus-visible:ring-offset-0"
+            />
+          </div>
+          <span
+            className="text-[12px] text-[#6B6B6B] cursor-help"
+            title={`${uniqueGroups.toLocaleString('fr-FR')} candidats uniques · ${totalEntries.toLocaleString('fr-FR')} entrées · ${duplicatesMerged.toLocaleString('fr-FR')} doublons regroupés`}
+          >
+            <span className="font-medium text-[#1A1A1A]">{uniqueGroups.toLocaleString('fr-FR')}</span> uniques
+            {duplicatesMerged > 0 && (
+              <span className="text-[#9CA3AF]"> · {duplicatesMerged.toLocaleString('fr-FR')} doublons regroupés</span>
+            )}
+          </span>
         </div>
         <div className="flex gap-1.5 items-center">
           {(() => {
@@ -833,7 +902,12 @@ export default function CRMTalentsTable() {
       </>)}
 
       <AddTalentDialog open={addOpen} onOpenChange={setAddOpen} />
-      <EditTalentSheet talent={editTalent} onClose={() => setEditTalent(null)} />
+      <EditTalentSheet
+        talent={editTalent}
+        onClose={() => setEditTalent(null)}
+        siblings={editTalent ? (siblingsByPrimaryId.get(editTalent.id) || talents.filter(t => editTalent.email && t.email && t.email.trim().toLowerCase() === editTalent.email.trim().toLowerCase())) : undefined}
+        onSwitch={(t) => setEditTalent(t)}
+      />
     </div>
   );
 }
