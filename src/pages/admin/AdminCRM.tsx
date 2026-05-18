@@ -928,7 +928,18 @@ const AdminCRMInner = () => {
                     .map((f: any) => [f.contact_id, f.call_notes as string])
                 )
               }
+              followUpsMap={followUpsByContact as any}
+              upcomingEventContactIds={upcomingEventContactIds}
+              hotWarmContactIds={
+                new Set(
+                  (brochureFollowUps || [])
+                    .filter((f: any) => f.qualification === 'hot' || f.qualification === 'warm')
+                    .map((f: any) => f.contact_id)
+                    .filter(Boolean) as string[]
+                )
+              }
               onContactClick={handleOpenProfile}
+
             />
           ) : (
           <Card className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">

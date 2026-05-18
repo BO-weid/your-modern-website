@@ -6,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
-import { Mail, Phone, GripVertical, Layers, GraduationCap, Zap, Clock } from 'lucide-react';
+import { Mail, Phone, GripVertical, Layers, GraduationCap, Zap, Clock, Target } from 'lucide-react';
 import { formatDistanceToNowStrict } from 'date-fns';
 import { fr } from 'date-fns/locale';
 import { cn } from '@/lib/utils';
@@ -33,7 +33,7 @@ import {
   type PriorityFollowUp,
 } from '@/lib/priorityAction';
 
-type GroupBy = 'source' | 'niveau';
+type GroupBy = 'source' | 'niveau' | 'action';
 
 interface PriorityContact {
   id: string;
@@ -44,6 +44,8 @@ interface PriorityContact {
   classe?: string | null;
   notes?: string | null;
   programs_interested?: string[] | null;
+  is_priority?: boolean | null;
+  created_at?: string | null;
 }
 
 interface SourceBadge {
@@ -63,6 +65,12 @@ interface PriorityKanbanViewProps {
   signalsMap: Map<string, ContactSignal>;
   /** Map contact_id -> notes de call concaténées (pour inférence du niveau). */
   callNotesMap?: Map<string, string>;
+  /** Map contact_id -> dernier follow-up brochure (pour le mode Action). */
+  followUpsMap?: Map<string, PriorityFollowUp>;
+  /** Contacts ayant un événement à venir (pour le mode Action). */
+  upcomingEventContactIds?: Set<string>;
+  /** Contacts brochure chaud/tiède (pour le mode Action). */
+  hotWarmContactIds?: Set<string>;
   onContactClick: (contact: PriorityContact) => void;
 }
 
@@ -74,14 +82,19 @@ const SOURCE_COLUMNS: { id: string; label: string; color: string; match: (b: Sou
   { id: 'autre', label: 'Autre', color: 'bg-gray-500', match: () => true },
 ];
 
+
 export default function PriorityKanbanView({
   contacts,
   signalsMap,
   callNotesMap,
+  followUpsMap,
+  upcomingEventContactIds,
+  hotWarmContactIds,
   onContactClick,
 }: PriorityKanbanViewProps) {
   const [groupBy, setGroupBy] = useState<GroupBy>('source');
   const queryClient = useQueryClient();
+
 
   const updateClasseMutation = useMutation({
     mutationFn: async ({ contactId, bucket }: { contactId: string; bucket: NiveauBucket }) => {
@@ -115,15 +128,28 @@ export default function PriorityKanbanView({
         const col = SOURCE_COLUMNS.find((s) => s.id !== 'autre' && s.match(badges))?.id || 'autre';
         map[col].push(c);
       });
-    } else {
+    } else if (groupBy === 'niveau') {
       NIVEAU_BUCKETS.forEach((b) => (map[b.id] = []));
       contacts.forEach((c) => {
         const bucket = resolveBucket(c);
         map[bucket].push(c);
       });
+    } else {
+      // action
+      PRIORITY_ACTION_CONFIG.forEach((a) => (map[a.id] = []));
+      contacts.forEach((c) => {
+        const action = getPriorityAction({
+          created_at: c.created_at,
+          is_priority: c.is_priority,
+          hasUpcomingEvent: !!upcomingEventContactIds?.has(c.id),
+          hasHotOrWarmBrochure: !!hotWarmContactIds?.has(c.id),
+          followUp: followUpsMap?.get(c.id) || null,
+        });
+        map[action].push(c);
+      });
     }
     return map;
-  }, [contacts, signalsMap, callNotesMap, groupBy]);
+  }, [contacts, signalsMap, callNotesMap, groupBy, followUpsMap, upcomingEventContactIds, hotWarmContactIds]);
 
   const handleDragEnd = (result: DropResult) => {
     if (groupBy !== 'niveau') return;
@@ -138,8 +164,11 @@ export default function PriorityKanbanView({
 
   const columns =
     groupBy === 'source'
-      ? SOURCE_COLUMNS.map((c) => ({ id: c.id, label: c.label, color: c.color }))
-      : NIVEAU_BUCKETS.map((b) => ({ id: b.id, label: b.short, color: b.dotClass }));
+      ? SOURCE_COLUMNS.map((c) => ({ id: c.id, label: c.label, color: c.color, description: undefined as string | undefined }))
+      : groupBy === 'niveau'
+      ? NIVEAU_BUCKETS.map((b) => ({ id: b.id, label: b.short, color: b.dotClass, description: undefined as string | undefined }))
+      : PRIORITY_ACTION_CONFIG.map((a) => ({ id: a.id, label: a.short, color: a.color, description: a.description }));
+
 
   return (
     <div className="space-y-3">
@@ -163,10 +192,23 @@ export default function PriorityKanbanView({
           >
             <GraduationCap className="h-3 w-3 mr-1.5" /> Niveau
           </Button>
+          <Button
+            variant={groupBy === 'action' ? 'secondary' : 'ghost'}
+            size="sm"
+            className="h-7 px-3 text-xs"
+            onClick={() => setGroupBy('action')}
+          >
+            <Target className="h-3 w-3 mr-1.5" /> Action
+          </Button>
         </div>
         {groupBy === 'niveau' && (
           <span className="text-[11px] text-muted-foreground italic">
             Glisser-déposer pour reclasser le niveau du contact.
+          </span>
+        )}
+        {groupBy === 'action' && (
+          <span className="text-[11px] text-muted-foreground italic">
+            Action prioritaire calculée (appel, relance, événement…).
           </span>
         )}
       </div>
@@ -220,8 +262,8 @@ export default function PriorityKanbanView({
                                 isDragging={snap.isDragging}
                                 dragHandleProps={prov.dragHandleProps}
                                 showDragHandle={groupBy === 'niveau'}
-                                showNiveauBadge={groupBy === 'source'}
-                                showSourceBadges={groupBy === 'niveau'}
+                                showNiveauBadge={groupBy === 'source' || groupBy === 'action'}
+                                showSourceBadges={groupBy === 'niveau' || groupBy === 'action'}
                               />
                             </div>
                           )}

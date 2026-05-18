@@ -27,8 +27,10 @@ const jpoSchema = z.object({
   programme: z.string().min(1, "Programme requis"),
   date_jpo: z.string().min(1, "Date requise"),
   nombre_personnes: z.string().default("1"),
+  classe: z.string().optional(),
   source: z.string().optional(),
 });
+
 
 type JpoFormData = z.infer<typeof jpoSchema>;
 
@@ -235,6 +237,8 @@ const PortesOuvertes = () => {
           programme: data.programme,
           date_jpo: data.date_jpo,
           nombre_personnes: data.nombre_personnes,
+          classe: data.classe || undefined,
+
           event_type: eventType,
           event_time: eventTime,
           source: data.source || undefined,
