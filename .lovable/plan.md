@@ -1,53 +1,28 @@
-## Objectif
+## Modifications
 
-Mettre en avant le fait que la candidature WeiD (étude de dossier + entretien 45 min–1h) est **gratuite depuis la création**, sur la page Candidature et sur toutes les pages d'admission, dans le ton orange du thème, en composants animés réutilisables.
+### 1. `PourquoiGratuitCard.tsx`
 
-## 1. Nouveaux composants partagés
+Remplacer `"C'est un acte pédagogique, pas commercial."` par `"C'est un acte pédagogique et non commercial."`.
 
-### `src/components/admission/CandidatureGratuiteBanner.tsx`
+### 2. Page Candidature (`src/pages/Candidature.tsx`)
 
-Bandeau orange (bg `primary/15` + bordure `primary/40` + accent `primary`), animé (fade + slide framer-motion), icône `Sparkles`/`HandHeart`.
+Déplacer `<CandidatureGratuiteBanner variant="full" />` **avant** la grille des 4 cartes de programmes (juste après le titre "Candidater à WeiD" et son sous-titre, avant `<div className="grid md:grid-cols-3 gap-6 max-w-4xl mx-auto">`), au sein du step 0.
+Conserver `<ProcessusCandidatureGrid />` et `<PourquoiGratuitCard />` à leur position actuelle (après la section step 0, avant le Footer) — ils restent en bas comme contenu pédagogique sous les cartes.
 
-- Prop `variant`: `"full"` (sur Candidature) ou `"compact"` (sur pages admission).
-- `"full"` : titre "Candidature 100% gratuite" + paragraphe long (texte du brief : "Chez WeiD, depuis notre création, l'étude de votre dossier et un entretien de 45 min à 1h n'ont jamais été payants. Ce moment ne doit pas être lucratif : il est autant pour nous l'occasion d'évaluer un candidat que pour vous de voir si vous partagez nos valeurs et nos ambitions.").
-- `"compact"` : une seule phrase ("Candidature gratuite — parce que la rencontre d'un candidat n'a pas à être lucrative.").
+### 3. Pages d'admission — harmoniser "HORS PARCOURSUP" avec le style "Candidature gratuite"
 
-### `src/components/admission/PourquoiGratuitCard.tsx`
+Remplacer le bloc rouge `bg-destructive/10` + `AlertCircle` rouge par une carte au même design que le `CandidatureGratuiteBanner` (bordure `primary/40`, fond `primary/10`, pastille ronde `primary/20`, icône orange, titre `text-primary`, paragraphe `foreground/80`). Icône : `ShieldCheck` ou `Compass` pour signifier "voie directe".
 
-Encart explicite (uniquement sur Candidature, sous les 4 étapes) : titre "Pourquoi la candidature est gratuite chez WeiD Prépa ?", 3 points (philosophie / réciprocité de l'évaluation / engagement depuis l'origine). Carte glass-card, accent orange.
+Pour mutualiser le style, créer un petit composant `**InfoBannerCompact**` générique dans `src/components/admission/InfoBannerCompact.tsx` (props : `icon`, `title`, `description`, optional `tone` = `'primary'` par défaut). Refactorer :
 
-### `src/components/admission/ProcessusCandidatureGrid.tsx`
+- `CandidatureGratuiteBanner` (variant compact) → utilise `InfoBannerCompact` en interne.
+- Bandeau "HORS PARCOURSUP" sur `PrepaECGAdmission`, `PrepaMPSIAdmission` → remplacé par `InfoBannerCompact` (titre "Admission hors Parcoursup", description courte existante, icône `ShieldCheck`).
+- `SchoolTalentsAdmission` n'a pas de bandeau rouge — pas de changement de ce côté.
 
-4 carrés du processus extraits de `PrepaECGAdmission` (Dossier → Analyse → Test/Échange → Entretien → Décision) — version condensée à 4 étapes pour la page Candidature, animée au scroll.
-
-## 2. Page Candidature (`src/pages/Candidature.tsx`)
-
-Ajouter, **avant** le formulaire multi-étapes (juste après le hero, avant les Progress Steps), une section "intro" affichée uniquement quand `step === 0` (sélection du programme) :
-
-1. `<CandidatureGratuiteBanner variant="full" />`
-2. `<ProcessusCandidatureGrid />` (les 4 carrés)
-3. `<PourquoiGratuitCard />`
-
-Aucune modification au formulaire ni à la logique métier.
-
-## 3. Pages d'admission
-
-Sur chacune des pages suivantes, insérer `<CandidatureGratuiteBanner variant="compact" />` **juste avant** la section "Les 5 étapes / Processus" (après le hero et la bande HORS PARCOURSUP s'il y en a une) :
-
-- `src/pages/formations/PrepaECGAdmission.tsx`
-- `src/pages/formations/PrepaMPSIAdmission.tsx`
-- `src/pages/formations/SchoolTalentsAdmission.tsx`
-
-Pour PCSI (`PrepaPCSI.tsx`) : insérer le même bandeau compact dans la section admission de la page si présente, sinon ignorer.
-
-## 4. Détails design
-
-- Couleur : `bg-primary/10` à `bg-primary/15`, bordure `border-primary/30`, texte titre `text-primary`, corps `text-foreground`. Pas de couleurs en dur — uniquement tokens HSL.
-- Icône : `Sparkles` ou `HandHeart` (lucide), wrapper rond `bg-primary/20`.
-- Animation : `motion.div` avec `initial={{ opacity: 0, y: 20 }}`, `whileInView={{ opacity: 1, y: 0 }}`, `viewport={{ once: true }}`.
-- Responsive : padding réduit en mobile, texte centré.
+Résultat sur les pages admission : deux bandeaux compacts orange consécutifs, élégants et cohérents — d'abord "Hors Parcoursup", puis "Candidature 100% gratuite", puis les 5 étapes.
 
 ## Hors scope
 
-- Pas de changement de logique candidature, ni de DB, ni de tarifs.
-- Pas de refonte des 5 étapes existantes sur PrepaECGAdmission — uniquement ajout du bandeau au-dessus.
+- Pas de changement de texte hormis le point 1.
+- Pas de modification du `variant="full"` ni de `PourquoiGratuitCard` (au-delà du fix texte).
+- Pas de modification des pages MPSI/PCSI hors admission.

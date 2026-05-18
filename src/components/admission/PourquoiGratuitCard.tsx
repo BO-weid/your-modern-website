@@ -5,7 +5,7 @@ const raisons = [
   {
     icon: Heart,
     title: 'Une philosophie, pas un business',
-    text: "Évaluer un candidat ne doit pas être une source de profit. C'est un acte pédagogique, pas commercial.",
+    text: "Évaluer un candidat ne doit pas être une source de profit. C'est un acte pédagogique, et non commercial.",
   },
   {
     icon: Scale,

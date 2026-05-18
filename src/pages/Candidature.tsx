@@ -1108,6 +1108,10 @@ const Candidature = () => {
               </p>
             </motion.div>
 
+            <div className="max-w-4xl mx-auto mb-10">
+              <CandidatureGratuiteBanner variant="full" className="!py-0" />
+            </div>
+
             <div className="grid md:grid-cols-3 gap-6 max-w-4xl mx-auto">
               {programs.map((program, i) => {
                 const Icon = program.icon;
@@ -1185,7 +1189,6 @@ const Candidature = () => {
           </div>
         </section>
 
-        <CandidatureGratuiteBanner variant="full" />
         <ProcessusCandidatureGrid />
         <PourquoiGratuitCard />
 
