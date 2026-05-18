@@ -242,7 +242,7 @@ export const CursusV2 = () => {
           Le <b>détail du cursus</b>
         </h2>
         <p className="sub">
-          4 années, 180 crédits ECTS, 3 piliers fondamentaux et 12 mois de terrain pour construire ton avenir.
+          4 années, 180 crédits ECTS, 3 piliers fondamentaux et 6 mois de terrain pour construire ton avenir.
         </p>
       </div>
 
