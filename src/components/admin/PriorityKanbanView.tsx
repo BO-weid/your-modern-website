@@ -87,10 +87,14 @@ export default function PriorityKanbanView({
   contacts,
   signalsMap,
   callNotesMap,
+  followUpsMap,
+  upcomingEventContactIds,
+  hotWarmContactIds,
   onContactClick,
 }: PriorityKanbanViewProps) {
   const [groupBy, setGroupBy] = useState<GroupBy>('source');
   const queryClient = useQueryClient();
+
 
   const updateClasseMutation = useMutation({
     mutationFn: async ({ contactId, bucket }: { contactId: string; bucket: NiveauBucket }) => {
