@@ -352,7 +352,7 @@ export default function CRMTalentsTable() {
   const renderCell = (talent: CRMTalent, col: ColumnDef) => {
     if (col.isCustom) return <span className="truncate text-[#9CA3AF] italic"></span>;
     let val = (talent as any)[col.key];
-    if (col.key === 'prenom' || col.key === 'nom') {
+    if (col.key === 'nom') {
       const showDot = isNewBrochureLead(talent);
       return (
         <span className="flex items-center gap-1.5 truncate">
