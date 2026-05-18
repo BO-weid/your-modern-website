@@ -291,6 +291,8 @@ const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['brochure-leads'] });
+      queryClient.invalidateQueries({ queryKey: ['crm-brochure-followups-full'] });
+      queryClient.invalidateQueries({ queryKey: ['crm-contacts'] });
       toast.success('Suivi mis à jour');
     },
     onError: (error) => {
