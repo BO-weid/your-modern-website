@@ -316,6 +316,7 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
 
     const calledByContact = new Map<string, { calledAt: Date | null }>();
     const recentCallByContact = new Map<string, Date>(); // dernier appel effectif (tous programmes, pour leads chauds)
+    const allCallDatesPrepa: Date[] = []; // toutes les dates d'appels prépa (pour stats semaine)
     for (const lead of (brochureLeads || []) as any[]) {
       const fu = lead.followUp;
       const cid = lead.contact_id as string | null;
@@ -335,6 +336,7 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
       }
       // Conversion appels: prépa uniquement, garde la date la plus ancienne
       if (!prepaContactIds.has(cid)) continue;
+      if (callDate) allCallDatesPrepa.push(callDate);
       const existing = calledByContact.get(cid);
       if (!existing) {
         calledByContact.set(cid, { calledAt: callDate });
@@ -353,6 +355,13 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
     const callConversionRate = calledTotal > 0
       ? Math.round((calledThenCandidated / calledTotal) * 100)
       : 0;
+
+    // Semaine glissante (7 derniers jours) vs semaine d'avant
+    const sevenDaysAgo = subDays(new Date(), 7);
+    const fourteenDaysAgo = subDays(new Date(), 14);
+    const callsThisWeek = allCallDatesPrepa.filter(d => d >= sevenDaysAgo).length;
+    const callsLastWeek = allCallDatesPrepa.filter(d => d >= fourteenDaysAgo && d < sevenDaysAgo).length;
+    const weeklyDelta = callsThisWeek - callsLastWeek;
 
     // Hot leads — nouveau scoring
     const fiveDaysAgo = subDays(new Date(), 5);
@@ -432,6 +441,9 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
       callConversionRate,
       calledTotal,
       calledThenCandidated,
+      callsThisWeek,
+      callsLastWeek,
+      weeklyDelta,
       hotLeads,
     };
   }, [followUps, allEventRegistrations, eventDates, brochureLeads, emailEvents, contacts, allCandidatureContacts]);
@@ -598,14 +610,20 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
         <CardContent>
           <div className="flex items-baseline gap-2">
             <span className="text-3xl font-bold text-foreground">
-              {kpis.callConversionRate}%
+              {kpis.callsThisWeek}
             </span>
+            <span className="text-xs text-muted-foreground">appels (7j)</span>
+            {kpis.weeklyDelta !== 0 && (
+              <span className={`text-[11px] font-medium ${kpis.weeklyDelta > 0 ? 'text-green-400' : 'text-red-400'}`}>
+                {kpis.weeklyDelta > 0 ? '↑' : '↓'} {Math.abs(kpis.weeklyDelta)} vs sem. préc.
+              </span>
+            )}
           </div>
-          <div className="flex items-center gap-2 mt-2 text-xs text-muted-foreground">
+          <div className="flex items-center gap-2 mt-2 text-xs text-muted-foreground flex-wrap">
             <Phone className="h-3 w-3" />
-            <span>{kpis.calledTotal} appelés</span>
+            <span>Total : {kpis.calledTotal} appelés</span>
             <ArrowRight className="h-3 w-3" />
-            <span>{kpis.calledThenCandidated} candidats</span>
+            <span>{kpis.calledThenCandidated} candidats · {kpis.callConversionRate}%</span>
           </div>
           <Progress
             value={kpis.callConversionRate}

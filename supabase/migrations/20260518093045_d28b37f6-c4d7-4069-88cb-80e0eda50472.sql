@@ -1,0 +1,2 @@
+ALTER TABLE public.contacts ADD COLUMN IF NOT EXISTS is_priority boolean NOT NULL DEFAULT false;
+CREATE INDEX IF NOT EXISTS idx_contacts_is_priority ON public.contacts (is_priority) WHERE is_priority = true;

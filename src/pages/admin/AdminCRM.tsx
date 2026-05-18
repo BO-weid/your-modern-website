@@ -10,7 +10,8 @@ import { Calendar } from '@/components/ui/calendar';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import {
   Search, Mail, Phone, Users, GraduationCap, BookOpen, CalendarCheck,
-  Eye, LayoutGrid, List, CalendarDays, History, CalendarIcon, X, AlertTriangle, Briefcase, RefreshCw
+  Eye, LayoutGrid, List, CalendarDays, History, CalendarIcon, X, AlertTriangle, Briefcase, RefreshCw,
+  Star, Flame
 } from 'lucide-react';
 import CopyEmailsButton from '@/components/admin/CopyEmailsButton';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -153,6 +154,29 @@ const AdminCRMInner = () => {
     },
     retry: 2,
     refetchOnWindowFocus: true,
+  });
+
+  // Fetch brochure follow-ups for "À prioriser" tab (hot/warm qualifications)
+  const { data: brochureFollowUps } = useQuery({
+    queryKey: ['crm-brochure-followups-qual'],
+    queryFn: async () => {
+      const all: any[] = [];
+      const pageSize = 1000;
+      let from = 0;
+      while (true) {
+        const { data, error } = await supabase
+          .from('brochure_follow_ups')
+          .select('contact_id, qualification')
+          .range(from, from + pageSize - 1);
+        if (error) throw error;
+        if (!data || data.length === 0) break;
+        all.push(...data);
+        if (data.length < pageSize) break;
+        from += pageSize;
+      }
+      return all;
+    },
+    retry: 2,
   });
 
   // Group JPO registrations by date based on event_date field (ISO format)
@@ -343,6 +367,62 @@ const AdminCRMInner = () => {
   }, [previousYearContacts, searchTerm, filterStatus, dateFrom, dateTo]);
 
 
+  // Priority toggle mutation
+  const togglePriorityMutation = useMutation({
+    mutationFn: async ({ contactId, isPriority }: { contactId: string; isPriority: boolean }) => {
+      const { error } = await supabase
+        .from('contacts')
+        .update({ is_priority: isPriority } as any)
+        .eq('id', contactId);
+      if (error) throw error;
+    },
+    onSuccess: (_, vars) => {
+      queryClient.invalidateQueries({ queryKey: ['crm-contacts'] });
+      toast.success(vars.isPriority ? 'Ajouté aux prioritaires' : 'Retiré des prioritaires');
+    },
+    onError: (e: any) => toast.error(`Erreur : ${e?.message || 'inconnue'}`),
+  });
+
+  // Compute "À prioriser" contacts (manuels + brochures chaud/tiède + JPO, hors candidats)
+  const priorityContacts = useMemo(() => {
+    if (!currentYearContacts) return [] as any[];
+    const candSet = new Set<string>(
+      (candidatures || []).map((c: any) => c.contact_id).filter(Boolean)
+    );
+    const hotWarmSet = new Set<string>(
+      (brochureFollowUps || [])
+        .filter((f: any) => f.qualification === 'hot' || f.qualification === 'warm')
+        .map((f: any) => f.contact_id)
+        .filter(Boolean)
+    );
+    const jpoSet = new Set<string>(
+      (jpoRegistrations || []).map((r: any) => r.contact_id).filter(Boolean)
+    );
+    return currentYearContacts
+      .filter((c: any) => {
+        if (candSet.has(c.id)) return false;
+        return c.is_priority || hotWarmSet.has(c.id) || jpoSet.has(c.id);
+      })
+      .filter((c: any) => {
+        const matchesSearch =
+          c.first_name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          c.last_name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          c.email?.toLowerCase().includes(searchTerm.toLowerCase());
+        const norm = normalizeStatus(c.status);
+        const matchesStatus = filterStatus === 'all' || norm === filterStatus;
+        const sig = contactSignals.get(c.id);
+        const matchesUniverse = filterUniverse === 'all' || sig?.universe === filterUniverse;
+        return matchesSearch && matchesStatus && matchesUniverse;
+      })
+      .sort((a: any, b: any) => {
+        // Manuels d'abord, puis par dernière interaction
+        if (a.is_priority !== b.is_priority) return a.is_priority ? -1 : 1;
+        const la = contactSignals.get(a.id)?.lastInteraction?.getTime() || 0;
+        const lb = contactSignals.get(b.id)?.lastInteraction?.getTime() || 0;
+        return lb - la;
+      });
+  }, [currentYearContacts, candidatures, brochureFollowUps, jpoRegistrations, searchTerm, filterStatus, filterUniverse, contactSignals]);
+
   // Update contact status mutation with activity logging
   const updateStatusMutation = useMutation({
     mutationFn: async ({ contactId, newStatus, oldStatus }: { contactId: string; newStatus: ContactStatus; oldStatus?: string }) => {
@@ -490,15 +570,39 @@ const AdminCRMInner = () => {
           </p>
         )}
       </div>
-      <div className="flex flex-col items-end gap-2 ml-2 shrink-0">
+      <div className="flex flex-col items-end gap-1 ml-2 shrink-0">
         {signals?.lastInteraction && (
-          <span className="text-[11px] text-muted-foreground/80 whitespace-nowrap">
-            il y a {formatDistanceToNowStrict(signals.lastInteraction, { locale: fr })}
-          </span>
+          <>
+            <span className="text-[11px] text-muted-foreground/80 whitespace-nowrap">
+              il y a {formatDistanceToNowStrict(signals.lastInteraction, { locale: fr })}
+            </span>
+            <span className="text-[10px] text-muted-foreground/60 whitespace-nowrap">
+              {format(signals.lastInteraction, 'd MMM yyyy', { locale: fr })}
+            </span>
+          </>
         )}
-        <Button size="icon" variant="ghost">
-          <Eye className="h-4 w-4" />
-        </Button>
+        <div className="flex items-center gap-1 mt-1">
+          <Button
+            size="icon"
+            variant="ghost"
+            className="h-7 w-7"
+            title={contact.is_priority ? 'Retirer des prioritaires' : 'Ajouter aux prioritaires'}
+            onClick={(e) => {
+              e.stopPropagation();
+              togglePriorityMutation.mutate({ contactId: contact.id, isPriority: !contact.is_priority });
+            }}
+          >
+            <Star
+              className={cn(
+                'h-4 w-4',
+                contact.is_priority ? 'fill-amber-400 text-amber-400' : 'text-muted-foreground'
+              )}
+            />
+          </Button>
+          <Button size="icon" variant="ghost" className="h-7 w-7">
+            <Eye className="h-4 w-4" />
+          </Button>
+        </div>
       </div>
     </div>
     );
@@ -542,6 +646,10 @@ const AdminCRMInner = () => {
             <TabsTrigger value="tous" className="data-[state=active]:bg-primary">
               <Users className="h-4 w-4 mr-2" />
               Tous ({stats.total})
+            </TabsTrigger>
+            <TabsTrigger value="prioriser" className="data-[state=active]:bg-amber-600">
+              <Flame className="h-4 w-4 mr-2" />
+              À prioriser ({priorityContacts.length})
             </TabsTrigger>
             <TabsTrigger value="brochures" className="data-[state=active]:bg-primary">
               <BookOpen className="h-4 w-4 mr-2" />
@@ -689,6 +797,60 @@ const AdminCRMInner = () => {
           )}
         </TabsContent>
 
+
+        {/* À prioriser : manuels + brochures chaud/tiède + JPO (hors candidats) */}
+        <TabsContent value="prioriser">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2 mb-4">
+            <div className="relative w-full sm:w-64">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Input
+                placeholder="Rechercher..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="pl-10 bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]"
+              />
+            </div>
+            <Select value={filterStatus} onValueChange={setFilterStatus}>
+              <SelectTrigger className="w-full sm:w-40 bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
+                <SelectValue placeholder="Statut" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Tous les statuts</SelectItem>
+                {STATUS_CONFIG.map(status => (
+                  <SelectItem key={status.id} value={status.id}>{status.label}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <Select value={filterUniverse} onValueChange={setFilterUniverse}>
+              <SelectTrigger className="w-full sm:w-40 bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
+                <SelectValue placeholder="Univers" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Tous les univers</SelectItem>
+                {(Object.entries(UNIVERSE_LABELS) as [Universe, string][]).map(([k, label]) => (
+                  <SelectItem key={k} value={k}>{label}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <CopyEmailsButton emails={priorityContacts.map((c: any) => c.email)} />
+          </div>
+          <p className="text-xs text-muted-foreground mb-3">
+            Leads à plus forte intention : marqués ⭐ manuellement, brochures qualifiées chaud/tiède, ou inscrits à un événement. Hors candidats déjà soumis.
+          </p>
+          <Card className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
+            <CardContent className="p-0">
+              {priorityContacts.length > 0 ? (
+                <div className="divide-y divide-[hsl(220,20%,20%)]">
+                  {priorityContacts.map((contact: any) => (
+                    <ContactRow key={contact.id} contact={contact} />
+                  ))}
+                </div>
+              ) : (
+                <div className="p-8 text-center text-muted-foreground">Aucun lead à prioriser</div>
+              )}
+            </CardContent>
+          </Card>
+        </TabsContent>
 
         {/* Inscriptions stages */}
         <TabsContent value="inscriptions">
