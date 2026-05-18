@@ -218,6 +218,91 @@ const AdminCRMInner = () => {
     return { currentYearContacts: current, previousYearContacts: previous };
   }, [contacts]);
 
+  // Pre-compute per-contact signals: badges, universe, last interaction date.
+  // Uses queries already loaded — no extra fetch.
+  const contactSignals = useMemo(() => {
+    const candByContact = new Map<string, any[]>();
+    (candidatures || []).forEach((c: any) => {
+      if (!c.contact_id) return;
+      const arr = candByContact.get(c.contact_id) || [];
+      arr.push(c);
+      candByContact.set(c.contact_id, arr);
+    });
+
+    const stageByContact = new Map<string, any[]>();
+    (stageEnrollments || []).forEach((s: any) => {
+      if (!s.contact_id) return;
+      const arr = stageByContact.get(s.contact_id) || [];
+      arr.push(s);
+      stageByContact.set(s.contact_id, arr);
+    });
+
+    const jpoByContact = new Map<string, any[]>();
+    (jpoRegistrations || []).forEach((r: any) => {
+      if (!r.contact_id) return;
+      const arr = jpoByContact.get(r.contact_id) || [];
+      arr.push(r);
+      jpoByContact.set(r.contact_id, arr);
+    });
+
+    const map = new Map<string, {
+      badges: { key: string; label: string; cls: string }[];
+      universe: Universe;
+      lastInteraction: Date | null;
+    }>();
+
+    (contacts || []).forEach((c: any) => {
+      const cands = candByContact.get(c.id) || [];
+      const stages = stageByContact.get(c.id) || [];
+      const jpos = jpoByContact.get(c.id) || [];
+      const src = (c.source || '').toLowerCase();
+
+      const badges: { key: string; label: string; cls: string }[] = [];
+      // Brochure : source ou interactions implicites — on garde simple : source contient brochure
+      if (src.includes('brochure')) {
+        badges.push({ key: 'brochure', label: '📘 Brochure', cls: 'bg-blue-500/10 text-blue-400 border-blue-500/30' });
+      }
+      if (jpos.length > 0) {
+        badges.push({ key: 'jpo', label: '🎓 JPO', cls: 'bg-cyan-500/10 text-cyan-400 border-cyan-500/30' });
+      }
+      if (cands.length > 0) {
+        badges.push({ key: 'candidat', label: '📝 Candidat', cls: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30' });
+      }
+      if (stages.length > 0 || src.includes('stage_checkout')) {
+        badges.push({ key: 'stage', label: '🎒 Stage', cls: 'bg-amber-500/10 text-amber-400 border-amber-500/30' });
+      }
+      if (src.startsWith('crm_talents') || src.includes('talents')) {
+        badges.push({ key: 'talents', label: '⭐ Talents', cls: 'bg-orange-500/10 text-orange-400 border-orange-500/30' });
+      }
+      if (src.includes('landing_page') || src === 'ig' || src === 'meta' || c.utm_source) {
+        if (!badges.some(b => b.key === 'pub'))
+          badges.push({ key: 'pub', label: '📣 Pub', cls: 'bg-fuchsia-500/10 text-fuchsia-400 border-fuchsia-500/30' });
+      }
+      if (src === 'admin_manual') {
+        badges.push({ key: 'manuel', label: '✋ Manuel', cls: 'bg-gray-500/10 text-gray-400 border-gray-500/30' });
+      }
+
+      const universe = classifyContact({
+        source: c.source,
+        programs_interested: c.programs_interested,
+        hasStageEnrollment: stages.length > 0,
+        candidaturePrograms: cands.map((x: any) => x.program).filter(Boolean),
+      });
+
+      const candidates: number[] = [];
+      if (c.last_interaction_at) candidates.push(new Date(c.last_interaction_at).getTime());
+      if (c.first_interaction_at) candidates.push(new Date(c.first_interaction_at).getTime());
+      cands.forEach((x: any) => x.created_at && candidates.push(new Date(x.created_at).getTime()));
+      stages.forEach((x: any) => x.created_at && candidates.push(new Date(x.created_at).getTime()));
+      jpos.forEach((x: any) => x.created_at && candidates.push(new Date(x.created_at).getTime()));
+      const lastInteraction = candidates.length > 0 ? new Date(Math.max(...candidates)) : null;
+
+      map.set(c.id, { badges, universe, lastInteraction });
+    });
+
+    return map;
+  }, [contacts, candidatures, stageEnrollments, jpoRegistrations]);
+
   // Filter contacts (current year only by default)
   const filteredContacts = useMemo(() => {
     return currentYearContacts.filter(contact => {
@@ -228,9 +313,11 @@ const AdminCRMInner = () => {
       // Normalize status for filtering
       const normalizedContactStatus = normalizeStatus(contact.status);
       const matchesStatus = filterStatus === 'all' || normalizedContactStatus === filterStatus;
-      return matchesSearch && matchesStatus;
+      const sig = contactSignals.get(contact.id);
+      const matchesUniverse = filterUniverse === 'all' || sig?.universe === filterUniverse;
+      return matchesSearch && matchesStatus && matchesUniverse;
     });
-  }, [currentYearContacts, searchTerm, filterStatus]);
+  }, [currentYearContacts, searchTerm, filterStatus, filterUniverse, contactSignals]);
 
   // Filter previous year contacts with date range
   const filteredPreviousYearContacts = useMemo(() => {
