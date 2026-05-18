@@ -25,6 +25,7 @@ interface JpoRegistrationRequest {
   programme: string;
   date_jpo: string;
   nombre_personnes: string;
+  classe?: string;
   // Permet de différencier une JPO d'une réunion d'information (utilisé pour l'email + CRM)
   event_type?: "portes-ouvertes" | "reunion_info";
   // Ex: "14h30 - 17h00" ou "18h30 - 19h30"
@@ -51,6 +52,7 @@ const validate = (payload: any): { ok: true; data: JpoRegistrationRequest } | { 
   const date_jpo = safeString(payload?.date_jpo);
   const nombre_personnes = safeString(payload?.nombre_personnes) || "1";
   const source = payload?.source ? safeString(payload.source) : undefined;
+  const classe = payload?.classe ? safeString(payload.classe) : undefined;
 
   const event_type_raw = safeString(payload?.event_type);
   const event_type = (event_type_raw === "reunion_info" ? "reunion_info" : "portes-ouvertes") as
@@ -77,6 +79,7 @@ const validate = (payload: any): { ok: true; data: JpoRegistrationRequest } | { 
       programme,
       date_jpo,
       nombre_personnes,
+      classe: classe || undefined,
       event_type,
       event_time,
       source,
@@ -149,6 +152,7 @@ const handler = async (req: Request): Promise<Response> => {
           phone: data.telephone,
           civilite: data.civilite,
           programs_interested: [data.programme],
+          ...(data.classe ? { classe: data.classe } : {}),
         })
         .eq("id", contactId);
       if (updateErr) throw updateErr;
@@ -162,6 +166,7 @@ const handler = async (req: Request): Promise<Response> => {
           phone: data.telephone,
           civilite: data.civilite,
           programs_interested: [data.programme],
+          ...(data.classe ? { classe: data.classe } : {}),
           source: "jpo",
           utm_source: data.utm_source,
           utm_medium: data.utm_medium,
@@ -188,8 +193,9 @@ const handler = async (req: Request): Promise<Response> => {
         event_date: data.date_jpo,
         program: data.programme,
         form_source: interactionEventType,
-        comments: `Nombre de personnes: ${data.nombre_personnes}`,
+        comments: `Nombre de personnes: ${data.nombre_personnes}${data.classe ? ` | Niveau: ${data.classe}` : ''}`,
         needs_expressed: data.source ? `Source: ${data.source}` : null,
+        student_level: data.classe || null,
         utm_source: data.utm_source,
         utm_medium: data.utm_medium,
         utm_campaign: data.utm_campaign,
