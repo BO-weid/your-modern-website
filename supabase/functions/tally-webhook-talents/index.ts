@@ -68,8 +68,24 @@ function buildWelcomeEmailHtml(firstName: string, brochureUrl: string): string {
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
+  const supabase = createClient(
+    Deno.env.get("SUPABASE_URL")!,
+    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+  );
+
+  let rawBody: unknown = null;
+  let logId: string | null = null;
   try {
-    const payload = await req.json();
+    rawBody = await req.json();
+    const payload: any = rawBody;
+    const logged = await logWebhookReceived(
+      supabase,
+      "tally",
+      payload?.eventType ?? null,
+      req,
+      payload,
+    );
+    logId = logged.id;
     console.log("Tally webhook received:", JSON.stringify(payload).slice(0, 2000));
 
     if (payload.eventType !== "FORM_RESPONSE") {
