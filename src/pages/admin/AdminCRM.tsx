@@ -539,6 +539,10 @@ const AdminCRMInner = () => {
       <Tabs defaultValue="tous" className="space-y-4">
         <div className="flex items-center justify-between flex-wrap gap-2">
           <TabsList className="bg-[hsl(220,20%,14%)] p-1 flex-wrap">
+            <TabsTrigger value="tous" className="data-[state=active]:bg-primary">
+              <Users className="h-4 w-4 mr-2" />
+              Tous ({stats.total})
+            </TabsTrigger>
             <TabsTrigger value="brochures" className="data-[state=active]:bg-primary">
               <BookOpen className="h-4 w-4 mr-2" />
               Brochures
@@ -554,10 +558,6 @@ const AdminCRMInner = () => {
             <TabsTrigger value="candidatures" className="data-[state=active]:bg-primary">
               <GraduationCap className="h-4 w-4 mr-2" />
               Candidatures
-            </TabsTrigger>
-            <TabsTrigger value="tous" className="data-[state=active]:bg-primary">
-              <Users className="h-4 w-4 mr-2" />
-              Tous ({stats.total})
             </TabsTrigger>
             <TabsTrigger value="inscriptions" className="data-[state=active]:bg-primary">
               <CalendarCheck className="h-4 w-4 mr-2" />
