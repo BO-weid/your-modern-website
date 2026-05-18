@@ -1,0 +1,2 @@
+ALTER TABLE public.contacts ADD COLUMN IF NOT EXISTS priority_dismissed_at timestamptz NULL;
+CREATE INDEX IF NOT EXISTS idx_contacts_priority_dismissed_at ON public.contacts (priority_dismissed_at) WHERE priority_dismissed_at IS NOT NULL;

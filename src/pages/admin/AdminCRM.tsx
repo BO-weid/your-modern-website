@@ -22,6 +22,7 @@ import { cn } from '@/lib/utils';
 import { useContactProfile } from '@/hooks/useContactProfile';
 import CRMKanbanView from '@/components/admin/CRMKanbanView';
 import PriorityKanbanView from '@/components/admin/PriorityKanbanView';
+import PriorityLeadsTable from '@/components/admin/PriorityLeadsTable';
 import { NiveauBadge } from '@/components/admin/NiveauBadge';
 import BrochureLeadsTable from '@/components/admin/BrochureLeadsTable';
 import JPOConfirmationTable from '@/components/admin/JPOConfirmationTable';
@@ -170,7 +171,59 @@ const AdminCRMInner = () => {
       while (true) {
         const { data, error } = await supabase
           .from('brochure_follow_ups')
-          .select('contact_id, qualification, call_status, call_date, call_notes, first_call_status, second_call_status, next_follow_up_date, manual_to_follow, updated_at')
+          .select('id, interaction_id, contact_id, qualification, call_status, call_date, call_notes, first_call_status, second_call_status, next_follow_up_date, manual_to_follow, updated_at')
+          .order('contact_id', { ascending: true })
+          .order('updated_at', { ascending: false })
+          .range(from, from + pageSize - 1);
+        if (error) throw error;
+        if (!data || data.length === 0) break;
+        all.push(...data);
+        if (data.length < pageSize) break;
+        from += pageSize;
+      }
+      return all;
+    },
+    retry: 2,
+  });
+
+  // Brochure interactions per contact (for linking new follow-ups + user_type / student_level)
+  const { data: brochureInteractions } = useQuery({
+    queryKey: ['crm-brochure-interactions'],
+    queryFn: async () => {
+      const all: any[] = [];
+      const pageSize = 1000;
+      let from = 0;
+      while (true) {
+        const { data, error } = await supabase
+          .from('interactions')
+          .select('id, contact_id, user_type, student_level, program, created_at')
+          .eq('interaction_type', 'brochure')
+          .order('created_at', { ascending: false })
+          .range(from, from + pageSize - 1);
+        if (error) throw error;
+        if (!data || data.length === 0) break;
+        all.push(...data);
+        if (data.length < pageSize) break;
+        from += pageSize;
+      }
+      return all;
+    },
+    retry: 2,
+  });
+
+  // Brochure email events (for the Email Ouvert / Non ouvert badge)
+  const { data: brochureEmailEvents } = useQuery({
+    queryKey: ['crm-brochure-email-events'],
+    queryFn: async () => {
+      const all: any[] = [];
+      const pageSize = 1000;
+      let from = 0;
+      while (true) {
+        const { data, error } = await supabase
+          .from('email_events')
+          .select('contact_id, opened_at')
+          .eq('email_type', 'brochure')
+          .order('contact_id', { ascending: true })
           .range(from, from + pageSize - 1);
         if (error) throw error;
         if (!data || data.length === 0) break;
@@ -345,6 +398,29 @@ const AdminCRMInner = () => {
     return m;
   }, [brochureFollowUps]);
 
+  // Latest brochure interaction per contact (for follow-up linkage + user_type / student_level).
+  const brochureInteractionByContact = useMemo(() => {
+    const m = new Map<string, any>();
+    (brochureInteractions || []).forEach((i: any) => {
+      if (!i.contact_id) return;
+      const prev = m.get(i.contact_id);
+      if (!prev) { m.set(i.contact_id, i); return; }
+      const a = new Date(prev.created_at || 0).getTime();
+      const b = new Date(i.created_at || 0).getTime();
+      if (b >= a) m.set(i.contact_id, i);
+    });
+    return m;
+  }, [brochureInteractions]);
+
+  // Contacts who opened at least one brochure email.
+  const emailOpenedContactIds = useMemo(() => {
+    const s = new Set<string>();
+    (brochureEmailEvents || []).forEach((e: any) => {
+      if (e.contact_id && e.opened_at) s.add(e.contact_id);
+    });
+    return s;
+  }, [brochureEmailEvents]);
+
   // Set des contacts inscrits à un événement à venir (JPO/réunion/webinaire).
   const upcomingEventContactIds = useMemo(() => {
     const s = new Set<string>();
@@ -458,6 +534,7 @@ const AdminCRMInner = () => {
     return currentYearContacts
       .filter((c: any) => {
         if (candSet.has(c.id)) return false;
+        if (c.priority_dismissed_at) return false;
         return c.is_priority || hotWarmSet.has(c.id) || jpoSet.has(c.id);
       })
       .filter((c: any) => {
@@ -942,19 +1019,17 @@ const AdminCRMInner = () => {
 
             />
           ) : (
-          <Card className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
-            <CardContent className="p-0">
-              {priorityContacts.length > 0 ? (
-                <div className="divide-y divide-[hsl(220,20%,20%)]">
-                  {priorityContacts.map((contact: any) => (
-                    <ContactRow key={contact.id} contact={contact} />
-                  ))}
-                </div>
-              ) : (
-                <div className="p-8 text-center text-muted-foreground">Aucun lead à prioriser</div>
-              )}
-            </CardContent>
-          </Card>
+            <PriorityLeadsTable
+              contacts={priorityContacts}
+              signalsMap={contactSignals as any}
+              followUpsByContact={followUpsByContact}
+              brochureInteractionByContact={brochureInteractionByContact}
+              emailOpenedContactIds={emailOpenedContactIds}
+              onContactClick={handleOpenProfile}
+              onTogglePriority={(contactId, isPriority) =>
+                togglePriorityMutation.mutate({ contactId, isPriority })
+              }
+            />
           )}
         </TabsContent>
 

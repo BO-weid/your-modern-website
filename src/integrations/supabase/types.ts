@@ -674,6 +674,7 @@ export type Database = {
           notes: string | null
           original_created_at: string | null
           phone: string | null
+          priority_dismissed_at: string | null
           profil: string | null
           programs_interested: string[] | null
           source: string | null
@@ -723,6 +724,7 @@ export type Database = {
           notes?: string | null
           original_created_at?: string | null
           phone?: string | null
+          priority_dismissed_at?: string | null
           profil?: string | null
           programs_interested?: string[] | null
           source?: string | null
@@ -772,6 +774,7 @@ export type Database = {
           notes?: string | null
           original_created_at?: string | null
           phone?: string | null
+          priority_dismissed_at?: string | null
           profil?: string | null
           programs_interested?: string[] | null
           source?: string | null
