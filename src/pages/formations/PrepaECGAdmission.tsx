@@ -114,6 +114,8 @@ const PrepaECGAdmission = () => {
         </div>
       </section>
 
+      <CandidatureGratuiteBanner variant="compact" />
+
       {/* Les étapes */}
       <section className="py-20 md:py-28">
         <div className="container mx-auto px-6">
