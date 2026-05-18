@@ -5,7 +5,10 @@ import { toast } from 'sonner';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Mail, Phone, GripVertical, Layers, GraduationCap } from 'lucide-react';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { Mail, Phone, GripVertical, Layers, GraduationCap, Zap, Clock } from 'lucide-react';
+import { formatDistanceToNowStrict } from 'date-fns';
+import { fr } from 'date-fns/locale';
 import { cn } from '@/lib/utils';
 import {
   DragDropContext,
@@ -23,6 +26,12 @@ import {
   type NiveauBucket,
 } from '@/lib/niveau';
 import { NiveauBadge } from './NiveauBadge';
+import {
+  PRIORITY_ACTION_CONFIG,
+  getPriorityAction,
+  type PriorityAction,
+  type PriorityFollowUp,
+} from '@/lib/priorityAction';
 
 type GroupBy = 'source' | 'niveau';
 
