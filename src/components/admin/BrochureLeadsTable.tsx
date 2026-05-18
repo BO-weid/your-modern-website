@@ -101,6 +101,7 @@ const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
   const [searchParams, setSearchParams] = useSearchParams();
   const [filterStatus, setFilterStatus] = useState<string>(searchParams.get('leadStatus') || 'all');
   const [filterProgram, setFilterProgram] = useState<string>('all');
+  const [filterUniverse, setFilterUniverse] = useState<string>('all');
 
   // Sync filter from URL (allows dashboard to deep-link to a specific filter)
   useEffect(() => {
