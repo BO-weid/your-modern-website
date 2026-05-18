@@ -650,6 +650,17 @@ const AdminCRMInner = () => {
                 ))}
               </SelectContent>
             </Select>
+            <Select value={filterUniverse} onValueChange={setFilterUniverse}>
+              <SelectTrigger className="w-full sm:w-40 bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
+                <SelectValue placeholder="Univers" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Tous les univers</SelectItem>
+                {(Object.entries(UNIVERSE_LABELS) as [Universe, string][]).map(([k, label]) => (
+                  <SelectItem key={k} value={k}>{label}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
             <CopyEmailsButton emails={filteredContacts.map((c: any) => c.email)} />
           </div>
 
