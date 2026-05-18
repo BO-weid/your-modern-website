@@ -94,25 +94,11 @@ const PrepaECGAdmission = () => {
         breadcrumb={{ label: "Prépa ECG", href: "/formations/prepa-ecg" }}
       />
 
-      {/* Hors Parcoursup */}
-      <section className="py-12 bg-destructive/10">
-        <div className="container mx-auto px-6">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="flex items-center justify-center gap-4 text-center"
-          >
-            <AlertCircle className="w-8 h-8 text-destructive" />
-            <div>
-              <h3 className="text-xl font-bold text-foreground">Admission HORS PARCOURSUP</h3>
-              <p className="text-foreground/70">
-                Candidatez directement sur notre site, sans passer par Parcoursup. Plus de flexibilité, moins de stress.
-              </p>
-            </div>
-          </motion.div>
-        </div>
-      </section>
+      <InfoBannerCompact
+        icon={ShieldCheck}
+        title="Admission hors Parcoursup"
+        description="Candidatez directement sur notre site, sans passer par Parcoursup. Plus de flexibilité, moins de stress."
+      />
 
       <CandidatureGratuiteBanner variant="compact" />
 
