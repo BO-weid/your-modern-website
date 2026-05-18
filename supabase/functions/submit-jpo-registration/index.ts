@@ -25,6 +25,7 @@ interface JpoRegistrationRequest {
   programme: string;
   date_jpo: string;
   nombre_personnes: string;
+  classe?: string;
   // Permet de différencier une JPO d'une réunion d'information (utilisé pour l'email + CRM)
   event_type?: "portes-ouvertes" | "reunion_info";
   // Ex: "14h30 - 17h00" ou "18h30 - 19h30"
