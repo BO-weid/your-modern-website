@@ -25,6 +25,7 @@ import {
 
 const AdminPubliciteInner = () => {
   const [searchTerm, setSearchTerm] = useState('');
+  const [brochureFilter, setBrochureFilter] = useState<'all' | 'with' | 'without'>('all');
   const navigate = useNavigate();
   const { openContactProfile } = useContactProfile();
 
