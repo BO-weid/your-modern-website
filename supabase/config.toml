@@ -96,3 +96,6 @@ verify_jwt = false
 
 [functions.unsubscribe-verify]
 verify_jwt = false
+
+[functions.replay-webhook-event]
+verify_jwt = true
