@@ -64,6 +64,7 @@ const upcomingJPODates = [
 const AdminCRMInner = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [filterStatus, setFilterStatus] = useState<string>('all');
+  const [filterUniverse, setFilterUniverse] = useState<string>('all');
   const { openContactProfile } = useContactProfile();
   const [viewMode, setViewMode] = useState<'list' | 'kanban'>('list');
   const [dateFrom, setDateFrom] = useState<Date | undefined>(undefined);
