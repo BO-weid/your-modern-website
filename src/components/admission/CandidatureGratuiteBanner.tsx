@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion';
 import { HandHeart, Sparkles } from 'lucide-react';
+import { InfoBannerCompact } from './InfoBannerCompact';
 
 interface CandidatureGratuiteBannerProps {
   variant?: 'full' | 'compact';
@@ -12,29 +13,12 @@ export const CandidatureGratuiteBanner = ({
 }: CandidatureGratuiteBannerProps) => {
   if (variant === 'compact') {
     return (
-      <section className={`py-8 ${className}`}>
-        <div className="container mx-auto px-6">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5 }}
-            className="max-w-4xl mx-auto rounded-2xl border border-primary/40 bg-primary/10 px-6 py-5 flex flex-col sm:flex-row items-center gap-4 text-center sm:text-left"
-          >
-            <div className="w-12 h-12 rounded-full bg-primary/20 flex items-center justify-center flex-shrink-0">
-              <HandHeart className="w-6 h-6 text-primary" />
-            </div>
-            <div>
-              <p className="text-primary font-semibold text-base md:text-lg">
-                Candidature 100% gratuite
-              </p>
-              <p className="text-foreground/80 text-sm md:text-base">
-                Parce que la rencontre d'un candidat (dossier + entretien) ne devrait jamais être lucrative.
-              </p>
-            </div>
-          </motion.div>
-        </div>
-      </section>
+      <InfoBannerCompact
+        icon={HandHeart}
+        title="Candidature 100% gratuite"
+        description="Parce que la rencontre d'un candidat (dossier + entretien) ne devrait jamais être lucrative."
+        className={className}
+      />
     );
   }
 
