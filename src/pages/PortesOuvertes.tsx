@@ -844,6 +844,32 @@ const PortesOuvertes = () => {
                         )}
                       />
 
+                      {/* Classe / Niveau scolaire */}
+                      <FormField
+                        control={form.control}
+                        name="classe"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Votre niveau actuel</FormLabel>
+                            <Select onValueChange={field.onChange} value={field.value || ''}>
+                              <FormControl>
+                                <SelectTrigger>
+                                  <SelectValue placeholder="Sélectionnez votre niveau" />
+                                </SelectTrigger>
+                              </FormControl>
+                              <SelectContent>
+                                <SelectItem value="Seconde">Seconde (ou avant)</SelectItem>
+                                <SelectItem value="Première">Première</SelectItem>
+                                <SelectItem value="Terminale">Terminale</SelectItem>
+                                <SelectItem value="Post-Bac">Post-Bac / CPGE</SelectItem>
+                                <SelectItem value="Parent">Parent / Accompagnant</SelectItem>
+                              </SelectContent>
+                            </Select>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+
                       {/* Date JPO ou Réunion (hidden if selected above) */}
                       {!selectedDate && (
                         <FormField
