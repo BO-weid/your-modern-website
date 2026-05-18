@@ -560,9 +560,11 @@ const AdminCRMInner = () => {
             </div>
           )}
           
-          {contact.classe && (
-            <span className="text-xs text-muted-foreground">{contact.classe}</span>
-          )}
+          <NiveauBadge
+            contactId={contact.id}
+            classe={contact.classe}
+            inferenceTexts={[contact.notes]}
+          />
         </div>
 
         {/* Notes preview */}
