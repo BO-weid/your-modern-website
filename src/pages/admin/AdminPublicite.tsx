@@ -59,6 +59,32 @@ const AdminPubliciteInner = () => {
     },
   });
 
+  // Fetch all brochure download interactions (paginated) → used to flag ad leads
+  const { data: brochureContactIds = new Set<string>() } = useQuery({
+    queryKey: ['ad-leads-brochure-ids'],
+    queryFn: async () => {
+      const ids = new Set<string>();
+      const pageSize = 1000;
+      let from = 0;
+      while (true) {
+        const { data, error } = await supabase
+          .from('interactions')
+          .select('contact_id')
+          .eq('interaction_type', 'brochure')
+          .range(from, from + pageSize - 1);
+        if (error) throw error;
+        if (!data || data.length === 0) break;
+        data.forEach((r: any) => r.contact_id && ids.add(r.contact_id));
+        if (data.length < pageSize) break;
+        from += pageSize;
+      }
+      return ids;
+    },
+  });
+
+  const hasBrochure = (lead: any) =>
+    !!lead.contact?.id && brochureContactIds.has(lead.contact.id);
+
   // Group leads by landing page slug
   const leadsBySlug = useMemo(() => {
     const map: Record<string, any[]> = {};
@@ -70,20 +96,30 @@ const AdminPubliciteInner = () => {
     return map;
   }, [adLeads]);
 
-  // Filter leads
+  // Filter leads (search + brochure filter)
   const filteredLeads = useMemo(() => {
-    if (!searchTerm) return adLeads;
     const term = searchTerm.toLowerCase();
     return adLeads.filter((lead: any) => {
       const contact = lead.contact;
-      return (
+      const matchesSearch = !term || (
         contact?.first_name?.toLowerCase().includes(term) ||
         contact?.last_name?.toLowerCase().includes(term) ||
         contact?.email?.toLowerCase().includes(term) ||
         lead.form_source?.toLowerCase().includes(term)
       );
+      const has = hasBrochure(lead);
+      const matchesBrochure =
+        brochureFilter === 'all' ||
+        (brochureFilter === 'with' && has) ||
+        (brochureFilter === 'without' && !has);
+      return matchesSearch && matchesBrochure;
     });
-  }, [adLeads, searchTerm]);
+  }, [adLeads, searchTerm, brochureFilter, brochureContactIds]);
+
+  const withBrochureCount = useMemo(
+    () => adLeads.filter((l: any) => hasBrochure(l)).length,
+    [adLeads, brochureContactIds]
+  );
 
   return (
     <>
