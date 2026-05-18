@@ -128,15 +128,28 @@ export default function PriorityKanbanView({
         const col = SOURCE_COLUMNS.find((s) => s.id !== 'autre' && s.match(badges))?.id || 'autre';
         map[col].push(c);
       });
-    } else {
+    } else if (groupBy === 'niveau') {
       NIVEAU_BUCKETS.forEach((b) => (map[b.id] = []));
       contacts.forEach((c) => {
         const bucket = resolveBucket(c);
         map[bucket].push(c);
       });
+    } else {
+      // action
+      PRIORITY_ACTION_CONFIG.forEach((a) => (map[a.id] = []));
+      contacts.forEach((c) => {
+        const action = getPriorityAction({
+          created_at: c.created_at,
+          is_priority: c.is_priority,
+          hasUpcomingEvent: !!upcomingEventContactIds?.has(c.id),
+          hasHotOrWarmBrochure: !!hotWarmContactIds?.has(c.id),
+          followUp: followUpsMap?.get(c.id) || null,
+        });
+        map[action].push(c);
+      });
     }
     return map;
-  }, [contacts, signalsMap, callNotesMap, groupBy]);
+  }, [contacts, signalsMap, callNotesMap, groupBy, followUpsMap, upcomingEventContactIds, hotWarmContactIds]);
 
   const handleDragEnd = (result: DropResult) => {
     if (groupBy !== 'niveau') return;
@@ -151,8 +164,11 @@ export default function PriorityKanbanView({
 
   const columns =
     groupBy === 'source'
-      ? SOURCE_COLUMNS.map((c) => ({ id: c.id, label: c.label, color: c.color }))
-      : NIVEAU_BUCKETS.map((b) => ({ id: b.id, label: b.short, color: b.dotClass }));
+      ? SOURCE_COLUMNS.map((c) => ({ id: c.id, label: c.label, color: c.color, description: undefined as string | undefined }))
+      : groupBy === 'niveau'
+      ? NIVEAU_BUCKETS.map((b) => ({ id: b.id, label: b.short, color: b.dotClass, description: undefined as string | undefined }))
+      : PRIORITY_ACTION_CONFIG.map((a) => ({ id: a.id, label: a.short, color: a.color, description: a.description }));
+
 
   return (
     <div className="space-y-3">
