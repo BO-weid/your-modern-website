@@ -1019,19 +1019,17 @@ const AdminCRMInner = () => {
 
             />
           ) : (
-          <Card className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
-            <CardContent className="p-0">
-              {priorityContacts.length > 0 ? (
-                <div className="divide-y divide-[hsl(220,20%,20%)]">
-                  {priorityContacts.map((contact: any) => (
-                    <ContactRow key={contact.id} contact={contact} />
-                  ))}
-                </div>
-              ) : (
-                <div className="p-8 text-center text-muted-foreground">Aucun lead à prioriser</div>
-              )}
-            </CardContent>
-          </Card>
+            <PriorityLeadsTable
+              contacts={priorityContacts}
+              signalsMap={contactSignals as any}
+              followUpsByContact={followUpsByContact}
+              brochureInteractionByContact={brochureInteractionByContact}
+              emailOpenedContactIds={emailOpenedContactIds}
+              onContactClick={handleOpenProfile}
+              onTogglePriority={(contactId, isPriority) =>
+                togglePriorityMutation.mutate({ contactId, isPriority })
+              }
+            />
           )}
         </TabsContent>
 
