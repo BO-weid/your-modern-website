@@ -262,8 +262,8 @@ export default function PriorityKanbanView({
                                 isDragging={snap.isDragging}
                                 dragHandleProps={prov.dragHandleProps}
                                 showDragHandle={groupBy === 'niveau'}
-                                showNiveauBadge={groupBy === 'source'}
-                                showSourceBadges={groupBy === 'niveau'}
+                                showNiveauBadge={groupBy === 'source' || groupBy === 'action'}
+                                showSourceBadges={groupBy === 'niveau' || groupBy === 'action'}
                               />
                             </div>
                           )}
