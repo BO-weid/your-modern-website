@@ -199,7 +199,7 @@ const AdminPubliciteInner = () => {
 
       {/* All ad leads */}
       <h2 className="text-lg font-serif font-semibold text-foreground mb-3">Tous les leads publicitaires</h2>
-      <div className="mb-4">
+      <div className="mb-4 flex flex-col sm:flex-row sm:items-center gap-2">
         <div className="relative w-full sm:w-64">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input
@@ -209,6 +209,16 @@ const AdminPubliciteInner = () => {
             className="pl-10"
           />
         </div>
+        <Select value={brochureFilter} onValueChange={(v) => setBrochureFilter(v as any)}>
+          <SelectTrigger className="w-full sm:w-56">
+            <SelectValue placeholder="Brochure" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">Tous ({adLeads.length})</SelectItem>
+            <SelectItem value="with">Avec brochure ({withBrochureCount})</SelectItem>
+            <SelectItem value="without">Sans brochure ({adLeads.length - withBrochureCount})</SelectItem>
+          </SelectContent>
+        </Select>
       </div>
 
       <Card className="bg-card border-border">
@@ -222,12 +232,15 @@ const AdminPubliciteInner = () => {
                   <TableHead>Nom</TableHead>
                   <TableHead>Email</TableHead>
                   <TableHead>Campagne</TableHead>
+                  <TableHead>Brochure</TableHead>
                   <TableHead>Source UTM</TableHead>
                   <TableHead>Date</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {filteredLeads.map((lead: any) => (
+                {filteredLeads.map((lead: any) => {
+                  const has = hasBrochure(lead);
+                  return (
                   <TableRow key={lead.id} className="cursor-pointer" onClick={() => lead.contact && openContactProfile(lead.contact)}>
                     <TableCell className="font-medium">
                       {lead.contact?.first_name} {lead.contact?.last_name}
@@ -238,6 +251,17 @@ const AdminPubliciteInner = () => {
                         {lead.form_source?.replace('landing_page_', '')}
                       </Badge>
                     </TableCell>
+                    <TableCell>
+                      {has ? (
+                        <Badge variant="outline" className="text-xs bg-green-500/10 text-green-400 border-green-500/30 gap-1">
+                          <BookOpen className="h-3 w-3" /> Téléchargée
+                        </Badge>
+                      ) : (
+                        <Badge variant="outline" className="text-xs bg-muted/30 text-muted-foreground border-border gap-1">
+                          <Circle className="h-3 w-3" /> Sans brochure
+                        </Badge>
+                      )}
+                    </TableCell>
                     <TableCell className="text-muted-foreground">
                       {lead.utm_source || 'direct'}
                     </TableCell>
@@ -245,7 +269,8 @@ const AdminPubliciteInner = () => {
                       {format(new Date(lead.created_at), 'dd MMM yyyy HH:mm', { locale: fr })}
                     </TableCell>
                   </TableRow>
-                ))}
+                  );
+                })}
               </TableBody>
             </Table>
           )}
