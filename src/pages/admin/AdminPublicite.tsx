@@ -6,11 +6,14 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Search, Megaphone, Users, TrendingUp, BarChart3 } from 'lucide-react';
+import { Search, Megaphone, Users, TrendingUp, BarChart3, BookOpen, Circle } from 'lucide-react';
 import { format } from 'date-fns';
 import { fr } from 'date-fns/locale';
 import { useNavigate } from 'react-router-dom';
 import { useContactProfile } from '@/hooks/useContactProfile';
+import {
+  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
+} from '@/components/ui/select';
 import {
   Table,
   TableBody,
@@ -22,6 +25,7 @@ import {
 
 const AdminPubliciteInner = () => {
   const [searchTerm, setSearchTerm] = useState('');
+  const [brochureFilter, setBrochureFilter] = useState<'all' | 'with' | 'without'>('all');
   const navigate = useNavigate();
   const { openContactProfile } = useContactProfile();
 
@@ -55,6 +59,32 @@ const AdminPubliciteInner = () => {
     },
   });
 
+  // Fetch all brochure download interactions (paginated) → used to flag ad leads
+  const { data: brochureContactIds = new Set<string>() } = useQuery({
+    queryKey: ['ad-leads-brochure-ids'],
+    queryFn: async () => {
+      const ids = new Set<string>();
+      const pageSize = 1000;
+      let from = 0;
+      while (true) {
+        const { data, error } = await supabase
+          .from('interactions')
+          .select('contact_id')
+          .eq('interaction_type', 'brochure')
+          .range(from, from + pageSize - 1);
+        if (error) throw error;
+        if (!data || data.length === 0) break;
+        data.forEach((r: any) => r.contact_id && ids.add(r.contact_id));
+        if (data.length < pageSize) break;
+        from += pageSize;
+      }
+      return ids;
+    },
+  });
+
+  const hasBrochure = (lead: any) =>
+    !!lead.contact?.id && brochureContactIds.has(lead.contact.id);
+
   // Group leads by landing page slug
   const leadsBySlug = useMemo(() => {
     const map: Record<string, any[]> = {};
@@ -66,20 +96,30 @@ const AdminPubliciteInner = () => {
     return map;
   }, [adLeads]);
 
-  // Filter leads
+  // Filter leads (search + brochure filter)
   const filteredLeads = useMemo(() => {
-    if (!searchTerm) return adLeads;
     const term = searchTerm.toLowerCase();
     return adLeads.filter((lead: any) => {
       const contact = lead.contact;
-      return (
+      const matchesSearch = !term || (
         contact?.first_name?.toLowerCase().includes(term) ||
         contact?.last_name?.toLowerCase().includes(term) ||
         contact?.email?.toLowerCase().includes(term) ||
         lead.form_source?.toLowerCase().includes(term)
       );
+      const has = hasBrochure(lead);
+      const matchesBrochure =
+        brochureFilter === 'all' ||
+        (brochureFilter === 'with' && has) ||
+        (brochureFilter === 'without' && !has);
+      return matchesSearch && matchesBrochure;
     });
-  }, [adLeads, searchTerm]);
+  }, [adLeads, searchTerm, brochureFilter, brochureContactIds]);
+
+  const withBrochureCount = useMemo(
+    () => adLeads.filter((l: any) => hasBrochure(l)).length,
+    [adLeads, brochureContactIds]
+  );
 
   return (
     <>
@@ -159,7 +199,7 @@ const AdminPubliciteInner = () => {
 
       {/* All ad leads */}
       <h2 className="text-lg font-serif font-semibold text-foreground mb-3">Tous les leads publicitaires</h2>
-      <div className="mb-4">
+      <div className="mb-4 flex flex-col sm:flex-row sm:items-center gap-2">
         <div className="relative w-full sm:w-64">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input
@@ -169,6 +209,16 @@ const AdminPubliciteInner = () => {
             className="pl-10"
           />
         </div>
+        <Select value={brochureFilter} onValueChange={(v) => setBrochureFilter(v as any)}>
+          <SelectTrigger className="w-full sm:w-56">
+            <SelectValue placeholder="Brochure" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">Tous ({adLeads.length})</SelectItem>
+            <SelectItem value="with">Avec brochure ({withBrochureCount})</SelectItem>
+            <SelectItem value="without">Sans brochure ({adLeads.length - withBrochureCount})</SelectItem>
+          </SelectContent>
+        </Select>
       </div>
 
       <Card className="bg-card border-border">
@@ -182,12 +232,15 @@ const AdminPubliciteInner = () => {
                   <TableHead>Nom</TableHead>
                   <TableHead>Email</TableHead>
                   <TableHead>Campagne</TableHead>
+                  <TableHead>Brochure</TableHead>
                   <TableHead>Source UTM</TableHead>
                   <TableHead>Date</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {filteredLeads.map((lead: any) => (
+                {filteredLeads.map((lead: any) => {
+                  const has = hasBrochure(lead);
+                  return (
                   <TableRow key={lead.id} className="cursor-pointer" onClick={() => lead.contact && openContactProfile(lead.contact)}>
                     <TableCell className="font-medium">
                       {lead.contact?.first_name} {lead.contact?.last_name}
@@ -198,6 +251,17 @@ const AdminPubliciteInner = () => {
                         {lead.form_source?.replace('landing_page_', '')}
                       </Badge>
                     </TableCell>
+                    <TableCell>
+                      {has ? (
+                        <Badge variant="outline" className="text-xs bg-green-500/10 text-green-400 border-green-500/30 gap-1">
+                          <BookOpen className="h-3 w-3" /> Téléchargée
+                        </Badge>
+                      ) : (
+                        <Badge variant="outline" className="text-xs bg-muted/30 text-muted-foreground border-border gap-1">
+                          <Circle className="h-3 w-3" /> Sans brochure
+                        </Badge>
+                      )}
+                    </TableCell>
                     <TableCell className="text-muted-foreground">
                       {lead.utm_source || 'direct'}
                     </TableCell>
@@ -205,7 +269,8 @@ const AdminPubliciteInner = () => {
                       {format(new Date(lead.created_at), 'dd MMM yyyy HH:mm', { locale: fr })}
                     </TableCell>
                   </TableRow>
-                ))}
+                  );
+                })}
               </TableBody>
             </Table>
           )}

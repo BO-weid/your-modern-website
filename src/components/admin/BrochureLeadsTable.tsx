@@ -35,6 +35,7 @@ import {
 import { cn } from '@/lib/utils';
 import { useContactProfile } from '@/hooks/useContactProfile';
 import { getDerivedBrochureStatus, computeLastCallDate } from '@/lib/brochureLeadStatus';
+import { classifyProgram, UNIVERSE_LABELS, type Universe } from '@/lib/contactUniverse';
 
 const programLabels: Record<string, string> = {
   'prepa-ecg': 'Prépa ECG',
@@ -100,6 +101,7 @@ const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
   const [searchParams, setSearchParams] = useSearchParams();
   const [filterStatus, setFilterStatus] = useState<string>(searchParams.get('leadStatus') || 'all');
   const [filterProgram, setFilterProgram] = useState<string>('all');
+  const [filterUniverse, setFilterUniverse] = useState<string>('all');
 
   // Sync filter from URL (allows dashboard to deep-link to a specific filter)
   useEffect(() => {
@@ -325,6 +327,7 @@ const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
     const derived = getDerivedStatus(lead);
     const matchesStatus = filterStatus === 'all' || derived === filterStatus;
     const matchesProgram = filterProgram === 'all' || lead.program === filterProgram;
+    const matchesUniverse = filterUniverse === 'all' || classifyProgram(lead.program) === filterUniverse;
     const matchesFirstCall = filterFirstCall === 'all' || 
       (filterFirstCall === 'none' ? !lead.followUp?.first_call_status : lead.followUp?.first_call_status === filterFirstCall);
     const matchesSecondCall = filterSecondCall === 'all' || 
@@ -333,7 +336,7 @@ const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
       (filterUserType === 'none' ? !lead.user_type : lead.user_type === filterUserType);
     const matchesStudentLevel = filterStudentLevel === 'all' ||
       (filterStudentLevel === 'none' ? !lead.student_level : lead.student_level === filterStudentLevel);
-    return matchesSearch && matchesStatus && matchesProgram && matchesFirstCall && matchesSecondCall && matchesUserType && matchesStudentLevel;
+    return matchesSearch && matchesStatus && matchesProgram && matchesUniverse && matchesFirstCall && matchesSecondCall && matchesUserType && matchesStudentLevel;
   });
 
   // Stats based on filtered data — utilisent le statut dérivé
@@ -428,6 +431,17 @@ const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
             <SelectItem value="all">Tous les programmes</SelectItem>
             {Object.entries(programLabels).map(([value, label]) => (
               <SelectItem key={value} value={value}>{label}</SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <Select value={filterUniverse} onValueChange={setFilterUniverse}>
+          <SelectTrigger className="w-full sm:w-40 bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
+            <SelectValue placeholder="Univers" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">Tous les univers</SelectItem>
+            {(Object.entries(UNIVERSE_LABELS) as [Universe, string][]).map(([k, label]) => (
+              <SelectItem key={k} value={k}>{label}</SelectItem>
             ))}
           </SelectContent>
         </Select>

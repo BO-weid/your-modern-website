@@ -4,8 +4,9 @@ import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
 import { 
   Phone, CalendarCheck, TrendingUp, Flame, 
-  Users, ArrowRight, Clock, CalendarDays
+  Users, ArrowRight, Clock, CalendarDays, Info
 } from 'lucide-react';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { isToday, isTomorrow, differenceInDays, subDays, startOfDay } from 'date-fns';
@@ -187,16 +188,28 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
     refetchOnWindowFocus: true,
   });
 
-  // Fetch contacts for hot leads
+  // Fetch contacts for hot leads — paginated to bypass the 1000-row Supabase cap
   const { data: contacts } = useQuery({
     queryKey: ['crm-dashboard-contacts'],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from('contacts')
-        .select('*')
-        .gte('created_at', getAcademicYearStart());
-      if (error) throw error;
-      return data;
+      const all: any[] = [];
+      const pageSize = 1000;
+      let from = 0;
+      const yearStart = getAcademicYearStart();
+      while (true) {
+        const { data, error } = await supabase
+          .from('contacts')
+          .select('*')
+          .gte('created_at', yearStart)
+          .order('created_at', { ascending: false })
+          .range(from, from + pageSize - 1);
+        if (error) throw error;
+        if (!data || data.length === 0) break;
+        all.push(...data);
+        if (data.length < pageSize) break;
+        from += pageSize;
+      }
+      return all;
     },
     retry: 2,
     refetchOnWindowFocus: true,
@@ -609,6 +622,20 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
           <CardTitle className="text-sm font-medium text-muted-foreground flex items-center gap-2">
             <Flame className="h-4 w-4 text-red-400" />
             Leads chauds
+            <TooltipProvider>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <button type="button" className="text-muted-foreground/70 hover:text-foreground transition-colors">
+                    <Info className="h-3.5 w-3.5" />
+                  </button>
+                </TooltipTrigger>
+                <TooltipContent side="bottom" className="max-w-xs text-xs">
+                  Score calculé : ouverture/clic email, inscription &amp; présence JPO, RDV pris,
+                  téléchargements multiples de brochure, dernier appel récent. Seuil ≥ 20/100.
+                  Ces leads sont issus du scoring, pas d&apos;un filtre du tableau.
+                </TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
           </CardTitle>
         </CardHeader>
         <CardContent>

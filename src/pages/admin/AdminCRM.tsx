@@ -34,6 +34,8 @@ import {
   normalizeStatus,
   type ContactStatus 
 } from '@/lib/contactStatus';
+import { classifyContact, UNIVERSE_LABELS, type Universe } from '@/lib/contactUniverse';
+import { formatDistanceToNowStrict } from 'date-fns';
 
 // Helper to get the school year start date (September 1st)
 const getSchoolYearStartDate = (): Date => {
@@ -62,6 +64,7 @@ const upcomingJPODates = [
 const AdminCRMInner = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [filterStatus, setFilterStatus] = useState<string>('all');
+  const [filterUniverse, setFilterUniverse] = useState<string>('all');
   const { openContactProfile } = useContactProfile();
   const [viewMode, setViewMode] = useState<'list' | 'kanban'>('list');
   const [dateFrom, setDateFrom] = useState<Date | undefined>(undefined);
@@ -70,16 +73,26 @@ const AdminCRMInner = () => {
 
   const queryClient = useQueryClient();
 
-  // Fetch all contacts with related data
+  // Fetch all contacts with related data — paginated to bypass the 1000-row Supabase cap
   const { data: contacts, isLoading: contactsLoading, error: contactsError } = useQuery({
     queryKey: ['crm-contacts'],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from('contacts')
-        .select('*')
-        .order('created_at', { ascending: false });
-      if (error) throw error;
-      return data;
+      const all: any[] = [];
+      const pageSize = 1000;
+      let from = 0;
+      while (true) {
+        const { data, error } = await supabase
+          .from('contacts')
+          .select('*')
+          .order('created_at', { ascending: false })
+          .range(from, from + pageSize - 1);
+        if (error) throw error;
+        if (!data || data.length === 0) break;
+        all.push(...data);
+        if (data.length < pageSize) break;
+        from += pageSize;
+      }
+      return all;
     },
     retry: 2,
     refetchOnWindowFocus: true,
@@ -205,6 +218,91 @@ const AdminCRMInner = () => {
     return { currentYearContacts: current, previousYearContacts: previous };
   }, [contacts]);
 
+  // Pre-compute per-contact signals: badges, universe, last interaction date.
+  // Uses queries already loaded — no extra fetch.
+  const contactSignals = useMemo(() => {
+    const candByContact = new Map<string, any[]>();
+    (candidatures || []).forEach((c: any) => {
+      if (!c.contact_id) return;
+      const arr = candByContact.get(c.contact_id) || [];
+      arr.push(c);
+      candByContact.set(c.contact_id, arr);
+    });
+
+    const stageByContact = new Map<string, any[]>();
+    (stageEnrollments || []).forEach((s: any) => {
+      if (!s.contact_id) return;
+      const arr = stageByContact.get(s.contact_id) || [];
+      arr.push(s);
+      stageByContact.set(s.contact_id, arr);
+    });
+
+    const jpoByContact = new Map<string, any[]>();
+    (jpoRegistrations || []).forEach((r: any) => {
+      if (!r.contact_id) return;
+      const arr = jpoByContact.get(r.contact_id) || [];
+      arr.push(r);
+      jpoByContact.set(r.contact_id, arr);
+    });
+
+    const map = new Map<string, {
+      badges: { key: string; label: string; cls: string }[];
+      universe: Universe;
+      lastInteraction: Date | null;
+    }>();
+
+    (contacts || []).forEach((c: any) => {
+      const cands = candByContact.get(c.id) || [];
+      const stages = stageByContact.get(c.id) || [];
+      const jpos = jpoByContact.get(c.id) || [];
+      const src = (c.source || '').toLowerCase();
+
+      const badges: { key: string; label: string; cls: string }[] = [];
+      // Brochure : source ou interactions implicites — on garde simple : source contient brochure
+      if (src.includes('brochure')) {
+        badges.push({ key: 'brochure', label: '📘 Brochure', cls: 'bg-blue-500/10 text-blue-400 border-blue-500/30' });
+      }
+      if (jpos.length > 0) {
+        badges.push({ key: 'jpo', label: '🎓 JPO', cls: 'bg-cyan-500/10 text-cyan-400 border-cyan-500/30' });
+      }
+      if (cands.length > 0) {
+        badges.push({ key: 'candidat', label: '📝 Candidat', cls: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30' });
+      }
+      if (stages.length > 0 || src.includes('stage_checkout')) {
+        badges.push({ key: 'stage', label: '🎒 Stage', cls: 'bg-amber-500/10 text-amber-400 border-amber-500/30' });
+      }
+      if (src.startsWith('crm_talents') || src.includes('talents')) {
+        badges.push({ key: 'talents', label: '⭐ Talents', cls: 'bg-orange-500/10 text-orange-400 border-orange-500/30' });
+      }
+      if (src.includes('landing_page') || src === 'ig' || src === 'meta' || c.utm_source) {
+        if (!badges.some(b => b.key === 'pub'))
+          badges.push({ key: 'pub', label: '📣 Pub', cls: 'bg-fuchsia-500/10 text-fuchsia-400 border-fuchsia-500/30' });
+      }
+      if (src === 'admin_manual') {
+        badges.push({ key: 'manuel', label: '✋ Manuel', cls: 'bg-gray-500/10 text-gray-400 border-gray-500/30' });
+      }
+
+      const universe = classifyContact({
+        source: c.source,
+        programs_interested: c.programs_interested,
+        hasStageEnrollment: stages.length > 0,
+        candidaturePrograms: cands.map((x: any) => x.program).filter(Boolean),
+      });
+
+      const candidates: number[] = [];
+      if (c.last_interaction_at) candidates.push(new Date(c.last_interaction_at).getTime());
+      if (c.first_interaction_at) candidates.push(new Date(c.first_interaction_at).getTime());
+      cands.forEach((x: any) => x.created_at && candidates.push(new Date(x.created_at).getTime()));
+      stages.forEach((x: any) => x.created_at && candidates.push(new Date(x.created_at).getTime()));
+      jpos.forEach((x: any) => x.created_at && candidates.push(new Date(x.created_at).getTime()));
+      const lastInteraction = candidates.length > 0 ? new Date(Math.max(...candidates)) : null;
+
+      map.set(c.id, { badges, universe, lastInteraction });
+    });
+
+    return map;
+  }, [contacts, candidatures, stageEnrollments, jpoRegistrations]);
+
   // Filter contacts (current year only by default)
   const filteredContacts = useMemo(() => {
     return currentYearContacts.filter(contact => {
@@ -215,9 +313,11 @@ const AdminCRMInner = () => {
       // Normalize status for filtering
       const normalizedContactStatus = normalizeStatus(contact.status);
       const matchesStatus = filterStatus === 'all' || normalizedContactStatus === filterStatus;
-      return matchesSearch && matchesStatus;
+      const sig = contactSignals.get(contact.id);
+      const matchesUniverse = filterUniverse === 'all' || sig?.universe === filterUniverse;
+      return matchesSearch && matchesStatus && matchesUniverse;
     });
-  }, [currentYearContacts, searchTerm, filterStatus]);
+  }, [currentYearContacts, searchTerm, filterStatus, filterUniverse, contactSignals]);
 
   // Filter previous year contacts with date range
   const filteredPreviousYearContacts = useMemo(() => {
@@ -319,13 +419,15 @@ const AdminCRMInner = () => {
     }, {} as Record<string, number>),
   };
 
-  const ContactRow = ({ contact }: { contact: any }) => (
+  const ContactRow = ({ contact }: { contact: any }) => {
+    const signals = contactSignals.get(contact.id);
+    return (
     <div 
-      className="p-4 flex items-center justify-between hover:bg-[hsl(220,20%,16%)] cursor-pointer"
+      className="p-4 flex items-start justify-between hover:bg-[hsl(220,20%,16%)] cursor-pointer"
       onClick={() => handleOpenProfile(contact)}
     >
       <div className="flex-1 min-w-0">
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 flex-wrap">
           <h3 className="font-medium text-foreground">{contact.first_name} {contact.last_name}</h3>
           {contact.profil && (
             <Badge variant="outline" className={
@@ -340,7 +442,19 @@ const AdminCRMInner = () => {
             {getStatusLabel(contact.status)}
           </span>
         </div>
-        <div className="flex items-center gap-4 mt-1">
+
+        {/* Origin badges */}
+        {signals && signals.badges.length > 0 && (
+          <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
+            {signals.badges.map(b => (
+              <Badge key={b.key} variant="outline" className={`text-[10px] px-1.5 py-0 ${b.cls}`}>
+                {b.label}
+              </Badge>
+            ))}
+          </div>
+        )}
+
+        <div className="flex items-center gap-4 mt-1.5 flex-wrap">
           <span className="text-sm text-muted-foreground flex items-center gap-1">
             <Mail className="h-3 w-3" /> {contact.email}
           </span>
@@ -351,7 +465,7 @@ const AdminCRMInner = () => {
           )}
         </div>
         
-        {/* Programs interested & Stage interests */}
+        {/* Programs interested */}
         <div className="flex flex-wrap items-center gap-2 mt-2">
           {contact.programs_interested && contact.programs_interested.length > 0 && (
             <div className="flex items-center gap-1">
@@ -363,7 +477,6 @@ const AdminCRMInner = () => {
               ))}
             </div>
           )}
-          
           
           {contact.classe && (
             <span className="text-xs text-muted-foreground">{contact.classe}</span>
@@ -377,11 +490,20 @@ const AdminCRMInner = () => {
           </p>
         )}
       </div>
-      <Button size="icon" variant="ghost">
-        <Eye className="h-4 w-4" />
-      </Button>
+      <div className="flex flex-col items-end gap-2 ml-2 shrink-0">
+        {signals?.lastInteraction && (
+          <span className="text-[11px] text-muted-foreground/80 whitespace-nowrap">
+            il y a {formatDistanceToNowStrict(signals.lastInteraction, { locale: fr })}
+          </span>
+        )}
+        <Button size="icon" variant="ghost">
+          <Eye className="h-4 w-4" />
+        </Button>
+      </div>
     </div>
-  );
+    );
+  };
+
 
   return (
     <>
@@ -417,6 +539,10 @@ const AdminCRMInner = () => {
       <Tabs defaultValue="tous" className="space-y-4">
         <div className="flex items-center justify-between flex-wrap gap-2">
           <TabsList className="bg-[hsl(220,20%,14%)] p-1 flex-wrap">
+            <TabsTrigger value="tous" className="data-[state=active]:bg-primary">
+              <Users className="h-4 w-4 mr-2" />
+              Tous ({stats.total})
+            </TabsTrigger>
             <TabsTrigger value="brochures" className="data-[state=active]:bg-primary">
               <BookOpen className="h-4 w-4 mr-2" />
               Brochures
@@ -432,10 +558,6 @@ const AdminCRMInner = () => {
             <TabsTrigger value="candidatures" className="data-[state=active]:bg-primary">
               <GraduationCap className="h-4 w-4 mr-2" />
               Candidatures
-            </TabsTrigger>
-            <TabsTrigger value="tous" className="data-[state=active]:bg-primary">
-              <Users className="h-4 w-4 mr-2" />
-              Tous ({stats.total})
             </TabsTrigger>
             <TabsTrigger value="inscriptions" className="data-[state=active]:bg-primary">
               <CalendarCheck className="h-4 w-4 mr-2" />
@@ -525,6 +647,17 @@ const AdminCRMInner = () => {
                 <SelectItem value="all">Tous les statuts</SelectItem>
                 {STATUS_CONFIG.map(status => (
                   <SelectItem key={status.id} value={status.id}>{status.label}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <Select value={filterUniverse} onValueChange={setFilterUniverse}>
+              <SelectTrigger className="w-full sm:w-40 bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
+                <SelectValue placeholder="Univers" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Tous les univers</SelectItem>
+                {(Object.entries(UNIVERSE_LABELS) as [Universe, string][]).map(([k, label]) => (
+                  <SelectItem key={k} value={k}>{label}</SelectItem>
                 ))}
               </SelectContent>
             </Select>
