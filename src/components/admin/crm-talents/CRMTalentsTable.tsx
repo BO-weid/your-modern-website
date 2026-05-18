@@ -645,14 +645,25 @@ export default function CRMTalentsTable() {
         <GmailIntegrationsPanel />
       ) : (<>
       <div className="flex items-center justify-between py-3 gap-2">
-        <div className="relative w-72">
-          <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#6B6B6B]" />
-          <Input
-            placeholder="Rechercher..."
-            value={search}
-            onChange={e => setSearch(e.target.value)}
-            className="pl-8 h-8 text-[13px] bg-white border border-[#EAEAEA] text-[#1A1A1A] placeholder:text-[#6B6B6B] focus-visible:ring-1 focus-visible:ring-[#1A1A1A]/20 focus-visible:ring-offset-0"
-          />
+        <div className="flex items-center gap-3">
+          <div className="relative w-72">
+            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#6B6B6B]" />
+            <Input
+              placeholder="Rechercher..."
+              value={search}
+              onChange={e => setSearch(e.target.value)}
+              className="pl-8 h-8 text-[13px] bg-white border border-[#EAEAEA] text-[#1A1A1A] placeholder:text-[#6B6B6B] focus-visible:ring-1 focus-visible:ring-[#1A1A1A]/20 focus-visible:ring-offset-0"
+            />
+          </div>
+          <span
+            className="text-[12px] text-[#6B6B6B] cursor-help"
+            title={`${uniqueGroups.toLocaleString('fr-FR')} candidats uniques · ${totalEntries.toLocaleString('fr-FR')} entrées · ${duplicatesMerged.toLocaleString('fr-FR')} doublons regroupés`}
+          >
+            <span className="font-medium text-[#1A1A1A]">{uniqueGroups.toLocaleString('fr-FR')}</span> uniques
+            {duplicatesMerged > 0 && (
+              <span className="text-[#9CA3AF]"> · {duplicatesMerged.toLocaleString('fr-FR')} doublons regroupés</span>
+            )}
+          </span>
         </div>
         <div className="flex gap-1.5 items-center">
           {(() => {
