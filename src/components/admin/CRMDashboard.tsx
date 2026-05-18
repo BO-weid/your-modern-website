@@ -622,6 +622,20 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
           <CardTitle className="text-sm font-medium text-muted-foreground flex items-center gap-2">
             <Flame className="h-4 w-4 text-red-400" />
             Leads chauds
+            <TooltipProvider>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <button type="button" className="text-muted-foreground/70 hover:text-foreground transition-colors">
+                    <Info className="h-3.5 w-3.5" />
+                  </button>
+                </TooltipTrigger>
+                <TooltipContent side="bottom" className="max-w-xs text-xs">
+                  Score calculé : ouverture/clic email, inscription &amp; présence JPO, RDV pris,
+                  téléchargements multiples de brochure, dernier appel récent. Seuil ≥ 20/100.
+                  Ces leads sont issus du scoring, pas d&apos;un filtre du tableau.
+                </TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
           </CardTitle>
         </CardHeader>
         <CardContent>
