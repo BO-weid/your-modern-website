@@ -1,57 +1,48 @@
-## Diagnostic du bug "Tous (1000)"
+# Plan
 
-Les requêtes `contacts` de `AdminCRM.tsx` (l.78) et `CRMDashboard.tsx` (l.194) font `.select('*')` **sans pagination**, donc Supabase plafonne à **1000 lignes**. Les deux requêtes n'ont pas le même `order by` → elles renvoient deux sous-ensembles différents de 1000 contacts. C'est pour ça que **Jules Vandecand…** et **Raphaël Ifrah** (présents dans JPO) apparaissent dans "Leads chauds" mais pas dans l'onglet "Tous" : ils sont dans les 1000 du dashboard mais pas dans les 1000 affichés.
+## 1. Onglet "Tous" — date visible
 
-Le vrai compteur d'année en cours est proche de **3 000** (cf. mémoire projet : utiliser `.range()` récursivement au-delà de 1000).
+Dans `ContactRow` (src/pages/admin/AdminCRM.tsx), à droite, sous la pastille "il y a Xj", afficher la date absolue (format `12 mai 2026`) basée sur `signals.lastInteraction` (fallback : `contact.first_interaction_at` ou `contact.created_at`). Lecture seule, pas de tri ajouté.
 
-## Plan complet
+## 2. Bouton "Prioriser" + onglet "À prioriser"
 
-### 1. Corriger le bug de plafond 1000 (critique)
+### Stockage (migration)
 
-Dans `AdminCRM.tsx` et `CRMDashboard.tsx`, remplacer les `.select('*')` sur `contacts` par une fonction utilitaire `fetchAllContacts()` qui boucle en `.range(from, from+999)` jusqu'à épuisement. Même pattern que celui déjà utilisé pour `interactions` dans `CRMDashboard.tsx` lignes 76-92. Résultat : l'onglet "Tous" passe de 1000 à ~3000 et Jules/Raphaël apparaissent.
+Ajouter une colonne `is_priority boolean default false` sur `public.contacts` (+ index partiel `WHERE is_priority = true`). Réversible : un simple toggle UI, jamais destructif.
 
-### 2. Réorganiser visuellement les onglets (capture jointe)
+### UI
 
-Ordre actuel : Brochures · Publicité · Événements · Candidatures · **Tous** · Stages · Recrutement RH · Année préc. · Doublons
+- Dans `ContactRow`, à côté du bouton Eye, ajouter un bouton étoile (Star de lucide) :
+  - vide si `is_priority = false`, plein doré sinon
+  - clic (stopPropagation) → mutation Supabase `update contacts set is_priority = !current` + invalidation `crm-contacts`
+- Nouveau `TabsTrigger` "À prioriser" placé juste après "Tous", avec compteur dynamique.
+- Contenu de l'onglet = union dédupliquée (par contact.id) des leads suivants, triés par date d'interaction décroissante :
+  1. `contact.is_priority = true` (manuels)
+  2. Brochures qualifiées **chaud** ou **tiède** (statuts existants de `BrochureLeadsTable` / `brochureLeadStatus.ts`)
+  3. Inscrits JPO (registrations existantes du hook `useJPORegistrations`)
+  4. **Exclusion** : contacts déjà candidats (présents dans `candidatures`) — ils sont déjà "plus loin dans le funnel".
+- Réutilise le même `ContactRow` + filtres (statut / univers).
 
-Nouvel ordre : **Tous** · Brochures · Publicité · Événements · Candidatures · Stages · Recrutement RH · Année préc. · Doublons
+## 3. Stat "Conversion appels" — 2 chiffres (semaine + total)
 
-→ "Tous" devient le premier onglet, horizontal, juste avant Brochures. `defaultValue="tous"` est conservé.
+Dans `CRMDashboard.tsx` (lignes 303-355 et carte 590-618), aligner le format sur la carte "À recontacter" :
 
-### 3. Onglet "Tous" : enrichir chaque ligne + filtre Univers
+- **Chiffre principal** : conversion sur les 7 derniers jours (`calledThisWeek` → `candidatedThisWeek`, %).
+- **Sous-ligne** : total cumulé inchangé (`{calledTotal} appelés → {calledThenCandidated} candidats · {callConversionRate}%`).
+- **Évolution** : flèche ↑/↓ vs semaine précédente sur le nombre d'appels (vert si en hausse).
 
-Sous le nom de chaque contact, badges calculés à partir des queries déjà chargées (`brochureLeads`, `jpoRegistrations`, `candidatures`, `stageEnrollments`) + `source` du contact :
+Le user remonte voir **>75 appels** : on vérifie côté calcul que `calledTotal` n'est pas tronqué par la limite Supabase 1000 lignes sur `brochureLeads` / `followUps`. Si c'est le cas, paginer comme déjà fait pour `interactions` (utilitaire `fetchAll` récursif `.range()`).
 
-- 📘 **Brochure** · 🎓 **JPO** · 📝 **Candidat** · 🎒 **Stage** · ⭐ **Talents** · 📣 **Pub** · ✋ **Manuel**
+## Détails techniques
 
-À droite : `Dernière interaction : il y a Xj` (max entre `last_interaction_at`, brochure, JPO, candidature, stage).
+- Fichiers touchés : `src/pages/admin/AdminCRM.tsx`, `src/components/admin/CRMDashboard.tsx`, nouvelle migration SQL.
+- Pas de modification de `EditTalentSheet`, ni de la déduplication CRM Talents.
+- `is_priority` exposé via `select('*')` existant — pas de changement de hook.
+- RLS : policy admin existante sur `contacts` couvre déjà l'UPDATE.
 
-Nouveau Select **Univers** à côté du filtre Statut :
-- Tous · **Prépa** (programs_interested contient MPSI/PCSI/ECG OU candidature prépa) · **Stage** (a une inscription stage ou source stage_checkout) · **Talents** (source `crm_talents_*` ou programme School Talents) · **Autre**
+## Question rapide avant exécution
 
-### 4. Onglet "Brochures" : ajouter le filtre Univers
+Confirme-tu :
 
-Dans `BrochureLeadsTable.tsx`, ajouter un Select Univers **à côté du filtre Programme existant** (Prépa / Stage / Talents / Autre). Logique : on regarde `lead.program` (mpsi, pcsi, ecg → Prépa ; school-talents → Talents ; stage-* → Stage). Filtres cumulables avec le filtre Programme.
-
-### 5. Page `/admin/publicite` : marqueur "a téléchargé une brochure ?"
-
-Dans `AdminPublicite.tsx`, pour chaque lead publicitaire :
-- Calcul côté client : lead a-t-il une `interaction` de type `brochure` ? (join sur `contact_id` ou email)
-- Affichage : badge **📘 Brochure téléchargée** (vert) OU **○ Sans brochure** (gris)
-- Nouveau filtre Select : **Tous** · **Avec brochure** · **Sans brochure** → permet d'isoler facilement les leads pub à relancer.
-
-### 6. Clarifier la carte "Leads chauds"
-
-Petit tooltip `ⓘ` à côté du titre expliquant la formule de score (opens email, clics, JPO inscrit/présent, RDV pris, brochures multiples…) et précisant que ces leads sont **scoring-based**, pas un filtre du tableau. Après fix #1, ils seront tous présents dans l'onglet Tous → cohérence rétablie.
-
-## Fichiers touchés
-
-- `src/pages/admin/AdminCRM.tsx` — pagination contacts, réordonnancement onglets, badges + filtre Univers sur "Tous"
-- `src/components/admin/CRMDashboard.tsx` — pagination contacts, tooltip "Leads chauds"
-- `src/components/admin/BrochureLeadsTable.tsx` — filtre Univers
-- `src/pages/admin/AdminPublicite.tsx` — badge brochure + filtre
-
-## Hors scope
-
-- Aucune migration DB, aucun changement de schéma, aucun impact sur CRM Talents.
-- Pas de refonte visuelle des autres onglets.
+- Champ persistant `is_priority` sur `contacts` (vs juste localStorage) ? → recommandé pour rester accessible multi-device.
+- Pour l'onglet "À prioriser", exclure ou inclure les contacts déjà candidats ? exclure les candidats
