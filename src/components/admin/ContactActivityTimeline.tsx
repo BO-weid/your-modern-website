@@ -287,12 +287,23 @@ const ContactActivityTimeline = ({ contactId, contactEmail }: ContactActivityTim
 
     // Add sent emails
     emailEvents?.forEach(email => {
+      const openCount = email.open_count || 0;
+      const clickCount = email.click_count || 0;
+      const parts: string[] = [];
+      if (openCount === 0) {
+        parts.push('Non ouvert');
+      } else {
+        const firstOpen = email.opened_at ? format(new Date(email.opened_at), "d MMM yyyy 'à' HH:mm", { locale: fr }) : null;
+        parts.push(`Ouvert ${openCount} fois${firstOpen ? ` (1ère le ${firstOpen})` : ''}`);
+      }
+      if (clickCount > 0) parts.push(`Cliqué ${clickCount} fois`);
+
       items.push({
         id: `email-sent-${email.id}`,
         type: 'email_sent',
         title: 'Email envoyé',
         subtitle: email.subject || undefined,
-        description: email.status === 'opened' ? 'Ouvert' : email.status === 'clicked' ? 'Cliqué' : email.status === 'delivered' ? 'Délivré' : 'Envoyé',
+        description: parts.join(' · '),
         date: new Date(email.sent_at || email.created_at),
         icon: activityConfig.email_sent.icon,
         iconBg: activityConfig.email_sent.iconBg,
@@ -301,8 +312,8 @@ const ContactActivityTimeline = ({ contactId, contactEmail }: ContactActivityTim
         recipient: email.recipient_email || contactEmail,
         metadata: {
           status: email.status,
-          open_count: email.open_count,
-          click_count: email.click_count,
+          open_count: openCount,
+          click_count: clickCount,
           opened_at: email.opened_at,
           last_opened_at: email.last_opened_at,
           clicked_at: email.clicked_at,
