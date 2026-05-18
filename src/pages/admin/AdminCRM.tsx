@@ -568,8 +568,8 @@ const AdminCRMInner = () => {
           c.email?.toLowerCase().includes(searchTerm.toLowerCase());
         const norm = normalizeStatus(c.status);
         const matchesStatus = filterStatus === 'all' || norm === filterStatus;
-        const sig = contactSignals.get(c.id);
-        const matchesUniverse = filterUniverse === 'all' || sig?.universe === filterUniverse;
+        const universe = contactSignals.get(c.id)?.universe ?? 'autre';
+        const matchesUniverse = filterUniverse === 'all' || universe === filterUniverse;
         return matchesSearch && matchesStatus && matchesUniverse;
       })
       .sort((a: any, b: any) => {
