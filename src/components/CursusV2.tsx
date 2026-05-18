@@ -37,7 +37,7 @@ const years: Year[] = [
       'Microéconomie',
       'Macroéconomie',
       'Philosophie & littérature I',
-      'Option à choisir : Mathématiques appliquées, Mathématiques approfondies, ou Sciences économiques et managériales approfondies',
+      'Option à choisir : A. Mathématiques approfondies ou B. Sciences économiques et managériales approfondies',
     ],
     valorisation: [
       "Méthodes de travail et d'organisation",
@@ -68,7 +68,7 @@ const years: Year[] = [
       'Géopolitique et business international',
       'Macroéconomie II',
       'Philosophie & littérature II',
-      'Option à choisir : Mathématiques appliquées II, Mathématiques approfondies II, ou Sciences économiques et managériales approfondies II',
+      'Option à choisir : A. Mathématiques approfondies ou B. Sciences économiques et managériales approfondies',
     ],
     valorisation: [
       "Concevoir un produit avec l'IA",
@@ -99,7 +99,7 @@ const years: Year[] = [
       'Macroéconomie III : enjeux contemporains',
       'Éthique, sens et décision managériale',
       'Build his (her) career in business (English)',
-      'Option à choisir : Mathématiques approfondies ou Sciences économiques et managériales approfondies',
+      'Option à choisir : A. Mathématiques approfondies ou B. Sciences économiques et managériales approfondies',
     ],
     valorisation: [
       'Ateliers en séminaire',
@@ -137,7 +137,7 @@ const years: Year[] = [
       'Stratégies spécifiques et évaluations nationales',
       'Préparation aux entretiens Master',
     ],
-    stage: { icon: '💼', title: 'EXPÉRIENCE PRO', desc: '6 mois en entreprise' },
+    
   },
 ];
 
@@ -145,7 +145,7 @@ const stats = [
   { big: '4', lab: 'Années' },
   { big: '180', lab: 'Crédits ECTS' },
   { big: '3', lab: 'Piliers' },
-  { big: '12 mois', lab: 'De terrain' },
+  { big: '6 mois', lab: 'De terrain' },
 ];
 
 const styles = `
@@ -242,7 +242,7 @@ export const CursusV2 = () => {
           Le <b>détail du cursus</b>
         </h2>
         <p className="sub">
-          4 années, 180 crédits ECTS, 3 piliers fondamentaux et 12 mois de terrain pour construire ton avenir.
+          4 années, 180 crédits ECTS, 3 piliers fondamentaux et 6 mois de terrain pour construire ton avenir.
         </p>
       </div>
 
