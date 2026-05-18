@@ -1,48 +1,53 @@
-# Plan
+## Objectif
 
-## 1. Onglet "Tous" — date visible
+Mettre en avant le fait que la candidature WeiD (étude de dossier + entretien 45 min–1h) est **gratuite depuis la création**, sur la page Candidature et sur toutes les pages d'admission, dans le ton orange du thème, en composants animés réutilisables.
 
-Dans `ContactRow` (src/pages/admin/AdminCRM.tsx), à droite, sous la pastille "il y a Xj", afficher la date absolue (format `12 mai 2026`) basée sur `signals.lastInteraction` (fallback : `contact.first_interaction_at` ou `contact.created_at`). Lecture seule, pas de tri ajouté.
+## 1. Nouveaux composants partagés
 
-## 2. Bouton "Prioriser" + onglet "À prioriser"
+### `src/components/admission/CandidatureGratuiteBanner.tsx`
 
-### Stockage (migration)
+Bandeau orange (bg `primary/15` + bordure `primary/40` + accent `primary`), animé (fade + slide framer-motion), icône `Sparkles`/`HandHeart`.
 
-Ajouter une colonne `is_priority boolean default false` sur `public.contacts` (+ index partiel `WHERE is_priority = true`). Réversible : un simple toggle UI, jamais destructif.
+- Prop `variant`: `"full"` (sur Candidature) ou `"compact"` (sur pages admission).
+- `"full"` : titre "Candidature 100% gratuite" + paragraphe long (texte du brief : "Chez WeiD, depuis notre création, l'étude de votre dossier et un entretien de 45 min à 1h n'ont jamais été payants. Ce moment ne doit pas être lucratif : il est autant pour nous l'occasion d'évaluer un candidat que pour vous de voir si vous partagez nos valeurs et nos ambitions.").
+- `"compact"` : une seule phrase ("Candidature gratuite — parce que la rencontre d'un candidat n'a pas à être lucrative.").
 
-### UI
+### `src/components/admission/PourquoiGratuitCard.tsx`
 
-- Dans `ContactRow`, à côté du bouton Eye, ajouter un bouton étoile (Star de lucide) :
-  - vide si `is_priority = false`, plein doré sinon
-  - clic (stopPropagation) → mutation Supabase `update contacts set is_priority = !current` + invalidation `crm-contacts`
-- Nouveau `TabsTrigger` "À prioriser" placé juste après "Tous", avec compteur dynamique.
-- Contenu de l'onglet = union dédupliquée (par contact.id) des leads suivants, triés par date d'interaction décroissante :
-  1. `contact.is_priority = true` (manuels)
-  2. Brochures qualifiées **chaud** ou **tiède** (statuts existants de `BrochureLeadsTable` / `brochureLeadStatus.ts`)
-  3. Inscrits JPO (registrations existantes du hook `useJPORegistrations`)
-  4. **Exclusion** : contacts déjà candidats (présents dans `candidatures`) — ils sont déjà "plus loin dans le funnel".
-- Réutilise le même `ContactRow` + filtres (statut / univers).
+Encart explicite (uniquement sur Candidature, sous les 4 étapes) : titre "Pourquoi la candidature est gratuite chez WeiD Prépa ?", 3 points (philosophie / réciprocité de l'évaluation / engagement depuis l'origine). Carte glass-card, accent orange.
 
-## 3. Stat "Conversion appels" — 2 chiffres (semaine + total)
+### `src/components/admission/ProcessusCandidatureGrid.tsx`
 
-Dans `CRMDashboard.tsx` (lignes 303-355 et carte 590-618), aligner le format sur la carte "À recontacter" :
+4 carrés du processus extraits de `PrepaECGAdmission` (Dossier → Analyse → Test/Échange → Entretien → Décision) — version condensée à 4 étapes pour la page Candidature, animée au scroll.
 
-- **Chiffre principal** : conversion sur les 7 derniers jours (`calledThisWeek` → `candidatedThisWeek`, %).
-- **Sous-ligne** : total cumulé inchangé (`{calledTotal} appelés → {calledThenCandidated} candidats · {callConversionRate}%`).
-- **Évolution** : flèche ↑/↓ vs semaine précédente sur le nombre d'appels (vert si en hausse).
+## 2. Page Candidature (`src/pages/Candidature.tsx`)
 
-Le user remonte voir **>75 appels** : on vérifie côté calcul que `calledTotal` n'est pas tronqué par la limite Supabase 1000 lignes sur `brochureLeads` / `followUps`. Si c'est le cas, paginer comme déjà fait pour `interactions` (utilitaire `fetchAll` récursif `.range()`).
+Ajouter, **avant** le formulaire multi-étapes (juste après le hero, avant les Progress Steps), une section "intro" affichée uniquement quand `step === 0` (sélection du programme) :
 
-## Détails techniques
+1. `<CandidatureGratuiteBanner variant="full" />`
+2. `<ProcessusCandidatureGrid />` (les 4 carrés)
+3. `<PourquoiGratuitCard />`
 
-- Fichiers touchés : `src/pages/admin/AdminCRM.tsx`, `src/components/admin/CRMDashboard.tsx`, nouvelle migration SQL.
-- Pas de modification de `EditTalentSheet`, ni de la déduplication CRM Talents.
-- `is_priority` exposé via `select('*')` existant — pas de changement de hook.
-- RLS : policy admin existante sur `contacts` couvre déjà l'UPDATE.
+Aucune modification au formulaire ni à la logique métier.
 
-## Question rapide avant exécution
+## 3. Pages d'admission
 
-Confirme-tu :
+Sur chacune des pages suivantes, insérer `<CandidatureGratuiteBanner variant="compact" />` **juste avant** la section "Les 5 étapes / Processus" (après le hero et la bande HORS PARCOURSUP s'il y en a une) :
 
-- Champ persistant `is_priority` sur `contacts` (vs juste localStorage) ? → recommandé pour rester accessible multi-device.
-- Pour l'onglet "À prioriser", exclure ou inclure les contacts déjà candidats ? exclure les candidats
+- `src/pages/formations/PrepaECGAdmission.tsx`
+- `src/pages/formations/PrepaMPSIAdmission.tsx`
+- `src/pages/formations/SchoolTalentsAdmission.tsx`
+
+Pour PCSI (`PrepaPCSI.tsx`) : insérer le même bandeau compact dans la section admission de la page si présente, sinon ignorer.
+
+## 4. Détails design
+
+- Couleur : `bg-primary/10` à `bg-primary/15`, bordure `border-primary/30`, texte titre `text-primary`, corps `text-foreground`. Pas de couleurs en dur — uniquement tokens HSL.
+- Icône : `Sparkles` ou `HandHeart` (lucide), wrapper rond `bg-primary/20`.
+- Animation : `motion.div` avec `initial={{ opacity: 0, y: 20 }}`, `whileInView={{ opacity: 1, y: 0 }}`, `viewport={{ once: true }}`.
+- Responsive : padding réduit en mobile, texte centré.
+
+## Hors scope
+
+- Pas de changement de logique candidature, ni de DB, ni de tarifs.
+- Pas de refonte des 5 étapes existantes sur PrepaECGAdmission — uniquement ajout du bandeau au-dessus.
