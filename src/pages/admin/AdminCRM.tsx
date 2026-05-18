@@ -419,13 +419,15 @@ const AdminCRMInner = () => {
     }, {} as Record<string, number>),
   };
 
-  const ContactRow = ({ contact }: { contact: any }) => (
+  const ContactRow = ({ contact }: { contact: any }) => {
+    const signals = contactSignals.get(contact.id);
+    return (
     <div 
-      className="p-4 flex items-center justify-between hover:bg-[hsl(220,20%,16%)] cursor-pointer"
+      className="p-4 flex items-start justify-between hover:bg-[hsl(220,20%,16%)] cursor-pointer"
       onClick={() => handleOpenProfile(contact)}
     >
       <div className="flex-1 min-w-0">
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 flex-wrap">
           <h3 className="font-medium text-foreground">{contact.first_name} {contact.last_name}</h3>
           {contact.profil && (
             <Badge variant="outline" className={
@@ -440,7 +442,19 @@ const AdminCRMInner = () => {
             {getStatusLabel(contact.status)}
           </span>
         </div>
-        <div className="flex items-center gap-4 mt-1">
+
+        {/* Origin badges */}
+        {signals && signals.badges.length > 0 && (
+          <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
+            {signals.badges.map(b => (
+              <Badge key={b.key} variant="outline" className={`text-[10px] px-1.5 py-0 ${b.cls}`}>
+                {b.label}
+              </Badge>
+            ))}
+          </div>
+        )}
+
+        <div className="flex items-center gap-4 mt-1.5 flex-wrap">
           <span className="text-sm text-muted-foreground flex items-center gap-1">
             <Mail className="h-3 w-3" /> {contact.email}
           </span>
@@ -451,7 +465,7 @@ const AdminCRMInner = () => {
           )}
         </div>
         
-        {/* Programs interested & Stage interests */}
+        {/* Programs interested */}
         <div className="flex flex-wrap items-center gap-2 mt-2">
           {contact.programs_interested && contact.programs_interested.length > 0 && (
             <div className="flex items-center gap-1">
@@ -463,7 +477,6 @@ const AdminCRMInner = () => {
               ))}
             </div>
           )}
-          
           
           {contact.classe && (
             <span className="text-xs text-muted-foreground">{contact.classe}</span>
@@ -477,11 +490,20 @@ const AdminCRMInner = () => {
           </p>
         )}
       </div>
-      <Button size="icon" variant="ghost">
-        <Eye className="h-4 w-4" />
-      </Button>
+      <div className="flex flex-col items-end gap-2 ml-2 shrink-0">
+        {signals?.lastInteraction && (
+          <span className="text-[11px] text-muted-foreground/80 whitespace-nowrap">
+            il y a {formatDistanceToNowStrict(signals.lastInteraction, { locale: fr })}
+          </span>
+        )}
+        <Button size="icon" variant="ghost">
+          <Eye className="h-4 w-4" />
+        </Button>
+      </div>
     </div>
-  );
+    );
+  };
+
 
   return (
     <>
