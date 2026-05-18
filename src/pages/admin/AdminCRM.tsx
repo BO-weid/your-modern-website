@@ -570,15 +570,39 @@ const AdminCRMInner = () => {
           </p>
         )}
       </div>
-      <div className="flex flex-col items-end gap-2 ml-2 shrink-0">
+      <div className="flex flex-col items-end gap-1 ml-2 shrink-0">
         {signals?.lastInteraction && (
-          <span className="text-[11px] text-muted-foreground/80 whitespace-nowrap">
-            il y a {formatDistanceToNowStrict(signals.lastInteraction, { locale: fr })}
-          </span>
+          <>
+            <span className="text-[11px] text-muted-foreground/80 whitespace-nowrap">
+              il y a {formatDistanceToNowStrict(signals.lastInteraction, { locale: fr })}
+            </span>
+            <span className="text-[10px] text-muted-foreground/60 whitespace-nowrap">
+              {format(signals.lastInteraction, 'd MMM yyyy', { locale: fr })}
+            </span>
+          </>
         )}
-        <Button size="icon" variant="ghost">
-          <Eye className="h-4 w-4" />
-        </Button>
+        <div className="flex items-center gap-1 mt-1">
+          <Button
+            size="icon"
+            variant="ghost"
+            className="h-7 w-7"
+            title={contact.is_priority ? 'Retirer des prioritaires' : 'Ajouter aux prioritaires'}
+            onClick={(e) => {
+              e.stopPropagation();
+              togglePriorityMutation.mutate({ contactId: contact.id, isPriority: !contact.is_priority });
+            }}
+          >
+            <Star
+              className={cn(
+                'h-4 w-4',
+                contact.is_priority ? 'fill-amber-400 text-amber-400' : 'text-muted-foreground'
+              )}
+            />
+          </Button>
+          <Button size="icon" variant="ghost" className="h-7 w-7">
+            <Eye className="h-4 w-4" />
+          </Button>
+        </div>
       </div>
     </div>
     );
