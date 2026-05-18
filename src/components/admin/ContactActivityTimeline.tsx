@@ -287,12 +287,23 @@ const ContactActivityTimeline = ({ contactId, contactEmail }: ContactActivityTim
 
     // Add sent emails
     emailEvents?.forEach(email => {
+      const openCount = email.open_count || 0;
+      const clickCount = email.click_count || 0;
+      const parts: string[] = [];
+      if (openCount === 0) {
+        parts.push('Non ouvert');
+      } else {
+        const firstOpen = email.opened_at ? format(new Date(email.opened_at), "d MMM yyyy 'à' HH:mm", { locale: fr }) : null;
+        parts.push(`Ouvert ${openCount} fois${firstOpen ? ` (1ère le ${firstOpen})` : ''}`);
+      }
+      if (clickCount > 0) parts.push(`Cliqué ${clickCount} fois`);
+
       items.push({
         id: `email-sent-${email.id}`,
         type: 'email_sent',
         title: 'Email envoyé',
         subtitle: email.subject || undefined,
-        description: email.status === 'opened' ? 'Ouvert' : email.status === 'clicked' ? 'Cliqué' : email.status === 'delivered' ? 'Délivré' : 'Envoyé',
+        description: parts.join(' · '),
         date: new Date(email.sent_at || email.created_at),
         icon: activityConfig.email_sent.icon,
         iconBg: activityConfig.email_sent.iconBg,
@@ -301,8 +312,8 @@ const ContactActivityTimeline = ({ contactId, contactEmail }: ContactActivityTim
         recipient: email.recipient_email || contactEmail,
         metadata: {
           status: email.status,
-          open_count: email.open_count,
-          click_count: email.click_count,
+          open_count: openCount,
+          click_count: clickCount,
           opened_at: email.opened_at,
           last_opened_at: email.last_opened_at,
           clicked_at: email.clicked_at,
@@ -463,8 +474,48 @@ const ContactActivityTimeline = ({ contactId, contactEmail }: ContactActivityTim
       });
     });
 
+    // --- Dédup visuel ---
+    const normalizeSubject = (s?: string) =>
+      (s || '').toLowerCase().replace(/^(re|fwd|tr|fw)\s*:\s*/gi, '').trim();
+
+    // 1) Lead Meta : ne garder qu'une entrée par jour (priorise activityLog > talent)
+    const seenLeadMetaDay = new Set<string>();
+    const leadMetaSorted = [...items]
+      .filter(i => i.type === 'lead_meta')
+      .sort((a, b) => {
+        const aLog = a.id.startsWith('log-') ? 0 : 1;
+        const bLog = b.id.startsWith('log-') ? 0 : 1;
+        return aLog - bLog;
+      });
+    const leadMetaKeep = new Set<string>();
+    leadMetaSorted.forEach(i => {
+      const dayKey = format(i.date, 'yyyy-MM-dd');
+      if (!seenLeadMetaDay.has(dayKey)) {
+        seenLeadMetaDay.add(dayKey);
+        leadMetaKeep.add(i.id);
+      }
+    });
+
+    // 2) Email reçu : drop si même sujet qu'un email envoyé à ±10 min
+    const sentEmails = items.filter(i => i.type === 'email_sent' || i.type === 'gmail_out');
+    const TEN_MIN = 10 * 60 * 1000;
+
+    const deduped = items.filter(i => {
+      if (i.type === 'lead_meta') return leadMetaKeep.has(i.id);
+      if (i.type === 'email_received' || i.type === 'gmail_in') {
+        const subj = normalizeSubject(i.subtitle);
+        if (!subj) return true;
+        const dup = sentEmails.some(s =>
+          normalizeSubject(s.subtitle) === subj &&
+          Math.abs(s.date.getTime() - i.date.getTime()) <= TEN_MIN
+        );
+        return !dup;
+      }
+      return true;
+    });
+
     // Sort by date (most recent first)
-    return items.sort((a, b) => b.date.getTime() - a.date.getTime());
+    return deduped.sort((a, b) => b.date.getTime() - a.date.getTime());
   }, [interactions, candidatures, stageEnrollments, emailEvents, inboxEmails, activityLogs, talentEntries]);
 
   // Group activities by date period
