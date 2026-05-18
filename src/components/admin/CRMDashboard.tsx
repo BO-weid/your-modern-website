@@ -441,6 +441,9 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
       callConversionRate,
       calledTotal,
       calledThenCandidated,
+      callsThisWeek,
+      callsLastWeek,
+      weeklyDelta,
       hotLeads,
     };
   }, [followUps, allEventRegistrations, eventDates, brochureLeads, emailEvents, contacts, allCandidatureContacts]);
