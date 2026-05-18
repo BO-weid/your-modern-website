@@ -259,9 +259,17 @@ const ContactProfileSheet = ({ contact, open, onOpenChange }: ContactProfileShee
                   <h2 className="text-lg font-serif font-semibold text-foreground">
                     {contact.first_name} {contact.last_name}
                   </h2>
-                  <Badge className={cn("mt-2", statusConfig.badgeClass)}>
-                    {statusConfig.label}
-                  </Badge>
+                  <div className="mt-2 flex items-center justify-center gap-2 flex-wrap">
+                    <Badge className={cn(statusConfig.badgeClass)}>
+                      {statusConfig.label}
+                    </Badge>
+                    <NiveauBadge
+                      contactId={contact.id}
+                      classe={(contact as any).classe}
+                      inferenceTexts={[(contact as any).notes]}
+                      size="sm"
+                    />
+                  </div>
                 </div>
 
                 {/* Quick Actions */}
