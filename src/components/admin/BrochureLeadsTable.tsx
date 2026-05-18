@@ -336,7 +336,7 @@ const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
       (filterUserType === 'none' ? !lead.user_type : lead.user_type === filterUserType);
     const matchesStudentLevel = filterStudentLevel === 'all' ||
       (filterStudentLevel === 'none' ? !lead.student_level : lead.student_level === filterStudentLevel);
-    return matchesSearch && matchesStatus && matchesProgram && matchesFirstCall && matchesSecondCall && matchesUserType && matchesStudentLevel;
+    return matchesSearch && matchesStatus && matchesProgram && matchesUniverse && matchesFirstCall && matchesSecondCall && matchesUserType && matchesStudentLevel;
   });
 
   // Stats based on filtered data — utilisent le statut dérivé
