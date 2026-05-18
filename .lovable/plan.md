@@ -1,129 +1,86 @@
-## Objectif
-Finir les 4 chantiers CRM qui restaient en attente :
-1. ✅ Statuts dérivés Kanban Tous → **déjà en place** (rien à faire).
-2. 🆕 `PriorityKanbanView` — ajouter un troisième mode **Action**.
-3. 🆕 Niveau **éditable** dans la fiche contact (au-delà du badge en en-tête).
-4. 🆕 Champ **Niveau** (Première / Terminale / Autre) sur l'inscription JPO + persistance contact, sur le même modèle que la brochure.
+# Regroupement visuel des doublons CRM Talents
 
----
+Objectif : afficher une seule ligne par email unique dans le CRM Talents, avec une timeline consolidée et une section dépliable listant les autres entrées. Aucune fusion ni suppression en base — purement UI + un index DB et un ajustement de `compute_campaign_segment`.
 
-## 1. Statuts CRM dérivés — vérification
-Rien à coder : `src/lib/contactDerivedStatus.ts` + `CRMKanbanView` calculent déjà
-`new / to_contact / contacted / qualified / converted / lost` à partir des signaux,
-et le drag-and-drop écrit le `dbStatus` correspondant dans `contacts.status`.
-On garde tel quel.
+## 1. Index DB (non destructif)
 
----
-
-## 2. PriorityKanbanView — mode "Action"
-
-### Toggle (UI)
-Ajouter un 3e bouton dans le sélecteur `Grouper par :` à côté de Source / Niveau :
-```
-[ Source ]  [ Niveau ]  [ Action ]
-```
-État local étendu : `type GroupBy = 'source' | 'niveau' | 'action'`.
-
-### Colonnes
-Reprend exactement `PRIORITY_ACTION_CONFIG` (déjà défini dans `src/lib/priorityAction.ts`) :
-```
-À rappeler aujourd'hui · Sans réponse · À relancer · À suivre · Inscrits événement
-```
-Chaque colonne avec son `color`, `label`, et un tooltip basé sur `description`.
-
-### Calcul du bucket par contact
-Pour chaque contact, appeler `getPriorityAction({ ... })` avec :
-- `is_priority` → colonne `contacts.is_priority`
-- `created_at` → `contacts.created_at`
-- `hasUpcomingEvent` → dérivé d'un nouveau Map `eventRegistrationsMap` (passé en prop)
-- `hasHotOrWarmBrochure` → dérivé du `signalsMap` (badge brochure chaud/tiède déjà calculé en amont)
-- `followUp` → dérivé d'un nouveau Map `followUpMap` (call_status, qualification, next_follow_up_date, first/second_call_status)
-
-`AdminCRM.tsx` construit déjà `brochureFollowUps` (utilisé pour `callNotesMap`).
-On en dérive `followUpMap` = `Map<contact_id, PriorityFollowUp>` et on le passe en prop.
-Pareil pour `eventRegistrationsMap` à partir de la requête `jpo_registrations`
-déjà existante côté `AdminCRM` (sinon on ajoute une query légère).
-
-### Drag-and-drop
-Le mode Action est **lecture seule** côté DnD (comme l'est aujourd'hui le mode Source).
-`isDropDisabled / isDragDisabled = groupBy !== 'niveau'` reste identique — on ne touche pas.
-
-### Affichage carte en mode Action
-- Pas de drag handle.
-- Badge Niveau visible (utile pour scanner la colonne).
-- Pas de badges Source (sinon trop chargé) — éventuellement 1 badge "source dominante" en petit.
-- Phone + email cliquables comme aujourd'hui.
-
----
-
-## 3. Niveau éditable dans la fiche contact
-
-État actuel : le badge `<NiveauBadge editable />` est déjà présent dans l'en-tête de
-`ContactProfileSheet` (clic → popover bucket). Mais dans la section "À propos" la valeur
-`contact.classe` est affichée en **texte brut non éditable** (ligne 329-334), ce qui prête
-à confusion : l'utilisateur ne sait pas qu'il faut cliquer sur le badge en haut.
-
-### Modifications
-Dans `ContactProfileSheet.tsx`, section À propos :
-- Remplacer le `<p>{contact.classe}</p>` par un vrai `<Select>` lié à `formData.classe`
-  avec les options canoniques de `NIVEAU_BUCKETS`
-  (`Seconde`, `Première`, `Terminale`, `Bac+1`, `Bac+2`, `Bac+3+`, `Autre / Adulte`, `Inconnu`).
-- Sauvegarde via le bouton "Enregistrer" existant (`handleSave` qui pousse déjà
-  `classe: formData.classe`).
-- Garder `<NiveauBadge>` dans l'en-tête (vue rapide + édition popover).
-- Quand la classe est vide mais qu'on a inféré un niveau via les notes,
-  pré-sélectionner la valeur inférée et afficher un petit hint
-  *"Niveau détecté automatiquement — enregistrer pour confirmer"*.
-
----
-
-## 4. Niveau à l'inscription JPO
-
-### Formulaire public — `src/pages/PortesOuvertes.tsx`
-- Ajouter au schéma Zod `jpoSchema` :
-  `classe: z.enum(['seconde','premiere','terminale','bac+1','bac+2','bac+3+','autre']).optional()` (rendu **obligatoire** pour les programmes lycéens : `prepa-ecg`, `prepa-mpsi`, `school-talents`).
-- Ajouter un `<Select>` "En quelle classe es-tu actuellement ?" dans le formulaire JPO et le
-  formulaire Réunion d'info, juste après le champ `programme`. Mêmes 7 options que la brochure.
-- Inclure `classe` dans le payload envoyé à l'edge function.
-
-### Edge function — `supabase/functions/submit-jpo-registration/index.ts`
-- Ajouter `classe?: string` à `JpoRegistrationRequest` + validation `safeString`.
-- Lors de l'upsert du contact (cherche `contacts` par email) :
-  - Si **nouveau contact** : insérer avec `classe`.
-  - Si **contact existant** : ne mettre à jour `classe` **que si vide** (ne pas écraser une
-    saisie admin existante).
-- Logger un `contact_activity_logs` "Niveau renseigné via inscription JPO" si on a écrit la valeur.
-
-### Persistance dans la table d'inscription
-Si la table `jpo_registrations` n'a pas de colonne `classe`, on en ajoute une (`text NULL`)
-via migration. À confirmer (voir question 1 ci-dessous).
-
----
-
-## Détails techniques
-
-### Fichiers touchés
-```
-src/components/admin/PriorityKanbanView.tsx        (+ mode action)
-src/pages/admin/AdminCRM.tsx                       (build followUpMap + eventRegistrationsMap)
-src/components/admin/ContactProfileSheet.tsx       (Select classe éditable)
-src/pages/PortesOuvertes.tsx                       (champ classe sur le formulaire)
-supabase/functions/submit-jpo-registration/index.ts (persistance classe)
-supabase/migrations/<ts>_jpo_classe.sql            (si colonne à ajouter)
+Migration :
+```sql
+CREATE INDEX IF NOT EXISTS idx_crm_talents_email_lower
+  ON public.crm_talents (lower(email));
 ```
 
-### Aucune nouvelle dépendance.
-### Hors scope
-- Refonte CRMKanbanView (déjà fait).
-- Backfill rétroactif de `contacts.classe` à partir des notes existantes.
-- Champ "Niveau" sur tous les autres formulaires (candidature, assister-cours, etc.) —
-  uniquement JPO ici.
+## 2. Dédup côté liste CRM Talents
 
----
+Fichier : `src/components/admin/crm-talents/CRMTalentsTable.tsx`
 
-## Question avant implémentation
+- Après le fetch existant, construire un `useMemo` qui groupe par `lower(trim(email))` :
+  - Clé sans email (email null/vide) → ligne autonome (pas de groupement).
+  - Pour chaque groupe, "primaire" = entrée la plus récente (par `updated_at` puis `created_at` puis `date_contact`).
+  - Métadonnée par primaire : `_groupSize`, `_groupIds: string[]`, `_groupEntries: CRMTalent[]`.
+- La table/Kanban/Calendrier reçoivent désormais la liste dédupliquée.
+- Filtres et recherche : effectuer le matching sur **toutes les entrées du groupe** avant la dédup (un groupe matche si au moins une entrée matche), puis garder la primaire.
+- Badge « X entrées » : à droite du nom dans la cellule prénom/nom (réutilise le style des badges existants — pill `bg-[#EFF4FB] text-[#1F4E7A] border-[#C9DDF1]`). Cliquer le badge ouvre la fiche sur l'onglet Activité scrollé à la section « Autres entrées ».
 
-1. **Table `jpo_registrations`** : tu veux qu'on persiste la `classe` aussi sur l'inscription
-   elle-même (pour avoir l'historique par date) ou seulement sur `contacts.classe` ?
-   Je suggère **les deux** (migration + colonne `classe text`), pour qu'un même contact qui
-   s'inscrit en Première puis en Terminale 1 an après garde la trace.
+## 3. Compteur global
+
+- Header de la table : remplacer le compteur actuel par :
+  - Affiché : `~{uniques}` (ex. `2 304`)
+  - Tooltip (Radix tooltip déjà disponible) : « {uniques} candidats uniques · {total} entrées · {doublons} doublons regroupés »
+  - `doublons = total - uniques` (compté sur les entrées avec email).
+
+## 4. Timeline consolidée multi-entrées
+
+Fichier : `src/components/admin/ContactActivityTimeline.tsx`
+
+Cette timeline reçoit déjà `contactEmail`. Étendre :
+- Charger toutes les `crm_talents` où `lower(email) = lower(contactEmail)` (pas seulement la primaire).
+- Pour chaque entrée du groupe, générer un événement timeline :
+  - **Date** : `created_at` (fallback `date_contact`)
+  - **Type / icône / libellé** dérivé de `source` :
+    - `tally*`, `brochure*` → 📥 « Formulaire brochure rempli » (source : Tally)
+    - `meta`, `facebook`, `instagram` → 📱 « Lead Meta reçu » (campagne « {meta_campaign_name} », {meta_placement})
+    - `site`, `website`, `weid.education` → 🌐 « Demande de contact via site web »
+    - `jpo*`, `portes-ouvertes` → 🎓 « Inscription JPO »
+    - `manual`, `crm` → ✍️ « Entrée manuelle CRM »
+    - défaut → 📌 « Nouvelle entrée CRM » (source brute affichée)
+- Fusionner avec les events existants (campagnes, ouvertures/clics, désabos, Gmail, brochure follow-ups, scheduled activities) déjà chargés par le composant.
+- Tri unifié : du plus récent au plus ancien.
+- Format date : `12 mai 2026` (`date-fns` + `fr`).
+
+## 5. Section pliable « Autres entrées (X) »
+
+Dans `EditTalentSheet.tsx`, onglet Activité, au-dessus de `<ContactActivityTimeline>` :
+
+- Si `_groupSize > 1` (passé via prop depuis la table), afficher `<Collapsible>` :
+  - Trigger : « Autres entrées ({size - 1}) » + chevron.
+  - Contenu : liste des autres `crm_talents` (toutes sauf la primaire), triées par date desc. Pour chaque :
+    - Date de création (jour mois année)
+    - Source (badge)
+    - Statut au moment de la création (`statut_contact` à défaut `qualification`)
+    - Bouton « Voir cette entrée » → ouvre un mini-Sheet/Dialog **lecture seule** affichant tous les champs de cette entrée (réutilise les `propertyConfig` existantes en mode disabled).
+
+Passer `groupEntries` à `EditTalentSheet` via props (déjà disponible côté table après dédup).
+
+## 6. `compute_campaign_segment` — déduplication email
+
+Vérifier le code SQL actuel (`supabase/migrations/20260513133932_*.sql`). Si la fonction renvoie une ligne par `crm_talents.id`, modifier pour ne renvoyer qu'**un destinataire par `lower(email)`** :
+- Utiliser `DISTINCT ON (lower(email))` ordonné par `updated_at DESC`.
+- Garantit qu'Ophélie reçoit 1 mail, pas 26.
+
+Migration supplémentaire avec la nouvelle version de la fonction.
+
+## 7. Fichiers touchés
+
+- `supabase/migrations/<new>_crm_talents_email_index.sql` — index + redéf `compute_campaign_segment` avec DISTINCT ON.
+- `src/components/admin/crm-talents/CRMTalentsTable.tsx` — dédup, badge, compteur, propagation `groupEntries`.
+- `src/components/admin/crm-talents/EditTalentSheet.tsx` — section pliable + mini-sheet lecture seule + ouverture onglet Activité ciblée.
+- `src/components/admin/ContactActivityTimeline.tsx` — fetch toutes les `crm_talents` du groupe et merge dans la timeline.
+
+## 8. Non-objectifs
+
+- Aucune suppression, aucune écriture sur `crm_talents` autre que la migration d'index.
+- Aucun changement Kanban Talents au-delà de la consommation de la liste dédupliquée (visuellement identique).
+- Pas de "fusion suggérée" automatique — purement présentationnel.
+
+Question avant build : confirme-tu que dans la section « Autres entrées », un bouton **lecture seule** suffit (pas d'édition par entrée secondaire) ? Et le compteur global doit-il aussi être dédupliqué dans les KPIs du Dashboard (Tâches du jour, MQL validés, etc.) ou uniquement dans le header de la table ?
