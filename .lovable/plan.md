@@ -1,81 +1,80 @@
-## Objectif
+## Diagnostic du bug "Univers"
 
-Sur l'onglet **À prioriser** du CRM :
+### Ce que j'ai trouvé
 
-1. Aligner la vue Liste sur le format tabulaire de l'onglet **Brochures** (mêmes colonnes éditables), avec **synchronisation dynamique bidirectionnelle** entre les deux onglets.
-2. Garder la colonne **"Univers"** (au lieu de "Programme") dans la vue À prioriser.
-3. Permettre de **retirer manuellement** un lead de la liste, même s'il y entre automatiquement (brochure chaud/tiède, JPO).
-4. Corriger un bug : **Marius Schörter** (brochure *hot*, 1er appel *done*) n'apparaît pas alors qu'il devrait.
+Sur la capture, le filtre **Univers = "Prépa"** est sélectionné mais les contacts affichés (Amdjed El bahi, Helen Chapuys, Yanis Mercha, Sébastien Saint-dizier) portent tous le badge **⭐ Talents**. Vérifications en base :
 
-## Synchronisation dynamique Brochures ↔ À prioriser
+- Tous ces contacts ont `source = 'crm_talents_backfill'` (ils ont été importés depuis la table `crm_talents`, ce sont des sportifs/artistes : basket, etc.).
+- `programs_interested` est `null`, aucune candidature.
+- D'après `classifyContact`, leur univers calculé est bien `**talents**` (la règle `source ILIKE '%talents%'` matche en priorité).
 
-Les deux vues écrivent dans la même table `brochure_follow_ups` (statuts d'appels, qualification, notes) et lisent les mêmes contacts. Pour garantir une synchro temps réel :
+### Deux problèmes distincts
 
-- Toutes les mutations (1er appel, 2e appel, statut appel, qualification, notes, manual_to_follow) invalident **les mêmes query keys** : `['crm-contacts']`, `['crm-brochure-followups-full']`, `['brochure-leads']`.
-- Le composant `PriorityLeadsTable` réutilise littéralement la même `updateFollowUpMutation` et les mêmes `Select` que `BrochureLeadsTable` (extraction des cellules d'appel dans un sous-composant partagé `BrochureFollowUpCells.tsx` pour éviter la duplication).
-- Conséquence : une modif faite dans Brochures se reflète instantanément dans À prioriser au prochain render React Query (≤ 1s), et inversement.
+**Problème 1 — Le filtre Univers ne filtre pas réellement.**
+Le `Select` affiche "Prépa" mais des contacts `universe='talents'` apparaissent. Le compteur "Copier les emails (318)" n'est pas cohérent avec les ~6 vrais contacts prépa en base. Le state `filterUniverse` est correctement câblé dans `filteredContacts`, donc le bug est probablement ailleurs : soit la valeur affichée du Select ne correspond pas à la valeur du state (libellé "Prépa" mais value `all`), soit `contactSignals.get(contact.id)` retourne `undefined` pour la majorité des contacts (signals construits sur un sous-ensemble vs `currentYearContacts` plus large), ce qui fait que `sig?.universe === 'prepa'` est `false` et tout passe... mais comme ça reste cohérent avec `all`, je dois confirmer en lisant l'état exact au runtime.
 
-Aucun changement de modèle de données n'est nécessaire pour la synchro elle-même — c'est juste un partage de mutation + d'invalidation.
+**Problème 2 — La classification "Talents" écrase trop fortement les autres signaux.**
+`source = 'crm_talents_backfill'` n'est qu'un **marqueur d'import** (il signale d'où provient la ligne dans le CRM), pas nécessairement l'intention finale du lead. Un contact peut être listé dans `crm_talents` ET avoir téléchargé une brochure prépa, ou venir d'un lycée prépa. La règle actuelle range tout ce qui contient "talents" en `talents`, sans regarder les autres signaux (interactions brochure prépa, follow-ups brochure, etc.).
 
-## Diagnostic Marius Schörter
+### Plan d'amélioration
 
-Vérifié en base : son contact existe, `brochure_follow_ups.qualification = 'hot'`, `first_call_status = 'done'`, `is_priority = false`, pas de candidature. Il devrait tomber dans `hotWarmSet`.
+#### 1. Corriger le filtre Univers (Problème 1)
 
-Cause probable : la requête `crm-brochure-followups-full` pagine sur 3860 lignes via `.range(from, from+999)` **sans `.order()`**. PostgREST ne garantit pas un ordre stable entre pages → certaines lignes peuvent être manquées.
+- Auditer `AdminCRM.tsx` ligne 464-477 : ajouter un `console.log(filterUniverse, sig?.universe)` temporaire pour confirmer où la chaîne casse.
+- Vérifier que `contactSignals` couvre bien tous les `currentYearContacts` (sinon, défaut à `'autre'` au lieu de laisser passer).
+- Patch défensif :
+  ```ts
+  const universe = contactSignals.get(contact.id)?.universe ?? 'autre';
+  const matchesUniverse = filterUniverse === 'all' || universe === filterUniverse;
+  ```
 
-Correctif : ajouter `.order('contact_id', { ascending: true })` sur la requête paginée.
+#### 2. Affiner `classifyContact` (Problème 2)
 
-## Vue Liste "À prioriser" — colonnes
-
-Identiques à l'onglet Brochures, **sauf** :
-
-- Colonne **Programme** → remplacée par **Univers** (badge calculé via `contactSignals.get(c.id)?.universe`, libellé via `UNIVERSE_LABELS`).
-
-Colonnes finales :
-1. Contact (nom, email, téléphone, notes)
-2. **Univers** (badge coloré)
-3. Date demande (`first_interaction_at` fallback `created_at`)
-4. Statut contact (`user_type` de la brochure liée, fallback "—")
-5. Niveau d'études (`student_level` brochure ou `classe` contact normalisé)
-6. Email (badge Ouvert / Non ouvert via `email_events`)
-7. 1er appel — `Select` éditable
-8. 2e appel — `Select` éditable
-9. Dernier appel — date relative
-10. Statut appel — `Select` éditable
-11. Qualification — `Select` éditable (hot/warm/cold)
-12. Actions : ⭐ priorité manuelle + nouveau bouton "Retirer de la liste"
-
-Si un contact n'a pas encore de ligne `brochure_follow_ups` (cas pur JPO ou ⭐ manuel), la première modif d'un Select fait un upsert sur `contact_id`.
-
-## Retrait manuel d'un lead
-
-Ajout d'une colonne `priority_dismissed_at timestamptz` sur `contacts`.
-
-Logique de filtre dans `priorityContacts` : si `priority_dismissed_at` non null → exclu. Toggle via bouton icône `EyeOff` dans la colonne Actions (tooltip "Retirer de la liste à prioriser"), avec toast "Annuler" qui repose à `null`.
-
-Pour la v1, simple booléen temporel : si une nouvelle brochure chaude arrive plus tard, on devra réinitialiser manuellement — comportement explicite et acceptable.
-
-## Détails techniques
+Nouvelle priorité (du plus fort au plus faible) :
 
 ```text
-src/
-├── pages/admin/AdminCRM.tsx
-│   ├── corriger requête brochureFollowUps : ajouter .order('contact_id')
-│   ├── exclure du priorityContacts les contacts avec priority_dismissed_at non null
-│   └── remplacer le bloc Liste actuel par <PriorityLeadsTable …/>
-├── components/admin/PriorityLeadsTable.tsx (nouveau)
-│   ├── colonnes identiques Brochures sauf "Univers" à la place de "Programme"
-│   └── partage la même mutation que BrochureLeadsTable
-├── components/admin/BrochureFollowUpCells.tsx (nouveau, optionnel)
-│   └── extrait les Select 1er appel / 2e appel / statut / qualification
-│       réutilisés par les deux tables → garantit le comportement identique
-└── supabase/migrations/<ts>_add_contacts_priority_dismissed_at.sql
-    └── alter table contacts add column priority_dismissed_at timestamptz null;
+1. Candidature soumise → universe du programme de la candidature
+2. Interaction brochure (table brochure_interactions) → universe de la brochure
+3. programs_interested (déclaratif formulaire) → universe correspondant
+4. hasStageEnrollment → 'stage'
+5. source = stage_checkout / summer-camp → 'stage'
+6. Présence dans crm_talents (via contact_id) → 'talents'
+7. source ILIKE %prepa%, %mpsi%, %pcsi% → 'prepa'
+8. source = 'crm_talents_backfill' SEUL, sans autre signal → 'talents'
+9. Sinon → 'autre'
 ```
 
-Le toggle Liste / Kanban est conservé. La vue Kanban reste inchangée (bénéficie aussi du fix de pagination).
+Le changement clé : `crm_talents_backfill` ne gagne plus si un signal "prépa" plus récent existe (brochure prépa téléchargée, candidature MPSI/PCSI déposée).
 
-## Hors scope
+Passer `brochureInteractions` (déjà chargées dans `AdminCRM`) à `classifyContact` via un nouveau paramètre `brochurePrograms: string[]`.
 
-- Pas de changement sur l'onglet Brochures lui-même (seulement extraction de sous-composants si on factorise).
-- Pas de modification des règles d'inclusion "à prioriser" (hot/warm + JPO + ⭐ manuel, hors candidats).
+#### 3. Rendre l'univers visible et auditable
+
+Sur chaque ligne de la liste "Tous", ajouter un badge **Univers** distinct des badges source actuels :
+
+```text
+[Univers: Prépa]  ⭐ Talents  📘 Brochure  ...
+```
+
+Couleurs : Prépa = bleu nuit, Talents = orange, Stage = ambre, Autre = gris. Cela permet de vérifier d'un coup d'œil si la classification est correcte, et de détecter immédiatement les cas litigieux comme ceux de la capture.
+
+#### 4. Outil de réconciliation (optionnel, à valider)
+
+Page admin /debug ou bouton dans CRM : liste les contacts classés `talents` qui ont aussi un signal `prepa` (brochure prépa, candidature MPSI/PCSI). Te permet de corriger manuellement leur `source` ou d'ajouter un override.
+
+### Hors scope
+
+- Pas de changement aux onglets Brochures / À prioriser (la classification améliorée se propagera automatiquement puisqu'ils utilisent le même `contactSignals`).
+- Pas de migration de données : on corrige la logique de classification, pas les `source` en base.
+
+### Fichiers concernés
+
+- `src/lib/contactUniverse.ts` — nouvelle priorité de classification, nouveau paramètre `brochurePrograms`.
+- `src/pages/admin/AdminCRM.tsx` — passer `brochureInteractionByContact` à `classifyContact`, fix défensif du filtre, ajouter badge Univers dans `ContactRow`.
+- Aucune migration SQL.
+
+### Question
+
+Veux-tu que je commence par **(A)** corriger uniquement le filtre + ajouter le badge Univers visible (rapide, te permet de voir où la classification se trompe), ou **(B)** faire les deux d'un coup avec la nouvelle logique de priorité ?
+
+--> Fais les deux
