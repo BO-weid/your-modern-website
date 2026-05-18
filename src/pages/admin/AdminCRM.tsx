@@ -889,6 +889,7 @@ const AdminCRMInner = () => {
               )}
             </CardContent>
           </Card>
+          )}
         </TabsContent>
 
         {/* Inscriptions stages */}
