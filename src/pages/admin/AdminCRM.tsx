@@ -798,6 +798,60 @@ const AdminCRMInner = () => {
         </TabsContent>
 
 
+        {/* À prioriser : manuels + brochures chaud/tiède + JPO (hors candidats) */}
+        <TabsContent value="prioriser">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2 mb-4">
+            <div className="relative w-full sm:w-64">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Input
+                placeholder="Rechercher..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="pl-10 bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]"
+              />
+            </div>
+            <Select value={filterStatus} onValueChange={setFilterStatus}>
+              <SelectTrigger className="w-full sm:w-40 bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
+                <SelectValue placeholder="Statut" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Tous les statuts</SelectItem>
+                {STATUS_CONFIG.map(status => (
+                  <SelectItem key={status.id} value={status.id}>{status.label}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <Select value={filterUniverse} onValueChange={setFilterUniverse}>
+              <SelectTrigger className="w-full sm:w-40 bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
+                <SelectValue placeholder="Univers" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Tous les univers</SelectItem>
+                {(Object.entries(UNIVERSE_LABELS) as [Universe, string][]).map(([k, label]) => (
+                  <SelectItem key={k} value={k}>{label}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <CopyEmailsButton emails={priorityContacts.map((c: any) => c.email)} />
+          </div>
+          <p className="text-xs text-muted-foreground mb-3">
+            Leads à plus forte intention : marqués ⭐ manuellement, brochures qualifiées chaud/tiède, ou inscrits à un événement. Hors candidats déjà soumis.
+          </p>
+          <Card className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
+            <CardContent className="p-0">
+              {priorityContacts.length > 0 ? (
+                <div className="divide-y divide-[hsl(220,20%,20%)]">
+                  {priorityContacts.map((contact: any) => (
+                    <ContactRow key={contact.id} contact={contact} />
+                  ))}
+                </div>
+              ) : (
+                <div className="p-8 text-center text-muted-foreground">Aucun lead à prioriser</div>
+              )}
+            </CardContent>
+          </Card>
+        </TabsContent>
+
         {/* Inscriptions stages */}
         <TabsContent value="inscriptions">
           <div className="flex justify-end mb-4">
