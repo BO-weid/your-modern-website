@@ -192,10 +192,23 @@ export default function PriorityKanbanView({
           >
             <GraduationCap className="h-3 w-3 mr-1.5" /> Niveau
           </Button>
+          <Button
+            variant={groupBy === 'action' ? 'secondary' : 'ghost'}
+            size="sm"
+            className="h-7 px-3 text-xs"
+            onClick={() => setGroupBy('action')}
+          >
+            <Target className="h-3 w-3 mr-1.5" /> Action
+          </Button>
         </div>
         {groupBy === 'niveau' && (
           <span className="text-[11px] text-muted-foreground italic">
             Glisser-déposer pour reclasser le niveau du contact.
+          </span>
+        )}
+        {groupBy === 'action' && (
+          <span className="text-[11px] text-muted-foreground italic">
+            Action prioritaire calculée (appel, relance, événement…).
           </span>
         )}
       </div>
