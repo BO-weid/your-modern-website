@@ -27,7 +27,7 @@ const jpoSchema = z.object({
   programme: z.string().min(1, "Programme requis"),
   date_jpo: z.string().min(1, "Date requise"),
   nombre_personnes: z.string().default("1"),
-  classe: z.string().min(1, "Niveau requis"),
+  classe: z.string().optional(),
   source: z.string().optional(),
 });
 
