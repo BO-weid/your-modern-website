@@ -152,6 +152,7 @@ const handler = async (req: Request): Promise<Response> => {
           phone: data.telephone,
           civilite: data.civilite,
           programs_interested: [data.programme],
+          ...(data.classe ? { classe: data.classe } : {}),
         })
         .eq("id", contactId);
       if (updateErr) throw updateErr;
