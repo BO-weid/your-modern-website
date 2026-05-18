@@ -68,7 +68,7 @@ const years: Year[] = [
       'Géopolitique et business international',
       'Macroéconomie II',
       'Philosophie & littérature II',
-      'Option à choisir : Mathématiques appliquées II, Mathématiques approfondies II, ou Sciences économiques et managériales approfondies II',
+      'Option à choisir : A. Mathématiques approfondies ou B. Sciences économiques et managériales approfondies',
     ],
     valorisation: [
       "Concevoir un produit avec l'IA",
