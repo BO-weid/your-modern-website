@@ -270,7 +270,7 @@ function NotionSelect({
 
 // ---------- Component ----------
 
-export default function EditTalentSheet({ talent, onClose }: Props) {
+export default function EditTalentSheet({ talent, onClose, siblings, onSwitch }: Props) {
   const queryClient = useQueryClient();
   const [form, setForm] = useState<Record<string, string>>({});
 
