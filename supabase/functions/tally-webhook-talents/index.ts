@@ -183,11 +183,6 @@ Deno.serve(async (req) => {
 
     console.log("Mapped talent:", JSON.stringify({ ...talent, ...metaMeta }));
 
-    const supabase = createClient(
-      Deno.env.get("SUPABASE_URL")!,
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
-    );
-
     const { data: insertedTalent, error } = await supabase
       .from("crm_talents")
       .insert(talent)
@@ -196,6 +191,7 @@ Deno.serve(async (req) => {
 
     if (error) {
       console.error("Insert crm_talents error:", error);
+      await markWebhookFailed(supabase, logId, "tally", `crm_talents insert: ${error.message}`);
       return new Response(JSON.stringify({ error: error.message }), {
         status: 400,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
