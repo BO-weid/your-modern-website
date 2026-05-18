@@ -15,7 +15,7 @@ const raisons = [
   {
     icon: Compass,
     title: 'Depuis le premier jour',
-    text: "Depuis la création de WeiD Prépa, nous n'avons jamais facturé la candidature, et cela ne changera pas.",
+    text: "Depuis la création de WeiD Prépa, nous n'avons jamais facturé la candidature.",
   },
 ];
 
