@@ -138,6 +138,21 @@ const ContactActivityTimeline = ({ contactId, contactEmail }: ContactActivityTim
     enabled: !!contactId,
   });
 
+  // Fetch all crm_talents entries sharing the same email (consolidated lead history)
+  const { data: talentEntries } = useQuery({
+    queryKey: ['timeline-talents', contactEmail?.toLowerCase().trim()],
+    queryFn: async () => {
+      if (!contactEmail) return [];
+      const { data, error } = await supabase
+        .from('crm_talents')
+        .select('id, created_at, date_contact, source, meta_campaign_name, meta_placement, statut_contact, qualification')
+        .ilike('email', contactEmail.trim());
+      if (error) throw error;
+      return data || [];
+    },
+    enabled: !!contactEmail,
+  });
+
 
   // Fetch activity logs (status changes)
   const { data: activityLogs } = useQuery({
@@ -400,9 +415,57 @@ const ContactActivityTimeline = ({ contactId, contactEmail }: ContactActivityTim
       }
     });
 
+    // Add CRM Talents entries (consolidated history across duplicate emails)
+    talentEntries?.forEach((t: any) => {
+      const src = (t.source || '').toString();
+      const lower = src.toLowerCase();
+      let type: ActivityType = 'contact';
+      let title = 'Nouvelle entrée CRM';
+      let subtitle: string | undefined = src ? `Source : ${src}` : undefined;
+
+      if (/tally|brochure/.test(lower)) {
+        type = 'brochure';
+        title = 'Formulaire brochure rempli';
+        subtitle = 'Source : Tally';
+      } else if (/ig\b|fb\b|meta|facebook|instagram|^[0-9]{6,}$/.test(lower) || t.meta_campaign_name) {
+        type = 'lead_meta';
+        title = 'Lead Meta reçu';
+        const parts: string[] = [];
+        if (t.meta_campaign_name) parts.push(`campagne « ${t.meta_campaign_name} »`);
+        if (t.meta_placement) parts.push(t.meta_placement);
+        subtitle = parts.length ? parts.join(' · ') : (src ? `Source : ${src}` : undefined);
+      } else if (/site|website|weid\.education/.test(lower)) {
+        type = 'contact';
+        title = 'Demande de contact via site web';
+        subtitle = src ? `Source : ${src}` : undefined;
+      } else if (/jpo|portes/.test(lower)) {
+        type = 'jpo';
+        title = 'Inscription JPO';
+        subtitle = src ? `Source : ${src}` : undefined;
+      } else if (/manual|crm/.test(lower)) {
+        type = 'note';
+        title = 'Entrée manuelle CRM';
+      }
+
+      const cfg = activityConfig[type];
+      const dateRaw = t.created_at || t.date_contact;
+      if (!dateRaw) return;
+      items.push({
+        id: `talent-${t.id}`,
+        type,
+        title,
+        subtitle,
+        date: new Date(dateRaw),
+        icon: cfg.icon,
+        iconBg: cfg.iconBg,
+        iconColor: cfg.iconColor,
+        metadata: { statut: t.statut_contact, qualification: t.qualification },
+      });
+    });
+
     // Sort by date (most recent first)
     return items.sort((a, b) => b.date.getTime() - a.date.getTime());
-  }, [interactions, candidatures, stageEnrollments, emailEvents, inboxEmails, activityLogs]);
+  }, [interactions, candidatures, stageEnrollments, emailEvents, inboxEmails, activityLogs, talentEntries]);
 
   // Group activities by date period
   const groupedActivities = useMemo(() => {
