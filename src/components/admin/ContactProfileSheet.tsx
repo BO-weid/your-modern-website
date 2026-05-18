@@ -326,12 +326,24 @@ const ContactProfileSheet = ({ contact, open, onOpenChange }: ContactProfileShee
                         <p className="text-foreground">{contact.phone}</p>
                       </div>
                     )}
-                    {contact.classe && (
-                      <div>
-                        <Label className="text-xs text-muted-foreground">Classe</Label>
-                        <p className="text-foreground">{contact.classe}</p>
-                      </div>
-                    )}
+                    <div>
+                      <Label className="text-xs text-muted-foreground">Niveau / Classe</Label>
+                      <Select
+                        value={formData.classe || ''}
+                        onValueChange={(v) => setFormData({ ...formData, classe: v })}
+                      >
+                        <SelectTrigger className="h-8 mt-1">
+                          <SelectValue placeholder="Sélectionner…" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="Seconde">Seconde et avant</SelectItem>
+                          <SelectItem value="Première">Première</SelectItem>
+                          <SelectItem value="Terminale">Terminale</SelectItem>
+                          <SelectItem value="Post-Bac">Post-Bac / CPGE</SelectItem>
+                          <SelectItem value="Autre">Autre / Adulte</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
                     {contact.profil && (
                       <div>
                         <Label className="text-xs text-muted-foreground">Profil</Label>
