@@ -73,6 +73,7 @@ const AdminCRMInner = () => {
   const [dateFrom, setDateFrom] = useState<Date | undefined>(undefined);
   const [dateTo, setDateTo] = useState<Date | undefined>(undefined);
   const [filterJpoDate, setFilterJpoDate] = useState<string>('all');
+  const [priorityView, setPriorityView] = useState<'list' | 'kanban'>('list');
 
   const queryClient = useQueryClient();
 
