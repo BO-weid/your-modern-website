@@ -145,7 +145,7 @@ const stats = [
   { big: '4', lab: 'Années' },
   { big: '180', lab: 'Crédits ECTS' },
   { big: '3', lab: 'Piliers' },
-  { big: '12 mois', lab: 'De terrain' },
+  { big: '6 mois', lab: 'De terrain' },
 ];
 
 const styles = `
