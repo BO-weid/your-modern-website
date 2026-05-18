@@ -834,6 +834,7 @@ const AdminCRMInner = () => {
           {viewMode === 'kanban' ? (
             <CRMKanbanView 
               contacts={filteredContacts}
+              derivedSignals={derivedSignalsMap as any}
               onContactClick={handleOpenProfile}
               onStatusChange={handleStatusChange}
             />
