@@ -170,7 +170,59 @@ const AdminCRMInner = () => {
       while (true) {
         const { data, error } = await supabase
           .from('brochure_follow_ups')
-          .select('contact_id, qualification, call_status, call_date, call_notes, first_call_status, second_call_status, next_follow_up_date, manual_to_follow, updated_at')
+          .select('id, interaction_id, contact_id, qualification, call_status, call_date, call_notes, first_call_status, second_call_status, next_follow_up_date, manual_to_follow, updated_at')
+          .order('contact_id', { ascending: true })
+          .order('updated_at', { ascending: false })
+          .range(from, from + pageSize - 1);
+        if (error) throw error;
+        if (!data || data.length === 0) break;
+        all.push(...data);
+        if (data.length < pageSize) break;
+        from += pageSize;
+      }
+      return all;
+    },
+    retry: 2,
+  });
+
+  // Brochure interactions per contact (for linking new follow-ups + user_type / student_level)
+  const { data: brochureInteractions } = useQuery({
+    queryKey: ['crm-brochure-interactions'],
+    queryFn: async () => {
+      const all: any[] = [];
+      const pageSize = 1000;
+      let from = 0;
+      while (true) {
+        const { data, error } = await supabase
+          .from('interactions')
+          .select('id, contact_id, user_type, student_level, program, created_at')
+          .eq('interaction_type', 'brochure')
+          .order('created_at', { ascending: false })
+          .range(from, from + pageSize - 1);
+        if (error) throw error;
+        if (!data || data.length === 0) break;
+        all.push(...data);
+        if (data.length < pageSize) break;
+        from += pageSize;
+      }
+      return all;
+    },
+    retry: 2,
+  });
+
+  // Brochure email events (for the Email Ouvert / Non ouvert badge)
+  const { data: brochureEmailEvents } = useQuery({
+    queryKey: ['crm-brochure-email-events'],
+    queryFn: async () => {
+      const all: any[] = [];
+      const pageSize = 1000;
+      let from = 0;
+      while (true) {
+        const { data, error } = await supabase
+          .from('email_events')
+          .select('contact_id, opened_at')
+          .eq('email_type', 'brochure')
+          .order('contact_id', { ascending: true })
           .range(from, from + pageSize - 1);
         if (error) throw error;
         if (!data || data.length === 0) break;
