@@ -33,7 +33,7 @@ import {
   type PriorityFollowUp,
 } from '@/lib/priorityAction';
 
-type GroupBy = 'source' | 'niveau';
+type GroupBy = 'source' | 'niveau' | 'action';
 
 interface PriorityContact {
   id: string;
@@ -44,6 +44,8 @@ interface PriorityContact {
   classe?: string | null;
   notes?: string | null;
   programs_interested?: string[] | null;
+  is_priority?: boolean | null;
+  created_at?: string | null;
 }
 
 interface SourceBadge {
@@ -63,6 +65,12 @@ interface PriorityKanbanViewProps {
   signalsMap: Map<string, ContactSignal>;
   /** Map contact_id -> notes de call concaténées (pour inférence du niveau). */
   callNotesMap?: Map<string, string>;
+  /** Map contact_id -> dernier follow-up brochure (pour le mode Action). */
+  followUpsMap?: Map<string, PriorityFollowUp>;
+  /** Contacts ayant un événement à venir (pour le mode Action). */
+  upcomingEventContactIds?: Set<string>;
+  /** Contacts brochure chaud/tiède (pour le mode Action). */
+  hotWarmContactIds?: Set<string>;
   onContactClick: (contact: PriorityContact) => void;
 }
 
@@ -73,6 +81,7 @@ const SOURCE_COLUMNS: { id: string; label: string; color: string; match: (b: Sou
   { id: 'stage', label: 'Stage', color: 'bg-amber-500', match: (b) => b.some((x) => x.key === 'stage') },
   { id: 'autre', label: 'Autre', color: 'bg-gray-500', match: () => true },
 ];
+
 
 export default function PriorityKanbanView({
   contacts,
