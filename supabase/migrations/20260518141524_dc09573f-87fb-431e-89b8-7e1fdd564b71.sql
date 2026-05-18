@@ -1,0 +1,1 @@
+UPDATE public.professors SET photo_url = '/src/assets/professors/david-colle.jpg' WHERE id = '3e63efe4-6262-48d1-a17c-067aa89c6d91';
