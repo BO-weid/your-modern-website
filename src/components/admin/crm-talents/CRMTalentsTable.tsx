@@ -387,6 +387,25 @@ export default function CRMTalentsTable() {
         </span>
       );
     }
+    if (col.key === 'prenom') {
+      const entries = siblingsByPrimaryId.get(talent.id);
+      const dupCount = entries ? entries.length : 1;
+      const showDot = isNewBrochureLead(talent);
+      return (
+        <span className="flex items-center gap-1.5 truncate">
+          {showDot && <span className="inline-block w-2 h-2 rounded-full bg-emerald-400 shrink-0 animate-pulse" />}
+          <span className="truncate">{val || ''}</span>
+          {dupCount > 1 && (
+            <span
+              className="inline-flex items-center text-[10px] px-1.5 py-0.5 rounded-full font-medium bg-[#FBE8CC] text-[#9C5A1B] border border-[#F4D6AB] shrink-0"
+              title={`${dupCount} entrées avec ce même email`}
+            >
+              {dupCount} entrées
+            </span>
+          )}
+        </span>
+      );
+    }
     if (col.type === 'badge' && val) {
       return (
         <span className={`inline-flex items-center text-[11px] px-1.5 py-0.5 rounded font-medium whitespace-nowrap ${getBadgeClass(val)}`}>
