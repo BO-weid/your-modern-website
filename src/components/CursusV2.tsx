@@ -37,7 +37,7 @@ const years: Year[] = [
       'Microéconomie',
       'Macroéconomie',
       'Philosophie & littérature I',
-      'Option à choisir : Mathématiques appliquées, Mathématiques approfondies, ou Sciences économiques et managériales approfondies',
+      'Option à choisir : A. Mathématiques approfondies ou B. Sciences économiques et managériales approfondies',
     ],
     valorisation: [
       "Méthodes de travail et d'organisation",
