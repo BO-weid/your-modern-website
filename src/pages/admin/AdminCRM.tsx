@@ -159,9 +159,10 @@ const AdminCRMInner = () => {
     refetchOnWindowFocus: true,
   });
 
-  // Fetch brochure follow-ups for "À prioriser" tab (hot/warm qualifications)
+  // Fetch brochure follow-ups (full payload) — sert à la fois aux statuts dérivés
+  // et au mode "Action" du Kanban à prioriser.
   const { data: brochureFollowUps } = useQuery({
-    queryKey: ['crm-brochure-followups-qual'],
+    queryKey: ['crm-brochure-followups-full'],
     queryFn: async () => {
       const all: any[] = [];
       const pageSize = 1000;
@@ -169,7 +170,7 @@ const AdminCRMInner = () => {
       while (true) {
         const { data, error } = await supabase
           .from('brochure_follow_ups')
-          .select('contact_id, qualification')
+          .select('contact_id, qualification, call_status, call_date, call_notes, first_call_status, second_call_status, next_follow_up_date, manual_to_follow, updated_at')
           .range(from, from + pageSize - 1);
         if (error) throw error;
         if (!data || data.length === 0) break;
