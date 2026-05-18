@@ -108,7 +108,7 @@ const PortesOuvertes = () => {
 
   const specialPremiereWebinaire: EventDate = useMemo(() => {
     const fromDb = (eventDates?.webinaires || []).find(d => d.date_evenement === SPECIAL_PREMIERE_WEBINAIRE_DATE);
-    if (fromDb) return { ...fromDb, label: 'Jeudi 2 juillet 2026', time: '18h30 - 19h30' };
+    if (fromDb) return { ...fromDb, label: 'Mardi 30 juin 2026', time: '18h30 - 19h30' };
     return {
       id: 'special-premiere-webinaire', date_evenement: SPECIAL_PREMIERE_WEBINAIRE_DATE, event_type: 'webinaire',
       description: null, heure_debut: '18h30', heure_fin: '19h30', lieu: null, program: 'school-talents',
