@@ -159,9 +159,10 @@ const AdminCRMInner = () => {
     refetchOnWindowFocus: true,
   });
 
-  // Fetch brochure follow-ups for "À prioriser" tab (hot/warm qualifications)
+  // Fetch brochure follow-ups (full payload) — sert à la fois aux statuts dérivés
+  // et au mode "Action" du Kanban à prioriser.
   const { data: brochureFollowUps } = useQuery({
-    queryKey: ['crm-brochure-followups-qual'],
+    queryKey: ['crm-brochure-followups-full'],
     queryFn: async () => {
       const all: any[] = [];
       const pageSize = 1000;
@@ -169,7 +170,7 @@ const AdminCRMInner = () => {
       while (true) {
         const { data, error } = await supabase
           .from('brochure_follow_ups')
-          .select('contact_id, qualification')
+          .select('contact_id, qualification, call_status, call_date, call_notes, first_call_status, second_call_status, next_follow_up_date, manual_to_follow, updated_at')
           .range(from, from + pageSize - 1);
         if (error) throw error;
         if (!data || data.length === 0) break;
@@ -329,6 +330,59 @@ const AdminCRMInner = () => {
 
     return map;
   }, [contacts, candidatures, stageEnrollments, jpoRegistrations]);
+
+  // Index follow_ups par contact (dernier par updated_at).
+  const followUpsByContact = useMemo(() => {
+    const m = new Map<string, any>();
+    (brochureFollowUps || []).forEach((f: any) => {
+      if (!f.contact_id) return;
+      const prev = m.get(f.contact_id);
+      if (!prev) { m.set(f.contact_id, f); return; }
+      const a = new Date(prev.updated_at || 0).getTime();
+      const b = new Date(f.updated_at || 0).getTime();
+      if (b >= a) m.set(f.contact_id, f);
+    });
+    return m;
+  }, [brochureFollowUps]);
+
+  // Set des contacts inscrits à un événement à venir (JPO/réunion/webinaire).
+  const upcomingEventContactIds = useMemo(() => {
+    const s = new Set<string>();
+    const now = new Date();
+    (jpoRegistrations || []).forEach((r: any) => {
+      if (!r.contact_id) return;
+      const ev = r.event_date ? new Date(r.event_date) : null;
+      if (ev && ev >= now) s.add(r.contact_id);
+    });
+    return s;
+  }, [jpoRegistrations]);
+
+  // Signaux dérivés (pour le Kanban global "Tous")
+  const derivedSignalsMap = useMemo(() => {
+    const candSet = new Set<string>(
+      (candidatures || []).map((c: any) => c.contact_id).filter(Boolean),
+    );
+    const hotWarmSet = new Set<string>(
+      (brochureFollowUps || [])
+        .filter((f: any) => f.qualification === 'hot' || f.qualification === 'warm')
+        .map((f: any) => f.contact_id)
+        .filter(Boolean),
+    );
+    const m = new Map<string, any>();
+    (contacts || []).forEach((c: any) => {
+      const fu = followUpsByContact.get(c.id);
+      const hasBrochureCallAttempt = !!(fu?.first_call_status || fu?.second_call_status);
+      m.set(c.id, {
+        hasCandidature: candSet.has(c.id),
+        hasJpoRegistration: upcomingEventContactIds.has(c.id),
+        hasHotOrWarmBrochure: hotWarmSet.has(c.id),
+        hasBrochureCallAttempt,
+        brochureCallStatus: fu?.call_status || null,
+        lastInteractionAt: contactSignals.get(c.id)?.lastInteraction || null,
+      });
+    });
+    return m;
+  }, [contacts, candidatures, brochureFollowUps, upcomingEventContactIds, followUpsByContact, contactSignals]);
 
   // Filter contacts (current year only by default)
   const filteredContacts = useMemo(() => {
@@ -780,6 +834,7 @@ const AdminCRMInner = () => {
           {viewMode === 'kanban' ? (
             <CRMKanbanView 
               contacts={filteredContacts}
+              derivedSignals={derivedSignalsMap as any}
               onContactClick={handleOpenProfile}
               onStatusChange={handleStatusChange}
             />

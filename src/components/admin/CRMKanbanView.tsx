@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Flame, Thermometer, Snowflake, GripVertical } from 'lucide-react';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
 import {
   DragDropContext,
@@ -10,7 +11,14 @@ import {
   DropResult,
   DraggableProvidedDragHandleProps,
 } from '@hello-pangea/dnd';
-import { STATUS_CONFIG, normalizeStatus, isValidStatus, type ContactStatus } from '@/lib/contactStatus';
+import { type ContactStatus } from '@/lib/contactStatus';
+import {
+  DERIVED_STATUS_CONFIG,
+  DERIVED_STATUS_MAP,
+  getDerivedContactStatus,
+  type DerivedContactStatus,
+  type DerivedStatusSignals,
+} from '@/lib/contactDerivedStatus';
 import { useContactProfile } from '@/hooks/useContactProfile';
 
 interface ContactWithDetails {
@@ -21,12 +29,15 @@ interface ContactWithDetails {
   phone?: string;
   status: string;
   classe?: string;
+  created_at?: string;
   programs_interested?: string[];
   stageInterests?: Array<{ stage_title: string; interest_level: string }>;
 }
 
 interface CRMKanbanViewProps {
   contacts: ContactWithDetails[];
+  /** Signaux pré-calculés (candidatures, JPO, brochures…) par contact_id. */
+  derivedSignals?: Map<string, DerivedStatusSignals>;
   onContactClick: (contact: ContactWithDetails) => void;
   onStatusChange: (contactId: string, newStatus: ContactStatus, oldStatus?: string) => void;
 }
@@ -62,7 +73,6 @@ const KanbanCard = ({
     )}
   >
     <div className="flex items-start gap-2">
-      {/* Drag handle: évite l'ouverture du profil quand on tente de drag */}
       <button
         type="button"
         aria-label="Déplacer le contact"
@@ -84,7 +94,6 @@ const KanbanCard = ({
         </h4>
         <p className="text-xs text-muted-foreground truncate mt-1">{contact.email}</p>
 
-        {/* Programs interested */}
         {contact.programs_interested && contact.programs_interested.length > 0 && (
           <div className="flex flex-wrap gap-1 mt-2">
             {contact.programs_interested.slice(0, 2).map((program, idx) => (
@@ -100,7 +109,6 @@ const KanbanCard = ({
           </div>
         )}
 
-        {/* Stage interests */}
         {contact.stageInterests && contact.stageInterests.length > 0 && (
           <div className="flex items-center gap-1 mt-2">
             {contact.stageInterests.slice(0, 2).map((interest, idx) => (
@@ -125,110 +133,108 @@ const KanbanCard = ({
   </div>
 );
 
-const CRMKanbanView = ({ contacts, onContactClick, onStatusChange }: CRMKanbanViewProps) => {
+const CRMKanbanView = ({ contacts, derivedSignals, onContactClick, onStatusChange }: CRMKanbanViewProps) => {
   const { openContactProfile } = useContactProfile();
   
   const handleContactClick = (contact: ContactWithDetails) => {
     openContactProfile(contact);
     onContactClick(contact);
   };
+
   const contactsByStatus = useMemo(() => {
-    const grouped: Record<string, ContactWithDetails[]> = {};
-    STATUS_CONFIG.forEach((col) => {
+    const grouped: Record<DerivedContactStatus, ContactWithDetails[]> = {} as any;
+    DERIVED_STATUS_CONFIG.forEach((col) => {
       grouped[col.id] = [];
     });
 
     contacts.forEach((contact) => {
-      const status = normalizeStatus(contact.status);
+      const signals = derivedSignals?.get(contact.id) || {};
+      const status = getDerivedContactStatus(contact, signals);
       grouped[status].push(contact);
     });
 
     return grouped;
-  }, [contacts]);
+  }, [contacts, derivedSignals]);
 
   const handleDragEnd = (result: DropResult) => {
     const { destination, source, draggableId } = result;
-
-    // Dropped outside a droppable area
     if (!destination) return;
-
-    // Dropped in the same position
     if (
       destination.droppableId === source.droppableId &&
       destination.index === source.index
     ) {
       return;
     }
-
-    // Get the new status from the destination column
-    const newStatus = destination.droppableId;
-    const oldStatus = source.droppableId;
-
-    // Validate before calling (should always be valid since columns come from STATUS_CONFIG)
-    if (!isValidStatus(newStatus)) {
-      console.error('[Kanban] Invalid status:', newStatus);
-      return;
-    }
-
-    // Call the status change handler with old status for activity logging
-    onStatusChange(draggableId, newStatus, oldStatus);
+    const target = destination.droppableId as DerivedContactStatus;
+    const cfg = DERIVED_STATUS_MAP[target];
+    if (!cfg) return;
+    onStatusChange(draggableId, cfg.dbStatus, source.droppableId);
   };
 
   return (
-    <DragDropContext onDragEnd={handleDragEnd}>
-      <div className="flex gap-4 overflow-x-auto pb-4">
-        {STATUS_CONFIG.map(column => (
-          <Droppable key={column.id} droppableId={column.id}>
-            {(provided, snapshot) => (
-              <div className="flex-shrink-0 w-64">
-                <Card className={cn(
-                  "bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)] h-full transition-colors",
-                  snapshot.isDraggingOver && "border-primary/50 bg-[hsl(220,20%,16%)]"
-                )}>
-                  <CardHeader className="py-3 px-4">
-                    <CardTitle className="text-sm font-medium flex items-center justify-between">
-                      <div className="flex items-center gap-2">
-                        <div className={cn("w-2 h-2 rounded-full", column.color)} />
-                        {column.label}
-                      </div>
-                      <Badge variant="secondary" className="text-xs">
-                        {contactsByStatus[column.id]?.length || 0}
-                      </Badge>
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent 
-                    ref={provided.innerRef}
-                    {...provided.droppableProps}
-                    className="px-2 pb-2 space-y-2 max-h-[calc(100vh-320px)] overflow-y-auto min-h-[100px]"
-                  >
-                    {contactsByStatus[column.id]?.map((contact, index) => (
-                      <Draggable key={contact.id} draggableId={contact.id} index={index}>
-                        {(provided, snapshot) => (
-                          <div ref={provided.innerRef} {...provided.draggableProps}>
-                            <KanbanCard
-                              contact={contact}
-                              onClick={() => handleContactClick(contact)}
-                              isDragging={snapshot.isDragging}
-                              dragHandleProps={provided.dragHandleProps}
-                            />
-                          </div>
-                        )}
-                      </Draggable>
-                    ))}
-                    {provided.placeholder}
-                    {contactsByStatus[column.id]?.length === 0 && (
-                      <div className="text-center py-8 text-xs text-muted-foreground">
-                        Aucun contact
-                      </div>
-                    )}
-                  </CardContent>
-                </Card>
-              </div>
-            )}
-          </Droppable>
-        ))}
-      </div>
-    </DragDropContext>
+    <TooltipProvider>
+      <DragDropContext onDragEnd={handleDragEnd}>
+        <div className="flex gap-4 overflow-x-auto pb-4">
+          {DERIVED_STATUS_CONFIG.map(column => (
+            <Droppable key={column.id} droppableId={column.id}>
+              {(provided, snapshot) => (
+                <div className="flex-shrink-0 w-64">
+                  <Card className={cn(
+                    "bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)] h-full transition-colors",
+                    snapshot.isDraggingOver && "border-primary/50 bg-[hsl(220,20%,16%)]"
+                  )}>
+                    <CardHeader className="py-3 px-4">
+                      <CardTitle className="text-sm font-medium flex items-center justify-between">
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <div className="flex items-center gap-2 cursor-help">
+                              <div className={cn("w-2 h-2 rounded-full", column.color)} />
+                              {column.label}
+                            </div>
+                          </TooltipTrigger>
+                          <TooltipContent side="top">
+                            <p className="text-xs max-w-xs">{column.description}</p>
+                          </TooltipContent>
+                        </Tooltip>
+                        <Badge variant="secondary" className="text-xs">
+                          {contactsByStatus[column.id]?.length || 0}
+                        </Badge>
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent 
+                      ref={provided.innerRef}
+                      {...provided.droppableProps}
+                      className="px-2 pb-2 space-y-2 max-h-[calc(100vh-320px)] overflow-y-auto min-h-[100px]"
+                    >
+                      {contactsByStatus[column.id]?.map((contact, index) => (
+                        <Draggable key={contact.id} draggableId={contact.id} index={index}>
+                          {(provided, snapshot) => (
+                            <div ref={provided.innerRef} {...provided.draggableProps}>
+                              <KanbanCard
+                                contact={contact}
+                                onClick={() => handleContactClick(contact)}
+                                isDragging={snapshot.isDragging}
+                                dragHandleProps={provided.dragHandleProps}
+                              />
+                            </div>
+                          )}
+                        </Draggable>
+                      ))}
+                      {provided.placeholder}
+                      {contactsByStatus[column.id]?.length === 0 && (
+                        <div className="text-center py-8 text-xs text-muted-foreground">
+                          Aucun contact
+                        </div>
+                      )}
+                    </CardContent>
+                  </Card>
+                </div>
+              )}
+            </Droppable>
+          ))}
+        </div>
+      </DragDropContext>
+    </TooltipProvider>
   );
 };
 
