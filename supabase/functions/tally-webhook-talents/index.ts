@@ -342,12 +342,14 @@ Deno.serve(async (req) => {
       }
     }
 
+    await markWebhookProcessed(supabase, logId, insertedTalent.id);
     return new Response(JSON.stringify({ ok: true, id: insertedTalent.id, isMeta }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   } catch (err: any) {
     console.error("Webhook error:", err);
-    return new Response(JSON.stringify({ error: err.message }), {
+    await markWebhookFailed(supabase, logId, "tally", err);
+    return new Response(JSON.stringify({ error: err?.message ?? String(err) }), {
       status: 500,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
