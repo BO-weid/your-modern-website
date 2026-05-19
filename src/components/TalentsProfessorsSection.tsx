@@ -88,10 +88,9 @@ export const TalentsProfessorsSection = ({
   const [activeProfIndex, setActiveProfIndex] = useState(0);
   const [activeDirectionIndex, setActiveDirectionIndex] = useState<number | null>(null);
 
-  // Filtrer les professeurs (exclure l'équipe de direction)
-  const teachingProfessors = professors?.filter(p => 
-    !['david-colle-talents'].includes(p.slug)
-  ) || [];
+  // Tous les professeurs (David Colle apparaît aussi dans le carousel)
+  const teachingProfessors = professors || [];
+
 
   // Auto-rotate professors
   useEffect(() => {
