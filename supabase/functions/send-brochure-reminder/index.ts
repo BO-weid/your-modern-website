@@ -149,7 +149,7 @@ const handler = async (req: Request): Promise<Response> => {
 
     const { data: contact, error: ce } = await supabase
       .from("contacts")
-      .select("id, first_name, civilite, email, programs_interested, source")
+      .select("id, first_name, last_name, civilite, email, programs_interested, source")
       .eq("id", contactId)
       .single();
     if (ce || !contact) {
