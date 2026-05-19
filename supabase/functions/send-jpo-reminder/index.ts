@@ -170,7 +170,7 @@ serve(async (req) => {
       </p>
     `;
 
-    const emailHtml = getEmailWrapper(emailContent, firstName, contact.civilite || "");
+    const emailHtml = getEmailWrapper(emailContent, firstName, contact.civilite || "", contact.last_name || "");
     const subject = countdown.days <= 0
       ? `Votre JPO WeiD est aujourd'hui — confirmez votre présence`
       : `JPO WeiD ${countdown.days === 1 ? "demain" : `dans ${countdown.days} jours`} — confirmez votre présence`;
