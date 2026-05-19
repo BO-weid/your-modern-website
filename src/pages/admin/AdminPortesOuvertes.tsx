@@ -300,6 +300,7 @@ const AdminPortesOuvertes = () => {
               </Button>
             </div>
             <div className="flex items-center gap-2">
+              <AddJPORegistrationDialog />
               <CopyEmailsButton emails={filteredRegistrations.map((r: any) => (r.contacts as any)?.email)} />
               <Button onClick={exportCSV} disabled={!filteredRegistrations.length}>
                 <Download className="h-4 w-4 mr-2" />
