@@ -198,7 +198,7 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
       const yearStart = getAcademicYearStart();
       while (true) {
         const { data, error } = await supabase
-          .from('contacts')
+          .from('contacts_prepa' as any)
           .select('*')
           .gte('created_at', yearStart)
           .order('created_at', { ascending: false })

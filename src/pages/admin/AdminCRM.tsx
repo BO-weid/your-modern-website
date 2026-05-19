@@ -87,7 +87,7 @@ const AdminCRMInner = () => {
       let from = 0;
       while (true) {
         const { data, error } = await supabase
-          .from('contacts')
+          .from('contacts_prepa' as any)
           .select('*')
           .order('created_at', { ascending: false })
           .range(from, from + pageSize - 1);
