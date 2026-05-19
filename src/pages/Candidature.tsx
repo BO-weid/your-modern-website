@@ -1348,7 +1348,7 @@ const Candidature = () => {
                         <ul className="text-sm text-muted-foreground space-y-1 list-disc list-inside">
                           {formData.program === 'prepa-ecg' && (
                             <>
-                              <li>Bulletins scolaires (Première et Terminale)</li>
+                              <li>5 derniers bulletins scolaires (par exemple, pour une entrée en 1ʳᵉ année de CPGE : Terminale, Première et Seconde ; pour une entrée en 2ᵉ année ou en khûbe : bulletins de prépa)</li>
                               <li>Copie de Philosophie</li>
                               <li>Copie de SES ou d'HGG (si vous avez cette option en Terminale) — sinon, une deuxième copie de Philosophie</li>
                               <li>Document complémentaire (optionnel)</li>
@@ -1356,7 +1356,7 @@ const Candidature = () => {
                           )}
                           {(formData.program === 'prepa-mpsi' || formData.program === 'prepa-pcsi') && (
                             <>
-                              <li>Bulletins scolaires (Première et Terminale)</li>
+                              <li>5 derniers bulletins scolaires (par exemple, pour une entrée en 1ʳᵉ année de CPGE : Terminale, Première et Seconde ; pour une entrée en 2ᵉ année ou en khûbe : bulletins de prépa)</li>
                               <li>Copie de Philosophie</li>
                               <li>Copie de Mathématiques ou de Physique</li>
                               <li>Document complémentaire (optionnel)</li>
@@ -1364,7 +1364,7 @@ const Candidature = () => {
                           )}
                           {formData.program === 'school-talents' && (
                             <>
-                              <li>Bulletins scolaires (Première et Terminale)</li>
+                              <li>5 derniers bulletins scolaires (par exemple, pour une entrée en 1ʳᵉ année : Terminale, Première et Seconde ; pour une entrée plus tardive : bulletins post-bac)</li>
                               <li>Document complémentaire (optionnel)</li>
                             </>
                           )}
@@ -1884,19 +1884,61 @@ const Candidature = () => {
                   )}
 
                   <div>
-                    <Label className="mb-3 block">
+                    <Label className="mb-2 block">
                       Bulletins scolaires (5 derniers bulletins) *
                     </Label>
+                    <p className="text-xs text-muted-foreground mb-3">
+                      Indiquez vos 5 derniers bulletins disponibles. Les intitulés ci-dessous sont des exemples adaptés à votre niveau ; si votre parcours est différent, joignez simplement vos 5 bulletins les plus récents.
+                    </p>
                     <div className="grid gap-3">
                       {[1, 2, 3, 4, 5].map((num) => {
                         const bulletinKey = `bulletin${num}` as keyof typeof files;
-                        const bulletinLabels = [
-                          'Bulletin 1 (Terminale - 1er trimestre ou semestre) *',
-                          'Bulletin 2 (Terminale - 2e trimestre ou Première - 3e) *',
-                          'Bulletin 3 (Première - 2e trimestre) *',
-                          'Bulletin 4 (Première - 1er trimestre) *',
-                          'Bulletin 5 (Seconde - 3e trimestre) *',
-                        ];
+                        const getBulletinLabels = (niveau: string): string[] => {
+                          switch (niveau) {
+                            case 'bac+1':
+                              return [
+                                'Bulletin 1 (Post-bac — dernier bulletin disponible) *',
+                                'Bulletin 2 (Post-bac — bulletin précédent) *',
+                                'Bulletin 3 (Terminale — dernier bulletin disponible) *',
+                                'Bulletin 4 (Terminale — bulletin précédent) *',
+                                'Bulletin 5 (Première — dernier bulletin disponible) *',
+                              ];
+                            case 'bac+2':
+                              return [
+                                'Bulletin 1 (Prépa / post-bac — dernier bulletin disponible) *',
+                                'Bulletin 2 (Prépa / post-bac — bulletin précédent) *',
+                                'Bulletin 3 (Terminale — dernier bulletin disponible) *',
+                                'Bulletin 4 (Terminale — bulletin précédent) *',
+                                'Bulletin 5 (Première — dernier bulletin disponible) *',
+                              ];
+                            case 'cube':
+                              return [
+                                'Bulletin 1 (Prépa — dernier bulletin trimestriel/semestriel) *',
+                                'Bulletin 2 (Prépa — bulletin précédent) *',
+                                'Bulletin 3 (Prépa — bulletin antérieur) *',
+                                'Bulletin 4 (Terminale — dernier bulletin disponible) *',
+                                'Bulletin 5 (Terminale — bulletin précédent) *',
+                              ];
+                            case 'bac-obtenu':
+                              return [
+                                'Bulletin 1 (Terminale - 3e trimestre) *',
+                                'Bulletin 2 (Terminale - 2e trimestre) *',
+                                'Bulletin 3 (Terminale - 1er trimestre) *',
+                                'Bulletin 4 (Première - 3e trimestre) *',
+                                'Bulletin 5 (Première - 2e trimestre) *',
+                              ];
+                            case 'terminale':
+                            default:
+                              return [
+                                'Bulletin 1 (Terminale - 1er trimestre ou semestre) *',
+                                'Bulletin 2 (Terminale - 2e trimestre ou Première - 3e) *',
+                                'Bulletin 3 (Première - 2e trimestre) *',
+                                'Bulletin 4 (Première - 1er trimestre) *',
+                                'Bulletin 5 (Seconde - 3e trimestre) *',
+                              ];
+                          }
+                        };
+                        const bulletinLabels = getBulletinLabels(formData.niveau);
                         const hasUploadedFile = uploadedBulletinsUrls[num - 1];
                         const hasNewFile = files[bulletinKey];
                         

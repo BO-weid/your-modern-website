@@ -41,7 +41,7 @@ const etapes = [
     icon: FileText,
     title: 'Constitution du dossier',
     description: 'Envoyez votre dossier complet pour examen par notre équipe pédagogique.',
-    details: ['5 bulletins de 1ère et Terminale', '2 copies de contrôle (maths + physique)', 'Lettre de motivation', 'CV (facultatif)'],
+    details: ['5 derniers bulletins scolaires (Terminale + Première pour une entrée en 1ʳᵉ année, bulletins de prépa pour une entrée en 2ᵉ année / khûbe)', '2 copies de contrôle (maths + physique)', 'Lettre de motivation', 'CV (facultatif)'],
   },
   {
     numero: 2,
