@@ -1,80 +1,55 @@
-## Diagnostic du bug "Univers"
+## Objectif
 
-### Ce que j'ai trouvé
+1. Importer 11 inscriptions JPO du 30 mai 2026 en base (déduplication email).
+2. Ajouter un bouton « Ajouter une inscription » dans `AdminPortesOuvertes` ouvrant un formulaire qui insère réellement dans `contacts` + `interactions`.
 
-Sur la capture, le filtre **Univers = "Prépa"** est sélectionné mais les contacts affichés (Amdjed El bahi, Helen Chapuys, Yanis Mercha, Sébastien Saint-dizier) portent tous le badge **⭐ Talents**. Vérifications en base :
+## Contexte vérifié
 
-- Tous ces contacts ont `source = 'crm_talents_backfill'` (ils ont été importés depuis la table `crm_talents`, ce sont des sportifs/artistes : basket, etc.).
-- `programs_interested` est `null`, aucune candidature.
-- D'après `classifyContact`, leur univers calculé est bien `**talents**` (la règle `source ILIKE '%talents%'` matche en priorité).
+- Table `contacts` possède bien la colonne `lycee_origine`.
+- JPO du 2026-05-30 existe (`id = dc4b4a5c-a282-4e8e-955e-b3838107956a`, `event_type='jpo'`, actif).
+- Sur les 11 emails à importer, **9 existent déjà** dans `contacts` :
+  - À créer : `leonorlansac136@gmail.com` (Eleonore Lansac), `clarencerouhier@gmail.com` (Clarence Rouhier)
+  - À réutiliser (lookup par email) : les 9 autres
+- Dans tous les cas, une ligne `interactions` est créée pour les 11 contacts.
 
-### Deux problèmes distincts
+## Étape 1 — Import des 11 inscriptions (migration SQL via insert)
 
-**Problème 1 — Le filtre Univers ne filtre pas réellement.**
-Le `Select` affiche "Prépa" mais des contacts `universe='talents'` apparaissent. Le compteur "Copier les emails (318)" n'est pas cohérent avec les ~6 vrais contacts prépa en base. Le state `filterUniverse` est correctement câblé dans `filteredContacts`, donc le bug est probablement ailleurs : soit la valeur affichée du Select ne correspond pas à la valeur du state (libellé "Prépa" mais value `all`), soit `contactSignals.get(contact.id)` retourne `undefined` pour la majorité des contacts (signals construits sur un sous-ensemble vs `currentYearContacts` plus large), ce qui fait que `sig?.universe === 'prepa'` est `false` et tout passe... mais comme ça reste cohérent avec `all`, je dois confirmer en lisant l'état exact au runtime.
+Pour chaque contact :
+- `INSERT … ON CONFLICT(email) DO UPDATE SET email=EXCLUDED.email RETURNING id` (ou upsert manuel) afin d'obtenir l'`id` qu'il soit existant ou nouveau. Si pas de contrainte unique sur email, on fait un `WITH … INSERT … WHERE NOT EXISTS … UNION SELECT id FROM contacts WHERE email = …`.
+- Nouveaux contacts insérés avec `status='new'`, `source='jpo_manuel'`, `first_name`, `last_name`, `email`, `phone`, `classe`, `lycee_origine`.
+- Insertion `interactions` avec :
+  - `contact_id` = id récupéré
+  - `interaction_type='jpo'`
+  - `event_type='portes-ouvertes'`
+  - `event_date='2026-05-30'`
+  - `form_source='portes-ouvertes'`
+  - `program='prepa-ecg'`
+  - `call_confirmed=false`, `no_response=false`
+  - `comments='Nombre de personnes: X'`
 
-**Problème 2 — La classification "Talents" écrase trop fortement les autres signaux.**
-`source = 'crm_talents_backfill'` n'est qu'un **marqueur d'import** (il signale d'où provient la ligne dans le CRM), pas nécessairement l'intention finale du lead. Un contact peut être listé dans `crm_talents` ET avoir téléchargé une brochure prépa, ou venir d'un lycée prépa. La règle actuelle range tout ce qui contient "talents" en `talents`, sans regarder les autres signaux (interactions brochure prépa, follow-ups brochure, etc.).
+Garde-fou : check `NOT EXISTS` sur `interactions` (même contact_id + event_date + interaction_type='jpo') pour éviter de dupliquer si la migration est rejouée.
 
-### Plan d'amélioration
+## Étape 2 — Formulaire « Ajouter une inscription »
 
-#### 1. Corriger le filtre Univers (Problème 1)
+Fichier modifié : `src/pages/admin/AdminPortesOuvertes.tsx`.
 
-- Auditer `AdminCRM.tsx` ligne 464-477 : ajouter un `console.log(filterUniverse, sig?.universe)` temporaire pour confirmer où la chaîne casse.
-- Vérifier que `contactSignals` couvre bien tous les `currentYearContacts` (sinon, défaut à `'autre'` au lieu de laisser passer).
-- Patch défensif :
-  ```ts
-  const universe = contactSignals.get(contact.id)?.universe ?? 'autre';
-  const matchesUniverse = filterUniverse === 'all' || universe === filterUniverse;
-  ```
+- Bouton **« Ajouter une inscription »** placé à côté des boutons « Actualiser » / « Exporter CSV ».
+- Ouvre un `Dialog` (shadcn) contenant un formulaire avec :
+  - Civilité (optionnel, Select Mme/M.)
+  - Prénom, Nom, Email, Téléphone
+  - Classe (Select : Seconde / Première / Terminale / Post-Bac / CPGE 1ère année / Autre)
+  - Lycée d'origine (Input texte)
+  - Nombre de personnes (Input number, défaut 1)
+  - **Sélecteur d'événement JPO** alimenté par `jpo_dates` filtré `event_type='jpo'` AND `is_active=true`, libellé = date formatée FR.
+- Validation Zod (email, champs requis).
+- Submission :
+  1. SELECT contact par email (lowercased). Si trouvé → réutilise l'id ; sinon INSERT contacts avec `status='new'`, `source='jpo_manuel'`.
+  2. INSERT interactions avec les mêmes champs que l'étape 1, `event_date` = date de la JPO sélectionnée, `program='prepa-ecg'`, `comments='Nombre de personnes: X'`.
+  3. Toast de confirmation : « Inscription créée pour {prénom} {nom} ».
+  4. `queryClient.invalidateQueries(['jpo-registrations'])` pour rafraîchir la table.
 
-#### 2. Affiner `classifyContact` (Problème 2)
+## Notes techniques
 
-Nouvelle priorité (du plus fort au plus faible) :
-
-```text
-1. Candidature soumise → universe du programme de la candidature
-2. Interaction brochure (table brochure_interactions) → universe de la brochure
-3. programs_interested (déclaratif formulaire) → universe correspondant
-4. hasStageEnrollment → 'stage'
-5. source = stage_checkout / summer-camp → 'stage'
-6. Présence dans crm_talents (via contact_id) → 'talents'
-7. source ILIKE %prepa%, %mpsi%, %pcsi% → 'prepa'
-8. source = 'crm_talents_backfill' SEUL, sans autre signal → 'talents'
-9. Sinon → 'autre'
-```
-
-Le changement clé : `crm_talents_backfill` ne gagne plus si un signal "prépa" plus récent existe (brochure prépa téléchargée, candidature MPSI/PCSI déposée).
-
-Passer `brochureInteractions` (déjà chargées dans `AdminCRM`) à `classifyContact` via un nouveau paramètre `brochurePrograms: string[]`.
-
-#### 3. Rendre l'univers visible et auditable
-
-Sur chaque ligne de la liste "Tous", ajouter un badge **Univers** distinct des badges source actuels :
-
-```text
-[Univers: Prépa]  ⭐ Talents  📘 Brochure  ...
-```
-
-Couleurs : Prépa = bleu nuit, Talents = orange, Stage = ambre, Autre = gris. Cela permet de vérifier d'un coup d'œil si la classification est correcte, et de détecter immédiatement les cas litigieux comme ceux de la capture.
-
-#### 4. Outil de réconciliation (optionnel, à valider)
-
-Page admin /debug ou bouton dans CRM : liste les contacts classés `talents` qui ont aussi un signal `prepa` (brochure prépa, candidature MPSI/PCSI). Te permet de corriger manuellement leur `source` ou d'ajouter un override.
-
-### Hors scope
-
-- Pas de changement aux onglets Brochures / À prioriser (la classification améliorée se propagera automatiquement puisqu'ils utilisent le même `contactSignals`).
-- Pas de migration de données : on corrige la logique de classification, pas les `source` en base.
-
-### Fichiers concernés
-
-- `src/lib/contactUniverse.ts` — nouvelle priorité de classification, nouveau paramètre `brochurePrograms`.
-- `src/pages/admin/AdminCRM.tsx` — passer `brochureInteractionByContact` à `classifyContact`, fix défensif du filtre, ajouter badge Univers dans `ContactRow`.
-- Aucune migration SQL.
-
-### Question
-
-Veux-tu que je commence par **(A)** corriger uniquement le filtre + ajouter le badge Univers visible (rapide, te permet de voir où la classification se trompe), ou **(B)** faire les deux d'un coup avec la nouvelle logique de priorité ?
-
---> Fais les deux
+- RLS : les pages admin tournent déjà en contexte admin (cf. autres `INSERT` dans `ContactJPOManager`), pas de policy à modifier.
+- Le sélecteur JPO ne propose que les futures dates `event_type='jpo'` + `is_active=true`. Tri ascendant par date.
+- Aucune modification d'autres écrans CRM.
