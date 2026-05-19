@@ -5,7 +5,7 @@
 //   1. "Candidatures" — liste toutes les candidatures avec saisie/résultats du test
 //   2. "Barème" — configure les bonnes réponses et les points ECG / MPSI
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import AdminLayout from '@/components/admin/AdminLayout';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Input } from '@/components/ui/input';
