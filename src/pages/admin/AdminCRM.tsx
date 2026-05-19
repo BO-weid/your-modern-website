@@ -92,9 +92,10 @@ const AdminCRMInner = () => {
           .order('created_at', { ascending: false })
           .range(from, from + pageSize - 1);
         if (error) throw error;
-        if (!data || data.length === 0) break;
-        all.push(...data);
-        if (data.length < pageSize) break;
+        const rows = (data ?? []) as any[];
+        if (rows.length === 0) break;
+        all.push(...rows);
+        if (rows.length < pageSize) break;
         from += pageSize;
       }
       return all;
