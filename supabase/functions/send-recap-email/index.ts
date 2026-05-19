@@ -250,12 +250,13 @@ const handler = async (req: Request): Promise<Response> => {
       emailSubject = `Prochaines dates JPO — WeiD`;
     }
 
-    // Send email
+    // Send email (cold tone => add reply_to so replies arrive in inbox)
     const emailResponse = await resend.emails.send({
       from: "WeiD <contact@weid.education>",
       to: [contactEmail],
       subject: emailSubject,
       html: emailHtml,
+      reply_to: "contact@weid.one",
     });
 
     console.log("Recap email sent:", emailResponse);
@@ -270,7 +271,7 @@ const handler = async (req: Request): Promise<Response> => {
     // Record email event
     await supabase.from("email_events").insert({
       contact_id: contactId,
-      email_type: "recap",
+      email_type: tone === "cold" ? "recap_cold" : "recap",
       subject: emailSubject,
       recipient_email: contactEmail,
       resend_email_id: emailResponse.data?.id || null,
@@ -282,7 +283,7 @@ const handler = async (req: Request): Promise<Response> => {
     await supabase.from("interactions").insert({
       contact_id: contactId,
       interaction_type: "email_envoye",
-      comments: `Email récapitulatif envoyé (${sentItems.join(", ")})`,
+      comments: `Email récapitulatif envoyé${tone === "cold" ? " (mode réactivation)" : ""} (${sentItems.join(", ")})`,
     });
 
     return new Response(
