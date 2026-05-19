@@ -439,32 +439,39 @@ const PortesOuvertes = () => {
                     ) : availableJpoDates.length > 0 ? (
                       <div className="grid gap-3">
                         {availableJpoDates.map((date, index) => (
-                          <motion.button
-                            key={date.id}
-                            initial={{ opacity: 0, y: 10 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ delay: index * 0.05 }}
-                            onClick={() => handleDateClick(date)}
-                            className={`p-4 rounded-xl border-2 transition-all duration-300 text-left ${
-                              selectedDate === date.date_evenement
-                                ? 'border-primary bg-primary/10 shadow-md'
-                                : 'border-border bg-white hover:border-primary/50'
-                            }`}
-                          >
-                            <div className="flex items-center gap-3">
-                              <Calendar className={`w-6 h-6 flex-shrink-0 ${selectedDate === date.date_evenement ? 'text-primary' : 'text-navy-deep'}`} />
-                              <div className="flex-1 min-w-0">
-                                <p className="font-semibold text-navy-deep">{date.label}</p>
-                                <p className="text-gray-600 text-sm flex items-center gap-1 mt-0.5">
-                                  <Clock className="w-3.5 h-3.5" />
-                                  {date.time || '14h30 - 17h'}
-                                </p>
+                          <div key={date.id}>
+                            <motion.button
+                              initial={{ opacity: 0, y: 10 }}
+                              animate={{ opacity: 1, y: 0 }}
+                              transition={{ delay: index * 0.05 }}
+                              onClick={() => handleDateClick(date)}
+                              className={`w-full p-4 rounded-xl border-2 transition-all duration-300 text-left ${
+                                selectedDate === date.date_evenement
+                                  ? 'border-primary bg-primary/10 shadow-md'
+                                  : 'border-border bg-white hover:border-primary/50'
+                              }`}
+                            >
+                              <div className="flex items-center gap-3">
+                                <Calendar className={`w-6 h-6 flex-shrink-0 ${selectedDate === date.date_evenement ? 'text-primary' : 'text-navy-deep'}`} />
+                                <div className="flex-1 min-w-0">
+                                  <p className="font-semibold text-navy-deep">{date.label}</p>
+                                  <p className="text-gray-600 text-sm flex items-center gap-1 mt-0.5">
+                                    <Clock className="w-3.5 h-3.5" />
+                                    {date.time || '14h30 - 17h'}
+                                  </p>
+                                </div>
+                                {selectedDate === date.date_evenement && (
+                                  <CheckCircle2 className="w-5 h-5 text-primary flex-shrink-0" />
+                                )}
                               </div>
-                              {selectedDate === date.date_evenement && (
-                                <CheckCircle2 className="w-5 h-5 text-primary flex-shrink-0" />
-                              )}
-                            </div>
-                          </motion.button>
+                            </motion.button>
+                            {date.date_evenement === '2026-05-30' && (
+                              <p className="mt-2 ml-1 text-xs text-gray-600 italic flex items-center gap-1.5">
+                                <Trophy className="w-3.5 h-3.5 text-primary flex-shrink-0" />
+                                On vous libère à 17h, promis. Allez Paris.
+                              </p>
+                            )}
+                          </div>
                         ))}
                       </div>
                     ) : (
