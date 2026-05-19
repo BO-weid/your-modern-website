@@ -7,6 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Checkbox } from '@/components/ui/checkbox';
 import { toast } from 'sonner';
 import {
   NATURE_LEAD_OPTIONS,
@@ -38,6 +39,7 @@ const triggerCls = "bg-[hsl(220,20%,14%)] border-[hsl(220,20%,22%)]";
 export default function AddTalentDialog({ open, onOpenChange }: Props) {
   const queryClient = useQueryClient();
   const [form, setForm] = useState<Record<string, string>>({});
+  const [sendWelcome, setSendWelcome] = useState(false);
 
   const mutation = useMutation({
     mutationFn: async (data: Record<string, string>) => {
@@ -58,8 +60,33 @@ export default function AddTalentDialog({ open, onOpenChange }: Props) {
         commentaire_francois: data.commentaire_francois || null,
         next_step: data.next_step || null,
         date_next_step: data.date_next_step || null,
-      }]).select('id, prenom, nom').single();
+        source: 'manual_crm',
+      }]).select('id, prenom, nom, email').single();
       if (error) throw error;
+
+      // Optionally send welcome email
+      if (sendWelcome && inserted.email) {
+        try {
+          const { error: fnErr } = await supabase.functions.invoke('send-talent-welcome', {
+            body: {
+              talentId: inserted.id,
+              email: inserted.email,
+              firstName: inserted.prenom || '',
+              lastName: inserted.nom || '',
+            },
+          });
+          if (fnErr) {
+            console.error('send-talent-welcome error', fnErr);
+            toast.error("Lead créé mais l'envoi du mail a échoué");
+          } else {
+            toast.success('Mail de bienvenue envoyé');
+          }
+        } catch (e) {
+          console.error(e);
+          toast.error("Lead créé mais l'envoi du mail a échoué");
+        }
+      }
+
       return inserted as { id: string; prenom: string | null; nom: string | null };
     },
     onSuccess: (created) => {
@@ -73,6 +100,7 @@ export default function AddTalentDialog({ open, onOpenChange }: Props) {
       queryClient.invalidateQueries({ queryKey: ['crm-talents'] });
       toast.success('Talent ajouté');
       setForm({});
+      setSendWelcome(false);
       onOpenChange(false);
     },
     onError: () => toast.error("Erreur lors de l'ajout"),
@@ -109,6 +137,23 @@ export default function AddTalentDialog({ open, onOpenChange }: Props) {
           <div><Label>Nom</Label><Input value={form.nom || ''} onChange={e => set('nom', e.target.value)} className={inputCls} /></div>
           <div><Label>Email</Label><Input type="email" value={form.email || ''} onChange={e => set('email', e.target.value)} className={inputCls} /></div>
           <div><Label>Téléphone</Label><Input value={form.telephone || ''} onChange={e => set('telephone', e.target.value)} className={inputCls} /></div>
+          <div className="col-span-2 flex items-start gap-2 rounded-md border border-[hsl(220,20%,22%)] bg-[hsl(220,20%,14%)] p-3">
+            <Checkbox
+              id="send-welcome"
+              checked={sendWelcome}
+              onCheckedChange={(v) => setSendWelcome(v === true)}
+              disabled={!form.email}
+              className="mt-0.5"
+            />
+            <div className="flex-1">
+              <Label htmlFor="send-welcome" className="cursor-pointer text-sm font-medium">
+                Envoyer le mail de bienvenue automatique
+              </Label>
+              <p className="text-[11px] text-white/60 mt-0.5">
+                Décocher si le lead ne s'attend pas à un contact (ajout interne via événement, recommandation, etc.).
+              </p>
+            </div>
+          </div>
 
           <SectionTitle>Suivi commercial</SectionTitle>
           <div><Label>Statut Contact</Label>{renderSelect('statut_contact', STATUT_CONTACT_OPTIONS)}</div>

@@ -9,7 +9,7 @@ import {
   BookOpen, DoorOpen, GraduationCap, CalendarCheck,
   MessageSquare, Clock, ArrowRightLeft,
   Inbox, Eye, MousePointer, CheckCircle, Send,
-  Plus, PhoneIncoming, PhoneOutgoing, Users, StickyNote, Video, Calendar
+  Plus, PhoneIncoming, PhoneOutgoing, Users, StickyNote, Video, Calendar, UserPlus
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import AddActivityDialog from './AddActivityDialog';
@@ -20,7 +20,7 @@ interface ContactActivityTimelineProps {
   contactEmail?: string;
 }
 
-type ActivityType = 'brochure' | 'jpo' | 'candidature' | 'stage' | 'email_sent' | 'email_received' | 'gmail_in' | 'gmail_out' | 'contact' | 'status_change' | 'assister_cours' | 'appel_entrant' | 'appel_sortant' | 'reunion' | 'visio' | 'note' | 'rdv' | 'message' | 'lead_meta' | 'campaign_unsubscribed';
+type ActivityType = 'brochure' | 'jpo' | 'candidature' | 'stage' | 'email_sent' | 'email_received' | 'gmail_in' | 'gmail_out' | 'contact' | 'status_change' | 'assister_cours' | 'appel_entrant' | 'appel_sortant' | 'reunion' | 'visio' | 'note' | 'rdv' | 'message' | 'lead_meta' | 'campaign_unsubscribed' | 'manual_crm';
 
 interface Activity {
   id: string;
@@ -58,6 +58,7 @@ const activityConfig: Record<ActivityType, { icon: any; iconBg: string; iconColo
   message: { icon: MessageSquare, iconBg: 'bg-gray-100', iconColor: 'text-gray-600', label: 'Message' },
   lead_meta: { icon: MessageSquare, iconBg: 'bg-pink-100', iconColor: 'text-pink-700', label: 'Lead Meta' },
   campaign_unsubscribed: { icon: ArrowRightLeft, iconBg: 'bg-orange-100', iconColor: 'text-orange-700', label: 'Désabonnement' },
+  manual_crm: { icon: UserPlus, iconBg: 'bg-slate-200', iconColor: 'text-slate-700', label: 'Fiche créée manuellement' },
 };
 
 const ContactActivityTimeline = ({ contactId, contactEmail }: ContactActivityTimelineProps) => {
@@ -454,8 +455,9 @@ const ContactActivityTimeline = ({ contactId, contactEmail }: ContactActivityTim
         title = 'Inscription JPO';
         subtitle = src ? `Source : ${src}` : undefined;
       } else if (/manual|crm/.test(lower)) {
-        type = 'note';
-        title = 'Entrée manuelle CRM';
+        type = 'manual_crm';
+        title = 'Fiche créée manuellement par l\'équipe';
+        subtitle = 'Acte interne — pas une demande de contact du lead';
       }
 
       const cfg = activityConfig[type];

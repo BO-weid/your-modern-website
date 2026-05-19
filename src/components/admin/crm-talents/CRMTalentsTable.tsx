@@ -389,7 +389,10 @@ export default function CRMTalentsTable() {
     }
     if (col.key === 'prenom') {
       const entries = siblingsByPrimaryId.get(talent.id);
-      const dupCount = entries ? entries.length : 1;
+      // Only count external demands (lead's own action), not internal manual entries
+      const isManual = (s?: string | null) => !!s && /manual|crm/i.test(s);
+      const externalEntries = entries ? entries.filter(e => !isManual(e.source)) : [];
+      const dupCount = externalEntries.length;
       const showDot = isNewBrochureLead(talent);
       return (
         <span className="flex items-center gap-1.5 truncate">
@@ -398,7 +401,7 @@ export default function CRMTalentsTable() {
           {dupCount > 1 && (
             <span
               className="inline-flex items-center text-[10px] px-1.5 py-0.5 rounded-full font-medium bg-[#FBE8CC] text-[#9C5A1B] border border-[#F4D6AB] shrink-0"
-              title={`${dupCount} entrées avec ce même email`}
+              title={`${dupCount} demandes externes avec ce même email (les fiches créées manuellement ne sont pas comptées)`}
             >
               {dupCount} entrées
             </span>
