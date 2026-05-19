@@ -32,6 +32,8 @@ const PROGRAM_LABELS: Record<string, string> = {
   'programme-officiel-ecg': 'Programme Officiel ECG',
   'programme-officiel-pcsi': 'Programme Officiel PCSI',
   'comparatif-sportifs': 'Comparatif sportifs de haut niveau',
+  'summer-camp-tennis': 'Brochure Summer Camp — Formule Tennis',
+  'summer-camp-aventure': 'Brochure Summer Camp — Formule Aventure',
 };
 
 const SendBrochureReminderButton = ({ contactId, contactEmail, className }: Props) => {

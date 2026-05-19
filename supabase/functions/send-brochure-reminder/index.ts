@@ -24,6 +24,8 @@ const BROCHURE_MAP: Record<string, { filename: string; displayName: string; fili
   "programme-officiel-ecg": { filename: "programme-officiel-ecg.pdf", displayName: "Programme Officiel ECG", filiere: "ECG", emailType: "programme-officiel" },
   "programme-officiel-pcsi": { filename: "programme-officiel-pcsi.pdf", displayName: "Programme Officiel PCSI", filiere: "PCSI", emailType: "programme-officiel" },
   "comparatif-sportifs": { filename: "comparatif-formations-sportifs.pdf", displayName: "Comparatif formations sportifs de haut niveau", filiere: "WeiD School Talents" },
+  "summer-camp-tennis": { filename: "brochure-summer-camp-tennis.pdf", displayName: "Summer Camp — Formule Tennis", filiere: "Summer Camp", emailType: "summer-camp" },
+  "summer-camp-aventure": { filename: "brochure-summer-camp-aventure.pdf", displayName: "Summer Camp — Formule Aventure", filiere: "Summer Camp", emailType: "summer-camp" },
 };
 
 // Minimal fallbacks (used only if DB template absent — kept short to mirror send-brochure intent)
@@ -47,6 +49,15 @@ const FALLBACK_COMPARATIF = `
     <p>Merci de l'intérêt que vous portez aux <strong>formations post-bac pour sportifs de haut niveau</strong>.</p>
     <p>Vous trouverez en pièce jointe notre guide comparatif.</p>
   </div>`;
+const FALLBACK_SUMMER_CAMP = `
+  <div class="content">
+    <p>Merci de l'intérêt que vous portez au <strong>{{programDisplayName}}</strong> de WeiD&nbsp;!</p>
+    <p>Vous trouverez en pièce jointe la brochure complète : programme pédagogique, encadrement, informations pratiques et modalités d'inscription.</p>
+  </div>
+  <div class="cta" style="text-align:center; margin: 24px 0;">
+    <a href="https://weid.education/formations/prepa-ecg/stages/summer-camp" class="button">Découvrir le Summer Camp</a>
+    <a href="https://calendly.com/simon-chaussende/rdv" class="button" style="margin-left:12px; background:#1a1a2e; color:#ffffff !important;">Prendre RDV</a>
+  </div>`;
 
 const RESEND_BANNER = `
   <p style="font-style: italic; color: #888; font-size: 13px; margin: 0 0 18px 0; padding: 10px 14px; border-left: 3px solid #e8e4dc; background: #faf9f6;">
@@ -66,9 +77,11 @@ async function buildBrochureEmail(
   const isProgrammeOfficiel = info.emailType === "programme-officiel";
   const isComparatifSportifs = program === "comparatif-sportifs";
   const isSchoolTalents = program === "school-talents";
+  const isSummerCamp = info.emailType === "summer-camp";
 
   let templateName: string;
-  if (isComparatifSportifs) templateName = "Téléchargement comparatif sportifs";
+  if (isSummerCamp) templateName = "Téléchargement brochure Summer Camp";
+  else if (isComparatifSportifs) templateName = "Téléchargement comparatif sportifs";
   else if (isProgrammeOfficiel) templateName = "Téléchargement programme officiel";
   else if (isSchoolTalents) templateName = "Téléchargement brochure School Talents";
   else templateName = "Téléchargement brochure";
@@ -89,7 +102,10 @@ async function buildBrochureEmail(
     subject = replaceVariables(dbTemplate.subject, variables);
     content = replaceVariables(dbTemplate.html_content, variables);
   } else {
-    if (isComparatifSportifs) {
+    if (isSummerCamp) {
+      subject = `Votre brochure WeiD - ${info.displayName}`;
+      content = FALLBACK_SUMMER_CAMP;
+    } else if (isComparatifSportifs) {
       subject = "Votre guide : Formations post-bac pour sportifs de haut niveau";
       content = FALLBACK_COMPARATIF;
     } else if (isProgrammeOfficiel) {
