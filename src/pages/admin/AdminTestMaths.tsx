@@ -5,7 +5,7 @@
 //   1. "Candidatures" — liste toutes les candidatures avec saisie/résultats du test
 //   2. "Barème" — configure les bonnes réponses et les points ECG / MPSI
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import AdminLayout from '@/components/admin/AdminLayout';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Input } from '@/components/ui/input';
@@ -21,26 +21,33 @@ import { MathTestTab } from '@/components/math-test/MathTestTab';
 import { MathTestBaremeAdmin } from '@/components/math-test/MathTestBaremeAdmin';
 import { useMathTestReponses, useMathTestConfig, computeMathScore } from '@/hooks/useMathTest';
 import { normalizeProgram } from '@/types/mathTest';
+import { buildInscriptionsIndex, resolveEffectiveProgram, type InscriptionsIndex } from '@/lib/mathTestEffectiveProgram';
 import { MathTestSessionsTab } from '@/components/admin/MathTestSessionsTab';
 import { MathTestClassementTab } from '@/components/admin/MathTestClassementTab';
 
 // ─── Ligne candidat avec score inline ────────────────────────────────────────
 const CandidatureRow = ({
   candidature,
+  inscriptionsIndex,
   onClick,
 }: {
   candidature: any;
+  inscriptionsIndex: InscriptionsIndex;
   onClick: () => void;
 }) => {
+  const effectiveProgram = resolveEffectiveProgram(
+    { id: candidature.id, program: candidature.program, email: candidature.contacts?.email ?? null },
+    inscriptionsIndex,
+  );
   const { data: reponses } = useMathTestReponses(candidature.id);
-  const { data: config } = useMathTestConfig(candidature.program);
+  const { data: config } = useMathTestConfig(effectiveProgram);
 
   const hasScore = reponses && reponses.length > 0 && config && config.some(c => c.reponse_correcte);
   let scoreLabel: string | null = null;
   let scorePercent = 0;
 
   if (hasScore) {
-    const score = computeMathScore(config!, reponses!, candidature.program);
+    const score = computeMathScore(config!, reponses!, effectiveProgram);
     scoreLabel = `${score.score_total.toFixed(1)} / ${score.score_max.toFixed(0)}`;
     scorePercent = score.score_max > 0 ? Math.round((score.score_total / score.score_max) * 100) : 0;
   }
@@ -119,6 +126,39 @@ const AdminTestMaths = () => {
     },
   });
 
+  const { data: inscriptions } = useQuery({
+    queryKey: ['admin-math-test-inscriptions-for-effective-program'],
+    queryFn: async () => {
+      const pageSize = 1000;
+      const all: any[] = [];
+      let from = 0;
+      // eslint-disable-next-line no-constant-condition
+      while (true) {
+        const { data, error } = await supabase
+          .from('math_test_inscriptions')
+          .select('program, candidature_id, email, updated_at, created_at')
+          .range(from, from + pageSize - 1);
+        if (error) throw error;
+        const chunk = data ?? [];
+        all.push(...chunk);
+        if (chunk.length < pageSize) break;
+        from += pageSize;
+      }
+      return all;
+    },
+  });
+
+  const inscriptionsIndex = useMemo(
+    () => buildInscriptionsIndex(inscriptions ?? []),
+    [inscriptions],
+  );
+
+  const getEffective = (c: any) =>
+    resolveEffectiveProgram(
+      { id: c.id, program: c.program, email: c.contacts?.email ?? null },
+      inscriptionsIndex,
+    );
+
   const filtered = candidatures?.filter(c => {
     const matchSearch =
       searchTerm === '' ||
@@ -128,16 +168,16 @@ const AdminTestMaths = () => {
 
     const matchProgram =
       filterProgram === 'all' ||
-      normalizeProgram(c.program) === filterProgram;
+      normalizeProgram(getEffective(c)) === filterProgram;
 
     return matchSearch && matchProgram;
   });
 
-  // Groupes ECG / MPSI / autres
-  const ecgCandidatures = filtered?.filter(c => normalizeProgram(c.program) === 'prepa-ecg') || [];
-  const mpsiCandidatures = filtered?.filter(c => normalizeProgram(c.program) === 'prepa-mpsi') || [];
+  // Groupes ECG / MPSI / autres (sur la filière effective)
+  const ecgCandidatures = filtered?.filter(c => normalizeProgram(getEffective(c)) === 'prepa-ecg') || [];
+  const mpsiCandidatures = filtered?.filter(c => normalizeProgram(getEffective(c)) === 'prepa-mpsi') || [];
   const otherCandidatures = filtered?.filter(
-    c => !['prepa-ecg', 'prepa-mpsi'].includes(normalizeProgram(c.program))
+    c => !['prepa-ecg', 'prepa-mpsi'].includes(normalizeProgram(getEffective(c)))
   ) || [];
 
   return (
@@ -211,7 +251,7 @@ const AdminTestMaths = () => {
                     </div>
                     <div className="max-h-[400px] overflow-y-auto p-2">
                       {ecgCandidatures.map(c => (
-                        <CandidatureRow
+                        <CandidatureRow inscriptionsIndex={inscriptionsIndex}
                           key={c.id}
                           candidature={c}
                           onClick={() => setSelectedCandidature(c)}
@@ -235,7 +275,7 @@ const AdminTestMaths = () => {
                     </div>
                     <div className="max-h-[400px] overflow-y-auto p-2">
                       {mpsiCandidatures.map(c => (
-                        <CandidatureRow
+                        <CandidatureRow inscriptionsIndex={inscriptionsIndex}
                           key={c.id}
                           candidature={c}
                           onClick={() => setSelectedCandidature(c)}
@@ -256,7 +296,7 @@ const AdminTestMaths = () => {
                     </div>
                     <div className="max-h-[400px] overflow-y-auto p-2">
                       {otherCandidatures.map(c => (
-                        <CandidatureRow
+                        <CandidatureRow inscriptionsIndex={inscriptionsIndex}
                           key={c.id}
                           candidature={c}
                           onClick={() => setSelectedCandidature(c)}

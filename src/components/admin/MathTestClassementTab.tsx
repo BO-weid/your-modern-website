@@ -11,6 +11,7 @@ import { Badge } from '@/components/ui/badge';
 import { Trophy, Users, TrendingUp, ArrowDownUp } from 'lucide-react';
 import { computeMathScore } from '@/hooks/useMathTest';
 import { normalizeProgram } from '@/types/mathTest';
+import { buildInscriptionsIndex, resolveEffectiveProgram } from '@/lib/mathTestEffectiveProgram';
 
 interface RankedCandidate {
   id: string;
@@ -67,15 +68,17 @@ export const MathTestClassementTab = ({ onSelect }: Props) => {
         return all;
       };
 
-      const [candidatures, reponses, cfgRes] = await Promise.all([
+      const [candidatures, reponses, inscriptions, cfgRes] = await Promise.all([
         fetchAll<any>('candidatures', 'id, program, contacts(id, first_name, last_name, email)'),
         fetchAll<any>('math_test_reponses', '*'),
+        fetchAll<any>('math_test_inscriptions', 'program, candidature_id, email, updated_at, created_at'),
         supabase.from('math_test_config').select('*'),
       ]);
       if (cfgRes.error) throw cfgRes.error;
       return {
         candidatures,
         reponses,
+        inscriptions,
         config: cfgRes.data || [],
       };
     },
@@ -99,11 +102,18 @@ export const MathTestClassementTab = ({ onSelect }: Props) => {
       configByProgram.set(c.program, arr);
     }
 
+    const inscriptionsIndex = buildInscriptionsIndex(data.inscriptions as any[]);
+
     const ecg: RankedCandidate[] = [];
     const mpsi: RankedCandidate[] = [];
 
     for (const cand of data.candidatures) {
-      const norm = normalizeProgram(cand.program);
+      const email = (cand as any).contacts?.email ?? null;
+      const effectiveProgram = resolveEffectiveProgram(
+        { id: cand.id, program: cand.program, email },
+        inscriptionsIndex,
+      );
+      const norm = normalizeProgram(effectiveProgram);
       if (norm !== 'prepa-ecg' && norm !== 'prepa-mpsi') continue;
 
       const reps = reponsesByCand.get(cand.id);
@@ -112,7 +122,7 @@ export const MathTestClassementTab = ({ onSelect }: Props) => {
       const cfg = configByProgram.get(norm) || [];
       if (cfg.length === 0) continue;
 
-      const score = computeMathScore(cfg, reps.sort((a, b) => a.question_number - b.question_number), cand.program);
+      const score = computeMathScore(cfg, reps.sort((a, b) => a.question_number - b.question_number), effectiveProgram);
       if (score.score_max <= 0) continue;
 
       const percent = Math.round((score.score_total / score.score_max) * 100);
@@ -120,7 +130,7 @@ export const MathTestClassementTab = ({ onSelect }: Props) => {
         id: cand.id,
         first_name: (cand as any).contacts?.first_name || '',
         last_name: (cand as any).contacts?.last_name || '',
-        email: (cand as any).contacts?.email || '',
+        email: email || '',
         score_total: score.score_total,
         score_max: score.score_max,
         percent,
