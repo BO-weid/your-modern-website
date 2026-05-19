@@ -21,6 +21,7 @@ import { MathTestTab } from '@/components/math-test/MathTestTab';
 import { MathTestBaremeAdmin } from '@/components/math-test/MathTestBaremeAdmin';
 import { useMathTestReponses, useMathTestConfig, computeMathScore } from '@/hooks/useMathTest';
 import { normalizeProgram } from '@/types/mathTest';
+import { buildInscriptionsIndex, resolveEffectiveProgram, type InscriptionsIndex } from '@/lib/mathTestEffectiveProgram';
 import { MathTestSessionsTab } from '@/components/admin/MathTestSessionsTab';
 import { MathTestClassementTab } from '@/components/admin/MathTestClassementTab';
 
