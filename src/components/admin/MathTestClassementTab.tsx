@@ -102,11 +102,18 @@ export const MathTestClassementTab = ({ onSelect }: Props) => {
       configByProgram.set(c.program, arr);
     }
 
+    const inscriptionsIndex = buildInscriptionsIndex(data.inscriptions as any[]);
+
     const ecg: RankedCandidate[] = [];
     const mpsi: RankedCandidate[] = [];
 
     for (const cand of data.candidatures) {
-      const norm = normalizeProgram(cand.program);
+      const email = (cand as any).contacts?.email ?? null;
+      const effectiveProgram = resolveEffectiveProgram(
+        { id: cand.id, program: cand.program, email },
+        inscriptionsIndex,
+      );
+      const norm = normalizeProgram(effectiveProgram);
       if (norm !== 'prepa-ecg' && norm !== 'prepa-mpsi') continue;
 
       const reps = reponsesByCand.get(cand.id);
@@ -115,7 +122,7 @@ export const MathTestClassementTab = ({ onSelect }: Props) => {
       const cfg = configByProgram.get(norm) || [];
       if (cfg.length === 0) continue;
 
-      const score = computeMathScore(cfg, reps.sort((a, b) => a.question_number - b.question_number), cand.program);
+      const score = computeMathScore(cfg, reps.sort((a, b) => a.question_number - b.question_number), effectiveProgram);
       if (score.score_max <= 0) continue;
 
       const percent = Math.round((score.score_total / score.score_max) * 100);
@@ -123,7 +130,7 @@ export const MathTestClassementTab = ({ onSelect }: Props) => {
         id: cand.id,
         first_name: (cand as any).contacts?.first_name || '',
         last_name: (cand as any).contacts?.last_name || '',
-        email: (cand as any).contacts?.email || '',
+        email: email || '',
         score_total: score.score_total,
         score_max: score.score_max,
         percent,
