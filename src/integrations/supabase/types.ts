@@ -2417,6 +2417,8 @@ export type Database = {
           call_confirmed_at: string | null
           call_notes: string | null
           comments: string | null
+          confirmation_token: string | null
+          confirmation_token_expires_at: string | null
           contact_id: string
           created_at: string | null
           event_date: string | null
@@ -2430,6 +2432,8 @@ export type Database = {
           no_response: boolean | null
           program: string | null
           raw_data: Json | null
+          reminder_response_at: string | null
+          reminder_sent_at: string | null
           student_level: string | null
           submitted_at: string | null
           user_type: string | null
@@ -2444,6 +2448,8 @@ export type Database = {
           call_confirmed_at?: string | null
           call_notes?: string | null
           comments?: string | null
+          confirmation_token?: string | null
+          confirmation_token_expires_at?: string | null
           contact_id: string
           created_at?: string | null
           event_date?: string | null
@@ -2457,6 +2463,8 @@ export type Database = {
           no_response?: boolean | null
           program?: string | null
           raw_data?: Json | null
+          reminder_response_at?: string | null
+          reminder_sent_at?: string | null
           student_level?: string | null
           submitted_at?: string | null
           user_type?: string | null
@@ -2471,6 +2479,8 @@ export type Database = {
           call_confirmed_at?: string | null
           call_notes?: string | null
           comments?: string | null
+          confirmation_token?: string | null
+          confirmation_token_expires_at?: string | null
           contact_id?: string
           created_at?: string | null
           event_date?: string | null
@@ -2484,6 +2494,8 @@ export type Database = {
           no_response?: boolean | null
           program?: string | null
           raw_data?: Json | null
+          reminder_response_at?: string | null
+          reminder_sent_at?: string | null
           student_level?: string | null
           submitted_at?: string | null
           user_type?: string | null
