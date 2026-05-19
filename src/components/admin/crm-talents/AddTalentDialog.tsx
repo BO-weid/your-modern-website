@@ -136,6 +136,23 @@ export default function AddTalentDialog({ open, onOpenChange }: Props) {
           <div><Label>Nom</Label><Input value={form.nom || ''} onChange={e => set('nom', e.target.value)} className={inputCls} /></div>
           <div><Label>Email</Label><Input type="email" value={form.email || ''} onChange={e => set('email', e.target.value)} className={inputCls} /></div>
           <div><Label>Téléphone</Label><Input value={form.telephone || ''} onChange={e => set('telephone', e.target.value)} className={inputCls} /></div>
+          <div className="col-span-2 flex items-start gap-2 rounded-md border border-[hsl(220,20%,22%)] bg-[hsl(220,20%,14%)] p-3">
+            <Checkbox
+              id="send-welcome"
+              checked={sendWelcome}
+              onCheckedChange={(v) => setSendWelcome(v === true)}
+              disabled={!form.email}
+              className="mt-0.5"
+            />
+            <div className="flex-1">
+              <Label htmlFor="send-welcome" className="cursor-pointer text-sm font-medium">
+                Envoyer le mail de bienvenue automatique
+              </Label>
+              <p className="text-[11px] text-white/60 mt-0.5">
+                Décocher si le lead ne s'attend pas à un contact (ajout interne via événement, recommandation, etc.).
+              </p>
+            </div>
+          </div>
 
           <SectionTitle>Suivi commercial</SectionTitle>
           <div><Label>Statut Contact</Label>{renderSelect('statut_contact', STATUT_CONTACT_OPTIONS)}</div>
