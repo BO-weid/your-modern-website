@@ -132,6 +132,7 @@ const SendRecapEmailDialog = ({ contact }: SendRecapEmailDialogProps) => {
           includeJPODates,
           includeEventsLink,
           customMessage: customMessage.trim() || null,
+          tone,
         },
       });
 
