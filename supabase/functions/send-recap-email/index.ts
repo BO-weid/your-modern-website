@@ -51,7 +51,10 @@ const handler = async (req: Request): Promise<Response> => {
       includeJPODates,
       includeEventsLink,
       customMessage,
+      tone: rawTone,
     } = await req.json();
+
+    const tone: "followup" | "cold" = rawTone === "cold" ? "cold" : "followup";
 
     if (!contactId || !contactEmail) {
       return new Response(
