@@ -100,6 +100,7 @@ export default function AddTalentDialog({ open, onOpenChange }: Props) {
       queryClient.invalidateQueries({ queryKey: ['crm-talents'] });
       toast.success('Talent ajouté');
       setForm({});
+      setSendWelcome(false);
       onOpenChange(false);
     },
     onError: () => toast.error("Erreur lors de l'ajout"),
