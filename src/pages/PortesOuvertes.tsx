@@ -3,7 +3,7 @@ import { motion } from 'framer-motion';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Calendar, Users, MapPin, Clock, CheckCircle2, ChevronRight, Video, GraduationCap } from 'lucide-react';
+import { Calendar, Users, MapPin, Clock, CheckCircle2, ChevronRight, Video, GraduationCap, Trophy } from 'lucide-react';
 import { isFuture, isToday, parseISO } from 'date-fns';
 import { useSearchParams } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
@@ -17,7 +17,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Checkbox } from '@/components/ui/checkbox';
 import { useEventDates, EventDate } from '@/hooks/useEventDates';
 import heroImage from '@/assets/jpo-conference.jpg';
-import { PSGMatchBanner } from '@/components/PSGMatchBanner';
+
 
 const jpoSchema = z.object({
   civilite: z.string().min(1, "Civilité requise"),
@@ -403,8 +403,18 @@ const PortesOuvertes = () => {
                 <div className="grid md:grid-cols-2 gap-8">
                   {/* Colonne gauche - EN PRÉSENTIEL (JPO) */}
                   <div>
-                    <PSGMatchBanner />
-                    <div className="bg-section-light-bg rounded-2xl p-6 md:p-8 border border-border">
+                    <div className="relative overflow-hidden bg-section-light-bg rounded-2xl p-6 md:p-8 border border-border">
+                    {/* Ruban d'angle "Compatible Finale Ligue des Champions" */}
+                    <div className="absolute top-0 right-0 w-40 h-40 overflow-hidden pointer-events-none z-10">
+                      <div className="absolute top-7 -right-14 w-60 rotate-45 bg-navy-deep text-white text-center py-1.5 shadow-md">
+                        <div className="text-[10px] font-bold tracking-wider flex items-center justify-center gap-1.5">
+                          <span>★</span>
+                          <span>COMPATIBLE FINALE</span>
+                          <span>★</span>
+                        </div>
+                        <div className="text-[9px] font-semibold tracking-wide opacity-90">LIGUE DES CHAMPIONS</div>
+                      </div>
+                    </div>
                     <div className="flex items-center gap-2 mb-4">
                       <MapPin className="w-5 h-5 text-primary" />
                       <span className="text-sm font-semibold text-primary uppercase tracking-wide">
@@ -429,32 +439,39 @@ const PortesOuvertes = () => {
                     ) : availableJpoDates.length > 0 ? (
                       <div className="grid gap-3">
                         {availableJpoDates.map((date, index) => (
-                          <motion.button
-                            key={date.id}
-                            initial={{ opacity: 0, y: 10 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ delay: index * 0.05 }}
-                            onClick={() => handleDateClick(date)}
-                            className={`p-4 rounded-xl border-2 transition-all duration-300 text-left ${
-                              selectedDate === date.date_evenement
-                                ? 'border-primary bg-primary/10 shadow-md'
-                                : 'border-border bg-white hover:border-primary/50'
-                            }`}
-                          >
-                            <div className="flex items-center gap-3">
-                              <Calendar className={`w-6 h-6 flex-shrink-0 ${selectedDate === date.date_evenement ? 'text-primary' : 'text-navy-deep'}`} />
-                              <div className="flex-1 min-w-0">
-                                <p className="font-semibold text-navy-deep">{date.label}</p>
-                                <p className="text-gray-600 text-sm flex items-center gap-1 mt-0.5">
-                                  <Clock className="w-3.5 h-3.5" />
-                                  {date.time || '14h30 - 17h'}
-                                </p>
+                          <div key={date.id}>
+                            <motion.button
+                              initial={{ opacity: 0, y: 10 }}
+                              animate={{ opacity: 1, y: 0 }}
+                              transition={{ delay: index * 0.05 }}
+                              onClick={() => handleDateClick(date)}
+                              className={`w-full p-4 rounded-xl border-2 transition-all duration-300 text-left ${
+                                selectedDate === date.date_evenement
+                                  ? 'border-primary bg-primary/10 shadow-md'
+                                  : 'border-border bg-white hover:border-primary/50'
+                              }`}
+                            >
+                              <div className="flex items-center gap-3">
+                                <Calendar className={`w-6 h-6 flex-shrink-0 ${selectedDate === date.date_evenement ? 'text-primary' : 'text-navy-deep'}`} />
+                                <div className="flex-1 min-w-0">
+                                  <p className="font-semibold text-navy-deep">{date.label}</p>
+                                  <p className="text-gray-600 text-sm flex items-center gap-1 mt-0.5">
+                                    <Clock className="w-3.5 h-3.5" />
+                                    {date.time || '14h30 - 17h'}
+                                  </p>
+                                </div>
+                                {selectedDate === date.date_evenement && (
+                                  <CheckCircle2 className="w-5 h-5 text-primary flex-shrink-0" />
+                                )}
                               </div>
-                              {selectedDate === date.date_evenement && (
-                                <CheckCircle2 className="w-5 h-5 text-primary flex-shrink-0" />
-                              )}
-                            </div>
-                          </motion.button>
+                            </motion.button>
+                            {date.date_evenement === '2026-05-30' && (
+                              <p className="mt-2 ml-1 text-xs text-gray-600 italic flex items-center gap-1.5">
+                                <Trophy className="w-3.5 h-3.5 text-primary flex-shrink-0" />
+                                On vous libère à 17h, promis. Allez Paris.
+                              </p>
+                            )}
+                          </div>
                         ))}
                       </div>
                     ) : (
