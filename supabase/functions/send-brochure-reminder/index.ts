@@ -127,7 +127,7 @@ async function buildBrochureEmail(
   content = RESEND_BANNER + content;
   content = normalizeEmailLinks(content);
 
-  const html = getEmailWrapper(content, isSchoolTalents ? "" : firstName, isSchoolTalents ? "" : civilite);
+  const html = getEmailWrapper(content, isSchoolTalents ? "" : firstName, isSchoolTalents ? "" : civilite, isSchoolTalents ? "" : lastName);
   return { subject, html, filename: info.filename, filiere: info.filiere };
 }
 
