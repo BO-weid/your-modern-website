@@ -233,6 +233,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "brochure_follow_ups_contact_id_fkey"
+            columns: ["contact_id"]
+            isOneToOne: false
+            referencedRelation: "contacts_prepa"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "brochure_follow_ups_interaction_id_fkey"
             columns: ["interaction_id"]
             isOneToOne: false
@@ -383,6 +390,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "candidatures_contact_id_fkey"
+            columns: ["contact_id"]
+            isOneToOne: false
+            referencedRelation: "contacts_prepa"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "candidatures_source_interaction_id_fkey"
             columns: ["source_interaction_id"]
             isOneToOne: false
@@ -433,6 +447,13 @@ export type Database = {
             referencedRelation: "contacts"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "contact_activity_logs_contact_id_fkey"
+            columns: ["contact_id"]
+            isOneToOne: false
+            referencedRelation: "contacts_prepa"
+            referencedColumns: ["id"]
+          },
         ]
       }
       contact_reminders: {
@@ -478,6 +499,13 @@ export type Database = {
             columns: ["contact_id"]
             isOneToOne: false
             referencedRelation: "contacts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "contact_reminders_contact_id_fkey"
+            columns: ["contact_id"]
+            isOneToOne: false
+            referencedRelation: "contacts_prepa"
             referencedColumns: ["id"]
           },
         ]
@@ -539,6 +567,13 @@ export type Database = {
             referencedRelation: "contacts"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "contact_scheduled_activities_contact_id_fkey"
+            columns: ["contact_id"]
+            isOneToOne: false
+            referencedRelation: "contacts_prepa"
+            referencedColumns: ["id"]
+          },
         ]
       }
       contact_stage_interests: {
@@ -575,6 +610,13 @@ export type Database = {
             columns: ["contact_id"]
             isOneToOne: false
             referencedRelation: "contacts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "contact_stage_interests_contact_id_fkey"
+            columns: ["contact_id"]
+            isOneToOne: false
+            referencedRelation: "contacts_prepa"
             referencedColumns: ["id"]
           },
           {
@@ -635,6 +677,13 @@ export type Database = {
             columns: ["contact_id"]
             isOneToOne: false
             referencedRelation: "contacts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "contact_tasks_contact_id_fkey"
+            columns: ["contact_id"]
+            isOneToOne: false
+            referencedRelation: "contacts_prepa"
             referencedColumns: ["id"]
           },
         ]
@@ -1279,6 +1328,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "ecr_contact_id_fkey"
+            columns: ["contact_id"]
+            isOneToOne: false
+            referencedRelation: "contacts_prepa"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "email_campaign_recipients_campaign_id_fkey"
             columns: ["campaign_id"]
             isOneToOne: false
@@ -1453,6 +1509,13 @@ export type Database = {
             referencedRelation: "contacts"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "email_events_contact_id_fkey"
+            columns: ["contact_id"]
+            isOneToOne: false
+            referencedRelation: "contacts_prepa"
+            referencedColumns: ["id"]
+          },
         ]
       }
       email_open_history: {
@@ -1557,6 +1620,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "email_reminders_contact_id_fkey"
+            columns: ["contact_id"]
+            isOneToOne: false
+            referencedRelation: "contacts_prepa"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "email_reminders_original_email_event_id_fkey"
             columns: ["original_email_event_id"]
             isOneToOne: false
@@ -1647,6 +1717,13 @@ export type Database = {
             referencedRelation: "contacts"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "eu_contact_id_fkey"
+            columns: ["contact_id"]
+            isOneToOne: false
+            referencedRelation: "contacts_prepa"
+            referencedColumns: ["id"]
+          },
         ]
       }
       email_workflow_executions: {
@@ -1698,6 +1775,13 @@ export type Database = {
             columns: ["contact_id"]
             isOneToOne: false
             referencedRelation: "contacts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "email_workflow_executions_contact_id_fkey"
+            columns: ["contact_id"]
+            isOneToOne: false
+            referencedRelation: "contacts_prepa"
             referencedColumns: ["id"]
           },
           {
@@ -1843,6 +1927,13 @@ export type Database = {
             columns: ["contact_id"]
             isOneToOne: false
             referencedRelation: "contacts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "enrollments_contact_id_fkey"
+            columns: ["contact_id"]
+            isOneToOne: false
+            referencedRelation: "contacts_prepa"
             referencedColumns: ["id"]
           },
           {
@@ -2040,6 +2131,13 @@ export type Database = {
             referencedRelation: "contacts"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "hr_applications_contact_id_fkey"
+            columns: ["contact_id"]
+            isOneToOne: false
+            referencedRelation: "contacts_prepa"
+            referencedColumns: ["id"]
+          },
         ]
       }
       inbox_emails: {
@@ -2150,6 +2248,13 @@ export type Database = {
             columns: ["contact_id"]
             isOneToOne: false
             referencedRelation: "contacts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "inbox_emails_contact_id_fkey"
+            columns: ["contact_id"]
+            isOneToOne: false
+            referencedRelation: "contacts_prepa"
             referencedColumns: ["id"]
           },
           {
@@ -2296,6 +2401,13 @@ export type Database = {
             referencedRelation: "contacts"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "inscriptions_finales_contact_id_fkey"
+            columns: ["contact_id"]
+            isOneToOne: false
+            referencedRelation: "contacts_prepa"
+            referencedColumns: ["id"]
+          },
         ]
       }
       interactions: {
@@ -2386,6 +2498,13 @@ export type Database = {
             columns: ["contact_id"]
             isOneToOne: false
             referencedRelation: "contacts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "interactions_contact_id_fkey"
+            columns: ["contact_id"]
+            isOneToOne: false
+            referencedRelation: "contacts_prepa"
             referencedColumns: ["id"]
           },
         ]
@@ -2959,10 +3078,24 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "parents_contact_id_fkey"
+            columns: ["contact_id"]
+            isOneToOne: false
+            referencedRelation: "contacts_prepa"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "parents_linked_contact_id_fkey"
             columns: ["linked_contact_id"]
             isOneToOne: false
             referencedRelation: "contacts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "parents_linked_contact_id_fkey"
+            columns: ["linked_contact_id"]
+            isOneToOne: false
+            referencedRelation: "contacts_prepa"
             referencedColumns: ["id"]
           },
         ]
@@ -3281,6 +3414,13 @@ export type Database = {
             columns: ["contact_id"]
             isOneToOne: false
             referencedRelation: "contacts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "stage_enrollments_contact_id_fkey"
+            columns: ["contact_id"]
+            isOneToOne: false
+            referencedRelation: "contacts_prepa"
             referencedColumns: ["id"]
           },
           {
@@ -3804,6 +3944,159 @@ export type Database = {
       }
     }
     Views: {
+      contacts_prepa: {
+        Row: {
+          artiste_ou_sportif: string | null
+          assigned_to: string | null
+          backfill_executed_at: string | null
+          civilite: string | null
+          classe: string | null
+          code_postal: string | null
+          company: string | null
+          created_at: string | null
+          date_naissance: string | null
+          discipline_artistique: string | null
+          email: string | null
+          fbclid: string | null
+          first_interaction_at: string | null
+          first_name: string | null
+          id: string | null
+          is_priority: boolean | null
+          last_name: string | null
+          lv1: string | null
+          lv2: string | null
+          lycee_origine: string | null
+          meta_ad_id: string | null
+          meta_ad_name: string | null
+          meta_adset_id: string | null
+          meta_adset_name: string | null
+          meta_campaign_id: string | null
+          meta_campaign_name: string | null
+          meta_form_id: string | null
+          meta_lead_id: string | null
+          meta_placement: string | null
+          nature_lead: string | null
+          notes: string | null
+          original_created_at: string | null
+          phone: string | null
+          priority_dismissed_at: string | null
+          profil: string | null
+          programs_interested: string[] | null
+          source: string | null
+          specialites: string[] | null
+          status: string | null
+          tags: string[] | null
+          unsubscribed: boolean | null
+          unsubscribed_at: string | null
+          updated_at: string | null
+          utm_campaign: string | null
+          utm_content: string | null
+          utm_medium: string | null
+          utm_source: string | null
+          ville: string | null
+        }
+        Insert: {
+          artiste_ou_sportif?: string | null
+          assigned_to?: string | null
+          backfill_executed_at?: string | null
+          civilite?: string | null
+          classe?: string | null
+          code_postal?: string | null
+          company?: string | null
+          created_at?: string | null
+          date_naissance?: string | null
+          discipline_artistique?: string | null
+          email?: string | null
+          fbclid?: string | null
+          first_interaction_at?: string | null
+          first_name?: string | null
+          id?: string | null
+          is_priority?: boolean | null
+          last_name?: string | null
+          lv1?: string | null
+          lv2?: string | null
+          lycee_origine?: string | null
+          meta_ad_id?: string | null
+          meta_ad_name?: string | null
+          meta_adset_id?: string | null
+          meta_adset_name?: string | null
+          meta_campaign_id?: string | null
+          meta_campaign_name?: string | null
+          meta_form_id?: string | null
+          meta_lead_id?: string | null
+          meta_placement?: string | null
+          nature_lead?: string | null
+          notes?: string | null
+          original_created_at?: string | null
+          phone?: string | null
+          priority_dismissed_at?: string | null
+          profil?: string | null
+          programs_interested?: string[] | null
+          source?: string | null
+          specialites?: string[] | null
+          status?: string | null
+          tags?: string[] | null
+          unsubscribed?: boolean | null
+          unsubscribed_at?: string | null
+          updated_at?: string | null
+          utm_campaign?: string | null
+          utm_content?: string | null
+          utm_medium?: string | null
+          utm_source?: string | null
+          ville?: string | null
+        }
+        Update: {
+          artiste_ou_sportif?: string | null
+          assigned_to?: string | null
+          backfill_executed_at?: string | null
+          civilite?: string | null
+          classe?: string | null
+          code_postal?: string | null
+          company?: string | null
+          created_at?: string | null
+          date_naissance?: string | null
+          discipline_artistique?: string | null
+          email?: string | null
+          fbclid?: string | null
+          first_interaction_at?: string | null
+          first_name?: string | null
+          id?: string | null
+          is_priority?: boolean | null
+          last_name?: string | null
+          lv1?: string | null
+          lv2?: string | null
+          lycee_origine?: string | null
+          meta_ad_id?: string | null
+          meta_ad_name?: string | null
+          meta_adset_id?: string | null
+          meta_adset_name?: string | null
+          meta_campaign_id?: string | null
+          meta_campaign_name?: string | null
+          meta_form_id?: string | null
+          meta_lead_id?: string | null
+          meta_placement?: string | null
+          nature_lead?: string | null
+          notes?: string | null
+          original_created_at?: string | null
+          phone?: string | null
+          priority_dismissed_at?: string | null
+          profil?: string | null
+          programs_interested?: string[] | null
+          source?: string | null
+          specialites?: string[] | null
+          status?: string | null
+          tags?: string[] | null
+          unsubscribed?: boolean | null
+          unsubscribed_at?: string | null
+          updated_at?: string | null
+          utm_campaign?: string | null
+          utm_content?: string | null
+          utm_medium?: string | null
+          utm_source?: string | null
+          ville?: string | null
+        }
+        Relationships: []
+      }
       lp_stats_by_campaign: {
         Row: {
           conversion_rate_pct: number | null

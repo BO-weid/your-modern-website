@@ -37,11 +37,11 @@ const DuplicateContactsSection = ({ onContactClick }: DuplicateContactsSectionPr
     queryKey: ['crm-contacts-duplicates'],
     queryFn: async () => {
       const { data, error } = await supabase
-        .from('contacts')
+        .from('contacts_prepa' as any)
         .select('*')
         .order('created_at', { ascending: true });
       if (error) throw error;
-      return data;
+      return data as any[];
     },
   });
 
