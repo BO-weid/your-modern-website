@@ -37,6 +37,7 @@ const professorPhotoOverrides: Record<string, string> = {
   'Catherine Velay': catherineVelayPhoto,
   'Dan Sarfati': danSarfatiPhoto,
   'Paulette Laigroz': pauletteLaigrozPhoto,
+  'Tania Sanchez': taniaSanchezPhoto,
 };
 
 const PrepaMPSIProfesseurs = () => {
