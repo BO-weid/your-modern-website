@@ -558,10 +558,69 @@ const AdminInbox = () => {
                     </div>
                   )}
 
+                  {/* Attachments */}
+                  {(() => {
+                    const attachments = (selectedEmail as any).attachments;
+                    const parsed = typeof attachments === 'string' ? JSON.parse(attachments || '[]') : (attachments || []);
+                    if (parsed.length > 0) {
+                      return (
+                        <div className="p-3 rounded-lg bg-[hsl(220,20%,16%)] space-y-2">
+                          <p className="text-sm font-medium">{parsed.length} pièce(s) jointe(s)</p>
+                          <div className="flex flex-wrap gap-2">
+                            {parsed.map((att: any, idx: number) => (
+                              <Button
+                                key={idx}
+                                variant="outline"
+                                size="sm"
+                                className="border-[hsl(220,20%,25%)] text-xs gap-1"
+                                onClick={async () => {
+                                  try {
+                                    toast.info('Téléchargement en cours...');
+                                    const { data, error } = await supabase.functions.invoke('gmail-get-attachment', {
+                                      body: {
+                                        messageId: selectedEmail.gmail_message_id,
+                                        attachmentId: att.attachmentId,
+                                        recipientEmail: selectedEmail.recipient_email,
+                                      },
+                                    });
+                                    if (error || data?.error) {
+                                      toast.error('Erreur: ' + (data?.error || error?.message));
+                                      return;
+                                    }
+                                    // Convert base64url to base64 and download
+                                    const b64 = data.data.replace(/-/g, '+').replace(/_/g, '/');
+                                    const byteCharacters = atob(b64);
+                                    const byteNumbers = new Array(byteCharacters.length);
+                                    for (let i = 0; i < byteCharacters.length; i++) {
+                                      byteNumbers[i] = byteCharacters.charCodeAt(i);
+                                    }
+                                    const blob = new Blob([new Uint8Array(byteNumbers)], { type: att.mimeType });
+                                    const url = URL.createObjectURL(blob);
+                                    const a = document.createElement('a');
+                                    a.href = url;
+                                    a.download = att.filename;
+                                    a.click();
+                                    URL.revokeObjectURL(url);
+                                    toast.success('Téléchargé: ' + att.filename);
+                                  } catch (err: any) {
+                                    toast.error('Erreur: ' + err.message);
+                                  }
+                                }}
+                              >
+                                📎 {att.filename} ({Math.round(att.size / 1024)}Ko)
+                              </Button>
+                            ))}
+                          </div>
+                        </div>
+                      );
+                    }
+                    return null;
+                  })()}
+
                   {/* Email body */}
                   <div className="prose prose-invert prose-sm max-w-none">
                     {selectedEmail.body_html ? (
-                      <div 
+                      <div
                         dangerouslySetInnerHTML={{ __html: selectedEmail.body_html }}
                         className="bg-white text-black p-4 rounded-lg"
                       />
