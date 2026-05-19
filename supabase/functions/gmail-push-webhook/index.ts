@@ -25,6 +25,13 @@ interface GmailNotification {
   historyId: string;
 }
 
+interface AttachmentMeta {
+  filename: string;
+  mimeType: string;
+  size: number;
+  attachmentId: string;
+}
+
 serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
@@ -222,6 +229,8 @@ serve(async (req) => {
       const toHeader = getHeader("To");
       const subject = getHeader("Subject");
       const dateHeader = getHeader("Date");
+      const messageIdHeader = getHeader("Message-ID");
+      const inReplyToHeader = getHeader("In-Reply-To");
 
       // Parse From header
       let fromEmail = "";
@@ -236,27 +245,37 @@ serve(async (req) => {
         }
       }
 
-      // Extract body
+      // Extract body AND attachments
       let bodyText: string | null = null;
       let bodyHtml: string | null = null;
+      const attachments: AttachmentMeta[] = [];
 
-      const extractBody = (payload: any) => {
+      const extractBodyAndAttachments = (payload: any) => {
         if (payload.body?.data) {
           const decoded = atob(payload.body.data.replace(/-/g, '+').replace(/_/g, '/'));
-          if (payload.mimeType === "text/plain") {
+          if (payload.mimeType === "text/plain" && !bodyText) {
             bodyText = decoded;
-          } else if (payload.mimeType === "text/html") {
+          } else if (payload.mimeType === "text/html" && !bodyHtml) {
             bodyHtml = decoded;
           }
         }
+        // Detect attachments
+        if (payload.body?.attachmentId && payload.filename) {
+          attachments.push({
+            filename: payload.filename,
+            mimeType: payload.mimeType || 'application/octet-stream',
+            size: payload.body.size || 0,
+            attachmentId: payload.body.attachmentId,
+          });
+        }
         if (payload.parts) {
           for (const part of payload.parts) {
-            extractBody(part);
+            extractBodyAndAttachments(part);
           }
         }
       };
 
-      extractBody(message.payload);
+      extractBodyAndAttachments(message.payload);
 
       // Parse date
       let receivedAt = new Date().toISOString();
@@ -311,6 +330,23 @@ serve(async (req) => {
         continue; // Skip if no from email
       }
 
+      // Auto-link candidature if exactly one active
+      let candidatureId: string | null = null;
+      if (contactId) {
+        const { data: cands } = await supabase
+          .from("candidatures")
+          .select("id")
+          .eq("contact_id", contactId)
+          .in("status", ["new", "in_review", "accepted", "waitlisted"])
+          .order("created_at", { ascending: false })
+          .limit(2);
+
+        if (cands && cands.length === 1) {
+          candidatureId = cands[0].id;
+          console.log("Auto-linked to candidature:", candidatureId);
+        }
+      }
+
       // Insert into inbox_emails (only for contacts with candidatures/interactions)
       const { error: insertError } = await supabase
         .from("inbox_emails")
@@ -325,15 +361,21 @@ serve(async (req) => {
           body_html: bodyHtml,
           received_at: receivedAt,
           contact_id: contactId,
+          candidature_id: candidatureId,
           status: "unread",
           is_archived: false,
+          direction: "incoming",
+          thread_id: message.threadId || null,
+          in_reply_to: inReplyToHeader || null,
+          attachments: attachments.length > 0 ? JSON.stringify(attachments) : '[]',
+          gmail_labels: message.labelIds ? JSON.stringify(message.labelIds.map((id: string) => ({ id }))) : '[]',
           raw_payload: message,
         });
 
       if (insertError) {
         console.error("Failed to insert email:", insertError);
       } else {
-        console.log("Email inserted successfully:", messageId);
+        console.log(`Email inserted: ${messageId} (${attachments.length} attachments, candidature: ${candidatureId || 'none'}, labels: ${message.labelIds?.length || 0})`);
       }
     }
 

@@ -30,6 +30,7 @@ export interface InboxEmail {
   attachments: Array<{ filename: string; mimeType: string; size: number; attachmentId: string }> | null;
   candidature_id: string | null;
   sender_user_id: string | null;
+  gmail_labels: Array<{ id: string; name?: string; color?: string }> | null;
   contact?: {
     id: string;
     first_name: string;

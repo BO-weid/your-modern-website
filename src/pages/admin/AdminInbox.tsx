@@ -56,13 +56,15 @@ import {
   FileText,
   Paperclip,
   LinkIcon,
-  X
+  X,
+  Tag
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 import { useQuery } from '@tanstack/react-query';
+import { useGmailLabels, getDisplayName, isVisibleLabel, getLabelColorClass } from '@/hooks/useGmailLabels';
 
 const statusConfig: Record<string, { label: string; color: string; icon: React.ElementType }> = {
   unread: { label: 'Non lu', color: 'bg-blue-500/20 text-blue-400', icon: Mail },
@@ -345,6 +347,106 @@ const CandidatureLinkSection = ({
           )}
         </div>
       )}
+    </div>
+  );
+};
+
+// ---- Gmail Labels Section ----
+const GmailLabelsSection = ({
+  email,
+  onUpdate,
+}: {
+  email: InboxEmail;
+  onUpdate: () => void;
+}) => {
+  const [showLabelPicker, setShowLabelPicker] = useState(false);
+  const { labels: availableLabels, modifyLabels } = useGmailLabels(email.recipient_email);
+
+  const currentLabels = (() => {
+    const raw = (email as any).gmail_labels;
+    const parsed = typeof raw === 'string' ? JSON.parse(raw || '[]') : (raw || []);
+    return parsed.filter((l: any) => isVisibleLabel(l.id));
+  })();
+
+  const currentLabelIds = new Set(currentLabels.map((l: any) => l.id));
+
+  const handleToggleLabel = async (labelId: string) => {
+    if (!email.gmail_message_id) return;
+    const isAdding = !currentLabelIds.has(labelId);
+    try {
+      await modifyLabels.mutateAsync({
+        messageId: email.gmail_message_id,
+        addLabelIds: isAdding ? [labelId] : undefined,
+        removeLabelIds: !isAdding ? [labelId] : undefined,
+        emailId: email.id,
+        recipientEmail: email.recipient_email || '',
+      });
+      onUpdate();
+      setShowLabelPicker(false);
+    } catch {
+      // error handled in hook
+    }
+  };
+
+  if (!email.gmail_message_id) return null;
+
+  return (
+    <div className="p-3 rounded-lg bg-[hsl(220,20%,16%)]">
+      <div className="flex items-center gap-2 flex-wrap">
+        <Tag className="h-4 w-4 text-purple-400 shrink-0" />
+        <span className="text-sm shrink-0">Labels :</span>
+        {currentLabels.length > 0 ? (
+          currentLabels.map((label: any) => (
+            <Badge
+              key={label.id}
+              variant="outline"
+              className={cn("text-xs", getLabelColorClass(label.id))}
+            >
+              {getDisplayName(label)}
+            </Badge>
+          ))
+        ) : (
+          <span className="text-sm text-muted-foreground">Aucun label</span>
+        )}
+        <div className="relative ml-auto">
+          <Button
+            variant="outline"
+            size="sm"
+            className="text-xs border-[hsl(220,20%,25%)] gap-1"
+            onClick={() => setShowLabelPicker(!showLabelPicker)}
+          >
+            <Tag className="h-3 w-3" />
+            Gérer
+          </Button>
+          {showLabelPicker && (
+            <div className="absolute right-0 top-full mt-1 z-50 bg-[hsl(220,20%,14%)] border border-[hsl(220,20%,25%)] rounded-md shadow-lg p-2 min-w-[220px] max-h-[300px] overflow-y-auto">
+              <p className="text-xs text-muted-foreground px-2 py-1 mb-1">Cliquez pour ajouter/retirer</p>
+              {availableLabels.map((label) => {
+                const isActive = currentLabelIds.has(label.id);
+                return (
+                  <button
+                    key={label.id}
+                    className={cn(
+                      "w-full text-left px-3 py-1.5 text-sm rounded flex items-center justify-between gap-2",
+                      isActive
+                        ? "bg-purple-500/15 text-purple-300"
+                        : "hover:bg-[hsl(220,20%,20%)]"
+                    )}
+                    onClick={() => handleToggleLabel(label.id)}
+                    disabled={modifyLabels.isPending}
+                  >
+                    <span className="truncate">{getDisplayName(label)}</span>
+                    {isActive && <CheckCircle2 className="h-3 w-3 text-purple-400 shrink-0" />}
+                  </button>
+                );
+              })}
+              {availableLabels.length === 0 && (
+                <p className="text-sm text-muted-foreground px-2 py-2">Aucun label disponible</p>
+              )}
+            </div>
+          )}
+        </div>
+      </div>
     </div>
   );
 };
@@ -754,6 +856,12 @@ const AdminInbox = () => {
                     return null;
                   })()}
 
+                  {/* Gmail Labels */}
+                  <GmailLabelsSection
+                    email={selectedEmail}
+                    onUpdate={() => refetch()}
+                  />
+
                   {/* Email body */}
                   <div className="prose prose-invert prose-sm max-w-none">
                     {selectedEmail.body_html ? (
@@ -889,6 +997,17 @@ const EmailList = ({ emails, isLoading, onSelect, onArchive, onDelete, showRecip
                     {email.attachments && email.attachments.length > 0 && (
                       <Paperclip className="h-3 w-3 text-muted-foreground" />
                     )}
+                    {(() => {
+                      const raw = (email as any).gmail_labels;
+                      const parsed = typeof raw === 'string' ? JSON.parse(raw || '[]') : (raw || []);
+                      const visible = parsed.filter((l: any) => isVisibleLabel(l.id) && l.id !== 'INBOX');
+                      if (visible.length === 0) return null;
+                      return visible.slice(0, 3).map((l: any) => (
+                        <Badge key={l.id} variant="outline" className={cn("text-[10px] px-1.5 py-0", getLabelColorClass(l.id))}>
+                          {getDisplayName(l)}
+                        </Badge>
+                      ));
+                    })()}
                   </div>
                   <p className={cn(
                     "text-sm truncate mb-1",
