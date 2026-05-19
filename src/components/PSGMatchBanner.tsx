@@ -23,51 +23,6 @@ export const PSGMatchBanner = () => {
         style={{ backgroundImage: `url("data:image/svg+xml;utf8,${grainSvg}")` }}
       />
 
-      {/* Cercle néon jaune-lime débordant en haut à droite */}
-      <div
-        aria-hidden
-        className="absolute pointer-events-none"
-        style={{
-          top: '-90px',
-          right: '-90px',
-          width: '230px',
-          height: '230px',
-          borderRadius: '50%',
-          border: '2px solid #D4F542',
-          boxShadow:
-            '0 0 24px rgba(212,245,66,0.55), inset 0 0 24px rgba(212,245,66,0.25)',
-        }}
-      />
-
-      {/* Traits orange diagonaux décoratifs */}
-      <div
-        aria-hidden
-        className="absolute pointer-events-none hidden sm:block"
-        style={{
-          top: '38%',
-          right: '60px',
-          width: '90px',
-          height: '3px',
-          background: '#FF8C42',
-          transform: 'rotate(-22deg)',
-          borderRadius: '2px',
-          boxShadow: '0 0 10px rgba(255,140,66,0.6)',
-        }}
-      />
-      <div
-        aria-hidden
-        className="absolute pointer-events-none hidden sm:block"
-        style={{
-          top: '52%',
-          right: '30px',
-          width: '60px',
-          height: '3px',
-          background: '#E85D3C',
-          transform: 'rotate(-22deg)',
-          borderRadius: '2px',
-          boxShadow: '0 0 10px rgba(232,93,60,0.55)',
-        }}
-      />
 
       {/* Contenu */}
       <div className="relative z-10">
