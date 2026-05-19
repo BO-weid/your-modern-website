@@ -251,7 +251,7 @@ const AdminTestMaths = () => {
                     </div>
                     <div className="max-h-[400px] overflow-y-auto p-2">
                       {ecgCandidatures.map(c => (
-                        <CandidatureRow
+                        <CandidatureRow inscriptionsIndex={inscriptionsIndex}
                           key={c.id}
                           candidature={c}
                           onClick={() => setSelectedCandidature(c)}
@@ -275,7 +275,7 @@ const AdminTestMaths = () => {
                     </div>
                     <div className="max-h-[400px] overflow-y-auto p-2">
                       {mpsiCandidatures.map(c => (
-                        <CandidatureRow
+                        <CandidatureRow inscriptionsIndex={inscriptionsIndex}
                           key={c.id}
                           candidature={c}
                           onClick={() => setSelectedCandidature(c)}
@@ -296,7 +296,7 @@ const AdminTestMaths = () => {
                     </div>
                     <div className="max-h-[400px] overflow-y-auto p-2">
                       {otherCandidatures.map(c => (
-                        <CandidatureRow
+                        <CandidatureRow inscriptionsIndex={inscriptionsIndex}
                           key={c.id}
                           candidature={c}
                           onClick={() => setSelectedCandidature(c)}
