@@ -43,20 +43,43 @@ const isUuid = (s: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
+  // Two modes:
+  //  - JSON mode (POST or ?format=json): front React calls via supabase.functions.invoke
+  //    and reads { success, status, firstName, action }.
+  //  - HTML mode (legacy GET): kept as fallback for any old email link still in the wild.
   const url = new URL(req.url);
-  const token = url.searchParams.get("token") || "";
-  const action = url.searchParams.get("action") || "";
+  const wantsJson = req.method === "POST"
+    || url.searchParams.get("format") === "json"
+    || (req.headers.get("accept") || "").includes("application/json");
+
+  let token = url.searchParams.get("token") || "";
+  let action = url.searchParams.get("action") || "";
+
+  if (req.method === "POST") {
+    try {
+      const body = await req.json();
+      token = body?.token || token;
+      action = body?.action || action;
+    } catch { /* ignore */ }
+  }
+
+  const jsonResp = (payload: Record<string, unknown>, status: number) =>
+    new Response(JSON.stringify(payload), {
+      status,
+      headers: { ...corsHeaders, "Content-Type": "application/json; charset=utf-8" },
+    });
+
+  const htmlResp = (title: string, body: string, isError: boolean, status: number) =>
+    new Response(htmlPage(title, body, isError), { status, headers: htmlHeaders });
 
   if (!isUuid(token) || (action !== "confirm" && action !== "decline")) {
-    return new Response(
-      htmlPage("Lien invalide", `
-        <div class="icon">⚠️</div>
-        <h1>Lien invalide</h1>
-        <p>Ce lien n'est pas reconnu. Vous pouvez répondre directement à l'email pour nous indiquer votre présence.</p>
-        <a class="btn" href="https://weid.education/portes-ouvertes">Voir nos prochaines JPO</a>
-      `, true),
-      { status: 400, headers: htmlHeaders },
-    );
+    if (wantsJson) return jsonResp({ success: false, status: "invalid" }, 400);
+    return htmlResp("Lien invalide", `
+      <div class="icon">⚠️</div>
+      <h1>Lien invalide</h1>
+      <p>Ce lien n'est pas reconnu. Vous pouvez répondre directement à l'email pour nous indiquer votre présence.</p>
+      <a class="btn" href="https://weid.education/portes-ouvertes">Voir nos prochaines JPO</a>
+    `, true, 400);
   }
 
   try {
@@ -72,30 +95,26 @@ serve(async (req) => {
       .maybeSingle();
 
     if (error || !interaction) {
-      return new Response(
-        htmlPage("Lien introuvable", `
-          <div class="icon">🔎</div>
-          <h1>Lien introuvable ou déjà utilisé</h1>
-          <p>Ce lien n'est plus actif. Si vous souhaitez modifier votre choix, répondez simplement à notre email.</p>
-          <a class="btn" href="https://weid.education/portes-ouvertes">Voir nos JPO</a>
-        `, true),
-        { status: 404, headers: htmlHeaders },
-      );
+      if (wantsJson) return jsonResp({ success: false, status: "invalid" }, 404);
+      return htmlResp("Lien introuvable", `
+        <div class="icon">🔎</div>
+        <h1>Lien introuvable ou déjà utilisé</h1>
+        <p>Ce lien n'est plus actif. Si vous souhaitez modifier votre choix, répondez simplement à notre email.</p>
+        <a class="btn" href="https://weid.education/portes-ouvertes">Voir nos JPO</a>
+      `, true, 404);
     }
 
     const expires = interaction.confirmation_token_expires_at
       ? new Date(interaction.confirmation_token_expires_at)
       : null;
     if (expires && expires.getTime() < Date.now()) {
-      return new Response(
-        htmlPage("Lien expiré", `
-          <div class="icon">⌛</div>
-          <h1>Ce lien a expiré</h1>
-          <p>Vous pouvez nous écrire directement pour nous indiquer votre choix.</p>
-          <a class="btn" href="https://weid.education/portes-ouvertes">Voir nos prochaines JPO</a>
-        `, true),
-        { status: 410, headers: htmlHeaders },
-      );
+      if (wantsJson) return jsonResp({ success: false, status: "expired" }, 410);
+      return htmlResp("Lien expiré", `
+        <div class="icon">⌛</div>
+        <h1>Ce lien a expiré</h1>
+        <p>Vous pouvez nous écrire directement pour nous indiquer votre choix.</p>
+        <a class="btn" href="https://weid.education/portes-ouvertes">Voir nos prochaines JPO</a>
+      `, true, 410);
     }
 
     const updates: Record<string, unknown> = {
@@ -117,8 +136,17 @@ serve(async (req) => {
     if (upErr) throw upErr;
 
     const firstName = (interaction as any).contact?.first_name || "";
-    const greeting = firstName ? `Merci ${firstName} !` : "Merci !";
 
+    if (wantsJson) {
+      return jsonResp({
+        success: true,
+        status: action === "confirm" ? "confirmed" : "declined",
+        action,
+        firstName,
+      }, 200);
+    }
+
+    const greeting = firstName ? `Merci ${firstName} !` : "Merci !";
     const body = action === "confirm"
       ? `
         <div class="icon">✅</div>
@@ -134,20 +162,15 @@ serve(async (req) => {
         <p>N'hésitez pas à consulter nos prochaines dates ou à nous écrire pour échanger autrement.</p>
         <a class="btn" href="https://weid.education/portes-ouvertes">Voir nos prochaines JPO</a>
       `;
-
-    return new Response(
-      htmlPage(action === "confirm" ? "Présence confirmée" : "Réponse enregistrée", body),
-      { status: 200, headers: htmlHeaders },
-    );
+    return htmlResp(action === "confirm" ? "Présence confirmée" : "Réponse enregistrée", body, false, 200);
   } catch (e: any) {
     console.error("confirm-jpo-attendance error", e);
-    return new Response(
-      htmlPage("Erreur", `
-        <div class="icon">⚠️</div>
-        <h1>Une erreur est survenue</h1>
-        <p>Merci de réessayer plus tard ou de répondre directement à notre email.</p>
-      `, true),
-      { status: 500, headers: htmlHeaders },
-    );
+    if (wantsJson) return jsonResp({ success: false, status: "error" }, 500);
+    return htmlResp("Erreur", `
+      <div class="icon">⚠️</div>
+      <h1>Une erreur est survenue</h1>
+      <p>Merci de réessayer plus tard ou de répondre directement à notre email.</p>
+    `, true, 500);
   }
 });
+
