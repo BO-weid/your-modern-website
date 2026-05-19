@@ -25,10 +25,6 @@ import { cn } from '@/lib/utils';
 import { useContactProfile } from '@/hooks/useContactProfile';
 import { useEventDates } from '@/hooks/useEventDates';
 import { format as formatDate } from 'date-fns';
-import { toast } from 'sonner';
-import { cn } from '@/lib/utils';
-import { useContactProfile } from '@/hooks/useContactProfile';
-import { useEventDates } from '@/hooks/useEventDates';
 
 // Helper to get the school year start date
 const getSchoolYearStartDate = (): Date => {
