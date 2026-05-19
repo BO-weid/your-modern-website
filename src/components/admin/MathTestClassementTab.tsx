@@ -11,6 +11,7 @@ import { Badge } from '@/components/ui/badge';
 import { Trophy, Users, TrendingUp, ArrowDownUp } from 'lucide-react';
 import { computeMathScore } from '@/hooks/useMathTest';
 import { normalizeProgram } from '@/types/mathTest';
+import { buildInscriptionsIndex, resolveEffectiveProgram } from '@/lib/mathTestEffectiveProgram';
 
 interface RankedCandidate {
   id: string;
