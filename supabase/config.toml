@@ -93,6 +93,9 @@ verify_jwt = false
 [functions.request-meta-brochure]
 verify_jwt = false
 
+[functions.send-talent-welcome]
+verify_jwt = true
+
 
 [functions.unsubscribe-verify]
 verify_jwt = false
