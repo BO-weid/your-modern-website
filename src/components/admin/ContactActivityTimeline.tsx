@@ -9,7 +9,7 @@ import {
   BookOpen, DoorOpen, GraduationCap, CalendarCheck,
   MessageSquare, Clock, ArrowRightLeft,
   Inbox, Eye, MousePointer, CheckCircle, Send,
-  Plus, PhoneIncoming, PhoneOutgoing, Users, StickyNote, Video, Calendar
+  Plus, PhoneIncoming, PhoneOutgoing, Users, StickyNote, Video, Calendar, UserPlus
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import AddActivityDialog from './AddActivityDialog';
