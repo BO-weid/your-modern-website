@@ -126,6 +126,39 @@ const AdminTestMaths = () => {
     },
   });
 
+  const { data: inscriptions } = useQuery({
+    queryKey: ['admin-math-test-inscriptions-for-effective-program'],
+    queryFn: async () => {
+      const pageSize = 1000;
+      const all: any[] = [];
+      let from = 0;
+      // eslint-disable-next-line no-constant-condition
+      while (true) {
+        const { data, error } = await supabase
+          .from('math_test_inscriptions')
+          .select('program, candidature_id, email, updated_at, created_at')
+          .range(from, from + pageSize - 1);
+        if (error) throw error;
+        const chunk = data ?? [];
+        all.push(...chunk);
+        if (chunk.length < pageSize) break;
+        from += pageSize;
+      }
+      return all;
+    },
+  });
+
+  const inscriptionsIndex = useMemo(
+    () => buildInscriptionsIndex(inscriptions ?? []),
+    [inscriptions],
+  );
+
+  const getEffective = (c: any) =>
+    resolveEffectiveProgram(
+      { id: c.id, program: c.program, email: c.contacts?.email ?? null },
+      inscriptionsIndex,
+    );
+
   const filtered = candidatures?.filter(c => {
     const matchSearch =
       searchTerm === '' ||
@@ -135,16 +168,16 @@ const AdminTestMaths = () => {
 
     const matchProgram =
       filterProgram === 'all' ||
-      normalizeProgram(c.program) === filterProgram;
+      normalizeProgram(getEffective(c)) === filterProgram;
 
     return matchSearch && matchProgram;
   });
 
-  // Groupes ECG / MPSI / autres
-  const ecgCandidatures = filtered?.filter(c => normalizeProgram(c.program) === 'prepa-ecg') || [];
-  const mpsiCandidatures = filtered?.filter(c => normalizeProgram(c.program) === 'prepa-mpsi') || [];
+  // Groupes ECG / MPSI / autres (sur la filière effective)
+  const ecgCandidatures = filtered?.filter(c => normalizeProgram(getEffective(c)) === 'prepa-ecg') || [];
+  const mpsiCandidatures = filtered?.filter(c => normalizeProgram(getEffective(c)) === 'prepa-mpsi') || [];
   const otherCandidatures = filtered?.filter(
-    c => !['prepa-ecg', 'prepa-mpsi'].includes(normalizeProgram(c.program))
+    c => !['prepa-ecg', 'prepa-mpsi'].includes(normalizeProgram(getEffective(c)))
   ) || [];
 
   return (
