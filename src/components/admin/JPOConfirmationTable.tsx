@@ -18,12 +18,13 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { 
   Phone, Mail, Search, PhoneCall, CheckCircle2, XCircle, Trash2,
-  MessageSquare, UserCheck, Clock, CalendarDays, Users, GraduationCap, BookOpen
+  MessageSquare, UserCheck, Clock, CalendarDays, Users, GraduationCap, BookOpen, Send
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { useContactProfile } from '@/hooks/useContactProfile';
 import { useEventDates } from '@/hooks/useEventDates';
+import { format as formatDate } from 'date-fns';
 
 // Helper to get the school year start date
 const getSchoolYearStartDate = (): Date => {
@@ -176,6 +177,25 @@ const JPOConfirmationTable = ({ onContactClick }: JPOConfirmationTableProps) => 
     onError: (error) => {
       console.error('Error deleting interaction:', error);
       toast.error('Erreur lors de la suppression');
+    },
+  });
+
+  // Send JPO reminder mutation
+  const sendReminderMutation = useMutation({
+    mutationFn: async (interactionId: string) => {
+      const { data, error } = await supabase.functions.invoke('send-jpo-reminder', {
+        body: { interactionId },
+      });
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['event-confirmations'] });
+      toast.success('Email de relance envoyé');
+    },
+    onError: (error: any) => {
+      console.error('Error sending reminder:', error);
+      toast.error(`Erreur : ${error?.message || 'envoi impossible'}`);
     },
   });
 
@@ -427,13 +447,14 @@ const JPOConfirmationTable = ({ onContactClick }: JPOConfirmationTableProps) => 
                 <TableHead className="text-muted-foreground text-center">Ne participe pas</TableHead>
                 <TableHead className="text-muted-foreground text-center">Pas de réponse</TableHead>
                 <TableHead className="text-muted-foreground">Notes</TableHead>
+                <TableHead className="text-muted-foreground w-10">Relance</TableHead>
                 <TableHead className="text-muted-foreground w-10"></TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {isLoading ? (
                 <TableRow>
-                   <TableCell colSpan={10} className="text-center py-8 text-muted-foreground">
+                   <TableCell colSpan={11} className="text-center py-8 text-muted-foreground">
                     Chargement...
                   </TableCell>
                 </TableRow>
@@ -650,6 +671,71 @@ const JPOConfirmationTable = ({ onContactClick }: JPOConfirmationTableProps) => 
                         </Popover>
                       </TableCell>
                       <TableCell>
+                        {(() => {
+                          const eventDay = reg.event_date ? new Date(reg.event_date) : null;
+                          const today = new Date();
+                          today.setHours(0, 0, 0, 0);
+                          if (eventDay) eventDay.setHours(0, 0, 0, 0);
+                          const days = eventDay
+                            ? Math.round((eventDay.getTime() - today.getTime()) / 86400000)
+                            : null;
+                          const isPast = days !== null && days < 0;
+                          const hasEmail = !!contact?.email;
+                          const disabled = !hasEmail || isPast || sendReminderMutation.isPending || !reg.event_date;
+                          const tooltip = !hasEmail
+                            ? 'Pas d\'email'
+                            : isPast
+                            ? 'Date passée'
+                            : days === 0
+                            ? 'Envoyer la relance (JPO aujourd\'hui)'
+                            : days === 1
+                            ? 'Envoyer la relance (J-1)'
+                            : `Envoyer la relance (J-${days})`;
+                          const alreadySent = !!reg.reminder_sent_at;
+                          return (
+                            <AlertDialog>
+                              <AlertDialogTrigger asChild>
+                                <Button
+                                  size="icon"
+                                  variant="ghost"
+                                  disabled={disabled}
+                                  className={cn(
+                                    'h-8 w-8',
+                                    alreadySent ? 'text-amber-400 hover:text-amber-300' : 'text-muted-foreground hover:text-primary'
+                                  )}
+                                  title={tooltip}
+                                >
+                                  <Send className="h-4 w-4" />
+                                </Button>
+                              </AlertDialogTrigger>
+                              <AlertDialogContent>
+                                <AlertDialogHeader>
+                                  <AlertDialogTitle>Envoyer la relance JPO ?</AlertDialogTitle>
+                                  <AlertDialogDescription>
+                                    Un email sera envoyé à <strong>{contact?.first_name} {contact?.last_name}</strong> ({contact?.email})
+                                    pour la JPO du {reg.event_date ? formatDate(new Date(reg.event_date), 'dd MMM yyyy', { locale: fr }) : '—'}.
+                                    L'email contiendra deux boutons (confirmer / décliner) qui mettront à jour cette ligne automatiquement.
+                                    {alreadySent && (
+                                      <span className="block mt-2 text-amber-500">
+                                        ⚠️ Une relance a déjà été envoyée le {formatDate(new Date(reg.reminder_sent_at), 'dd MMM yyyy à HH:mm', { locale: fr })}.
+                                      </span>
+                                    )}
+                                  </AlertDialogDescription>
+                                </AlertDialogHeader>
+                                <AlertDialogFooter>
+                                  <AlertDialogCancel>Annuler</AlertDialogCancel>
+                                  <AlertDialogAction
+                                    onClick={() => sendReminderMutation.mutate(reg.id)}
+                                  >
+                                    Envoyer
+                                  </AlertDialogAction>
+                                </AlertDialogFooter>
+                              </AlertDialogContent>
+                            </AlertDialog>
+                          );
+                        })()}
+                      </TableCell>
+                      <TableCell>
                         <AlertDialog>
                           <AlertDialogTrigger asChild>
                             <Button size="icon" variant="ghost" className="h-8 w-8 text-muted-foreground hover:text-red-400">
@@ -680,7 +766,7 @@ const JPOConfirmationTable = ({ onContactClick }: JPOConfirmationTableProps) => 
                 })
               ) : (
                 <TableRow>
-                  <TableCell colSpan={10} className="text-center py-8 text-muted-foreground">
+                  <TableCell colSpan={11} className="text-center py-8 text-muted-foreground">
                     Aucune inscription aux événements
                   </TableCell>
                 </TableRow>

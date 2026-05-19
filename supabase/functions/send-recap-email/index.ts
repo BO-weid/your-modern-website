@@ -51,7 +51,10 @@ const handler = async (req: Request): Promise<Response> => {
       includeJPODates,
       includeEventsLink,
       customMessage,
+      tone: rawTone,
     } = await req.json();
+
+    const tone: "followup" | "cold" = rawTone === "cold" ? "cold" : "followup";
 
     if (!contactId || !contactEmail) {
       return new Response(
@@ -105,17 +108,40 @@ const handler = async (req: Request): Promise<Response> => {
           const time = d.heure_debut && d.heure_fin
             ? ` — ${d.heure_debut.replace(":", "h")} à ${d.heure_fin.replace(":", "h")}`
             : "";
+
+          if (tone === "cold") {
+            const isoDate = (d.date_evenement as string).split("T")[0];
+            const signupUrl = `https://weid.education/portes-ouvertes?date=${isoDate}`;
+            return `
+              <tr><td style="padding: 6px 0;">
+                <table width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#ffffff; border:1px solid #e1e8e1; border-radius:8px;">
+                  <tr>
+                    <td style="padding: 14px 16px; font-family: Georgia, serif;">
+                      <p style="margin:0; font-size:15px; color:#1a1a2e; font-weight:bold;">${capitalizedDate}</p>
+                      <p style="margin:4px 0 0 0; font-size:13px; color:#666;">${time.replace(/^ — /, "")}</p>
+                    </td>
+                    <td width="140" align="right" style="padding: 12px 14px;">
+                      <a href="${signupUrl}" style="background: linear-gradient(135deg, #c9a227 0%, #d4af37 100%); color:#1a365d !important; padding: 9px 14px; text-decoration:none; border-radius:6px; font-weight:600; font-size:12px; font-family: Georgia, serif; display:inline-block;">Je m'inscris →</a>
+                    </td>
+                  </tr>
+                </table>
+              </td></tr>
+            `;
+          }
+
           return `<li style="font-family: Georgia, serif; font-size: 15px; color: #333; margin-bottom: 8px; line-height: 1.5;">${capitalizedDate}${time}</li>`;
         }).join("");
+
+        const innerList = tone === "cold"
+          ? `<table width="100%" cellpadding="0" cellspacing="0" border="0">${dateItems}</table>`
+          : `<ul style="margin: 0; padding-left: 20px;">${dateItems}</ul>`;
 
         jpoDatesHtml = `
           <div style="margin: 24px 0; padding: 20px; background-color: #f0f7f0; border-radius: 10px; border: 1px solid #d4edda;">
             <p style="font-family: Georgia, serif; font-size: 16px; font-weight: bold; color: #1a1a2e; margin: 0 0 12px 0;">
               📅 Prochaines Journées Portes Ouvertes
             </p>
-            <ul style="margin: 0; padding-left: 20px;">
-              ${dateItems}
-            </ul>
+            ${innerList}
             <p style="font-family: Georgia, serif; font-size: 14px; color: #666; margin: 12px 0 0 0;">
               <a href="https://weid.education/portes-ouvertes" style="color: #b8860b; text-decoration: underline; font-family: Georgia, serif;">S'inscrire à une JPO →</a>
             </p>
@@ -180,14 +206,23 @@ const handler = async (req: Request): Promise<Response> => {
       ? `<p style="font-family: Georgia, serif; font-size: 16px; line-height: 1.6; color: #333; margin: 0 0 16px 0;">${customMessage.replace(/\n/g, "<br>")}</p>`
       : "";
 
+    // Intro / outro depend on tone
+    const introHtml = tone === "cold"
+      ? `<p>Nous souhaitions partager avec vous nos prochaines dates de Journées Portes Ouvertes ainsi que nos brochures, au cas où notre école correspondrait à votre projet.</p>`
+      : `<p>Suite à notre échange, voici un récapitulatif des informations qui pourront vous être utiles pour votre projet d'études.</p>`;
+
+    const outroHtml = tone === "cold"
+      ? `<p>Si vous souhaitez en discuter ou réserver une visite, il suffit de répondre à ce mail ou de cliquer sur l'une des dates ci-dessus.</p>`
+      : `<p>N'hésitez pas à revenir vers nous si vous avez la moindre question. Nous serons ravis de vous accompagner dans votre projet.</p>`;
+
     // Assemble email content
     const emailContent = `
       ${customMessageHtml}
-      <p>Suite à notre échange, voici un récapitulatif des informations qui pourront vous être utiles pour votre projet d'études.</p>
+      ${introHtml}
       ${brochuresHtml}
       ${jpoDatesHtml}
       ${eventsLinkHtml}
-      <p>N'hésitez pas à revenir vers nous si vous avez la moindre question. Nous serons ravis de vous accompagner dans votre projet.</p>
+      ${outroHtml}
     `;
 
     const emailHtml = getEmailWrapper(
@@ -199,7 +234,15 @@ const handler = async (req: Request): Promise<Response> => {
     // Build subject
     const brochureLabels = brochureLinks.map((b) => b.label);
     let emailSubject = "Récapitulatif — WeiD";
-    if (brochureLabels.length === 1) {
+    if (tone === "cold") {
+      if (brochureLabels.length > 0 && includeJPODates) {
+        emailSubject = `Découvrez WeiD — brochures + prochaines JPO`;
+      } else if (brochureLabels.length > 0) {
+        emailSubject = `Découvrez WeiD — nos brochures`;
+      } else {
+        emailSubject = `Découvrez WeiD — nos prochaines Journées Portes Ouvertes`;
+      }
+    } else if (brochureLabels.length === 1) {
       emailSubject = `Votre brochure ${brochureLabels[0]} — WeiD`;
     } else if (brochureLabels.length > 1) {
       emailSubject = `Vos brochures — WeiD`;
@@ -207,12 +250,13 @@ const handler = async (req: Request): Promise<Response> => {
       emailSubject = `Prochaines dates JPO — WeiD`;
     }
 
-    // Send email
+    // Send email (cold tone => add reply_to so replies arrive in inbox)
     const emailResponse = await resend.emails.send({
       from: "WeiD <contact@weid.education>",
       to: [contactEmail],
       subject: emailSubject,
       html: emailHtml,
+      reply_to: "contact@weid.one",
     });
 
     console.log("Recap email sent:", emailResponse);
@@ -227,7 +271,7 @@ const handler = async (req: Request): Promise<Response> => {
     // Record email event
     await supabase.from("email_events").insert({
       contact_id: contactId,
-      email_type: "recap",
+      email_type: tone === "cold" ? "recap_cold" : "recap",
       subject: emailSubject,
       recipient_email: contactEmail,
       resend_email_id: emailResponse.data?.id || null,
@@ -239,7 +283,7 @@ const handler = async (req: Request): Promise<Response> => {
     await supabase.from("interactions").insert({
       contact_id: contactId,
       interaction_type: "email_envoye",
-      comments: `Email récapitulatif envoyé (${sentItems.join(", ")})`,
+      comments: `Email récapitulatif envoyé${tone === "cold" ? " (mode réactivation)" : ""} (${sentItems.join(", ")})`,
     });
 
     return new Response(

@@ -102,3 +102,9 @@ verify_jwt = false
 
 [functions.replay-webhook-event]
 verify_jwt = true
+
+[functions.send-jpo-reminder]
+verify_jwt = false
+
+[functions.confirm-jpo-attendance]
+verify_jwt = false
