@@ -6,6 +6,16 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
+// Headers used for every HTML response so browsers/proxies cannot
+// reinterpret the payload as JSON/plain-text (which would surface the raw
+// source to the user instead of the rendered confirmation page).
+const htmlHeaders = {
+  ...corsHeaders,
+  "Content-Type": "text/html; charset=utf-8",
+  "X-Content-Type-Options": "nosniff",
+  "Cache-Control": "no-store",
+};
+
 const htmlPage = (title: string, body: string, isError = false): string => `<!DOCTYPE html>
 <html lang="fr">
 <head>
