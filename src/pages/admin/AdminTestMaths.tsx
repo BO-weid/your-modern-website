@@ -28,20 +28,26 @@ import { MathTestClassementTab } from '@/components/admin/MathTestClassementTab'
 // ─── Ligne candidat avec score inline ────────────────────────────────────────
 const CandidatureRow = ({
   candidature,
+  inscriptionsIndex,
   onClick,
 }: {
   candidature: any;
+  inscriptionsIndex: InscriptionsIndex;
   onClick: () => void;
 }) => {
+  const effectiveProgram = resolveEffectiveProgram(
+    { id: candidature.id, program: candidature.program, email: candidature.contacts?.email ?? null },
+    inscriptionsIndex,
+  );
   const { data: reponses } = useMathTestReponses(candidature.id);
-  const { data: config } = useMathTestConfig(candidature.program);
+  const { data: config } = useMathTestConfig(effectiveProgram);
 
   const hasScore = reponses && reponses.length > 0 && config && config.some(c => c.reponse_correcte);
   let scoreLabel: string | null = null;
   let scorePercent = 0;
 
   if (hasScore) {
-    const score = computeMathScore(config!, reponses!, candidature.program);
+    const score = computeMathScore(config!, reponses!, effectiveProgram);
     scoreLabel = `${score.score_total.toFixed(1)} / ${score.score_max.toFixed(0)}`;
     scorePercent = score.score_max > 0 ? Math.round((score.score_total / score.score_max) * 100) : 0;
   }
