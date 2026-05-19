@@ -72,6 +72,7 @@ const BROCHURE_OPTIONS: BrochureOption[] = [
 
 const SendRecapEmailDialog = ({ contact }: SendRecapEmailDialogProps) => {
   const [open, setOpen] = useState(false);
+  const [tone, setTone] = useState<'followup' | 'cold'>('followup');
   const [selectedBrochures, setSelectedBrochures] = useState<string[]>([]);
   const [includeJPODates, setIncludeJPODates] = useState(true);
   const [includeEventsLink, setIncludeEventsLink] = useState(true);
