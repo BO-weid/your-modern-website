@@ -464,6 +464,9 @@ const PortesOuvertes = () => {
                       </div>
                     )}
                   </div>
+                  </div>
+
+
 
                   {/* Colonne droite - Contenu dynamique selon le programme */}
                   <div className={`rounded-2xl p-6 md:p-8 border ${
