@@ -188,6 +188,7 @@ const AppContent = () => {
         <Route path="/brochure" element={<Brochure />} />
         <Route path="/brochures/:filename" element={<BrochureFileRedirect />} />
         <Route path="/portes-ouvertes" element={<PortesOuvertes />} />
+        <Route path="/jpo-confirmation" element={<JPOConfirmation />} />
         <Route path="/candidature" element={<Candidature />} />
         <Route path="/recrutement" element={<Recrutement />} />
         <Route path="/assister-cours" element={<AssisterCours />} />
