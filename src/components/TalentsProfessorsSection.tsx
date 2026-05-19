@@ -38,6 +38,7 @@ const professorPhotos: Record<string, string> = {
   'benedicte-ourbak-talents': benedicteOurbakPhoto,
   'aleth-mandula': alethMandulaPhoto,
   'daniel-saadoun': danielSaadounPhoto,
+  'david-colle': davidColleTalentsPhoto,
   'david-colle-talents': davidColleTalentsPhoto,
 };
 
