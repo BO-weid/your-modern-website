@@ -39,6 +39,7 @@ const triggerCls = "bg-[hsl(220,20%,14%)] border-[hsl(220,20%,22%)]";
 export default function AddTalentDialog({ open, onOpenChange }: Props) {
   const queryClient = useQueryClient();
   const [form, setForm] = useState<Record<string, string>>({});
+  const [sendWelcome, setSendWelcome] = useState(false);
 
   const mutation = useMutation({
     mutationFn: async (data: Record<string, string>) => {
