@@ -108,17 +108,40 @@ const handler = async (req: Request): Promise<Response> => {
           const time = d.heure_debut && d.heure_fin
             ? ` — ${d.heure_debut.replace(":", "h")} à ${d.heure_fin.replace(":", "h")}`
             : "";
+
+          if (tone === "cold") {
+            const isoDate = (d.date_evenement as string).split("T")[0];
+            const signupUrl = `https://weid.education/portes-ouvertes?date=${isoDate}`;
+            return `
+              <tr><td style="padding: 6px 0;">
+                <table width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#ffffff; border:1px solid #e1e8e1; border-radius:8px;">
+                  <tr>
+                    <td style="padding: 14px 16px; font-family: Georgia, serif;">
+                      <p style="margin:0; font-size:15px; color:#1a1a2e; font-weight:bold;">${capitalizedDate}</p>
+                      <p style="margin:4px 0 0 0; font-size:13px; color:#666;">${time.replace(/^ — /, "")}</p>
+                    </td>
+                    <td width="140" align="right" style="padding: 12px 14px;">
+                      <a href="${signupUrl}" style="background: linear-gradient(135deg, #c9a227 0%, #d4af37 100%); color:#1a365d !important; padding: 9px 14px; text-decoration:none; border-radius:6px; font-weight:600; font-size:12px; font-family: Georgia, serif; display:inline-block;">Je m'inscris →</a>
+                    </td>
+                  </tr>
+                </table>
+              </td></tr>
+            `;
+          }
+
           return `<li style="font-family: Georgia, serif; font-size: 15px; color: #333; margin-bottom: 8px; line-height: 1.5;">${capitalizedDate}${time}</li>`;
         }).join("");
+
+        const innerList = tone === "cold"
+          ? `<table width="100%" cellpadding="0" cellspacing="0" border="0">${dateItems}</table>`
+          : `<ul style="margin: 0; padding-left: 20px;">${dateItems}</ul>`;
 
         jpoDatesHtml = `
           <div style="margin: 24px 0; padding: 20px; background-color: #f0f7f0; border-radius: 10px; border: 1px solid #d4edda;">
             <p style="font-family: Georgia, serif; font-size: 16px; font-weight: bold; color: #1a1a2e; margin: 0 0 12px 0;">
               📅 Prochaines Journées Portes Ouvertes
             </p>
-            <ul style="margin: 0; padding-left: 20px;">
-              ${dateItems}
-            </ul>
+            ${innerList}
             <p style="font-family: Georgia, serif; font-size: 14px; color: #666; margin: 12px 0 0 0;">
               <a href="https://weid.education/portes-ouvertes" style="color: #b8860b; text-decoration: underline; font-family: Georgia, serif;">S'inscrire à une JPO →</a>
             </p>
