@@ -1348,7 +1348,7 @@ const Candidature = () => {
                         <ul className="text-sm text-muted-foreground space-y-1 list-disc list-inside">
                           {formData.program === 'prepa-ecg' && (
                             <>
-                              <li>Bulletins scolaires (Première et Terminale)</li>
+                              <li>5 derniers bulletins scolaires (par exemple, pour une entrée en 1ʳᵉ année de CPGE : Terminale, Première et Seconde ; pour une entrée en 2ᵉ année ou en khûbe : bulletins de prépa)</li>
                               <li>Copie de Philosophie</li>
                               <li>Copie de SES ou d'HGG (si vous avez cette option en Terminale) — sinon, une deuxième copie de Philosophie</li>
                               <li>Document complémentaire (optionnel)</li>
@@ -1356,7 +1356,7 @@ const Candidature = () => {
                           )}
                           {(formData.program === 'prepa-mpsi' || formData.program === 'prepa-pcsi') && (
                             <>
-                              <li>Bulletins scolaires (Première et Terminale)</li>
+                              <li>5 derniers bulletins scolaires (par exemple, pour une entrée en 1ʳᵉ année de CPGE : Terminale, Première et Seconde ; pour une entrée en 2ᵉ année ou en khûbe : bulletins de prépa)</li>
                               <li>Copie de Philosophie</li>
                               <li>Copie de Mathématiques ou de Physique</li>
                               <li>Document complémentaire (optionnel)</li>
@@ -1364,7 +1364,7 @@ const Candidature = () => {
                           )}
                           {formData.program === 'school-talents' && (
                             <>
-                              <li>Bulletins scolaires (Première et Terminale)</li>
+                              <li>5 derniers bulletins scolaires (par exemple, pour une entrée en 1ʳᵉ année : Terminale, Première et Seconde ; pour une entrée plus tardive : bulletins post-bac)</li>
                               <li>Document complémentaire (optionnel)</li>
                             </>
                           )}
