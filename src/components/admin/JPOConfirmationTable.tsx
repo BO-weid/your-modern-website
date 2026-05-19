@@ -180,6 +180,25 @@ const JPOConfirmationTable = ({ onContactClick }: JPOConfirmationTableProps) => 
     },
   });
 
+  // Send JPO reminder mutation
+  const sendReminderMutation = useMutation({
+    mutationFn: async (interactionId: string) => {
+      const { data, error } = await supabase.functions.invoke('send-jpo-reminder', {
+        body: { interactionId },
+      });
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['event-confirmations'] });
+      toast.success('Email de relance envoyé');
+    },
+    onError: (error: any) => {
+      console.error('Error sending reminder:', error);
+      toast.error(`Erreur : ${error?.message || 'envoi impossible'}`);
+    },
+  });
+
   const registrationsByDate = useMemo(() => {
     return filteredByEventType.reduce((acc, reg) => {
       const eventDate = reg.event_date?.split('T')[0];
