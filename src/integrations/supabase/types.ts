@@ -2045,14 +2045,19 @@ export type Database = {
       inbox_emails: {
         Row: {
           assigned_to: string | null
+          attachments: Json | null
           body_html: string | null
           body_text: string | null
+          candidature_id: string | null
           contact_id: string | null
           created_at: string
+          direction: string
           from_email: string
           from_name: string | null
+          gmail_labels: Json | null
           gmail_message_id: string | null
           id: string
+          in_reply_to: string | null
           is_archived: boolean
           raw_payload: Json | null
           received_at: string
@@ -2060,21 +2065,28 @@ export type Database = {
           replied_at: string | null
           reply_email_event_id: string | null
           resend_email_id: string | null
+          sender_user_id: string | null
           status: string
           subject: string | null
+          thread_id: string | null
           to_email: string
           updated_at: string
         }
         Insert: {
           assigned_to?: string | null
+          attachments?: Json | null
           body_html?: string | null
           body_text?: string | null
+          candidature_id?: string | null
           contact_id?: string | null
           created_at?: string
+          direction?: string
           from_email: string
           from_name?: string | null
+          gmail_labels?: Json | null
           gmail_message_id?: string | null
           id?: string
+          in_reply_to?: string | null
           is_archived?: boolean
           raw_payload?: Json | null
           received_at?: string
@@ -2082,21 +2094,28 @@ export type Database = {
           replied_at?: string | null
           reply_email_event_id?: string | null
           resend_email_id?: string | null
+          sender_user_id?: string | null
           status?: string
           subject?: string | null
+          thread_id?: string | null
           to_email: string
           updated_at?: string
         }
         Update: {
           assigned_to?: string | null
+          attachments?: Json | null
           body_html?: string | null
           body_text?: string | null
+          candidature_id?: string | null
           contact_id?: string | null
           created_at?: string
+          direction?: string
           from_email?: string
           from_name?: string | null
+          gmail_labels?: Json | null
           gmail_message_id?: string | null
           id?: string
+          in_reply_to?: string | null
           is_archived?: boolean
           raw_payload?: Json | null
           received_at?: string
@@ -2104,8 +2123,10 @@ export type Database = {
           replied_at?: string | null
           reply_email_event_id?: string | null
           resend_email_id?: string | null
+          sender_user_id?: string | null
           status?: string
           subject?: string | null
+          thread_id?: string | null
           to_email?: string
           updated_at?: string
         }
@@ -2115,6 +2136,13 @@ export type Database = {
             columns: ["assigned_to"]
             isOneToOne: false
             referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "inbox_emails_candidature_id_fkey"
+            columns: ["candidature_id"]
+            isOneToOne: false
+            referencedRelation: "candidatures"
             referencedColumns: ["id"]
           },
           {
