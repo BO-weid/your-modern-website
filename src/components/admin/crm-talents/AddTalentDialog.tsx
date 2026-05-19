@@ -60,8 +60,33 @@ export default function AddTalentDialog({ open, onOpenChange }: Props) {
         commentaire_francois: data.commentaire_francois || null,
         next_step: data.next_step || null,
         date_next_step: data.date_next_step || null,
-      }]).select('id, prenom, nom').single();
+        source: 'manual_crm',
+      }]).select('id, prenom, nom, email').single();
       if (error) throw error;
+
+      // Optionally send welcome email
+      if (sendWelcome && inserted.email) {
+        try {
+          const { error: fnErr } = await supabase.functions.invoke('send-talent-welcome', {
+            body: {
+              talentId: inserted.id,
+              email: inserted.email,
+              firstName: inserted.prenom || '',
+              lastName: inserted.nom || '',
+            },
+          });
+          if (fnErr) {
+            console.error('send-talent-welcome error', fnErr);
+            toast.error("Lead créé mais l'envoi du mail a échoué");
+          } else {
+            toast.success('Mail de bienvenue envoyé');
+          }
+        } catch (e) {
+          console.error(e);
+          toast.error("Lead créé mais l'envoi du mail a échoué");
+        }
+      }
+
       return inserted as { id: string; prenom: string | null; nom: string | null };
     },
     onSuccess: (created) => {
