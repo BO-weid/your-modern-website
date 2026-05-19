@@ -454,7 +454,7 @@ const JPOConfirmationTable = ({ onContactClick }: JPOConfirmationTableProps) => 
             <TableBody>
               {isLoading ? (
                 <TableRow>
-                   <TableCell colSpan={10} className="text-center py-8 text-muted-foreground">
+                   <TableCell colSpan={11} className="text-center py-8 text-muted-foreground">
                     Chargement...
                   </TableCell>
                 </TableRow>
@@ -766,7 +766,7 @@ const JPOConfirmationTable = ({ onContactClick }: JPOConfirmationTableProps) => 
                 })
               ) : (
                 <TableRow>
-                  <TableCell colSpan={10} className="text-center py-8 text-muted-foreground">
+                  <TableCell colSpan={11} className="text-center py-8 text-muted-foreground">
                     Aucune inscription aux événements
                   </TableCell>
                 </TableRow>
