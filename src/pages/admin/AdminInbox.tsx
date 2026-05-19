@@ -52,12 +52,17 @@ import {
   Send,
   Plus,
   Loader2,
-  ArrowLeft
+  ArrowLeft,
+  FileText,
+  Paperclip,
+  LinkIcon,
+  X
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
+import { useQuery } from '@tanstack/react-query';
 
 const statusConfig: Record<string, { label: string; color: string; icon: React.ElementType }> = {
   unread: { label: 'Non lu', color: 'bg-blue-500/20 text-blue-400', icon: Mail },
@@ -215,6 +220,132 @@ const ComposeEmailDialog = ({
         </div>
       </DialogContent>
     </Dialog>
+  );
+};
+
+// ---- Candidature Link Section ----
+const programLabels: Record<string, string> = {
+  'prepa-ecg': 'Prépa ECG',
+  'prepa-mpsi': 'Prépa MPSI',
+  'school-talents': 'École des Talents',
+  'bachelor': 'Bachelor',
+};
+
+const CandidatureLinkSection = ({
+  email,
+  onUpdate,
+}: {
+  email: InboxEmail;
+  onUpdate: () => void;
+}) => {
+  const [isLinking, setIsLinking] = useState(false);
+  const [showPicker, setShowPicker] = useState(false);
+
+  // Fetch candidatures for the linked contact (for manual linking)
+  const { data: contactCandidatures } = useQuery({
+    queryKey: ['contact-candidatures', email.contact_id],
+    queryFn: async () => {
+      if (!email.contact_id) return [];
+      const { data, error } = await supabase
+        .from('candidatures')
+        .select('id, program, status, created_at')
+        .eq('contact_id', email.contact_id)
+        .order('created_at', { ascending: false });
+      if (error) throw error;
+      return data || [];
+    },
+    enabled: !!email.contact_id && showPicker,
+  });
+
+  const handleLink = async (candidatureId: string | null) => {
+    setIsLinking(true);
+    try {
+      const { error } = await supabase
+        .from('inbox_emails')
+        .update({ candidature_id: candidatureId })
+        .eq('id', email.id);
+      if (error) throw error;
+      toast.success(candidatureId ? 'Candidature liée' : 'Liaison supprimée');
+      setShowPicker(false);
+      onUpdate();
+    } catch (err: any) {
+      toast.error('Erreur: ' + err.message);
+    } finally {
+      setIsLinking(false);
+    }
+  };
+
+  const linkedCandidature = email.candidature;
+
+  return (
+    <div className="flex items-center gap-2 p-3 rounded-lg bg-[hsl(220,20%,16%)]">
+      <FileText className="h-4 w-4 text-orange-400" />
+      <span className="text-sm">Candidature :</span>
+      {linkedCandidature ? (
+        <div className="flex items-center gap-2">
+          <Link
+            to={`/admin/candidatures?id=${linkedCandidature.id}`}
+            className="text-orange-400 hover:underline flex items-center gap-1 text-sm"
+          >
+            {programLabels[linkedCandidature.program] || linkedCandidature.program}
+            {linkedCandidature.status && (
+              <Badge variant="outline" className="text-xs ml-1">
+                {linkedCandidature.status}
+              </Badge>
+            )}
+            <ExternalLink className="h-3 w-3" />
+          </Link>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="h-6 w-6"
+            onClick={() => handleLink(null)}
+            disabled={isLinking}
+          >
+            <X className="h-3 w-3" />
+          </Button>
+        </div>
+      ) : (
+        <div className="flex items-center gap-2">
+          <span className="text-sm text-muted-foreground">Non liée</span>
+          {email.contact_id && (
+            <div className="relative">
+              <Button
+                variant="outline"
+                size="sm"
+                className="text-xs border-[hsl(220,20%,25%)] gap-1"
+                onClick={() => setShowPicker(!showPicker)}
+              >
+                <LinkIcon className="h-3 w-3" />
+                Lier
+              </Button>
+              {showPicker && contactCandidatures && contactCandidatures.length > 0 && (
+                <div className="absolute top-full left-0 mt-1 z-50 bg-[hsl(220,20%,14%)] border border-[hsl(220,20%,25%)] rounded-md shadow-lg p-2 min-w-[250px]">
+                  {contactCandidatures.map((c) => (
+                    <button
+                      key={c.id}
+                      className="w-full text-left px-3 py-2 text-sm hover:bg-[hsl(220,20%,20%)] rounded flex items-center justify-between"
+                      onClick={() => handleLink(c.id)}
+                      disabled={isLinking}
+                    >
+                      <span>{programLabels[c.program] || c.program}</span>
+                      <Badge variant="outline" className="text-xs">
+                        {c.status || 'N/A'}
+                      </Badge>
+                    </button>
+                  ))}
+                </div>
+              )}
+              {showPicker && contactCandidatures && contactCandidatures.length === 0 && (
+                <div className="absolute top-full left-0 mt-1 z-50 bg-[hsl(220,20%,14%)] border border-[hsl(220,20%,25%)] rounded-md shadow-lg p-3 text-sm text-muted-foreground">
+                  Aucune candidature pour ce contact
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      )}
+    </div>
   );
 };
 
@@ -558,6 +689,12 @@ const AdminInbox = () => {
                     </div>
                   )}
 
+                  {/* Candidature link */}
+                  <CandidatureLinkSection
+                    email={selectedEmail}
+                    onUpdate={() => refetch()}
+                  />
+
                   {/* Attachments */}
                   {(() => {
                     const attachments = (selectedEmail as any).attachments;
@@ -742,6 +879,15 @@ const EmailList = ({ emails, isLoading, onSelect, onArchive, onDelete, showRecip
                         <User className="h-3 w-3 mr-1" />
                         CRM
                       </Badge>
+                    )}
+                    {email.candidature && (
+                      <Badge variant="outline" className="text-xs border-orange-400/30 text-orange-400">
+                        <FileText className="h-3 w-3 mr-1" />
+                        {programLabels[email.candidature.program] || email.candidature.program}
+                      </Badge>
+                    )}
+                    {email.attachments && email.attachments.length > 0 && (
+                      <Paperclip className="h-3 w-3 text-muted-foreground" />
                     )}
                   </div>
                   <p className={cn(

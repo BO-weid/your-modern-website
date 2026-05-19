@@ -23,11 +23,24 @@ export interface InboxEmail {
   raw_payload: any;
   created_at: string;
   updated_at: string;
+  // Phase 1+2 fields
+  direction: string;
+  thread_id: string | null;
+  in_reply_to: string | null;
+  attachments: Array<{ filename: string; mimeType: string; size: number; attachmentId: string }> | null;
+  candidature_id: string | null;
+  sender_user_id: string | null;
   contact?: {
     id: string;
     first_name: string;
     last_name: string;
     email: string;
+  } | null;
+  candidature?: {
+    id: string;
+    program: string;
+    status: string | null;
+    contact_id: string;
   } | null;
 }
 
@@ -43,7 +56,8 @@ export function useInboxEmails(filters?: {
         .from('inbox_emails')
         .select(`
           *,
-          contact:contacts(id, first_name, last_name, email)
+          contact:contacts(id, first_name, last_name, email),
+          candidature:candidatures(id, program, status, contact_id)
         `)
         .order('received_at', { ascending: false });
 
@@ -80,7 +94,7 @@ export function useUpdateInboxEmail() {
       updates 
     }: { 
       id: string; 
-      updates: Partial<Pick<InboxEmail, 'status' | 'is_archived' | 'contact_id' | 'assigned_to'>> 
+      updates: Partial<Pick<InboxEmail, 'status' | 'is_archived' | 'contact_id' | 'assigned_to' | 'candidature_id'>>
     }) => {
       const { data, error } = await supabase
         .from('inbox_emails')

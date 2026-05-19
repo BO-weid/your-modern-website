@@ -43,6 +43,7 @@ import CandidaturesDashboard from '@/components/admin/candidatures/CandidaturesD
 import AddCandidatureDialog from '@/components/admin/AddCandidatureDialog';
 import { MathTestTab } from '@/components/math-test/MathTestTab';
 import { useReviewsByCandidature, type ProfessorReview } from '@/hooks/useProfessorReviews';
+import { useInboxEmails, type InboxEmail } from '@/hooks/useInboxEmails';
 
 // Inline component for professor reviews in admin panel
 const ProfessorReviewsPanel = ({ candidatureId }: { candidatureId: string }) => {
@@ -106,6 +107,77 @@ const ProfessorReviewsPanel = ({ candidatureId }: { candidatureId: string }) => 
           </div>
         );
       })}
+    </div>
+  );
+};
+
+// Inline component for candidature emails in admin panel
+const CandidatureEmailsPanel = ({ candidatureId }: { candidatureId: string }) => {
+  const { data: emails, isLoading } = useQuery({
+    queryKey: ['candidature-emails', candidatureId],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('inbox_emails')
+        .select('id, from_email, from_name, to_email, subject, body_text, received_at, status, direction, attachments')
+        .eq('candidature_id', candidatureId)
+        .order('received_at', { ascending: false });
+      if (error) throw error;
+      return data || [];
+    },
+    enabled: !!candidatureId,
+  });
+
+  if (isLoading) {
+    return (
+      <div className="flex justify-center py-8">
+        <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-primary" />
+      </div>
+    );
+  }
+
+  if (!emails || emails.length === 0) {
+    return (
+      <div className="text-center py-8 text-muted-foreground">
+        <Mail className="w-10 h-10 mx-auto mb-3 opacity-40" />
+        <p className="text-sm">Aucun email lié à cette candidature</p>
+        <p className="text-xs mt-1">Les emails sont automatiquement liés quand un contact a une candidature active.</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-3">
+      <p className="text-sm text-muted-foreground">
+        {emails.length} email{emails.length > 1 ? 's' : ''} lié{emails.length > 1 ? 's' : ''}
+      </p>
+      {emails.map((email) => (
+        <div
+          key={email.id}
+          className="p-3 rounded-lg bg-[hsl(220,20%,16%)] border border-[hsl(220,20%,22%)] space-y-1"
+        >
+          <div className="flex items-center gap-2 text-sm">
+            {email.direction === 'outgoing' ? (
+              <Badge variant="outline" className="text-xs border-green-500/30 text-green-400">Envoyé</Badge>
+            ) : (
+              <Badge variant="outline" className="text-xs border-blue-500/30 text-blue-400">Reçu</Badge>
+            )}
+            <span className="font-medium truncate">{email.from_name || email.from_email}</span>
+            <span className="text-muted-foreground text-xs ml-auto">
+              {format(new Date(email.received_at), 'dd/MM/yyyy HH:mm', { locale: fr })}
+            </span>
+          </div>
+          <p className="text-sm font-medium">{email.subject || '(Sans objet)'}</p>
+          <p className="text-xs text-muted-foreground line-clamp-2">
+            {email.body_text?.substring(0, 200)}
+          </p>
+          {email.attachments && (Array.isArray(email.attachments) ? email.attachments : []).length > 0 && (
+            <div className="flex items-center gap-1 text-xs text-muted-foreground">
+              <FileText className="h-3 w-3" />
+              {(Array.isArray(email.attachments) ? email.attachments : []).length} pièce(s) jointe(s)
+            </div>
+          )}
+        </div>
+      ))}
     </div>
   );
 };
@@ -1404,13 +1476,14 @@ const AdminCandidatures = () => {
           
           {selectedCandidature && (
             <Tabs value={detailDefaultTab} onValueChange={setDetailDefaultTab} className="mt-6">
-              <TabsList className="grid w-full grid-cols-6 bg-[hsl(220,20%,16%)]">
+              <TabsList className="grid w-full grid-cols-7 bg-[hsl(220,20%,16%)]">
                 <TabsTrigger value="info">Infos</TabsTrigger>
                 <TabsTrigger value="documents">Documents</TabsTrigger>
                 <TabsTrigger value="historique">Historique</TabsTrigger>
                 <TabsTrigger value="notes">Notes</TabsTrigger>
                 <TabsTrigger value="test-maths">Test maths</TabsTrigger>
                 <TabsTrigger value="avis-profs">Avis profs</TabsTrigger>
+                <TabsTrigger value="emails">Emails</TabsTrigger>
               </TabsList>
 
               {/* Tab: Info */}
@@ -2494,6 +2567,11 @@ const AdminCandidatures = () => {
               {/* Tab: Avis professeurs */}
               <TabsContent value="avis-profs" className="mt-4">
                 <ProfessorReviewsPanel candidatureId={selectedCandidature.id} />
+              </TabsContent>
+
+              {/* Tab: Emails */}
+              <TabsContent value="emails" className="mt-4">
+                <CandidatureEmailsPanel candidatureId={selectedCandidature.id} />
               </TabsContent>
 
             </Tabs>
