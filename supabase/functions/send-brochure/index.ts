@@ -651,7 +651,7 @@ const handler = async (req: Request): Promise<Response> => {
     emailContent = normalizeEmailLinks(emailContent);
 
     // Build full email HTML - no firstName for School Talents (just "Bonjour")
-    const emailHtml = getEmailWrapper(emailContent, isSchoolTalents ? '' : data.first_name, isSchoolTalents ? '' : data.civilite);
+    const emailHtml = getEmailWrapper(emailContent, isSchoolTalents ? '' : data.first_name, isSchoolTalents ? '' : data.civilite, isSchoolTalents ? '' : (data.last_name || ''));
 
     // Send email (with attachment for small files, link-only for large files)
     console.log("Sending email to:", data.email, brochureInfo.sendAsLink ? "(link mode)" : "(attachment mode)");
