@@ -389,9 +389,10 @@ export default function CRMTalentsTable() {
     }
     if (col.key === 'prenom') {
       const entries = siblingsByPrimaryId.get(talent.id);
-      // Only count external demands (lead's own action), not internal manual entries
-      const isManual = (s?: string | null) => !!s && /manual|crm/i.test(s);
-      const externalEntries = entries ? entries.filter(e => !isManual(e.source)) : [];
+      // Only count external demands (lead's own action), not internal manual entries.
+      // An entry with no source is treated as manual (legacy manual creations).
+      const isInternal = (s?: string | null) => !s || !s.trim() || /manual|crm/i.test(s);
+      const externalEntries = entries ? entries.filter(e => !isInternal(e.source)) : [];
       const dupCount = externalEntries.length;
       const showDot = isNewBrochureLead(talent);
       return (
