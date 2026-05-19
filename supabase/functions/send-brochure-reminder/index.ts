@@ -69,7 +69,9 @@ async function buildBrochureEmail(
   supabase: any,
   program: string,
   firstName: string,
-  civilite: string
+  civilite: string,
+  lastName: string
+
 ): Promise<{ subject: string; html: string; filename: string; filiere: string } | null> {
   const info = BROCHURE_MAP[program];
   if (!info) return null;
