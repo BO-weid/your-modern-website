@@ -447,6 +447,7 @@ const JPOConfirmationTable = ({ onContactClick }: JPOConfirmationTableProps) => 
                 <TableHead className="text-muted-foreground text-center">Ne participe pas</TableHead>
                 <TableHead className="text-muted-foreground text-center">Pas de réponse</TableHead>
                 <TableHead className="text-muted-foreground">Notes</TableHead>
+                <TableHead className="text-muted-foreground w-10">Relance</TableHead>
                 <TableHead className="text-muted-foreground w-10"></TableHead>
               </TableRow>
             </TableHeader>
