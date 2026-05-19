@@ -3,7 +3,7 @@ import { motion } from 'framer-motion';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Calendar, Users, MapPin, Clock, CheckCircle2, ChevronRight, Video, GraduationCap } from 'lucide-react';
+import { Calendar, Users, MapPin, Clock, CheckCircle2, ChevronRight, Video, GraduationCap, Trophy } from 'lucide-react';
 import { isFuture, isToday, parseISO } from 'date-fns';
 import { useSearchParams } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
