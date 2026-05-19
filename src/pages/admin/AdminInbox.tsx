@@ -7,8 +7,10 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { Label } from '@/components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { 
+import {
   Dialog,
   DialogContent,
   DialogHeader,
@@ -29,12 +31,12 @@ import {
 } from '@/components/ui/select';
 import { format } from 'date-fns';
 import { fr } from 'date-fns/locale';
-import { 
-  Mail, 
-  MailOpen, 
-  Archive, 
-  Trash2, 
-  Search, 
+import {
+  Mail,
+  MailOpen,
+  Archive,
+  Trash2,
+  Search,
   MoreVertical,
   User,
   ExternalLink,
@@ -45,11 +47,17 @@ import {
   Link2,
   Unlink,
   AlertCircle,
-  Users
+  Users,
+  Reply,
+  Send,
+  Plus,
+  Loader2,
+  ArrowLeft
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
+import { supabase } from '@/integrations/supabase/client';
 
 const statusConfig: Record<string, { label: string; color: string; icon: React.ElementType }> = {
   unread: { label: 'Non lu', color: 'bg-blue-500/20 text-blue-400', icon: Mail },
@@ -58,12 +66,168 @@ const statusConfig: Record<string, { label: string; color: string; icon: React.E
   pending: { label: 'En attente', color: 'bg-yellow-500/20 text-yellow-400', icon: Clock },
 };
 
+// ---- Compose Email Dialog ----
+interface ComposeState {
+  isOpen: boolean;
+  mode: 'new' | 'reply';
+  to: string;
+  subject: string;
+  body: string;
+  replyToEmail?: InboxEmail;
+}
+
+const ComposeEmailDialog = ({
+  compose,
+  setCompose,
+  isConnected,
+  connectedEmail,
+  onSent,
+}: {
+  compose: ComposeState;
+  setCompose: (c: ComposeState | ((prev: ComposeState) => ComposeState)) => void;
+  isConnected: boolean;
+  connectedEmail?: string;
+  onSent: () => void;
+}) => {
+  const [isSending, setIsSending] = useState(false);
+
+  const handleSend = async () => {
+    if (!compose.to || !compose.subject || !compose.body) {
+      toast.error('Veuillez remplir tous les champs');
+      return;
+    }
+    if (!isConnected) {
+      toast.error('Connectez votre Gmail pour envoyer des emails');
+      return;
+    }
+
+    setIsSending(true);
+    try {
+      const bodyHtml = compose.body.replace(/\n/g, '<br/>');
+      const payload: any = {
+        to: compose.to,
+        subject: compose.subject,
+        body_html: `<div style="font-family: sans-serif; font-size: 14px;">${bodyHtml}</div>`,
+        body_text: compose.body,
+      };
+
+      if (compose.mode === 'reply' && compose.replyToEmail) {
+        payload.in_reply_to = compose.replyToEmail.gmail_message_id;
+        payload.thread_id = (compose.replyToEmail as any).thread_id;
+        payload.contact_id = compose.replyToEmail.contact_id;
+      }
+
+      const { data, error } = await supabase.functions.invoke('gmail-send-email', {
+        body: payload,
+      });
+
+      if (error) {
+        console.error('Send error:', error);
+        toast.error('Erreur lors de l\'envoi: ' + (error.message || 'Erreur inconnue'));
+        return;
+      }
+      if (data?.error) {
+        toast.error('Erreur: ' + data.error);
+        return;
+      }
+
+      toast.success('Email envoyé avec succès');
+      setCompose({ isOpen: false, mode: 'new', to: '', subject: '', body: '' });
+      onSent();
+    } catch (err: any) {
+      console.error('Send error:', err);
+      toast.error('Erreur: ' + (err?.message || 'Impossible d\'envoyer l\'email'));
+    } finally {
+      setIsSending(false);
+    }
+  };
+
+  return (
+    <Dialog open={compose.isOpen} onOpenChange={(open) => {
+      if (!open) setCompose({ isOpen: false, mode: 'new', to: '', subject: '', body: '' });
+    }}>
+      <DialogContent className="max-w-2xl bg-[hsl(220,20%,12%)] border-[hsl(220,20%,22%)]">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2">
+            {compose.mode === 'reply' ? (
+              <><Reply className="h-5 w-5" /> Répondre</>
+            ) : (
+              <><Send className="h-5 w-5" /> Nouveau message</>
+            )}
+          </DialogTitle>
+        </DialogHeader>
+        <div className="space-y-4">
+          <div className="text-xs text-muted-foreground">
+            De : {connectedEmail || 'Gmail non connecté'}
+          </div>
+          <div>
+            <Label htmlFor="compose-to">À</Label>
+            <Input
+              id="compose-to"
+              value={compose.to}
+              onChange={(e) => setCompose(prev => ({ ...prev, to: e.target.value }))}
+              placeholder="destinataire@email.com"
+              className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,22%)]"
+            />
+          </div>
+          <div>
+            <Label htmlFor="compose-subject">Objet</Label>
+            <Input
+              id="compose-subject"
+              value={compose.subject}
+              onChange={(e) => setCompose(prev => ({ ...prev, subject: e.target.value }))}
+              placeholder="Objet de l'email"
+              className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,22%)]"
+            />
+          </div>
+          <div>
+            <Label htmlFor="compose-body">Message</Label>
+            <Textarea
+              id="compose-body"
+              value={compose.body}
+              onChange={(e) => setCompose(prev => ({ ...prev, body: e.target.value }))}
+              placeholder="Votre message..."
+              rows={12}
+              className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,22%)] resize-none"
+            />
+          </div>
+          <div className="flex justify-end gap-2 pt-2">
+            <Button
+              variant="outline"
+              onClick={() => setCompose({ isOpen: false, mode: 'new', to: '', subject: '', body: '' })}
+              className="border-[hsl(220,20%,22%)]"
+            >
+              Annuler
+            </Button>
+            <Button
+              onClick={handleSend}
+              disabled={isSending || !compose.to || !compose.subject || !compose.body}
+              className="bg-primary hover:bg-primary/90 gap-2"
+            >
+              {isSending ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <Send className="h-4 w-4" />
+              )}
+              Envoyer
+            </Button>
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+};
+
+// ---- Main page ----
 const AdminInbox = () => {
   const [searchParams] = useSearchParams();
   const [selectedTab, setSelectedTab] = useState('inbox');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedEmail, setSelectedEmail] = useState<InboxEmail | null>(null);
   const [recipientFilter, setRecipientFilter] = useState<string>('all');
+  const [compose, setCompose] = useState<ComposeState>({
+    isOpen: false, mode: 'new', to: '', subject: '', body: '',
+  });
   
   const isArchived = selectedTab === 'archived';
   const { data: emails, isLoading, refetch } = useInboxEmails({ isArchived });
@@ -119,6 +283,24 @@ const AdminInbox = () => {
   });
 
   const unreadCount = emails?.filter(e => e.status === 'unread').length || 0;
+
+  const handleReply = (email: InboxEmail) => {
+    setCompose({
+      isOpen: true,
+      mode: 'reply',
+      to: email.from_email,
+      subject: email.subject?.startsWith('Re:') ? email.subject : `Re: ${email.subject || ''}`,
+      body: `\n\n\n---\nLe ${format(new Date(email.received_at), 'PPP à HH:mm', { locale: fr })}, ${email.from_name || email.from_email} a écrit :\n\n${email.body_text || ''}`,
+      replyToEmail: email,
+    });
+    setSelectedEmail(null);
+  };
+
+  const handleCompose = () => {
+    setCompose({
+      isOpen: true, mode: 'new', to: '', subject: '', body: '',
+    });
+  };
 
   const handleMarkAsRead = async (email: InboxEmail) => {
     if (email.status === 'unread') {
@@ -257,14 +439,25 @@ const AdminInbox = () => {
             )}
           </div>
           
-          <Button
-            variant="outline"
-            onClick={() => refetch()}
-            className="border-[hsl(220,20%,22%)]"
-          >
-            <RefreshCw className="h-4 w-4 mr-2" />
-            Actualiser
-          </Button>
+          <div className="flex gap-2">
+            <Button
+              variant="outline"
+              onClick={() => refetch()}
+              className="border-[hsl(220,20%,22%)]"
+            >
+              <RefreshCw className="h-4 w-4 mr-2" />
+              Actualiser
+            </Button>
+            {isConnected && (
+              <Button
+                onClick={handleCompose}
+                className="bg-primary hover:bg-primary/90 gap-2"
+              >
+                <Plus className="h-4 w-4" />
+                Nouveau message
+              </Button>
+            )}
+          </div>
         </div>
 
         {/* Tabs */}
@@ -307,6 +500,15 @@ const AdminInbox = () => {
             />
           </TabsContent>
         </Tabs>
+
+        {/* Compose dialog */}
+        <ComposeEmailDialog
+          compose={compose}
+          setCompose={setCompose}
+          isConnected={isConnected}
+          connectedEmail={connectedEmail}
+          onSent={() => refetch()}
+        />
 
         {/* Email detail dialog */}
         <Dialog open={!!selectedEmail} onOpenChange={() => setSelectedEmail(null)}>
@@ -372,6 +574,15 @@ const AdminInbox = () => {
 
                   {/* Actions */}
                   <div className="flex gap-2 pt-4 border-t border-[hsl(220,20%,22%)]">
+                    {isConnected && (
+                      <Button
+                        onClick={() => handleReply(selectedEmail)}
+                        className="bg-primary hover:bg-primary/90 gap-2"
+                      >
+                        <Reply className="h-4 w-4" />
+                        Répondre
+                      </Button>
+                    )}
                     <Button
                       variant="outline"
                       onClick={() => handleArchive(selectedEmail)}
