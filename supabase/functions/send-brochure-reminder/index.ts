@@ -69,7 +69,9 @@ async function buildBrochureEmail(
   supabase: any,
   program: string,
   firstName: string,
-  civilite: string
+  civilite: string,
+  lastName: string
+
 ): Promise<{ subject: string; html: string; filename: string; filiere: string } | null> {
   const info = BROCHURE_MAP[program];
   if (!info) return null;
@@ -125,7 +127,7 @@ async function buildBrochureEmail(
   content = RESEND_BANNER + content;
   content = normalizeEmailLinks(content);
 
-  const html = getEmailWrapper(content, isSchoolTalents ? "" : firstName, isSchoolTalents ? "" : civilite);
+  const html = getEmailWrapper(content, isSchoolTalents ? "" : firstName, isSchoolTalents ? "" : civilite, isSchoolTalents ? "" : lastName);
   return { subject, html, filename: info.filename, filiere: info.filiere };
 }
 
@@ -147,7 +149,7 @@ const handler = async (req: Request): Promise<Response> => {
 
     const { data: contact, error: ce } = await supabase
       .from("contacts")
-      .select("id, first_name, civilite, email, programs_interested, source")
+      .select("id, first_name, last_name, civilite, email, programs_interested, source")
       .eq("id", contactId)
       .single();
     if (ce || !contact) {
@@ -183,7 +185,8 @@ const handler = async (req: Request): Promise<Response> => {
       supabase,
       chosen,
       contact.first_name || "",
-      (contact as any).civilite || ""
+      (contact as any).civilite || "",
+      (contact as any).last_name || ""
     );
     if (!built) {
       return new Response(JSON.stringify({ error: "Programme non géré" }), {

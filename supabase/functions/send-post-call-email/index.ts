@@ -154,7 +154,8 @@ const handler = async (req: Request): Promise<Response> => {
     const emailHtml = getEmailWrapper(
       emailContent,
       contact.first_name,
-      contact.civilite || ""
+      contact.civilite || "",
+      contact.last_name || ""
     );
 
     const emailSubject = `Suite à notre échange — WeiD ${progLabel}`;

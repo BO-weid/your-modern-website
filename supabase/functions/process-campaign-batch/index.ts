@@ -157,7 +157,8 @@ Deno.serve(async (req) => {
     const innerHtml = markdownToEmailHtml(renderedBodyText);
     const civilite = (vars.civilite ?? "").trim() || undefined;
     const prenom = (vars.prenom ?? "").trim();
-    let html = getEmailWrapper(innerHtml, prenom, civilite);
+    const nom = (vars.nom ?? "").trim();
+    let html = getEmailWrapper(innerHtml, prenom, civilite, nom);
 
     const token = await makeUnsubscribeToken(rec.contact_id ?? "", rec.campaign_id, hmacSecret);
     const unsubUrl = `https://weid.education/unsubscribe?t=${token}`;

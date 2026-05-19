@@ -208,7 +208,7 @@ const handler = async (req: Request): Promise<Response> => {
 
     // Intro / outro depend on tone
     const introHtml = tone === "cold"
-      ? `<p>Nous souhaitions partager avec vous nos prochaines dates de Journées Portes Ouvertes ainsi que nos brochures, au cas où notre école correspondrait à votre projet.</p>`
+      ? `<p>Nous souhaitions partager avec vous nos prochaines dates de Journées Portes Ouvertes ainsi que nos brochures&nbsp;: c'est l'occasion de découvrir concrètement comment WeiD pourrait accompagner votre projet.</p>`
       : `<p>Suite à notre échange, voici un récapitulatif des informations qui pourront vous être utiles pour votre projet d'études.</p>`;
 
     const outroHtml = tone === "cold"
@@ -228,7 +228,8 @@ const handler = async (req: Request): Promise<Response> => {
     const emailHtml = getEmailWrapper(
       emailContent,
       contactFirstName,
-      contactCivilite || ""
+      contactCivilite || "",
+      contactLastName || ""
     );
 
     // Build subject

@@ -1,5 +1,32 @@
+// Normalize civility token → full French word
+const normalizeCivilite = (raw?: string): string => {
+  const c = (raw || "").trim().toLowerCase().replace(/\./g, "");
+  if (!c) return "";
+  if (["m", "mr", "mister", "monsieur"].includes(c)) return "Monsieur";
+  if (["mme", "mrs", "madame"].includes(c)) return "Madame";
+  if (["mlle", "miss", "mademoiselle"].includes(c)) return "Mademoiselle";
+  // Unknown token → return capitalized as-is
+  return c.charAt(0).toUpperCase() + c.slice(1);
+};
+
+// Build the polite greeting line based on available identity data.
+// Priority:
+//   1. civilite + lastName  → "Bonjour Madame Dupont,"
+//   2. firstName + lastName → "Bonjour Prénom Nom,"
+//   3. firstName            → "Bonjour Prénom,"
+//   4. fallback             → "Bonjour,"
+const buildGreeting = (firstName?: string, civilite?: string, lastName?: string): string => {
+  const f = (firstName || "").trim();
+  const l = (lastName || "").trim();
+  const c = normalizeCivilite(civilite);
+  if (c && l) return `Bonjour ${c} ${l},`;
+  if (f && l) return `Bonjour ${f} ${l},`;
+  if (f) return `Bonjour ${f},`;
+  return "Bonjour,";
+};
+
 // Default email wrapper HTML
-export const getEmailWrapper = (content: string, firstName: string, civilite?: string): string => {
+export const getEmailWrapper = (content: string, firstName: string, civilite?: string, lastName?: string): string => {
   return `
     <!DOCTYPE html>
     <html>
@@ -36,12 +63,7 @@ export const getEmailWrapper = (content: string, firstName: string, civilite?: s
           <h1>WeiD</h1>
         </div>
         <div class="content-wrapper">
-          <h2 class="greeting">${(() => {
-            const c = (civilite || '').trim();
-            const f = (firstName || '').trim();
-            const suffix = [c, f].filter(Boolean).join(' ');
-            return suffix ? `Bonjour ${suffix},` : 'Bonjour,';
-          })()}</h2>
+          <h2 class="greeting">${buildGreeting(firstName, civilite, lastName)}</h2>
           <div class="content">
             ${content}
           </div>

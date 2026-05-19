@@ -227,7 +227,8 @@ Deno.serve(async (req) => {
     const innerHtml = markdownToEmailHtml(renderedBody);
     const civilite = (sampleVars.civilite ?? "").trim() || undefined;
     const prenom = (sampleVars.prenom ?? "").trim();
-    let html = getEmailWrapper(innerHtml, prenom, civilite);
+    const nom = (sampleVars.nom ?? "").trim();
+    let html = getEmailWrapper(innerHtml, prenom, civilite, nom);
 
     // Footer désabonnement avec token HMAC factice (campaign_id seul, pas de contact réel
     // pour un test admin) — le rendu HTML est identique au mail final.

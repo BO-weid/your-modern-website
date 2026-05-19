@@ -6,6 +6,16 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
+// Headers used for every HTML response so browsers/proxies cannot
+// reinterpret the payload as JSON/plain-text (which would surface the raw
+// source to the user instead of the rendered confirmation page).
+const htmlHeaders = {
+  ...corsHeaders,
+  "Content-Type": "text/html; charset=utf-8",
+  "X-Content-Type-Options": "nosniff",
+  "Cache-Control": "no-store",
+};
+
 const htmlPage = (title: string, body: string, isError = false): string => `<!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -45,7 +55,7 @@ serve(async (req) => {
         <p>Ce lien n'est pas reconnu. Vous pouvez répondre directement à l'email pour nous indiquer votre présence.</p>
         <a class="btn" href="https://weid.education/portes-ouvertes">Voir nos prochaines JPO</a>
       `, true),
-      { status: 400, headers: { ...corsHeaders, "Content-Type": "text/html; charset=utf-8" } },
+      { status: 400, headers: htmlHeaders },
     );
   }
 
@@ -69,7 +79,7 @@ serve(async (req) => {
           <p>Ce lien n'est plus actif. Si vous souhaitez modifier votre choix, répondez simplement à notre email.</p>
           <a class="btn" href="https://weid.education/portes-ouvertes">Voir nos JPO</a>
         `, true),
-        { status: 404, headers: { ...corsHeaders, "Content-Type": "text/html; charset=utf-8" } },
+        { status: 404, headers: htmlHeaders },
       );
     }
 
@@ -84,7 +94,7 @@ serve(async (req) => {
           <p>Vous pouvez nous écrire directement pour nous indiquer votre choix.</p>
           <a class="btn" href="https://weid.education/portes-ouvertes">Voir nos prochaines JPO</a>
         `, true),
-        { status: 410, headers: { ...corsHeaders, "Content-Type": "text/html; charset=utf-8" } },
+        { status: 410, headers: htmlHeaders },
       );
     }
 
@@ -127,7 +137,7 @@ serve(async (req) => {
 
     return new Response(
       htmlPage(action === "confirm" ? "Présence confirmée" : "Réponse enregistrée", body),
-      { status: 200, headers: { ...corsHeaders, "Content-Type": "text/html; charset=utf-8" } },
+      { status: 200, headers: htmlHeaders },
     );
   } catch (e: any) {
     console.error("confirm-jpo-attendance error", e);
@@ -137,7 +147,7 @@ serve(async (req) => {
         <h1>Une erreur est survenue</h1>
         <p>Merci de réessayer plus tard ou de répondre directement à notre email.</p>
       `, true),
-      { status: 500, headers: { ...corsHeaders, "Content-Type": "text/html; charset=utf-8" } },
+      { status: 500, headers: htmlHeaders },
     );
   }
 });
