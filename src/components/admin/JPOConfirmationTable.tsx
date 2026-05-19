@@ -18,8 +18,13 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { 
   Phone, Mail, Search, PhoneCall, CheckCircle2, XCircle, Trash2,
-  MessageSquare, UserCheck, Clock, CalendarDays, Users, GraduationCap, BookOpen
+  MessageSquare, UserCheck, Clock, CalendarDays, Users, GraduationCap, BookOpen, Send
 } from 'lucide-react';
+import { toast } from 'sonner';
+import { cn } from '@/lib/utils';
+import { useContactProfile } from '@/hooks/useContactProfile';
+import { useEventDates } from '@/hooks/useEventDates';
+import { format as formatDate } from 'date-fns';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { useContactProfile } from '@/hooks/useContactProfile';
