@@ -52,23 +52,31 @@ serve(async (req) => {
     const userClient = createClient(supabaseUrl, supabaseAnonKey, {
       global: { headers: { Authorization: authHeader } },
     });
-    const { data: claimsData, error: claimsError } = await userClient.auth.getClaims(
+    const { data: userData, error: userError } = await userClient.auth.getUser(
       authHeader.replace("Bearer ", ""),
     );
-    if (claimsError || !claimsData?.claims) {
+    if (userError || !userData?.user) {
+      console.error("send-jpo-reminder auth error", userError);
       return new Response(JSON.stringify({ error: "Unauthorized" }), {
         status: 401,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
     const admin = createClient(supabaseUrl, supabaseServiceKey);
-    const { data: isAdmin } = await admin.rpc("is_admin");
-    if (!isAdmin) {
+    const { data: roleRow } = await admin
+      .from("user_roles")
+      .select("role")
+      .eq("user_id", userData.user.id)
+      .eq("role", "admin")
+      .maybeSingle();
+    if (!roleRow) {
+      console.error("send-jpo-reminder forbidden for user", userData.user.id);
       return new Response(JSON.stringify({ error: "Forbidden" }), {
         status: 403,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
+
 
     const { interactionId } = await req.json();
     if (!interactionId || typeof interactionId !== "string") {
