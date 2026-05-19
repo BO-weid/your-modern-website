@@ -178,6 +178,42 @@ const SendRecapEmailDialog = ({ contact }: SendRecapEmailDialogProps) => {
         </DialogHeader>
 
         <div className="space-y-4 py-2">
+          {/* Tone selector */}
+          <div className="space-y-2">
+            <Label className="text-sm font-medium text-foreground">Ton de l'email</Label>
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() => setTone('followup')}
+                className={`text-left p-3 rounded-lg border transition-all ${
+                  tone === 'followup'
+                    ? 'bg-primary/10 border-primary/40'
+                    : 'bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)] hover:border-[hsl(220,20%,25%)]'
+                }`}
+              >
+                <p className="text-sm font-medium text-foreground">Suite à notre échange</p>
+                <p className="text-xs text-muted-foreground mt-0.5">Référence à un contact précédent</p>
+              </button>
+              <button
+                type="button"
+                onClick={() => setTone('cold')}
+                className={`text-left p-3 rounded-lg border transition-all ${
+                  tone === 'cold'
+                    ? 'bg-primary/10 border-primary/40'
+                    : 'bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)] hover:border-[hsl(220,20%,25%)]'
+                }`}
+              >
+                <p className="text-sm font-medium text-foreground">Réactivation</p>
+                <p className="text-xs text-muted-foreground mt-0.5">Sans mention d'échange précédent</p>
+              </button>
+            </div>
+            {tone === 'cold' && (
+              <p className="text-xs text-muted-foreground italic">
+                Chaque date JPO sera cliquable pour inscription directe en 1 clic.
+              </p>
+            )}
+          </div>
+
           {/* Brochures */}
           <div className="space-y-3">
             <Label className="text-sm font-medium text-foreground">Brochures à joindre</Label>
