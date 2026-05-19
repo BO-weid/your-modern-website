@@ -185,7 +185,8 @@ const handler = async (req: Request): Promise<Response> => {
       supabase,
       chosen,
       contact.first_name || "",
-      (contact as any).civilite || ""
+      (contact as any).civilite || "",
+      (contact as any).last_name || ""
     );
     if (!built) {
       return new Response(JSON.stringify({ error: "Programme non géré" }), {
