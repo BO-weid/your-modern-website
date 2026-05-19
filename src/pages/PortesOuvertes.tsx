@@ -17,7 +17,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Checkbox } from '@/components/ui/checkbox';
 import { useEventDates, EventDate } from '@/hooks/useEventDates';
 import heroImage from '@/assets/jpo-conference.jpg';
-import { PSGMatchBanner } from '@/components/PSGMatchBanner';
+
 
 const jpoSchema = z.object({
   civilite: z.string().min(1, "Civilité requise"),
