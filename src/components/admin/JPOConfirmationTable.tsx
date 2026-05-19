@@ -670,6 +670,71 @@ const JPOConfirmationTable = ({ onContactClick }: JPOConfirmationTableProps) => 
                         </Popover>
                       </TableCell>
                       <TableCell>
+                        {(() => {
+                          const eventDay = reg.event_date ? new Date(reg.event_date) : null;
+                          const today = new Date();
+                          today.setHours(0, 0, 0, 0);
+                          if (eventDay) eventDay.setHours(0, 0, 0, 0);
+                          const days = eventDay
+                            ? Math.round((eventDay.getTime() - today.getTime()) / 86400000)
+                            : null;
+                          const isPast = days !== null && days < 0;
+                          const hasEmail = !!contact?.email;
+                          const disabled = !hasEmail || isPast || sendReminderMutation.isPending || !reg.event_date;
+                          const tooltip = !hasEmail
+                            ? 'Pas d\'email'
+                            : isPast
+                            ? 'Date passée'
+                            : days === 0
+                            ? 'Envoyer la relance (JPO aujourd\'hui)'
+                            : days === 1
+                            ? 'Envoyer la relance (J-1)'
+                            : `Envoyer la relance (J-${days})`;
+                          const alreadySent = !!reg.reminder_sent_at;
+                          return (
+                            <AlertDialog>
+                              <AlertDialogTrigger asChild>
+                                <Button
+                                  size="icon"
+                                  variant="ghost"
+                                  disabled={disabled}
+                                  className={cn(
+                                    'h-8 w-8',
+                                    alreadySent ? 'text-amber-400 hover:text-amber-300' : 'text-muted-foreground hover:text-primary'
+                                  )}
+                                  title={tooltip}
+                                >
+                                  <Send className="h-4 w-4" />
+                                </Button>
+                              </AlertDialogTrigger>
+                              <AlertDialogContent>
+                                <AlertDialogHeader>
+                                  <AlertDialogTitle>Envoyer la relance JPO ?</AlertDialogTitle>
+                                  <AlertDialogDescription>
+                                    Un email sera envoyé à <strong>{contact?.first_name} {contact?.last_name}</strong> ({contact?.email})
+                                    pour la JPO du {reg.event_date ? formatDate(new Date(reg.event_date), 'dd MMM yyyy', { locale: fr }) : '—'}.
+                                    L'email contiendra deux boutons (confirmer / décliner) qui mettront à jour cette ligne automatiquement.
+                                    {alreadySent && (
+                                      <span className="block mt-2 text-amber-500">
+                                        ⚠️ Une relance a déjà été envoyée le {formatDate(new Date(reg.reminder_sent_at), 'dd MMM yyyy à HH:mm', { locale: fr })}.
+                                      </span>
+                                    )}
+                                  </AlertDialogDescription>
+                                </AlertDialogHeader>
+                                <AlertDialogFooter>
+                                  <AlertDialogCancel>Annuler</AlertDialogCancel>
+                                  <AlertDialogAction
+                                    onClick={() => sendReminderMutation.mutate(reg.id)}
+                                  >
+                                    Envoyer
+                                  </AlertDialogAction>
+                                </AlertDialogFooter>
+                              </AlertDialogContent>
+                            </AlertDialog>
+                          );
+                        })()}
+                      </TableCell>
+                      <TableCell>
                         <AlertDialog>
                           <AlertDialogTrigger asChild>
                             <Button size="icon" variant="ghost" className="h-8 w-8 text-muted-foreground hover:text-red-400">
