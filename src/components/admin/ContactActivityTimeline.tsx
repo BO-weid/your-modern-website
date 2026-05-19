@@ -454,7 +454,7 @@ const ContactActivityTimeline = ({ contactId, contactEmail }: ContactActivityTim
         type = 'jpo';
         title = 'Inscription JPO';
         subtitle = src ? `Source : ${src}` : undefined;
-      } else if (/manual|crm/.test(lower)) {
+      } else if (!src || /manual|crm/.test(lower)) {
         type = 'manual_crm';
         title = 'Fiche créée manuellement par l\'équipe';
         subtitle = 'Acte interne — pas une demande de contact du lead';
