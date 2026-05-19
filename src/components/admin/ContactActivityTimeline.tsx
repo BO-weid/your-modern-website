@@ -58,6 +58,7 @@ const activityConfig: Record<ActivityType, { icon: any; iconBg: string; iconColo
   message: { icon: MessageSquare, iconBg: 'bg-gray-100', iconColor: 'text-gray-600', label: 'Message' },
   lead_meta: { icon: MessageSquare, iconBg: 'bg-pink-100', iconColor: 'text-pink-700', label: 'Lead Meta' },
   campaign_unsubscribed: { icon: ArrowRightLeft, iconBg: 'bg-orange-100', iconColor: 'text-orange-700', label: 'Désabonnement' },
+  manual_crm: { icon: UserPlus, iconBg: 'bg-slate-200', iconColor: 'text-slate-700', label: 'Fiche créée manuellement' },
 };
 
 const ContactActivityTimeline = ({ contactId, contactEmail }: ContactActivityTimelineProps) => {
