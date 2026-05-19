@@ -1,6 +1,6 @@
 import { motion, useInView } from 'framer-motion';
 import { useRef } from 'react';
-import weidElevesDrone from '@/assets/weid-eleves-drone.jpg';
+import weidElevesDrone from '@/assets/weid-classroom-professor.jpg';
 
 export const AboutSection = () => {
   const ref = useRef(null);
@@ -63,8 +63,8 @@ export const AboutSection = () => {
           >
             <img 
               src={weidElevesDrone} 
-              alt="Étudiants WeiD formant le logo sur la pelouse du domaine" 
-              className="w-full h-full object-cover object-bottom absolute inset-0"
+              alt="Élève WeiD en cours avec une professeure devant le tableau" 
+              className="w-full h-full object-cover absolute inset-0"
             />
           </motion.div>
         </div>
