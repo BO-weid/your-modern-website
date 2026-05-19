@@ -206,14 +206,23 @@ const handler = async (req: Request): Promise<Response> => {
       ? `<p style="font-family: Georgia, serif; font-size: 16px; line-height: 1.6; color: #333; margin: 0 0 16px 0;">${customMessage.replace(/\n/g, "<br>")}</p>`
       : "";
 
+    // Intro / outro depend on tone
+    const introHtml = tone === "cold"
+      ? `<p>Nous souhaitions partager avec vous nos prochaines dates de Journées Portes Ouvertes ainsi que nos brochures, au cas où notre école correspondrait à votre projet.</p>`
+      : `<p>Suite à notre échange, voici un récapitulatif des informations qui pourront vous être utiles pour votre projet d'études.</p>`;
+
+    const outroHtml = tone === "cold"
+      ? `<p>Si vous souhaitez en discuter ou réserver une visite, il suffit de répondre à ce mail ou de cliquer sur l'une des dates ci-dessus.</p>`
+      : `<p>N'hésitez pas à revenir vers nous si vous avez la moindre question. Nous serons ravis de vous accompagner dans votre projet.</p>`;
+
     // Assemble email content
     const emailContent = `
       ${customMessageHtml}
-      <p>Suite à notre échange, voici un récapitulatif des informations qui pourront vous être utiles pour votre projet d'études.</p>
+      ${introHtml}
       ${brochuresHtml}
       ${jpoDatesHtml}
       ${eventsLinkHtml}
-      <p>N'hésitez pas à revenir vers nous si vous avez la moindre question. Nous serons ravis de vous accompagner dans votre projet.</p>
+      ${outroHtml}
     `;
 
     const emailHtml = getEmailWrapper(
@@ -225,7 +234,15 @@ const handler = async (req: Request): Promise<Response> => {
     // Build subject
     const brochureLabels = brochureLinks.map((b) => b.label);
     let emailSubject = "Récapitulatif — WeiD";
-    if (brochureLabels.length === 1) {
+    if (tone === "cold") {
+      if (brochureLabels.length > 0 && includeJPODates) {
+        emailSubject = `Découvrez WeiD — brochures + prochaines JPO`;
+      } else if (brochureLabels.length > 0) {
+        emailSubject = `Découvrez WeiD — nos brochures`;
+      } else {
+        emailSubject = `Découvrez WeiD — nos prochaines Journées Portes Ouvertes`;
+      }
+    } else if (brochureLabels.length === 1) {
       emailSubject = `Votre brochure ${brochureLabels[0]} — WeiD`;
     } else if (brochureLabels.length > 1) {
       emailSubject = `Vos brochures — WeiD`;
