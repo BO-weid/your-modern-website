@@ -17,6 +17,7 @@ import pierreRizkallahPhoto from "@/assets/professors/pierre-rizkallah.png";
 import catherineVelayPhoto from "@/assets/professors/catherine-velay.png";
 import danSarfatiPhoto from "@/assets/professors/dan-sarfati.png";
 import pauletteLaigrozPhoto from "@/assets/professors/paulette-laigroz.webp";
+import taniaSanchezPhoto from "@/assets/professors/tania-sanchez.jpg";
 
 // Subject configuration for grouping and display
 const subjectConfig: Record<string, { icon: typeof Calculator; color: string; order: number }> = {
