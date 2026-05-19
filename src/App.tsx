@@ -104,6 +104,7 @@ import InscriptionTestMaths from "./pages/InscriptionTestMaths";
 import Brochure from "./pages/Brochure";
 import BrochureFileRedirect from "./pages/BrochureFileRedirect";
 import PortesOuvertes from "./pages/PortesOuvertes";
+import JPOConfirmation from "./pages/JPOConfirmation";
 import Candidature from "./pages/Candidature";
 import Recrutement from "./pages/Recrutement";
 import AssisterCours from "./pages/AssisterCours";
@@ -188,6 +189,7 @@ const AppContent = () => {
         <Route path="/brochure" element={<Brochure />} />
         <Route path="/brochures/:filename" element={<BrochureFileRedirect />} />
         <Route path="/portes-ouvertes" element={<PortesOuvertes />} />
+        <Route path="/jpo-confirmation" element={<JPOConfirmation />} />
         <Route path="/candidature" element={<Candidature />} />
         <Route path="/recrutement" element={<Recrutement />} />
         <Route path="/assister-cours" element={<AssisterCours />} />

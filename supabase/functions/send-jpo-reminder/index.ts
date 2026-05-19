@@ -130,8 +130,8 @@ serve(async (req) => {
       .eq("id", interactionId);
     if (updErr) throw updErr;
 
-    const confirmUrl = `${supabaseUrl}/functions/v1/confirm-jpo-attendance?token=${token}&action=confirm`;
-    const declineUrl = `${supabaseUrl}/functions/v1/confirm-jpo-attendance?token=${token}&action=decline`;
+    const confirmUrl = `https://weid.education/jpo-confirmation?token=${token}&action=confirm`;
+    const declineUrl = `https://weid.education/jpo-confirmation?token=${token}&action=decline`;
 
     const countdown = dayCountdown(interaction.event_date);
     const longDate = formatLongDate(interaction.event_date);

@@ -1,51 +1,35 @@
-## 1. Formule de politesse — centralisée et dynamique pour TOUS les mails
+## Objectif
 
-Modification unique dans `supabase/functions/_shared/email-templates.ts` (fonction `getEmailWrapper`). Elle s'applique automatiquement à toutes les edge functions qui passent par ce wrapper.
+Éviter que les personnes qui cliquent sur “Je confirme ma présence” dans la relance JPO voient du code HTML brut, comme sur la capture jointe.
 
-**Nouvelle signature** : `getEmailWrapper(content, firstName, civilite?, lastName?)`
+## Diagnostic
 
-**Règle de salutation appliquée dans cet ordre** :
+La fonction `confirm-jpo-attendance` renvoie bien une page HTML, mais l’URL directe Supabase (`https://wvzpjqdhsriwyhzizind.supabase.co/functions/v1/...`) est servie par le gateway Supabase avec `content-type: text/plain` malgré le header HTML défini dans la function. C’est ce qui force le navigateur à afficher le HTML comme du texte.
 
-1. `civilite` + `lastName` → "Bonjour **Madame Dupont**," / "Bonjour **Monsieur Dupont**," (civilité écrite en toutes lettres)
-2. `firstName` + `lastName` → "Bonjour **Prénom Nom**,"
-3. `firstName` seul → "Bonjour **Prénom**,"
-4. Rien → "Bonjour,"
+## Plan de correction
 
-**Mapping civilité → toutes lettres** (insensible casse/espaces) : `M.` / `M` / `Mr` / `Mister` → "Monsieur" ; `Mme` / `Mrs` → "Madame" ; `Mlle` / `Miss` → "Mademoiselle".
+1. **Ne plus envoyer les utilisateurs vers l’URL Supabase directe**
+   - Dans `send-jpo-reminder`, remplacer les liens de confirmation/refus par des liens vers le domaine public WeiD :
+     - `https://weid.education/jpo-confirmation?token=...&action=confirm`
+     - `https://weid.education/jpo-confirmation?token=...&action=decline`
+   - Cela évite le rendu texte imposé par le gateway Supabase.
 
-**Propagation** : 4ᵉ argument optionnel donc rétro-compatible. Pour que la règle nº1 s'active vraiment, ajout de `last_name` dans le `select` des contacts et dans l'appel `getEmailWrapper(...)` pour chaque function repérée via `rg "getEmailWrapper" supabase/functions` (notamment `send-recap-email`, `send-brochure-reminder`, `send-jpo-reminder`, `send-jpo-confirmation`, `send-brochure`, et toute autre).
+2. **Ajouter une vraie page frontend de confirmation JPO**
+   - Créer une page React `JPOConfirmation` accessible depuis `/jpo-confirmation`.
+   - Elle lit `token` et `action` dans l’URL.
+   - Elle appelle l’edge function `confirm-jpo-attendance` en arrière-plan via le client Supabase.
+   - Elle affiche un état propre et rassurant : chargement, succès confirmation, succès refus, lien invalide/expiré, erreur.
 
-→ Résout définitivement les "Bonjour Mme Bénédicte" sur l'ensemble des envois.
+3. **Adapter `confirm-jpo-attendance` pour fonctionner comme API**
+   - Garder la logique métier existante : validation du token, expiration, mise à jour de l’interaction.
+   - Retourner du JSON quand l’appel vient du frontend (`Accept: application/json` ou appel `invoke`) : `{ success, status, firstName, action }`.
+   - Garder une réponse HTML de secours uniquement pour compatibilité si un ancien lien Supabase est encore ouvert.
 
-## 2. Mail de Réactivation — nouvelle formulation d'introduction
+4. **Corriger le texte dur visible dans la page de confirmation**
+   - Supprimer le risque de caractères mal encodés visibles (`Présence confirmée`, `Journée Portes Ouvertes`, `Poincaré`, `Découvrir WeiD`).
+   - Afficher ces textes depuis React en UTF-8 normal sur `weid.education`, plutôt que dans une page HTML servie par Supabase.
 
-Cible **uniquement** le ton `cold` ("Réactivation — sans mention d'échange précédent") du modal `SendRecapEmailDialog`. Le ton `warm` ("Suite à notre échange") reste inchangé.
-
-Fichier : `supabase/functions/send-recap-email/index.ts`, ligne 211.
-
-**Remplacer** :
-
-> "Nous souhaitions partager avec vous nos prochaines dates de Journées Portes Ouvertes ainsi que nos brochures, au cas où notre école correspondrait à votre projet."
-
-**Par** (ton WeiD, chaleureux et incitatif, sans présupposé d'historique) :
-
-> "Nous souhaitions partager avec vous nos prochaines dates de Journées Portes Ouvertes ainsi que nos brochures : c'est l'occasion de découvrir concrètement comment WeiD pourrait accompagner votre projet."
-
-## 3. Confirmation JPO — fix du HTML brut affiché à la place de la page
-
-Sur la confirmation de présence en JPO (`confirm-jpo-attendance`), la page de remerciement s'affiche actuellement en HTML brut chez certains utilisateurs au lieu d'être rendue — ce qui inquiète les personnes qui viennent juste de confirmer.
-
-Fichier : `supabase/functions/confirm-jpo-attendance/index.ts`.
-
-**Corrections** :
-
-- Forcer les headers de réponse : `Content-Type: text/html; charset=utf-8`, `X-Content-Type-Options: nosniff`, `Cache-Control: no-store` (empêche les proxies/sandbox de strip ou recasser le content-type)
-- Vérifier qu'aucun caractère invisible (BOM, espace, newline) ne précède `<!DOCTYPE html>` dans la string renvoyée
-- S'assurer que la réponse est bien `new Response(html, { headers, status: 200 })` et non un JSON wrappé
-
-### Fichiers touchés
-
-- `supabase/functions/_shared/email-templates.ts` (logique salutation)
-- `supabase/functions/send-recap-email/index.ts` (intro ton Réactivation + `last_name`)
-- `supabase/functions/confirm-jpo-attendance/index.ts` (headers + nettoyage HTML)
-- Autres edge functions appelant `getEmailWrapper` : ajout `last_name` au select + au call (modification mécanique)
+5. **Vérifier le flux de bout en bout**
+   - Tester que le lien généré dans la relance JPO pointe bien vers `weid.education/jpo-confirmation`.
+   - Tester que la page ne montre plus jamais de HTML brut et affiche un message rassurant après validation.
+   - Contrôler que les anciens liens Supabase restent au minimum fonctionnels en secours.
