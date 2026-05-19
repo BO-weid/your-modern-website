@@ -1,6 +1,6 @@
 import { motion, useInView } from 'framer-motion';
 import { useRef } from 'react';
-import weidElevesDrone from '@/assets/weid-eleves-drone.jpg';
+import weidElevesDrone from '@/assets/weid-classroom-professor.jpg';
 
 export const AboutSection = () => {
   const ref = useRef(null);
