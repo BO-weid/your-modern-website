@@ -18,10 +18,11 @@ import francoisFillettePhoto from "@/assets/professors/francois-fillette.png";
 import benedicteOurbakPhoto from "@/assets/professors/benedicte-ourbak.jpg";
 import alethMandulaPhoto from "@/assets/professors/aleth-mandula.jpg";
 import danielSaadounPhoto from "@/assets/professors/daniel-saadoun-new.jpg";
+import davidColleTalentsPhoto from "@/assets/professors/david-colle-talents.jpg";
 
 // Photos équipe de direction
 import simonChaussendePhoto from "@/assets/simon-chaussende.png";
-import davidCollePhoto from "@/assets/david-colle-direction-v2.jpg";
+import davidCollePhoto from "@/assets/david-colle-direction.jpg";
 import francoisLibertPhoto from "@/assets/francois-libert-new.jpg";
 
 const professorPhotos: Record<string, string> = {
@@ -37,6 +38,7 @@ const professorPhotos: Record<string, string> = {
   'benedicte-ourbak-talents': benedicteOurbakPhoto,
   'aleth-mandula': alethMandulaPhoto,
   'daniel-saadoun': danielSaadounPhoto,
+  'david-colle-talents': davidColleTalentsPhoto,
 };
 
 // Équipe de direction - François au centre
