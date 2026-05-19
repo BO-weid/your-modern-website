@@ -17,6 +17,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Checkbox } from '@/components/ui/checkbox';
 import { useEventDates, EventDate } from '@/hooks/useEventDates';
 import heroImage from '@/assets/jpo-conference.jpg';
+import { PSGMatchBanner } from '@/components/PSGMatchBanner';
 
 const jpoSchema = z.object({
   civilite: z.string().min(1, "Civilité requise"),
@@ -401,7 +402,9 @@ const PortesOuvertes = () => {
 
                 <div className="grid md:grid-cols-2 gap-8">
                   {/* Colonne gauche - EN PRÉSENTIEL (JPO) */}
-                  <div className="bg-section-light-bg rounded-2xl p-6 md:p-8 border border-border">
+                  <div>
+                    <PSGMatchBanner />
+                    <div className="bg-section-light-bg rounded-2xl p-6 md:p-8 border border-border">
                     <div className="flex items-center gap-2 mb-4">
                       <MapPin className="w-5 h-5 text-primary" />
                       <span className="text-sm font-semibold text-primary uppercase tracking-wide">
@@ -461,6 +464,9 @@ const PortesOuvertes = () => {
                       </div>
                     )}
                   </div>
+                  </div>
+
+
 
                   {/* Colonne droite - Contenu dynamique selon le programme */}
                   <div className={`rounded-2xl p-6 md:p-8 border ${
