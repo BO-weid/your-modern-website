@@ -228,7 +228,8 @@ const handler = async (req: Request): Promise<Response> => {
     const emailHtml = getEmailWrapper(
       emailContent,
       contactFirstName,
-      contactCivilite || ""
+      contactCivilite || "",
+      contactLastName || ""
     );
 
     // Build subject
