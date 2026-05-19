@@ -68,15 +68,17 @@ export const MathTestClassementTab = ({ onSelect }: Props) => {
         return all;
       };
 
-      const [candidatures, reponses, cfgRes] = await Promise.all([
+      const [candidatures, reponses, inscriptions, cfgRes] = await Promise.all([
         fetchAll<any>('candidatures', 'id, program, contacts(id, first_name, last_name, email)'),
         fetchAll<any>('math_test_reponses', '*'),
+        fetchAll<any>('math_test_inscriptions', 'program, candidature_id, email, updated_at, created_at'),
         supabase.from('math_test_config').select('*'),
       ]);
       if (cfgRes.error) throw cfgRes.error;
       return {
         candidatures,
         reponses,
+        inscriptions,
         config: cfgRes.data || [],
       };
     },
