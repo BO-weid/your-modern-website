@@ -45,7 +45,6 @@ const JPOConfirmation = () => {
       <SEOHead
         title="Confirmation JPO — WeiD"
         description="Confirmation de votre présence à la Journée Portes Ouvertes WeiD."
-        noindex
       />
       <main className="min-h-[70vh] flex items-center justify-center px-4 py-20">
         <div className="max-w-xl w-full bg-card border border-border rounded-2xl shadow-sm p-10 text-center">
