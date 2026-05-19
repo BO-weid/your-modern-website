@@ -330,7 +330,10 @@ const ContactProfileSheet = ({ contact, open, onOpenChange }: ContactProfileShee
                       <Label className="text-xs text-muted-foreground">Niveau / Classe</Label>
                       <Select
                         value={formData.classe || ''}
-                        onValueChange={(v) => setFormData({ ...formData, classe: v })}
+                        onValueChange={(v) => {
+                          setFormData((prev) => ({ ...prev, classe: v }));
+                          updateMutation.mutate({ classe: v });
+                        }}
                       >
                         <SelectTrigger className="h-8 mt-1">
                           <SelectValue placeholder="Sélectionner…" />
