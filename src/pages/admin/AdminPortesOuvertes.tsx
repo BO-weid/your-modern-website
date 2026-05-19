@@ -9,6 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Calendar, Users, Download, Mail, Phone, Filter, RefreshCw, ToggleLeft, ToggleRight } from 'lucide-react';
 import CopyEmailsButton from '@/components/admin/CopyEmailsButton';
+import AddJPORegistrationDialog from '@/components/admin/AddJPORegistrationDialog';
 import { format } from 'date-fns';
 import { fr } from 'date-fns/locale';
 import { useToast } from '@/hooks/use-toast';
