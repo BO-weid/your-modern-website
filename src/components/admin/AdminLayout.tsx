@@ -63,7 +63,7 @@ const navigation = [
   { name: 'Summer Camp', href: '/admin/summer-camp', icon: CalendarDays },
   { name: 'Portes Ouvertes', href: '/admin/portes-ouvertes', icon: CalendarDays },
   { name: 'Événements', href: '/admin/evenements', icon: CalendarDays },
-  { name: 'Workflows', href: '/admin/workflows', icon: GitBranch },
+  
   { name: 'Professeurs', href: '/admin/professeurs', icon: User },
   { name: 'Témoignages', href: '/admin/temoignages', icon: MessageSquareQuote },
   { name: 'Recrutement RH', href: '/admin/recrutement', icon: Briefcase },
