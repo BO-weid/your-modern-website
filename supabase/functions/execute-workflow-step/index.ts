@@ -266,7 +266,7 @@ async function processNode(
           }
 
           // Fetch template
-          const templateId = node.node_data.templateId;
+          const templateId = node.node_data.templateId ?? node.node_data.template_id;
           const { data: template, error: templateError } = await supabase
             .from("email_templates")
             .select("*")
