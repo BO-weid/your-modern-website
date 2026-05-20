@@ -339,7 +339,8 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
         const isRealCall =
           fu.first_call_status === 'done' ||
           fu.second_call_status === 'done' ||
-          !!(fu.call_notes && String(fu.call_notes).trim());
+          !!(fu.call_notes && String(fu.call_notes).trim()) ||
+          ['called', 'qualified', 'follow_up', 'lost'].includes(fu.call_status);
         if (!isRealCall) continue;
         const callDate = fu.call_date ? new Date(fu.call_date)
                        : fu.updated_at ? new Date(fu.updated_at)
