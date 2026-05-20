@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Checkbox } from '@/components/ui/checkbox';
-import { Plus, CalendarPlus } from 'lucide-react';
+import { Input } from '@/components/ui/input';
+import { Plus, CalendarPlus, Users } from 'lucide-react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
@@ -16,6 +17,7 @@ interface ContactJPOManagerProps {
 const ContactJPOManager = ({ contactId }: ContactJPOManagerProps) => {
   const [selectedJpoId, setSelectedJpoId] = useState<string>('');
   const [sendEmail, setSendEmail] = useState<boolean>(true);
+  const [nbPersonnes, setNbPersonnes] = useState<number>(1);
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
