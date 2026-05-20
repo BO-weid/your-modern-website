@@ -96,7 +96,7 @@ const isAdd = (n: { type?: string | null }) => n.type === 'add';
 const isGhostEdge = (e: { id: string }) => e.id.startsWith('eg-');
 
 const branchStroke = (b?: string | null) =>
-  b === 'yes' ? 'hsl(142 71% 45%)' : b === 'no' ? 'hsl(0 72% 55%)' : 'hsl(220 12% 55%)';
+  b === 'yes' ? 'hsl(142 71% 50%)' : b === 'no' ? 'hsl(0 78% 62%)' : 'hsl(28 95% 60%)';
 
 function buildAddNodesAndEdges(realNodes: Node[], realEdges: Edge[]) {
   const ghostNodes: Node[] = [];
