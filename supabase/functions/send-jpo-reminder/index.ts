@@ -166,7 +166,7 @@ serve(async (req) => {
         </ul>
 
         <p style="font-family: Georgia, serif; font-size: 15px; line-height: 1.6; color: #333; margin: 0 0 4px 0;"><strong style="color: #1a1a2e;">16h00 — Khôlle en direct</strong></p>
-        <p style="font-family: Georgia, serif; font-size: 14px; line-height: 1.6; color: #555; margin: 0 0 14px 0;">La khôlle est un <strong>oral individuel d'une vingtaine de minutes</strong> face à un professeur : l'élève dispose d'environ dix minutes pour traiter un sujet, avant d'échanger avec l'examinateur qui le questionne. Pilier de la prépa (trois khôlles par semaine), elle forge la rigueur et prépare aux oraux des concours. Vous assisterez à une démonstration en conditions réelles, pour vous plonger dans l'un des moments-clés de la vie en prépa.</p>
+        <p style="font-family: Georgia, serif; font-size: 14px; line-height: 1.6; color: #555; margin: 0 0 14px 0;">La khôlle est un <strong>oral individuel d'une vingtaine de minutes</strong> face à un professeur, au cours duquel l'élève répond à un sujet qui lui est posé, en dix minutes, avant que l'examinateur ne lui pose des questions. C'est l'occasion d'avoir une démonstration en conditions réelles et de vous plonger dans l'un des moments-clés de la vie en prépa.</p>
 
         <p style="font-family: Georgia, serif; font-size: 15px; line-height: 1.6; color: #333; margin: 0 0 4px 0;"><strong style="color: #1a1a2e;">16h30 — Échange avec nos étudiants &amp; visite du campus</strong></p>
         <p style="font-family: Georgia, serif; font-size: 14px; line-height: 1.6; color: #555; margin: 0;">Un moment plus informel pour discuter librement avec nos étudiants actuels et découvrir nos espaces.</p>
