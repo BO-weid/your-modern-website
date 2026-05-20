@@ -36,6 +36,8 @@ import { cn } from '@/lib/utils';
 import { useContactProfile } from '@/hooks/useContactProfile';
 import { getDerivedBrochureStatus, computeLastCallDate } from '@/lib/brochureLeadStatus';
 import { classifyProgram, UNIVERSE_LABELS, type Universe } from '@/lib/contactUniverse';
+import { NiveauBadge } from './NiveauBadge';
+import { normalizeNiveau, type NiveauBucket } from '@/lib/niveau';
 
 const programLabels: Record<string, string> = {
   'prepa-ecg': 'Prépa ECG',
