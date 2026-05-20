@@ -228,7 +228,9 @@ const AppContent = () => {
         <Route path="/admin/videos" element={<AdminVideos />} />
         <Route path="/admin/workflows" element={<Navigate to="/admin/marketing/workflows" replace />} />
         <Route path="/admin/workflows/:id" element={<AdminWorkflowEditor />} />
-        <Route path="/admin/email-templates" element={<AdminEmailTemplates />} />
+        <Route path="/admin/email-templates" element={<Navigate to="/admin/marketing/templates" replace />} />
+        <Route path="/admin/marketing" element={<AdminMarketing />} />
+        <Route path="/admin/marketing/:tab" element={<AdminMarketing />} />
         <Route path="/admin/evenements" element={<AdminEvenements />} />
         <Route path="/admin/inbox" element={<AdminInbox />} />
         <Route path="/admin/blog-import" element={<AdminBlogImport />} />
