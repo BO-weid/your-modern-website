@@ -1,134 +1,76 @@
-# Templates email : wrapping auto + pièces jointes PDF
+# Pourquoi le badge reste sur "Inconnu"
 
-Deux chantiers indépendants livrés ensemble, sans casser l'existant.
+J'ai inspecté le code. Le problème n'est pas la sauvegarde (la classe est bien écrite en base) — c'est l'**affichage qui n'est pas rafraîchi** dans toutes les listes après la mise à jour.
 
----
+Deux causes mécaniques :
 
-## 1. Wrapping automatique (intro + signature + footer)
+1. **Dans la fiche contact ouverte**, le badge `NiveauBadge` reçoit `contact.classe` (la prop d'origine figée), pas `formData.classe` (la valeur que tu viens de choisir). Donc même après "Contact mis à jour", le badge à côté du nom continue d'afficher la valeur initiale tant que la fiche n'est pas fermée/rouverte.
 
-### Principe
+2. **Sur la vue `/admin/crm?leadStatus=pending`**, la liste affichée vient du cache React Query `brochure-leads` (alimenté par `BrochureLeadsTable`). Or :
+   - La mutation interne du `NiveauBadge` n'invalide que `crm-contacts` + `contacts`.
+   - La mutation "Enregistrer" de `ContactProfileSheet` n'invalide que `admin-contacts` + `crm-contacts`.
+   - **Aucun des deux ne touche `brochure-leads` ni `crm-brochure-followups-full`** → le contact dans la liste garde sa vieille `classe`, donc badge "Inconnu".
 
-Tu ne rédiges que **le corps** du mail. L'en-tête WeiD (charte beige #f8f7f4 / bleu nuit #0d2138 / orange #e67e22 / Georgia), l'intro ("Bonjour {{prenom}},"), la signature ("L'équipe WeiD School Talents") et le footer (adresse + désabonnement) sont ajoutés automatiquement.
+Conséquence : ça marche par chance là où la liste utilise `crm-contacts`, et ça reste muet partout ailleurs (brochures, suivis, priorité quand on édite depuis la fiche, etc.).
 
-### Réglages globaux (une seule édition)
+# Plan
 
-Nouvelle table `email_template_settings` (singleton) :
-- `greeting_template` — défaut `Bonjour {{prenom}},` (fallback intelligent si prénom vide → `Bonjour,`)
-- `signature_html` — défaut `<p>À très bientôt,<br><strong>L'équipe WeiD School Talents</strong></p>`
-- `footer_address` — défaut `67 avenue Raymond Poincaré, 75016 Paris`
+## 1. Centraliser l'invalidation des contacts (1 helper)
 
-Page **Réglages > Emails** dans l'admin pour les éditer une seule fois.
+Créer `src/lib/contactQueryKeys.ts` exportant :
 
-### Éditeur de template
+```ts
+export const CONTACT_QUERY_KEYS = [
+  'crm-contacts',
+  'contacts',
+  'admin-contacts',
+  'brochure-leads',
+  'crm-brochure-followups-full',
+  'crm-dashboard-contacts',
+  'priority-leads',
+];
 
-Nouveau champ `body_html` (corps uniquement). Le champ legacy `html_content` reste en DB et est utilisé en fallback (templates anciens = pas de wrapping, comportement inchangé).
-
-Toggle "Habillage WeiD automatique" :
-- **ON** (défaut nouveaux templates) → on sauvegarde dans `body_html`, l'aperçu et l'envoi appliquent le wrapper
-- **OFF** → comportement actuel sur `html_content`
-
-Aperçu temps réel = rendu final habillé (en-tête + intro + corps + signature + footer + bouton désabonnement).
-
-### Logique d'envoi (workflows + campagnes)
-
-Helper partagé `supabase/functions/_shared/template-renderer.ts` :
-- Charge le template + settings
-- Si `body_html` présent → enveloppe avec `getEmailWrapper` enrichi (greeting, signature, footer dynamiques)
-- Sinon → renvoie `html_content` brut (legacy)
-
-Utilisé par : `execute-workflow-step`, `process-campaign-batch`, `send-campaign-test`.
-
----
-
-## 2. Pièces jointes PDF
-
-### Bibliothèque réutilisable
-
-- Nouveau bucket Storage **`email-attachments`** (privé, admin only)
-- Nouvelle table `email_attachments` : `name`, `storage_path`, `size_bytes`, `mime_type` (figé `application/pdf`), `uploaded_by`, `created_at`
-- Table de jointure `email_template_attachments` (`template_id`, `attachment_id`)
-
-RLS : admin uniquement (lecture + écriture). Suppression hard delete.
-
-### UI éditeur de template
-
-Section "Pièces jointes" :
-- Drag & drop / parcourir → upload PDF dans la bibliothèque
-- Liste des PDF déjà uploadés (réutilisables) avec recherche
-- Cocher / décocher pour attacher à ce template
-- Affiche **poids total** des PJ sélectionnées
-- Validation client :
-  - Format = PDF uniquement
-  - Taille max par fichier = **10 Mo**
-  - Avertissement orange si total > **3 Mo** ("Peut réduire la délivrabilité")
-  - Blocage si total > **40 Mo** (limite Resend)
-
-### Envoi via Resend
-
-Quand un template a des PJ :
-1. Edge function télécharge chaque PDF depuis Storage (`createSignedUrl` ou download direct)
-2. Encode en base64
-3. Passe au payload Resend : `attachments: [{ filename, content }]`
-
-Appliqué dans `execute-workflow-step` (envois workflow) et `process-campaign-batch` (envois campagne).
-
-### Garde-fous
-
-- Validation poids côté serveur aussi (refus si > 40 Mo total)
-- Log `attachment_bytes_total` dans `email_send_logs` (ou équivalent) pour suivi délivrabilité
-
----
-
-## Détails techniques
-
-**Migrations SQL :**
-```sql
--- 1. Settings singleton
-CREATE TABLE email_template_settings (
-  id uuid PK default gen_random_uuid(),
-  greeting_template text NOT NULL DEFAULT 'Bonjour {{prenom}},',
-  signature_html text NOT NULL DEFAULT '...',
-  footer_address text NOT NULL DEFAULT '67 avenue Raymond Poincaré, 75016 Paris',
-  updated_at timestamptz
-);
--- ligne unique seedée
-
--- 2. Wrapping toggle + corps
-ALTER TABLE email_templates
-  ADD COLUMN body_html text,
-  ADD COLUMN use_auto_wrapper boolean NOT NULL DEFAULT false;
-
--- 3. Bibliothèque PDF
-CREATE TABLE email_attachments (
-  id uuid PK, name text, storage_path text UNIQUE,
-  size_bytes int, mime_type text DEFAULT 'application/pdf',
-  uploaded_by uuid, created_at timestamptz
-);
-CREATE TABLE email_template_attachments (
-  template_id uuid REFERENCES email_templates ON DELETE CASCADE,
-  attachment_id uuid REFERENCES email_attachments ON DELETE CASCADE,
-  PRIMARY KEY (template_id, attachment_id)
-);
-
--- 4. Bucket
-INSERT INTO storage.buckets (id,name,public) VALUES ('email-attachments','email-attachments',false);
--- + RLS admin sur tout
+export function invalidateAllContactQueries(qc: QueryClient) {
+  CONTACT_QUERY_KEYS.forEach(k => qc.invalidateQueries({ queryKey: [k] }));
+}
 ```
 
-**Fichiers touchés :**
-- Nouveau `supabase/functions/_shared/template-renderer.ts`
-- Édité `_shared/email-templates.ts` (greeting/signature/footer dynamiques)
-- Édité `execute-workflow-step/index.ts` + `process-campaign-batch/index.ts` + `send-campaign-test/index.ts`
-- Édité `src/pages/admin/AdminEmailTemplates.tsx` (toggle wrapping, aperçu, PJ)
-- Nouveau composant `src/components/admin/email-templates/AttachmentsManager.tsx`
-- Nouveau composant `src/components/admin/settings/EmailWrapperSettings.tsx` + entrée dans AdminSettings
+Avantage : une seule source de vérité, plus de divergences entre composants.
 
-**Compat :** templates existants gardent `use_auto_wrapper=false` → zéro régression workflows / campagnes en production.
+## 2. Utiliser le helper aux 2 points d'écriture de `classe`
 
----
+- `src/components/admin/NiveauBadge.tsx` (`updateMutation.onSuccess`) → remplacer les 2 `invalidateQueries` par `invalidateAllContactQueries(queryClient)`.
+- `src/components/admin/ContactProfileSheet.tsx` (`updateMutation.onSuccess`) → idem.
 
-## Hors scope (volontairement)
+Effet : dès qu'on change la classe (badge OU sélecteur de la fiche), **toutes les listes** se rafraîchissent.
 
-- Édition WYSIWYG de l'intro / signature par template individuel (uniquement global, comme demandé)
-- Autres formats que PDF (image, docx) — phase 2
-- Tracking d'ouverture des PJ
+## 3. Fix visuel immédiat dans la fiche ouverte
+
+Dans `ContactProfileSheet.tsx` ligne 269-274, remplacer :
+```tsx
+<NiveauBadge classe={(contact as any).classe} inferenceTexts={[(contact as any).notes]} />
+```
+par :
+```tsx
+<NiveauBadge classe={formData.classe} inferenceTexts={[formData.notes]} />
+```
+
+Effet : le badge à côté du nom change **instantanément** quand on choisit "Terminale" dans le `<Select>`, sans attendre le refetch réseau.
+
+## 4. (Optionnel mais recommandé) Optimistic update sur la mutation de classe
+
+Dans `NiveauBadge.updateMutation`, ajouter un `onMutate` qui patch directement le cache `crm-contacts` / `brochure-leads` avec la nouvelle `classe`. Avantage : zéro flicker, même sur une connexion lente. À ne faire que si l'effet "léger délai" est jugé gênant après les fixes 1-3.
+
+# Fichiers touchés
+
+- ➕ `src/lib/contactQueryKeys.ts` (nouveau, ~15 lignes)
+- ✏️ `src/components/admin/NiveauBadge.tsx` (~3 lignes)
+- ✏️ `src/components/admin/ContactProfileSheet.tsx` (~5 lignes)
+
+Aucun changement de schéma DB, aucun impact backend, aucun risque de régression sur les workflows / templates email.
+
+# Résultat attendu
+
+- Tu choisis "Terminale" dans la fiche → le badge passe en rouge "Terminale" instantanément dans la fiche.
+- Tu fermes la fiche → le badge "Terminale" apparaît aussi dans la liste `/admin/crm?leadStatus=pending`, dans le Kanban prioritaire, dans le dashboard, partout.
+- Idem si tu cliques directement sur le badge "Inconnu" dans une liste pour le changer.

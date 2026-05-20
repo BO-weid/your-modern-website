@@ -18,6 +18,7 @@ import { format } from 'date-fns';
 import { fr } from 'date-fns/locale';
 import { useState, useEffect, useMemo } from 'react';
 import { useMutation, useQueryClient, useQuery } from '@tanstack/react-query';
+import { invalidateAllContactQueries } from '@/lib/contactQueryKeys';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import ContactActivityTimeline from './ContactActivityTimeline';
@@ -206,8 +207,7 @@ const ContactProfileSheet = ({ contact, open, onOpenChange }: ContactProfileShee
       if (error) throw error;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['admin-contacts'] });
-      queryClient.invalidateQueries({ queryKey: ['crm-contacts'] });
+      invalidateAllContactQueries(queryClient);
       toast({ title: 'Contact mis à jour' });
     },
   });
@@ -268,8 +268,8 @@ const ContactProfileSheet = ({ contact, open, onOpenChange }: ContactProfileShee
                     </Badge>
                     <NiveauBadge
                       contactId={contact.id}
-                      classe={(contact as any).classe}
-                      inferenceTexts={[(contact as any).notes]}
+                      classe={formData.classe}
+                      inferenceTexts={[formData.notes]}
                       size="sm"
                     />
                   </div>

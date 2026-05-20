@@ -7,6 +7,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/comp
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
+import { invalidateAllContactQueries } from '@/lib/contactQueryKeys';
 import {
   NIVEAU_BUCKETS,
   NIVEAU_MAP,
@@ -57,8 +58,7 @@ export function NiveauBadge({
       if (error) throw error;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['crm-contacts'] });
-      queryClient.invalidateQueries({ queryKey: ['contacts'] });
+      invalidateAllContactQueries(queryClient);
       toast.success('Niveau mis à jour');
       setOpen(false);
     },
