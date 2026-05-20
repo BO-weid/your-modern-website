@@ -20,9 +20,18 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
-import { 
-  ArrowLeft, 
-  Save, 
+import { Input } from '@/components/ui/input';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+  DialogDescription,
+} from '@/components/ui/dialog';
+import {
+  ArrowLeft,
+  Save,
   Plus,
   Mail,
   Clock,
@@ -30,10 +39,12 @@ import {
   Tag,
   UserCog,
   Bell,
-  Zap
+  Zap,
+  PlayCircle,
 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
+import { useAuth } from '@/hooks/useAuth';
 
 import TriggerNode from '@/components/admin/workflow/TriggerNode';
 import ActionNode from '@/components/admin/workflow/ActionNode';
@@ -73,10 +84,46 @@ const AdminWorkflowEditor = () => {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   
+  const { user } = useAuth();
   const [nodes, setNodes, onNodesChange] = useNodesState([]);
   const [edges, setEdges, onEdgesChange] = useEdgesState([]);
   const [selectedNode, setSelectedNode] = useState<Node | null>(null);
   const [hasChanges, setHasChanges] = useState(false);
+  const [testDialogOpen, setTestDialogOpen] = useState(false);
+  const [testEmail, setTestEmail] = useState('');
+  const [forceRestart, setForceRestart] = useState(false);
+  const [testing, setTesting] = useState(false);
+
+  useEffect(() => {
+    if (user?.email && !testEmail) setTestEmail(user.email);
+  }, [user, testEmail]);
+
+  const handleStartTest = async () => {
+    if (!id || !testEmail.trim()) return;
+    setTesting(true);
+    try {
+      const { data, error } = await supabase.functions.invoke('start-workflow-test', {
+        body: { workflow_id: id, email: testEmail.trim(), force_restart: forceRestart },
+      });
+      if (error) throw error;
+      if (data?.existing) {
+        toast.warning(data.message, {
+          action: {
+            label: 'Forcer le redémarrage',
+            onClick: () => { setForceRestart(true); setTimeout(handleStartTest, 100); },
+          },
+        });
+      } else {
+        toast.success(`Workflow démarré pour ${testEmail}`);
+        setTestDialogOpen(false);
+        setForceRestart(false);
+      }
+    } catch (e: any) {
+      toast.error(`Erreur: ${e.message || e}`);
+    } finally {
+      setTesting(false);
+    }
+  };
 
   const { data: workflow, isLoading: workflowLoading } = useQuery({
     queryKey: ['workflow', id],
@@ -357,7 +404,15 @@ const AdminWorkflowEditor = () => {
                   onCheckedChange={(checked) => toggleActiveMutation.mutate(checked)}
                 />
               </div>
-              <Button 
+              <Button
+                variant="outline"
+                onClick={() => setTestDialogOpen(true)}
+                className="border-emerald-500/50 text-emerald-400 hover:bg-emerald-500/10 bg-[hsl(220,20%,12%)]"
+              >
+                <PlayCircle className="h-4 w-4 mr-2" />
+                Tester ce workflow
+              </Button>
+              <Button
                 onClick={() => saveMutation.mutate()}
                 disabled={!hasChanges || saveMutation.isPending}
               >
@@ -408,6 +463,47 @@ const AdminWorkflowEditor = () => {
           />
         </div>
       </div>
+
+      <Dialog open={testDialogOpen} onOpenChange={setTestDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Tester ce workflow</DialogTitle>
+            <DialogDescription>
+              Enrôle immédiatement une adresse email dans ce workflow (au premier nœud).
+              Sauvegardez vos modifications avant de tester. Les délais sont respectés tels quels
+              (utilisez 1 min pour itérer vite). Aucune exclusion d'équipe : tout email passe.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-3 py-2">
+            <div>
+              <Label htmlFor="test-email">Adresse email</Label>
+              <Input
+                id="test-email"
+                type="email"
+                value={testEmail}
+                onChange={(e) => setTestEmail(e.target.value)}
+                placeholder="vous@exemple.com"
+              />
+            </div>
+            <label className="flex items-center gap-2 text-sm text-muted-foreground">
+              <input
+                type="checkbox"
+                checked={forceRestart}
+                onChange={(e) => setForceRestart(e.target.checked)}
+              />
+              Forcer le redémarrage si une exécution est déjà active
+            </label>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setTestDialogOpen(false)}>
+              Annuler
+            </Button>
+            <Button onClick={handleStartTest} disabled={testing || !testEmail.trim() || hasChanges}>
+              {hasChanges ? 'Sauvegardez d\'abord' : testing ? 'Démarrage…' : 'Démarrer le test'}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </AdminLayout>
   );
 };

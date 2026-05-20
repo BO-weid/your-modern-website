@@ -243,7 +243,7 @@ async function processNode(
     }
 
     case "action": {
-      const actionType = node.node_data.actionType;
+      const actionType = node.node_data.actionType ?? node.node_data.action_type;
       
       switch (actionType) {
         case "send_email": {
@@ -266,7 +266,7 @@ async function processNode(
           }
 
           // Fetch template
-          const templateId = node.node_data.templateId;
+          const templateId = node.node_data.templateId ?? node.node_data.template_id;
           const { data: template, error: templateError } = await supabase
             .from("email_templates")
             .select("*")
@@ -322,7 +322,7 @@ async function processNode(
         }
 
         case "add_tag": {
-          const tag = node.node_data.tag;
+          const tag = node.node_data.tag ?? node.node_data.tag_name;
           const currentTags = contact.tags || [];
           if (!currentTags.includes(tag)) {
             await supabase
@@ -336,7 +336,7 @@ async function processNode(
         }
 
         case "update_status": {
-          const newStatus = node.node_data.status;
+          const newStatus = node.node_data.status ?? node.node_data.new_status;
           await supabase
             .from("contacts")
             .update({ status: newStatus })
@@ -349,7 +349,7 @@ async function processNode(
         case "notify_team": {
           // Send notification email to admins
           if (resend) {
-            const message = node.node_data.message || `Workflow notification for ${contact.first_name} ${contact.last_name}`;
+            const message = node.node_data.message ?? node.node_data.notify_message ?? `Workflow notification for ${contact.first_name} ${contact.last_name}`;
             await resend.emails.send({
               from: "WeiD <contact@weid.education>",
               to: ["contact@weid.education"],
@@ -374,7 +374,7 @@ async function processNode(
     }
 
     case "condition": {
-      const conditionType = node.node_data.conditionType;
+      const conditionType = node.node_data.conditionType ?? node.node_data.condition_type;
       let conditionMet = false;
 
       switch (conditionType) {
@@ -403,7 +403,8 @@ async function processNode(
           break;
         }
 
-        case "email_clicked": {
+        case "email_clicked":
+        case "link_clicked": {
           if (eventType === "email.clicked") {
             conditionMet = true;
           } else {
@@ -426,13 +427,13 @@ async function processNode(
         }
 
         case "has_tag": {
-          const tag = node.node_data.tag;
+          const tag = node.node_data.tag ?? node.node_data.check_tag;
           conditionMet = (contact.tags || []).includes(tag);
           break;
         }
 
         case "has_status": {
-          const status = node.node_data.status;
+          const status = node.node_data.status ?? node.node_data.check_status;
           conditionMet = contact.status === status;
           break;
         }
@@ -458,9 +459,15 @@ async function processNode(
     }
 
     case "delay": {
-      const delayHours = node.node_data.hours || 0;
-      const delayDays = node.node_data.days || 0;
-      const totalHours = delayHours + (delayDays * 24);
+      let totalHours = (node.node_data.hours || 0) + ((node.node_data.days || 0) * 24);
+      // Support NodeEditor schema: delay_value + delay_unit (minutes/hours/days)
+      const dv = Number(node.node_data.delay_value || 0);
+      const du = String(node.node_data.delay_unit || "");
+      if (dv > 0) {
+        if (du === "minutes") totalHours += dv / 60;
+        else if (du === "days") totalHours += dv * 24;
+        else totalHours += dv; // hours default
+      }
 
       if (totalHours > 0) {
         const waitUntil = new Date(Date.now() + totalHours * 60 * 60 * 1000).toISOString();
