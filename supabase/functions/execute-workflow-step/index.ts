@@ -351,8 +351,8 @@ async function processNode(
           if (resend) {
             const message = node.node_data.message || `Workflow notification for ${contact.first_name} ${contact.last_name}`;
             await resend.emails.send({
-              from: "Prépa WEID <contact@weid.fr>",
-              to: ["contact@weid.fr"],
+              from: "WeiD <contact@weid.education>",
+              to: ["contact@weid.education"],
               subject: `[Workflow] ${message}`,
               html: `
                 <h2>Notification de workflow</h2>
