@@ -12,7 +12,6 @@ import {
   NIVEAU_MAP,
   NIVEAU_CANONICAL_VALUE,
   normalizeNiveau,
-  inferNiveauFromText,
   type NiveauBucket,
 } from '@/lib/niveau';
 import { Sparkles, Pencil } from 'lucide-react';
@@ -39,22 +38,14 @@ export function NiveauBadge({
   const [open, setOpen] = useState(false);
   const queryClient = useQueryClient();
 
+  // Source unique : contacts.classe (pas d'inférence silencieuse pour garantir
+  // la cohérence avec le champ "Niveau / Classe" de la modale).
   const fromClasse = normalizeNiveau(classe);
-  let bucket: NiveauBucket = fromClasse;
-  let inferredFrom: string | null = null;
-  if (fromClasse === 'inconnu' && inferenceTexts?.length) {
-    for (const t of inferenceTexts) {
-      const guess = inferNiveauFromText(t);
-      if (guess) {
-        bucket = guess;
-        inferredFrom = (t || '').slice(0, 80);
-        break;
-      }
-    }
-  }
+  const bucket: NiveauBucket = fromClasse;
+  const inferredFrom: string | null = null;
 
   const cfg = NIVEAU_MAP[bucket];
-  const isInferred = bucket !== 'inconnu' && fromClasse === 'inconnu';
+  const isInferred = false;
 
   const updateMutation = useMutation({
     mutationFn: async (newBucket: NiveauBucket) => {

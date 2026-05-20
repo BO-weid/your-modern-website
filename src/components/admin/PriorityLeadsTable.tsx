@@ -21,6 +21,7 @@ import {
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { UNIVERSE_LABELS, type Universe } from '@/lib/contactUniverse';
+import { NiveauBadge } from './NiveauBadge';
 
 const callStatusConfig: Record<string, { label: string; color: string; icon: any }> = {
   pending: { label: 'À rappeler', color: 'bg-amber-500/10 text-amber-400 border-amber-500/30', icon: Phone },
@@ -218,7 +219,7 @@ const PriorityLeadsTable = ({
                 const callStatus = followUp?.call_status || 'pending';
                 const qualification = followUp?.qualification;
                 const userType = interaction?.user_type;
-                const studentLevel = interaction?.student_level || contact.classe;
+                // Tag de niveau = source unique contact.classe (synchronisé avec la modale)
                 const emailOpened = emailOpenedContactIds.has(contact.id);
                 const lastCallDate = followUp?.call_date;
                 const requestDate = contact.first_interaction_at || contact.created_at;
@@ -279,13 +280,11 @@ const PriorityLeadsTable = ({
                       )}
                     </TableCell>
                     <TableCell className="text-sm">
-                      {studentLevel ? (
-                        <Badge variant="outline" className="text-xs">
-                          {studentLevelLabels[studentLevel] || studentLevel}
-                        </Badge>
-                      ) : (
-                        <span className="text-muted-foreground">—</span>
-                      )}
+                      <NiveauBadge
+                        contactId={contact.id}
+                        classe={contact.classe}
+                        size="sm"
+                      />
                     </TableCell>
                     <TableCell>
                       {emailOpened ? (

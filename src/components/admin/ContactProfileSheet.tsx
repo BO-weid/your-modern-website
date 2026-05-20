@@ -31,6 +31,7 @@ import SendBrochureReminderButton from './SendBrochureReminderButton';
 import { STATUS_CONFIG, getStatusConfig as getStatusConfigFromLib } from '@/lib/contactStatus';
 import { cn } from '@/lib/utils';
 import { NiveauBadge } from './NiveauBadge';
+import ContactJPOManager from './ContactJPOManager';
 
 interface Contact {
   id: string;
@@ -527,7 +528,7 @@ const ContactProfileSheet = ({ contact, open, onOpenChange }: ContactProfileShee
                     JPO ({jpoInteractions?.length || 0})
                   </h4>
                   {jpoInteractions && jpoInteractions.length > 0 ? (
-                    <div className="space-y-2">
+                    <div className="space-y-2 mb-3">
                       {jpoInteractions.map((jpo: any) => (
                         <Card key={jpo.id} className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
                           <CardContent className="p-3">
@@ -547,8 +548,9 @@ const ContactProfileSheet = ({ contact, open, onOpenChange }: ContactProfileShee
                       ))}
                     </div>
                   ) : (
-                    <p className="text-xs text-muted-foreground">Aucune inscription JPO</p>
+                    <p className="text-xs text-muted-foreground mb-3">Aucune inscription JPO</p>
                   )}
+                  <ContactJPOManager contactId={contact.id} />
                 </div>
 
                 {/* Stages */}
