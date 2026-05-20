@@ -1,4 +1,6 @@
 import { motion } from 'framer-motion';
+import { useEffect, useRef, useState } from 'react';
+import Autoplay from 'embla-carousel-autoplay';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { CTASection } from '@/components/CTASection';
@@ -7,7 +9,7 @@ import { PageHero } from '@/components/PageHero';
 import { ProgrammeOfficielCTA } from '@/components/ProgrammeOfficielCTA';
 import { Button } from '@/components/ui/button';
 import { JPOBanner } from '@/components/JPOBanner';
-import { ArrowRight, Cpu, TrendingUp, Leaf, Scale, Diamond, BookOpen, Users, Target, MessageCircle, Lightbulb, Calendar, Clock } from 'lucide-react';
+import { ArrowRight, Cpu, TrendingUp, Leaf, Scale, Diamond, BookOpen, Users, Target, MessageCircle, Lightbulb, Calendar, Clock, ChevronLeft, ChevronRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import {
   Accordion,
@@ -15,12 +17,27 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
+import {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  type CarouselApi,
+} from "@/components/ui/carousel";
 
 // Hero images
 import heroImage1 from '@/assets/travail/hec-presentation.jpg';
 import heroImage2 from '@/assets/travail/hec-intervenant.jpg';
 import heroImage3 from '@/assets/majeure-tech-2025.jpg';
 import majeureMistral from '@/assets/majeure-mistral-ia.png';
+import ciceronEloquence from '@/assets/ciceron-eloquence.png';
+import ciceronPublic from '@/assets/ciceron-public.png';
+import ciceronPodium from '@/assets/ciceron-podium.png';
+
+const ciceronsPhotos = [
+  { src: ciceronEloquence, alt: "Étudiante en pleine prestation lors des Cicérons de WeiD" },
+  { src: ciceronPublic, alt: "Finale des Cicérons de WeiD devant le public" },
+  { src: ciceronPodium, alt: "Podium et participants des Cicérons de WeiD" },
+];
 
 const majeures = [
   { 
