@@ -453,6 +453,7 @@ const AdminWorkflowEditor = () => {
       const source = realNodes.find((n) => n.id === edge.source);
       const target = realNodes.find((n) => n.id === edge.target);
       if (!source || !target) return;
+      pushHistory();
       const built = buildNodeFromKind(kind);
       const newId = `${built.type}-${Date.now()}`;
       const newNode: Node = {
