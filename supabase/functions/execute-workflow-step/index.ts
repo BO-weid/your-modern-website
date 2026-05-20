@@ -427,13 +427,13 @@ async function processNode(
         }
 
         case "has_tag": {
-          const tag = node.node_data.tag;
+          const tag = node.node_data.tag ?? node.node_data.check_tag;
           conditionMet = (contact.tags || []).includes(tag);
           break;
         }
 
         case "has_status": {
-          const status = node.node_data.status;
+          const status = node.node_data.status ?? node.node_data.check_status;
           conditionMet = contact.status === status;
           break;
         }
