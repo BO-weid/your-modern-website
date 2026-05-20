@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect, useMemo } from 'react';
+import { useState, useCallback, useEffect, useMemo, useRef } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
@@ -40,7 +40,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
-import { ArrowLeft, Save, PlayCircle, LayoutGrid } from 'lucide-react';
+import { ArrowLeft, Save, PlayCircle, LayoutGrid, Undo2 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { useAuth } from '@/hooks/useAuth';
@@ -255,6 +255,54 @@ const AdminWorkflowEditor = () => {
     setEdges([...styled, ...ghostEdges]);
   }, [setNodes, setEdges]);
 
+  // ----- Undo history (real nodes/edges snapshots, max 15) -----
+  type Snapshot = { nodes: Node[]; edges: Edge[] };
+  const historyRef = useRef<Snapshot[]>([]);
+  const [historyVersion, setHistoryVersion] = useState(0);
+  const isDraggingRef = useRef(false);
+  const nodesRef = useRef<Node[]>([]);
+  const edgesRef = useRef<Edge[]>([]);
+  useEffect(() => { nodesRef.current = nodes; }, [nodes]);
+  useEffect(() => { edgesRef.current = edges; }, [edges]);
+
+  const pushHistory = useCallback(() => {
+    const realNodes = nodesRef.current
+      .filter((n) => !isAdd(n))
+      .map((n) => ({ ...n, position: { ...n.position }, data: { ...n.data } }));
+    const realEdges = edgesRef.current
+      .filter((e) => !isGhostEdge(e))
+      .map((e) => ({ ...e, data: { ...(e.data || {}) } }));
+    historyRef.current.push({ nodes: realNodes, edges: realEdges });
+    if (historyRef.current.length > 15) historyRef.current.shift();
+    setHistoryVersion((v) => v + 1);
+  }, []);
+
+  const handleUndo = useCallback(() => {
+    const snap = historyRef.current.pop();
+    if (!snap) return;
+    syncWithGhosts(snap.nodes, snap.edges);
+    setHasChanges(true);
+    setSelectedNode(null);
+    setHistoryVersion((v) => v + 1);
+    toast.success('Action annulée');
+  }, [syncWithGhosts]);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const meta = e.metaKey || e.ctrlKey;
+      if (meta && !e.shiftKey && e.key.toLowerCase() === 'z') {
+        const target = e.target as HTMLElement | null;
+        const tag = target?.tagName?.toLowerCase();
+        if (tag === 'input' || tag === 'textarea' || target?.isContentEditable) return;
+        e.preventDefault();
+        handleUndo();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [handleUndo]);
+
+
   const handleStartTest = async () => {
     if (!id || !testEmail.trim()) return;
     setTesting(true);
@@ -373,6 +421,7 @@ const AdminWorkflowEditor = () => {
       const { realNodes, realEdges } = getReal();
       const parent = realNodes.find((n) => n.id === parentId);
       if (!parent) return;
+      pushHistory();
       const built = buildNodeFromKind(kind);
       const newId = `${built.type}-${Date.now()}`;
       const offsetX = branch === 'yes' ? -130 : branch === 'no' ? 130 : 0;
@@ -393,7 +442,7 @@ const AdminWorkflowEditor = () => {
       setHasChanges(true);
       setSelectedNode(newNode);
     },
-    [getReal, syncWithGhosts],
+    [getReal, syncWithGhosts, pushHistory],
   );
 
   const handleInsertOnEdge = useCallback(
@@ -404,6 +453,7 @@ const AdminWorkflowEditor = () => {
       const source = realNodes.find((n) => n.id === edge.source);
       const target = realNodes.find((n) => n.id === edge.target);
       if (!source || !target) return;
+      pushHistory();
       const built = buildNodeFromKind(kind);
       const newId = `${built.type}-${Date.now()}`;
       const newNode: Node = {
@@ -434,7 +484,7 @@ const AdminWorkflowEditor = () => {
       setHasChanges(true);
       setSelectedNode(newNode);
     },
-    [getReal, syncWithGhosts],
+    [getReal, syncWithGhosts, pushHistory],
   );
 
   const performDelete = useCallback(
@@ -442,6 +492,7 @@ const AdminWorkflowEditor = () => {
       const { realNodes, realEdges } = getReal();
       const node = realNodes.find((n) => n.id === nodeId);
       if (!node || node.type === 'trigger') return;
+      pushHistory();
 
       if (cascade) {
         // Remove node + all descendants
@@ -485,7 +536,7 @@ const AdminWorkflowEditor = () => {
       setSelectedNode(null);
       setHasChanges(true);
     },
-    [getReal, syncWithGhosts],
+    [getReal, syncWithGhosts, pushHistory],
   );
 
   const handleDeleteNode = useCallback(
@@ -503,20 +554,22 @@ const AdminWorkflowEditor = () => {
 
   const handleAutoLayout = useCallback(() => {
     const { realNodes, realEdges } = getReal();
+    pushHistory();
     const laidOut = autoLayout(realNodes, realEdges);
     syncWithGhosts(laidOut, realEdges);
     setHasChanges(true);
     toast.success('Workflow réorganisé');
-  }, [getReal, syncWithGhosts]);
+  }, [getReal, syncWithGhosts, pushHistory]);
 
   const updateNodeData = useCallback(
     (nodeId: string, data: Record<string, unknown>) => {
+      pushHistory();
       setNodes((nds) =>
         nds.map((n) => (n.id === nodeId ? { ...n, data: { ...n.data, ...data } } : n)),
       );
       setHasChanges(true);
     },
-    [setNodes],
+    [setNodes, pushHistory],
   );
 
   // ----- Save -----
@@ -639,11 +692,19 @@ const AdminWorkflowEditor = () => {
               nodes={nodes}
               edges={edges}
               onNodesChange={(changes) => {
+                const dragStart = changes.some(
+                  (c) => c.type === 'position' && 'dragging' in c && c.dragging,
+                );
+                if (dragStart && !isDraggingRef.current) {
+                  isDraggingRef.current = true;
+                  pushHistory();
+                }
                 onNodesChange(changes);
                 const dragEnd = changes.some(
                   (c) => c.type === 'position' && 'dragging' in c && !c.dragging,
                 );
                 if (dragEnd) {
+                  isDraggingRef.current = false;
                   setHasChanges(true);
                   // Re-sync ghost positions to follow moved parents
                   setTimeout(() => {
@@ -697,6 +758,17 @@ const AdminWorkflowEditor = () => {
                     onCheckedChange={(checked) => toggleActiveMutation.mutate(checked)}
                   />
                 </div>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={handleUndo}
+                  disabled={historyRef.current.length === 0}
+                  title="Annuler (Cmd/Ctrl+Z)"
+                  className="border-[hsl(220,20%,25%)] bg-[hsl(220,20%,12%)]"
+                >
+                  <Undo2 className="h-4 w-4 mr-2" />
+                  Annuler
+                </Button>
                 <Button
                   variant="outline"
                   size="sm"
