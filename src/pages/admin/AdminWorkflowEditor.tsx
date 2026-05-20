@@ -404,7 +404,15 @@ const AdminWorkflowEditor = () => {
                   onCheckedChange={(checked) => toggleActiveMutation.mutate(checked)}
                 />
               </div>
-              <Button 
+              <Button
+                variant="outline"
+                onClick={() => setTestDialogOpen(true)}
+                className="border-emerald-500/50 text-emerald-400 hover:bg-emerald-500/10 bg-[hsl(220,20%,12%)]"
+              >
+                <PlayCircle className="h-4 w-4 mr-2" />
+                Tester ce workflow
+              </Button>
+              <Button
                 onClick={() => saveMutation.mutate()}
                 disabled={!hasChanges || saveMutation.isPending}
               >
