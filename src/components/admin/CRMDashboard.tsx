@@ -603,29 +603,34 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="flex items-baseline gap-2">
+          <div className="flex items-baseline gap-2 flex-wrap">
             <span className="text-3xl font-bold text-foreground">
               {kpis.callsThisWeek}
             </span>
-            <span className="text-xs text-muted-foreground">appels (7j)</span>
+            <span className="text-xs text-muted-foreground">appels (sem. en cours)</span>
             {kpis.weeklyDelta !== 0 && (
               <span className={`text-[11px] font-medium ${kpis.weeklyDelta > 0 ? 'text-green-400' : 'text-red-400'}`}>
-                {kpis.weeklyDelta > 0 ? '↑' : '↓'} {Math.abs(kpis.weeklyDelta)} vs sem. préc.
+                {kpis.weeklyDelta > 0 ? '↑' : '↓'} {Math.abs(kpis.weeklyDelta)} vs sem. préc. (à date)
               </span>
             )}
           </div>
-          <div className="flex items-center gap-2 mt-2 text-xs text-muted-foreground flex-wrap">
+          <div className="mt-3 p-2 rounded bg-green-500/10">
+            <div className="flex items-center justify-between text-xs">
+              <span className="text-green-300">Conversion semaine</span>
+              <span className="text-green-300 font-semibold">
+                {kpis.weeklyCalledThenCandidated}/{kpis.weeklyCalledContacts} · {kpis.weeklyCallConversionRate}%
+              </span>
+            </div>
+            <Progress value={kpis.weeklyCallConversionRate} className="h-1.5 mt-1.5" />
+          </div>
+          <div className="flex items-center gap-2 mt-3 text-xs text-muted-foreground flex-wrap">
             <Phone className="h-3 w-3" />
-            <span>Total : {kpis.calledTotal} appelés</span>
+            <span>Annuel : {kpis.calledTotal} appelés</span>
             <ArrowRight className="h-3 w-3" />
             <span>{kpis.calledThenCandidated} candidats · {kpis.callConversionRate}%</span>
           </div>
-          <Progress
-            value={kpis.callConversionRate}
-            className="h-2 mt-3"
-          />
           <p className="text-[10px] text-muted-foreground mt-2 leading-tight">
-            Appels avec échange réel · Prépa Scientifique &amp; ECG uniquement
+            Appels avec échange réel · Prépa Scientifique &amp; ECG uniquement · Semaine = lundi → maintenant
           </p>
         </CardContent>
       </Card>
