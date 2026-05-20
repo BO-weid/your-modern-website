@@ -463,6 +463,47 @@ const AdminWorkflowEditor = () => {
           />
         </div>
       </div>
+
+      <Dialog open={testDialogOpen} onOpenChange={setTestDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Tester ce workflow</DialogTitle>
+            <DialogDescription>
+              Enrôle immédiatement une adresse email dans ce workflow (au premier nœud).
+              Sauvegardez vos modifications avant de tester. Les délais sont respectés tels quels
+              (utilisez 1 min pour itérer vite). Aucune exclusion d'équipe : tout email passe.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-3 py-2">
+            <div>
+              <Label htmlFor="test-email">Adresse email</Label>
+              <Input
+                id="test-email"
+                type="email"
+                value={testEmail}
+                onChange={(e) => setTestEmail(e.target.value)}
+                placeholder="vous@exemple.com"
+              />
+            </div>
+            <label className="flex items-center gap-2 text-sm text-muted-foreground">
+              <input
+                type="checkbox"
+                checked={forceRestart}
+                onChange={(e) => setForceRestart(e.target.checked)}
+              />
+              Forcer le redémarrage si une exécution est déjà active
+            </label>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setTestDialogOpen(false)}>
+              Annuler
+            </Button>
+            <Button onClick={handleStartTest} disabled={testing || !testEmail.trim() || hasChanges}>
+              {hasChanges ? 'Sauvegardez d\'abord' : testing ? 'Démarrage…' : 'Démarrer le test'}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </AdminLayout>
   );
 };
