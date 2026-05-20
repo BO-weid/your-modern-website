@@ -1258,6 +1258,12 @@ const AdminCRMInner = () => {
           <DuplicateContactsSection onContactClick={handleOpenProfile} />
         </TabsContent>
       </Tabs>
+
+      <AddContactDialog
+        open={addContactOpen}
+        onOpenChange={setAddContactOpen}
+        onCreated={(c) => handleOpenProfile(c)}
+      />
     </>
   );
 };
