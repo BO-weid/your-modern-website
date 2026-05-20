@@ -38,7 +38,7 @@ const ActionNode = memo(({ id, data, selected }: NodeProps) => {
       <Handle
         type="target"
         position={Position.Top}
-        className="!w-3 !h-3 !bg-blue-500 !border-2 !border-blue-300"
+        className="!w-3 !h-3 !bg-blue-500 !border-2 !border-blue-300 opacity-0 group-hover:opacity-100 transition-opacity"
       />
       <button
         type="button"
@@ -62,7 +62,7 @@ const ActionNode = memo(({ id, data, selected }: NodeProps) => {
       <Handle
         type="source"
         position={Position.Bottom}
-        className="!w-3 !h-3 !bg-blue-500 !border-2 !border-blue-300"
+        className="!w-3 !h-3 !bg-blue-500 !border-2 !border-blue-300 opacity-0 group-hover:opacity-100 transition-opacity"
       />
     </div>
   );
