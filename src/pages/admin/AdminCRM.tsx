@@ -287,11 +287,13 @@ const AdminCRMInner = () => {
     if (!contacts) return { currentYearContacts: current, previousYearContacts: previous };
     
     contacts.forEach(contact => {
-      // Use first_interaction_at if available, otherwise use created_at
-      const contactDate = contact.first_interaction_at 
-        ? new Date(contact.first_interaction_at)
-        : new Date(contact.created_at);
-      
+      // Use the most recent of first_interaction_at and created_at so that
+      // leads imported with an older first_interaction_at still appear in
+      // the current school year if they were added to the CRM recently.
+      const fiAt = contact.first_interaction_at ? new Date(contact.first_interaction_at).getTime() : 0;
+      const cAt = contact.created_at ? new Date(contact.created_at).getTime() : 0;
+      const contactDate = new Date(Math.max(fiAt, cAt));
+
       if (contactDate >= schoolYearStart) {
         current.push(contact);
       } else {
