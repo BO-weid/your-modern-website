@@ -446,8 +446,23 @@ function TemplateEditorSheet({
               </div>
             </div>
 
+            <div className="flex items-center justify-between gap-3 p-3 rounded-lg bg-[hsl(220,20%,16%)] border border-[hsl(220,20%,25%)]">
+              <div className="space-y-0.5">
+                <Label>Habillage WeiD automatique</Label>
+                <p className="text-xs text-muted-foreground">
+                  Ajoute en-tête, intro, signature et footer. Vous ne rédigez que le corps.
+                </p>
+              </div>
+              <Switch
+                checked={!!local.use_auto_wrapper}
+                onCheckedChange={(v) => setLocal({ ...local, use_auto_wrapper: v })}
+              />
+            </div>
+
             <div>
-              <Label className="mb-2 block">Corps (Markdown)</Label>
+              <Label className="mb-2 block">
+                {local.use_auto_wrapper ? 'Corps du mail (Markdown)' : 'Contenu complet (Markdown)'}
+              </Label>
               {hasOnlyHtml && (
                 <div className="mb-2 text-xs text-amber-400 bg-amber-500/10 border border-amber-500/30 rounded p-2">
                   Ce template a été créé avant l'éditeur Markdown. Le HTML existant reste actif tant
@@ -457,9 +472,11 @@ function TemplateEditorSheet({
               <MarkdownCampaignEditor
                 value={local.body_md ?? ''}
                 onChange={(v) => setLocal({ ...local, body_md: v })}
-                height={460}
+                height={420}
               />
             </div>
+
+            <AttachmentsManager templateId={local.id} disabled={saving} />
           </div>
 
           {/* Preview column */}
