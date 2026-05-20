@@ -658,6 +658,22 @@ const AdminWorkflowEditor = () => {
       const realNodes = nodes.filter((n) => !isAdd(n));
       const realEdges = edges.filter((e) => !isGhostEdge(e));
 
+      // Validation : refuser de sauvegarder si des étapes non-trigger n'ont pas de parent,
+      // ce qui couperait silencieusement le workflow à l'exécution.
+      const orphans = realNodes.filter(
+        (n) => n.type !== 'trigger' && !realEdges.some((e) => e.target === n.id),
+      );
+      if (orphans.length > 0) {
+        const names = orphans
+          .map((n) => (n.data as { label?: string }).label || n.type)
+          .slice(0, 3)
+          .join(', ');
+        const more = orphans.length > 3 ? ` (+${orphans.length - 3})` : '';
+        throw new Error(
+          `${orphans.length} étape(s) ne sont rattachées à rien : ${names}${more}. Connecte-les au workflow ou supprime-les avant de sauvegarder.`,
+        );
+      }
+
       // Topological order from trigger
       const adj = new Map<string, string[]>();
       realEdges.forEach((e) => {
