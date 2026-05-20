@@ -1076,6 +1076,7 @@ const AdminCRMInner = () => {
               followUpsByContact={followUpsByContact}
               brochureInteractionByContact={brochureInteractionByContact}
               emailOpenedContactIds={emailOpenedContactIds}
+              candidatureByContact={candidatureByContact}
               onContactClick={handleOpenProfile}
               onTogglePriority={(contactId, isPriority) =>
                 togglePriorityMutation.mutate({ contactId, isPriority })
