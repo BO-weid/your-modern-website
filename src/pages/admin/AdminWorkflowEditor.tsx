@@ -484,7 +484,7 @@ const AdminWorkflowEditor = () => {
       setHasChanges(true);
       setSelectedNode(newNode);
     },
-    [getReal, syncWithGhosts],
+    [getReal, syncWithGhosts, pushHistory],
   );
 
   const performDelete = useCallback(
