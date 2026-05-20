@@ -21,6 +21,9 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import MarkdownCampaignEditor from '@/components/admin/campaigns/MarkdownCampaignEditor';
 import { AVAILABLE_VARIABLES, renderTemplate } from '@/components/admin/campaigns/templateUtils';
 import { markdownToEmailHtml } from '@/lib/markdownToEmailHtml';
+import { Switch } from '@/components/ui/switch';
+import { wrapEmailPreview } from '@/lib/emailWrapperPreview';
+import AttachmentsManager from '@/components/admin/email-templates/AttachmentsManager';
 
 interface EmailTemplate {
   id: string;
@@ -28,6 +31,8 @@ interface EmailTemplate {
   subject: string;
   html_content: string;
   body_md: string | null;
+  body_html: string | null;
+  use_auto_wrapper: boolean;
   is_system: boolean;
   variables: string[];
   category: string;
