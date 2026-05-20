@@ -492,6 +492,7 @@ const AdminWorkflowEditor = () => {
       const { realNodes, realEdges } = getReal();
       const node = realNodes.find((n) => n.id === nodeId);
       if (!node || node.type === 'trigger') return;
+      pushHistory();
 
       if (cascade) {
         // Remove node + all descendants
