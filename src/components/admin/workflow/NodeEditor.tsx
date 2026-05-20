@@ -19,7 +19,17 @@ interface NodeEditorProps {
   onUpdate: (nodeId: string, data: Record<string, unknown>) => void;
   onDelete: (nodeId: string) => void;
   onClose: () => void;
+  onTriggerTypeChange?: (newType: string) => void;
 }
+
+export const TRIGGER_TYPE_OPTIONS: { value: string; label: string }[] = [
+  { value: 'brochure', label: 'Demande de brochure' },
+  { value: 'jpo', label: 'Inscription JPO' },
+  { value: 'contact', label: 'Formulaire de contact' },
+];
+
+export const triggerTypeLabel = (t: string) =>
+  TRIGGER_TYPE_OPTIONS.find((o) => o.value === t)?.label ?? t;
 
 interface EmailTemplate {
   id: string;
@@ -28,7 +38,7 @@ interface EmailTemplate {
   category: string;
 }
 
-const NodeEditor = ({ node, onUpdate, onDelete, onClose }: NodeEditorProps) => {
+const NodeEditor = ({ node, onUpdate, onDelete, onClose, onTriggerTypeChange }: NodeEditorProps) => {
   const { data: templates } = useQuery({
     queryKey: ['email-templates-select'],
     queryFn: async () => {
@@ -99,11 +109,26 @@ const NodeEditor = ({ node, onUpdate, onDelete, onClose }: NodeEditorProps) => {
         {nodeType === 'trigger' && (
           <div className="space-y-2">
             <Label>Type de déclencheur</Label>
-            <p className="text-sm text-muted-foreground bg-muted/10 rounded-lg px-3 py-2">
-              {nodeData.trigger_type === 'brochure' ? 'Demande de brochure' : 'Inscription JPO'}
-            </p>
+            <Select
+              value={(nodeData.trigger_type as string) || ''}
+              onValueChange={(value) => {
+                if (value === nodeData.trigger_type) return;
+                if (onTriggerTypeChange) onTriggerTypeChange(value);
+                else onUpdate(node.id, { trigger_type: value, label: triggerTypeLabel(value) });
+              }}
+            >
+              <SelectTrigger className="bg-[hsl(220,20%,16%)] border-[hsl(220,20%,25%)]">
+                <SelectValue placeholder="Choisir un déclencheur…" />
+              </SelectTrigger>
+              <SelectContent>
+                {TRIGGER_TYPE_OPTIONS.map((o) => (
+                  <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
             <p className="text-xs text-muted-foreground">
-              Le déclencheur ne peut pas être modifié. Créez un nouveau workflow pour un autre type.
+              Modifier le déclencheur n'affecte pas les exécutions déjà en cours — seuls les futurs
+              leads sont enrôlés selon le nouveau type.
             </p>
           </div>
         )}

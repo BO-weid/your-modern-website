@@ -51,7 +51,7 @@ import ConditionNode from '@/components/admin/workflow/ConditionNode';
 import DelayNode from '@/components/admin/workflow/DelayNode';
 import AddNode from '@/components/admin/workflow/AddNode';
 import AddStepEdge from '@/components/admin/workflow/AddStepEdge';
-import NodeEditor from '@/components/admin/workflow/NodeEditor';
+import NodeEditor, { triggerTypeLabel } from '@/components/admin/workflow/NodeEditor';
 import { WorkflowEditorContext, type NodeKind } from '@/components/admin/workflow/editorContext';
 import { buildNodeFromKind } from '@/components/admin/workflow/nodeOptions';
 
@@ -193,6 +193,55 @@ const AdminWorkflowEditor = () => {
   const [forceRestart, setForceRestart] = useState(false);
   const [testing, setTesting] = useState(false);
   const [conditionToDelete, setConditionToDelete] = useState<string | null>(null);
+  const [pendingTriggerChange, setPendingTriggerChange] = useState<
+    { newType: string; activeCount: number } | null
+  >(null);
+
+  const commitTriggerChange = useCallback(
+    async (newType: string) => {
+      const { error } = await supabase
+        .from('email_workflows')
+        .update({ trigger_type: newType })
+        .eq('id', id);
+      if (error) {
+        toast.error(`Échec de la mise à jour : ${error.message}`);
+        return;
+      }
+      // Update local trigger node label + data
+      setNodes((nds) =>
+        nds.map((n) =>
+          n.type === 'trigger'
+            ? { ...n, data: { ...n.data, trigger_type: newType, label: triggerTypeLabel(newType) } }
+            : n,
+        ),
+      );
+      queryClient.invalidateQueries({ queryKey: ['workflow', id] });
+      toast.success(`Déclencheur modifié : ${triggerTypeLabel(newType)}`);
+    },
+    [id, queryClient, setNodes],
+  );
+
+  const handleTriggerTypeChange = useCallback(
+    async (newType: string) => {
+      // Count in-flight executions (running OR waiting)
+      const { count, error } = await supabase
+        .from('email_workflow_executions')
+        .select('id', { count: 'exact', head: true })
+        .eq('workflow_id', id!)
+        .in('status', ['running', 'waiting']);
+      if (error) {
+        toast.error(`Vérification impossible : ${error.message}`);
+        return;
+      }
+      const active = count ?? 0;
+      if (active > 0) {
+        setPendingTriggerChange({ newType, activeCount: active });
+        return;
+      }
+      await commitTriggerChange(newType);
+    },
+    [id, commitTriggerChange],
+  );
 
   useEffect(() => {
     if (user?.email && !testEmail) setTestEmail(user.email);
@@ -682,6 +731,7 @@ const AdminWorkflowEditor = () => {
               onUpdate={updateNodeData}
               onDelete={handleDeleteNode}
               onClose={() => setSelectedNode(null)}
+              onTriggerTypeChange={handleTriggerTypeChange}
             />
           </div>
         </div>
@@ -745,6 +795,38 @@ const AdminWorkflowEditor = () => {
                 }}
               >
                 Supprimer
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+
+        <AlertDialog
+          open={!!pendingTriggerChange}
+          onOpenChange={(o) => !o && setPendingTriggerChange(null)}
+        >
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Changer le déclencheur de ce workflow ?</AlertDialogTitle>
+              <AlertDialogDescription>
+                ⚠️ Ce workflow a actuellement{' '}
+                <strong>{pendingTriggerChange?.activeCount}</strong> lead(s) en cours d'exécution.
+                Changer le déclencheur en{' '}
+                <strong>{pendingTriggerChange ? triggerTypeLabel(pendingTriggerChange.newType) : ''}</strong>{' '}
+                n'affectera pas ces exécutions en cours, mais modifiera la façon dont les futurs
+                leads sont enrôlés. Confirmer le changement ?
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>Annuler</AlertDialogCancel>
+              <AlertDialogAction
+                onClick={async () => {
+                  if (pendingTriggerChange) {
+                    await commitTriggerChange(pendingTriggerChange.newType);
+                  }
+                  setPendingTriggerChange(null);
+                }}
+              >
+                Confirmer le changement
               </AlertDialogAction>
             </AlertDialogFooter>
           </AlertDialogContent>
