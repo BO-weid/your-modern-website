@@ -374,7 +374,7 @@ async function processNode(
     }
 
     case "condition": {
-      const conditionType = node.node_data.conditionType;
+      const conditionType = node.node_data.conditionType ?? node.node_data.condition_type;
       let conditionMet = false;
 
       switch (conditionType) {
