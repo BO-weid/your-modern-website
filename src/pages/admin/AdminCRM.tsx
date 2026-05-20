@@ -848,7 +848,13 @@ const AdminCRMInner = () => {
             </TabsTrigger>
           </TabsList>
 
-          {/* View mode toggle */}
+          <div className="flex items-center gap-2">
+            <Button size="sm" onClick={() => setAddContactOpen(true)} className="h-9">
+              <UserPlus className="h-4 w-4 mr-2" />
+              Ajouter un lead
+            </Button>
+
+            {/* View mode toggle */}
           <div className="flex items-center gap-1 bg-[hsl(220,20%,14%)] p-1 rounded-lg">
             <Button
               size="sm"
