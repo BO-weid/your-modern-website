@@ -87,7 +87,7 @@ const ContactJPOManager = ({ contactId }: ContactJPOManagerProps) => {
             email: contact.email,
             date_jpo: jpo.date_evenement,
             programme: 'prepa-ecg',
-            nombre_personnes: '1',
+            nombre_personnes: String(nbPersonnes),
             contact_id: contactId,
           },
         });
