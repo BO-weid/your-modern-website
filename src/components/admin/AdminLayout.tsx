@@ -55,7 +55,7 @@ const navigation = [
   { name: 'Candidatures', href: '/admin/candidatures', icon: UserCheck },
   { name: 'Boîte de réception', href: '/admin/inbox', icon: Inbox },
   { name: 'Emails', href: '/admin/emails', icon: Mail },
-  { name: 'Campagnes', href: '/admin/campaigns', icon: Send },
+  { name: 'Marketing', href: '/admin/marketing', icon: Megaphone },
   { name: 'Test de maths', href: '/admin/test-maths', icon: Calculator },
   { name: 'Inscriptions Finales', href: '/admin/inscriptions-finales', icon: ClipboardList },
   { name: 'Inscriptions Événements', href: '/admin/inscriptions-evenements', icon: CalendarDays },
