@@ -12,7 +12,6 @@ import {
   NIVEAU_MAP,
   NIVEAU_CANONICAL_VALUE,
   normalizeNiveau,
-  inferNiveauFromText,
   type NiveauBucket,
 } from '@/lib/niveau';
 import { Sparkles, Pencil } from 'lucide-react';
