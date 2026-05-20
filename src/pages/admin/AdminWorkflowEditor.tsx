@@ -704,10 +704,17 @@ const AdminWorkflowEditor = () => {
             ?? (parentEdge.sourceHandle === 'yes' ? 'yes' : parentEdge.sourceHandle === 'no' ? 'no' : null)
           : null;
 
+        // Strip internal UI flags (_orphan*, dbId) before persisting node_data
+        const cleanData: Record<string, unknown> = {};
+        for (const [k, v] of Object.entries(node.data as Record<string, unknown>)) {
+          if (k === '_orphan' || k === '_orphanYes' || k === '_orphanNo' || k === 'dbId') continue;
+          cleanData[k] = v;
+        }
+
         const insertData = {
           workflow_id: id!,
           node_type: node.type!,
-          node_data: node.data as unknown as Record<string, unknown>,
+          node_data: cleanData,
           position_x: node.position.x,
           position_y: node.position.y,
           parent_node_id: parentEdge ? nodeIdMap[parentEdge.source] ?? null : null,
