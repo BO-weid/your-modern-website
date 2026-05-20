@@ -251,6 +251,20 @@ async function processNode(
             return { error: "Resend API key not configured" };
           }
 
+          // Garde-fou unsubscribe : on n'envoie JAMAIS à un désabonné
+          const normEmail = (contact.email || "").trim().toLowerCase();
+          const { data: unsub } = await supabase
+            .from("email_unsubscribes")
+            .select("id")
+            .eq("email", normEmail)
+            .maybeSingle();
+          if (contact.unsubscribed === true || unsub) {
+            console.log("Skip send_email: contact unsubscribed", contact.id, normEmail);
+            const nextNode = findNextNode(node, allNodes);
+            if (!nextNode) return { completed: true };
+            return { nextNodeId: nextNode.id, context: { skipped: "unsubscribed" } };
+          }
+
           // Fetch template
           const templateId = node.node_data.templateId;
           const { data: template, error: templateError } = await supabase
@@ -281,7 +295,7 @@ async function processNode(
 
           // Send email
           const emailResponse = await resend.emails.send({
-            from: "Prépa WEID <contact@weid.fr>",
+            from: "WeiD <contact@weid.education>",
             to: [contact.email],
             subject: subject,
             html: htmlContent,
@@ -337,8 +351,8 @@ async function processNode(
           if (resend) {
             const message = node.node_data.message || `Workflow notification for ${contact.first_name} ${contact.last_name}`;
             await resend.emails.send({
-              from: "Prépa WEID <contact@weid.fr>",
-              to: ["contact@weid.fr"],
+              from: "WeiD <contact@weid.education>",
+              to: ["contact@weid.education"],
               subject: `[Workflow] ${message}`,
               html: `
                 <h2>Notification de workflow</h2>
