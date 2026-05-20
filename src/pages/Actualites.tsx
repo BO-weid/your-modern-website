@@ -278,8 +278,21 @@ const Actualites = () => {
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.5, delay: index * 0.1 }}
-                  className="bg-white rounded-xl overflow-hidden shadow-lg hover:shadow-xl transition-shadow"
+                  className="bg-white rounded-xl overflow-hidden shadow-lg hover:shadow-xl transition-shadow relative"
                 >
+                  {/* Ruban d'angle "Compatible Finale Ligue des Champions" */}
+                  {jpo.date_evenement === '2026-05-30' && (
+                    <div className="absolute top-0 right-0 w-40 h-40 overflow-hidden pointer-events-none z-10">
+                      <div className="absolute top-7 -right-14 w-60 rotate-45 bg-navy-deep text-white text-center py-1.5 shadow-md">
+                        <div className="text-[10px] font-bold tracking-wider flex items-center justify-center gap-1.5">
+                          <span>★</span>
+                          <span>COMPATIBLE FINALE</span>
+                          <span>★</span>
+                        </div>
+                        <div className="text-[9px] font-semibold tracking-wide opacity-90">LIGUE DES CHAMPIONS</div>
+                      </div>
+                    </div>
+                  )}
                   <div className="aspect-[16/9] overflow-hidden">
                     <img 
                       src={jpoConference} 
@@ -302,6 +315,12 @@ const Actualites = () => {
                     <h3 className="text-xl font-semibold text-navy-deep mb-4">
                       {format(new Date(jpo.date_evenement), 'EEEE d MMMM yyyy', { locale: fr })}
                     </h3>
+                    {jpo.date_evenement === '2026-05-30' && (
+                      <p className="mb-3 text-xs text-gray-600 italic flex items-center gap-1.5">
+                        <Trophy className="w-3.5 h-3.5 text-primary flex-shrink-0" />
+                        On vous libère à 17h, promis. Allez Paris.
+                      </p>
+                    )}
                     
                     <div className="space-y-2 mb-4">
                       <div className="flex items-center gap-2 text-sm text-gray-600">
