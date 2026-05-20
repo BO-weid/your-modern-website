@@ -40,6 +40,19 @@ const AdminInscriptionsEvenementsContent = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [eventTypeFilter, setEventTypeFilter] = useState<'all' | 'jpo' | 'reunion' | 'webinaire' | 'evenement_prive'>('all');
   const { openContactProfile } = useContactProfile();
+  const queryClient = useQueryClient();
+
+  const deleteMutation = useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await supabase.from('interactions').delete().eq('id', id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      toast.success('Inscription supprimée');
+      queryClient.invalidateQueries({ queryKey: ['admin-event-registrations'] });
+    },
+    onError: (e: any) => toast.error(`Erreur : ${e?.message || 'inconnue'}`),
+  });
 
   // Fetch all event registrations
   const { data: registrations, isLoading } = useQuery({
