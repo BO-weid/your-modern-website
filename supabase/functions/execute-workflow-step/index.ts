@@ -491,21 +491,14 @@ async function processNode(
 }
 
 function findNextNode(currentNode: WorkflowNode, allNodes: WorkflowNode[]): WorkflowNode | null {
-  // Find a node that has this node as parent (without branch type for non-condition nodes)
-  const childNode = allNodes.find(n => 
-    n.parent_node_id === currentNode.id && 
+  // Only follow explicit parent_node_id links (without branch_type).
+  // No sort_order fallback: it would chain the leaf of a "yes" branch into
+  // the "no" branch and execute both, defeating conditional logic.
+  const childNode = allNodes.find(n =>
+    n.parent_node_id === currentNode.id &&
     !n.branch_type
   );
-  
-  if (childNode) return childNode;
-
-  // If no direct child, find by sort order
-  const currentIndex = allNodes.findIndex(n => n.id === currentNode.id);
-  if (currentIndex >= 0 && currentIndex < allNodes.length - 1) {
-    return allNodes[currentIndex + 1];
-  }
-
-  return null;
+  return childNode || null;
 }
 
 serve(handler);
