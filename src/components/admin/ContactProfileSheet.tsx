@@ -206,8 +206,7 @@ const ContactProfileSheet = ({ contact, open, onOpenChange }: ContactProfileShee
       if (error) throw error;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['admin-contacts'] });
-      queryClient.invalidateQueries({ queryKey: ['crm-contacts'] });
+      invalidateAllContactQueries(queryClient);
       toast({ title: 'Contact mis à jour' });
     },
   });
