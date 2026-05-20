@@ -51,7 +51,7 @@ const ContactJPOManager = ({ contactId }: ContactJPOManagerProps) => {
         program: 'prepa-ecg',
         call_confirmed: false,
         no_response: false,
-        comments: 'Inscription manuelle (CRM)',
+        comments: `Inscription manuelle (CRM) — ${nbPersonnes} personne${nbPersonnes > 1 ? 's' : ''}`,
         submitted_at: new Date().toISOString(),
       });
       if (intErr) throw intErr;
