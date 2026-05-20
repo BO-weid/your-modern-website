@@ -94,12 +94,11 @@ export const getEmailWrapper = (
           <h1>WeiD</h1>
         </div>
         <div class="content-wrapper">
-          <h2 class="greeting">${buildGreeting(firstName, civilite, lastName)}</h2>
+          <h2 class="greeting">${buildGreeting(firstName, civilite, lastName, overrides?.greetingTemplate)}</h2>
           <div class="content">
             ${content}
           </div>
-          <p>À très bientôt,</p>
-          <p><strong>L'équipe WeiD</strong></p>
+          ${signature}
         </div>
         <div class="footer">
           <p>
@@ -108,7 +107,7 @@ export const getEmailWrapper = (
           </p>
           <p class="footer-small">
             © ${new Date().getFullYear()} WeiD<br>
-            67 avenue Raymond Poincaré, 75016 Paris
+            ${footerAddress}
           </p>
         </div>
       </div>
