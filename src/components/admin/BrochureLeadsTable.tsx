@@ -605,11 +605,14 @@ const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
                           <span className="text-muted-foreground">—</span>
                         )}
                       </TableCell>
-                      <TableCell className="text-sm">
-                        {lead.student_level ? (
-                          <Badge variant="outline" className="text-xs">
-                            {studentLevelLabels[lead.student_level] || lead.student_level}
-                          </Badge>
+                      <TableCell className="text-sm" onClick={(e) => e.stopPropagation()}>
+                        {contact?.id ? (
+                          <NiveauBadge
+                            contactId={contact.id}
+                            classe={contact.classe}
+                            inferenceTexts={[contact.notes]}
+                            size="sm"
+                          />
                         ) : (
                           <span className="text-muted-foreground">—</span>
                         )}
