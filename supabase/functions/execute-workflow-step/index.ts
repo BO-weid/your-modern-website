@@ -243,7 +243,7 @@ async function processNode(
     }
 
     case "action": {
-      const actionType = node.node_data.actionType;
+      const actionType = node.node_data.actionType ?? node.node_data.action_type;
       
       switch (actionType) {
         case "send_email": {
