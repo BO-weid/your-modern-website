@@ -68,7 +68,12 @@ function computeHealth(c: any): HealthLevel | null {
   return 'correct';
 }
 
-export default function AdminCampaigns() {
+export default function AdminCampaigns({ embedded = false }: { embedded?: boolean } = {}) {
+  const Container = ({ children }: { children: React.ReactNode }) =>
+    embedded ? <>{children}</> : (
+      <AdminLayout title="Campagnes Email" description="Création et envoi de campagnes ciblées">{children}</AdminLayout>
+    );
+
   const navigate = useNavigate();
   const { data: campaigns, isLoading } = useCampaigns();
   const del = useDeleteCampaign();
@@ -112,7 +117,7 @@ export default function AdminCampaigns() {
   };
 
   return (
-    <AdminLayout title="Campagnes Email" description="Création et envoi de campagnes ciblées">
+    <Container>
       <div className="space-y-6">
         <div className="flex items-center justify-between">
           <div>
@@ -298,6 +303,6 @@ export default function AdminCampaigns() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </AdminLayout>
+    </Container>
   );
 }

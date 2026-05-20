@@ -55,7 +55,7 @@ const navigation = [
   { name: 'Candidatures', href: '/admin/candidatures', icon: UserCheck },
   { name: 'Boîte de réception', href: '/admin/inbox', icon: Inbox },
   { name: 'Emails', href: '/admin/emails', icon: Mail },
-  { name: 'Campagnes', href: '/admin/campaigns', icon: Send },
+  { name: 'Marketing', href: '/admin/marketing', icon: Megaphone },
   { name: 'Test de maths', href: '/admin/test-maths', icon: Calculator },
   { name: 'Inscriptions Finales', href: '/admin/inscriptions-finales', icon: ClipboardList },
   { name: 'Inscriptions Événements', href: '/admin/inscriptions-evenements', icon: CalendarDays },
@@ -63,7 +63,7 @@ const navigation = [
   { name: 'Summer Camp', href: '/admin/summer-camp', icon: CalendarDays },
   { name: 'Portes Ouvertes', href: '/admin/portes-ouvertes', icon: CalendarDays },
   { name: 'Événements', href: '/admin/evenements', icon: CalendarDays },
-  { name: 'Workflows', href: '/admin/workflows', icon: GitBranch },
+  
   { name: 'Professeurs', href: '/admin/professeurs', icon: User },
   { name: 'Témoignages', href: '/admin/temoignages', icon: MessageSquareQuote },
   { name: 'Recrutement RH', href: '/admin/recrutement', icon: Briefcase },
@@ -184,7 +184,9 @@ const AdminLayoutInner = ({ children, title, description, lightHeader }: AdminLa
 
           <nav className="flex-1 p-4 space-y-1 overflow-y-auto">
             {navigation.map((item) => {
-              const isActive = location.pathname === item.href;
+              const isActive = item.href === '/admin'
+                ? location.pathname === '/admin'
+                : location.pathname === item.href || location.pathname.startsWith(item.href + '/');
               return (
                 <Link
                   key={item.name}

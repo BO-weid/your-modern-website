@@ -74,9 +74,8 @@ import AdminResetPassword from "./pages/admin/AdminResetPassword";
 import AdminSetPassword from "./pages/admin/AdminSetPassword";
 import AdminUpdatePassword from "./pages/admin/AdminUpdatePassword";
 import AdminVideos from "./pages/admin/AdminVideos";
-import AdminWorkflows from "./pages/admin/AdminWorkflows";
 import AdminWorkflowEditor from "./pages/admin/AdminWorkflowEditor";
-import AdminEmailTemplates from "./pages/admin/AdminEmailTemplates";
+import AdminMarketing from "./pages/admin/AdminMarketing";
 import AdminEvenements from "./pages/admin/AdminEvenements";
 import AdminInbox from "./pages/admin/AdminInbox";
 import AdminBlogImport from "./pages/admin/AdminBlogImport";
@@ -95,7 +94,7 @@ import AdminLandingPageStats from "./pages/admin/AdminLandingPageStats";
 import AdminPublicite from "./pages/admin/AdminPublicite";
 import AdminInscriptionsFinales from "./pages/admin/AdminInscriptionsFinales";
 import AdminCRMTalents from "./pages/admin/AdminCRMTalents";
-import AdminCampaigns from "./pages/admin/AdminCampaigns";
+
 import AdminCampaignWizard from "./pages/admin/AdminCampaignWizard";
 import AdminCampaignDetail from "./pages/admin/AdminCampaignDetail";
 import AdminSummerCamp from "./pages/admin/AdminSummerCamp";
@@ -226,9 +225,11 @@ const AppContent = () => {
         <Route path="/admin/set-password" element={<AdminSetPassword />} />
         <Route path="/admin/update-password" element={<AdminUpdatePassword />} />
         <Route path="/admin/videos" element={<AdminVideos />} />
-        <Route path="/admin/workflows" element={<AdminWorkflows />} />
+        <Route path="/admin/workflows" element={<Navigate to="/admin/marketing/workflows" replace />} />
         <Route path="/admin/workflows/:id" element={<AdminWorkflowEditor />} />
-        <Route path="/admin/email-templates" element={<AdminEmailTemplates />} />
+        <Route path="/admin/email-templates" element={<Navigate to="/admin/marketing/templates" replace />} />
+        <Route path="/admin/marketing" element={<AdminMarketing />} />
+        <Route path="/admin/marketing/:tab" element={<AdminMarketing />} />
         <Route path="/admin/evenements" element={<AdminEvenements />} />
         <Route path="/admin/inbox" element={<AdminInbox />} />
         <Route path="/admin/blog-import" element={<AdminBlogImport />} />
@@ -240,7 +241,7 @@ const AppContent = () => {
         <Route path="/admin/inscriptions-finales" element={<AdminInscriptionsFinales />} />
         <Route path="/admin/crm-talents" element={<AdminCRMTalents />} />
         <Route path="/admin/summer-camp" element={<AdminSummerCamp />} />
-        <Route path="/admin/campaigns" element={<AdminCampaigns />} />
+        <Route path="/admin/campaigns" element={<Navigate to="/admin/marketing/campaigns" replace />} />
         <Route path="/admin/campaigns/new" element={<AdminCampaignWizard />} />
         <Route path="/admin/campaigns/:id/edit" element={<AdminCampaignWizard />} />
         <Route path="/admin/campaigns/:id" element={<AdminCampaignDetail />} />
