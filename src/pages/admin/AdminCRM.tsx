@@ -574,6 +574,7 @@ const AdminCRMInner = () => {
     );
     return currentYearContacts
       .filter((c: any) => {
+        if (candidatureByContact.has(c.id)) return false;
         if (c.priority_dismissed_at) return false;
         return c.is_priority || hotWarmSet.has(c.id) || jpoSet.has(c.id);
       })
