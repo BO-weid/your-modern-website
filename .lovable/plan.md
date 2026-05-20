@@ -1,44 +1,47 @@
-# Plan — clarifier et corriger la carte « Conversion appels »
+# Corriger "appelés" + conversion mensuelle
 
-## Problème
+## Problème identifié
 
-Le dashboard affiche **75 appelés** avec le libellé « Annuel », alors que :
-- La requête directe sur la base donne **102 contacts** appelés (avec ta définition actuelle : statut `done` OU note d'appel)
-- Le compteur est en réalité **depuis la rentrée (1ᵉʳ sept.)**, pas annuel
+Dans `CRMDashboard.tsx` (ligne 112), la requête `brochure_follow_ups` **ne sélectionne pas `call_notes`**. Résultat : le filtre "a une note d'appel" est toujours faux, et il ne reste plus que `first_call_status='done'` → exactement **75** en base. D'où la persistance du chiffre.
 
-Deux choses à régler.
+Vérifications en base (contacts prépa depuis le 1er sept. 2025) :
+- Avec seulement `first_call_status='done'` → 75 ✅ (ce qui s'affiche)
+- En ajoutant `second_call_status='done'` + `call_notes` non vide → **102**
+- En ajoutant aussi les statuts contact `called`/`qualified`/`follow_up`/`lost` → **105**
 
-## 1. Renommer le libellé pour qu'il dise la vérité
+## Changements
 
-Fichier : `src/components/admin/CRMDashboard.tsx` (ligne ~622-624 et ~633)
+### 1. Élargir la définition d'un "appel effectué" (`CRMDashboard.tsx`)
 
-- `Annuel : 75 appelés` → **`Depuis la rentrée : 102 appelés`**
-- Bas de carte « Appels avec échange réel · Prépa Scientifique & ECG uniquement · Semaine = lundi → maintenant » → ajouter « · Cumul depuis le 1ᵉʳ sept. »
-
-## 2. Corriger l'écart 75 vs 102
-
-Hypothèse : le `useMemo` (lignes 318-348) itère sur `brochureLeads` et lit `lead.followUp`. Si un contact a 3 brochures et que seule la 1ʳᵉ a un `followUp` peuplé dans le merge front, on rate ses appels. Inversement, si plusieurs lignes `brochure_follow_ups` existent pour un même contact (relances successives), seule la première vue passe le filtre `isRealCall`.
-
-**Fix proposé** : remplacer la boucle "par lead" par une boucle "par contact prépa", en chargeant tous les `brochure_follow_ups` rattachés aux contacts prépa et en marquant `isRealCall` dès qu'**au moins un** follow-up du contact remplit le critère.
-
-Concrètement, dans le `useMemo` :
-
-```text
-- itérer sur l'ensemble des prepaContactIds
-- pour chaque contact, regarder tous les brochure_follow_ups dont contact_id = cid
-- si au moins un : first_call_status='done' OU second_call_status='done' OU call_notes non vide
-  → contact est "appelé"
-- garder la date d'appel la plus ancienne pour la conversion
+**a)** Ajouter `call_notes` à la sélection ligne 112 :
+```
+'… second_call_status, call_notes, manual_to_follow, …'
 ```
 
-Cela demande de charger `brochure_follow_ups` indépendamment (pas seulement via la jointure lead), ou de s'assurer que `brochureLeads` contient bien **toutes** les lignes follow_up. À vérifier dans `useBrochureLeads` (ou équivalent) avant de coder le fix — je regarderai la source du chargement quand on passera en build.
+**b)** Étendre `isRealCall` (lignes 339-342) pour considérer comme "appelé" :
+- `first_call_status='done'` OU `second_call_status='done'`
+- OU `call_notes` non vide
+- OU `call_status` ∈ `{called, qualified, follow_up, lost}` (le contact est explicitement marqué comme "appelé / qualifié / à suivre / perdu" — on a forcément eu un échange)
 
-## 3. (Bonus) ajouter un sous-libellé hover/tooltip
+Attendu après correction : **~105 appelés** au lieu de 75.
 
-Afficher au survol de la carte la définition exacte : *« Contact unique en Prépa Sci/ECG ayant eu au moins un appel avec échange réel (statut « done » ou note d'appel saisie) depuis le 1ᵉʳ septembre. »*
+### 2. Passer la conversion appels de hebdo → mensuel (`CRMDashboard.tsx` lignes 386-408)
+
+Remplacer la fenêtre "semaine fixe lundi→dim" par une fenêtre **mois calendaire** :
+- `monthStart` = 1er du mois en cours à 00h
+- `prevMonthStart` = 1er du mois précédent
+- `prevMonthSameMoment` = `prevMonthStart + (now - monthStart)` (même nombre de jours écoulés)
+- `callsThisMonth` / `callsLastMonth` → `monthlyDelta`
+- `monthlyCallConversionRate` = candidatures parmi contacts appelés ce mois-ci
+
+### 3. Mettre à jour les libellés dans le KPI (composant qui affiche ces métriques)
+
+- "Cette semaine" → "Ce mois-ci"
+- Renommer les variables `weekly*` → `monthly*` pour cohérence
+- Le tooltip/définition reste : "appelé = statut `done`, note d'appel renseignée, ou contact marqué `called/qualified/follow_up/lost`"
 
 ## Hors scope
 
-- Pas de changement de la définition (échange réel maintenu)
-- Pas de changement de périmètre (prépa uniquement maintenu)
-- Pas de changement de période (depuis sept. maintenu — c'était déjà le cas)
+- Aucun changement de schéma DB, RLS, ou edge function.
+- `email_workflow_nodes` et le moteur d'exécution ne sont pas touchés.
+- Le périmètre prépa et la période "depuis la rentrée" restent inchangés pour le compteur principal "appelés".

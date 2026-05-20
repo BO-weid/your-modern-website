@@ -9,7 +9,7 @@ import {
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import { isToday, isTomorrow, differenceInDays, subDays, startOfDay, startOfWeek } from 'date-fns';
+import { isToday, isTomorrow, differenceInDays, subDays, startOfDay, startOfWeek, startOfMonth, subMonths } from 'date-fns';
 import { useNavigate } from 'react-router-dom';
 import { useContactProfile } from '@/hooks/useContactProfile';
 import { useEventDates } from '@/hooks/useEventDates';
@@ -109,7 +109,7 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
       ] = await Promise.all([
         supabase
           .from('brochure_follow_ups')
-          .select('interaction_id, contact_id, call_status, qualification, first_call_status, second_call_status, manual_to_follow, call_date, next_follow_up_date, updated_at, created_at')
+          .select('interaction_id, contact_id, call_status, qualification, first_call_status, second_call_status, call_notes, manual_to_follow, call_date, next_follow_up_date, updated_at, created_at')
           .in('interaction_id', interactionIds),
         supabase.from('candidatures').select('contact_id, created_at').in('contact_id', contactIds),
         supabase.from('contact_tasks').select('contact_id').in('contact_id', contactIds).eq('status', 'pending'),
@@ -339,7 +339,8 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
         const isRealCall =
           fu.first_call_status === 'done' ||
           fu.second_call_status === 'done' ||
-          !!(fu.call_notes && String(fu.call_notes).trim());
+          !!(fu.call_notes && String(fu.call_notes).trim()) ||
+          ['called', 'qualified', 'follow_up', 'lost'].includes(fu.call_status);
         if (!isRealCall) continue;
         const callDate = fu.call_date ? new Date(fu.call_date)
                        : fu.updated_at ? new Date(fu.updated_at)
@@ -383,28 +384,28 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
       ? Math.round((calledThenCandidated / calledTotal) * 100)
       : 0;
 
-    // Semaine fixe lundi 00h → maintenant, comparée à lundi précédent 00h → même moment
+    // Mois calendaire en cours vs mois précédent (à date équivalente)
     const now = new Date();
-    const weekStart = startOfWeek(now, { weekStartsOn: 1 });
-    const prevWeekStart = subDays(weekStart, 7);
-    const msSinceWeekStart = now.getTime() - weekStart.getTime();
-    const prevWeekSameMoment = new Date(prevWeekStart.getTime() + msSinceWeekStart);
-    const callsThisWeek = allCallDatesPrepa.filter(d => d >= weekStart && d <= now).length;
-    const callsLastWeek = allCallDatesPrepa.filter(d => d >= prevWeekStart && d <= prevWeekSameMoment).length;
-    const weeklyDelta = callsThisWeek - callsLastWeek;
+    const monthStart = startOfMonth(now);
+    const prevMonthStart = startOfMonth(subMonths(now, 1));
+    const msSinceMonthStart = now.getTime() - monthStart.getTime();
+    const prevMonthSameMoment = new Date(prevMonthStart.getTime() + msSinceMonthStart);
+    const callsThisMonth = allCallDatesPrepa.filter(d => d >= monthStart && d <= now).length;
+    const callsLastMonth = allCallDatesPrepa.filter(d => d >= prevMonthStart && d <= prevMonthSameMoment).length;
+    const monthlyDelta = callsThisMonth - callsLastMonth;
 
-    // Conversion hebdo : contacts prépa appelés cette semaine → ayant candidaté depuis cet appel
-    let weeklyCalledContacts = 0;
-    let weeklyCalledThenCandidated = 0;
+    // Conversion mensuelle : contacts prépa appelés ce mois → ayant candidaté depuis cet appel
+    let monthlyCalledContacts = 0;
+    let monthlyCalledThenCandidated = 0;
     calledByContact.forEach(({ calledAt }, cid) => {
-      if (!calledAt || calledAt < weekStart || calledAt > now) return;
-      weeklyCalledContacts += 1;
+      if (!calledAt || calledAt < monthStart || calledAt > now) return;
+      monthlyCalledContacts += 1;
       const lead = (brochureLeads || []).find((l: any) => l.contact_id === cid && l.candidatureDate);
       const candDate = lead?.candidatureDate as Date | null;
-      if (candDate && candDate >= calledAt) weeklyCalledThenCandidated += 1;
+      if (candDate && candDate >= calledAt) monthlyCalledThenCandidated += 1;
     });
-    const weeklyCallConversionRate = weeklyCalledContacts > 0
-      ? Math.round((weeklyCalledThenCandidated / weeklyCalledContacts) * 100)
+    const monthlyCallConversionRate = monthlyCalledContacts > 0
+      ? Math.round((monthlyCalledThenCandidated / monthlyCalledContacts) * 100)
       : 0;
 
     // Hot leads — nouveau scoring
@@ -485,12 +486,12 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
       callConversionRate,
       calledTotal,
       calledThenCandidated,
-      callsThisWeek,
-      callsLastWeek,
-      weeklyDelta,
-      weeklyCalledContacts,
-      weeklyCalledThenCandidated,
-      weeklyCallConversionRate,
+      callsThisMonth,
+      callsLastMonth,
+      monthlyDelta,
+      monthlyCalledContacts,
+      monthlyCalledThenCandidated,
+      monthlyCallConversionRate,
       hotLeads,
     };
   }, [followUps, allEventRegistrations, eventDates, brochureLeads, emailEvents, contacts, allCandidatureContacts]);
@@ -631,23 +632,23 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
         <CardContent>
           <div className="flex items-baseline gap-2 flex-wrap">
             <span className="text-3xl font-bold text-foreground">
-              {kpis.callsThisWeek}
+              {kpis.callsThisMonth}
             </span>
-            <span className="text-xs text-muted-foreground">appels (sem. en cours)</span>
-            {kpis.weeklyDelta !== 0 && (
-              <span className={`text-[11px] font-medium ${kpis.weeklyDelta > 0 ? 'text-green-400' : 'text-red-400'}`}>
-                {kpis.weeklyDelta > 0 ? '↑' : '↓'} {Math.abs(kpis.weeklyDelta)} vs sem. préc. (à date)
+            <span className="text-xs text-muted-foreground">appels (mois en cours)</span>
+            {kpis.monthlyDelta !== 0 && (
+              <span className={`text-[11px] font-medium ${kpis.monthlyDelta > 0 ? 'text-green-400' : 'text-red-400'}`}>
+                {kpis.monthlyDelta > 0 ? '↑' : '↓'} {Math.abs(kpis.monthlyDelta)} vs mois préc. (à date)
               </span>
             )}
           </div>
           <div className="mt-3 p-2 rounded bg-green-500/10">
             <div className="flex items-center justify-between text-xs">
-              <span className="text-green-300">Conversion semaine</span>
+              <span className="text-green-300">Conversion ce mois</span>
               <span className="text-green-300 font-semibold">
-                {kpis.weeklyCalledThenCandidated}/{kpis.weeklyCalledContacts} · {kpis.weeklyCallConversionRate}%
+                {kpis.monthlyCalledThenCandidated}/{kpis.monthlyCalledContacts} · {kpis.monthlyCallConversionRate}%
               </span>
             </div>
-            <Progress value={kpis.weeklyCallConversionRate} className="h-1.5 mt-1.5" />
+            <Progress value={kpis.monthlyCallConversionRate} className="h-1.5 mt-1.5" />
           </div>
           <div className="flex items-center gap-2 mt-3 text-xs text-muted-foreground flex-wrap">
             <Phone className="h-3 w-3" />
@@ -656,7 +657,7 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
             <span>{kpis.calledThenCandidated} candidats · {kpis.callConversionRate}%</span>
           </div>
           <p className="text-[10px] text-muted-foreground mt-2 leading-tight">
-            Appels avec échange réel (statut « done » ou note d'appel saisie) · Prépa Scientifique &amp; ECG uniquement · Cumul depuis le 1ᵉʳ sept. · Semaine = lundi → maintenant
+            Appelé = statut « done », note d'appel renseignée, ou contact marqué called/qualified/follow_up/lost · Prépa Scientifique &amp; ECG uniquement · Cumul depuis le 1ᵉʳ sept. · Mois = du 1ᵉʳ à maintenant
           </p>
         </CardContent>
       </Card>
