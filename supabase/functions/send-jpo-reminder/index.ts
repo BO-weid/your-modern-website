@@ -148,6 +148,30 @@ serve(async (req) => {
         <p style="font-family: Georgia, serif; font-size: 14px; color: #cccccc; margin: 8px 0 0 0;">67 avenue Raymond Poincaré, 75016 Paris</p>
       </div>
 
+      <div style="margin: 28px 0; padding: 20px 22px; background-color: #faf7f2; border-left: 3px solid #b8860b; border-radius: 6px;">
+        <p style="font-family: Georgia, serif; font-size: 15px; color: #1a1a2e; font-weight: bold; letter-spacing: 0.5px; text-transform: uppercase; margin: 0 0 16px 0;">Déroulé de l'après-midi</p>
+
+        <p style="font-family: Georgia, serif; font-size: 15px; line-height: 1.6; color: #333; margin: 0 0 4px 0;"><strong style="color: #1a1a2e;">14h30 — Accueil</strong></p>
+        <p style="font-family: Georgia, serif; font-size: 14px; line-height: 1.6; color: #555; margin: 0 0 14px 0;">David Colle et Simon Chaussende, les fondateurs de WeiD, ouvriront la session en vous présentant notre projet, notre vision et les spécificités de notre campus.</p>
+
+        <p style="font-family: Georgia, serif; font-size: 15px; line-height: 1.6; color: #333; margin: 0 0 4px 0;"><strong style="color: #1a1a2e;">15h00 — Le mot des professeurs</strong></p>
+        <p style="font-family: Georgia, serif; font-size: 14px; line-height: 1.6; color: #555; margin: 0 0 14px 0;">Nos enseignants viendront présenter leur approche pédagogique et le quotidien des élèves en classe.</p>
+
+        <p style="font-family: Georgia, serif; font-size: 15px; line-height: 1.6; color: #333; margin: 0 0 4px 0;"><strong style="color: #1a1a2e;">15h45 — Questions / Réponses</strong></p>
+        <p style="font-family: Georgia, serif; font-size: 14px; line-height: 1.6; color: #555; margin: 0 0 6px 0;">Un temps d'échange structuré autour de trois sujets :</p>
+        <ul style="font-family: Georgia, serif; font-size: 14px; line-height: 1.6; color: #555; margin: 0 0 14px 0; padding-left: 20px;">
+          <li style="margin-bottom: 6px;"><strong>La prépa au quotidien</strong> : emploi du temps type, rythme, organisation des mathématiques en ECG, option SI en MPSI.</li>
+          <li style="margin-bottom: 6px;"><strong>Nos spécificités</strong> : méthodologie, majeures &amp; cartes blanches, accompagnement individualisé, météo de la semaine, état d'esprit (séminaire, semaine au ski), sport, intégration des outils d'IA.</li>
+          <li style="margin-bottom: 0;"><strong>Les candidatures</strong> : processus, articulation avec Parcoursup, et l'accompagnement que nous proposons dès février ainsi que pendant le Summer Camp.</li>
+        </ul>
+
+        <p style="font-family: Georgia, serif; font-size: 15px; line-height: 1.6; color: #333; margin: 0 0 4px 0;"><strong style="color: #1a1a2e;">16h00 — Khôlle en direct</strong></p>
+        <p style="font-family: Georgia, serif; font-size: 14px; line-height: 1.6; color: #555; margin: 0 0 14px 0;">Une démonstration en conditions réelles, pour vous plonger dans l'un des moments-clés de la vie en prépa.</p>
+
+        <p style="font-family: Georgia, serif; font-size: 15px; line-height: 1.6; color: #333; margin: 0 0 4px 0;"><strong style="color: #1a1a2e;">16h30 — Échange avec nos étudiants &amp; visite du campus</strong></p>
+        <p style="font-family: Georgia, serif; font-size: 14px; line-height: 1.6; color: #555; margin: 0;">Un moment plus informel pour discuter librement avec nos étudiants actuels et découvrir nos espaces.</p>
+      </div>
+
       <p style="font-family: Georgia, serif; font-size: 16px; line-height: 1.6; color: #333; margin: 0 0 16px 0;">
         Pour nous aider à bien vous accueillir, pouvez-vous nous confirmer votre présence en un clic ?
       </p>
