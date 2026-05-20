@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Plus, CalendarPlus } from 'lucide-react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -14,10 +15,10 @@ interface ContactJPOManagerProps {
 
 const ContactJPOManager = ({ contactId }: ContactJPOManagerProps) => {
   const [selectedJpoId, setSelectedJpoId] = useState<string>('');
+  const [sendEmail, setSendEmail] = useState<boolean>(true);
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
-  // Fetch upcoming JPOs from jpo_dates (canonical source for portes-ouvertes)
   const { data: jpoDates } = useQuery({
     queryKey: ['jpo-dates-upcoming-manager'],
     queryFn: async () => {
@@ -38,7 +39,7 @@ const ContactJPOManager = ({ contactId }: ContactJPOManagerProps) => {
       const jpo = jpoDates?.find((j) => j.id === jpoDateId);
       if (!jpo) throw new Error('JPO introuvable');
 
-      // 1. Insert interaction (same shape as public JPO form)
+      // 1. Insert interaction
       const { error: intErr } = await supabase.from('interactions').insert({
         contact_id: contactId,
         interaction_type: 'jpo',
@@ -53,21 +54,49 @@ const ContactJPOManager = ({ contactId }: ContactJPOManagerProps) => {
       });
       if (intErr) throw intErr;
 
-      // 2. Log activity
       const dateLabel = format(new Date(jpo.date_evenement), 'd MMMM yyyy', { locale: fr });
+
+      // 2. Log activity
       const { error: logErr } = await supabase.from('contact_activity_logs').insert({
         contact_id: contactId,
         action_type: 'jpo_manual_registration',
-        notes: `Inscrit à la JPO du ${dateLabel} manuellement`,
-        metadata: { jpo_date_id: jpo.id, event_date: jpo.date_evenement },
+        notes: `Inscrit à la JPO du ${dateLabel} manuellement${sendEmail ? ' (mail de confirmation envoyé)' : ' (sans mail)'}`,
+        metadata: { jpo_date_id: jpo.id, event_date: jpo.date_evenement, email_sent: sendEmail },
       });
       if (logErr) throw logErr;
+
+      // 3. Optionally send confirmation email
+      if (sendEmail) {
+        const { data: contact, error: cErr } = await supabase
+          .from('contacts')
+          .select('first_name, last_name, email, civilite')
+          .eq('id', contactId)
+          .single();
+        if (cErr) throw cErr;
+        if (!contact?.email) {
+          throw new Error("Le contact n'a pas d'email — inscription créée mais mail non envoyé.");
+        }
+
+        const { error: mailErr } = await supabase.functions.invoke('send-jpo-confirmation', {
+          body: {
+            civilite: contact.civilite || '',
+            prenom: contact.first_name || '',
+            nom: contact.last_name || '',
+            email: contact.email,
+            date_jpo: jpo.date_evenement,
+            programme: 'prepa-ecg',
+            nombre_personnes: '1',
+            contact_id: contactId,
+          },
+        });
+        if (mailErr) throw new Error(`Inscription créée mais erreur envoi mail: ${mailErr.message}`);
+      }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['contact-interactions', contactId] });
       queryClient.invalidateQueries({ queryKey: ['contact-activity', contactId] });
       queryClient.invalidateQueries({ queryKey: ['contact-activity-logs', contactId] });
-      toast({ title: 'Inscription JPO ajoutée' });
+      toast({ title: sendEmail ? 'Inscription JPO ajoutée + mail envoyé' : 'Inscription JPO ajoutée' });
       setSelectedJpoId('');
     },
     onError: (e: any) => {
@@ -109,6 +138,13 @@ const ContactJPOManager = ({ contactId }: ContactJPOManagerProps) => {
           <Plus className="h-4 w-4" />
         </Button>
       </div>
+      <label className="flex items-center gap-2 text-xs text-muted-foreground cursor-pointer">
+        <Checkbox
+          checked={sendEmail}
+          onCheckedChange={(v) => setSendEmail(v === true)}
+        />
+        Envoyer le mail de confirmation au lead
+      </label>
     </div>
   );
 };
