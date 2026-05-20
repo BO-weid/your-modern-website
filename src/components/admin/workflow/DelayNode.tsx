@@ -1,12 +1,13 @@
 import { memo } from 'react';
 import { Handle, Position, NodeProps } from '@xyflow/react';
-import { Clock, Trash2 } from 'lucide-react';
+import { Clock, Trash2, AlertTriangle } from 'lucide-react';
 import { useWorkflowEditor } from './editorContext';
 
 interface DelayNodeData {
   label: string;
   delay_value: number;
   delay_unit: string;
+  _orphan?: boolean;
 }
 
 const unitLabels: Record<string, string> = {
