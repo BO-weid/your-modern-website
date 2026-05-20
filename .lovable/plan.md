@@ -1,45 +1,60 @@
-## Diagnostic
+# Plan — 3 ajustements CRM
 
-Le contact `coletteadida@yahoo.com` existe bien en base mais n'apparaît dans aucun onglet du CRM prépa. Cause identifiée :
+## 1. Définition de la khôlle dans le mail de relance JPO
 
-- `created_at = 18/12/2025` (date d'entrée dans le CRM, après import)
-- `first_interaction_at = 29/05/2025` (date de première interaction réelle)
-- Dans `AdminCRM.tsx` (ligne 283-303), la fonction qui sépare `currentYearContacts` / `previousYearContacts` utilise **`first_interaction_at` en priorité** sur `created_at`.
-- Comme `29/05/2025 < 01/09/2025` (début d'année scolaire), Colette est rangée dans **"Année précédente"** et invisible dans "Tous", "Brochures", "À prioriser", etc.
+Fichier : `supabase/functions/send-jpo-reminder/index.ts` (ligne 168-169)
 
-**Ampleur** : `733 contacts` sont dans le même cas (créés après le 01/09/2025 mais avec `first_interaction_at` avant). Ce sont essentiellement des leads importés (lycées, écoles partenaires, sources externes type "GSMB", "IPEST", "Lycée…"). **Tous ces leads sont actuellement invisibles dans les onglets principaux du CRM.**
+Le bloc "16h00 — Khôlle en direct" existe déjà. J'ajoute une courte définition pédagogique juste après le titre, avant la phrase actuelle, pour les destinataires (souvent parents/élèves découvrant la prépa) qui ne connaissent pas le mot.
 
-## Correction proposée
+Nouvelle formulation proposée :
 
-**Changer la règle de classification** dans `AdminCRM.tsx` (lignes 283-303) :
+> **16h00 — Khôlle en direct**
+> La khôlle est un **oral individuel d'une vingtaine de minutes** face à un professeur, au cours duquel l'élève répond à un sujet qui lui est posé, en dix minutes, avant que l'examinateur ne lui pose des questions. C'est l'occasion d'avoir une démonstration en conditions réelles et de vous plonger dans l'un des moments-clés de la vie en prépa.
 
-Utiliser `GREATEST(first_interaction_at, created_at)` au lieu de `first_interaction_at ?? created_at`.
+## 2. Carte "À recontacter" — n'afficher que les rappels du jour
 
-Rationale : un contact appartient à l'année scolaire en cours dès lors qu'**au moins l'une des deux dates** y tombe. Cela couvre :
-- les leads "frais" (les deux dates récentes) ✅
-- les leads importés rétroactivement (created_at récent, first_interaction_at ancien) ✅ — corrige le bug
-- les vrais leads anciens (les deux dates anciennes) → restent en "Année précédente" ✅
+Fichier : `src/components/admin/CRMDashboard.tsx` (lignes 454-502)
 
-```ts
-const refDate = new Date(Math.max(
-  contact.first_interaction_at ? new Date(contact.first_interaction_at).getTime() : 0,
-  contact.created_at ? new Date(contact.created_at).getTime() : 0,
-));
-if (refDate >= schoolYearStart) current.push(contact);
-else previous.push(contact);
-```
+Aujourd'hui le grand chiffre = `todayFollowUps.length + noAnswerOverdue.length` (ex : 22 + 42 = 64). C'est trompeur.
 
-## Vérifications après correction
+Changements :
 
-1. Rechercher Colette Adida dans l'onglet "Tous" → doit apparaître.
-2. Compteur "Année précédente" doit baisser de ~733.
-3. Compteur "Tous" / "Année courante" doit augmenter d'autant.
-4. Aucun lead ne doit disparaître ailleurs (les contacts vraiment anciens ont leurs 2 dates < 01/09/2025).
+- Grand chiffre = `kpis.todayFollowUps.length` uniquement
+- Suppression du bouton/ligne "Sans réponse depuis +21j" (le tableau Brochures reste accessible par le filtre `no_answer` si besoin)
+- On garde l'indicateur "+N demain" déjà présent
+- On garde le bouton "À rappeler aujourd'hui" qui détaille (ou on le simplifie puisque le grand chiffre est déjà celui-là — à choisir : voir question)
 
-## Fichiers modifiés
+Le calcul `noAnswerOverdue` reste en place dans `useMemo` au cas où on le ré-utilise ailleurs, mais il n'est plus rendu.
 
-- `src/pages/admin/AdminCRM.tsx` (lignes 283-303) — uniquement la logique de tri par année. Aucune autre fonctionnalité touchée. Aucune migration SQL.
+## 3. Carte "Conversion appels" — passer en semaine fixe lundi→dimanche
 
-## Note
+Fichier : `src/components/admin/CRMDashboard.tsx` (lignes 360-365 et 603-637)
 
-Aucun lead n'a été perdu : ils sont tous présents en base, simplement rangés au mauvais endroit. Après le fix, les 733 leads concernés réapparaîtront immédiatement.
+### Problème actuel
+
+- `callsThisWeek` = appels des **7 derniers jours glissants** (`subDays(new Date(), 7)`)
+- `callsLastWeek` = appels entre J-14 et J-7
+- → la "baisse de 5" vient du fait qu'un appel d'il y a 8 jours sort de la fenêtre dès qu'un jour passe, et compare des périodes mouvantes
+- Le taux de conversion (`callConversionRate`) est calculé sur **toute l'année** (`calledTotal` cumulé depuis `yearStart`), donc il ne bouge pas si on appelle 75 personnes de plus sur un dénominateur de plusieurs centaines
+
+### Comportement souhaité
+
+- **Cette semaine** = du **lundi 00h00 de la semaine en cours** à **maintenant** (date-fns `startOfWeek(now, { weekStartsOn: 1 })`)
+- **Semaine précédente comparable** = du **lundi précédent 00h00** au **même jour/même heure de la semaine d'avant** (ex : si on est jeudi 11h, on compare lundi 00h → jeudi 11h cette semaine vs lundi 00h → jeudi 11h la semaine d'avant)
+- `weeklyDelta` = `callsThisWeek - callsLastWeekToSameMoment`
+- Libellé sous-titre clarifié : "appels (sem. en cours)" au lieu de "(7j)" et "vs sem. préc. (à date)"
+
+### Sur le taux de conversion
+
+Le taux 15% reste **un cumul annuel** par construction (numérateur = appelés ayant candidaté depuis le début d'année). Il bouge peu en absolu car le dénominateur est gros. Je propose d'**ajouter un second taux "cette semaine"** : appels effectifs faits cette semaine → contacts ayant candidaté dans la foulée. Ce ratio est plus parlant pour mesurer l'effort de la semaine. À confirmer (voir question).
+
+## Détails techniques
+
+- Aucun changement de schéma DB ni de RLS
+- `submit-jpo-registration` (mail de confirmation à l'inscription) n'est pas modifié : la définition khôlle n'est ajoutée que dans le mail de relance/rappel envoyé depuis le CRM
+- Les calculs `noAnswerOverdue` et `callConversionRate` (annuel) ne sont pas supprimés du `useMemo`, juste plus rendus / accompagnés d'un second indicateur hebdo
+
+## Questions ouvertes
+
+1. **Carte "À recontacter"** : je supprime aussi le sous-bouton "À rappeler aujourd'hui" (devenu redondant avec le grand chiffre) ou je le garde pour la cohérence visuelle avec la carte JPO ? retire le 
+2. **Conversion appels** : j'ajoute le taux hebdo "appels cette semaine → candidats cette semaine" en complément du taux annuel actuel, ou je remplace carrément le taux annuel par le taux hebdo ? en complément !

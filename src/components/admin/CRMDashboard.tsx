@@ -9,7 +9,7 @@ import {
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import { isToday, isTomorrow, differenceInDays, subDays, startOfDay } from 'date-fns';
+import { isToday, isTomorrow, differenceInDays, subDays, startOfDay, startOfWeek } from 'date-fns';
 import { useNavigate } from 'react-router-dom';
 import { useContactProfile } from '@/hooks/useContactProfile';
 import { useEventDates } from '@/hooks/useEventDates';
@@ -357,12 +357,29 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
       ? Math.round((calledThenCandidated / calledTotal) * 100)
       : 0;
 
-    // Semaine glissante (7 derniers jours) vs semaine d'avant
-    const sevenDaysAgo = subDays(new Date(), 7);
-    const fourteenDaysAgo = subDays(new Date(), 14);
-    const callsThisWeek = allCallDatesPrepa.filter(d => d >= sevenDaysAgo).length;
-    const callsLastWeek = allCallDatesPrepa.filter(d => d >= fourteenDaysAgo && d < sevenDaysAgo).length;
+    // Semaine fixe lundi 00h → maintenant, comparée à lundi précédent 00h → même moment
+    const now = new Date();
+    const weekStart = startOfWeek(now, { weekStartsOn: 1 });
+    const prevWeekStart = subDays(weekStart, 7);
+    const msSinceWeekStart = now.getTime() - weekStart.getTime();
+    const prevWeekSameMoment = new Date(prevWeekStart.getTime() + msSinceWeekStart);
+    const callsThisWeek = allCallDatesPrepa.filter(d => d >= weekStart && d <= now).length;
+    const callsLastWeek = allCallDatesPrepa.filter(d => d >= prevWeekStart && d <= prevWeekSameMoment).length;
     const weeklyDelta = callsThisWeek - callsLastWeek;
+
+    // Conversion hebdo : contacts prépa appelés cette semaine → ayant candidaté depuis cet appel
+    let weeklyCalledContacts = 0;
+    let weeklyCalledThenCandidated = 0;
+    calledByContact.forEach(({ calledAt }, cid) => {
+      if (!calledAt || calledAt < weekStart || calledAt > now) return;
+      weeklyCalledContacts += 1;
+      const lead = (brochureLeads || []).find((l: any) => l.contact_id === cid && l.candidatureDate);
+      const candDate = lead?.candidatureDate as Date | null;
+      if (candDate && candDate >= calledAt) weeklyCalledThenCandidated += 1;
+    });
+    const weeklyCallConversionRate = weeklyCalledContacts > 0
+      ? Math.round((weeklyCalledThenCandidated / weeklyCalledContacts) * 100)
+      : 0;
 
     // Hot leads — nouveau scoring
     const fiveDaysAgo = subDays(new Date(), 5);
@@ -445,13 +462,16 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
       callsThisWeek,
       callsLastWeek,
       weeklyDelta,
+      weeklyCalledContacts,
+      weeklyCalledThenCandidated,
+      weeklyCallConversionRate,
       hotLeads,
     };
   }, [followUps, allEventRegistrations, eventDates, brochureLeads, emailEvents, contacts, allCandidatureContacts]);
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4 mb-6">
-      {/* À recontacter — synthèse rappels du jour + sans réponse > 21 jours */}
+      {/* À recontacter — rappels du jour uniquement */}
       <Card className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
         <CardHeader className="pb-2">
           <CardTitle className="text-sm font-medium text-muted-foreground flex items-center gap-2">
@@ -460,54 +480,28 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="flex items-baseline gap-2">
-            <span className="text-3xl font-bold text-foreground">
-              {kpis.todayFollowUps.length + kpis.noAnswerOverdue.length}
-            </span>
-            {kpis.tomorrowFollowUps.length > 0 && (
-              <span className="text-sm text-muted-foreground">
-                +{kpis.tomorrowFollowUps.length} demain
-              </span>
-            )}
-          </div>
-
-          <div className="mt-3 space-y-1.5">
-            <button
-              type="button"
-              onClick={() => navigate('/admin/crm?leadStatus=pending')}
-              className="w-full flex items-center justify-between p-2 rounded bg-amber-500/10 hover:bg-amber-500/20 transition-colors text-left"
-            >
-              <span className="text-xs text-amber-300 flex items-center gap-1.5">
-                <Phone className="h-3 w-3" />
-                À rappeler aujourd'hui
-              </span>
-              <span className="text-sm font-semibold text-amber-300">
+          <button
+            type="button"
+            onClick={() => navigate('/admin/crm?leadStatus=pending')}
+            className="w-full text-left"
+          >
+            <div className="flex items-baseline gap-2">
+              <span className="text-3xl font-bold text-foreground">
                 {kpis.todayFollowUps.length}
               </span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => navigate('/admin/crm?leadStatus=no_answer')}
-              className="w-full flex items-center justify-between p-2 rounded bg-orange-500/10 hover:bg-orange-500/20 transition-colors text-left"
-            >
-              <span className="text-xs text-orange-300 flex items-center gap-1.5">
-                <Clock className="h-3 w-3" />
-                Sans réponse depuis +21j
-              </span>
-              <span className="text-sm font-semibold text-orange-300">
-                {kpis.noAnswerOverdue.length}
-              </span>
-            </button>
-          </div>
-
-          {kpis.todayFollowUps.length === 0 && kpis.noAnswerOverdue.length === 0 && (
-            <p className="text-xs text-green-400 mt-2 flex items-center gap-1">
-              <CalendarCheck className="h-3 w-3" /> Tout est à jour !
-            </p>
-          )}
+              <span className="text-xs text-muted-foreground">à rappeler aujourd'hui</span>
+            </div>
+            {kpis.tomorrowFollowUps.length > 0 && (
+              <p className="text-xs text-muted-foreground mt-2">
+                +{kpis.tomorrowFollowUps.length} prévus demain
+              </p>
+            )}
+          </button>
         </CardContent>
       </Card>
+
+
+
 
       {/* Taux confirmation JPO */}
       <Card className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
@@ -609,29 +603,34 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="flex items-baseline gap-2">
+          <div className="flex items-baseline gap-2 flex-wrap">
             <span className="text-3xl font-bold text-foreground">
               {kpis.callsThisWeek}
             </span>
-            <span className="text-xs text-muted-foreground">appels (7j)</span>
+            <span className="text-xs text-muted-foreground">appels (sem. en cours)</span>
             {kpis.weeklyDelta !== 0 && (
               <span className={`text-[11px] font-medium ${kpis.weeklyDelta > 0 ? 'text-green-400' : 'text-red-400'}`}>
-                {kpis.weeklyDelta > 0 ? '↑' : '↓'} {Math.abs(kpis.weeklyDelta)} vs sem. préc.
+                {kpis.weeklyDelta > 0 ? '↑' : '↓'} {Math.abs(kpis.weeklyDelta)} vs sem. préc. (à date)
               </span>
             )}
           </div>
-          <div className="flex items-center gap-2 mt-2 text-xs text-muted-foreground flex-wrap">
+          <div className="mt-3 p-2 rounded bg-green-500/10">
+            <div className="flex items-center justify-between text-xs">
+              <span className="text-green-300">Conversion semaine</span>
+              <span className="text-green-300 font-semibold">
+                {kpis.weeklyCalledThenCandidated}/{kpis.weeklyCalledContacts} · {kpis.weeklyCallConversionRate}%
+              </span>
+            </div>
+            <Progress value={kpis.weeklyCallConversionRate} className="h-1.5 mt-1.5" />
+          </div>
+          <div className="flex items-center gap-2 mt-3 text-xs text-muted-foreground flex-wrap">
             <Phone className="h-3 w-3" />
-            <span>Total : {kpis.calledTotal} appelés</span>
+            <span>Annuel : {kpis.calledTotal} appelés</span>
             <ArrowRight className="h-3 w-3" />
             <span>{kpis.calledThenCandidated} candidats · {kpis.callConversionRate}%</span>
           </div>
-          <Progress
-            value={kpis.callConversionRate}
-            className="h-2 mt-3"
-          />
           <p className="text-[10px] text-muted-foreground mt-2 leading-tight">
-            Appels avec échange réel · Prépa Scientifique &amp; ECG uniquement
+            Appels avec échange réel · Prépa Scientifique &amp; ECG uniquement · Semaine = lundi → maintenant
           </p>
         </CardContent>
       </Card>
