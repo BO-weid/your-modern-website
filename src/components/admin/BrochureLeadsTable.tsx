@@ -496,10 +496,11 @@ const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="all">Niveau : Tous</SelectItem>
-            <SelectItem value="none">Non renseigné</SelectItem>
-            {Object.entries(studentLevelLabels).map(([value, label]) => (
-              <SelectItem key={value} value={value}>{label}</SelectItem>
-            ))}
+            <SelectItem value="none">Inconnu</SelectItem>
+            <SelectItem value="terminale">Terminale</SelectItem>
+            <SelectItem value="premiere">Première</SelectItem>
+            <SelectItem value="seconde_avant">Seconde et avant</SelectItem>
+            <SelectItem value="post_bac">Post-Bac / CPGE</SelectItem>
           </SelectContent>
         </Select>
       </div>
