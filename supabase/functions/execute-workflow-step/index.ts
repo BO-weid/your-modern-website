@@ -403,7 +403,8 @@ async function processNode(
           break;
         }
 
-        case "email_clicked": {
+        case "email_clicked":
+        case "link_clicked": {
           if (eventType === "email.clicked") {
             conditionMet = true;
           } else {
