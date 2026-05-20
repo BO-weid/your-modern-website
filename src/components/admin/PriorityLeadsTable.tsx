@@ -218,6 +218,27 @@ const PriorityLeadsTable = ({
             <TableRow className="border-[hsl(220,20%,20%)] hover:bg-transparent">
               <TableHead className="text-muted-foreground">Contact</TableHead>
               <TableHead className="text-muted-foreground">Univers</TableHead>
+              <TableHead className="text-muted-foreground">
+                <button
+                  type="button"
+                  className="inline-flex items-center gap-1 hover:text-foreground transition-colors"
+                  title={
+                    candSort === 'none'
+                      ? 'Trier — partielles en haut'
+                      : candSort === 'partial-first'
+                      ? 'Trier — complètes en haut'
+                      : 'Tri par défaut'
+                  }
+                  onClick={() =>
+                    setCandSort((s) =>
+                      s === 'none' ? 'partial-first' : s === 'partial-first' ? 'complete-first' : 'none',
+                    )
+                  }
+                >
+                  Candidature
+                  <ArrowUpDown className={cn('h-3 w-3', candSort !== 'none' && 'text-amber-400')} />
+                </button>
+              </TableHead>
               <TableHead className="text-muted-foreground">Date demande</TableHead>
               <TableHead className="text-muted-foreground">Statut contact</TableHead>
               <TableHead className="text-muted-foreground">Niveau d'études</TableHead>
@@ -231,14 +252,14 @@ const PriorityLeadsTable = ({
             </TableRow>
           </TableHeader>
           <TableBody>
-            {contacts.length === 0 ? (
+            {sortedContacts.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={12} className="text-center py-8 text-muted-foreground">
+                <TableCell colSpan={13} className="text-center py-8 text-muted-foreground">
                   Aucun lead à prioriser
                 </TableCell>
               </TableRow>
             ) : (
-              contacts.map((contact) => {
+              sortedContacts.map((contact) => {
                 const followUp = followUpsByContact.get(contact.id);
                 const interaction = brochureInteractionByContact.get(contact.id);
                 const universe = signalsMap.get(contact.id)?.universe ?? 'autre';
