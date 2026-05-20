@@ -14,7 +14,7 @@ interface AddStepEdgeData {
 }
 
 const branchColor = (b?: 'yes' | 'no' | null) =>
-  b === 'yes' ? 'hsl(142 71% 45%)' : b === 'no' ? 'hsl(0 72% 55%)' : 'hsl(220 12% 55%)';
+  b === 'yes' ? 'hsl(142 71% 50%)' : b === 'no' ? 'hsl(0 78% 62%)' : 'hsl(28 95% 60%)';
 
 const branchLabel = (b?: 'yes' | 'no' | null) =>
   b === 'yes' ? '✓ Oui' : b === 'no' ? '✗ Non' : null;
