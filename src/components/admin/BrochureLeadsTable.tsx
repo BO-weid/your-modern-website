@@ -149,7 +149,9 @@ const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
             last_name,
             email,
             phone,
-            status
+            status,
+            classe,
+            notes
           )
         `)
         .eq('interaction_type', 'brochure')
