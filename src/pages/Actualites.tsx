@@ -2,7 +2,7 @@ import { useState, useMemo } from 'react';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { motion } from 'framer-motion';
-import { Calendar, MapPin, ArrowRight, Search, Clock, Users, CalendarDays, History, Music, Video } from 'lucide-react';
+import { Calendar, MapPin, ArrowRight, Search, Clock, Users, CalendarDays, History, Music, Video, Trophy } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
