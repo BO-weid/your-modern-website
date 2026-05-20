@@ -1,37 +1,45 @@
-## Objectif
-Permettre la création manuelle d'un lead (contact) directement depuis le CRM prépa (`/admin/crm`), accessible depuis les onglets "Tous", "À prioriser", "Brochures", etc.
+## Diagnostic
 
-## Estimation
-**~1h** (composant dialog + bouton + insert Supabase + invalidation des queries).
+Le contact `coletteadida@yahoo.com` existe bien en base mais n'apparaît dans aucun onglet du CRM prépa. Cause identifiée :
 
-## Implémentation
+- `created_at = 18/12/2025` (date d'entrée dans le CRM, après import)
+- `first_interaction_at = 29/05/2025` (date de première interaction réelle)
+- Dans `AdminCRM.tsx` (ligne 283-303), la fonction qui sépare `currentYearContacts` / `previousYearContacts` utilise **`first_interaction_at` en priorité** sur `created_at`.
+- Comme `29/05/2025 < 01/09/2025` (début d'année scolaire), Colette est rangée dans **"Année précédente"** et invisible dans "Tous", "Brochures", "À prioriser", etc.
 
-### 1. Nouveau composant `src/components/admin/AddContactDialog.tsx`
-Modale d'ajout d'un contact dans la table `contacts` (CRM prépa, distinct de `crm_talents` qui sert au CRM Talents).
+**Ampleur** : `733 contacts` sont dans le même cas (créés après le 01/09/2025 mais avec `first_interaction_at` avant). Ce sont essentiellement des leads importés (lycées, écoles partenaires, sources externes type "GSMB", "IPEST", "Lycée…"). **Tous ces leads sont actuellement invisibles dans les onglets principaux du CRM.**
 
-Champs du formulaire, regroupés en sections (style identique à `AddTalentDialog`) :
-- **Identité** : civilité, prénom*, nom*, email*, téléphone
-- **Profil** : profil (élève / parent), classe / niveau (`classe`), lycée d'origine, ville, code postal, date de naissance
-- **Intérêt** : programmes intéressés (`programs_interested`), spécialités, LV1/LV2
-- **Suivi** : statut, source (préremplie à `manual_crm`), notes, tags
-- **Option** : checkbox "Marquer comme prioritaire" (`is_priority`)
+## Correction proposée
 
-À la soumission :
-- `insert` dans `contacts` avec `source = 'manual_crm'`, `first_interaction_at = now()`
-- log dans `contact_activity_logs` (`action_type: 'manual_creation'`)
-- toast succès + invalidation des queries `['crm-contacts']`, `['crm-brochure-*']`, etc.
-- fermeture de la modale, option "Ouvrir la fiche" qui appelle `openContactProfile`
+**Changer la règle de classification** dans `AdminCRM.tsx` (lignes 283-303) :
 
-### 2. Bouton "+ Ajouter un lead" dans `AdminCRM.tsx`
-Placé à droite du `TabsList` (à côté du toggle list/kanban, ligne ~850), visible **en permanence** quel que soit l'onglet actif. Variant `primary`, icône `UserPlus`.
+Utiliser `GREATEST(first_interaction_at, created_at)` au lieu de `first_interaction_at ?? created_at`.
 
-State local `addOpen` + `<AddContactDialog open={addOpen} onOpenChange={setAddOpen} onCreated={handleOpenProfile} />`.
+Rationale : un contact appartient à l'année scolaire en cours dès lors qu'**au moins l'une des deux dates** y tombe. Cela couvre :
+- les leads "frais" (les deux dates récentes) ✅
+- les leads importés rétroactivement (created_at récent, first_interaction_at ancien) ✅ — corrige le bug
+- les vrais leads anciens (les deux dates anciennes) → restent en "Année précédente" ✅
 
-### 3. Garanties
-- Aucune autre fonctionnalité touchée (pas de modif des tables existantes, ni des autres onglets, ni du CRM Talents).
-- Email unique : si email déjà présent → toast d'erreur explicite + proposition d'ouvrir la fiche existante.
-- RLS déjà OK : policy "Admins can manage contacts" couvre l'INSERT.
+```ts
+const refDate = new Date(Math.max(
+  contact.first_interaction_at ? new Date(contact.first_interaction_at).getTime() : 0,
+  contact.created_at ? new Date(contact.created_at).getTime() : 0,
+));
+if (refDate >= schoolYearStart) current.push(contact);
+else previous.push(contact);
+```
 
-### Fichiers modifiés / créés
-- **Créé** : `src/components/admin/AddContactDialog.tsx`
-- **Édité** : `src/pages/admin/AdminCRM.tsx` (import + bouton + state)
+## Vérifications après correction
+
+1. Rechercher Colette Adida dans l'onglet "Tous" → doit apparaître.
+2. Compteur "Année précédente" doit baisser de ~733.
+3. Compteur "Tous" / "Année courante" doit augmenter d'autant.
+4. Aucun lead ne doit disparaître ailleurs (les contacts vraiment anciens ont leurs 2 dates < 01/09/2025).
+
+## Fichiers modifiés
+
+- `src/pages/admin/AdminCRM.tsx` (lignes 283-303) — uniquement la logique de tri par année. Aucune autre fonctionnalité touchée. Aucune migration SQL.
+
+## Note
+
+Aucun lead n'a été perdu : ils sont tous présents en base, simplement rangés au mauvais endroit. Après le fix, les 733 leads concernés réapparaîtront immédiatement.
