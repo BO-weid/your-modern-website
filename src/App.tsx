@@ -94,7 +94,7 @@ import AdminLandingPageStats from "./pages/admin/AdminLandingPageStats";
 import AdminPublicite from "./pages/admin/AdminPublicite";
 import AdminInscriptionsFinales from "./pages/admin/AdminInscriptionsFinales";
 import AdminCRMTalents from "./pages/admin/AdminCRMTalents";
-import AdminCampaigns from "./pages/admin/AdminCampaigns";
+
 import AdminCampaignWizard from "./pages/admin/AdminCampaignWizard";
 import AdminCampaignDetail from "./pages/admin/AdminCampaignDetail";
 import AdminSummerCamp from "./pages/admin/AdminSummerCamp";
