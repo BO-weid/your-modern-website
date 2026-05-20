@@ -1,198 +1,116 @@
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Badge } from '@/components/ui/badge';
-import { Trash2, Plus, CalendarDays } from 'lucide-react';
+import { Plus, CalendarPlus } from 'lucide-react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { format } from 'date-fns';
 import { fr } from 'date-fns/locale';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { Calendar } from '@/components/ui/calendar';
 
 interface ContactJPOManagerProps {
   contactId: string;
 }
 
-const jpoEventTypes = [
-  { value: 'JPO Prépa ECG', label: 'JPO Prépa ECG' },
-  { value: 'JPO Prépa MPSI/MP', label: 'JPO Prépa MPSI/MP' },
-  { value: 'JPO WeiD School Talents', label: 'JPO WeiD School Talents' },
-  { value: 'Réunion info (hybride)', label: 'Réunion d\'information (hybride)' },
-  { value: 'Assister cours', label: 'Assister cours' },
-];
-
 const ContactJPOManager = ({ contactId }: ContactJPOManagerProps) => {
-  const [selectedEventType, setSelectedEventType] = useState<string>('');
-  const [selectedDate, setSelectedDate] = useState<Date | undefined>(undefined);
+  const [selectedJpoId, setSelectedJpoId] = useState<string>('');
   const { toast } = useToast();
   const queryClient = useQueryClient();
-  
-  // Fetch JPO interactions for this contact
-  const { data: jpoInteractions, isLoading } = useQuery({
-    queryKey: ['contact-jpo-interactions', contactId],
+
+  // Fetch upcoming JPOs from jpo_dates (canonical source for portes-ouvertes)
+  const { data: jpoDates } = useQuery({
+    queryKey: ['jpo-dates-upcoming-manager'],
     queryFn: async () => {
       const { data, error } = await supabase
-        .from('interactions')
-        .select('*')
-        .eq('contact_id', contactId)
-        .eq('interaction_type', 'nous_rencontrer')
-        .order('event_date', { ascending: false, nullsFirst: false });
+        .from('jpo_dates')
+        .select('id, date_evenement, event_type, heure_debut, heure_fin, lieu, description')
+        .eq('event_type', 'jpo')
+        .eq('is_active', true)
+        .gte('date_evenement', new Date().toISOString().slice(0, 10))
+        .order('date_evenement', { ascending: true });
       if (error) throw error;
       return data;
     },
-    enabled: !!contactId,
   });
-  
-  // Add JPO interaction
+
   const addMutation = useMutation({
-    mutationFn: async ({ eventType, eventDate }: { eventType: string; eventDate: Date }) => {
-      const { error } = await supabase
-        .from('interactions')
-        .insert({
-          contact_id: contactId,
-          interaction_type: 'nous_rencontrer',
-          event_type: eventType,
-          event_date: eventDate.toISOString(),
-          submitted_at: new Date().toISOString(),
-        });
-      if (error) throw error;
+    mutationFn: async (jpoDateId: string) => {
+      const jpo = jpoDates?.find((j) => j.id === jpoDateId);
+      if (!jpo) throw new Error('JPO introuvable');
+
+      // 1. Insert interaction (same shape as public JPO form)
+      const { error: intErr } = await supabase.from('interactions').insert({
+        contact_id: contactId,
+        interaction_type: 'jpo',
+        event_type: 'portes-ouvertes',
+        event_date: jpo.date_evenement,
+        form_source: 'admin_manual',
+        program: 'prepa-ecg',
+        call_confirmed: false,
+        no_response: false,
+        comments: 'Inscription manuelle (CRM)',
+        submitted_at: new Date().toISOString(),
+      });
+      if (intErr) throw intErr;
+
+      // 2. Log activity
+      const dateLabel = format(new Date(jpo.date_evenement), 'd MMMM yyyy', { locale: fr });
+      const { error: logErr } = await supabase.from('contact_activity_logs').insert({
+        contact_id: contactId,
+        action_type: 'jpo_manual_registration',
+        notes: `Inscrit à la JPO du ${dateLabel} manuellement`,
+        metadata: { jpo_date_id: jpo.id, event_date: jpo.date_evenement },
+      });
+      if (logErr) throw logErr;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['contact-jpo-interactions', contactId] });
       queryClient.invalidateQueries({ queryKey: ['contact-interactions', contactId] });
+      queryClient.invalidateQueries({ queryKey: ['contact-activity', contactId] });
+      queryClient.invalidateQueries({ queryKey: ['contact-activity-logs', contactId] });
       toast({ title: 'Inscription JPO ajoutée' });
-      setSelectedEventType('');
-      setSelectedDate(undefined);
+      setSelectedJpoId('');
     },
-    onError: () => {
-      toast({ title: 'Erreur', variant: 'destructive' });
-    },
-  });
-  
-  // Delete JPO interaction
-  const deleteMutation = useMutation({
-    mutationFn: async (interactionId: string) => {
-      const { error } = await supabase
-        .from('interactions')
-        .delete()
-        .eq('id', interactionId);
-      if (error) throw error;
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['contact-jpo-interactions', contactId] });
-      queryClient.invalidateQueries({ queryKey: ['contact-interactions', contactId] });
-      toast({ title: 'Inscription JPO supprimée' });
-    },
-    onError: () => {
-      toast({ title: 'Erreur', variant: 'destructive' });
+    onError: (e: any) => {
+      toast({ title: 'Erreur', description: e?.message || 'Impossible d\'inscrire', variant: 'destructive' });
     },
   });
-  
-  const handleAdd = () => {
-    if (!selectedEventType || !selectedDate) return;
-    addMutation.mutate({ eventType: selectedEventType, eventDate: selectedDate });
-  };
-  
-  if (isLoading) {
-    return <div className="text-muted-foreground text-sm">Chargement...</div>;
-  }
-  
+
   return (
-    <div className="space-y-4">
-      <h4 className="text-sm font-medium text-foreground flex items-center gap-2">
-        <CalendarDays className="h-4 w-4" />
-        Inscriptions JPO
-      </h4>
-      
-      {/* Existing JPO registrations */}
-      {jpoInteractions && jpoInteractions.length > 0 && (
-        <div className="space-y-2">
-          {jpoInteractions.map((interaction) => (
-            <div 
-              key={interaction.id} 
-              className="flex items-center justify-between gap-2 p-2 rounded-lg bg-[hsl(220,20%,18%)]"
-            >
-              <div className="flex-1">
-                <span className="text-sm text-foreground">
-                  {interaction.event_type || 'JPO'}
-                </span>
-                <p className="text-xs text-muted-foreground">
-                  {interaction.event_date 
-                    ? format(new Date(interaction.event_date), "d MMMM yyyy", { locale: fr })
-                    : 'Date non définie'}
-                </p>
-              </div>
-              <Badge variant="outline" className="bg-primary/10 text-primary border-primary/30">
-                Inscrit
-              </Badge>
-              <Button 
-                size="icon" 
-                variant="ghost" 
-                className="h-8 w-8 text-destructive hover:text-destructive"
-                onClick={() => deleteMutation.mutate(interaction.id)}
-              >
-                <Trash2 className="h-3 w-3" />
-              </Button>
-            </div>
-          ))}
-        </div>
-      )}
-      
-      {(!jpoInteractions || jpoInteractions.length === 0) && (
-        <p className="text-xs text-muted-foreground">Aucune inscription JPO</p>
-      )}
-      
-      {/* Add new JPO */}
-      <div className="space-y-2">
-        <Select value={selectedEventType} onValueChange={setSelectedEventType}>
-          <SelectTrigger className="bg-[hsl(220,20%,18%)] border-[hsl(220,20%,25%)]">
-            <SelectValue placeholder="Type d'événement..." />
+    <div className="space-y-2">
+      <p className="text-xs text-muted-foreground flex items-center gap-1.5">
+        <CalendarPlus className="h-3 w-3" />
+        Inscrire à une JPO à venir
+      </p>
+      <div className="flex items-center gap-2">
+        <Select value={selectedJpoId} onValueChange={setSelectedJpoId}>
+          <SelectTrigger className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)] h-8 text-xs">
+            <SelectValue placeholder="Choisir une JPO..." />
           </SelectTrigger>
           <SelectContent>
-            {jpoEventTypes.map((event) => (
-              <SelectItem key={event.value} value={event.value}>
-                {event.label}
+            {(jpoDates || []).length === 0 && (
+              <SelectItem value="__none__" disabled>
+                Aucune JPO à venir
+              </SelectItem>
+            )}
+            {jpoDates?.map((j) => (
+              <SelectItem key={j.id} value={j.id}>
+                {format(new Date(j.date_evenement), "EEEE d MMMM yyyy", { locale: fr })}
+                {j.heure_debut ? ` — ${j.heure_debut}` : ''}
               </SelectItem>
             ))}
           </SelectContent>
         </Select>
-        
-        <div className="flex items-center gap-2">
-          <Popover>
-            <PopoverTrigger asChild>
-              <Button
-                variant="outline"
-                className="flex-1 justify-start text-left font-normal bg-[hsl(220,20%,18%)] border-[hsl(220,20%,25%)]"
-              >
-                <CalendarDays className="mr-2 h-4 w-4" />
-                {selectedDate 
-                  ? format(selectedDate, "d MMMM yyyy", { locale: fr })
-                  : "Sélectionner une date..."}
-              </Button>
-            </PopoverTrigger>
-            <PopoverContent className="w-auto p-0" align="start">
-              <Calendar
-                mode="single"
-                selected={selectedDate}
-                onSelect={setSelectedDate}
-                initialFocus
-              />
-            </PopoverContent>
-          </Popover>
-          <Button 
-            size="icon" 
-            onClick={handleAdd} 
-            disabled={!selectedEventType || !selectedDate || addMutation.isPending}
-          >
-            <Plus className="h-4 w-4" />
-          </Button>
-        </div>
+        <Button
+          size="icon"
+          className="h-8 w-8 shrink-0"
+          onClick={() => selectedJpoId && addMutation.mutate(selectedJpoId)}
+          disabled={!selectedJpoId || addMutation.isPending}
+        >
+          <Plus className="h-4 w-4" />
+        </Button>
       </div>
     </div>
   );
 };
 
 export default ContactJPOManager;
-
