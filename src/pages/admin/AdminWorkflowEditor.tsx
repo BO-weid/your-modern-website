@@ -776,7 +776,10 @@ const AdminWorkflowEditor = () => {
               nodeTypes={nodeTypes}
               edgeTypes={edgeTypes}
               defaultEdgeOptions={{ type: 'addStep' }}
-              nodesConnectable={false}
+              nodesConnectable={true}
+              onConnect={handleConnect}
+              isValidConnection={isValidConnection}
+              connectionRadius={28}
               fitView
               className="workflow-canvas"
             >
