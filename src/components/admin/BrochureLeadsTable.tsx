@@ -340,8 +340,11 @@ const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
       (filterSecondCall === 'none' ? !lead.followUp?.second_call_status : lead.followUp?.second_call_status === filterSecondCall);
     const matchesUserType = filterUserType === 'all' ||
       (filterUserType === 'none' ? !lead.user_type : lead.user_type === filterUserType);
+    const contactClasseBucket: NiveauBucket = normalizeNiveau((contact as any)?.classe);
     const matchesStudentLevel = filterStudentLevel === 'all' ||
-      (filterStudentLevel === 'none' ? !lead.student_level : lead.student_level === filterStudentLevel);
+      (filterStudentLevel === 'none'
+        ? contactClasseBucket === 'inconnu'
+        : contactClasseBucket === filterStudentLevel);
     return matchesSearch && matchesStatus && matchesProgram && matchesUniverse && matchesFirstCall && matchesSecondCall && matchesUserType && matchesStudentLevel;
   });
 
