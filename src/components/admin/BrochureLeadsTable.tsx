@@ -32,6 +32,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
 import { useContactProfile } from '@/hooks/useContactProfile';
 import { getDerivedBrochureStatus, computeLastCallDate } from '@/lib/brochureLeadStatus';
@@ -196,7 +197,7 @@ const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
       ]);
 
       // Merge data
-      return interactions?.map(interaction => {
+      const allLeads = interactions?.map(interaction => {
         const followUp = followUps?.find(f => f.interaction_id === interaction.id);
         const emailEvent = emailEvents?.find(
           e => e.contact_id === interaction.contact_id && e.program === interaction.program
@@ -226,6 +227,23 @@ const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
           isToFollow,
         };
       }) || [];
+
+      // Dédup par contact : on garde la ligne la plus récente (interactions déjà triées DESC)
+      // et on agrège l'ensemble des brochures téléchargées par ce contact.
+      const byContact = new Map<string, any>();
+      for (const lead of allLeads) {
+        const key = lead.contact_id ?? `anon-${lead.id}`;
+        const existing = byContact.get(key);
+        if (!existing) {
+          byContact.set(key, {
+            ...lead,
+            allPrograms: [{ program: lead.program, created_at: lead.created_at }],
+          });
+        } else {
+          existing.allPrograms.push({ program: lead.program, created_at: lead.created_at });
+        }
+      }
+      return Array.from(byContact.values());
     },
   });
 
@@ -589,9 +607,35 @@ const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
                         </div>
                       </TableCell>
                       <TableCell>
-                        <Badge variant="outline" className="text-xs">
-                          {programLabels[lead.program] || lead.program}
-                        </Badge>
+                        <div className="flex items-center gap-1">
+                          <Badge variant="outline" className="text-xs">
+                            {programLabels[lead.program] || lead.program}
+                          </Badge>
+                          {lead.allPrograms && lead.allPrograms.length > 1 && (
+                            <TooltipProvider>
+                              <Tooltip>
+                                <TooltipTrigger asChild>
+                                  <Badge variant="secondary" className="text-[10px] cursor-help">
+                                    +{lead.allPrograms.length - 1}
+                                  </Badge>
+                                </TooltipTrigger>
+                                <TooltipContent>
+                                  <div className="text-xs space-y-1">
+                                    <div className="font-medium mb-1">Toutes les brochures téléchargées :</div>
+                                    {lead.allPrograms.map((p: any, idx: number) => (
+                                      <div key={idx}>
+                                        • {programLabels[p.program] || p.program}
+                                        <span className="text-muted-foreground ml-2">
+                                          {format(new Date(p.created_at), 'dd MMM yyyy', { locale: fr })}
+                                        </span>
+                                      </div>
+                                    ))}
+                                  </div>
+                                </TooltipContent>
+                              </Tooltip>
+                            </TooltipProvider>
+                          )}
+                        </div>
                       </TableCell>
                       <TableCell className="text-sm text-muted-foreground">
                         {format(new Date(lead.created_at), 'dd MMM yyyy', { locale: fr })}
