@@ -1,72 +1,134 @@
-## Diagnostic — pourquoi aucun mail ne part
+# Templates email : wrapping auto + pièces jointes PDF
 
-**Méthode utilisée**: oui, le bouton « Tester ce workflow » est la bonne méthode. Il appelle `start-workflow-test` → crée un contact + une exécution → lance `execute-workflow-step`.
-
-**Exécutions trouvées** (`email_workflow_executions` pour ce workflow):
-- 7 exécutions de test depuis 14:27 — toutes en `status=completed`, jamais d'erreur.
-- Les 3 premières (14:27 → 15:09) ont effectivement envoyé un mail (`context.lastEmailId` présent).
-- Les 4 dernières (15:22 → 16:11) se terminent en < 1 s, sans `lastEmailId` → **le trigger se termine instantanément sans atteindre le node Email**.
-
-**Cause exacte** (table `email_workflow_nodes`, workflow `f2b02f58…`):
-```
-trigger     Demande de brochure        parent=NULL    branch=NULL
-action      Email Téléchargement prog. parent=NULL    branch=NULL   ← orphelin
-condition   Email ouvert ?             parent=NULL    branch=NULL   ← orphelin
-delay       Attendre 2min              parent=NULL    branch=NULL   ← orphelin
-action      Email Téléchargement broch parent=NULL    branch=NULL   ← orphelin
-action      Email test                 parent=condition branch=no   ← seul lien
-```
-Tous les nodes ont été ré-sauvegardés à 16:11:01 avec `parent_node_id = NULL` sauf un. `execute-workflow-step` traverse le graphe via `parent_node_id` (voir `findNextNode` ligne 493-500 de `execute-workflow-step/index.ts`) → depuis le trigger il ne trouve aucun enfant → l'exécution est marquée `completed` immédiatement, le premier Email n'est jamais exécuté, Resend n'est jamais appelé.
-
-**Pourquoi**: la sauvegarde (`AdminWorkflowEditor.tsx` lignes 629-684) calcule `parent_node_id` à partir des `edges` du canvas. Lors du dernier save, seul l'edge `condition → email_no` existait dans l'état React Flow ; les autres edges avaient été perdus (probablement après un refresh / changement de structure / drag manqué). La sauvegarde a effacé et réinséré tous les nodes sans leurs liens. Aucun garde-fou n'a bloqué l'opération.
-
-**Templates**: les 3 templates référencés existent et sont valides — ce n'est pas le problème.
-
-**Resend**: clé OK, `from: contact@weid.education` correct, fonctionne dans `send-brochure`. Pas en cause.
+Deux chantiers indépendants livrés ensemble, sans casser l'existant.
 
 ---
 
-## Plan d'action (par ordre de priorité)
+## 1. Wrapping automatique (intro + signature + footer)
 
-### 1. Réparer le workflow cassé (migration SQL)
-Reconstruire la chaîne `parent_node_id` selon la structure que tu as décrite (Trigger → Email#1 → Délai → Condition → {yes: Email#2, no: Email#3}). L'ordre `sort_order` actuel en base ne correspond pas tout à fait à ta structure (le délai est après la condition au lieu d'avant), donc le mapping sera:
+### Principe
 
-```
-trigger(0)        → email "Téléchargement programme officiel" (1)
-email(1)          → delay "Attendre 2min" (3)
-delay(3)          → condition "Email ouvert ?" (2)
-condition(2) yes  → email "Téléchargement brochure" (4)
-condition(2) no   → email "test" (5)   [déjà lié]
-```
+Tu ne rédiges que **le corps** du mail. L'en-tête WeiD (charte beige #f8f7f4 / bleu nuit #0d2138 / orange #e67e22 / Georgia), l'intro ("Bonjour {{prenom}},"), la signature ("L'équipe WeiD School Talents") et le footer (adresse + désabonnement) sont ajoutés automatiquement.
 
-Migration: `UPDATE email_workflow_nodes SET parent_node_id = …, branch_type = …` pour chacun des 4 liens manquants. Après cette migration, un nouveau test enverra le premier mail.
+### Réglages globaux (une seule édition)
 
-### 2. Durcir la sauvegarde (plus jamais d'orphelins silencieux)
-Dans `AdminWorkflowEditor.tsx` (`saveMutation`):
-- Avant `INSERT`, calculer la liste des nodes non-trigger sans `parentEdge`.
-- Si > 0 → **bloquer la sauvegarde** avec un toast d'erreur listant les nodes orphelins (« Email "Téléchargement programme" n'est rattaché à rien »).
-- Forcer l'utilisateur à connecter ou supprimer ces nodes avant de sauvegarder.
+Nouvelle table `email_template_settings` (singleton) :
+- `greeting_template` — défaut `Bonjour {{prenom}},` (fallback intelligent si prénom vide → `Bonjour,`)
+- `signature_html` — défaut `<p>À très bientôt,<br><strong>L'équipe WeiD School Talents</strong></p>`
+- `footer_address` — défaut `67 avenue Raymond Poincaré, 75016 Paris`
 
-### 3. Lisibilité visuelle des connexions
-Actuellement (`AddStepEdge.tsx`): les edges **réels** sont déjà en trait plein coloré (gris/vert/rouge, `strokeWidth: 2.5`). Ce sont les edges **fantômes** vers les boutons « + » qui sont en pointillés pâles (par design, pour les distinguer). Améliorations :
-- **Edges réels**: épaissir à `strokeWidth: 3`, augmenter le contraste (gris plus foncé pour le défaut: `hsl(220 12% 75%)` sur fond sombre).
-- **Edges fantômes**: garder pointillés mais préciser le label du bouton fantôme : « + Étape suivante » au lieu d'un simple « + », pour signaler clairement qu'il manque une suite.
-- **Badge orphelin sur les nodes**: dans `ActionNode`, `ConditionNode`, `DelayNode`, afficher un petit cercle rouge pulsant en haut-droite si le node n'a aucune sortie connectée (ou si une branche `yes`/`no` d'une condition n'a pas de suite), avec tooltip « Étape sans suite ».
-- **Compteur dans la barre du haut**: à côté du bouton « Sauvegarder », afficher `N étape(s) sans suite` en orange/rouge si > 0, pour un coup d'œil global.
+Page **Réglages > Emails** dans l'admin pour les éditer une seule fois.
 
-### 4. Note opérationnelle
-- Le mode « Test » ré-utilise toujours le même contact (basé sur l'email). C'est OK, mais pense à cocher `force_restart` si une exécution précédente est restée en `waiting` (par ex. en attente d'ouverture d'email sur le délai de 2 min).
+### Éditeur de template
+
+Nouveau champ `body_html` (corps uniquement). Le champ legacy `html_content` reste en DB et est utilisé en fallback (templates anciens = pas de wrapping, comportement inchangé).
+
+Toggle "Habillage WeiD automatique" :
+- **ON** (défaut nouveaux templates) → on sauvegarde dans `body_html`, l'aperçu et l'envoi appliquent le wrapper
+- **OFF** → comportement actuel sur `html_content`
+
+Aperçu temps réel = rendu final habillé (en-tête + intro + corps + signature + footer + bouton désabonnement).
+
+### Logique d'envoi (workflows + campagnes)
+
+Helper partagé `supabase/functions/_shared/template-renderer.ts` :
+- Charge le template + settings
+- Si `body_html` présent → enveloppe avec `getEmailWrapper` enrichi (greeting, signature, footer dynamiques)
+- Sinon → renvoie `html_content` brut (legacy)
+
+Utilisé par : `execute-workflow-step`, `process-campaign-batch`, `send-campaign-test`.
 
 ---
 
-## Fichiers touchés
-- **Migration SQL** (nouvelle) — reconnecte les 4 liens cassés sur le workflow `f2b02f58-6725-457b-98aa-baa51afde92b`.
-- `src/pages/admin/AdminWorkflowEditor.tsx` — validation pré-save + compteur d'orphelins dans le header.
-- `src/components/admin/workflow/AddStepEdge.tsx` — épaisseur/contraste, label du « + » terminal.
-- `src/components/admin/workflow/ActionNode.tsx`, `ConditionNode.tsx`, `DelayNode.tsx` — badge rouge « sans suite » + tooltip.
+## 2. Pièces jointes PDF
 
-## Hors scope
-- Pas de modification de `execute-workflow-step` (la logique est correcte, c'est juste les données qui étaient cassées).
-- Pas de modification de Resend ou des templates.
+### Bibliothèque réutilisable
 
-Confirme et je lance la réparation + les améliorations dans la foulée.
+- Nouveau bucket Storage **`email-attachments`** (privé, admin only)
+- Nouvelle table `email_attachments` : `name`, `storage_path`, `size_bytes`, `mime_type` (figé `application/pdf`), `uploaded_by`, `created_at`
+- Table de jointure `email_template_attachments` (`template_id`, `attachment_id`)
+
+RLS : admin uniquement (lecture + écriture). Suppression hard delete.
+
+### UI éditeur de template
+
+Section "Pièces jointes" :
+- Drag & drop / parcourir → upload PDF dans la bibliothèque
+- Liste des PDF déjà uploadés (réutilisables) avec recherche
+- Cocher / décocher pour attacher à ce template
+- Affiche **poids total** des PJ sélectionnées
+- Validation client :
+  - Format = PDF uniquement
+  - Taille max par fichier = **10 Mo**
+  - Avertissement orange si total > **3 Mo** ("Peut réduire la délivrabilité")
+  - Blocage si total > **40 Mo** (limite Resend)
+
+### Envoi via Resend
+
+Quand un template a des PJ :
+1. Edge function télécharge chaque PDF depuis Storage (`createSignedUrl` ou download direct)
+2. Encode en base64
+3. Passe au payload Resend : `attachments: [{ filename, content }]`
+
+Appliqué dans `execute-workflow-step` (envois workflow) et `process-campaign-batch` (envois campagne).
+
+### Garde-fous
+
+- Validation poids côté serveur aussi (refus si > 40 Mo total)
+- Log `attachment_bytes_total` dans `email_send_logs` (ou équivalent) pour suivi délivrabilité
+
+---
+
+## Détails techniques
+
+**Migrations SQL :**
+```sql
+-- 1. Settings singleton
+CREATE TABLE email_template_settings (
+  id uuid PK default gen_random_uuid(),
+  greeting_template text NOT NULL DEFAULT 'Bonjour {{prenom}},',
+  signature_html text NOT NULL DEFAULT '...',
+  footer_address text NOT NULL DEFAULT '67 avenue Raymond Poincaré, 75016 Paris',
+  updated_at timestamptz
+);
+-- ligne unique seedée
+
+-- 2. Wrapping toggle + corps
+ALTER TABLE email_templates
+  ADD COLUMN body_html text,
+  ADD COLUMN use_auto_wrapper boolean NOT NULL DEFAULT false;
+
+-- 3. Bibliothèque PDF
+CREATE TABLE email_attachments (
+  id uuid PK, name text, storage_path text UNIQUE,
+  size_bytes int, mime_type text DEFAULT 'application/pdf',
+  uploaded_by uuid, created_at timestamptz
+);
+CREATE TABLE email_template_attachments (
+  template_id uuid REFERENCES email_templates ON DELETE CASCADE,
+  attachment_id uuid REFERENCES email_attachments ON DELETE CASCADE,
+  PRIMARY KEY (template_id, attachment_id)
+);
+
+-- 4. Bucket
+INSERT INTO storage.buckets (id,name,public) VALUES ('email-attachments','email-attachments',false);
+-- + RLS admin sur tout
+```
+
+**Fichiers touchés :**
+- Nouveau `supabase/functions/_shared/template-renderer.ts`
+- Édité `_shared/email-templates.ts` (greeting/signature/footer dynamiques)
+- Édité `execute-workflow-step/index.ts` + `process-campaign-batch/index.ts` + `send-campaign-test/index.ts`
+- Édité `src/pages/admin/AdminEmailTemplates.tsx` (toggle wrapping, aperçu, PJ)
+- Nouveau composant `src/components/admin/email-templates/AttachmentsManager.tsx`
+- Nouveau composant `src/components/admin/settings/EmailWrapperSettings.tsx` + entrée dans AdminSettings
+
+**Compat :** templates existants gardent `use_auto_wrapper=false` → zéro régression workflows / campagnes en production.
+
+---
+
+## Hors scope (volontairement)
+
+- Édition WYSIWYG de l'intro / signature par template individuel (uniquement global, comme demandé)
+- Autres formats que PDF (image, docx) — phase 2
+- Tracking d'ouverture des PJ
