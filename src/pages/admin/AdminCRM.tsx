@@ -873,6 +873,7 @@ const AdminCRMInner = () => {
               <LayoutGrid className="h-4 w-4" />
             </Button>
           </div>
+          </div>
         </div>
 
         {/* Brochures - Priority Sales Tab */}
