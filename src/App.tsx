@@ -74,6 +74,7 @@ import AdminResetPassword from "./pages/admin/AdminResetPassword";
 import AdminSetPassword from "./pages/admin/AdminSetPassword";
 import AdminUpdatePassword from "./pages/admin/AdminUpdatePassword";
 import AdminVideos from "./pages/admin/AdminVideos";
+import AdminWorkflowEditor from "./pages/admin/AdminWorkflowEditor";
 import AdminMarketing from "./pages/admin/AdminMarketing";
 import AdminEvenements from "./pages/admin/AdminEvenements";
 import AdminInbox from "./pages/admin/AdminInbox";
