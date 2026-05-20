@@ -292,14 +292,20 @@ const NodeEditor = ({ node, onUpdate, onDelete, onClose }: NodeEditorProps) => {
                 <Input
                   type="number"
                   min={1}
-                  value={(nodeData.delay_value as number) || 24}
+                  value={nodeData.delay_value as number ?? ''}
                   onChange={(e) => {
-                    const value = parseInt(e.target.value) || 1;
+                    const raw = e.target.value;
                     const unit = (nodeData.delay_unit as string) || 'hours';
                     const unitLabel = unit === 'hours' ? 'h' : unit === 'days' ? 'j' : 'min';
-                    onUpdate(node.id, { 
+                    if (raw === '') {
+                      onUpdate(node.id, { delay_value: undefined, label: `Attendre ?${unitLabel}` });
+                      return;
+                    }
+                    const value = parseInt(raw, 10);
+                    if (Number.isNaN(value)) return;
+                    onUpdate(node.id, {
                       delay_value: value,
-                      label: `Attendre ${value}${unitLabel}`
+                      label: `Attendre ${value}${unitLabel}`,
                     });
                   }}
                   className="bg-[hsl(220,20%,16%)] border-[hsl(220,20%,25%)]"
