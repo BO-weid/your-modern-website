@@ -84,10 +84,46 @@ const AdminWorkflowEditor = () => {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   
+  const { user } = useAuth();
   const [nodes, setNodes, onNodesChange] = useNodesState([]);
   const [edges, setEdges, onEdgesChange] = useEdgesState([]);
   const [selectedNode, setSelectedNode] = useState<Node | null>(null);
   const [hasChanges, setHasChanges] = useState(false);
+  const [testDialogOpen, setTestDialogOpen] = useState(false);
+  const [testEmail, setTestEmail] = useState('');
+  const [forceRestart, setForceRestart] = useState(false);
+  const [testing, setTesting] = useState(false);
+
+  useEffect(() => {
+    if (user?.email && !testEmail) setTestEmail(user.email);
+  }, [user, testEmail]);
+
+  const handleStartTest = async () => {
+    if (!id || !testEmail.trim()) return;
+    setTesting(true);
+    try {
+      const { data, error } = await supabase.functions.invoke('start-workflow-test', {
+        body: { workflow_id: id, email: testEmail.trim(), force_restart: forceRestart },
+      });
+      if (error) throw error;
+      if (data?.existing) {
+        toast.warning(data.message, {
+          action: {
+            label: 'Forcer le redémarrage',
+            onClick: () => { setForceRestart(true); setTimeout(handleStartTest, 100); },
+          },
+        });
+      } else {
+        toast.success(`Workflow démarré pour ${testEmail}`);
+        setTestDialogOpen(false);
+        setForceRestart(false);
+      }
+    } catch (e: any) {
+      toast.error(`Erreur: ${e.message || e}`);
+    } finally {
+      setTesting(false);
+    }
+  };
 
   const { data: workflow, isLoading: workflowLoading } = useQuery({
     queryKey: ['workflow', id],
