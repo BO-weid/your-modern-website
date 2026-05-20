@@ -851,6 +851,12 @@ const AdminWorkflowEditor = () => {
                     Modifications non sauvegardées
                   </Badge>
                 )}
+                {orphanCount > 0 && (
+                  <Badge variant="outline" className="border-red-500 text-red-400 gap-1">
+                    <AlertTriangle className="h-3 w-3" />
+                    {orphanCount} étape{orphanCount > 1 ? 's' : ''} sans suite
+                  </Badge>
+                )}
               </Panel>
 
               <Panel position="top-right" className="flex items-center gap-3">
