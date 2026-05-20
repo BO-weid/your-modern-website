@@ -249,6 +249,7 @@ const getStatusInfo = (statusId: string) => {
 const AdminCandidatures = () => {
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [searchTerm, setSearchTerm] = useState('');
   const [filterProgram, setFilterProgram] = useState<string>('all');
   const [filterType, setFilterType] = useState<'all' | 'complete' | 'partial'>('all');
