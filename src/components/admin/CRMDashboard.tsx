@@ -502,13 +502,6 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
 
 
 
-          {kpis.todayFollowUps.length === 0 && kpis.noAnswerOverdue.length === 0 && (
-            <p className="text-xs text-green-400 mt-2 flex items-center gap-1">
-              <CalendarCheck className="h-3 w-3" /> Tout est à jour !
-            </p>
-          )}
-        </CardContent>
-      </Card>
 
       {/* Taux confirmation JPO */}
       <Card className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
