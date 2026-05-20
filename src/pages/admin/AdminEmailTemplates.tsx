@@ -166,6 +166,7 @@ const AdminEmailTemplates = ({ embedded = false }: { embedded?: boolean } = {}) 
   const handleNew = () => {
     setEditor({
       id: 'new', name: '', subject: '', body_md: '', html_content: '',
+      body_html: null, use_auto_wrapper: true,
       category: 'general', is_system: false, variables: [],
       status: 'active', created_at: '', updated_at: '',
     });
