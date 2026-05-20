@@ -140,6 +140,18 @@ const ContactJPOManager = ({ contactId }: ContactJPOManagerProps) => {
           <Plus className="h-4 w-4" />
         </Button>
       </div>
+      <div className="flex items-center gap-2 text-xs text-muted-foreground">
+        <Users className="h-3 w-3" />
+        <span>Nombre de personnes&nbsp;:</span>
+        <Input
+          type="number"
+          min={1}
+          max={20}
+          value={nbPersonnes}
+          onChange={(e) => setNbPersonnes(Math.max(1, Math.min(20, Number(e.target.value) || 1)))}
+          className="h-7 w-16 text-xs bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]"
+        />
+      </div>
       <label className="flex items-center gap-2 text-xs text-muted-foreground cursor-pointer">
         <Checkbox
           checked={sendEmail}
