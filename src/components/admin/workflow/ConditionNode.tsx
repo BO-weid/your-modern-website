@@ -1,11 +1,13 @@
 import { memo } from 'react';
 import { Handle, Position, NodeProps } from '@xyflow/react';
-import { GitBranch, MailOpen, MousePointer, Clock, Tag, Trash2 } from 'lucide-react';
+import { GitBranch, MailOpen, MousePointer, Clock, Tag, Trash2, AlertTriangle } from 'lucide-react';
 import { useWorkflowEditor } from './editorContext';
 
 interface ConditionNodeData {
   label: string;
   condition_type: string;
+  _orphanYes?: boolean;
+  _orphanNo?: boolean;
 }
 
 const conditionIcons: Record<string, typeof GitBranch> = {
