@@ -692,11 +692,19 @@ const AdminWorkflowEditor = () => {
               nodes={nodes}
               edges={edges}
               onNodesChange={(changes) => {
+                const dragStart = changes.some(
+                  (c) => c.type === 'position' && 'dragging' in c && c.dragging,
+                );
+                if (dragStart && !isDraggingRef.current) {
+                  isDraggingRef.current = true;
+                  pushHistory();
+                }
                 onNodesChange(changes);
                 const dragEnd = changes.some(
                   (c) => c.type === 'position' && 'dragging' in c && !c.dragging,
                 );
                 if (dragEnd) {
+                  isDraggingRef.current = false;
                   setHasChanges(true);
                   // Re-sync ghost positions to follow moved parents
                   setTimeout(() => {
