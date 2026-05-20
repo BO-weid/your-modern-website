@@ -92,11 +92,13 @@ const AdminEmailTemplates = ({ embedded = false }: { embedded?: boolean } = {}) 
   const upsertMutation = useMutation({
     mutationFn: async (tpl: EmailTemplate) => {
       const html = tpl.body_md ? markdownToEmailHtml(tpl.body_md) : tpl.html_content;
-      const payload = {
+      const payload: any = {
         name: tpl.name.trim(),
         subject: tpl.subject.trim(),
         body_md: tpl.body_md ?? '',
         html_content: html || '<p></p>',
+        body_html: tpl.body_html ?? null,
+        use_auto_wrapper: tpl.use_auto_wrapper ?? false,
         category: tpl.category,
         variables: extractVariables(`${tpl.subject} ${tpl.body_md ?? ''}`),
       };
@@ -111,9 +113,16 @@ const AdminEmailTemplates = ({ embedded = false }: { embedded?: boolean } = {}) 
         if (error) throw error;
         return data as EmailTemplate;
       }
-      // For system templates, only allow editing body/subject — block category/name change
+      // For system templates, only allow editing body/subject/wrapper — block category/name change
       const updatePayload = tpl.is_system
-        ? { subject: payload.subject, body_md: payload.body_md, html_content: payload.html_content, variables: payload.variables }
+        ? {
+            subject: payload.subject,
+            body_md: payload.body_md,
+            html_content: payload.html_content,
+            body_html: payload.body_html,
+            use_auto_wrapper: payload.use_auto_wrapper,
+            variables: payload.variables,
+          }
         : payload;
       const { data, error } = await supabase
         .from('email_templates')
