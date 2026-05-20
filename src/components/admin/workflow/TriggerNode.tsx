@@ -40,7 +40,7 @@ const TriggerNode = memo(({ data, selected }: NodeProps) => {
       <Handle
         type="source"
         position={Position.Bottom}
-        className="!w-3 !h-3 !bg-emerald-500 !border-2 !border-emerald-300"
+        className="!w-3 !h-3 !bg-emerald-500 !border-2 !border-emerald-300 opacity-0 group-hover:opacity-100 transition-opacity"
       />
     </div>
   );

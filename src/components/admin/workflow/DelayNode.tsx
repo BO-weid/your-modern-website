@@ -30,7 +30,7 @@ const DelayNode = memo(({ id, data, selected }: NodeProps) => {
       <Handle
         type="target"
         position={Position.Top}
-        className="!w-3 !h-3 !bg-violet-500 !border-2 !border-violet-300"
+        className="!w-3 !h-3 !bg-violet-500 !border-2 !border-violet-300 opacity-0 group-hover:opacity-100 transition-opacity"
       />
       <button
         type="button"
@@ -54,7 +54,7 @@ const DelayNode = memo(({ id, data, selected }: NodeProps) => {
       <Handle
         type="source"
         position={Position.Bottom}
-        className="!w-3 !h-3 !bg-violet-500 !border-2 !border-violet-300"
+        className="!w-3 !h-3 !bg-violet-500 !border-2 !border-violet-300 opacity-0 group-hover:opacity-100 transition-opacity"
       />
     </div>
   );

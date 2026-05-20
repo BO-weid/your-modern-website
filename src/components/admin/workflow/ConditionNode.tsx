@@ -38,7 +38,7 @@ const ConditionNode = memo(({ id, data, selected }: NodeProps) => {
       <Handle
         type="target"
         position={Position.Top}
-        className="!w-3 !h-3 !bg-orange-500 !border-2 !border-orange-300"
+        className="!w-3 !h-3 !bg-orange-500 !border-2 !border-orange-300 opacity-0 group-hover:opacity-100 transition-opacity"
       />
       <button
         type="button"
@@ -66,14 +66,14 @@ const ConditionNode = memo(({ id, data, selected }: NodeProps) => {
         position={Position.Bottom}
         id="yes"
         style={{ left: '28%' }}
-        className="!w-3 !h-3 !bg-emerald-500 !border-2 !border-emerald-300"
+        className="!w-3 !h-3 !bg-emerald-500 !border-2 !border-emerald-300 opacity-0 group-hover:opacity-100 transition-opacity"
       />
       <Handle
         type="source"
         position={Position.Bottom}
         id="no"
         style={{ left: '72%' }}
-        className="!w-3 !h-3 !bg-red-500 !border-2 !border-red-300"
+        className="!w-3 !h-3 !bg-red-500 !border-2 !border-red-300 opacity-0 group-hover:opacity-100 transition-opacity"
       />
     </div>
   );
