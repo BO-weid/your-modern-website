@@ -336,7 +336,7 @@ async function processNode(
         }
 
         case "update_status": {
-          const newStatus = node.node_data.status;
+          const newStatus = node.node_data.status ?? node.node_data.new_status;
           await supabase
             .from("contacts")
             .update({ status: newStatus })
