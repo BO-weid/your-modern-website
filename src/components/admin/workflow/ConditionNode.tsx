@@ -1,11 +1,13 @@
 import { memo } from 'react';
 import { Handle, Position, NodeProps } from '@xyflow/react';
-import { GitBranch, MailOpen, MousePointer, Clock, Tag, Trash2 } from 'lucide-react';
+import { GitBranch, MailOpen, MousePointer, Clock, Tag, Trash2, AlertTriangle } from 'lucide-react';
 import { useWorkflowEditor } from './editorContext';
 
 interface ConditionNodeData {
   label: string;
   condition_type: string;
+  _orphanYes?: boolean;
+  _orphanNo?: boolean;
 }
 
 const conditionIcons: Record<string, typeof GitBranch> = {
@@ -48,6 +50,16 @@ const ConditionNode = memo(({ id, data, selected }: NodeProps) => {
       >
         <Trash2 className="h-3 w-3" />
       </button>
+      {(nodeData._orphanYes || nodeData._orphanNo) && (
+        <div
+          title={`Branche${nodeData._orphanYes && nodeData._orphanNo ? 's' : ''} sans suite : ${
+            [nodeData._orphanYes && 'Oui', nodeData._orphanNo && 'Non'].filter(Boolean).join(' & ')
+          }`}
+          className="absolute -top-2 -left-2 h-6 w-6 rounded-full bg-red-500 border-2 border-[hsl(220,20%,8%)] flex items-center justify-center shadow-md animate-pulse"
+        >
+          <AlertTriangle className="h-3 w-3 text-white" />
+        </div>
+      )}
       <div className="flex items-center gap-3">
         <div className="h-9 w-9 rounded-lg bg-orange-500/30 flex items-center justify-center">
           <Icon className="h-5 w-5 text-orange-400" />

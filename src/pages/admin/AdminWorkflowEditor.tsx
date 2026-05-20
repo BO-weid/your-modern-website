@@ -40,7 +40,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
-import { ArrowLeft, Save, PlayCircle, LayoutGrid, Undo2 } from 'lucide-react';
+import { ArrowLeft, Save, PlayCircle, LayoutGrid, Undo2, AlertTriangle } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { useAuth } from '@/hooks/useAuth';
@@ -96,7 +96,7 @@ const isAdd = (n: { type?: string | null }) => n.type === 'add';
 const isGhostEdge = (e: { id: string }) => e.id.startsWith('eg-');
 
 const branchStroke = (b?: string | null) =>
-  b === 'yes' ? 'hsl(142 71% 45%)' : b === 'no' ? 'hsl(0 72% 55%)' : 'hsl(220 12% 55%)';
+  b === 'yes' ? 'hsl(142 71% 50%)' : b === 'no' ? 'hsl(0 78% 62%)' : 'hsl(28 95% 60%)';
 
 function buildAddNodesAndEdges(realNodes: Node[], realEdges: Edge[]) {
   const ghostNodes: Node[] = [];
@@ -249,11 +249,38 @@ const AdminWorkflowEditor = () => {
 
   // Mutation helpers operating on real-only nodes/edges then re-syncing ghosts
   const syncWithGhosts = useCallback((realNodes: Node[], realEdges: Edge[]) => {
+    // Tag each real node with orphan info (no outgoing real edge / missing branch)
+    const taggedReal = realNodes.map((n) => {
+      if (n.type === 'condition') {
+        const hasYes = realEdges.some((e) => e.source === n.id && e.sourceHandle === 'yes');
+        const hasNo = realEdges.some((e) => e.source === n.id && e.sourceHandle === 'no');
+        return { ...n, data: { ...n.data, _orphanYes: !hasYes, _orphanNo: !hasNo, _orphan: false } };
+      }
+      const hasOut = realEdges.some((e) => e.source === n.id);
+      return { ...n, data: { ...n.data, _orphan: !hasOut, _orphanYes: false, _orphanNo: false } };
+    });
     const styled = realEdges.map(styleRealEdge);
-    const { ghostNodes, ghostEdges } = buildAddNodesAndEdges(realNodes, styled);
-    setNodes([...realNodes, ...ghostNodes]);
+    const { ghostNodes, ghostEdges } = buildAddNodesAndEdges(taggedReal, styled);
+    setNodes([...taggedReal, ...ghostNodes]);
     setEdges([...styled, ...ghostEdges]);
   }, [setNodes, setEdges]);
+
+  // Count of real nodes that have no outgoing connection (or condition with missing branch).
+  // Trigger included: a trigger without successor is also broken.
+  const orphanCount = useMemo(() => {
+    let n = 0;
+    for (const node of nodes) {
+      if (isAdd(node)) continue;
+      const d = node.data as { _orphan?: boolean; _orphanYes?: boolean; _orphanNo?: boolean };
+      if (node.type === 'condition') {
+        if (d._orphanYes) n++;
+        if (d._orphanNo) n++;
+      } else {
+        if (d._orphan) n++;
+      }
+    }
+    return n;
+  }, [nodes]);
 
   // ----- Undo history (real nodes/edges snapshots, max 15) -----
   type Snapshot = { nodes: Node[]; edges: Edge[] };
@@ -631,6 +658,22 @@ const AdminWorkflowEditor = () => {
       const realNodes = nodes.filter((n) => !isAdd(n));
       const realEdges = edges.filter((e) => !isGhostEdge(e));
 
+      // Validation : refuser de sauvegarder si des étapes non-trigger n'ont pas de parent,
+      // ce qui couperait silencieusement le workflow à l'exécution.
+      const orphans = realNodes.filter(
+        (n) => n.type !== 'trigger' && !realEdges.some((e) => e.target === n.id),
+      );
+      if (orphans.length > 0) {
+        const names = orphans
+          .map((n) => (n.data as { label?: string }).label || n.type)
+          .slice(0, 3)
+          .join(', ');
+        const more = orphans.length > 3 ? ` (+${orphans.length - 3})` : '';
+        throw new Error(
+          `${orphans.length} étape(s) ne sont rattachées à rien : ${names}${more}. Connecte-les au workflow ou supprime-les avant de sauvegarder.`,
+        );
+      }
+
       // Topological order from trigger
       const adj = new Map<string, string[]>();
       realEdges.forEach((e) => {
@@ -661,10 +704,17 @@ const AdminWorkflowEditor = () => {
             ?? (parentEdge.sourceHandle === 'yes' ? 'yes' : parentEdge.sourceHandle === 'no' ? 'no' : null)
           : null;
 
+        // Strip internal UI flags (_orphan*, dbId) before persisting node_data
+        const cleanData: Record<string, unknown> = {};
+        for (const [k, v] of Object.entries(node.data as Record<string, unknown>)) {
+          if (k === '_orphan' || k === '_orphanYes' || k === '_orphanNo' || k === 'dbId') continue;
+          cleanData[k] = v;
+        }
+
         const insertData = {
           workflow_id: id!,
           node_type: node.type!,
-          node_data: node.data as unknown as Record<string, unknown>,
+          node_data: cleanData,
           position_x: node.position.x,
           position_y: node.position.y,
           parent_node_id: parentEdge ? nodeIdMap[parentEdge.source] ?? null : null,
@@ -799,6 +849,12 @@ const AdminWorkflowEditor = () => {
                 {hasChanges && (
                   <Badge variant="outline" className="border-amber-500 text-amber-500">
                     Modifications non sauvegardées
+                  </Badge>
+                )}
+                {orphanCount > 0 && (
+                  <Badge variant="outline" className="border-red-500 text-red-400 gap-1">
+                    <AlertTriangle className="h-3 w-3" />
+                    {orphanCount} étape{orphanCount > 1 ? 's' : ''} sans suite
                   </Badge>
                 )}
               </Panel>
