@@ -249,11 +249,38 @@ const AdminWorkflowEditor = () => {
 
   // Mutation helpers operating on real-only nodes/edges then re-syncing ghosts
   const syncWithGhosts = useCallback((realNodes: Node[], realEdges: Edge[]) => {
+    // Tag each real node with orphan info (no outgoing real edge / missing branch)
+    const taggedReal = realNodes.map((n) => {
+      if (n.type === 'condition') {
+        const hasYes = realEdges.some((e) => e.source === n.id && e.sourceHandle === 'yes');
+        const hasNo = realEdges.some((e) => e.source === n.id && e.sourceHandle === 'no');
+        return { ...n, data: { ...n.data, _orphanYes: !hasYes, _orphanNo: !hasNo, _orphan: false } };
+      }
+      const hasOut = realEdges.some((e) => e.source === n.id);
+      return { ...n, data: { ...n.data, _orphan: !hasOut, _orphanYes: false, _orphanNo: false } };
+    });
     const styled = realEdges.map(styleRealEdge);
-    const { ghostNodes, ghostEdges } = buildAddNodesAndEdges(realNodes, styled);
-    setNodes([...realNodes, ...ghostNodes]);
+    const { ghostNodes, ghostEdges } = buildAddNodesAndEdges(taggedReal, styled);
+    setNodes([...taggedReal, ...ghostNodes]);
     setEdges([...styled, ...ghostEdges]);
   }, [setNodes, setEdges]);
+
+  // Count of real nodes that have no outgoing connection (or condition with missing branch).
+  // Trigger included: a trigger without successor is also broken.
+  const orphanCount = useMemo(() => {
+    let n = 0;
+    for (const node of nodes) {
+      if (isAdd(node)) continue;
+      const d = node.data as { _orphan?: boolean; _orphanYes?: boolean; _orphanNo?: boolean };
+      if (node.type === 'condition') {
+        if (d._orphanYes) n++;
+        if (d._orphanNo) n++;
+      } else {
+        if (d._orphan) n++;
+      }
+    }
+    return n;
+  }, [nodes]);
 
   // ----- Undo history (real nodes/edges snapshots, max 15) -----
   type Snapshot = { nodes: Node[]; edges: Edge[] };
