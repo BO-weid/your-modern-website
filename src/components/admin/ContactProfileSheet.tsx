@@ -268,8 +268,8 @@ const ContactProfileSheet = ({ contact, open, onOpenChange }: ContactProfileShee
                     </Badge>
                     <NiveauBadge
                       contactId={contact.id}
-                      classe={(contact as any).classe}
-                      inferenceTexts={[(contact as any).notes]}
+                      classe={formData.classe}
+                      inferenceTexts={[formData.notes]}
                       size="sm"
                     />
                   </div>
