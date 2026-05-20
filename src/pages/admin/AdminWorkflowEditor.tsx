@@ -572,6 +572,59 @@ const AdminWorkflowEditor = () => {
     [setNodes, pushHistory],
   );
 
+  // ----- Manual connections (drag from handle to handle) -----
+  const isValidConnection = useCallback(
+    (conn: { source?: string | null; target?: string | null; sourceHandle?: string | null }) => {
+      const { source, target, sourceHandle } = conn;
+      if (!source || !target || source === target) return false;
+      const { realEdges } = getReal();
+      // Reject duplicate connection on the same source handle
+      const dupe = realEdges.some(
+        (e) => e.source === source && (e.sourceHandle ?? null) === (sourceHandle ?? null),
+      );
+      if (dupe) return false;
+      // Reject if target already has an incoming edge (single-parent model)
+      if (realEdges.some((e) => e.target === target)) return false;
+      // Reject loops: target must not be an ancestor of source
+      const parentOf = new Map<string, string>();
+      realEdges.forEach((e) => parentOf.set(e.target, e.source));
+      let cur: string | undefined = source;
+      const seen = new Set<string>();
+      while (cur && !seen.has(cur)) {
+        if (cur === target) return false;
+        seen.add(cur);
+        cur = parentOf.get(cur);
+      }
+      return true;
+    },
+    [getReal],
+  );
+
+  const handleConnect = useCallback(
+    (conn: { source?: string | null; target?: string | null; sourceHandle?: string | null }) => {
+      if (!conn.source || !conn.target) return;
+      if (!isValidConnection(conn)) {
+        toast.error('Connexion invalide');
+        return;
+      }
+      const { realNodes, realEdges } = getReal();
+      const branch =
+        conn.sourceHandle === 'yes' || conn.sourceHandle === 'no' ? conn.sourceHandle : null;
+      const newEdge: Edge = {
+        id: `e-${conn.source}-${conn.target}-${Date.now()}`,
+        source: conn.source,
+        target: conn.target,
+        sourceHandle: conn.sourceHandle ?? undefined,
+        data: { branch },
+      };
+      pushHistory();
+      syncWithGhosts(realNodes, [...realEdges, newEdge]);
+      setHasChanges(true);
+    },
+    [getReal, syncWithGhosts, pushHistory, isValidConnection],
+  );
+
+
   // ----- Save -----
   const saveMutation = useMutation({
     mutationFn: async () => {
