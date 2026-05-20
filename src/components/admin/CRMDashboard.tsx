@@ -384,28 +384,28 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
       ? Math.round((calledThenCandidated / calledTotal) * 100)
       : 0;
 
-    // Semaine fixe lundi 00h → maintenant, comparée à lundi précédent 00h → même moment
+    // Mois calendaire en cours vs mois précédent (à date équivalente)
     const now = new Date();
-    const weekStart = startOfWeek(now, { weekStartsOn: 1 });
-    const prevWeekStart = subDays(weekStart, 7);
-    const msSinceWeekStart = now.getTime() - weekStart.getTime();
-    const prevWeekSameMoment = new Date(prevWeekStart.getTime() + msSinceWeekStart);
-    const callsThisWeek = allCallDatesPrepa.filter(d => d >= weekStart && d <= now).length;
-    const callsLastWeek = allCallDatesPrepa.filter(d => d >= prevWeekStart && d <= prevWeekSameMoment).length;
-    const weeklyDelta = callsThisWeek - callsLastWeek;
+    const monthStart = startOfMonth(now);
+    const prevMonthStart = startOfMonth(subMonths(now, 1));
+    const msSinceMonthStart = now.getTime() - monthStart.getTime();
+    const prevMonthSameMoment = new Date(prevMonthStart.getTime() + msSinceMonthStart);
+    const callsThisMonth = allCallDatesPrepa.filter(d => d >= monthStart && d <= now).length;
+    const callsLastMonth = allCallDatesPrepa.filter(d => d >= prevMonthStart && d <= prevMonthSameMoment).length;
+    const monthlyDelta = callsThisMonth - callsLastMonth;
 
-    // Conversion hebdo : contacts prépa appelés cette semaine → ayant candidaté depuis cet appel
-    let weeklyCalledContacts = 0;
-    let weeklyCalledThenCandidated = 0;
+    // Conversion mensuelle : contacts prépa appelés ce mois → ayant candidaté depuis cet appel
+    let monthlyCalledContacts = 0;
+    let monthlyCalledThenCandidated = 0;
     calledByContact.forEach(({ calledAt }, cid) => {
-      if (!calledAt || calledAt < weekStart || calledAt > now) return;
-      weeklyCalledContacts += 1;
+      if (!calledAt || calledAt < monthStart || calledAt > now) return;
+      monthlyCalledContacts += 1;
       const lead = (brochureLeads || []).find((l: any) => l.contact_id === cid && l.candidatureDate);
       const candDate = lead?.candidatureDate as Date | null;
-      if (candDate && candDate >= calledAt) weeklyCalledThenCandidated += 1;
+      if (candDate && candDate >= calledAt) monthlyCalledThenCandidated += 1;
     });
-    const weeklyCallConversionRate = weeklyCalledContacts > 0
-      ? Math.round((weeklyCalledThenCandidated / weeklyCalledContacts) * 100)
+    const monthlyCallConversionRate = monthlyCalledContacts > 0
+      ? Math.round((monthlyCalledThenCandidated / monthlyCalledContacts) * 100)
       : 0;
 
     // Hot leads — nouveau scoring
