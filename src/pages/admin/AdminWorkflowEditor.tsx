@@ -51,7 +51,7 @@ import ConditionNode from '@/components/admin/workflow/ConditionNode';
 import DelayNode from '@/components/admin/workflow/DelayNode';
 import AddNode from '@/components/admin/workflow/AddNode';
 import AddStepEdge from '@/components/admin/workflow/AddStepEdge';
-import NodeEditor from '@/components/admin/workflow/NodeEditor';
+import NodeEditor, { triggerTypeLabel } from '@/components/admin/workflow/NodeEditor';
 import { WorkflowEditorContext, type NodeKind } from '@/components/admin/workflow/editorContext';
 import { buildNodeFromKind } from '@/components/admin/workflow/nodeOptions';
 
