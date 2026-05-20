@@ -349,7 +349,7 @@ async function processNode(
         case "notify_team": {
           // Send notification email to admins
           if (resend) {
-            const message = node.node_data.message || `Workflow notification for ${contact.first_name} ${contact.last_name}`;
+            const message = node.node_data.message ?? node.node_data.notify_message ?? `Workflow notification for ${contact.first_name} ${contact.last_name}`;
             await resend.emails.send({
               from: "WeiD <contact@weid.education>",
               to: ["contact@weid.education"],
