@@ -554,11 +554,23 @@ const AdminWorkflowEditor = () => {
 
   const handleAutoLayout = useCallback(() => {
     const { realNodes, realEdges } = getReal();
+    pushHistory();
     const laidOut = autoLayout(realNodes, realEdges);
     syncWithGhosts(laidOut, realEdges);
     setHasChanges(true);
     toast.success('Workflow réorganisé');
-  }, [getReal, syncWithGhosts]);
+  }, [getReal, syncWithGhosts, pushHistory]);
+
+  const updateNodeData = useCallback(
+    (nodeId: string, data: Record<string, unknown>) => {
+      pushHistory();
+      setNodes((nds) =>
+        nds.map((n) => (n.id === nodeId ? { ...n, data: { ...n.data, ...data } } : n)),
+      );
+      setHasChanges(true);
+    },
+    [setNodes, pushHistory],
+  );
 
   const updateNodeData = useCallback(
     (nodeId: string, data: Record<string, unknown>) => {
