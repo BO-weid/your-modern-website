@@ -20,9 +20,18 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
-import { 
-  ArrowLeft, 
-  Save, 
+import { Input } from '@/components/ui/input';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+  DialogDescription,
+} from '@/components/ui/dialog';
+import {
+  ArrowLeft,
+  Save,
   Plus,
   Mail,
   Clock,
@@ -30,10 +39,12 @@ import {
   Tag,
   UserCog,
   Bell,
-  Zap
+  Zap,
+  PlayCircle,
 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
+import { useAuth } from '@/hooks/useAuth';
 
 import TriggerNode from '@/components/admin/workflow/TriggerNode';
 import ActionNode from '@/components/admin/workflow/ActionNode';
