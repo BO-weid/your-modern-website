@@ -1,12 +1,13 @@
 import { memo } from 'react';
 import { Handle, Position, NodeProps } from '@xyflow/react';
-import { Mail, Tag, UserCog, Bell, Trash2 } from 'lucide-react';
+import { Mail, Tag, UserCog, Bell, Trash2, AlertTriangle } from 'lucide-react';
 import { useWorkflowEditor } from './editorContext';
 
 interface ActionNodeData {
   label: string;
   action_type: string;
   template_id?: string;
+  _orphan?: boolean;
 }
 
 const actionIcons: Record<string, typeof Mail> = {
