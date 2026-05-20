@@ -421,6 +421,7 @@ const AdminWorkflowEditor = () => {
       const { realNodes, realEdges } = getReal();
       const parent = realNodes.find((n) => n.id === parentId);
       if (!parent) return;
+      pushHistory();
       const built = buildNodeFromKind(kind);
       const newId = `${built.type}-${Date.now()}`;
       const offsetX = branch === 'yes' ? -130 : branch === 'no' ? 130 : 0;
