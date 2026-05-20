@@ -607,9 +607,35 @@ const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
                         </div>
                       </TableCell>
                       <TableCell>
-                        <Badge variant="outline" className="text-xs">
-                          {programLabels[lead.program] || lead.program}
-                        </Badge>
+                        <div className="flex items-center gap-1">
+                          <Badge variant="outline" className="text-xs">
+                            {programLabels[lead.program] || lead.program}
+                          </Badge>
+                          {lead.allPrograms && lead.allPrograms.length > 1 && (
+                            <TooltipProvider>
+                              <Tooltip>
+                                <TooltipTrigger asChild>
+                                  <Badge variant="secondary" className="text-[10px] cursor-help">
+                                    +{lead.allPrograms.length - 1}
+                                  </Badge>
+                                </TooltipTrigger>
+                                <TooltipContent>
+                                  <div className="text-xs space-y-1">
+                                    <div className="font-medium mb-1">Toutes les brochures téléchargées :</div>
+                                    {lead.allPrograms.map((p: any, idx: number) => (
+                                      <div key={idx}>
+                                        • {programLabels[p.program] || p.program}
+                                        <span className="text-muted-foreground ml-2">
+                                          {format(new Date(p.created_at), 'dd MMM yyyy', { locale: fr })}
+                                        </span>
+                                      </div>
+                                    ))}
+                                  </div>
+                                </TooltipContent>
+                              </Tooltip>
+                            </TooltipProvider>
+                          )}
+                        </div>
                       </TableCell>
                       <TableCell className="text-sm text-muted-foreground">
                         {format(new Date(lead.created_at), 'dd MMM yyyy', { locale: fr })}
