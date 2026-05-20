@@ -536,7 +536,7 @@ const AdminWorkflowEditor = () => {
       setSelectedNode(null);
       setHasChanges(true);
     },
-    [getReal, syncWithGhosts],
+    [getReal, syncWithGhosts, pushHistory],
   );
 
   const handleDeleteNode = useCallback(
