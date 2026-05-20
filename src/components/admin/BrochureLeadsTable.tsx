@@ -196,7 +196,7 @@ const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
       ]);
 
       // Merge data
-      return interactions?.map(interaction => {
+      const allLeads = interactions?.map(interaction => {
         const followUp = followUps?.find(f => f.interaction_id === interaction.id);
         const emailEvent = emailEvents?.find(
           e => e.contact_id === interaction.contact_id && e.program === interaction.program
@@ -226,6 +226,23 @@ const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
           isToFollow,
         };
       }) || [];
+
+      // Dédup par contact : on garde la ligne la plus récente (interactions déjà triées DESC)
+      // et on agrège l'ensemble des brochures téléchargées par ce contact.
+      const byContact = new Map<string, any>();
+      for (const lead of allLeads) {
+        const key = lead.contact_id ?? `anon-${lead.id}`;
+        const existing = byContact.get(key);
+        if (!existing) {
+          byContact.set(key, {
+            ...lead,
+            allPrograms: [{ program: lead.program, created_at: lead.created_at }],
+          });
+        } else {
+          existing.allPrograms.push({ program: lead.program, created_at: lead.created_at });
+        }
+      }
+      return Array.from(byContact.values());
     },
   });
 
