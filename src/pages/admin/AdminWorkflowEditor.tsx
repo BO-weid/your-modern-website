@@ -799,6 +799,38 @@ const AdminWorkflowEditor = () => {
             </AlertDialogFooter>
           </AlertDialogContent>
         </AlertDialog>
+
+        <AlertDialog
+          open={!!pendingTriggerChange}
+          onOpenChange={(o) => !o && setPendingTriggerChange(null)}
+        >
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Changer le déclencheur de ce workflow ?</AlertDialogTitle>
+              <AlertDialogDescription>
+                ⚠️ Ce workflow a actuellement{' '}
+                <strong>{pendingTriggerChange?.activeCount}</strong> lead(s) en cours d'exécution.
+                Changer le déclencheur en{' '}
+                <strong>{pendingTriggerChange ? triggerTypeLabel(pendingTriggerChange.newType) : ''}</strong>{' '}
+                n'affectera pas ces exécutions en cours, mais modifiera la façon dont les futurs
+                leads sont enrôlés. Confirmer le changement ?
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>Annuler</AlertDialogCancel>
+              <AlertDialogAction
+                onClick={async () => {
+                  if (pendingTriggerChange) {
+                    await commitTriggerChange(pendingTriggerChange.newType);
+                  }
+                  setPendingTriggerChange(null);
+                }}
+              >
+                Confirmer le changement
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
       </AdminLayout>
     </WorkflowEditorContext.Provider>
   );
