@@ -184,7 +184,9 @@ const AdminLayoutInner = ({ children, title, description, lightHeader }: AdminLa
 
           <nav className="flex-1 p-4 space-y-1 overflow-y-auto">
             {navigation.map((item) => {
-              const isActive = location.pathname === item.href;
+              const isActive = item.href === '/admin'
+                ? location.pathname === '/admin'
+                : location.pathname === item.href || location.pathname.startsWith(item.href + '/');
               return (
                 <Link
                   key={item.name}
