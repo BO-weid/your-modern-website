@@ -197,7 +197,7 @@ const AdminEmailTemplates = ({ embedded = false }: { embedded?: boolean } = {}) 
   }, {} as Record<string, EmailTemplate[]>);
 
   return (
-    <AdminLayout title="Templates Email" description="Gérez vos modèles d'emails">
+    <Container>
       <div className="space-y-6">
         {/* Header */}
         <div className="flex items-center justify-between">
