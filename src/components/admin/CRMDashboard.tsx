@@ -651,12 +651,12 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
           </div>
           <div className="flex items-center gap-2 mt-3 text-xs text-muted-foreground flex-wrap">
             <Phone className="h-3 w-3" />
-            <span>Annuel : {kpis.calledTotal} appelés</span>
+            <span>Depuis la rentrée : {kpis.calledTotal} appelés</span>
             <ArrowRight className="h-3 w-3" />
             <span>{kpis.calledThenCandidated} candidats · {kpis.callConversionRate}%</span>
           </div>
           <p className="text-[10px] text-muted-foreground mt-2 leading-tight">
-            Appels avec échange réel · Prépa Scientifique &amp; ECG uniquement · Semaine = lundi → maintenant
+            Appels avec échange réel (statut « done » ou note d'appel saisie) · Prépa Scientifique &amp; ECG uniquement · Cumul depuis le 1ᵉʳ sept. · Semaine = lundi → maintenant
           </p>
         </CardContent>
       </Card>
