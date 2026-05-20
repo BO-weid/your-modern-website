@@ -632,23 +632,23 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
         <CardContent>
           <div className="flex items-baseline gap-2 flex-wrap">
             <span className="text-3xl font-bold text-foreground">
-              {kpis.callsThisWeek}
+              {kpis.callsThisMonth}
             </span>
-            <span className="text-xs text-muted-foreground">appels (sem. en cours)</span>
-            {kpis.weeklyDelta !== 0 && (
-              <span className={`text-[11px] font-medium ${kpis.weeklyDelta > 0 ? 'text-green-400' : 'text-red-400'}`}>
-                {kpis.weeklyDelta > 0 ? '↑' : '↓'} {Math.abs(kpis.weeklyDelta)} vs sem. préc. (à date)
+            <span className="text-xs text-muted-foreground">appels (mois en cours)</span>
+            {kpis.monthlyDelta !== 0 && (
+              <span className={`text-[11px] font-medium ${kpis.monthlyDelta > 0 ? 'text-green-400' : 'text-red-400'}`}>
+                {kpis.monthlyDelta > 0 ? '↑' : '↓'} {Math.abs(kpis.monthlyDelta)} vs mois préc. (à date)
               </span>
             )}
           </div>
           <div className="mt-3 p-2 rounded bg-green-500/10">
             <div className="flex items-center justify-between text-xs">
-              <span className="text-green-300">Conversion semaine</span>
+              <span className="text-green-300">Conversion ce mois</span>
               <span className="text-green-300 font-semibold">
-                {kpis.weeklyCalledThenCandidated}/{kpis.weeklyCalledContacts} · {kpis.weeklyCallConversionRate}%
+                {kpis.monthlyCalledThenCandidated}/{kpis.monthlyCalledContacts} · {kpis.monthlyCallConversionRate}%
               </span>
             </div>
-            <Progress value={kpis.weeklyCallConversionRate} className="h-1.5 mt-1.5" />
+            <Progress value={kpis.monthlyCallConversionRate} className="h-1.5 mt-1.5" />
           </div>
           <div className="flex items-center gap-2 mt-3 text-xs text-muted-foreground flex-wrap">
             <Phone className="h-3 w-3" />
@@ -657,7 +657,7 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
             <span>{kpis.calledThenCandidated} candidats · {kpis.callConversionRate}%</span>
           </div>
           <p className="text-[10px] text-muted-foreground mt-2 leading-tight">
-            Appels avec échange réel (statut « done » ou note d'appel saisie) · Prépa Scientifique &amp; ECG uniquement · Cumul depuis le 1ᵉʳ sept. · Semaine = lundi → maintenant
+            Appelé = statut « done », note d'appel renseignée, ou contact marqué called/qualified/follow_up/lost · Prépa Scientifique &amp; ECG uniquement · Cumul depuis le 1ᵉʳ sept. · Mois = du 1ᵉʳ à maintenant
           </p>
         </CardContent>
       </Card>
