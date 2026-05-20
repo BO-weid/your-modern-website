@@ -21,6 +21,9 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import MarkdownCampaignEditor from '@/components/admin/campaigns/MarkdownCampaignEditor';
 import { AVAILABLE_VARIABLES, renderTemplate } from '@/components/admin/campaigns/templateUtils';
 import { markdownToEmailHtml } from '@/lib/markdownToEmailHtml';
+import { Switch } from '@/components/ui/switch';
+import { wrapEmailPreview } from '@/lib/emailWrapperPreview';
+import AttachmentsManager from '@/components/admin/email-templates/AttachmentsManager';
 
 interface EmailTemplate {
   id: string;
@@ -28,6 +31,8 @@ interface EmailTemplate {
   subject: string;
   html_content: string;
   body_md: string | null;
+  body_html: string | null;
+  use_auto_wrapper: boolean;
   is_system: boolean;
   variables: string[];
   category: string;
@@ -87,11 +92,13 @@ const AdminEmailTemplates = ({ embedded = false }: { embedded?: boolean } = {}) 
   const upsertMutation = useMutation({
     mutationFn: async (tpl: EmailTemplate) => {
       const html = tpl.body_md ? markdownToEmailHtml(tpl.body_md) : tpl.html_content;
-      const payload = {
+      const payload: any = {
         name: tpl.name.trim(),
         subject: tpl.subject.trim(),
         body_md: tpl.body_md ?? '',
         html_content: html || '<p></p>',
+        body_html: tpl.body_html ?? null,
+        use_auto_wrapper: tpl.use_auto_wrapper ?? false,
         category: tpl.category,
         variables: extractVariables(`${tpl.subject} ${tpl.body_md ?? ''}`),
       };
@@ -106,9 +113,16 @@ const AdminEmailTemplates = ({ embedded = false }: { embedded?: boolean } = {}) 
         if (error) throw error;
         return data as EmailTemplate;
       }
-      // For system templates, only allow editing body/subject — block category/name change
+      // For system templates, only allow editing body/subject/wrapper — block category/name change
       const updatePayload = tpl.is_system
-        ? { subject: payload.subject, body_md: payload.body_md, html_content: payload.html_content, variables: payload.variables }
+        ? {
+            subject: payload.subject,
+            body_md: payload.body_md,
+            html_content: payload.html_content,
+            body_html: payload.body_html,
+            use_auto_wrapper: payload.use_auto_wrapper,
+            variables: payload.variables,
+          }
         : payload;
       const { data, error } = await supabase
         .from('email_templates')
@@ -161,6 +175,7 @@ const AdminEmailTemplates = ({ embedded = false }: { embedded?: boolean } = {}) 
   const handleNew = () => {
     setEditor({
       id: 'new', name: '', subject: '', body_md: '', html_content: '',
+      body_html: null, use_auto_wrapper: true,
       category: 'general', is_system: false, variables: [],
       status: 'active', created_at: '', updated_at: '',
     });
@@ -304,9 +319,20 @@ function TemplateEditorSheet({
 }) {
   const [local, setLocal] = useState<EmailTemplate | null>(template);
 
+  const { data: wrapperSettings } = useQuery({
+    queryKey: ['email-template-settings'],
+    queryFn: async () => {
+      const { data } = await supabase
+        .from('email_template_settings')
+        .select('greeting_template, signature_html, footer_address')
+        .limit(1)
+        .maybeSingle();
+      return data as any;
+    },
+  });
+
   useEffect(() => {
     if (template) {
-      // If template has only html and no markdown, keep body_md empty but warn
       setLocal({ ...template, body_md: template.body_md ?? '' });
     } else {
       setLocal(null);
@@ -316,9 +342,17 @@ function TemplateEditorSheet({
   const previewHtml = useMemo(() => {
     if (!local) return '';
     const md = local.body_md ?? '';
-    return markdownToEmailHtml(renderTemplate(md, SAMPLE_VARS))
-      || '<p style="color:#999;font-style:italic">(contenu vide)</p>';
-  }, [local]);
+    const inner = markdownToEmailHtml(renderTemplate(md, SAMPLE_VARS))
+      || '<p style="color:#999;font-style:italic">(corps vide)</p>';
+    if (local.use_auto_wrapper) {
+      return wrapEmailPreview(inner, SAMPLE_VARS.prenom, {
+        greetingTemplate: wrapperSettings?.greeting_template,
+        signatureHtml: wrapperSettings?.signature_html,
+        footerAddress: wrapperSettings?.footer_address,
+      });
+    }
+    return inner;
+  }, [local, wrapperSettings]);
 
   const insertVar = (name: string) => {
     if (!local) return;
@@ -412,8 +446,23 @@ function TemplateEditorSheet({
               </div>
             </div>
 
+            <div className="flex items-center justify-between gap-3 p-3 rounded-lg bg-[hsl(220,20%,16%)] border border-[hsl(220,20%,25%)]">
+              <div className="space-y-0.5">
+                <Label>Habillage WeiD automatique</Label>
+                <p className="text-xs text-muted-foreground">
+                  Ajoute en-tête, intro, signature et footer. Vous ne rédigez que le corps.
+                </p>
+              </div>
+              <Switch
+                checked={!!local.use_auto_wrapper}
+                onCheckedChange={(v) => setLocal({ ...local, use_auto_wrapper: v })}
+              />
+            </div>
+
             <div>
-              <Label className="mb-2 block">Corps (Markdown)</Label>
+              <Label className="mb-2 block">
+                {local.use_auto_wrapper ? 'Corps du mail (Markdown)' : 'Contenu complet (Markdown)'}
+              </Label>
               {hasOnlyHtml && (
                 <div className="mb-2 text-xs text-amber-400 bg-amber-500/10 border border-amber-500/30 rounded p-2">
                   Ce template a été créé avant l'éditeur Markdown. Le HTML existant reste actif tant
@@ -423,9 +472,11 @@ function TemplateEditorSheet({
               <MarkdownCampaignEditor
                 value={local.body_md ?? ''}
                 onChange={(v) => setLocal({ ...local, body_md: v })}
-                height={460}
+                height={420}
               />
             </div>
+
+            <AttachmentsManager templateId={local.id} disabled={saving} />
           </div>
 
           {/* Preview column */}

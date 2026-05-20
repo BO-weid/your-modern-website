@@ -10,23 +10,54 @@ const normalizeCivilite = (raw?: string): string => {
 };
 
 // Build the polite greeting line based on available identity data.
-// Priority:
-//   1. civilite + lastName  → "Bonjour Madame Dupont,"
-//   2. firstName + lastName → "Bonjour Prénom Nom,"
-//   3. firstName            → "Bonjour Prénom,"
-//   4. fallback             → "Bonjour,"
-const buildGreeting = (firstName?: string, civilite?: string, lastName?: string): string => {
+// If a template is provided (e.g. "Bonjour {{prenom}},") it is rendered with smart
+// fallback when prenom is empty (collapses "Bonjour , " → "Bonjour,").
+const buildGreeting = (
+  firstName?: string,
+  civilite?: string,
+  lastName?: string,
+  template?: string,
+): string => {
   const f = (firstName || "").trim();
   const l = (lastName || "").trim();
   const c = normalizeCivilite(civilite);
+  if (template && template.trim()) {
+    const rendered = template
+      .replace(/\{\{\s*prenom\s*\}\}/gi, f)
+      .replace(/\{\{\s*nom\s*\}\}/gi, l)
+      .replace(/\{\{\s*civilite\s*\}\}/gi, c)
+      // Collapse "Bonjour , …" → "Bonjour,"
+      .replace(/\s+,/g, ",")
+      .replace(/\s{2,}/g, " ")
+      .trim();
+    return rendered || "Bonjour,";
+  }
   if (c && l) return `Bonjour ${c} ${l},`;
   if (f && l) return `Bonjour ${f} ${l},`;
   if (f) return `Bonjour ${f},`;
   return "Bonjour,";
 };
 
+export interface WrapperOverrides {
+  greetingTemplate?: string;
+  signatureHtml?: string;
+  footerAddress?: string;
+}
+
 // Default email wrapper HTML
-export const getEmailWrapper = (content: string, firstName: string, civilite?: string, lastName?: string): string => {
+export const getEmailWrapper = (
+  content: string,
+  firstName: string,
+  civilite?: string,
+  lastName?: string,
+  overrides?: WrapperOverrides,
+): string => {
+  const signature = (overrides?.signatureHtml && overrides.signatureHtml.trim())
+    ? overrides.signatureHtml
+    : `<p>À très bientôt,</p><p><strong>L'équipe WeiD</strong></p>`;
+  const footerAddress = (overrides?.footerAddress && overrides.footerAddress.trim())
+    ? overrides.footerAddress
+    : `67 avenue Raymond Poincaré, 75016 Paris`;
   return `
     <!DOCTYPE html>
     <html>
@@ -63,12 +94,11 @@ export const getEmailWrapper = (content: string, firstName: string, civilite?: s
           <h1>WeiD</h1>
         </div>
         <div class="content-wrapper">
-          <h2 class="greeting">${buildGreeting(firstName, civilite, lastName)}</h2>
+          <h2 class="greeting">${buildGreeting(firstName, civilite, lastName, overrides?.greetingTemplate)}</h2>
           <div class="content">
             ${content}
           </div>
-          <p>À très bientôt,</p>
-          <p><strong>L'équipe WeiD</strong></p>
+          ${signature}
         </div>
         <div class="footer">
           <p>
@@ -77,7 +107,7 @@ export const getEmailWrapper = (content: string, firstName: string, civilite?: s
           </p>
           <p class="footer-small">
             © ${new Date().getFullYear()} WeiD<br>
-            67 avenue Raymond Poincaré, 75016 Paris
+            ${footerAddress}
           </p>
         </div>
       </div>

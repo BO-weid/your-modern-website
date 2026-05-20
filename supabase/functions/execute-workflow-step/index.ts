@@ -1,6 +1,7 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
 import { Resend } from "https://esm.sh/resend@2.0.0";
+import { renderTemplate as renderTpl } from "../_shared/template-renderer.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -265,43 +266,37 @@ async function processNode(
             return { nextNodeId: nextNode.id, context: { skipped: "unsubscribed" } };
           }
 
-          // Fetch template
+          // Render via shared template-renderer (handles wrapper + attachments)
           const templateId = node.node_data.templateId ?? node.node_data.template_id;
-          const { data: template, error: templateError } = await supabase
-            .from("email_templates")
-            .select("*")
-            .eq("id", templateId)
-            .single();
-
-          if (templateError || !template) {
-            return { error: `Template not found: ${templateId}` };
+          let rendered;
+          try {
+            rendered = await renderTpl(supabase, templateId, {
+              prenom: contact.first_name ?? "",
+              nom: contact.last_name ?? "",
+              firstName: contact.first_name ?? "",
+              lastName: contact.last_name ?? "",
+              email: contact.email ?? "",
+              program: contact.programs_interested?.[0] ?? "",
+            });
+          } catch (e: any) {
+            return { error: e.message || "Template render failed" };
           }
 
-          // Replace variables in content
-          let htmlContent = template.html_content;
-          let subject = node.node_data.subject || template.subject;
-          
-          const variables: Record<string, string> = {
-            "{{firstName}}": contact.first_name,
-            "{{lastName}}": contact.last_name,
-            "{{email}}": contact.email,
-            "{{program}}": contact.programs_interested?.[0] || "",
-          };
+          const subject = (node.node_data.subject as string) || rendered.subject;
 
-          for (const [key, value] of Object.entries(variables)) {
-            htmlContent = htmlContent.replace(new RegExp(key, "g"), value);
-            subject = subject.replace(new RegExp(key, "g"), value);
-          }
-
-          // Send email
-          const emailResponse = await resend.emails.send({
+          // Send email (with attachments if any)
+          const emailPayload: Record<string, any> = {
             from: "WeiD <contact@weid.education>",
             to: [contact.email],
-            subject: subject,
-            html: htmlContent,
-          });
+            subject,
+            html: rendered.html,
+          };
+          if (rendered.attachments.length > 0) {
+            emailPayload.attachments = rendered.attachments;
+          }
+          const emailResponse = await resend.emails.send(emailPayload);
 
-          console.log("Email sent:", emailResponse);
+          console.log("Email sent:", emailResponse, "attachments_bytes:", rendered.attachmentBytes);
 
           // Record email event
           await supabase
