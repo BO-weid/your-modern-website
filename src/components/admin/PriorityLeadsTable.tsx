@@ -84,6 +84,7 @@ export interface PriorityLeadsTableProps {
   followUpsByContact: Map<string, any>;
   brochureInteractionByContact: Map<string, { id: string; user_type?: string | null; student_level?: string | null }>;
   emailOpenedContactIds: Set<string>;
+  candidatureByContact?: Map<string, CandidatureSummary>;
   onContactClick: (contact: any) => void;
   onTogglePriority: (contactId: string, isPriority: boolean) => void;
 }
@@ -94,10 +95,26 @@ const PriorityLeadsTable = ({
   followUpsByContact,
   brochureInteractionByContact,
   emailOpenedContactIds,
+  candidatureByContact,
   onContactClick,
   onTogglePriority,
 }: PriorityLeadsTableProps) => {
   const queryClient = useQueryClient();
+  const [candSort, setCandSort] = useState<CandidatureSort>('none');
+
+  const sortedContacts = useMemo(() => {
+    if (candSort === 'none' || !candidatureByContact) return contacts;
+    const rank = (id: string) => {
+      const s = candidatureByContact.get(id)?.state;
+      if (candSort === 'partial-first') {
+        return s === 'partial' ? 0 : s === 'complete' ? 2 : 1;
+      }
+      // complete-first
+      return s === 'complete' ? 0 : s === 'partial' ? 1 : 2;
+    };
+    return [...contacts].sort((a, b) => rank(a.id) - rank(b.id));
+  }, [contacts, candSort, candidatureByContact]);
+
 
   const invalidateAll = () => {
     queryClient.invalidateQueries({ queryKey: ['crm-contacts'] });
