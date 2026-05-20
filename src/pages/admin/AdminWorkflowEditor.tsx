@@ -255,6 +255,54 @@ const AdminWorkflowEditor = () => {
     setEdges([...styled, ...ghostEdges]);
   }, [setNodes, setEdges]);
 
+  // ----- Undo history (real nodes/edges snapshots, max 15) -----
+  type Snapshot = { nodes: Node[]; edges: Edge[] };
+  const historyRef = useRef<Snapshot[]>([]);
+  const [historyVersion, setHistoryVersion] = useState(0);
+  const isDraggingRef = useRef(false);
+  const nodesRef = useRef<Node[]>([]);
+  const edgesRef = useRef<Edge[]>([]);
+  useEffect(() => { nodesRef.current = nodes; }, [nodes]);
+  useEffect(() => { edgesRef.current = edges; }, [edges]);
+
+  const pushHistory = useCallback(() => {
+    const realNodes = nodesRef.current
+      .filter((n) => !isAdd(n))
+      .map((n) => ({ ...n, position: { ...n.position }, data: { ...n.data } }));
+    const realEdges = edgesRef.current
+      .filter((e) => !isGhostEdge(e))
+      .map((e) => ({ ...e, data: { ...(e.data || {}) } }));
+    historyRef.current.push({ nodes: realNodes, edges: realEdges });
+    if (historyRef.current.length > 15) historyRef.current.shift();
+    setHistoryVersion((v) => v + 1);
+  }, []);
+
+  const handleUndo = useCallback(() => {
+    const snap = historyRef.current.pop();
+    if (!snap) return;
+    syncWithGhosts(snap.nodes, snap.edges);
+    setHasChanges(true);
+    setSelectedNode(null);
+    setHistoryVersion((v) => v + 1);
+    toast.success('Action annulée');
+  }, [syncWithGhosts]);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const meta = e.metaKey || e.ctrlKey;
+      if (meta && !e.shiftKey && e.key.toLowerCase() === 'z') {
+        const target = e.target as HTMLElement | null;
+        const tag = target?.tagName?.toLowerCase();
+        if (tag === 'input' || tag === 'textarea' || target?.isContentEditable) return;
+        e.preventDefault();
+        handleUndo();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [handleUndo]);
+
+
   const handleStartTest = async () => {
     if (!id || !testEmail.trim()) return;
     setTesting(true);
