@@ -63,7 +63,11 @@ const categoryLabels: Record<string, string> = {
   general: 'Général',
 };
 
-const AdminEmailTemplates = () => {
+const AdminEmailTemplates = ({ embedded = false }: { embedded?: boolean } = {}) => {
+  const Container = ({ children }: { children: React.ReactNode }) =>
+    embedded ? <>{children}</> : (
+      <AdminLayout title="Templates Email" description="Gérez vos modèles d'emails">{children}</AdminLayout>
+    );
   const queryClient = useQueryClient();
   const [createDialogOpen, setCreateDialogOpen] = useState(false);
   const [editSheet, setEditSheet] = useState<EmailTemplate | null>(null);
