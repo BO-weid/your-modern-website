@@ -117,7 +117,7 @@ export default function AdminCampaigns({ embedded = false }: { embedded?: boolea
   };
 
   return (
-    <AdminLayout title="Campagnes Email" description="Création et envoi de campagnes ciblées">
+    <Container>
       <div className="space-y-6">
         <div className="flex items-center justify-between">
           <div>
