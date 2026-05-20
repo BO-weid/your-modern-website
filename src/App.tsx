@@ -77,6 +77,7 @@ import AdminVideos from "./pages/admin/AdminVideos";
 import AdminWorkflows from "./pages/admin/AdminWorkflows";
 import AdminWorkflowEditor from "./pages/admin/AdminWorkflowEditor";
 import AdminEmailTemplates from "./pages/admin/AdminEmailTemplates";
+import AdminMarketing from "./pages/admin/AdminMarketing";
 import AdminEvenements from "./pages/admin/AdminEvenements";
 import AdminInbox from "./pages/admin/AdminInbox";
 import AdminBlogImport from "./pages/admin/AdminBlogImport";
