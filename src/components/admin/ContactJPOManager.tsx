@@ -63,7 +63,7 @@ const ContactJPOManager = ({ contactId }: ContactJPOManagerProps) => {
         contact_id: contactId,
         action_type: 'jpo_manual_registration',
         notes: `Inscrit à la JPO du ${dateLabel} manuellement${sendEmail ? ' (mail de confirmation envoyé)' : ' (sans mail)'}`,
-        metadata: { jpo_date_id: jpo.id, event_date: jpo.date_evenement, email_sent: sendEmail },
+        metadata: { jpo_date_id: jpo.id, event_date: jpo.date_evenement, email_sent: sendEmail, nb_personnes: nbPersonnes },
       });
       if (logErr) throw logErr;
 
