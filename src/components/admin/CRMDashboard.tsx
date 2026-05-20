@@ -357,12 +357,29 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
       ? Math.round((calledThenCandidated / calledTotal) * 100)
       : 0;
 
-    // Semaine glissante (7 derniers jours) vs semaine d'avant
-    const sevenDaysAgo = subDays(new Date(), 7);
-    const fourteenDaysAgo = subDays(new Date(), 14);
-    const callsThisWeek = allCallDatesPrepa.filter(d => d >= sevenDaysAgo).length;
-    const callsLastWeek = allCallDatesPrepa.filter(d => d >= fourteenDaysAgo && d < sevenDaysAgo).length;
+    // Semaine fixe lundi 00h → maintenant, comparée à lundi précédent 00h → même moment
+    const now = new Date();
+    const weekStart = startOfWeek(now, { weekStartsOn: 1 });
+    const prevWeekStart = subDays(weekStart, 7);
+    const msSinceWeekStart = now.getTime() - weekStart.getTime();
+    const prevWeekSameMoment = new Date(prevWeekStart.getTime() + msSinceWeekStart);
+    const callsThisWeek = allCallDatesPrepa.filter(d => d >= weekStart && d <= now).length;
+    const callsLastWeek = allCallDatesPrepa.filter(d => d >= prevWeekStart && d <= prevWeekSameMoment).length;
     const weeklyDelta = callsThisWeek - callsLastWeek;
+
+    // Conversion hebdo : contacts prépa appelés cette semaine → ayant candidaté depuis cet appel
+    let weeklyCalledContacts = 0;
+    let weeklyCalledThenCandidated = 0;
+    calledByContact.forEach(({ calledAt }, cid) => {
+      if (!calledAt || calledAt < weekStart || calledAt > now) return;
+      weeklyCalledContacts += 1;
+      const lead = (brochureLeads || []).find((l: any) => l.contact_id === cid && l.candidatureDate);
+      const candDate = lead?.candidatureDate as Date | null;
+      if (candDate && candDate >= calledAt) weeklyCalledThenCandidated += 1;
+    });
+    const weeklyCallConversionRate = weeklyCalledContacts > 0
+      ? Math.round((weeklyCalledThenCandidated / weeklyCalledContacts) * 100)
+      : 0;
 
     // Hot leads — nouveau scoring
     const fiveDaysAgo = subDays(new Date(), 5);
