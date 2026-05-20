@@ -322,7 +322,7 @@ async function processNode(
         }
 
         case "add_tag": {
-          const tag = node.node_data.tag;
+          const tag = node.node_data.tag ?? node.node_data.tag_name;
           const currentTags = contact.tags || [];
           if (!currentTags.includes(tag)) {
             await supabase
