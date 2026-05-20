@@ -36,6 +36,8 @@ import { cn } from '@/lib/utils';
 import { useContactProfile } from '@/hooks/useContactProfile';
 import { getDerivedBrochureStatus, computeLastCallDate } from '@/lib/brochureLeadStatus';
 import { classifyProgram, UNIVERSE_LABELS, type Universe } from '@/lib/contactUniverse';
+import { NiveauBadge } from './NiveauBadge';
+import { normalizeNiveau, type NiveauBucket } from '@/lib/niveau';
 
 const programLabels: Record<string, string> = {
   'prepa-ecg': 'Prépa ECG',
@@ -147,7 +149,9 @@ const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
             last_name,
             email,
             phone,
-            status
+            status,
+            classe,
+            notes
           )
         `)
         .eq('interaction_type', 'brochure')
@@ -336,8 +340,11 @@ const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
       (filterSecondCall === 'none' ? !lead.followUp?.second_call_status : lead.followUp?.second_call_status === filterSecondCall);
     const matchesUserType = filterUserType === 'all' ||
       (filterUserType === 'none' ? !lead.user_type : lead.user_type === filterUserType);
+    const contactClasseBucket: NiveauBucket = normalizeNiveau((contact as any)?.classe);
     const matchesStudentLevel = filterStudentLevel === 'all' ||
-      (filterStudentLevel === 'none' ? !lead.student_level : lead.student_level === filterStudentLevel);
+      (filterStudentLevel === 'none'
+        ? contactClasseBucket === 'inconnu'
+        : contactClasseBucket === filterStudentLevel);
     return matchesSearch && matchesStatus && matchesProgram && matchesUniverse && matchesFirstCall && matchesSecondCall && matchesUserType && matchesStudentLevel;
   });
 
@@ -489,10 +496,11 @@ const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="all">Niveau : Tous</SelectItem>
-            <SelectItem value="none">Non renseigné</SelectItem>
-            {Object.entries(studentLevelLabels).map(([value, label]) => (
-              <SelectItem key={value} value={value}>{label}</SelectItem>
-            ))}
+            <SelectItem value="none">Inconnu</SelectItem>
+            <SelectItem value="terminale">Terminale</SelectItem>
+            <SelectItem value="premiere">Première</SelectItem>
+            <SelectItem value="seconde_avant">Seconde et avant</SelectItem>
+            <SelectItem value="post_bac">Post-Bac / CPGE</SelectItem>
           </SelectContent>
         </Select>
       </div>
@@ -597,11 +605,14 @@ const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
                           <span className="text-muted-foreground">—</span>
                         )}
                       </TableCell>
-                      <TableCell className="text-sm">
-                        {lead.student_level ? (
-                          <Badge variant="outline" className="text-xs">
-                            {studentLevelLabels[lead.student_level] || lead.student_level}
-                          </Badge>
+                      <TableCell className="text-sm" onClick={(e) => e.stopPropagation()}>
+                        {contact?.id ? (
+                          <NiveauBadge
+                            contactId={contact.id}
+                            classe={contact.classe}
+                            inferenceTexts={[contact.notes]}
+                            size="sm"
+                          />
                         ) : (
                           <span className="text-muted-foreground">—</span>
                         )}
