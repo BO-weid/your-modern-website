@@ -471,7 +471,7 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4 mb-6">
-      {/* À recontacter — synthèse rappels du jour + sans réponse > 21 jours */}
+      {/* À recontacter — rappels du jour uniquement */}
       <Card className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
         <CardHeader className="pb-2">
           <CardTitle className="text-sm font-medium text-muted-foreground flex items-center gap-2">
@@ -480,46 +480,27 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="flex items-baseline gap-2">
-            <span className="text-3xl font-bold text-foreground">
-              {kpis.todayFollowUps.length + kpis.noAnswerOverdue.length}
-            </span>
-            {kpis.tomorrowFollowUps.length > 0 && (
-              <span className="text-sm text-muted-foreground">
-                +{kpis.tomorrowFollowUps.length} demain
-              </span>
-            )}
-          </div>
-
-          <div className="mt-3 space-y-1.5">
-            <button
-              type="button"
-              onClick={() => navigate('/admin/crm?leadStatus=pending')}
-              className="w-full flex items-center justify-between p-2 rounded bg-amber-500/10 hover:bg-amber-500/20 transition-colors text-left"
-            >
-              <span className="text-xs text-amber-300 flex items-center gap-1.5">
-                <Phone className="h-3 w-3" />
-                À rappeler aujourd'hui
-              </span>
-              <span className="text-sm font-semibold text-amber-300">
+          <button
+            type="button"
+            onClick={() => navigate('/admin/crm?leadStatus=pending')}
+            className="w-full text-left"
+          >
+            <div className="flex items-baseline gap-2">
+              <span className="text-3xl font-bold text-foreground">
                 {kpis.todayFollowUps.length}
               </span>
-            </button>
+              <span className="text-xs text-muted-foreground">à rappeler aujourd'hui</span>
+            </div>
+            {kpis.tomorrowFollowUps.length > 0 && (
+              <p className="text-xs text-muted-foreground mt-2">
+                +{kpis.tomorrowFollowUps.length} prévus demain
+              </p>
+            )}
+          </button>
+        </CardContent>
+      </Card>
 
-            <button
-              type="button"
-              onClick={() => navigate('/admin/crm?leadStatus=no_answer')}
-              className="w-full flex items-center justify-between p-2 rounded bg-orange-500/10 hover:bg-orange-500/20 transition-colors text-left"
-            >
-              <span className="text-xs text-orange-300 flex items-center gap-1.5">
-                <Clock className="h-3 w-3" />
-                Sans réponse depuis +21j
-              </span>
-              <span className="text-sm font-semibold text-orange-300">
-                {kpis.noAnswerOverdue.length}
-              </span>
-            </button>
-          </div>
+
 
           {kpis.todayFollowUps.length === 0 && kpis.noAnswerOverdue.length === 0 && (
             <p className="text-xs text-green-400 mt-2 flex items-center gap-1">
