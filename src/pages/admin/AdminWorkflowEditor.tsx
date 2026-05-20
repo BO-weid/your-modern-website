@@ -456,7 +456,7 @@ const AdminWorkflowEditor = () => {
         {/* Right Panel - Node Editor */}
         <div className="w-80 shrink-0">
           <NodeEditor
-            node={selectedNode}
+            node={selectedNode ? (nodes.find((n) => n.id === selectedNode.id) ?? null) : null}
             onUpdate={updateNodeData}
             onDelete={deleteNode}
             onClose={() => setSelectedNode(null)}
