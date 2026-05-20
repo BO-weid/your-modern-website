@@ -507,9 +507,9 @@ const AdminWorkflowEditor = () => {
           : null;
 
         const insertData = {
-          workflow_id: id,
+          workflow_id: id!,
           node_type: node.type!,
-          node_data: node.data,
+          node_data: node.data as unknown as Record<string, unknown>,
           position_x: node.position.x,
           position_y: node.position.y,
           parent_node_id: parentEdge ? nodeIdMap[parentEdge.source] ?? null : null,
@@ -519,7 +519,8 @@ const AdminWorkflowEditor = () => {
 
         const { data, error } = await supabase
           .from('email_workflow_nodes')
-          .insert([insertData])
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          .insert([insertData as any])
           .select()
           .single();
         if (error) throw error;
