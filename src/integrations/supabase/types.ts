@@ -1231,6 +1231,36 @@ export type Database = {
         }
         Relationships: []
       }
+      email_attachments: {
+        Row: {
+          created_at: string
+          id: string
+          mime_type: string
+          name: string
+          size_bytes: number
+          storage_path: string
+          uploaded_by: string | null
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          mime_type?: string
+          name: string
+          size_bytes: number
+          storage_path: string
+          uploaded_by?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          mime_type?: string
+          name?: string
+          size_bytes?: number
+          storage_path?: string
+          uploaded_by?: string | null
+        }
+        Relationships: []
+      }
       email_campaign_recipients: {
         Row: {
           bounce_reason: string | null
@@ -1635,8 +1665,66 @@ export type Database = {
           },
         ]
       }
+      email_template_attachments: {
+        Row: {
+          attachment_id: string
+          created_at: string
+          template_id: string
+        }
+        Insert: {
+          attachment_id: string
+          created_at?: string
+          template_id: string
+        }
+        Update: {
+          attachment_id?: string
+          created_at?: string
+          template_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "email_template_attachments_attachment_id_fkey"
+            columns: ["attachment_id"]
+            isOneToOne: false
+            referencedRelation: "email_attachments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "email_template_attachments_template_id_fkey"
+            columns: ["template_id"]
+            isOneToOne: false
+            referencedRelation: "email_templates"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      email_template_settings: {
+        Row: {
+          footer_address: string
+          greeting_template: string
+          id: string
+          signature_html: string
+          updated_at: string
+        }
+        Insert: {
+          footer_address?: string
+          greeting_template?: string
+          id?: string
+          signature_html?: string
+          updated_at?: string
+        }
+        Update: {
+          footer_address?: string
+          greeting_template?: string
+          id?: string
+          signature_html?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       email_templates: {
         Row: {
+          body_html: string | null
           body_md: string | null
           category: string
           created_at: string
@@ -1647,9 +1735,11 @@ export type Database = {
           status: string
           subject: string
           updated_at: string
+          use_auto_wrapper: boolean
           variables: Json | null
         }
         Insert: {
+          body_html?: string | null
           body_md?: string | null
           category?: string
           created_at?: string
@@ -1660,9 +1750,11 @@ export type Database = {
           status?: string
           subject: string
           updated_at?: string
+          use_auto_wrapper?: boolean
           variables?: Json | null
         }
         Update: {
+          body_html?: string | null
           body_md?: string | null
           category?: string
           created_at?: string
@@ -1673,6 +1765,7 @@ export type Database = {
           status?: string
           subject?: string
           updated_at?: string
+          use_auto_wrapper?: boolean
           variables?: Json | null
         }
         Relationships: []
