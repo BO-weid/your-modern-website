@@ -1,5 +1,5 @@
 import { useState, useMemo } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import AdminLayout from '@/components/admin/AdminLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -8,9 +8,14 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { 
-  Users, CalendarDays, GraduationCap, Mail, Phone, 
-  Search, Download, Eye, Video, CheckCircle2, Clock, Music 
+import {
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
+  AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger,
+} from '@/components/ui/alert-dialog';
+import { toast } from 'sonner';
+import {
+  Users, CalendarDays, GraduationCap, Mail, Phone,
+  Search, Download, Eye, Video, CheckCircle2, Clock, Music, Trash2,
 } from 'lucide-react';
 import CopyEmailsButton from '@/components/admin/CopyEmailsButton';
 import { format } from 'date-fns';
@@ -35,6 +40,19 @@ const AdminInscriptionsEvenementsContent = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [eventTypeFilter, setEventTypeFilter] = useState<'all' | 'jpo' | 'reunion' | 'webinaire' | 'evenement_prive'>('all');
   const { openContactProfile } = useContactProfile();
+  const queryClient = useQueryClient();
+
+  const deleteMutation = useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await supabase.from('interactions').delete().eq('id', id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      toast.success('Inscription supprimée');
+      queryClient.invalidateQueries({ queryKey: ['admin-event-registrations'] });
+    },
+    onError: (e: any) => toast.error(`Erreur : ${e?.message || 'inconnue'}`),
+  });
 
   // Fetch all event registrations
   const { data: registrations, isLoading } = useQuery({
@@ -421,13 +439,46 @@ const AdminInscriptionsEvenementsContent = () => {
                           {format(new Date(reg.created_at), 'dd/MM/yyyy HH:mm')}
                         </TableCell>
                         <TableCell>
-                          <Button
-                            size="icon"
-                            variant="ghost"
-                            onClick={() => contact && openContactProfile(contact)}
-                          >
-                            <Eye className="h-4 w-4" />
-                          </Button>
+                          <div className="flex items-center gap-1">
+                            <Button
+                              size="icon"
+                              variant="ghost"
+                              onClick={() => contact && openContactProfile(contact)}
+                            >
+                              <Eye className="h-4 w-4" />
+                            </Button>
+                            <AlertDialog>
+                              <AlertDialogTrigger asChild>
+                                <Button
+                                  size="icon"
+                                  variant="ghost"
+                                  className="text-red-400 hover:text-red-300 hover:bg-red-500/10"
+                                  disabled={deleteMutation.isPending}
+                                >
+                                  <Trash2 className="h-4 w-4" />
+                                </Button>
+                              </AlertDialogTrigger>
+                              <AlertDialogContent>
+                                <AlertDialogHeader>
+                                  <AlertDialogTitle>Supprimer l'inscription ?</AlertDialogTitle>
+                                  <AlertDialogDescription>
+                                    L'inscription de {contact?.first_name} {contact?.last_name}
+                                    {reg.event_date ? ` du ${format(new Date(reg.event_date), 'd MMMM yyyy', { locale: fr })}` : ''} sera supprimée.
+                                    Le contact ne sera pas supprimé.
+                                  </AlertDialogDescription>
+                                </AlertDialogHeader>
+                                <AlertDialogFooter>
+                                  <AlertDialogCancel>Annuler</AlertDialogCancel>
+                                  <AlertDialogAction
+                                    className="bg-red-500 hover:bg-red-600"
+                                    onClick={() => deleteMutation.mutate(reg.id)}
+                                  >
+                                    Supprimer
+                                  </AlertDialogAction>
+                                </AlertDialogFooter>
+                              </AlertDialogContent>
+                            </AlertDialog>
+                          </div>
                         </TableCell>
                       </TableRow>
                     );

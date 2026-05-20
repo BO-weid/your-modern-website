@@ -31,6 +31,7 @@ import SendBrochureReminderButton from './SendBrochureReminderButton';
 import { STATUS_CONFIG, getStatusConfig as getStatusConfigFromLib } from '@/lib/contactStatus';
 import { cn } from '@/lib/utils';
 import { NiveauBadge } from './NiveauBadge';
+import { normalizeNiveau, NIVEAU_CANONICAL_VALUE } from '@/lib/niveau';
 import ContactJPOManager from './ContactJPOManager';
 
 interface Contact {
@@ -329,24 +330,29 @@ const ContactProfileSheet = ({ contact, open, onOpenChange }: ContactProfileShee
                     )}
                     <div>
                       <Label className="text-xs text-muted-foreground">Niveau / Classe</Label>
-                      <Select
-                        value={formData.classe || ''}
-                        onValueChange={(v) => {
-                          setFormData((prev) => ({ ...prev, classe: v }));
-                          updateMutation.mutate({ classe: v });
-                        }}
-                      >
-                        <SelectTrigger className="h-8 mt-1">
-                          <SelectValue placeholder="Sélectionner…" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="Seconde">Seconde et avant</SelectItem>
-                          <SelectItem value="Première">Première</SelectItem>
-                          <SelectItem value="Terminale">Terminale</SelectItem>
-                          <SelectItem value="Post-Bac">Post-Bac / CPGE</SelectItem>
-                          <SelectItem value="Autre">Autre / Adulte</SelectItem>
-                        </SelectContent>
-                      </Select>
+                      {(() => {
+                        const bucket = normalizeNiveau(formData.classe);
+                        const selectValue = NIVEAU_CANONICAL_VALUE[bucket] || '';
+                        return (
+                          <Select
+                            value={selectValue}
+                            onValueChange={(v) => {
+                              setFormData((prev) => ({ ...prev, classe: v }));
+                              updateMutation.mutate({ classe: v });
+                            }}
+                          >
+                            <SelectTrigger className="h-8 mt-1">
+                              <SelectValue placeholder="Sélectionner…" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="Seconde">Seconde et avant</SelectItem>
+                              <SelectItem value="Première">Première</SelectItem>
+                              <SelectItem value="Terminale">Terminale</SelectItem>
+                              <SelectItem value="Post-Bac">Post-Bac / CPGE</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        );
+                      })()}
                     </div>
                     {contact.profil && (
                       <div>
