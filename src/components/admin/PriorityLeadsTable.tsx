@@ -1,5 +1,6 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { Link } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { format, formatDistanceToNow } from 'date-fns';
 import { fr } from 'date-fns/locale';
@@ -16,12 +17,20 @@ import { Card } from '@/components/ui/card';
 import {
   Phone, Mail, PhoneCall, PhoneOff, UserCheck, Clock, XCircle,
   MailOpen, MailX, CalendarIcon, MessageSquare, History, Eye, EyeOff,
-  GraduationCap, Star,
+  GraduationCap, Star, ArrowUpDown,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { UNIVERSE_LABELS, type Universe } from '@/lib/contactUniverse';
 import { NiveauBadge } from './NiveauBadge';
+
+export type CandidatureSummary = { id: string; state: 'complete' | 'partial'; status: string };
+const candidatureStateConfig = {
+  complete: { label: 'Complète', dot: 'bg-green-500', cls: 'bg-green-500/10 text-green-400 border-green-500/30' },
+  partial: { label: 'Partielle', dot: 'bg-amber-500', cls: 'bg-amber-500/10 text-amber-400 border-amber-500/30' },
+  none: { label: 'Non candidaté', dot: 'bg-red-500', cls: 'bg-red-500/10 text-red-400 border-red-500/30' },
+} as const;
+type CandidatureSort = 'none' | 'partial-first' | 'complete-first';
 
 const callStatusConfig: Record<string, { label: string; color: string; icon: any }> = {
   pending: { label: 'À rappeler', color: 'bg-amber-500/10 text-amber-400 border-amber-500/30', icon: Phone },
