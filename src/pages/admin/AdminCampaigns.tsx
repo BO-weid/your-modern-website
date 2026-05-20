@@ -303,6 +303,6 @@ export default function AdminCampaigns({ embedded = false }: { embedded?: boolea
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </AdminLayout>
+    </Container>
   );
 }
