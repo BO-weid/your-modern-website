@@ -121,6 +121,22 @@ const faqs = [
 ];
 
 const PrepaECGMajeures = () => {
+  const [ciceronsApi, setCiceronsApi] = useState<CarouselApi>();
+  const [ciceronsIndex, setCiceronsIndex] = useState(0);
+  const autoplayRef = useRef(
+    Autoplay({ delay: 5000, stopOnInteraction: false, stopOnMouseEnter: true })
+  );
+
+  useEffect(() => {
+    if (!ciceronsApi) return;
+    setCiceronsIndex(ciceronsApi.selectedScrollSnap());
+    const onSelect = () => setCiceronsIndex(ciceronsApi.selectedScrollSnap());
+    ciceronsApi.on("select", onSelect);
+    return () => {
+      ciceronsApi.off("select", onSelect);
+    };
+  }, [ciceronsApi]);
+
   return (
     <main className="min-h-screen bg-background">
       <Navbar />
