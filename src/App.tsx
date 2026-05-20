@@ -243,7 +243,7 @@ const AppContent = () => {
         <Route path="/admin/inscriptions-finales" element={<AdminInscriptionsFinales />} />
         <Route path="/admin/crm-talents" element={<AdminCRMTalents />} />
         <Route path="/admin/summer-camp" element={<AdminSummerCamp />} />
-        <Route path="/admin/campaigns" element={<AdminCampaigns />} />
+        <Route path="/admin/campaigns" element={<Navigate to="/admin/marketing/campaigns" replace />} />
         <Route path="/admin/campaigns/new" element={<AdminCampaignWizard />} />
         <Route path="/admin/campaigns/:id/edit" element={<AdminCampaignWizard />} />
         <Route path="/admin/campaigns/:id" element={<AdminCampaignDetail />} />
