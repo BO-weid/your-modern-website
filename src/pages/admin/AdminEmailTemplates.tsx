@@ -319,9 +319,20 @@ function TemplateEditorSheet({
 }) {
   const [local, setLocal] = useState<EmailTemplate | null>(template);
 
+  const { data: wrapperSettings } = useQuery({
+    queryKey: ['email-template-settings'],
+    queryFn: async () => {
+      const { data } = await supabase
+        .from('email_template_settings')
+        .select('greeting_template, signature_html, footer_address')
+        .limit(1)
+        .maybeSingle();
+      return data as any;
+    },
+  });
+
   useEffect(() => {
     if (template) {
-      // If template has only html and no markdown, keep body_md empty but warn
       setLocal({ ...template, body_md: template.body_md ?? '' });
     } else {
       setLocal(null);
@@ -331,9 +342,17 @@ function TemplateEditorSheet({
   const previewHtml = useMemo(() => {
     if (!local) return '';
     const md = local.body_md ?? '';
-    return markdownToEmailHtml(renderTemplate(md, SAMPLE_VARS))
-      || '<p style="color:#999;font-style:italic">(contenu vide)</p>';
-  }, [local]);
+    const inner = markdownToEmailHtml(renderTemplate(md, SAMPLE_VARS))
+      || '<p style="color:#999;font-style:italic">(corps vide)</p>';
+    if (local.use_auto_wrapper) {
+      return wrapEmailPreview(inner, SAMPLE_VARS.prenom, {
+        greetingTemplate: wrapperSettings?.greeting_template,
+        signatureHtml: wrapperSettings?.signature_html,
+        footerAddress: wrapperSettings?.footer_address,
+      });
+    }
+    return inner;
+  }, [local, wrapperSettings]);
 
   const insertVar = (name: string) => {
     if (!local) return;
