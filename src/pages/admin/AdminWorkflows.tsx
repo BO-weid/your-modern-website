@@ -644,7 +644,7 @@ const AdminWorkflows = ({ embedded = false }: { embedded?: boolean } = {}) => {
   };
 
   return (
-    <AdminLayout title="Workflows Email" description="Automatisez vos séquences d'emails">
+    <Container>
       <div className="space-y-6">
         {/* Header */}
         <div className="flex items-center justify-between">
