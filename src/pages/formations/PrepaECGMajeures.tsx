@@ -388,7 +388,7 @@ const PrepaECGMajeures = () => {
             >
               <span className="section-subheading">Les Cicérons de WeiD</span>
               <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-4 mb-6">
-                <span className="text-gradient">L'éloquence</span>, ça se travaille
+                <span className="text-gradient">L'art</span> de convaincre
               </h2>
               <div className="space-y-4 text-foreground/70 leading-relaxed">
                 <p>
