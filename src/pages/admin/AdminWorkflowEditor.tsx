@@ -731,6 +731,7 @@ const AdminWorkflowEditor = () => {
               onUpdate={updateNodeData}
               onDelete={handleDeleteNode}
               onClose={() => setSelectedNode(null)}
+              onTriggerTypeChange={handleTriggerTypeChange}
             />
           </div>
         </div>
