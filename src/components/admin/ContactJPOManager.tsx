@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Checkbox } from '@/components/ui/checkbox';
-import { Plus, CalendarPlus } from 'lucide-react';
+import { Input } from '@/components/ui/input';
+import { Plus, CalendarPlus, Users } from 'lucide-react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
@@ -16,6 +17,7 @@ interface ContactJPOManagerProps {
 const ContactJPOManager = ({ contactId }: ContactJPOManagerProps) => {
   const [selectedJpoId, setSelectedJpoId] = useState<string>('');
   const [sendEmail, setSendEmail] = useState<boolean>(true);
+  const [nbPersonnes, setNbPersonnes] = useState<number>(1);
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -49,7 +51,7 @@ const ContactJPOManager = ({ contactId }: ContactJPOManagerProps) => {
         program: 'prepa-ecg',
         call_confirmed: false,
         no_response: false,
-        comments: 'Inscription manuelle (CRM)',
+        comments: `Inscription manuelle (CRM) — ${nbPersonnes} personne${nbPersonnes > 1 ? 's' : ''}`,
         submitted_at: new Date().toISOString(),
       });
       if (intErr) throw intErr;
@@ -61,7 +63,7 @@ const ContactJPOManager = ({ contactId }: ContactJPOManagerProps) => {
         contact_id: contactId,
         action_type: 'jpo_manual_registration',
         notes: `Inscrit à la JPO du ${dateLabel} manuellement${sendEmail ? ' (mail de confirmation envoyé)' : ' (sans mail)'}`,
-        metadata: { jpo_date_id: jpo.id, event_date: jpo.date_evenement, email_sent: sendEmail },
+        metadata: { jpo_date_id: jpo.id, event_date: jpo.date_evenement, email_sent: sendEmail, nb_personnes: nbPersonnes },
       });
       if (logErr) throw logErr;
 
@@ -85,7 +87,7 @@ const ContactJPOManager = ({ contactId }: ContactJPOManagerProps) => {
             email: contact.email,
             date_jpo: jpo.date_evenement,
             programme: 'prepa-ecg',
-            nombre_personnes: '1',
+            nombre_personnes: String(nbPersonnes),
             contact_id: contactId,
           },
         });
@@ -137,6 +139,18 @@ const ContactJPOManager = ({ contactId }: ContactJPOManagerProps) => {
         >
           <Plus className="h-4 w-4" />
         </Button>
+      </div>
+      <div className="flex items-center gap-2 text-xs text-muted-foreground">
+        <Users className="h-3 w-3" />
+        <span>Nombre de personnes&nbsp;:</span>
+        <Input
+          type="number"
+          min={1}
+          max={20}
+          value={nbPersonnes}
+          onChange={(e) => setNbPersonnes(Math.max(1, Math.min(20, Number(e.target.value) || 1)))}
+          className="h-7 w-16 text-xs bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]"
+        />
       </div>
       <label className="flex items-center gap-2 text-xs text-muted-foreground cursor-pointer">
         <Checkbox
