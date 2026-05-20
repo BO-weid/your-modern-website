@@ -11,8 +11,9 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import {
   Search, Mail, Phone, Users, GraduationCap, BookOpen, CalendarCheck,
   Eye, LayoutGrid, List, CalendarDays, History, CalendarIcon, X, AlertTriangle, Briefcase, RefreshCw,
-  Star, Flame
+  Star, Flame, UserPlus
 } from 'lucide-react';
+import AddContactDialog from '@/components/admin/AddContactDialog';
 import CopyEmailsButton from '@/components/admin/CopyEmailsButton';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -75,6 +76,7 @@ const AdminCRMInner = () => {
   const [dateTo, setDateTo] = useState<Date | undefined>(undefined);
   const [filterJpoDate, setFilterJpoDate] = useState<string>('all');
   const [priorityView, setPriorityView] = useState<'list' | 'kanban'>('list');
+  const [addContactOpen, setAddContactOpen] = useState(false);
 
   const queryClient = useQueryClient();
 
@@ -846,7 +848,13 @@ const AdminCRMInner = () => {
             </TabsTrigger>
           </TabsList>
 
-          {/* View mode toggle */}
+          <div className="flex items-center gap-2">
+            <Button size="sm" onClick={() => setAddContactOpen(true)} className="h-9">
+              <UserPlus className="h-4 w-4 mr-2" />
+              Ajouter un lead
+            </Button>
+
+            {/* View mode toggle */}
           <div className="flex items-center gap-1 bg-[hsl(220,20%,14%)] p-1 rounded-lg">
             <Button
               size="sm"
@@ -864,6 +872,7 @@ const AdminCRMInner = () => {
             >
               <LayoutGrid className="h-4 w-4" />
             </Button>
+          </div>
           </div>
         </div>
 
@@ -1249,6 +1258,12 @@ const AdminCRMInner = () => {
           <DuplicateContactsSection onContactClick={handleOpenProfile} />
         </TabsContent>
       </Tabs>
+
+      <AddContactDialog
+        open={addContactOpen}
+        onOpenChange={setAddContactOpen}
+        onCreated={(c) => handleOpenProfile(c)}
+      />
     </>
   );
 };
