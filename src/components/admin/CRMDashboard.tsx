@@ -301,50 +301,76 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
       ? Math.round((candidaturesFromBrochure / totalBrochures) * 100)
       : 0;
 
-    // Conversion appels effectifs → candidatures (PRÉPA UNIQUEMENT)
+    // Conversion appels effectifs → candidatures (PRÉPA UNIQUEMENT, depuis la rentrée)
     const PREPA_PROGRAMS = new Set([
       'prepa-scientifique',
       'prepa-ecg',
       'programme-officiel-mpsi',
       'programme-officiel-ecg',
     ]);
+    const academicStart = new Date(getAcademicYearStart());
+    // Contacts prépa = au moins une brochure prépa depuis la rentrée
     const prepaContactIds = new Set<string>(
       ((brochureLeads || []) as any[])
         .filter(l => PREPA_PROGRAMS.has(l.program))
+        .filter(l => l.created_at && new Date(l.created_at) >= academicStart)
         .map(l => l.contact_id)
         .filter(Boolean)
     );
 
-    const calledByContact = new Map<string, { calledAt: Date | null }>();
-    const recentCallByContact = new Map<string, Date>(); // dernier appel effectif (tous programmes, pour leads chauds)
-    const allCallDatesPrepa: Date[] = []; // toutes les dates d'appels prépa (pour stats semaine)
+    // Agrège TOUS les follow-ups (toutes brochures confondues) par contact_id,
+    // pour ne pas rater un appel logué sur une autre brochure du même contact.
+    const realCallsByContact = new Map<string, Date[]>(); // dates des appels réels
+    const recentCallByContact = new Map<string, Date>(); // dernier appel (pour leads chauds)
+    const allFollowUpsRaw = new Map<string, any[]>();
     for (const lead of (brochureLeads || []) as any[]) {
       const fu = lead.followUp;
       const cid = lead.contact_id as string | null;
       if (!cid || !fu) continue;
-      const isRealCall =
-        fu.first_call_status === 'done' ||
-        fu.second_call_status === 'done' ||
-        !!(fu.call_notes && String(fu.call_notes).trim());
-      if (!isRealCall) continue;
-      const callDate = fu.call_date ? new Date(fu.call_date)
-                     : fu.updated_at ? new Date(fu.updated_at)
-                     : null;
-      // Track most recent call (for hot-leads exclusion)
-      if (callDate) {
-        const prevRecent = recentCallByContact.get(cid);
-        if (!prevRecent || callDate > prevRecent) recentCallByContact.set(cid, callDate);
-      }
-      // Conversion appels: prépa uniquement, garde la date la plus ancienne
-      if (!prepaContactIds.has(cid)) continue;
-      if (callDate) allCallDatesPrepa.push(callDate);
-      const existing = calledByContact.get(cid);
-      if (!existing) {
-        calledByContact.set(cid, { calledAt: callDate });
-      } else if (callDate && existing.calledAt && callDate < existing.calledAt) {
-        calledByContact.set(cid, { calledAt: callDate });
+      // Dédoublonne par interaction_id (un même follow_up peut apparaître via plusieurs leads)
+      const bucket = allFollowUpsRaw.get(cid) || [];
+      if (!bucket.some(f => f.interaction_id === fu.interaction_id)) {
+        bucket.push(fu);
+        allFollowUpsRaw.set(cid, bucket);
       }
     }
+    allFollowUpsRaw.forEach((fus, cid) => {
+      for (const fu of fus) {
+        const isRealCall =
+          fu.first_call_status === 'done' ||
+          fu.second_call_status === 'done' ||
+          !!(fu.call_notes && String(fu.call_notes).trim());
+        if (!isRealCall) continue;
+        const callDate = fu.call_date ? new Date(fu.call_date)
+                       : fu.updated_at ? new Date(fu.updated_at)
+                       : null;
+        if (callDate) {
+          const prev = recentCallByContact.get(cid);
+          if (!prev || callDate > prev) recentCallByContact.set(cid, callDate);
+          const arr = realCallsByContact.get(cid) || [];
+          arr.push(callDate);
+          realCallsByContact.set(cid, arr);
+        } else {
+          // Appel réel sans date → on garde quand même le contact comme "appelé"
+          if (!realCallsByContact.has(cid)) realCallsByContact.set(cid, []);
+        }
+      }
+    });
+
+    // Contacts prépa effectivement appelés (depuis la rentrée)
+    const calledByContact = new Map<string, { calledAt: Date | null }>();
+    const allCallDatesPrepa: Date[] = [];
+    prepaContactIds.forEach(cid => {
+      if (!realCallsByContact.has(cid)) return;
+      const dates = realCallsByContact.get(cid)!;
+      // Garde la date d'appel la plus ancienne (pour mesurer la conversion post-appel)
+      const earliest = dates.length > 0
+        ? dates.reduce((min, d) => (d < min ? d : min))
+        : null;
+      calledByContact.set(cid, { calledAt: earliest });
+      dates.forEach(d => allCallDatesPrepa.push(d));
+    });
+
     const calledTotal = calledByContact.size;
     let calledThenCandidated = 0;
     calledByContact.forEach(({ calledAt }, cid) => {
