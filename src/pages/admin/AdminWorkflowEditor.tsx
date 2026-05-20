@@ -572,16 +572,6 @@ const AdminWorkflowEditor = () => {
     [setNodes, pushHistory],
   );
 
-  const updateNodeData = useCallback(
-    (nodeId: string, data: Record<string, unknown>) => {
-      setNodes((nds) =>
-        nds.map((n) => (n.id === nodeId ? { ...n, data: { ...n.data, ...data } } : n)),
-      );
-      setHasChanges(true);
-    },
-    [setNodes],
-  );
-
   // ----- Save -----
   const saveMutation = useMutation({
     mutationFn: async () => {
