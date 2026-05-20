@@ -376,6 +376,101 @@ const PrepaECGMajeures = () => {
         </div>
       </section>
 
+      {/* Section Cicérons de WeiD */}
+      <section className="py-20 md:py-28 bg-secondary/30">
+        <div className="container mx-auto px-6">
+          <div className="grid lg:grid-cols-2 gap-12 items-center max-w-6xl mx-auto">
+            <motion.div
+              initial={{ opacity: 0, x: -30 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true }}
+              className="order-last lg:order-first"
+            >
+              <span className="section-subheading">Les Cicérons de WeiD</span>
+              <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-4 mb-6">
+                <span className="text-gradient">L'éloquence</span>, ça se travaille
+              </h2>
+              <div className="space-y-4 text-foreground/70 leading-relaxed">
+                <p>
+                  Apprendre à convaincre, à structurer sa pensée, à habiter une prise de parole : autant de compétences décisives le jour des oraux, et bien au-delà. C'est tout l'esprit des « <strong className="text-foreground">Cicérons de WeiD</strong> », notre concours d'éloquence interne.
+                </p>
+                <p>
+                  Pour sa deuxième édition, la finale a réuni nos étudiants de première et deuxième année de classe préparatoire autour d'un exercice exigeant : porter une idée, défendre un propos, capter un auditoire. Le niveau des prestations a confirmé tout le chemin parcouru. Bravo à <strong className="text-foreground">Enora</strong>, <strong className="text-foreground">Yannis</strong> et <strong className="text-foreground">Maroussya</strong>, qui composent le podium de cette édition.
+                </p>
+                <p>
+                  Au-delà du classement, ce rendez-vous incarne une conviction que nous portons à <strong className="text-primary">WeiD</strong> : la parole se cultive, se répète et s'affine. Une préparation idéale à la saison des oraux, qui s'ouvre déjà pour nos préparationnaires.
+                </p>
+              </div>
+            </motion.div>
+
+            <motion.div
+              initial={{ opacity: 0, x: 30 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true }}
+              className="order-first lg:order-last"
+            >
+              <div className="relative rounded-3xl overflow-hidden">
+                <Carousel
+                  setApi={setCiceronsApi}
+                  plugins={[autoplayRef.current]}
+                  opts={{ loop: true }}
+                  onMouseEnter={() => autoplayRef.current?.stop()}
+                  onMouseLeave={() => autoplayRef.current?.play()}
+                >
+                  <CarouselContent>
+                    {ciceronsPhotos.map((photo, i) => (
+                      <CarouselItem key={i}>
+                        <img
+                          src={photo.src}
+                          alt={photo.alt}
+                          className="w-full object-cover rounded-2xl aspect-square"
+                        />
+                      </CarouselItem>
+                    ))}
+                  </CarouselContent>
+                </Carousel>
+
+                {/* Arrows */}
+                <button
+                  type="button"
+                  aria-label="Photo précédente"
+                  onClick={() => ciceronsApi?.scrollPrev()}
+                  className="absolute left-4 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-background/60 backdrop-blur-sm border border-primary/20 flex items-center justify-center text-foreground hover:bg-background/80 transition"
+                >
+                  <ChevronLeft className="w-5 h-5" />
+                </button>
+                <button
+                  type="button"
+                  aria-label="Photo suivante"
+                  onClick={() => ciceronsApi?.scrollNext()}
+                  className="absolute right-4 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-background/60 backdrop-blur-sm border border-primary/20 flex items-center justify-center text-foreground hover:bg-background/80 transition"
+                >
+                  <ChevronRight className="w-5 h-5" />
+                </button>
+
+                {/* Dots */}
+                <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-10 flex items-center gap-2">
+                  {ciceronsPhotos.map((_, i) => (
+                    <button
+                      key={i}
+                      type="button"
+                      aria-label={`Aller à la photo ${i + 1}`}
+                      onClick={() => ciceronsApi?.scrollTo(i)}
+                      className={`h-2 rounded-full transition-all ${
+                        i === ciceronsIndex
+                          ? 'w-6 bg-primary'
+                          : 'w-2 bg-foreground/40 hover:bg-foreground/60'
+                      }`}
+                    />
+                  ))}
+                </div>
+              </div>
+            </motion.div>
+          </div>
+        </div>
+      </section>
+
+
       {/* FAQ Section */}
       <section className="py-20 md:py-28">
         <div className="container mx-auto px-6">
