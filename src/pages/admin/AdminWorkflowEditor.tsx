@@ -761,6 +761,17 @@ const AdminWorkflowEditor = () => {
                 <Button
                   variant="outline"
                   size="sm"
+                  onClick={handleUndo}
+                  disabled={historyRef.current.length === 0}
+                  title="Annuler (Cmd/Ctrl+Z)"
+                  className="border-[hsl(220,20%,25%)] bg-[hsl(220,20%,12%)]"
+                >
+                  <Undo2 className="h-4 w-4 mr-2" />
+                  Annuler
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
                   onClick={handleAutoLayout}
                   className="border-[hsl(220,20%,25%)] bg-[hsl(220,20%,12%)]"
                 >
