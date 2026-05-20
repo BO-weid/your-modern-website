@@ -163,6 +163,9 @@ const AdminSettings = () => {
           </CardContent>
         </Card>
 
+        {/* Habillage emails */}
+        <EmailWrapperSettings />
+
         {/* Barème test de maths */}
         <MathTestBaremeAdminPage />
       </div>
