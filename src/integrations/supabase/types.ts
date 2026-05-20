@@ -1637,10 +1637,12 @@ export type Database = {
       }
       email_templates: {
         Row: {
+          body_md: string | null
           category: string
           created_at: string
           html_content: string
           id: string
+          is_system: boolean
           name: string
           status: string
           subject: string
@@ -1648,10 +1650,12 @@ export type Database = {
           variables: Json | null
         }
         Insert: {
+          body_md?: string | null
           category?: string
           created_at?: string
           html_content: string
           id?: string
+          is_system?: boolean
           name: string
           status?: string
           subject: string
@@ -1659,10 +1663,12 @@ export type Database = {
           variables?: Json | null
         }
         Update: {
+          body_md?: string | null
           category?: string
           created_at?: string
           html_content?: string
           id?: string
+          is_system?: boolean
           name?: string
           status?: string
           subject?: string

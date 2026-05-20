@@ -1,53 +1,34 @@
-import { useState } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import AdminLayout from '@/components/admin/AdminLayout';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { 
-  Plus, 
-  Mail, 
-  Edit, 
-  Trash2, 
-  Copy,
-  GitBranch,
-  Eye
-} from 'lucide-react';
+import { Plus, Mail, Edit, Trash2, Copy, GitBranch, Eye, Lock } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
+  Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
 } from '@/components/ui/dialog';
+import {
+  Sheet, SheetContent, SheetHeader, SheetTitle,
+} from '@/components/ui/sheet';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
-import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetFooter,
-  SheetHeader,
-  SheetTitle,
-} from '@/components/ui/sheet';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import MarkdownCampaignEditor from '@/components/admin/campaigns/MarkdownCampaignEditor';
+import { AVAILABLE_VARIABLES, renderTemplate } from '@/components/admin/campaigns/templateUtils';
+import { markdownToEmailHtml } from '@/lib/markdownToEmailHtml';
 
 interface EmailTemplate {
   id: string;
   name: string;
   subject: string;
   html_content: string;
+  body_md: string | null;
+  is_system: boolean;
   variables: string[];
   category: string;
   status: string;
@@ -55,13 +36,31 @@ interface EmailTemplate {
   updated_at: string;
 }
 
-const categoryLabels: Record<string, string> = {
-  brochure: 'Brochure',
-  jpo: 'Portes Ouvertes',
+const CATEGORIES: Record<string, string> = {
+  general: 'Général',
   relance: 'Relance',
   notification: 'Notification',
-  general: 'Général',
+  jpo: 'Portes Ouvertes',
+  brochure: 'Brochure',
+  system: 'Système',
 };
+
+const SAMPLE_VARS = {
+  prenom: 'Camille',
+  nom: 'Martin',
+  niveau_etudes: 'Terminale',
+  discipline: 'Tennis',
+  nature_lead: 'Je suis élève',
+  artiste_ou_sportif: 'Sportif',
+};
+
+const extractVariables = (content: string): string[] => {
+  const matches = content.match(/\{\{(\w+)\}\}/g) || [];
+  return [...new Set(matches.map((m) => m.replace(/\{\{|\}\}/g, '')))];
+};
+
+const fmtDate = (d: string) =>
+  new Date(d).toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', year: 'numeric' });
 
 const AdminEmailTemplates = ({ embedded = false }: { embedded?: boolean } = {}) => {
   const Container = ({ children }: { children: React.ReactNode }) =>
@@ -69,15 +68,8 @@ const AdminEmailTemplates = ({ embedded = false }: { embedded?: boolean } = {}) 
       <AdminLayout title="Templates Email" description="Gérez vos modèles d'emails">{children}</AdminLayout>
     );
   const queryClient = useQueryClient();
-  const [createDialogOpen, setCreateDialogOpen] = useState(false);
-  const [editSheet, setEditSheet] = useState<EmailTemplate | null>(null);
+  const [editor, setEditor] = useState<EmailTemplate | null>(null);
   const [previewTemplate, setPreviewTemplate] = useState<EmailTemplate | null>(null);
-  const [newTemplate, setNewTemplate] = useState({
-    name: '',
-    subject: '',
-    html_content: '',
-    category: 'general',
-  });
 
   const { data: templates, isLoading } = useQuery({
     queryKey: ['email-templates'],
@@ -85,409 +77,395 @@ const AdminEmailTemplates = ({ embedded = false }: { embedded?: boolean } = {}) 
       const { data, error } = await supabase
         .from('email_templates')
         .select('*')
-        .order('category', { ascending: true })
-        .order('name', { ascending: true });
-      
+        .order('is_system', { ascending: false })
+        .order('updated_at', { ascending: false });
       if (error) throw error;
       return data as EmailTemplate[];
     },
   });
 
-  const createMutation = useMutation({
-    mutationFn: async (template: typeof newTemplate) => {
-      const { error } = await supabase
-        .from('email_templates')
-        .insert([{ ...template, variables: extractVariables(template.html_content) }]);
-      
-      if (error) throw error;
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['email-templates'] });
-      toast.success('Template créé');
-      setCreateDialogOpen(false);
-      setNewTemplate({ name: '', subject: '', html_content: '', category: 'general' });
-    },
-    onError: () => {
-      toast.error('Erreur lors de la création');
-    },
-  });
+  const upsertMutation = useMutation({
+    mutationFn: async (tpl: EmailTemplate) => {
+      const html = tpl.body_md ? markdownToEmailHtml(tpl.body_md) : tpl.html_content;
+      const payload = {
+        name: tpl.name.trim(),
+        subject: tpl.subject.trim(),
+        body_md: tpl.body_md ?? '',
+        html_content: html || '<p></p>',
+        category: tpl.category,
+        variables: extractVariables(`${tpl.subject} ${tpl.body_md ?? ''}`),
+      };
+      if (!payload.name || !payload.subject) throw new Error('Nom et sujet requis');
 
-  const updateMutation = useMutation({
-    mutationFn: async (template: EmailTemplate) => {
-      const { error } = await supabase
+      if (tpl.id === 'new') {
+        const { data, error } = await supabase
+          .from('email_templates')
+          .insert([payload])
+          .select()
+          .single();
+        if (error) throw error;
+        return data as EmailTemplate;
+      }
+      // For system templates, only allow editing body/subject — block category/name change
+      const updatePayload = tpl.is_system
+        ? { subject: payload.subject, body_md: payload.body_md, html_content: payload.html_content, variables: payload.variables }
+        : payload;
+      const { data, error } = await supabase
         .from('email_templates')
-        .update({
-          name: template.name,
-          subject: template.subject,
-          html_content: template.html_content,
-          category: template.category,
-          variables: extractVariables(template.html_content),
-        })
-        .eq('id', template.id);
-      
+        .update(updatePayload)
+        .eq('id', tpl.id)
+        .select()
+        .single();
       if (error) throw error;
+      return data as EmailTemplate;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['email-templates'] });
-      toast.success('Template mis à jour');
-      setEditSheet(null);
+      toast.success('Template enregistré');
+      setEditor(null);
     },
-    onError: () => {
-      toast.error('Erreur lors de la mise à jour');
-    },
+    onError: (e: any) => toast.error(e.message || 'Erreur'),
   });
 
   const deleteMutation = useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await supabase
-        .from('email_templates')
-        .delete()
-        .eq('id', id);
-      
+      const { error } = await supabase.from('email_templates').delete().eq('id', id);
       if (error) throw error;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['email-templates'] });
       toast.success('Template supprimé');
     },
-    onError: () => {
-      toast.error('Erreur lors de la suppression');
-    },
+    onError: (e: any) => toast.error(e.message || 'Suppression impossible'),
   });
 
   const duplicateMutation = useMutation({
-    mutationFn: async (template: EmailTemplate) => {
-      const { error } = await supabase
-        .from('email_templates')
-        .insert([{
-          name: `${template.name} (copie)`,
-          subject: template.subject,
-          html_content: template.html_content,
-          category: template.category,
-          variables: template.variables,
-        }]);
-      
+    mutationFn: async (t: EmailTemplate) => {
+      const { error } = await supabase.from('email_templates').insert([{
+        name: `${t.name} (copie)`,
+        subject: t.subject,
+        body_md: t.body_md ?? '',
+        html_content: t.html_content,
+        category: t.is_system ? 'general' : t.category,
+        variables: t.variables,
+      }]);
       if (error) throw error;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['email-templates'] });
       toast.success('Template dupliqué');
     },
+    onError: (e: any) => toast.error(e.message || 'Erreur'),
   });
 
-  const extractVariables = (content: string): string[] => {
-    const regex = /\{\{(\w+)\}\}/g;
-    const matches = content.match(regex) || [];
-    return [...new Set(matches.map(m => m.replace(/\{\{|\}\}/g, '')))];
+  const handleNew = () => {
+    setEditor({
+      id: 'new', name: '', subject: '', body_md: '', html_content: '',
+      category: 'general', is_system: false, variables: [],
+      status: 'active', created_at: '', updated_at: '',
+    });
   };
-
-  const handleCreate = () => {
-    if (!newTemplate.name.trim() || !newTemplate.subject.trim()) {
-      toast.error('Le nom et le sujet sont requis');
-      return;
-    }
-    createMutation.mutate(newTemplate);
-  };
-
-  const groupedTemplates = templates?.reduce((acc, template) => {
-    const category = template.category || 'general';
-    if (!acc[category]) acc[category] = [];
-    acc[category].push(template);
-    return acc;
-  }, {} as Record<string, EmailTemplate[]>);
 
   return (
     <Container>
       <div className="space-y-6">
-        {/* Header */}
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-4">
-            <Link to="/admin/workflows">
-              <Button variant="outline" className="border-[hsl(220,20%,25%)]">
-                <GitBranch className="h-4 w-4 mr-2" />
-                Workflows
-              </Button>
-            </Link>
-          </div>
-          <Button onClick={() => setCreateDialogOpen(true)}>
+          <Link to="/admin/workflows">
+            <Button variant="outline" className="border-[hsl(220,20%,25%)]">
+              <GitBranch className="h-4 w-4 mr-2" />
+              Workflows
+            </Button>
+          </Link>
+          <Button onClick={handleNew}>
             <Plus className="h-4 w-4 mr-2" />
-            Créer un template
+            Nouveau template
           </Button>
         </div>
 
-        {/* Variables info */}
         <Card className="bg-[hsl(220,20%,12%)] border-[hsl(220,20%,18%)]">
-          <CardContent className="p-4">
-            <p className="text-sm text-muted-foreground">
-              <strong className="text-foreground">Variables disponibles :</strong>{' '}
-              <code className="px-1 py-0.5 bg-muted/30 rounded text-xs">{'{{firstName}}'}</code>,{' '}
-              <code className="px-1 py-0.5 bg-muted/30 rounded text-xs">{'{{lastName}}'}</code>,{' '}
-              <code className="px-1 py-0.5 bg-muted/30 rounded text-xs">{'{{email}}'}</code>,{' '}
-              <code className="px-1 py-0.5 bg-muted/30 rounded text-xs">{'{{program}}'}</code>,{' '}
-              <code className="px-1 py-0.5 bg-muted/30 rounded text-xs">{'{{eventDate}}'}</code>
-            </p>
+          <CardContent className="p-4 text-sm text-muted-foreground">
+            <strong className="text-foreground">Variables :</strong>{' '}
+            {AVAILABLE_VARIABLES.map((v) => (
+              <code key={v.name} className="mx-1 px-1.5 py-0.5 bg-muted/30 rounded text-xs">
+                {`{{${v.name}}}`}
+              </code>
+            ))}
           </CardContent>
         </Card>
 
-        {/* Templates list */}
         {isLoading ? (
           <div className="flex justify-center py-12">
             <div className="animate-spin h-8 w-8 border-2 border-primary border-t-transparent rounded-full" />
           </div>
-        ) : templates?.length === 0 ? (
+        ) : !templates?.length ? (
           <Card className="bg-[hsl(220,20%,12%)] border-[hsl(220,20%,18%)]">
             <CardContent className="flex flex-col items-center justify-center py-12">
               <Mail className="h-12 w-12 text-muted-foreground mb-4" />
-              <h3 className="text-lg font-medium text-foreground mb-2">Aucun template</h3>
-              <p className="text-muted-foreground text-center mb-4">
-                Créez votre premier template d'email
-              </p>
-              <Button onClick={() => setCreateDialogOpen(true)}>
-                <Plus className="h-4 w-4 mr-2" />
-                Créer un template
+              <h3 className="text-lg font-medium mb-2">Aucun template</h3>
+              <Button onClick={handleNew}>
+                <Plus className="h-4 w-4 mr-2" /> Nouveau template
               </Button>
             </CardContent>
           </Card>
         ) : (
-          <div className="space-y-8">
-            {Object.entries(groupedTemplates || {}).map(([category, categoryTemplates]) => (
-              <div key={category}>
-                <h2 className="text-lg font-semibold text-foreground mb-4">
-                  {categoryLabels[category] || category}
-                </h2>
-                <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-                  {categoryTemplates.map((template) => (
-                    <Card 
-                      key={template.id} 
-                      className="bg-[hsl(220,20%,12%)] border-[hsl(220,20%,18%)] hover:border-[hsl(220,20%,25%)] transition-colors"
+          <Card className="bg-[hsl(220,20%,12%)] border-[hsl(220,20%,18%)] overflow-hidden">
+            <div className="divide-y divide-[hsl(220,20%,18%)]">
+              {templates.map((t) => (
+                <div key={t.id} className="p-4 flex items-center gap-4 hover:bg-[hsl(220,20%,14%)] transition-colors">
+                  <div className="h-10 w-10 rounded-lg bg-primary/20 flex items-center justify-center shrink-0">
+                    <Mail className="h-5 w-5 text-primary" />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="font-medium text-foreground">{t.name}</span>
+                      {t.is_system ? (
+                        <Badge variant="outline" className="border-amber-500/40 text-amber-400 text-[10px] gap-1">
+                          <Lock className="h-2.5 w-2.5" /> Système
+                        </Badge>
+                      ) : (
+                        <Badge variant="secondary" className="text-[10px]">
+                          {CATEGORIES[t.category] || t.category}
+                        </Badge>
+                      )}
+                    </div>
+                    <div className="text-sm text-muted-foreground truncate">{t.subject}</div>
+                    <div className="text-xs text-muted-foreground/70 mt-0.5">
+                      Modifié le {fmtDate(t.updated_at)} · Créé le {fmtDate(t.created_at)}
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-1 shrink-0">
+                    <Button variant="ghost" size="icon" onClick={() => setPreviewTemplate(t)} title="Aperçu">
+                      <Eye className="h-4 w-4" />
+                    </Button>
+                    <Button variant="outline" size="sm" className="border-[hsl(220,20%,25%)]"
+                      onClick={() => setEditor(t)}>
+                      <Edit className="h-3.5 w-3.5 mr-1.5" /> Éditer
+                    </Button>
+                    <Button variant="ghost" size="icon" onClick={() => duplicateMutation.mutate(t)} title="Dupliquer">
+                      <Copy className="h-4 w-4" />
+                    </Button>
+                    <Button
+                      variant="ghost" size="icon"
+                      className="text-muted-foreground hover:text-destructive disabled:opacity-30"
+                      disabled={t.is_system}
+                      title={t.is_system ? 'Template système — protégé' : 'Supprimer'}
+                      onClick={() => {
+                        if (confirm(`Supprimer "${t.name}" ?`)) deleteMutation.mutate(t.id);
+                      }}
                     >
-                      <CardContent className="p-5">
-                        <div className="flex items-start justify-between mb-3">
-                          <div className="flex items-center gap-3">
-                            <div className="h-10 w-10 rounded-lg bg-primary/20 flex items-center justify-center">
-                              <Mail className="h-5 w-5 text-primary" />
-                            </div>
-                            <div>
-                              <h3 className="font-medium text-foreground">{template.name}</h3>
-                              <p className="text-sm text-muted-foreground truncate max-w-[180px]">
-                                {template.subject}
-                              </p>
-                            </div>
-                          </div>
-                        </div>
-                        
-                        {template.variables && template.variables.length > 0 && (
-                          <div className="flex flex-wrap gap-1 mb-4">
-                            {template.variables.map((variable) => (
-                              <Badge key={variable} variant="outline" className="text-xs">
-                                {variable}
-                              </Badge>
-                            ))}
-                          </div>
-                        )}
-
-                        <div className="flex items-center gap-2">
-                          <Button 
-                            variant="outline" 
-                            size="sm" 
-                            className="flex-1 border-[hsl(220,20%,25%)]"
-                            onClick={() => setEditSheet(template)}
-                          >
-                            <Edit className="h-3.5 w-3.5 mr-1.5" />
-                            Éditer
-                          </Button>
-                          <Button 
-                            variant="ghost" 
-                            size="icon"
-                            className="text-muted-foreground hover:text-foreground"
-                            onClick={() => setPreviewTemplate(template)}
-                          >
-                            <Eye className="h-4 w-4" />
-                          </Button>
-                          <Button 
-                            variant="ghost" 
-                            size="icon"
-                            className="text-muted-foreground hover:text-foreground"
-                            onClick={() => duplicateMutation.mutate(template)}
-                          >
-                            <Copy className="h-4 w-4" />
-                          </Button>
-                          <Button 
-                            variant="ghost" 
-                            size="icon"
-                            className="text-muted-foreground hover:text-destructive"
-                            onClick={() => {
-                              if (confirm('Supprimer ce template ?')) {
-                                deleteMutation.mutate(template.id);
-                              }
-                            }}
-                          >
-                            <Trash2 className="h-4 w-4" />
-                          </Button>
-                        </div>
-                      </CardContent>
-                    </Card>
-                  ))}
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  </div>
                 </div>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          </Card>
         )}
       </div>
 
-      {/* Create Dialog */}
-      <Dialog open={createDialogOpen} onOpenChange={setCreateDialogOpen}>
-        <DialogContent className="bg-[hsl(220,20%,12%)] border-[hsl(220,20%,18%)] max-w-2xl">
-          <DialogHeader>
-            <DialogTitle>Créer un template</DialogTitle>
-            <DialogDescription>
-              Créez un nouveau modèle d'email réutilisable
-            </DialogDescription>
-          </DialogHeader>
-          <div className="space-y-4 py-4">
-            <div className="grid grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label htmlFor="name">Nom du template</Label>
-                <Input
-                  id="name"
-                  value={newTemplate.name}
-                  onChange={(e) => setNewTemplate({ ...newTemplate, name: e.target.value })}
-                  placeholder="Ex: Confirmation brochure"
-                  className="bg-[hsl(220,20%,16%)] border-[hsl(220,20%,25%)]"
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="category">Catégorie</Label>
-                <Select
-                  value={newTemplate.category}
-                  onValueChange={(value) => setNewTemplate({ ...newTemplate, category: value })}
-                >
-                  <SelectTrigger className="bg-[hsl(220,20%,16%)] border-[hsl(220,20%,25%)]">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {Object.entries(categoryLabels).map(([value, label]) => (
-                      <SelectItem key={value} value={value}>{label}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="subject">Sujet de l'email</Label>
-              <Input
-                id="subject"
-                value={newTemplate.subject}
-                onChange={(e) => setNewTemplate({ ...newTemplate, subject: e.target.value })}
-                placeholder="Ex: Votre brochure WeiD, {{firstName}}"
-                className="bg-[hsl(220,20%,16%)] border-[hsl(220,20%,25%)]"
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="content">Contenu HTML</Label>
-              <Textarea
-                id="content"
-                value={newTemplate.html_content}
-                onChange={(e) => setNewTemplate({ ...newTemplate, html_content: e.target.value })}
-                placeholder="<p>Bonjour {{firstName}},</p>..."
-                className="bg-[hsl(220,20%,16%)] border-[hsl(220,20%,25%)] min-h-[200px] font-mono text-sm"
-              />
-            </div>
-          </div>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setCreateDialogOpen(false)} className="border-[hsl(220,20%,25%)]">
-              Annuler
-            </Button>
-            <Button onClick={handleCreate} disabled={createMutation.isPending}>
-              {createMutation.isPending ? 'Création...' : 'Créer'}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <TemplateEditorSheet
+        template={editor}
+        onClose={() => setEditor(null)}
+        onSave={(t) => upsertMutation.mutate(t)}
+        saving={upsertMutation.isPending}
+      />
 
-      {/* Edit Sheet */}
-      <Sheet open={!!editSheet} onOpenChange={() => setEditSheet(null)}>
-        <SheetContent className="bg-[hsl(220,20%,12%)] border-l-[hsl(220,20%,18%)] w-full sm:max-w-xl">
-          <SheetHeader>
-            <SheetTitle>Modifier le template</SheetTitle>
-            <SheetDescription>
-              Modifiez le contenu de votre template
-            </SheetDescription>
-          </SheetHeader>
-          {editSheet && (
-            <div className="space-y-4 py-6">
-              <div className="space-y-2">
-                <Label htmlFor="edit-name">Nom</Label>
-                <Input
-                  id="edit-name"
-                  value={editSheet.name}
-                  onChange={(e) => setEditSheet({ ...editSheet, name: e.target.value })}
-                  className="bg-[hsl(220,20%,16%)] border-[hsl(220,20%,25%)]"
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="edit-category">Catégorie</Label>
-                <Select
-                  value={editSheet.category}
-                  onValueChange={(value) => setEditSheet({ ...editSheet, category: value })}
-                >
-                  <SelectTrigger className="bg-[hsl(220,20%,16%)] border-[hsl(220,20%,25%)]">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {Object.entries(categoryLabels).map(([value, label]) => (
-                      <SelectItem key={value} value={value}>{label}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="edit-subject">Sujet</Label>
-                <Input
-                  id="edit-subject"
-                  value={editSheet.subject}
-                  onChange={(e) => setEditSheet({ ...editSheet, subject: e.target.value })}
-                  className="bg-[hsl(220,20%,16%)] border-[hsl(220,20%,25%)]"
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="edit-content">Contenu HTML</Label>
-                <Textarea
-                  id="edit-content"
-                  value={editSheet.html_content}
-                  onChange={(e) => setEditSheet({ ...editSheet, html_content: e.target.value })}
-                  className="bg-[hsl(220,20%,16%)] border-[hsl(220,20%,25%)] min-h-[300px] font-mono text-sm"
-                />
-              </div>
-            </div>
-          )}
-          <SheetFooter>
-            <Button variant="outline" onClick={() => setEditSheet(null)} className="border-[hsl(220,20%,25%)]">
-              Annuler
-            </Button>
-            <Button onClick={() => editSheet && updateMutation.mutate(editSheet)} disabled={updateMutation.isPending}>
-              {updateMutation.isPending ? 'Sauvegarde...' : 'Sauvegarder'}
-            </Button>
-          </SheetFooter>
-        </SheetContent>
-      </Sheet>
-
-      {/* Preview Dialog */}
       <Dialog open={!!previewTemplate} onOpenChange={() => setPreviewTemplate(null)}>
-        <DialogContent className="bg-[hsl(220,20%,12%)] border-[hsl(220,20%,18%)] max-w-3xl max-h-[80vh] overflow-auto">
+        <DialogContent className="max-w-3xl max-h-[85vh] overflow-auto bg-[hsl(220,20%,12%)] border-[hsl(220,20%,18%)]">
           <DialogHeader>
-            <DialogTitle>Prévisualisation : {previewTemplate?.name}</DialogTitle>
-            <DialogDescription>
-              Sujet : {previewTemplate?.subject}
-            </DialogDescription>
+            <DialogTitle>{previewTemplate?.name}</DialogTitle>
+            <DialogDescription>Sujet : {renderTemplate(previewTemplate?.subject || '', SAMPLE_VARS)}</DialogDescription>
           </DialogHeader>
-          <div className="bg-white rounded-lg p-6 text-black">
-            <div dangerouslySetInnerHTML={{ __html: previewTemplate?.html_content || '' }} />
+          <div className="rounded-lg p-6" style={{ background: '#f5f0e6' }}>
+            <div
+              style={{ background: '#fff', padding: 24, borderRadius: 8 }}
+              dangerouslySetInnerHTML={{
+                __html: previewTemplate?.body_md
+                  ? markdownToEmailHtml(renderTemplate(previewTemplate.body_md, SAMPLE_VARS))
+                  : (previewTemplate?.html_content || ''),
+              }}
+            />
           </div>
         </DialogContent>
       </Dialog>
     </Container>
   );
 };
+
+/* ---------------- Editor Sheet ---------------- */
+
+function TemplateEditorSheet({
+  template, onClose, onSave, saving,
+}: {
+  template: EmailTemplate | null;
+  onClose: () => void;
+  onSave: (t: EmailTemplate) => void;
+  saving: boolean;
+}) {
+  const [local, setLocal] = useState<EmailTemplate | null>(template);
+
+  useEffect(() => {
+    if (template) {
+      // If template has only html and no markdown, keep body_md empty but warn
+      setLocal({ ...template, body_md: template.body_md ?? '' });
+    } else {
+      setLocal(null);
+    }
+  }, [template]);
+
+  const previewHtml = useMemo(() => {
+    if (!local) return '';
+    const md = local.body_md ?? '';
+    return markdownToEmailHtml(renderTemplate(md, SAMPLE_VARS))
+      || '<p style="color:#999;font-style:italic">(contenu vide)</p>';
+  }, [local]);
+
+  const insertVar = (name: string) => {
+    if (!local) return;
+    const ta = document.querySelector<HTMLTextAreaElement>('.w-md-editor-text-input');
+    const tag = `{{${name}}}`;
+    const body = local.body_md ?? '';
+    if (!ta) { setLocal({ ...local, body_md: body + ' ' + tag }); return; }
+    const start = ta.selectionStart, end = ta.selectionEnd;
+    const next = body.slice(0, start) + tag + body.slice(end);
+    setLocal({ ...local, body_md: next });
+    requestAnimationFrame(() => { ta.focus(); ta.setSelectionRange(start + tag.length, start + tag.length); });
+  };
+
+  if (!local) return null;
+  const isNew = local.id === 'new';
+  const isSystem = local.is_system;
+  const hasOnlyHtml = !isNew && !local.body_md && !!local.html_content;
+
+  return (
+    <Sheet open onOpenChange={(o) => !o && onClose()}>
+      <SheetContent
+        className="bg-[hsl(220,20%,12%)] border-l-[hsl(220,20%,18%)] w-full sm:max-w-5xl overflow-y-auto"
+      >
+        <SheetHeader>
+          <SheetTitle className="flex items-center gap-2">
+            {isNew ? 'Nouveau template' : `Éditer : ${template?.name}`}
+            {isSystem && (
+              <Badge variant="outline" className="border-amber-500/40 text-amber-400 gap-1">
+                <Lock className="h-3 w-3" /> Système
+              </Badge>
+            )}
+          </SheetTitle>
+        </SheetHeader>
+
+        <div className="grid lg:grid-cols-2 gap-6 py-6">
+          {/* Editor column */}
+          <div className="space-y-4">
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <Label>Nom interne</Label>
+                <Input
+                  value={local.name}
+                  disabled={isSystem}
+                  onChange={(e) => setLocal({ ...local, name: e.target.value })}
+                  placeholder="ex. Relance JPO J+3"
+                  className="bg-[hsl(220,20%,16%)] border-[hsl(220,20%,25%)]"
+                />
+              </div>
+              <div>
+                <Label>Catégorie</Label>
+                <Select
+                  value={local.category}
+                  disabled={isSystem}
+                  onValueChange={(v) => setLocal({ ...local, category: v })}
+                >
+                  <SelectTrigger className="bg-[hsl(220,20%,16%)] border-[hsl(220,20%,25%)]">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {Object.entries(CATEGORIES).filter(([k]) => k !== 'system').map(([k, l]) => (
+                      <SelectItem key={k} value={k}>{l}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+
+            <div>
+              <Label>Sujet</Label>
+              <Input
+                value={local.subject}
+                onChange={(e) => setLocal({ ...local, subject: e.target.value })}
+                placeholder="Bonjour {{prenom}}, …"
+                className="bg-[hsl(220,20%,16%)] border-[hsl(220,20%,25%)]"
+              />
+            </div>
+
+            <div>
+              <Label className="mb-2 block">Variables (cliquez pour insérer)</Label>
+              <div className="flex flex-wrap gap-1.5">
+                {AVAILABLE_VARIABLES.map((v) => (
+                  <Button
+                    key={v.name} type="button" variant="outline" size="sm"
+                    className="h-7 text-xs border-[hsl(220,20%,25%)]"
+                    onClick={() => insertVar(v.name)}
+                    title={v.description}
+                  >
+                    {`{{${v.name}}}`}
+                  </Button>
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <Label className="mb-2 block">Corps (Markdown)</Label>
+              {hasOnlyHtml && (
+                <div className="mb-2 text-xs text-amber-400 bg-amber-500/10 border border-amber-500/30 rounded p-2">
+                  Ce template a été créé avant l'éditeur Markdown. Le HTML existant reste actif tant
+                  que vous n'écrivez pas de Markdown ici. Sauvegarder avec du Markdown remplacera le HTML.
+                </div>
+              )}
+              <MarkdownCampaignEditor
+                value={local.body_md ?? ''}
+                onChange={(v) => setLocal({ ...local, body_md: v })}
+                height={460}
+              />
+            </div>
+          </div>
+
+          {/* Preview column */}
+          <div className="space-y-3">
+            <Tabs defaultValue="preview">
+              <TabsList>
+                <TabsTrigger value="preview">Aperçu</TabsTrigger>
+                <TabsTrigger value="html">HTML généré</TabsTrigger>
+              </TabsList>
+              <TabsContent value="preview">
+                <div className="text-xs text-muted-foreground mb-2">
+                  Sujet : <strong>{renderTemplate(local.subject, SAMPLE_VARS) || '(vide)'}</strong>
+                </div>
+                <div className="rounded-lg p-4 max-h-[600px] overflow-auto" style={{ background: '#f5f0e6' }}>
+                  <div
+                    style={{ background: '#fff', padding: 24, borderRadius: 8 }}
+                    dangerouslySetInnerHTML={{ __html: previewHtml }}
+                  />
+                </div>
+              </TabsContent>
+              <TabsContent value="html">
+                <pre className="text-xs bg-[hsl(220,20%,8%)] border border-[hsl(220,20%,18%)] rounded p-3 max-h-[600px] overflow-auto">
+                  {previewHtml}
+                </pre>
+              </TabsContent>
+            </Tabs>
+          </div>
+        </div>
+
+        <div className="sticky bottom-0 -mx-6 px-6 py-3 border-t border-[hsl(220,20%,18%)] bg-[hsl(220,20%,12%)] flex justify-end gap-2">
+          <Button variant="outline" onClick={onClose} className="border-[hsl(220,20%,25%)]">
+            Annuler
+          </Button>
+          <Button onClick={() => onSave(local)} disabled={saving}>
+            {saving ? 'Sauvegarde…' : 'Sauvegarder'}
+          </Button>
+        </div>
+      </SheetContent>
+    </Sheet>
+  );
+}
 
 export default AdminEmailTemplates;
