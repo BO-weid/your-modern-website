@@ -57,8 +57,7 @@ export function NiveauBadge({
       if (error) throw error;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['crm-contacts'] });
-      queryClient.invalidateQueries({ queryKey: ['contacts'] });
+      invalidateAllContactQueries(queryClient);
       toast.success('Niveau mis à jour');
       setOpen(false);
     },
