@@ -545,24 +545,12 @@ const AdminCRMInner = () => {
     onError: (e: any) => toast.error(`Erreur : ${e?.message || 'inconnue'}`),
   });
 
-  // Map contact_id -> meilleure candidature (Complète > Partielle), pour la colonne "Candidature"
-  const candidatureByContact = useMemo(() => {
-    const map = new Map<string, { id: string; state: 'complete' | 'partial'; status: string }>();
-    (candidatures || []).forEach((c: any) => {
-      if (!c.contact_id) return;
-      const state: 'complete' | 'partial' = c.submitted_at ? 'complete' : 'partial';
-      const existing = map.get(c.contact_id);
-      if (!existing || (existing.state === 'partial' && state === 'complete')) {
-        map.set(c.contact_id, { id: c.id, state, status: c.status });
-      }
-    });
-    return map;
-  }, [candidatures]);
-
-  // Compute "À prioriser" contacts (manuels + brochures chaud/tiède + JPO + candidats)
-  // Les candidats restent affichés et sont tagués via la colonne "Candidature".
+  // Compute "À prioriser" contacts (manuels + brochures chaud/tiède + JPO, hors candidats)
   const priorityContacts = useMemo(() => {
     if (!currentYearContacts) return [] as any[];
+    const candSet = new Set<string>(
+      (candidatures || []).map((c: any) => c.contact_id).filter(Boolean)
+    );
     const hotWarmSet = new Set<string>(
       (brochureFollowUps || [])
         .filter((f: any) => f.qualification === 'hot' || f.qualification === 'warm')
@@ -574,7 +562,7 @@ const AdminCRMInner = () => {
     );
     return currentYearContacts
       .filter((c: any) => {
-        if (candidatureByContact.has(c.id)) return false;
+        if (candSet.has(c.id)) return false;
         if (c.priority_dismissed_at) return false;
         return c.is_priority || hotWarmSet.has(c.id) || jpoSet.has(c.id);
       })
@@ -590,12 +578,13 @@ const AdminCRMInner = () => {
         return matchesSearch && matchesStatus && matchesUniverse;
       })
       .sort((a: any, b: any) => {
+        // Manuels d'abord, puis par dernière interaction
         if (a.is_priority !== b.is_priority) return a.is_priority ? -1 : 1;
         const la = contactSignals.get(a.id)?.lastInteraction?.getTime() || 0;
         const lb = contactSignals.get(b.id)?.lastInteraction?.getTime() || 0;
         return lb - la;
       });
-  }, [currentYearContacts, candidatureByContact, brochureFollowUps, jpoRegistrations, searchTerm, filterStatus, filterUniverse, contactSignals]);
+  }, [currentYearContacts, candidatures, brochureFollowUps, jpoRegistrations, searchTerm, filterStatus, filterUniverse, contactSignals]);
 
   // Update contact status mutation with activity logging
   const updateStatusMutation = useMutation({
@@ -1072,7 +1061,6 @@ const AdminCRMInner = () => {
               followUpsByContact={followUpsByContact}
               brochureInteractionByContact={brochureInteractionByContact}
               emailOpenedContactIds={emailOpenedContactIds}
-              candidatureByContact={candidatureByContact}
               onContactClick={handleOpenProfile}
               onTogglePriority={(contactId, isPriority) =>
                 togglePriorityMutation.mutate({ contactId, isPriority })

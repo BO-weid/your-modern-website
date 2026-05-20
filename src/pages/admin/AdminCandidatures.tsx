@@ -1,5 +1,4 @@
 import { useState, useEffect, useCallback } from 'react';
-import { useSearchParams } from 'react-router-dom';
 import AdminLayout from '@/components/admin/AdminLayout';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -249,7 +248,6 @@ const getStatusInfo = (statusId: string) => {
 const AdminCandidatures = () => {
   const { toast } = useToast();
   const queryClient = useQueryClient();
-  const [searchParams, setSearchParams] = useSearchParams();
   const [searchTerm, setSearchTerm] = useState('');
   const [filterProgram, setFilterProgram] = useState<string>('all');
   const [filterType, setFilterType] = useState<'all' | 'complete' | 'partial'>('all');
@@ -421,20 +419,6 @@ const AdminCandidatures = () => {
       supabase.removeChannel(channel);
     };
   }, [queryClient]);
-
-  // Deep-link : ?id=<candidatureId> ouvre directement la fiche
-  useEffect(() => {
-    const targetId = searchParams.get('id');
-    if (!targetId || !candidatures || selectedCandidature?.id === targetId) return;
-    const found = candidatures.find((c: any) => c.id === targetId);
-    if (found) {
-      setSelectedCandidature(found);
-      // Nettoie l'URL pour ne pas ré-ouvrir à la fermeture
-      const next = new URLSearchParams(searchParams);
-      next.delete('id');
-      setSearchParams(next, { replace: true });
-    }
-  }, [candidatures, searchParams, selectedCandidature?.id, setSearchParams]);
 
   // Fetch all contacts with the same email to aggregate CRM data
   const { data: allContactsWithEmail } = useQuery({
