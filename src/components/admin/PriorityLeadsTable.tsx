@@ -314,6 +314,36 @@ const PriorityLeadsTable = ({
                         {UNIVERSE_LABELS[universe]}
                       </Badge>
                     </TableCell>
+                    <TableCell onClick={(e) => e.stopPropagation()}>
+                      {(() => {
+                        const cand = candidatureByContact?.get(contact.id);
+                        const state = cand?.state ?? 'none';
+                        const cfg = candidatureStateConfig[state];
+                        const content = (
+                          <span
+                            className={cn(
+                              'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full border text-[11px] font-medium whitespace-nowrap',
+                              cfg.cls,
+                            )}
+                            title={
+                              cand
+                                ? `Candidature ${cfg.label.toLowerCase()} (statut interne : ${cand.status})`
+                                : 'Aucune candidature liée'
+                            }
+                          >
+                            <span className={cn('w-2 h-2 rounded-full', cfg.dot)} />
+                            {cfg.label}
+                          </span>
+                        );
+                        return cand ? (
+                          <Link to={`/admin/candidatures?id=${cand.id}`} className="hover:opacity-80">
+                            {content}
+                          </Link>
+                        ) : (
+                          content
+                        );
+                      })()}
+                    </TableCell>
                     <TableCell className="text-sm text-muted-foreground">
                       {requestDate ? format(new Date(requestDate), 'dd MMM yyyy', { locale: fr }) : '—'}
                     </TableCell>
