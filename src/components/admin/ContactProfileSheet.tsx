@@ -31,6 +31,7 @@ import SendBrochureReminderButton from './SendBrochureReminderButton';
 import { STATUS_CONFIG, getStatusConfig as getStatusConfigFromLib } from '@/lib/contactStatus';
 import { cn } from '@/lib/utils';
 import { NiveauBadge } from './NiveauBadge';
+import { normalizeNiveau, NIVEAU_CANONICAL_VALUE } from '@/lib/niveau';
 import ContactJPOManager from './ContactJPOManager';
 
 interface Contact {
