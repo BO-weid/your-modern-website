@@ -459,9 +459,15 @@ async function processNode(
     }
 
     case "delay": {
-      const delayHours = node.node_data.hours || 0;
-      const delayDays = node.node_data.days || 0;
-      const totalHours = delayHours + (delayDays * 24);
+      let totalHours = (node.node_data.hours || 0) + ((node.node_data.days || 0) * 24);
+      // Support NodeEditor schema: delay_value + delay_unit (minutes/hours/days)
+      const dv = Number(node.node_data.delay_value || 0);
+      const du = String(node.node_data.delay_unit || "");
+      if (dv > 0) {
+        if (du === "minutes") totalHours += dv / 60;
+        else if (du === "days") totalHours += dv * 24;
+        else totalHours += dv; // hours default
+      }
 
       if (totalHours > 0) {
         const waitUntil = new Date(Date.now() + totalHours * 60 * 60 * 1000).toISOString();
