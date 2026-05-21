@@ -183,22 +183,65 @@ Deno.serve(async (req) => {
 
     console.log("Mapped talent:", JSON.stringify({ ...talent, ...metaMeta }));
 
-    const { data: insertedTalent, error } = await supabase
-      .from("crm_talents")
-      .insert(talent)
-      .select()
-      .single();
+    const nowIso = new Date().toISOString();
+    const normalizedTalentEmail = (talent.email || "").toLowerCase().trim();
 
-    if (error) {
-      console.error("Insert crm_talents error:", error);
-      await markWebhookFailed(supabase, logId, "tally", `crm_talents insert: ${error.message}`);
-      return new Response(JSON.stringify({ error: error.message }), {
-        status: 400,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
+    // Dedup by email: if a talent already exists, update + log "Nouvelle demande" instead of inserting a duplicate row
+    let insertedTalent: any = null;
+    if (normalizedTalentEmail) {
+      const { data: existing } = await supabase
+        .from("crm_talents")
+        .select("id, interactions_count")
+        .eq("email", normalizedTalentEmail)
+        .maybeSingle();
+      if (existing) {
+        const { error: updErr } = await supabase
+          .from("crm_talents")
+          .update({
+            last_activity_at: nowIso,
+            reactivated_at: nowIso,
+            interactions_count: (existing.interactions_count ?? 1) + 1,
+            updated_at: nowIso,
+          })
+          .eq("id", existing.id);
+        if (updErr) console.error("Reactivate existing talent error:", updErr);
+
+        await supabase.from("talent_activity_logs").insert({
+          talent_id: existing.id,
+          action_type: "brochure_re_request",
+          description: `Nouvelle demande via ${talent.source || "Tally"}`,
+          occurred_at: nowIso,
+          metadata: { source: talent.source, ...metaMeta },
+        });
+        insertedTalent = { id: existing.id };
+      }
+    }
+
+    if (!insertedTalent) {
+      const { data, error } = await supabase
+        .from("crm_talents")
+        .insert({ ...talent, email: normalizedTalentEmail || talent.email, last_activity_at: nowIso, interactions_count: 1 })
+        .select()
+        .single();
+      if (error) {
+        console.error("Insert crm_talents error:", error);
+        await markWebhookFailed(supabase, logId, "tally", `crm_talents insert: ${error.message}`);
+        return new Response(JSON.stringify({ error: error.message }), {
+          status: 400,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+      insertedTalent = data;
+      await supabase.from("talent_activity_logs").insert({
+        talent_id: insertedTalent.id,
+        action_type: "brochure_request",
+        description: `Première demande via ${talent.source || "Tally"}`,
+        occurred_at: nowIso,
+        metadata: { source: talent.source, ...metaMeta },
       });
     }
 
-    console.log("Talent created:", insertedTalent.id);
+    console.log("Talent processed:", insertedTalent.id);
 
     // ===== Traitement spécifique leads Meta =====
     const isMeta = isMetaSource(talent.source);
