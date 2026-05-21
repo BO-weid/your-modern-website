@@ -1,0 +1,2 @@
+ALTER TABLE public.jpo_dates ADD COLUMN IF NOT EXISTS excluded_programs text[] NOT NULL DEFAULT '{}';
+UPDATE public.jpo_dates SET excluded_programs = ARRAY['school-talents'] WHERE date_evenement = '2026-05-30';

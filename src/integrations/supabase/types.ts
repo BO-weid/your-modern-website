@@ -2636,6 +2636,7 @@ export type Database = {
           date_evenement: string
           description: string | null
           event_type: string
+          excluded_programs: string[]
           heure_debut: string | null
           heure_fin: string | null
           id: string
@@ -2651,6 +2652,7 @@ export type Database = {
           date_evenement: string
           description?: string | null
           event_type?: string
+          excluded_programs?: string[]
           heure_debut?: string | null
           heure_fin?: string | null
           id?: string
@@ -2666,6 +2668,7 @@ export type Database = {
           date_evenement?: string
           description?: string | null
           event_type?: string
+          excluded_programs?: string[]
           heure_debut?: string | null
           heure_fin?: string | null
           id?: string
