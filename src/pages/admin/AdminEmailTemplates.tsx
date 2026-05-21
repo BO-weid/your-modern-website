@@ -67,11 +67,13 @@ const extractVariables = (content: string): string[] => {
 const fmtDate = (d: string) =>
   new Date(d).toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', year: 'numeric' });
 
+const TemplatesContainer = ({ embedded, children }: { embedded: boolean; children: React.ReactNode }) =>
+  embedded ? <>{children}</> : (
+    <AdminLayout title="Templates Email" description="Gérez vos modèles d'emails">{children}</AdminLayout>
+  );
+
 const AdminEmailTemplates = ({ embedded = false }: { embedded?: boolean } = {}) => {
-  const Container = ({ children }: { children: React.ReactNode }) =>
-    embedded ? <>{children}</> : (
-      <AdminLayout title="Templates Email" description="Gérez vos modèles d'emails">{children}</AdminLayout>
-    );
+
   const queryClient = useQueryClient();
   const [editor, setEditor] = useState<EmailTemplate | null>(null);
   const [previewTemplate, setPreviewTemplate] = useState<EmailTemplate | null>(null);
