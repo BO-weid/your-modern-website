@@ -181,11 +181,15 @@ const SYSTEM_WORKFLOWS: SystemWorkflow[] = [
   },
 ];
 
+const WorkflowsContainer = ({ embedded, children }: { embedded: boolean; children: React.ReactNode }) =>
+  embedded ? <>{children}</> : (
+    <AdminLayout title="Workflows Email" description="Automatisez vos séquences d'emails">{children}</AdminLayout>
+  );
+
 const AdminWorkflows = ({ embedded = false }: { embedded?: boolean } = {}) => {
-  const Container = ({ children }: { children: React.ReactNode }) =>
-    embedded ? <>{children}</> : (
-      <AdminLayout title="Workflows Email" description="Automatisez vos séquences d'emails">{children}</AdminLayout>
-    );
+  const Container = ({ children }: { children: React.ReactNode }) => (
+    <WorkflowsContainer embedded={embedded}>{children}</WorkflowsContainer>
+  );
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [activeTab, setActiveTab] = useState('workflows');
