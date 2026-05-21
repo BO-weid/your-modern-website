@@ -51,12 +51,12 @@ const CATEGORIES: Record<string, string> = {
 };
 
 const SAMPLE_VARS = {
-  prenom: 'Camille',
-  nom: 'Martin',
-  niveau_etudes: 'Terminale',
-  discipline: 'Tennis',
-  nature_lead: 'Je suis élève',
-  artiste_ou_sportif: 'Sportif',
+  prenom: '{{prenom}}',
+  nom: '{{nom}}',
+  niveau_etudes: '{{niveau_etudes}}',
+  discipline: '{{discipline}}',
+  nature_lead: '{{nature_lead}}',
+  artiste_ou_sportif: '{{artiste_ou_sportif}}',
 };
 
 const extractVariables = (content: string): string[] => {
