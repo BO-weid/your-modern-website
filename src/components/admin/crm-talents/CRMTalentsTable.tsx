@@ -184,7 +184,7 @@ export default function CRMTalentsTable() {
         const { data, error } = await supabase
           .from('crm_talents')
           .select('*')
-          .order('date_contact', { ascending: false })
+          .order('last_activity_at', { ascending: false, nullsFirst: false })
           .range(from, from + pageSize - 1);
         if (error) throw error;
         if (!data || data.length === 0) break;
