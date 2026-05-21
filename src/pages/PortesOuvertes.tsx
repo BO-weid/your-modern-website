@@ -412,17 +412,19 @@ const PortesOuvertes = () => {
                   {/* Colonne gauche - EN PRÉSENTIEL (JPO) */}
                   <div>
                     <div className="relative overflow-hidden bg-section-light-bg rounded-2xl p-6 md:p-8 border border-border">
-                    {/* Ruban d'angle "Compatible Finale Ligue des Champions" */}
-                    <div className="absolute top-0 right-0 w-40 h-40 overflow-hidden pointer-events-none z-10">
-                      <div className="absolute top-7 -right-14 w-60 rotate-45 bg-navy-deep text-white text-center py-1.5 shadow-md">
-                        <div className="text-[10px] font-bold tracking-wider flex items-center justify-center gap-1.5">
-                          <span>★</span>
-                          <span>COMPATIBLE FINALE</span>
-                          <span>★</span>
+                    {/* Ruban d'angle "Compatible Finale Ligue des Champions" — affiché uniquement si la JPO du 30 mai est visible */}
+                    {availableJpoDates.some(d => d.date_evenement === '2026-05-30') && (
+                      <div className="absolute top-0 right-0 w-40 h-40 overflow-hidden pointer-events-none z-10">
+                        <div className="absolute top-7 -right-14 w-60 rotate-45 bg-navy-deep text-white text-center py-1.5 shadow-md">
+                          <div className="text-[10px] font-bold tracking-wider flex items-center justify-center gap-1.5">
+                            <span>★</span>
+                            <span>COMPATIBLE FINALE</span>
+                            <span>★</span>
+                          </div>
+                          <div className="text-[9px] font-semibold tracking-wide opacity-90">LIGUE DES CHAMPIONS</div>
                         </div>
-                        <div className="text-[9px] font-semibold tracking-wide opacity-90">LIGUE DES CHAMPIONS</div>
                       </div>
-                    </div>
+                    )}
                     <div className="flex items-center gap-2 mb-4">
                       <MapPin className="w-5 h-5 text-primary" />
                       <span className="text-sm font-semibold text-primary uppercase tracking-wide">
