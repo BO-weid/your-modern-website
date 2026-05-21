@@ -685,7 +685,68 @@ function TalentActivityTab({ talent }: { talent: CRMTalent | null }) {
     );
   }
 
-  return <ContactActivityTimeline contactId={effectiveContact.id} contactEmail={effectiveContact.email} />;
+  return (
+    <div className="space-y-6">
+      <TalentActivityLog talentId={talent?.id || null} />
+      <ContactActivityTimeline contactId={effectiveContact.id} contactEmail={effectiveContact.email} />
+    </div>
+  );
+}
+
+function TalentActivityLog({ talentId }: { talentId: string | null }) {
+  const { data: logs = [], isLoading } = useQuery({
+    queryKey: ['talent-activity-logs', talentId],
+    queryFn: async () => {
+      if (!talentId) return [] as any[];
+      const { data, error } = await supabase
+        .from('talent_activity_logs')
+        .select('id, action_type, description, occurred_at, metadata')
+        .eq('talent_id', talentId)
+        .order('occurred_at', { ascending: false });
+      if (error) throw error;
+      return data || [];
+    },
+    enabled: !!talentId,
+  });
+
+  if (!talentId || isLoading || logs.length === 0) return null;
+
+  const fmt = (iso: string) => {
+    try {
+      const d = new Date(iso);
+      const months = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
+      return `${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}`;
+    } catch { return iso; }
+  };
+
+  return (
+    <div className="border border-[#EAEAEA] rounded-lg bg-white">
+      <div className="px-4 py-3 border-b border-[#EAEAEA]">
+        <h3 className="text-sm font-semibold text-[#1A1A1A]">Historique des demandes</h3>
+        <p className="text-xs text-[#6B6B6B] mt-0.5">{logs.length} interaction{logs.length > 1 ? 's' : ''} enregistrée{logs.length > 1 ? 's' : ''}</p>
+      </div>
+      <ul className="divide-y divide-[#EFEFEF]">
+        {logs.map((log: any, idx: number) => {
+          const isReturning = log.action_type === 'brochure_re_request';
+          return (
+            <li key={log.id} className="px-4 py-2.5 flex items-start gap-3">
+              <span className={`mt-1 inline-block w-2 h-2 rounded-full shrink-0 ${isReturning ? 'bg-[#E0871D]' : (idx === logs.length - 1 ? 'bg-[#9CA3AF]' : 'bg-emerald-400')}`} />
+              <div className="flex-1 min-w-0">
+                <div className="text-[13px] text-[#1A1A1A]">
+                  <span className="font-medium">{fmt(log.occurred_at)}</span>
+                  <span className="text-[#6B6B6B]"> — </span>
+                  <span>{log.description || log.action_type}</span>
+                </div>
+                {log.metadata?.source && (
+                  <div className="text-[11px] text-[#9CA3AF] mt-0.5">Source : {log.metadata.source}</div>
+                )}
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
 }
 
 function ProvenanceSection({ talent }: { talent: any }) {
