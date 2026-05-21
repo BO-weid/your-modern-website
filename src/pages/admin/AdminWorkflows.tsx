@@ -1337,7 +1337,7 @@ const AdminWorkflows = ({ embedded = false }: { embedded?: boolean } = {}) => {
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </Container>
+    </WorkflowsContainer>
   );
 };
 
