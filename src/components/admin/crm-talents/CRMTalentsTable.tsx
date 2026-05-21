@@ -49,6 +49,9 @@ export type CRMTalent = {
   contact_id: string | null;
   created_at: string;
   updated_at: string;
+  last_activity_at: string | null;
+  reactivated_at: string | null;
+  interactions_count: number | null;
 };
 
 const BADGE_COLORS: Record<string, string> = {
@@ -113,7 +116,8 @@ type ColumnDef = {
 };
 
 const baseColumns: ColumnDef[] = [
-  { key: 'date_contact', label: 'Date', width: 140, type: 'datetime', kind: 'date', icon: Calendar, iconChar: '📅' },
+  { key: 'last_activity_at', label: 'Dernière activité', width: 140, type: 'datetime', kind: 'date', icon: Calendar, iconChar: '📅' },
+  { key: 'date_contact', label: 'Date 1er contact', width: 140, type: 'datetime', kind: 'date', icon: Calendar, iconChar: '📅' },
   { key: 'nom', label: 'Nom', width: 120, kind: 'text', icon: Type },
   { key: 'prenom', label: 'Prénom', width: 100, kind: 'text', icon: Type },
   { key: 'discipline', label: 'Discipline / Commentaire', width: 140, kind: 'text', icon: Type },
@@ -180,7 +184,7 @@ export default function CRMTalentsTable() {
         const { data, error } = await supabase
           .from('crm_talents')
           .select('*')
-          .order('date_contact', { ascending: false })
+          .order('last_activity_at', { ascending: false, nullsFirst: false })
           .range(from, from + pageSize - 1);
         if (error) throw error;
         if (!data || data.length === 0) break;
@@ -354,10 +358,19 @@ export default function CRMTalentsTable() {
     let val = (talent as any)[col.key];
     if (col.key === 'nom') {
       const showDot = isNewBrochureLead(talent);
+      const isReturning = !!talent.reactivated_at;
       return (
         <span className="flex items-center gap-1.5 truncate">
           {showDot && <span className="inline-block w-2 h-2 rounded-full bg-emerald-400 shrink-0 animate-pulse" />}
-          {val || ''}
+          <span className="truncate">{val || ''}</span>
+          {isReturning && (
+            <span
+              className="inline-flex items-center text-[10px] px-1.5 py-0.5 rounded-full font-medium bg-[#FFE4CC] text-[#9C4A1B] border border-[#F4C49B] shrink-0"
+              title={`Lead réactivé le ${talent.reactivated_at ? format(new Date(talent.reactivated_at), 'd MMM yyyy', { locale: fr }) : ''} — ${talent.interactions_count ?? 1} demandes`}
+            >
+              ↻ Revient
+            </span>
+          )}
         </span>
       );
     }

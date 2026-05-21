@@ -992,6 +992,8 @@ export type Database = {
           discipline: string | null
           email: string | null
           id: string
+          interactions_count: number
+          last_activity_at: string
           meta_ad_id: string | null
           meta_ad_name: string | null
           meta_adset_id: string | null
@@ -1010,6 +1012,7 @@ export type Database = {
           priorite: string | null
           qualification: string | null
           quelle_classe: string | null
+          reactivated_at: string | null
           source: string | null
           statut_contact: string | null
           telephone: string | null
@@ -1034,6 +1037,8 @@ export type Database = {
           discipline?: string | null
           email?: string | null
           id?: string
+          interactions_count?: number
+          last_activity_at?: string
           meta_ad_id?: string | null
           meta_ad_name?: string | null
           meta_adset_id?: string | null
@@ -1052,6 +1057,7 @@ export type Database = {
           priorite?: string | null
           qualification?: string | null
           quelle_classe?: string | null
+          reactivated_at?: string | null
           source?: string | null
           statut_contact?: string | null
           telephone?: string | null
@@ -1076,6 +1082,8 @@ export type Database = {
           discipline?: string | null
           email?: string | null
           id?: string
+          interactions_count?: number
+          last_activity_at?: string
           meta_ad_id?: string | null
           meta_ad_name?: string | null
           meta_adset_id?: string | null
@@ -1094,6 +1102,7 @@ export type Database = {
           priorite?: string | null
           qualification?: string | null
           quelle_classe?: string | null
+          reactivated_at?: string | null
           source?: string | null
           statut_contact?: string | null
           telephone?: string | null
@@ -3831,6 +3840,44 @@ export type Database = {
           utm_source?: string | null
         }
         Relationships: []
+      }
+      talent_activity_logs: {
+        Row: {
+          action_type: string
+          created_at: string
+          description: string | null
+          id: string
+          metadata: Json
+          occurred_at: string
+          talent_id: string
+        }
+        Insert: {
+          action_type: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          metadata?: Json
+          occurred_at?: string
+          talent_id: string
+        }
+        Update: {
+          action_type?: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          metadata?: Json
+          occurred_at?: string
+          talent_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "talent_activity_logs_talent_id_fkey"
+            columns: ["talent_id"]
+            isOneToOne: false
+            referencedRelation: "crm_talents"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       testimonials: {
         Row: {

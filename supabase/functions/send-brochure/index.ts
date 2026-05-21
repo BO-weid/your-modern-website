@@ -384,31 +384,28 @@ const handler = async (req: Request): Promise<Response> => {
     // Auto-sync School Talents brochure leads to crm_talents table
     if (data.program === "school-talents") {
       console.log("Syncing School Talents lead to crm_talents for:", data.email);
-      
-      // Check if already exists in crm_talents by email
+
+      const normalizedEmail = data.email.toLowerCase().trim();
+      const nowIso = new Date().toISOString();
+
       const { data: existingTalent } = await supabase
         .from("crm_talents")
-        .select("id")
-        .eq("email", data.email.toLowerCase().trim())
-        .single();
+        .select("id, interactions_count, date_contact")
+        .eq("email", normalizedEmail)
+        .maybeSingle();
+
+      let natureLead: string | null = null;
+      if (data.profil === "parent") natureLead = "Je suis parent";
+      else if (data.profil === "eleve") natureLead = "Je suis élève";
+      else if (data.profil) natureLead = data.profil;
 
       if (!existingTalent) {
-        // Determine nature_lead from profil field
-        let natureLead: string | null = null;
-        if (data.profil === "parent") {
-          natureLead = "Je suis parent";
-        } else if (data.profil === "eleve") {
-          natureLead = "Je suis élève";
-        } else if (data.profil) {
-          natureLead = data.profil;
-        }
-
-        const { error: crmError } = await supabase
+        const { data: insertedTalent, error: crmError } = await supabase
           .from("crm_talents")
           .insert({
             nom: (data.last_name || '').trim() || null,
             prenom: data.first_name.trim(),
-            email: data.email.toLowerCase().trim(),
+            email: normalizedEmail,
             telephone: data.phone || null,
             source: "Brochure WeiD Talents Site Web",
             nature_lead: natureLead,
@@ -417,17 +414,57 @@ const handler = async (req: Request): Promise<Response> => {
             artiste_ou_sportif: data.profil_type || null,
             statut_contact: null,
             qualification: null,
-            date_contact: new Date().toISOString(),
+            date_contact: nowIso,
+            last_activity_at: nowIso,
+            interactions_count: 1,
             commentaires: data.comments || null,
-          });
+          })
+          .select("id")
+          .single();
 
         if (crmError) {
           console.error("Error syncing to crm_talents:", crmError);
-        } else {
-          console.log("Successfully synced lead to crm_talents");
+        } else if (insertedTalent) {
+          console.log("Successfully synced new lead to crm_talents");
+          await supabase.from("talent_activity_logs").insert({
+            talent_id: insertedTalent.id,
+            action_type: "brochure_request",
+            description: "Première demande de brochure (School Talents)",
+            occurred_at: nowIso,
+            metadata: {
+              program: data.program,
+              form_source: data.form_source || null,
+              utm_source: data.utm_source || null,
+              comments: data.comments || null,
+            },
+          });
         }
       } else {
-        console.log("Lead already exists in crm_talents, skipping insert");
+        console.log("Lead exists in crm_talents — marking as reactivated:", existingTalent.id);
+        const { error: updateErr } = await supabase
+          .from("crm_talents")
+          .update({
+            last_activity_at: nowIso,
+            reactivated_at: nowIso,
+            interactions_count: (existingTalent.interactions_count ?? 1) + 1,
+            updated_at: nowIso,
+          })
+          .eq("id", existingTalent.id);
+
+        if (updateErr) console.error("Error updating reactivated talent:", updateErr);
+
+        await supabase.from("talent_activity_logs").insert({
+          talent_id: existingTalent.id,
+          action_type: "brochure_re_request",
+          description: "Nouvelle demande de brochure (School Talents)",
+          occurred_at: nowIso,
+          metadata: {
+            program: data.program,
+            form_source: data.form_source || null,
+            utm_source: data.utm_source || null,
+            comments: data.comments || null,
+          },
+        });
       }
     }
 
