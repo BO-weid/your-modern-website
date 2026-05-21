@@ -305,7 +305,7 @@ const AdminEmailTemplates = ({ embedded = false }: { embedded?: boolean } = {}) 
           </div>
         </DialogContent>
       </Dialog>
-    </Container>
+    </TemplatesContainer>
   );
 };
 
