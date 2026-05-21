@@ -49,6 +49,9 @@ export type CRMTalent = {
   contact_id: string | null;
   created_at: string;
   updated_at: string;
+  last_activity_at: string | null;
+  reactivated_at: string | null;
+  interactions_count: number | null;
 };
 
 const BADGE_COLORS: Record<string, string> = {
