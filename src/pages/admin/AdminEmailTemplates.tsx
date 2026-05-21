@@ -51,12 +51,12 @@ const CATEGORIES: Record<string, string> = {
 };
 
 const SAMPLE_VARS = {
-  prenom: 'Camille',
-  nom: 'Martin',
-  niveau_etudes: 'Terminale',
-  discipline: 'Tennis',
-  nature_lead: 'Je suis élève',
-  artiste_ou_sportif: 'Sportif',
+  prenom: '{{prenom}}',
+  nom: '{{nom}}',
+  niveau_etudes: '{{niveau_etudes}}',
+  discipline: '{{discipline}}',
+  nature_lead: '{{nature_lead}}',
+  artiste_ou_sportif: '{{artiste_ou_sportif}}',
 };
 
 const extractVariables = (content: string): string[] => {
@@ -67,11 +67,13 @@ const extractVariables = (content: string): string[] => {
 const fmtDate = (d: string) =>
   new Date(d).toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', year: 'numeric' });
 
+const TemplatesContainer = ({ embedded, children }: { embedded: boolean; children: React.ReactNode }) =>
+  embedded ? <>{children}</> : (
+    <AdminLayout title="Templates Email" description="Gérez vos modèles d'emails">{children}</AdminLayout>
+  );
+
 const AdminEmailTemplates = ({ embedded = false }: { embedded?: boolean } = {}) => {
-  const Container = ({ children }: { children: React.ReactNode }) =>
-    embedded ? <>{children}</> : (
-      <AdminLayout title="Templates Email" description="Gérez vos modèles d'emails">{children}</AdminLayout>
-    );
+
   const queryClient = useQueryClient();
   const [editor, setEditor] = useState<EmailTemplate | null>(null);
   const [previewTemplate, setPreviewTemplate] = useState<EmailTemplate | null>(null);
@@ -182,7 +184,7 @@ const AdminEmailTemplates = ({ embedded = false }: { embedded?: boolean } = {}) 
   };
 
   return (
-    <Container>
+    <TemplatesContainer embedded={embedded}>
       <div className="space-y-6">
         <div className="flex items-center justify-between">
           <Link to="/admin/workflows">
@@ -303,7 +305,7 @@ const AdminEmailTemplates = ({ embedded = false }: { embedded?: boolean } = {}) 
           </div>
         </DialogContent>
       </Dialog>
-    </Container>
+    </TemplatesContainer>
   );
 };
 

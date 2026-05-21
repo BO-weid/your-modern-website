@@ -68,11 +68,13 @@ function computeHealth(c: any): HealthLevel | null {
   return 'correct';
 }
 
+const CampaignsContainer = ({ embedded, children }: { embedded: boolean; children: React.ReactNode }) =>
+  embedded ? <>{children}</> : (
+    <AdminLayout title="Campagnes Email" description="Création et envoi de campagnes ciblées">{children}</AdminLayout>
+  );
+
 export default function AdminCampaigns({ embedded = false }: { embedded?: boolean } = {}) {
-  const Container = ({ children }: { children: React.ReactNode }) =>
-    embedded ? <>{children}</> : (
-      <AdminLayout title="Campagnes Email" description="Création et envoi de campagnes ciblées">{children}</AdminLayout>
-    );
+
 
   const navigate = useNavigate();
   const { data: campaigns, isLoading } = useCampaigns();
@@ -117,7 +119,7 @@ export default function AdminCampaigns({ embedded = false }: { embedded?: boolea
   };
 
   return (
-    <Container>
+    <CampaignsContainer embedded={embedded}>
       <div className="space-y-6">
         <div className="flex items-center justify-between">
           <div>
@@ -303,6 +305,6 @@ export default function AdminCampaigns({ embedded = false }: { embedded?: boolea
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </Container>
+    </CampaignsContainer>
   );
 }
