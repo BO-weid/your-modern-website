@@ -119,7 +119,7 @@ export default function AdminCampaigns({ embedded = false }: { embedded?: boolea
   };
 
   return (
-    <Container>
+    <CampaignsContainer embedded={embedded}>
       <div className="space-y-6">
         <div className="flex items-center justify-between">
           <div>
