@@ -187,9 +187,6 @@ const WorkflowsContainer = ({ embedded, children }: { embedded: boolean; childre
   );
 
 const AdminWorkflows = ({ embedded = false }: { embedded?: boolean } = {}) => {
-  const Container = ({ children }: { children: React.ReactNode }) => (
-    <WorkflowsContainer embedded={embedded}>{children}</WorkflowsContainer>
-  );
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [activeTab, setActiveTab] = useState('workflows');
