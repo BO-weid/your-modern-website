@@ -28,7 +28,7 @@ import {
 import heroImage1 from '@/assets/travail/hec-presentation.jpg';
 import heroImage2 from '@/assets/travail/hec-intervenant.jpg';
 import heroImage3 from '@/assets/majeure-tech-2025.jpg';
-import majeureMistral from '@/assets/majeure-mistral-ia.png';
+import majeureMistral from '@/assets/majeure-ecg-2025.jpg';
 import ciceronEloquence from '@/assets/ciceron-eloquence.png';
 import ciceronPublic from '@/assets/ciceron-public.png';
 import ciceronPodium from '@/assets/ciceron-podium.png';
