@@ -645,7 +645,7 @@ const AdminWorkflows = ({ embedded = false }: { embedded?: boolean } = {}) => {
   };
 
   return (
-    <Container>
+    <WorkflowsContainer embedded={embedded}>
       <div className="space-y-6">
         {/* Header */}
         <div className="flex items-center justify-between">
