@@ -1,72 +1,58 @@
-## Pourquoi tu vois deux fois Stéphanie Gorguet
+## Objectif
 
-La table « Demandes de brochures » (`BrochureLeadsTable`) liste **une ligne par téléchargement de brochure** (`interactions` avec `interaction_type = 'brochure'`), pas une ligne par contact.
+Quand un lead existant refait une demande de brochure :
+1. Il **remonte** en haut de la liste (tri par dernière activité)
+2. Aucun doublon n'est créé (la fiche existante est conservée)
+3. Toutes les demandes apparaissent dans l'onglet **Activité** (chronologique)
+4. Un badge **« Revient »** signale visuellement le retour
 
-Stéphanie a téléchargé **2 brochures différentes** :
+## Modifications
 
-- Programme ECG
-- Prépa ECG
+### 1. Base de données (migration)
 
-→ Donc 2 lignes pour le même contact. Le suivi d'appel (`brochure_follow_ups`) est lui aussi stocké par interaction, ce qui explique que la 1ère ligne ait « — » / « À suivre » et la 2ème ait « Message vocal » / « Pas de réponse » : ce sont deux suivis distincts pour le même prospect.
+Sur `crm_talents` :
+- Ajouter `last_activity_at TIMESTAMPTZ` (par défaut `now()`).
+- Ajouter `reactivated_at TIMESTAMPTZ` (date de la dernière réactivation).
+- Ajouter `interactions_count INT DEFAULT 1`.
+- Backfill : `last_activity_at = COALESCE(updated_at, date_contact, created_at)`.
+- Index `idx_crm_talents_last_activity_at DESC`.
 
-## Comment éviter les doublons
+Nouvelle table légère `talent_activity_logs` (event log spécifique aux talents, indépendant de `contact_activity_logs`) :
+- `talent_id`, `action_type` (`brochure_request`, `brochure_re_request`, `meta_lead`, `email_sent`…), `description`, `metadata jsonb`, `occurred_at`, `created_at`.
+- RLS : admin seulement (lecture), insert public/system.
 
-Trois options possibles, à choisir selon l'usage souhaité :
+### 2. Edge function `send-brochure`
 
-### Option A — Une ligne par contact, brochures agrégées (recommandé)
+Pour `program === "school-talents"` :
+- **Si le talent existe déjà** (`existingTalent` trouvé par email) :
+  - `UPDATE crm_talents SET last_activity_at = now(), reactivated_at = now(), interactions_count = interactions_count + 1` (on **garde** `date_contact` d'origine).
+  - INSERT dans `talent_activity_logs` (`action_type = 'brochure_re_request'`, programme, source, message éventuel).
+- **Si nouveau** : insert habituel, puis log `action_type = 'brochure_request'`.
 
-- Grouper côté front par `contact_id` après le fetch.
-- Garder l'interaction la plus récente comme ligne principale.
-- Afficher dans la colonne « Programme » un badge « Prépa ECG +1 » (tooltip avec la liste complète).
-- Le suivi d'appel affiché = celui de l'interaction la plus récente (les anciens restent accessibles dans la fiche contact).
-- Avantage : vrai suivi par personne, plus de doublons visuels.
-- Inconvénient : si tu veux suivre indépendamment chaque brochure téléchargée, tu perds cette granularité dans la liste.
+Idem pour `tally-webhook-talents` (nouvelle demande Tally d'un email déjà connu) : update + log au lieu de doublonner.
 
-### Option B — Garder une ligne par interaction mais fusionner visuellement
+### 3. Frontend `CRMTalentsTable.tsx`
 
-- Conserver la requête actuelle.
-- Détecter les lignes consécutives ayant le même `contact_id` et les regrouper visuellement (sous-lignes indentées sous une ligne « parent »).
-- Avantage : on voit toujours chaque brochure.
-- Inconvénient : plus complexe à implémenter, l'agrégation des compteurs/filtres reste ambiguë.
+- Tri par défaut sur `last_activity_at DESC` au lieu de `date_contact`.
+- Nouvelle colonne « Dernière activité » (datetime) ajoutée à `baseColumns`, masquable.
+- Dans la cellule **Nom/Prénom** (ou à côté de la date), afficher un badge **« Revient »** orange quand `reactivated_at != null` ET `reactivated_at > date_contact + 24h`.
+- Ajouter `last_activity_at`, `reactivated_at`, `interactions_count` au type `CRMTalent`.
 
-### Option C — Filtre « Cacher les doublons de contact »
+### 4. Frontend `EditTalentSheet.tsx` — onglet Activité
 
-- Ajouter un toggle dans la barre de filtres : « 1 ligne par contact ».
-- Quand activé, ne garder que l'interaction la plus récente par `contact_id`.
-- Avantage : choix laissé à l'utilisateur.
-- Inconvénient : par défaut on continue à voir les doublons.
+Au-dessus de `ContactActivityTimeline` (qui reste pour les contacts liés), ajouter une **timeline talent** alimentée par `talent_activity_logs` :
+- Liste chronologique inversée, format :
+  - `20 mai 2026 — Nouvelle demande de brochure (School Talents)`
+  - `octobre 2025 — Première demande de brochure (School Talents)`
+- Visible même si aucun `contact_id` n'est lié.
 
-## Recommandation
+### 5. Note sur les contacts existants
 
-**Option A**, car :
+La timeline `contact_activity_logs` continue de fonctionner pour les talents reliés à un `contacts.id`. Pour les autres (la majorité des School Talents), on utilise la nouvelle `talent_activity_logs`.
 
-- Tu m'as demandé un « vrai suivi de qui est en quelle classe », ce qui est un suivi *par personne*, pas par brochure.
-- Le statut d'appel / niveau / statut CRM sont des attributs du **contact**, pas de la brochure.
-- Ça résoudra naturellement les futurs cas (un même prospect qui télécharge 3-4 brochures).
+## Hors-scope (à confirmer si tu veux que je le fasse aussi)
 
-## Détails techniques (Option A)
+- Backfill rétroactif des `talent_activity_logs` à partir des doublons historiques déjà présents (créer un log par doublon détecté sur même email puis fusionner) — gros chantier, à faire séparément.
+- Étendre le même mécanisme aux leads CRM **Prépa** (table `contacts`/`interactions`) qui ont déjà `first_interaction_at` mais pas de `last_activity_at` exposé.
 
-Fichier : `src/components/admin/BrochureLeadsTable.tsx`
-
-1. Après le `interactions?.map(...)` qui produit les lignes, ajouter une étape de dédup :
-  ```ts
-   const byContact = new Map<string, Lead>();
-   for (const lead of leads) {
-     const key = lead.contact_id ?? `anon-${lead.id}`;
-     const existing = byContact.get(key);
-     if (!existing) {
-       byContact.set(key, { ...lead, allPrograms: [lead.program] });
-     } else {
-       existing.allPrograms.push(lead.program);
-       // garder la ligne la plus récente comme base (déjà triée DESC)
-     }
-   }
-   return Array.from(byContact.values());
-  ```
-2. Dans la colonne « Programme », afficher le badge principal + `+N` si `allPrograms.length > 1`, avec un `Tooltip` listant toutes les brochures et leurs dates.
-3. Aucune modif DB ni RLS nécessaire.
-4. Les filtres et compteurs (`pending`, `to_follow`, etc.) continuent de fonctionner puisqu'ils opèrent sur la liste retournée.
-
-Optionnel mais propre : exposer `allPrograms` et `interactionsCount` sur le type `Lead` pour clarifier le contrat.  
-  
-Go option A
+OK pour partir là-dessus ?
