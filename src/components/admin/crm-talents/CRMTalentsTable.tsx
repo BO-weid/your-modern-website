@@ -358,10 +358,19 @@ export default function CRMTalentsTable() {
     let val = (talent as any)[col.key];
     if (col.key === 'nom') {
       const showDot = isNewBrochureLead(talent);
+      const isReturning = !!talent.reactivated_at;
       return (
         <span className="flex items-center gap-1.5 truncate">
           {showDot && <span className="inline-block w-2 h-2 rounded-full bg-emerald-400 shrink-0 animate-pulse" />}
-          {val || ''}
+          <span className="truncate">{val || ''}</span>
+          {isReturning && (
+            <span
+              className="inline-flex items-center text-[10px] px-1.5 py-0.5 rounded-full font-medium bg-[#FFE4CC] text-[#9C4A1B] border border-[#F4C49B] shrink-0"
+              title={`Lead réactivé le ${talent.reactivated_at ? format(new Date(talent.reactivated_at), 'd MMM yyyy', { locale: fr }) : ''} — ${talent.interactions_count ?? 1} demandes`}
+            >
+              ↻ Revient
+            </span>
+          )}
         </span>
       );
     }
