@@ -81,20 +81,28 @@ const PortesOuvertes = () => {
   const SPECIAL_PREMIERE_JPO_DATE = '2026-07-08';
   const SPECIAL_PREMIERE_WEBINAIRE_DATE = '2026-06-30';
 
+  // Helper: hide a date if every selected program is excluded for it
+  const isExcludedForSelection = (d: EventDate) => {
+    const excl = (d as any).excluded_programs as string[] | null;
+    if (!excl || excl.length === 0) return false;
+    if (selectedPrograms.length === 0) return false;
+    return selectedPrograms.every(p => excl.includes(p));
+  };
+
   // Filter available dates (et exclure les dates "Dédiée aux élèves de Première" des listes standard)
   const availableJpoDates = useMemo(() =>
-    (eventDates?.jpo || []).filter(d => isDateAvailable(d.date_evenement) && d.date_evenement !== SPECIAL_PREMIERE_JPO_DATE),
-    [eventDates?.jpo]
+    (eventDates?.jpo || []).filter(d => isDateAvailable(d.date_evenement) && d.date_evenement !== SPECIAL_PREMIERE_JPO_DATE && !isExcludedForSelection(d)),
+    [eventDates?.jpo, selectedPrograms]
   );
 
   const availableReunionDates = useMemo(() =>
-    (eventDates?.reunions || []).filter(d => isDateAvailable(d.date_evenement)),
-    [eventDates?.reunions]
+    (eventDates?.reunions || []).filter(d => isDateAvailable(d.date_evenement) && !isExcludedForSelection(d)),
+    [eventDates?.reunions, selectedPrograms]
   );
 
   const availableWebinaireDates = useMemo(() =>
-    (eventDates?.webinaires || []).filter(d => isDateAvailable(d.date_evenement) && d.date_evenement !== SPECIAL_PREMIERE_WEBINAIRE_DATE),
-    [eventDates?.webinaires]
+    (eventDates?.webinaires || []).filter(d => isDateAvailable(d.date_evenement) && d.date_evenement !== SPECIAL_PREMIERE_WEBINAIRE_DATE && !isExcludedForSelection(d)),
+    [eventDates?.webinaires, selectedPrograms]
   );
 
   // Récupérer les événements "Dédiée aux élèves de Première" depuis la BDD (avec fallback hardcodé)
