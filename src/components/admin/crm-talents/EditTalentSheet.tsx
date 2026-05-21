@@ -675,11 +675,9 @@ function TalentActivityTab({ talent }: { talent: CRMTalent | null }) {
             Ajouter une activité
           </Button>
         </div>
-        <div className="text-center py-12 text-[#6B6B6B] text-sm">
-          Aucune activité enregistrée pour <span className="font-medium">{email}</span>.
-          <div className="text-xs mt-2 text-[#9CA3AF]">
-            (Aucun contact correspondant n'a encore été créé dans le CRM principal.)
-          </div>
+        <TalentActivityLog talentId={talent?.id || null} />
+        <div className="text-center py-8 text-[#6B6B6B] text-xs text-[#9CA3AF]">
+          Aucun contact n'a encore été créé dans le CRM principal pour <span className="font-medium">{email}</span>.
         </div>
       </div>
     );
