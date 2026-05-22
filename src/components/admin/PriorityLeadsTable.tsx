@@ -226,6 +226,10 @@ const PriorityLeadsTable = ({
                 const emailOpened = emailOpenedContactIds.has(contact.id);
                 const lastCallDate = followUp?.call_date;
                 const requestDate = contact.first_interaction_at || contact.created_at;
+                const auto = priorityMap?.get(contact.id);
+                const isManualPriority = !!contact.is_priority;
+                const isAutoPriority = !!auto?.isPriority && !isManualPriority;
+                const priorityReasons = auto?.reasons || [];
 
                 const statusConfig = callStatusConfig[callStatus] || callStatusConfig.pending;
                 const StatusIcon = statusConfig.icon;
@@ -240,7 +244,16 @@ const PriorityLeadsTable = ({
                       <div>
                         <p className="font-medium text-foreground flex items-center gap-1.5">
                           {contact.first_name} {contact.last_name}
-                          {contact.is_priority && <Star className="h-3 w-3 fill-amber-400 text-amber-400" />}
+                          {(isManualPriority || isAutoPriority) && (
+                            <Star
+                              className={cn(
+                                'h-3 w-3',
+                                isManualPriority
+                                  ? 'fill-amber-400 text-amber-400'
+                                  : 'fill-amber-400/40 text-amber-400/70',
+                              )}
+                            />
+                          )}
                         </p>
                         <div className="flex items-center gap-2 text-xs text-muted-foreground mt-1">
                           <Mail className="h-3 w-3" />
