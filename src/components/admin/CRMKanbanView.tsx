@@ -179,7 +179,7 @@ const CRMKanbanView = ({ contacts, derivedSignals, onContactClick, onStatusChang
       <DragDropContext onDragEnd={handleDragEnd}>
         <div className="flex gap-4 overflow-x-auto pb-4">
           {DERIVED_STATUS_CONFIG.map(column => (
-            <Droppable key={column.id} droppableId={column.id}>
+            <Droppable key={column.id} droppableId={column.id} isDropDisabled={!!column.derivedOnly}>
               {(provided, snapshot) => (
                 <div className="flex-shrink-0 w-64">
                   <Card className={cn(
