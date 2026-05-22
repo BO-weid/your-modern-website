@@ -399,6 +399,24 @@ const AdminCRMInner = () => {
     return map;
   }, [contacts, candidatures, stageEnrollments, jpoRegistrations, brochureInteractions]);
 
+  // Split contacts between current school year and previous years.
+  // Critère : la dernière interaction agrégée (contactSignals.lastInteraction)
+  // doit être >= 1er septembre de l'année académique courante. Si aucune
+  // interaction n'existe, on retombe sur created_at pour ne perdre personne.
+  const { currentYearContacts, previousYearContacts } = useMemo(() => {
+    const current: typeof contacts = [];
+    const previous: typeof contacts = [];
+    if (!contacts) return { currentYearContacts: current, previousYearContacts: previous };
+    contacts.forEach(contact => {
+      const last = contactSignals.get(contact.id)?.lastInteraction || null;
+      const ref = last ?? (contact.created_at ? new Date(contact.created_at) : null);
+      if (ref && ref >= schoolYearStart) current.push(contact);
+      else previous.push(contact);
+    });
+    return { currentYearContacts: current, previousYearContacts: previous };
+  }, [contacts, contactSignals]);
+
+
   // Index follow_ups par contact (dernier par updated_at).
   const followUpsByContact = useMemo(() => {
     const m = new Map<string, any>();
