@@ -11,7 +11,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import {
   Search, Mail, Phone, Users, GraduationCap, BookOpen, CalendarCheck,
   Eye, LayoutGrid, List, CalendarDays, History, CalendarIcon, X, AlertTriangle, Briefcase, RefreshCw,
-  Star, Flame, UserPlus
+  Star, UserPlus
 } from 'lucide-react';
 import AddContactDialog from '@/components/admin/AddContactDialog';
 import CopyEmailsButton from '@/components/admin/CopyEmailsButton';
