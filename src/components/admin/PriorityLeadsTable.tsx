@@ -75,6 +75,8 @@ export interface PriorityLeadsTableProps {
   followUpsByContact: Map<string, any>;
   brochureInteractionByContact: Map<string, { id: string; user_type?: string | null; student_level?: string | null }>;
   emailOpenedContactIds: Set<string>;
+  /** Map contact_id -> auto-priority result (isPriority + reasons). */
+  priorityMap?: Map<string, { isPriority: boolean; reasons: string[] }>;
   onContactClick: (contact: any) => void;
   onTogglePriority: (contactId: string, isPriority: boolean) => void;
 }
@@ -85,6 +87,7 @@ const PriorityLeadsTable = ({
   followUpsByContact,
   brochureInteractionByContact,
   emailOpenedContactIds,
+  priorityMap,
   onContactClick,
   onTogglePriority,
 }: PriorityLeadsTableProps) => {
