@@ -596,46 +596,9 @@ const AdminCRMInner = () => {
     onError: (e: any) => toast.error(`Erreur : ${e?.message || 'inconnue'}`),
   });
 
-  // Compute "À prioriser" contacts (manuels + brochures chaud/tiède + JPO, hors candidats)
-  const priorityContacts = useMemo(() => {
-    if (!currentYearContacts) return [] as any[];
-    const candSet = new Set<string>(
-      (candidatures || []).map((c: any) => c.contact_id).filter(Boolean)
-    );
-    const hotWarmSet = new Set<string>(
-      (brochureFollowUps || [])
-        .filter((f: any) => f.qualification === 'hot' || f.qualification === 'warm')
-        .map((f: any) => f.contact_id)
-        .filter(Boolean)
-    );
-    const jpoSet = new Set<string>(
-      (jpoRegistrations || []).map((r: any) => r.contact_id).filter(Boolean)
-    );
-    return currentYearContacts
-      .filter((c: any) => {
-        if (candSet.has(c.id)) return false;
-        if (c.priority_dismissed_at) return false;
-        return c.is_priority || hotWarmSet.has(c.id) || jpoSet.has(c.id);
-      })
-      .filter((c: any) => {
-        const matchesSearch =
-          c.first_name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-          c.last_name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-          c.email?.toLowerCase().includes(searchTerm.toLowerCase());
-        const norm = normalizeStatus(c.status);
-        const matchesStatus = filterStatus === 'all' || norm === filterStatus;
-        const universe = contactSignals.get(c.id)?.universe ?? 'autre';
-        const matchesUniverse = filterUniverse === 'all' || universe === filterUniverse;
-        return matchesSearch && matchesStatus && matchesUniverse;
-      })
-      .sort((a: any, b: any) => {
-        // Manuels d'abord, puis par dernière interaction
-        if (a.is_priority !== b.is_priority) return a.is_priority ? -1 : 1;
-        const la = contactSignals.get(a.id)?.lastInteraction?.getTime() || 0;
-        const lb = contactSignals.get(b.id)?.lastInteraction?.getTime() || 0;
-        return lb - la;
-      });
-  }, [currentYearContacts, candidatures, brochureFollowUps, jpoRegistrations, searchTerm, filterStatus, filterUniverse, contactSignals]);
+  // (priorityContacts memo retiré : la vue "À prioriser" est désormais fusionnée
+  // dans l'onglet "Tous" via le filtre Prioritaires + priorityMap.)
+
 
   // Update contact status mutation with activity logging
   const updateStatusMutation = useMutation({
