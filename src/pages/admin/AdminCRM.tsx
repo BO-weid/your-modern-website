@@ -956,7 +956,7 @@ const AdminCRMInner = () => {
 
         {/* Tous les contacts */}
         <TabsContent value="tous">
-          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2 mb-4">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2 mb-4 flex-wrap">
             <div className="relative w-full sm:w-64">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input
@@ -967,13 +967,13 @@ const AdminCRMInner = () => {
               />
             </div>
             <Select value={filterStatus} onValueChange={setFilterStatus}>
-              <SelectTrigger className="w-full sm:w-40 bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
+              <SelectTrigger className="w-full sm:w-44 bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
                 <SelectValue placeholder="Statut" />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">Tous les statuts</SelectItem>
-                {STATUS_CONFIG.map(status => (
-                  <SelectItem key={status.id} value={status.id}>{status.label}</SelectItem>
+                {DERIVED_STATUS_CONFIG.map(s => (
+                  <SelectItem key={s.id} value={s.id}>{s.label}</SelectItem>
                 ))}
               </SelectContent>
             </Select>
@@ -988,126 +988,76 @@ const AdminCRMInner = () => {
                 ))}
               </SelectContent>
             </Select>
+            <Button
+              variant={priorityOnly ? 'default' : 'outline'}
+              size="sm"
+              onClick={() => setPriorityOnly(v => !v)}
+              className={cn('h-9', priorityOnly && 'bg-amber-500 hover:bg-amber-600 text-white')}
+              title="Afficher uniquement les leads prioritaires (étoile)"
+            >
+              <Star className={cn('h-4 w-4 mr-2', priorityOnly && 'fill-current')} />
+              Prioritaires
+            </Button>
             <CopyEmailsButton emails={filteredContacts.map((c: any) => c.email)} />
+
+            {viewMode === 'kanban' && (
+              <div className="ml-auto inline-flex rounded-md border border-[hsl(220,20%,20%)] bg-[hsl(220,20%,14%)] p-0.5">
+                {(['status','source','niveau','action'] as const).map(g => (
+                  <Button
+                    key={g}
+                    variant={kanbanGroupBy === g ? 'secondary' : 'ghost'}
+                    size="sm"
+                    className="h-7 px-3 text-xs capitalize"
+                    onClick={() => setKanbanGroupBy(g)}
+                  >
+                    {g === 'status' ? 'Statut' : g === 'source' ? 'Source' : g === 'niveau' ? 'Niveau' : 'Action'}
+                  </Button>
+                ))}
+              </div>
+            )}
           </div>
 
           {viewMode === 'kanban' ? (
-            <CRMKanbanView 
-              contacts={filteredContacts}
-              derivedSignals={derivedSignalsMap as any}
-              onContactClick={handleOpenProfile}
-              onStatusChange={handleStatusChange}
-            />
-          ) : (
-            <Card className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
-              <CardContent className="p-0">
-                {contactsLoading ? (
-                  <div className="p-8 text-center text-muted-foreground">Chargement...</div>
-                ) : filteredContacts.length > 0 ? (
-                  <div className="divide-y divide-[hsl(220,20%,20%)]">
-                    {filteredContacts.map((contact: any) => (
-                      <ContactRow key={contact.id} contact={contact} />
-                    ))}
-                  </div>
-                ) : (
-                  <div className="p-8 text-center text-muted-foreground">Aucun contact</div>
-                )}
-              </CardContent>
-            </Card>
-          )}
-        </TabsContent>
-
-
-        {/* À prioriser : manuels + brochures chaud/tiède + JPO (hors candidats) */}
-        <TabsContent value="prioriser">
-          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2 mb-4">
-            <div className="relative w-full sm:w-64">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              <Input
-                placeholder="Rechercher..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="pl-10 bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]"
+            kanbanGroupBy === 'status' ? (
+              <CRMKanbanView 
+                contacts={filteredContacts}
+                derivedSignals={derivedSignalsMap as any}
+                onContactClick={handleOpenProfile}
+                onStatusChange={handleStatusChange}
               />
-            </div>
-            <Select value={filterStatus} onValueChange={setFilterStatus}>
-              <SelectTrigger className="w-full sm:w-40 bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
-                <SelectValue placeholder="Statut" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">Tous les statuts</SelectItem>
-                {STATUS_CONFIG.map(status => (
-                  <SelectItem key={status.id} value={status.id}>{status.label}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <Select value={filterUniverse} onValueChange={setFilterUniverse}>
-              <SelectTrigger className="w-full sm:w-40 bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
-                <SelectValue placeholder="Univers" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">Tous les univers</SelectItem>
-                {(Object.entries(UNIVERSE_LABELS) as [Universe, string][]).map(([k, label]) => (
-                  <SelectItem key={k} value={k}>{label}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <div className="ml-auto flex items-center gap-2">
-              <div className="inline-flex rounded-md border border-[hsl(220,20%,20%)] bg-[hsl(220,20%,14%)] p-0.5">
-                <Button
-                  variant={priorityView === 'list' ? 'secondary' : 'ghost'}
-                  size="sm"
-                  className="h-8 px-3"
-                  onClick={() => setPriorityView('list')}
-                >
-                  <List className="h-4 w-4" />
-                </Button>
-                <Button
-                  variant={priorityView === 'kanban' ? 'secondary' : 'ghost'}
-                  size="sm"
-                  className="h-8 px-3"
-                  onClick={() => setPriorityView('kanban')}
-                >
-                  <LayoutGrid className="h-4 w-4" />
-                </Button>
-              </div>
-              <CopyEmailsButton emails={priorityContacts.map((c: any) => c.email)} />
-            </div>
-          </div>
-          <p className="text-xs text-muted-foreground mb-3">
-            Leads à plus forte intention : marqués ⭐ manuellement, brochures qualifiées chaud/tiède, ou inscrits à un événement. Hors candidats déjà soumis.
-          </p>
-          {priorityView === 'kanban' ? (
-            <PriorityKanbanView
-              contacts={priorityContacts as any}
-              signalsMap={contactSignals as any}
-              callNotesMap={
-                new Map(
-                  (brochureFollowUps || [])
-                    .filter((f: any) => f.contact_id && f.call_notes)
-                    .map((f: any) => [f.contact_id, f.call_notes as string])
-                )
-              }
-              followUpsMap={followUpsByContact as any}
-              upcomingEventContactIds={upcomingEventContactIds}
-              hotWarmContactIds={
-                new Set(
-                  (brochureFollowUps || [])
-                    .filter((f: any) => f.qualification === 'hot' || f.qualification === 'warm')
-                    .map((f: any) => f.contact_id)
-                    .filter(Boolean) as string[]
-                )
-              }
-              onContactClick={handleOpenProfile}
-
-            />
+            ) : (
+              <PriorityKanbanView
+                contacts={filteredContacts as any}
+                signalsMap={contactSignals as any}
+                callNotesMap={
+                  new Map(
+                    (brochureFollowUps || [])
+                      .filter((f: any) => f.contact_id && f.call_notes)
+                      .map((f: any) => [f.contact_id, f.call_notes as string])
+                  )
+                }
+                followUpsMap={followUpsByContact as any}
+                upcomingEventContactIds={upcomingEventContactIds}
+                hotWarmContactIds={
+                  new Set(
+                    (brochureFollowUps || [])
+                      .filter((f: any) => f.qualification === 'hot' || f.qualification === 'warm')
+                      .map((f: any) => f.contact_id)
+                      .filter(Boolean) as string[]
+                  )
+                }
+                onContactClick={handleOpenProfile}
+                initialGroupBy={kanbanGroupBy as any}
+              />
+            )
           ) : (
             <PriorityLeadsTable
-              contacts={priorityContacts}
+              contacts={filteredContacts}
               signalsMap={contactSignals as any}
               followUpsByContact={followUpsByContact}
               brochureInteractionByContact={brochureInteractionByContact}
               emailOpenedContactIds={emailOpenedContactIds}
+              priorityMap={priorityMap}
               onContactClick={handleOpenProfile}
               onTogglePriority={(contactId, isPriority) =>
                 togglePriorityMutation.mutate({ contactId, isPriority })
@@ -1115,6 +1065,7 @@ const AdminCRMInner = () => {
             />
           )}
         </TabsContent>
+
 
         {/* Inscriptions stages */}
         <TabsContent value="inscriptions">
