@@ -78,10 +78,11 @@ const AdminCRMInner = () => {
   const [filterUniverse, setFilterUniverse] = useState<string>('all');
   const { openContactProfile } = useContactProfile();
   const [viewMode, setViewMode] = useState<'list' | 'kanban'>('list');
+  const [kanbanGroupBy, setKanbanGroupBy] = useState<'status' | 'source' | 'niveau' | 'action'>('status');
+  const [priorityOnly, setPriorityOnly] = useState(false);
   const [dateFrom, setDateFrom] = useState<Date | undefined>(undefined);
   const [dateTo, setDateTo] = useState<Date | undefined>(undefined);
   const [filterJpoDate, setFilterJpoDate] = useState<string>('all');
-  const [priorityView, setPriorityView] = useState<'list' | 'kanban'>('list');
   const [addContactOpen, setAddContactOpen] = useState(false);
 
   const queryClient = useQueryClient();
