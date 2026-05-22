@@ -72,6 +72,8 @@ interface PriorityKanbanViewProps {
   /** Contacts brochure chaud/tiède (pour le mode Action). */
   hotWarmContactIds?: Set<string>;
   onContactClick: (contact: PriorityContact) => void;
+  /** Mode de regroupement initial. */
+  initialGroupBy?: GroupBy;
 }
 
 const SOURCE_COLUMNS: { id: string; label: string; color: string; match: (b: SourceBadge[]) => boolean }[] = [
