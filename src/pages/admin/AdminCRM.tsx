@@ -469,6 +469,26 @@ const AdminCRMInner = () => {
     return s;
   }, [jpoRegistrations]);
 
+  // Set des contacts ayant participé/été inscrits à une JPO PASSÉE.
+  const pastEventContactIds = useMemo(() => {
+    const s = new Set<string>();
+    const now = new Date();
+    (jpoRegistrations || []).forEach((r: any) => {
+      if (!r.contact_id) return;
+      const ev = r.event_date ? new Date(r.event_date) : null;
+      if (ev && ev < now) s.add(r.contact_id);
+    });
+    return s;
+  }, [jpoRegistrations]);
+
+  // Set des contacts ayant un signal brochure (interaction OU follow-up).
+  const brochureSignalContactIds = useMemo(() => {
+    const s = new Set<string>();
+    (brochureInteractions || []).forEach((i: any) => i.contact_id && s.add(i.contact_id));
+    (brochureFollowUps || []).forEach((f: any) => f.contact_id && s.add(f.contact_id));
+    return s;
+  }, [brochureInteractions, brochureFollowUps]);
+
   // Signaux dérivés (pour le Kanban global "Tous")
   const derivedSignalsMap = useMemo(() => {
     const candSet = new Set<string>(
@@ -483,18 +503,40 @@ const AdminCRMInner = () => {
     const m = new Map<string, any>();
     (contacts || []).forEach((c: any) => {
       const fu = followUpsByContact.get(c.id);
-      const hasBrochureCallAttempt = !!(fu?.first_call_status || fu?.second_call_status);
       m.set(c.id, {
         hasCandidature: candSet.has(c.id),
-        hasJpoRegistration: upcomingEventContactIds.has(c.id),
+        hasJpoRegistration: upcomingEventContactIds.has(c.id) || pastEventContactIds.has(c.id),
         hasHotOrWarmBrochure: hotWarmSet.has(c.id),
-        hasBrochureCallAttempt,
+        hasBrochureSignal: brochureSignalContactIds.has(c.id),
         brochureCallStatus: fu?.call_status || null,
         lastInteractionAt: contactSignals.get(c.id)?.lastInteraction || null,
       });
     });
     return m;
-  }, [contacts, candidatures, brochureFollowUps, upcomingEventContactIds, followUpsByContact, contactSignals]);
+  }, [contacts, candidatures, brochureFollowUps, upcomingEventContactIds, pastEventContactIds, brochureSignalContactIds, followUpsByContact, contactSignals]);
+
+  // Priorité automatique (étoile) — règles métier.
+  const priorityMap = useMemo(() => {
+    const candSet = new Set<string>(
+      (candidatures || []).map((c: any) => c.contact_id).filter(Boolean),
+    );
+    const m = new Map<string, { isPriority: boolean; reasons: string[] }>();
+    (contacts || []).forEach((c: any) => {
+      const fu = followUpsByContact.get(c.id);
+      const manual = normalizeStatus(c.status);
+      m.set(c.id, computeContactPriority({
+        isManualPriority: !!c.is_priority,
+        hasPastJpo: pastEventContactIds.has(c.id),
+        hasFutureJpo: upcomingEventContactIds.has(c.id),
+        hasCandidature: candSet.has(c.id),
+        isLost: manual === 'lost' || fu?.call_status === 'lost',
+        brochureQualification: fu?.qualification || null,
+        brochureManualToFollow: !!fu?.manual_to_follow,
+        brochureCallStatus: fu?.call_status || null,
+      }));
+    });
+    return m;
+  }, [contacts, candidatures, followUpsByContact, pastEventContactIds, upcomingEventContactIds]);
 
   // Filter contacts (current year only by default)
   const filteredContacts = useMemo(() => {
