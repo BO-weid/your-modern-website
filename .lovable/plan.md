@@ -1,77 +1,55 @@
 ## Objectif
 
-Refondre l'onglet CRM **Tous** pour qu'il intègre toutes les fonctionnalités de l'onglet **À prioriser** (qui disparaît). Le statut dérivé d'un lead devient `Nouveau → Brochure → Qualifié → JPO → Candidat` (+ `Perdu`), et l'étoile prioritaire devient un filtre auto-calculé selon des règles métier.
+Changer le critère qui sépare l'onglet **Tous** de l'onglet **Année précédente** dans `AdminCRM.tsx` : aujourd'hui on regarde la date de création / première interaction du contact ; on veut désormais regarder sa **dernière interaction** (toutes interactions confondues, déjà calculée dans `contactSignals.lastInteraction`).
+
+Tout contact dont la dernière interaction est **< 1er septembre de l'année académique courante** (calculé en dynamique via `getSchoolYearStartDate()`, déjà utilisé) bascule dans **Année précédente**. Les autres restent dans **Tous**. Si un contact n'a aucune interaction (lastInteraction null), on retombe sur sa date de création comme aujourd'hui pour ne perdre personne. Cette date est utilisée pour décider si on est en Tous ou en Année précédente (date de création **< 1er septembre de l'année académique courante**).
+
+L'onglet **Année précédente** garde sa vue actuelle, **plus** la même UI que **Tous** (vue Liste `PriorityLeadsTable` + vue Kanban `CRMKanbanView` avec le sélecteur de groupement, toggle "⭐ Prioritaires uniquement", filtres recherche/statut/univers, etc.).
 
 ---
 
-## 1. Nouveau statut dérivé (`src/lib/contactDerivedStatus.ts`)
+## 1. Nouveau split (`AdminCRM.tsx`, ~ligne 290)
 
-Remplacer les statuts actuels par la cascade suivante (priorité décroissante) :
+Déplacer le calcul de `currentYearContacts` / `previousYearContacts` **après** `contactSignals` (qui contient déjà `lastInteraction`). Nouvelle règle :
 
 ```
-lost > converted (Candidat) > jpo > qualified > brochure > new
+const ref = signals.lastInteraction ?? contact.created_at
+si ref >= schoolYearStart → current
+sinon → previous
 ```
 
-- **Candidat** : une candidature existe → `converted`
-- **Perdu** : statut manuel `lost` ou `call_status = lost`
-- **JPO** : inscription à une JPO (passée ou future)
-- **Qualifié** : qualification manuelle (statut manuel `qualified`/`contacted`, brochure `qualification` = hot/warm, ou `call_status ∈ {follow_up, called, no_response, voicemail, to_follow}`) — fusionne l'ancien "Contacté" + "Qualifié"
-- **Brochure** : un signal brochure existe (interaction brochure ou follow-up), sans qualification manuelle
-- **Nouveau** : aucun signal — la sous-colonne "À contacter" disparaît
+Conséquence : un lead créé en juin 2025 mais recontacté en octobre 2025 remonte dans **Tous**. Un lead créé en octobre 2025 sans aucune interaction depuis reste dans **Tous** via le fallback `created_at`.
 
-attention : le "Brochure" doit inclure aussi les sans réponses et assimilés (tous ceux contactés sans qu'on puisse avoir assez d'information pour les qualifier, et ceux qu'on a pas pu contacter... no response et messagerie) --> le "qualifié" ne garde que ceux qui sont vraiment qualifiés
+## 2. Onglet "Année précédente" — même UI que "Tous"
 
-La carte kanban garde `dbStatus` pour pouvoir drag-and-dropper, mais on supprime totalement la colonne `contacted` / `to_contact`.
+Refactor : extraire le contenu de `<TabsContent value="tous">` (barre de filtres + toggle Prioritaires + switch Liste/Kanban + `PriorityLeadsTable` + `CRMKanbanView` + sélecteur de groupement) dans un composant local `AllContactsView` qui prend en props :
 
-## 2. Étoile prioritaire automatique (`src/lib/contactPriority.ts` — nouveau fichier)
+- `contacts` (la liste à afficher)
+- `signals`, `priorityMap` (déjà calculés au niveau page)
+- `bannerSlot?` (pour insérer le bandeau ambre "contacts antérieurs au 1er sept…" dans Année précédente)
+- les états de filtres : on garde **un seul jeu** (`searchTerm`, `filterStatus`, `filterUniverse`, `priorityOnly`, `viewMode`, `groupBy`) partagés entre les deux onglets pour éviter de doubler la machinerie. Les sélections persistent quand on change d'onglet.
 
-Fonction `isPriorityLead(contact, signals)` qui renvoie `true` si **au moins une** des conditions :
+Utiliser ce composant dans :
 
-1. `contact.is_priority === true` (étoile manuelle, comme aujourd'hui)
-2. **JPO passée sans suite** : inscrit à une JPO dont `event_date < today` ET pas candidat ET pas perdu
-3. **Qualifié & chaud sans JPO future** : `brochure.qualification === 'hot'` ET pas d'inscription JPO future ET pas candidat
-4. **Brochure "à suivre"** : règle déjà calculée dans `BrochureLeadsTable` (`derivedStatus === 'to_follow'` ou `manual_to_follow === true`)
+- `<TabsContent value="tous">` avec `contacts={currentYearContacts}`
+- `<TabsContent value="annee_precedente">` avec `contacts={previousYearContacts}` + bannerSlot
 
-L'étoile reste cliquable pour toggle manuel (`is_priority`). En affichage, on combine l'étoile manuelle ET les conditions auto (icône remplie dès qu'une condition est vraie ; tooltip indique la raison).
+Supprimer l'ancien rendu spécifique d'année précédente (recherche/select/date range/`ContactRow`) — remplacé par la vue unifiée. Le filtre date range `dateFrom`/`dateTo` n'était utilisé que là ; on peut soit le réintégrer dans `AllContactsView` (utile pour les deux), soit le retirer. **À confirmer.**
 
-## 3. Onglet "Tous" — nouvelle structure
+## 3. Compteurs d'onglets
 
-Suppression de l'onglet "À prioriser" et de ses TabsContent. L'onglet "Tous" devient :
+`stats.total` et `stats.previousYear` continuent de refléter respectivement `currentYearContacts.length` et `previousYearContacts.length` ; ils se mettent à jour automatiquement grâce au nouveau split.
 
-**Barre de filtres** (au-dessus) :
-
-- Recherche, Statut, Univers (existants)
-- **Nouveau** : bouton/toggle "⭐ Prioritaires uniquement" (filtre sur `isPriorityLead`)
-- Toggle vue Liste / Kanban
-
-**Vue Liste** : remplacée par `PriorityLeadsTable` (colonnes riches : Univers, Date demande, Niveau d'études, Email, 1er appel, 2e appel, Dernier appel, Statut appel, Qualification), mais affichant **tous les contacts filtrés** (pas seulement prioritaires). L'étoile en début de ligne reflète `isPriorityLead`.
-
-**Vue Kanban** : `CRMKanbanView` mis à jour avec les nouvelles colonnes (Nouveau / Brochure / Qualifié / JPO / Candidat / Perdu). On ajoute par-dessus le même switch "Grouper par : Source | Niveau | Action" que `PriorityKanbanView` (extraire ce switch dans un composant partagé `KanbanGroupToggle`).
-
-## 4. Synchronisation Brochure ↔ Tous
-
-Aujourd'hui les deux vues lisent déjà `brochure_follow_ups` et `contacts` via React Query → cohérent en lecture.
-À garantir en écriture :
-
-- Quand on change un `call_status` / `qualification` / `manual_to_follow` dans l'une ou l'autre vue, invalider **les deux** queries (`crm-contacts`, `crm-brochure-followups-full`, `brochure-leads`).
-- `PriorityLeadsTable` (réutilisé en vue Liste de "Tous") expose déjà ces mutations ; vérifier que `BrochureLeadsTable` invalide aussi `crm-contacts` (ajouter si manquant).
-
-## 5. Suppressions / nettoyage
-
-- Retirer `TabsTrigger` + `TabsContent` `prioriser` dans `AdminCRM.tsx`
-- Retirer l'état `priorityView`, le calcul `priorityContacts` reste mais devient `priorityFiltered` (sous forme de prédicat appliqué à `filteredContacts` quand le toggle est actif)
-- Conserver `PriorityKanbanView` et `PriorityLeadsTable` comme briques réutilisées dans l'onglet Tous
-- Supprimer dans `contactDerivedStatus.ts` les entrées `to_contact` et `contacted`
+---
 
 ## Détails techniques
 
-- **Fichiers modifiés** : `src/lib/contactDerivedStatus.ts`, `src/components/admin/CRMKanbanView.tsx`, `src/components/admin/PriorityKanbanView.tsx` (extraire toggle), `src/components/admin/PriorityLeadsTable.tsx` (accepter un prop `mode='all'|'priority'` pour ne pas dépendre de `is_priority`), `src/pages/admin/AdminCRM.tsx`, `src/components/admin/BrochureLeadsTable.tsx` (invalidations).
-- **Fichier créé** : `src/lib/contactPriority.ts` (logique étoile auto).
-- **Pas de migration DB** : tout est dérivé côté front à partir des tables existantes (`contacts`, `candidatures`, `interactions`, `brochure_follow_ups`).
-- **Drag & drop kanban "Tous"** : drop dans "Qualifié" écrit `status='qualified'` ; drop dans "Perdu" écrit `status='lost'`. Les colonnes Brochure/JPO/Candidat sont **dérivées** (pas de drop écriture) — on désactive le drop sur ces colonnes via `isDropDisabled`.
+- Fichier modifié : `src/pages/admin/AdminCRM.tsx` uniquement (logique purement front, déjà en cache React Query).
+- `contactSignals.lastInteraction` agrège déjà : `last_interaction_at`, `first_interaction_at`, candidatures, stages, JPO. C'est la même source utilisée par la colonne "Dernière interaction" → cohérence garantie.
+- Le `useMemo` du split devra dépendre de `[contacts, contactSignals]`.
+- Pas de migration DB.
 
 ## Points à confirmer
 
-1. Pour la colonne **Candidat** dans le nouveau kanban : drop autorisé (= écrit `status='converted'` même sans candidature réelle), ou en lecture seule ? --> autorisé
-2. Lorsqu'un lead JPO est inscrit à une JPO **passée** mais qu'il devient candidat ensuite, il sort de "JPO" pour aller dans "Candidat" — OK ? (déjà géré par la cascade) --> oui
-3. Le filtre "Statut" du select reste sur les statuts DB (`new`, `qualified`, etc.) ou doit-il refléter les nouveaux statuts dérivés (Brochure, JPO, Candidat) ? --> les nouveaux statuts dérivés
+1. **Contacts sans aucune interaction** (lastInteraction null) : on garde le fallback `created_at` (proposé ci-dessus) ou on les bascule systématiquement dans "Année précédente" ? fallback gardé
+2. **Filtre date range** (`dateFrom`/`dateTo`) actuel d'Année précédente : on le porte dans la nouvelle `AllContactsView` partagée (dispo dans les 2 onglets), ou on le retire ? on les garde
