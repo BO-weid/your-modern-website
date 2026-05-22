@@ -538,21 +538,23 @@ const AdminCRMInner = () => {
     return m;
   }, [contacts, candidatures, followUpsByContact, pastEventContactIds, upcomingEventContactIds]);
 
-  // Filter contacts (current year only by default)
+  // Filter contacts (current year only by default).
+  // Le filtre "Statut" porte désormais sur le statut DÉRIVÉ (Brochure, JPO, Candidat…),
+  // pas sur la colonne contacts.status.
   const filteredContacts = useMemo(() => {
     return currentYearContacts.filter(contact => {
       const matchesSearch = 
         contact.first_name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
         contact.last_name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
         contact.email?.toLowerCase().includes(searchTerm.toLowerCase());
-      // Normalize status for filtering
-      const normalizedContactStatus = normalizeStatus(contact.status);
-      const matchesStatus = filterStatus === 'all' || normalizedContactStatus === filterStatus;
+      const derived = getDerivedContactStatus(contact, derivedSignalsMap.get(contact.id) || {});
+      const matchesStatus = filterStatus === 'all' || derived === filterStatus;
       const universe = contactSignals.get(contact.id)?.universe ?? 'autre';
       const matchesUniverse = filterUniverse === 'all' || universe === filterUniverse;
-      return matchesSearch && matchesStatus && matchesUniverse;
+      const matchesPriority = !priorityOnly || (priorityMap.get(contact.id)?.isPriority ?? false);
+      return matchesSearch && matchesStatus && matchesUniverse && matchesPriority;
     });
-  }, [currentYearContacts, searchTerm, filterStatus, filterUniverse, contactSignals]);
+  }, [currentYearContacts, searchTerm, filterStatus, filterUniverse, priorityOnly, derivedSignalsMap, contactSignals, priorityMap]);
 
   // Filter previous year contacts with date range
   const filteredPreviousYearContacts = useMemo(() => {
