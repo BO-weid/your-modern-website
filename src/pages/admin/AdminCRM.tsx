@@ -39,6 +39,12 @@ import {
   normalizeStatus,
   type ContactStatus 
 } from '@/lib/contactStatus';
+import {
+  DERIVED_STATUS_CONFIG,
+  getDerivedContactStatus,
+  type DerivedContactStatus,
+} from '@/lib/contactDerivedStatus';
+import { computeContactPriority } from '@/lib/contactPriority';
 import { classifyContact, UNIVERSE_LABELS, type Universe } from '@/lib/contactUniverse';
 import { formatDistanceToNowStrict } from 'date-fns';
 
