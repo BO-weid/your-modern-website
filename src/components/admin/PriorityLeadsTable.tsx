@@ -437,12 +437,22 @@ const PriorityLeadsTable = ({
                           size="icon"
                           variant="ghost"
                           className="h-8 w-8"
-                          title={contact.is_priority ? 'Retirer ⭐ priorité manuelle' : 'Marquer prioritaire ⭐'}
-                          onClick={() => onTogglePriority(contact.id, !contact.is_priority)}
+                          title={
+                            isManualPriority
+                              ? 'Retirer ⭐ priorité manuelle'
+                              : isAutoPriority
+                                ? `Auto-prioritaire : ${priorityReasons.join(', ')} — cliquer pour épingler manuellement`
+                                : 'Marquer prioritaire ⭐'
+                          }
+                          onClick={() => onTogglePriority(contact.id, !isManualPriority)}
                         >
                           <Star className={cn(
                             'h-4 w-4',
-                            contact.is_priority ? 'fill-amber-400 text-amber-400' : 'text-muted-foreground',
+                            isManualPriority
+                              ? 'fill-amber-400 text-amber-400'
+                              : isAutoPriority
+                                ? 'fill-amber-400/40 text-amber-400/70'
+                                : 'text-muted-foreground',
                           )} />
                         </Button>
                         <Popover>
