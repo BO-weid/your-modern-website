@@ -93,8 +93,18 @@ export default function PriorityKanbanView({
   upcomingEventContactIds,
   hotWarmContactIds,
   onContactClick,
+  initialGroupBy,
 }: PriorityKanbanViewProps) {
-  const [groupBy, setGroupBy] = useState<GroupBy>('source');
+  const [groupBy, setGroupBy] = useState<GroupBy>(initialGroupBy ?? 'source');
+
+  // Keep internal state in sync when parent toggles the group from outside.
+  useEffect(() => {
+    if (initialGroupBy && initialGroupBy !== groupBy) {
+      setGroupBy(initialGroupBy);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialGroupBy]);
+
   const queryClient = useQueryClient();
 
 
