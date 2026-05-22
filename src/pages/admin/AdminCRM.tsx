@@ -286,30 +286,9 @@ const AdminCRMInner = () => {
 
   
 
-  // Split contacts between current school year and previous years
-  const { currentYearContacts, previousYearContacts } = useMemo(() => {
-    const current: typeof contacts = [];
-    const previous: typeof contacts = [];
-    
-    if (!contacts) return { currentYearContacts: current, previousYearContacts: previous };
-    
-    contacts.forEach(contact => {
-      // Use the most recent of first_interaction_at and created_at so that
-      // leads imported with an older first_interaction_at still appear in
-      // the current school year if they were added to the CRM recently.
-      const fiAt = contact.first_interaction_at ? new Date(contact.first_interaction_at).getTime() : 0;
-      const cAt = contact.created_at ? new Date(contact.created_at).getTime() : 0;
-      const contactDate = new Date(Math.max(fiAt, cAt));
+  // (Split current vs previous school year is computed after contactSignals,
+  // so it can rely on the aggregated `lastInteraction` per contact.)
 
-      if (contactDate >= schoolYearStart) {
-        current.push(contact);
-      } else {
-        previous.push(contact);
-      }
-    });
-    
-    return { currentYearContacts: current, previousYearContacts: previous };
-  }, [contacts]);
 
   // Pre-compute per-contact signals: badges, universe, last interaction date.
   // Uses queries already loaded — no extra fetch.
