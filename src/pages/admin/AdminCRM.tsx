@@ -39,6 +39,12 @@ import {
   normalizeStatus,
   type ContactStatus 
 } from '@/lib/contactStatus';
+import {
+  DERIVED_STATUS_CONFIG,
+  getDerivedContactStatus,
+  type DerivedContactStatus,
+} from '@/lib/contactDerivedStatus';
+import { computeContactPriority } from '@/lib/contactPriority';
 import { classifyContact, UNIVERSE_LABELS, type Universe } from '@/lib/contactUniverse';
 import { formatDistanceToNowStrict } from 'date-fns';
 
@@ -72,10 +78,11 @@ const AdminCRMInner = () => {
   const [filterUniverse, setFilterUniverse] = useState<string>('all');
   const { openContactProfile } = useContactProfile();
   const [viewMode, setViewMode] = useState<'list' | 'kanban'>('list');
+  const [kanbanGroupBy, setKanbanGroupBy] = useState<'status' | 'source' | 'niveau' | 'action'>('status');
+  const [priorityOnly, setPriorityOnly] = useState(false);
   const [dateFrom, setDateFrom] = useState<Date | undefined>(undefined);
   const [dateTo, setDateTo] = useState<Date | undefined>(undefined);
   const [filterJpoDate, setFilterJpoDate] = useState<string>('all');
-  const [priorityView, setPriorityView] = useState<'list' | 'kanban'>('list');
   const [addContactOpen, setAddContactOpen] = useState(false);
 
   const queryClient = useQueryClient();
@@ -462,6 +469,26 @@ const AdminCRMInner = () => {
     return s;
   }, [jpoRegistrations]);
 
+  // Set des contacts ayant participé/été inscrits à une JPO PASSÉE.
+  const pastEventContactIds = useMemo(() => {
+    const s = new Set<string>();
+    const now = new Date();
+    (jpoRegistrations || []).forEach((r: any) => {
+      if (!r.contact_id) return;
+      const ev = r.event_date ? new Date(r.event_date) : null;
+      if (ev && ev < now) s.add(r.contact_id);
+    });
+    return s;
+  }, [jpoRegistrations]);
+
+  // Set des contacts ayant un signal brochure (interaction OU follow-up).
+  const brochureSignalContactIds = useMemo(() => {
+    const s = new Set<string>();
+    (brochureInteractions || []).forEach((i: any) => i.contact_id && s.add(i.contact_id));
+    (brochureFollowUps || []).forEach((f: any) => f.contact_id && s.add(f.contact_id));
+    return s;
+  }, [brochureInteractions, brochureFollowUps]);
+
   // Signaux dérivés (pour le Kanban global "Tous")
   const derivedSignalsMap = useMemo(() => {
     const candSet = new Set<string>(
@@ -476,34 +503,58 @@ const AdminCRMInner = () => {
     const m = new Map<string, any>();
     (contacts || []).forEach((c: any) => {
       const fu = followUpsByContact.get(c.id);
-      const hasBrochureCallAttempt = !!(fu?.first_call_status || fu?.second_call_status);
       m.set(c.id, {
         hasCandidature: candSet.has(c.id),
-        hasJpoRegistration: upcomingEventContactIds.has(c.id),
+        hasJpoRegistration: upcomingEventContactIds.has(c.id) || pastEventContactIds.has(c.id),
         hasHotOrWarmBrochure: hotWarmSet.has(c.id),
-        hasBrochureCallAttempt,
+        hasBrochureSignal: brochureSignalContactIds.has(c.id),
         brochureCallStatus: fu?.call_status || null,
         lastInteractionAt: contactSignals.get(c.id)?.lastInteraction || null,
       });
     });
     return m;
-  }, [contacts, candidatures, brochureFollowUps, upcomingEventContactIds, followUpsByContact, contactSignals]);
+  }, [contacts, candidatures, brochureFollowUps, upcomingEventContactIds, pastEventContactIds, brochureSignalContactIds, followUpsByContact, contactSignals]);
 
-  // Filter contacts (current year only by default)
+  // Priorité automatique (étoile) — règles métier.
+  const priorityMap = useMemo(() => {
+    const candSet = new Set<string>(
+      (candidatures || []).map((c: any) => c.contact_id).filter(Boolean),
+    );
+    const m = new Map<string, { isPriority: boolean; reasons: string[] }>();
+    (contacts || []).forEach((c: any) => {
+      const fu = followUpsByContact.get(c.id);
+      const manual = normalizeStatus(c.status);
+      m.set(c.id, computeContactPriority({
+        isManualPriority: !!c.is_priority,
+        hasPastJpo: pastEventContactIds.has(c.id),
+        hasFutureJpo: upcomingEventContactIds.has(c.id),
+        hasCandidature: candSet.has(c.id),
+        isLost: manual === 'lost' || fu?.call_status === 'lost',
+        brochureQualification: fu?.qualification || null,
+        brochureManualToFollow: !!fu?.manual_to_follow,
+        brochureCallStatus: fu?.call_status || null,
+      }));
+    });
+    return m;
+  }, [contacts, candidatures, followUpsByContact, pastEventContactIds, upcomingEventContactIds]);
+
+  // Filter contacts (current year only by default).
+  // Le filtre "Statut" porte désormais sur le statut DÉRIVÉ (Brochure, JPO, Candidat…),
+  // pas sur la colonne contacts.status.
   const filteredContacts = useMemo(() => {
     return currentYearContacts.filter(contact => {
       const matchesSearch = 
         contact.first_name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
         contact.last_name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
         contact.email?.toLowerCase().includes(searchTerm.toLowerCase());
-      // Normalize status for filtering
-      const normalizedContactStatus = normalizeStatus(contact.status);
-      const matchesStatus = filterStatus === 'all' || normalizedContactStatus === filterStatus;
+      const derived = getDerivedContactStatus(contact, derivedSignalsMap.get(contact.id) || {});
+      const matchesStatus = filterStatus === 'all' || derived === filterStatus;
       const universe = contactSignals.get(contact.id)?.universe ?? 'autre';
       const matchesUniverse = filterUniverse === 'all' || universe === filterUniverse;
-      return matchesSearch && matchesStatus && matchesUniverse;
+      const matchesPriority = !priorityOnly || (priorityMap.get(contact.id)?.isPriority ?? false);
+      return matchesSearch && matchesStatus && matchesUniverse && matchesPriority;
     });
-  }, [currentYearContacts, searchTerm, filterStatus, filterUniverse, contactSignals]);
+  }, [currentYearContacts, searchTerm, filterStatus, filterUniverse, priorityOnly, derivedSignalsMap, contactSignals, priorityMap]);
 
   // Filter previous year contacts with date range
   const filteredPreviousYearContacts = useMemo(() => {
@@ -812,10 +863,6 @@ const AdminCRMInner = () => {
               <Users className="h-4 w-4 mr-2" />
               Tous ({stats.total})
             </TabsTrigger>
-            <TabsTrigger value="prioriser" className="data-[state=active]:bg-amber-600">
-              <Flame className="h-4 w-4 mr-2" />
-              À prioriser ({priorityContacts.length})
-            </TabsTrigger>
             <TabsTrigger value="brochures" className="data-[state=active]:bg-primary">
               <BookOpen className="h-4 w-4 mr-2" />
               Brochures
@@ -909,7 +956,7 @@ const AdminCRMInner = () => {
 
         {/* Tous les contacts */}
         <TabsContent value="tous">
-          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2 mb-4">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2 mb-4 flex-wrap">
             <div className="relative w-full sm:w-64">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input
@@ -920,13 +967,13 @@ const AdminCRMInner = () => {
               />
             </div>
             <Select value={filterStatus} onValueChange={setFilterStatus}>
-              <SelectTrigger className="w-full sm:w-40 bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
+              <SelectTrigger className="w-full sm:w-44 bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
                 <SelectValue placeholder="Statut" />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">Tous les statuts</SelectItem>
-                {STATUS_CONFIG.map(status => (
-                  <SelectItem key={status.id} value={status.id}>{status.label}</SelectItem>
+                {DERIVED_STATUS_CONFIG.map(s => (
+                  <SelectItem key={s.id} value={s.id}>{s.label}</SelectItem>
                 ))}
               </SelectContent>
             </Select>
@@ -941,126 +988,76 @@ const AdminCRMInner = () => {
                 ))}
               </SelectContent>
             </Select>
+            <Button
+              variant={priorityOnly ? 'default' : 'outline'}
+              size="sm"
+              onClick={() => setPriorityOnly(v => !v)}
+              className={cn('h-9', priorityOnly && 'bg-amber-500 hover:bg-amber-600 text-white')}
+              title="Afficher uniquement les leads prioritaires (étoile)"
+            >
+              <Star className={cn('h-4 w-4 mr-2', priorityOnly && 'fill-current')} />
+              Prioritaires
+            </Button>
             <CopyEmailsButton emails={filteredContacts.map((c: any) => c.email)} />
+
+            {viewMode === 'kanban' && (
+              <div className="ml-auto inline-flex rounded-md border border-[hsl(220,20%,20%)] bg-[hsl(220,20%,14%)] p-0.5">
+                {(['status','source','niveau','action'] as const).map(g => (
+                  <Button
+                    key={g}
+                    variant={kanbanGroupBy === g ? 'secondary' : 'ghost'}
+                    size="sm"
+                    className="h-7 px-3 text-xs capitalize"
+                    onClick={() => setKanbanGroupBy(g)}
+                  >
+                    {g === 'status' ? 'Statut' : g === 'source' ? 'Source' : g === 'niveau' ? 'Niveau' : 'Action'}
+                  </Button>
+                ))}
+              </div>
+            )}
           </div>
 
           {viewMode === 'kanban' ? (
-            <CRMKanbanView 
-              contacts={filteredContacts}
-              derivedSignals={derivedSignalsMap as any}
-              onContactClick={handleOpenProfile}
-              onStatusChange={handleStatusChange}
-            />
-          ) : (
-            <Card className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
-              <CardContent className="p-0">
-                {contactsLoading ? (
-                  <div className="p-8 text-center text-muted-foreground">Chargement...</div>
-                ) : filteredContacts.length > 0 ? (
-                  <div className="divide-y divide-[hsl(220,20%,20%)]">
-                    {filteredContacts.map((contact: any) => (
-                      <ContactRow key={contact.id} contact={contact} />
-                    ))}
-                  </div>
-                ) : (
-                  <div className="p-8 text-center text-muted-foreground">Aucun contact</div>
-                )}
-              </CardContent>
-            </Card>
-          )}
-        </TabsContent>
-
-
-        {/* À prioriser : manuels + brochures chaud/tiède + JPO (hors candidats) */}
-        <TabsContent value="prioriser">
-          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2 mb-4">
-            <div className="relative w-full sm:w-64">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              <Input
-                placeholder="Rechercher..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="pl-10 bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]"
+            kanbanGroupBy === 'status' ? (
+              <CRMKanbanView 
+                contacts={filteredContacts}
+                derivedSignals={derivedSignalsMap as any}
+                onContactClick={handleOpenProfile}
+                onStatusChange={handleStatusChange}
               />
-            </div>
-            <Select value={filterStatus} onValueChange={setFilterStatus}>
-              <SelectTrigger className="w-full sm:w-40 bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
-                <SelectValue placeholder="Statut" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">Tous les statuts</SelectItem>
-                {STATUS_CONFIG.map(status => (
-                  <SelectItem key={status.id} value={status.id}>{status.label}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <Select value={filterUniverse} onValueChange={setFilterUniverse}>
-              <SelectTrigger className="w-full sm:w-40 bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
-                <SelectValue placeholder="Univers" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">Tous les univers</SelectItem>
-                {(Object.entries(UNIVERSE_LABELS) as [Universe, string][]).map(([k, label]) => (
-                  <SelectItem key={k} value={k}>{label}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <div className="ml-auto flex items-center gap-2">
-              <div className="inline-flex rounded-md border border-[hsl(220,20%,20%)] bg-[hsl(220,20%,14%)] p-0.5">
-                <Button
-                  variant={priorityView === 'list' ? 'secondary' : 'ghost'}
-                  size="sm"
-                  className="h-8 px-3"
-                  onClick={() => setPriorityView('list')}
-                >
-                  <List className="h-4 w-4" />
-                </Button>
-                <Button
-                  variant={priorityView === 'kanban' ? 'secondary' : 'ghost'}
-                  size="sm"
-                  className="h-8 px-3"
-                  onClick={() => setPriorityView('kanban')}
-                >
-                  <LayoutGrid className="h-4 w-4" />
-                </Button>
-              </div>
-              <CopyEmailsButton emails={priorityContacts.map((c: any) => c.email)} />
-            </div>
-          </div>
-          <p className="text-xs text-muted-foreground mb-3">
-            Leads à plus forte intention : marqués ⭐ manuellement, brochures qualifiées chaud/tiède, ou inscrits à un événement. Hors candidats déjà soumis.
-          </p>
-          {priorityView === 'kanban' ? (
-            <PriorityKanbanView
-              contacts={priorityContacts as any}
-              signalsMap={contactSignals as any}
-              callNotesMap={
-                new Map(
-                  (brochureFollowUps || [])
-                    .filter((f: any) => f.contact_id && f.call_notes)
-                    .map((f: any) => [f.contact_id, f.call_notes as string])
-                )
-              }
-              followUpsMap={followUpsByContact as any}
-              upcomingEventContactIds={upcomingEventContactIds}
-              hotWarmContactIds={
-                new Set(
-                  (brochureFollowUps || [])
-                    .filter((f: any) => f.qualification === 'hot' || f.qualification === 'warm')
-                    .map((f: any) => f.contact_id)
-                    .filter(Boolean) as string[]
-                )
-              }
-              onContactClick={handleOpenProfile}
-
-            />
+            ) : (
+              <PriorityKanbanView
+                contacts={filteredContacts as any}
+                signalsMap={contactSignals as any}
+                callNotesMap={
+                  new Map(
+                    (brochureFollowUps || [])
+                      .filter((f: any) => f.contact_id && f.call_notes)
+                      .map((f: any) => [f.contact_id, f.call_notes as string])
+                  )
+                }
+                followUpsMap={followUpsByContact as any}
+                upcomingEventContactIds={upcomingEventContactIds}
+                hotWarmContactIds={
+                  new Set(
+                    (brochureFollowUps || [])
+                      .filter((f: any) => f.qualification === 'hot' || f.qualification === 'warm')
+                      .map((f: any) => f.contact_id)
+                      .filter(Boolean) as string[]
+                  )
+                }
+                onContactClick={handleOpenProfile}
+                initialGroupBy={kanbanGroupBy as any}
+              />
+            )
           ) : (
             <PriorityLeadsTable
-              contacts={priorityContacts}
+              contacts={filteredContacts}
               signalsMap={contactSignals as any}
               followUpsByContact={followUpsByContact}
               brochureInteractionByContact={brochureInteractionByContact}
               emailOpenedContactIds={emailOpenedContactIds}
+              priorityMap={priorityMap}
               onContactClick={handleOpenProfile}
               onTogglePriority={(contactId, isPriority) =>
                 togglePriorityMutation.mutate({ contactId, isPriority })
@@ -1068,6 +1065,7 @@ const AdminCRMInner = () => {
             />
           )}
         </TabsContent>
+
 
         {/* Inscriptions stages */}
         <TabsContent value="inscriptions">

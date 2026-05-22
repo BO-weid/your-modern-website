@@ -1,27 +1,27 @@
 /**
- * Statut dérivé d'un contact, calculé en temps réel à partir des signaux
- * (candidatures, brochures, JPO, appels…) plutôt que du seul champ `status`
- * souvent figé à "new".
+ * Statut dérivé d'un contact pour l'onglet CRM "Tous".
  *
  * Cascade (priorité décroissante) :
- *   converted > lost > qualified > contacted > to_contact > new
+ *   lost > converted (Candidat) > jpo > qualified > brochure > new
  *
- * - converted  : candidature soumise OU statut manuel `converted`
- * - lost       : statut manuel `lost` OU appel brochure marqué lost
- * - qualified  : brochure hot/warm, inscription JPO, OU statut manuel `qualified`
- * - contacted  : au moins un signal d'interaction sortante (appel brochure
- *                enregistré, follow_up actif, statut manuel `contacted`)
- * - to_contact : créé il y a > 7 jours, aucun signal, aucun appel
- * - new        : créé il y a < 7 jours, aucun signal
+ * - converted : une candidature soumise OU statut manuel `converted`
+ * - lost      : statut manuel `lost` OU brochure call_status = `lost`
+ * - jpo       : inscription JPO (passée ou future)
+ * - qualified : qualification manuelle (statut manuel `qualified`,
+ *               brochure qualification hot/warm, ou call_status qualifié)
+ * - brochure  : signal brochure présent (interaction OU follow-up)
+ *               y compris « pas de réponse / messagerie » et tout statut
+ *               d'appel intermédiaire non encore qualifié
+ * - new       : aucun signal
  */
 
 import { normalizeStatus, type ContactStatus } from './contactStatus';
 
 export type DerivedContactStatus =
   | 'new'
-  | 'to_contact'
-  | 'contacted'
+  | 'brochure'
   | 'qualified'
+  | 'jpo'
   | 'converted'
   | 'lost';
 
@@ -29,12 +29,12 @@ export interface DerivedStatusSignals {
   hasCandidature?: boolean;
   hasJpoRegistration?: boolean;
   hasHotOrWarmBrochure?: boolean;
-  hasBrochureCallAttempt?: boolean;
-  brochureCallStatus?: string | null; // dernier call_status connu
+  hasBrochureSignal?: boolean; // interaction brochure ou follow-up
+  brochureCallStatus?: string | null;
   lastInteractionAt?: Date | null;
 }
 
-const DAYS_BEFORE_TO_CONTACT = 7;
+const QUALIFIED_CALL_STATUSES = new Set(['qualified', 'follow_up']);
 
 export function getDerivedContactStatus(
   contact: { status?: string | null; created_at?: string | null },
@@ -42,37 +42,28 @@ export function getDerivedContactStatus(
 ): DerivedContactStatus {
   const manual = normalizeStatus(contact.status);
 
-  // 1. Converted (candidat soumis ou status manuel)
-  if (signals.hasCandidature || manual === 'converted') return 'converted';
-
-  // 2. Lost
+  // 1. Perdu — priorité absolue
   if (manual === 'lost' || signals.brochureCallStatus === 'lost') return 'lost';
 
-  // 3. Qualified
+  // 2. Candidat
+  if (signals.hasCandidature || manual === 'converted') return 'converted';
+
+  // 3. JPO
+  if (signals.hasJpoRegistration) return 'jpo';
+
+  // 4. Qualifié — seulement qualification manuelle/explicite
   if (
     manual === 'qualified' ||
     signals.hasHotOrWarmBrochure ||
-    signals.hasJpoRegistration
+    (signals.brochureCallStatus && QUALIFIED_CALL_STATUSES.has(signals.brochureCallStatus))
   ) {
     return 'qualified';
   }
 
-  // 4. Contacted (au moins un signal de contact sortant)
-  if (
-    manual === 'contacted' ||
-    signals.hasBrochureCallAttempt ||
-    signals.brochureCallStatus === 'follow_up' ||
-    signals.brochureCallStatus === 'called'
-  ) {
-    return 'contacted';
-  }
+  // 5. Brochure — inclut "pas de réponse", "messagerie", "appelé"…
+  if (signals.hasBrochureSignal) return 'brochure';
 
-  // 5. New vs À contacter selon ancienneté
-  const created = contact.created_at ? new Date(contact.created_at) : null;
-  if (created) {
-    const days = (Date.now() - created.getTime()) / 86_400_000;
-    if (days > DAYS_BEFORE_TO_CONTACT) return 'to_contact';
-  }
+  // 6. Nouveau
   return 'new';
 }
 
@@ -82,47 +73,51 @@ export interface DerivedStatusConfig {
   description: string;
   color: string;
   badgeClass: string;
-  /** Statut DB à écrire si l'utilisateur drague une carte dans cette colonne. */
+  /** Statut DB écrit si l'utilisateur drague la carte dans cette colonne. */
   dbStatus: ContactStatus;
+  /** Colonne purement dérivée : drop interdit dans le kanban. */
+  derivedOnly?: boolean;
 }
 
 export const DERIVED_STATUS_CONFIG: DerivedStatusConfig[] = [
   {
     id: 'new',
     label: 'Nouveau',
-    description: 'Créé il y a moins de 7 jours, aucune action',
+    description: 'Aucun signal, aucune interaction',
     color: 'bg-green-500',
     badgeClass: 'bg-green-500/10 text-green-400',
     dbStatus: 'new',
   },
   {
-    id: 'to_contact',
-    label: 'À contacter',
-    description: 'Lead dormant > 7 jours, aucun appel',
-    color: 'bg-amber-500',
-    badgeClass: 'bg-amber-500/10 text-amber-400',
-    dbStatus: 'new',
-  },
-  {
-    id: 'contacted',
-    label: 'Contacté',
-    description: 'Au moins un appel ou relance enregistré',
+    id: 'brochure',
+    label: 'Brochure',
+    description: 'A demandé une brochure, en cours de contact',
     color: 'bg-blue-500',
     badgeClass: 'bg-blue-500/10 text-blue-400',
-    dbStatus: 'contacted',
+    dbStatus: 'new',
+    derivedOnly: true,
   },
   {
     id: 'qualified',
     label: 'Qualifié',
-    description: 'Brochure chaud/tiède, JPO confirmée…',
+    description: 'Qualifié manuellement (à rappeler, qualifié, à relancer…)',
     color: 'bg-yellow-500',
     badgeClass: 'bg-yellow-500/10 text-yellow-400',
     dbStatus: 'qualified',
   },
   {
+    id: 'jpo',
+    label: 'JPO',
+    description: 'Inscrit à une JPO',
+    color: 'bg-cyan-500',
+    badgeClass: 'bg-cyan-500/10 text-cyan-400',
+    dbStatus: 'qualified',
+    derivedOnly: true,
+  },
+  {
     id: 'converted',
-    label: 'Inscrit',
-    description: 'Candidature soumise ou inscription',
+    label: 'Candidat',
+    description: 'Candidature soumise',
     color: 'bg-emerald-500',
     badgeClass: 'bg-emerald-500/10 text-emerald-400',
     dbStatus: 'converted',
@@ -130,7 +125,7 @@ export const DERIVED_STATUS_CONFIG: DerivedStatusConfig[] = [
   {
     id: 'lost',
     label: 'Perdu',
-    description: 'Manuellement marqué perdu',
+    description: 'Marqué perdu',
     color: 'bg-gray-500',
     badgeClass: 'bg-gray-500/10 text-gray-400',
     dbStatus: 'lost',
