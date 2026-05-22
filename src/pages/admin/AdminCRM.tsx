@@ -553,28 +553,30 @@ const AdminCRMInner = () => {
     });
   }, [currentYearContacts, searchTerm, filterStatus, filterUniverse, priorityOnly, derivedSignalsMap, contactSignals, priorityMap]);
 
-  // Filter previous year contacts with date range
+  // Filter previous year contacts — mêmes filtres que "Tous" (statut dérivé,
+  // univers, prioritaires), plus le filtre de plage de dates spécifique à
+  // l'onglet année précédente (basé sur la dernière interaction).
   const filteredPreviousYearContacts = useMemo(() => {
     return previousYearContacts.filter(contact => {
-      const matchesSearch = 
+      const matchesSearch =
         contact.first_name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
         contact.last_name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
         contact.email?.toLowerCase().includes(searchTerm.toLowerCase());
-      // Normalize status for filtering
-      const normalizedContactStatus = normalizeStatus(contact.status);
-      const matchesStatus = filterStatus === 'all' || normalizedContactStatus === filterStatus;
-      
-      // Date range filter
-      const contactDate = contact.first_interaction_at 
-        ? new Date(contact.first_interaction_at)
-        : new Date(contact.created_at);
-      
-      const matchesDateFrom = !dateFrom || contactDate >= dateFrom;
-      const matchesDateTo = !dateTo || contactDate <= new Date(dateTo.getTime() + 24 * 60 * 60 * 1000 - 1); // End of day
-      
-      return matchesSearch && matchesStatus && matchesDateFrom && matchesDateTo;
+      const derived = getDerivedContactStatus(contact, derivedSignalsMap.get(contact.id) || {});
+      const matchesStatus = filterStatus === 'all' || derived === filterStatus;
+      const universe = contactSignals.get(contact.id)?.universe ?? 'autre';
+      const matchesUniverse = filterUniverse === 'all' || universe === filterUniverse;
+      const matchesPriority = !priorityOnly || (priorityMap.get(contact.id)?.isPriority ?? false);
+
+      const lastInter = contactSignals.get(contact.id)?.lastInteraction || null;
+      const refDate = lastInter ?? (contact.created_at ? new Date(contact.created_at) : null);
+      const matchesDateFrom = !dateFrom || (refDate != null && refDate >= dateFrom);
+      const matchesDateTo = !dateTo || (refDate != null && refDate <= new Date(dateTo.getTime() + 24 * 60 * 60 * 1000 - 1));
+
+      return matchesSearch && matchesStatus && matchesUniverse && matchesPriority && matchesDateFrom && matchesDateTo;
     });
-  }, [previousYearContacts, searchTerm, filterStatus, dateFrom, dateTo]);
+  }, [previousYearContacts, searchTerm, filterStatus, filterUniverse, priorityOnly, dateFrom, dateTo, derivedSignalsMap, contactSignals, priorityMap]);
+
 
 
   // Priority toggle mutation
