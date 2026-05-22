@@ -1100,120 +1100,165 @@ const AdminCRMInner = () => {
 
         {/* Année Précédente */}
         <TabsContent value="annee_precedente">
-          <div className="mb-4">
-            <div className="bg-amber-500/10 border border-amber-500/30 rounded-lg p-4 mb-4">
-              <p className="text-sm text-amber-400">
-                Ces contacts ont été enregistrés avant le 1er septembre {schoolYearStart.getFullYear()} et ne sont pas comptabilisés dans les statistiques principales.
-              </p>
-            </div>
-            <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2 flex-wrap">
-              <div className="relative w-full sm:w-64">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                <Input
-                  placeholder="Rechercher..."
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  className="pl-10 bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]"
-                />
-              </div>
-              <Select value={filterStatus} onValueChange={setFilterStatus}>
-                <SelectTrigger className="w-full sm:w-40 bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
-                  <SelectValue placeholder="Statut" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">Tous les statuts</SelectItem>
-                  {STATUS_CONFIG.map(status => (
-                    <SelectItem key={status.id} value={status.id}>{status.label}</SelectItem>
-                  ))}
-              </SelectContent>
-            </Select>
-            <CopyEmailsButton emails={filteredPreviousYearContacts.map((c: any) => c.email)} />
-              
-              {/* Date range filter */}
-              <div className="flex items-center gap-2">
-                <Popover>
-                  <PopoverTrigger asChild>
-                    <Button
-                      variant="outline"
-                      className={cn(
-                        "w-[140px] justify-start text-left font-normal bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]",
-                        !dateFrom && "text-muted-foreground"
-                      )}
-                    >
-                      <CalendarIcon className="mr-2 h-4 w-4" />
-                      {dateFrom ? format(dateFrom, "dd/MM/yyyy") : "Du"}
-                    </Button>
-                  </PopoverTrigger>
-                  <PopoverContent className="w-auto p-0" align="start">
-                    <Calendar
-                      mode="single"
-                      selected={dateFrom}
-                      onSelect={setDateFrom}
-                      initialFocus
-                      locale={fr}
-                      className={cn("p-3 pointer-events-auto")}
-                    />
-                  </PopoverContent>
-                </Popover>
-                
-                <Popover>
-                  <PopoverTrigger asChild>
-                    <Button
-                      variant="outline"
-                      className={cn(
-                        "w-[140px] justify-start text-left font-normal bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]",
-                        !dateTo && "text-muted-foreground"
-                      )}
-                    >
-                      <CalendarIcon className="mr-2 h-4 w-4" />
-                      {dateTo ? format(dateTo, "dd/MM/yyyy") : "Au"}
-                    </Button>
-                  </PopoverTrigger>
-                  <PopoverContent className="w-auto p-0" align="start">
-                    <Calendar
-                      mode="single"
-                      selected={dateTo}
-                      onSelect={setDateTo}
-                      initialFocus
-                      locale={fr}
-                      className={cn("p-3 pointer-events-auto")}
-                    />
-                  </PopoverContent>
-                </Popover>
-                
-                {(dateFrom || dateTo) && (
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    onClick={() => {
-                      setDateFrom(undefined);
-                      setDateTo(undefined);
-                    }}
-                    className="h-8 w-8"
-                  >
-                    <X className="h-4 w-4" />
-                  </Button>
-                )}
-              </div>
-            </div>
+          <div className="bg-amber-500/10 border border-amber-500/30 rounded-lg p-4 mb-4">
+            <p className="text-sm text-amber-400">
+              Ces contacts n'ont eu aucune interaction depuis le 1er septembre {schoolYearStart.getFullYear()} et ne sont pas comptabilisés dans les statistiques principales.
+            </p>
           </div>
 
-          <Card className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
-            <CardContent className="p-0">
-              {contactsLoading ? (
-                <div className="p-8 text-center text-muted-foreground">Chargement...</div>
-              ) : filteredPreviousYearContacts.length > 0 ? (
-                <div className="divide-y divide-[hsl(220,20%,20%)]">
-                  {filteredPreviousYearContacts.map((contact: any) => (
-                    <ContactRow key={contact.id} contact={contact} />
-                  ))}
-                </div>
-              ) : (
-                <div className="p-8 text-center text-muted-foreground">Aucun contact de l'année précédente</div>
+          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2 mb-4 flex-wrap">
+            <div className="relative w-full sm:w-64">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Input
+                placeholder="Rechercher..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="pl-10 bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]"
+              />
+            </div>
+            <Select value={filterStatus} onValueChange={setFilterStatus}>
+              <SelectTrigger className="w-full sm:w-44 bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
+                <SelectValue placeholder="Statut" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Tous les statuts</SelectItem>
+                {DERIVED_STATUS_CONFIG.map(s => (
+                  <SelectItem key={s.id} value={s.id}>{s.label}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <Select value={filterUniverse} onValueChange={setFilterUniverse}>
+              <SelectTrigger className="w-full sm:w-40 bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
+                <SelectValue placeholder="Univers" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Tous les univers</SelectItem>
+                {(Object.entries(UNIVERSE_LABELS) as [Universe, string][]).map(([k, label]) => (
+                  <SelectItem key={k} value={k}>{label}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <Button
+              variant={priorityOnly ? 'default' : 'outline'}
+              size="sm"
+              onClick={() => setPriorityOnly(v => !v)}
+              className={cn('h-9', priorityOnly && 'bg-amber-500 hover:bg-amber-600 text-white')}
+              title="Afficher uniquement les leads prioritaires (étoile)"
+            >
+              <Star className={cn('h-4 w-4 mr-2', priorityOnly && 'fill-current')} />
+              Prioritaires
+            </Button>
+            <CopyEmailsButton emails={filteredPreviousYearContacts.map((c: any) => c.email)} />
+
+            {/* Date range filter (spécifique à l'année précédente) */}
+            <div className="flex items-center gap-2">
+              <Popover>
+                <PopoverTrigger asChild>
+                  <Button
+                    variant="outline"
+                    className={cn(
+                      "w-[140px] justify-start text-left font-normal bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]",
+                      !dateFrom && "text-muted-foreground"
+                    )}
+                  >
+                    <CalendarIcon className="mr-2 h-4 w-4" />
+                    {dateFrom ? format(dateFrom, "dd/MM/yyyy") : "Du"}
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent className="w-auto p-0" align="start">
+                  <Calendar mode="single" selected={dateFrom} onSelect={setDateFrom} initialFocus locale={fr} className={cn("p-3 pointer-events-auto")} />
+                </PopoverContent>
+              </Popover>
+              <Popover>
+                <PopoverTrigger asChild>
+                  <Button
+                    variant="outline"
+                    className={cn(
+                      "w-[140px] justify-start text-left font-normal bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]",
+                      !dateTo && "text-muted-foreground"
+                    )}
+                  >
+                    <CalendarIcon className="mr-2 h-4 w-4" />
+                    {dateTo ? format(dateTo, "dd/MM/yyyy") : "Au"}
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent className="w-auto p-0" align="start">
+                  <Calendar mode="single" selected={dateTo} onSelect={setDateTo} initialFocus locale={fr} className={cn("p-3 pointer-events-auto")} />
+                </PopoverContent>
+              </Popover>
+              {(dateFrom || dateTo) && (
+                <Button variant="ghost" size="icon" onClick={() => { setDateFrom(undefined); setDateTo(undefined); }} className="h-8 w-8">
+                  <X className="h-4 w-4" />
+                </Button>
               )}
-            </CardContent>
-          </Card>
+            </div>
+
+            {viewMode === 'kanban' && (
+              <div className="ml-auto inline-flex rounded-md border border-[hsl(220,20%,20%)] bg-[hsl(220,20%,14%)] p-0.5">
+                {(['status','source','niveau','action'] as const).map(g => (
+                  <Button
+                    key={g}
+                    variant={kanbanGroupBy === g ? 'secondary' : 'ghost'}
+                    size="sm"
+                    className="h-7 px-3 text-xs capitalize"
+                    onClick={() => setKanbanGroupBy(g)}
+                  >
+                    {g === 'status' ? 'Statut' : g === 'source' ? 'Source' : g === 'niveau' ? 'Niveau' : 'Action'}
+                  </Button>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {viewMode === 'kanban' ? (
+            kanbanGroupBy === 'status' ? (
+              <CRMKanbanView
+                contacts={filteredPreviousYearContacts}
+                derivedSignals={derivedSignalsMap as any}
+                onContactClick={handleOpenProfile}
+                onStatusChange={handleStatusChange}
+              />
+            ) : (
+              <PriorityKanbanView
+                contacts={filteredPreviousYearContacts as any}
+                signalsMap={contactSignals as any}
+                callNotesMap={
+                  new Map(
+                    (brochureFollowUps || [])
+                      .filter((f: any) => f.contact_id && f.call_notes)
+                      .map((f: any) => [f.contact_id, f.call_notes as string])
+                  )
+                }
+                followUpsMap={followUpsByContact as any}
+                upcomingEventContactIds={upcomingEventContactIds}
+                hotWarmContactIds={
+                  new Set(
+                    (brochureFollowUps || [])
+                      .filter((f: any) => f.qualification === 'hot' || f.qualification === 'warm')
+                      .map((f: any) => f.contact_id)
+                      .filter(Boolean) as string[]
+                  )
+                }
+                onContactClick={handleOpenProfile}
+                initialGroupBy={kanbanGroupBy as any}
+              />
+            )
+          ) : (
+            <PriorityLeadsTable
+              contacts={filteredPreviousYearContacts}
+              signalsMap={contactSignals as any}
+              followUpsByContact={followUpsByContact}
+              brochureInteractionByContact={brochureInteractionByContact}
+              emailOpenedContactIds={emailOpenedContactIds}
+              priorityMap={priorityMap}
+              onContactClick={handleOpenProfile}
+              onTogglePriority={(contactId, isPriority) =>
+                togglePriorityMutation.mutate({ contactId, isPriority })
+              }
+            />
+          )}
         </TabsContent>
+
 
         {/* Duplicate Detection */}
         <TabsContent value="doublons">
