@@ -168,6 +168,9 @@ const CRMKanbanView = ({ contacts, derivedSignals, onContactClick, onStatusChang
     const target = destination.droppableId as DerivedContactStatus;
     const cfg = DERIVED_STATUS_MAP[target];
     if (!cfg) return;
+    // Les colonnes purement dérivées (Brochure, JPO) ne peuvent pas être la cible d'un drop —
+    // elles dépendent uniquement de signaux (brochure_follow_ups, jpo_registrations).
+    if (cfg.derivedOnly) return;
     onStatusChange(draggableId, cfg.dbStatus, source.droppableId);
   };
 
