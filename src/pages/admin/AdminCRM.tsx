@@ -863,10 +863,6 @@ const AdminCRMInner = () => {
               <Users className="h-4 w-4 mr-2" />
               Tous ({stats.total})
             </TabsTrigger>
-            <TabsTrigger value="prioriser" className="data-[state=active]:bg-amber-600">
-              <Flame className="h-4 w-4 mr-2" />
-              À prioriser ({priorityContacts.length})
-            </TabsTrigger>
             <TabsTrigger value="brochures" className="data-[state=active]:bg-primary">
               <BookOpen className="h-4 w-4 mr-2" />
               Brochures
