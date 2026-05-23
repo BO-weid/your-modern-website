@@ -40,6 +40,13 @@ const eventActionConfig = {
   icon: CalendarCheck,
 };
 
+// Affichage uniquement (non persistant) pour les candidats (candidature soumise).
+const candidateActionConfig = {
+  label: 'Candidat',
+  color: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30',
+  icon: GraduationCap,
+};
+
 
 const qualificationConfig: Record<string, { label: string; color: string }> = {
   hot: { label: 'Chaud', color: 'bg-red-500/20 text-red-400' },
