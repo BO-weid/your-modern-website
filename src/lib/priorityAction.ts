@@ -118,9 +118,10 @@ export const PRIORITY_ACTION_CONFIG: PriorityActionConfig[] = [
   },
   {
     id: 'event_registered',
-    label: 'Inscrits événement',
+    label: 'Événement',
     short: 'Événement',
     description: 'JPO / réunion à venir',
     color: 'bg-emerald-500',
   },
+
 ];
