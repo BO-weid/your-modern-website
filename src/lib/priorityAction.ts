@@ -17,7 +17,8 @@ export type PriorityAction =
   | 'no_answer'
   | 'follow_up'
   | 'to_watch'
-  | 'event_registered';
+  | 'event_registered'
+  | 'candidate';
 
 export interface PriorityFollowUp {
   call_status?: string | null;
