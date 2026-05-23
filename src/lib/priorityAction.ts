@@ -126,6 +126,11 @@ export const PRIORITY_ACTION_CONFIG: PriorityActionConfig[] = [
     short: 'Événement',
     description: 'JPO / réunion à venir',
     color: 'bg-emerald-500',
+  {
+    id: 'candidate',
+    label: 'Candidat',
+    short: 'Candidat',
+    description: 'Candidature soumise',
+    color: 'bg-emerald-500',
   },
-
 ];
