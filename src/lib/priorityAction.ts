@@ -33,14 +33,17 @@ export interface PriorityActionInput {
   is_priority?: boolean | null;
   hasUpcomingEvent: boolean;
   hasHotOrWarmBrochure: boolean;
+  /** Candidat = candidature soumise. Sort de la logique CRM → jamais marqué « Événement ». */
+  hasCandidature?: boolean;
   followUp?: PriorityFollowUp | null;
 }
 
 const NO_RESP = new Set(['no_response', 'no_answer', 'voicemail']);
 
 export function getPriorityAction(input: PriorityActionInput): PriorityAction {
-  // 1. Inscrit événement → suivi léger
-  if (input.hasUpcomingEvent) return 'event_registered';
+  // 1. Inscrit événement à venir (et pas candidat) → suivi léger « Événement »
+  if (input.hasUpcomingEvent && !input.hasCandidature) return 'event_registered';
+
 
   const fu = input.followUp;
   const raw = fu?.call_status || 'pending';
