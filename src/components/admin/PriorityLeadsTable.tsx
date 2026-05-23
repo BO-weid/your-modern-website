@@ -248,7 +248,16 @@ const PriorityLeadsTable = ({
                 const priorityReasons = auto?.reasons || [];
 
                 const statusConfig = callStatusConfig[callStatus] || callStatusConfig.pending;
-                const StatusIcon = statusConfig.icon;
+                // Override « Événement » : JPO à venir, non candidat, pas d'override manuel du statut d'appel.
+                const showEventAction =
+                  !!upcomingEventContactIds?.has(contact.id) &&
+                  !candidateContactIds?.has(contact.id) &&
+                  callStatus === 'pending';
+                const displayedStatusConfig = showEventAction
+                  ? { label: eventActionConfig.label, color: eventActionConfig.color, icon: eventActionConfig.icon }
+                  : statusConfig;
+                const StatusIcon = displayedStatusConfig.icon;
+
 
                 return (
                   <TableRow
