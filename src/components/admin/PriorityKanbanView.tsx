@@ -95,10 +95,12 @@ export default function PriorityKanbanView({
   followUpsMap,
   upcomingEventContactIds,
   hotWarmContactIds,
+  candidateContactIds,
   onContactClick,
   initialGroupBy,
 }: PriorityKanbanViewProps) {
   const [groupBy, setGroupBy] = useState<GroupBy>(initialGroupBy ?? 'source');
+
 
   // Keep internal state in sync when parent toggles the group from outside.
   useEffect(() => {
