@@ -86,6 +86,10 @@ export interface PriorityLeadsTableProps {
   emailOpenedContactIds: Set<string>;
   /** Map contact_id -> auto-priority result (isPriority + reasons). */
   priorityMap?: Map<string, { isPriority: boolean; reasons: string[] }>;
+  /** Contacts inscrits à une JPO future (affichage « Événement » dans la colonne Statut appel). */
+  upcomingEventContactIds?: Set<string>;
+  /** Contacts ayant déposé une candidature (exclus de l'override « Événement »). */
+  candidateContactIds?: Set<string>;
   onContactClick: (contact: any) => void;
   onTogglePriority: (contactId: string, isPriority: boolean) => void;
 }
@@ -97,9 +101,12 @@ const PriorityLeadsTable = ({
   brochureInteractionByContact,
   emailOpenedContactIds,
   priorityMap,
+  upcomingEventContactIds,
+  candidateContactIds,
   onContactClick,
   onTogglePriority,
 }: PriorityLeadsTableProps) => {
+
   const queryClient = useQueryClient();
 
   const invalidateAll = () => {
