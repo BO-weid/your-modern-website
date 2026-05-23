@@ -1247,6 +1247,9 @@ const AdminCRMInner = () => {
                       .filter(Boolean) as string[]
                   )
                 }
+                candidateContactIds={
+                  new Set((candidatures || []).map((c: any) => c.contact_id).filter(Boolean) as string[])
+                }
                 onContactClick={handleOpenProfile}
                 initialGroupBy={kanbanGroupBy as any}
               />
@@ -1259,12 +1262,17 @@ const AdminCRMInner = () => {
               brochureInteractionByContact={brochureInteractionByContact}
               emailOpenedContactIds={emailOpenedContactIds}
               priorityMap={priorityMap}
+              upcomingEventContactIds={upcomingEventContactIds}
+              candidateContactIds={
+                new Set((candidatures || []).map((c: any) => c.contact_id).filter(Boolean) as string[])
+              }
               onContactClick={handleOpenProfile}
               onTogglePriority={(contactId, isPriority) =>
                 togglePriorityMutation.mutate({ contactId, isPriority })
               }
             />
           )}
+
         </TabsContent>
 
 
