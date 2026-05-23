@@ -411,9 +411,10 @@ const PriorityLeadsTable = ({
                           });
                         }}
                       >
-                        <SelectTrigger className={cn('w-[150px] h-8 text-xs', statusConfig.color)}>
+                        <SelectTrigger className={cn('w-[150px] h-8 text-xs', displayedStatusConfig.color)}>
                           <StatusIcon className="h-3 w-3 mr-1 shrink-0" />
-                          <span className="truncate flex-1 text-left">{statusConfig.label}</span>
+                          <span className="truncate flex-1 text-left">{displayedStatusConfig.label}</span>
+
                         </SelectTrigger>
                         <SelectContent>
                           {Object.entries(callStatusConfig).map(([value, config]) => {
