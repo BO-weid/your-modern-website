@@ -42,8 +42,11 @@ export interface PriorityActionInput {
 const NO_RESP = new Set(['no_response', 'no_answer', 'voicemail']);
 
 export function getPriorityAction(input: PriorityActionInput): PriorityAction {
-  // 1. Inscrit événement à venir (et pas candidat) → suivi léger « Événement »
-  if (input.hasUpcomingEvent && !input.hasCandidature) return 'event_registered';
+  // 0. Candidat (statut + action) — gagne sur tout
+  if (input.hasCandidature) return 'candidate';
+
+  // 1. Inscrit événement à venir → suivi léger « Événement »
+  if (input.hasUpcomingEvent) return 'event_registered';
 
 
   const fu = input.followUp;
