@@ -71,10 +71,13 @@ interface PriorityKanbanViewProps {
   upcomingEventContactIds?: Set<string>;
   /** Contacts brochure chaud/tiède (pour le mode Action). */
   hotWarmContactIds?: Set<string>;
+  /** Contacts ayant déposé une candidature (exclus du bucket Événement). */
+  candidateContactIds?: Set<string>;
   onContactClick: (contact: PriorityContact) => void;
   /** Mode de regroupement initial. */
   initialGroupBy?: GroupBy;
 }
+
 
 const SOURCE_COLUMNS: { id: string; label: string; color: string; match: (b: SourceBadge[]) => boolean }[] = [
   { id: 'jpo', label: 'JPO', color: 'bg-cyan-500', match: (b) => b.some((x) => x.key === 'jpo') },
