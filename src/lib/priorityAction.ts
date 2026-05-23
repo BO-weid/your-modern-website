@@ -17,7 +17,8 @@ export type PriorityAction =
   | 'no_answer'
   | 'follow_up'
   | 'to_watch'
-  | 'event_registered';
+  | 'event_registered'
+  | 'candidate';
 
 export interface PriorityFollowUp {
   call_status?: string | null;
@@ -41,8 +42,11 @@ export interface PriorityActionInput {
 const NO_RESP = new Set(['no_response', 'no_answer', 'voicemail']);
 
 export function getPriorityAction(input: PriorityActionInput): PriorityAction {
-  // 1. Inscrit événement à venir (et pas candidat) → suivi léger « Événement »
-  if (input.hasUpcomingEvent && !input.hasCandidature) return 'event_registered';
+  // 0. Candidat (statut + action) — gagne sur tout
+  if (input.hasCandidature) return 'candidate';
+
+  // 1. Inscrit événement à venir → suivi léger « Événement »
+  if (input.hasUpcomingEvent) return 'event_registered';
 
 
   const fu = input.followUp;
@@ -123,5 +127,11 @@ export const PRIORITY_ACTION_CONFIG: PriorityActionConfig[] = [
     description: 'JPO / réunion à venir',
     color: 'bg-emerald-500',
   },
-
+  {
+    id: 'candidate',
+    label: 'Candidat',
+    short: 'Candidat',
+    description: 'Candidature soumise',
+    color: 'bg-emerald-500',
+  },
 ];

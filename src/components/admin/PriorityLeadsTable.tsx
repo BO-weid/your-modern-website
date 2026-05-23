@@ -40,6 +40,13 @@ const eventActionConfig = {
   icon: CalendarCheck,
 };
 
+// Affichage uniquement (non persistant) pour les candidats (candidature soumise).
+const candidateActionConfig = {
+  label: 'Candidat',
+  color: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30',
+  icon: GraduationCap,
+};
+
 
 const qualificationConfig: Record<string, { label: string; color: string }> = {
   hot: { label: 'Chaud', color: 'bg-red-500/20 text-red-400' },
@@ -248,12 +255,17 @@ const PriorityLeadsTable = ({
                 const priorityReasons = auto?.reasons || [];
 
                 const statusConfig = callStatusConfig[callStatus] || callStatusConfig.pending;
-                // Override « Événement » : JPO à venir, non candidat, pas d'override manuel du statut d'appel.
+                const isCandidate = !!candidateContactIds?.has(contact.id);
+                // Override « Candidat » : candidature soumise, pas d'override manuel du statut d'appel.
+                const showCandidateAction = isCandidate && callStatus === 'pending';
+                // Override « Événement » : JPO à venir, non candidat, pas d'override manuel.
                 const showEventAction =
                   !!upcomingEventContactIds?.has(contact.id) &&
-                  !candidateContactIds?.has(contact.id) &&
+                  !isCandidate &&
                   callStatus === 'pending';
-                const displayedStatusConfig = showEventAction
+                const displayedStatusConfig = showCandidateAction
+                  ? { label: candidateActionConfig.label, color: candidateActionConfig.color, icon: candidateActionConfig.icon }
+                  : showEventAction
                   ? { label: eventActionConfig.label, color: eventActionConfig.color, icon: eventActionConfig.icon }
                   : statusConfig;
                 const StatusIcon = displayedStatusConfig.icon;
