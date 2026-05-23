@@ -16,8 +16,9 @@ import { Card } from '@/components/ui/card';
 import {
   Phone, Mail, PhoneCall, PhoneOff, UserCheck, Clock, XCircle,
   MailOpen, MailX, CalendarIcon, MessageSquare, History, Eye, EyeOff,
-  GraduationCap, Star,
+  GraduationCap, Star, CalendarCheck,
 } from 'lucide-react';
+
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { UNIVERSE_LABELS, type Universe } from '@/lib/contactUniverse';
@@ -31,6 +32,14 @@ const callStatusConfig: Record<string, { label: string; color: string; icon: any
   follow_up: { label: 'À relancer', color: 'bg-fuchsia-500/10 text-fuchsia-400 border-fuchsia-500/30', icon: Clock },
   lost: { label: 'Perdu', color: 'bg-red-500/10 text-red-400 border-red-500/30', icon: XCircle },
 };
+
+// Affichage uniquement (non persistant) pour les leads inscrits à un événement à venir.
+const eventActionConfig = {
+  label: 'Événement',
+  color: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30',
+  icon: CalendarCheck,
+};
+
 
 const qualificationConfig: Record<string, { label: string; color: string }> = {
   hot: { label: 'Chaud', color: 'bg-red-500/20 text-red-400' },
@@ -77,6 +86,10 @@ export interface PriorityLeadsTableProps {
   emailOpenedContactIds: Set<string>;
   /** Map contact_id -> auto-priority result (isPriority + reasons). */
   priorityMap?: Map<string, { isPriority: boolean; reasons: string[] }>;
+  /** Contacts inscrits à une JPO future (affichage « Événement » dans la colonne Statut appel). */
+  upcomingEventContactIds?: Set<string>;
+  /** Contacts ayant déposé une candidature (exclus de l'override « Événement »). */
+  candidateContactIds?: Set<string>;
   onContactClick: (contact: any) => void;
   onTogglePriority: (contactId: string, isPriority: boolean) => void;
 }
@@ -88,9 +101,12 @@ const PriorityLeadsTable = ({
   brochureInteractionByContact,
   emailOpenedContactIds,
   priorityMap,
+  upcomingEventContactIds,
+  candidateContactIds,
   onContactClick,
   onTogglePriority,
 }: PriorityLeadsTableProps) => {
+
   const queryClient = useQueryClient();
 
   const invalidateAll = () => {
@@ -232,7 +248,16 @@ const PriorityLeadsTable = ({
                 const priorityReasons = auto?.reasons || [];
 
                 const statusConfig = callStatusConfig[callStatus] || callStatusConfig.pending;
-                const StatusIcon = statusConfig.icon;
+                // Override « Événement » : JPO à venir, non candidat, pas d'override manuel du statut d'appel.
+                const showEventAction =
+                  !!upcomingEventContactIds?.has(contact.id) &&
+                  !candidateContactIds?.has(contact.id) &&
+                  callStatus === 'pending';
+                const displayedStatusConfig = showEventAction
+                  ? { label: eventActionConfig.label, color: eventActionConfig.color, icon: eventActionConfig.icon }
+                  : statusConfig;
+                const StatusIcon = displayedStatusConfig.icon;
+
 
                 return (
                   <TableRow
@@ -386,9 +411,10 @@ const PriorityLeadsTable = ({
                           });
                         }}
                       >
-                        <SelectTrigger className={cn('w-[150px] h-8 text-xs', statusConfig.color)}>
+                        <SelectTrigger className={cn('w-[150px] h-8 text-xs', displayedStatusConfig.color)}>
                           <StatusIcon className="h-3 w-3 mr-1 shrink-0" />
-                          <span className="truncate flex-1 text-left">{statusConfig.label}</span>
+                          <span className="truncate flex-1 text-left">{displayedStatusConfig.label}</span>
+
                         </SelectTrigger>
                         <SelectContent>
                           {Object.entries(callStatusConfig).map(([value, config]) => {

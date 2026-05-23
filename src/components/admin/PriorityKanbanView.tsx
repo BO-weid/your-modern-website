@@ -71,10 +71,13 @@ interface PriorityKanbanViewProps {
   upcomingEventContactIds?: Set<string>;
   /** Contacts brochure chaud/tiède (pour le mode Action). */
   hotWarmContactIds?: Set<string>;
+  /** Contacts ayant déposé une candidature (exclus du bucket Événement). */
+  candidateContactIds?: Set<string>;
   onContactClick: (contact: PriorityContact) => void;
   /** Mode de regroupement initial. */
   initialGroupBy?: GroupBy;
 }
+
 
 const SOURCE_COLUMNS: { id: string; label: string; color: string; match: (b: SourceBadge[]) => boolean }[] = [
   { id: 'jpo', label: 'JPO', color: 'bg-cyan-500', match: (b) => b.some((x) => x.key === 'jpo') },
@@ -92,10 +95,12 @@ export default function PriorityKanbanView({
   followUpsMap,
   upcomingEventContactIds,
   hotWarmContactIds,
+  candidateContactIds,
   onContactClick,
   initialGroupBy,
 }: PriorityKanbanViewProps) {
   const [groupBy, setGroupBy] = useState<GroupBy>(initialGroupBy ?? 'source');
+
 
   // Keep internal state in sync when parent toggles the group from outside.
   useEffect(() => {
@@ -155,13 +160,15 @@ export default function PriorityKanbanView({
           is_priority: c.is_priority,
           hasUpcomingEvent: !!upcomingEventContactIds?.has(c.id),
           hasHotOrWarmBrochure: !!hotWarmContactIds?.has(c.id),
+          hasCandidature: !!candidateContactIds?.has(c.id),
           followUp: followUpsMap?.get(c.id) || null,
         });
         map[action].push(c);
       });
     }
     return map;
-  }, [contacts, signalsMap, callNotesMap, groupBy, followUpsMap, upcomingEventContactIds, hotWarmContactIds]);
+  }, [contacts, signalsMap, callNotesMap, groupBy, followUpsMap, upcomingEventContactIds, hotWarmContactIds, candidateContactIds]);
+
 
   const handleDragEnd = (result: DropResult) => {
     if (groupBy !== 'niveau') return;

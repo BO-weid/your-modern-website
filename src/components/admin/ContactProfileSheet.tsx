@@ -542,14 +542,24 @@ const ContactProfileSheet = ({ contact, open, onOpenChange }: ContactProfileShee
                               <span className="text-sm text-foreground">
                                 {jpo.event_date ? format(new Date(jpo.event_date), "d MMM yyyy", { locale: fr }) : 'JPO'}
                               </span>
-                              {jpo.attended && (
-                                <Badge className="text-[10px] bg-green-500/10 text-green-400">Présent</Badge>
-                              )}
+                              {(() => {
+                                // call_confirmed = Participera → Présent
+                                // attended       = Ne participera pas → Absent (champ DB mal nommé, ne pas renommer ici)
+                                // no_response    = Pas de réponse → Inconnu
+                                // aucun coché    = Inconnu
+                                const status = jpo.call_confirmed
+                                  ? { label: 'Présent', cls: 'bg-green-500/10 text-green-400' }
+                                  : jpo.attended
+                                  ? { label: 'Absent', cls: 'bg-red-500/10 text-red-400' }
+                                  : { label: 'Inconnu', cls: 'bg-gray-500/10 text-gray-400' };
+                                return <Badge className={`text-[10px] ${status.cls}`}>{status.label}</Badge>;
+                              })()}
                             </div>
                             {jpo.program && (
                               <p className="text-[10px] text-muted-foreground mt-1">{jpo.program}</p>
                             )}
                           </CardContent>
+
                         </Card>
                       ))}
                     </div>
