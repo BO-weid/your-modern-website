@@ -160,13 +160,15 @@ export default function PriorityKanbanView({
           is_priority: c.is_priority,
           hasUpcomingEvent: !!upcomingEventContactIds?.has(c.id),
           hasHotOrWarmBrochure: !!hotWarmContactIds?.has(c.id),
+          hasCandidature: !!candidateContactIds?.has(c.id),
           followUp: followUpsMap?.get(c.id) || null,
         });
         map[action].push(c);
       });
     }
     return map;
-  }, [contacts, signalsMap, callNotesMap, groupBy, followUpsMap, upcomingEventContactIds, hotWarmContactIds]);
+  }, [contacts, signalsMap, callNotesMap, groupBy, followUpsMap, upcomingEventContactIds, hotWarmContactIds, candidateContactIds]);
+
 
   const handleDragEnd = (result: DropResult) => {
     if (groupBy !== 'niveau') return;
