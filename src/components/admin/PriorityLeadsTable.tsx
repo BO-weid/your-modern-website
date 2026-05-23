@@ -16,8 +16,9 @@ import { Card } from '@/components/ui/card';
 import {
   Phone, Mail, PhoneCall, PhoneOff, UserCheck, Clock, XCircle,
   MailOpen, MailX, CalendarIcon, MessageSquare, History, Eye, EyeOff,
-  GraduationCap, Star,
+  GraduationCap, Star, CalendarCheck,
 } from 'lucide-react';
+
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { UNIVERSE_LABELS, type Universe } from '@/lib/contactUniverse';
