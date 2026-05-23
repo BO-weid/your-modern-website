@@ -33,6 +33,14 @@ const callStatusConfig: Record<string, { label: string; color: string; icon: any
   lost: { label: 'Perdu', color: 'bg-red-500/10 text-red-400 border-red-500/30', icon: XCircle },
 };
 
+// Affichage uniquement (non persistant) pour les leads inscrits à un événement à venir.
+const eventActionConfig = {
+  label: 'Événement',
+  color: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30',
+  icon: CalendarCheck,
+};
+
+
 const qualificationConfig: Record<string, { label: string; color: string }> = {
   hot: { label: 'Chaud', color: 'bg-red-500/20 text-red-400' },
   warm: { label: 'Tiède', color: 'bg-amber-500/20 text-amber-400' },
