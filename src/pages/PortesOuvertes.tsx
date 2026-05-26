@@ -111,9 +111,9 @@ const PortesOuvertes = () => {
     if (fromDb) return { ...fromDb, label: 'Mercredi 8 juillet 2026', time: '18h - 20h30' };
     return {
       id: 'special-premiere-jpo', date_evenement: SPECIAL_PREMIERE_JPO_DATE, event_type: 'jpo',
-      description: null, heure_debut: '18h', heure_fin: '20h30', lieu: null, program: 'school-talents',
+      description: null, heure_debut: '18h', heure_fin: '20h30', lieu: null, program: 'tous',
       is_active: true, max_participants: null,
-      label: 'Mercredi 1er juillet 2026', typeLabel: 'JPO', time: '18h - 20h30',
+      label: 'Mercredi 8 juillet 2026', typeLabel: 'JPO', time: '18h - 20h30',
     };
   }, [eventDates?.jpo]);
 
@@ -134,17 +134,19 @@ const PortesOuvertes = () => {
     
     if (showJPO) {
       dates.push(...availableJpoDates);
+      // JPO Première : ouverte aux 3 programmes (ECG, MPSI, School Talents)
+      dates.push(specialPremiereJpo);
     }
     if (showReunionInfo) {
       dates.push(...availableReunionDates);
     }
     if (showWebinaires) {
       dates.push(...availableWebinaireDates);
-      dates.push(specialPremiereJpo, specialPremiereWebinaire);
+      dates.push(specialPremiereWebinaire);
     }
     
     return dates.sort((a, b) => a.date_evenement.localeCompare(b.date_evenement));
-  }, [showJPO, showReunionInfo, showWebinaires, availableJpoDates, availableReunionDates, availableWebinaireDates]);
+  }, [showJPO, showReunionInfo, showWebinaires, availableJpoDates, availableReunionDates, availableWebinaireDates, specialPremiereJpo, specialPremiereWebinaire]);
 
   const form = useForm<JpoFormData>({
     resolver: zodResolver(jpoSchema),
@@ -647,10 +649,11 @@ const PortesOuvertes = () => {
                   </div>
                 </div>
 
-                {/* Section dédiée aux élèves de Première (School Talents) */}
-                {showWebinaires && (
-                  <div className="grid md:grid-cols-2 gap-8 mt-8">
-                    {/* Card 1 - JPO Dédiée aux élèves de Première (en présentiel) */}
+                {/* Section dédiée aux élèves de Première */}
+                {(showJPO || showWebinaires) && (
+                  <div className={`grid ${showWebinaires ? 'md:grid-cols-2' : 'md:grid-cols-1 max-w-2xl mx-auto'} gap-8 mt-8`}>
+                    {/* Card 1 - JPO Dédiée aux élèves de Première (ouverte aux 3 programmes) */}
+                    {showJPO && (
                     <div className="bg-section-light-bg rounded-2xl p-6 md:p-8 border border-border">
                       <div className="flex items-center gap-2 mb-4">
                         <MapPin className="w-5 h-5 text-primary" />
@@ -696,8 +699,10 @@ const PortesOuvertes = () => {
                         </motion.button>
                       </div>
                     </div>
+                    )}
 
-                    {/* Card 2 - Réunion en ligne Dédiée aux élèves de Première */}
+                    {/* Card 2 - Réunion en ligne Dédiée aux élèves de Première (School Talents uniquement) */}
+                    {showWebinaires && (
                     <div className="bg-purple-50 rounded-2xl p-6 md:p-8 border border-purple-100">
                       <div className="flex items-center gap-2 mb-4">
                         <Video className="w-5 h-5 text-purple-600" />
@@ -748,6 +753,7 @@ const PortesOuvertes = () => {
                         </motion.button>
                       </div>
                     </div>
+                    )}
                   </div>
                 )}
               </div>
