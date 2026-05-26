@@ -125,6 +125,7 @@ const InscriptionFinale = () => {
       }
       return;
     }
+    const isST = data.programme === 'school-talents';
     if (data.programme === 'ECG') {
       if (!data.lv1?.trim()) {
         toast.error('La LV1 est requise pour le programme ECG');
@@ -132,6 +133,20 @@ const InscriptionFinale = () => {
       }
       if (!data.lv2?.trim()) {
         toast.error('La LV2 est requise pour le programme ECG');
+        return;
+      }
+    }
+    if (!isST && !data.niveauInscription) {
+      toast.error("Le niveau d'inscription est requis");
+      return;
+    }
+    if (!isST && !data.tailleTshirt) {
+      toast.error('La taille de t-shirt est requise');
+      return;
+    }
+    if (isST) {
+      if (!data.structureSportArt?.trim() || !data.referentPrenom?.trim() || !data.referentNom?.trim() || !data.referentEmail?.trim() || !data.referentTelephone?.trim()) {
+        toast.error('Les informations sur la structure sportive/artistique et le référent sont requises');
         return;
       }
     }
@@ -160,13 +175,13 @@ const InscriptionFinale = () => {
         etablissement_actuel: data.etablissementActuel || null,
         mention_bac: data.mentionBac,
         programme: data.programme,
-        niveau_inscription: data.niveauInscription,
+        niveau_inscription: data.niveauInscription || null,
         option_choisie: data.programme === 'ECG' ? (data.optionChoisie || null) : null,
-        lv1: data.lv1 || null,
-        lv2: data.lv2 || null,
+        lv1: isST ? null : (data.lv1 || null),
+        lv2: isST ? null : (data.lv2 || null),
         option_maths_cube: data.niveauInscription === 'cube' ? (data.optionMathsCube || null) : null,
-        majeures_interets: data.majeuresInterets?.length ? data.majeuresInterets : null,
-        taille_tshirt: data.tailleTshirt,
+        majeures_interets: isST ? null : (data.majeuresInterets?.length ? data.majeuresInterets : null),
+        taille_tshirt: data.tailleTshirt || null,
         parent1_civilite: data.parent1Civilite || null,
         parent1_prenom: data.parent1Prenom || null,
         parent1_nom: data.parent1Nom || null,
@@ -180,9 +195,15 @@ const InscriptionFinale = () => {
         parent2_telephone: data.parent2Telephone || null,
         parent2_profession: data.parent2Profession || null,
         photo_identite_url: photoUrl,
-        passions: data.passions || null,
-        commentaires: data.commentaires || null,
+        passions: isST ? null : (data.passions || null),
+        commentaires: isST ? null : (data.commentaires || null),
+        structure_sport_art: isST ? (data.structureSportArt || null) : null,
+        referent_prenom: isST ? (data.referentPrenom || null) : null,
+        referent_nom: isST ? (data.referentNom || null) : null,
+        referent_email: isST ? (data.referentEmail || null) : null,
+        referent_telephone: isST ? (data.referentTelephone || null) : null,
       } as any);
+
 
       if (error) throw error;
 
