@@ -699,8 +699,10 @@ const PortesOuvertes = () => {
                         </motion.button>
                       </div>
                     </div>
+                    )}
 
-                    {/* Card 2 - Réunion en ligne Dédiée aux élèves de Première */}
+                    {/* Card 2 - Réunion en ligne Dédiée aux élèves de Première (School Talents uniquement) */}
+                    {showWebinaires && (
                     <div className="bg-purple-50 rounded-2xl p-6 md:p-8 border border-purple-100">
                       <div className="flex items-center gap-2 mb-4">
                         <Video className="w-5 h-5 text-purple-600" />
