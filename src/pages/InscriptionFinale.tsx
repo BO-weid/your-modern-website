@@ -82,10 +82,11 @@ const InscriptionFinale = () => {
   // Pre-fill programme from query params
   useEffect(() => {
     const programme = searchParams.get('programme');
-    if (programme && ['ECG', 'MPSI', 'PCSI'].includes(programme)) {
+    if (programme && ['ECG', 'MPSI', 'PCSI', 'school-talents'].includes(programme)) {
       setValue('programme', programme);
     }
   }, [searchParams, setValue]);
+
 
   const programme = watch('programme');
   const niveauInscription = watch('niveauInscription');
