@@ -77,16 +77,18 @@ const InscriptionLinkCopier = () => {
   };
 
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex items-center gap-2 flex-wrap">
       <Link className="h-4 w-4 text-muted-foreground" />
       <span className="text-sm text-muted-foreground mr-1">Lien d'inscription :</span>
       <CopyBtn label="Général" />
       <CopyBtn label="ECG" programme="ECG" />
       <CopyBtn label="MPSI" programme="MPSI" />
       <CopyBtn label="PCSI" programme="PCSI" />
+      <CopyBtn label="School Talents" programme="school-talents" />
     </div>
   );
 };
+
 
 const AdminInscriptionsFinales = () => {
   const [selectedInscription, setSelectedInscription] = useState<any>(null);
