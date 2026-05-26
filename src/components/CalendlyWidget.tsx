@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion';
 import { Video } from 'lucide-react';
 import { useLocation } from 'react-router-dom';
+import { trackSchedule } from '@/hooks/useMetaPixel';
 
 const CALENDLY_URL = 'https://calendly.com/simon-chaussende/rdv';
 
@@ -10,11 +11,28 @@ export const CalendlyWidget = () => {
   // Hide on admin pages
   if (location.pathname.startsWith('/admin')) return null;
 
+  // Hide on Summer Camp pages: those pages have their own dedicated CTA flow
+  // (inscription form → Calendly de validation pédagogique).
+  // Le widget générique vers simon-chaussende/rdv dilue le funnel et n'a pas
+  // l'attribution correcte pour la campagne Summer Camp.
+  if (location.pathname.startsWith('/formations/prepa-ecg/stages/summer-camp')) {
+    return null;
+  }
+
+  const handleClick = () => {
+    trackSchedule({
+      programName: 'WeiD — Floating CTA',
+      landingPageSlug: location.pathname,
+      buttonLabel: 'Floating widget — Prendre RDV visio',
+    });
+  };
+
   return (
     <motion.a
       href={CALENDLY_URL}
       target="_blank"
       rel="noopener noreferrer"
+      onClick={handleClick}
       initial={{ scale: 0, opacity: 0 }}
       animate={{ scale: 1, opacity: 1 }}
       transition={{ delay: 1.5, type: 'spring', damping: 20, stiffness: 300 }}

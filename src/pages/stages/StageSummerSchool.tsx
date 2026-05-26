@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { trackViewContent, trackSchedule } from "@/hooks/useMetaPixel";
+import { trackViewContent, trackSchedule, trackInitiateCheckout } from "@/hooks/useMetaPixel";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
@@ -26,6 +26,10 @@ import {
 import summerCampAventure from "@/assets/summer-camp-aventure.jpeg";
 import summerCampTennis from "@/assets/summer-camp-tennis.jpeg";
 import summerCampMaths from "@/assets/summer-camp-maths.jpeg";
+
+// URL Calendly unique pour tout le funnel Summer Camp.
+// Centralisée ici pour éviter les divergences (genevieve-mahe vs simon-chaussende).
+const SUMMER_CAMP_CALENDLY_URL = "https://calendly.com/genevieve-mahe/summer-camp?month=2026-05";
 
 const StageSummerSchool = () => {
   const [brochureOpen, setBrochureOpen] = useState(false);
@@ -77,18 +81,34 @@ const StageSummerSchool = () => {
               ✅ Ouvert à tous niveaux
             </span>
           </div>
+          {/* CTA PRIMAIRE — Inscription (conversion principale Meta) */}
           <a
-            href="https://calendly.com/genevieve-mahe/summer-camp?month=2026-05"
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={() => trackSchedule({ programName: 'Summer Camp Maths & Sport', landingPageSlug: 'summer-camp', buttonLabel: 'Hero — Prendre RDV équipe pédagogique' })}
+            href="/formations/prepa-ecg/stages/summer-camp/inscription"
+            onClick={() => trackInitiateCheckout({
+              programName: 'Summer Camp Maths & Sport',
+              landingPageSlug: 'summer-camp',
+              buttonLabel: 'Hero — S\'inscrire au Summer Camp',
+            })}
             className="inline-flex items-center gap-2 bg-[#c87533] hover:bg-[#b06828] text-white font-bold text-lg px-10 py-4 rounded-full transition-colors shadow-xl"
           >
-            <Video className="w-5 h-5" />
-            Prendre un RDV avec l'équipe pédagogique
+            S'inscrire au Summer Camp
           </a>
 
-          {/* Lien secondaire — téléchargement brochures */}
+          {/* CTA SECONDAIRE — Prendre RDV pour les indécis */}
+          <div className="mt-4">
+            <a
+              href={SUMMER_CAMP_CALENDLY_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => trackSchedule({ programName: 'Summer Camp Maths & Sport', landingPageSlug: 'summer-camp', buttonLabel: 'Hero — Prendre RDV équipe pédagogique' })}
+              className="inline-flex items-center gap-2 text-white/90 hover:text-white font-medium underline underline-offset-4 decoration-white/40 hover:decoration-white transition-colors"
+            >
+              <Video className="w-4 h-4" />
+              Une question&nbsp;? Prenez un RDV visio avec l'équipe
+            </a>
+          </div>
+
+          {/* Lien tertiaire — téléchargement brochures */}
           <div className="mt-6 flex flex-col sm:flex-row items-center justify-center gap-3 text-sm">
             <span className="text-white/70">Ou téléchargez le programme détaillé&nbsp;:</span>
             <div className="flex gap-2">
@@ -108,16 +128,6 @@ const StageSummerSchool = () => {
                 Formule Aventure
               </button>
             </div>
-          </div>
-
-          {/* CTA Inscription */}
-          <div className="mt-5 text-center">
-            <a
-              href="/formations/prepa-ecg/stages/summer-camp/inscription"
-              className="inline-flex items-center gap-2 text-white font-semibold underline underline-offset-4 decoration-[#c87533] hover:decoration-2 transition-all"
-            >
-              → S'inscrire au Summer Camp
-            </a>
           </div>
         </div>
       </section>
@@ -523,12 +533,17 @@ const StageSummerSchool = () => {
           <div className="flex flex-col sm:flex-row justify-center gap-4">
             <a
               href="/formations/prepa-ecg/stages/summer-camp/inscription"
+              onClick={() => trackInitiateCheckout({
+                programName: 'Summer Camp Maths & Sport',
+                landingPageSlug: 'summer-camp',
+                buttonLabel: 'Tarifs — S\'inscrire au Summer Camp',
+              })}
               className="inline-flex items-center justify-center gap-2 bg-[#c87533] hover:bg-[#b06828] text-white font-bold text-lg px-10 py-4 rounded-full transition-colors shadow-xl"
             >
               S'inscrire au Summer Camp
             </a>
             <a
-              href="https://calendly.com/genevieve-mahe/summer-camp?month=2026-05"
+              href={SUMMER_CAMP_CALENDLY_URL}
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => trackSchedule({ programName: 'Summer Camp Maths & Sport', landingPageSlug: 'summer-camp', buttonLabel: 'Tarifs — Prendre RDV équipe pédagogique' })}
@@ -598,7 +613,7 @@ const StageSummerSchool = () => {
               Nous contacter
             </a>
             <a
-              href="https://calendly.com/simon-chaussende/rdv"
+              href={SUMMER_CAMP_CALENDLY_URL}
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => trackSchedule({ programName: 'Summer Camp Maths & Sport', landingPageSlug: 'summer-camp', buttonLabel: 'CTA final — Prendre RDV visio' })}

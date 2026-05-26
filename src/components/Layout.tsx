@@ -7,11 +7,15 @@ interface LayoutProps {
 
 export const Layout = ({ children }: LayoutProps) => {
   const location = useLocation();
-  
-  // Don't show JPO banner on admin pages or landing pages
+
+  // Don't show JPO banner on admin pages, landing pages, or paid stage landings
+  // (paid stage CTAs must not compete with the JPO "Je m'inscris" banner)
   const isAdminPage = location.pathname.startsWith('/admin');
   const isLandingPage = location.pathname.startsWith('/lp/');
-  const hideBanner = isAdminPage || isLandingPage;
+  const isStageLanding =
+    location.pathname.startsWith('/formations/prepa-ecg/stages/summer-camp') ||
+    location.pathname.startsWith('/formations/prepa-ecg/stages/maths-appliquees-2a');
+  const hideBanner = isAdminPage || isLandingPage || isStageLanding;
   
   return (
     <>

@@ -16,8 +16,12 @@ import {
 } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
-import { trackLead, getUtmParams } from "@/hooks/useMetaPixel";
-import { CheckCircle2, Loader2, ArrowLeft } from "lucide-react";
+import { trackLead, trackSchedule, getUtmParams } from "@/hooks/useMetaPixel";
+import { CheckCircle2, Loader2, ArrowLeft, Video } from "lucide-react";
+
+// URL Calendly de validation pédagogique post-inscription.
+// IMPORTANT: doit rester en sync avec StageSummerSchool.tsx (SUMMER_CAMP_CALENDLY_URL).
+const SUMMER_CAMP_CALENDLY_URL = "https://calendly.com/genevieve-mahe/summer-camp?month=2026-05";
 
 const schema = z.object({
   first_name: z.string().trim().min(1, "Prénom requis").max(100),
@@ -138,16 +142,41 @@ const SummerCampInscription = () => {
               <h1 className="text-2xl font-bold text-[#1a2744] mb-3">
                 Votre demande d'inscription est enregistrée&nbsp;!
               </h1>
-              <p className="text-gray-600 mb-6">
-                Notre équipe vous recontacte sous 24h pour finaliser votre inscription au
-                Summer Camp et vous transmettre les modalités de paiement.
+              <p className="text-gray-600 mb-2">
+                Pour <strong>valider votre inscription</strong> et confirmer la cohérence pédagogique
+                du stage avec votre profil, prenez maintenant un rendez-vous visio
+                avec notre équipe pédagogique.
               </p>
-              <Button
-                onClick={() => navigate("/formations/prepa-ecg/stages/summer-camp")}
-                className="bg-[#1a2744] hover:bg-[#0d1829] text-white rounded-full"
+              <p className="text-gray-500 text-sm mb-8">
+                Durée&nbsp;: 20 minutes · Étape obligatoire pour réserver votre place
+              </p>
+
+              {/* CTA primaire — Calendly de validation */}
+              <a
+                href={SUMMER_CAMP_CALENDLY_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() =>
+                  trackSchedule({
+                    programName: `Summer Camp — ${form.formule === "tennis" ? "Tennis" : "Aventure"}`,
+                    landingPageSlug: "summer-camp",
+                    buttonLabel: "Post-inscription — Prendre RDV validation pédagogique",
+                  })
+                }
+                className="inline-flex items-center justify-center gap-2 bg-[#c87533] hover:bg-[#b06828] text-white font-bold text-base px-8 py-4 rounded-full transition-colors shadow-lg"
               >
-                Retour
-              </Button>
+                <Video className="w-5 h-5" />
+                Réserver mon RDV de validation
+              </a>
+
+              <div className="mt-6">
+                <button
+                  onClick={() => navigate("/formations/prepa-ecg/stages/summer-camp")}
+                  className="text-sm text-gray-500 hover:text-[#1a2744] underline underline-offset-4"
+                >
+                  Retour à la page Summer Camp
+                </button>
+              </div>
             </div>
           ) : (
             <div className="bg-white rounded-2xl shadow-sm p-6 sm:p-10">
@@ -274,7 +303,8 @@ const SummerCampInscription = () => {
                   )}
                 </Button>
                 <p className="text-xs text-gray-500 text-center">
-                  Notre équipe vous recontacte sous 24h pour finaliser l'inscription.
+                  Après l'envoi, vous serez invité à réserver un RDV visio
+                  de 20&nbsp;minutes pour valider votre inscription.
                 </p>
               </form>
             </div>
