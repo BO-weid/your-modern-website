@@ -15,7 +15,9 @@ import { toast } from 'sonner';
 import { ClipboardList, Eye, Download, Users, GraduationCap, Wallet, BookOpen, Languages, Link, Copy, Check, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import ManualInscriptionDialog from '@/components/admin/inscriptions/ManualInscriptionDialog';
+import EcheancierEditor from '@/components/admin/inscriptions/EcheancierEditor';
 import * as XLSX from 'xlsx';
+
 
 const mentionLabels: Record<string, string> = {
   felicitations: 'Félicitations du jury',
