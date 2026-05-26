@@ -1,0 +1,1 @@
+UPDATE public.jpo_dates SET program = 'tous', updated_at = now() WHERE id = '588cfcaf-a6a8-4ee7-8631-8151a32533cc';

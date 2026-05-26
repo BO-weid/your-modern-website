@@ -111,9 +111,9 @@ const PortesOuvertes = () => {
     if (fromDb) return { ...fromDb, label: 'Mercredi 8 juillet 2026', time: '18h - 20h30' };
     return {
       id: 'special-premiere-jpo', date_evenement: SPECIAL_PREMIERE_JPO_DATE, event_type: 'jpo',
-      description: null, heure_debut: '18h', heure_fin: '20h30', lieu: null, program: 'school-talents',
+      description: null, heure_debut: '18h', heure_fin: '20h30', lieu: null, program: 'tous',
       is_active: true, max_participants: null,
-      label: 'Mercredi 1er juillet 2026', typeLabel: 'JPO', time: '18h - 20h30',
+      label: 'Mercredi 8 juillet 2026', typeLabel: 'JPO', time: '18h - 20h30',
     };
   }, [eventDates?.jpo]);
 
