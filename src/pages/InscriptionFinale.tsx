@@ -33,13 +33,13 @@ const inscriptionSchema = z.object({
   etablissementActuel: z.string().min(1, "L'établissement actuel est requis").max(200),
   mentionBac: z.string().min(1, 'La mention obtenue au bac est requise'),
   programme: z.string().min(1, 'Le programme est requis'),
-  niveauInscription: z.string().min(1, "Le niveau d'inscription est requis"),
+  niveauInscription: z.string().optional(),
   optionChoisie: z.string().optional(),
   lv1: z.string().max(50).optional().or(z.literal('')),
   lv2: z.string().max(50).optional().or(z.literal('')),
   optionMathsCube: z.string().optional(),
   majeuresInterets: z.array(z.string()).optional(),
-  tailleTshirt: z.string().min(1, 'La taille de t-shirt est requise'),
+  tailleTshirt: z.string().optional(),
   parent1Civilite: z.string().min(1, 'La civilité du responsable légal 1 est requise'),
   parent1Prenom: z.string().min(1, 'Le prénom du responsable légal 1 est requis'),
   parent1Nom: z.string().min(1, 'Le nom du responsable légal 1 est requis'),
@@ -54,7 +54,13 @@ const inscriptionSchema = z.object({
   parent2Profession: z.string().optional(),
   passions: z.string().max(2000).optional(),
   commentaires: z.string().max(2000).optional(),
+  structureSportArt: z.string().max(300).optional(),
+  referentPrenom: z.string().max(100).optional(),
+  referentNom: z.string().max(100).optional(),
+  referentEmail: z.string().email("L'email du référent est invalide").optional().or(z.literal('')),
+  referentTelephone: z.string().max(30).optional(),
 });
+
 
 type InscriptionFormData = z.infer<typeof inscriptionSchema>;
 
