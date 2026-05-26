@@ -493,6 +493,51 @@ const PortesOuvertes = () => {
                       </div>
                     )}
                   </div>
+
+                  {/* Encadré distinct : JPO Dédiée aux élèves de Première (ECG / MPSI) */}
+                  {showReunionInfo && (
+                    <div className="mt-6 bg-section-light-bg rounded-2xl p-6 md:p-8 border border-border">
+                      <div className="flex items-center gap-2 mb-4">
+                        <GraduationCap className="w-5 h-5 text-primary" />
+                        <span className="text-sm font-semibold text-primary uppercase tracking-wide">
+                          Dédiée aux élèves de Première
+                        </span>
+                      </div>
+                      <h3 className="text-xl font-serif font-semibold text-navy-deep mb-2">
+                        Journée Portes Ouvertes — Spéciale Première
+                      </h3>
+                      <p className="text-gray-600 mb-4 text-sm">
+                        Durée : 2h30 — Une session pensée tout particulièrement pour les élèves de Première : venez découvrir le campus, échanger avec les professeurs et les étudiants, et anticiper sereinement votre orientation post-bac.
+                      </p>
+
+                      <div className="grid gap-3">
+                        <motion.button
+                          initial={{ opacity: 0, y: 10 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          onClick={() => handleDateClick(specialPremiereJpo)}
+                          className={`p-4 rounded-xl border-2 transition-all duration-300 text-left ${
+                            selectedDate === specialPremiereJpo.date_evenement
+                              ? 'border-primary bg-primary/10 shadow-md'
+                              : 'border-border bg-white hover:border-primary/50'
+                          }`}
+                        >
+                          <div className="flex items-center gap-3">
+                            <Calendar className={`w-6 h-6 flex-shrink-0 ${selectedDate === specialPremiereJpo.date_evenement ? 'text-primary' : 'text-navy-deep'}`} />
+                            <div className="flex-1 min-w-0">
+                              <p className="font-semibold text-navy-deep">{specialPremiereJpo.label}</p>
+                              <p className="text-gray-600 text-sm flex items-center gap-1 mt-0.5">
+                                <Clock className="w-3.5 h-3.5" />
+                                {specialPremiereJpo.time}
+                              </p>
+                            </div>
+                            {selectedDate === specialPremiereJpo.date_evenement && (
+                              <CheckCircle2 className="w-5 h-5 text-primary flex-shrink-0" />
+                            )}
+                          </div>
+                        </motion.button>
+                      </div>
+                    </div>
+                  )}
                   </div>
 
 
