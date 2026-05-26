@@ -658,7 +658,8 @@ const InscriptionFinale = () => {
               </CardContent>
             </Card>
 
-            {/* Section 6: Passions & Commentaires */}
+            {/* Section 6: Passions & Commentaires — hidden for School Talents */}
+            {programme !== 'school-talents' && (
             <Card className="bg-[hsl(220,20%,12%)] border-[hsl(220,20%,20%)]">
               <CardHeader>
                 <CardTitle className="text-lg text-foreground">Informations complémentaires</CardTitle>
@@ -674,6 +675,8 @@ const InscriptionFinale = () => {
                 </div>
               </CardContent>
             </Card>
+            )}
+
 
             {!photoFile && (
               <div className="rounded-lg border border-destructive/50 bg-destructive/10 px-4 py-3 text-sm text-destructive">
