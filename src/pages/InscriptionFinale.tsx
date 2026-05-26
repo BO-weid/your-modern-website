@@ -153,8 +153,10 @@ const InscriptionFinale = () => {
     setPhotoError(false);
     setSubmitting(true);
     try {
-      const fileExt = photoFile.name.split('.').pop();
-      const fileName = `${Date.now()}-${data.nom}-${data.prenom}.${fileExt}`;
+      const fileExt = (photoFile.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '');
+      const sanitize = (s: string) =>
+        s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9]/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '');
+      const fileName = `${Date.now()}-${sanitize(data.nom)}-${sanitize(data.prenom)}.${fileExt}`;
       const { error: uploadError } = await supabase.storage
         .from('inscriptions-photos')
         .upload(fileName, photoFile);
