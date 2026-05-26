@@ -134,17 +134,19 @@ const PortesOuvertes = () => {
     
     if (showJPO) {
       dates.push(...availableJpoDates);
+      // JPO Première : ouverte aux 3 programmes (ECG, MPSI, School Talents)
+      dates.push(specialPremiereJpo);
     }
     if (showReunionInfo) {
       dates.push(...availableReunionDates);
     }
     if (showWebinaires) {
       dates.push(...availableWebinaireDates);
-      dates.push(specialPremiereJpo, specialPremiereWebinaire);
+      dates.push(specialPremiereWebinaire);
     }
     
     return dates.sort((a, b) => a.date_evenement.localeCompare(b.date_evenement));
-  }, [showJPO, showReunionInfo, showWebinaires, availableJpoDates, availableReunionDates, availableWebinaireDates]);
+  }, [showJPO, showReunionInfo, showWebinaires, availableJpoDates, availableReunionDates, availableWebinaireDates, specialPremiereJpo, specialPremiereWebinaire]);
 
   const form = useForm<JpoFormData>({
     resolver: zodResolver(jpoSchema),
