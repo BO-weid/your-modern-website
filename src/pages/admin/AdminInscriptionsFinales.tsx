@@ -15,7 +15,9 @@ import { toast } from 'sonner';
 import { ClipboardList, Eye, Download, Users, GraduationCap, Wallet, BookOpen, Languages, Link, Copy, Check, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import ManualInscriptionDialog from '@/components/admin/inscriptions/ManualInscriptionDialog';
+import EcheancierEditor from '@/components/admin/inscriptions/EcheancierEditor';
 import * as XLSX from 'xlsx';
+
 
 const mentionLabels: Record<string, string> = {
   felicitations: 'Félicitations du jury',
@@ -77,16 +79,18 @@ const InscriptionLinkCopier = () => {
   };
 
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex items-center gap-2 flex-wrap">
       <Link className="h-4 w-4 text-muted-foreground" />
       <span className="text-sm text-muted-foreground mr-1">Lien d'inscription :</span>
       <CopyBtn label="Général" />
       <CopyBtn label="ECG" programme="ECG" />
       <CopyBtn label="MPSI" programme="MPSI" />
       <CopyBtn label="PCSI" programme="PCSI" />
+      <CopyBtn label="School Talents" programme="school-talents" />
     </div>
   );
 };
+
 
 const AdminInscriptionsFinales = () => {
   const [selectedInscription, setSelectedInscription] = useState<any>(null);
@@ -666,9 +670,34 @@ const AdminInscriptionsFinales = () => {
                     {selectedInscription.commentaires && <div className="text-muted-foreground">Commentaires : <span className="text-foreground">{selectedInscription.commentaires}</span></div>}
                   </div>
                 )}
+
+                {/* Structure sportive / artistique (School Talents) */}
+                {(selectedInscription.structure_sport_art || selectedInscription.referent_nom || selectedInscription.referent_prenom) && (
+                  <div>
+                    <h3 className="font-semibold text-foreground mb-2">Structure sportive / artistique</h3>
+                    <div className="grid grid-cols-2 gap-2 text-muted-foreground">
+                      <div className="col-span-2">Structure : <span className="text-foreground">{selectedInscription.structure_sport_art || '-'}</span></div>
+                      <div>Référent : <span className="text-foreground">{selectedInscription.referent_prenom} {selectedInscription.referent_nom}</span></div>
+                      <div>Email : <span className="text-foreground">{selectedInscription.referent_email || '-'}</span></div>
+                      <div>Téléphone : <span className="text-foreground">{selectedInscription.referent_telephone || '-'}</span></div>
+                    </div>
+                  </div>
+                )}
+
+                {/* Frais & échéancier (compta — admin only) */}
+                <div className="pt-2 border-t border-[hsl(220,20%,18%)]">
+                  <h3 className="font-semibold text-foreground mb-3">Frais &amp; échéancier (compta)</h3>
+                  <EcheancierEditor
+                    inscriptionId={selectedInscription.id}
+                    initialFraisCents={selectedInscription.frais_scolarite_cents ?? null}
+                    initialFraisNotes={selectedInscription.frais_scolarite_notes ?? null}
+                    onSaved={() => refetch()}
+                  />
+                </div>
               </div>
             </>
           )}
+
         </DialogContent>
       </Dialog>
     </AdminLayout>

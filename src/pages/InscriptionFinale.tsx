@@ -33,13 +33,13 @@ const inscriptionSchema = z.object({
   etablissementActuel: z.string().min(1, "L'établissement actuel est requis").max(200),
   mentionBac: z.string().min(1, 'La mention obtenue au bac est requise'),
   programme: z.string().min(1, 'Le programme est requis'),
-  niveauInscription: z.string().min(1, "Le niveau d'inscription est requis"),
+  niveauInscription: z.string().optional(),
   optionChoisie: z.string().optional(),
   lv1: z.string().max(50).optional().or(z.literal('')),
   lv2: z.string().max(50).optional().or(z.literal('')),
   optionMathsCube: z.string().optional(),
   majeuresInterets: z.array(z.string()).optional(),
-  tailleTshirt: z.string().min(1, 'La taille de t-shirt est requise'),
+  tailleTshirt: z.string().optional(),
   parent1Civilite: z.string().min(1, 'La civilité du responsable légal 1 est requise'),
   parent1Prenom: z.string().min(1, 'Le prénom du responsable légal 1 est requis'),
   parent1Nom: z.string().min(1, 'Le nom du responsable légal 1 est requis'),
@@ -54,7 +54,13 @@ const inscriptionSchema = z.object({
   parent2Profession: z.string().optional(),
   passions: z.string().max(2000).optional(),
   commentaires: z.string().max(2000).optional(),
+  structureSportArt: z.string().max(300).optional(),
+  referentPrenom: z.string().max(100).optional(),
+  referentNom: z.string().max(100).optional(),
+  referentEmail: z.string().email("L'email du référent est invalide").optional().or(z.literal('')),
+  referentTelephone: z.string().max(30).optional(),
 });
+
 
 type InscriptionFormData = z.infer<typeof inscriptionSchema>;
 
@@ -76,10 +82,11 @@ const InscriptionFinale = () => {
   // Pre-fill programme from query params
   useEffect(() => {
     const programme = searchParams.get('programme');
-    if (programme && ['ECG', 'MPSI', 'PCSI'].includes(programme)) {
+    if (programme && ['ECG', 'MPSI', 'PCSI', 'school-talents'].includes(programme)) {
       setValue('programme', programme);
     }
   }, [searchParams, setValue]);
+
 
   const programme = watch('programme');
   const niveauInscription = watch('niveauInscription');
@@ -118,6 +125,7 @@ const InscriptionFinale = () => {
       }
       return;
     }
+    const isST = data.programme === 'school-talents';
     if (data.programme === 'ECG') {
       if (!data.lv1?.trim()) {
         toast.error('La LV1 est requise pour le programme ECG');
@@ -125,6 +133,20 @@ const InscriptionFinale = () => {
       }
       if (!data.lv2?.trim()) {
         toast.error('La LV2 est requise pour le programme ECG');
+        return;
+      }
+    }
+    if (!isST && !data.niveauInscription) {
+      toast.error("Le niveau d'inscription est requis");
+      return;
+    }
+    if (!isST && !data.tailleTshirt) {
+      toast.error('La taille de t-shirt est requise');
+      return;
+    }
+    if (isST) {
+      if (!data.structureSportArt?.trim() || !data.referentPrenom?.trim() || !data.referentNom?.trim() || !data.referentEmail?.trim() || !data.referentTelephone?.trim()) {
+        toast.error('Les informations sur la structure sportive/artistique et le référent sont requises');
         return;
       }
     }
@@ -153,13 +175,13 @@ const InscriptionFinale = () => {
         etablissement_actuel: data.etablissementActuel || null,
         mention_bac: data.mentionBac,
         programme: data.programme,
-        niveau_inscription: data.niveauInscription,
+        niveau_inscription: data.niveauInscription || null,
         option_choisie: data.programme === 'ECG' ? (data.optionChoisie || null) : null,
-        lv1: data.lv1 || null,
-        lv2: data.lv2 || null,
+        lv1: isST ? null : (data.lv1 || null),
+        lv2: isST ? null : (data.lv2 || null),
         option_maths_cube: data.niveauInscription === 'cube' ? (data.optionMathsCube || null) : null,
-        majeures_interets: data.majeuresInterets?.length ? data.majeuresInterets : null,
-        taille_tshirt: data.tailleTshirt,
+        majeures_interets: isST ? null : (data.majeuresInterets?.length ? data.majeuresInterets : null),
+        taille_tshirt: data.tailleTshirt || null,
         parent1_civilite: data.parent1Civilite || null,
         parent1_prenom: data.parent1Prenom || null,
         parent1_nom: data.parent1Nom || null,
@@ -173,9 +195,15 @@ const InscriptionFinale = () => {
         parent2_telephone: data.parent2Telephone || null,
         parent2_profession: data.parent2Profession || null,
         photo_identite_url: photoUrl,
-        passions: data.passions || null,
-        commentaires: data.commentaires || null,
+        passions: isST ? null : (data.passions || null),
+        commentaires: isST ? null : (data.commentaires || null),
+        structure_sport_art: isST ? (data.structureSportArt || null) : null,
+        referent_prenom: isST ? (data.referentPrenom || null) : null,
+        referent_nom: isST ? (data.referentNom || null) : null,
+        referent_email: isST ? (data.referentEmail || null) : null,
+        referent_telephone: isST ? (data.referentTelephone || null) : null,
       } as any);
+
 
       if (error) throw error;
 
@@ -369,7 +397,7 @@ const InscriptionFinale = () => {
               <CardContent className="space-y-4">
                 <div className="space-y-2">
                   <Label>Inscription en *</Label>
-                  <RadioGroup onValueChange={(v) => setValue('programme', v)} className="flex gap-4">
+                  <RadioGroup value={programme} onValueChange={(v) => setValue('programme', v)} className="flex flex-wrap gap-4">
                     <div className="flex items-center space-x-2">
                       <RadioGroupItem value="ECG" id="prog-ecg" />
                       <Label htmlFor="prog-ecg" className="font-normal">ECG</Label>
@@ -382,28 +410,34 @@ const InscriptionFinale = () => {
                       <RadioGroupItem value="PCSI" id="prog-pcsi" />
                       <Label htmlFor="prog-pcsi" className="font-normal">PCSI</Label>
                     </div>
+                    <div className="flex items-center space-x-2">
+                      <RadioGroupItem value="school-talents" id="prog-st" />
+                      <Label htmlFor="prog-st" className="font-normal">WeiD School Talents</Label>
+                    </div>
                   </RadioGroup>
                   {errors.programme && <p className="text-sm text-destructive">{errors.programme.message}</p>}
                 </div>
 
-                <div className="space-y-2">
-                  <Label>Niveau d'inscription *</Label>
-                  <RadioGroup onValueChange={(v) => setValue('niveauInscription', v)} className="flex flex-wrap gap-4">
-                    <div className="flex items-center space-x-2">
-                      <RadioGroupItem value="premiere_annee" id="niv-1" />
-                      <Label htmlFor="niv-1" className="font-normal">Première année</Label>
-                    </div>
-                    <div className="flex items-center space-x-2">
-                      <RadioGroupItem value="carre" id="niv-2" />
-                      <Label htmlFor="niv-2" className="font-normal">Deuxième année (carré)</Label>
-                    </div>
-                    <div className="flex items-center space-x-2">
-                      <RadioGroupItem value="cube" id="niv-3" />
-                      <Label htmlFor="niv-3" className="font-normal">Classe de cube</Label>
-                    </div>
-                  </RadioGroup>
-                  {errors.niveauInscription && <p className="text-sm text-destructive">{errors.niveauInscription.message}</p>}
-                </div>
+                {programme !== 'school-talents' && (
+                  <div className="space-y-2">
+                    <Label>Niveau d'inscription *</Label>
+                    <RadioGroup onValueChange={(v) => setValue('niveauInscription', v)} className="flex flex-wrap gap-4">
+                      <div className="flex items-center space-x-2">
+                        <RadioGroupItem value="premiere_annee" id="niv-1" />
+                        <Label htmlFor="niv-1" className="font-normal">Première année</Label>
+                      </div>
+                      <div className="flex items-center space-x-2">
+                        <RadioGroupItem value="carre" id="niv-2" />
+                        <Label htmlFor="niv-2" className="font-normal">Deuxième année (carré)</Label>
+                      </div>
+                      <div className="flex items-center space-x-2">
+                        <RadioGroupItem value="cube" id="niv-3" />
+                        <Label htmlFor="niv-3" className="font-normal">Classe de cube</Label>
+                      </div>
+                    </RadioGroup>
+                    {errors.niveauInscription && <p className="text-sm text-destructive">{errors.niveauInscription.message}</p>}
+                  </div>
+                )}
 
                 {/* Option ECG only */}
                 {programme === 'ECG' && (
@@ -422,7 +456,7 @@ const InscriptionFinale = () => {
                   </div>
                 )}
 
-                {programme !== 'MPSI' && programme !== 'PCSI' && (
+                {programme !== 'MPSI' && programme !== 'PCSI' && programme !== 'school-talents' && (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="space-y-2">
                     <Label htmlFor="lv1">LV1 *</Label>
@@ -438,7 +472,7 @@ const InscriptionFinale = () => {
                 )}
 
                 {/* Option maths for cube only */}
-                {niveauInscription === 'cube' && (
+                {niveauInscription === 'cube' && programme !== 'school-talents' && (
                   <div className="space-y-2">
                     <Label htmlFor="optionMathsCube">Quelle option de mathématiques choisissez-vous ?</Label>
                     <Input id="optionMathsCube" {...register('optionMathsCube')} placeholder="Précisez votre choix" />
@@ -446,25 +480,27 @@ const InscriptionFinale = () => {
                 )}
 
                 {/* Majeures */}
-                <div className="space-y-2">
-                  <Label>Quelles majeures pourraient vous intéresser ?</Label>
-                  <div className="flex flex-wrap gap-2">
-                    {['Finance', 'Technologie', 'Droit', 'Environnement', 'Culture'].map((maj) => (
-                      <button
-                        key={maj}
-                        type="button"
-                        onClick={() => toggleMajeure(maj.toLowerCase())}
-                        className={`px-3 py-1.5 rounded-full text-sm border transition-colors ${
-                          selectedMajeures.includes(maj.toLowerCase())
-                            ? 'bg-primary text-primary-foreground border-primary'
-                            : 'bg-transparent text-muted-foreground border-[hsl(220,20%,25%)] hover:border-primary/50'
-                        }`}
-                      >
-                        {maj}
-                      </button>
-                    ))}
+                {programme !== 'school-talents' && (
+                  <div className="space-y-2">
+                    <Label>Quelles majeures pourraient vous intéresser ?</Label>
+                    <div className="flex flex-wrap gap-2">
+                      {['Finance', 'Technologie', 'Droit', 'Environnement', 'Culture'].map((maj) => (
+                        <button
+                          key={maj}
+                          type="button"
+                          onClick={() => toggleMajeure(maj.toLowerCase())}
+                          className={`px-3 py-1.5 rounded-full text-sm border transition-colors ${
+                            selectedMajeures.includes(maj.toLowerCase())
+                              ? 'bg-primary text-primary-foreground border-primary'
+                              : 'bg-transparent text-muted-foreground border-[hsl(220,20%,25%)] hover:border-primary/50'
+                          }`}
+                        >
+                          {maj}
+                        </button>
+                      ))}
+                    </div>
                   </div>
-                </div>
+                )}
 
                 {/* T-shirt */}
                 <div className="space-y-2">
@@ -483,6 +519,46 @@ const InscriptionFinale = () => {
                 </div>
               </CardContent>
             </Card>
+
+            {/* Section Structure sportive / artistique — School Talents only */}
+            {programme === 'school-talents' && (
+              <Card className="bg-[hsl(220,20%,12%)] border-[hsl(220,20%,20%)]">
+                <CardHeader>
+                  <CardTitle className="text-lg text-foreground">Structure sportive / artistique</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="structureSportArt">Structure sportive/artistique dans laquelle vous évoluerez en septembre 2026 *</Label>
+                    <Input id="structureSportArt" {...register('structureSportArt')} />
+                  </div>
+                  <div className="pt-2">
+                    <Label className="text-foreground">Référent / entraîneur</Label>
+                  </div>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="referentPrenom">Prénom *</Label>
+                      <Input id="referentPrenom" {...register('referentPrenom')} />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="referentNom">Nom *</Label>
+                      <Input id="referentNom" {...register('referentNom')} />
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="referentEmail">Adresse mail *</Label>
+                      <Input id="referentEmail" type="email" {...register('referentEmail')} />
+                      {errors.referentEmail && <p className="text-sm text-destructive">{errors.referentEmail.message}</p>}
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="referentTelephone">Téléphone *</Label>
+                      <Input id="referentTelephone" type="tel" {...register('referentTelephone')} />
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            )}
+
 
             {/* Section 4: Responsable légal 1 */}
             <Card className="bg-[hsl(220,20%,12%)] border-[hsl(220,20%,20%)]">
@@ -582,7 +658,8 @@ const InscriptionFinale = () => {
               </CardContent>
             </Card>
 
-            {/* Section 6: Passions & Commentaires */}
+            {/* Section 6: Passions & Commentaires — hidden for School Talents */}
+            {programme !== 'school-talents' && (
             <Card className="bg-[hsl(220,20%,12%)] border-[hsl(220,20%,20%)]">
               <CardHeader>
                 <CardTitle className="text-lg text-foreground">Informations complémentaires</CardTitle>
@@ -598,6 +675,8 @@ const InscriptionFinale = () => {
                 </div>
               </CardContent>
             </Card>
+            )}
+
 
             {!photoFile && (
               <div className="rounded-lg border border-destructive/50 bg-destructive/10 px-4 py-3 text-sm text-destructive">

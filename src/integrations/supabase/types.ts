@@ -2385,13 +2385,15 @@ export type Database = {
           date_naissance: string
           email: string
           etablissement_actuel: string | null
+          frais_scolarite_cents: number | null
+          frais_scolarite_notes: string | null
           id: string
           lieu_naissance: string
           lv1: string | null
           lv2: string | null
           majeures_interets: string[] | null
           mention_bac: string | null
-          niveau_inscription: string
+          niveau_inscription: string | null
           nom: string
           option_choisie: string | null
           option_maths_cube: string | null
@@ -2411,7 +2413,12 @@ export type Database = {
           photo_identite_url: string | null
           prenom: string
           programme: string
+          referent_email: string | null
+          referent_nom: string | null
+          referent_prenom: string | null
+          referent_telephone: string | null
           status: string
+          structure_sport_art: string | null
           taille_tshirt: string | null
           telephone: string | null
           updated_at: string | null
@@ -2427,13 +2434,15 @@ export type Database = {
           date_naissance: string
           email: string
           etablissement_actuel?: string | null
+          frais_scolarite_cents?: number | null
+          frais_scolarite_notes?: string | null
           id?: string
           lieu_naissance: string
           lv1?: string | null
           lv2?: string | null
           majeures_interets?: string[] | null
           mention_bac?: string | null
-          niveau_inscription: string
+          niveau_inscription?: string | null
           nom: string
           option_choisie?: string | null
           option_maths_cube?: string | null
@@ -2453,7 +2462,12 @@ export type Database = {
           photo_identite_url?: string | null
           prenom: string
           programme: string
+          referent_email?: string | null
+          referent_nom?: string | null
+          referent_prenom?: string | null
+          referent_telephone?: string | null
           status?: string
+          structure_sport_art?: string | null
           taille_tshirt?: string | null
           telephone?: string | null
           updated_at?: string | null
@@ -2469,13 +2483,15 @@ export type Database = {
           date_naissance?: string
           email?: string
           etablissement_actuel?: string | null
+          frais_scolarite_cents?: number | null
+          frais_scolarite_notes?: string | null
           id?: string
           lieu_naissance?: string
           lv1?: string | null
           lv2?: string | null
           majeures_interets?: string[] | null
           mention_bac?: string | null
-          niveau_inscription?: string
+          niveau_inscription?: string | null
           nom?: string
           option_choisie?: string | null
           option_maths_cube?: string | null
@@ -2495,7 +2511,12 @@ export type Database = {
           photo_identite_url?: string | null
           prenom?: string
           programme?: string
+          referent_email?: string | null
+          referent_nom?: string | null
+          referent_prenom?: string | null
+          referent_telephone?: string | null
           status?: string
+          structure_sport_art?: string | null
           taille_tshirt?: string | null
           telephone?: string | null
           updated_at?: string | null
@@ -2514,6 +2535,50 @@ export type Database = {
             columns: ["contact_id"]
             isOneToOne: false
             referencedRelation: "contacts_prepa"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      inscriptions_finales_echeances: {
+        Row: {
+          created_at: string
+          date_echeance: string | null
+          id: string
+          inscription_id: string
+          libelle: string
+          montant_cents: number | null
+          ordre: number
+          pourcentage: number | null
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          date_echeance?: string | null
+          id?: string
+          inscription_id: string
+          libelle?: string
+          montant_cents?: number | null
+          ordre?: number
+          pourcentage?: number | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          date_echeance?: string | null
+          id?: string
+          inscription_id?: string
+          libelle?: string
+          montant_cents?: number | null
+          ordre?: number
+          pourcentage?: number | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "inscriptions_finales_echeances_inscription_id_fkey"
+            columns: ["inscription_id"]
+            isOneToOne: false
+            referencedRelation: "inscriptions_finales"
             referencedColumns: ["id"]
           },
         ]
