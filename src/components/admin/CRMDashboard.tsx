@@ -52,6 +52,7 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
     retry: 2,
     refetchOnWindowFocus: true,
     refetchOnMount: 'always',
+    refetchOnMount: 'always',
   });
 
 
@@ -69,6 +70,7 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
     },
     retry: 2,
     refetchOnWindowFocus: true,
+    refetchOnMount: 'always',
   });
 
   // Fetch brochure leads (mêmes règles de scope que BrochureLeadsTable :
@@ -160,6 +162,7 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
     },
     retry: 2,
     refetchOnWindowFocus: true,
+    refetchOnMount: 'always',
   });
 
   // Fetch contacts with recent email engagement
@@ -176,6 +179,7 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
     },
     retry: 2,
     refetchOnWindowFocus: true,
+    refetchOnMount: 'always',
   });
 
   // All candidature contact ids (strict exclusion for hot leads)
@@ -188,6 +192,7 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
     },
     retry: 2,
     refetchOnWindowFocus: true,
+    refetchOnMount: 'always',
   });
 
   // Fetch contacts for hot leads — paginated to bypass the 1000-row Supabase cap
@@ -216,6 +221,7 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
     },
     retry: 2,
     refetchOnWindowFocus: true,
+    refetchOnMount: 'always',
   });
 
   // Calculate KPIs
