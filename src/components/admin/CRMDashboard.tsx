@@ -52,7 +52,6 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
     retry: 2,
     refetchOnWindowFocus: true,
     refetchOnMount: 'always',
-    refetchOnMount: 'always',
   });
 
 
