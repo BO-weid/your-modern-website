@@ -245,6 +245,8 @@ const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
       }
       return Array.from(byContact.values());
     },
+    refetchOnMount: 'always',
+    refetchOnWindowFocus: true,
   });
 
   // Update follow-up mutation
