@@ -1,63 +1,63 @@
-Clarification intégrée : la **structure sportive/artistique** et le **référent/entraîneur** sont remplis par l'étudiant dans le formulaire public. Seuls **frais de scolarité + échéancier** restent admin.
+## Contexte
 
-## 1. Formulaire public `/inscription-finale` — variante School Talents
+Luc Cathebras (`luccathebras@gmail.com`) :
+- Brochure prépa-scientifique demandée le 04/05
+- Appel "Effectué" + "Message vocal", `call_status = qualified`, qualification `hot`, note "Devrait candidater rapidement"
+- **Candidature `prepa-mpsi` soumise aujourd'hui** (status `complete`, contact_id correctement lié)
 
-Ajout du programme `school-talents` (pré-rempli via `?programme=school-talents`).
+Pourtant :
+1. Sa ligne dans le tableau Brochures s'affiche toujours en "Qualifié" (devrait être "Candidat").
+2. Il n'est pas compté dans la KPI "Conversion appels" (3/94 ce mois) alors qu'il est un cas typique d'appel → candidature.
 
-**Champs retirés** quand `programme === 'school-talents'` :
-- Niveau d'inscription, Option choisie (ESH/HGG), LV1, LV2, Majeures
-- Section "Informations complémentaires" (Passions + Commentaires)
+## Diagnostic
 
-**Champs conservés** : Taille de t-shirt.
+Toute la chaîne UI calcule "Candidat" via `getDerivedBrochureStatus(lead)` qui repose sur `lead.isCandidate`, lui-même calculé à partir de la requête :
 
-**Nouvelle section "Structure sportive / artistique"** (publique, School Talents uniquement, tous les champs requis) :
-- Structure sportive/artistique dans laquelle vous évoluerez en septembre 2026
-- Référent / entraîneur — Prénom
-- Référent / entraîneur — Nom
-- Email du référent
-- Téléphone du référent
+```ts
+supabase.from('candidatures').select('contact_id').in('contact_id', uniqueContactIds)
+```
 
-## 2. Admin — lien School Talents
+…puis `candidateSet.has(contact_id)`. Le `contact_id` côté brochure et côté candidature est bien le même UUID. La requête devrait donc le détecter.
 
-Dans `AdminInscriptionsFinales.tsx` → `InscriptionLinkCopier`, ajout d'un bouton **"School Talents"** copiant `https://weid.education/inscription-finale?programme=school-talents`.
+Deux causes probables :
 
-Stats, filtre, fiche détail et export XLSX prennent en compte le nouveau programme et affichent les champs structure/référent. Colonnes LV1/LV2/Option/Majeures restent vides pour ces inscriptions.
+### Cause A — cache React Query obsolète
+Le hook `useMutation` de `submit-candidature` (page InscriptionFinale / Candidature) n'invalide pas les query keys :
+- `['brochure-leads']` (BrochureLeadsTable)
+- `['crm-dashboard-brochure-leads']`
+- `['crm-dashboard-candidatures-contact-ids']`
 
-## 3. Champs admin (saisis uniquement côté admin, jamais via le public)
+Tant que l'admin ne ferme/rouvre pas l'onglet, l'UI reste figée sur "Qualifié" et le KPI "Conversion appels" reste à 3/94.
 
-Dans la fiche détail d'une inscription (Dialog existant 👁), nouvelle section **"Frais & échéancier (compta)"** :
+### Cause B — mismatch sur le rapprochement candidature ↔ contact pour la conversion appels
+Dans `CRMDashboard.tsx`, le numérateur du KPI fait :
+```ts
+const lead = brochureLeads.find(l => l.contact_id === cid && l.candidatureDate);
+```
+`candidatureDate` n'est rempli que sur **un** des leads brochure du contact (le dernier rencontré). Si Luc avait plusieurs brochures, ce `find` pourrait retomber sur un lead sans `candidatureDate`. Pas le cas ici (1 seule brochure) → cause A est la plus probable, mais on sécurise.
 
-**Frais de scolarité**
-- Montant total des frais (€, libre par étudiant)
-- Notes libres
+## Plan
 
-**Échéancier sur 4 ans** — éditeur de lignes (ajout / suppression / réordonnancement), chaque ligne :
-- Libellé
-- Pourcentage (%)
-- Date d'échéance (DatePicker)
-- Montant € calculé automatiquement (= total × %)
+1. **Invalider les caches CRM dès qu'une candidature est créée**
+   - Côté front (`Candidature.tsx` / `InscriptionFinale.tsx` / `CandidaturePartielleResume.tsx` — partout où `submit-candidature` est appelé), après succès :
+     - `queryClient.invalidateQueries({ queryKey: ['brochure-leads'] })`
+     - `queryClient.invalidateQueries({ queryKey: ['crm-dashboard-brochure-leads'] })`
+     - `queryClient.invalidateQueries({ queryKey: ['crm-dashboard-candidatures-contact-ids'] })`
+     - `queryClient.invalidateQueries({ queryKey: ['crm-dashboard-followups'] })`
+   - Activer `refetchOnMount: 'always'` sur ces 4 queries pour qu'un retour sur la page CRM force un refetch (et pas seulement le focus fenêtre).
 
-Bouton **"Appliquer le modèle par défaut"** générant (modifiable ensuite) :
-- 15 % — Acompte — date du jour
-- 35 % — Avant rentrée — 1er septembre 2026
-- 10 % × 5 — Mensualités — 5 octobre, 5 novembre, 5 décembre, 5 janvier, 5 février (le 5 de chaque mois)
+2. **Robustifier le KPI "Conversion appels"** (`CRMDashboard.tsx`, lignes ~377-409)
+   - Remplacer la recherche `brochureLeads.find(l => l.contact_id === cid && l.candidatureDate)` par une `Map<contact_id, candidatureDate>` calculée une seule fois à partir de `candidaturesRows`. Comme ça, un contact compte comme converti dès qu'il a **au moins une** candidature postérieure à son premier appel, indépendamment du lead brochure utilisé.
+   - Appliquer la même logique au compteur "candidats" mensuel et global.
 
-Avertissement non bloquant si somme % ≠ 100.
+3. **Sanity check texte du tooltip**
+   - Le tooltip dit "Prépa Scientifique & ECG uniquement". Or `PREPA_PROGRAMS` contient aussi `programme-officiel-mpsi` et `programme-officiel-ecg`. Pas un bug bloquant mais à mentionner pour qu'on aligne plus tard si besoin (hors scope de ce ticket sauf si tu veux).
 
-Export XLSX étendu : colonne Frais totaux + onglet "Échéanciers" listant toutes les échéances de tous les étudiants pour la compta.
+4. **Vérification**
+   - Recharger `/admin/crm` après les changements : la ligne Luc doit passer en "Candidat", et la KPI "Conversion appels" passer de 3/94 à 4/94 (4 %).
 
-## Détails techniques
+## Hors scope
 
-**Migration DB** :
-- `inscriptions_finales` : `niveau_inscription` devient NULLABLE ; ajout colonnes `frais_scolarite_cents bigint`, `frais_scolarite_notes text`, `structure_sport_art text`, `referent_prenom text`, `referent_nom text`, `referent_email text`, `referent_telephone text` (toutes nullables — les 5 dernières sont remplies par le formulaire public School Talents, les 2 premières uniquement par l'admin).
-- Nouvelle table `inscriptions_finales_echeances` : `id`, `inscription_id` (FK ON DELETE CASCADE), `libelle text`, `pourcentage numeric(6,2)`, `montant_cents bigint`, `date_echeance date`, `ordre int`, timestamps.
-- RLS sur `inscriptions_finales_echeances` : policy ALL réservée aux admins via `public.is_admin()`. Pas de policy publique → aucune fuite possible.
-- Important : les colonnes admin (`frais_scolarite_*`) sont nullables et **ne sont jamais envoyées par le formulaire public** (l'insert client liste explicitement les colonnes). Pas de risque d'écriture publique.
-
-**Schema Zod (`InscriptionFinale.tsx`)** : `niveauInscription`, `lv1`, `lv2`, `tailleTshirt`, `passions`, `commentaires` deviennent optionnels au niveau Zod ; contraintes appliquées dynamiquement dans `onSubmit` selon le programme. Pour `school-talents` : `structureSportArt`, `referentPrenom`, `referentNom`, `referentEmail`, `referentTelephone` requis.
-
-**Fichiers touchés** :
-- `src/pages/InscriptionFinale.tsx` — rendu conditionnel + nouvelle section sport/art
-- `src/pages/admin/AdminInscriptionsFinales.tsx` — bouton lien, fiche détail enrichie (structure/référent + frais/échéancier), export XLSX étendu
-- Nouveau `src/components/admin/inscriptions/EcheancierEditor.tsx`
-- Migration SQL Supabase
+- Pas de changement de schéma DB.
+- Pas de modification du workflow d'inscription / email automatique.
+- Aucun autre KPI ou page touché.
