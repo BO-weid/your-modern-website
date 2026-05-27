@@ -373,10 +373,20 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
     });
 
     const calledTotal = calledByContact.size;
+
+    // Map<contact_id, earliest candidatureDate> — robuste même si plusieurs leads par contact
+    const candidatureDateByContactMap = new Map<string, Date>();
+    (brochureLeads || []).forEach((l: any) => {
+      if (!l.contact_id || !l.candidatureDate) return;
+      const existing = candidatureDateByContactMap.get(l.contact_id);
+      if (!existing || l.candidatureDate < existing) {
+        candidatureDateByContactMap.set(l.contact_id, l.candidatureDate);
+      }
+    });
+
     let calledThenCandidated = 0;
     calledByContact.forEach(({ calledAt }, cid) => {
-      const lead = (brochureLeads || []).find((l: any) => l.contact_id === cid && l.candidatureDate);
-      const candDate = lead?.candidatureDate as Date | null;
+      const candDate = candidatureDateByContactMap.get(cid) || null;
       if (!candDate) return;
       if (!calledAt || candDate > calledAt) calledThenCandidated += 1;
     });
@@ -400,13 +410,13 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
     calledByContact.forEach(({ calledAt }, cid) => {
       if (!calledAt || calledAt < monthStart || calledAt > now) return;
       monthlyCalledContacts += 1;
-      const lead = (brochureLeads || []).find((l: any) => l.contact_id === cid && l.candidatureDate);
-      const candDate = lead?.candidatureDate as Date | null;
+      const candDate = candidatureDateByContactMap.get(cid) || null;
       if (candDate && candDate >= calledAt) monthlyCalledThenCandidated += 1;
     });
     const monthlyCallConversionRate = monthlyCalledContacts > 0
       ? Math.round((monthlyCalledThenCandidated / monthlyCalledContacts) * 100)
       : 0;
+
 
     // Hot leads — nouveau scoring
     const fiveDaysAgo = subDays(new Date(), 5);
