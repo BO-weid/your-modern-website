@@ -51,7 +51,9 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
     },
     retry: 2,
     refetchOnWindowFocus: true,
+    refetchOnMount: 'always',
   });
+
 
   // Fetch ALL event registrations (JPO + Réunions d'information)
   const { data: allEventRegistrations } = useQuery({
