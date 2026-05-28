@@ -653,54 +653,6 @@ const PortesOuvertes = () => {
                 {/* Section dédiée aux élèves de Première */}
                 {(showJPO || showWebinaires) && (
                   <div className={`grid ${showWebinaires ? 'md:grid-cols-2' : 'md:grid-cols-1 max-w-2xl mx-auto'} gap-8 mt-8`}>
-                    {/* Card 1 - JPO Dédiée aux élèves de Première (ouverte aux 3 programmes) */}
-                    {showJPO && (
-                    <div className="bg-section-light-bg rounded-2xl p-6 md:p-8 border border-border">
-                      <div className="flex items-center gap-2 mb-4">
-                        <MapPin className="w-5 h-5 text-primary" />
-                        <span className="text-sm font-semibold text-primary uppercase tracking-wide">
-                          En présentiel
-                        </span>
-                      </div>
-                      <h3 className="text-xl font-serif font-semibold text-navy-deep mb-2">
-                        Journée Portes Ouvertes — Dédiée aux élèves de Première
-                      </h3>
-                      <p className="text-gray-600 mb-4">
-                        Durée : 2h30 — Une session pensée tout particulièrement pour les élèves de Première : venez découvrir le campus, échanger avec les professeurs et les étudiants, et anticiper sereinement votre orientation post-bac.
-                      </p>
-                      <div className="inline-flex items-center gap-2 bg-primary/10 border border-primary/20 rounded-full px-3 py-1.5 text-xs text-navy-deep mb-6">
-                        <GraduationCap className="w-3.5 h-3.5 text-primary" />
-                        <span>Dédiée aux élèves de Première</span>
-                      </div>
-
-                      <div className="grid gap-3">
-                        <motion.button
-                          initial={{ opacity: 0, y: 10 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          onClick={() => handleDateClick(specialPremiereJpo)}
-                          className={`p-4 rounded-xl border-2 transition-all duration-300 text-left ${
-                            selectedDate === specialPremiereJpo.date_evenement
-                              ? 'border-primary bg-primary/10 shadow-md'
-                              : 'border-border bg-white hover:border-primary/50'
-                          }`}
-                        >
-                          <div className="flex items-center gap-3">
-                            <Calendar className={`w-6 h-6 flex-shrink-0 ${selectedDate === specialPremiereJpo.date_evenement ? 'text-primary' : 'text-navy-deep'}`} />
-                            <div className="flex-1 min-w-0">
-                              <p className="font-semibold text-navy-deep">{specialPremiereJpo.label}</p>
-                              <p className="text-gray-600 text-sm flex items-center gap-1 mt-0.5">
-                                <Clock className="w-3.5 h-3.5" />
-                                {specialPremiereJpo.time}
-                              </p>
-                            </div>
-                            {selectedDate === specialPremiereJpo.date_evenement && (
-                              <CheckCircle2 className="w-5 h-5 text-primary flex-shrink-0" />
-                            )}
-                          </div>
-                        </motion.button>
-                      </div>
-                    </div>
-                    )}
 
                     {/* Card 2 - Réunion en ligne Dédiée aux élèves de Première (School Talents uniquement) */}
                     {showWebinaires && (
