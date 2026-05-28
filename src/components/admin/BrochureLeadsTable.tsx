@@ -272,13 +272,6 @@ const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
       secondCallStatus?: string | null;
       manualToFollow?: boolean;
     }) => {
-      // Check if follow-up exists
-      const { data: existing } = await supabase
-        .from('brochure_follow_ups')
-        .select('id')
-        .eq('interaction_id', interactionId)
-        .maybeSingle();
-
       const updateData: any = {};
       if (callStatus) updateData.call_status = callStatus;
       if (callNotes !== undefined) updateData.call_notes = callNotes;
@@ -296,22 +289,19 @@ const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
         updateData.call_date = new Date().toISOString();
       }
 
-      if (existing) {
-        const { error } = await supabase
-          .from('brochure_follow_ups')
-          .update(updateData)
-          .eq('id', existing.id);
-        if (error) throw error;
-      } else {
-        const { error } = await supabase
-          .from('brochure_follow_ups')
-          .insert({
+      // UPSERT atomique sur interaction_id (contrainte UNIQUE en base) :
+      // une seule ligne de suivi par demande de brochure, plus de doublons possibles.
+      const { error } = await supabase
+        .from('brochure_follow_ups')
+        .upsert(
+          {
             interaction_id: interactionId,
             contact_id: contactId,
             ...updateData,
-          });
-        if (error) throw error;
-      }
+          },
+          { onConflict: 'interaction_id' }
+        );
+      if (error) throw error;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['brochure-leads'] });

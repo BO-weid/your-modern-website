@@ -242,7 +242,7 @@ export type Database = {
           {
             foreignKeyName: "brochure_follow_ups_interaction_id_fkey"
             columns: ["interaction_id"]
-            isOneToOne: false
+            isOneToOne: true
             referencedRelation: "interactions"
             referencedColumns: ["id"]
           },
