@@ -651,8 +651,9 @@ const PortesOuvertes = () => {
                 </div>
 
                 {/* Section dédiée aux élèves de Première */}
-                {(showJPO || showWebinaires) && (
-                  <div className={`grid ${showWebinaires ? 'md:grid-cols-2' : 'md:grid-cols-1 max-w-2xl mx-auto'} gap-8 mt-8`}>
+                {showWebinaires && (
+                  <div className="grid md:grid-cols-1 max-w-2xl mx-auto gap-8 mt-8">
+
 
                     {/* Card 2 - Réunion en ligne Dédiée aux élèves de Première (School Talents uniquement) */}
                     {showWebinaires && (
