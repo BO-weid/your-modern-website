@@ -78,7 +78,7 @@ const PortesOuvertes = () => {
   const showWebinaires = selectedPrograms.includes('school-talents');
 
   // Dates "Dédiée aux élèves de Première" gérées séparément (cards dédiées)
-  const SPECIAL_PREMIERE_JPO_DATE = '2026-07-08';
+  const SPECIAL_PREMIERE_JPO_DATE = '2026-06-13';
   const SPECIAL_PREMIERE_WEBINAIRE_DATE = '2026-06-30';
 
   // Helper: hide a date if every selected program is excluded for it
