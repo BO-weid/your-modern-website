@@ -13,6 +13,7 @@ import { useMemo, useState } from 'react';
 import * as XLSX from 'xlsx';
 
 const AdminSummerCamp = () => {
+  const [selected, setSelected] = useState<any | null>(null);
   const { data, isLoading } = useQuery({
     queryKey: ['summer_camp_registrations'],
     queryFn: async () => {
