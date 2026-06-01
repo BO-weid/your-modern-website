@@ -143,6 +143,23 @@ const AdminSummerCamp = () => {
           </CardContent>
         </Card>
       </div>
+
+      <Dialog open={!!selected} onOpenChange={(o) => !o && setSelected(null)}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>
+              Message de {selected?.first_name} {selected?.last_name}
+            </DialogTitle>
+            <DialogDescription>
+              {selected?.email} · {selected?.classe} · {selected?.filiere_prepa} ·{' '}
+              {selected?.formule === 'tennis' ? '🎾 Tennis' : '🏕️ Aventure'}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="whitespace-pre-wrap text-sm text-foreground max-h-[60vh] overflow-y-auto">
+            {selected?.comments}
+          </div>
+        </DialogContent>
+      </Dialog>
     </AdminLayout>
   );
 };
