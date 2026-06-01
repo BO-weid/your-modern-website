@@ -123,6 +123,19 @@ const AdminSummerCamp = () => {
                       </TableCell>
                       <TableCell className="max-w-xs truncate" title={r.comments || ''}>
                         {r.comments || '—'}
+                      <TableCell className="max-w-xs">
+                        {r.comments ? (
+                          <button
+                            type="button"
+                            onClick={() => setSelected(r)}
+                            className="text-left truncate block w-full max-w-xs text-foreground hover:text-blue-400 hover:underline"
+                            title="Cliquer pour voir le message complet"
+                          >
+                            {r.comments}
+                          </button>
+                        ) : (
+                          '—'
+                        )}
                       </TableCell>
                     </TableRow>
                   ))}
