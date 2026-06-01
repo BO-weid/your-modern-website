@@ -1,7 +1,15 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import { ScrollArea } from '@/components/ui/scroll-area';
 import { 
   Phone, CalendarCheck, TrendingUp, Flame, 
   Users, ArrowRight, Clock, CalendarDays, Info
@@ -9,7 +17,7 @@ import {
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import { isToday, isTomorrow, differenceInDays, subDays, startOfDay, startOfWeek, startOfMonth, subMonths } from 'date-fns';
+import { isToday, isTomorrow, differenceInDays, subDays, startOfDay, startOfWeek } from 'date-fns';
 import { useNavigate } from 'react-router-dom';
 import { useContactProfile } from '@/hooks/useContactProfile';
 import { useEventDates } from '@/hooks/useEventDates';
@@ -29,7 +37,11 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
   const { openContactProfile } = useContactProfile();
   const { data: eventDates } = useEventDates();
   const navigate = useNavigate();
-  
+
+  // Panneau « voir qui a converti »
+  const [convOpen, setConvOpen] = useState(false);
+  const [convScope, setConvScope] = useState<'rolling' | 'since'>('rolling');
+
   const handleContactClick = (contact: any) => {
     openContactProfile(contact);
     onContactClick?.(contact);
@@ -225,6 +237,19 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
 
   // Calculate KPIs
   const kpis = useMemo(() => {
+    // Index contacts par id (pour retrouver nom/prénom des convertis)
+    const contactById = new Map<string, any>();
+    (contacts || []).forEach((c: any) => {
+      if (c?.id) contactById.set(c.id, c);
+    });
+    const buildConverted = (cid: string, calledAt: Date | null, candidatureDate: Date) => {
+      const c = contactById.get(cid);
+      const name = c
+        ? `${c.first_name ?? ''} ${c.last_name ?? ''}`.trim() || 'Contact sans nom'
+        : 'Contact';
+      return { contact: c || { id: cid }, name, calledAt, candidatureDate };
+    };
+
     // Statut dérivé par lead brochure (mêmes règles que BrochureLeadsTable)
     const leadsWithDerived = (brochureLeads || []).map(l => ({
       lead: l,
@@ -391,35 +416,42 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
       }
     });
 
-    let calledThenCandidated = 0;
+    const convertedSinceStart: Array<{ contact: any; name: string; calledAt: Date | null; candidatureDate: Date }> = [];
     calledByContact.forEach(({ calledAt }, cid) => {
       const candDate = candidatureDateByContactMap.get(cid) || null;
       if (!candDate) return;
-      if (!calledAt || candDate > calledAt) calledThenCandidated += 1;
+      if (!calledAt || candDate > calledAt) {
+        convertedSinceStart.push(buildConverted(cid, calledAt ?? null, candDate));
+      }
     });
+    convertedSinceStart.sort((a, b) => b.candidatureDate.getTime() - a.candidatureDate.getTime());
+    const calledThenCandidated = convertedSinceStart.length;
     const callConversionRate = calledTotal > 0
       ? Math.round((calledThenCandidated / calledTotal) * 100)
       : 0;
 
     // Mois calendaire en cours vs mois précédent (à date équivalente)
     const now = new Date();
-    const monthStart = startOfMonth(now);
-    const prevMonthStart = startOfMonth(subMonths(now, 1));
-    const msSinceMonthStart = now.getTime() - monthStart.getTime();
-    const prevMonthSameMoment = new Date(prevMonthStart.getTime() + msSinceMonthStart);
-    const callsThisMonth = allCallDatesPrepa.filter(d => d >= monthStart && d <= now).length;
-    const callsLastMonth = allCallDatesPrepa.filter(d => d >= prevMonthStart && d <= prevMonthSameMoment).length;
+    // Fenêtre « mois roulant » : 30 derniers jours glissants (comparée aux 30 jours précédents)
+    const rollingStart = subDays(now, 30);
+    const prevRollingStart = subDays(now, 60);
+    const callsThisMonth = allCallDatesPrepa.filter(d => d > rollingStart && d <= now).length;
+    const callsLastMonth = allCallDatesPrepa.filter(d => d > prevRollingStart && d <= rollingStart).length;
     const monthlyDelta = callsThisMonth - callsLastMonth;
 
-    // Conversion mensuelle : contacts prépa appelés ce mois → ayant candidaté depuis cet appel
+    // Conversion sur 30 jours glissants : contacts prépa appelés dans la fenêtre → ayant candidaté depuis cet appel
     let monthlyCalledContacts = 0;
-    let monthlyCalledThenCandidated = 0;
+    const convertedRolling: Array<{ contact: any; name: string; calledAt: Date | null; candidatureDate: Date }> = [];
     calledByContact.forEach(({ calledAt }, cid) => {
-      if (!calledAt || calledAt < monthStart || calledAt > now) return;
+      if (!calledAt || calledAt < rollingStart || calledAt > now) return;
       monthlyCalledContacts += 1;
       const candDate = candidatureDateByContactMap.get(cid) || null;
-      if (candDate && candDate >= calledAt) monthlyCalledThenCandidated += 1;
+      if (candDate && candDate >= calledAt) {
+        convertedRolling.push(buildConverted(cid, calledAt, candDate));
+      }
     });
+    convertedRolling.sort((a, b) => b.candidatureDate.getTime() - a.candidatureDate.getTime());
+    const monthlyCalledThenCandidated = convertedRolling.length;
     const monthlyCallConversionRate = monthlyCalledContacts > 0
       ? Math.round((monthlyCalledThenCandidated / monthlyCalledContacts) * 100)
       : 0;
@@ -509,11 +541,18 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
       monthlyCalledContacts,
       monthlyCalledThenCandidated,
       monthlyCallConversionRate,
+      convertedSinceStart,
+      convertedRolling,
       hotLeads,
     };
   }, [followUps, allEventRegistrations, eventDates, brochureLeads, emailEvents, contacts, allCandidatureContacts]);
 
+  const convList = convScope === 'rolling' ? kpis.convertedRolling : kpis.convertedSinceStart;
+  const fmtDate = (d: Date | null) =>
+    d ? d.toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', year: 'numeric' }) : '—';
+
   return (
+    <>
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4 mb-6">
       {/* À recontacter — rappels du jour uniquement */}
       <Card className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
@@ -651,30 +690,43 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
             <span className="text-3xl font-bold text-foreground">
               {kpis.callsThisMonth}
             </span>
-            <span className="text-xs text-muted-foreground">appels (mois en cours)</span>
+            <span className="text-xs text-muted-foreground">appels (30 derniers jours)</span>
             {kpis.monthlyDelta !== 0 && (
               <span className={`text-[11px] font-medium ${kpis.monthlyDelta > 0 ? 'text-green-400' : 'text-red-400'}`}>
-                {kpis.monthlyDelta > 0 ? '↑' : '↓'} {Math.abs(kpis.monthlyDelta)} vs mois préc. (à date)
+                {kpis.monthlyDelta > 0 ? '↑' : '↓'} {Math.abs(kpis.monthlyDelta)} vs 30 j préc.
               </span>
             )}
           </div>
-          <div className="mt-3 p-2 rounded bg-green-500/10">
+          <button
+            type="button"
+            onClick={() => { setConvScope('rolling'); setConvOpen(true); }}
+            disabled={kpis.monthlyCalledThenCandidated === 0}
+            className="w-full mt-3 p-2 rounded bg-green-500/10 hover:bg-green-500/20 transition-colors text-left disabled:cursor-default disabled:hover:bg-green-500/10"
+          >
             <div className="flex items-center justify-between text-xs">
-              <span className="text-green-300">Conversion ce mois</span>
+              <span className="text-green-300">Conversion (30 j glissants)</span>
               <span className="text-green-300 font-semibold">
                 {kpis.monthlyCalledThenCandidated}/{kpis.monthlyCalledContacts} · {kpis.monthlyCallConversionRate}%
               </span>
             </div>
             <Progress value={kpis.monthlyCallConversionRate} className="h-1.5 mt-1.5" />
-          </div>
-          <div className="flex items-center gap-2 mt-3 text-xs text-muted-foreground flex-wrap">
+            {kpis.monthlyCalledThenCandidated > 0 && (
+              <span className="text-[10px] text-green-300/80 mt-1.5 block">→ Voir qui a converti</span>
+            )}
+          </button>
+          <button
+            type="button"
+            onClick={() => { setConvScope('since'); setConvOpen(true); }}
+            disabled={kpis.calledThenCandidated === 0}
+            className="flex items-center gap-2 mt-3 text-xs text-muted-foreground flex-wrap hover:text-foreground transition-colors disabled:cursor-default disabled:hover:text-muted-foreground"
+          >
             <Phone className="h-3 w-3" />
             <span>Depuis la rentrée : {kpis.calledTotal} appelés</span>
             <ArrowRight className="h-3 w-3" />
-            <span>{kpis.calledThenCandidated} candidats · {kpis.callConversionRate}%</span>
-          </div>
+            <span className="underline decoration-dotted underline-offset-2">{kpis.calledThenCandidated} candidats · {kpis.callConversionRate}%</span>
+          </button>
           <p className="text-[10px] text-muted-foreground mt-2 leading-tight">
-            Appelé = statut « done », note d'appel renseignée, ou contact marqué called/qualified/follow_up/lost · Prépa Scientifique &amp; ECG uniquement · Cumul depuis le 1ᵉʳ sept. · Mois = du 1ᵉʳ à maintenant
+            Appelé = statut « done », note d'appel renseignée, ou contact marqué called/qualified/follow_up/lost · Prépa Scientifique &amp; ECG uniquement · Cumul depuis le 1ᵉʳ sept. · Fenêtre = 30 derniers jours glissants · Cliquez un chiffre de conversion pour voir les candidats
           </p>
         </CardContent>
       </Card>
@@ -735,6 +787,44 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
         </CardContent>
       </Card>
     </div>
+
+    <Dialog open={convOpen} onOpenChange={setConvOpen}>
+      <DialogContent className="max-w-lg bg-[hsl(220,20%,12%)] border-[hsl(220,20%,20%)]">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2">
+            <Phone className="h-4 w-4 text-green-400" />
+            Candidats convertis {convScope === 'rolling' ? '(30 derniers jours)' : '(depuis la rentrée)'}
+          </DialogTitle>
+          <DialogDescription>
+            Contacts prépa appelés puis ayant candidaté après l'appel. Cliquez un nom pour ouvrir la fiche.
+          </DialogDescription>
+        </DialogHeader>
+        {convList.length === 0 ? (
+          <p className="text-sm text-muted-foreground py-6 text-center">Aucun candidat converti sur cette période.</p>
+        ) : (
+          <ScrollArea className="max-h-[60vh]">
+            <div className="divide-y divide-[hsl(220,20%,18%)]">
+              {convList.map((item, idx) => (
+                <button
+                  key={(item.contact?.id ?? '') + idx}
+                  type="button"
+                  onClick={() => { setConvOpen(false); handleContactClick(item.contact); }}
+                  className="w-full text-left p-3 hover:bg-[hsl(220,20%,15%)] transition-colors flex items-center justify-between gap-3"
+                >
+                  <span className="font-medium text-foreground truncate">{item.name}</span>
+                  <span className="text-xs text-muted-foreground whitespace-nowrap flex items-center gap-1.5">
+                    Appel {fmtDate(item.calledAt)}
+                    <ArrowRight className="h-3 w-3" />
+                    Candidature {fmtDate(item.candidatureDate)}
+                  </span>
+                </button>
+              ))}
+            </div>
+          </ScrollArea>
+        )}
+      </DialogContent>
+    </Dialog>
+    </>
   );
 };
 
