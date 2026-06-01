@@ -121,8 +121,6 @@ const AdminSummerCamp = () => {
                           {r.formule === 'tennis' ? '🎾 Tennis' : '🏕️ Aventure'}
                         </Badge>
                       </TableCell>
-                      <TableCell className="max-w-xs truncate" title={r.comments || ''}>
-                        {r.comments || '—'}
                       <TableCell className="max-w-xs">
                         {r.comments ? (
                           <button
