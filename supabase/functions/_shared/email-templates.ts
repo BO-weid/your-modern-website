@@ -116,6 +116,85 @@ export const getEmailWrapper = (
   `;
 };
 
+// Ascension email wrapper (programme Ascension by WeiD) — distinct branding:
+// navy band + bordeaux accent, Playfair/Inter (Georgia/Helvetica fallbacks),
+// signature Bénédicte Ourbak. Kept fully separate from the WeiD wrapper above.
+export const getAscensionEmailWrapper = (
+  content: string,
+  firstName?: string,
+  civilite?: string,
+  lastName?: string,
+): string => {
+  const f = (firstName || "").trim();
+  const greeting = f ? `Bonjour ${f},` : "Bonjour,";
+  return `
+    <!DOCTYPE html>
+    <html lang="fr">
+    <head>
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <link rel="preconnect" href="https://fonts.googleapis.com">
+      <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+      <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    </head>
+    <body style="margin:0; padding:0; background:#ece4d6; -webkit-font-smoothing:antialiased;">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#faf6ee;">
+        <tr>
+          <td align="center" style="padding:32px 20px 44px;">
+            <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:600px; max-width:100%;">
+
+              <tr>
+                <td style="background:#ffffff; border-radius:16px; overflow:hidden; box-shadow:0 6px 28px rgba(14,35,54,0.10);">
+
+                  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                    <tr>
+                      <td align="center" style="background:#0e2336; padding:34px 24px 30px;">
+                        <div style="font-family:'Playfair Display',Georgia,serif; font-size:30px; letter-spacing:.02em; color:#faf6ee; line-height:1;">Ascension</div>
+                        <div style="width:34px; height:2px; background:#99404d; margin:14px auto 0;"></div>
+                        <div style="font-family:'Inter',Helvetica,Arial,sans-serif; font-size:11px; letter-spacing:.32em; text-transform:uppercase; color:#b9c2cd; margin-top:14px;">par WeiD</div>
+                      </td>
+                    </tr>
+                  </table>
+
+                  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                    <tr>
+                      <td style="padding:40px 44px 8px;">
+                        <h1 style="font-family:'Playfair Display',Georgia,serif; font-weight:600; font-size:23px; color:#0e2336; margin:0 0 22px;">${greeting}</h1>
+
+                        ${content}
+
+                        <div style="height:1px; background:#ece4d6; margin:6px 0 22px;"></div>
+
+                        <p style="font-family:'Inter',Helvetica,Arial,sans-serif; font-size:15px; line-height:1.6; color:#3a3a3a; margin:0 0 2px;">À très bientôt,</p>
+                        <p style="font-family:'Playfair Display',Georgia,serif; font-size:17px; color:#0e2336; margin:6px 0 0;">Bénédicte Ourbak</p>
+                        <p style="font-family:'Inter',Helvetica,Arial,sans-serif; font-size:13px; color:#7a6f5f; margin:2px 0 36px;">Responsable du programme Ascension &middot; WeiD</p>
+                      </td>
+                    </tr>
+                  </table>
+
+                </td>
+              </tr>
+
+              <tr>
+                <td align="center" style="padding:26px 24px 0;">
+                  <p style="font-family:'Inter',Helvetica,Arial,sans-serif; font-size:13px; color:#8a7f6d; line-height:1.7; margin:0;">
+                    Une question&nbsp;? Écrivez-nous à <a href="mailto:contact@weid.one" style="color:#7a2e3a; text-decoration:none;">contact@weid.one</a> &middot; +33&nbsp;7&nbsp;56&nbsp;84&nbsp;67&nbsp;57
+                  </p>
+                  <p style="font-family:'Inter',Helvetica,Arial,sans-serif; font-size:12px; color:#a99f8d; line-height:1.7; margin:14px 0 0;">
+                    Ascension est un programme de WeiD &middot; 67 avenue Raymond Poincaré, 75016 Paris
+                  </p>
+                </td>
+              </tr>
+
+            </table>
+          </td>
+        </tr>
+      </table>
+    </body>
+    </html>
+  `;
+};
+
 // Fetch template from database
 export const getEmailTemplate = async (
   supabase: any,
