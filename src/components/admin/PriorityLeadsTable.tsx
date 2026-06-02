@@ -498,35 +498,64 @@ const PriorityLeadsTable = ({
                       )}
                     </TableCell>
                     <TableCell onClick={(e) => e.stopPropagation()}>
-                      <Select
-                        value={callStatus}
-                        onValueChange={(value) => {
-                          updateFollowUpMutation.mutate({
-                            contactId: contact.id,
-                            callStatus: value,
-                            manualToFollow: false,
-                          });
-                        }}
-                      >
-                        <SelectTrigger className={cn('w-[150px] h-8 text-xs', displayedStatusConfig.color)}>
-                          <StatusIcon className="h-3 w-3 mr-1 shrink-0" />
-                          <span className="truncate flex-1 text-left">{displayedStatusConfig.label}</span>
-
-                        </SelectTrigger>
-                        <SelectContent>
-                          {Object.entries(callStatusConfig).map(([value, config]) => {
-                            const Icon = config.icon;
+                      {isParcoursup ? (
+                        <div className="flex items-center gap-1">
+                          {(['pending', 'no_answer', 'follow_up', 'qualified', 'lost'] as const).map((status) => {
+                            const cfg = callStatusConfig[status];
+                            const Icon = cfg.icon;
+                            const active = callStatus === status;
                             return (
-                              <SelectItem key={value} value={value}>
-                                <div className="flex items-center gap-2">
-                                  <Icon className="h-3 w-3" />
-                                  {config.label}
-                                </div>
-                              </SelectItem>
+                              <button
+                                key={status}
+                                type="button"
+                                title={cfg.label}
+                                onClick={() => updateFollowUpMutation.mutate({
+                                  contactId: contact.id,
+                                  callStatus: status,
+                                  manualToFollow: false,
+                                })}
+                                className={cn(
+                                  'inline-flex items-center justify-center h-7 w-7 rounded-full border transition-all',
+                                  active
+                                    ? cfg.color + ' ring-2 ring-offset-1 ring-offset-[hsl(220,20%,14%)] ring-current scale-110'
+                                    : 'bg-transparent text-muted-foreground/40 border-[hsl(220,20%,25%)] hover:text-foreground hover:border-foreground/40',
+                                )}
+                              >
+                                <Icon className="h-3.5 w-3.5" />
+                              </button>
                             );
                           })}
-                        </SelectContent>
-                      </Select>
+                        </div>
+                      ) : (
+                        <Select
+                          value={callStatus}
+                          onValueChange={(value) => {
+                            updateFollowUpMutation.mutate({
+                              contactId: contact.id,
+                              callStatus: value,
+                              manualToFollow: false,
+                            });
+                          }}
+                        >
+                          <SelectTrigger className={cn('w-[150px] h-8 text-xs', displayedStatusConfig.color)}>
+                            <StatusIcon className="h-3 w-3 mr-1 shrink-0" />
+                            <span className="truncate flex-1 text-left">{displayedStatusConfig.label}</span>
+                          </SelectTrigger>
+                          <SelectContent>
+                            {Object.entries(callStatusConfig).map(([value, config]) => {
+                              const Icon = config.icon;
+                              return (
+                                <SelectItem key={value} value={value}>
+                                  <div className="flex items-center gap-2">
+                                    <Icon className="h-3 w-3" />
+                                    {config.label}
+                                  </div>
+                                </SelectItem>
+                              );
+                            })}
+                          </SelectContent>
+                        </Select>
+                      )}
                     </TableCell>
                     <TableCell onClick={(e) => e.stopPropagation()}>
                       <Select
