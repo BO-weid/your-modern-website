@@ -26,42 +26,95 @@ const candidatureUrl = (program?: string | null) => {
   return `https://weid.education/candidature?program=${slug}`;
 };
 
-const buildJpoNoAppEmail = (firstName: string) => {
-  const cta = "https://weid.education/candidature";
-  const content = `
-    <p style="font-family: Georgia, serif; font-size: 16px; line-height: 1.6; color: #333; margin: 0 0 16px 0;">
-      Nous étions très heureux de vous rencontrer lors de notre Journée Portes Ouvertes.
-    </p>
-    <p style="font-family: Georgia, serif; font-size: 16px; line-height: 1.6; color: #333; margin: 0 0 16px 0;">
-      Vous avez pu découvrir le campus, échanger avec nos professeurs et nos étudiants, et entrevoir ce que signifie vivre et travailler à WeiD. Nous serions ravis de vous compter parmi nos prochains élèves.
-    </p>
-    <p style="font-family: Georgia, serif; font-size: 16px; line-height: 1.6; color: #333; margin: 0 0 24px 0;">
-      Si vous souhaitez aller plus loin, la candidature ne prend que quelques minutes et nous permettra d'étudier votre dossier en priorité.
-    </p>
+const SITE_URL = "https://weid.education";
 
-    <table width="100%" cellpadding="0" cellspacing="0" border="0" style="margin: 28px 0;">
+// Lien signé (HMAC-SHA256(contactId) tronqué), même mécanique que
+// request-meta-brochure / parcoursup-response. Permet aux boutons
+// d'auto-classification du mail JPO de modifier la bonne fiche sans auth.
+async function hmacToken(contactId: string, secret: string): Promise<string> {
+  const key = await crypto.subtle.importKey(
+    "raw",
+    new TextEncoder().encode(secret),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"],
+  );
+  const sig = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(contactId));
+  return Array.from(new Uint8Array(sig)).map((b) => b.toString(16).padStart(2, "0")).join("").slice(0, 32);
+}
+
+// Programmes "scientifiques" → page prépa scientifique ; sinon ECG / School Talents.
+const SCIENTIFIQUE_PROGRAMS = new Set(["prepa-mpsi", "prepa-pcsi", "prepa-scientifique", "mp-52"]);
+const interestLinkFor = (programs: string[] | null): { url: string; label: string } => {
+  const list = programs || [];
+  if (list.some((p) => SCIENTIFIQUE_PROGRAMS.has(p))) {
+    return { url: `${SITE_URL}/formations/prepa-scientifique`, label: "Revoir notre prépa scientifique" };
+  }
+  if (list.includes("prepa-ecg")) {
+    return { url: `${SITE_URL}/formations/prepa-ecg`, label: "Revoir notre prépa ECG" };
+  }
+  if (list.includes("school-talents")) {
+    return { url: `${SITE_URL}/formations/weid-school-talents`, label: "Revoir WeiD School & Talents" };
+  }
+  return { url: `${SITE_URL}/formations/prepa-ecg`, label: "Revoir nos formations" };
+};
+
+// Bouton email (table = compatibilité clients mail). primary = plein foncé, sinon contour.
+const emailButton = (href: string, label: string, primary = false) => `
+    <table width="100%" cellpadding="0" cellspacing="0" border="0" style="margin: 10px 0;">
       <tr>
         <td align="center">
-          <a href="${cta}" style="background: linear-gradient(135deg, #1a1a2e 0%, #2d2d52 100%); color: #ffffff !important; padding: 14px 28px; text-decoration: none; border-radius: 8px; font-weight: 600; font-size: 15px; display: inline-block; font-family: Georgia, serif;">→ Déposer ma candidature</a>
+          <a href="${href}" style="${primary
+            ? "background: linear-gradient(135deg, #1a1a2e 0%, #2d2d52 100%); color: #ffffff !important; border: 1px solid #1a1a2e;"
+            : "background: #ffffff; color: #1a1a2e !important; border: 1px solid #d8d2c4;"} padding: 14px 22px; text-decoration: none; border-radius: 8px; font-weight: 600; font-size: 15px; display: inline-block; font-family: Georgia, serif; min-width: 300px; text-align: center;">${label}</a>
         </td>
       </tr>
     </table>
+`;
 
-    <p style="font-family: Georgia, serif; font-size: 14px; line-height: 1.6; color: #666; margin: 24px 0 0 0;">
-      Si vous avez la moindre question, vous pouvez répondre directement à ce mail — nous vous répondrons personnellement.
+interface JpoLinks {
+  premiereUrl: string;
+  rdvUrl: string;
+  perduUrl: string;
+  interestUrl: string;
+  interestLabel: string;
+}
+
+const buildJpoNoAppEmail = (firstName: string, links: JpoLinks) => {
+  const content = `
+    <p style="font-family: Georgia, serif; font-size: 16px; line-height: 1.6; color: #333; margin: 0 0 16px 0;">
+      Les résultats Parcoursup viennent de tomber. Soulagement, hésitation ou déception : quelle que soit la nouvelle, nous tenions à prendre de vos nouvelles.
+    </p>
+    <p style="font-family: Georgia, serif; font-size: 16px; line-height: 1.6; color: #333; margin: 0 0 22px 0;">
+      Nous avions eu plaisir à vous rencontrer lors de notre Journée Portes Ouvertes. Pour savoir comment vous accompagner au mieux, dites-nous simplement où vous en êtes. Un clic suffit&nbsp;:
+    </p>
+
+    ${emailButton(links.rdvUrl, "📞 Je suis en terminale, j'aimerais parler de ma candidature", true)}
+    ${emailButton(links.premiereUrl, "🎓 Je suis en première, recontactez-moi l'an prochain")}
+    ${emailButton(links.perduUrl, "🙂 J'ai eu le vœu de mes rêves, bonne continuation&nbsp;!")}
+
+    <p style="font-family: Georgia, serif; font-size: 16px; line-height: 1.6; color: #333; margin: 30px 0 4px 0;">
+      Envie de vous rafraîchir la mémoire sur ce que nous proposons&nbsp;?
+    </p>
+    <p style="text-align: center; margin: 6px 0 0 0;">
+      <a href="${links.interestUrl}" style="color: #b8860b; font-weight: 600; text-decoration: none; font-family: Georgia, serif; font-size: 16px;">${links.interestLabel} →</a>
+    </p>
+
+    <p style="font-family: Georgia, serif; font-size: 14px; line-height: 1.6; color: #666; margin: 28px 0 0 0;">
+      Vous pouvez aussi simplement répondre à ce mail, nous vous répondrons personnellement.
     </p>
   `;
-  return { content, subject: "Suite à notre rencontre à WeiD" };
+  return { content, subject: "Après Parcoursup, nous prenons de vos nouvelles" };
 };
 
 const buildPartialAppEmail = (firstName: string, program?: string | null) => {
   const cta = candidatureUrl(program);
   const content = `
     <p style="font-family: Georgia, serif; font-size: 16px; line-height: 1.6; color: #333; margin: 0 0 16px 0;">
-      Votre candidature à WeiD est déjà commencée — mais il manque quelques éléments pour que nous puissions l'étudier.
+      Les résultats Parcoursup sont tombés. Quel que soit le vôtre, sachez que votre candidature à WeiD est toujours là, et nous aussi.
     </p>
     <p style="font-family: Georgia, serif; font-size: 16px; line-height: 1.6; color: #333; margin: 0 0 16px 0;">
-      Cela ne prend que quelques minutes pour la finaliser. Une fois envoyée, notre équipe pédagogique reviendra rapidement vers vous.
+      Vous l'aviez commencée&nbsp;; il ne manque que quelques éléments pour que nous puissions l'étudier. Cela ne prend que quelques minutes, et notre équipe pédagogique reviendra vite vers vous.
     </p>
 
     <div style="margin: 24px 0; padding: 16px 20px; background-color: #faf7f2; border-left: 3px solid #b8860b; border-radius: 6px;">
@@ -70,19 +123,20 @@ const buildPartialAppEmail = (firstName: string, program?: string | null) => {
       </p>
     </div>
 
-    <table width="100%" cellpadding="0" cellspacing="0" border="0" style="margin: 28px 0;">
-      <tr>
-        <td align="center">
-          <a href="${cta}" style="background: linear-gradient(135deg, #1a1a2e 0%, #2d2d52 100%); color: #ffffff !important; padding: 14px 28px; text-decoration: none; border-radius: 8px; font-weight: 600; font-size: 15px; display: inline-block; font-family: Georgia, serif;">→ Reprendre ma candidature</a>
-        </td>
-      </tr>
-    </table>
+    ${emailButton(cta, "→ Reprendre ma candidature", true)}
 
-    <p style="font-family: Georgia, serif; font-size: 14px; line-height: 1.6; color: #666; margin: 24px 0 0 0;">
-      Si vous rencontrez une difficulté, répondez à ce mail : nous sommes là pour vous accompagner.
+    <p style="font-family: Georgia, serif; font-size: 16px; line-height: 1.6; color: #333; margin: 30px 0 4px 0;">
+      Besoin de plus d'avis avant de trancher&nbsp;?
+    </p>
+    <p style="text-align: center; margin: 6px 0 0 0;">
+      <a href="${SITE_URL}/temoignages" style="color: #b8860b; font-weight: 600; text-decoration: none; font-family: Georgia, serif; font-size: 16px;">Lire les témoignages de nos élèves →</a>
+    </p>
+
+    <p style="font-family: Georgia, serif; font-size: 14px; line-height: 1.6; color: #666; margin: 28px 0 0 0;">
+      Une question, une hésitation&nbsp;? Répondez à ce mail&nbsp;: nous sommes là pour vous accompagner.
     </p>
   `;
-  return { content, subject: "Votre candidature WeiD vous attend" };
+  return { content, subject: "Après Parcoursup, votre candidature WeiD est toujours là" };
 };
 
 serve(async (req) => {
@@ -136,7 +190,7 @@ serve(async (req) => {
 
     const { data: contact, error: cErr } = await admin
       .from("contacts")
-      .select("id, first_name, last_name, email, civilite")
+      .select("id, first_name, last_name, email, civilite, programs_interested")
       .eq("id", contactId).maybeSingle();
     if (cErr || !contact) {
       return new Response(JSON.stringify({ error: "Contact introuvable" }), {
@@ -162,8 +216,20 @@ serve(async (req) => {
     }
 
     const firstName = contact.first_name || "";
+
+    // Token signé pour les boutons d'auto-classification du mail JPO.
+    const token = await hmacToken(contactId, supabaseServiceKey);
+    const responseBase = `${supabaseUrl}/functions/v1/parcoursup-response?c=${contactId}&t=${token}`;
+    const interest = interestLinkFor((contact as any).programs_interested ?? null);
+
     const { content, subject } = template === "jpo_no_app"
-      ? buildJpoNoAppEmail(firstName)
+      ? buildJpoNoAppEmail(firstName, {
+          premiereUrl: `${responseBase}&choice=premiere`,
+          rdvUrl: `${responseBase}&choice=terminale_rdv`,
+          perduUrl: `${responseBase}&choice=terminale_perdu`,
+          interestUrl: interest.url,
+          interestLabel: interest.label,
+        })
       : buildPartialAppEmail(firstName, program);
 
     const emailHtml = getEmailWrapper(content, firstName, contact.civilite || "", contact.last_name || "");

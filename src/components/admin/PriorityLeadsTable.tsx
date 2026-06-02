@@ -27,6 +27,7 @@ import {
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { UNIVERSE_LABELS, type Universe } from '@/lib/contactUniverse';
+import { HEAT_SIGNAL_LABELS, type HeatResult } from '@/lib/heatScore';
 import { NiveauBadge } from './NiveauBadge';
 
 const callStatusConfig: Record<string, { label: string; color: string; icon: any }> = {
@@ -96,6 +97,8 @@ export interface PriorityLeadsTableProps {
   followUpsByContact: Map<string, any>;
   brochureInteractionByContact: Map<string, { id: string; user_type?: string | null; student_level?: string | null }>;
   emailOpenedContactIds: Set<string>;
+  /** Map contact_id -> score de chaleur (récence × intensité). Affiche les colonnes Chaleur / Dernier signal en mode Parcoursup. */
+  heatScoreMap?: Map<string, HeatResult>;
   /** Map contact_id -> auto-priority result (isPriority + reasons). */
   priorityMap?: Map<string, { isPriority: boolean; reasons: string[] }>;
   /** Contacts inscrits à une JPO future (affichage « Événement » dans la colonne Statut appel). */
@@ -120,6 +123,7 @@ const PriorityLeadsTable = ({
   followUpsByContact,
   brochureInteractionByContact,
   emailOpenedContactIds,
+  heatScoreMap,
   priorityMap,
   upcomingEventContactIds,
   pastEventContactIds,
@@ -289,6 +293,8 @@ const PriorityLeadsTable = ({
           <TableHeader>
             <TableRow className="border-[hsl(220,20%,20%)] hover:bg-transparent">
               <TableHead className="text-muted-foreground">Contact</TableHead>
+              {isParcoursup && <TableHead className="text-muted-foreground">Chaleur</TableHead>}
+              {isParcoursup && <TableHead className="text-muted-foreground">Dernier signal</TableHead>}
               <TableHead className="text-muted-foreground">Univers</TableHead>
               <TableHead className="text-muted-foreground">Date demande</TableHead>
               <TableHead className="text-muted-foreground">Statut contact</TableHead>
@@ -306,7 +312,7 @@ const PriorityLeadsTable = ({
           <TableBody>
             {contacts.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={isParcoursup ? 13 : 12} className="text-center py-8 text-muted-foreground">
+                <TableCell colSpan={isParcoursup ? 15 : 12} className="text-center py-8 text-muted-foreground">
                   Aucun lead à prioriser
                 </TableCell>
               </TableRow>
@@ -320,6 +326,7 @@ const PriorityLeadsTable = ({
                 const userType = interaction?.user_type;
                 // Tag de niveau = source unique contact.classe (synchronisé avec la modale)
                 const emailOpened = emailOpenedContactIds.has(contact.id);
+                const heat = heatScoreMap?.get(contact.id);
                 const lastCallDate = followUp?.call_date;
                 const requestDate = contact.first_interaction_at || contact.created_at;
                 const auto = priorityMap?.get(contact.id);
@@ -400,6 +407,38 @@ const PriorityLeadsTable = ({
                         )}
                       </div>
                     </TableCell>
+                    {isParcoursup && (
+                      <TableCell>
+                        {heat ? (
+                          <Badge
+                            variant="outline"
+                            title={`Score de chaleur : ${heat.score}`}
+                            className={cn('text-xs whitespace-nowrap', heat.band.color)}
+                          >
+                            {heat.band.flames} {heat.band.label}
+                          </Badge>
+                        ) : (
+                          <span className="text-muted-foreground">—</span>
+                        )}
+                      </TableCell>
+                    )}
+                    {isParcoursup && (
+                      <TableCell className="text-xs">
+                        {heat?.lastSignal ? (
+                          <div className="flex flex-col leading-tight">
+                            <span className="text-foreground/80">{HEAT_SIGNAL_LABELS[heat.lastSignal.type]}</span>
+                            <span
+                              className="text-muted-foreground"
+                              title={format(heat.lastSignal.at, 'dd MMM yyyy HH:mm', { locale: fr })}
+                            >
+                              {formatDistanceToNow(heat.lastSignal.at, { locale: fr, addSuffix: true })}
+                            </span>
+                          </div>
+                        ) : (
+                          <span className="text-muted-foreground">—</span>
+                        )}
+                      </TableCell>
+                    )}
                     <TableCell>
                       <Badge variant="outline" className={cn('text-xs', universeColors[universe])}>
                         {UNIVERSE_LABELS[universe]}
