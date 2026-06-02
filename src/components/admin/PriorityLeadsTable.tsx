@@ -16,8 +16,13 @@ import { Card } from '@/components/ui/card';
 import {
   Phone, Mail, PhoneCall, PhoneOff, UserCheck, Clock, XCircle,
   MailOpen, MailX, CalendarIcon, MessageSquare, History, Eye, EyeOff,
-  GraduationCap, Star, CalendarCheck,
+  GraduationCap, Star, CalendarCheck, Send,
 } from 'lucide-react';
+import {
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
+  AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
+  AlertDialogTrigger,
+} from '@/components/ui/alert-dialog';
 
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
@@ -103,6 +108,8 @@ export interface PriorityLeadsTableProps {
   candidateContactIds?: Set<string>;
   /** Afficher le résumé (Total · À rappeler · Sans réponse · Relancés · Qualifiés · Parti ailleurs). */
   showSummary?: boolean;
+  /** Variante : 'parcoursup' remplace le select "Statut appel" par 5 boutons + ajoute "Mail relance". */
+  variant?: 'default' | 'parcoursup';
   onContactClick: (contact: any) => void;
   onTogglePriority: (contactId: string, isPriority: boolean) => void;
 }
@@ -119,9 +126,11 @@ const PriorityLeadsTable = ({
   partialCandidatureContactIds,
   candidateContactIds,
   showSummary,
+  variant = 'default',
   onContactClick,
   onTogglePriority,
 }: PriorityLeadsTableProps) => {
+  const isParcoursup = variant === 'parcoursup';
 
   const queryClient = useQueryClient();
 
@@ -219,6 +228,23 @@ const PriorityLeadsTable = ({
     onError: (e: any) => toast.error(e?.message || 'Erreur'),
   });
 
+  // Mail relance candidature (Parcoursup uniquement)
+  const sendCandidatureReminderMutation = useMutation({
+    mutationFn: async ({ contactId, template }: { contactId: string; template: 'jpo_no_app' | 'partial_app' }) => {
+      const { data, error } = await supabase.functions.invoke('send-candidature-reminder', {
+        body: { contactId, template },
+      });
+      if (error) throw error;
+      if ((data as any)?.error) throw new Error((data as any).error);
+      return data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['crm-contacts'] });
+      toast.success('Mail de relance envoyé');
+    },
+    onError: (e: any) => toast.error(e?.message || "Erreur lors de l'envoi"),
+  });
+
   // Compteurs pour le résumé
   const summary = useMemo(() => {
     let toCall = 0, noAnswer = 0, followUp = 0, qualified = 0, lost = 0;
@@ -271,15 +297,16 @@ const PriorityLeadsTable = ({
               <TableHead className="text-muted-foreground">1er appel</TableHead>
               <TableHead className="text-muted-foreground">2e appel</TableHead>
               <TableHead className="text-muted-foreground">Dernier appel</TableHead>
-              <TableHead className="text-muted-foreground">Statut appel</TableHead>
+              <TableHead className="text-muted-foreground">{isParcoursup ? 'Statut' : 'Statut appel'}</TableHead>
               <TableHead className="text-muted-foreground">Qualification</TableHead>
+              {isParcoursup && <TableHead className="text-muted-foreground">Mail relance</TableHead>}
               <TableHead className="text-muted-foreground">Actions</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {contacts.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={12} className="text-center py-8 text-muted-foreground">
+                <TableCell colSpan={isParcoursup ? 13 : 12} className="text-center py-8 text-muted-foreground">
                   Aucun lead à prioriser
                 </TableCell>
               </TableRow>
@@ -471,35 +498,64 @@ const PriorityLeadsTable = ({
                       )}
                     </TableCell>
                     <TableCell onClick={(e) => e.stopPropagation()}>
-                      <Select
-                        value={callStatus}
-                        onValueChange={(value) => {
-                          updateFollowUpMutation.mutate({
-                            contactId: contact.id,
-                            callStatus: value,
-                            manualToFollow: false,
-                          });
-                        }}
-                      >
-                        <SelectTrigger className={cn('w-[150px] h-8 text-xs', displayedStatusConfig.color)}>
-                          <StatusIcon className="h-3 w-3 mr-1 shrink-0" />
-                          <span className="truncate flex-1 text-left">{displayedStatusConfig.label}</span>
-
-                        </SelectTrigger>
-                        <SelectContent>
-                          {Object.entries(callStatusConfig).map(([value, config]) => {
-                            const Icon = config.icon;
+                      {isParcoursup ? (
+                        <div className="flex items-center gap-1">
+                          {(['pending', 'no_answer', 'follow_up', 'qualified', 'lost'] as const).map((status) => {
+                            const cfg = callStatusConfig[status];
+                            const Icon = cfg.icon;
+                            const active = callStatus === status;
                             return (
-                              <SelectItem key={value} value={value}>
-                                <div className="flex items-center gap-2">
-                                  <Icon className="h-3 w-3" />
-                                  {config.label}
-                                </div>
-                              </SelectItem>
+                              <button
+                                key={status}
+                                type="button"
+                                title={cfg.label}
+                                onClick={() => updateFollowUpMutation.mutate({
+                                  contactId: contact.id,
+                                  callStatus: status,
+                                  manualToFollow: false,
+                                })}
+                                className={cn(
+                                  'inline-flex items-center justify-center h-7 w-7 rounded-full border transition-all',
+                                  active
+                                    ? cfg.color + ' ring-2 ring-offset-1 ring-offset-[hsl(220,20%,14%)] ring-current scale-110'
+                                    : 'bg-transparent text-muted-foreground/40 border-[hsl(220,20%,25%)] hover:text-foreground hover:border-foreground/40',
+                                )}
+                              >
+                                <Icon className="h-3.5 w-3.5" />
+                              </button>
                             );
                           })}
-                        </SelectContent>
-                      </Select>
+                        </div>
+                      ) : (
+                        <Select
+                          value={callStatus}
+                          onValueChange={(value) => {
+                            updateFollowUpMutation.mutate({
+                              contactId: contact.id,
+                              callStatus: value,
+                              manualToFollow: false,
+                            });
+                          }}
+                        >
+                          <SelectTrigger className={cn('w-[150px] h-8 text-xs', displayedStatusConfig.color)}>
+                            <StatusIcon className="h-3 w-3 mr-1 shrink-0" />
+                            <span className="truncate flex-1 text-left">{displayedStatusConfig.label}</span>
+                          </SelectTrigger>
+                          <SelectContent>
+                            {Object.entries(callStatusConfig).map(([value, config]) => {
+                              const Icon = config.icon;
+                              return (
+                                <SelectItem key={value} value={value}>
+                                  <div className="flex items-center gap-2">
+                                    <Icon className="h-3 w-3" />
+                                    {config.label}
+                                  </div>
+                                </SelectItem>
+                              );
+                            })}
+                          </SelectContent>
+                        </Select>
+                      )}
                     </TableCell>
                     <TableCell onClick={(e) => e.stopPropagation()}>
                       <Select
@@ -527,6 +583,74 @@ const PriorityLeadsTable = ({
                         </SelectContent>
                       </Select>
                     </TableCell>
+                    {isParcoursup && (
+                      <TableCell onClick={(e) => e.stopPropagation()}>
+                        {(() => {
+                          const hasEmail = !!contact.email;
+                          const alreadySent = !!contact.candidature_reminder_sent_at;
+                          const lastType = contact.candidature_reminder_type as 'jpo_no_app' | 'partial_app' | null;
+                          const hasPartial = !!partialCandidatureContactIds?.has(contact.id);
+                          const hasJpo = !!(pastEventContactIds?.has(contact.id) || upcomingEventContactIds?.has(contact.id));
+                          const defaultTpl: 'jpo_no_app' | 'partial_app' =
+                            hasPartial ? 'partial_app' : hasJpo ? 'jpo_no_app' : 'partial_app';
+                          const disabled = !hasEmail || sendCandidatureReminderMutation.isPending;
+                          return (
+                            <AlertDialog>
+                              <AlertDialogTrigger asChild>
+                                <Button
+                                  size="icon"
+                                  variant="ghost"
+                                  disabled={disabled}
+                                  className={cn(
+                                    'h-8 w-8',
+                                    alreadySent ? 'text-amber-400 hover:text-amber-300' : 'text-muted-foreground hover:text-primary',
+                                  )}
+                                  title={
+                                    !hasEmail
+                                      ? "Pas d'email"
+                                      : alreadySent
+                                        ? `Relance déjà envoyée le ${format(new Date(contact.candidature_reminder_sent_at), 'dd MMM yyyy', { locale: fr })}`
+                                        : 'Envoyer mail de relance candidature'
+                                  }
+                                >
+                                  <Send className="h-4 w-4" />
+                                </Button>
+                              </AlertDialogTrigger>
+                              <AlertDialogContent>
+                                <AlertDialogHeader>
+                                  <AlertDialogTitle>Envoyer un mail de relance ?</AlertDialogTitle>
+                                  <AlertDialogDescription>
+                                    Email à <strong>{contact.first_name} {contact.last_name}</strong> ({contact.email}). Choisissez le template :
+                                    {alreadySent && (
+                                      <span className="block mt-2 text-amber-500 text-xs">
+                                        ⚠️ Une relance {lastType === 'jpo_no_app' ? '« suite JPO »' : '« candidature partielle »'} a déjà été envoyée le {format(new Date(contact.candidature_reminder_sent_at), 'dd MMM yyyy à HH:mm', { locale: fr })}.
+                                      </span>
+                                    )}
+                                  </AlertDialogDescription>
+                                </AlertDialogHeader>
+                                <div className="flex flex-col gap-2 my-2">
+                                  <AlertDialogAction
+                                    onClick={() => sendCandidatureReminderMutation.mutate({ contactId: contact.id, template: 'partial_app' })}
+                                    className={cn(defaultTpl === 'partial_app' ? '' : 'bg-secondary text-secondary-foreground hover:bg-secondary/80')}
+                                  >
+                                    📝 Candidature partielle — « votre candidature vous attend »
+                                  </AlertDialogAction>
+                                  <AlertDialogAction
+                                    onClick={() => sendCandidatureReminderMutation.mutate({ contactId: contact.id, template: 'jpo_no_app' })}
+                                    className={cn(defaultTpl === 'jpo_no_app' ? '' : 'bg-secondary text-secondary-foreground hover:bg-secondary/80')}
+                                  >
+                                    🎓 Venu en JPO, non candidat — « souhaitez-vous nous rejoindre ? »
+                                  </AlertDialogAction>
+                                </div>
+                                <AlertDialogFooter>
+                                  <AlertDialogCancel>Annuler</AlertDialogCancel>
+                                </AlertDialogFooter>
+                              </AlertDialogContent>
+                            </AlertDialog>
+                          );
+                        })()}
+                      </TableCell>
+                    )}
                     <TableCell onClick={(e) => e.stopPropagation()}>
                       <div className="flex items-center gap-1">
                         <Button

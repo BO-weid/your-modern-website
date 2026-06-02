@@ -693,6 +693,8 @@ export type Database = {
           artiste_ou_sportif: string | null
           assigned_to: string | null
           backfill_executed_at: string | null
+          candidature_reminder_sent_at: string | null
+          candidature_reminder_type: string | null
           civilite: string | null
           classe: string | null
           code_postal: string | null
@@ -743,6 +745,8 @@ export type Database = {
           artiste_ou_sportif?: string | null
           assigned_to?: string | null
           backfill_executed_at?: string | null
+          candidature_reminder_sent_at?: string | null
+          candidature_reminder_type?: string | null
           civilite?: string | null
           classe?: string | null
           code_postal?: string | null
@@ -793,6 +797,8 @@ export type Database = {
           artiste_ou_sportif?: string | null
           assigned_to?: string | null
           backfill_executed_at?: string | null
+          candidature_reminder_sent_at?: string | null
+          candidature_reminder_type?: string | null
           civilite?: string | null
           classe?: string | null
           code_postal?: string | null

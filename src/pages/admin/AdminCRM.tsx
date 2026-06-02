@@ -965,6 +965,7 @@ const AdminCRMInner = () => {
               new Set((candidatures || []).map((c: any) => c.contact_id).filter(Boolean) as string[])
             }
             showSummary
+            variant="parcoursup"
             onContactClick={handleOpenProfile}
             onTogglePriority={(contactId, isPriority) =>
               togglePriorityMutation.mutate({ contactId, isPriority })
