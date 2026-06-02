@@ -1032,17 +1032,8 @@ const AdminCRMInner = () => {
                 ))}
               </SelectContent>
             </Select>
-            <Button
-              variant={priorityOnly ? 'default' : 'outline'}
-              size="sm"
-              onClick={() => setPriorityOnly(v => !v)}
-              className={cn('h-9', priorityOnly && 'bg-amber-500 hover:bg-amber-600 text-white')}
-              title="Afficher uniquement les leads prioritaires (étoile)"
-            >
-              <Star className={cn('h-4 w-4 mr-2', priorityOnly && 'fill-current')} />
-              Prioritaires
-            </Button>
             <CopyEmailsButton emails={filteredContacts.map((c: any) => c.email)} />
+
 
             {viewMode === 'kanban' && (
               <div className="ml-auto inline-flex rounded-md border border-[hsl(220,20%,20%)] bg-[hsl(220,20%,14%)] p-0.5">
