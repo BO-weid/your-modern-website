@@ -596,15 +596,19 @@ const AdminCRMInner = () => {
   // Priority toggle mutation
   const togglePriorityMutation = useMutation({
     mutationFn: async ({ contactId, isPriority }: { contactId: string; isPriority: boolean }) => {
+      // Quand on ajoute manuellement à la priorité, on efface l'éventuel
+      // dismiss antérieur pour que le contact reparaisse dans la liste.
+      const patch: any = { is_priority: isPriority };
+      if (isPriority) patch.priority_dismissed_at = null;
       const { error } = await supabase
         .from('contacts')
-        .update({ is_priority: isPriority } as any)
+        .update(patch)
         .eq('id', contactId);
       if (error) throw error;
     },
     onSuccess: (_, vars) => {
       queryClient.invalidateQueries({ queryKey: ['crm-contacts'] });
-      toast.success(vars.isPriority ? 'Ajouté aux prioritaires' : 'Retiré des prioritaires');
+      toast.success(vars.isPriority ? 'Ajouté à Priorité Parcoursup' : 'Retiré de Priorité Parcoursup');
     },
     onError: (e: any) => toast.error(`Erreur : ${e?.message || 'inconnue'}`),
   });
