@@ -306,7 +306,7 @@ const PriorityLeadsTable = ({
           <TableBody>
             {contacts.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={12} className="text-center py-8 text-muted-foreground">
+                <TableCell colSpan={isParcoursup ? 13 : 12} className="text-center py-8 text-muted-foreground">
                   Aucun lead à prioriser
                 </TableCell>
               </TableRow>
