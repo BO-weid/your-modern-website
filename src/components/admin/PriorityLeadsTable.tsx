@@ -613,6 +613,7 @@ const PriorityLeadsTable = ({
         </Table>
       </div>
     </Card>
+    </>
   );
 };
 
