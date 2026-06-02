@@ -609,8 +609,23 @@ const AdminCRMInner = () => {
     onError: (e: any) => toast.error(`Erreur : ${e?.message || 'inconnue'}`),
   });
 
-  // (priorityContacts memo retiré : la vue "À prioriser" est désormais fusionnée
-  // dans l'onglet "Tous" via le filtre Prioritaires + priorityMap.)
+  // Liste des contacts pour l'onglet « Priorité Parcoursup » (toutes années).
+  const priorityContacts = useMemo(() => {
+    return (contacts || []).filter((c: any) => {
+      const p = priorityMap.get(c.id);
+      if (!p?.isPriority) return false;
+      if (priorityReasonFilter !== 'all' && !p.reasonCodes.includes(priorityReasonFilter)) return false;
+      if (searchTerm) {
+        const s = searchTerm.toLowerCase();
+        const match =
+          c.first_name?.toLowerCase().includes(s) ||
+          c.last_name?.toLowerCase().includes(s) ||
+          c.email?.toLowerCase().includes(s);
+        if (!match) return false;
+      }
+      return true;
+    });
+  }, [contacts, priorityMap, priorityReasonFilter, searchTerm]);
 
 
   // Update contact status mutation with activity logging
