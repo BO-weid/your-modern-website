@@ -126,9 +126,11 @@ const PriorityLeadsTable = ({
   partialCandidatureContactIds,
   candidateContactIds,
   showSummary,
+  variant = 'default',
   onContactClick,
   onTogglePriority,
 }: PriorityLeadsTableProps) => {
+  const isParcoursup = variant === 'parcoursup';
 
   const queryClient = useQueryClient();
 
