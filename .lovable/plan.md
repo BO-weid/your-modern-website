@@ -1,55 +1,20 @@
-## Objectif
+## Problème
 
-Dans l'onglet **Priorité Parcoursup** uniquement (les onglets "Tous" et "Brochures" restent inchangés), remplacer la cellule "Statut appel" (select déroulant) par 5 mini-boutons d'état cliquables type pastille, et ajouter un bouton "Envoyer mail de relance candidature" inspiré de la page Événements.
+Le test du mail de relance échoue avec « Failed to send a request to the Edge Function ». Les logs de la fonction `send-candidature-reminder` sont vides → la fonction n'a jamais été appelée avec succès, donc soit :
+1. elle n'a pas été déployée,
+2. elle plante au boot (import cassé, secret manquant).
 
-## Changements UI — `PriorityLeadsTable.tsx`
+Le code de la fonction et l'import `_shared/email-templates.ts` existent bien.
 
-Ajouter un prop `variant?: 'default' | 'parcoursup'` (passé à `true` uniquement depuis l'onglet Priorité Parcoursup).
+## Plan
 
-Quand `variant === 'parcoursup'` :
+1. **Forcer un redéploiement** de `send-candidature-reminder` via l'outil de déploiement Supabase.
+2. **Test direct via curl** vers la fonction déployée pour récupérer l'erreur exacte (boot, 401, 500…).
+3. **Lecture des logs** de la fonction après l'appel pour voir la stack précise.
+4. **Correctif selon le diagnostic** :
+   - Si erreur d'import → corriger le chemin / la version.
+   - Si erreur Resend (domaine non vérifié) → ajuster le `from` (ex. `onboarding@resend.dev` en fallback) ou pointer vers la clé API du bon domaine.
+   - Si erreur RLS sur `update contacts` (colonnes `candidature_reminder_*`) → vérifier que la migration a bien été appliquée en prod.
+5. **Re-tester** depuis l'UI CRM > Priorité Parcoursup pour confirmer.
 
-1. **Retirer la colonne "Statut appel"** (le `<Select>` actuel).
-2. **Ajouter une nouvelle colonne "Statut"** affichant 5 mini-boutons côte à côte, dans le même ordre/codes couleurs que le bandeau de résumé :
-  - À rappeler (`pending`, ambre)
-  - Sans réponse (`no_answer`, orange)
-  - Relancé (`follow_up`, bleu)
-  - Qualifié (`qualified`, vert)
-  - Parti ailleurs (`lost`, rouge)
-   Chaque bouton est un petit pill compact. Le bouton actif est plein (fond opaque), les autres sont en outline atténué. Un clic met à jour `call_status` directement via `updateFollowUpMutation` (même mutation qu'aujourd'hui). On garde le badge "Événement" / "Candidat" en lecture seule à gauche des pastilles si applicable (override visuel non persistant).
-3. **Ajouter une colonne "Mail relance"** : un bouton icône `<Send>` qui ouvre un `AlertDialog` de confirmation puis appelle une edge function `send-candidature-reminder` avec `{ contactId }`. Affichage doré (`text-amber-400`) si une relance a déjà été envoyée (champ `candidature_reminder_sent_at` sur `contacts` — voir Backend). Désactivé si pas d'email.
-4. **Garder** : colonne "Dernier appel" (déjà présente, formatDistanceToNow), colonne Qualification, colonne Actions (⭐ / Notes / Date de relance / EyeOff).
-
-Le résumé chips en haut (`showSummary`) reste affiché et garde le même calcul.
-
-## Changements backend
-
-### Nouvelle colonne sur `contacts`
-
-Migration : ajouter `candidature_reminder_sent_at TIMESTAMPTZ NULL` à `public.contacts` (pour afficher l'état "déjà relancé" sur le bouton).
-
-### Nouvelle edge function `send-candidature-reminder`
-
-Calquée sur `send-jpo-reminder` :
-
-- Input : `{ contactId: string }`.
-- Lit le contact + sa candidature partielle la plus récente (status `en_cours` ou `submitted_at IS NULL`).
-- Récupère le lien de reprise via la logique existante `get-candidature-progress` (token / URL Candidature).
-- Envoie un email Resend depuis `contact@weid.education` avec un template invitant à finir la candidature et un CTA vers le formulaire.
-
- Pour le template, il faut en faire deux -->   
-. un s'il est venu en JPO mais n'est pas candidat, sur le mode : vous nous avez rencontrés, souhaitez-vous nous rejoindre ?   
-. un autre s'il est candidat mais partiellement, sur le mode : votre candidature vous attend... qui mette aussi le lien   
-il faut qu'on puisse choisir celui qui part lors de l'envoi
-
-- Met à jour `contacts.candidature_reminder_sent_at = now()`.
-- Verbose error JSON sur échec.
-
-### Câblage dans `AdminCRM.tsx`
-
-Passer `variant="parcoursup"` au `PriorityLeadsTable` du `TabsContent value="priorite"` uniquement.
-
-## Hors scope
-
-- Pas de changement aux onglets "Tous" / "Brochures" / "Candidatures".
-- Pas de modification de la logique d'auto-priorité (`contactPriority.ts`).
-- Le contenu HTML du mail de relance peut être itéré ensuite ; on part d'un template sobre minimal réutilisant le wrapper email standard.
+Aucun changement fonctionnel UI prévu : on ne touche qu'à la fonction edge et, si besoin, à une petite migration corrective.
