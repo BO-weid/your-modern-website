@@ -583,6 +583,74 @@ const PriorityLeadsTable = ({
                         </SelectContent>
                       </Select>
                     </TableCell>
+                    {isParcoursup && (
+                      <TableCell onClick={(e) => e.stopPropagation()}>
+                        {(() => {
+                          const hasEmail = !!contact.email;
+                          const alreadySent = !!contact.candidature_reminder_sent_at;
+                          const lastType = contact.candidature_reminder_type as 'jpo_no_app' | 'partial_app' | null;
+                          const hasPartial = !!partialCandidatureContactIds?.has(contact.id);
+                          const hasJpo = !!(pastEventContactIds?.has(contact.id) || upcomingEventContactIds?.has(contact.id));
+                          const defaultTpl: 'jpo_no_app' | 'partial_app' =
+                            hasPartial ? 'partial_app' : hasJpo ? 'jpo_no_app' : 'partial_app';
+                          const disabled = !hasEmail || sendCandidatureReminderMutation.isPending;
+                          return (
+                            <AlertDialog>
+                              <AlertDialogTrigger asChild>
+                                <Button
+                                  size="icon"
+                                  variant="ghost"
+                                  disabled={disabled}
+                                  className={cn(
+                                    'h-8 w-8',
+                                    alreadySent ? 'text-amber-400 hover:text-amber-300' : 'text-muted-foreground hover:text-primary',
+                                  )}
+                                  title={
+                                    !hasEmail
+                                      ? "Pas d'email"
+                                      : alreadySent
+                                        ? `Relance déjà envoyée le ${format(new Date(contact.candidature_reminder_sent_at), 'dd MMM yyyy', { locale: fr })}`
+                                        : 'Envoyer mail de relance candidature'
+                                  }
+                                >
+                                  <Send className="h-4 w-4" />
+                                </Button>
+                              </AlertDialogTrigger>
+                              <AlertDialogContent>
+                                <AlertDialogHeader>
+                                  <AlertDialogTitle>Envoyer un mail de relance ?</AlertDialogTitle>
+                                  <AlertDialogDescription>
+                                    Email à <strong>{contact.first_name} {contact.last_name}</strong> ({contact.email}). Choisissez le template :
+                                    {alreadySent && (
+                                      <span className="block mt-2 text-amber-500 text-xs">
+                                        ⚠️ Une relance {lastType === 'jpo_no_app' ? '« suite JPO »' : '« candidature partielle »'} a déjà été envoyée le {format(new Date(contact.candidature_reminder_sent_at), 'dd MMM yyyy à HH:mm', { locale: fr })}.
+                                      </span>
+                                    )}
+                                  </AlertDialogDescription>
+                                </AlertDialogHeader>
+                                <div className="flex flex-col gap-2 my-2">
+                                  <AlertDialogAction
+                                    onClick={() => sendCandidatureReminderMutation.mutate({ contactId: contact.id, template: 'partial_app' })}
+                                    className={cn(defaultTpl === 'partial_app' ? '' : 'bg-secondary text-secondary-foreground hover:bg-secondary/80')}
+                                  >
+                                    📝 Candidature partielle — « votre candidature vous attend »
+                                  </AlertDialogAction>
+                                  <AlertDialogAction
+                                    onClick={() => sendCandidatureReminderMutation.mutate({ contactId: contact.id, template: 'jpo_no_app' })}
+                                    className={cn(defaultTpl === 'jpo_no_app' ? '' : 'bg-secondary text-secondary-foreground hover:bg-secondary/80')}
+                                  >
+                                    🎓 Venu en JPO, non candidat — « souhaitez-vous nous rejoindre ? »
+                                  </AlertDialogAction>
+                                </div>
+                                <AlertDialogFooter>
+                                  <AlertDialogCancel>Annuler</AlertDialogCancel>
+                                </AlertDialogFooter>
+                              </AlertDialogContent>
+                            </AlertDialog>
+                          );
+                        })()}
+                      </TableCell>
+                    )}
                     <TableCell onClick={(e) => e.stopPropagation()}>
                       <div className="flex items-center gap-1">
                         <Button
