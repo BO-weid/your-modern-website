@@ -219,8 +219,45 @@ const PriorityLeadsTable = ({
     onError: (e: any) => toast.error(e?.message || 'Erreur'),
   });
 
+  // Compteurs pour le résumé
+  const summary = useMemo(() => {
+    let toCall = 0, noAnswer = 0, followUp = 0, qualified = 0, lost = 0;
+    contacts.forEach((c) => {
+      const cs = followUpsByContact.get(c.id)?.call_status || 'pending';
+      if (cs === 'pending') toCall++;
+      else if (cs === 'no_answer') noAnswer++;
+      else if (cs === 'follow_up') followUp++;
+      else if (cs === 'qualified') qualified++;
+      else if (cs === 'lost') lost++;
+    });
+    return { total: contacts.length, toCall, noAnswer, followUp, qualified, lost };
+  }, [contacts, followUpsByContact]);
+
   return (
-    <Card className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)] overflow-hidden">
+    <>
+      {showSummary && (
+        <div className="flex flex-wrap items-center gap-2 mb-3 text-xs">
+          <Badge variant="outline" className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)] text-foreground">
+            Total · {summary.total}
+          </Badge>
+          <Badge variant="outline" className="bg-amber-500/10 text-amber-400 border-amber-500/30">
+            À rappeler · {summary.toCall}
+          </Badge>
+          <Badge variant="outline" className="bg-orange-500/10 text-orange-400 border-orange-500/30">
+            Sans réponse · {summary.noAnswer}
+          </Badge>
+          <Badge variant="outline" className="bg-blue-500/10 text-blue-400 border-blue-500/30">
+            Relancés · {summary.followUp}
+          </Badge>
+          <Badge variant="outline" className="bg-green-500/10 text-green-400 border-green-500/30">
+            Qualifiés · {summary.qualified}
+          </Badge>
+          <Badge variant="outline" className="bg-red-500/10 text-red-400 border-red-500/30">
+            Parti ailleurs · {summary.lost}
+          </Badge>
+        </div>
+      )}
+      <Card className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)] overflow-hidden">
       <div className="overflow-x-auto">
         <Table>
           <TableHeader>
