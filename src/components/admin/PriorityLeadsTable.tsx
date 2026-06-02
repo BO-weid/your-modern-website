@@ -16,8 +16,13 @@ import { Card } from '@/components/ui/card';
 import {
   Phone, Mail, PhoneCall, PhoneOff, UserCheck, Clock, XCircle,
   MailOpen, MailX, CalendarIcon, MessageSquare, History, Eye, EyeOff,
-  GraduationCap, Star, CalendarCheck,
+  GraduationCap, Star, CalendarCheck, Send,
 } from 'lucide-react';
+import {
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
+  AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
+  AlertDialogTrigger,
+} from '@/components/ui/alert-dialog';
 
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
