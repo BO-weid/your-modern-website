@@ -487,6 +487,16 @@ const AdminCRMInner = () => {
     return s;
   }, [brochureInteractions, brochureFollowUps]);
 
+  // Set des contacts avec une candidature non terminée (partielle OU status 'en_cours').
+  const partialCandidatureContactIds = useMemo(() => {
+    const s = new Set<string>();
+    (candidatures || []).forEach((c: any) => {
+      if (!c.contact_id) return;
+      if (c.submitted_at === null || c.status === 'en_cours') s.add(c.contact_id);
+    });
+    return s;
+  }, [candidatures]);
+
   // Signaux dérivés (pour le Kanban global "Tous")
   const derivedSignalsMap = useMemo(() => {
     const candSet = new Set<string>(
