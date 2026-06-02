@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { format, formatDistanceToNow } from 'date-fns';
@@ -16,7 +16,7 @@ import { Card } from '@/components/ui/card';
 import {
   Phone, Mail, PhoneCall, PhoneOff, UserCheck, Clock, XCircle,
   MailOpen, MailX, CalendarIcon, MessageSquare, History, Eye, EyeOff,
-  GraduationCap, Star, CalendarCheck, Send,
+  GraduationCap, Star, CalendarCheck, Send, CheckCircle2, AlertTriangle, Users,
 } from 'lucide-react';
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
@@ -37,6 +37,24 @@ const callStatusConfig: Record<string, { label: string; color: string; icon: any
   qualified: { label: 'Qualifié', color: 'bg-green-500/10 text-green-400 border-green-500/30', icon: UserCheck },
   follow_up: { label: 'À relancer', color: 'bg-fuchsia-500/10 text-fuchsia-400 border-fuchsia-500/30', icon: Clock },
   lost: { label: 'Perdu', color: 'bg-red-500/10 text-red-400 border-red-500/30', icon: XCircle },
+};
+
+// Libellés clarifiés, SPÉCIFIQUES à la liste Priorité Parcoursup (tooltips des 5 boutons).
+// Lève l'ambiguïté « À rappeler » (jamais touché) vs « À relancer » (déjà eu, recontacter).
+const parcoursupButtonLabels: Record<string, string> = {
+  pending: 'À appeler — jamais contacté',
+  no_answer: 'Pas de réponse — appelé, pas décroché',
+  follow_up: 'Relancé · à rappeler — déjà eu au téléphone, recontacter (+ date)',
+  qualified: 'Qualifié — intéressé / chaud',
+  lost: 'Perdu — parti ailleurs',
+};
+
+// Issue « Gagné » (affichage automatique, non cliquable) : la personne ou un membre
+// de son foyer a une candidature complète.
+const wonActionConfig = {
+  label: 'Gagné',
+  color: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40',
+  icon: CheckCircle2,
 };
 
 // Affichage uniquement (non persistant) pour les leads inscrits à un événement à venir.
@@ -109,6 +127,21 @@ export interface PriorityLeadsTableProps {
   partialCandidatureContactIds?: Set<string>;
   /** Contacts ayant déposé une candidature (exclus de l'override « Événement »). */
   candidateContactIds?: Set<string>;
+  /** Contacts ayant une candidature COMPLÈTE (soumise) → issue ✅ Gagné. */
+  completeCandidatureContactIds?: Set<string>;
+  /**
+   * contact_id -> membres de SON foyer ayant une candidature complète
+   * (rapprochement nom+CP / téléphone, cf. src/lib/householdMatch.ts).
+   * Sert à : (1) l'alerte « même foyer qu'un candidat », (2) le « Gagné famille ».
+   */
+  householdWinsByContact?: Map<string, Array<{
+    contactId: string;
+    name: string;
+    confidence: 'high' | 'medium';
+    via: 'phone' | 'name_zip';
+    program?: string | null;
+    candidatureDate?: Date | null;
+  }>>;
   /** Afficher le résumé (Total · À rappeler · Sans réponse · Relancés · Qualifiés · Parti ailleurs). */
   showSummary?: boolean;
   /** Variante : 'parcoursup' remplace le select "Statut appel" par 5 boutons + ajoute "Mail relance". */
@@ -129,12 +162,18 @@ const PriorityLeadsTable = ({
   pastEventContactIds,
   partialCandidatureContactIds,
   candidateContactIds,
+  completeCandidatureContactIds,
+  householdWinsByContact,
   showSummary,
   variant = 'default',
   onContactClick,
   onTogglePriority,
 }: PriorityLeadsTableProps) => {
   const isParcoursup = variant === 'parcoursup';
+
+  // Alertes « même foyer » que l'utilisatrice a choisi de GARDER (prospect distinct).
+  // Session uniquement : masque l'alerte sans rien écrire en base.
+  const [keptFamilyAlerts, setKeptFamilyAlerts] = useState<Set<string>>(() => new Set());
 
   const queryClient = useQueryClient();
 
@@ -251,8 +290,13 @@ const PriorityLeadsTable = ({
 
   // Compteurs pour le résumé
   const summary = useMemo(() => {
-    let toCall = 0, noAnswer = 0, followUp = 0, qualified = 0, lost = 0;
+    let toCall = 0, noAnswer = 0, followUp = 0, qualified = 0, lost = 0, won = 0;
     contacts.forEach((c) => {
+      // Gagné = candidature complète (soi OU un membre du foyer). Issue prioritaire sur le statut d'appel.
+      if (completeCandidatureContactIds?.has(c.id) || householdWinsByContact?.has(c.id)) {
+        won++;
+        return;
+      }
       const cs = followUpsByContact.get(c.id)?.call_status || 'pending';
       if (cs === 'pending') toCall++;
       else if (cs === 'no_answer') noAnswer++;
@@ -260,8 +304,8 @@ const PriorityLeadsTable = ({
       else if (cs === 'qualified') qualified++;
       else if (cs === 'lost') lost++;
     });
-    return { total: contacts.length, toCall, noAnswer, followUp, qualified, lost };
-  }, [contacts, followUpsByContact]);
+    return { total: contacts.length, toCall, noAnswer, followUp, qualified, lost, won };
+  }, [contacts, followUpsByContact, completeCandidatureContactIds, householdWinsByContact]);
 
   return (
     <>
@@ -271,16 +315,19 @@ const PriorityLeadsTable = ({
             Total · {summary.total}
           </Badge>
           <Badge variant="outline" className="bg-amber-500/10 text-amber-400 border-amber-500/30">
-            À rappeler · {summary.toCall}
+            À appeler · {summary.toCall}
           </Badge>
           <Badge variant="outline" className="bg-orange-500/10 text-orange-400 border-orange-500/30">
             Sans réponse · {summary.noAnswer}
           </Badge>
-          <Badge variant="outline" className="bg-blue-500/10 text-blue-400 border-blue-500/30">
-            Relancés · {summary.followUp}
+          <Badge variant="outline" className="bg-fuchsia-500/10 text-fuchsia-400 border-fuchsia-500/30">
+            Relancés · à rappeler · {summary.followUp}
           </Badge>
           <Badge variant="outline" className="bg-green-500/10 text-green-400 border-green-500/30">
             Qualifiés · {summary.qualified}
+          </Badge>
+          <Badge variant="outline" className="bg-emerald-500/15 text-emerald-300 border-emerald-500/40">
+            ✅ Gagné · {summary.won}
           </Badge>
           <Badge variant="outline" className="bg-red-500/10 text-red-400 border-red-500/30">
             Parti ailleurs · {summary.lost}
@@ -336,6 +383,15 @@ const PriorityLeadsTable = ({
 
                 const statusConfig = callStatusConfig[callStatus] || callStatusConfig.pending;
                 const isCandidate = !!candidateContactIds?.has(contact.id);
+                // Issue « Gagné » : candidature complète, soi OU un membre du foyer.
+                const isOwnComplete = !!completeCandidatureContactIds?.has(contact.id);
+                const familyWins = householdWinsByContact?.get(contact.id) || [];
+                const hasFamilyWin = familyWins.length > 0;
+                const isWon = isOwnComplete || hasFamilyWin;
+                // Alerte « même foyer qu'un candidat » : un membre du foyer a candidaté,
+                // soi-même pas candidat, et l'utilisatrice n'a pas encore tranché « garder ».
+                const showFamilyAlert =
+                  hasFamilyWin && !isOwnComplete && !keptFamilyAlerts.has(contact.id);
                 // Override « Candidat » : candidature soumise, pas d'override manuel du statut d'appel.
                 const showCandidateAction = isCandidate && callStatus === 'pending';
                 // Override « Événement » : JPO à venir, non candidat, pas d'override manuel.
@@ -384,6 +440,59 @@ const PriorityLeadsTable = ({
                             </Badge>
                           )}
                         </div>
+                        {showFamilyAlert && (
+                          <div
+                            className="mt-1.5 rounded-md border border-amber-500/40 bg-amber-500/10 px-2 py-1.5 text-[11px] leading-snug"
+                            onClick={(e) => e.stopPropagation()}
+                          >
+                            <div className="flex items-start gap-1.5 text-amber-300">
+                              <Users className="h-3.5 w-3.5 mt-0.5 shrink-0" />
+                              <div>
+                                <span className="font-medium">Même foyer qu'un candidat ?</span>{' '}
+                                {familyWins.map((w, i) => (
+                                  <span key={w.contactId}>
+                                    {i > 0 ? ', ' : ''}
+                                    <span className="font-medium text-amber-200">{w.name}</span>
+                                    {w.program ? ` — ${w.program}` : ''}
+                                    {w.candidatureDate
+                                      ? ` (candidature le ${format(w.candidatureDate, 'd MMM yyyy', { locale: fr })})`
+                                      : ' (candidature complète)'}
+                                  </span>
+                                ))}
+                                <span className="text-amber-300/70">
+                                  {' · '}
+                                  {familyWins.some((w) => w.via === 'phone')
+                                    ? 'même téléphone'
+                                    : 'même nom + code postal'}
+                                </span>
+                              </div>
+                            </div>
+                            <div className="flex gap-1.5 mt-1.5">
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                className="h-6 px-2 text-[10px] border-amber-500/40 text-amber-200 hover:bg-amber-500/20"
+                                onClick={() => dismissMutation.mutate({ contactId: contact.id, dismiss: true })}
+                              >
+                                Retirer des prioritaires
+                              </Button>
+                              <Button
+                                size="sm"
+                                variant="ghost"
+                                className="h-6 px-2 text-[10px] text-muted-foreground"
+                                onClick={() =>
+                                  setKeptFamilyAlerts((prev) => {
+                                    const next = new Set(prev);
+                                    next.add(contact.id);
+                                    return next;
+                                  })
+                                }
+                              >
+                                Garder (prospect distinct)
+                              </Button>
+                            </div>
+                          </div>
+                        )}
                         <div className="flex items-center gap-2 text-xs text-muted-foreground mt-1">
                           <Mail className="h-3 w-3" />
                           <span className="truncate max-w-[200px]">{contact.email}</span>
@@ -537,7 +646,22 @@ const PriorityLeadsTable = ({
                       )}
                     </TableCell>
                     <TableCell onClick={(e) => e.stopPropagation()}>
-                      {isParcoursup ? (
+                      {isParcoursup && isWon ? (
+                        // Issue « Gagné » : la personne (ou sa famille) a une candidature complète.
+                        // On masque les 5 boutons d'appel — inutile de (re)l'appeler.
+                        <Badge
+                          variant="outline"
+                          className={cn('gap-1', wonActionConfig.color)}
+                          title={
+                            isOwnComplete
+                              ? 'Candidature complète déposée'
+                              : `Gagné via la famille : ${familyWins.map((w) => w.name).join(', ')}`
+                          }
+                        >
+                          <CheckCircle2 className="h-3 w-3" />
+                          {wonActionConfig.label}{!isOwnComplete && ' (famille)'}
+                        </Badge>
+                      ) : isParcoursup ? (
                         <div className="flex items-center gap-1">
                           {(['pending', 'no_answer', 'follow_up', 'qualified', 'lost'] as const).map((status) => {
                             const cfg = callStatusConfig[status];
@@ -547,7 +671,7 @@ const PriorityLeadsTable = ({
                               <button
                                 key={status}
                                 type="button"
-                                title={cfg.label}
+                                title={parcoursupButtonLabels[status] || cfg.label}
                                 onClick={() => updateFollowUpMutation.mutate({
                                   contactId: contact.id,
                                   callStatus: status,
