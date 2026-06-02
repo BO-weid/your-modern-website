@@ -528,23 +528,26 @@ const AdminCRMInner = () => {
     const candSet = new Set<string>(
       (candidatures || []).map((c: any) => c.contact_id).filter(Boolean),
     );
-    const m = new Map<string, { isPriority: boolean; reasons: string[] }>();
+    const m = new Map<string, { isPriority: boolean; reasons: string[]; reasonCodes: string[] }>();
     (contacts || []).forEach((c: any) => {
       const fu = followUpsByContact.get(c.id);
       const manual = normalizeStatus(c.status);
-      m.set(c.id, computeContactPriority({
+      const result = computeContactPriority({
         isManualPriority: !!c.is_priority,
         hasPastJpo: pastEventContactIds.has(c.id),
         hasFutureJpo: upcomingEventContactIds.has(c.id),
         hasCandidature: candSet.has(c.id),
+        hasPartialCandidature: partialCandidatureContactIds.has(c.id),
         isLost: manual === 'lost' || fu?.call_status === 'lost',
         brochureQualification: fu?.qualification || null,
         brochureManualToFollow: !!fu?.manual_to_follow,
         brochureCallStatus: fu?.call_status || null,
-      }));
+        priorityDismissedAt: c.priority_dismissed_at ? new Date(c.priority_dismissed_at) : null,
+      });
+      m.set(c.id, result);
     });
     return m;
-  }, [contacts, candidatures, followUpsByContact, pastEventContactIds, upcomingEventContactIds]);
+  }, [contacts, candidatures, followUpsByContact, pastEventContactIds, upcomingEventContactIds, partialCandidatureContactIds]);
 
   // Filter contacts (current year only by default).
   // Le filtre "Statut" porte désormais sur le statut DÉRIVÉ (Brochure, JPO, Candidat…),
