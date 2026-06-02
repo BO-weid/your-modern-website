@@ -12,6 +12,10 @@
  *     ET pas d'inscription JPO à venir, ET pas candidat.
  *  3. Brochure "à suivre" : `manual_to_follow = true` OU statut dérivé
  *     brochure `to_follow` (calculé dans BrochureLeadsTable).
+ *  4. Candidature non terminée : `submitted_at IS NULL` OU `status = 'en_cours'`.
+ *
+ * Si `priorityDismissedAt` est défini, la priorité (automatique OU manuelle)
+ * est masquée tant que l'utilisateur ne ré-active pas le contact.
  */
 
 export interface PrioritySignals {
@@ -19,25 +23,44 @@ export interface PrioritySignals {
   hasPastJpo: boolean;
   hasFutureJpo: boolean;
   hasCandidature: boolean;
+  hasPartialCandidature?: boolean;
   isLost: boolean;
   brochureQualification?: string | null; // 'hot' | 'warm' | 'cold' | null
   brochureManualToFollow?: boolean;
   brochureCallStatus?: string | null; // pour détecter 'follow_up' dérivé
+  priorityDismissedAt?: Date | null;
 }
 
 export interface PriorityResult {
   isPriority: boolean;
   reasons: string[];
+  /** Raisons codées, utilisables pour filtrage. */
+  reasonCodes: PriorityReasonCode[];
 }
 
-export function computeContactPriority(s: PrioritySignals): PriorityResult {
-  const reasons: string[] = [];
+export type PriorityReasonCode =
+  | 'manual'
+  | 'past_jpo'
+  | 'hot_no_jpo'
+  | 'brochure_follow'
+  | 'partial_candidature';
 
-  if (s.isManualPriority) reasons.push('Marqué ⭐ manuellement');
+const REASON_LABELS: Record<PriorityReasonCode, string> = {
+  manual: 'Marqué ⭐ manuellement',
+  past_jpo: 'JPO passée sans suite',
+  hot_no_jpo: 'Qualifié chaud sans JPO à venir',
+  brochure_follow: 'Brochure « à suivre »',
+  partial_candidature: 'Candidature non terminée',
+};
+
+export function computeContactPriority(s: PrioritySignals): PriorityResult {
+  const codes: PriorityReasonCode[] = [];
+
+  if (s.isManualPriority) codes.push('manual');
 
   // 1. JPO passée sans suite
   if (s.hasPastJpo && !s.hasCandidature && !s.isLost && !s.hasFutureJpo) {
-    reasons.push('JPO passée sans suite');
+    codes.push('past_jpo');
   }
 
   // 2. Qualifié chaud sans JPO future
@@ -47,11 +70,21 @@ export function computeContactPriority(s: PrioritySignals): PriorityResult {
     !s.hasCandidature &&
     !s.isLost
   ) {
-    reasons.push('Qualifié chaud sans JPO à venir');
+    codes.push('hot_no_jpo');
   }
 
   // 3. Brochure « à suivre »
-  if (s.brochureManualToFollow) reasons.push('Brochure « à suivre »');
+  if (s.brochureManualToFollow) codes.push('brochure_follow');
 
-  return { isPriority: reasons.length > 0, reasons };
+  // 4. Candidature non terminée (partielle ou status en_cours)
+  if (s.hasPartialCandidature && !s.isLost) codes.push('partial_candidature');
+
+  // Si l'utilisateur a masqué le contact, on annule toute priorité.
+  const dismissed = !!s.priorityDismissedAt;
+
+  return {
+    isPriority: !dismissed && codes.length > 0,
+    reasons: codes.map((c) => REASON_LABELS[c]),
+    reasonCodes: codes,
+  };
 }

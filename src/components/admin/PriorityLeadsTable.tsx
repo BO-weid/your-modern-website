@@ -95,8 +95,14 @@ export interface PriorityLeadsTableProps {
   priorityMap?: Map<string, { isPriority: boolean; reasons: string[] }>;
   /** Contacts inscrits à une JPO future (affichage « Événement » dans la colonne Statut appel). */
   upcomingEventContactIds?: Set<string>;
+  /** Contacts ayant participé à une JPO passée (badge 🎓 JPO). */
+  pastEventContactIds?: Set<string>;
+  /** Contacts ayant une candidature non terminée (badge 📝). */
+  partialCandidatureContactIds?: Set<string>;
   /** Contacts ayant déposé une candidature (exclus de l'override « Événement »). */
   candidateContactIds?: Set<string>;
+  /** Afficher le résumé (Total · À rappeler · Sans réponse · Relancés · Qualifiés · Parti ailleurs). */
+  showSummary?: boolean;
   onContactClick: (contact: any) => void;
   onTogglePriority: (contactId: string, isPriority: boolean) => void;
 }
@@ -109,7 +115,10 @@ const PriorityLeadsTable = ({
   emailOpenedContactIds,
   priorityMap,
   upcomingEventContactIds,
+  pastEventContactIds,
+  partialCandidatureContactIds,
   candidateContactIds,
+  showSummary,
   onContactClick,
   onTogglePriority,
 }: PriorityLeadsTableProps) => {
@@ -210,8 +219,45 @@ const PriorityLeadsTable = ({
     onError: (e: any) => toast.error(e?.message || 'Erreur'),
   });
 
+  // Compteurs pour le résumé
+  const summary = useMemo(() => {
+    let toCall = 0, noAnswer = 0, followUp = 0, qualified = 0, lost = 0;
+    contacts.forEach((c) => {
+      const cs = followUpsByContact.get(c.id)?.call_status || 'pending';
+      if (cs === 'pending') toCall++;
+      else if (cs === 'no_answer') noAnswer++;
+      else if (cs === 'follow_up') followUp++;
+      else if (cs === 'qualified') qualified++;
+      else if (cs === 'lost') lost++;
+    });
+    return { total: contacts.length, toCall, noAnswer, followUp, qualified, lost };
+  }, [contacts, followUpsByContact]);
+
   return (
-    <Card className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)] overflow-hidden">
+    <>
+      {showSummary && (
+        <div className="flex flex-wrap items-center gap-2 mb-3 text-xs">
+          <Badge variant="outline" className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)] text-foreground">
+            Total · {summary.total}
+          </Badge>
+          <Badge variant="outline" className="bg-amber-500/10 text-amber-400 border-amber-500/30">
+            À rappeler · {summary.toCall}
+          </Badge>
+          <Badge variant="outline" className="bg-orange-500/10 text-orange-400 border-orange-500/30">
+            Sans réponse · {summary.noAnswer}
+          </Badge>
+          <Badge variant="outline" className="bg-blue-500/10 text-blue-400 border-blue-500/30">
+            Relancés · {summary.followUp}
+          </Badge>
+          <Badge variant="outline" className="bg-green-500/10 text-green-400 border-green-500/30">
+            Qualifiés · {summary.qualified}
+          </Badge>
+          <Badge variant="outline" className="bg-red-500/10 text-red-400 border-red-500/30">
+            Parti ailleurs · {summary.lost}
+          </Badge>
+        </div>
+      )}
+      <Card className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)] overflow-hidden">
       <div className="overflow-x-auto">
         <Table>
           <TableHeader>
@@ -292,6 +338,18 @@ const PriorityLeadsTable = ({
                             />
                           )}
                         </p>
+                        <div className="flex flex-wrap items-center gap-1 mt-1">
+                          {(pastEventContactIds?.has(contact.id) || upcomingEventContactIds?.has(contact.id)) && (
+                            <Badge variant="outline" className="text-[10px] px-1.5 py-0 bg-cyan-500/10 text-cyan-400 border-cyan-500/30">
+                              🎓 JPO
+                            </Badge>
+                          )}
+                          {partialCandidatureContactIds?.has(contact.id) && (
+                            <Badge variant="outline" className="text-[10px] px-1.5 py-0 bg-orange-500/10 text-orange-400 border-orange-500/30">
+                              📝 Candidature partielle
+                            </Badge>
+                          )}
+                        </div>
                         <div className="flex items-center gap-2 text-xs text-muted-foreground mt-1">
                           <Mail className="h-3 w-3" />
                           <span className="truncate max-w-[200px]">{contact.email}</span>
@@ -567,6 +625,7 @@ const PriorityLeadsTable = ({
         </Table>
       </div>
     </Card>
+    </>
   );
 };
 

@@ -1,74 +1,56 @@
-# Synchronisation CRM ↔ onglet Brochure (cas SANDRINE WEISS)
+## Objectif
 
-## Cause racine confirmée
+Transformer le filtre étoile « Prioritaires » de l'onglet *Tous* en un onglet à part entière **Priorité Parcoursup** (placé entre *Tous* et *Brochures*), corriger le bouton de dépriorisation, étendre les règles aux candidatures en cours/partielles, ajouter des badges et un bouton 1‑clic d'ajout depuis n'importe quel lead.
 
-Pour cette contact, la table `brochure_follow_ups` contient **12 lignes** pour le **même `interaction_id`** (`dec577cb-079c-4d58-8534-d113e36ffd72`) — au lieu d'une seule. Les qualifications enregistrées alternent entre `warm`, `hot`, `qualified` (sans qualification), etc.
+## Règles inchangées
 
-Conséquences observées :
-- Onglet **Brochure** : impossible de "fixer" la qualification à *Tiède* — chaque clic crée une nouvelle ligne au lieu d'écraser l'ancienne, et la table relit une ligne arbitraire parmi les 12.
-- Onglet **CRM général** : le statut dérivé regarde une autre ligne (ex. `call_status = qualified`) → affichage *Qualifié sans précisions*, alors que côté Brochure on voit *À rappeler / Tiède*.
+Les règles auto-priorité existantes (`src/lib/contactPriority.ts`) sont conservées telles quelles : JPO passée sans suite, brochure chaud sans JPO future, brochure « à suivre », ⭐ manuel. **On ajoute une seule nouvelle règle** : candidature non terminée (`submitted_at IS NULL` OU `status = 'en_cours'`).
 
-### Pourquoi ces doublons existent
+## 1. Fix dépriorisation (bug actuel)
 
-Dans `src/components/admin/BrochureLeadsTable.tsx` (`updateFollowUpMutation`, lignes ~275-313) :
+Aujourd'hui, le bouton 👁️‍🗨️ écrit bien `contacts.priority_dismissed_at` mais `priorityMap` ne lit jamais ce champ → la personne reste affichée.
 
-```ts
-const { data: existing } = await supabase
-  .from('brochure_follow_ups')
-  .select('id')
-  .eq('interaction_id', interactionId)
-  .maybeSingle();           // ← lève une erreur si > 1 ligne
-                            //   ⇒ data = null, error ignoré
-if (existing) { update… } else { insert… }
-```
+→ Dans `computeContactPriority` (ou wrapper côté `AdminCRM`), si `priority_dismissed_at` est non null **et** postérieur au dernier signal déclencheur, on force `isPriority = false`. Le champ existe déjà en DB, aucune migration nécessaire.
 
-`maybeSingle()` renvoie une erreur dès qu'il existe plusieurs lignes. L'erreur n'est pas vérifiée, donc `existing` vaut `null` et le code **réinsère** une nouvelle ligne à chaque modification. Plus on clique, plus on aggrave le problème. Il n'existe aucune contrainte d'unicité sur `interaction_id` pour s'en prémunir.
+## 2. Nouvel onglet « Priorité Parcoursup »
 
-## Plan de correction
+Dans `src/pages/admin/AdminCRM.tsx` :
 
-### 1. Nettoyer les doublons existants (migration)
+- Ajouter un `<TabsTrigger value="priorite">` entre `tous` et `brochures` avec un compteur.
+- Nouveau `TabsContent` qui réutilise `PriorityLeadsTable` (déjà fait pour ça) alimenté par `currentYearContacts` filtrés sur `priorityMap.get(id)?.isPriority`.
+- Retirer le bouton **Prioritaires** (étoile) de la barre de filtres de l'onglet *Tous* + supprimer `priorityOnly` du state et des deux `filteredContacts` memos.
+- Ajouter dans l'onglet un **sous-filtre** « Source de priorité » : `Tous / JPO (passée) / Candidature non terminée / ⭐ manuel / Brochure chaud / Brochure à suivre`. Le filtrage utilise `priorityMap.reasons[]`.
+- Ajouter un sélecteur d'**état de suivi** déjà présent dans `PriorityLeadsTable` (callStatus + qualification) — on s'en sert pour compter « rappelé / non rappelé », à la manière de l'onglet Événements. Un petit récap en haut : `Total · À rappeler · Sans réponse · Relancés · Qualifiés`. --> modifier cet élément pour ajouter un "Parti ailleurs" (rouge) là ou "qualifié" est vert, "relancé" est bleu et "sans réponse" orange. 
 
-Pour chaque `interaction_id` de `brochure_follow_ups`, ne conserver que la ligne la plus récente (`updated_at` puis `created_at` desc), en fusionnant les champs renseignés des doublons (priorité au plus récent non-null) :
+## 3. Inclure les candidatures non terminées
 
-```text
-- call_status, qualification, manual_to_follow, first_call_status,
-  second_call_status, call_notes, next_follow_up_date, call_date
-- garder la valeur non-NULL la plus récente de chaque champ
-- supprimer les autres lignes du même interaction_id
-```
+- Étendre `derivedSignalsMap` et `priorityMap` avec `hasPartialCandidature` (calculé depuis la table `candidatures` filtrée sur `submitted_at IS NULL OR status='en_cours'`).
+- Ajouter dans `computeContactPriority` une raison : `'Candidature non terminée'`.
+- Note : toutes les candidatures ont déjà un `contact_id` non null (vérifié en DB : 0 candidature orpheline) — donc pas besoin de créer une fiche, le lead est toujours présent dans `contacts`.
 
-### 2. Ajouter une contrainte d'unicité
+## 4. Badges visibles dans la table
 
-```sql
-ALTER TABLE public.brochure_follow_ups
-  ADD CONSTRAINT brochure_follow_ups_interaction_id_key UNIQUE (interaction_id);
-```
+Dans la colonne « Contact » de `PriorityLeadsTable`, ajouter à côté du nom :
 
-Cela rendra impossible toute future duplication, même en cas de race condition.
+- `🎓 JPO` (vert) si `pastEventContactIds` ou `upcomingEventContactIds` contient le contact.
+- `📝 Candidature partielle` (orange) si `hasPartialCandidature`.
 
-### 3. Remplacer l'insert/update manuel par un vrai UPSERT
+Les deux badges peuvent coexister.
 
-Dans `BrochureLeadsTable.tsx` (`updateFollowUpMutation`) :
+## 5. Bouton 1-clic « Ajouter à Priorité Parcoursup »
 
-```ts
-await supabase
-  .from('brochure_follow_ups')
-  .upsert(
-    { interaction_id, contact_id, ...updateData },
-    { onConflict: 'interaction_id' }
-  );
-```
+- Dans la `ContactRow` de l'onglet *Tous* (et idéalement dans `ContactProfileSheet`), remplacer l'étoile actuelle par un bouton ⭐ avec tooltip « Ajouter à Priorité Parcoursup » → toggle `is_priority` (déjà câblé via `togglePriorityMutation`). Quand actif, il sert aussi de raccourci pour retirer.
+- Le bouton 👁️‍🗨️ (`priority_dismissed_at`) reste accessible **dans** l'onglet Priorité Parcoursup pour masquer un auto-prioritaire sans toucher au statut.
 
-Plus de `select().maybeSingle()` ni de branche insert/update — une seule requête atomique, alignée sur la nouvelle contrainte UNIQUE.
+## Section technique
 
-### 4. Vérification du cas WEISS après migration
+- Fichiers modifiés : `src/pages/admin/AdminCRM.tsx`, `src/lib/contactPriority.ts`, `src/components/admin/PriorityLeadsTable.tsx`.
+- Pas de migration DB (colonnes `is_priority`, `priority_dismissed_at` déjà en place).
+- Filtres et compteurs calculés côté client via `useMemo` à partir des données déjà chargées (`contacts`, `candidatures`, `brochureFollowUps`, `jpoRegistrations`).
+- Le bouton dismiss garde son comportement « réversible » via toast → on s'assure juste qu'il prend effet dans l'UI grâce à la prise en compte de `priority_dismissed_at` dans `priorityMap`.
 
-- Onglet **Brochure** : la ligne *prepa-scientifique* doit afficher *À rappeler* + *Tiède* (warm), et un clic sur *Tiède* doit persister.
-- Onglet **CRM général** : `getDerivedContactStatus` retournera alors *Qualifié* (qualification *warm* → branche `hasHotOrWarmBrochure`), sans plus dépendre d'une ligne fantôme à `call_status = qualified`.
+## Hors-scope
 
-Aucun changement n'est nécessaire dans `contactDerivedStatus.ts` ni dans les sources de signaux : une fois la table dédupliquée et l'UPSERT en place, les deux vues lisent la même ligne et restent synchronisées.
-
-## Fichiers touchés
-
-- Nouvelle migration SQL (dédoublonnage + UNIQUE).
-- `src/components/admin/BrochureLeadsTable.tsx` (mutation → upsert).
+- Pas de refonte du `priority_dismissed_at` → on garde le champ existant.
+- Pas de modification de la table `candidatures`.
+- Pas de changement des règles de priorité existantes (juste l'ajout « candidature non terminée »).
