@@ -108,6 +108,8 @@ export interface PriorityLeadsTableProps {
   candidateContactIds?: Set<string>;
   /** Afficher le résumé (Total · À rappeler · Sans réponse · Relancés · Qualifiés · Parti ailleurs). */
   showSummary?: boolean;
+  /** Variante : 'parcoursup' remplace le select "Statut appel" par 5 boutons + ajoute "Mail relance". */
+  variant?: 'default' | 'parcoursup';
   onContactClick: (contact: any) => void;
   onTogglePriority: (contactId: string, isPriority: boolean) => void;
 }
