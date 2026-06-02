@@ -95,8 +95,14 @@ export interface PriorityLeadsTableProps {
   priorityMap?: Map<string, { isPriority: boolean; reasons: string[] }>;
   /** Contacts inscrits à une JPO future (affichage « Événement » dans la colonne Statut appel). */
   upcomingEventContactIds?: Set<string>;
+  /** Contacts ayant participé à une JPO passée (badge 🎓 JPO). */
+  pastEventContactIds?: Set<string>;
+  /** Contacts ayant une candidature non terminée (badge 📝). */
+  partialCandidatureContactIds?: Set<string>;
   /** Contacts ayant déposé une candidature (exclus de l'override « Événement »). */
   candidateContactIds?: Set<string>;
+  /** Afficher le résumé (Total · À rappeler · Sans réponse · Relancés · Qualifiés · Parti ailleurs). */
+  showSummary?: boolean;
   onContactClick: (contact: any) => void;
   onTogglePriority: (contactId: string, isPriority: boolean) => void;
 }
@@ -109,7 +115,10 @@ const PriorityLeadsTable = ({
   emailOpenedContactIds,
   priorityMap,
   upcomingEventContactIds,
+  pastEventContactIds,
+  partialCandidatureContactIds,
   candidateContactIds,
+  showSummary,
   onContactClick,
   onTogglePriority,
 }: PriorityLeadsTableProps) => {
