@@ -109,5 +109,8 @@ verify_jwt = false
 [functions.confirm-jpo-attendance]
 verify_jwt = false
 
+[functions.parcoursup-response]
+verify_jwt = false
+
 [functions.start-workflow-test]
 verify_jwt = true
