@@ -338,6 +338,18 @@ const PriorityLeadsTable = ({
                             />
                           )}
                         </p>
+                        <div className="flex flex-wrap items-center gap-1 mt-1">
+                          {(pastEventContactIds?.has(contact.id) || upcomingEventContactIds?.has(contact.id)) && (
+                            <Badge variant="outline" className="text-[10px] px-1.5 py-0 bg-cyan-500/10 text-cyan-400 border-cyan-500/30">
+                              🎓 JPO
+                            </Badge>
+                          )}
+                          {partialCandidatureContactIds?.has(contact.id) && (
+                            <Badge variant="outline" className="text-[10px] px-1.5 py-0 bg-orange-500/10 text-orange-400 border-orange-500/30">
+                              📝 Candidature partielle
+                            </Badge>
+                          )}
+                        </div>
                         <div className="flex items-center gap-2 text-xs text-muted-foreground mt-1">
                           <Mail className="h-3 w-3" />
                           <span className="truncate max-w-[200px]">{contact.email}</span>
