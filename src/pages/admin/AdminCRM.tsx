@@ -793,7 +793,7 @@ const AdminCRMInner = () => {
             size="icon"
             variant="ghost"
             className="h-7 w-7"
-            title={contact.is_priority ? 'Retirer des prioritaires' : 'Ajouter aux prioritaires'}
+            title={contact.is_priority ? 'Retirer de Priorité Parcoursup' : 'Ajouter à Priorité Parcoursup'}
             onClick={(e) => {
               e.stopPropagation();
               togglePriorityMutation.mutate({ contactId: contact.id, isPriority: !contact.is_priority });
