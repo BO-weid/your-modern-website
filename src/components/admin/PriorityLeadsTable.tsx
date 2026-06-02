@@ -228,6 +228,23 @@ const PriorityLeadsTable = ({
     onError: (e: any) => toast.error(e?.message || 'Erreur'),
   });
 
+  // Mail relance candidature (Parcoursup uniquement)
+  const sendCandidatureReminderMutation = useMutation({
+    mutationFn: async ({ contactId, template }: { contactId: string; template: 'jpo_no_app' | 'partial_app' }) => {
+      const { data, error } = await supabase.functions.invoke('send-candidature-reminder', {
+        body: { contactId, template },
+      });
+      if (error) throw error;
+      if ((data as any)?.error) throw new Error((data as any).error);
+      return data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['crm-contacts'] });
+      toast.success('Mail de relance envoyé');
+    },
+    onError: (e: any) => toast.error(e?.message || "Erreur lors de l'envoi"),
+  });
+
   // Compteurs pour le résumé
   const summary = useMemo(() => {
     let toCall = 0, noAnswer = 0, followUp = 0, qualified = 0, lost = 0;
