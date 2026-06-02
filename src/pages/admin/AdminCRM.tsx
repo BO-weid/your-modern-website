@@ -920,9 +920,58 @@ const AdminCRMInner = () => {
           </div>
         </div>
 
+        {/* Priorité Parcoursup */}
+        <TabsContent value="priorite">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2 mb-4 flex-wrap">
+            <div className="relative w-full sm:w-64">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Input
+                placeholder="Rechercher..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="pl-10 bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]"
+              />
+            </div>
+            <Select value={priorityReasonFilter} onValueChange={setPriorityReasonFilter}>
+              <SelectTrigger className="w-full sm:w-56 bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
+                <SelectValue placeholder="Source de priorité" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Toutes les sources</SelectItem>
+                <SelectItem value="manual">⭐ Marqué manuellement</SelectItem>
+                <SelectItem value="past_jpo">JPO passée sans suite</SelectItem>
+                <SelectItem value="partial_candidature">Candidature non terminée</SelectItem>
+                <SelectItem value="hot_no_jpo">Brochure chaud sans JPO</SelectItem>
+                <SelectItem value="brochure_follow">Brochure « à suivre »</SelectItem>
+              </SelectContent>
+            </Select>
+            <CopyEmailsButton emails={priorityContacts.map((c: any) => c.email)} />
+          </div>
+          <PriorityLeadsTable
+            contacts={priorityContacts}
+            signalsMap={contactSignals as any}
+            followUpsByContact={followUpsByContact}
+            brochureInteractionByContact={brochureInteractionByContact}
+            emailOpenedContactIds={emailOpenedContactIds}
+            priorityMap={priorityMap}
+            upcomingEventContactIds={upcomingEventContactIds}
+            pastEventContactIds={pastEventContactIds}
+            partialCandidatureContactIds={partialCandidatureContactIds}
+            candidateContactIds={
+              new Set((candidatures || []).map((c: any) => c.contact_id).filter(Boolean) as string[])
+            }
+            showSummary
+            onContactClick={handleOpenProfile}
+            onTogglePriority={(contactId, isPriority) =>
+              togglePriorityMutation.mutate({ contactId, isPriority })
+            }
+          />
+        </TabsContent>
+
         {/* Brochures - Priority Sales Tab */}
         <TabsContent value="brochures">
           <BrochureLeadsTable onContactClick={handleOpenProfile} />
+
         </TabsContent>
 
         {/* Publicité - Leads from landing pages */}
