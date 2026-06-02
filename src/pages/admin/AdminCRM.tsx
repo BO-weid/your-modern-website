@@ -45,6 +45,7 @@ import {
   type DerivedContactStatus,
 } from '@/lib/contactDerivedStatus';
 import { computeContactPriority } from '@/lib/contactPriority';
+import { computeHeatScore, type HeatResult, type HeatSignalInput } from '@/lib/heatScore';
 import { classifyContact, UNIVERSE_LABELS, type Universe } from '@/lib/contactUniverse';
 import { formatDistanceToNowStrict } from 'date-fns';
 
@@ -234,6 +235,30 @@ const AdminCRMInner = () => {
           .from('email_events')
           .select('contact_id, opened_at')
           .eq('email_type', 'brochure')
+          .order('contact_id', { ascending: true })
+          .range(from, from + pageSize - 1);
+        if (error) throw error;
+        if (!data || data.length === 0) break;
+        all.push(...data);
+        if (data.length < pageSize) break;
+        from += pageSize;
+      }
+      return all;
+    },
+    retry: 2,
+  });
+
+  // Engagement email TOUS types (ouvertures + clics, avec récence) — pour le score de chaleur.
+  const { data: emailEngagement } = useQuery({
+    queryKey: ['crm-email-engagement'],
+    queryFn: async () => {
+      const all: any[] = [];
+      const pageSize = 1000;
+      let from = 0;
+      while (true) {
+        const { data, error } = await supabase
+          .from('email_events')
+          .select('contact_id, opened_at, last_opened_at, clicked_at, last_clicked_at')
           .order('contact_id', { ascending: true })
           .range(from, from + pageSize - 1);
         if (error) throw error;
@@ -549,6 +574,76 @@ const AdminCRMInner = () => {
     return m;
   }, [contacts, candidatures, followUpsByContact, pastEventContactIds, upcomingEventContactIds, partialCandidatureContactIds]);
 
+  // Engagement email agrégé par contact (dernière ouverture / dernier clic, tous types).
+  const emailEngagementByContact = useMemo(() => {
+    const m = new Map<string, { lastOpenedAt: Date | null; lastClickedAt: Date | null }>();
+    (emailEngagement || []).forEach((e: any) => {
+      if (!e.contact_id) return;
+      const opened = e.last_opened_at || e.opened_at;
+      const clicked = e.last_clicked_at || e.clicked_at;
+      const prev = m.get(e.contact_id) || { lastOpenedAt: null, lastClickedAt: null };
+      if (opened) {
+        const d = new Date(opened);
+        if (!prev.lastOpenedAt || d > prev.lastOpenedAt) prev.lastOpenedAt = d;
+      }
+      if (clicked) {
+        const d = new Date(clicked);
+        if (!prev.lastClickedAt || d > prev.lastClickedAt) prev.lastClickedAt = d;
+      }
+      m.set(e.contact_id, prev);
+    });
+    return m;
+  }, [emailEngagement]);
+
+  // Score de chaleur par contact = récence × intensité (cf. src/lib/heatScore.ts). Lecture seule.
+  const heatScoreByContact = useMemo(() => {
+    const now = new Date();
+
+    // Dernière candidature non terminée par contact.
+    const partialCandDate = new Map<string, Date>();
+    (candidatures || []).forEach((c: any) => {
+      if (!c.contact_id) return;
+      if (c.submitted_at === null || c.status === 'en_cours') {
+        const d = c.created_at ? new Date(c.created_at) : null;
+        if (d) {
+          const prev = partialCandDate.get(c.contact_id);
+          if (!prev || d > prev) partialCandDate.set(c.contact_id, d);
+        }
+      }
+    });
+
+    // JPO : événement à venir le plus proche + JPO passée la plus récente.
+    const upcomingJpoDate = new Map<string, Date>();
+    const pastJpoDate = new Map<string, Date>();
+    (jpoRegistrations || []).forEach((r: any) => {
+      if (!r.contact_id || !r.event_date) return;
+      const d = new Date(r.event_date);
+      if (d >= now) {
+        const prev = upcomingJpoDate.get(r.contact_id);
+        if (!prev || d < prev) upcomingJpoDate.set(r.contact_id, d);
+      } else {
+        const prev = pastJpoDate.get(r.contact_id);
+        if (!prev || d > prev) pastJpoDate.set(r.contact_id, d);
+      }
+    });
+
+    const m = new Map<string, HeatResult>();
+    (contacts || []).forEach((c: any) => {
+      const eng = emailEngagementByContact.get(c.id);
+      const brochure = brochureInteractionByContact.get(c.id) as any;
+      const signals: HeatSignalInput[] = [
+        { type: 'email_click', at: eng?.lastClickedAt ?? null },
+        { type: 'email_open', at: eng?.lastOpenedAt ?? null },
+        { type: 'partial_candidature', at: partialCandDate.get(c.id) ?? null },
+        { type: 'upcoming_event', at: upcomingJpoDate.get(c.id) ?? null },
+        { type: 'past_jpo', at: pastJpoDate.get(c.id) ?? null },
+        { type: 'brochure', at: brochure?.created_at ? new Date(brochure.created_at) : null },
+      ];
+      m.set(c.id, computeHeatScore(signals, now));
+    });
+    return m;
+  }, [contacts, candidatures, jpoRegistrations, emailEngagementByContact, brochureInteractionByContact]);
+
   // Filter contacts (current year only by default).
   // Le filtre "Statut" porte désormais sur le statut DÉRIVÉ (Brochure, JPO, Candidat…),
   // pas sur la colonne contacts.status.
@@ -613,9 +708,10 @@ const AdminCRMInner = () => {
     onError: (e: any) => toast.error(`Erreur : ${e?.message || 'inconnue'}`),
   });
 
-  // Liste des contacts pour l'onglet « Priorité Parcoursup » (toutes années).
+  // Liste des contacts pour l'onglet « Priorité Parcoursup » (toutes années),
+  // triée du plus CHAUD au plus froid (score de chaleur = récence × intensité).
   const priorityContacts = useMemo(() => {
-    return (contacts || []).filter((c: any) => {
+    const filtered = (contacts || []).filter((c: any) => {
       const p = priorityMap.get(c.id);
       if (!p?.isPriority) return false;
       if (priorityReasonFilter !== 'all' && !p.reasonCodes.includes(priorityReasonFilter)) return false;
@@ -629,7 +725,12 @@ const AdminCRMInner = () => {
       }
       return true;
     });
-  }, [contacts, priorityMap, priorityReasonFilter, searchTerm]);
+    return filtered.sort((a: any, b: any) => {
+      const sa = heatScoreByContact.get(a.id)?.score ?? 0;
+      const sb = heatScoreByContact.get(b.id)?.score ?? 0;
+      return sb - sa;
+    });
+  }, [contacts, priorityMap, priorityReasonFilter, searchTerm, heatScoreByContact]);
 
 
   // Update contact status mutation with activity logging
@@ -957,6 +1058,7 @@ const AdminCRMInner = () => {
             followUpsByContact={followUpsByContact}
             brochureInteractionByContact={brochureInteractionByContact}
             emailOpenedContactIds={emailOpenedContactIds}
+            heatScoreMap={heatScoreByContact}
             priorityMap={priorityMap}
             upcomingEventContactIds={upcomingEventContactIds}
             pastEventContactIds={pastEventContactIds}
