@@ -1,7 +1,7 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { Resend } from "https://esm.sh/resend@2.0.0";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
-import { getEmailTemplate, replaceVariables, getEmailWrapper } from "../_shared/email-templates.ts";
+import { getEmailTemplate, replaceVariables, getEmailWrapper, getAscensionEmailWrapper } from "../_shared/email-templates.ts";
 import { sendSlackNotification } from "../_shared/slack-notifications.ts";
 
 const resend = new Resend(Deno.env.get("RESEND_API_KEY"));
@@ -31,6 +31,7 @@ const BROCHURE_MAP: Record<string, { filename: string; displayName: string; emai
   "comparatif-sportifs": { filename: "comparatif-formations-sportifs.pdf", displayName: "Comparatif formations sportifs de haut niveau" },
   "summer-camp-tennis": { filename: "brochure-summer-camp-tennis.pdf", displayName: "Summer Camp — Formule A Tennis", sendAsLink: true },
   "summer-camp-aventure": { filename: "brochure-summer-camp-aventure.pdf", displayName: "Summer Camp — Formule B Aventure", sendAsLink: true },
+  "ascension-prepa-2a": { filename: "brochure-ascension.pdf", displayName: "Ascension", emailType: "ascension" },
 };
 
 // Fallback templates for Prépa programs
@@ -542,6 +543,7 @@ const handler = async (req: Request): Promise<Response> => {
     const isComparatifSportifs = data.program === "comparatif-sportifs";
     const isSchoolTalents = data.program === "school-talents";
     const isSummerCamp = data.program.startsWith("summer-camp");
+    const isAscension = data.program === "ascension-prepa-2a";
 
     let templateName: string;
     if (isSummerCamp) {
@@ -557,8 +559,9 @@ const handler = async (req: Request): Promise<Response> => {
     }
     
     // Try to get template - check landing page override first
+    // (Ascension always uses its own hardcoded content + wrapper, never a DB template)
     let dbTemplate = null;
-    if (data.landing_page_slug) {
+    if (!isAscension && data.landing_page_slug) {
       console.log("Checking landing page for custom email template:", data.landing_page_slug);
       const { data: lpData } = await supabase
         .from("landing_pages")
@@ -580,7 +583,7 @@ const handler = async (req: Request): Promise<Response> => {
     }
     
     // Fallback to default template by name
-    if (!dbTemplate) {
+    if (!isAscension && !dbTemplate) {
       dbTemplate = await getEmailTemplate(supabase, templateName);
     }
     
@@ -614,7 +617,27 @@ const handler = async (req: Request): Promise<Response> => {
       }
       emailContent = emailContent.replace(/\{\{downloadUrl\}\}/g, downloadUrl || '');
     } else {
-      if (isSummerCamp) {
+      if (isAscension) {
+        emailSubject = "Votre brochure Ascension";
+        emailContent = `
+          <p style="font-family:'Inter',Helvetica,Arial,sans-serif; font-size:16px; line-height:1.65; color:#3a3a3a; margin:0 0 18px;">
+            Merci de l&rsquo;intérêt que vous portez à Ascension. Vous trouverez votre brochure en pièce jointe&nbsp;: le programme, la méthode et les modalités.
+          </p>
+          <p style="font-family:'Inter',Helvetica,Arial,sans-serif; font-size:16px; line-height:1.65; color:#3a3a3a; margin:0 0 18px;">
+            Prolongez en ligne la pédagogie de WeiD pour votre deuxième année&nbsp;: tout le contenu, l&rsquo;entraînement et l&rsquo;accompagnement pour gagner des places au concours et viser plus haut.
+          </p>
+          <p style="font-family:'Inter',Helvetica,Arial,sans-serif; font-size:16px; line-height:1.65; color:#3a3a3a; margin:0 0 26px;">
+            Le plus simple, c&rsquo;est d&rsquo;en parler. Réservez 20&nbsp;minutes avec moi&nbsp;: on fait le point sur votre objectif d&rsquo;école et sur la façon dont Ascension peut vous y mener.
+          </p>
+          <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:6px auto 30px;">
+            <tr>
+              <td align="center" style="border-radius:999px; background:#7a2e3a;">
+                <a href="https://calendly.com/benedicte-ourbak-weid/30min" style="display:inline-block; font-family:'Inter',Helvetica,Arial,sans-serif; font-size:15px; font-weight:600; color:#faf6ee; text-decoration:none; padding:14px 32px; border-radius:999px;">Réserver un échange &rarr;</a>
+              </td>
+            </tr>
+          </table>
+        `;
+      } else if (isSummerCamp) {
         emailSubject = `Votre brochure WeiD - ${brochureInfo.displayName}`;
         emailContent = `
           <div class="content">
@@ -687,17 +710,27 @@ const handler = async (req: Request): Promise<Response> => {
 
     emailContent = normalizeEmailLinks(emailContent);
 
-    // Build full email HTML - no firstName for School Talents (just "Bonjour")
-    const emailHtml = getEmailWrapper(emailContent, isSchoolTalents ? '' : data.first_name, isSchoolTalents ? '' : data.civilite, isSchoolTalents ? '' : (data.last_name || ''));
+    // Build full email HTML - Ascension uses its own branded wrapper;
+    // no firstName for School Talents (just "Bonjour")
+    const emailHtml = isAscension
+      ? getAscensionEmailWrapper(emailContent, data.first_name, data.civilite, data.last_name || '')
+      : getEmailWrapper(emailContent, isSchoolTalents ? '' : data.first_name, isSchoolTalents ? '' : data.civilite, isSchoolTalents ? '' : (data.last_name || ''));
 
     // Send email (with attachment for small files, link-only for large files)
     console.log("Sending email to:", data.email, brochureInfo.sendAsLink ? "(link mode)" : "(attachment mode)");
     const emailPayload: any = {
-      from: "WeiD <contact@weid.education>",
+      from: isAscension
+        ? "Bénédicte Ourbak · Ascension <benedicte.ourbak@weid.education>"
+        : "WeiD <contact@weid.education>",
       to: [data.email],
       subject: emailSubject,
       html: emailHtml,
     };
+
+    // Ascension replies go to Bénédicte's weid.one inbox (no domain verification needed for reply-to)
+    if (isAscension) {
+      emailPayload.reply_to = "benedicte.ourbak@weid.one";
+    }
 
     if (base64Content) {
       emailPayload.attachments = [
