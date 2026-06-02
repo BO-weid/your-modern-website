@@ -80,6 +80,7 @@ const AdminCRMInner = () => {
   const [viewMode, setViewMode] = useState<'list' | 'kanban'>('list');
   const [kanbanGroupBy, setKanbanGroupBy] = useState<'status' | 'source' | 'niveau' | 'action'>('status');
   const [priorityOnly, setPriorityOnly] = useState(false);
+  const [priorityReasonFilter, setPriorityReasonFilter] = useState<string>('all');
   const [dateFrom, setDateFrom] = useState<Date | undefined>(undefined);
   const [dateTo, setDateTo] = useState<Date | undefined>(undefined);
   const [filterJpoDate, setFilterJpoDate] = useState<string>('all');
