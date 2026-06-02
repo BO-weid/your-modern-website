@@ -1097,6 +1097,8 @@ const AdminCRMInner = () => {
               emailOpenedContactIds={emailOpenedContactIds}
               priorityMap={priorityMap}
               upcomingEventContactIds={upcomingEventContactIds}
+              pastEventContactIds={pastEventContactIds}
+              partialCandidatureContactIds={partialCandidatureContactIds}
               candidateContactIds={
                 new Set((candidatures || []).map((c: any) => c.contact_id).filter(Boolean) as string[])
               }
