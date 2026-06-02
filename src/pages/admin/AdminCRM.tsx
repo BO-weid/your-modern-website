@@ -45,6 +45,7 @@ import {
   type DerivedContactStatus,
 } from '@/lib/contactDerivedStatus';
 import { computeContactPriority } from '@/lib/contactPriority';
+import { indexHouseholdMatches, type HouseholdMatch } from '@/lib/householdMatch';
 import { computeHeatScore, type HeatResult, type HeatSignalInput } from '@/lib/heatScore';
 import { classifyContact, UNIVERSE_LABELS, type Universe } from '@/lib/contactUniverse';
 import { formatDistanceToNowStrict } from 'date-fns';
@@ -521,6 +522,45 @@ const AdminCRMInner = () => {
     });
     return s;
   }, [candidatures]);
+
+  // Rapprochement « foyer » (lecture seule, cf. src/lib/householdMatch.ts).
+  // 1) Contacts ayant une candidature COMPLÈTE (soumise et pas 'en_cours') — mêmes
+  //    règles que partialCandidatureContactIds, par complément.
+  // 2) Pour chaque contact, les membres de SON foyer ayant une candidature complète
+  //    (parent dont l'enfant a candidaté, fratrie…), enrichis du programme + date.
+  const { completeCandidatureContactIds, householdWinsByContact } = useMemo(() => {
+    type EnrichedWin = HouseholdMatch & { program?: string | null; candidatureDate?: Date | null };
+
+    // Info de candidature complète la plus récente par contact (programme + date).
+    const completeInfo = new Map<string, { program?: string | null; date: Date | null }>();
+    (candidatures || []).forEach((c: any) => {
+      if (!c.contact_id) return;
+      const isComplete = c.submitted_at !== null && c.status !== 'en_cours';
+      if (!isComplete) return;
+      const d = c.created_at ? new Date(c.created_at) : null;
+      const prev = completeInfo.get(c.contact_id);
+      if (!prev || (d && (!prev.date || d > prev.date))) {
+        completeInfo.set(c.contact_id, { program: c.program ?? null, date: d });
+      }
+    });
+    const completeIds = new Set<string>(completeInfo.keys());
+
+    // Index foyer : pour chaque contact, les membres du foyer présents dans completeIds.
+    const matches = indexHouseholdMatches((contacts || []) as any[], completeIds);
+    const wins = new Map<string, EnrichedWin[]>();
+    matches.forEach((arr, cid) => {
+      // On ne garde que les rapprochements vers un AUTRE contact que soi.
+      const enriched = arr
+        .filter((m) => m.contactId !== cid)
+        .map((m) => {
+          const info = completeInfo.get(m.contactId);
+          return { ...m, program: info?.program ?? null, candidatureDate: info?.date ?? null };
+        });
+      if (enriched.length > 0) wins.set(cid, enriched);
+    });
+
+    return { completeCandidatureContactIds: completeIds, householdWinsByContact: wins };
+  }, [candidatures, contacts]);
 
   // Signaux dérivés (pour le Kanban global "Tous")
   const derivedSignalsMap = useMemo(() => {
@@ -1066,6 +1106,8 @@ const AdminCRMInner = () => {
             candidateContactIds={
               new Set((candidatures || []).map((c: any) => c.contact_id).filter(Boolean) as string[])
             }
+            completeCandidatureContactIds={completeCandidatureContactIds}
+            householdWinsByContact={householdWinsByContact}
             showSummary
             variant="parcoursup"
             onContactClick={handleOpenProfile}
