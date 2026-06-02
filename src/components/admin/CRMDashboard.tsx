@@ -22,6 +22,7 @@ import { useNavigate } from 'react-router-dom';
 import { useContactProfile } from '@/hooks/useContactProfile';
 import { useEventDates } from '@/hooks/useEventDates';
 import { getDerivedBrochureStatus, computeLastCallDate } from '@/lib/brochureLeadStatus';
+import { indexHouseholdMatches, type HouseholdMatch } from '@/lib/householdMatch';
 
 interface CRMDashboardProps {
   onContactClick?: (contact: any) => void;
@@ -193,13 +194,27 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
     refetchOnMount: 'always',
   });
 
-  // All candidature contact ids (strict exclusion for hot leads)
+  // Toutes les candidatures (ids + date la plus ancienne par contact).
+  //   - `ids`      : exclusion stricte des leads chauds ;
+  //   - `dateById` : date de candidature par contact, y compris pour des contacts
+  //                  sans lead brochure — indispensable pour créditer un appel
+  //                  quand c'est un AUTRE membre du foyer qui candidate.
   const { data: allCandidatureContacts } = useQuery({
     queryKey: ['crm-dashboard-candidatures-contact-ids'],
     queryFn: async () => {
-      const { data, error } = await supabase.from('candidatures').select('contact_id');
+      const { data, error } = await supabase.from('candidatures').select('contact_id, created_at');
       if (error) throw error;
-      return new Set((data || []).map(r => r.contact_id).filter(Boolean) as string[]);
+      const ids = new Set<string>();
+      const dateById = new Map<string, Date>();
+      (data || []).forEach(r => {
+        if (!r.contact_id) return;
+        ids.add(r.contact_id);
+        if (!r.created_at) return;
+        const d = new Date(r.created_at);
+        const ex = dateById.get(r.contact_id);
+        if (!ex || d < ex) dateById.set(r.contact_id, d);
+      });
+      return { ids, dateById };
     },
     retry: 2,
     refetchOnWindowFocus: true,
@@ -242,12 +257,39 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
     (contacts || []).forEach((c: any) => {
       if (c?.id) contactById.set(c.id, c);
     });
-    const buildConverted = (cid: string, calledAt: Date | null, candidatureDate: Date) => {
+    const buildConverted = (
+      cid: string,
+      calledAt: Date | null,
+      candidatureDate: Date,
+      via: HouseholdMatch | null = null,
+    ) => {
       const c = contactById.get(cid);
       const name = c
         ? `${c.first_name ?? ''} ${c.last_name ?? ''}`.trim() || 'Contact sans nom'
         : 'Contact';
-      return { contact: c || { id: cid }, name, calledAt, candidatureDate };
+      return { contact: c || { id: cid }, name, calledAt, candidatureDate, via };
+    };
+
+    // Rapprochement « foyer » (lecture seule) : on crédite un appel passé à un
+    // contact quand LUI ou un membre de son foyer a candidaté. Cible = tous les
+    // contacts ayant une candidature ; pour chaque contact on retrouve ses
+    // membres de foyer candidats (même tél, ou même nom + code postal).
+    const candDateById = allCandidatureContacts?.dateById ?? new Map<string, Date>();
+    const candidatedIds = allCandidatureContacts?.ids ?? new Set<string>();
+    const householdMatches = indexHouseholdMatches((contacts || []) as any[], candidatedIds);
+    // Date de candidature « du foyer » pour un contact :
+    //   - sa propre candidature en priorité (attribution directe, via = null) ;
+    //   - sinon la plus ancienne candidature d'un membre rapproché du foyer.
+    const householdCandidature = (cid: string): { date: Date | null; via: HouseholdMatch | null } => {
+      const own = candDateById.get(cid) || null;
+      if (own) return { date: own, via: null };
+      let best: Date | null = null;
+      let bestVia: HouseholdMatch | null = null;
+      for (const m of householdMatches.get(cid) || []) {
+        const d = candDateById.get(m.contactId) || null;
+        if (d && (!best || d < best)) { best = d; bestVia = m; }
+      }
+      return { date: best, via: bestVia };
     };
 
     // Statut dérivé par lead brochure (mêmes règles que BrochureLeadsTable)
@@ -406,22 +448,12 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
 
     const calledTotal = calledByContact.size;
 
-    // Map<contact_id, earliest candidatureDate> — robuste même si plusieurs leads par contact
-    const candidatureDateByContactMap = new Map<string, Date>();
-    (brochureLeads || []).forEach((l: any) => {
-      if (!l.contact_id || !l.candidatureDate) return;
-      const existing = candidatureDateByContactMap.get(l.contact_id);
-      if (!existing || l.candidatureDate < existing) {
-        candidatureDateByContactMap.set(l.contact_id, l.candidatureDate);
-      }
-    });
-
-    const convertedSinceStart: Array<{ contact: any; name: string; calledAt: Date | null; candidatureDate: Date }> = [];
+    const convertedSinceStart: Array<{ contact: any; name: string; calledAt: Date | null; candidatureDate: Date; via: HouseholdMatch | null }> = [];
     calledByContact.forEach(({ calledAt }, cid) => {
-      const candDate = candidatureDateByContactMap.get(cid) || null;
+      const { date: candDate, via } = householdCandidature(cid);
       if (!candDate) return;
       if (!calledAt || candDate > calledAt) {
-        convertedSinceStart.push(buildConverted(cid, calledAt ?? null, candDate));
+        convertedSinceStart.push(buildConverted(cid, calledAt ?? null, candDate, via));
       }
     });
     convertedSinceStart.sort((a, b) => b.candidatureDate.getTime() - a.candidatureDate.getTime());
@@ -441,13 +473,13 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
 
     // Conversion sur 30 jours glissants : contacts prépa appelés dans la fenêtre → ayant candidaté depuis cet appel
     let monthlyCalledContacts = 0;
-    const convertedRolling: Array<{ contact: any; name: string; calledAt: Date | null; candidatureDate: Date }> = [];
+    const convertedRolling: Array<{ contact: any; name: string; calledAt: Date | null; candidatureDate: Date; via: HouseholdMatch | null }> = [];
     calledByContact.forEach(({ calledAt }, cid) => {
       if (!calledAt || calledAt < rollingStart || calledAt > now) return;
       monthlyCalledContacts += 1;
-      const candDate = candidatureDateByContactMap.get(cid) || null;
+      const { date: candDate, via } = householdCandidature(cid);
       if (candDate && candDate >= calledAt) {
-        convertedRolling.push(buildConverted(cid, calledAt, candDate));
+        convertedRolling.push(buildConverted(cid, calledAt, candDate, via));
       }
     });
     convertedRolling.sort((a, b) => b.candidatureDate.getTime() - a.candidatureDate.getTime());
@@ -491,7 +523,7 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
       emailByContact.set(e.contact_id, prev);
     });
 
-    const candidatedSet = allCandidatureContacts || new Set<string>();
+    const candidatedSet = allCandidatureContacts?.ids || new Set<string>();
 
     const scored = (contacts || [])
       .filter(c => !candidatedSet.has(c.id))
@@ -726,7 +758,7 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
             <span className="underline decoration-dotted underline-offset-2">{kpis.calledThenCandidated} candidats · {kpis.callConversionRate}%</span>
           </button>
           <p className="text-[10px] text-muted-foreground mt-2 leading-tight">
-            Appelé = statut « done », note d'appel renseignée, ou contact marqué called/qualified/follow_up/lost · Prépa Scientifique &amp; ECG uniquement · Cumul depuis le 1ᵉʳ sept. · Fenêtre = 30 derniers jours glissants · Cliquez un chiffre de conversion pour voir les candidats
+            Appelé = statut « done », note d'appel renseignée, ou contact marqué called/qualified/follow_up/lost · Prépa Scientifique &amp; ECG uniquement · Cumul depuis le 1ᵉʳ sept. · Fenêtre = 30 derniers jours glissants · Une candidature d'un membre du même foyer (même tél, ou même nom + code postal) crédite aussi l'appel · Cliquez un chiffre de conversion pour voir les candidats
           </p>
         </CardContent>
       </Card>
@@ -796,7 +828,7 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
             Candidats convertis {convScope === 'rolling' ? '(30 derniers jours)' : '(depuis la rentrée)'}
           </DialogTitle>
           <DialogDescription>
-            Contacts prépa appelés puis ayant candidaté après l'appel. Cliquez un nom pour ouvrir la fiche.
+            Contacts prépa appelés puis ayant candidaté après l'appel — directement ou via un membre du même foyer (mention « via foyer »). Cliquez un nom pour ouvrir la fiche.
           </DialogDescription>
         </DialogHeader>
         {convList.length === 0 ? (
@@ -811,7 +843,16 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
                   onClick={() => { setConvOpen(false); handleContactClick(item.contact); }}
                   className="w-full text-left p-3 hover:bg-[hsl(220,20%,15%)] transition-colors flex items-center justify-between gap-3"
                 >
-                  <span className="font-medium text-foreground truncate">{item.name}</span>
+                  <span className="min-w-0 flex flex-col">
+                    <span className="font-medium text-foreground truncate">{item.name}</span>
+                    {item.via && (
+                      <span className="text-[11px] text-amber-300/90 truncate flex items-center gap-1">
+                        <Users className="h-3 w-3 shrink-0" />
+                        via foyer · {item.via.name}
+                        {item.via.via === 'phone' ? ' · même tél.' : ' · même nom + CP'}
+                      </span>
+                    )}
+                  </span>
                   <span className="text-xs text-muted-foreground whitespace-nowrap flex items-center gap-1.5">
                     Appel {fmtDate(item.calledAt)}
                     <ArrowRight className="h-3 w-3" />
