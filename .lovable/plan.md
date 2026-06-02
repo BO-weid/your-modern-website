@@ -1,56 +1,55 @@
 ## Objectif
 
-Transformer le filtre étoile « Prioritaires » de l'onglet *Tous* en un onglet à part entière **Priorité Parcoursup** (placé entre *Tous* et *Brochures*), corriger le bouton de dépriorisation, étendre les règles aux candidatures en cours/partielles, ajouter des badges et un bouton 1‑clic d'ajout depuis n'importe quel lead.
+Dans l'onglet **Priorité Parcoursup** uniquement (les onglets "Tous" et "Brochures" restent inchangés), remplacer la cellule "Statut appel" (select déroulant) par 5 mini-boutons d'état cliquables type pastille, et ajouter un bouton "Envoyer mail de relance candidature" inspiré de la page Événements.
 
-## Règles inchangées
+## Changements UI — `PriorityLeadsTable.tsx`
 
-Les règles auto-priorité existantes (`src/lib/contactPriority.ts`) sont conservées telles quelles : JPO passée sans suite, brochure chaud sans JPO future, brochure « à suivre », ⭐ manuel. **On ajoute une seule nouvelle règle** : candidature non terminée (`submitted_at IS NULL` OU `status = 'en_cours'`).
+Ajouter un prop `variant?: 'default' | 'parcoursup'` (passé à `true` uniquement depuis l'onglet Priorité Parcoursup).
 
-## 1. Fix dépriorisation (bug actuel)
+Quand `variant === 'parcoursup'` :
 
-Aujourd'hui, le bouton 👁️‍🗨️ écrit bien `contacts.priority_dismissed_at` mais `priorityMap` ne lit jamais ce champ → la personne reste affichée.
+1. **Retirer la colonne "Statut appel"** (le `<Select>` actuel).
+2. **Ajouter une nouvelle colonne "Statut"** affichant 5 mini-boutons côte à côte, dans le même ordre/codes couleurs que le bandeau de résumé :
+  - À rappeler (`pending`, ambre)
+  - Sans réponse (`no_answer`, orange)
+  - Relancé (`follow_up`, bleu)
+  - Qualifié (`qualified`, vert)
+  - Parti ailleurs (`lost`, rouge)
+   Chaque bouton est un petit pill compact. Le bouton actif est plein (fond opaque), les autres sont en outline atténué. Un clic met à jour `call_status` directement via `updateFollowUpMutation` (même mutation qu'aujourd'hui). On garde le badge "Événement" / "Candidat" en lecture seule à gauche des pastilles si applicable (override visuel non persistant).
+3. **Ajouter une colonne "Mail relance"** : un bouton icône `<Send>` qui ouvre un `AlertDialog` de confirmation puis appelle une edge function `send-candidature-reminder` avec `{ contactId }`. Affichage doré (`text-amber-400`) si une relance a déjà été envoyée (champ `candidature_reminder_sent_at` sur `contacts` — voir Backend). Désactivé si pas d'email.
+4. **Garder** : colonne "Dernier appel" (déjà présente, formatDistanceToNow), colonne Qualification, colonne Actions (⭐ / Notes / Date de relance / EyeOff).
 
-→ Dans `computeContactPriority` (ou wrapper côté `AdminCRM`), si `priority_dismissed_at` est non null **et** postérieur au dernier signal déclencheur, on force `isPriority = false`. Le champ existe déjà en DB, aucune migration nécessaire.
+Le résumé chips en haut (`showSummary`) reste affiché et garde le même calcul.
 
-## 2. Nouvel onglet « Priorité Parcoursup »
+## Changements backend
 
-Dans `src/pages/admin/AdminCRM.tsx` :
+### Nouvelle colonne sur `contacts`
 
-- Ajouter un `<TabsTrigger value="priorite">` entre `tous` et `brochures` avec un compteur.
-- Nouveau `TabsContent` qui réutilise `PriorityLeadsTable` (déjà fait pour ça) alimenté par `currentYearContacts` filtrés sur `priorityMap.get(id)?.isPriority`.
-- Retirer le bouton **Prioritaires** (étoile) de la barre de filtres de l'onglet *Tous* + supprimer `priorityOnly` du state et des deux `filteredContacts` memos.
-- Ajouter dans l'onglet un **sous-filtre** « Source de priorité » : `Tous / JPO (passée) / Candidature non terminée / ⭐ manuel / Brochure chaud / Brochure à suivre`. Le filtrage utilise `priorityMap.reasons[]`.
-- Ajouter un sélecteur d'**état de suivi** déjà présent dans `PriorityLeadsTable` (callStatus + qualification) — on s'en sert pour compter « rappelé / non rappelé », à la manière de l'onglet Événements. Un petit récap en haut : `Total · À rappeler · Sans réponse · Relancés · Qualifiés`. --> modifier cet élément pour ajouter un "Parti ailleurs" (rouge) là ou "qualifié" est vert, "relancé" est bleu et "sans réponse" orange. 
+Migration : ajouter `candidature_reminder_sent_at TIMESTAMPTZ NULL` à `public.contacts` (pour afficher l'état "déjà relancé" sur le bouton).
 
-## 3. Inclure les candidatures non terminées
+### Nouvelle edge function `send-candidature-reminder`
 
-- Étendre `derivedSignalsMap` et `priorityMap` avec `hasPartialCandidature` (calculé depuis la table `candidatures` filtrée sur `submitted_at IS NULL OR status='en_cours'`).
-- Ajouter dans `computeContactPriority` une raison : `'Candidature non terminée'`.
-- Note : toutes les candidatures ont déjà un `contact_id` non null (vérifié en DB : 0 candidature orpheline) — donc pas besoin de créer une fiche, le lead est toujours présent dans `contacts`.
+Calquée sur `send-jpo-reminder` :
 
-## 4. Badges visibles dans la table
+- Input : `{ contactId: string }`.
+- Lit le contact + sa candidature partielle la plus récente (status `en_cours` ou `submitted_at IS NULL`).
+- Récupère le lien de reprise via la logique existante `get-candidature-progress` (token / URL Candidature).
+- Envoie un email Resend depuis `contact@weid.education` avec un template invitant à finir la candidature et un CTA vers le formulaire.
 
-Dans la colonne « Contact » de `PriorityLeadsTable`, ajouter à côté du nom :
+ Pour le template, il faut en faire deux -->   
+. un s'il est venu en JPO mais n'est pas candidat, sur le mode : vous nous avez rencontrés, souhaitez-vous nous rejoindre ?   
+. un autre s'il est candidat mais partiellement, sur le mode : votre candidature vous attend... qui mette aussi le lien   
+il faut qu'on puisse choisir celui qui part lors de l'envoi
 
-- `🎓 JPO` (vert) si `pastEventContactIds` ou `upcomingEventContactIds` contient le contact.
-- `📝 Candidature partielle` (orange) si `hasPartialCandidature`.
+- Met à jour `contacts.candidature_reminder_sent_at = now()`.
+- Verbose error JSON sur échec.
 
-Les deux badges peuvent coexister.
+### Câblage dans `AdminCRM.tsx`
 
-## 5. Bouton 1-clic « Ajouter à Priorité Parcoursup »
+Passer `variant="parcoursup"` au `PriorityLeadsTable` du `TabsContent value="priorite"` uniquement.
 
-- Dans la `ContactRow` de l'onglet *Tous* (et idéalement dans `ContactProfileSheet`), remplacer l'étoile actuelle par un bouton ⭐ avec tooltip « Ajouter à Priorité Parcoursup » → toggle `is_priority` (déjà câblé via `togglePriorityMutation`). Quand actif, il sert aussi de raccourci pour retirer.
-- Le bouton 👁️‍🗨️ (`priority_dismissed_at`) reste accessible **dans** l'onglet Priorité Parcoursup pour masquer un auto-prioritaire sans toucher au statut.
+## Hors scope
 
-## Section technique
-
-- Fichiers modifiés : `src/pages/admin/AdminCRM.tsx`, `src/lib/contactPriority.ts`, `src/components/admin/PriorityLeadsTable.tsx`.
-- Pas de migration DB (colonnes `is_priority`, `priority_dismissed_at` déjà en place).
-- Filtres et compteurs calculés côté client via `useMemo` à partir des données déjà chargées (`contacts`, `candidatures`, `brochureFollowUps`, `jpoRegistrations`).
-- Le bouton dismiss garde son comportement « réversible » via toast → on s'assure juste qu'il prend effet dans l'UI grâce à la prise en compte de `priority_dismissed_at` dans `priorityMap`.
-
-## Hors-scope
-
-- Pas de refonte du `priority_dismissed_at` → on garde le champ existant.
-- Pas de modification de la table `candidatures`.
-- Pas de changement des règles de priorité existantes (juste l'ajout « candidature non terminée »).
+- Pas de changement aux onglets "Tous" / "Brochures" / "Candidatures".
+- Pas de modification de la logique d'auto-priorité (`contactPriority.ts`).
+- Le contenu HTML du mail de relance peut être itéré ensuite ; on part d'un template sobre minimal réutilisant le wrapper email standard.
