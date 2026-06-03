@@ -272,6 +272,34 @@ const AdminCandidatures = () => {
     return [];
   });
 
+  // Custom labels per status (column rename) - persisted to localStorage
+  const [columnLabels, setColumnLabels] = useState<Record<string, string>>(() => {
+    try {
+      return JSON.parse(localStorage.getItem('candidatures-column-labels') || '{}');
+    } catch {
+      return {};
+    }
+  });
+  const [renamingColumn, setRenamingColumn] = useState<string | null>(null);
+  const [renameValue, setRenameValue] = useState('');
+
+  const getColumnLabel = useCallback(
+    (id: string, fallback: string) => columnLabels[id]?.trim() || fallback,
+    [columnLabels],
+  );
+
+  const saveColumnLabel = (id: string, label: string) => {
+    setColumnLabels(prev => {
+      const next = { ...prev };
+      const trimmed = label.trim();
+      if (!trimmed) delete next[id];
+      else next[id] = trimmed;
+      localStorage.setItem('candidatures-column-labels', JSON.stringify(next));
+      return next;
+    });
+  };
+  const resetColumnLabel = (id: string) => saveColumnLabel(id, '');
+
   // Edit mode state for contact info
   const [isEditingContact, setIsEditingContact] = useState(false);
   const [editedContact, setEditedContact] = useState<{
