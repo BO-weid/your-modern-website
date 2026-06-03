@@ -1108,7 +1108,7 @@ const AdminCandidatures = () => {
 
   const getOrderedVisibleColumns = useCallback(() => {
     const visibleStatusSet = new Set(visibleStatuses);
-    const visible = allStatuses.filter(s => visibleStatusSet.has(s.id));
+    const visible = combinedStatuses.filter(s => visibleStatusSet.has(s.id));
     
     if (columnOrder.length > 0) {
       const orderMap = new Map(columnOrder.map((id, index) => [id, index]));
