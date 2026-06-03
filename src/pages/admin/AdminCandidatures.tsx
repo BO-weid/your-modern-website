@@ -1671,7 +1671,7 @@ const AdminCandidatures = () => {
                     <SelectTrigger className="w-full bg-[hsl(220,20%,16%)] border-[hsl(220,20%,22%)]">
                       <SelectValue>
                         <span className={`inline-flex items-center px-2 py-0.5 rounded text-xs ${getStatusInfo(selectedCandidature.status).color}`}>
-                          {getStatusInfo(selectedCandidature.status).label}
+                          {getColumnLabel(selectedCandidature.status, getStatusInfo(selectedCandidature.status).label)}
                         </span>
                       </SelectValue>
                     </SelectTrigger>
