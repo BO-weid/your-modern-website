@@ -647,9 +647,10 @@ const PriorityLeadsTable = ({
                       )}
                     </TableCell>
                     <TableCell onClick={(e) => e.stopPropagation()}>
-                      {isParcoursup && isWon ? (
+                      {isParcoursup && isWon && callStatus !== 'lost' ? (
                         // Issue « Gagné » : la personne (ou sa famille) a une candidature complète.
                         // On masque les 5 boutons d'appel — inutile de (re)l'appeler.
+                        // Sauf si l'utilisatrice a explicitement marqué « Perdu » → on garde les boutons.
                         <Badge
                           variant="outline"
                           className={cn('gap-1', wonActionConfig.color)}
