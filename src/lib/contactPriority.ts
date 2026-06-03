@@ -43,7 +43,8 @@ export type PriorityReasonCode =
   | 'past_jpo'
   | 'hot_no_jpo'
   | 'brochure_follow'
-  | 'partial_candidature';
+  | 'partial_candidature'
+  | 'manual_lost';
 
 const REASON_LABELS: Record<PriorityReasonCode, string> = {
   manual: 'Marqué ⭐ manuellement',
@@ -51,6 +52,7 @@ const REASON_LABELS: Record<PriorityReasonCode, string> = {
   hot_no_jpo: 'Qualifié chaud sans JPO à venir',
   brochure_follow: 'Brochure « à suivre »',
   partial_candidature: 'Candidature non terminée',
+  manual_lost: 'Marqué « Parti ailleurs »',
 };
 
 export function computeContactPriority(s: PrioritySignals): PriorityResult {
@@ -78,6 +80,11 @@ export function computeContactPriority(s: PrioritySignals): PriorityResult {
 
   // 4. Candidature non terminée (partielle ou status en_cours)
   if (s.hasPartialCandidature && !s.isLost) codes.push('partial_candidature');
+
+  // 5. Marqué manuellement « Perdu » via la croix Parcoursup :
+  //    on garde le contact dans la liste pour qu'il reste visible et compté
+  //    dans le résumé « Parti ailleurs ».
+  if (s.brochureCallStatus === 'lost') codes.push('manual_lost');
 
   // Si l'utilisateur a masqué le contact, on annule toute priorité.
   const dismissed = !!s.priorityDismissedAt;
