@@ -1299,18 +1299,71 @@ const AdminCandidatures = () => {
                         {...provided.draggableProps}
                         className={`flex-shrink-0 w-[280px] ${snapshot.isDragging ? 'opacity-90' : ''}`}
                       >
-                        <div 
-                          className="flex items-center justify-between mb-3 cursor-grab active:cursor-grabbing"
-                          {...provided.dragHandleProps}
-                        >
-                          <div className="flex items-center gap-2">
-                            <Move className="w-4 h-4 text-muted-foreground" />
-                            <h3 className="font-semibold text-foreground text-sm">{column.label}</h3>
+                        <div className="flex items-center justify-between mb-3 gap-2">
+                          <div
+                            className="flex items-center gap-2 flex-1 min-w-0 cursor-grab active:cursor-grabbing"
+                            {...provided.dragHandleProps}
+                          >
+                            <Move className="w-4 h-4 text-muted-foreground flex-shrink-0" />
+                            {renamingColumn === column.id ? (
+                              <Input
+                                autoFocus
+                                value={renameValue}
+                                onChange={e => setRenameValue(e.target.value)}
+                                onBlur={() => {
+                                  saveColumnLabel(column.id, renameValue);
+                                  setRenamingColumn(null);
+                                }}
+                                onKeyDown={e => {
+                                  if (e.key === 'Enter') {
+                                    saveColumnLabel(column.id, renameValue);
+                                    setRenamingColumn(null);
+                                  } else if (e.key === 'Escape') {
+                                    setRenamingColumn(null);
+                                  }
+                                }}
+                                className="h-7 text-sm py-0 px-2"
+                                onMouseDown={e => e.stopPropagation()}
+                              />
+                            ) : (
+                              <h3
+                                className="font-semibold text-foreground text-sm truncate"
+                                title={getColumnLabel(column.id, column.label)}
+                              >
+                                {getColumnLabel(column.id, column.label)}
+                              </h3>
+                            )}
                           </div>
-                          <Badge className={column.color}>
-                            {getCandidaturesByStatus(column.id).length}
-                          </Badge>
+                          <div className="flex items-center gap-1 flex-shrink-0">
+                            <Badge className={column.color}>
+                              {getCandidaturesByStatus(column.id).length}
+                            </Badge>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-6 w-6 text-muted-foreground hover:text-foreground"
+                              title="Renommer la colonne"
+                              onMouseDown={e => e.stopPropagation()}
+                              onClick={() => {
+                                setRenameValue(getColumnLabel(column.id, column.label));
+                                setRenamingColumn(column.id);
+                              }}
+                            >
+                              <Pencil className="w-3 h-3" />
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-6 w-6 text-muted-foreground hover:text-destructive"
+                              title="Masquer la colonne"
+                              onMouseDown={e => e.stopPropagation()}
+                              onClick={() => toggleStatusVisibility(column.id)}
+                            >
+                              <X className="w-3 h-3" />
+                            </Button>
+                          </div>
                         </div>
+
                         
                         <Droppable droppableId={`column-${column.id}`} type="CARD">
                           {(provided, snapshot) => (
