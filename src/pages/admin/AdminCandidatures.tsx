@@ -241,9 +241,10 @@ const programLabels: Record<string, string> = {
   'WeiD School Talents': 'School Talents',
 };
 
-const getStatusInfo = (statusId: string) => {
-  return allStatuses.find(s => s.id === statusId) || { id: statusId, label: statusId, color: 'bg-gray-500/20 text-gray-400' };
-};
+type CustomColumn = { id: string; label: string; color: string };
+
+const CUSTOM_COLUMN_COLOR = 'bg-slate-500/20 text-slate-300';
+
 
 const AdminCandidatures = () => {
   const { toast } = useToast();
@@ -254,13 +255,13 @@ const AdminCandidatures = () => {
   const [partialViewMode, setPartialViewMode] = useState<'table' | 'kanban'>('table');
   const [selectedCandidature, setSelectedCandidature] = useState<any>(null);
   const [notes, setNotes] = useState('');
-  const [visibleStatuses, setVisibleStatuses] = useState<CandidatureStatus[]>(() => {
+  const [visibleStatuses, setVisibleStatuses] = useState<string[]>(() => {
     const saved = localStorage.getItem('candidatures-visible-statuses');
     return saved ? JSON.parse(saved) : defaultVisibleStatuses;
   });
 
   // Column order state - persisted to localStorage
-  const [columnOrder, setColumnOrder] = useState<CandidatureStatus[]>(() => {
+  const [columnOrder, setColumnOrder] = useState<string[]>(() => {
     const saved = localStorage.getItem('candidatures-column-order');
     if (saved) {
       try {
@@ -272,6 +273,7 @@ const AdminCandidatures = () => {
     return [];
   });
 
+
   // Custom labels per status (column rename) - persisted to localStorage
   const [columnLabels, setColumnLabels] = useState<Record<string, string>>(() => {
     try {
@@ -282,6 +284,26 @@ const AdminCandidatures = () => {
   });
   const [renamingColumn, setRenamingColumn] = useState<string | null>(null);
   const [renameValue, setRenameValue] = useState('');
+
+  // Custom user-created columns (persisted)
+  const [customColumns, setCustomColumns] = useState<CustomColumn[]>(() => {
+    try {
+      return JSON.parse(localStorage.getItem('candidatures-custom-columns') || '[]');
+    } catch {
+      return [];
+    }
+  });
+  useEffect(() => {
+    localStorage.setItem('candidatures-custom-columns', JSON.stringify(customColumns));
+  }, [customColumns]);
+
+  const combinedStatuses = [...allStatuses, ...customColumns] as { id: string; label: string; color: string }[];
+
+  const getStatusInfo = useCallback(
+    (statusId: string) =>
+      combinedStatuses.find(s => s.id === statusId) || { id: statusId, label: statusId, color: 'bg-gray-500/20 text-gray-400' },
+    [customColumns],
+  );
 
   const getColumnLabel = useCallback(
     (id: string, fallback: string) => columnLabels[id]?.trim() || fallback,
@@ -299,6 +321,28 @@ const AdminCandidatures = () => {
     });
   };
   const resetColumnLabel = (id: string) => saveColumnLabel(id, '');
+
+  const addCustomColumn = () => {
+    const id = `custom_${Date.now()}`;
+    const label = `Nouvelle colonne ${customColumns.length + 1}`;
+    setCustomColumns(prev => [...prev, { id, label, color: CUSTOM_COLUMN_COLOR }]);
+    setVisibleStatuses(prev => [...prev, id as CandidatureStatus]);
+    setRenamingColumn(id);
+    setRenameValue(label);
+  };
+
+  const deleteCustomColumn = (id: string) => {
+    setCustomColumns(prev => prev.filter(c => c.id !== id));
+    setVisibleStatuses(prev => prev.filter(s => s !== id));
+    setColumnOrder(prev => prev.filter(s => s !== id));
+    setColumnLabels(prev => {
+      const next = { ...prev };
+      delete next[id];
+      localStorage.setItem('candidatures-column-labels', JSON.stringify(next));
+      return next;
+    });
+  };
+
 
   // Edit mode state for contact info
   const [isEditingContact, setIsEditingContact] = useState(false);
@@ -938,7 +982,7 @@ const AdminCandidatures = () => {
   const partialCount = candidatures?.filter(c => c.submitted_at === null).length || 0;
   const completeCount = candidatures?.filter(c => c.submitted_at !== null).length || 0;
 
-  const getCandidaturesByStatus = (status: CandidatureStatus) => {
+  const getCandidaturesByStatus = (status: string) => {
     return filteredCandidatures?.filter(c => c.status === status) || [];
   };
 
@@ -1055,7 +1099,7 @@ const AdminCandidatures = () => {
     return data?.signedUrl;
   };
 
-  const toggleStatusVisibility = (statusId: CandidatureStatus) => {
+  const toggleStatusVisibility = (statusId: string) => {
     setVisibleStatuses(prev => 
       prev.includes(statusId) 
         ? prev.filter(s => s !== statusId)
@@ -1065,7 +1109,7 @@ const AdminCandidatures = () => {
 
   const getOrderedVisibleColumns = useCallback(() => {
     const visibleStatusSet = new Set(visibleStatuses);
-    const visible = allStatuses.filter(s => visibleStatusSet.has(s.id));
+    const visible = combinedStatuses.filter(s => visibleStatusSet.has(s.id));
     
     if (columnOrder.length > 0) {
       const orderMap = new Map(columnOrder.map((id, index) => [id, index]));
@@ -1183,8 +1227,9 @@ const AdminCandidatures = () => {
               <div className="space-y-2">
                 <h4 className="font-medium text-sm text-foreground mb-3">Colonnes visibles</h4>
                 <ScrollArea className="h-[400px] pr-4">
-                  {allStatuses.map(status => {
+                  {combinedStatuses.map(status => {
                     const isOverridden = !!columnLabels[status.id];
+                    const isCustom = status.id.startsWith('custom_');
                     return (
                       <div key={status.id} className="flex items-center space-x-2 py-1.5">
                         <Checkbox
@@ -1199,11 +1244,14 @@ const AdminCandidatures = () => {
                           <span className={`inline-flex items-center px-2 py-0.5 rounded text-xs ${status.color} truncate max-w-full`}>
                             {getColumnLabel(status.id, status.label)}
                           </span>
-                          {isOverridden && (
+                          {isOverridden && !isCustom && (
                             <span className="ml-1 text-[10px] text-muted-foreground">({status.label})</span>
                           )}
+                          {isCustom && (
+                            <span className="ml-1 text-[10px] text-muted-foreground">(perso)</span>
+                          )}
                         </label>
-                        {isOverridden && (
+                        {isOverridden && !isCustom && (
                           <Button
                             variant="ghost"
                             size="icon"
@@ -1214,11 +1262,31 @@ const AdminCandidatures = () => {
                             <X className="w-3 h-3" />
                           </Button>
                         )}
+                        {isCustom && (
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="h-6 w-6 text-muted-foreground hover:text-destructive"
+                            title="Supprimer la colonne"
+                            onClick={() => deleteCustomColumn(status.id)}
+                          >
+                            <Trash2 className="w-3 h-3" />
+                          </Button>
+                        )}
                       </div>
                     );
                   })}
 
                 </ScrollArea>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="w-full gap-2"
+                  onClick={addCustomColumn}
+                >
+                  <Plus className="w-4 h-4" />
+                  Ajouter une colonne
+                </Button>
                 <div className="flex gap-2 pt-2 border-t border-[hsl(220,20%,20%)]">
                   <Button 
                     variant="outline" 
@@ -1232,11 +1300,12 @@ const AdminCandidatures = () => {
                     variant="outline" 
                     size="sm" 
                     className="flex-1"
-                    onClick={() => setVisibleStatuses(allStatuses.map(s => s.id))}
+                    onClick={() => setVisibleStatuses(combinedStatuses.map(s => s.id))}
                   >
                     Tout afficher
                   </Button>
                 </div>
+
               </div>
             </PopoverContent>
           </Popover>
@@ -1489,15 +1558,16 @@ const AdminCandidatures = () => {
                                               onClick={e => e.stopPropagation()}
                                             >
                                               <ScrollArea className="h-[300px]">
-                                                {allStatuses.map(status => (
+                                                {combinedStatuses.map(status => (
                                                   <button
                                                     key={status.id}
                                                     className={`w-full text-left px-2 py-1.5 rounded text-sm hover:bg-[hsl(220,20%,20%)] ${
                                                       candidature.status === status.id ? 'bg-[hsl(220,20%,20%)]' : ''
                                                     }`}
                                                     onClick={() => {
-                                                      updateStatusMutation.mutate({ id: candidature.id, status: status.id });
+                                                      updateStatusMutation.mutate({ id: candidature.id, status: status.id as CandidatureStatus });
                                                     }}
+
                                                   >
                                                     <span className={`inline-flex items-center px-2 py-0.5 rounded text-xs ${status.color}`}>
                                                       {getColumnLabel(status.id, status.label)}
@@ -1601,18 +1671,19 @@ const AdminCandidatures = () => {
                     <SelectTrigger className="w-full bg-[hsl(220,20%,16%)] border-[hsl(220,20%,22%)]">
                       <SelectValue>
                         <span className={`inline-flex items-center px-2 py-0.5 rounded text-xs ${getStatusInfo(selectedCandidature.status).color}`}>
-                          {getStatusInfo(selectedCandidature.status).label}
+                          {getColumnLabel(selectedCandidature.status, getStatusInfo(selectedCandidature.status).label)}
                         </span>
                       </SelectValue>
                     </SelectTrigger>
                     <SelectContent className="max-h-80 bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
-                      {allStatuses.map(s => (
+                      {combinedStatuses.map(s => (
                         <SelectItem key={s.id} value={s.id}>
                           <span className={`inline-flex items-center px-2 py-0.5 rounded text-xs ${s.color}`}>
-                            {s.label}
+                            {getColumnLabel(s.id, s.label)}
                           </span>
                         </SelectItem>
                       ))}
+
                     </SelectContent>
                   </Select>
                 </div>
