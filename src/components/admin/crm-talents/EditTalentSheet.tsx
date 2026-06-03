@@ -288,6 +288,34 @@ export default function EditTalentSheet({ talent, onClose, siblings, onSwitch }:
     },
   });
 
+  // Stats : nb d'envois de brochure + nb total d'ouvertures de mails
+  const { data: engagementStats } = useQuery({
+    queryKey: ['talent-engagement-stats', talent?.id, talent?.email],
+    enabled: !!talent?.id,
+    queryFn: async () => {
+      const [brochureRes, emailRes] = await Promise.all([
+        supabase
+          .from('talent_activity_logs')
+          .select('id', { count: 'exact', head: true })
+          .eq('talent_id', talent!.id)
+          .in('action_type', ['brochure_request', 'brochure_re_request']),
+        talent?.email
+          ? supabase
+              .from('email_events')
+              .select('open_count')
+              .eq('recipient_email', talent.email)
+          : Promise.resolve({ data: [] as Array<{ open_count: number | null }>, error: null }),
+      ]);
+      const brochureCount = brochureRes.count || 0;
+      const emailOpens = (emailRes.data || []).reduce(
+        (sum: number, r: any) => sum + (r.open_count || 0),
+        0,
+      );
+      const emailsWithOpens = (emailRes.data || []).filter((r: any) => (r.open_count || 0) > 0).length;
+      return { brochureCount, emailOpens, emailsWithOpens };
+    },
+  });
+
   useEffect(() => {
     if (talent) {
       const f: Record<string, string> = {};
@@ -405,6 +433,30 @@ export default function EditTalentSheet({ talent, onClose, siblings, onSwitch }:
 
         <TabsContent value="details" className="flex-1 overflow-y-auto px-6 py-4 mt-0 data-[state=inactive]:hidden" forceMount>
           <div className="grid grid-cols-2 gap-x-6 gap-y-5">
+            {/* Engagement stats */}
+            <div className="col-span-2 grid grid-cols-2 gap-3">
+              <div className="rounded-lg border border-[#EAEAEA] bg-white px-4 py-3">
+                <div className="text-[11px] font-semibold uppercase tracking-wider text-[#6B6B6B]">Brochure envoyée</div>
+                <div className="mt-1 text-[20px] font-semibold text-[#1A1A1A]">
+                  {engagementStats?.brochureCount ?? 0}
+                  <span className="ml-1 text-[12px] font-normal text-[#6B6B6B]">
+                    fois
+                  </span>
+                </div>
+              </div>
+              <div className="rounded-lg border border-[#EAEAEA] bg-white px-4 py-3">
+                <div className="text-[11px] font-semibold uppercase tracking-wider text-[#6B6B6B]">Mails ouverts</div>
+                <div className="mt-1 text-[20px] font-semibold text-[#1A1A1A]">
+                  {engagementStats?.emailOpens ?? 0}
+                  <span className="ml-1 text-[12px] font-normal text-[#6B6B6B]">
+                    {engagementStats?.emailsWithOpens
+                      ? `(sur ${engagementStats.emailsWithOpens} mail${engagementStats.emailsWithOpens > 1 ? 's' : ''})`
+                      : 'fois'}
+                  </span>
+                </div>
+              </div>
+            </div>
+
             {/* Identité */}
             <section>
               <SectionHeader>Identité</SectionHeader>
@@ -477,11 +529,8 @@ export default function EditTalentSheet({ talent, onClose, siblings, onSwitch }:
               </div>
             </section>
 
-            {/* Provenance (Meta / UTM) — repliée par défaut */}
-            <ProvenanceSection talent={talent as any} />
-
             {/* Notes internes */}
-            <section className="pt-1 border-t border-[#EAEAEA]">
+            <section className="col-span-2 pt-1 border-t border-[#EAEAEA]">
               <div className="pt-4">
                 <SectionHeader>Notes internes</SectionHeader>
                 <PropField fieldKey="commentaire_francois" defaultLabel="Commentaire de François" icon={Type}>
@@ -489,9 +538,9 @@ export default function EditTalentSheet({ talent, onClose, siblings, onSwitch }:
                     <Textarea
                       value={form.commentaire_francois || ''}
                       onChange={e => set('commentaire_francois', e.target.value)}
-                      rows={3}
+                      rows={6}
                       placeholder="Vide"
-                      className="bg-white border border-[#EAEAEA] rounded-md text-[13px] text-[#1A1A1A] placeholder:text-[#B0B0B0] placeholder:italic min-h-[70px] focus-visible:ring-0 focus-visible:ring-offset-0 focus-visible:border-[#9CA3AF]"
+                      className="bg-white border border-[#EAEAEA] rounded-md text-[13px] text-[#1A1A1A] placeholder:text-[#B0B0B0] placeholder:italic min-h-[160px] focus-visible:ring-0 focus-visible:ring-offset-0 focus-visible:border-[#9CA3AF]"
                     />
                   )}
                 </PropField>
