@@ -297,6 +297,27 @@ const AdminCandidatures = () => {
     localStorage.setItem('candidatures-custom-columns', JSON.stringify(customColumns));
   }, [customColumns]);
 
+  // Local assignments: candidatureId -> customColumnId (custom columns don't exist in DB)
+  const [customAssignments, setCustomAssignments] = useState<Record<string, string>>(() => {
+    try {
+      return JSON.parse(localStorage.getItem('candidatures-custom-assignments') || '{}');
+    } catch {
+      return {};
+    }
+  });
+  useEffect(() => {
+    localStorage.setItem('candidatures-custom-assignments', JSON.stringify(customAssignments));
+  }, [customAssignments]);
+
+  const assignToCustomColumn = (candidatureId: string, columnId: string | null) => {
+    setCustomAssignments(prev => {
+      const next = { ...prev };
+      if (columnId) next[candidatureId] = columnId;
+      else delete next[candidatureId];
+      return next;
+    });
+  };
+
   const combinedStatuses = [...allStatuses, ...customColumns] as { id: string; label: string; color: string }[];
 
   const getStatusInfo = useCallback(
