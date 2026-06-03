@@ -509,9 +509,19 @@ export default function EditTalentSheet({ talent, onClose, siblings, onSwitch }:
                   <PropField fieldKey="artiste_ou_sportif" defaultLabel="Artiste / Sportif" icon={ChevronDown} defaultOptions={ARTISTE_SPORTIF_COLORED_OPTIONS}>
                     {opts => <NotionSelect value={form.artiste_ou_sportif} onChange={v => set('artiste_ou_sportif', v)} options={opts!} />}
                   </PropField>
-                  <PropField fieldKey="discipline" defaultLabel="Discipline / Commentaire" icon={Type}>
-                    {() => <NotionInput value={form.discipline || ''} onChange={e => set('discipline', e.target.value)} />}
-                  </PropField>
+                  <div className="col-span-2">
+                    <PropField fieldKey="discipline" defaultLabel="Discipline / Commentaire" icon={Type}>
+                      {() => (
+                        <Textarea
+                          value={form.discipline || ''}
+                          onChange={e => set('discipline', e.target.value)}
+                          rows={5}
+                          placeholder="Vide"
+                          className="bg-white border border-[#EAEAEA] rounded-md text-[15px] leading-relaxed text-[#1A1A1A] placeholder:text-[#B0B0B0] placeholder:italic min-h-[140px] focus-visible:ring-0 focus-visible:ring-offset-0 focus-visible:border-[#9CA3AF]"
+                        />
+                      )}
+                    </PropField>
+                  </div>
                   <div className="col-span-2">
                     <PropField fieldKey="commentaires" defaultLabel="Message du candidat" icon={Type}>
                       {() => (
