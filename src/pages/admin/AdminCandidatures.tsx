@@ -297,6 +297,27 @@ const AdminCandidatures = () => {
     localStorage.setItem('candidatures-custom-columns', JSON.stringify(customColumns));
   }, [customColumns]);
 
+  // Local assignments: candidatureId -> customColumnId (custom columns don't exist in DB)
+  const [customAssignments, setCustomAssignments] = useState<Record<string, string>>(() => {
+    try {
+      return JSON.parse(localStorage.getItem('candidatures-custom-assignments') || '{}');
+    } catch {
+      return {};
+    }
+  });
+  useEffect(() => {
+    localStorage.setItem('candidatures-custom-assignments', JSON.stringify(customAssignments));
+  }, [customAssignments]);
+
+  const assignToCustomColumn = (candidatureId: string, columnId: string | null) => {
+    setCustomAssignments(prev => {
+      const next = { ...prev };
+      if (columnId) next[candidatureId] = columnId;
+      else delete next[candidatureId];
+      return next;
+    });
+  };
+
   const combinedStatuses = [...allStatuses, ...customColumns] as { id: string; label: string; color: string }[];
 
   const getStatusInfo = useCallback(
@@ -339,6 +360,13 @@ const AdminCandidatures = () => {
       const next = { ...prev };
       delete next[id];
       localStorage.setItem('candidatures-column-labels', JSON.stringify(next));
+      return next;
+    });
+    setCustomAssignments(prev => {
+      const next: Record<string, string> = {};
+      for (const [cid, col] of Object.entries(prev)) {
+        if (col !== id) next[cid] = col;
+      }
       return next;
     });
   };
@@ -983,7 +1011,11 @@ const AdminCandidatures = () => {
   const completeCount = candidatures?.filter(c => c.submitted_at !== null).length || 0;
 
   const getCandidaturesByStatus = (status: string) => {
-    return filteredCandidatures?.filter(c => c.status === status) || [];
+    if (!filteredCandidatures) return [];
+    if (status.startsWith('custom_')) {
+      return filteredCandidatures.filter(c => customAssignments[c.id] === status);
+    }
+    return filteredCandidatures.filter(c => c.status === status && !customAssignments[c.id]);
   };
 
   const [detailDefaultTab, setDetailDefaultTab] = useState("info");
@@ -1141,10 +1173,17 @@ const AdminCandidatures = () => {
     
     if (type === 'CARD') {
       const candidatureId = result.draggableId.replace('card-', '');
-      const newStatus = destination.droppableId.replace('column-', '') as CandidatureStatus;
-      updateStatusMutation.mutate({ id: candidatureId, status: newStatus });
+      const newStatus = destination.droppableId.replace('column-', '');
+      if (newStatus.startsWith('custom_')) {
+        assignToCustomColumn(candidatureId, newStatus);
+        queryClient.invalidateQueries({ queryKey: ['admin-candidatures'] });
+        toast({ title: 'Candidature déplacée' });
+      } else {
+        assignToCustomColumn(candidatureId, null);
+        updateStatusMutation.mutate({ id: candidatureId, status: newStatus as CandidatureStatus });
+      }
     }
-  }, [visibleColumns, updateStatusMutation]);
+  }, [visibleColumns, updateStatusMutation, queryClient]);
 
   if (isLoading) {
     return (
@@ -1558,15 +1597,27 @@ const AdminCandidatures = () => {
                                               onClick={e => e.stopPropagation()}
                                             >
                                               <ScrollArea className="h-[300px]">
-                                                {combinedStatuses.map(status => (
+                                                {combinedStatuses.map(status => {
+                                                  const isCurrent = status.id.startsWith('custom_')
+                                                    ? customAssignments[candidature.id] === status.id
+                                                    : candidature.status === status.id && !customAssignments[candidature.id];
+                                                  return (
                                                   <button
                                                     key={status.id}
                                                     className={`w-full text-left px-2 py-1.5 rounded text-sm hover:bg-[hsl(220,20%,20%)] ${
-                                                      candidature.status === status.id ? 'bg-[hsl(220,20%,20%)]' : ''
+                                                      isCurrent ? 'bg-[hsl(220,20%,20%)]' : ''
                                                     }`}
                                                     onClick={() => {
-                                                      updateStatusMutation.mutate({ id: candidature.id, status: status.id as CandidatureStatus });
+                                                      if (status.id.startsWith('custom_')) {
+                                                        assignToCustomColumn(candidature.id, status.id);
+                                                        queryClient.invalidateQueries({ queryKey: ['admin-candidatures'] });
+                                                        toast({ title: 'Candidature déplacée' });
+                                                      } else {
+                                                        assignToCustomColumn(candidature.id, null);
+                                                        updateStatusMutation.mutate({ id: candidature.id, status: status.id as CandidatureStatus });
+                                                      }
                                                     }}
+
 
                                                   >
                                                     <span className={`inline-flex items-center px-2 py-0.5 rounded text-xs ${status.color}`}>
@@ -1574,7 +1625,8 @@ const AdminCandidatures = () => {
                                                     </span>
 
                                                   </button>
-                                                ))}
+                                                  );
+                                                })}
                                               </ScrollArea>
                                             </PopoverContent>
                                           </Popover>
@@ -1662,10 +1714,17 @@ const AdminCandidatures = () => {
                 <div>
                   <p className="text-sm text-muted-foreground mb-2">Statut actuel</p>
                   <Select 
-                    value={selectedCandidature.status} 
+                    value={customAssignments[selectedCandidature.id] || selectedCandidature.status} 
                     onValueChange={(v) => {
-                      updateStatusMutation.mutate({ id: selectedCandidature.id, status: v as CandidatureStatus });
-                      setSelectedCandidature({ ...selectedCandidature, status: v });
+                      if (v.startsWith('custom_')) {
+                        assignToCustomColumn(selectedCandidature.id, v);
+                        queryClient.invalidateQueries({ queryKey: ['admin-candidatures'] });
+                        toast({ title: 'Candidature déplacée' });
+                      } else {
+                        assignToCustomColumn(selectedCandidature.id, null);
+                        updateStatusMutation.mutate({ id: selectedCandidature.id, status: v as CandidatureStatus });
+                        setSelectedCandidature({ ...selectedCandidature, status: v });
+                      }
                     }}
                   >
                     <SelectTrigger className="w-full bg-[hsl(220,20%,16%)] border-[hsl(220,20%,22%)]">
