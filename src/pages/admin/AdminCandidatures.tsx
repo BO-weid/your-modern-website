@@ -362,6 +362,13 @@ const AdminCandidatures = () => {
       localStorage.setItem('candidatures-column-labels', JSON.stringify(next));
       return next;
     });
+    setCustomAssignments(prev => {
+      const next: Record<string, string> = {};
+      for (const [cid, col] of Object.entries(prev)) {
+        if (col !== id) next[cid] = col;
+      }
+      return next;
+    });
   };
 
 
