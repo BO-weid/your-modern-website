@@ -529,11 +529,8 @@ export default function EditTalentSheet({ talent, onClose, siblings, onSwitch }:
               </div>
             </section>
 
-            {/* Provenance (Meta / UTM) — repliée par défaut */}
-            <ProvenanceSection talent={talent as any} />
-
             {/* Notes internes */}
-            <section className="pt-1 border-t border-[#EAEAEA]">
+            <section className="col-span-2 pt-1 border-t border-[#EAEAEA]">
               <div className="pt-4">
                 <SectionHeader>Notes internes</SectionHeader>
                 <PropField fieldKey="commentaire_francois" defaultLabel="Commentaire de François" icon={Type}>
@@ -541,9 +538,9 @@ export default function EditTalentSheet({ talent, onClose, siblings, onSwitch }:
                     <Textarea
                       value={form.commentaire_francois || ''}
                       onChange={e => set('commentaire_francois', e.target.value)}
-                      rows={3}
+                      rows={6}
                       placeholder="Vide"
-                      className="bg-white border border-[#EAEAEA] rounded-md text-[13px] text-[#1A1A1A] placeholder:text-[#B0B0B0] placeholder:italic min-h-[70px] focus-visible:ring-0 focus-visible:ring-offset-0 focus-visible:border-[#9CA3AF]"
+                      className="bg-white border border-[#EAEAEA] rounded-md text-[13px] text-[#1A1A1A] placeholder:text-[#B0B0B0] placeholder:italic min-h-[160px] focus-visible:ring-0 focus-visible:ring-offset-0 focus-visible:border-[#9CA3AF]"
                     />
                   )}
                 </PropField>
