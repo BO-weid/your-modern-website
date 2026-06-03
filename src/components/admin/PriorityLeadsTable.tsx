@@ -292,17 +292,18 @@ const PriorityLeadsTable = ({
   const summary = useMemo(() => {
     let toCall = 0, noAnswer = 0, followUp = 0, qualified = 0, lost = 0, won = 0;
     contacts.forEach((c) => {
-      // Gagné = candidature complète (soi OU un membre du foyer). Issue prioritaire sur le statut d'appel.
+      const cs = followUpsByContact.get(c.id)?.call_status || 'pending';
+      // Le choix manuel « Perdu » prime sur l'issue auto « Gagné ».
+      if (cs === 'lost') { lost++; return; }
+      // Gagné = candidature complète (soi OU un membre du foyer).
       if (completeCandidatureContactIds?.has(c.id) || householdWinsByContact?.has(c.id)) {
         won++;
         return;
       }
-      const cs = followUpsByContact.get(c.id)?.call_status || 'pending';
       if (cs === 'pending') toCall++;
       else if (cs === 'no_answer') noAnswer++;
       else if (cs === 'follow_up') followUp++;
       else if (cs === 'qualified') qualified++;
-      else if (cs === 'lost') lost++;
     });
     return { total: contacts.length, toCall, noAnswer, followUp, qualified, lost, won };
   }, [contacts, followUpsByContact, completeCandidatureContactIds, householdWinsByContact]);
@@ -646,9 +647,10 @@ const PriorityLeadsTable = ({
                       )}
                     </TableCell>
                     <TableCell onClick={(e) => e.stopPropagation()}>
-                      {isParcoursup && isWon ? (
+                      {isParcoursup && isWon && callStatus !== 'lost' ? (
                         // Issue « Gagné » : la personne (ou sa famille) a une candidature complète.
                         // On masque les 5 boutons d'appel — inutile de (re)l'appeler.
+                        // Sauf si l'utilisatrice a explicitement marqué « Perdu » → on garde les boutons.
                         <Badge
                           variant="outline"
                           className={cn('gap-1', wonActionConfig.color)}

@@ -531,16 +531,35 @@ const AdminCRMInner = () => {
   const { completeCandidatureContactIds, householdWinsByContact } = useMemo(() => {
     type EnrichedWin = HouseholdMatch & { program?: string | null; candidatureDate?: Date | null };
 
+    // Une candidature est considérée « gagnée » si son statut traduit qu'elle
+    // a été traitée favorablement après l'instruction Parcoursup, ET que la
+    // dernière mise à jour est postérieure au 2 juin 2026 (jour des résultats).
+    // 'proposition_declinee' = perdu, exclu.
+    const WON_STATUSES = new Set([
+      'complete',
+      'accepte',
+      'liste_attente',
+      'acompte_verse',
+      'proposition_acceptee',
+      'proposition_acceptation',
+      'entretien_fixe',
+      'a_ete_recontacte',
+      'delai_depasse',
+      'refuse',
+    ]);
+    const WON_AFTER = new Date('2026-06-02T00:00:00Z');
+
     // Info de candidature complète la plus récente par contact (programme + date).
     const completeInfo = new Map<string, { program?: string | null; date: Date | null }>();
     (candidatures || []).forEach((c: any) => {
       if (!c.contact_id) return;
-      const isComplete = c.submitted_at !== null && c.status !== 'en_cours';
-      if (!isComplete) return;
-      const d = c.created_at ? new Date(c.created_at) : null;
+      if (!WON_STATUSES.has(c.status)) return;
+      const refIso = c.updated_at || c.submitted_at || c.created_at;
+      const refDate = refIso ? new Date(refIso) : null;
+      if (!refDate || refDate < WON_AFTER) return;
       const prev = completeInfo.get(c.contact_id);
-      if (!prev || (d && (!prev.date || d > prev.date))) {
-        completeInfo.set(c.contact_id, { program: c.program ?? null, date: d });
+      if (!prev || (refDate && (!prev.date || refDate > prev.date))) {
+        completeInfo.set(c.contact_id, { program: c.program ?? null, date: refDate });
       }
     });
     const completeIds = new Set<string>(completeInfo.keys());
