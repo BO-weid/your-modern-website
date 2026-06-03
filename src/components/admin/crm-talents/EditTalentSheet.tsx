@@ -288,6 +288,34 @@ export default function EditTalentSheet({ talent, onClose, siblings, onSwitch }:
     },
   });
 
+  // Stats : nb d'envois de brochure + nb total d'ouvertures de mails
+  const { data: engagementStats } = useQuery({
+    queryKey: ['talent-engagement-stats', talent?.id, talent?.email],
+    enabled: !!talent?.id,
+    queryFn: async () => {
+      const [brochureRes, emailRes] = await Promise.all([
+        supabase
+          .from('talent_activity_logs')
+          .select('id', { count: 'exact', head: true })
+          .eq('talent_id', talent!.id)
+          .in('action_type', ['brochure_request', 'brochure_re_request']),
+        talent?.email
+          ? supabase
+              .from('email_events')
+              .select('open_count')
+              .eq('recipient_email', talent.email)
+          : Promise.resolve({ data: [] as Array<{ open_count: number | null }>, error: null }),
+      ]);
+      const brochureCount = brochureRes.count || 0;
+      const emailOpens = (emailRes.data || []).reduce(
+        (sum: number, r: any) => sum + (r.open_count || 0),
+        0,
+      );
+      const emailsWithOpens = (emailRes.data || []).filter((r: any) => (r.open_count || 0) > 0).length;
+      return { brochureCount, emailOpens, emailsWithOpens };
+    },
+  });
+
   useEffect(() => {
     if (talent) {
       const f: Record<string, string> = {};
