@@ -1714,10 +1714,17 @@ const AdminCandidatures = () => {
                 <div>
                   <p className="text-sm text-muted-foreground mb-2">Statut actuel</p>
                   <Select 
-                    value={selectedCandidature.status} 
+                    value={customAssignments[selectedCandidature.id] || selectedCandidature.status} 
                     onValueChange={(v) => {
-                      updateStatusMutation.mutate({ id: selectedCandidature.id, status: v as CandidatureStatus });
-                      setSelectedCandidature({ ...selectedCandidature, status: v });
+                      if (v.startsWith('custom_')) {
+                        assignToCustomColumn(selectedCandidature.id, v);
+                        queryClient.invalidateQueries({ queryKey: ['admin-candidatures'] });
+                        toast({ title: 'Candidature déplacée' });
+                      } else {
+                        assignToCustomColumn(selectedCandidature.id, null);
+                        updateStatusMutation.mutate({ id: selectedCandidature.id, status: v as CandidatureStatus });
+                        setSelectedCandidature({ ...selectedCandidature, status: v });
+                      }
                     }}
                   >
                     <SelectTrigger className="w-full bg-[hsl(220,20%,16%)] border-[hsl(220,20%,22%)]">
