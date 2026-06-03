@@ -255,13 +255,13 @@ const AdminCandidatures = () => {
   const [partialViewMode, setPartialViewMode] = useState<'table' | 'kanban'>('table');
   const [selectedCandidature, setSelectedCandidature] = useState<any>(null);
   const [notes, setNotes] = useState('');
-  const [visibleStatuses, setVisibleStatuses] = useState<CandidatureStatus[]>(() => {
+  const [visibleStatuses, setVisibleStatuses] = useState<string[]>(() => {
     const saved = localStorage.getItem('candidatures-visible-statuses');
     return saved ? JSON.parse(saved) : defaultVisibleStatuses;
   });
 
   // Column order state - persisted to localStorage
-  const [columnOrder, setColumnOrder] = useState<CandidatureStatus[]>(() => {
+  const [columnOrder, setColumnOrder] = useState<string[]>(() => {
     const saved = localStorage.getItem('candidatures-column-order');
     if (saved) {
       try {
@@ -272,6 +272,7 @@ const AdminCandidatures = () => {
     }
     return [];
   });
+
 
   // Custom labels per status (column rename) - persisted to localStorage
   const [columnLabels, setColumnLabels] = useState<Record<string, string>>(() => {
