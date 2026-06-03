@@ -1625,7 +1625,8 @@ const AdminCandidatures = () => {
                                                     </span>
 
                                                   </button>
-                                                ))}
+                                                  );
+                                                })}
                                               </ScrollArea>
                                             </PopoverContent>
                                           </Popover>
