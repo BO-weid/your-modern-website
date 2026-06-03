@@ -1011,7 +1011,11 @@ const AdminCandidatures = () => {
   const completeCount = candidatures?.filter(c => c.submitted_at !== null).length || 0;
 
   const getCandidaturesByStatus = (status: string) => {
-    return filteredCandidatures?.filter(c => c.status === status) || [];
+    if (!filteredCandidatures) return [];
+    if (status.startsWith('custom_')) {
+      return filteredCandidatures.filter(c => customAssignments[c.id] === status);
+    }
+    return filteredCandidatures.filter(c => c.status === status && !customAssignments[c.id]);
   };
 
   const [detailDefaultTab, setDetailDefaultTab] = useState("info");
