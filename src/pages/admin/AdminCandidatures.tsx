@@ -241,9 +241,10 @@ const programLabels: Record<string, string> = {
   'WeiD School Talents': 'School Talents',
 };
 
-const getStatusInfo = (statusId: string) => {
-  return allStatuses.find(s => s.id === statusId) || { id: statusId, label: statusId, color: 'bg-gray-500/20 text-gray-400' };
-};
+type CustomColumn = { id: string; label: string; color: string };
+
+const CUSTOM_COLUMN_COLOR = 'bg-slate-500/20 text-slate-300';
+
 
 const AdminCandidatures = () => {
   const { toast } = useToast();
