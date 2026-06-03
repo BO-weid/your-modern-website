@@ -272,6 +272,34 @@ const AdminCandidatures = () => {
     return [];
   });
 
+  // Custom labels per status (column rename) - persisted to localStorage
+  const [columnLabels, setColumnLabels] = useState<Record<string, string>>(() => {
+    try {
+      return JSON.parse(localStorage.getItem('candidatures-column-labels') || '{}');
+    } catch {
+      return {};
+    }
+  });
+  const [renamingColumn, setRenamingColumn] = useState<string | null>(null);
+  const [renameValue, setRenameValue] = useState('');
+
+  const getColumnLabel = useCallback(
+    (id: string, fallback: string) => columnLabels[id]?.trim() || fallback,
+    [columnLabels],
+  );
+
+  const saveColumnLabel = (id: string, label: string) => {
+    setColumnLabels(prev => {
+      const next = { ...prev };
+      const trimmed = label.trim();
+      if (!trimmed) delete next[id];
+      else next[id] = trimmed;
+      localStorage.setItem('candidatures-column-labels', JSON.stringify(next));
+      return next;
+    });
+  };
+  const resetColumnLabel = (id: string) => saveColumnLabel(id, '');
+
   // Edit mode state for contact info
   const [isEditingContact, setIsEditingContact] = useState(false);
   const [editedContact, setEditedContact] = useState<{
@@ -1155,23 +1183,41 @@ const AdminCandidatures = () => {
               <div className="space-y-2">
                 <h4 className="font-medium text-sm text-foreground mb-3">Colonnes visibles</h4>
                 <ScrollArea className="h-[400px] pr-4">
-                  {allStatuses.map(status => (
-                    <div key={status.id} className="flex items-center space-x-2 py-1.5">
-                      <Checkbox
-                        id={status.id}
-                        checked={visibleStatuses.includes(status.id)}
-                        onCheckedChange={() => toggleStatusVisibility(status.id)}
-                      />
-                      <label
-                        htmlFor={status.id}
-                        className="text-sm flex-1 cursor-pointer"
-                      >
-                        <span className={`inline-flex items-center px-2 py-0.5 rounded text-xs ${status.color}`}>
-                          {status.label}
-                        </span>
-                      </label>
-                    </div>
-                  ))}
+                  {allStatuses.map(status => {
+                    const isOverridden = !!columnLabels[status.id];
+                    return (
+                      <div key={status.id} className="flex items-center space-x-2 py-1.5">
+                        <Checkbox
+                          id={status.id}
+                          checked={visibleStatuses.includes(status.id)}
+                          onCheckedChange={() => toggleStatusVisibility(status.id)}
+                        />
+                        <label
+                          htmlFor={status.id}
+                          className="text-sm flex-1 cursor-pointer min-w-0"
+                        >
+                          <span className={`inline-flex items-center px-2 py-0.5 rounded text-xs ${status.color} truncate max-w-full`}>
+                            {getColumnLabel(status.id, status.label)}
+                          </span>
+                          {isOverridden && (
+                            <span className="ml-1 text-[10px] text-muted-foreground">({status.label})</span>
+                          )}
+                        </label>
+                        {isOverridden && (
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="h-6 w-6 text-muted-foreground hover:text-foreground"
+                            title="Réinitialiser le nom"
+                            onClick={() => resetColumnLabel(status.id)}
+                          >
+                            <X className="w-3 h-3" />
+                          </Button>
+                        )}
+                      </div>
+                    );
+                  })}
+
                 </ScrollArea>
                 <div className="flex gap-2 pt-2 border-t border-[hsl(220,20%,20%)]">
                   <Button 
@@ -1271,18 +1317,71 @@ const AdminCandidatures = () => {
                         {...provided.draggableProps}
                         className={`flex-shrink-0 w-[280px] ${snapshot.isDragging ? 'opacity-90' : ''}`}
                       >
-                        <div 
-                          className="flex items-center justify-between mb-3 cursor-grab active:cursor-grabbing"
-                          {...provided.dragHandleProps}
-                        >
-                          <div className="flex items-center gap-2">
-                            <Move className="w-4 h-4 text-muted-foreground" />
-                            <h3 className="font-semibold text-foreground text-sm">{column.label}</h3>
+                        <div className="flex items-center justify-between mb-3 gap-2">
+                          <div
+                            className="flex items-center gap-2 flex-1 min-w-0 cursor-grab active:cursor-grabbing"
+                            {...provided.dragHandleProps}
+                          >
+                            <Move className="w-4 h-4 text-muted-foreground flex-shrink-0" />
+                            {renamingColumn === column.id ? (
+                              <Input
+                                autoFocus
+                                value={renameValue}
+                                onChange={e => setRenameValue(e.target.value)}
+                                onBlur={() => {
+                                  saveColumnLabel(column.id, renameValue);
+                                  setRenamingColumn(null);
+                                }}
+                                onKeyDown={e => {
+                                  if (e.key === 'Enter') {
+                                    saveColumnLabel(column.id, renameValue);
+                                    setRenamingColumn(null);
+                                  } else if (e.key === 'Escape') {
+                                    setRenamingColumn(null);
+                                  }
+                                }}
+                                className="h-7 text-sm py-0 px-2"
+                                onMouseDown={e => e.stopPropagation()}
+                              />
+                            ) : (
+                              <h3
+                                className="font-semibold text-foreground text-sm truncate"
+                                title={getColumnLabel(column.id, column.label)}
+                              >
+                                {getColumnLabel(column.id, column.label)}
+                              </h3>
+                            )}
                           </div>
-                          <Badge className={column.color}>
-                            {getCandidaturesByStatus(column.id).length}
-                          </Badge>
+                          <div className="flex items-center gap-1 flex-shrink-0">
+                            <Badge className={column.color}>
+                              {getCandidaturesByStatus(column.id).length}
+                            </Badge>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-6 w-6 text-muted-foreground hover:text-foreground"
+                              title="Renommer la colonne"
+                              onMouseDown={e => e.stopPropagation()}
+                              onClick={() => {
+                                setRenameValue(getColumnLabel(column.id, column.label));
+                                setRenamingColumn(column.id);
+                              }}
+                            >
+                              <Pencil className="w-3 h-3" />
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-6 w-6 text-muted-foreground hover:text-destructive"
+                              title="Masquer la colonne"
+                              onMouseDown={e => e.stopPropagation()}
+                              onClick={() => toggleStatusVisibility(column.id)}
+                            >
+                              <X className="w-3 h-3" />
+                            </Button>
+                          </div>
                         </div>
+
                         
                         <Droppable droppableId={`column-${column.id}`} type="CARD">
                           {(provided, snapshot) => (
@@ -1401,8 +1500,9 @@ const AdminCandidatures = () => {
                                                     }}
                                                   >
                                                     <span className={`inline-flex items-center px-2 py-0.5 rounded text-xs ${status.color}`}>
-                                                      {status.label}
+                                                      {getColumnLabel(status.id, status.label)}
                                                     </span>
+
                                                   </button>
                                                 ))}
                                               </ScrollArea>
