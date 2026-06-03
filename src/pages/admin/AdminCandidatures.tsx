@@ -982,7 +982,7 @@ const AdminCandidatures = () => {
   const partialCount = candidatures?.filter(c => c.submitted_at === null).length || 0;
   const completeCount = candidatures?.filter(c => c.submitted_at !== null).length || 0;
 
-  const getCandidaturesByStatus = (status: CandidatureStatus) => {
+  const getCandidaturesByStatus = (status: string) => {
     return filteredCandidatures?.filter(c => c.status === status) || [];
   };
 
