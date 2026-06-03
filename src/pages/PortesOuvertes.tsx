@@ -593,7 +593,7 @@ const PortesOuvertes = () => {
                         </p>
                         <div className="inline-flex items-center gap-2 bg-amber-100 border border-amber-200 rounded-full px-3 py-1.5 text-xs text-amber-800 mb-6">
                           <Users className="w-3.5 h-3.5" />
-                          <span>Prépa ECG & MPSI</span>
+                          <span>Prépa ECG & Scientifique</span>
                         </div>
 
                         {isLoadingDates ? (
