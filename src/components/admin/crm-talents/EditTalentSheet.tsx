@@ -433,6 +433,30 @@ export default function EditTalentSheet({ talent, onClose, siblings, onSwitch }:
 
         <TabsContent value="details" className="flex-1 overflow-y-auto px-6 py-4 mt-0 data-[state=inactive]:hidden" forceMount>
           <div className="grid grid-cols-2 gap-x-6 gap-y-5">
+            {/* Engagement stats */}
+            <div className="col-span-2 grid grid-cols-2 gap-3">
+              <div className="rounded-lg border border-[#EAEAEA] bg-white px-4 py-3">
+                <div className="text-[11px] font-semibold uppercase tracking-wider text-[#6B6B6B]">Brochure envoyée</div>
+                <div className="mt-1 text-[20px] font-semibold text-[#1A1A1A]">
+                  {engagementStats?.brochureCount ?? 0}
+                  <span className="ml-1 text-[12px] font-normal text-[#6B6B6B]">
+                    fois
+                  </span>
+                </div>
+              </div>
+              <div className="rounded-lg border border-[#EAEAEA] bg-white px-4 py-3">
+                <div className="text-[11px] font-semibold uppercase tracking-wider text-[#6B6B6B]">Mails ouverts</div>
+                <div className="mt-1 text-[20px] font-semibold text-[#1A1A1A]">
+                  {engagementStats?.emailOpens ?? 0}
+                  <span className="ml-1 text-[12px] font-normal text-[#6B6B6B]">
+                    {engagementStats?.emailsWithOpens
+                      ? `(sur ${engagementStats.emailsWithOpens} mail${engagementStats.emailsWithOpens > 1 ? 's' : ''})`
+                      : 'fois'}
+                  </span>
+                </div>
+              </div>
+            </div>
+
             {/* Identité */}
             <section>
               <SectionHeader>Identité</SectionHeader>
