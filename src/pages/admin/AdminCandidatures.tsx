@@ -1183,23 +1183,41 @@ const AdminCandidatures = () => {
               <div className="space-y-2">
                 <h4 className="font-medium text-sm text-foreground mb-3">Colonnes visibles</h4>
                 <ScrollArea className="h-[400px] pr-4">
-                  {allStatuses.map(status => (
-                    <div key={status.id} className="flex items-center space-x-2 py-1.5">
-                      <Checkbox
-                        id={status.id}
-                        checked={visibleStatuses.includes(status.id)}
-                        onCheckedChange={() => toggleStatusVisibility(status.id)}
-                      />
-                      <label
-                        htmlFor={status.id}
-                        className="text-sm flex-1 cursor-pointer"
-                      >
-                        <span className={`inline-flex items-center px-2 py-0.5 rounded text-xs ${status.color}`}>
-                          {status.label}
-                        </span>
-                      </label>
-                    </div>
-                  ))}
+                  {allStatuses.map(status => {
+                    const isOverridden = !!columnLabels[status.id];
+                    return (
+                      <div key={status.id} className="flex items-center space-x-2 py-1.5">
+                        <Checkbox
+                          id={status.id}
+                          checked={visibleStatuses.includes(status.id)}
+                          onCheckedChange={() => toggleStatusVisibility(status.id)}
+                        />
+                        <label
+                          htmlFor={status.id}
+                          className="text-sm flex-1 cursor-pointer min-w-0"
+                        >
+                          <span className={`inline-flex items-center px-2 py-0.5 rounded text-xs ${status.color} truncate max-w-full`}>
+                            {getColumnLabel(status.id, status.label)}
+                          </span>
+                          {isOverridden && (
+                            <span className="ml-1 text-[10px] text-muted-foreground">({status.label})</span>
+                          )}
+                        </label>
+                        {isOverridden && (
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="h-6 w-6 text-muted-foreground hover:text-foreground"
+                            title="Réinitialiser le nom"
+                            onClick={() => resetColumnLabel(status.id)}
+                          >
+                            <X className="w-3 h-3" />
+                          </Button>
+                        )}
+                      </div>
+                    );
+                  })}
+
                 </ScrollArea>
                 <div className="flex gap-2 pt-2 border-t border-[hsl(220,20%,20%)]">
                   <Button 
