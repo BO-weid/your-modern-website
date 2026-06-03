@@ -1173,10 +1173,17 @@ const AdminCandidatures = () => {
     
     if (type === 'CARD') {
       const candidatureId = result.draggableId.replace('card-', '');
-      const newStatus = destination.droppableId.replace('column-', '') as CandidatureStatus;
-      updateStatusMutation.mutate({ id: candidatureId, status: newStatus });
+      const newStatus = destination.droppableId.replace('column-', '');
+      if (newStatus.startsWith('custom_')) {
+        assignToCustomColumn(candidatureId, newStatus);
+        queryClient.invalidateQueries({ queryKey: ['admin-candidatures'] });
+        toast({ title: 'Candidature déplacée' });
+      } else {
+        assignToCustomColumn(candidatureId, null);
+        updateStatusMutation.mutate({ id: candidatureId, status: newStatus as CandidatureStatus });
+      }
     }
-  }, [visibleColumns, updateStatusMutation]);
+  }, [visibleColumns, updateStatusMutation, queryClient]);
 
   if (isLoading) {
     return (
