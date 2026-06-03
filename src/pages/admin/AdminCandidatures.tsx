@@ -1500,8 +1500,9 @@ const AdminCandidatures = () => {
                                                     }}
                                                   >
                                                     <span className={`inline-flex items-center px-2 py-0.5 rounded text-xs ${status.color}`}>
-                                                      {status.label}
+                                                      {getColumnLabel(status.id, status.label)}
                                                     </span>
+
                                                   </button>
                                                 ))}
                                               </ScrollArea>
