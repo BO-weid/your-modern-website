@@ -1099,7 +1099,7 @@ const AdminCandidatures = () => {
     return data?.signedUrl;
   };
 
-  const toggleStatusVisibility = (statusId: CandidatureStatus) => {
+  const toggleStatusVisibility = (statusId: string) => {
     setVisibleStatuses(prev => 
       prev.includes(statusId) 
         ? prev.filter(s => s !== statusId)
