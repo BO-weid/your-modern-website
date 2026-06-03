@@ -95,11 +95,11 @@ const PrepaMPSIObjectifs = () => {
       <PageHero
         title="Les grandes écoles d'ingénieurs"
         subtitle={<><span className="text-primary">Objectifs & Écoles cibles</span></>}
-        description="La prépa MPSI/MP est la voie royale vers les plus prestigieuses écoles d'ingénieurs françaises. Découvrez les concours accessibles et les écoles que vous pourrez intégrer."
+        description="La prépa Scientifique est la voie royale vers les plus prestigieuses écoles d'ingénieurs françaises. Découvrez les concours accessibles et les écoles que vous pourrez intégrer."
         images={[coursTableauWeid]}
         primaryAction={{ label: "Candidater", href: "/candidature?program=prepa-mpsi" }}
         secondaryAction={{ label: "Notre programme", href: "/formations/prepa-mpsi/programme" }}
-        breadcrumb={{ label: "Prépa MPSI/MP", href: "/formations/prepa-mpsi" }}
+        breadcrumb={{ label: "Prépa Scientifique", href: "/formations/prepa-mpsi" }}
       />
 
       {/* Pourquoi faire une prépa */}
@@ -179,7 +179,7 @@ const PrepaMPSIObjectifs = () => {
               Toutes les portes <span className="text-primary">s'ouvrent</span>
             </h2>
             <p className="text-section-light-muted">
-              La filière MPSI/MP donne accès à l'ensemble des concours des écoles d'ingénieurs. 
+              La filière Scientifique donne accès à l'ensemble des concours des écoles d'ingénieurs. 
               Voici les principaux concours et les écoles associées.
             </p>
           </motion.div>

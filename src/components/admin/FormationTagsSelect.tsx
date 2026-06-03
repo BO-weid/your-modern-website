@@ -4,7 +4,7 @@ import { Label } from '@/components/ui/label';
 const FORMATION_TAGS = [
   { value: 'prepa-ecg', label: 'Prépa ECG' },
   { value: 'prepa-ecg-cube', label: 'Prépa ECG Khûbe' },
-  { value: 'prepa-mpsi', label: 'Prépa MPSI/MP' },
+  { value: 'prepa-mpsi', label: 'Prépa Scientifique' },
   { value: 'school-talents', label: 'School Talents' },
 ] as const;
 

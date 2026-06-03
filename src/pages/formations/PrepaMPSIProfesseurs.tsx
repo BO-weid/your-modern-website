@@ -71,7 +71,7 @@ const PrepaMPSIProfesseurs = () => {
       {/* Hero Section */}
       <PageHero
         images={[heroImage]}
-        breadcrumb={{ label: 'WeiD Prépa MPSI/MP', href: '/formations/prepa-mpsi' }}
+        breadcrumb={{ label: 'WeiD Prépa Scientifique', href: '/formations/prepa-mpsi' }}
         title="L'équipe pédagogique scientifique"
         subtitle="Des professeurs passionnés et expérimentés pour vous accompagner vers les meilleures écoles d'ingénieurs."
         centered
@@ -215,7 +215,7 @@ const PrepaMPSIProfesseurs = () => {
               {sortedSubjects.length === 0 && !isLoading && (
                 <div className="text-center py-12">
                   <p className="text-muted-foreground">
-                    L'équipe pédagogique de la prépa MPSI/MP sera bientôt annoncée.
+                    L'équipe pédagogique de la prépa Scientifique sera bientôt annoncée.
                   </p>
                 </div>
               )}

@@ -442,7 +442,7 @@ const PrepaMPSI = () => {
                 En seulement quelques années, WeiD Prépa s'est imposée comme <strong className="text-white">une des meilleures prépas ECG de France</strong> en valeur ajoutée selon le classement du Figaro Étudiant. Selon <strong className="text-white">Major Prépa</strong>, un média spécialisé, nous sommes également la prépa avec <strong className="text-white">le plus de progression</strong> entre les résultats en terminale et les résultats au concours. Cette réussite exceptionnelle repose sur notre pédagogie unique, notre accompagnement individualisé et l'excellence de notre corps professoral.
               </p>
               <p className="text-slate-300 leading-relaxed mb-8">
-                <strong className="text-white">Ces mêmes principes fondateurs</strong> sont désormais appliqués à notre prépa scientifique MPSI/MP et PCSI/PSI-PC, avec la même ambition d'excellence.
+                <strong className="text-white">Ces mêmes principes fondateurs</strong> sont désormais appliqués à notre prépa scientifique Scientifique et PCSI/PSI-PC, avec la même ambition d'excellence.
               </p>
               <Button className="rounded-full bg-gradient-to-r from-primary to-amber-500 hover:from-primary/90 hover:to-amber-500/90" asChild>
                 <Link to="/formations/prepa-ecg">

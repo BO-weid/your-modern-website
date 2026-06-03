@@ -79,13 +79,13 @@ const PrepaMPSIProgramme = () => {
       <PrepaSciSubNav />
 
       <PageHero
-        title="Le programme MPSI/MP"
+        title="Le programme Scientifique"
         subtitle="Programme détaillé"
-        description="Découvrez en détail le contenu de la formation MPSI/MP : matières enseignées, volumes horaires et organisation pédagogique."
+        description="Découvrez en détail le contenu de la formation Scientifique : matières enseignées, volumes horaires et organisation pédagogique."
         images={[campusClassroom]}
         primaryAction={{ label: "Candidater", href: "/candidature?program=prepa-mpsi" }}
         secondaryAction={{ label: "Nos professeurs", href: "/formations/prepa-mpsi/professeurs" }}
-        breadcrumb={{ label: "Prépa MPSI/MP", href: "/formations/prepa-mpsi" }}
+        breadcrumb={{ label: "Prépa Scientifique", href: "/formations/prepa-mpsi" }}
       />
 
       {/* Les matières */}

@@ -37,13 +37,13 @@ type JpoFormData = z.infer<typeof jpoSchema>;
 
 const programOptions = [
   { id: 'prepa-ecg', label: 'WeiD Prépa ECG', description: 'Classe préparatoire économique et commerciale' },
-  { id: 'prepa-mpsi', label: 'WeiD Prépa MPSI/MP', description: 'Classe préparatoire scientifique' },
+  { id: 'prepa-mpsi', label: 'WeiD Prépa Scientifique', description: 'Classe préparatoire scientifique' },
   { id: 'school-talents', label: 'WeiD School Talents', description: 'Bachelor en management pour artistes et sportifs de haut niveau' },
 ];
 
 const programmes = [
   { value: 'prepa-ecg', label: 'Prépa ECG' },
-  { value: 'prepa-mpsi', label: 'Prépa MPSI/MP' },
+  { value: 'prepa-mpsi', label: 'Prépa Scientifique' },
   { value: 'school-talents', label: 'WeiD School Talents' },
   { value: 'tous', label: 'Tous les programmes' },
 ];
