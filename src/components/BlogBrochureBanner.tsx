@@ -19,7 +19,7 @@ const BROCHURE_CONFIG: Record<string, {
     brochureUrl: '/brochure?program=ecg',
   },
   'prepa-mpsi': {
-    label: 'Prépa MPSI/MP',
+    label: 'Prépa Scientifique',
     brochureUrl: '/brochure?program=mpsi',
   },
   'weid-school-talents': {

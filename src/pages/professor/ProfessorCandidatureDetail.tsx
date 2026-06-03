@@ -32,7 +32,7 @@ import {
 
 const PROGRAM_LABELS: Record<string, string> = {
   'prepa-ecg': 'Prépa ECG',
-  'prepa-mpsi': 'Prépa MPSI/MP',
+  'prepa-mpsi': 'Prépa Scientifique',
   'school-talents': 'School Talents',
 };
 

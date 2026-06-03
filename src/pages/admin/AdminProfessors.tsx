@@ -40,7 +40,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 
 const PROGRAMS = [
   { value: 'prepa-ecg', label: 'Prépa ECG', color: 'bg-blue-500' },
-  { value: 'prepa-mpsi', label: 'Prépa MPSI/MP', color: 'bg-purple-500' },
+  { value: 'prepa-mpsi', label: 'Prépa Scientifique', color: 'bg-purple-500' },
   { value: 'school-talents', label: 'WeiD School Talents', color: 'bg-amber-500' },
 ];
 

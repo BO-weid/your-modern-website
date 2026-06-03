@@ -10,7 +10,7 @@ interface CandidaturesDashboardProps {
 
 const programs = [
   { key: 'ECG', label: 'Prépa ECG' },
-  { key: 'MPSI', label: 'Prépa MPSI/MP' },
+  { key: 'MPSI', label: 'Prépa Scientifique' },
   { key: 'PCSI', label: 'Prépa PCSI' },
   { key: 'Talents', label: 'WeiD Talents' },
 ];

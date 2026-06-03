@@ -73,7 +73,7 @@ const ComparaisonFilieres = () => {
           <div className="bg-background rounded-2xl shadow-lg overflow-hidden border border-border">
             <div className="grid grid-cols-3 bg-navy-deep text-white">
               <div className="px-6 py-4 font-semibold">Matière</div>
-              <div className="px-6 py-4 font-semibold text-center">MPSI/MP</div>
+              <div className="px-6 py-4 font-semibold text-center">Scientifique</div>
               <div className="px-6 py-4 font-semibold text-center bg-white/5">PCSI → PSI/PC</div>
             </div>
             {matieres.map((m, i) => {
