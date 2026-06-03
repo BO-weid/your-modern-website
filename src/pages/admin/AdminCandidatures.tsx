@@ -1676,13 +1676,14 @@ const AdminCandidatures = () => {
                       </SelectValue>
                     </SelectTrigger>
                     <SelectContent className="max-h-80 bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
-                      {allStatuses.map(s => (
+                      {combinedStatuses.map(s => (
                         <SelectItem key={s.id} value={s.id}>
                           <span className={`inline-flex items-center px-2 py-0.5 rounded text-xs ${s.color}`}>
-                            {s.label}
+                            {getColumnLabel(s.id, s.label)}
                           </span>
                         </SelectItem>
                       ))}
+
                     </SelectContent>
                   </Select>
                 </div>
