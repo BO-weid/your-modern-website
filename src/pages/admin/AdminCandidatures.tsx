@@ -284,6 +284,26 @@ const AdminCandidatures = () => {
   const [renamingColumn, setRenamingColumn] = useState<string | null>(null);
   const [renameValue, setRenameValue] = useState('');
 
+  // Custom user-created columns (persisted)
+  const [customColumns, setCustomColumns] = useState<CustomColumn[]>(() => {
+    try {
+      return JSON.parse(localStorage.getItem('candidatures-custom-columns') || '[]');
+    } catch {
+      return [];
+    }
+  });
+  useEffect(() => {
+    localStorage.setItem('candidatures-custom-columns', JSON.stringify(customColumns));
+  }, [customColumns]);
+
+  const combinedStatuses = [...allStatuses, ...customColumns] as { id: string; label: string; color: string }[];
+
+  const getStatusInfo = useCallback(
+    (statusId: string) =>
+      combinedStatuses.find(s => s.id === statusId) || { id: statusId, label: statusId, color: 'bg-gray-500/20 text-gray-400' },
+    [customColumns],
+  );
+
   const getColumnLabel = useCallback(
     (id: string, fallback: string) => columnLabels[id]?.trim() || fallback,
     [columnLabels],
@@ -300,6 +320,28 @@ const AdminCandidatures = () => {
     });
   };
   const resetColumnLabel = (id: string) => saveColumnLabel(id, '');
+
+  const addCustomColumn = () => {
+    const id = `custom_${Date.now()}`;
+    const label = `Nouvelle colonne ${customColumns.length + 1}`;
+    setCustomColumns(prev => [...prev, { id, label, color: CUSTOM_COLUMN_COLOR }]);
+    setVisibleStatuses(prev => [...prev, id as CandidatureStatus]);
+    setRenamingColumn(id);
+    setRenameValue(label);
+  };
+
+  const deleteCustomColumn = (id: string) => {
+    setCustomColumns(prev => prev.filter(c => c.id !== id));
+    setVisibleStatuses(prev => prev.filter(s => s !== id));
+    setColumnOrder(prev => prev.filter(s => s !== id));
+    setColumnLabels(prev => {
+      const next = { ...prev };
+      delete next[id];
+      localStorage.setItem('candidatures-column-labels', JSON.stringify(next));
+      return next;
+    });
+  };
+
 
   // Edit mode state for contact info
   const [isEditingContact, setIsEditingContact] = useState(false);
