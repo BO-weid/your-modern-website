@@ -1597,15 +1597,27 @@ const AdminCandidatures = () => {
                                               onClick={e => e.stopPropagation()}
                                             >
                                               <ScrollArea className="h-[300px]">
-                                                {combinedStatuses.map(status => (
+                                                {combinedStatuses.map(status => {
+                                                  const isCurrent = status.id.startsWith('custom_')
+                                                    ? customAssignments[candidature.id] === status.id
+                                                    : candidature.status === status.id && !customAssignments[candidature.id];
+                                                  return (
                                                   <button
                                                     key={status.id}
                                                     className={`w-full text-left px-2 py-1.5 rounded text-sm hover:bg-[hsl(220,20%,20%)] ${
-                                                      candidature.status === status.id ? 'bg-[hsl(220,20%,20%)]' : ''
+                                                      isCurrent ? 'bg-[hsl(220,20%,20%)]' : ''
                                                     }`}
                                                     onClick={() => {
-                                                      updateStatusMutation.mutate({ id: candidature.id, status: status.id as CandidatureStatus });
+                                                      if (status.id.startsWith('custom_')) {
+                                                        assignToCustomColumn(candidature.id, status.id);
+                                                        queryClient.invalidateQueries({ queryKey: ['admin-candidatures'] });
+                                                        toast({ title: 'Candidature déplacée' });
+                                                      } else {
+                                                        assignToCustomColumn(candidature.id, null);
+                                                        updateStatusMutation.mutate({ id: candidature.id, status: status.id as CandidatureStatus });
+                                                      }
                                                     }}
+
 
                                                   >
                                                     <span className={`inline-flex items-center px-2 py-0.5 rounded text-xs ${status.color}`}>
