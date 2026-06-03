@@ -1558,15 +1558,16 @@ const AdminCandidatures = () => {
                                               onClick={e => e.stopPropagation()}
                                             >
                                               <ScrollArea className="h-[300px]">
-                                                {allStatuses.map(status => (
+                                                {combinedStatuses.map(status => (
                                                   <button
                                                     key={status.id}
                                                     className={`w-full text-left px-2 py-1.5 rounded text-sm hover:bg-[hsl(220,20%,20%)] ${
                                                       candidature.status === status.id ? 'bg-[hsl(220,20%,20%)]' : ''
                                                     }`}
                                                     onClick={() => {
-                                                      updateStatusMutation.mutate({ id: candidature.id, status: status.id });
+                                                      updateStatusMutation.mutate({ id: candidature.id, status: status.id as CandidatureStatus });
                                                     }}
+
                                                   >
                                                     <span className={`inline-flex items-center px-2 py-0.5 rounded text-xs ${status.color}`}>
                                                       {getColumnLabel(status.id, status.label)}
