@@ -1227,8 +1227,9 @@ const AdminCandidatures = () => {
               <div className="space-y-2">
                 <h4 className="font-medium text-sm text-foreground mb-3">Colonnes visibles</h4>
                 <ScrollArea className="h-[400px] pr-4">
-                  {allStatuses.map(status => {
+                  {combinedStatuses.map(status => {
                     const isOverridden = !!columnLabels[status.id];
+                    const isCustom = status.id.startsWith('custom_');
                     return (
                       <div key={status.id} className="flex items-center space-x-2 py-1.5">
                         <Checkbox
@@ -1243,11 +1244,14 @@ const AdminCandidatures = () => {
                           <span className={`inline-flex items-center px-2 py-0.5 rounded text-xs ${status.color} truncate max-w-full`}>
                             {getColumnLabel(status.id, status.label)}
                           </span>
-                          {isOverridden && (
+                          {isOverridden && !isCustom && (
                             <span className="ml-1 text-[10px] text-muted-foreground">({status.label})</span>
                           )}
+                          {isCustom && (
+                            <span className="ml-1 text-[10px] text-muted-foreground">(perso)</span>
+                          )}
                         </label>
-                        {isOverridden && (
+                        {isOverridden && !isCustom && (
                           <Button
                             variant="ghost"
                             size="icon"
@@ -1258,11 +1262,31 @@ const AdminCandidatures = () => {
                             <X className="w-3 h-3" />
                           </Button>
                         )}
+                        {isCustom && (
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="h-6 w-6 text-muted-foreground hover:text-destructive"
+                            title="Supprimer la colonne"
+                            onClick={() => deleteCustomColumn(status.id)}
+                          >
+                            <Trash2 className="w-3 h-3" />
+                          </Button>
+                        )}
                       </div>
                     );
                   })}
 
                 </ScrollArea>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="w-full gap-2"
+                  onClick={addCustomColumn}
+                >
+                  <Plus className="w-4 h-4" />
+                  Ajouter une colonne
+                </Button>
                 <div className="flex gap-2 pt-2 border-t border-[hsl(220,20%,20%)]">
                   <Button 
                     variant="outline" 
@@ -1276,11 +1300,12 @@ const AdminCandidatures = () => {
                     variant="outline" 
                     size="sm" 
                     className="flex-1"
-                    onClick={() => setVisibleStatuses(allStatuses.map(s => s.id))}
+                    onClick={() => setVisibleStatuses(combinedStatuses.map(s => s.id))}
                   >
                     Tout afficher
                   </Button>
                 </div>
+
               </div>
             </PopoverContent>
           </Popover>
