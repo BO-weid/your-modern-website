@@ -442,9 +442,29 @@ const handler = async (req: Request): Promise<Response> => {
         }
       } else {
         console.log("Lead exists in crm_talents — marking as reactivated:", existingTalent.id);
+        // Fetch full row for merge (last value wins for non-empty incoming fields)
+        const { data: existingFull } = await supabase
+          .from("crm_talents")
+          .select("*")
+          .eq("id", existingTalent.id)
+          .maybeSingle();
+        const merge = (n: any, o: any) => {
+          if (n === null || n === undefined) return o;
+          if (typeof n === "string" && n.trim() === "") return o;
+          return n;
+        };
         const { error: updateErr } = await supabase
           .from("crm_talents")
           .update({
+            nom: merge((data.last_name || '').trim() || null, existingFull?.nom),
+            prenom: merge(data.first_name?.trim() || null, existingFull?.prenom),
+            telephone: merge(data.phone || null, existingFull?.telephone),
+            nature_lead: merge(natureLead, existingFull?.nature_lead),
+            discipline: merge(data.discipline || null, existingFull?.discipline),
+            quelle_classe: merge(data.classe || null, existingFull?.quelle_classe),
+            artiste_ou_sportif: merge(data.profil_type || null, existingFull?.artiste_ou_sportif),
+            commentaires: merge(data.comments || null, existingFull?.commentaires),
+            source: merge("Brochure WeiD Talents Site Web", existingFull?.source),
             last_activity_at: nowIso,
             reactivated_at: nowIso,
             interactions_count: (existingTalent.interactions_count ?? 1) + 1,
@@ -464,9 +484,22 @@ const handler = async (req: Request): Promise<Response> => {
             form_source: data.form_source || null,
             utm_source: data.utm_source || null,
             comments: data.comments || null,
+            submission_snapshot: {
+              prenom: data.first_name?.trim() || null,
+              nom: (data.last_name || '').trim() || null,
+              telephone: data.phone || null,
+              nature_lead: natureLead,
+              discipline: data.discipline || null,
+              quelle_classe: data.classe || null,
+              artiste_ou_sportif: data.profil_type || null,
+              commentaires: data.comments || null,
+              commentaire: data.comments || null,
+              source: "Brochure WeiD Talents Site Web",
+            },
           },
         });
       }
+
     }
 
     // For large files (sendAsLink), generate a download URL instead of attaching

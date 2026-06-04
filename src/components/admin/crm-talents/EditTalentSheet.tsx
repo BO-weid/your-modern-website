@@ -325,13 +325,10 @@ export default function EditTalentSheet({ talent, onClose, siblings, onSwitch }:
       f.discipline = [c, d].filter(Boolean).join(' / ');
       delete f.commentaire;
       setForm(f);
-      setViewingSubmissionId(null);
     }
   }, [talent]);
 
-  // ---- Submissions selector (form snapshots) ----
-  const [viewingSubmissionId, setViewingSubmissionId] = useState<string | null>(null);
-
+  // ---- Commentaires history (all submissions) ----
   const { data: snapshotLogs = [] } = useQuery({
     queryKey: ['talent-snapshot-logs', talent?.id],
     enabled: !!talent?.id,
@@ -342,84 +339,68 @@ export default function EditTalentSheet({ talent, onClose, siblings, onSwitch }:
         .eq('talent_id', talent!.id)
         .order('occurred_at', { ascending: false });
       if (error) throw error;
-      return (data || []).filter((l: any) => l.metadata?.submission_snapshot);
+      return data || [];
     },
   });
 
-  type Submission = {
-    id: string;
-    date: string;
-    source: string | null;
-    values: Record<string, any>;
-    isCurrent: boolean;
-  };
-
-  const submissions: Submission[] = useMemo(() => {
+  type CommentEntry = { id: string; date: string; text: string; source: string | null };
+  const commentEntries: CommentEntry[] = useMemo(() => {
     if (!talent) return [];
-    const list: Submission[] = [];
-    list.push({
-      id: 'current',
-      date: (talent as any).last_activity_at || talent.date_contact || (talent as any).updated_at || (talent as any).created_at || '',
-      source: (talent as any).source || null,
-      values: form,
-      isCurrent: true,
-    });
+    const entries: CommentEntry[] = [];
+    const seen = new Set<string>();
+    const push = (id: string, date: string, raw: any, source: string | null) => {
+      const text = (raw ?? '').toString().trim();
+      if (!text) return;
+      const key = `${(date || '').slice(0, 10)}::${text}`;
+      if (seen.has(key)) return;
+      seen.add(key);
+      entries.push({ id, date, text, source });
+    };
     for (const log of snapshotLogs as any[]) {
-      const snap = log.metadata?.submission_snapshot || {};
-      list.push({
-        id: log.id,
-        date: log.occurred_at,
-        source: snap.source || log.metadata?.source || null,
-        values: snap,
-        isCurrent: false,
-      });
+      const meta = log.metadata || {};
+      const snap = meta.submission_snapshot || {};
+      const text =
+        snap.commentaire ||
+        snap.commentaires ||
+        meta.commentaire ||
+        meta.commentaires ||
+        meta.comments ||
+        null;
+      push(log.id, log.occurred_at, text, snap.source || meta.source || meta.form_source || null);
+    }
+    // Fallback: include current talent comment if no log captured it
+    const currentText = (talent.commentaire || (talent as any).commentaires || '').toString().trim();
+    if (currentText) {
+      push(
+        'current',
+        (talent as any).last_activity_at || talent.date_contact || (talent as any).updated_at || '',
+        currentText,
+        (talent as any).source || null,
+      );
     }
     for (const sib of (siblings || []).filter(s => s.id !== talent.id)) {
-      list.push({
-        id: `sib-${sib.id}`,
-        date: sib.date_contact || '',
-        source: (sib as any).source || null,
-        values: sib as any,
-        isCurrent: false,
-      });
+      push(
+        `sib-${sib.id}`,
+        sib.date_contact || '',
+        sib.commentaire || (sib as any).commentaires || '',
+        (sib as any).source || null,
+      );
     }
-    list.sort((a, b) => new Date(b.date || 0).getTime() - new Date(a.date || 0).getTime());
-    return list;
-  }, [talent, form, snapshotLogs, siblings]);
+    entries.sort((a, b) => new Date(b.date || 0).getTime() - new Date(a.date || 0).getTime());
+    return entries;
+  }, [talent, snapshotLogs, siblings]);
 
-  const viewing = viewingSubmissionId
-    ? submissions.find(s => s.id === viewingSubmissionId) || null
-    : null;
-  const readOnly = !!viewing;
-
-  const display: Record<string, string> = useMemo(() => {
-    if (!viewing) return form;
-    const v = viewing.values || {};
-    const cm = (v.commentaire ?? '').toString().trim();
-    const dd = (v.discipline ?? '').toString().trim();
-    const out: Record<string, string> = {};
-    const keys = [
-      'prenom','nom','email','telephone',
-      'statut_contact','qualification','priorite','dernier_contact',
-      'nature_lead','niveau_etudes','quelle_classe','artiste_ou_sportif',
-      'commentaires','commentaire_francois','next_step','date_next_step',
-    ];
-    for (const k of keys) {
-      const val = v[k];
-      out[k] = val == null ? '' : String(val);
-    }
-    if (!out.niveau_etudes && out.quelle_classe) out.niveau_etudes = out.quelle_classe;
-    out.discipline = [cm, dd].filter(Boolean).join(' / ');
-    // Fall back to current form for fields the snapshot never captured (email, internal CRM fields)
-    if (!out.email) out.email = form.email || '';
-    return out;
-  }, [viewing, form]);
+  const display = form;
 
   const fmtSubDate = (iso: string) => {
     if (!iso) return '—';
-    try { return new Date(iso).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' }); }
-    catch { return iso; }
+    try {
+      const d = new Date(iso);
+      const months = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
+      return `${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}`;
+    } catch { return iso; }
   };
+
 
 
 
@@ -527,64 +508,37 @@ export default function EditTalentSheet({ talent, onClose, siblings, onSwitch }:
         </SheetHeader>
 
         <TabsContent value="details" className="flex-1 overflow-y-auto px-6 py-4 mt-0 data-[state=inactive]:hidden" forceMount>
-          {/* Sélecteur de formulaires (snapshots) */}
-          {submissions.length > 1 && (
-            <div className="mb-4 rounded-lg border border-[#EAEAEA] bg-[#FAFAF7] p-2">
-              <div className="flex items-center gap-1.5 flex-wrap">
-                <span className="text-[11px] uppercase tracking-wider text-[#6B6B6B] font-semibold px-1.5">
-                  Soumissions
+          {/* Commentaires — historique chronologique de toutes les soumissions */}
+          {commentEntries.length > 0 && (
+            <div className="mb-4 rounded-lg border border-[#EAEAEA] bg-[#FAFAF7] p-3">
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-[11px] uppercase tracking-wider text-[#6B6B6B] font-semibold">
+                  Commentaires
                 </span>
-                {submissions.map((s, idx) => {
-                  const active = (viewingSubmissionId ?? 'current') === s.id;
-                  return (
-                    <button
-                      key={s.id}
-                      type="button"
-                      onClick={() => setViewingSubmissionId(s.isCurrent ? null : s.id)}
-                      className={`text-[12px] px-2.5 py-1 rounded-md border transition ${
-                        active
-                          ? 'bg-[#1A1A1A] text-white border-[#1A1A1A]'
-                          : 'bg-white text-[#1A1A1A] border-[#EAEAEA] hover:border-[#9CA3AF]'
-                      }`}
-                      title={s.source || ''}
-                    >
-                      <span className="font-medium">Formulaire {idx + 1}</span>
-                      <span className={`ml-1.5 ${active ? 'text-white/80' : 'text-[#6B6B6B]'}`}>
-                        — {fmtSubDate(s.date)}
-                      </span>
-                      {s.source && (
-                        <span className={`ml-1.5 text-[11px] ${active ? 'text-white/70' : 'text-[#9CA3AF]'}`}>
-                          · {s.source}
-                        </span>
-                      )}
-                      {idx === 0 && (
-                        <span className={`ml-1.5 text-[10px] px-1 py-px rounded ${active ? 'bg-white/20 text-white' : 'bg-[#E8F5E9] text-[#2F6B2F]'}`}>
-                          Actuel
-                        </span>
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
-              {readOnly && (
-                <div className="mt-2 px-1.5 text-[11px] text-[#9C5A1B] flex items-center justify-between gap-2">
-                  <span>
-                    Vous consultez une ancienne soumission en lecture seule. La fiche principale conserve toujours les infos les plus récentes.
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => setViewingSubmissionId(null)}
-                    className="shrink-0 text-[11px] text-[#1F4E7A] hover:underline"
+                {commentEntries.length > 1 && (
+                  <span
+                    className="inline-flex items-center text-[10px] px-1.5 py-0.5 rounded-full font-medium bg-[#FFE4CC] text-[#9C4A1B] border border-[#F4C49B]"
+                    title={`${commentEntries.length} demandes`}
                   >
-                    Revenir au formulaire actuel
-                  </button>
-                </div>
-              )}
+                    ↻ Revient
+                  </span>
+                )}
+              </div>
+              <ul className="space-y-2">
+                {commentEntries.map((e) => (
+                  <li key={e.id} className="text-[13px] text-[#1A1A1A]">
+                    <span className="text-[11px] font-semibold text-[#6B6B6B] mr-2">
+                      {fmtSubDate(e.date)}{e.source ? ` · ${e.source}` : ''} :
+                    </span>
+                    <span className="whitespace-pre-wrap">{e.text}</span>
+                  </li>
+                ))}
+              </ul>
             </div>
           )}
 
-          <fieldset disabled={readOnly} className="contents">
-          <div className={`grid grid-cols-2 gap-x-6 gap-y-5 ${readOnly ? 'opacity-95' : ''}`}>
+          <div className="grid grid-cols-2 gap-x-6 gap-y-5">
+
             {/* Engagement stats */}
             <div className="col-span-2 grid grid-cols-2 gap-3">
               <div className="rounded-lg border border-[#EAEAEA] bg-white px-4 py-3">
@@ -749,7 +703,7 @@ export default function EditTalentSheet({ talent, onClose, siblings, onSwitch }:
               <HiddenPropertiesPanel />
             </div>
           </div>
-          </fieldset>
+          
         </TabsContent>
 
 
@@ -788,12 +742,12 @@ export default function EditTalentSheet({ talent, onClose, siblings, onSwitch }:
 
           <Button
             onClick={() => updateMutation.mutate(form)}
-            disabled={updateMutation.isPending || readOnly}
-            title={readOnly ? 'Lecture seule : revenez au formulaire actuel pour modifier' : undefined}
+            disabled={updateMutation.isPending}
             className="bg-[#1A1A1A] hover:bg-black text-white px-5 disabled:opacity-60"
           >
-            {updateMutation.isPending ? 'Enregistrement...' : readOnly ? 'Lecture seule' : 'Enregistrer'}
+            {updateMutation.isPending ? 'Enregistrement...' : 'Enregistrer'}
           </Button>
+
 
         </div>
         </Tabs>
