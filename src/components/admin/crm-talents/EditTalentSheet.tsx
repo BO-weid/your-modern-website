@@ -783,26 +783,74 @@ function TalentActivityLog({ talentId }: { talentId: string | null }) {
         <p className="text-xs text-[#6B6B6B] mt-0.5">{logs.length} interaction{logs.length > 1 ? 's' : ''} enregistrée{logs.length > 1 ? 's' : ''}</p>
       </div>
       <ul className="divide-y divide-[#EFEFEF]">
-        {logs.map((log: any, idx: number) => {
-          const isReturning = log.action_type === 'brochure_re_request';
-          return (
-            <li key={log.id} className="px-4 py-2.5 flex items-start gap-3">
-              <span className={`mt-1 inline-block w-2 h-2 rounded-full shrink-0 ${isReturning ? 'bg-[#E0871D]' : (idx === logs.length - 1 ? 'bg-[#9CA3AF]' : 'bg-emerald-400')}`} />
-              <div className="flex-1 min-w-0">
-                <div className="text-[13px] text-[#1A1A1A]">
-                  <span className="font-medium">{fmt(log.occurred_at)}</span>
-                  <span className="text-[#6B6B6B]"> — </span>
-                  <span>{log.description || log.action_type}</span>
-                </div>
-                {log.metadata?.source && (
-                  <div className="text-[11px] text-[#9CA3AF] mt-0.5">Source : {log.metadata.source}</div>
-                )}
-              </div>
-            </li>
-          );
-        })}
+        {logs.map((log: any, idx: number) => (
+          <TalentLogRow key={log.id} log={log} isLast={idx === logs.length - 1} fmt={fmt} />
+        ))}
       </ul>
     </div>
+  );
+}
+
+function TalentLogRow({ log, isLast, fmt }: { log: any; isLast: boolean; fmt: (s: string) => string }) {
+  const [open, setOpen] = useState(false);
+  const isReturning = log.action_type === 'brochure_re_request';
+  const snap = log.metadata?.submission_snapshot as Record<string, any> | undefined;
+  const prev = log.metadata?.previous_snapshot as Record<string, any> | undefined;
+  const hasDetails = !!snap;
+  const fieldsOrder: Array<[string, string]> = [
+    ['Prénom', 'prenom'],
+    ['Nom', 'nom'],
+    ['Téléphone', 'telephone'],
+    ["Niveau d'études", 'niveau_etudes'],
+    ['Classe', 'quelle_classe'],
+    ['Artiste / Sportif', 'artiste_ou_sportif'],
+    ['Discipline', 'discipline'],
+    ['Nature lead', 'nature_lead'],
+    ['Commentaire', 'commentaire'],
+    ['Source', 'source'],
+  ];
+  return (
+    <li className="px-4 py-2.5">
+      <button
+        type="button"
+        onClick={() => hasDetails && setOpen(o => !o)}
+        className={`w-full flex items-start gap-3 text-left ${hasDetails ? 'cursor-pointer' : 'cursor-default'}`}
+      >
+        <span className={`mt-1 inline-block w-2 h-2 rounded-full shrink-0 ${isReturning ? 'bg-[#E0871D]' : (isLast ? 'bg-[#9CA3AF]' : 'bg-emerald-400')}`} />
+        <div className="flex-1 min-w-0">
+          <div className="text-[13px] text-[#1A1A1A]">
+            <span className="font-medium">{fmt(log.occurred_at)}</span>
+            <span className="text-[#6B6B6B]"> — </span>
+            <span>{log.description || log.action_type}</span>
+            {hasDetails && (
+              <ChevronDown className={`inline-block ml-1 h-3 w-3 text-[#9CA3AF] transition-transform ${open ? 'rotate-180' : ''}`} />
+            )}
+          </div>
+          {log.metadata?.source && (
+            <div className="text-[11px] text-[#9CA3AF] mt-0.5">Source : {log.metadata.source}</div>
+          )}
+        </div>
+      </button>
+      {open && hasDetails && (
+        <div className="mt-2 ml-5 grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1.5 bg-[#FAFAF7] border border-[#EAEAEA] rounded-md p-3">
+          {fieldsOrder.map(([label, key]) => {
+            const v = snap?.[key];
+            const pv = prev?.[key];
+            const changed = prev && (pv ?? null) !== (v ?? null);
+            if (v == null || v === '') return null;
+            return (
+              <div key={key} className="text-[12px]">
+                <div className="text-[#6B7280] uppercase tracking-wide text-[10px]">{label}</div>
+                <div className="text-[#1A1A1A]">{String(v)}</div>
+                {changed && pv != null && pv !== '' && (
+                  <div className="text-[10px] text-[#9CA3AF] italic">avant : {String(pv)}</div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </li>
   );
 }
 
