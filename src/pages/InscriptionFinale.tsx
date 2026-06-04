@@ -473,11 +473,24 @@ const InscriptionFinale = () => {
                 </div>
                 )}
 
-                {/* Option maths for cube only */}
-                {niveauInscription === 'cube' && programme !== 'school-talents' && (
+                {/* Option maths for ECG carré & cube */}
+                {programme === 'ECG' && (niveauInscription === 'cube' || niveauInscription === 'carre') && (
                   <div className="space-y-2">
-                    <Label htmlFor="optionMathsCube">Quelle option de mathématiques choisissez-vous ?</Label>
-                    <Input id="optionMathsCube" {...register('optionMathsCube')} placeholder="Précisez votre choix" />
+                    <Label>Quelle option de mathématiques choisissez-vous ? *</Label>
+                    <RadioGroup
+                      value={watch('optionMathsCube') || ''}
+                      onValueChange={(v) => setValue('optionMathsCube', v)}
+                      className="flex flex-wrap gap-4"
+                    >
+                      <div className="flex items-center space-x-2">
+                        <RadioGroupItem value="appliquees" id="maths-app" />
+                        <Label htmlFor="maths-app" className="font-normal">Mathématiques appliquées</Label>
+                      </div>
+                      <div className="flex items-center space-x-2">
+                        <RadioGroupItem value="approfondies" id="maths-approf" />
+                        <Label htmlFor="maths-approf" className="font-normal">Mathématiques approfondies</Label>
+                      </div>
+                    </RadioGroup>
                   </div>
                 )}
 
