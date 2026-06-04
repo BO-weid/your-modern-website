@@ -65,6 +65,38 @@ const getSchoolYearStartDate = (): Date => {
 
 const schoolYearStart = getSchoolYearStartDate();
 
+// Normalize phone strings to digits only (for tolerant phone search)
+const digitsOnly = (s: any): string => (typeof s === 'string' ? s.replace(/\D/g, '') : '');
+
+// Search match helper: name / email + phone (digits-only) if the query contains digits
+const matchesContactSearch = (contact: any, term: string): boolean => {
+  if (!term) return true;
+  const lower = term.toLowerCase();
+  if (
+    contact.first_name?.toLowerCase().includes(lower) ||
+    contact.last_name?.toLowerCase().includes(lower) ||
+    contact.email?.toLowerCase().includes(lower)
+  ) {
+    return true;
+  }
+  const termDigits = digitsOnly(term);
+  if (termDigits.length >= 3) {
+    const phones = [
+      contact.phone,
+      contact.telephone,
+      contact.mobile,
+      contact.parent_phone,
+      contact.parent1_phone,
+      contact.parent2_phone,
+    ];
+    return phones.some((p) => {
+      const d = digitsOnly(p);
+      return d && d.includes(termDigits);
+    });
+  }
+  return false;
+};
+
 // Upcoming JPO dates - based on actual event dates
 const upcomingJPODates = [
   { value: '2025-11-29', label: '29 novembre 2025', keywords: ['29 novembre', 'novembre 2025'] },
@@ -722,10 +754,7 @@ const AdminCRMInner = () => {
   // pas sur la colonne contacts.status.
   const filteredContacts = useMemo(() => {
     return currentYearContacts.filter(contact => {
-      const matchesSearch = 
-        contact.first_name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        contact.last_name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        contact.email?.toLowerCase().includes(searchTerm.toLowerCase());
+      const matchesSearch = matchesContactSearch(contact, searchTerm);
       const derived = getDerivedContactStatus(contact, derivedSignalsMap.get(contact.id) || {});
       const matchesStatus = filterStatus === 'all' || derived === filterStatus;
       const universe = contactSignals.get(contact.id)?.universe ?? 'autre';
@@ -740,10 +769,7 @@ const AdminCRMInner = () => {
   // l'onglet année précédente (basé sur la dernière interaction).
   const filteredPreviousYearContacts = useMemo(() => {
     return previousYearContacts.filter(contact => {
-      const matchesSearch =
-        contact.first_name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        contact.last_name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        contact.email?.toLowerCase().includes(searchTerm.toLowerCase());
+      const matchesSearch = matchesContactSearch(contact, searchTerm);
       const derived = getDerivedContactStatus(contact, derivedSignalsMap.get(contact.id) || {});
       const matchesStatus = filterStatus === 'all' || derived === filterStatus;
       const universe = contactSignals.get(contact.id)?.universe ?? 'autre';
@@ -788,14 +814,7 @@ const AdminCRMInner = () => {
       const p = priorityMap.get(c.id);
       if (!p?.isPriority) return false;
       if (priorityReasonFilter !== 'all' && !p.reasonCodes.includes(priorityReasonFilter)) return false;
-      if (searchTerm) {
-        const s = searchTerm.toLowerCase();
-        const match =
-          c.first_name?.toLowerCase().includes(s) ||
-          c.last_name?.toLowerCase().includes(s) ||
-          c.email?.toLowerCase().includes(s);
-        if (!match) return false;
-      }
+      if (searchTerm && !matchesContactSearch(c, searchTerm)) return false;
       return true;
     });
     return filtered.sort((a: any, b: any) => {
