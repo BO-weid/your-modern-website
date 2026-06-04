@@ -24,6 +24,8 @@ export interface PrioritySignals {
   hasFutureJpo: boolean;
   hasCandidature: boolean;
   hasPartialCandidature?: boolean;
+  /** Candidature gagnée (soumise/aboutie) — soi OU un membre du foyer. */
+  hasWonCandidature?: boolean;
   isLost: boolean;
   brochureQualification?: string | null; // 'hot' | 'warm' | 'cold' | null
   brochureManualToFollow?: boolean;
@@ -44,6 +46,7 @@ export type PriorityReasonCode =
   | 'hot_no_jpo'
   | 'brochure_follow'
   | 'partial_candidature'
+  | 'won_candidature'
   | 'manual_lost';
 
 const REASON_LABELS: Record<PriorityReasonCode, string> = {
@@ -52,6 +55,7 @@ const REASON_LABELS: Record<PriorityReasonCode, string> = {
   hot_no_jpo: 'Qualifié chaud sans JPO à venir',
   brochure_follow: 'Brochure « à suivre »',
   partial_candidature: 'Candidature non terminée',
+  won_candidature: 'Candidature gagnée',
   manual_lost: 'Marqué « Parti ailleurs »',
 };
 
@@ -80,6 +84,12 @@ export function computeContactPriority(s: PrioritySignals): PriorityResult {
 
   // 4. Candidature non terminée (partielle ou status en_cours)
   if (s.hasPartialCandidature && !s.isLost) codes.push('partial_candidature');
+
+  // 4bis. Candidature GAGNÉE (soumise/aboutie, soi ou foyer) : on garde le
+  //   contact visible dans la liste Priorité Parcoursup pour qu'il y soit
+  //   compté « Gagné ». Sans ça, une candidature complète sortirait de la liste
+  //   (elle n'est plus « partielle » et n'a pas d'autre raison de priorité).
+  if (s.hasWonCandidature && !s.isLost) codes.push('won_candidature');
 
   // 5. Marqué manuellement « Perdu » via la croix Parcoursup :
   //    on garde le contact dans la liste pour qu'il reste visible et compté
