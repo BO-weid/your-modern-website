@@ -116,7 +116,8 @@ type ColumnDef = {
 };
 
 const baseColumns: ColumnDef[] = [
-  { key: 'last_activity_at', label: 'Dernier contact', width: 160, type: 'datetime', kind: 'date', icon: Calendar, iconChar: '📅' },
+  { key: 'last_activity_at', label: 'Dernière activité', width: 140, type: 'datetime', kind: 'date', icon: Calendar, iconChar: '📅' },
+  { key: 'date_contact', label: 'Date 1er contact', width: 140, type: 'datetime', kind: 'date', icon: Calendar, iconChar: '📅' },
   { key: 'nom', label: 'Nom', width: 120, kind: 'text', icon: Type },
   { key: 'prenom', label: 'Prénom', width: 100, kind: 'text', icon: Type },
   { key: 'discipline', label: 'Discipline / Commentaire', width: 140, kind: 'text', icon: Type },
@@ -315,16 +316,10 @@ export default function CRMTalentsTable() {
         return sort.direction === 'asc' ? cmp : -cmp;
       });
     } else {
-      // Tri par défaut : dernière activité décroissante.
-      // Fallback sur date_contact puis created_at quand l'activité est inconnue.
       result = [...result].sort((a, b) => {
-        const aAct = a.last_activity_at ? new Date(a.last_activity_at).getTime()
-          : (a.date_contact ? new Date(a.date_contact).getTime()
-          : (a.created_at ? new Date(a.created_at).getTime() : 0));
-        const bAct = b.last_activity_at ? new Date(b.last_activity_at).getTime()
-          : (b.date_contact ? new Date(b.date_contact).getTime()
-          : (b.created_at ? new Date(b.created_at).getTime() : 0));
-        return bAct - aAct;
+        const da = a.date_contact ? new Date(a.date_contact).getTime() : 0;
+        const db = b.date_contact ? new Date(b.date_contact).getTime() : 0;
+        return db - da;
       });
     }
     return result;

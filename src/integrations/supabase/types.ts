@@ -4366,10 +4366,6 @@ export type Database = {
     Functions: {
       backfill_talents_dry_run: { Args: never; Returns: Json }
       backfill_talents_real: { Args: never; Returns: Json }
-      bump_talent_last_activity_for_contact: {
-        Args: { p_activity_at: string; p_contact_id: string }
-        Returns: undefined
-      }
       compute_campaign_segment: {
         Args: {
           p_exclude_recent_days?: number
