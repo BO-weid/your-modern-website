@@ -632,7 +632,29 @@ const AdminInscriptionsFinales = () => {
                     <div>LV1 : <span className="text-foreground">{selectedInscription.lv1 || '-'}</span></div>
                     <div>LV2 : <span className="text-foreground">{selectedInscription.lv2 || '-'}</span></div>
                     <div>Mention bac : <span className="text-foreground">{mentionLabels[selectedInscription.mention_bac] || selectedInscription.mention_bac}</span></div>
-                    {selectedInscription.option_maths_cube && <div>Option maths : <span className="text-foreground">{selectedInscription.option_maths_cube === 'appliquees' ? 'Mathématiques appliquées' : selectedInscription.option_maths_cube === 'approfondies' ? 'Mathématiques approfondies' : selectedInscription.option_maths_cube}</span></div>}
+                    {selectedInscription.programme === 'ECG' && (selectedInscription.niveau_inscription === 'cube' || selectedInscription.niveau_inscription === 'carre') && (
+                      <div className="col-span-2 flex items-center gap-2">
+                        <span>Option maths :</span>
+                        <Select
+                          value={selectedInscription.option_maths_cube || ''}
+                          onValueChange={async (v) => {
+                            const { error } = await (supabase.from('inscriptions_finales' as any).update({ option_maths_cube: v } as any).eq('id', selectedInscription.id) as any);
+                            if (error) { toast.error("Erreur lors de la mise à jour"); return; }
+                            setSelectedInscription({ ...selectedInscription, option_maths_cube: v });
+                            toast.success("Option maths mise à jour");
+                            refetch();
+                          }}
+                        >
+                          <SelectTrigger className="w-64 h-8">
+                            <SelectValue placeholder="Choisir une option" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="appliquees">Mathématiques appliquées</SelectItem>
+                            <SelectItem value="approfondies">Mathématiques approfondies</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+                    )}
                     {selectedInscription.majeures_interets?.length > 0 && <div className="col-span-2">Majeures : <span className="text-foreground">{selectedInscription.majeures_interets.join(', ')}</span></div>}
                     <div>Taille t-shirt : <span className="text-foreground">{selectedInscription.taille_tshirt}</span></div>
                   </div>
