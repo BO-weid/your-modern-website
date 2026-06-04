@@ -181,7 +181,7 @@ const InscriptionFinale = () => {
         option_choisie: data.programme === 'ECG' ? (data.optionChoisie || null) : null,
         lv1: isST ? null : (data.lv1 || null),
         lv2: isST ? null : (data.lv2 || null),
-        option_maths_cube: data.niveauInscription === 'cube' ? (data.optionMathsCube || null) : null,
+        option_maths_cube: (data.programme === 'ECG' && (data.niveauInscription === 'cube' || data.niveauInscription === 'carre')) ? (data.optionMathsCube || null) : null,
         majeures_interets: isST ? null : (data.majeuresInterets?.length ? data.majeuresInterets : null),
         taille_tshirt: data.tailleTshirt || null,
         parent1_civilite: data.parent1Civilite || null,
@@ -473,11 +473,24 @@ const InscriptionFinale = () => {
                 </div>
                 )}
 
-                {/* Option maths for cube only */}
-                {niveauInscription === 'cube' && programme !== 'school-talents' && (
+                {/* Option maths for ECG carré & cube */}
+                {programme === 'ECG' && (niveauInscription === 'cube' || niveauInscription === 'carre') && (
                   <div className="space-y-2">
-                    <Label htmlFor="optionMathsCube">Quelle option de mathématiques choisissez-vous ?</Label>
-                    <Input id="optionMathsCube" {...register('optionMathsCube')} placeholder="Précisez votre choix" />
+                    <Label>Quelle option de mathématiques choisissez-vous ? *</Label>
+                    <RadioGroup
+                      value={watch('optionMathsCube') || ''}
+                      onValueChange={(v) => setValue('optionMathsCube', v)}
+                      className="flex flex-wrap gap-4"
+                    >
+                      <div className="flex items-center space-x-2">
+                        <RadioGroupItem value="appliquees" id="maths-app" />
+                        <Label htmlFor="maths-app" className="font-normal">Mathématiques appliquées</Label>
+                      </div>
+                      <div className="flex items-center space-x-2">
+                        <RadioGroupItem value="approfondies" id="maths-approf" />
+                        <Label htmlFor="maths-approf" className="font-normal">Mathématiques approfondies</Label>
+                      </div>
+                    </RadioGroup>
                   </div>
                 )}
 
