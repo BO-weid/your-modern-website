@@ -815,7 +815,6 @@ const AdminCRMInner = () => {
       if (!p?.isPriority) return false;
       if (priorityReasonFilter !== 'all' && !p.reasonCodes.includes(priorityReasonFilter)) return false;
       if (searchTerm && !matchesContactSearch(c, searchTerm)) return false;
-      }
       return true;
     });
     return filtered.sort((a: any, b: any) => {
