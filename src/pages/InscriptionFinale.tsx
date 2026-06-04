@@ -423,7 +423,7 @@ const InscriptionFinale = () => {
                 {programme !== 'school-talents' && (
                   <div className="space-y-2">
                     <Label>Niveau d'inscription *</Label>
-                    <RadioGroup onValueChange={(v) => setValue('niveauInscription', v)} className="flex flex-wrap gap-4">
+                    <RadioGroup value={niveauInscription || ''} onValueChange={(v) => setValue('niveauInscription', v, { shouldValidate: true, shouldDirty: true })} className="flex flex-wrap gap-4">
                       <div className="flex items-center space-x-2">
                         <RadioGroupItem value="premiere_annee" id="niv-1" />
                         <Label htmlFor="niv-1" className="font-normal">Première année</Label>
