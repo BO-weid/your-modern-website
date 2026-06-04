@@ -742,12 +742,12 @@ export default function EditTalentSheet({ talent, onClose, siblings, onSwitch }:
 
           <Button
             onClick={() => updateMutation.mutate(form)}
-            disabled={updateMutation.isPending || readOnly}
-            title={readOnly ? 'Lecture seule : revenez au formulaire actuel pour modifier' : undefined}
+            disabled={updateMutation.isPending}
             className="bg-[#1A1A1A] hover:bg-black text-white px-5 disabled:opacity-60"
           >
-            {updateMutation.isPending ? 'Enregistrement...' : readOnly ? 'Lecture seule' : 'Enregistrer'}
+            {updateMutation.isPending ? 'Enregistrement...' : 'Enregistrer'}
           </Button>
+
 
         </div>
         </Tabs>
