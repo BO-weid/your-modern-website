@@ -557,15 +557,18 @@ const AdminCRMInner = () => {
     const WON_AFTER = new Date('2026-06-02T00:00:00Z');
 
     // Info de candidature complète la plus récente par contact (programme + date).
+    // Règle : la candidature doit avoir été SOUMISE (submitted_at non null) ET soumise
+    // après le 2 juin 2026. On n'utilise plus updated_at/created_at comme fallback :
+    // une simple modification de statut ou de note interne ne doit pas faire « gagner ».
     const completeInfo = new Map<string, { program?: string | null; date: Date | null }>();
     (candidatures || []).forEach((c: any) => {
       if (!c.contact_id) return;
       if (!WON_STATUSES.has(c.status)) return;
-      const refIso = c.updated_at || c.submitted_at || c.created_at;
-      const refDate = refIso ? new Date(refIso) : null;
-      if (!refDate || refDate < WON_AFTER) return;
+      if (!c.submitted_at) return;
+      const refDate = new Date(c.submitted_at);
+      if (Number.isNaN(refDate.getTime()) || refDate < WON_AFTER) return;
       const prev = completeInfo.get(c.contact_id);
-      if (!prev || (refDate && (!prev.date || refDate > prev.date))) {
+      if (!prev || !prev.date || refDate > prev.date) {
         completeInfo.set(c.contact_id, { program: c.program ?? null, date: refDate });
       }
     });
