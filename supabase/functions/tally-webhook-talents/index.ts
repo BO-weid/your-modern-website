@@ -96,18 +96,18 @@ Deno.serve(async (req) => {
 
     const fields = payload.data?.fields || [];
 
-    const getField = (label: string): string | null => {
-      const field = fields.find((f: any) => f.label?.toLowerCase().includes(label.toLowerCase()));
+    const parseFieldValue = (field: any): string | null => {
       if (!field || field.value === null || field.value === undefined) return null;
       if (field.options && Array.isArray(field.options)) {
         if (Array.isArray(field.value)) {
-          return field.value.map((v: any) => {
+          const out = field.value.map((v: any) => {
             if (typeof v === "string") {
               const opt = field.options.find((o: any) => o.id === v);
               return opt?.text || v;
             }
             return v?.label || v?.text || String(v);
           }).join(", ");
+          return out || null;
         }
         if (typeof field.value === "string") {
           const opt = field.options.find((o: any) => o.id === field.value);
@@ -115,35 +115,34 @@ Deno.serve(async (req) => {
         }
       }
       if (typeof field.value === "object") {
-        if (Array.isArray(field.value)) return field.value.map((v: any) => v.label || v.text || v).join(", ");
+        if (Array.isArray(field.value)) {
+          const out = field.value.map((v: any) => v.label || v.text || v).join(", ");
+          return out || null;
+        }
         return field.value.label || field.value.text || JSON.stringify(field.value);
       }
-      return String(field.value);
+      const s = String(field.value);
+      return s.trim() === "" ? null : s;
     };
 
+    const getField = (label: string): string | null => {
+      // Return first field whose label contains the substring AND whose parsed value is non-null
+      for (const f of fields) {
+        if (!f.label?.toLowerCase().includes(label.toLowerCase())) continue;
+        const v = parseFieldValue(f);
+        if (v !== null) return v;
+      }
+      return null;
+    };
+
+
     const getFieldExact = (label: string): string | null => {
-      const field = fields.find((f: any) => f.label?.trim().toLowerCase() === label.trim().toLowerCase());
-      if (!field || field.value === null || field.value === undefined) return null;
-      if (field.options && Array.isArray(field.options)) {
-        if (Array.isArray(field.value)) {
-          return field.value.map((v: any) => {
-            if (typeof v === "string") {
-              const opt = field.options.find((o: any) => o.id === v);
-              return opt?.text || v;
-            }
-            return v?.label || v?.text || String(v);
-          }).join(", ");
-        }
-        if (typeof field.value === "string") {
-          const opt = field.options.find((o: any) => o.id === field.value);
-          if (opt) return opt.text;
-        }
+      for (const f of fields) {
+        if (f.label?.trim().toLowerCase() !== label.trim().toLowerCase()) continue;
+        const v = parseFieldValue(f);
+        if (v !== null) return v;
       }
-      if (typeof field.value === "object") {
-        if (Array.isArray(field.value)) return field.value.map((v: any) => v.label || v.text || v).join(", ");
-        return field.value.label || field.value.text || JSON.stringify(field.value);
-      }
-      return String(field.value);
+      return null;
     };
 
     // Métadonnées Meta + UTM (si présentes dans le payload Tally / relais Zapier)
@@ -195,23 +194,94 @@ Deno.serve(async (req) => {
         .eq("email", normalizedTalentEmail)
         .maybeSingle();
       if (existing) {
+        // Snapshot of full existing row for history
+        const { data: existingFull } = await supabase
+          .from("crm_talents")
+          .select("*")
+          .eq("id", existing.id)
+          .maybeSingle();
+
+        // Merge: overwrite with new values when non-empty/non-null
+        const mergeField = (n: any, o: any) => {
+          if (n === null || n === undefined) return o;
+          if (typeof n === "string" && n.trim() === "") return o;
+          return n;
+        };
+        const updatePayload: Record<string, any> = {
+          prenom: mergeField(talent.prenom, existingFull?.prenom),
+          nom: mergeField(talent.nom, existingFull?.nom),
+          telephone: mergeField(talent.telephone, existingFull?.telephone),
+          discipline: mergeField(talent.discipline, existingFull?.discipline),
+          artiste_ou_sportif: mergeField(talent.artiste_ou_sportif, existingFull?.artiste_ou_sportif),
+          nature_lead: mergeField(talent.nature_lead, existingFull?.nature_lead),
+          niveau_etudes: mergeField(talent.niveau_etudes, existingFull?.niveau_etudes),
+          quelle_classe: mergeField(talent.quelle_classe, existingFull?.quelle_classe),
+          commentaire: mergeField(talent.commentaire, existingFull?.commentaire),
+          source: mergeField(talent.source, existingFull?.source),
+          // Meta/UTM: only overwrite if new value provided
+          meta_campaign_id: mergeField(metaMeta.meta_campaign_id, existingFull?.meta_campaign_id),
+          meta_campaign_name: mergeField(metaMeta.meta_campaign_name, existingFull?.meta_campaign_name),
+          meta_adset_id: mergeField(metaMeta.meta_adset_id, existingFull?.meta_adset_id),
+          meta_adset_name: mergeField(metaMeta.meta_adset_name, existingFull?.meta_adset_name),
+          meta_ad_id: mergeField(metaMeta.meta_ad_id, existingFull?.meta_ad_id),
+          meta_ad_name: mergeField(metaMeta.meta_ad_name, existingFull?.meta_ad_name),
+          meta_form_id: mergeField(metaMeta.meta_form_id, existingFull?.meta_form_id),
+          meta_lead_id: mergeField(metaMeta.meta_lead_id, existingFull?.meta_lead_id),
+          meta_placement: mergeField(metaMeta.meta_placement, existingFull?.meta_placement),
+          meta_submission_date: mergeField(metaMeta.meta_submission_date, existingFull?.meta_submission_date),
+          utm_source: mergeField(metaMeta.utm_source, existingFull?.utm_source),
+          utm_medium: mergeField(metaMeta.utm_medium, existingFull?.utm_medium),
+          utm_campaign: mergeField(metaMeta.utm_campaign, existingFull?.utm_campaign),
+          utm_content: mergeField(metaMeta.utm_content, existingFull?.utm_content),
+          last_activity_at: nowIso,
+          reactivated_at: nowIso,
+          interactions_count: (existing.interactions_count ?? 1) + 1,
+          updated_at: nowIso,
+        };
+
         const { error: updErr } = await supabase
           .from("crm_talents")
-          .update({
-            last_activity_at: nowIso,
-            reactivated_at: nowIso,
-            interactions_count: (existing.interactions_count ?? 1) + 1,
-            updated_at: nowIso,
-          })
+          .update(updatePayload)
           .eq("id", existing.id);
         if (updErr) console.error("Reactivate existing talent error:", updErr);
+
+        // Build snapshots: previous values (before this submission) + new values (this submission)
+        const previousSnapshot = existingFull ? {
+          prenom: existingFull.prenom,
+          nom: existingFull.nom,
+          telephone: existingFull.telephone,
+          discipline: existingFull.discipline,
+          artiste_ou_sportif: existingFull.artiste_ou_sportif,
+          nature_lead: existingFull.nature_lead,
+          niveau_etudes: existingFull.niveau_etudes,
+          quelle_classe: existingFull.quelle_classe,
+          commentaire: existingFull.commentaire,
+          source: existingFull.source,
+        } : null;
+        const newSnapshot = {
+          prenom: talent.prenom,
+          nom: talent.nom,
+          telephone: talent.telephone,
+          discipline: talent.discipline,
+          artiste_ou_sportif: talent.artiste_ou_sportif,
+          nature_lead: talent.nature_lead,
+          niveau_etudes: talent.niveau_etudes,
+          quelle_classe: talent.quelle_classe,
+          commentaire: talent.commentaire,
+          source: talent.source,
+        };
 
         await supabase.from("talent_activity_logs").insert({
           talent_id: existing.id,
           action_type: "brochure_re_request",
           description: `Nouvelle demande via ${talent.source || "Tally"}`,
           occurred_at: nowIso,
-          metadata: { source: talent.source, ...metaMeta },
+          metadata: {
+            source: talent.source,
+            ...metaMeta,
+            submission_snapshot: newSnapshot,
+            previous_snapshot: previousSnapshot,
+          },
         });
         insertedTalent = { id: existing.id };
       }
