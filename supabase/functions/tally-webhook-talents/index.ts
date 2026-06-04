@@ -137,28 +137,12 @@ Deno.serve(async (req) => {
 
 
     const getFieldExact = (label: string): string | null => {
-      const field = fields.find((f: any) => f.label?.trim().toLowerCase() === label.trim().toLowerCase());
-      if (!field || field.value === null || field.value === undefined) return null;
-      if (field.options && Array.isArray(field.options)) {
-        if (Array.isArray(field.value)) {
-          return field.value.map((v: any) => {
-            if (typeof v === "string") {
-              const opt = field.options.find((o: any) => o.id === v);
-              return opt?.text || v;
-            }
-            return v?.label || v?.text || String(v);
-          }).join(", ");
-        }
-        if (typeof field.value === "string") {
-          const opt = field.options.find((o: any) => o.id === field.value);
-          if (opt) return opt.text;
-        }
+      for (const f of fields) {
+        if (f.label?.trim().toLowerCase() !== label.trim().toLowerCase()) continue;
+        const v = parseFieldValue(f);
+        if (v !== null) return v;
       }
-      if (typeof field.value === "object") {
-        if (Array.isArray(field.value)) return field.value.map((v: any) => v.label || v.text || v).join(", ");
-        return field.value.label || field.value.text || JSON.stringify(field.value);
-      }
-      return String(field.value);
+      return null;
     };
 
     // Métadonnées Meta + UTM (si présentes dans le payload Tally / relais Zapier)
