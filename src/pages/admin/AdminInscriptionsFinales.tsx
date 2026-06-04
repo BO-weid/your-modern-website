@@ -632,7 +632,7 @@ const AdminInscriptionsFinales = () => {
                     <div>LV1 : <span className="text-foreground">{selectedInscription.lv1 || '-'}</span></div>
                     <div>LV2 : <span className="text-foreground">{selectedInscription.lv2 || '-'}</span></div>
                     <div>Mention bac : <span className="text-foreground">{mentionLabels[selectedInscription.mention_bac] || selectedInscription.mention_bac}</span></div>
-                    {selectedInscription.option_maths_cube && <div>Option maths cube : <span className="text-foreground">{selectedInscription.option_maths_cube}</span></div>}
+                    {selectedInscription.option_maths_cube && <div>Option maths : <span className="text-foreground">{selectedInscription.option_maths_cube === 'appliquees' ? 'Mathématiques appliquées' : selectedInscription.option_maths_cube === 'approfondies' ? 'Mathématiques approfondies' : selectedInscription.option_maths_cube}</span></div>}
                     {selectedInscription.majeures_interets?.length > 0 && <div className="col-span-2">Majeures : <span className="text-foreground">{selectedInscription.majeures_interets.join(', ')}</span></div>}
                     <div>Taille t-shirt : <span className="text-foreground">{selectedInscription.taille_tshirt}</span></div>
                   </div>
