@@ -4,14 +4,14 @@ import * as XLSX from 'xlsx';
 import type { CRMTalent } from './CRMTalentsTable';
 
 const HEADERS = [
-  'Date Contact', 'Prénom', 'Nom', 'Commentaire', 'Nature du lead', 'Discipline',
+  'Dernière demande', 'Premier contact', 'Prénom', 'Nom', 'Commentaire', 'Nature du lead', 'Discipline',
   "Niveau d'études", 'Statut Contact', 'Qualification', 'Source',
   'Email', 'Téléphone', 'Commentaires', 'Date Next Step', 'Artiste / Sportif',
   'Dernier contact', 'Next Step', 'Quelle classe ?', 'Boucle mail ?', 'Priorité',
 ];
 
 const KEYS: (keyof CRMTalent)[] = [
-  'date_contact', 'prenom', 'nom', 'commentaire', 'nature_lead', 'discipline',
+  'last_activity_at', 'date_contact', 'prenom', 'nom', 'commentaire', 'nature_lead', 'discipline',
   'niveau_etudes', 'statut_contact', 'qualification', 'source',
   'email', 'telephone', 'commentaires', 'date_next_step', 'artiste_ou_sportif',
   'dernier_contact', 'next_step', 'quelle_classe', 'boucle_mail', 'priorite',
@@ -19,7 +19,7 @@ const KEYS: (keyof CRMTalent)[] = [
 
 const formatVal = (key: keyof CRMTalent, val: any): string => {
   if (val == null) return '';
-  if (['date_contact'].includes(key)) {
+  if (['date_contact', 'last_activity_at'].includes(key)) {
     try { return format(new Date(val), 'dd/MM/yyyy HH:mm', { locale: fr }); } catch { return String(val); }
   }
   if (['date_next_step', 'dernier_contact'].includes(key)) {
