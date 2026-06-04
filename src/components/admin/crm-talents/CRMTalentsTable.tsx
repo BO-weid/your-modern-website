@@ -116,7 +116,7 @@ type ColumnDef = {
 };
 
 const baseColumns: ColumnDef[] = [
-  { key: 'last_activity_at', label: 'Dernière activité', width: 140, type: 'datetime', kind: 'date', icon: Calendar, iconChar: '📅' },
+  { key: 'last_activity_at', label: 'Dernière demande', width: 140, type: 'datetime', kind: 'date', icon: Calendar, iconChar: '📅' },
   { key: 'date_contact', label: 'Date 1er contact', width: 140, type: 'datetime', kind: 'date', icon: Calendar, iconChar: '📅' },
   { key: 'nom', label: 'Nom', width: 120, kind: 'text', icon: Type },
   { key: 'prenom', label: 'Prénom', width: 100, kind: 'text', icon: Type },
@@ -317,8 +317,8 @@ export default function CRMTalentsTable() {
       });
     } else {
       result = [...result].sort((a, b) => {
-        const da = a.date_contact ? new Date(a.date_contact).getTime() : 0;
-        const db = b.date_contact ? new Date(b.date_contact).getTime() : 0;
+        const da = (a.last_activity_at || a.date_contact) ? new Date(a.last_activity_at || a.date_contact!).getTime() : 0;
+        const db = (b.last_activity_at || b.date_contact) ? new Date(b.last_activity_at || b.date_contact!).getTime() : 0;
         return db - da;
       });
     }
@@ -356,9 +356,28 @@ export default function CRMTalentsTable() {
   const renderCell = (talent: CRMTalent, col: ColumnDef) => {
     if (col.isCustom) return <span className="truncate text-[#9CA3AF] italic"></span>;
     let val = (talent as any)[col.key];
+    if (col.key === 'last_activity_at') {
+      const v = talent.last_activity_at || talent.date_contact;
+      return <span className="text-[#6B6B6B]">{fmtDateTime(v)}</span>;
+    }
+    if (col.key === 'date_contact') {
+      // True first contact = oldest date_contact across siblings (real historical first)
+      const siblings = siblingsByPrimaryId.get(talent.id) || [talent];
+      const min = siblings
+        .map(s => s.date_contact ? new Date(s.date_contact).getTime() : null)
+        .filter((n): n is number => n !== null && !isNaN(n));
+      const oldest = min.length ? new Date(Math.min(...min)).toISOString() : talent.date_contact;
+      return <span className="text-[#6B6B6B]">{fmtDateTime(oldest)}</span>;
+    }
     if (col.key === 'nom') {
       const showDot = isNewBrochureLead(talent);
-      const isReturning = !!talent.reactivated_at;
+      const siblings = siblingsByPrimaryId.get(talent.id) || [talent];
+      const isInternalSrc = (s?: string | null) => !s || !s.trim() || /manual|crm/i.test(s);
+      const externalDemands = siblings.filter(e => !isInternalSrc(e.source)).length;
+      const isReturning = !!talent.reactivated_at || externalDemands > 1;
+      const tooltipTitle = talent.reactivated_at
+        ? `Lead réactivé le ${format(new Date(talent.reactivated_at), 'd MMM yyyy', { locale: fr })} — ${externalDemands} demandes`
+        : `${externalDemands} demandes externes — signal d'intérêt fort`;
       return (
         <span className="flex items-center gap-1.5 truncate">
           {showDot && <span className="inline-block w-2 h-2 rounded-full bg-emerald-400 shrink-0 animate-pulse" />}
@@ -366,7 +385,7 @@ export default function CRMTalentsTable() {
           {isReturning && (
             <span
               className="inline-flex items-center text-[10px] px-1.5 py-0.5 rounded-full font-medium bg-[#FFE4CC] text-[#9C4A1B] border border-[#F4C49B] shrink-0"
-              title={`Lead réactivé le ${talent.reactivated_at ? format(new Date(talent.reactivated_at), 'd MMM yyyy', { locale: fr }) : ''} — ${talent.interactions_count ?? 1} demandes`}
+              title={tooltipTitle}
             >
               ↻ Revient
             </span>

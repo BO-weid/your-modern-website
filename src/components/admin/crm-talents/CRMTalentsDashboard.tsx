@@ -265,8 +265,9 @@ const CRMTalentsDashboard = ({ talents, onTalentClick }: CRMTalentsDashboardProp
     });
 
     const newLeads30 = talents.filter(t => {
-      if (!t.date_contact) return false;
-      const d = new Date(t.date_contact);
+      const ref = t.last_activity_at || t.date_contact;
+      if (!ref) return false;
+      const d = new Date(ref);
       return d >= thirtyDaysAgo;
     });
 
