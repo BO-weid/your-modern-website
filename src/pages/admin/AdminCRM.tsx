@@ -754,10 +754,7 @@ const AdminCRMInner = () => {
   // pas sur la colonne contacts.status.
   const filteredContacts = useMemo(() => {
     return currentYearContacts.filter(contact => {
-      const matchesSearch = 
-        contact.first_name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        contact.last_name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        contact.email?.toLowerCase().includes(searchTerm.toLowerCase());
+      const matchesSearch = matchesContactSearch(contact, searchTerm);
       const derived = getDerivedContactStatus(contact, derivedSignalsMap.get(contact.id) || {});
       const matchesStatus = filterStatus === 'all' || derived === filterStatus;
       const universe = contactSignals.get(contact.id)?.universe ?? 'autre';
