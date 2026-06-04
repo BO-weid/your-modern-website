@@ -703,7 +703,7 @@ export default function EditTalentSheet({ talent, onClose, siblings, onSwitch }:
               <HiddenPropertiesPanel />
             </div>
           </div>
-          </fieldset>
+          
         </TabsContent>
 
 
