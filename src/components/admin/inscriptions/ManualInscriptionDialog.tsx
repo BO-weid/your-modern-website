@@ -184,7 +184,7 @@ export default function ManualInscriptionDialog({ onCreated, editData }: Props) 
         option_choisie: data.programme === 'ECG' ? (data.optionChoisie || null) : null,
         lv1: data.lv1 || null,
         lv2: data.lv2 || null,
-        option_maths_cube: data.niveauInscription === 'cube' ? (data.optionMathsCube || null) : null,
+        option_maths_cube: (data.programme === 'ECG' && (data.niveauInscription === 'cube' || data.niveauInscription === 'carre')) ? (data.optionMathsCube || null) : null,
         majeures_interets: data.majeuresInterets?.length ? data.majeuresInterets : null,
         taille_tshirt: data.tailleTshirt || null,
         parent1_civilite: data.parent1Civilite || null,
