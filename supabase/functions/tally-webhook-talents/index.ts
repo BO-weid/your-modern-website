@@ -97,17 +97,18 @@ Deno.serve(async (req) => {
     const fields = payload.data?.fields || [];
 
     const getField = (label: string): string | null => {
-      const field = fields.find((f: any) => f.label?.toLowerCase().includes(label.toLowerCase()));
+    const parseFieldValue = (field: any): string | null => {
       if (!field || field.value === null || field.value === undefined) return null;
       if (field.options && Array.isArray(field.options)) {
         if (Array.isArray(field.value)) {
-          return field.value.map((v: any) => {
+          const out = field.value.map((v: any) => {
             if (typeof v === "string") {
               const opt = field.options.find((o: any) => o.id === v);
               return opt?.text || v;
             }
             return v?.label || v?.text || String(v);
           }).join(", ");
+          return out || null;
         }
         if (typeof field.value === "string") {
           const opt = field.options.find((o: any) => o.id === field.value);
@@ -115,11 +116,26 @@ Deno.serve(async (req) => {
         }
       }
       if (typeof field.value === "object") {
-        if (Array.isArray(field.value)) return field.value.map((v: any) => v.label || v.text || v).join(", ");
+        if (Array.isArray(field.value)) {
+          const out = field.value.map((v: any) => v.label || v.text || v).join(", ");
+          return out || null;
+        }
         return field.value.label || field.value.text || JSON.stringify(field.value);
       }
-      return String(field.value);
+      const s = String(field.value);
+      return s.trim() === "" ? null : s;
     };
+
+    const getField = (label: string): string | null => {
+      // Return first field whose label contains the substring AND whose parsed value is non-null
+      for (const f of fields) {
+        if (!f.label?.toLowerCase().includes(label.toLowerCase())) continue;
+        const v = parseFieldValue(f);
+        if (v !== null) return v;
+      }
+      return null;
+    };
+
 
     const getFieldExact = (label: string): string | null => {
       const field = fields.find((f: any) => f.label?.trim().toLowerCase() === label.trim().toLowerCase());
