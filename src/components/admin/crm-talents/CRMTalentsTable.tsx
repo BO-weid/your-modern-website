@@ -316,10 +316,16 @@ export default function CRMTalentsTable() {
         return sort.direction === 'asc' ? cmp : -cmp;
       });
     } else {
+      // Tri par défaut : dernière activité décroissante.
+      // Fallback sur date_contact puis created_at quand l'activité est inconnue.
       result = [...result].sort((a, b) => {
-        const da = a.date_contact ? new Date(a.date_contact).getTime() : 0;
-        const db = b.date_contact ? new Date(b.date_contact).getTime() : 0;
-        return db - da;
+        const aAct = a.last_activity_at ? new Date(a.last_activity_at).getTime()
+          : (a.date_contact ? new Date(a.date_contact).getTime()
+          : (a.created_at ? new Date(a.created_at).getTime() : 0));
+        const bAct = b.last_activity_at ? new Date(b.last_activity_at).getTime()
+          : (b.date_contact ? new Date(b.date_contact).getTime()
+          : (b.created_at ? new Date(b.created_at).getTime() : 0));
+        return bAct - aAct;
       });
     }
     return result;
