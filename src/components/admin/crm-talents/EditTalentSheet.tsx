@@ -325,8 +325,103 @@ export default function EditTalentSheet({ talent, onClose, siblings, onSwitch }:
       f.discipline = [c, d].filter(Boolean).join(' / ');
       delete f.commentaire;
       setForm(f);
+      setViewingSubmissionId(null);
     }
   }, [talent]);
+
+  // ---- Submissions selector (form snapshots) ----
+  const [viewingSubmissionId, setViewingSubmissionId] = useState<string | null>(null);
+
+  const { data: snapshotLogs = [] } = useQuery({
+    queryKey: ['talent-snapshot-logs', talent?.id],
+    enabled: !!talent?.id,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('talent_activity_logs')
+        .select('id, occurred_at, metadata, action_type, description')
+        .eq('talent_id', talent!.id)
+        .order('occurred_at', { ascending: false });
+      if (error) throw error;
+      return (data || []).filter((l: any) => l.metadata?.submission_snapshot);
+    },
+  });
+
+  type Submission = {
+    id: string;
+    date: string;
+    source: string | null;
+    values: Record<string, any>;
+    isCurrent: boolean;
+  };
+
+  const submissions: Submission[] = useMemo(() => {
+    if (!talent) return [];
+    const list: Submission[] = [];
+    list.push({
+      id: 'current',
+      date: (talent as any).last_activity_at || talent.date_contact || (talent as any).updated_at || (talent as any).created_at || '',
+      source: (talent as any).source || null,
+      values: form,
+      isCurrent: true,
+    });
+    for (const log of snapshotLogs as any[]) {
+      const snap = log.metadata?.submission_snapshot || {};
+      list.push({
+        id: log.id,
+        date: log.occurred_at,
+        source: snap.source || log.metadata?.source || null,
+        values: snap,
+        isCurrent: false,
+      });
+    }
+    for (const sib of (siblings || []).filter(s => s.id !== talent.id)) {
+      list.push({
+        id: `sib-${sib.id}`,
+        date: sib.date_contact || '',
+        source: (sib as any).source || null,
+        values: sib as any,
+        isCurrent: false,
+      });
+    }
+    list.sort((a, b) => new Date(b.date || 0).getTime() - new Date(a.date || 0).getTime());
+    return list;
+  }, [talent, form, snapshotLogs, siblings]);
+
+  const viewing = viewingSubmissionId
+    ? submissions.find(s => s.id === viewingSubmissionId) || null
+    : null;
+  const readOnly = !!viewing;
+
+  const display: Record<string, string> = useMemo(() => {
+    if (!viewing) return form;
+    const v = viewing.values || {};
+    const cm = (v.commentaire ?? '').toString().trim();
+    const dd = (v.discipline ?? '').toString().trim();
+    const out: Record<string, string> = {};
+    const keys = [
+      'prenom','nom','email','telephone',
+      'statut_contact','qualification','priorite','dernier_contact',
+      'nature_lead','niveau_etudes','quelle_classe','artiste_ou_sportif',
+      'commentaires','commentaire_francois','next_step','date_next_step',
+    ];
+    for (const k of keys) {
+      const val = v[k];
+      out[k] = val == null ? '' : String(val);
+    }
+    if (!out.niveau_etudes && out.quelle_classe) out.niveau_etudes = out.quelle_classe;
+    out.discipline = [cm, dd].filter(Boolean).join(' / ');
+    // Fall back to current form for fields the snapshot never captured (email, internal CRM fields)
+    if (!out.email) out.email = form.email || '';
+    return out;
+  }, [viewing, form]);
+
+  const fmtSubDate = (iso: string) => {
+    if (!iso) return '—';
+    try { return new Date(iso).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' }); }
+    catch { return iso; }
+  };
+
+
 
   const updateMutation = useMutation({
     mutationFn: async (data: Record<string, string>) => {
