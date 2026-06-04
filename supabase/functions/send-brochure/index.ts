@@ -391,7 +391,7 @@ const handler = async (req: Request): Promise<Response> => {
 
       const { data: existingTalent } = await supabase
         .from("crm_talents")
-        .select("id, interactions_count, date_contact")
+        .select("id, interactions_count")
         .eq("email", normalizedEmail)
         .maybeSingle();
 
@@ -400,25 +400,30 @@ const handler = async (req: Request): Promise<Response> => {
       else if (data.profil === "eleve") natureLead = "Je suis élève";
       else if (data.profil) natureLead = data.profil;
 
+      // Build the new-submission payload (only fields the form actually carries)
+      const newValues: Record<string, any> = {
+        prenom: (data.first_name || '').trim() || null,
+        nom: (data.last_name || '').trim() || null,
+        telephone: data.phone || null,
+        discipline: data.discipline || null,
+        quelle_classe: data.classe || null,
+        artiste_ou_sportif: data.profil_type || null,
+        nature_lead: natureLead,
+        commentaires: data.comments || null,
+        source: "Brochure WeiD Talents Site Web",
+      };
+
       if (!existingTalent) {
         const { data: insertedTalent, error: crmError } = await supabase
           .from("crm_talents")
           .insert({
-            nom: (data.last_name || '').trim() || null,
-            prenom: data.first_name.trim(),
+            ...newValues,
             email: normalizedEmail,
-            telephone: data.phone || null,
-            source: "Brochure WeiD Talents Site Web",
-            nature_lead: natureLead,
-            discipline: data.discipline || null,
-            quelle_classe: data.classe || null,
-            artiste_ou_sportif: data.profil_type || null,
             statut_contact: null,
             qualification: null,
             date_contact: nowIso,
             last_activity_at: nowIso,
             interactions_count: 1,
-            commentaires: data.comments || null,
           })
           .select("id")
           .single();
@@ -434,25 +439,64 @@ const handler = async (req: Request): Promise<Response> => {
             occurred_at: nowIso,
             metadata: {
               program: data.program,
+              source: newValues.source,
               form_source: data.form_source || null,
               utm_source: data.utm_source || null,
               comments: data.comments || null,
+              submission_snapshot: newValues,
             },
           });
         }
       } else {
-        console.log("Lead exists in crm_talents — marking as reactivated:", existingTalent.id);
+        console.log("Lead exists in crm_talents — merging new submission:", existingTalent.id);
+
+        // Fetch full existing row for merge + previous snapshot
+        const { data: existingFull } = await supabase
+          .from("crm_talents")
+          .select("*")
+          .eq("id", existingTalent.id)
+          .maybeSingle();
+
+        const mergeField = (n: any, o: any) => {
+          if (n === null || n === undefined) return o;
+          if (typeof n === "string" && n.trim() === "") return o;
+          return n;
+        };
+
+        const updatePayload: Record<string, any> = {
+          prenom: mergeField(newValues.prenom, existingFull?.prenom),
+          nom: mergeField(newValues.nom, existingFull?.nom),
+          telephone: mergeField(newValues.telephone, existingFull?.telephone),
+          discipline: mergeField(newValues.discipline, existingFull?.discipline),
+          quelle_classe: mergeField(newValues.quelle_classe, existingFull?.quelle_classe),
+          artiste_ou_sportif: mergeField(newValues.artiste_ou_sportif, existingFull?.artiste_ou_sportif),
+          nature_lead: mergeField(newValues.nature_lead, existingFull?.nature_lead),
+          commentaires: mergeField(newValues.commentaires, existingFull?.commentaires),
+          source: mergeField(newValues.source, existingFull?.source),
+          last_activity_at: nowIso,
+          reactivated_at: nowIso,
+          interactions_count: (existingTalent.interactions_count ?? 1) + 1,
+          updated_at: nowIso,
+        };
+
         const { error: updateErr } = await supabase
           .from("crm_talents")
-          .update({
-            last_activity_at: nowIso,
-            reactivated_at: nowIso,
-            interactions_count: (existingTalent.interactions_count ?? 1) + 1,
-            updated_at: nowIso,
-          })
+          .update(updatePayload)
           .eq("id", existingTalent.id);
 
         if (updateErr) console.error("Error updating reactivated talent:", updateErr);
+
+        const previousSnapshot = existingFull ? {
+          prenom: existingFull.prenom,
+          nom: existingFull.nom,
+          telephone: existingFull.telephone,
+          discipline: existingFull.discipline,
+          quelle_classe: existingFull.quelle_classe,
+          artiste_ou_sportif: existingFull.artiste_ou_sportif,
+          nature_lead: existingFull.nature_lead,
+          commentaires: existingFull.commentaires,
+          source: existingFull.source,
+        } : null;
 
         await supabase.from("talent_activity_logs").insert({
           talent_id: existingTalent.id,
@@ -461,13 +505,17 @@ const handler = async (req: Request): Promise<Response> => {
           occurred_at: nowIso,
           metadata: {
             program: data.program,
+            source: newValues.source,
             form_source: data.form_source || null,
             utm_source: data.utm_source || null,
             comments: data.comments || null,
+            submission_snapshot: newValues,
+            previous_snapshot: previousSnapshot,
           },
         });
       }
     }
+
 
     // For large files (sendAsLink), generate a download URL instead of attaching
     let base64Content: string | null = null;
