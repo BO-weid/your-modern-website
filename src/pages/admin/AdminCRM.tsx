@@ -629,6 +629,10 @@ const AdminCRMInner = () => {
         hasFutureJpo: upcomingEventContactIds.has(c.id),
         hasCandidature: candSet.has(c.id),
         hasPartialCandidature: partialCandidatureContactIds.has(c.id),
+        // « Gagné » : candidature aboutie, soi OU un membre du foyer — même
+        // ensemble que le badge ✅ Gagné de PriorityLeadsTable, pour rester cohérent.
+        hasWonCandidature:
+          completeCandidatureContactIds.has(c.id) || householdWinsByContact.has(c.id),
         isLost: manual === 'lost' || fu?.call_status === 'lost',
         brochureQualification: fu?.qualification || null,
         brochureManualToFollow: !!fu?.manual_to_follow,
@@ -638,7 +642,7 @@ const AdminCRMInner = () => {
       m.set(c.id, result);
     });
     return m;
-  }, [contacts, candidatures, followUpsByContact, pastEventContactIds, upcomingEventContactIds, partialCandidatureContactIds]);
+  }, [contacts, candidatures, followUpsByContact, pastEventContactIds, upcomingEventContactIds, partialCandidatureContactIds, completeCandidatureContactIds, householdWinsByContact]);
 
   // Engagement email agrégé par contact (dernière ouverture / dernier clic, tous types).
   const emailEngagementByContact = useMemo(() => {
@@ -1112,6 +1116,7 @@ const AdminCRMInner = () => {
                 <SelectItem value="manual">⭐ Marqué manuellement</SelectItem>
                 <SelectItem value="past_jpo">JPO passée sans suite</SelectItem>
                 <SelectItem value="partial_candidature">Candidature non terminée</SelectItem>
+                <SelectItem value="won_candidature">Candidature gagnée</SelectItem>
                 <SelectItem value="hot_no_jpo">Brochure chaud sans JPO</SelectItem>
                 <SelectItem value="brochure_follow">Brochure « à suivre »</SelectItem>
               </SelectContent>
