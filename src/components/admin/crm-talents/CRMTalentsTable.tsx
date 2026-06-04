@@ -371,7 +371,13 @@ export default function CRMTalentsTable() {
     }
     if (col.key === 'nom') {
       const showDot = isNewBrochureLead(talent);
-      const isReturning = !!talent.reactivated_at;
+      const siblings = siblingsByPrimaryId.get(talent.id) || [talent];
+      const isInternalSrc = (s?: string | null) => !s || !s.trim() || /manual|crm/i.test(s);
+      const externalDemands = siblings.filter(e => !isInternalSrc(e.source)).length;
+      const isReturning = !!talent.reactivated_at || externalDemands > 1;
+      const tooltipTitle = talent.reactivated_at
+        ? `Lead réactivé le ${format(new Date(talent.reactivated_at), 'd MMM yyyy', { locale: fr })} — ${externalDemands} demandes`
+        : `${externalDemands} demandes externes — signal d'intérêt fort`;
       return (
         <span className="flex items-center gap-1.5 truncate">
           {showDot && <span className="inline-block w-2 h-2 rounded-full bg-emerald-400 shrink-0 animate-pulse" />}
@@ -379,7 +385,7 @@ export default function CRMTalentsTable() {
           {isReturning && (
             <span
               className="inline-flex items-center text-[10px] px-1.5 py-0.5 rounded-full font-medium bg-[#FFE4CC] text-[#9C4A1B] border border-[#F4C49B] shrink-0"
-              title={`Lead réactivé le ${talent.reactivated_at ? format(new Date(talent.reactivated_at), 'd MMM yyyy', { locale: fr }) : ''} — ${talent.interactions_count ?? 1} demandes`}
+              title={tooltipTitle}
             >
               ↻ Revient
             </span>
