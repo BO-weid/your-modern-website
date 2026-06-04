@@ -96,7 +96,6 @@ Deno.serve(async (req) => {
 
     const fields = payload.data?.fields || [];
 
-    const getField = (label: string): string | null => {
     const parseFieldValue = (field: any): string | null => {
       if (!field || field.value === null || field.value === undefined) return null;
       if (field.options && Array.isArray(field.options)) {
