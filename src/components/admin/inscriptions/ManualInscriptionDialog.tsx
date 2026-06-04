@@ -184,7 +184,7 @@ export default function ManualInscriptionDialog({ onCreated, editData }: Props) 
         option_choisie: data.programme === 'ECG' ? (data.optionChoisie || null) : null,
         lv1: data.lv1 || null,
         lv2: data.lv2 || null,
-        option_maths_cube: data.niveauInscription === 'cube' ? (data.optionMathsCube || null) : null,
+        option_maths_cube: (data.programme === 'ECG' && (data.niveauInscription === 'cube' || data.niveauInscription === 'carre')) ? (data.optionMathsCube || null) : null,
         majeures_interets: data.majeuresInterets?.length ? data.majeuresInterets : null,
         taille_tshirt: data.tailleTshirt || null,
         parent1_civilite: data.parent1Civilite || null,
@@ -364,8 +364,17 @@ export default function ManualInscriptionDialog({ onCreated, editData }: Props) 
                 <div><Label className="text-xs">LV1</Label><Input {...register('lv1')} className="mt-1" /></div>
                 <div><Label className="text-xs">LV2</Label><Input {...register('lv2')} className="mt-1" /></div>
               </div>
-              {niveau === 'cube' && (
-                <div><Label className="text-xs">Option mathématiques (cube)</Label><Input {...register('optionMathsCube')} className="mt-1" /></div>
+              {programme === 'ECG' && (niveau === 'cube' || niveau === 'carre') && (
+                <div>
+                  <Label className="text-xs">Option mathématiques</Label>
+                  <Select value={watch('optionMathsCube') || ''} onValueChange={v => setValue('optionMathsCube', v)}>
+                    <SelectTrigger className="mt-1 h-9"><SelectValue placeholder="Choisir une option" /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="appliquees">Mathématiques appliquées</SelectItem>
+                      <SelectItem value="approfondies">Mathématiques approfondies</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
               )}
               <div>
                 <Label className="text-xs">Majeures d'intérêt</Label>
