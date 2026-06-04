@@ -514,13 +514,20 @@ const AdminCRMInner = () => {
   }, [brochureInteractions, brochureFollowUps]);
 
   // Set des contacts avec une candidature non terminée (partielle OU status 'en_cours').
+  // Une candidature COMPLÈTE prime : un contact qui a au moins une candidature aboutie
+  // n'est plus marqué « partielle » — évite qu'une candidature résiduelle (doublon, ou
+  // import historique resté en status='en_cours' / submitted_at=null) le signale à tort.
   const partialCandidatureContactIds = useMemo(() => {
-    const s = new Set<string>();
+    const partial = new Set<string>();
+    const complete = new Set<string>();
     (candidatures || []).forEach((c: any) => {
       if (!c.contact_id) return;
-      if (c.submitted_at === null || c.status === 'en_cours') s.add(c.contact_id);
+      const isComplete = c.submitted_at !== null && c.status !== 'en_cours';
+      if (isComplete) complete.add(c.contact_id);
+      else partial.add(c.contact_id);
     });
-    return s;
+    complete.forEach((id) => partial.delete(id));
+    return partial;
   }, [candidatures]);
 
   // Rapprochement « foyer » (lecture seule, cf. src/lib/householdMatch.ts).

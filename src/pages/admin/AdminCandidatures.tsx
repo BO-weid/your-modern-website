@@ -232,13 +232,20 @@ const defaultVisibleStatuses: CandidatureStatus[] = [
 
 const programLabels: Record<string, string> = {
   'prepa-ecg': 'Prépa ECG',
-  'prepa-mpsi': 'Prépa Scientifique',
+  'prepa-mpsi': 'Prépa MPSI/MP',
   'prepa-pcsi': 'Prépa PCSI',
   'school-talents': 'School Talents',
   'WeiD Prépa ECG': 'Prépa ECG',
-  'WeiD Prépa MPSI/MP2I': 'Prépa Scientifique',
+  'WeiD Prépa MPSI/MP2I': 'Prépa MPSI/MP',
   'WeiD Prépa PCSI': 'Prépa PCSI',
   'WeiD School Talents': 'School Talents',
+  // Valeurs génériques / héritées (imports CSV·Tally, ancien formulaire) qui ne
+  // distinguent pas MPSI de PCSI : on les signale « à préciser » pour inciter à
+  // reclasser la candidature (panneau Formation & Scolarité → Programme).
+  'prepa-scientifique': 'Prépa Scientifique (à préciser MPSI/PCSI)',
+  'Prépa Scientifique': 'Prépa Scientifique (à préciser MPSI/PCSI)',
+  'WeiD Prépa Scientifique': 'Prépa Scientifique (à préciser MPSI/PCSI)',
+  'Non spécifié': 'Programme non spécifié',
 };
 
 type CustomColumn = { id: string; label: string; color: string };
@@ -794,6 +801,37 @@ const AdminCandidatures = () => {
       setIsEditingFormation(false);
       toast({ title: 'Formation & Scolarité mis à jour' });
       
+      if (selectedCandidature) {
+        const { data: refreshed } = await supabase
+          .from('candidatures')
+          .select(`*, contacts (*)`)
+          .eq('id', selectedCandidature.id)
+          .single();
+        if (refreshed) setSelectedCandidature(refreshed);
+      }
+    },
+    onError: (error: any) => {
+      toast({ title: 'Erreur', description: error.message, variant: 'destructive' });
+    },
+  });
+
+  // Marquer une candidature comme complète / partielle (renseigne ou efface submitted_at).
+  // Utile pour les candidatures importées (CSV·Tally) restées à submitted_at = null :
+  // sans ça, une candidature pourtant aboutie reste affichée « Partielle » à vie.
+  const updateSubmissionStatusMutation = useMutation({
+    mutationFn: async ({ candidatureId, markComplete }: { candidatureId: string; markComplete: boolean }) => {
+      const { error } = await supabase
+        .from('candidatures')
+        .update({
+          submitted_at: markComplete ? new Date().toISOString() : null,
+          status: markComplete ? 'complete' : 'en_cours',
+        } as any)
+        .eq('id', candidatureId);
+      if (error) throw error;
+    },
+    onSuccess: async () => {
+      queryClient.invalidateQueries({ queryKey: ['admin-candidatures'] });
+      toast({ title: 'Statut de soumission mis à jour' });
       if (selectedCandidature) {
         const { data: refreshed } = await supabase
           .from('candidatures')
@@ -2015,9 +2053,26 @@ const AdminCandidatures = () => {
                       </div>
                       <div>
                         <p className="text-xs text-muted-foreground">Statut soumission</p>
-                        <p className={`${selectedCandidature.submitted_at ? 'text-green-400' : 'text-amber-400'}`}>
-                          {selectedCandidature.submitted_at ? 'Complète' : 'Partielle'}
-                        </p>
+                        <div className="flex items-center gap-2">
+                          <p className={`${selectedCandidature.submitted_at ? 'text-green-400' : 'text-amber-400'}`}>
+                            {selectedCandidature.submitted_at ? 'Complète' : 'Partielle'}
+                          </p>
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            className="h-6 px-2 text-[11px]"
+                            disabled={updateSubmissionStatusMutation.isPending}
+                            onClick={() =>
+                              updateSubmissionStatusMutation.mutate({
+                                candidatureId: selectedCandidature.id,
+                                markComplete: !selectedCandidature.submitted_at,
+                              })
+                            }
+                          >
+                            {selectedCandidature.submitted_at ? 'Marquer partielle' : 'Marquer complète'}
+                          </Button>
+                        </div>
                       </div>
                       {selectedCandidature.contacts?.classe && (
                         <div>
