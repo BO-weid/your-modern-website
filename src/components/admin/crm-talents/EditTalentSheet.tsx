@@ -557,16 +557,16 @@ export default function EditTalentSheet({ talent, onClose, siblings, onSwitch }:
               <SectionHeader>Identité</SectionHeader>
               <div className="grid grid-cols-2 gap-3">
                 <PropField fieldKey="prenom" defaultLabel="Prénom" icon={Type}>
-                  {() => <NotionInput value={form.prenom || ''} onChange={e => set('prenom', e.target.value)} />}
+                  {() => <NotionInput value={display.prenom || ''} onChange={e => set('prenom', e.target.value)} />}
                 </PropField>
                 <PropField fieldKey="nom" defaultLabel="Nom" icon={Type}>
-                  {() => <NotionInput value={form.nom || ''} onChange={e => set('nom', e.target.value)} />}
+                  {() => <NotionInput value={display.nom || ''} onChange={e => set('nom', e.target.value)} />}
                 </PropField>
                 <PropField fieldKey="email" defaultLabel="Email" icon={AtSign}>
-                  {() => <NotionInput type="email" value={form.email || ''} onChange={e => set('email', e.target.value)} />}
+                  {() => <NotionInput type="email" value={display.email || ''} onChange={e => set('email', e.target.value)} />}
                 </PropField>
                 <PropField fieldKey="telephone" defaultLabel="Téléphone" icon={Phone}>
-                  {() => <NotionInput value={form.telephone || ''} onChange={e => set('telephone', e.target.value)} />}
+                  {() => <NotionInput value={display.telephone || ''} onChange={e => set('telephone', e.target.value)} />}
                 </PropField>
               </div>
             </section>
@@ -576,16 +576,16 @@ export default function EditTalentSheet({ talent, onClose, siblings, onSwitch }:
               <SectionHeader>Suivi commercial</SectionHeader>
               <div className="grid grid-cols-2 gap-3">
                 <PropField fieldKey="statut_contact" defaultLabel="Statut Contact" icon={ChevronDown} defaultOptions={STATUT_CONTACT_OPTIONS}>
-                  {opts => <NotionSelect value={form.statut_contact} onChange={v => set('statut_contact', v)} options={opts!} />}
+                  {opts => <NotionSelect value={display.statut_contact} onChange={v => set('statut_contact', v)} options={opts!} />}
                 </PropField>
                 <PropField fieldKey="qualification" defaultLabel="Qualification" icon={ChevronDown} defaultOptions={QUALIFICATION_OPTIONS}>
-                  {opts => <NotionSelect value={form.qualification} onChange={v => set('qualification', v)} options={opts!} />}
+                  {opts => <NotionSelect value={display.qualification} onChange={v => set('qualification', v)} options={opts!} />}
                 </PropField>
                 <PropField fieldKey="priorite" defaultLabel="Priorité" icon={ChevronDown} defaultOptions={PRIORITE_OPTIONS}>
-                  {opts => <NotionSelect value={form.priorite} onChange={v => set('priorite', v)} options={opts!} />}
+                  {opts => <NotionSelect value={display.priorite} onChange={v => set('priorite', v)} options={opts!} />}
                 </PropField>
                 <PropField fieldKey="dernier_contact" defaultLabel="Dernier contact" icon={Calendar}>
-                  {() => <NotionInput type="date" value={form.dernier_contact || ''} onChange={e => set('dernier_contact', e.target.value)} />}
+                  {() => <NotionInput type="date" value={display.dernier_contact || ''} onChange={e => set('dernier_contact', e.target.value)} />}
                 </PropField>
               </div>
             </section>
@@ -596,19 +596,19 @@ export default function EditTalentSheet({ talent, onClose, siblings, onSwitch }:
                 <SectionHeader>Profil candidat</SectionHeader>
                 <div className="grid grid-cols-2 gap-3">
                   <PropField fieldKey="nature_lead" defaultLabel="Nature du lead" icon={ChevronDown} defaultOptions={NATURE_OPTIONS}>
-                    {opts => <NotionSelect value={form.nature_lead} onChange={v => set('nature_lead', v)} options={opts!} />}
+                    {opts => <NotionSelect value={display.nature_lead} onChange={v => set('nature_lead', v)} options={opts!} />}
                   </PropField>
                   <PropField fieldKey="niveau_etudes" defaultLabel="Niveau d'études" icon={ChevronDown} defaultOptions={NIVEAU_ETUDES_OPTIONS}>
-                    {opts => <NotionSelect value={form.niveau_etudes} onChange={v => set('niveau_etudes', v)} options={opts!} />}
+                    {opts => <NotionSelect value={display.niveau_etudes} onChange={v => set('niveau_etudes', v)} options={opts!} />}
                   </PropField>
                   <PropField fieldKey="artiste_ou_sportif" defaultLabel="Artiste / Sportif" icon={ChevronDown} defaultOptions={ARTISTE_SPORTIF_COLORED_OPTIONS}>
-                    {opts => <NotionSelect value={form.artiste_ou_sportif} onChange={v => set('artiste_ou_sportif', v)} options={opts!} />}
+                    {opts => <NotionSelect value={display.artiste_ou_sportif} onChange={v => set('artiste_ou_sportif', v)} options={opts!} />}
                   </PropField>
                   <div className="col-span-2">
                     <PropField fieldKey="discipline" defaultLabel="Discipline / Commentaire" icon={Type}>
                       {() => (
                         <Textarea
-                          value={form.discipline || ''}
+                          value={display.discipline || ''}
                           onChange={e => set('discipline', e.target.value)}
                           rows={5}
                           placeholder="Vide"
@@ -621,7 +621,7 @@ export default function EditTalentSheet({ talent, onClose, siblings, onSwitch }:
                     <PropField fieldKey="commentaires" defaultLabel="Message du candidat" icon={Type}>
                       {() => (
                         <Textarea
-                          value={form.commentaires || ''}
+                          value={display.commentaires || ''}
                           onChange={e => set('commentaires', e.target.value)}
                           rows={3}
                           placeholder="Vide"
@@ -641,7 +641,7 @@ export default function EditTalentSheet({ talent, onClose, siblings, onSwitch }:
                 <PropField fieldKey="commentaire_francois" defaultLabel="Commentaire de François" icon={Type}>
                   {() => (
                     <Textarea
-                      value={form.commentaire_francois || ''}
+                      value={display.commentaire_francois || ''}
                       onChange={e => set('commentaire_francois', e.target.value)}
                       rows={6}
                       placeholder="Vide"
@@ -663,7 +663,7 @@ export default function EditTalentSheet({ talent, onClose, siblings, onSwitch }:
                   <PropField fieldKey="next_step" defaultLabel="Next Step" icon={ChevronDown} defaultOptions={NEXT_STEP_OPTIONS}>
                     {opts => (
                       <NotionSelect
-                        value={form.next_step}
+                        value={display.next_step}
                         onChange={v => set('next_step', v)}
                         options={opts!}
                       />
@@ -674,13 +674,13 @@ export default function EditTalentSheet({ talent, onClose, siblings, onSwitch }:
                       {() => (
                         <NotionInput
                           type="date"
-                          value={form.date_next_step || ''}
+                          value={display.date_next_step || ''}
                           onChange={e => set('date_next_step', e.target.value)}
                         />
                       )}
                     </PropField>
                     <PropField fieldKey="priorite_tasks" defaultLabel="Priorité" icon={ChevronDown} defaultOptions={PRIORITE_OPTIONS}>
-                      {opts => <NotionSelect value={form.priorite} onChange={v => set('priorite', v)} options={opts!} />}
+                      {opts => <NotionSelect value={display.priorite} onChange={v => set('priorite', v)} options={opts!} />}
                     </PropField>
                   </div>
                 </div>
