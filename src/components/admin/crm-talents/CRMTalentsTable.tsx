@@ -356,6 +356,19 @@ export default function CRMTalentsTable() {
   const renderCell = (talent: CRMTalent, col: ColumnDef) => {
     if (col.isCustom) return <span className="truncate text-[#9CA3AF] italic"></span>;
     let val = (talent as any)[col.key];
+    if (col.key === 'last_activity_at') {
+      const v = talent.last_activity_at || talent.date_contact;
+      return <span className="text-[#6B6B6B]">{fmtDateTime(v)}</span>;
+    }
+    if (col.key === 'date_contact') {
+      // True first contact = oldest date_contact across siblings (real historical first)
+      const siblings = siblingsByPrimaryId.get(talent.id) || [talent];
+      const min = siblings
+        .map(s => s.date_contact ? new Date(s.date_contact).getTime() : null)
+        .filter((n): n is number => n !== null && !isNaN(n));
+      const oldest = min.length ? new Date(Math.min(...min)).toISOString() : talent.date_contact;
+      return <span className="text-[#6B6B6B]">{fmtDateTime(oldest)}</span>;
+    }
     if (col.key === 'nom') {
       const showDot = isNewBrochureLead(talent);
       const isReturning = !!talent.reactivated_at;
