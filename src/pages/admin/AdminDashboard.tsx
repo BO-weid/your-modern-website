@@ -12,6 +12,7 @@ import WeeklyChart from '@/components/admin/dashboard/WeeklyChart';
 import InterviewsSection from '@/components/admin/dashboard/InterviewsSection';
 import CandidaturePipeline from '@/components/admin/dashboard/CandidaturePipeline';
 import { useWeeklyStats, useWeeklyInterviews, useWeeklyChartData, useCandidaturePipeline } from '@/hooks/useDashboardData';
+import CarreBreakdown from '@/components/admin/dashboard/CarreBreakdown';
 
 const AdminDashboard = () => {
   const { data: stats } = useWeeklyStats();
@@ -70,6 +71,11 @@ const AdminDashboard = () => {
           {chartData && <WeeklyChart data={chartData} />}
         </div>
         {stats && <LeadsByProgram brochuresByProgram={stats.brochuresByProgram} />}
+      </div>
+
+      {/* ECG Carré / Cube breakdown */}
+      <div className="mt-6">
+        <CarreBreakdown />
       </div>
 
       {/* Pipeline + Interviews + Recent contacts */}
