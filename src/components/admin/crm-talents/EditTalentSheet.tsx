@@ -859,9 +859,43 @@ function OtherEntriesSection({
   siblings?: CRMTalent[];
   onSwitch?: (t: CRMTalent) => void;
 }) {
-  const [open, setOpen] = useState(false);
-  const others = (siblings || []).filter(s => s.id !== currentId);
+  const [open, setOpen] = useState(true);
+  const [expanded, setExpanded] = useState<Set<string>>(new Set());
+  const others = (siblings || [])
+    .filter(s => s.id !== currentId)
+    .sort((a, b) => {
+      const da = a.date_contact ? new Date(a.date_contact).getTime() : 0;
+      const db = b.date_contact ? new Date(b.date_contact).getTime() : 0;
+      return db - da;
+    });
   if (others.length === 0) return null;
+
+  const toggleExpand = (id: string) => {
+    setExpanded(prev => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id); else next.add(id);
+      return next;
+    });
+  };
+
+  const fmtDate = (iso: string | null) => {
+    if (!iso) return '—';
+    return new Date(iso).toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', year: 'numeric' });
+  };
+
+  const fieldRows = (o: CRMTalent): Array<[string, string | null]> => ([
+    ['Source', o.source],
+    ['Nature du lead', o.nature_lead],
+    ["Niveau d'études", o.niveau_etudes || o.quelle_classe],
+    ['Artiste / Sportif', o.artiste_ou_sportif],
+    ['Discipline', o.discipline],
+    ['Message du candidat', o.commentaires],
+    ['Statut contact (à l\'époque)', o.statut_contact],
+    ['Qualification (à l\'époque)', o.qualification],
+    ['Téléphone', o.telephone],
+    ['Email', o.email],
+  ]);
+
   return (
     <section className="mt-4 pt-3 border-t border-[#EAEAEA]">
       <button
@@ -870,49 +904,67 @@ function OtherEntriesSection({
         className="w-full flex items-center justify-between group"
       >
         <span className="text-[11px] font-semibold uppercase tracking-wider text-[#1A1A1A] inline-flex items-center gap-2">
-          Autres entrées
+          Historique des demandes
           <span className="inline-flex items-center text-[10px] px-1.5 py-0.5 rounded-full bg-[#FBE8CC] text-[#9C5A1B] border border-[#F4D6AB] normal-case font-medium">
-            {others.length}
+            ↻ {others.length} ancienne{others.length > 1 ? 's' : ''} demande{others.length > 1 ? 's' : ''}
           </span>
         </span>
         <ChevronDown className={`h-4 w-4 text-[#6B7280] transition-transform ${open ? 'rotate-180' : ''}`} />
       </button>
       {open && (
         <div className="mt-3 space-y-2">
+          <div className="text-[11px] text-[#6B6B6B] italic">
+            La fiche affiche la demande la plus récente. Cliquez sur une demande antérieure pour voir toutes les infos du formulaire à ce moment-là.
+          </div>
           {others.map(o => {
-            const date = o.date_contact
-              ? new Date(o.date_contact).toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', year: 'numeric' })
-              : '—';
+            const isExp = expanded.has(o.id);
             return (
               <div
                 key={o.id}
-                className="flex items-center justify-between bg-white border border-[#EAEAEA] rounded-md px-3 py-2 text-[12px]"
+                className="bg-white border border-[#EAEAEA] rounded-md text-[12px] overflow-hidden"
               >
-                <div className="flex-1 min-w-0 flex items-center gap-3">
-                  <span className="text-[#6B7280] shrink-0 w-24">{date}</span>
-                  <span className="text-[#1A1A1A] truncate flex-1">{o.source || <span className="text-[#B0B0B0] italic">Sans source</span>}</span>
-                  {o.statut_contact && (
-                    <span className="text-[11px] px-1.5 py-0.5 rounded bg-[#F0F0F0] text-[#4B4B4B] truncate max-w-[160px]">
-                      {o.statut_contact}
-                    </span>
-                  )}
+                <div className="flex items-center justify-between px-3 py-2">
+                  <button
+                    type="button"
+                    onClick={() => toggleExpand(o.id)}
+                    className="flex-1 min-w-0 flex items-center gap-3 text-left"
+                  >
+                    <ChevronDown className={`h-3 w-3 text-[#9CA3AF] transition-transform shrink-0 ${isExp ? 'rotate-0' : '-rotate-90'}`} />
+                    <span className="text-[#6B7280] shrink-0 w-24">{fmtDate(o.date_contact)}</span>
+                    <span className="text-[#1A1A1A] truncate flex-1">{o.source || <span className="text-[#B0B0B0] italic">Sans source</span>}</span>
+                    {o.qualification && (
+                      <span className="text-[11px] px-1.5 py-0.5 rounded bg-[#F0F0F0] text-[#4B4B4B] truncate max-w-[160px]">
+                        {o.qualification}
+                      </span>
+                    )}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onSwitch?.(o)}
+                    className="ml-2 text-[11px] text-[#1F4E7A] hover:underline shrink-0"
+                  >
+                    Ouvrir
+                  </button>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => onSwitch?.(o)}
-                  className="ml-2 text-[11px] text-[#1F4E7A] hover:underline shrink-0"
-                >
-                  Voir cette entrée
-                </button>
+                {isExp && (
+                  <div className="px-3 pb-3 pt-1 border-t border-[#F0F0F0] bg-[#FAFAFA] grid grid-cols-2 gap-x-4 gap-y-2">
+                    {fieldRows(o).map(([label, value]) => (
+                      <div key={label} className="text-[11px]">
+                        <div className="text-[#6B7280] uppercase tracking-wide text-[10px]">{label}</div>
+                        <div className="text-[#1A1A1A] whitespace-pre-wrap break-words">
+                          {value && String(value).trim() ? value : <span className="text-[#B0B0B0] italic">—</span>}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
             );
           })}
-          <div className="text-[10px] text-[#9CA3AF] italic pt-1">
-            Lecture seule — aucune fusion n'est appliquée.
-          </div>
         </div>
       )}
     </section>
   );
 }
+
 
