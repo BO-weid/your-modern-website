@@ -527,7 +527,64 @@ export default function EditTalentSheet({ talent, onClose, siblings, onSwitch }:
         </SheetHeader>
 
         <TabsContent value="details" className="flex-1 overflow-y-auto px-6 py-4 mt-0 data-[state=inactive]:hidden" forceMount>
-          <div className="grid grid-cols-2 gap-x-6 gap-y-5">
+          {/* Sélecteur de formulaires (snapshots) */}
+          {submissions.length > 1 && (
+            <div className="mb-4 rounded-lg border border-[#EAEAEA] bg-[#FAFAF7] p-2">
+              <div className="flex items-center gap-1.5 flex-wrap">
+                <span className="text-[11px] uppercase tracking-wider text-[#6B6B6B] font-semibold px-1.5">
+                  Soumissions
+                </span>
+                {submissions.map((s, idx) => {
+                  const active = (viewingSubmissionId ?? 'current') === s.id;
+                  return (
+                    <button
+                      key={s.id}
+                      type="button"
+                      onClick={() => setViewingSubmissionId(s.isCurrent ? null : s.id)}
+                      className={`text-[12px] px-2.5 py-1 rounded-md border transition ${
+                        active
+                          ? 'bg-[#1A1A1A] text-white border-[#1A1A1A]'
+                          : 'bg-white text-[#1A1A1A] border-[#EAEAEA] hover:border-[#9CA3AF]'
+                      }`}
+                      title={s.source || ''}
+                    >
+                      <span className="font-medium">Formulaire {idx + 1}</span>
+                      <span className={`ml-1.5 ${active ? 'text-white/80' : 'text-[#6B6B6B]'}`}>
+                        — {fmtSubDate(s.date)}
+                      </span>
+                      {s.source && (
+                        <span className={`ml-1.5 text-[11px] ${active ? 'text-white/70' : 'text-[#9CA3AF]'}`}>
+                          · {s.source}
+                        </span>
+                      )}
+                      {idx === 0 && (
+                        <span className={`ml-1.5 text-[10px] px-1 py-px rounded ${active ? 'bg-white/20 text-white' : 'bg-[#E8F5E9] text-[#2F6B2F]'}`}>
+                          Actuel
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+              {readOnly && (
+                <div className="mt-2 px-1.5 text-[11px] text-[#9C5A1B] flex items-center justify-between gap-2">
+                  <span>
+                    Vous consultez une ancienne soumission en lecture seule. La fiche principale conserve toujours les infos les plus récentes.
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setViewingSubmissionId(null)}
+                    className="shrink-0 text-[11px] text-[#1F4E7A] hover:underline"
+                  >
+                    Revenir au formulaire actuel
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
+
+          <fieldset disabled={readOnly} className="contents">
+          <div className={`grid grid-cols-2 gap-x-6 gap-y-5 ${readOnly ? 'opacity-95' : ''}`}>
             {/* Engagement stats */}
             <div className="col-span-2 grid grid-cols-2 gap-3">
               <div className="rounded-lg border border-[#EAEAEA] bg-white px-4 py-3">
@@ -551,6 +608,7 @@ export default function EditTalentSheet({ talent, onClose, siblings, onSwitch }:
                 </div>
               </div>
             </div>
+
 
             {/* Identité */}
             <section>
