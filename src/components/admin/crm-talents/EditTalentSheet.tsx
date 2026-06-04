@@ -746,15 +746,12 @@ export default function EditTalentSheet({ talent, onClose, siblings, onSwitch }:
             </section>
 
             <div className="col-span-2">
-              <OtherEntriesSection
-                currentId={talent?.id}
-                siblings={siblings}
-                onSwitch={onSwitch}
-              />
               <HiddenPropertiesPanel />
             </div>
           </div>
+          </fieldset>
         </TabsContent>
+
 
         <TabsContent value="activity" className="flex-1 overflow-y-auto px-6 py-4 mt-0 data-[state=inactive]:hidden" forceMount>
           <TalentActivityTab talent={talent} />
