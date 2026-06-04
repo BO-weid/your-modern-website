@@ -116,8 +116,7 @@ type ColumnDef = {
 };
 
 const baseColumns: ColumnDef[] = [
-  { key: 'last_activity_at', label: 'Dernière demande', width: 140, type: 'datetime', kind: 'date', icon: Calendar, iconChar: '📅' },
-  { key: 'date_contact', label: 'Date 1er contact', width: 140, type: 'datetime', kind: 'date', icon: Calendar, iconChar: '📅' },
+  { key: 'last_activity_at', label: 'Date', width: 140, type: 'datetime', kind: 'date', icon: Calendar, iconChar: '📅' },
   { key: 'nom', label: 'Nom', width: 120, kind: 'text', icon: Type },
   { key: 'prenom', label: 'Prénom', width: 100, kind: 'text', icon: Type },
   { key: 'discipline', label: 'Discipline / Commentaire', width: 140, kind: 'text', icon: Type },
