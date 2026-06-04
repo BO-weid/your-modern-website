@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useProperty, usePropertyConfig, type SelectOption } from './usePropertyConfig';
 import { PropertyContextMenu } from './PropertyContextMenu';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
