@@ -317,8 +317,8 @@ export default function CRMTalentsTable() {
       });
     } else {
       result = [...result].sort((a, b) => {
-        const da = a.date_contact ? new Date(a.date_contact).getTime() : 0;
-        const db = b.date_contact ? new Date(b.date_contact).getTime() : 0;
+        const da = (a.last_activity_at || a.date_contact) ? new Date(a.last_activity_at || a.date_contact!).getTime() : 0;
+        const db = (b.last_activity_at || b.date_contact) ? new Date(b.last_activity_at || b.date_contact!).getTime() : 0;
         return db - da;
       });
     }
