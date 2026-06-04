@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useProperty, usePropertyConfig, type SelectOption } from './usePropertyConfig';
 import { PropertyContextMenu } from './PropertyContextMenu';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -325,8 +325,103 @@ export default function EditTalentSheet({ talent, onClose, siblings, onSwitch }:
       f.discipline = [c, d].filter(Boolean).join(' / ');
       delete f.commentaire;
       setForm(f);
+      setViewingSubmissionId(null);
     }
   }, [talent]);
+
+  // ---- Submissions selector (form snapshots) ----
+  const [viewingSubmissionId, setViewingSubmissionId] = useState<string | null>(null);
+
+  const { data: snapshotLogs = [] } = useQuery({
+    queryKey: ['talent-snapshot-logs', talent?.id],
+    enabled: !!talent?.id,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('talent_activity_logs')
+        .select('id, occurred_at, metadata, action_type, description')
+        .eq('talent_id', talent!.id)
+        .order('occurred_at', { ascending: false });
+      if (error) throw error;
+      return (data || []).filter((l: any) => l.metadata?.submission_snapshot);
+    },
+  });
+
+  type Submission = {
+    id: string;
+    date: string;
+    source: string | null;
+    values: Record<string, any>;
+    isCurrent: boolean;
+  };
+
+  const submissions: Submission[] = useMemo(() => {
+    if (!talent) return [];
+    const list: Submission[] = [];
+    list.push({
+      id: 'current',
+      date: (talent as any).last_activity_at || talent.date_contact || (talent as any).updated_at || (talent as any).created_at || '',
+      source: (talent as any).source || null,
+      values: form,
+      isCurrent: true,
+    });
+    for (const log of snapshotLogs as any[]) {
+      const snap = log.metadata?.submission_snapshot || {};
+      list.push({
+        id: log.id,
+        date: log.occurred_at,
+        source: snap.source || log.metadata?.source || null,
+        values: snap,
+        isCurrent: false,
+      });
+    }
+    for (const sib of (siblings || []).filter(s => s.id !== talent.id)) {
+      list.push({
+        id: `sib-${sib.id}`,
+        date: sib.date_contact || '',
+        source: (sib as any).source || null,
+        values: sib as any,
+        isCurrent: false,
+      });
+    }
+    list.sort((a, b) => new Date(b.date || 0).getTime() - new Date(a.date || 0).getTime());
+    return list;
+  }, [talent, form, snapshotLogs, siblings]);
+
+  const viewing = viewingSubmissionId
+    ? submissions.find(s => s.id === viewingSubmissionId) || null
+    : null;
+  const readOnly = !!viewing;
+
+  const display: Record<string, string> = useMemo(() => {
+    if (!viewing) return form;
+    const v = viewing.values || {};
+    const cm = (v.commentaire ?? '').toString().trim();
+    const dd = (v.discipline ?? '').toString().trim();
+    const out: Record<string, string> = {};
+    const keys = [
+      'prenom','nom','email','telephone',
+      'statut_contact','qualification','priorite','dernier_contact',
+      'nature_lead','niveau_etudes','quelle_classe','artiste_ou_sportif',
+      'commentaires','commentaire_francois','next_step','date_next_step',
+    ];
+    for (const k of keys) {
+      const val = v[k];
+      out[k] = val == null ? '' : String(val);
+    }
+    if (!out.niveau_etudes && out.quelle_classe) out.niveau_etudes = out.quelle_classe;
+    out.discipline = [cm, dd].filter(Boolean).join(' / ');
+    // Fall back to current form for fields the snapshot never captured (email, internal CRM fields)
+    if (!out.email) out.email = form.email || '';
+    return out;
+  }, [viewing, form]);
+
+  const fmtSubDate = (iso: string) => {
+    if (!iso) return '—';
+    try { return new Date(iso).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' }); }
+    catch { return iso; }
+  };
+
+
 
   const updateMutation = useMutation({
     mutationFn: async (data: Record<string, string>) => {
@@ -432,7 +527,64 @@ export default function EditTalentSheet({ talent, onClose, siblings, onSwitch }:
         </SheetHeader>
 
         <TabsContent value="details" className="flex-1 overflow-y-auto px-6 py-4 mt-0 data-[state=inactive]:hidden" forceMount>
-          <div className="grid grid-cols-2 gap-x-6 gap-y-5">
+          {/* Sélecteur de formulaires (snapshots) */}
+          {submissions.length > 1 && (
+            <div className="mb-4 rounded-lg border border-[#EAEAEA] bg-[#FAFAF7] p-2">
+              <div className="flex items-center gap-1.5 flex-wrap">
+                <span className="text-[11px] uppercase tracking-wider text-[#6B6B6B] font-semibold px-1.5">
+                  Soumissions
+                </span>
+                {submissions.map((s, idx) => {
+                  const active = (viewingSubmissionId ?? 'current') === s.id;
+                  return (
+                    <button
+                      key={s.id}
+                      type="button"
+                      onClick={() => setViewingSubmissionId(s.isCurrent ? null : s.id)}
+                      className={`text-[12px] px-2.5 py-1 rounded-md border transition ${
+                        active
+                          ? 'bg-[#1A1A1A] text-white border-[#1A1A1A]'
+                          : 'bg-white text-[#1A1A1A] border-[#EAEAEA] hover:border-[#9CA3AF]'
+                      }`}
+                      title={s.source || ''}
+                    >
+                      <span className="font-medium">Formulaire {idx + 1}</span>
+                      <span className={`ml-1.5 ${active ? 'text-white/80' : 'text-[#6B6B6B]'}`}>
+                        — {fmtSubDate(s.date)}
+                      </span>
+                      {s.source && (
+                        <span className={`ml-1.5 text-[11px] ${active ? 'text-white/70' : 'text-[#9CA3AF]'}`}>
+                          · {s.source}
+                        </span>
+                      )}
+                      {idx === 0 && (
+                        <span className={`ml-1.5 text-[10px] px-1 py-px rounded ${active ? 'bg-white/20 text-white' : 'bg-[#E8F5E9] text-[#2F6B2F]'}`}>
+                          Actuel
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+              {readOnly && (
+                <div className="mt-2 px-1.5 text-[11px] text-[#9C5A1B] flex items-center justify-between gap-2">
+                  <span>
+                    Vous consultez une ancienne soumission en lecture seule. La fiche principale conserve toujours les infos les plus récentes.
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setViewingSubmissionId(null)}
+                    className="shrink-0 text-[11px] text-[#1F4E7A] hover:underline"
+                  >
+                    Revenir au formulaire actuel
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
+
+          <fieldset disabled={readOnly} className="contents">
+          <div className={`grid grid-cols-2 gap-x-6 gap-y-5 ${readOnly ? 'opacity-95' : ''}`}>
             {/* Engagement stats */}
             <div className="col-span-2 grid grid-cols-2 gap-3">
               <div className="rounded-lg border border-[#EAEAEA] bg-white px-4 py-3">
@@ -457,21 +609,22 @@ export default function EditTalentSheet({ talent, onClose, siblings, onSwitch }:
               </div>
             </div>
 
+
             {/* Identité */}
             <section>
               <SectionHeader>Identité</SectionHeader>
               <div className="grid grid-cols-2 gap-3">
                 <PropField fieldKey="prenom" defaultLabel="Prénom" icon={Type}>
-                  {() => <NotionInput value={form.prenom || ''} onChange={e => set('prenom', e.target.value)} />}
+                  {() => <NotionInput value={display.prenom || ''} onChange={e => set('prenom', e.target.value)} />}
                 </PropField>
                 <PropField fieldKey="nom" defaultLabel="Nom" icon={Type}>
-                  {() => <NotionInput value={form.nom || ''} onChange={e => set('nom', e.target.value)} />}
+                  {() => <NotionInput value={display.nom || ''} onChange={e => set('nom', e.target.value)} />}
                 </PropField>
                 <PropField fieldKey="email" defaultLabel="Email" icon={AtSign}>
-                  {() => <NotionInput type="email" value={form.email || ''} onChange={e => set('email', e.target.value)} />}
+                  {() => <NotionInput type="email" value={display.email || ''} onChange={e => set('email', e.target.value)} />}
                 </PropField>
                 <PropField fieldKey="telephone" defaultLabel="Téléphone" icon={Phone}>
-                  {() => <NotionInput value={form.telephone || ''} onChange={e => set('telephone', e.target.value)} />}
+                  {() => <NotionInput value={display.telephone || ''} onChange={e => set('telephone', e.target.value)} />}
                 </PropField>
               </div>
             </section>
@@ -481,16 +634,16 @@ export default function EditTalentSheet({ talent, onClose, siblings, onSwitch }:
               <SectionHeader>Suivi commercial</SectionHeader>
               <div className="grid grid-cols-2 gap-3">
                 <PropField fieldKey="statut_contact" defaultLabel="Statut Contact" icon={ChevronDown} defaultOptions={STATUT_CONTACT_OPTIONS}>
-                  {opts => <NotionSelect value={form.statut_contact} onChange={v => set('statut_contact', v)} options={opts!} />}
+                  {opts => <NotionSelect value={display.statut_contact} onChange={v => set('statut_contact', v)} options={opts!} />}
                 </PropField>
                 <PropField fieldKey="qualification" defaultLabel="Qualification" icon={ChevronDown} defaultOptions={QUALIFICATION_OPTIONS}>
-                  {opts => <NotionSelect value={form.qualification} onChange={v => set('qualification', v)} options={opts!} />}
+                  {opts => <NotionSelect value={display.qualification} onChange={v => set('qualification', v)} options={opts!} />}
                 </PropField>
                 <PropField fieldKey="priorite" defaultLabel="Priorité" icon={ChevronDown} defaultOptions={PRIORITE_OPTIONS}>
-                  {opts => <NotionSelect value={form.priorite} onChange={v => set('priorite', v)} options={opts!} />}
+                  {opts => <NotionSelect value={display.priorite} onChange={v => set('priorite', v)} options={opts!} />}
                 </PropField>
                 <PropField fieldKey="dernier_contact" defaultLabel="Dernier contact" icon={Calendar}>
-                  {() => <NotionInput type="date" value={form.dernier_contact || ''} onChange={e => set('dernier_contact', e.target.value)} />}
+                  {() => <NotionInput type="date" value={display.dernier_contact || ''} onChange={e => set('dernier_contact', e.target.value)} />}
                 </PropField>
               </div>
             </section>
@@ -501,19 +654,19 @@ export default function EditTalentSheet({ talent, onClose, siblings, onSwitch }:
                 <SectionHeader>Profil candidat</SectionHeader>
                 <div className="grid grid-cols-2 gap-3">
                   <PropField fieldKey="nature_lead" defaultLabel="Nature du lead" icon={ChevronDown} defaultOptions={NATURE_OPTIONS}>
-                    {opts => <NotionSelect value={form.nature_lead} onChange={v => set('nature_lead', v)} options={opts!} />}
+                    {opts => <NotionSelect value={display.nature_lead} onChange={v => set('nature_lead', v)} options={opts!} />}
                   </PropField>
                   <PropField fieldKey="niveau_etudes" defaultLabel="Niveau d'études" icon={ChevronDown} defaultOptions={NIVEAU_ETUDES_OPTIONS}>
-                    {opts => <NotionSelect value={form.niveau_etudes} onChange={v => set('niveau_etudes', v)} options={opts!} />}
+                    {opts => <NotionSelect value={display.niveau_etudes} onChange={v => set('niveau_etudes', v)} options={opts!} />}
                   </PropField>
                   <PropField fieldKey="artiste_ou_sportif" defaultLabel="Artiste / Sportif" icon={ChevronDown} defaultOptions={ARTISTE_SPORTIF_COLORED_OPTIONS}>
-                    {opts => <NotionSelect value={form.artiste_ou_sportif} onChange={v => set('artiste_ou_sportif', v)} options={opts!} />}
+                    {opts => <NotionSelect value={display.artiste_ou_sportif} onChange={v => set('artiste_ou_sportif', v)} options={opts!} />}
                   </PropField>
                   <div className="col-span-2">
                     <PropField fieldKey="discipline" defaultLabel="Discipline / Commentaire" icon={Type}>
                       {() => (
                         <Textarea
-                          value={form.discipline || ''}
+                          value={display.discipline || ''}
                           onChange={e => set('discipline', e.target.value)}
                           rows={5}
                           placeholder="Vide"
@@ -526,7 +679,7 @@ export default function EditTalentSheet({ talent, onClose, siblings, onSwitch }:
                     <PropField fieldKey="commentaires" defaultLabel="Message du candidat" icon={Type}>
                       {() => (
                         <Textarea
-                          value={form.commentaires || ''}
+                          value={display.commentaires || ''}
                           onChange={e => set('commentaires', e.target.value)}
                           rows={3}
                           placeholder="Vide"
@@ -546,7 +699,7 @@ export default function EditTalentSheet({ talent, onClose, siblings, onSwitch }:
                 <PropField fieldKey="commentaire_francois" defaultLabel="Commentaire de François" icon={Type}>
                   {() => (
                     <Textarea
-                      value={form.commentaire_francois || ''}
+                      value={display.commentaire_francois || ''}
                       onChange={e => set('commentaire_francois', e.target.value)}
                       rows={6}
                       placeholder="Vide"
@@ -568,7 +721,7 @@ export default function EditTalentSheet({ talent, onClose, siblings, onSwitch }:
                   <PropField fieldKey="next_step" defaultLabel="Next Step" icon={ChevronDown} defaultOptions={NEXT_STEP_OPTIONS}>
                     {opts => (
                       <NotionSelect
-                        value={form.next_step}
+                        value={display.next_step}
                         onChange={v => set('next_step', v)}
                         options={opts!}
                       />
@@ -579,13 +732,13 @@ export default function EditTalentSheet({ talent, onClose, siblings, onSwitch }:
                       {() => (
                         <NotionInput
                           type="date"
-                          value={form.date_next_step || ''}
+                          value={display.date_next_step || ''}
                           onChange={e => set('date_next_step', e.target.value)}
                         />
                       )}
                     </PropField>
                     <PropField fieldKey="priorite_tasks" defaultLabel="Priorité" icon={ChevronDown} defaultOptions={PRIORITE_OPTIONS}>
-                      {opts => <NotionSelect value={form.priorite} onChange={v => set('priorite', v)} options={opts!} />}
+                      {opts => <NotionSelect value={display.priorite} onChange={v => set('priorite', v)} options={opts!} />}
                     </PropField>
                   </div>
                 </div>
@@ -593,15 +746,12 @@ export default function EditTalentSheet({ talent, onClose, siblings, onSwitch }:
             </section>
 
             <div className="col-span-2">
-              <OtherEntriesSection
-                currentId={talent?.id}
-                siblings={siblings}
-                onSwitch={onSwitch}
-              />
               <HiddenPropertiesPanel />
             </div>
           </div>
+          </fieldset>
         </TabsContent>
+
 
         <TabsContent value="activity" className="flex-1 overflow-y-auto px-6 py-4 mt-0 data-[state=inactive]:hidden" forceMount>
           <TalentActivityTab talent={talent} />
@@ -638,11 +788,13 @@ export default function EditTalentSheet({ talent, onClose, siblings, onSwitch }:
 
           <Button
             onClick={() => updateMutation.mutate(form)}
-            disabled={updateMutation.isPending}
-            className="bg-[#1A1A1A] hover:bg-black text-white px-5"
+            disabled={updateMutation.isPending || readOnly}
+            title={readOnly ? 'Lecture seule : revenez au formulaire actuel pour modifier' : undefined}
+            className="bg-[#1A1A1A] hover:bg-black text-white px-5 disabled:opacity-60"
           >
-            {updateMutation.isPending ? 'Enregistrement...' : 'Enregistrer'}
+            {updateMutation.isPending ? 'Enregistrement...' : readOnly ? 'Lecture seule' : 'Enregistrer'}
           </Button>
+
         </div>
         </Tabs>
       </SheetContent>
