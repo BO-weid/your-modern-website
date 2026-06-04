@@ -187,6 +187,23 @@ const columnMappingsByType: Record<ImportType, Record<string, string[]>> = {
   },
 };
 
+// Normalise un libellé de programme libre (export CSV·Tally) vers les slugs canoniques
+// de l'app (prepa-ecg / prepa-mpsi / prepa-pcsi / school-talents). Ainsi une candidature
+// importée est correctement étiquetée dans le CRM au lieu d'afficher la valeur brute.
+// Les cas génériques « scientifique » (sans MPSI/PCSI explicite) restent en
+// 'prepa-scientifique' : info insuffisante pour trancher → signalé « à préciser » côté CRM.
+const normalizeProgramSlug = (raw: string): string => {
+  const v = (raw || '').toLowerCase().trim();
+  if (!v) return 'Non spécifié';
+  if (['prepa-ecg', 'prepa-mpsi', 'prepa-pcsi', 'school-talents'].includes(v)) return v;
+  if (v.includes('ecg') || v.includes('commerce')) return 'prepa-ecg';
+  if (v.includes('mpsi') || v.includes('mp2i') || /\bmp\b/.test(v)) return 'prepa-mpsi';
+  if (v.includes('pcsi') || v.includes('psi') || /\bpc\b/.test(v)) return 'prepa-pcsi';
+  if (v.includes('talent')) return 'school-talents';
+  if (v.includes('scientifique') || v.includes('ingénieur') || v.includes('ingenieur')) return 'prepa-scientifique';
+  return raw.trim(); // valeur inconnue : on conserve le brut tel quel
+};
+
 const AdminImport = () => {
   const [importType, setImportType] = useState<ImportType | null>(null);
   const [file, setFile] = useState<File | null>(null);
@@ -541,10 +558,15 @@ const AdminImport = () => {
 
         // Create related records based on import type
         if (importType === 'candidatures') {
+          // Une candidature importée correspond à une soumission existante (export
+          // CSV·Tally) : on la marque COMPLÈTE par défaut (status + submitted_at).
+          // Sinon submitted_at reste null et toutes les candidatures importées
+          // s'afficheraient « Partielle » à vie dans le CRM.
           const candidatureData: Record<string, any> = {
             contact_id: contactId,
-            program: row[mappings.program]?.trim() || 'Non spécifié',
-            status: 'en_cours',
+            program: normalizeProgramSlug(row[mappings.program]?.trim() || ''),
+            status: 'complete',
+            submitted_at: new Date().toISOString(),
           };
           if (mappings.niveau) candidatureData.niveau = row[mappings.niveau]?.trim();
           if (mappings.specialites) candidatureData.specialites = row[mappings.specialites]?.split(',').map((s: string) => s.trim());
