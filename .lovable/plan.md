@@ -1,62 +1,43 @@
 ## Problème
 
-Dans l'onglet **Priorité Parcoursup** du CRM :
+Dans le CRM admin, onglet **Priorité Parcoursup**, le badge ✅ Gagné s'affiche pour ~80+ leads. Or il ne devrait concerner que les personnes ayant réellement **complété/soumis** leur candidature entre le 2 juin 2026 et aujourd'hui.
 
-1. **Compteur « Parti ailleurs » bloqué à 0** — quand on clique sur la croix (lost) d'un lead, il disparaît immédiatement de la liste et n'est plus compté. Léo-Paul Chen est bien marqué `lost` en base, mais comme le contact n'a aucune raison de priorité manuelle ni de candidature, plus rien ne le maintient dans la liste.
-2. **Badge « Gagné » manquant** sur un lead dont la candidature est devenue complète — la détection automatique existe (`completeCandidatureContactIds`) mais ne couvre pas tous les statuts post-Parcoursup utilisés en base.
+## Cause
 
-## Cause technique
+Dans `src/pages/admin/AdminCRM.tsx` (mémo `completeCandidatureContactIds`, lignes 538-589), la date de référence utilisée pour filtrer est :
 
-### Bug 1 — disparition des « lost »
+```ts
+const refIso = c.updated_at || c.submitted_at || c.created_at;
+```
 
-`src/lib/contactPriority.ts` désactive toutes les raisons auto (`past_jpo`, `hot_no_jpo`, `partial_candidature`) dès que `isLost = true`. Le contact sort donc de `priorityContacts` (`AdminCRM.tsx` ligne 753), et le résumé du tableau (`PriorityLeadsTable.tsx` ligne 292) compte les statuts à partir de cette liste filtrée → `lost = 0`.
+Conséquence : toute candidature dont on a simplement **modifié un champ** après le 2 juin (changement de statut manuel, fusion, note interne…) passe le filtre, même si elle n'a **jamais été soumise** ou si elle a été soumise avant la cutoff. Sur la base actuelle :
 
-### Bug 2 — détection « Gagné » trop stricte
+- Statuts « post-instruction » au total : ~150 candidatures
+- Mais **23 seulement** ont `submitted_at >= 2026-06-02` (chiffre attendu).
 
-`AdminCRM.tsx` ligne 538 : `isComplete = c.submitted_at !== null && c.status !== 'en_cours'`. Or beaucoup de candidatures complètes ont `submitted_at IS NULL` mais un statut non-`en_cours` (`acompte_verse`, `proposition_acceptation`, `a_ete_recontacte`, `delai_depasse`, `proposition_declinee`, etc., vérifié en base). Ces leads ne sont jamais détectés comme « gagnés ».
+Le fallback sur `updated_at` / `created_at` est donc la source du sur-comptage.
 
-Précision : Proposition déclinée n'est pas un gagné, c'est un perdu. Ensuite, ils ne doivent être comptés comme gagnés que si ils ont été gagnés (sens large) après le 2 juin 2026.
+## Correctif
 
-De plus, dans `PriorityLeadsTable.tsx` ligne 296, l'issue « Gagné » court-circuite le comptage : un lead à la fois « lost » et « complete » serait compté comme gagné et jamais comme lost. Il faut donner la priorité au choix manuel `lost`.
+Dans `src/pages/admin/AdminCRM.tsx`, mémo `completeCandidatureContactIds` :
 
-## Correctifs
+1. **Exiger `submitted_at` non null** : une candidature « gagnée » doit avoir été soumise.
+2. **Filtrer uniquement sur `submitted_at >= 2026-06-02`** (plus de fallback sur `updated_at` ni `created_at`).
+3. Conserver la liste actuelle des statuts « won » (déjà bonne : `complete`, `accepte`, `liste_attente`, `acompte_verse`, `proposition_acceptee`, `proposition_acceptation`, `entretien_fixe`, `a_ete_recontacte`, `delai_depasse`, `refuse` — `proposition_declinee` et `abandonne` restent exclus).
+4. La date stockée dans `completeInfo` (utilisée pour l'affichage « Gagné famille ») devient `submitted_at` directement.
 
-### 1. Garder les leads marqués « Perdu » visibles dans la liste
+Aucune autre logique à toucher : `PriorityLeadsTable.tsx` consomme déjà `completeCandidatureContactIds` tel quel, et le badge ✅ Gagné disparaîtra automatiquement pour les leads qui ne respectent pas la nouvelle règle.
 
-Dans `src/lib/contactPriority.ts`, ajouter une nouvelle raison de priorité `manual_lost` qui maintient le contact dans la liste quand `brochureCallStatus === 'lost'` (uniquement si pas dismissé). Ainsi :
+## Fichier modifié
 
-- le contact reste visible avec son bouton « X » actif,
-- il est compté dans « Parti ailleurs »,
-- il garde son comportement actuel pour les autres signaux (les autres raisons restent désactivées par `isLost`).
-
-Ajouter le code `manual_lost` à `PriorityReasonCode` (sans l'afficher dans le filtre déroulant `priorityReasonFilter`, pour ne pas polluer l'UX).
-
-### 2. Élargir la détection « Gagné »
-
-Dans `src/pages/admin/AdminCRM.tsx` (mémo `completeCandidatureContactIds`), changer la condition pour considérer une candidature « complète » dès que son `status` est dans la liste des statuts post-instruction, indépendamment de `submitted_at` :
-
-Statuts comptés comme complets :
-`complete`, `accepte`, `refuse`, `liste_attente`, `acompte_verse`, `proposition_acceptee`, `proposition_acceptation`, `entretien_fixe`, `a_ete_recontacte`, `delai_depasse`.
-
-Statuts NON complets : `en_cours`, `abandonne`.
-
-Cela couvre les ~158 candidatures réellement instruites au lieu des ~5 actuelles.
-
-### 3. Priorité du choix manuel sur l'auto-Gagné dans le résumé et l'affichage
-
-Dans `PriorityLeadsTable.tsx` :
-
-- résumé (ligne 292) : si `call_status === 'lost'`, compter comme `lost` avant de tester `isWon`.
-- rendu de la colonne Statut (ligne 649) : afficher les 5 boutons (et garder le X actif) si `call_status === 'lost'`, même si `isWon` serait vrai. Le badge « Gagné » continue de s'afficher pour tous les autres cas.
-
-## Fichiers modifiés
-
-- `src/lib/contactPriority.ts` — ajout raison `manual_lost`
-- `src/pages/admin/AdminCRM.tsx` — condition `isComplete` élargie
-- `src/components/admin/PriorityLeadsTable.tsx` — priorité `lost` > `won` dans summary et rendu
+- `src/pages/admin/AdminCRM.tsx` — resserrement du filtre dans le mémo `completeCandidatureContactIds`.
 
 ## Hors scope
 
-- Pas d'ajout de bouton manuel « Gagné » (confirmé par l'utilisatrice : détection auto uniquement).
-- Pas de modification de la table `candidatures` ni d'edge function.
-- Pas de realtime Supabase (les invalidations React Query suffisent dès que la liste cesse de filtrer le contact).
+- Pas de changement du composant `PriorityLeadsTable.tsx`.
+- Pas de changement de la table `candidatures` ni des statuts.
+- Pas de modification de la logique « partielle » ni de l'onglet Activité.
+
+## Résultat attendu
+
+Après correctif : ~23 leads affichent le badge ✅ Gagné (au lieu de 80+), correspondant aux candidatures réellement soumises depuis le 2 juin 2026.
