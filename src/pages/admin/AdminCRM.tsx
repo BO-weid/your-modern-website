@@ -769,10 +769,7 @@ const AdminCRMInner = () => {
   // l'onglet année précédente (basé sur la dernière interaction).
   const filteredPreviousYearContacts = useMemo(() => {
     return previousYearContacts.filter(contact => {
-      const matchesSearch =
-        contact.first_name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        contact.last_name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        contact.email?.toLowerCase().includes(searchTerm.toLowerCase());
+      const matchesSearch = matchesContactSearch(contact, searchTerm);
       const derived = getDerivedContactStatus(contact, derivedSignalsMap.get(contact.id) || {});
       const matchesStatus = filterStatus === 'all' || derived === filterStatus;
       const universe = contactSignals.get(contact.id)?.universe ?? 'autre';
