@@ -339,20 +339,30 @@ export default function ManualInscriptionDialog({ onCreated, editData }: Props) 
               </div>
               <div className="space-y-1">
                 <Label className="text-xs">Programme *</Label>
-                <RadioGroup value={watch('programme') || ''} onValueChange={v => setValue('programme', v)} className="flex gap-3">
+                <RadioGroup value={watch('programme') || ''} onValueChange={v => setValue('programme', v)} className="flex gap-3 flex-wrap">
                   <div className="flex items-center gap-1.5"><RadioGroupItem value="ECG" id="mp-ecg" /><Label htmlFor="mp-ecg" className="text-xs font-normal">ECG</Label></div>
                   <div className="flex items-center gap-1.5"><RadioGroupItem value="MPSI" id="mp-mpsi" /><Label htmlFor="mp-mpsi" className="text-xs font-normal">MPSI</Label></div>
                   <div className="flex items-center gap-1.5"><RadioGroupItem value="PCSI" id="mp-pcsi" /><Label htmlFor="mp-pcsi" className="text-xs font-normal">PCSI</Label></div>
+                  <div className="flex items-center gap-1.5"><RadioGroupItem value="school-talents" id="mp-talents" /><Label htmlFor="mp-talents" className="text-xs font-normal">WeiD School Talents</Label></div>
                 </RadioGroup>
                 {errors.programme && <p className="text-xs text-destructive">{errors.programme.message}</p>}
               </div>
               <div className="space-y-1">
-                <Label className="text-xs">Niveau *</Label>
-                <RadioGroup value={watch('niveauInscription') || ''} onValueChange={v => setValue('niveauInscription', v)} className="flex gap-3">
-                  <div className="flex items-center gap-1.5"><RadioGroupItem value="premiere_annee" id="mn-1" /><Label htmlFor="mn-1" className="text-xs font-normal">1ère année</Label></div>
-                  <div className="flex items-center gap-1.5"><RadioGroupItem value="carre" id="mn-2" /><Label htmlFor="mn-2" className="text-xs font-normal">Carré</Label></div>
-                  <div className="flex items-center gap-1.5"><RadioGroupItem value="cube" id="mn-3" /><Label htmlFor="mn-3" className="text-xs font-normal">Cube</Label></div>
-                </RadioGroup>
+                <Label className="text-xs">Niveau</Label>
+                {programme === 'school-talents' ? (
+                  <RadioGroup value={watch('niveauInscription') || ''} onValueChange={v => setValue('niveauInscription', v)} className="flex gap-3 flex-wrap">
+                    <div className="flex items-center gap-1.5"><RadioGroupItem value="1A" id="mn-1a" /><Label htmlFor="mn-1a" className="text-xs font-normal">1A</Label></div>
+                    <div className="flex items-center gap-1.5"><RadioGroupItem value="2A" id="mn-2a" /><Label htmlFor="mn-2a" className="text-xs font-normal">2A</Label></div>
+                    <div className="flex items-center gap-1.5"><RadioGroupItem value="3A" id="mn-3a" /><Label htmlFor="mn-3a" className="text-xs font-normal">3A</Label></div>
+                    <div className="flex items-center gap-1.5"><RadioGroupItem value="4A" id="mn-4a" /><Label htmlFor="mn-4a" className="text-xs font-normal">4A</Label></div>
+                  </RadioGroup>
+                ) : (
+                  <RadioGroup value={watch('niveauInscription') || ''} onValueChange={v => setValue('niveauInscription', v)} className="flex gap-3">
+                    <div className="flex items-center gap-1.5"><RadioGroupItem value="premiere_annee" id="mn-1" /><Label htmlFor="mn-1" className="text-xs font-normal">1ère année</Label></div>
+                    <div className="flex items-center gap-1.5"><RadioGroupItem value="carre" id="mn-2" /><Label htmlFor="mn-2" className="text-xs font-normal">Carré</Label></div>
+                    <div className="flex items-center gap-1.5"><RadioGroupItem value="cube" id="mn-3" /><Label htmlFor="mn-3" className="text-xs font-normal">Cube</Label></div>
+                  </RadioGroup>
+                )}
                 {errors.niveauInscription && <p className="text-xs text-destructive">{errors.niveauInscription.message}</p>}
               </div>
               {programme === 'ECG' && (
