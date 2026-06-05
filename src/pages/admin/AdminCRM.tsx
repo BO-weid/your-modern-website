@@ -1172,7 +1172,10 @@ const AdminCRMInner = () => {
 
         {/* Brochures - Priority Sales Tab */}
         <TabsContent value="brochures">
-          <BrochureLeadsTable onContactClick={handleOpenProfile} />
+          <BrochureLeadsTable
+            onContactClick={handleOpenProfile}
+            heatScoreMap={heatScoreByContact}
+          />
 
         </TabsContent>
 

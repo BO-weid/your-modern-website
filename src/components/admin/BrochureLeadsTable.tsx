@@ -39,6 +39,7 @@ import { getDerivedBrochureStatus, computeLastCallDate } from '@/lib/brochureLea
 import { classifyProgram, UNIVERSE_LABELS, type Universe } from '@/lib/contactUniverse';
 import { NiveauBadge } from './NiveauBadge';
 import { normalizeNiveau, type NiveauBucket } from '@/lib/niveau';
+import { HEAT_SIGNAL_LABELS, type HeatResult } from '@/lib/heatScore';
 
 const programLabels: Record<string, string> = {
   'prepa-ecg': 'Prépa ECG',
@@ -87,6 +88,13 @@ const studentLevelLabels: Record<string, string> = {
 
 interface BrochureLeadsTableProps {
   onContactClick?: (contact: any) => void;
+  /**
+   * Map contact_id -> score de chaleur (récence × intensité), calculée dans
+   * AdminCRM (cf. src/lib/heatScore.ts). Permet d'afficher les colonnes
+   * « Chaleur » et « Dernier signal », avec EXACTEMENT les mêmes pondérations
+   * que l'onglet Priorité Parcoursup. Lecture seule, pas de tri.
+   */
+  heatScoreMap?: Map<string, HeatResult>;
 }
 
 const firstCallOptions: Record<string, { label: string; color: string }> = {
@@ -99,7 +107,7 @@ const secondCallOptions: Record<string, { label: string; color: string }> = {
   'done': { label: 'Effectué', color: 'bg-green-500/10 text-green-400 border-green-500/30' },
 };
 
-const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
+const BrochureLeadsTable = ({ onContactClick, heatScoreMap }: BrochureLeadsTableProps) => {
   const [searchTerm, setSearchTerm] = useState('');
   const [searchParams, setSearchParams] = useSearchParams();
   const [filterStatus, setFilterStatus] = useState<string>(searchParams.get('leadStatus') || 'all');
@@ -524,6 +532,8 @@ const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
             <TableHeader>
               <TableRow className="border-[hsl(220,20%,20%)] hover:bg-transparent">
                 <TableHead className="text-muted-foreground">Contact</TableHead>
+                <TableHead className="text-muted-foreground">Chaleur</TableHead>
+                <TableHead className="text-muted-foreground">Dernier signal</TableHead>
                 <TableHead className="text-muted-foreground">Programme</TableHead>
                 <TableHead className="text-muted-foreground">Date demande</TableHead>
                 <TableHead className="text-muted-foreground">Statut contact</TableHead>
@@ -540,7 +550,7 @@ const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
             <TableBody>
               {isLoading ? (
                 <TableRow>
-                   <TableCell colSpan={12} className="text-center py-8 text-muted-foreground">
+                   <TableCell colSpan={14} className="text-center py-8 text-muted-foreground">
                     Chargement...
                   </TableCell>
                 </TableRow>
@@ -599,6 +609,42 @@ const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
                             </p>
                           )}
                         </div>
+                      </TableCell>
+                      {/* Chaleur — mêmes pondérations que l'onglet Priorité Parcoursup (heatScore.ts) */}
+                      <TableCell>
+                        {(() => {
+                          const heat = heatScoreMap?.get(lead.contact_id);
+                          return heat ? (
+                            <Badge
+                              variant="outline"
+                              title={`Score de chaleur : ${heat.score}`}
+                              className={cn('text-xs whitespace-nowrap', heat.band.color)}
+                            >
+                              {heat.band.flames} {heat.band.label}
+                            </Badge>
+                          ) : (
+                            <span className="text-muted-foreground">—</span>
+                          );
+                        })()}
+                      </TableCell>
+                      {/* Dernier signal (clic mail, ouverture, candidature, JPO…) */}
+                      <TableCell className="text-xs">
+                        {(() => {
+                          const heat = heatScoreMap?.get(lead.contact_id);
+                          return heat?.lastSignal ? (
+                            <div className="flex flex-col leading-tight">
+                              <span className="text-foreground/80">{HEAT_SIGNAL_LABELS[heat.lastSignal.type]}</span>
+                              <span
+                                className="text-muted-foreground"
+                                title={format(heat.lastSignal.at, 'dd MMM yyyy HH:mm', { locale: fr })}
+                              >
+                                {formatDistanceToNow(heat.lastSignal.at, { locale: fr, addSuffix: true })}
+                              </span>
+                            </div>
+                          ) : (
+                            <span className="text-muted-foreground">—</span>
+                          );
+                        })()}
                       </TableCell>
                       <TableCell>
                         <div className="flex items-center gap-1">
@@ -909,7 +955,7 @@ const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
                 })
               ) : (
                 <TableRow>
-                  <TableCell colSpan={12} className="text-center py-8 text-muted-foreground">
+                  <TableCell colSpan={14} className="text-center py-8 text-muted-foreground">
                     Aucune demande de brochure
                   </TableCell>
                 </TableRow>
