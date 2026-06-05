@@ -136,7 +136,7 @@ const InscriptionFinale = () => {
         return;
       }
     }
-    if (!isST && !data.niveauInscription) {
+    if (!data.niveauInscription) {
       toast.error("Le niveau d'inscription est requis");
       return;
     }
