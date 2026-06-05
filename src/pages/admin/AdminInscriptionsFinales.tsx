@@ -467,8 +467,8 @@ const AdminInscriptionsFinales = () => {
   };
 
   const exportXLSX = () => {
-    if (!inscriptions?.length) return;
-    const rows = inscriptions.map((i: any) => ({
+    if (!filteredInscriptions?.length) return;
+    const rows = filteredInscriptions.map((i: any) => ({
       'Nom': i.nom,
       'Prénom': i.prenom,
       'Email': i.email,
