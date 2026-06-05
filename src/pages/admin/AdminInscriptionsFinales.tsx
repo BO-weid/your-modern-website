@@ -588,6 +588,47 @@ const AdminInscriptionsFinales = () => {
           </div>
         </div>
 
+        {/* Filters */}
+        <div className="flex items-center gap-2 flex-wrap">
+          <FilterDropdown
+            label="Programme"
+            values={filterOptions.programme}
+            selected={filters.programme}
+            onChange={(v) => setFilters({ ...filters, programme: v })}
+          />
+          <FilterDropdown
+            label="Niveau"
+            values={filterOptions.niveau}
+            selected={filters.niveau}
+            onChange={(v) => setFilters({ ...filters, niveau: v })}
+            formatValue={(v) => niveauLabels[v] || v}
+          />
+          <FilterDropdown
+            label="Option ECG"
+            values={filterOptions.option}
+            selected={filters.option}
+            onChange={(v) => setFilters({ ...filters, option: v })}
+          />
+          <FilterDropdown
+            label="LV2"
+            values={filterOptions.lv2}
+            selected={filters.lv2}
+            onChange={(v) => setFilters({ ...filters, lv2: v })}
+          />
+          {activeFilterCount > 0 && (
+            <button
+              onClick={() => setFilters({ programme: [], niveau: [], option: [], lv2: [] })}
+              className="text-xs text-muted-foreground hover:text-foreground flex items-center gap-1"
+            >
+              <X className="h-3 w-3" /> Réinitialiser les filtres
+            </button>
+          )}
+          <span className="text-xs text-muted-foreground ml-auto">
+            {filteredInscriptions.length} inscription{filteredInscriptions.length > 1 ? 's' : ''}
+            {activeFilterCount > 0 && inscriptions ? ` sur ${inscriptions.length}` : ''}
+          </span>
+        </div>
+
         {/* Table */}
         <Card className="bg-[hsl(220,20%,12%)] border-[hsl(220,20%,18%)]">
           <CardContent className="p-0">
@@ -599,6 +640,11 @@ const AdminInscriptionsFinales = () => {
               <div className="text-center py-12">
                 <ClipboardList className="h-12 w-12 text-muted-foreground mx-auto mb-3" />
                 <p className="text-muted-foreground">Aucune inscription pour le moment</p>
+              </div>
+            ) : !filteredInscriptions.length ? (
+              <div className="text-center py-12">
+                <ClipboardList className="h-12 w-12 text-muted-foreground mx-auto mb-3" />
+                <p className="text-muted-foreground">Aucune inscription ne correspond à ces critères</p>
               </div>
             ) : (
               <div className="overflow-x-auto">
@@ -616,13 +662,14 @@ const AdminInscriptionsFinales = () => {
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {inscriptions.map((inscription: any) => (
+                    {filteredInscriptions.map((inscription: any) => (
                       <TableRow key={inscription.id} className="border-[hsl(220,20%,18%)] hover:bg-[hsl(220,20%,14%)]">
                         <TableCell className="font-medium">
                           <div className="flex items-center gap-2">
                             <Avatar className="h-8 w-8">
                               {inscription.photo_signed_url && <AvatarImage src={inscription.photo_signed_url} alt={`${inscription.prenom} ${inscription.nom}`} className="object-cover" />}
                               <AvatarFallback className="text-xs bg-muted">{inscription.prenom?.[0]}{inscription.nom?.[0]}</AvatarFallback>
+
                             </Avatar>
                             {inscription.prenom} {inscription.nom}
                           </div>
