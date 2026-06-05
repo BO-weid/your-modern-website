@@ -441,6 +441,31 @@ const InscriptionFinale = () => {
                   </div>
                 )}
 
+                {programme === 'school-talents' && (
+                  <div className="space-y-2">
+                    <Label>Niveau d'inscription *</Label>
+                    <RadioGroup value={niveauInscription || ''} onValueChange={(v) => setValue('niveauInscription', v, { shouldValidate: true, shouldDirty: true })} className="flex flex-wrap gap-4">
+                      <div className="flex items-center space-x-2">
+                        <RadioGroupItem value="st_1ere" id="niv-st-1" />
+                        <Label htmlFor="niv-st-1" className="font-normal">1ère année</Label>
+                      </div>
+                      <div className="flex items-center space-x-2">
+                        <RadioGroupItem value="st_2eme" id="niv-st-2" />
+                        <Label htmlFor="niv-st-2" className="font-normal">2ème année</Label>
+                      </div>
+                      <div className="flex items-center space-x-2">
+                        <RadioGroupItem value="st_3eme" id="niv-st-3" />
+                        <Label htmlFor="niv-st-3" className="font-normal">3ème année</Label>
+                      </div>
+                      <div className="flex items-center space-x-2">
+                        <RadioGroupItem value="st_4eme" id="niv-st-4" />
+                        <Label htmlFor="niv-st-4" className="font-normal">4ème année</Label>
+                      </div>
+                    </RadioGroup>
+                    {errors.niveauInscription && <p className="text-sm text-destructive">{errors.niveauInscription.message}</p>}
+                  </div>
+                )}
+
                 {/* Option ECG only */}
                 {programme === 'ECG' && (
                   <div className="space-y-2">
