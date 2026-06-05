@@ -82,46 +82,50 @@ export default function ManualInscriptionDialog({ onCreated, editData }: Props) 
   // Populate form when editing
   useEffect(() => {
     if (editData && open) {
-      setValue('civilite', editData.civilite || '');
-      setValue('prenom', editData.prenom || '');
-      setValue('nom', editData.nom || '');
-      setValue('dateNaissance', editData.date_naissance || '');
-      setValue('lieuNaissance', editData.lieu_naissance || '');
-      setValue('adresse', editData.adresse || '');
-      setValue('ville', editData.ville || '');
-      setValue('codePostal', editData.code_postal || '');
-      setValue('telephone', editData.telephone || '');
-      setValue('email', editData.email || '');
-      setValue('etablissementActuel', editData.etablissement_actuel || '');
-      setValue('mentionBac', editData.mention_bac || '');
-      setValue('programme', editData.programme || '');
-      setValue('niveauInscription', editData.niveau_inscription || '');
-      setValue('optionChoisie', editData.option_choisie || '');
-      setValue('lv1', editData.lv1 || '');
-      setValue('lv2', editData.lv2 || '');
-      setValue('optionMathsCube', editData.option_maths_cube || '');
-      setValue('majeuresInterets', editData.majeures_interets || []);
-      setValue('tailleTshirt', editData.taille_tshirt || '');
-      setValue('parent1Civilite', editData.parent1_civilite || '');
-      setValue('parent1Prenom', editData.parent1_prenom || '');
-      setValue('parent1Nom', editData.parent1_nom || '');
-      setValue('parent1Email', editData.parent1_email || '');
-      setValue('parent1Telephone', editData.parent1_telephone || '');
-      setValue('parent1Profession', editData.parent1_profession || '');
-      setValue('parent2Civilite', editData.parent2_civilite || '');
-      setValue('parent2Prenom', editData.parent2_prenom || '');
-      setValue('parent2Nom', editData.parent2_nom || '');
-      setValue('parent2Email', editData.parent2_email || '');
-      setValue('parent2Telephone', editData.parent2_telephone || '');
-      setValue('parent2Profession', editData.parent2_profession || '');
-      setValue('passions', editData.passions || '');
-      setValue('commentaires', editData.commentaires || '');
-      // Set existing photo preview
+      reset({
+        civilite: editData.civilite || '',
+        prenom: editData.prenom || '',
+        nom: editData.nom || '',
+        dateNaissance: editData.date_naissance || '',
+        lieuNaissance: editData.lieu_naissance || '',
+        adresse: editData.adresse || '',
+        ville: editData.ville || '',
+        codePostal: editData.code_postal || '',
+        telephone: editData.telephone || '',
+        email: editData.email || '',
+        etablissementActuel: editData.etablissement_actuel || '',
+        mentionBac: editData.mention_bac || '',
+        programme: editData.programme || '',
+        niveauInscription: editData.niveau_inscription || '',
+        optionChoisie: editData.option_choisie || '',
+        lv1: editData.lv1 || '',
+        lv2: editData.lv2 || '',
+        optionMathsCube: editData.option_maths_cube || '',
+        majeuresInterets: editData.majeures_interets || [],
+        tailleTshirt: editData.taille_tshirt || '',
+        parent1Civilite: editData.parent1_civilite || '',
+        parent1Prenom: editData.parent1_prenom || '',
+        parent1Nom: editData.parent1_nom || '',
+        parent1Email: editData.parent1_email || '',
+        parent1Telephone: editData.parent1_telephone || '',
+        parent1Profession: editData.parent1_profession || '',
+        parent2Civilite: editData.parent2_civilite || '',
+        parent2Prenom: editData.parent2_prenom || '',
+        parent2Nom: editData.parent2_nom || '',
+        parent2Email: editData.parent2_email || '',
+        parent2Telephone: editData.parent2_telephone || '',
+        parent2Profession: editData.parent2_profession || '',
+        passions: editData.passions || '',
+        commentaires: editData.commentaires || '',
+      });
       if (editData.photo_identite_url) {
         setPhotoPreview(editData.photo_identite_url);
+      } else {
+        setPhotoPreview(null);
       }
+      setPhotoFile(null);
     }
-  }, [editData, open, setValue]);
+  }, [editData, open, reset]);
 
   const handlePhotoSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
