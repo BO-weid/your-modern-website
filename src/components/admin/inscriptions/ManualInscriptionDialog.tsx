@@ -29,7 +29,7 @@ const schema = z.object({
   etablissementActuel: z.string().optional(),
   mentionBac: z.string().optional(),
   programme: z.string().min(1, 'Requis'),
-  niveauInscription: z.string().min(1, 'Requis'),
+  niveauInscription: z.string().optional(),
   optionChoisie: z.string().optional(),
   lv1: z.string().optional(),
   lv2: z.string().optional(),
