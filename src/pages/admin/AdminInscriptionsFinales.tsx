@@ -7,12 +7,13 @@ import { Badge } from '@/components/ui/badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { format } from 'date-fns';
 import { fr } from 'date-fns/locale';
-import { useMemo, useState } from 'react';
+import { useMemo, useState, useRef, useEffect } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Checkbox } from '@/components/ui/checkbox';
 import { toast } from 'sonner';
-import { ClipboardList, Eye, Download, Users, GraduationCap, Wallet, BookOpen, Languages, Link, Copy, Check, Trash2 } from 'lucide-react';
+import { ClipboardList, Eye, Download, Users, GraduationCap, Wallet, BookOpen, Languages, Link, Copy, Check, Trash2, ChevronDown, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import ManualInscriptionDialog from '@/components/admin/inscriptions/ManualInscriptionDialog';
 import EcheancierEditor from '@/components/admin/inscriptions/EcheancierEditor';
@@ -92,8 +93,80 @@ const InscriptionLinkCopier = () => {
 };
 
 
+function FilterDropdown({
+  label,
+  values,
+  selected,
+  onChange,
+  formatValue,
+}: {
+  label: string;
+  values: string[];
+  selected: string[];
+  onChange: (vals: string[]) => void;
+  formatValue?: (v: string) => string;
+}) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handler = (e: MouseEvent) => {
+      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener('mousedown', handler);
+    return () => document.removeEventListener('mousedown', handler);
+  }, []);
+
+  const toggle = (val: string) => {
+    if (selected.includes(val)) onChange(selected.filter(s => s !== val));
+    else onChange([...selected, val]);
+  };
+
+  const isActive = selected.length > 0;
+
+  return (
+    <div ref={ref} className="relative">
+      <button
+        type="button"
+        onClick={() => setOpen(!open)}
+        className={`h-8 text-xs px-3 gap-1.5 rounded-md border flex items-center whitespace-nowrap transition-colors ${
+          isActive
+            ? 'bg-primary/10 border-primary/40 text-primary'
+            : 'bg-[hsl(220,20%,14%)] border-[hsl(220,20%,22%)] text-muted-foreground hover:text-foreground'
+        }`}
+      >
+        {isActive ? `${label} (${selected.length})` : label}
+        <ChevronDown className="h-3 w-3 shrink-0" />
+      </button>
+      {open && (
+        <div className="absolute top-full left-0 mt-1 z-50 bg-[hsl(220,20%,12%)] border border-[hsl(220,20%,22%)] rounded-md shadow-lg p-1 min-w-[200px] max-h-64 overflow-y-auto">
+          {values.length === 0 && (
+            <div className="text-xs text-muted-foreground px-2 py-1.5">Aucune valeur</div>
+          )}
+          {values.map(v => (
+            <label
+              key={v}
+              className="flex items-center gap-2 px-2 py-1.5 text-xs text-foreground hover:bg-[hsl(220,20%,16%)] rounded-sm cursor-pointer"
+            >
+              <Checkbox
+                checked={selected.includes(v)}
+                onCheckedChange={() => toggle(v)}
+                className="h-3.5 w-3.5"
+              />
+              <span className="truncate">{formatValue ? formatValue(v) : v}</span>
+            </label>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 const AdminInscriptionsFinales = () => {
   const [selectedInscription, setSelectedInscription] = useState<any>(null);
+  const [filters, setFilters] = useState<{ programme: string[]; niveau: string[]; option: string[]; lv2: string[] }>({
+    programme: [], niveau: [], option: [], lv2: [],
+  });
 
   const { data: inscriptions, isLoading, refetch } = useQuery({
     queryKey: ['inscriptions_finales'],
@@ -318,6 +391,36 @@ const AdminInscriptionsFinales = () => {
     return { total, ecg, mpsi, pcsi, premiereAnnee, carre, cube, esh, hgg, nouveau, traite, lv2Sorted };
   }, [inscriptions]);
 
+  const filterOptions = useMemo(() => {
+    const uniq = (arr: any[]) => [...new Set(arr.map((v) => (v ?? '').toString().trim()).filter(Boolean))].sort();
+    return {
+      programme: uniq((inscriptions || []).map((i: any) => i.programme)),
+      niveau: uniq((inscriptions || []).map((i: any) => i.niveau_inscription)),
+      option: uniq((inscriptions || []).map((i: any) => i.option_choisie)),
+      lv2: uniq((inscriptions || []).map((i: any) => {
+        const lv = (i.lv2 || '').trim();
+        return lv ? lv.charAt(0).toUpperCase() + lv.slice(1).toLowerCase() : '';
+      })),
+    };
+  }, [inscriptions]);
+
+  const filteredInscriptions = useMemo(() => {
+    if (!inscriptions) return [];
+    return inscriptions.filter((i: any) => {
+      if (filters.programme.length && !filters.programme.includes((i.programme || '').toString().trim())) return false;
+      if (filters.niveau.length && !filters.niveau.includes((i.niveau_inscription || '').toString().trim())) return false;
+      if (filters.option.length && !filters.option.includes((i.option_choisie || '').toString().trim())) return false;
+      if (filters.lv2.length) {
+        const lv = (i.lv2 || '').trim();
+        const norm = lv ? lv.charAt(0).toUpperCase() + lv.slice(1).toLowerCase() : '';
+        if (!filters.lv2.includes(norm)) return false;
+      }
+      return true;
+    });
+  }, [inscriptions, filters]);
+
+  const activeFilterCount = filters.programme.length + filters.niveau.length + filters.option.length + filters.lv2.length;
+
   const getMathScore = (email: string, prenom?: string, nom?: string) => {
     if (!mathScoresMap) return null;
     const stripAccents = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
@@ -364,8 +467,8 @@ const AdminInscriptionsFinales = () => {
   };
 
   const exportXLSX = () => {
-    if (!inscriptions?.length) return;
-    const rows = inscriptions.map((i: any) => ({
+    if (!filteredInscriptions?.length) return;
+    const rows = filteredInscriptions.map((i: any) => ({
       'Nom': i.nom,
       'Prénom': i.prenom,
       'Email': i.email,
@@ -485,6 +588,47 @@ const AdminInscriptionsFinales = () => {
           </div>
         </div>
 
+        {/* Filters */}
+        <div className="flex items-center gap-2 flex-wrap">
+          <FilterDropdown
+            label="Programme"
+            values={filterOptions.programme}
+            selected={filters.programme}
+            onChange={(v) => setFilters({ ...filters, programme: v })}
+          />
+          <FilterDropdown
+            label="Niveau"
+            values={filterOptions.niveau}
+            selected={filters.niveau}
+            onChange={(v) => setFilters({ ...filters, niveau: v })}
+            formatValue={(v) => niveauLabels[v] || v}
+          />
+          <FilterDropdown
+            label="Option ECG"
+            values={filterOptions.option}
+            selected={filters.option}
+            onChange={(v) => setFilters({ ...filters, option: v })}
+          />
+          <FilterDropdown
+            label="LV2"
+            values={filterOptions.lv2}
+            selected={filters.lv2}
+            onChange={(v) => setFilters({ ...filters, lv2: v })}
+          />
+          {activeFilterCount > 0 && (
+            <button
+              onClick={() => setFilters({ programme: [], niveau: [], option: [], lv2: [] })}
+              className="text-xs text-muted-foreground hover:text-foreground flex items-center gap-1"
+            >
+              <X className="h-3 w-3" /> Réinitialiser les filtres
+            </button>
+          )}
+          <span className="text-xs text-muted-foreground ml-auto">
+            {filteredInscriptions.length} inscription{filteredInscriptions.length > 1 ? 's' : ''}
+            {activeFilterCount > 0 && inscriptions ? ` sur ${inscriptions.length}` : ''}
+          </span>
+        </div>
+
         {/* Table */}
         <Card className="bg-[hsl(220,20%,12%)] border-[hsl(220,20%,18%)]">
           <CardContent className="p-0">
@@ -496,6 +640,11 @@ const AdminInscriptionsFinales = () => {
               <div className="text-center py-12">
                 <ClipboardList className="h-12 w-12 text-muted-foreground mx-auto mb-3" />
                 <p className="text-muted-foreground">Aucune inscription pour le moment</p>
+              </div>
+            ) : !filteredInscriptions.length ? (
+              <div className="text-center py-12">
+                <ClipboardList className="h-12 w-12 text-muted-foreground mx-auto mb-3" />
+                <p className="text-muted-foreground">Aucune inscription ne correspond à ces critères</p>
               </div>
             ) : (
               <div className="overflow-x-auto">
@@ -513,13 +662,14 @@ const AdminInscriptionsFinales = () => {
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {inscriptions.map((inscription: any) => (
+                    {filteredInscriptions.map((inscription: any) => (
                       <TableRow key={inscription.id} className="border-[hsl(220,20%,18%)] hover:bg-[hsl(220,20%,14%)]">
                         <TableCell className="font-medium">
                           <div className="flex items-center gap-2">
                             <Avatar className="h-8 w-8">
                               {inscription.photo_signed_url && <AvatarImage src={inscription.photo_signed_url} alt={`${inscription.prenom} ${inscription.nom}`} className="object-cover" />}
                               <AvatarFallback className="text-xs bg-muted">{inscription.prenom?.[0]}{inscription.nom?.[0]}</AvatarFallback>
+
                             </Avatar>
                             {inscription.prenom} {inscription.nom}
                           </div>
