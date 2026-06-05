@@ -391,6 +391,36 @@ const AdminInscriptionsFinales = () => {
     return { total, ecg, mpsi, pcsi, premiereAnnee, carre, cube, esh, hgg, nouveau, traite, lv2Sorted };
   }, [inscriptions]);
 
+  const filterOptions = useMemo(() => {
+    const uniq = (arr: any[]) => [...new Set(arr.map((v) => (v ?? '').toString().trim()).filter(Boolean))].sort();
+    return {
+      programme: uniq((inscriptions || []).map((i: any) => i.programme)),
+      niveau: uniq((inscriptions || []).map((i: any) => i.niveau_inscription)),
+      option: uniq((inscriptions || []).map((i: any) => i.option_choisie)),
+      lv2: uniq((inscriptions || []).map((i: any) => {
+        const lv = (i.lv2 || '').trim();
+        return lv ? lv.charAt(0).toUpperCase() + lv.slice(1).toLowerCase() : '';
+      })),
+    };
+  }, [inscriptions]);
+
+  const filteredInscriptions = useMemo(() => {
+    if (!inscriptions) return [];
+    return inscriptions.filter((i: any) => {
+      if (filters.programme.length && !filters.programme.includes((i.programme || '').toString().trim())) return false;
+      if (filters.niveau.length && !filters.niveau.includes((i.niveau_inscription || '').toString().trim())) return false;
+      if (filters.option.length && !filters.option.includes((i.option_choisie || '').toString().trim())) return false;
+      if (filters.lv2.length) {
+        const lv = (i.lv2 || '').trim();
+        const norm = lv ? lv.charAt(0).toUpperCase() + lv.slice(1).toLowerCase() : '';
+        if (!filters.lv2.includes(norm)) return false;
+      }
+      return true;
+    });
+  }, [inscriptions, filters]);
+
+  const activeFilterCount = filters.programme.length + filters.niveau.length + filters.option.length + filters.lv2.length;
+
   const getMathScore = (email: string, prenom?: string, nom?: string) => {
     if (!mathScoresMap) return null;
     const stripAccents = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
