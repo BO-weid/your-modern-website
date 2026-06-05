@@ -10,7 +10,7 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
-type Template = "jpo_no_app" | "partial_app";
+type Template = "jpo_no_app" | "partial_app" | "brochure_news";
 
 const PROGRAM_PATH: Record<string, string> = {
   "prepa-ecg": "prepa-ecg",
@@ -107,6 +107,45 @@ const buildJpoNoAppEmail = (firstName: string, links: JpoLinks) => {
   return { content, subject: "Après Parcoursup, nous prenons de vos nouvelles" };
 };
 
+interface BrochureLinks {
+  premiereUrl: string;
+  rdvUrl: string;
+  jpoUrl: string;
+  interestUrl: string;
+  interestLabel: string;
+}
+
+// Relance "vous avez téléchargé notre brochure" : on prend des nouvelles du lead
+// et on lui propose 3 portes d'entrée (terminale → parler candidature, première →
+// recontacter l'an prochain, ou s'inscrire à une JPO). Même mécanique de boutons
+// signés que le mail Parcoursup.
+const buildBrochureNewsEmail = (firstName: string, links: BrochureLinks) => {
+  const content = `
+    <p style="font-family: Georgia, serif; font-size: 16px; line-height: 1.6; color: #333; margin: 0 0 16px 0;">
+      Il y a quelque temps, vous avez téléchargé notre brochure&nbsp;: merci de l'intérêt que vous portez à WeiD. Nous voulions prendre de vos nouvelles, et surtout savoir comment nous pouvons vous être utiles aujourd'hui.
+    </p>
+    <p style="font-family: Georgia, serif; font-size: 16px; line-height: 1.6; color: #333; margin: 0 0 22px 0;">
+      Pour qu'on vous accompagne au mieux, dites-nous simplement où vous en êtes. Un clic suffit&nbsp;:
+    </p>
+
+    ${emailButton(links.rdvUrl, "📞 Je suis en terminale, je veux discuter de ma candidature", true)}
+    ${emailButton(links.premiereUrl, "🎓 Je suis en première, recontactez-moi l'an prochain")}
+    ${emailButton(links.jpoUrl, "📅 Je voudrais m'inscrire à une journée portes ouvertes")}
+
+    <p style="font-family: Georgia, serif; font-size: 16px; line-height: 1.6; color: #333; margin: 30px 0 4px 0;">
+      Envie de vous rafraîchir la mémoire sur ce que nous proposons&nbsp;?
+    </p>
+    <p style="text-align: center; margin: 6px 0 0 0;">
+      <a href="${links.interestUrl}" style="color: #b8860b; font-weight: 600; text-decoration: none; font-family: Georgia, serif; font-size: 16px;">${links.interestLabel} →</a>
+    </p>
+
+    <p style="font-family: Georgia, serif; font-size: 14px; line-height: 1.6; color: #666; margin: 28px 0 0 0;">
+      Vous pouvez aussi simplement répondre à ce mail, nous vous répondrons personnellement.
+    </p>
+  `;
+  return { content, subject: "Vous avez téléchargé notre brochure WeiD — comment pouvons-nous vous aider ?" };
+};
+
 const buildPartialAppEmail = (firstName: string, program?: string | null) => {
   const cta = candidatureUrl(program);
   const content = `
@@ -182,7 +221,7 @@ serve(async (req) => {
         status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
-    if (template !== "jpo_no_app" && template !== "partial_app") {
+    if (template !== "jpo_no_app" && template !== "partial_app" && template !== "brochure_news") {
       return new Response(JSON.stringify({ error: "template invalide" }), {
         status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
@@ -222,15 +261,27 @@ serve(async (req) => {
     const responseBase = `${supabaseUrl}/functions/v1/parcoursup-response?c=${contactId}&t=${token}`;
     const interest = interestLinkFor((contact as any).programs_interested ?? null);
 
-    const { content, subject } = template === "jpo_no_app"
-      ? buildJpoNoAppEmail(firstName, {
-          premiereUrl: `${responseBase}&choice=premiere`,
-          rdvUrl: `${responseBase}&choice=terminale_rdv`,
-          perduUrl: `${responseBase}&choice=terminale_perdu`,
-          interestUrl: interest.url,
-          interestLabel: interest.label,
-        })
-      : buildPartialAppEmail(firstName, program);
+    let content: string;
+    let subject: string;
+    if (template === "jpo_no_app") {
+      ({ content, subject } = buildJpoNoAppEmail(firstName, {
+        premiereUrl: `${responseBase}&choice=premiere`,
+        rdvUrl: `${responseBase}&choice=terminale_rdv`,
+        perduUrl: `${responseBase}&choice=terminale_perdu`,
+        interestUrl: interest.url,
+        interestLabel: interest.label,
+      }));
+    } else if (template === "brochure_news") {
+      ({ content, subject } = buildBrochureNewsEmail(firstName, {
+        premiereUrl: `${responseBase}&choice=premiere`,
+        rdvUrl: `${responseBase}&choice=terminale_rdv`,
+        jpoUrl: `${responseBase}&choice=jpo_inscription`,
+        interestUrl: interest.url,
+        interestLabel: interest.label,
+      }));
+    } else {
+      ({ content, subject } = buildPartialAppEmail(firstName, program));
+    }
 
     const emailHtml = getEmailWrapper(content, firstName, contact.civilite || "", contact.last_name || "");
 

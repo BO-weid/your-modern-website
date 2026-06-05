@@ -16,9 +16,9 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { Calendar } from '@/components/ui/calendar';
 import { Card, CardContent } from '@/components/ui/card';
 import { 
-  Phone, Mail, Search, PhoneCall, PhoneOff, UserCheck, Clock, 
+  Phone, Mail, Search, PhoneCall, PhoneOff, UserCheck, Clock,
   XCircle, MailOpen, MailX, CalendarIcon, MessageSquare, ChevronDown, Trash2,
-  History, GraduationCap, Eye
+  History, GraduationCap, Eye, Send
 } from 'lucide-react';
 import { toast } from 'sonner';
 import {
@@ -152,7 +152,9 @@ const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
             phone,
             status,
             classe,
-            notes
+            notes,
+            candidature_reminder_sent_at,
+            candidature_reminder_type
           )
         `)
         .eq('interaction_type', 'brochure')
@@ -330,6 +332,30 @@ const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
     },
     onError: () => {
       toast.error('Erreur lors de la suppression');
+    },
+  });
+
+  // Mail de relance "vous avez téléchargé notre brochure" : prend des nouvelles
+  // du lead et propose 3 portes d'entrée (première / terminale-candidature / JPO),
+  // boutons auto-classants signés. Même edge function que la relance Parcoursup.
+  const sendBrochureNewsMutation = useMutation({
+    mutationFn: async ({ contactId }: { contactId: string }) => {
+      const { data, error } = await supabase.functions.invoke('send-candidature-reminder', {
+        body: { contactId, template: 'brochure_news' },
+      });
+      if (error) throw error;
+      if ((data as any)?.error) throw new Error((data as any).error);
+      return data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['brochure-leads'] });
+      queryClient.invalidateQueries({ queryKey: ['crm-brochure-followups-full'] });
+      queryClient.invalidateQueries({ queryKey: ['crm-contacts'] });
+      toast.success('Mail de relance brochure envoyé');
+    },
+    onError: (error: any) => {
+      console.error('Error sending brochure news email:', error);
+      toast.error(error?.message || "Erreur lors de l'envoi du mail");
     },
   });
 
@@ -873,6 +899,65 @@ const BrochureLeadsTable = ({ onContactClick }: BrochureLeadsTableProps) => {
                               />
                             </PopoverContent>
                           </Popover>
+                          {/* Mail de relance "brochure / nous prenons de vos nouvelles" */}
+                          {(() => {
+                            const hasEmail = !!contact?.email;
+                            const alreadySent = !!(contact as any)?.candidature_reminder_sent_at;
+                            const lastType = (contact as any)?.candidature_reminder_type;
+                            const sentBrochure = alreadySent && lastType === 'brochure_news';
+                            return (
+                              <AlertDialog>
+                                <Tooltip>
+                                  <TooltipTrigger asChild>
+                                    <AlertDialogTrigger asChild>
+                                      <Button
+                                        size="icon"
+                                        variant="ghost"
+                                        disabled={!hasEmail || sendBrochureNewsMutation.isPending}
+                                        className={cn(
+                                          "h-8 w-8 text-muted-foreground hover:text-primary",
+                                          sentBrochure && "text-green-500"
+                                        )}
+                                      >
+                                        <Send className="h-4 w-4" />
+                                      </Button>
+                                    </AlertDialogTrigger>
+                                  </TooltipTrigger>
+                                  <TooltipContent>
+                                    {!hasEmail
+                                      ? 'Pas d\'email pour ce contact'
+                                      : sentBrochure
+                                        ? 'Mail brochure déjà envoyé — renvoyer ?'
+                                        : 'Envoyer le mail de relance brochure'}
+                                  </TooltipContent>
+                                </Tooltip>
+                                <AlertDialogContent>
+                                  <AlertDialogHeader>
+                                    <AlertDialogTitle>Envoyer le mail de relance brochure ?</AlertDialogTitle>
+                                    <AlertDialogDescription>
+                                      Un mail « vous avez téléchargé notre brochure » sera envoyé à {contact?.first_name} {contact?.last_name} ({contact?.email}).
+                                      Il propose 3 boutons : première, terminale (discuter de la candidature) ou s'inscrire à une journée portes ouvertes.
+                                      {alreadySent && (
+                                        <span className="mt-2 block text-amber-600">
+                                          ⚠️ Un mail de relance a déjà été envoyé à ce contact{lastType ? ` (${lastType})` : ''}.
+                                        </span>
+                                      )}
+                                    </AlertDialogDescription>
+                                  </AlertDialogHeader>
+                                  <AlertDialogFooter>
+                                    <AlertDialogCancel>Annuler</AlertDialogCancel>
+                                    <AlertDialogAction
+                                      onClick={() => sendBrochureNewsMutation.mutate({ contactId: lead.contact_id })}
+                                      disabled={!hasEmail}
+                                    >
+                                      Envoyer le mail
+                                    </AlertDialogAction>
+                                  </AlertDialogFooter>
+                                </AlertDialogContent>
+                              </AlertDialog>
+                            );
+                          })()}
+
                           {/* Delete button */}
                           <AlertDialog>
                             <AlertDialogTrigger asChild>
