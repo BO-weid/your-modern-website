@@ -93,8 +93,80 @@ const InscriptionLinkCopier = () => {
 };
 
 
+function FilterDropdown({
+  label,
+  values,
+  selected,
+  onChange,
+  formatValue,
+}: {
+  label: string;
+  values: string[];
+  selected: string[];
+  onChange: (vals: string[]) => void;
+  formatValue?: (v: string) => string;
+}) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handler = (e: MouseEvent) => {
+      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener('mousedown', handler);
+    return () => document.removeEventListener('mousedown', handler);
+  }, []);
+
+  const toggle = (val: string) => {
+    if (selected.includes(val)) onChange(selected.filter(s => s !== val));
+    else onChange([...selected, val]);
+  };
+
+  const isActive = selected.length > 0;
+
+  return (
+    <div ref={ref} className="relative">
+      <button
+        type="button"
+        onClick={() => setOpen(!open)}
+        className={`h-8 text-xs px-3 gap-1.5 rounded-md border flex items-center whitespace-nowrap transition-colors ${
+          isActive
+            ? 'bg-primary/10 border-primary/40 text-primary'
+            : 'bg-[hsl(220,20%,14%)] border-[hsl(220,20%,22%)] text-muted-foreground hover:text-foreground'
+        }`}
+      >
+        {isActive ? `${label} (${selected.length})` : label}
+        <ChevronDown className="h-3 w-3 shrink-0" />
+      </button>
+      {open && (
+        <div className="absolute top-full left-0 mt-1 z-50 bg-[hsl(220,20%,12%)] border border-[hsl(220,20%,22%)] rounded-md shadow-lg p-1 min-w-[200px] max-h-64 overflow-y-auto">
+          {values.length === 0 && (
+            <div className="text-xs text-muted-foreground px-2 py-1.5">Aucune valeur</div>
+          )}
+          {values.map(v => (
+            <label
+              key={v}
+              className="flex items-center gap-2 px-2 py-1.5 text-xs text-foreground hover:bg-[hsl(220,20%,16%)] rounded-sm cursor-pointer"
+            >
+              <Checkbox
+                checked={selected.includes(v)}
+                onCheckedChange={() => toggle(v)}
+                className="h-3.5 w-3.5"
+              />
+              <span className="truncate">{formatValue ? formatValue(v) : v}</span>
+            </label>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 const AdminInscriptionsFinales = () => {
   const [selectedInscription, setSelectedInscription] = useState<any>(null);
+  const [filters, setFilters] = useState<{ programme: string[]; niveau: string[]; option: string[]; lv2: string[] }>({
+    programme: [], niveau: [], option: [], lv2: [],
+  });
 
   const { data: inscriptions, isLoading, refetch } = useQuery({
     queryKey: ['inscriptions_finales'],
