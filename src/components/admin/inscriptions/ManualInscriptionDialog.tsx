@@ -184,7 +184,7 @@ export default function ManualInscriptionDialog({ onCreated, editData }: Props) 
         etablissement_actuel: data.etablissementActuel || null,
         mention_bac: data.mentionBac || null,
         programme: data.programme,
-        niveau_inscription: data.niveauInscription,
+        niveau_inscription: data.niveauInscription || null,
         option_choisie: data.programme === 'ECG' ? (data.optionChoisie || null) : null,
         lv1: data.lv1 || null,
         lv2: data.lv2 || null,
