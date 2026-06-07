@@ -292,14 +292,29 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
       return { date: best, via: bestVia };
     };
 
+    // Contacts inscrits à un événement (JPO/réunion) À VENIR — même règle que
+    // AdminCRM.upcomingEventContactIds (event_date >= maintenant). Un lead brochure
+    // présent ici bascule en statut dérivé « événement » et n'est donc plus compté
+    // « à rappeler aujourd'hui » (harmonisation onglet Brochure ↔ onglet général).
+    const nowTs = Date.now();
+    const upcomingEventContactIds = new Set<string>();
+    (allEventRegistrations || []).forEach((r: any) => {
+      if (!r.contact_id || !r.event_date) return;
+      const evTs = new Date(r.event_date).getTime();
+      if (!Number.isNaN(evTs) && evTs >= nowTs) upcomingEventContactIds.add(r.contact_id);
+    });
+
     // Statut dérivé par lead brochure (mêmes règles que BrochureLeadsTable)
     const leadsWithDerived = (brochureLeads || []).map(l => ({
       lead: l,
-      derived: getDerivedBrochureStatus(l),
+      derived: getDerivedBrochureStatus({
+        ...l,
+        isEvent: (l as any).contact_id ? upcomingEventContactIds.has((l as any).contact_id) : false,
+      }),
     }));
 
     // À rappeler aujourd'hui — strictement = `stats.pending` du tableau Brochures.
-    // Exclut donc candidat / lost / follow_up / qualified / to_follow / no_answer.
+    // Exclut donc candidat / lost / follow_up / qualified / to_follow / event / no_answer.
     const todayFollowUps = leadsWithDerived.filter(x => x.derived === 'pending').map(x => x.lead);
 
     // Sans réponse depuis +21 jours — leads en no_answer dont le dernier appel
