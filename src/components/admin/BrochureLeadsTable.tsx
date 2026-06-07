@@ -64,6 +64,7 @@ const callStatusConfig: Record<string, { label: string; color: string; icon: any
 const derivedStatusConfig: Record<string, { label: string; color: string; icon: any }> = {
   'candidate': { label: 'Candidat', color: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30', icon: GraduationCap },
   'to_follow': { label: 'À suivre', color: 'bg-cyan-500/10 text-cyan-400 border-cyan-500/30', icon: Eye },
+  'event': { label: 'Événement', color: 'bg-indigo-500/10 text-indigo-400 border-indigo-500/30', icon: CalendarIcon },
 };
 
 const qualificationConfig: Record<string, { label: string; color: string }> = {
@@ -95,6 +96,13 @@ interface BrochureLeadsTableProps {
    * que l'onglet Priorité Parcoursup. Lecture seule, pas de tri.
    */
   heatScoreMap?: Map<string, HeatResult>;
+  /**
+   * Set des contact_id inscrits à un événement (JPO/réunion) À VENIR, calculé
+   * dans AdminCRM (`upcomingEventContactIds`, event_date >= now). Un lead présent
+   * dans ce set bascule en statut dérivé « événement » et n'est plus compté
+   * « à rappeler » — harmonise l'onglet Brochure avec l'onglet général du CRM.
+   */
+  upcomingEventContactIds?: Set<string>;
 }
 
 const firstCallOptions: Record<string, { label: string; color: string }> = {
@@ -107,7 +115,7 @@ const secondCallOptions: Record<string, { label: string; color: string }> = {
   'done': { label: 'Effectué', color: 'bg-green-500/10 text-green-400 border-green-500/30' },
 };
 
-const BrochureLeadsTable = ({ onContactClick, heatScoreMap }: BrochureLeadsTableProps) => {
+const BrochureLeadsTable = ({ onContactClick, heatScoreMap, upcomingEventContactIds }: BrochureLeadsTableProps) => {
   const [searchTerm, setSearchTerm] = useState('');
   const [searchParams, setSearchParams] = useSearchParams();
   const [filterStatus, setFilterStatus] = useState<string>(searchParams.get('leadStatus') || 'all');
@@ -368,7 +376,14 @@ const BrochureLeadsTable = ({ onContactClick, heatScoreMap }: BrochureLeadsTable
   });
 
   // Statut dérivé prioritaire — voir src/lib/brochureLeadStatus.ts
-  const getDerivedStatus = (lead: any): string => getDerivedBrochureStatus(lead);
+  const getDerivedStatus = (lead: any): string =>
+    getDerivedBrochureStatus({
+      ...lead,
+      // Inscrit à une JPO à venir → statut « événement » (cf. AdminCRM.upcomingEventContactIds).
+      isEvent: lead.contact_id
+        ? (upcomingEventContactIds?.has(lead.contact_id) ?? false)
+        : false,
+    });
 
   const filteredLeads = brochureLeads?.filter(lead => {
     const contact = lead.contacts as any;
@@ -403,12 +418,13 @@ const BrochureLeadsTable = ({ onContactClick, heatScoreMap }: BrochureLeadsTable
     toFollow: filteredLeads?.filter(l => getDerivedStatus(l) === 'to_follow').length || 0,
     candidate: filteredLeads?.filter(l => getDerivedStatus(l) === 'candidate').length || 0,
     noAnswer: filteredLeads?.filter(l => getDerivedStatus(l) === 'no_answer').length || 0,
+    event: filteredLeads?.filter(l => getDerivedStatus(l) === 'event').length || 0,
   };
 
   return (
     <div className="space-y-4">
       {/* Stats Cards */}
-      <div className="grid grid-cols-2 md:grid-cols-7 gap-4">
+      <div className="grid grid-cols-2 md:grid-cols-8 gap-4">
         <Card className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)] cursor-pointer" onClick={() => setFilterStatus('all')}>
           <CardContent className="p-4">
             <p className="text-2xl font-bold text-foreground">{stats.total}</p>
@@ -431,6 +447,12 @@ const BrochureLeadsTable = ({ onContactClick, heatScoreMap }: BrochureLeadsTable
           <CardContent className="p-4">
             <p className="text-2xl font-bold text-amber-400">{stats.pending}</p>
             <p className="text-xs text-amber-400/70">À rappeler</p>
+          </CardContent>
+        </Card>
+        <Card className="bg-indigo-500/10 border-indigo-500/30 cursor-pointer" onClick={() => setFilterStatus('event')}>
+          <CardContent className="p-4">
+            <p className="text-2xl font-bold text-indigo-400">{stats.event}</p>
+            <p className="text-xs text-indigo-400/70">Événement</p>
           </CardContent>
         </Card>
         <Card className="bg-cyan-500/10 border-cyan-500/30 cursor-pointer" onClick={() => setFilterStatus('to_follow')}>
@@ -592,7 +614,7 @@ const BrochureLeadsTable = ({ onContactClick, heatScoreMap }: BrochureLeadsTable
                   //   (même si la valeur brute en base est "pending")
                   // - sinon → on affiche le statut brut enregistré
                   const displayedStatus =
-                    derivedStatus === 'candidate' || derivedStatus === 'to_follow' || derivedStatus === 'no_answer'
+                    derivedStatus === 'candidate' || derivedStatus === 'to_follow' || derivedStatus === 'event' || derivedStatus === 'no_answer'
                       ? derivedStatus
                       : callStatus;
                   const statusConfig =

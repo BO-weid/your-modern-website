@@ -1175,6 +1175,7 @@ const AdminCRMInner = () => {
           <BrochureLeadsTable
             onContactClick={handleOpenProfile}
             heatScoreMap={heatScoreByContact}
+            upcomingEventContactIds={upcomingEventContactIds}
           />
 
         </TabsContent>
