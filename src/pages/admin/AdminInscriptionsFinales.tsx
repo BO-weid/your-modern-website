@@ -533,6 +533,8 @@ const AdminInscriptionsFinales = () => {
               <BreakdownRow label="ECG" value={stats?.ecg || 0} />
               <BreakdownRow label="MPSI" value={stats?.mpsi || 0} />
               <BreakdownRow label="PCSI" value={stats?.pcsi || 0} />
+              <BreakdownRow label="Talents" value={stats?.talents || 0} />
+
             </CardContent>
           </Card>
 
