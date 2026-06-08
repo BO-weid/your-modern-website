@@ -307,19 +307,28 @@ export default function CRMTalentsTable() {
       if (arr.some(matchEntry)) primaries.push(arr[0]);
     }
     let result = primaries;
+    const dateValue = (t: CRMTalent, key: string): number => {
+      if (key === 'last_activity_at') {
+        const v = t.last_activity_at || t.date_contact;
+        return v ? new Date(v).getTime() : 0;
+      }
+      const v = (t as any)[key];
+      return v ? new Date(v).getTime() : 0;
+    };
+    const dateKeys = new Set(['last_activity_at', 'date_contact', 'date_next_step', 'dernier_contact', 'created_at', 'updated_at']);
     if (sort) {
       result = [...result].sort((a, b) => {
+        if (dateKeys.has(sort.key)) {
+          const cmp = dateValue(a, sort.key) - dateValue(b, sort.key);
+          return sort.direction === 'asc' ? cmp : -cmp;
+        }
         const aVal = (a as any)[sort.key] ?? '';
         const bVal = (b as any)[sort.key] ?? '';
         const cmp = String(aVal).localeCompare(String(bVal));
         return sort.direction === 'asc' ? cmp : -cmp;
       });
     } else {
-      result = [...result].sort((a, b) => {
-        const da = (a.last_activity_at || a.date_contact) ? new Date(a.last_activity_at || a.date_contact!).getTime() : 0;
-        const db = (b.last_activity_at || b.date_contact) ? new Date(b.last_activity_at || b.date_contact!).getTime() : 0;
-        return db - da;
-      });
+      result = [...result].sort((a, b) => dateValue(b, 'last_activity_at') - dateValue(a, 'last_activity_at'));
     }
     return result;
   }, [groups, search, sort, filters, dateRanges]);
