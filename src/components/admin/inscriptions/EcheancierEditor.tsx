@@ -207,58 +207,126 @@ const EcheancierEditor = ({ inscriptionId, initialFraisCents, initialFraisNotes,
           {echeances.map((e, idx) => {
             const montant = fraisCents != null && e.pourcentage != null ? (fraisCents * e.pourcentage) / 100 / 100 : null;
             return (
-              <div key={idx} className="grid grid-cols-12 gap-2 items-start">
-                <Input
-                  className="col-span-4"
-                  placeholder="Libellé"
-                  value={e.libelle}
-                  onChange={(ev) => updateLine(idx, { libelle: ev.target.value })}
-                />
-                <Input
-                  className="col-span-2"
-                  type="number"
-                  step="0.01"
-                  placeholder="%"
-                  value={e.pourcentage ?? ''}
-                  onChange={(ev) => updateLine(idx, { pourcentage: ev.target.value === '' ? null : parseFloat(ev.target.value) })}
-                />
-                <Popover>
-                  <PopoverTrigger asChild>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      className={cn('col-span-3 justify-start text-left font-normal', !e.date_echeance && 'text-muted-foreground')}
-                    >
-                      <CalendarIcon className="mr-2 h-4 w-4" />
-                      {e.date_echeance ? format(new Date(e.date_echeance), 'dd/MM/yyyy', { locale: fr }) : 'Date'}
-                    </Button>
-                  </PopoverTrigger>
-                  <PopoverContent className="w-auto p-0" align="start">
-                    <Calendar
-                      mode="single"
-                      selected={e.date_echeance ? new Date(e.date_echeance) : undefined}
-                      onSelect={(d) => updateLine(idx, { date_echeance: d ? d.toISOString().slice(0, 10) : null })}
-                      className={cn('p-3 pointer-events-auto')}
-                    />
-                  </PopoverContent>
-                </Popover>
-                <div className="col-span-2 text-sm text-muted-foreground self-center text-right">
-                  {montant != null ? `${montant.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €` : '—'}
+              <div
+                key={idx}
+                className={cn(
+                  'rounded-md border p-2 transition-colors',
+                  e.paye ? 'border-emerald-500/40 bg-emerald-500/5' : 'border-transparent',
+                )}
+              >
+                <div className="grid grid-cols-12 gap-2 items-start">
+                  <Input
+                    className="col-span-4"
+                    placeholder="Libellé"
+                    value={e.libelle}
+                    onChange={(ev) => updateLine(idx, { libelle: ev.target.value })}
+                  />
+                  <Input
+                    className="col-span-2"
+                    type="number"
+                    step="0.01"
+                    placeholder="%"
+                    value={e.pourcentage ?? ''}
+                    onChange={(ev) => updateLine(idx, { pourcentage: ev.target.value === '' ? null : parseFloat(ev.target.value) })}
+                  />
+                  <Popover>
+                    <PopoverTrigger asChild>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        className={cn('col-span-3 justify-start text-left font-normal', !e.date_echeance && 'text-muted-foreground')}
+                      >
+                        <CalendarIcon className="mr-2 h-4 w-4" />
+                        {e.date_echeance ? format(new Date(e.date_echeance), 'dd/MM/yyyy', { locale: fr }) : 'Date'}
+                      </Button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-auto p-0" align="start">
+                      <Calendar
+                        mode="single"
+                        selected={e.date_echeance ? new Date(e.date_echeance) : undefined}
+                        onSelect={(d) => updateLine(idx, { date_echeance: d ? d.toISOString().slice(0, 10) : null })}
+                        className={cn('p-3 pointer-events-auto')}
+                      />
+                    </PopoverContent>
+                  </Popover>
+                  <div className="col-span-2 text-sm text-muted-foreground self-center text-right">
+                    {montant != null ? `${montant.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €` : '—'}
+                  </div>
+                  <Button type="button" variant="ghost" size="icon" className="col-span-1 text-destructive" onClick={() => removeLine(idx)}>
+                    <Trash2 className="h-4 w-4" />
+                  </Button>
                 </div>
-                <Button type="button" variant="ghost" size="icon" className="col-span-1 text-destructive" onClick={() => removeLine(idx)}>
-                  <Trash2 className="h-4 w-4" />
-                </Button>
+                <div className="flex items-center gap-3 pl-1 pt-2">
+                  <label className="flex items-center gap-2 text-sm cursor-pointer select-none">
+                    <Checkbox
+                      checked={e.paye}
+                      onCheckedChange={(checked) => {
+                        const isPaid = checked === true;
+                        updateLine(idx, {
+                          paye: isPaid,
+                          date_paiement: isPaid ? (e.date_paiement || new Date().toISOString().slice(0, 10)) : null,
+                        });
+                      }}
+                    />
+                    <span className={cn(e.paye ? 'text-emerald-400 font-medium' : 'text-muted-foreground')}>
+                      Payé
+                    </span>
+                  </label>
+                  {e.paye && (
+                    <Popover>
+                      <PopoverTrigger asChild>
+                        <Button type="button" variant="outline" size="sm" className="h-7 gap-2 text-xs">
+                          <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
+                          {e.date_paiement
+                            ? `Payé le ${format(new Date(e.date_paiement), 'dd/MM/yyyy', { locale: fr })}`
+                            : 'Date de paiement'}
+                        </Button>
+                      </PopoverTrigger>
+                      <PopoverContent className="w-auto p-0" align="start">
+                        <Calendar
+                          mode="single"
+                          selected={e.date_paiement ? new Date(e.date_paiement) : undefined}
+                          onSelect={(d) => updateLine(idx, { date_paiement: d ? d.toISOString().slice(0, 10) : null })}
+                          className={cn('p-3 pointer-events-auto')}
+                        />
+                      </PopoverContent>
+                    </Popover>
+                  )}
+                </div>
               </div>
             );
           })}
-          <div className={cn('flex justify-end gap-3 pt-2 text-sm', totalPct === 100 ? 'text-emerald-400' : 'text-amber-400')}>
-            <span>Somme : {totalPct.toFixed(2)} %</span>
-            {totalPct !== 100 && <span>(idéalement 100 %)</span>}
+          <div className="flex flex-col gap-1 pt-2 text-sm">
+            <div className={cn('flex justify-end gap-3', totalPct === 100 ? 'text-emerald-400' : 'text-amber-400')}>
+              <span>Somme : {totalPct.toFixed(2)} %</span>
+              {totalPct !== 100 && <span>(idéalement 100 %)</span>}
+            </div>
+            {(() => {
+              const paidCount = echeances.filter((e) => e.paye).length;
+              const paidCents = echeances.reduce(
+                (sum, e) => sum + (e.paye && fraisCents != null && e.pourcentage != null ? (fraisCents * e.pourcentage) / 100 : 0),
+                0,
+              );
+              const totalCents = fraisCents ?? 0;
+              return (
+                <div className="flex justify-end gap-3 text-muted-foreground">
+                  <span className="text-emerald-400 font-medium">{paidCount}</span>
+                  <span>/ {echeances.length} échéances payées</span>
+                  {fraisCents != null && (
+                    <span>
+                      · <span className="text-emerald-400 font-medium">{(paidCents / 100).toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €</span>
+                      {' '}encaissés sur {(totalCents / 100).toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €
+                    </span>
+                  )}
+                </div>
+              );
+            })()}
           </div>
         </div>
       )}
 
       <div className="flex justify-end pt-2">
+
         <Button type="button" onClick={() => saveMutation.mutate()} disabled={saveMutation.isPending} className="gap-2">
           <Save className="h-4 w-4" />
           {saveMutation.isPending ? 'Enregistrement…' : 'Enregistrer'}
