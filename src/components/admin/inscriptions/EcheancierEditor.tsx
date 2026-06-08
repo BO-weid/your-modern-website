@@ -202,9 +202,23 @@ const EcheancierEditor = ({ inscriptionId, initialFraisCents, initialFraisNotes,
       <div className="flex items-center justify-between pt-2">
         <h4 className="font-semibold text-foreground">Échéancier</h4>
         <div className="flex gap-2">
-          <Button type="button" size="sm" variant="outline" onClick={applyTemplate} className="gap-2">
-            <Sparkles className="h-4 w-4" /> Modèle par défaut
-          </Button>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button type="button" size="sm" variant="outline" className="gap-2">
+                <Sparkles className="h-4 w-4" /> Modèle par défaut <ChevronDown className="h-3 w-3 opacity-70" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-72">
+              <DropdownMenuItem onClick={() => applyTemplate('first')} className="flex flex-col items-start gap-0.5">
+                <span className="font-medium">1ère année</span>
+                <span className="text-xs text-muted-foreground">15% acompte · 35% rentrée · 5×10% (oct→fév)</span>
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => applyTemplate('returning')} className="flex flex-col items-start gap-0.5">
+                <span className="font-medium">2e / 3e / 4e année</span>
+                <span className="text-xs text-muted-foreground">25% avant 1er juillet · 25% avant 1er septembre · 5×10% (oct→fév)</span>
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
           <Button type="button" size="sm" variant="outline" onClick={addLine} className="gap-2">
             <Plus className="h-4 w-4" /> Ajouter
           </Button>
