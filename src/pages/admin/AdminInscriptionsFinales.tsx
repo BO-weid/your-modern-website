@@ -369,6 +369,10 @@ const AdminInscriptionsFinales = () => {
     const ecg = inscriptions.filter((i: any) => i.programme === 'ECG').length;
     const mpsi = inscriptions.filter((i: any) => i.programme === 'MPSI').length;
     const pcsi = inscriptions.filter((i: any) => i.programme === 'PCSI').length;
+    const talents = inscriptions.filter((i: any) => {
+      const p = (i.programme || '').toString().toLowerCase().trim();
+      return p === 'school-talents' || p === 'talents' || p.includes('talent');
+    }).length;
     const premiereAnnee = inscriptions.filter((i: any) => i.niveau_inscription === 'premiere_annee').length;
     const carre = inscriptions.filter((i: any) => i.niveau_inscription === 'carre').length;
     const cube = inscriptions.filter((i: any) => i.niveau_inscription === 'cube').length;
@@ -388,7 +392,8 @@ const AdminInscriptionsFinales = () => {
     });
     const lv2Sorted = Object.entries(lv2Map).sort((a, b) => b[1] - a[1]);
 
-    return { total, ecg, mpsi, pcsi, premiereAnnee, carre, cube, esh, hgg, nouveau, traite, lv2Sorted };
+    return { total, ecg, mpsi, pcsi, talents, premiereAnnee, carre, cube, esh, hgg, nouveau, traite, lv2Sorted };
+
   }, [inscriptions]);
 
   const filterOptions = useMemo(() => {
