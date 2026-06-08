@@ -77,10 +77,13 @@ const EcheancierEditor = ({ inscriptionId, initialFraisCents, initialFraisNotes,
           pourcentage: e.pourcentage != null ? Number(e.pourcentage) : null,
           date_echeance: e.date_echeance,
           ordre: e.ordre ?? i,
+          paye: !!e.paye,
+          date_paiement: e.date_paiement ?? null,
         })),
       );
     }
   }, [dbEcheances]);
+
 
   const fraisCents = useMemo(() => {
     const v = parseFloat(fraisEuros.replace(',', '.'));
