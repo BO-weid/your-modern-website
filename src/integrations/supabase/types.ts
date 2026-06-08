@@ -999,7 +999,7 @@ export type Database = {
           email: string | null
           id: string
           interactions_count: number
-          last_activity_at: string
+          last_activity_at: string | null
           meta_ad_id: string | null
           meta_ad_name: string | null
           meta_adset_id: string | null
@@ -1044,7 +1044,7 @@ export type Database = {
           email?: string | null
           id?: string
           interactions_count?: number
-          last_activity_at?: string
+          last_activity_at?: string | null
           meta_ad_id?: string | null
           meta_ad_name?: string | null
           meta_adset_id?: string | null
@@ -1089,7 +1089,7 @@ export type Database = {
           email?: string | null
           id?: string
           interactions_count?: number
-          last_activity_at?: string
+          last_activity_at?: string | null
           meta_ad_id?: string | null
           meta_ad_name?: string | null
           meta_adset_id?: string | null
