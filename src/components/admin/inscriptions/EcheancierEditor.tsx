@@ -103,8 +103,9 @@ const EcheancierEditor = ({ inscriptionId, initialFraisCents, initialFraisNotes,
   const addLine = () => {
     setEcheances((prev) => [
       ...prev,
-      { libelle: '', pourcentage: null, date_echeance: null, ordre: prev.length },
+      { libelle: '', pourcentage: null, date_echeance: null, ordre: prev.length, paye: false, date_paiement: null },
     ]);
+
   };
 
   const removeLine = (idx: number) => {
