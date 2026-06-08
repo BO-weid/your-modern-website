@@ -8,7 +8,8 @@ import { Label } from '@/components/ui/label';
 import { Calendar } from '@/components/ui/calendar';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { CalendarIcon, Plus, Trash2, Sparkles, Save, CheckCircle2 } from 'lucide-react';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { CalendarIcon, Plus, Trash2, Sparkles, Save, CheckCircle2, ChevronDown } from 'lucide-react';
 import { format } from 'date-fns';
 import { fr } from 'date-fns/locale';
 import { cn } from '@/lib/utils';
@@ -33,8 +34,8 @@ interface EcheancierEditorProps {
   onSaved?: () => void;
 }
 
-// Modèle par défaut : 15% acompte (aujourd'hui), 35% avant rentrée (1er sept 2026), 5×10% le 5 du mois (oct→fév)
-const buildDefaultTemplate = (): Echeance[] => {
+// Modèle 1ère année : 15% acompte (aujourd'hui), 35% avant rentrée (1er sept 2026), 5×10% le 5 du mois (oct→fév)
+const buildFirstYearTemplate = (): Echeance[] => {
   const today = new Date();
   const todayStr = today.toISOString().slice(0, 10);
   return [
@@ -46,7 +47,19 @@ const buildDefaultTemplate = (): Echeance[] => {
     { libelle: 'Mensualité janvier', pourcentage: 10, date_echeance: '2027-01-05', ordre: 5, paye: false, date_paiement: null },
     { libelle: 'Mensualité février', pourcentage: 10, date_echeance: '2027-02-05', ordre: 6, paye: false, date_paiement: null },
   ];
+};
 
+// Modèle 2e/3e/4e année : 25% avant 1er juillet, 25% avant 1er septembre, 5×10% le 5 du mois (oct→fév)
+const buildReturningYearTemplate = (): Echeance[] => {
+  return [
+    { libelle: 'Avant le 1er juillet', pourcentage: 25, date_echeance: '2026-07-01', ordre: 0, paye: false, date_paiement: null },
+    { libelle: 'Avant le 1er septembre', pourcentage: 25, date_echeance: '2026-09-01', ordre: 1, paye: false, date_paiement: null },
+    { libelle: 'Mensualité octobre', pourcentage: 10, date_echeance: '2026-10-05', ordre: 2, paye: false, date_paiement: null },
+    { libelle: 'Mensualité novembre', pourcentage: 10, date_echeance: '2026-11-05', ordre: 3, paye: false, date_paiement: null },
+    { libelle: 'Mensualité décembre', pourcentage: 10, date_echeance: '2026-12-05', ordre: 4, paye: false, date_paiement: null },
+    { libelle: 'Mensualité janvier', pourcentage: 10, date_echeance: '2027-01-05', ordre: 5, paye: false, date_paiement: null },
+    { libelle: 'Mensualité février', pourcentage: 10, date_echeance: '2027-02-05', ordre: 6, paye: false, date_paiement: null },
+  ];
 };
 
 const EcheancierEditor = ({ inscriptionId, initialFraisCents, initialFraisNotes, onSaved }: EcheancierEditorProps) => {
@@ -112,9 +125,9 @@ const EcheancierEditor = ({ inscriptionId, initialFraisCents, initialFraisNotes,
     setEcheances((prev) => prev.filter((_, i) => i !== idx).map((e, i) => ({ ...e, ordre: i })));
   };
 
-  const applyTemplate = () => {
-    if (echeances.length > 0 && !confirm("Remplacer l'échéancier actuel par le modèle par défaut ?")) return;
-    setEcheances(buildDefaultTemplate());
+  const applyTemplate = (variant: 'first' | 'returning') => {
+    if (echeances.length > 0 && !confirm("Remplacer l'échéancier actuel par ce modèle ?")) return;
+    setEcheances(variant === 'first' ? buildFirstYearTemplate() : buildReturningYearTemplate());
   };
 
   const saveMutation = useMutation({
@@ -189,9 +202,23 @@ const EcheancierEditor = ({ inscriptionId, initialFraisCents, initialFraisNotes,
       <div className="flex items-center justify-between pt-2">
         <h4 className="font-semibold text-foreground">Échéancier</h4>
         <div className="flex gap-2">
-          <Button type="button" size="sm" variant="outline" onClick={applyTemplate} className="gap-2">
-            <Sparkles className="h-4 w-4" /> Modèle par défaut
-          </Button>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button type="button" size="sm" variant="outline" className="gap-2">
+                <Sparkles className="h-4 w-4" /> Modèle par défaut <ChevronDown className="h-3 w-3 opacity-70" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-72">
+              <DropdownMenuItem onClick={() => applyTemplate('first')} className="flex flex-col items-start gap-0.5">
+                <span className="font-medium">1ère année</span>
+                <span className="text-xs text-muted-foreground">15% acompte · 35% rentrée · 5×10% (oct→fév)</span>
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => applyTemplate('returning')} className="flex flex-col items-start gap-0.5">
+                <span className="font-medium">2e / 3e / 4e année</span>
+                <span className="text-xs text-muted-foreground">25% avant 1er juillet · 25% avant 1er septembre · 5×10% (oct→fév)</span>
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
           <Button type="button" size="sm" variant="outline" onClick={addLine} className="gap-2">
             <Plus className="h-4 w-4" /> Ajouter
           </Button>
