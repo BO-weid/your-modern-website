@@ -23,6 +23,7 @@ import {
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { useContactProfile } from '@/hooks/useContactProfile';
+import CopyEmailsButton from '@/components/admin/CopyEmailsButton';
 import { useEventDates } from '@/hooks/useEventDates';
 import { format as formatDate } from 'date-fns';
 
