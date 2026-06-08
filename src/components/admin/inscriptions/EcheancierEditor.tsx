@@ -125,9 +125,9 @@ const EcheancierEditor = ({ inscriptionId, initialFraisCents, initialFraisNotes,
     setEcheances((prev) => prev.filter((_, i) => i !== idx).map((e, i) => ({ ...e, ordre: i })));
   };
 
-  const applyTemplate = () => {
-    if (echeances.length > 0 && !confirm("Remplacer l'échéancier actuel par le modèle par défaut ?")) return;
-    setEcheances(buildDefaultTemplate());
+  const applyTemplate = (variant: 'first' | 'returning') => {
+    if (echeances.length > 0 && !confirm("Remplacer l'échéancier actuel par ce modèle ?")) return;
+    setEcheances(variant === 'first' ? buildFirstYearTemplate() : buildReturningYearTemplate());
   };
 
   const saveMutation = useMutation({
