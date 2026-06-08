@@ -431,6 +431,9 @@ const JPOConfirmationTable = ({ onContactClick }: JPOConfirmationTableProps) => 
             Non défini
           </Button>
         </div>
+        <div className="sm:ml-auto">
+          <CopyEmailsButton emails={filteredRegistrations.map((r: any) => r.contact?.email)} />
+        </div>
       </div>
 
       {/* Table */}
