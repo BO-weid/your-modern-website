@@ -6,8 +6,9 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Calendar } from '@/components/ui/calendar';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { CalendarIcon, Plus, Trash2, Sparkles, Save } from 'lucide-react';
+import { CalendarIcon, Plus, Trash2, Sparkles, Save, CheckCircle2 } from 'lucide-react';
 import { format } from 'date-fns';
 import { fr } from 'date-fns/locale';
 import { cn } from '@/lib/utils';
@@ -19,8 +20,11 @@ interface Echeance {
   pourcentage: number | null;
   date_echeance: string | null; // YYYY-MM-DD
   ordre: number;
+  paye: boolean;
+  date_paiement: string | null; // YYYY-MM-DD
   _localId?: string;
 }
+
 
 interface EcheancierEditorProps {
   inscriptionId: string;
