@@ -6,8 +6,9 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Calendar } from '@/components/ui/calendar';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { CalendarIcon, Plus, Trash2, Sparkles, Save } from 'lucide-react';
+import { CalendarIcon, Plus, Trash2, Sparkles, Save, CheckCircle2 } from 'lucide-react';
 import { format } from 'date-fns';
 import { fr } from 'date-fns/locale';
 import { cn } from '@/lib/utils';
@@ -19,8 +20,11 @@ interface Echeance {
   pourcentage: number | null;
   date_echeance: string | null; // YYYY-MM-DD
   ordre: number;
+  paye: boolean;
+  date_paiement: string | null; // YYYY-MM-DD
   _localId?: string;
 }
+
 
 interface EcheancierEditorProps {
   inscriptionId: string;
@@ -34,14 +38,15 @@ const buildDefaultTemplate = (): Echeance[] => {
   const today = new Date();
   const todayStr = today.toISOString().slice(0, 10);
   return [
-    { libelle: 'Acompte', pourcentage: 15, date_echeance: todayStr, ordre: 0 },
-    { libelle: 'Avant rentrée', pourcentage: 35, date_echeance: '2026-09-01', ordre: 1 },
-    { libelle: 'Mensualité octobre', pourcentage: 10, date_echeance: '2026-10-05', ordre: 2 },
-    { libelle: 'Mensualité novembre', pourcentage: 10, date_echeance: '2026-11-05', ordre: 3 },
-    { libelle: 'Mensualité décembre', pourcentage: 10, date_echeance: '2026-12-05', ordre: 4 },
-    { libelle: 'Mensualité janvier', pourcentage: 10, date_echeance: '2027-01-05', ordre: 5 },
-    { libelle: 'Mensualité février', pourcentage: 10, date_echeance: '2027-02-05', ordre: 6 },
+    { libelle: 'Acompte', pourcentage: 15, date_echeance: todayStr, ordre: 0, paye: false, date_paiement: null },
+    { libelle: 'Avant rentrée', pourcentage: 35, date_echeance: '2026-09-01', ordre: 1, paye: false, date_paiement: null },
+    { libelle: 'Mensualité octobre', pourcentage: 10, date_echeance: '2026-10-05', ordre: 2, paye: false, date_paiement: null },
+    { libelle: 'Mensualité novembre', pourcentage: 10, date_echeance: '2026-11-05', ordre: 3, paye: false, date_paiement: null },
+    { libelle: 'Mensualité décembre', pourcentage: 10, date_echeance: '2026-12-05', ordre: 4, paye: false, date_paiement: null },
+    { libelle: 'Mensualité janvier', pourcentage: 10, date_echeance: '2027-01-05', ordre: 5, paye: false, date_paiement: null },
+    { libelle: 'Mensualité février', pourcentage: 10, date_echeance: '2027-02-05', ordre: 6, paye: false, date_paiement: null },
   ];
+
 };
 
 const EcheancierEditor = ({ inscriptionId, initialFraisCents, initialFraisNotes, onSaved }: EcheancierEditorProps) => {
@@ -72,10 +77,13 @@ const EcheancierEditor = ({ inscriptionId, initialFraisCents, initialFraisNotes,
           pourcentage: e.pourcentage != null ? Number(e.pourcentage) : null,
           date_echeance: e.date_echeance,
           ordre: e.ordre ?? i,
+          paye: !!e.paye,
+          date_paiement: e.date_paiement ?? null,
         })),
       );
     }
   }, [dbEcheances]);
+
 
   const fraisCents = useMemo(() => {
     const v = parseFloat(fraisEuros.replace(',', '.'));
@@ -95,8 +103,9 @@ const EcheancierEditor = ({ inscriptionId, initialFraisCents, initialFraisNotes,
   const addLine = () => {
     setEcheances((prev) => [
       ...prev,
-      { libelle: '', pourcentage: null, date_echeance: null, ordre: prev.length },
+      { libelle: '', pourcentage: null, date_echeance: null, ordre: prev.length, paye: false, date_paiement: null },
     ]);
+
   };
 
   const removeLine = (idx: number) => {
@@ -135,7 +144,10 @@ const EcheancierEditor = ({ inscriptionId, initialFraisCents, initialFraisNotes,
           montant_cents: fraisCents != null && e.pourcentage != null ? Math.round((fraisCents * e.pourcentage) / 100) : null,
           date_echeance: e.date_echeance,
           ordre: i,
+          paye: !!e.paye,
+          date_paiement: e.paye ? (e.date_paiement || new Date().toISOString().slice(0, 10)) : null,
         }));
+
         const { error: insErr } = await (supabase as any)
           .from('inscriptions_finales_echeances')
           .insert(rows);
@@ -195,58 +207,126 @@ const EcheancierEditor = ({ inscriptionId, initialFraisCents, initialFraisNotes,
           {echeances.map((e, idx) => {
             const montant = fraisCents != null && e.pourcentage != null ? (fraisCents * e.pourcentage) / 100 / 100 : null;
             return (
-              <div key={idx} className="grid grid-cols-12 gap-2 items-start">
-                <Input
-                  className="col-span-4"
-                  placeholder="Libellé"
-                  value={e.libelle}
-                  onChange={(ev) => updateLine(idx, { libelle: ev.target.value })}
-                />
-                <Input
-                  className="col-span-2"
-                  type="number"
-                  step="0.01"
-                  placeholder="%"
-                  value={e.pourcentage ?? ''}
-                  onChange={(ev) => updateLine(idx, { pourcentage: ev.target.value === '' ? null : parseFloat(ev.target.value) })}
-                />
-                <Popover>
-                  <PopoverTrigger asChild>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      className={cn('col-span-3 justify-start text-left font-normal', !e.date_echeance && 'text-muted-foreground')}
-                    >
-                      <CalendarIcon className="mr-2 h-4 w-4" />
-                      {e.date_echeance ? format(new Date(e.date_echeance), 'dd/MM/yyyy', { locale: fr }) : 'Date'}
-                    </Button>
-                  </PopoverTrigger>
-                  <PopoverContent className="w-auto p-0" align="start">
-                    <Calendar
-                      mode="single"
-                      selected={e.date_echeance ? new Date(e.date_echeance) : undefined}
-                      onSelect={(d) => updateLine(idx, { date_echeance: d ? d.toISOString().slice(0, 10) : null })}
-                      className={cn('p-3 pointer-events-auto')}
-                    />
-                  </PopoverContent>
-                </Popover>
-                <div className="col-span-2 text-sm text-muted-foreground self-center text-right">
-                  {montant != null ? `${montant.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €` : '—'}
+              <div
+                key={idx}
+                className={cn(
+                  'rounded-md border p-2 transition-colors',
+                  e.paye ? 'border-emerald-500/40 bg-emerald-500/5' : 'border-transparent',
+                )}
+              >
+                <div className="grid grid-cols-12 gap-2 items-start">
+                  <Input
+                    className="col-span-4"
+                    placeholder="Libellé"
+                    value={e.libelle}
+                    onChange={(ev) => updateLine(idx, { libelle: ev.target.value })}
+                  />
+                  <Input
+                    className="col-span-2"
+                    type="number"
+                    step="0.01"
+                    placeholder="%"
+                    value={e.pourcentage ?? ''}
+                    onChange={(ev) => updateLine(idx, { pourcentage: ev.target.value === '' ? null : parseFloat(ev.target.value) })}
+                  />
+                  <Popover>
+                    <PopoverTrigger asChild>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        className={cn('col-span-3 justify-start text-left font-normal', !e.date_echeance && 'text-muted-foreground')}
+                      >
+                        <CalendarIcon className="mr-2 h-4 w-4" />
+                        {e.date_echeance ? format(new Date(e.date_echeance), 'dd/MM/yyyy', { locale: fr }) : 'Date'}
+                      </Button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-auto p-0" align="start">
+                      <Calendar
+                        mode="single"
+                        selected={e.date_echeance ? new Date(e.date_echeance) : undefined}
+                        onSelect={(d) => updateLine(idx, { date_echeance: d ? d.toISOString().slice(0, 10) : null })}
+                        className={cn('p-3 pointer-events-auto')}
+                      />
+                    </PopoverContent>
+                  </Popover>
+                  <div className="col-span-2 text-sm text-muted-foreground self-center text-right">
+                    {montant != null ? `${montant.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €` : '—'}
+                  </div>
+                  <Button type="button" variant="ghost" size="icon" className="col-span-1 text-destructive" onClick={() => removeLine(idx)}>
+                    <Trash2 className="h-4 w-4" />
+                  </Button>
                 </div>
-                <Button type="button" variant="ghost" size="icon" className="col-span-1 text-destructive" onClick={() => removeLine(idx)}>
-                  <Trash2 className="h-4 w-4" />
-                </Button>
+                <div className="flex items-center gap-3 pl-1 pt-2">
+                  <label className="flex items-center gap-2 text-sm cursor-pointer select-none">
+                    <Checkbox
+                      checked={e.paye}
+                      onCheckedChange={(checked) => {
+                        const isPaid = checked === true;
+                        updateLine(idx, {
+                          paye: isPaid,
+                          date_paiement: isPaid ? (e.date_paiement || new Date().toISOString().slice(0, 10)) : null,
+                        });
+                      }}
+                    />
+                    <span className={cn(e.paye ? 'text-emerald-400 font-medium' : 'text-muted-foreground')}>
+                      Payé
+                    </span>
+                  </label>
+                  {e.paye && (
+                    <Popover>
+                      <PopoverTrigger asChild>
+                        <Button type="button" variant="outline" size="sm" className="h-7 gap-2 text-xs">
+                          <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
+                          {e.date_paiement
+                            ? `Payé le ${format(new Date(e.date_paiement), 'dd/MM/yyyy', { locale: fr })}`
+                            : 'Date de paiement'}
+                        </Button>
+                      </PopoverTrigger>
+                      <PopoverContent className="w-auto p-0" align="start">
+                        <Calendar
+                          mode="single"
+                          selected={e.date_paiement ? new Date(e.date_paiement) : undefined}
+                          onSelect={(d) => updateLine(idx, { date_paiement: d ? d.toISOString().slice(0, 10) : null })}
+                          className={cn('p-3 pointer-events-auto')}
+                        />
+                      </PopoverContent>
+                    </Popover>
+                  )}
+                </div>
               </div>
             );
           })}
-          <div className={cn('flex justify-end gap-3 pt-2 text-sm', totalPct === 100 ? 'text-emerald-400' : 'text-amber-400')}>
-            <span>Somme : {totalPct.toFixed(2)} %</span>
-            {totalPct !== 100 && <span>(idéalement 100 %)</span>}
+          <div className="flex flex-col gap-1 pt-2 text-sm">
+            <div className={cn('flex justify-end gap-3', totalPct === 100 ? 'text-emerald-400' : 'text-amber-400')}>
+              <span>Somme : {totalPct.toFixed(2)} %</span>
+              {totalPct !== 100 && <span>(idéalement 100 %)</span>}
+            </div>
+            {(() => {
+              const paidCount = echeances.filter((e) => e.paye).length;
+              const paidCents = echeances.reduce(
+                (sum, e) => sum + (e.paye && fraisCents != null && e.pourcentage != null ? (fraisCents * e.pourcentage) / 100 : 0),
+                0,
+              );
+              const totalCents = fraisCents ?? 0;
+              return (
+                <div className="flex justify-end gap-3 text-muted-foreground">
+                  <span className="text-emerald-400 font-medium">{paidCount}</span>
+                  <span>/ {echeances.length} échéances payées</span>
+                  {fraisCents != null && (
+                    <span>
+                      · <span className="text-emerald-400 font-medium">{(paidCents / 100).toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €</span>
+                      {' '}encaissés sur {(totalCents / 100).toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €
+                    </span>
+                  )}
+                </div>
+              );
+            })()}
           </div>
         </div>
       )}
 
       <div className="flex justify-end pt-2">
+
         <Button type="button" onClick={() => saveMutation.mutate()} disabled={saveMutation.isPending} className="gap-2">
           <Save className="h-4 w-4" />
           {saveMutation.isPending ? 'Enregistrement…' : 'Enregistrer'}

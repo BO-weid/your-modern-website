@@ -2549,33 +2549,39 @@ export type Database = {
         Row: {
           created_at: string
           date_echeance: string | null
+          date_paiement: string | null
           id: string
           inscription_id: string
           libelle: string
           montant_cents: number | null
           ordre: number
+          paye: boolean
           pourcentage: number | null
           updated_at: string
         }
         Insert: {
           created_at?: string
           date_echeance?: string | null
+          date_paiement?: string | null
           id?: string
           inscription_id: string
           libelle?: string
           montant_cents?: number | null
           ordre?: number
+          paye?: boolean
           pourcentage?: number | null
           updated_at?: string
         }
         Update: {
           created_at?: string
           date_echeance?: string | null
+          date_paiement?: string | null
           id?: string
           inscription_id?: string
           libelle?: string
           montant_cents?: number | null
           ordre?: number
+          paye?: boolean
           pourcentage?: number | null
           updated_at?: string
         }
