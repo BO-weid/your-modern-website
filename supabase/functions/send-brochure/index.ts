@@ -654,13 +654,13 @@ const handler = async (req: Request): Promise<Response> => {
         emailSubject = "Votre brochure Ascension";
         emailContent = `
           <p style="font-family:'Inter',Helvetica,Arial,sans-serif; font-size:16px; line-height:1.65; color:#3a3a3a; margin:0 0 18px;">
-            Merci de l&rsquo;intérêt que vous portez à Ascension. Vous trouverez votre brochure en pièce jointe&nbsp;: le programme, la méthode et les modalités.
+            Merci de l&rsquo;intérêt que vous portez à Ascension. Votre brochure est en pièce jointe&nbsp;: le programme, la méthode et les modalités, réunis dans un document clair.
           </p>
           <p style="font-family:'Inter',Helvetica,Arial,sans-serif; font-size:16px; line-height:1.65; color:#3a3a3a; margin:0 0 18px;">
-            Prolongez en ligne la pédagogie de WeiD pour votre deuxième année&nbsp;: tout le contenu, l&rsquo;entraînement et l&rsquo;accompagnement pour gagner des places au concours et viser plus haut.
+            Ascension prolonge en ligne la pédagogie de WeiD pour votre deuxième année, que vous soyez carré ou cube&nbsp;: les ressources, l&rsquo;entraînement et l&rsquo;accompagnement pour gagner des places au concours et prendre de la hauteur.
           </p>
           <p style="font-family:'Inter',Helvetica,Arial,sans-serif; font-size:16px; line-height:1.65; color:#3a3a3a; margin:0 0 26px;">
-            Le plus simple, c&rsquo;est d&rsquo;en parler. Réservez 20&nbsp;minutes avec moi&nbsp;: on fait le point sur votre objectif d&rsquo;école et sur la façon dont Ascension peut vous y mener.
+            Le plus simple, c&rsquo;est d&rsquo;en parler. Réservez 20&nbsp;minutes avec moi&nbsp;: on fait le point sur votre objectif d&rsquo;école, votre niveau actuel, et la façon dont Ascension peut vous y mener &mdash; sans engagement.
           </p>
           <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:6px auto 30px;">
             <tr>
