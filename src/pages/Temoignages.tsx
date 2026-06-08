@@ -13,6 +13,7 @@ import { getTestimonialPhoto } from "@/lib/testimonialPhotos";
 import { Carousel, CarouselContent, CarouselItem, CarouselPrevious, CarouselNext } from "@/components/ui/carousel";
 import campusStudents1 from "@/assets/campus-students-1.jpg";
 import campusWorking1 from "@/assets/campus-working-1.jpg";
+import temoignagesHeroAsset from "@/assets/temoignages-hero.jpg.asset.json";
 
 const videoTestimonials = [
   {
@@ -88,7 +89,7 @@ const Temoignages = () => {
       {/* Hero Section - Navy Blue */}
       <section className="relative pt-32 pb-20 overflow-hidden bg-background">
         <div className="absolute inset-0">
-          <img src={campusWorking1} alt="" className="w-full h-full object-cover" />
+          <img src={temoignagesHeroAsset.url} alt="" className="w-full h-full object-cover" />
           <div className="absolute inset-0 bg-gradient-to-b from-background/50 via-background/40 to-background" />
         </div>
         <div className="container mx-auto px-4 relative z-10">
