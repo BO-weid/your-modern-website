@@ -185,13 +185,14 @@ const PrepaECGCube = () => {
             </h2>
           </motion.div>
 
-          <div className="grid grid-cols-2 lg:grid-cols-5 gap-4 md:gap-6">
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 md:gap-6">
             {[
               { value: '+5,50', subject: 'LVA HEC' },
               { value: '+5,15', subject: 'Maths appro HEC' },
               { value: '+3,87', subject: 'Maths appli HEC' },
               { value: '+3,20', subject: 'ESH HEC' },
               { value: '+3,10', subject: 'L&P HEC' },
+              { value: '+2,95', subject: 'HGG ESSEC' },
             ].map((stat, index) => (
               <motion.div
                 key={stat.subject}
@@ -395,8 +396,13 @@ const PrepaECGCube = () => {
             </div>
           ) : (
             <div className="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto mb-12">
-              {khubeResults?.slice(0, 6).map((student, index) => (
-                <StudentResultCard key={student.id} student={student} index={index} variant="khube" />
+              {(khubeResults?.slice(0, 6) ?? []).map((student, index, list) => (
+                <div
+                  key={student.id}
+                  className={list.length === 4 && index === 3 ? 'md:col-start-2' : ''}
+                >
+                  <StudentResultCard student={student} index={index} variant="khube" />
+                </div>
               ))}
             </div>
           )}
