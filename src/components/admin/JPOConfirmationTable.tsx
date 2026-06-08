@@ -282,26 +282,29 @@ const JPOConfirmationTable = ({ onContactClick }: JPOConfirmationTableProps) => 
   return (
     <div className="space-y-4">
       {/* Event Type Tabs */}
-      <Tabs value={eventTypeFilter} onValueChange={(v) => setEventTypeFilter(v as 'all' | 'jpo' | 'reunion' | 'assister_cours')}>
-        <TabsList className="bg-[hsl(220,20%,14%)]">
-          <TabsTrigger value="all" className="data-[state=active]:bg-primary">
-            <CalendarDays className="h-4 w-4 mr-2" />
-            Tous ({registrationsWithType.reduce((sum, r) => sum + getNbParticipants(r), 0)})
-          </TabsTrigger>
-          <TabsTrigger value="jpo" className="data-[state=active]:bg-orange-500">
-            <Users className="h-4 w-4 mr-2" />
-            JPO ({stats.jpoCount})
-          </TabsTrigger>
-          <TabsTrigger value="reunion" className="data-[state=active]:bg-blue-500">
-            <CalendarDays className="h-4 w-4 mr-2" />
-            Réunions info ({stats.reunionCount})
-          </TabsTrigger>
-          <TabsTrigger value="assister_cours" className="data-[state=active]:bg-purple-500">
-            <GraduationCap className="h-4 w-4 mr-2" />
-            Assister cours ({stats.assisterCoursCount})
-          </TabsTrigger>
-        </TabsList>
-      </Tabs>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <Tabs value={eventTypeFilter} onValueChange={(v) => setEventTypeFilter(v as 'all' | 'jpo' | 'reunion' | 'assister_cours')}>
+          <TabsList className="bg-[hsl(220,20%,14%)]">
+            <TabsTrigger value="all" className="data-[state=active]:bg-primary">
+              <CalendarDays className="h-4 w-4 mr-2" />
+              Tous ({registrationsWithType.reduce((sum, r) => sum + getNbParticipants(r), 0)})
+            </TabsTrigger>
+            <TabsTrigger value="jpo" className="data-[state=active]:bg-orange-500">
+              <Users className="h-4 w-4 mr-2" />
+              JPO ({stats.jpoCount})
+            </TabsTrigger>
+            <TabsTrigger value="reunion" className="data-[state=active]:bg-blue-500">
+              <CalendarDays className="h-4 w-4 mr-2" />
+              Réunions info ({stats.reunionCount})
+            </TabsTrigger>
+            <TabsTrigger value="assister_cours" className="data-[state=active]:bg-purple-500">
+              <GraduationCap className="h-4 w-4 mr-2" />
+              Assister cours ({stats.assisterCoursCount})
+            </TabsTrigger>
+          </TabsList>
+        </Tabs>
+        <CopyEmailsButton emails={filteredRegistrations.map((r: any) => r.contact?.email)} />
+      </div>
 
       {/* Stats Cards */}
       <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
