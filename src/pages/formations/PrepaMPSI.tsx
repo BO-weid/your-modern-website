@@ -19,6 +19,7 @@ import { Button } from '@/components/ui/button';
 import { FlaskConical, Users, Calendar, BookOpen, Target, CheckCircle, ArrowRight, Shield, GraduationCap, Clock, Euro, Atom, Brain, Cpu, Globe, Zap, Star, Building2, TrendingUp, ChevronLeft, ChevronRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import weidStudentsGroup from '@/assets/weid-students-group.jpg';
+import prepaScientifiqueHeroAsset from '@/assets/prepa-scientifique-hero.png.asset.json';
 import campusWorking3 from '@/assets/campus-working-3.jpg';
 import campusClassroom from '@/assets/campus-classroom.jpg';
 import coursTableauWeid from '@/assets/travail/cours-tableau-weid.jpg';
@@ -322,7 +323,7 @@ const PrepaMPSI = () => {
       {/* Hero Section */}
       <section className="relative min-h-[90vh] flex items-center overflow-hidden">
         <div className="absolute inset-0">
-          <img src={weidStudentsGroup} alt="Les étudiants de WeiD Prépa Scientifique" className="w-full h-full object-cover" />
+          <img src={prepaScientifiqueHeroAsset.url} alt="Étudiants de WeiD Prépa Scientifique en TP d'électronique" className="w-full h-full object-cover" />
           <div className="absolute inset-0 bg-gradient-to-r from-background/80 via-background/50 to-transparent" />
         </div>
         
