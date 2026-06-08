@@ -1,43 +1,31 @@
-## Problème
+## 1. Stats « Programme » : afficher Talents
 
-Dans le CRM admin, onglet **Priorité Parcoursup**, le badge ✅ Gagné s'affiche pour ~80+ leads. Or il ne devrait concerner que les personnes ayant réellement **complété/soumis** leur candidature entre le 2 juin 2026 et aujourd'hui.
+Dans `src/pages/admin/AdminInscriptionsFinales.tsx`, le bloc stats compte uniquement ECG / MPSI / PCSI. Les inscriptions « School Talents » (`programme = 'school-talents'`) ne sont jamais comptabilisées dans la carte Programme.
 
-## Cause
+Changements :
+- Ajouter le compte `talents` dans le `useMemo` des stats (filtrage sur `programme === 'school-talents'`).
+- Ajouter une ligne « Talents » dans la carte Programme (sous PCSI), même style que les autres lignes.
 
-Dans `src/pages/admin/AdminCRM.tsx` (mémo `completeCandidatureContactIds`, lignes 538-589), la date de référence utilisée pour filtrer est :
+Aucun autre comportement (filtres, liste, export) n'est touché — ils s'appuient déjà sur les vraies valeurs de la base et affichent donc Talents correctement.
 
-```ts
-const refIso = c.updated_at || c.submitted_at || c.created_at;
-```
+## 2. Suivi paiement des échéances
 
-Conséquence : toute candidature dont on a simplement **modifié un champ** après le 2 juin (changement de statut manuel, fusion, note interne…) passe le filtre, même si elle n'a **jamais été soumise** ou si elle a été soumise avant la cutoff. Sur la base actuelle :
+Aujourd'hui la table `inscriptions_finales_echeances` ne stocke pas l'état de paiement. Il faut le rendre persistant.
 
-- Statuts « post-instruction » au total : ~150 candidatures
-- Mais **23 seulement** ont `submitted_at >= 2026-06-02` (chiffre attendu).
+### Base de données (migration)
+Ajouter deux colonnes à `public.inscriptions_finales_echeances` :
+- `paye boolean NOT NULL DEFAULT false`
+- `date_paiement date NULL` (renseignée automatiquement quand on coche « payé », effaçable manuellement)
 
-Le fallback sur `updated_at` / `created_at` est donc la source du sur-comptage.
+### UI — `src/components/admin/inscriptions/EcheancierEditor.tsx`
+Sur chaque ligne d'échéance :
+- Ajouter une case à cocher « Payé » + un petit champ date de paiement (visible/éditable uniquement si coché).
+- Cocher → pré-remplit la date de paiement avec aujourd'hui ; décocher → vide la date.
+- Indication visuelle : badge vert « Payé le JJ/MM/AAAA » si payé, sinon état neutre.
 
-## Correctif
+Sauvegarde : l'éditeur fait déjà delete+insert de l'ensemble des échéances ; on garde ce modèle en incluant `paye` et `date_paiement` dans le payload. Le chargement initial mappe également ces deux champs.
 
-Dans `src/pages/admin/AdminCRM.tsx`, mémo `completeCandidatureContactIds` :
+### Résumé visible dans la fiche
+Sous l'échéancier, afficher un petit récap : « X / Y échéances payées · Z € encaissés sur T € » pour que l'admin voie d'un coup d'œil l'état du financement.
 
-1. **Exiger `submitted_at` non null** : une candidature « gagnée » doit avoir été soumise.
-2. **Filtrer uniquement sur `submitted_at >= 2026-06-02`** (plus de fallback sur `updated_at` ni `created_at`).
-3. Conserver la liste actuelle des statuts « won » (déjà bonne : `complete`, `accepte`, `liste_attente`, `acompte_verse`, `proposition_acceptee`, `proposition_acceptation`, `entretien_fixe`, `a_ete_recontacte`, `delai_depasse`, `refuse` — `proposition_declinee` et `abandonne` restent exclus).
-4. La date stockée dans `completeInfo` (utilisée pour l'affichage « Gagné famille ») devient `submitted_at` directement.
-
-Aucune autre logique à toucher : `PriorityLeadsTable.tsx` consomme déjà `completeCandidatureContactIds` tel quel, et le badge ✅ Gagné disparaîtra automatiquement pour les leads qui ne respectent pas la nouvelle règle.
-
-## Fichier modifié
-
-- `src/pages/admin/AdminCRM.tsx` — resserrement du filtre dans le mémo `completeCandidatureContactIds`.
-
-## Hors scope
-
-- Pas de changement du composant `PriorityLeadsTable.tsx`.
-- Pas de changement de la table `candidatures` ni des statuts.
-- Pas de modification de la logique « partielle » ni de l'onglet Activité.
-
-## Résultat attendu
-
-Après correctif : ~23 leads affichent le badge ✅ Gagné (au lieu de 80+), correspondant aux candidatures réellement soumises depuis le 2 juin 2026.
+Aucune autre fonctionnalité (filtres, lien d'inscription, export XLSX, formulaire de modification) n'est modifiée.
