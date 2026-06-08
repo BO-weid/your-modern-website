@@ -23,6 +23,7 @@ import {
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { useContactProfile } from '@/hooks/useContactProfile';
+import CopyEmailsButton from '@/components/admin/CopyEmailsButton';
 import { useEventDates } from '@/hooks/useEventDates';
 import { format as formatDate } from 'date-fns';
 
@@ -429,6 +430,9 @@ const JPOConfirmationTable = ({ onContactClick }: JPOConfirmationTableProps) => 
             <Clock className="h-3 w-3 mr-1" />
             Non défini
           </Button>
+        </div>
+        <div className="sm:ml-auto">
+          <CopyEmailsButton emails={filteredRegistrations.map((r: any) => r.contact?.email)} />
         </div>
       </div>
 
