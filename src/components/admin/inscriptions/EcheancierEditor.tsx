@@ -38,14 +38,15 @@ const buildDefaultTemplate = (): Echeance[] => {
   const today = new Date();
   const todayStr = today.toISOString().slice(0, 10);
   return [
-    { libelle: 'Acompte', pourcentage: 15, date_echeance: todayStr, ordre: 0 },
-    { libelle: 'Avant rentrée', pourcentage: 35, date_echeance: '2026-09-01', ordre: 1 },
-    { libelle: 'Mensualité octobre', pourcentage: 10, date_echeance: '2026-10-05', ordre: 2 },
-    { libelle: 'Mensualité novembre', pourcentage: 10, date_echeance: '2026-11-05', ordre: 3 },
-    { libelle: 'Mensualité décembre', pourcentage: 10, date_echeance: '2026-12-05', ordre: 4 },
-    { libelle: 'Mensualité janvier', pourcentage: 10, date_echeance: '2027-01-05', ordre: 5 },
-    { libelle: 'Mensualité février', pourcentage: 10, date_echeance: '2027-02-05', ordre: 6 },
+    { libelle: 'Acompte', pourcentage: 15, date_echeance: todayStr, ordre: 0, paye: false, date_paiement: null },
+    { libelle: 'Avant rentrée', pourcentage: 35, date_echeance: '2026-09-01', ordre: 1, paye: false, date_paiement: null },
+    { libelle: 'Mensualité octobre', pourcentage: 10, date_echeance: '2026-10-05', ordre: 2, paye: false, date_paiement: null },
+    { libelle: 'Mensualité novembre', pourcentage: 10, date_echeance: '2026-11-05', ordre: 3, paye: false, date_paiement: null },
+    { libelle: 'Mensualité décembre', pourcentage: 10, date_echeance: '2026-12-05', ordre: 4, paye: false, date_paiement: null },
+    { libelle: 'Mensualité janvier', pourcentage: 10, date_echeance: '2027-01-05', ordre: 5, paye: false, date_paiement: null },
+    { libelle: 'Mensualité février', pourcentage: 10, date_echeance: '2027-02-05', ordre: 6, paye: false, date_paiement: null },
   ];
+
 };
 
 const EcheancierEditor = ({ inscriptionId, initialFraisCents, initialFraisNotes, onSaved }: EcheancierEditorProps) => {
