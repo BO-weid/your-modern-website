@@ -109,16 +109,16 @@ const buildJpoNoAppEmail = (firstName: string, links: JpoLinks) => {
 
 interface BrochureLinks {
   premiereUrl: string;
-  rdvUrl: string;
+  candidatureUrl: string;
   jpoUrl: string;
   interestUrl: string;
   interestLabel: string;
 }
 
 // Relance "vous avez téléchargé notre brochure" : on prend des nouvelles du lead
-// et on lui propose 3 portes d'entrée (terminale → parler candidature, première →
-// recontacter l'an prochain, ou s'inscrire à une JPO). Même mécanique de boutons
-// signés que le mail Parcoursup.
+// et on lui propose 3 portes d'entrée (terminale → formulaire de candidature,
+// première → recontacter l'an prochain, ou s'inscrire à une JPO). Même mécanique
+// de boutons signés que le mail Parcoursup.
 const buildBrochureNewsEmail = (firstName: string, links: BrochureLinks) => {
   const content = `
     <p style="font-family: Georgia, serif; font-size: 16px; line-height: 1.6; color: #333; margin: 0 0 16px 0;">
@@ -128,7 +128,7 @@ const buildBrochureNewsEmail = (firstName: string, links: BrochureLinks) => {
       Pour qu'on vous accompagne au mieux, dites-nous simplement où vous en êtes. Un clic suffit&nbsp;:
     </p>
 
-    ${emailButton(links.rdvUrl, "📞 Je suis en terminale, je veux discuter de ma candidature", true)}
+    ${emailButton(links.candidatureUrl, "📝 Je suis en terminale et je voudrais savoir comment candidater", true)}
     ${emailButton(links.premiereUrl, "🎓 Je suis en première, recontactez-moi l'an prochain")}
     ${emailButton(links.jpoUrl, "📅 Je voudrais m'inscrire à une journée portes ouvertes")}
 
@@ -274,7 +274,7 @@ serve(async (req) => {
     } else if (template === "brochure_news") {
       ({ content, subject } = buildBrochureNewsEmail(firstName, {
         premiereUrl: `${responseBase}&choice=premiere`,
-        rdvUrl: `${responseBase}&choice=terminale_rdv`,
+        candidatureUrl: `${responseBase}&choice=terminale_candidature`,
         jpoUrl: `${responseBase}&choice=jpo_inscription`,
         interestUrl: interest.url,
         interestLabel: interest.label,

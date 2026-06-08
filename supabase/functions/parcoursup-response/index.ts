@@ -10,13 +10,15 @@
 // une page rendue directement depuis la fonction. On redirige (302) vers le
 // site weid.education, qui sert le HTML correctement.
 //
-// 4 choix possibles (param `choice`) :
-//   - premiere        → classe = Première, sort de la liste Parcoursup, tag 2027,
-//                        redirige → /merci-parcoursup?reponse=premiere
-//   - terminale_perdu → classe = Terminale, statut = Perdu (admis ailleurs),
-//                        redirige → /merci-parcoursup?reponse=perdu
-//   - terminale_rdv   → classe = Terminale, redirige → Calendly
-//   - jpo_inscription → tag "JPO demandée" (mail brochure), redirige → /portes-ouvertes
+// 5 choix possibles (param `choice`) :
+//   - premiere             → classe = Première, sort de la liste Parcoursup, tag 2027,
+//                            redirige → /merci-parcoursup?reponse=premiere
+//   - terminale_perdu      → classe = Terminale, statut = Perdu (admis ailleurs),
+//                            redirige → /merci-parcoursup?reponse=perdu
+//   - terminale_rdv        → classe = Terminale, redirige → Calendly (mail Parcoursup)
+//   - terminale_candidature → classe = Terminale, redirige → formulaire de candidature
+//                            (mail brochure : le lead veut candidater)
+//   - jpo_inscription      → tag "JPO demandée" (mail brochure), redirige → /portes-ouvertes
 //
 // Lien signé : impossible de modifier la fiche d'un autre contact.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
@@ -30,8 +32,9 @@ const SITE_URL = "https://weid.education";
 const MERCI_URL = `${SITE_URL}/merci-parcoursup`;
 const CALENDLY_URL = "https://calendly.com/benedicte-ourbak-weid/30min";
 const PORTES_OUVERTES_URL = `${SITE_URL}/portes-ouvertes`;
+const CANDIDATURE_URL = `${SITE_URL}/candidature`;
 
-type Choice = "premiere" | "terminale_perdu" | "terminale_rdv" | "jpo_inscription";
+type Choice = "premiere" | "terminale_perdu" | "terminale_rdv" | "terminale_candidature" | "jpo_inscription";
 
 // HMAC-SHA256(contactId) tronqué, identique à request-meta-brochure pour
 // rester cohérent. Le secret est la service-role key (jamais exposée au client).
@@ -65,7 +68,7 @@ Deno.serve(async (req) => {
   const token = url.searchParams.get("t") || "";
   const choice = (url.searchParams.get("choice") || "") as Choice;
 
-  const validChoice = choice === "premiere" || choice === "terminale_perdu" || choice === "terminale_rdv" || choice === "jpo_inscription";
+  const validChoice = choice === "premiere" || choice === "terminale_perdu" || choice === "terminale_rdv" || choice === "terminale_candidature" || choice === "jpo_inscription";
   const secret = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 
   if (!isUuid(contactId) || !token || !validChoice) {
@@ -121,6 +124,12 @@ Deno.serve(async (req) => {
       tags.add("JPO demandée");
       updates = { tags: Array.from(tags) };
       logValue = "Souhaite s'inscrire à une journée portes ouvertes";
+    } else if (choice === "terminale_candidature") {
+      // Mail brochure : le lead en terminale veut savoir comment candidater.
+      // On le classe en Terminale et on le redirige vers le formulaire de
+      // candidature du site (et non vers Calendly).
+      updates = { classe: "Terminale" };
+      logValue = "Terminale : souhaite candidater (→ formulaire de candidature)";
     } else {
       // terminale_rdv
       updates = { classe: "Terminale" };
@@ -140,6 +149,9 @@ Deno.serve(async (req) => {
 
     if (choice === "terminale_rdv") {
       return Response.redirect(CALENDLY_URL, 302);
+    }
+    if (choice === "terminale_candidature") {
+      return Response.redirect(CANDIDATURE_URL, 302);
     }
     if (choice === "jpo_inscription") {
       return Response.redirect(PORTES_OUVERTES_URL, 302);
