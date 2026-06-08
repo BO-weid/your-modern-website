@@ -144,7 +144,10 @@ const EcheancierEditor = ({ inscriptionId, initialFraisCents, initialFraisNotes,
           montant_cents: fraisCents != null && e.pourcentage != null ? Math.round((fraisCents * e.pourcentage) / 100) : null,
           date_echeance: e.date_echeance,
           ordre: i,
+          paye: !!e.paye,
+          date_paiement: e.paye ? (e.date_paiement || new Date().toISOString().slice(0, 10)) : null,
         }));
+
         const { error: insErr } = await (supabase as any)
           .from('inscriptions_finales_echeances')
           .insert(rows);
