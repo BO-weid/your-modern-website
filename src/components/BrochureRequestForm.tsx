@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -7,11 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
-import { Loader2, CheckCircle, BookOpen, ArrowLeft, ArrowRight, X, ChevronLeft, ChevronRight } from 'lucide-react';
-import * as pdfjsLib from 'pdfjs-dist';
-import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
-
-pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
+import { Loader2, CheckCircle, BookOpen, ArrowLeft, ArrowRight } from 'lucide-react';
 
 const programs = [
   { value: 'prepa-ecg', label: 'Brochure Prépa ECG' },
@@ -29,128 +25,6 @@ interface BrochureRequestFormProps {
   defaultProgram?: string;
   className?: string;
 }
-
-const PdfCanvasViewer = ({ pdfData }: { pdfData: Uint8Array }) => {
-  const containerRef = useState<HTMLDivElement | null>(null);
-  const canvasRef = useState<HTMLCanvasElement | null>(null);
-  const [containerEl, setContainerEl] = containerRef;
-  const [canvasEl, setCanvasEl] = canvasRef;
-  const [pdfDoc, setPdfDoc] = useState<any>(null);
-  const [pageNumber, setPageNumber] = useState(1);
-  const [numPages, setNumPages] = useState(0);
-  const [containerWidth, setContainerWidth] = useState(0);
-  const [isRendering, setIsRendering] = useState(true);
-  const [renderError, setRenderError] = useState<string | null>(null);
-
-  useEffect(() => {
-    let cancelled = false;
-    const loadingTask = pdfjsLib.getDocument({ data: pdfData.slice() });
-
-    setIsRendering(true);
-    setRenderError(null);
-    setPageNumber(1);
-
-    loadingTask.promise
-      .then((doc) => {
-        if (cancelled) return;
-        setPdfDoc(doc);
-        setNumPages(doc.numPages);
-      })
-      .catch(() => {
-        if (!cancelled) setRenderError("Impossible d'afficher la brochure ici.");
-      })
-      .finally(() => {
-        if (!cancelled) setIsRendering(false);
-      });
-
-    return () => {
-      cancelled = true;
-      loadingTask.destroy();
-    };
-  }, [pdfData]);
-
-  useEffect(() => {
-    if (!containerEl) return;
-    const updateWidth = () => setContainerWidth(containerEl.clientWidth);
-    updateWidth();
-    const resizeObserver = new ResizeObserver(updateWidth);
-    resizeObserver.observe(containerEl);
-    return () => resizeObserver.disconnect();
-  }, [containerEl]);
-
-  useEffect(() => {
-    if (!pdfDoc || !canvasEl || !containerWidth) return;
-    let cancelled = false;
-    let renderTask: any = null;
-
-    const renderPage = async () => {
-      try {
-        setIsRendering(true);
-        setRenderError(null);
-        const page = await pdfDoc.getPage(pageNumber);
-        if (cancelled) return;
-
-        const baseViewport = page.getViewport({ scale: 1 });
-        const scale = Math.min((containerWidth - 24) / baseViewport.width, 1.35);
-        const viewport = page.getViewport({ scale: Math.max(scale, 0.5) });
-        const context = canvasEl.getContext('2d');
-        if (!context) throw new Error('Canvas unavailable');
-
-        const outputScale = window.devicePixelRatio || 1;
-        canvasEl.width = Math.floor(viewport.width * outputScale);
-        canvasEl.height = Math.floor(viewport.height * outputScale);
-        canvasEl.style.width = `${Math.floor(viewport.width)}px`;
-        canvasEl.style.height = `${Math.floor(viewport.height)}px`;
-        context.setTransform(outputScale, 0, 0, outputScale, 0, 0);
-        context.clearRect(0, 0, viewport.width, viewport.height);
-
-        renderTask = page.render({ canvasContext: context, viewport });
-        await renderTask.promise;
-      } catch (error: any) {
-        if (!cancelled && error?.name !== 'RenderingCancelledException') {
-          setRenderError("Impossible d'afficher cette page de la brochure.");
-        }
-      } finally {
-        if (!cancelled) setIsRendering(false);
-      }
-    };
-
-    renderPage();
-    return () => {
-      cancelled = true;
-      renderTask?.cancel?.();
-    };
-  }, [pdfDoc, pageNumber, canvasEl, containerWidth]);
-
-  return (
-    <div className="flex min-h-0 flex-1 flex-col bg-muted/30">
-      <div className="flex items-center justify-between gap-3 border-b border-border bg-card px-4 py-2">
-        <Button variant="outline" size="sm" onClick={() => setPageNumber((page) => Math.max(1, page - 1))} disabled={pageNumber <= 1 || isRendering}>
-          <ChevronLeft className="mr-1 h-4 w-4" />
-          Précédent
-        </Button>
-        <span className="text-sm font-medium text-foreground">
-          Page {pageNumber}{numPages ? ` / ${numPages}` : ''}
-        </span>
-        <Button variant="outline" size="sm" onClick={() => setPageNumber((page) => Math.min(numPages, page + 1))} disabled={!numPages || pageNumber >= numPages || isRendering}>
-          Suivant
-          <ChevronRight className="ml-1 h-4 w-4" />
-        </Button>
-      </div>
-      <div ref={setContainerEl} className="min-h-0 flex-1 overflow-auto p-3">
-        {renderError ? (
-          <div className="mx-auto mt-10 max-w-md rounded-lg border border-border bg-card p-5 text-center text-sm text-muted-foreground">
-            {renderError}
-          </div>
-        ) : (
-          <div className="flex min-h-full justify-center">
-            <canvas ref={setCanvasEl} className="h-fit max-w-full bg-background shadow-lg" />
-          </div>
-        )}
-      </div>
-    </div>
-  );
-};
 
 const BrochureRequestForm = ({ defaultProgram, className }: BrochureRequestFormProps) => {
   const [isLoading, setIsLoading] = useState(false);
