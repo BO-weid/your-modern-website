@@ -226,7 +226,7 @@ const buildSchoolTalentsProfileContent = (variant: 'sportif' | 'artiste'): strin
     <p style="margin:0 0 12px;font-family:Georgia,serif;font-size:15px;color:#2a2a2a;line-height:1.6;">
       Merci pour votre intérêt pour WeiD School Talents. Vous trouverez dans cette brochure&nbsp;:
     </p>
-    <ul style="margin:0 0 22px 0;padding-left:22px;font-family:Georgia,serif;font-size:14px;color:#2a2a2a;line-height:1.7;">
+    <ul style="margin:0 0 22px 0;padding-left:22px;font-family:Georgia,serif;font-size:15px;color:#2a2a2a;line-height:1.7;">
       ${bullets}
     </ul>
 
