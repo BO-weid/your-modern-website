@@ -870,7 +870,7 @@ const handler = async (req: Request): Promise<Response> => {
             .select("date_evenement, heure_debut, heure_fin")
             .eq("event_type", "jpo")
             .eq("is_active", true)
-            .eq("program", "school-talents")
+            .in("program", ["school-talents", "tous"])
             .gt("date_evenement", todayIso)
             .lte("date_evenement", max)
             .order("date_evenement", { ascending: true })
