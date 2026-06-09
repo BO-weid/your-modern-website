@@ -203,8 +203,8 @@ export const getSchoolTalentsEmailWrapper = (
   variant: 'sportif' | 'artiste' = 'artiste',
 ): string => {
   const bannerImg = variant === 'sportif'
-    ? 'https://weid.education/images/email-volley-banner.jpg'
-    : 'https://weid.education/images/email-piano-banner.jpg';
+    ? 'https://wvzpjqdhsriwyhzizind.supabase.co/storage/v1/object/public/blog-images/email-volley-banner.jpg'
+    : 'https://wvzpjqdhsriwyhzizind.supabase.co/storage/v1/object/public/blog-images/email-piano-banner.jpg';
 
   return `
     <!DOCTYPE html>
