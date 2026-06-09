@@ -220,7 +220,7 @@ export const getSchoolTalentsEmailWrapper = (
             <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:600px;max-width:100%;background:#ffffff;border-radius:12px;overflow:hidden;box-shadow:0 4px 20px rgba(0,0,0,0.08);">
               <!-- BANNER -->
               <tr>
-                <td style="padding:0;line-height:0;font-size:0;background:#1a1a2e;">
+                <td style="padding:0;line-height:0;font-size:0;background:#0E2235;">
                   <img src="${bannerImg}" alt="WeiD School Talents" width="600" style="display:block;width:100%;max-width:600px;height:auto;border:0;outline:none;text-decoration:none;" />
                 </td>
               </tr>
@@ -235,9 +235,9 @@ export const getSchoolTalentsEmailWrapper = (
 
               <!-- FOOTER -->
               <tr>
-                <td style="background:#1a1a2e;padding:24px 32px;text-align:center;font-family:Georgia,serif;">
-                  <div style="color:#ed7e33;font-size:14px;font-weight:bold;margin-bottom:8px;">WeiD School Talents</div>
-                  <div style="color:#b8b8c4;font-size:12px;line-height:1.6;">
+                <td style="background:#0E2235;padding:24px 32px;text-align:center;font-family:Georgia,serif;">
+                  <div style="font-family:Georgia,serif;color:#ed7e33;font-size:14px;font-weight:bold;margin-bottom:8px;">WeiD School Talents</div>
+                  <div style="font-family:Georgia,serif;color:#b8b8c4;font-size:12px;line-height:1.6;">
                     Des questions ? <a href="mailto:contact@weid.one" style="color:#ed7e33;text-decoration:none;">contact@weid.one</a><br/>
                     67 avenue Raymond Poincaré, 75016 Paris<br/>
                     © ${new Date().getFullYear()} WeiD School Talents
