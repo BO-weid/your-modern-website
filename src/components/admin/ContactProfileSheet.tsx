@@ -102,50 +102,85 @@ const ContactProfileSheet = ({ contact, open, onOpenChange }: ContactProfileShee
     enabled: !!contact?.id,
   });
   
-  // Fetch candidatures
+  // Fiches au MÊME EMAIL = même personne éclatée en plusieurs contacts.
+  // Cas réel : une fiche créée par le téléchargement de brochure ET une autre
+  // créée par le formulaire de candidature, même email mais id différent → la
+  // candidature « disparaît » de la fiche brochure (cf. Callixte Ménard). On
+  // récupère donc tous les ids partageant l'email pour agréger le DOSSIER
+  // (candidatures / JPO / stages) et afficher la personne entière, au même
+  // endroit. La page Candidatures regroupe déjà par email — on s'aligne dessus.
+  // 100 % LECTURE SEULE : aucune fusion, aucune écriture.
+  const { data: sameEmailIds } = useQuery({
+    queryKey: ['contact-same-email-ids', contact?.id, contact?.email],
+    enabled: !!contact?.id,
+    queryFn: async () => {
+      const email = (contact?.email || '').trim();
+      if (!email) return [contact!.id];
+      // ilike (sans joker) = égalité insensible à la casse ; on refiltre côté
+      // client en lowercase strict pour ignorer un éventuel motif LIKE (_ / %).
+      const { data, error } = await supabase
+        .from('contacts')
+        .select('id, email')
+        .ilike('email', email);
+      if (error) throw error;
+      const lower = email.toLowerCase();
+      const ids = (data || [])
+        .filter((c: any) => (c.email || '').trim().toLowerCase() === lower)
+        .map((c: any) => c.id as string);
+      if (!ids.includes(contact!.id)) ids.push(contact!.id);
+      return ids;
+    },
+  });
+  const relatedIds = useMemo(
+    () => sameEmailIds ?? (contact?.id ? [contact.id] : []),
+    [sameEmailIds, contact?.id],
+  );
+  const relatedKey = relatedIds.join(',');
+
+  // Fetch candidatures (toutes les fiches au même email, pas seulement celle-ci)
   const { data: candidatures } = useQuery({
-    queryKey: ['contact-candidatures', contact?.id],
+    queryKey: ['contact-candidatures', relatedKey],
     queryFn: async () => {
       const { data, error } = await supabase
         .from('candidatures')
         .select('*')
-        .eq('contact_id', contact!.id)
+        .in('contact_id', relatedIds)
         .order('created_at', { ascending: false });
       if (error) throw error;
       return data;
     },
-    enabled: !!contact?.id,
+    enabled: relatedIds.length > 0,
   });
-  
-  // Fetch stage enrollments
+
+  // Fetch stage enrollments (idem : agrégé par email)
   const { data: stageEnrollments } = useQuery({
-    queryKey: ['contact-stage-enrollments', contact?.id],
+    queryKey: ['contact-stage-enrollments', relatedKey],
     queryFn: async () => {
       const { data, error } = await supabase
         .from('stage_enrollments')
         .select(`*, stage:stages(id, title, slug)`)
-        .eq('contact_id', contact!.id)
+        .in('contact_id', relatedIds)
         .order('created_at', { ascending: false });
       if (error) throw error;
       return data;
     },
-    enabled: !!contact?.id,
+    enabled: relatedIds.length > 0,
   });
 
-  // Fetch JPO interactions
+  // Fetch JPO interactions (idem : agrégé par email)
   const { data: jpoInteractions } = useQuery({
-    queryKey: ['contact-jpo', contact?.id],
+    queryKey: ['contact-jpo', relatedKey],
     queryFn: async () => {
       const { data, error } = await supabase
         .from('interactions')
         .select('*')
-        .eq('contact_id', contact!.id)
+        .in('contact_id', relatedIds)
         .or('interaction_type.eq.jpo,event_type.ilike.%jpo%')
         .order('event_date', { ascending: false });
       if (error) throw error;
       return data;
     },
-    enabled: !!contact?.id,
+    enabled: relatedIds.length > 0,
   });
 
   // Fetch email events for heat score
