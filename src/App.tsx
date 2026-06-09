@@ -135,6 +135,7 @@ const AppContent = () => {
       <Routes>
         <Route path="/" element={<Index />} />
         <Route path="/unsubscribe" element={<Unsubscribe />} />
+        <Route path="/desinscription" element={<Unsubscribe />} />
         <Route path="/lp/weid-prepa" element={<WeidPrepa />} />
         <Route path="/lp/weid-prepa/merci" element={<WeidPrepaThankYou />} />
         <Route path="/lp/:slug" element={<LandingPage />} />
