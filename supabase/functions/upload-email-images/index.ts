@@ -10,10 +10,10 @@ Deno.serve(async () => {
   const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
   const results: any[] = [];
   for (const f of FILES) {
-    const url = `${PREVIEW}/__l5e/assets-v1/${f.id}/${f.name}`;
+    const url = `${PREVIEW}/__l5e/assets-v1/${f.id}/${f.filename}`;
     const res = await fetch(url);
     const buf = new Uint8Array(await res.arrayBuffer());
-    const { error } = await sb.storage.from("blog-images").upload(f.name, buf, { contentType: "image/jpeg", upsert: true });
+    const { error } = await sb.storage.from("blog-images").upload(f.name, buf, { contentType: "image/png", upsert: true });
     results.push({ name: f.name, size: buf.length, error: error?.message });
   }
   return new Response(JSON.stringify(results, null, 2), { headers: { "content-type": "application/json" } });
