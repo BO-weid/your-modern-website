@@ -226,7 +226,7 @@ const buildSchoolTalentsProfileContent = (variant: 'sportif' | 'artiste'): strin
     <p style="margin:0 0 12px;font-family:Georgia,serif;font-size:15px;color:#2a2a2a;line-height:1.6;">
       Merci pour votre intérêt pour WeiD School Talents. Vous trouverez dans cette brochure&nbsp;:
     </p>
-    <ul style="margin:0 0 22px 0;padding-left:22px;font-family:Georgia,serif;font-size:14px;color:#2a2a2a;line-height:1.7;">
+    <ul style="margin:0 0 22px 0;padding-left:22px;font-family:Georgia,serif;font-size:15px;color:#2a2a2a;line-height:1.7;">
       ${bullets}
     </ul>
 
@@ -234,7 +234,7 @@ const buildSchoolTalentsProfileContent = (variant: 'sportif' | 'artiste'): strin
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 26px;">
       <tr>
         <td align="center">
-          <a href="{{downloadUrl}}" style="display:inline-block;background:#ed7e33;color:#ffffff !important;padding:14px 28px;text-decoration:none;border-radius:8px;font-weight:600;font-size:14px;font-family:Georgia,serif;">
+          <a href="{{downloadUrl}}" style="display:inline-block;background:#ed7e33;color:#ffffff !important;padding:14px 28px;text-decoration:none;border-radius:8px;font-weight:normal;font-size:14px;font-family:Georgia,serif;">
             Télécharger la brochure &rarr;
           </a>
         </td>
@@ -273,7 +273,7 @@ const buildSchoolTalentsProfileContent = (variant: 'sportif' | 'artiste'): strin
                 <div style="font-family:Georgia,serif;font-size:12px;color:#b8b8c4;margin-top:2px;">francois.libert@weid.one</div>
               </td>
               <td align="right" valign="middle">
-                <a href="https://calendly.com/francois-libert/echange-avec-f-libert-directeur-du-programme" style="display:inline-block;background:#ed7e33;color:#ffffff !important;padding:10px 18px;text-decoration:none;border-radius:6px;font-weight:600;font-size:13px;font-family:Georgia,serif;white-space:nowrap;">
+                <a href="https://calendly.com/francois-libert/echange-avec-f-libert-directeur-du-programme" style="display:inline-block;background:#ed7e33;color:#ffffff !important;padding:10px 18px;text-decoration:none;border-radius:6px;font-weight:normal;font-size:13px;font-family:Georgia,serif;white-space:nowrap;">
                   Prendre RDV &rarr;
                 </a>
               </td>
@@ -870,6 +870,7 @@ const handler = async (req: Request): Promise<Response> => {
             .select("date_evenement, heure_debut, heure_fin")
             .eq("event_type", "jpo")
             .eq("is_active", true)
+            .eq("program", "school-talents")
             .gt("date_evenement", todayIso)
             .lte("date_evenement", max)
             .order("date_evenement", { ascending: true })
@@ -884,6 +885,7 @@ const handler = async (req: Request): Promise<Response> => {
             .select("date_evenement, heure_debut, heure_fin, event_type")
             .in("event_type", ["webinaire", "reunion_info"])
             .eq("is_active", true)
+            .eq("program", "school-talents")
             .gt("date_evenement", todayIso)
             .lte("date_evenement", max)
             .order("date_evenement", { ascending: true })
