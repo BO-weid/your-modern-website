@@ -264,6 +264,9 @@ const buildSchoolTalentsProfileContent = (variant: 'sportif' | 'artiste'): strin
         <td style="padding:20px 24px;" valign="middle">
           <table width="100%" cellpadding="0" cellspacing="0" border="0">
             <tr>
+              <td width="64" valign="middle" style="padding-right:14px;">
+                <img src="https://wvzpjqdhsriwyhzizind.supabase.co/storage/v1/object/public/blog-images/email-francois-libert.jpg" alt="François Libert" width="56" height="56" style="display:block;width:56px;height:56px;border-radius:50%;object-fit:cover;border:2px solid #d4af37;" />
+              </td>
               <td valign="middle" style="font-family:Georgia,serif;color:#ffffff;">
                 <div style="font-size:15px;font-weight:bold;color:#ffffff;">François Libert</div>
                 <div style="font-size:12px;color:#b8b8c4;margin-top:3px;">Directeur de WeiD School Talents</div>
@@ -279,6 +282,7 @@ const buildSchoolTalentsProfileContent = (variant: 'sportif' | 'artiste'): strin
         </td>
       </tr>
     </table>
+
 
     <!-- Venez nous rencontrer -->
     <div style="font-family:Georgia,serif;font-size:13px;font-weight:bold;letter-spacing:0.08em;color:#1a1a2e;margin:0 0 16px;">VENEZ NOUS RENCONTRER</div>
