@@ -156,24 +156,23 @@ const BrochureRequestForm = ({ defaultProgram, className }: BrochureRequestFormP
         const remoteUrl: string | undefined = data?.pdf_url;
         let blobUrl: string | null = null;
         if (remoteUrl) {
-          // Fetch the PDF and render it ourselves with PDF.js.
-          // This avoids Chrome's native PDF viewer, which can be blocked by extensions/settings.
+          // Fetch the PDF first so the browser downloads a local blob instead of opening a blocked remote PDF viewer.
           try {
             const resp = await fetch(remoteUrl);
             if (resp.ok) {
               const buffer = await resp.arrayBuffer();
               const blob = new Blob([buffer], { type: 'application/pdf' });
               blobUrl = URL.createObjectURL(blob);
-              setPdfData(new Uint8Array(buffer.slice(0)));
             }
           } catch (fetchErr) {
-            console.warn('Could not fetch PDF for inline preview:', fetchErr);
+            console.warn('Could not fetch PDF for download:', fetchErr);
           }
         }
         const finalUrl = blobUrl || remoteUrl || null;
         if (finalUrl) {
           if (pdfUrl?.startsWith('blob:')) URL.revokeObjectURL(pdfUrl);
           setPdfUrl(finalUrl);
+          downloadBrochure(finalUrl);
         }
       }
 
@@ -208,45 +207,14 @@ const BrochureRequestForm = ({ defaultProgram, className }: BrochureRequestFormP
 
   if (isSuccess) {
     return (
-      <>
-        {pdfUrl && (
-          <div className="fixed inset-0 z-50 bg-background/95 backdrop-blur-sm p-3 md:p-6">
-            <div className="mx-auto flex h-full max-w-6xl flex-col overflow-hidden rounded-xl border border-border bg-card shadow-2xl">
-              <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-3">
-                <div>
-                  <h2 className="font-serif text-lg font-semibold text-foreground">Votre brochure WeiD School Talents</h2>
-                  <p className="text-sm text-muted-foreground">Une copie vient aussi d’être envoyée par email.</p>
-                </div>
-                <Button variant="ghost" size="icon" onClick={() => setPdfUrl(null)} aria-label="Fermer la brochure">
-                  <X className="h-5 w-5" />
-                </Button>
-              </div>
-              {pdfData ? (
-                <PdfCanvasViewer pdfData={pdfData} />
-              ) : (
-                <div className="flex min-h-0 flex-1 items-center justify-center bg-muted/30 p-6 text-center text-sm text-muted-foreground">
-                  La brochure est prête. Utilisez le bouton de téléchargement ci-dessous.
-                </div>
-              )}
-              <div className="flex flex-col gap-2 border-t border-border p-3 sm:flex-row sm:justify-end">
-                <Button asChild variant="outline">
-                  <a href={pdfUrl} download="brochure-weid-school-talents.pdf">
-                    Télécharger le PDF
-                  </a>
-                </Button>
-                <Button onClick={() => setPdfUrl(null)}>Continuer</Button>
-              </div>
-            </div>
-          </div>
-        )}
-        <div className={`bg-card border border-border rounded-xl p-8 text-center ${className}`}>
+      <div className={`bg-card border border-border rounded-xl p-8 text-center ${className}`}>
           <div className="w-16 h-16 bg-green-500/20 rounded-full flex items-center justify-center mx-auto mb-4">
             <CheckCircle className="h-8 w-8 text-green-500" />
           </div>
           <h3 className="text-xl font-serif font-semibold text-foreground mb-2">Brochure envoyée !</h3>
           <p className="text-muted-foreground mb-4">
             {pdfUrl
-              ? "Votre brochure est affichée ici. Une copie vous a également été envoyée par email."
+              ? "Le téléchargement de la brochure vient de démarrer. Une copie vous a également été envoyée par email."
               : "Consultez votre boîte mail pour télécharger la brochure."}
           </p>
           {pdfUrl && (
@@ -262,7 +230,6 @@ const BrochureRequestForm = ({ defaultProgram, className }: BrochureRequestFormP
               setIsSuccess(false);
               if (pdfUrl?.startsWith('blob:')) URL.revokeObjectURL(pdfUrl);
               setPdfUrl(null);
-              setPdfData(null);
               setStep(1);
               setPartialIds(null);
               setFormData({ firstName: '', lastName: '', email: '', phone: '', comments: '', program: defaultProgram || '', profil: '', profilType: '', discipline: '', classe: '', userType: '', studentLevel: '' });
@@ -271,7 +238,6 @@ const BrochureRequestForm = ({ defaultProgram, className }: BrochureRequestFormP
             Demander une autre brochure
           </Button>
         </div>
-      </>
     );
   }
 
