@@ -175,8 +175,8 @@ export const ActualitesSection = () => {
               />
             ))}
           </div>
-          </div>
         </div>
+
 
         <div className="flex justify-center mt-12">
           <Button size="lg" className="rounded-full" asChild>
