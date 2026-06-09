@@ -273,10 +273,15 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
     // Rapprochement « foyer » (lecture seule) : on crédite un appel passé à un
     // contact quand LUI ou un membre de son foyer a candidaté. Cible = tous les
     // contacts ayant une candidature ; pour chaque contact on retrouve ses
-    // membres de foyer candidats (même tél, ou même nom + code postal).
+    // membres de foyer candidats (même tél, même nom + code postal, ou — choix
+    // explicite de l'utilisatrice « plutôt trop large » — même nom de famille
+    // seul). includeLastNameOnly N'EST activé QUE pour ce compteur, pas pour la
+    // liste Priorité (l'élargir là-bas masquerait des leads à rappeler).
     const candDateById = allCandidatureContacts?.dateById ?? new Map<string, Date>();
     const candidatedIds = allCandidatureContacts?.ids ?? new Set<string>();
-    const householdMatches = indexHouseholdMatches((contacts || []) as any[], candidatedIds);
+    const householdMatches = indexHouseholdMatches((contacts || []) as any[], candidatedIds, {
+      includeLastNameOnly: true,
+    });
     // Date de candidature « du foyer » pour un contact :
     //   - sa propre candidature en priorité (attribution directe, via = null) ;
     //   - sinon la plus ancienne candidature d'un membre rapproché du foyer.
@@ -773,7 +778,7 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
             <span className="underline decoration-dotted underline-offset-2">{kpis.calledThenCandidated} candidats · {kpis.callConversionRate}%</span>
           </button>
           <p className="text-[10px] text-muted-foreground mt-2 leading-tight">
-            Appelé = statut « done », note d'appel renseignée, ou contact marqué called/qualified/follow_up/lost · Prépa Scientifique &amp; ECG uniquement · Cumul depuis le 1ᵉʳ sept. · Fenêtre = 30 derniers jours glissants · Une candidature d'un membre du même foyer (même tél, ou même nom + code postal) crédite aussi l'appel · Cliquez un chiffre de conversion pour voir les candidats
+            Appelé = statut « done », note d'appel renseignée, ou contact marqué called/qualified/follow_up/lost · Prépa Scientifique &amp; ECG uniquement · Cumul depuis le 1ᵉʳ sept. · Fenêtre = 30 derniers jours glissants · Une candidature d'un membre du même foyer (même tél, même nom + code postal, ou même nom de famille) crédite aussi l'appel · Cliquez un chiffre de conversion pour voir les candidats
           </p>
         </CardContent>
       </Card>
@@ -864,7 +869,11 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
                       <span className="text-[11px] text-amber-300/90 truncate flex items-center gap-1">
                         <Users className="h-3 w-3 shrink-0" />
                         via foyer · {item.via.name}
-                        {item.via.via === 'phone' ? ' · même tél.' : ' · même nom + CP'}
+                        {item.via.via === 'phone'
+                          ? ' · même tél.'
+                          : item.via.via === 'name_zip'
+                            ? ' · même nom + CP'
+                            : ' · même nom de famille'}
                       </span>
                     )}
                   </span>

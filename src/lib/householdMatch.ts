@@ -14,10 +14,18 @@
  *
  * Signaux de rapprochement, du plus fiable au moins fiable :
  *   - téléphone identique (normalisé en chiffres)        → confiance « haute » ;
- *   - même nom de famille (normalisé) + même code postal → confiance « moyenne ».
+ *   - même nom de famille (normalisé) + même code postal → confiance « moyenne » ;
+ *   - même nom de famille seul (option, voir plus bas)   → confiance « basse ».
+ *
+ * ⚠️ Le « nom de famille seul » (confiance basse) est VOLONTAIREMENT large :
+ * deux « Martin » sans lien peuvent matcher. Il n'est activé que sur demande
+ * (`includeLastNameOnly`) et réservé au COMPTEUR de conversion appel→candidature
+ * (où l'utilisatrice préfère sur-créditer plutôt que rater une vraie conversion
+ * famille). Il NE doit PAS servir à la liste Priorité : l'élargir là-bas
+ * MASQUERAIT des leads à rappeler (faux « déjà gagné »).
  */
 
-export type HouseholdConfidence = 'high' | 'medium';
+export type HouseholdConfidence = 'high' | 'medium' | 'low';
 
 export interface HouseholdContact {
   id: string;
@@ -34,7 +42,7 @@ export interface HouseholdMatch {
   name: string;
   confidence: HouseholdConfidence;
   /** Comment le rapprochement a été fait (pour l'affichage / l'audit). */
-  via: 'phone' | 'name_zip';
+  via: 'phone' | 'name_zip' | 'name';
 }
 
 /** Normalise un nom : minuscules, sans accents, ponctuation → espace, compacté. */
@@ -79,21 +87,29 @@ function displayName(c?: HouseholdContact): string {
  * @param allContacts tous les contacts (sert à retrouver noms / CP / tél)
  * @param targetIds   sous-ensemble qui nous intéresse côté « cible »
  *                    (ex. : contacts ayant une candidature COMPLÈTE)
+ * @param opts.includeLastNameOnly  ajoute le rapprochement « même nom de
+ *                    famille SEUL » (confiance « basse », via 'name'), en plus
+ *                    du tél et du nom+CP. ⚠️ large : à n'activer que pour le
+ *                    compteur de conversion, jamais pour la liste Priorité.
  *
- * Implémentation : on indexe d'abord les cibles par téléphone et par
- * « nom|code_postal » (petits buckets), puis on parcourt tous les contacts.
- * Coût ~ O(n) avec des buckets de taille faible.
+ * Implémentation : on indexe d'abord les cibles par téléphone, par
+ * « nom|code_postal » et (si demandé) par nom de famille seul — petits
+ * buckets — puis on parcourt tous les contacts. Coût ~ O(n) avec des buckets
+ * de taille faible (sauf noms très courants, qui restent bornés aux cibles).
  */
 export function indexHouseholdMatches(
   allContacts: HouseholdContact[],
   targetIds: Set<string>,
+  opts: { includeLastNameOnly?: boolean } = {},
 ): Map<string, HouseholdMatch[]> {
+  const { includeLastNameOnly = false } = opts;
   const byId = new Map<string, HouseholdContact>();
   for (const c of allContacts) if (c?.id) byId.set(c.id, c);
 
   // Buckets restreints aux cibles uniquement.
   const phoneBucket = new Map<string, string[]>(); // phone -> [targetId]
   const nameZipBucket = new Map<string, string[]>(); // 'nom|cp' -> [targetId]
+  const lastNameBucket = new Map<string, string[]>(); // 'nom' -> [targetId] (option)
 
   const push = (m: Map<string, string[]>, key: string, id: string) => {
     const arr = m.get(key);
@@ -109,6 +125,7 @@ export function indexHouseholdMatches(
     const ln = normalizeName(c.last_name);
     const zip = normalizeZip(c.code_postal);
     if (ln && zip) push(nameZipBucket, `${ln}|${zip}`, id);
+    if (includeLastNameOnly && ln) push(lastNameBucket, ln, id);
   }
 
   const result = new Map<string, HouseholdMatch[]>();
@@ -140,6 +157,21 @@ export function indexHouseholdMatches(
           name: displayName(byId.get(tid)),
           confidence: 'medium',
           via: 'name_zip',
+        });
+      }
+    }
+
+    // Option : même nom de famille seul (le plus large, confiance basse).
+    // On ne l'ajoute que si aucun signal plus fort (tél / nom+CP) n'a déjà
+    // rapproché ce contact-cible.
+    if (includeLastNameOnly && ln) {
+      for (const tid of lastNameBucket.get(ln) || []) {
+        if (tid === c.id || found.has(tid)) continue;
+        found.set(tid, {
+          contactId: tid,
+          name: displayName(byId.get(tid)),
+          confidence: 'low',
+          via: 'name',
         });
       }
     }
