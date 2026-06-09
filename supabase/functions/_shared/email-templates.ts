@@ -220,19 +220,11 @@ export const getSchoolTalentsEmailWrapper = (
             <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:600px;max-width:100%;background:#ffffff;border-radius:12px;overflow:hidden;box-shadow:0 4px 20px rgba(0,0,0,0.08);">
               <!-- BANNER -->
               <tr>
-                <td style="background-color:#1a1a2e;background-image:linear-gradient(rgba(26,26,46,0.55),rgba(26,26,46,0.75)),url('${bannerImg}');background-size:cover;background-position:center;padding:36px 32px 40px;">
-                  <div style="color:#ffffff;font-family:Georgia,serif;font-size:13px;opacity:0.9;margin-bottom:18px;">
-                    <span style="color:#d4af37;font-weight:bold;">W</span>eiD
-                  </div>
-                  <div style="color:#ffffff;font-family:Georgia,serif;font-size:26px;line-height:1.25;font-weight:400;">
-                    Faire d'un <em style="color:#d4af37;font-style:italic;">talent</em><br/>
-                    le <em style="color:#d4af37;font-style:italic;">capital</em> d'une vie
-                  </div>
-                  <div style="color:#ffffff;font-family:Georgia,serif;font-size:12px;opacity:0.85;margin-top:14px;">
-                    Bachelor en management innovant reconnu par l'État (Bac+4)
-                  </div>
+                <td style="padding:0;line-height:0;font-size:0;background:#1a1a2e;">
+                  <img src="${bannerImg}" alt="WeiD School Talents" width="600" style="display:block;width:100%;max-width:600px;height:auto;border:0;outline:none;text-decoration:none;" />
                 </td>
               </tr>
+
 
               <!-- CONTENT -->
               <tr>
