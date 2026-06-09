@@ -173,6 +173,22 @@ const BrochureRequestForm = ({ defaultProgram, className }: BrochureRequestFormP
     }
   };
 
+  if (isPreparing) {
+    return (
+      <div className={`bg-card border border-border rounded-xl p-8 text-center ${className}`}>
+        <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-4">
+          <Loader2 className="h-8 w-8 text-primary animate-spin" />
+        </div>
+        <h3 className="text-xl font-serif font-semibold text-foreground mb-2">
+          Nous préparons votre brochure…
+        </h3>
+        <p className="text-muted-foreground">
+          Personnalisation en cours, merci de patienter quelques secondes.
+        </p>
+      </div>
+    );
+  }
+
   if (isSuccess) {
     return (
       <div className={`bg-card border border-border rounded-xl p-8 text-center ${className}`}>
@@ -180,11 +196,23 @@ const BrochureRequestForm = ({ defaultProgram, className }: BrochureRequestFormP
           <CheckCircle className="h-8 w-8 text-green-500" />
         </div>
         <h3 className="text-xl font-serif font-semibold text-foreground mb-2">Brochure envoyée !</h3>
-        <p className="text-muted-foreground mb-4">Consultez votre boîte mail pour télécharger la brochure.</p>
+        <p className="text-muted-foreground mb-4">
+          {pdfUrl
+            ? "Votre brochure s'est ouverte dans un nouvel onglet. Une copie vous a également été envoyée par email."
+            : "Consultez votre boîte mail pour télécharger la brochure."}
+        </p>
+        {pdfUrl && (
+          <Button asChild className="mb-3 w-full">
+            <a href={pdfUrl} target="_blank" rel="noopener noreferrer">
+              Ouvrir la brochure
+            </a>
+          </Button>
+        )}
         <Button
           variant="outline"
           onClick={() => {
             setIsSuccess(false);
+            setPdfUrl(null);
             setStep(1);
             setPartialIds(null);
             setFormData({ firstName: '', lastName: '', email: '', phone: '', comments: '', program: defaultProgram || '', profil: '', profilType: '', discipline: '', classe: '', userType: '', studentLevel: '' });
