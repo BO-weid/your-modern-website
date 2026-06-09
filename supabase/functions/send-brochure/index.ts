@@ -818,19 +818,34 @@ const handler = async (req: Request): Promise<Response> => {
         emailContent = FALLBACK_PROGRAMME_CONTENT;
       } else if (isSchoolTalents) {
         emailSubject = `Votre brochure WeiD School Talents`;
-        emailContent = FALLBACK_SCHOOL_TALENTS_BROCHURE_CONTENT;
+        const profilType = (data.profil_type || '').toLowerCase();
+        if (profilType === 'sportif' || profilType === 'artiste') {
+          emailContent = buildSchoolTalentsProfileContent(profilType);
+        } else {
+          emailContent = FALLBACK_SCHOOL_TALENTS_BROCHURE_CONTENT;
+        }
       } else {
         emailSubject = `Votre brochure WeiD - ${brochureInfo.displayName}`;
         emailContent = FALLBACK_PREPA_BROCHURE_CONTENT;
       }
-      // Inject dynamic next JPO info for School Talents fallback content
+      // Inject dynamic next JPO + webinaire info for School Talents content
       if (isSchoolTalents) {
         let jpoText = "Nous organisons régulièrement des JPO sur notre campus à Paris";
         let jpoCta = "Voir les prochaines dates";
+        let webinarText = "Prochaines dates à venir — inscrivez-vous pour être informé";
         try {
           const today = new Date();
           const todayIso = today.toISOString().slice(0, 10);
-          const max = new Date(today.getTime() + 90 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+          const max = new Date(today.getTime() + 120 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+          const fmt = (iso: string, h1?: string | null, h2?: string | null) => {
+            const d = new Date(iso + "T00:00:00");
+            const dateLabel = d.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
+            const trim = (h?: string | null) => (h ? h.replace(/:00$/, '').replace(':', 'h') : '');
+            const t1 = trim(h1);
+            const t2 = trim(h2);
+            const timeLabel = t1 && t2 ? ` de ${t1} à ${t2}` : t1 ? ` à ${t1}` : '';
+            return `Prochaine date&nbsp;: ${dateLabel}${timeLabel}`;
+          };
           const { data: nextJpo } = await supabase
             .from("jpo_dates")
             .select("date_evenement, heure_debut, heure_fin")
@@ -842,16 +857,29 @@ const handler = async (req: Request): Promise<Response> => {
             .limit(1)
             .maybeSingle();
           if (nextJpo?.date_evenement) {
-            const d = new Date(nextJpo.date_evenement + "T00:00:00");
-            const dateLabel = d.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
-            const timeLabel = nextJpo.heure_debut && nextJpo.heure_fin ? ` de ${nextJpo.heure_debut} à ${nextJpo.heure_fin}` : "";
-            jpoText = `Prochaine date&nbsp;: ${dateLabel}${timeLabel} sur notre campus à Paris`;
+            jpoText = fmt(nextJpo.date_evenement, nextJpo.heure_debut, nextJpo.heure_fin);
             jpoCta = "Je m'inscris";
           }
+          const { data: nextOnline } = await supabase
+            .from("jpo_dates")
+            .select("date_evenement, heure_debut, heure_fin, event_type")
+            .in("event_type", ["webinaire", "reunion_info"])
+            .eq("is_active", true)
+            .gt("date_evenement", todayIso)
+            .lte("date_evenement", max)
+            .order("date_evenement", { ascending: true })
+            .limit(1)
+            .maybeSingle();
+          if (nextOnline?.date_evenement) {
+            webinarText = fmt(nextOnline.date_evenement, nextOnline.heure_debut, nextOnline.heure_fin);
+          }
         } catch (e) {
-          console.error("Error fetching next JPO date:", e);
+          console.error("Error fetching next JPO/webinar date:", e);
         }
-        emailContent = emailContent.replace(/\{\{jpoText\}\}/g, jpoText).replace(/\{\{jpoCta\}\}/g, jpoCta);
+        emailContent = emailContent
+          .replace(/\{\{jpoText\}\}/g, jpoText)
+          .replace(/\{\{jpoCta\}\}/g, jpoCta)
+          .replace(/\{\{webinarText\}\}/g, webinarText);
       }
       emailContent = replaceVariables(emailContent, variables);
     }
