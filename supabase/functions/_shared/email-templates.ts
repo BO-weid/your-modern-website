@@ -195,6 +195,72 @@ export const getAscensionEmailWrapper = (
   `;
 };
 
+// School Talents email wrapper — matches the WeiD School Talents branded layout:
+// dark banner with image background + tagline, white content area, dark footer.
+// `variant` switches the banner image (sportif vs artiste).
+export const getSchoolTalentsEmailWrapper = (
+  content: string,
+  variant: 'sportif' | 'artiste' = 'artiste',
+): string => {
+  const bannerImg = variant === 'sportif'
+    ? 'https://weid.education/images/email-volley-banner.jpg'
+    : 'https://weid.education/images/email-piano-banner.jpg';
+
+  return `
+    <!DOCTYPE html>
+    <html lang="fr">
+    <head>
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    </head>
+    <body style="margin:0;padding:0;background:#f4f1ea;font-family:Georgia,serif;">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#f4f1ea;">
+        <tr>
+          <td align="center" style="padding:24px 12px;">
+            <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:600px;max-width:100%;background:#ffffff;border-radius:12px;overflow:hidden;box-shadow:0 4px 20px rgba(0,0,0,0.08);">
+              <!-- BANNER -->
+              <tr>
+                <td style="background-color:#1a1a2e;background-image:linear-gradient(rgba(26,26,46,0.55),rgba(26,26,46,0.75)),url('${bannerImg}');background-size:cover;background-position:center;padding:36px 32px 40px;">
+                  <div style="color:#ffffff;font-family:Georgia,serif;font-size:13px;opacity:0.9;margin-bottom:18px;">
+                    <span style="color:#d4af37;font-weight:bold;">W</span>eiD
+                  </div>
+                  <div style="color:#ffffff;font-family:Georgia,serif;font-size:26px;line-height:1.25;font-weight:400;">
+                    Faire d'un <em style="color:#d4af37;font-style:italic;">talent</em><br/>
+                    le <em style="color:#d4af37;font-style:italic;">capital</em> d'une vie
+                  </div>
+                  <div style="color:#ffffff;font-family:Georgia,serif;font-size:12px;opacity:0.85;margin-top:14px;">
+                    Bachelor en management innovant reconnu par l'État (Bac+4)
+                  </div>
+                </td>
+              </tr>
+
+              <!-- CONTENT -->
+              <tr>
+                <td style="padding:32px 36px 28px;font-family:Georgia,serif;color:#2a2a2a;font-size:15px;line-height:1.6;">
+                  ${content}
+                </td>
+              </tr>
+
+              <!-- FOOTER -->
+              <tr>
+                <td style="background:#1a1a2e;padding:24px 32px;text-align:center;font-family:Georgia,serif;">
+                  <div style="color:#d4af37;font-size:14px;font-weight:bold;margin-bottom:8px;">WeiD School Talents</div>
+                  <div style="color:#b8b8c4;font-size:12px;line-height:1.6;">
+                    Des questions ? <a href="mailto:contact@weid.one" style="color:#d4af37;text-decoration:none;">contact@weid.one</a><br/>
+                    67 avenue Raymond Poincaré, 75016 Paris<br/>
+                    © ${new Date().getFullYear()} WeiD School Talents
+                  </div>
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+      </table>
+    </body>
+    </html>
+  `;
+};
+
 // Fetch template from database
 export const getEmailTemplate = async (
   supabase: any,
