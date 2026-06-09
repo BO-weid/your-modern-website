@@ -76,7 +76,7 @@ const FALLBACK_SCHOOL_TALENTS_BROCHURE_CONTENT = `
         </td>
       </tr>
       <tr>
-        <td style="font-family: Georgia, serif; color: #b8860b; font-size: 14px; text-align: center; padding-top: 8px; font-weight: 600;">
+        <td style="font-family: Georgia, serif; color: #ed7e33; font-size: 14px; text-align: center; padding-top: 8px; font-weight: 600;">
           — Margaux Bourguignon, cavalière de CSO niveau national
         </td>
       </tr>
@@ -105,7 +105,7 @@ const FALLBACK_SCHOOL_TALENTS_BROCHURE_CONTENT = `
             </tr>
             <tr>
               <td style="text-align: center; padding: 0 12px 20px 12px;">
-                <a href="https://calendly.com/francois-libert/echange-avec-f-libert-directeur-du-programme" style="background: linear-gradient(135deg, #c9a227 0%, #d4af37 100%); color: #1a365d !important; padding: 10px 16px; text-decoration: none; border-radius: 6px; font-weight: 600; font-size: 12px; display: inline-block; font-family: Georgia, serif;">Prendre RDV</a>
+                <a href="https://calendly.com/francois-libert/echange-avec-f-libert-directeur-du-programme" style="background: #ed7e33; color: #1a365d !important; padding: 10px 16px; text-decoration: none; border-radius: 6px; font-weight: 600; font-size: 12px; display: inline-block; font-family: Georgia, serif;">Prendre RDV</a>
               </td>
             </tr>
           </table>
@@ -127,7 +127,7 @@ const FALLBACK_SCHOOL_TALENTS_BROCHURE_CONTENT = `
             </tr>
             <tr>
               <td style="text-align: center; padding: 0 12px 20px 12px;">
-                <a href="https://weid.education/portes-ouvertes?program=school-talents#formulaire-inscription" style="background: linear-gradient(135deg, #c9a227 0%, #d4af37 100%); color: #1a365d !important; padding: 10px 16px; text-decoration: none; border-radius: 6px; font-weight: 600; font-size: 12px; display: inline-block; font-family: Georgia, serif;">{{jpoCta}}</a>
+                <a href="https://weid.education/portes-ouvertes?program=school-talents#formulaire-inscription" style="background: #ed7e33; color: #1a365d !important; padding: 10px 16px; text-decoration: none; border-radius: 6px; font-weight: 600; font-size: 12px; display: inline-block; font-family: Georgia, serif;">{{jpoCta}}</a>
               </td>
             </tr>
           </table>
@@ -149,7 +149,7 @@ const FALLBACK_SCHOOL_TALENTS_BROCHURE_CONTENT = `
             </tr>
             <tr>
               <td style="text-align: center; padding: 0 12px 20px 12px;">
-                <a href="https://weid.education/portes-ouvertes?program=school-talents&date=2026-04-22#formulaire-inscription" style="background: linear-gradient(135deg, #c9a227 0%, #d4af37 100%); color: #1a365d !important; padding: 10px 16px; text-decoration: none; border-radius: 6px; font-weight: 600; font-size: 12px; display: inline-block; font-family: Georgia, serif;">S'inscrire</a>
+                <a href="https://weid.education/portes-ouvertes?program=school-talents&date=2026-04-22#formulaire-inscription" style="background: #ed7e33; color: #1a365d !important; padding: 10px 16px; text-decoration: none; border-radius: 6px; font-weight: 600; font-size: 12px; display: inline-block; font-family: Georgia, serif;">S'inscrire</a>
               </td>
             </tr>
           </table>
@@ -200,8 +200,8 @@ const FALLBACK_COMPARATIF_SPORTIFS_CONTENT = `
 // Matches the new branded layout — banner header is handled by getSchoolTalentsEmailWrapper.
 const buildSchoolTalentsProfileContent = (variant: 'sportif' | 'artiste'): string => {
   const heroImg = variant === 'sportif'
-    ? 'https://wvzpjqdhsriwyhzizind.supabase.co/storage/v1/object/public/blog-images/email-melvin-volley.jpg'
-    : 'https://wvzpjqdhsriwyhzizind.supabase.co/storage/v1/object/public/blog-images/email-lisa-piano.jpg';
+    ? 'https://wvzpjqdhsriwyhzizind.supabase.co/storage/v1/object/public/blog-images/email-volley-banner.jpg'
+    : 'https://wvzpjqdhsriwyhzizind.supabase.co/storage/v1/object/public/blog-images/email-piano-banner.jpg';
   const heroAlt = variant === 'sportif'
     ? 'Melvin, volleyeur professionnel et étudiant WeiD School Talents'
     : 'Lisa, pianiste au CRR de Paris et étudiante WeiD School Talents';
@@ -252,7 +252,7 @@ const buildSchoolTalentsProfileContent = (variant: 'sportif' | 'artiste'): strin
         </td>
       </tr>
       <tr>
-        <td style="font-family:Georgia,serif;color:#b8860b;font-size:13px;text-align:center;padding-top:8px;font-weight:600;">
+        <td style="font-family:Georgia,serif;color:#ed7e33;font-size:13px;text-align:center;padding-top:8px;font-weight:600;">
           ${author}
         </td>
       </tr>
@@ -265,7 +265,7 @@ const buildSchoolTalentsProfileContent = (variant: 'sportif' | 'artiste'): strin
           <table width="100%" cellpadding="0" cellspacing="0" border="0">
             <tr>
               <td width="64" valign="middle" style="padding-right:14px;">
-                <img src="https://wvzpjqdhsriwyhzizind.supabase.co/storage/v1/object/public/blog-images/email-francois-libert.jpg" alt="François Libert" width="56" height="56" style="display:block;width:56px;height:56px;border-radius:50%;object-fit:cover;border:2px solid #d4af37;" />
+                <img src="https://wvzpjqdhsriwyhzizind.supabase.co/storage/v1/object/public/blog-images/email-francois-libert.jpg" alt="François Libert" width="56" height="56" style="display:block;width:56px;height:56px;border-radius:50%;object-fit:cover;border:2px solid #ed7e33;" />
               </td>
               <td valign="middle" style="font-family:Georgia,serif;color:#ffffff;">
                 <div style="font-size:15px;font-weight:bold;color:#ffffff;">François Libert</div>
@@ -273,7 +273,7 @@ const buildSchoolTalentsProfileContent = (variant: 'sportif' | 'artiste'): strin
                 <div style="font-size:12px;color:#b8b8c4;margin-top:2px;">francois.libert@weid.one</div>
               </td>
               <td align="right" valign="middle">
-                <a href="https://calendly.com/francois-libert/echange-avec-f-libert-directeur-du-programme" style="display:inline-block;background:linear-gradient(135deg,#c9a227 0%,#d4af37 100%);color:#1a365d !important;padding:10px 18px;text-decoration:none;border-radius:6px;font-weight:600;font-size:13px;font-family:Georgia,serif;white-space:nowrap;">
+                <a href="https://calendly.com/francois-libert/echange-avec-f-libert-directeur-du-programme" style="display:inline-block;background:#ed7e33;color:#1a365d !important;padding:10px 18px;text-decoration:none;border-radius:6px;font-weight:600;font-size:13px;font-family:Georgia,serif;white-space:nowrap;">
                   Prendre RDV &rarr;
                 </a>
               </td>
@@ -290,12 +290,12 @@ const buildSchoolTalentsProfileContent = (variant: 'sportif' | 'artiste'): strin
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-top:1px solid #e8e4dc;margin:0 0 14px;">
       <tr>
         <td style="padding:14px 0;font-family:Georgia,serif;">
-          <div style="font-size:11px;font-weight:bold;letter-spacing:0.1em;color:#b8860b;margin-bottom:4px;">EN LIGNE</div>
+          <div style="font-size:11px;font-weight:bold;letter-spacing:0.1em;color:#ed7e33;margin-bottom:4px;">EN LIGNE</div>
           <div style="font-size:14px;font-weight:600;color:#1a1a2e;">Réunion d'information en ligne</div>
           <div style="font-size:12px;color:#666;margin-top:3px;">{{webinarText}}</div>
         </td>
         <td align="right" valign="middle" style="font-family:Georgia,serif;">
-          <a href="https://weid.education/portes-ouvertes?program=school-talents#formulaire-inscription" style="color:#b8860b;text-decoration:none;font-weight:600;font-size:13px;">S'inscrire &rarr;</a>
+          <a href="https://weid.education/portes-ouvertes?program=school-talents#formulaire-inscription" style="color:#ed7e33;text-decoration:none;font-weight:600;font-size:13px;">S'inscrire &rarr;</a>
         </td>
       </tr>
     </table>
@@ -303,12 +303,12 @@ const buildSchoolTalentsProfileContent = (variant: 'sportif' | 'artiste'): strin
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-top:1px solid #e8e4dc;border-bottom:1px solid #e8e4dc;">
       <tr>
         <td style="padding:14px 0;font-family:Georgia,serif;">
-          <div style="font-size:11px;font-weight:bold;letter-spacing:0.1em;color:#b8860b;margin-bottom:4px;">EN PRÉSENTIEL</div>
+          <div style="font-size:11px;font-weight:bold;letter-spacing:0.1em;color:#ed7e33;margin-bottom:4px;">EN PRÉSENTIEL</div>
           <div style="font-size:14px;font-weight:600;color:#1a1a2e;">Journée Portes Ouvertes</div>
           <div style="font-size:12px;color:#666;margin-top:3px;">{{jpoText}}</div>
         </td>
         <td align="right" valign="middle" style="font-family:Georgia,serif;">
-          <a href="https://weid.education/portes-ouvertes?program=school-talents#formulaire-inscription" style="color:#b8860b;text-decoration:none;font-weight:600;font-size:13px;">S'inscrire &rarr;</a>
+          <a href="https://weid.education/portes-ouvertes?program=school-talents#formulaire-inscription" style="color:#ed7e33;text-decoration:none;font-weight:600;font-size:13px;">S'inscrire &rarr;</a>
         </td>
       </tr>
     </table>
@@ -778,7 +778,7 @@ const handler = async (req: Request): Promise<Response> => {
         emailContent = emailContent.replace(
           '</div>',
           `<div class="cta" style="text-align: center; margin: 30px 0;">
-            <a href="${downloadUrl}" class="button" style="background: linear-gradient(135deg, #c9a227 0%, #d4af37 100%); color: #1a365d !important; padding: 14px 28px; text-decoration: none; border-radius: 8px; font-weight: 600; font-size: 14px; display: inline-block; font-family: Georgia, serif;">📥 Télécharger la brochure</a>
+            <a href="${downloadUrl}" class="button" style="background: #ed7e33; color: #1a365d !important; padding: 14px 28px; text-decoration: none; border-radius: 8px; font-weight: 600; font-size: 14px; display: inline-block; font-family: Georgia, serif;">📥 Télécharger la brochure</a>
           </div></div>`
         );
       }
@@ -812,7 +812,7 @@ const handler = async (req: Request): Promise<Response> => {
             <p>Cliquez sur le bouton ci-dessous pour télécharger votre brochure :</p>
           </div>
           <div class="cta" style="text-align: center; margin: 30px 0;">
-            <a href="${downloadUrl}" class="button" style="background: linear-gradient(135deg, #c9a227 0%, #d4af37 100%); color: #1a365d !important; padding: 14px 28px; text-decoration: none; border-radius: 8px; font-weight: 600; font-size: 16px; display: inline-block; font-family: Georgia, serif;">📥 Télécharger la brochure</a>
+            <a href="${downloadUrl}" class="button" style="background: #ed7e33; color: #1a365d !important; padding: 14px 28px; text-decoration: none; border-radius: 8px; font-weight: 600; font-size: 16px; display: inline-block; font-family: Georgia, serif;">📥 Télécharger la brochure</a>
           </div>
           <div class="content">
             <p>Vous y découvrirez tous les détails de notre programme estival :</p>

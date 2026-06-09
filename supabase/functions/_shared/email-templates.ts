@@ -70,7 +70,7 @@ export const getEmailWrapper = (
         .container { max-width: 600px; margin: 0 auto; padding: 40px 20px; }
         .header { text-align: center; margin-bottom: 40px; }
         h1 { color: #1a1a2e; font-size: 28px; margin: 0; font-family: 'Georgia', Georgia, serif; }
-        .subtitle { color: #b8860b; font-size: 14px; margin: 5px 0 0 0; }
+        .subtitle { color: #ed7e33; font-size: 14px; margin: 5px 0 0 0; }
         .content-wrapper { background-color: #ffffff; border-radius: 12px; padding: 40px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); }
         .greeting { color: #1a1a2e; font-size: 22px; margin: 0 0 20px 0; font-family: 'Georgia', Georgia, serif; }
         .content p { color: #333; font-size: 16px; line-height: 1.6; margin: 0 0 16px 0; font-family: 'Georgia', Georgia, serif; }
@@ -78,10 +78,10 @@ export const getEmailWrapper = (
         .content ol { color: #333; font-size: 15px; line-height: 1.8; margin: 0; padding-left: 20px; font-family: 'Georgia', Georgia, serif; }
         .content li { font-family: 'Georgia', Georgia, serif; margin-bottom: 4px; }
         .cta { text-align: center; margin: 30px 0; }
-        .button { background: linear-gradient(135deg, #c9a227 0%, #d4af37 100%); color: #1a365d !important; padding: 14px 28px; text-decoration: none; border-radius: 8px; font-weight: 600; font-size: 14px; display: inline-block; font-family: 'Georgia', Georgia, serif; }
+        .button { background: #ed7e33; color: #1a365d !important; padding: 14px 28px; text-decoration: none; border-radius: 8px; font-weight: 600; font-size: 14px; display: inline-block; font-family: 'Georgia', Georgia, serif; }
         .footer { text-align: center; margin-top: 40px; padding: 20px; }
         .footer p { color: #666; font-size: 14px; margin: 0 0 10px 0; font-family: 'Georgia', Georgia, serif; }
-        .footer a { color: #b8860b; text-decoration: none; font-family: 'Georgia', Georgia, serif; }
+        .footer a { color: #ed7e33; text-decoration: none; font-family: 'Georgia', Georgia, serif; }
         .footer-small { color: #999; font-size: 12px; margin: 20px 0 0 0; }
         td { font-family: 'Georgia', Georgia, serif; }
         a { font-family: 'Georgia', Georgia, serif; }
@@ -236,9 +236,9 @@ export const getSchoolTalentsEmailWrapper = (
               <!-- FOOTER -->
               <tr>
                 <td style="background:#1a1a2e;padding:24px 32px;text-align:center;font-family:Georgia,serif;">
-                  <div style="color:#d4af37;font-size:14px;font-weight:bold;margin-bottom:8px;">WeiD School Talents</div>
+                  <div style="color:#ed7e33;font-size:14px;font-weight:bold;margin-bottom:8px;">WeiD School Talents</div>
                   <div style="color:#b8b8c4;font-size:12px;line-height:1.6;">
-                    Des questions ? <a href="mailto:contact@weid.one" style="color:#d4af37;text-decoration:none;">contact@weid.one</a><br/>
+                    Des questions ? <a href="mailto:contact@weid.one" style="color:#ed7e33;text-decoration:none;">contact@weid.one</a><br/>
                     67 avenue Raymond Poincaré, 75016 Paris<br/>
                     © ${new Date().getFullYear()} WeiD School Talents
                   </div>
