@@ -2,7 +2,8 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 
 const PREVIEW = "https://id-preview--77167c3a-cdce-45f9-99ec-e6cc9b947e31.lovable.app";
 const FILES = [
-  { name: "email-francois-libert.jpg", id: "f5d2bf5d-7ee5-402b-adf8-e4b525890ca9" },
+  { name: "email-piano-banner.jpg", id: "ccaa33a1-05a7-42d4-ada3-09190d8e86ab" },
+  { name: "email-piano-portrait.jpg", id: "c0f3eef0-3691-4e23-8ad7-cfce607bc779" },
 ];
 
 Deno.serve(async () => {
