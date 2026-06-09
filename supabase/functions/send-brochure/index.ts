@@ -285,17 +285,17 @@ const buildSchoolTalentsProfileContent = (variant: 'sportif' | 'artiste'): strin
 
 
     <!-- Venez nous rencontrer -->
-    <div style="font-family:Georgia,serif;font-size:13px;font-weight:bold;letter-spacing:0.08em;color:#1a1a2e;margin:0 0 16px;">VENEZ NOUS RENCONTRER</div>
+    <div style="font-family:Georgia,serif;font-size:13px;font-weight:bold;letter-spacing:0.08em;color:#0E2235;margin:0 0 16px;">VENEZ NOUS RENCONTRER</div>
 
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-top:1px solid #e8e4dc;margin:0 0 14px;">
       <tr>
         <td style="padding:14px 0;font-family:Georgia,serif;">
-          <div style="font-size:11px;font-weight:bold;letter-spacing:0.1em;color:#ed7e33;margin-bottom:4px;">EN LIGNE</div>
-          <div style="font-size:14px;font-weight:600;color:#1a1a2e;">Réunion d'information en ligne</div>
-          <div style="font-size:12px;color:#666;margin-top:3px;">{{webinarText}}</div>
+          <div style="font-family:Georgia,serif;font-size:11px;font-weight:bold;letter-spacing:0.1em;color:#ed7e33;margin-bottom:4px;">EN LIGNE</div>
+          <div style="font-family:Georgia,serif;font-size:14px;font-weight:600;color:#0E2235;">Réunion d'information en ligne</div>
+          <div style="font-family:Georgia,serif;font-size:12px;color:#666;margin-top:3px;">{{webinarText}}</div>
         </td>
         <td align="right" valign="middle" style="font-family:Georgia,serif;">
-          <a href="https://weid.education/portes-ouvertes?program=school-talents#formulaire-inscription" style="color:#ed7e33;text-decoration:none;font-weight:600;font-size:13px;">S'inscrire &rarr;</a>
+          <a href="https://weid.education/portes-ouvertes?program=school-talents#formulaire-inscription" style="font-family:Georgia,serif;color:#ed7e33;text-decoration:none;font-weight:600;font-size:13px;">S'inscrire &rarr;</a>
         </td>
       </tr>
     </table>
@@ -303,12 +303,12 @@ const buildSchoolTalentsProfileContent = (variant: 'sportif' | 'artiste'): strin
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-top:1px solid #e8e4dc;border-bottom:1px solid #e8e4dc;">
       <tr>
         <td style="padding:14px 0;font-family:Georgia,serif;">
-          <div style="font-size:11px;font-weight:bold;letter-spacing:0.1em;color:#ed7e33;margin-bottom:4px;">EN PRÉSENTIEL</div>
-          <div style="font-size:14px;font-weight:600;color:#1a1a2e;">Journée Portes Ouvertes</div>
-          <div style="font-size:12px;color:#666;margin-top:3px;">{{jpoText}}</div>
+          <div style="font-family:Georgia,serif;font-size:11px;font-weight:bold;letter-spacing:0.1em;color:#ed7e33;margin-bottom:4px;">EN PRÉSENTIEL</div>
+          <div style="font-family:Georgia,serif;font-size:14px;font-weight:600;color:#0E2235;">Journée Portes Ouvertes</div>
+          <div style="font-family:Georgia,serif;font-size:12px;color:#666;margin-top:3px;">{{jpoText}}</div>
         </td>
         <td align="right" valign="middle" style="font-family:Georgia,serif;">
-          <a href="https://weid.education/portes-ouvertes?program=school-talents#formulaire-inscription" style="color:#ed7e33;text-decoration:none;font-weight:600;font-size:13px;">S'inscrire &rarr;</a>
+          <a href="https://weid.education/portes-ouvertes?program=school-talents#formulaire-inscription" style="font-family:Georgia,serif;color:#ed7e33;text-decoration:none;font-weight:600;font-size:13px;">S'inscrire &rarr;</a>
         </td>
       </tr>
     </table>
