@@ -146,19 +146,34 @@ const BrochureRequestForm = ({ defaultProgram, className }: BrochureRequestFormP
         if (elapsed < 3000) {
           await new Promise((r) => setTimeout(r, 3000 - elapsed));
         }
-        const url: string | undefined = data?.pdf_url;
-        if (url) {
-          setPdfUrl(url);
+        const remoteUrl: string | undefined = data?.pdf_url;
+        let blobUrl: string | null = null;
+        if (remoteUrl) {
+          // Fetch the PDF and serve it via a same-origin blob: URL.
+          // This bypasses browser extensions that block *.supabase.co URLs.
+          try {
+            const resp = await fetch(remoteUrl);
+            if (resp.ok) {
+              const blob = await resp.blob();
+              blobUrl = URL.createObjectURL(blob);
+            }
+          } catch (fetchErr) {
+            console.warn('Could not fetch PDF for inline preview:', fetchErr);
+          }
+        }
+        const finalUrl = blobUrl || remoteUrl || null;
+        if (finalUrl) {
+          setPdfUrl(finalUrl);
           if (pdfWindow && !pdfWindow.closed) {
-            pdfWindow.location.href = url;
+            pdfWindow.location.href = finalUrl;
           } else {
-            // Fallback if popup was blocked
-            window.open(url, '_blank');
+            window.open(finalUrl, '_blank');
           }
         } else if (pdfWindow && !pdfWindow.closed) {
           pdfWindow.close();
         }
       }
+
 
       setIsPreparing(false);
       setIsSuccess(true);
