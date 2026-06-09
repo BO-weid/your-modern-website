@@ -760,6 +760,7 @@ const handler = async (req: Request): Promise<Response> => {
       program: data.program,
       programDisplayName: brochureInfo.displayName,
       filiere,
+      downloadUrl: downloadUrl || '',
     };
 
     let emailSubject: string;
