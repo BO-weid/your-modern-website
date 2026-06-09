@@ -201,7 +201,7 @@ const FALLBACK_COMPARATIF_SPORTIFS_CONTENT = `
 const buildSchoolTalentsProfileContent = (variant: 'sportif' | 'artiste'): string => {
   const heroImg = variant === 'sportif'
     ? 'https://wvzpjqdhsriwyhzizind.supabase.co/storage/v1/object/public/blog-images/email-volley-portrait.jpg'
-    : 'https://wvzpjqdhsriwyhzizind.supabase.co/storage/v1/object/public/blog-images/email-piano-banner.jpg';
+    : 'https://weid.education/__l5e/assets-v1/34c0a1c3-e058-49e6-9b77-c22b1cf541c6/email-piano-portrait.jpg';
   const heroAlt = variant === 'sportif'
     ? 'Melvin, volleyeur professionnel et étudiant WeiD School Talents'
     : 'Lisa, pianiste au CRR de Paris et étudiante WeiD School Talents';
