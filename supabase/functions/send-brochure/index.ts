@@ -234,7 +234,7 @@ const buildSchoolTalentsProfileContent = (variant: 'sportif' | 'artiste'): strin
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 26px;">
       <tr>
         <td align="center">
-          <a href="{{downloadUrl}}" style="display:inline-block;background:#ed7e33;color:#ffffff !important;padding:14px 28px;text-decoration:none;border-radius:8px;font-weight:600;font-size:14px;font-family:Georgia,serif;">
+          <a href="{{downloadUrl}}" style="display:inline-block;background:#ed7e33;color:#ffffff !important;padding:14px 28px;text-decoration:none;border-radius:8px;font-weight:normal;font-size:14px;font-family:Georgia,serif;">
             Télécharger la brochure &rarr;
           </a>
         </td>
