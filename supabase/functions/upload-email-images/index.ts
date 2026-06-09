@@ -2,8 +2,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 
 const PREVIEW = "https://id-preview--77167c3a-cdce-45f9-99ec-e6cc9b947e31.lovable.app";
 const FILES = [
-  { name: "email-volley-banner.jpg", id: "cedbebd0-43d3-416e-b888-61c291b65c3c", filename: "email-volley-banner.png" },
-  { name: "email-volley-portrait.jpg", id: "006be8af-1c75-499f-9a57-3aee20383e6c", filename: "email-volley-portrait.png" },
+  { name: "email-piano-banner.jpg", id: "b61947c0-f2b9-44e4-af20-da14f6e0ee48", filename: "email-talents-banner.png" },
 ];
 
 Deno.serve(async () => {
