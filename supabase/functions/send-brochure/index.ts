@@ -196,6 +196,121 @@ const FALLBACK_COMPARATIF_SPORTIFS_CONTENT = `
   <p>Chez WeiD School Talents, nous accompagnons les sportifs et artistes de haut niveau dans leur parcours académique avec un programme 100% compatible avec leur pratique.</p>
 `;
 
+// Builder for the WeiD School Talents brochure email (per-profile: sportif/artiste).
+// Matches the new branded layout — banner header is handled by getSchoolTalentsEmailWrapper.
+const buildSchoolTalentsProfileContent = (variant: 'sportif' | 'artiste'): string => {
+  const heroImg = variant === 'sportif'
+    ? 'https://weid.education/images/email-melvin-volley.jpg'
+    : 'https://weid.education/images/email-lisa-piano.jpg';
+  const heroAlt = variant === 'sportif'
+    ? 'Melvin, volleyeur professionnel et étudiant WeiD School Talents'
+    : 'Lisa, pianiste au CRR de Paris et étudiante WeiD School Talents';
+  const quote = variant === 'sportif'
+    ? `&laquo;&nbsp;Ce que WeiD m'apporte dépasse mes attentes. Mes profs cherchent avant tout à poursuivre de bonnes études, à trouver bien plus qu'une simple école.&nbsp;&raquo;`
+    : `&laquo;&nbsp;Intégrer WeiD School Talents a été une révélation pour la réalisation de mon double projet. Je me prépare sereinement aux concours d'entrée du CNSMD, tout en poursuivant des études académiques exigeantes afin d'intégrer une grande école de commerce en master.&nbsp;&raquo;`;
+  const author = variant === 'sportif'
+    ? `— Melvin, Volleyeur professionnel`
+    : `— Lisa, pianiste au CRR de Paris`;
+  const bullets = variant === 'sportif'
+    ? `<li>Notre méthode pédagogique pour permettre de concilier projet sportif et études ambitieuses</li>
+       <li>Le détail du cursus sur 4 ans</li>
+       <li>Les débouchés à la sortie du Bachelor</li>
+       <li>Les témoignages de nos étudiants</li>`
+    : `<li>Notre méthode pédagogique pour permettre de concilier projet artistique et études ambitieuses</li>
+       <li>Le détail du cursus sur 4 ans</li>
+       <li>Les débouchés à la sortie du Bachelor</li>
+       <li>Les témoignages de nos étudiants</li>`;
+
+  return `
+    <p style="margin:0 0 14px;font-family:Georgia,serif;font-size:15px;color:#2a2a2a;">Madame, Monsieur,</p>
+    <p style="margin:0 0 12px;font-family:Georgia,serif;font-size:15px;color:#2a2a2a;line-height:1.6;">
+      Merci pour votre intérêt pour WeiD School Talents. Vous trouverez dans cette brochure&nbsp;:
+    </p>
+    <ul style="margin:0 0 22px 0;padding-left:22px;font-family:Georgia,serif;font-size:14px;color:#2a2a2a;line-height:1.7;">
+      ${bullets}
+    </ul>
+
+    <!-- Download brochure CTA -->
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 26px;">
+      <tr>
+        <td align="center">
+          <a href="{{downloadUrl}}" style="display:inline-block;background:linear-gradient(135deg,#e8743a 0%,#e85d2a 100%);color:#ffffff !important;padding:14px 28px;text-decoration:none;border-radius:8px;font-weight:600;font-size:14px;font-family:Georgia,serif;">
+            Télécharger la brochure &rarr;
+          </a>
+        </td>
+      </tr>
+    </table>
+
+    <!-- Hero photo + quote -->
+    <div style="margin:8px 0 22px;text-align:center;">
+      <img src="${heroImg}" alt="${heroAlt}" style="width:100%;max-width:520px;border-radius:10px;display:block;margin:0 auto;" />
+    </div>
+    <table width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 28px;">
+      <tr>
+        <td style="font-family:Georgia,serif;font-style:italic;color:#555;font-size:14px;line-height:1.6;text-align:center;padding:0 20px;">
+          ${quote}
+        </td>
+      </tr>
+      <tr>
+        <td style="font-family:Georgia,serif;color:#b8860b;font-size:13px;text-align:center;padding-top:8px;font-weight:600;">
+          ${author}
+        </td>
+      </tr>
+    </table>
+
+    <!-- François Libert card -->
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 32px;background:#1a1a2e;border-radius:12px;">
+      <tr>
+        <td style="padding:20px 24px;" valign="middle">
+          <table width="100%" cellpadding="0" cellspacing="0" border="0">
+            <tr>
+              <td valign="middle" style="font-family:Georgia,serif;color:#ffffff;">
+                <div style="font-size:15px;font-weight:bold;color:#ffffff;">François Libert</div>
+                <div style="font-size:12px;color:#b8b8c4;margin-top:3px;">Directeur de WeiD School Talents</div>
+                <div style="font-size:12px;color:#b8b8c4;margin-top:2px;">francois.libert@weid.one</div>
+              </td>
+              <td align="right" valign="middle">
+                <a href="https://calendly.com/francois-libert/echange-avec-f-libert-directeur-du-programme" style="display:inline-block;background:linear-gradient(135deg,#c9a227 0%,#d4af37 100%);color:#1a365d !important;padding:10px 18px;text-decoration:none;border-radius:6px;font-weight:600;font-size:13px;font-family:Georgia,serif;white-space:nowrap;">
+                  Prendre RDV &rarr;
+                </a>
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+
+    <!-- Venez nous rencontrer -->
+    <div style="font-family:Georgia,serif;font-size:13px;font-weight:bold;letter-spacing:0.08em;color:#1a1a2e;margin:0 0 16px;">VENEZ NOUS RENCONTRER</div>
+
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-top:1px solid #e8e4dc;margin:0 0 14px;">
+      <tr>
+        <td style="padding:14px 0;font-family:Georgia,serif;">
+          <div style="font-size:11px;font-weight:bold;letter-spacing:0.1em;color:#b8860b;margin-bottom:4px;">EN LIGNE</div>
+          <div style="font-size:14px;font-weight:600;color:#1a1a2e;">Réunion d'information en ligne</div>
+          <div style="font-size:12px;color:#666;margin-top:3px;">{{webinarText}}</div>
+        </td>
+        <td align="right" valign="middle" style="font-family:Georgia,serif;">
+          <a href="https://weid.education/portes-ouvertes?program=school-talents#formulaire-inscription" style="color:#b8860b;text-decoration:none;font-weight:600;font-size:13px;">S'inscrire &rarr;</a>
+        </td>
+      </tr>
+    </table>
+
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-top:1px solid #e8e4dc;border-bottom:1px solid #e8e4dc;">
+      <tr>
+        <td style="padding:14px 0;font-family:Georgia,serif;">
+          <div style="font-size:11px;font-weight:bold;letter-spacing:0.1em;color:#b8860b;margin-bottom:4px;">EN PRÉSENTIEL</div>
+          <div style="font-size:14px;font-weight:600;color:#1a1a2e;">Journée Portes Ouvertes</div>
+          <div style="font-size:12px;color:#666;margin-top:3px;">{{jpoText}}</div>
+        </td>
+        <td align="right" valign="middle" style="font-family:Georgia,serif;">
+          <a href="https://weid.education/portes-ouvertes?program=school-talents#formulaire-inscription" style="color:#b8860b;text-decoration:none;font-weight:600;font-size:13px;">S'inscrire &rarr;</a>
+        </td>
+      </tr>
+    </table>
+  `;
+};
+
 interface BrochureRequest {
   civilite?: string;
   first_name: string;
