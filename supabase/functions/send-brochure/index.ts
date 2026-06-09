@@ -884,6 +884,7 @@ const handler = async (req: Request): Promise<Response> => {
             .select("date_evenement, heure_debut, heure_fin, event_type")
             .in("event_type", ["webinaire", "reunion_info"])
             .eq("is_active", true)
+            .eq("program", "school-talents")
             .gt("date_evenement", todayIso)
             .lte("date_evenement", max)
             .order("date_evenement", { ascending: true })
