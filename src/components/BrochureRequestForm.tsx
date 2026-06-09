@@ -29,7 +29,9 @@ interface BrochureRequestFormProps {
 
 const BrochureRequestForm = ({ defaultProgram, className }: BrochureRequestFormProps) => {
   const [isLoading, setIsLoading] = useState(false);
+  const [isPreparing, setIsPreparing] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
+  const [pdfUrl, setPdfUrl] = useState<string | null>(null);
   const [step, setStep] = useState(1);
   const [partialIds, setPartialIds] = useState<{ contact_id: string; interaction_id: string } | null>(null);
   const [formData, setFormData] = useState({
