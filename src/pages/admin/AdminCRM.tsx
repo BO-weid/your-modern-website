@@ -613,6 +613,7 @@ const AdminCRMInner = () => {
       // On ne garde que les rapprochements vers un AUTRE contact que soi.
       const enriched = arr
         .filter((m) => m.contactId !== cid)
+        .filter((m): m is HouseholdMatch & { confidence: 'high' | 'medium' } => m.confidence === 'high' || m.confidence === 'medium')
         .map((m) => {
           const info = completeInfo.get(m.contactId);
           return { ...m, program: info?.program ?? null, candidatureDate: info?.date ?? null };
