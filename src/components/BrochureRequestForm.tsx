@@ -31,7 +31,6 @@ const BrochureRequestForm = ({ defaultProgram, className }: BrochureRequestFormP
   const [isPreparing, setIsPreparing] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
   const [pdfUrl, setPdfUrl] = useState<string | null>(null);
-  const [pdfData, setPdfData] = useState<Uint8Array | null>(null);
   const [step, setStep] = useState(1);
   const [partialIds, setPartialIds] = useState<{ contact_id: string; interaction_id: string } | null>(null);
   const [formData, setFormData] = useState({
@@ -56,11 +55,15 @@ const BrochureRequestForm = ({ defaultProgram, className }: BrochureRequestFormP
   const showProfilDetails = formData.profil === 'eleve' || formData.profil === 'parent';
   const isPrepa = ['prepa-ecg', 'programme-officiel-ecg', 'programme-officiel-mpsi', 'programme-officiel-pcsi', 'prepa-scientifique'].includes(formData.program);
 
-  useEffect(() => {
-    return () => {
-      if (pdfUrl?.startsWith('blob:')) URL.revokeObjectURL(pdfUrl);
-    };
-  }, [pdfUrl]);
+  const downloadBrochure = (url: string) => {
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'brochure-weid-school-talents.pdf';
+    link.rel = 'noopener';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+  };
 
   const handleStep1Next = async (e: React.FormEvent) => {
     e.preventDefault();
