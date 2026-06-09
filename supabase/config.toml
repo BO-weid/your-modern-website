@@ -3,6 +3,9 @@ project_id = "wvzpjqdhsriwyhzizind"
 [functions.send-brochure]
 verify_jwt = false
 
+[functions.upload-email-images]
+verify_jwt = false
+
 [functions.create-stage-checkout]
 verify_jwt = false
 

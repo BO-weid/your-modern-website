@@ -200,8 +200,8 @@ const FALLBACK_COMPARATIF_SPORTIFS_CONTENT = `
 // Matches the new branded layout — banner header is handled by getSchoolTalentsEmailWrapper.
 const buildSchoolTalentsProfileContent = (variant: 'sportif' | 'artiste'): string => {
   const heroImg = variant === 'sportif'
-    ? 'https://weid.education/images/email-melvin-volley.jpg'
-    : 'https://weid.education/images/email-lisa-piano.jpg';
+    ? 'https://wvzpjqdhsriwyhzizind.supabase.co/storage/v1/object/public/blog-images/email-melvin-volley.jpg'
+    : 'https://wvzpjqdhsriwyhzizind.supabase.co/storage/v1/object/public/blog-images/email-lisa-piano.jpg';
   const heroAlt = variant === 'sportif'
     ? 'Melvin, volleyeur professionnel et étudiant WeiD School Talents'
     : 'Lisa, pianiste au CRR de Paris et étudiante WeiD School Talents';
