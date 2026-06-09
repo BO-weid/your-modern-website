@@ -273,7 +273,7 @@ const buildSchoolTalentsProfileContent = (variant: 'sportif' | 'artiste'): strin
                 <div style="font-family:Georgia,serif;font-size:12px;color:#b8b8c4;margin-top:2px;">francois.libert@weid.one</div>
               </td>
               <td align="right" valign="middle">
-                <a href="https://calendly.com/francois-libert/echange-avec-f-libert-directeur-du-programme" style="display:inline-block;background:#ed7e33;color:#ffffff !important;padding:10px 18px;text-decoration:none;border-radius:6px;font-weight:600;font-size:13px;font-family:Georgia,serif;white-space:nowrap;">
+                <a href="https://calendly.com/francois-libert/echange-avec-f-libert-directeur-du-programme" style="display:inline-block;background:#ed7e33;color:#ffffff !important;padding:10px 18px;text-decoration:none;border-radius:6px;font-weight:normal;font-size:13px;font-family:Georgia,serif;white-space:nowrap;">
                   Prendre RDV &rarr;
                 </a>
               </td>
