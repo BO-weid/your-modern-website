@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -7,7 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
-import { Loader2, CheckCircle, BookOpen, ArrowLeft, ArrowRight } from 'lucide-react';
+import { Loader2, CheckCircle, BookOpen, ArrowLeft, ArrowRight, X } from 'lucide-react';
 
 
 const programs = [
@@ -55,6 +55,12 @@ const BrochureRequestForm = ({ defaultProgram, className }: BrochureRequestFormP
   const needsStep2 = isSchoolTalents;
   const showProfilDetails = formData.profil === 'eleve' || formData.profil === 'parent';
   const isPrepa = ['prepa-ecg', 'programme-officiel-ecg', 'programme-officiel-mpsi', 'programme-officiel-pcsi', 'prepa-scientifique'].includes(formData.program);
+
+  useEffect(() => {
+    return () => {
+      if (pdfUrl?.startsWith('blob:')) URL.revokeObjectURL(pdfUrl);
+    };
+  }, [pdfUrl]);
 
   const handleStep1Next = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -107,12 +113,10 @@ const BrochureRequestForm = ({ defaultProgram, className }: BrochureRequestFormP
         return;
       }
     }
-    // Open a tab synchronously to avoid popup blockers (School Talents flow)
-    const pdfWindow = isSchoolTalents ? window.open('about:blank', '_blank') : null;
-    handleSubmit(pdfWindow);
+    handleSubmit();
   };
 
-  const handleSubmit = async (pdfWindow?: Window | null) => {
+  const handleSubmit = async () => {
     setIsLoading(true);
     if (isSchoolTalents) setIsPreparing(true);
     const startedAt = Date.now();
@@ -163,14 +167,8 @@ const BrochureRequestForm = ({ defaultProgram, className }: BrochureRequestFormP
         }
         const finalUrl = blobUrl || remoteUrl || null;
         if (finalUrl) {
+          if (pdfUrl?.startsWith('blob:')) URL.revokeObjectURL(pdfUrl);
           setPdfUrl(finalUrl);
-          if (pdfWindow && !pdfWindow.closed) {
-            pdfWindow.location.href = finalUrl;
-          } else {
-            window.open(finalUrl, '_blank');
-          }
-        } else if (pdfWindow && !pdfWindow.closed) {
-          pdfWindow.close();
         }
       }
 
@@ -180,7 +178,6 @@ const BrochureRequestForm = ({ defaultProgram, className }: BrochureRequestFormP
       toast({ title: 'Brochure envoyée !', description: 'Vous recevrez la brochure par email dans quelques instants.' });
     } catch (error: any) {
       console.error('Error sending brochure:', error);
-      if (pdfWindow && !pdfWindow.closed) pdfWindow.close();
       setIsPreparing(false);
       toast({ title: 'Erreur', description: error.message || "Une erreur est survenue lors de l'envoi de la brochure", variant: 'destructive' });
     } finally {
@@ -206,36 +203,67 @@ const BrochureRequestForm = ({ defaultProgram, className }: BrochureRequestFormP
 
   if (isSuccess) {
     return (
-      <div className={`bg-card border border-border rounded-xl p-8 text-center ${className}`}>
-        <div className="w-16 h-16 bg-green-500/20 rounded-full flex items-center justify-center mx-auto mb-4">
-          <CheckCircle className="h-8 w-8 text-green-500" />
-        </div>
-        <h3 className="text-xl font-serif font-semibold text-foreground mb-2">Brochure envoyée !</h3>
-        <p className="text-muted-foreground mb-4">
-          {pdfUrl
-            ? "Votre brochure s'est ouverte dans un nouvel onglet. Une copie vous a également été envoyée par email."
-            : "Consultez votre boîte mail pour télécharger la brochure."}
-        </p>
+      <>
         {pdfUrl && (
-          <Button asChild className="mb-3 w-full">
-            <a href={pdfUrl} target="_blank" rel="noopener noreferrer">
-              Ouvrir la brochure
-            </a>
-          </Button>
+          <div className="fixed inset-0 z-50 bg-background/95 backdrop-blur-sm p-3 md:p-6">
+            <div className="mx-auto flex h-full max-w-6xl flex-col overflow-hidden rounded-xl border border-border bg-card shadow-2xl">
+              <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-3">
+                <div>
+                  <h2 className="font-serif text-lg font-semibold text-foreground">Votre brochure WeiD School Talents</h2>
+                  <p className="text-sm text-muted-foreground">Une copie vient aussi d’être envoyée par email.</p>
+                </div>
+                <Button variant="ghost" size="icon" onClick={() => setPdfUrl(null)} aria-label="Fermer la brochure">
+                  <X className="h-5 w-5" />
+                </Button>
+              </div>
+              <iframe
+                src={pdfUrl}
+                title="Brochure WeiD School Talents"
+                className="min-h-0 flex-1 bg-background"
+              />
+              <div className="flex flex-col gap-2 border-t border-border p-3 sm:flex-row sm:justify-end">
+                <Button asChild variant="outline">
+                  <a href={pdfUrl} download="brochure-weid-school-talents.pdf">
+                    Télécharger le PDF
+                  </a>
+                </Button>
+                <Button onClick={() => setPdfUrl(null)}>Continuer</Button>
+              </div>
+            </div>
+          </div>
         )}
-        <Button
-          variant="outline"
-          onClick={() => {
-            setIsSuccess(false);
-            setPdfUrl(null);
-            setStep(1);
-            setPartialIds(null);
-            setFormData({ firstName: '', lastName: '', email: '', phone: '', comments: '', program: defaultProgram || '', profil: '', profilType: '', discipline: '', classe: '', userType: '', studentLevel: '' });
-          }}
-        >
-          Demander une autre brochure
-        </Button>
-      </div>
+        <div className={`bg-card border border-border rounded-xl p-8 text-center ${className}`}>
+          <div className="w-16 h-16 bg-green-500/20 rounded-full flex items-center justify-center mx-auto mb-4">
+            <CheckCircle className="h-8 w-8 text-green-500" />
+          </div>
+          <h3 className="text-xl font-serif font-semibold text-foreground mb-2">Brochure envoyée !</h3>
+          <p className="text-muted-foreground mb-4">
+            {pdfUrl
+              ? "Votre brochure est affichée ici. Une copie vous a également été envoyée par email."
+              : "Consultez votre boîte mail pour télécharger la brochure."}
+          </p>
+          {pdfUrl && (
+            <Button asChild className="mb-3 w-full">
+              <a href={pdfUrl} download="brochure-weid-school-talents.pdf">
+                Télécharger la brochure
+              </a>
+            </Button>
+          )}
+          <Button
+            variant="outline"
+            onClick={() => {
+              setIsSuccess(false);
+              if (pdfUrl?.startsWith('blob:')) URL.revokeObjectURL(pdfUrl);
+              setPdfUrl(null);
+              setStep(1);
+              setPartialIds(null);
+              setFormData({ firstName: '', lastName: '', email: '', phone: '', comments: '', program: defaultProgram || '', profil: '', profilType: '', discipline: '', classe: '', userType: '', studentLevel: '' });
+            }}
+          >
+            Demander une autre brochure
+          </Button>
+        </div>
+      </>
     );
   }
 
