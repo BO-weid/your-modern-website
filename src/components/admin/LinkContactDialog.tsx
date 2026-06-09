@@ -45,60 +45,63 @@ const LinkContactDialog = ({
 }: LinkContactDialogProps) => {
   const [searchTerm, setSearchTerm] = useState('');
   const queryClient = useQueryClient();
+  const trimmedTerm = searchTerm.trim();
 
-  // Fetch all contacts for search
-  const { data: contacts } = useQuery({
-    queryKey: ['all-contacts-for-linking'],
+  // Recherche SERVEUR (ilike côté Postgres) plutôt que de charger tous les
+  // contacts puis filtrer côté client. Indispensable : le client Supabase plafonne
+  // un .select() à 1000 lignes (cf. pagination ailleurs dans le code). L'ancienne
+  // version chargeait au plus 1000 contacts triés par nom → tout contact trié après
+  // le 1000ᵉ était INTROUVABLE dans la recherche (cause du « on ne peut pas toujours
+  // lier »). Ici la recherche tape toute la table, sans plafond.
+  const { data: searchResults, isFetching } = useQuery({
+    queryKey: ['link-contact-search', contactId, trimmedTerm],
+    enabled: open && trimmedTerm.length >= 2,
     queryFn: async () => {
+      // On neutralise les caractères qui casseraient la syntaxe du filtre .or()
+      // de PostgREST (virgule, parenthèses) ou le motif ilike (%, *, \).
+      const safe = trimmedTerm.replace(/[,()%*\\]/g, ' ').trim();
+      if (safe.length < 2) return [] as Contact[];
+      const pattern = `%${safe}%`;
       const { data, error } = await supabase
         .from('contacts')
         .select('id, first_name, last_name, email, phone, profil')
-        .order('last_name', { ascending: true });
+        .or(`first_name.ilike.${pattern},last_name.ilike.${pattern},email.ilike.${pattern}`)
+        .neq('id', contactId) // on n'affiche jamais le contact courant
+        .order('last_name', { ascending: true })
+        .limit(25);
       if (error) throw error;
       return data as Contact[];
     },
-    enabled: open,
   });
 
-  // Fetch interaction counts for searched contacts
+  const filteredContacts = useMemo(() => searchResults ?? [], [searchResults]);
+  const resultIds = useMemo(() => filteredContacts.map((c) => c.id), [filteredContacts]);
+
+  // Compteur d'interactions, limité aux résultats affichés (≤ 25 contacts) — évite
+  // l'ancienne requête « toutes les interactions » qui, elle aussi, était plafonnée
+  // à 1000 lignes et faussait les compteurs.
   const { data: interactionCounts } = useQuery({
-    queryKey: ['contact-interaction-counts'],
+    queryKey: ['link-contact-interaction-counts', resultIds.join(',')],
+    enabled: resultIds.length > 0,
     queryFn: async () => {
       const { data, error } = await supabase
         .from('interactions')
-        .select('contact_id');
+        .select('contact_id')
+        .in('contact_id', resultIds);
       if (error) throw error;
-      
       const counts: Record<string, number> = {};
-      data?.forEach(item => {
+      (data || []).forEach((item: any) => {
         counts[item.contact_id] = (counts[item.contact_id] || 0) + 1;
       });
       return counts;
     },
-    enabled: open,
   });
-
-  // Filter contacts based on search
-  const filteredContacts = useMemo(() => {
-    if (!contacts) return [];
-    if (!searchTerm || searchTerm.length < 2) return [];
-    
-    const term = searchTerm.toLowerCase();
-    return contacts
-      .filter(c => 
-        c.id !== contactId && // Exclude the current contact
-        (c.first_name?.toLowerCase().includes(term) ||
-        c.last_name?.toLowerCase().includes(term) ||
-        c.email?.toLowerCase().includes(term))
-      )
-      .slice(0, 10); // Limit to 10 results
-  }, [contacts, searchTerm, contactId]);
 
   // Link contact mutation
   const linkMutation = useMutation({
     mutationFn: async (linkedContactId: string) => {
-      // Get the linked contact data
-      const linkedContact = contacts?.find(c => c.id === linkedContactId);
+      // Get the linked contact data depuis les résultats de recherche affichés.
+      const linkedContact = filteredContacts.find((c) => c.id === linkedContactId);
       if (!linkedContact) throw new Error('Contact non trouvé');
 
       if (existingParent) {
@@ -235,7 +238,13 @@ const LinkContactDialog = ({
             </div>
           )}
 
-          {searchTerm.length >= 2 && filteredContacts.length === 0 && (
+          {trimmedTerm.length >= 2 && isFetching && filteredContacts.length === 0 && (
+            <p className="text-sm text-muted-foreground text-center py-4">
+              Recherche en cours…
+            </p>
+          )}
+
+          {trimmedTerm.length >= 2 && !isFetching && filteredContacts.length === 0 && (
             <p className="text-sm text-muted-foreground text-center py-4">
               Aucun contact trouvé pour "{searchTerm}"
             </p>
