@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -7,11 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
-import { Loader2, CheckCircle, BookOpen, ArrowLeft, ArrowRight, X, ChevronLeft, ChevronRight } from 'lucide-react';
-import * as pdfjsLib from 'pdfjs-dist';
-import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
-
-pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
+import { Loader2, CheckCircle, BookOpen, ArrowLeft, ArrowRight } from 'lucide-react';
 
 const programs = [
   { value: 'prepa-ecg', label: 'Brochure Prépa ECG' },
@@ -30,134 +26,11 @@ interface BrochureRequestFormProps {
   className?: string;
 }
 
-const PdfCanvasViewer = ({ pdfData }: { pdfData: Uint8Array }) => {
-  const containerRef = useState<HTMLDivElement | null>(null);
-  const canvasRef = useState<HTMLCanvasElement | null>(null);
-  const [containerEl, setContainerEl] = containerRef;
-  const [canvasEl, setCanvasEl] = canvasRef;
-  const [pdfDoc, setPdfDoc] = useState<any>(null);
-  const [pageNumber, setPageNumber] = useState(1);
-  const [numPages, setNumPages] = useState(0);
-  const [containerWidth, setContainerWidth] = useState(0);
-  const [isRendering, setIsRendering] = useState(true);
-  const [renderError, setRenderError] = useState<string | null>(null);
-
-  useEffect(() => {
-    let cancelled = false;
-    const loadingTask = pdfjsLib.getDocument({ data: pdfData.slice() });
-
-    setIsRendering(true);
-    setRenderError(null);
-    setPageNumber(1);
-
-    loadingTask.promise
-      .then((doc) => {
-        if (cancelled) return;
-        setPdfDoc(doc);
-        setNumPages(doc.numPages);
-      })
-      .catch(() => {
-        if (!cancelled) setRenderError("Impossible d'afficher la brochure ici.");
-      })
-      .finally(() => {
-        if (!cancelled) setIsRendering(false);
-      });
-
-    return () => {
-      cancelled = true;
-      loadingTask.destroy();
-    };
-  }, [pdfData]);
-
-  useEffect(() => {
-    if (!containerEl) return;
-    const updateWidth = () => setContainerWidth(containerEl.clientWidth);
-    updateWidth();
-    const resizeObserver = new ResizeObserver(updateWidth);
-    resizeObserver.observe(containerEl);
-    return () => resizeObserver.disconnect();
-  }, [containerEl]);
-
-  useEffect(() => {
-    if (!pdfDoc || !canvasEl || !containerWidth) return;
-    let cancelled = false;
-    let renderTask: any = null;
-
-    const renderPage = async () => {
-      try {
-        setIsRendering(true);
-        setRenderError(null);
-        const page = await pdfDoc.getPage(pageNumber);
-        if (cancelled) return;
-
-        const baseViewport = page.getViewport({ scale: 1 });
-        const scale = Math.min((containerWidth - 24) / baseViewport.width, 1.35);
-        const viewport = page.getViewport({ scale: Math.max(scale, 0.5) });
-        const context = canvasEl.getContext('2d');
-        if (!context) throw new Error('Canvas unavailable');
-
-        const outputScale = window.devicePixelRatio || 1;
-        canvasEl.width = Math.floor(viewport.width * outputScale);
-        canvasEl.height = Math.floor(viewport.height * outputScale);
-        canvasEl.style.width = `${Math.floor(viewport.width)}px`;
-        canvasEl.style.height = `${Math.floor(viewport.height)}px`;
-        context.setTransform(outputScale, 0, 0, outputScale, 0, 0);
-        context.clearRect(0, 0, viewport.width, viewport.height);
-
-        renderTask = page.render({ canvasContext: context, viewport });
-        await renderTask.promise;
-      } catch (error: any) {
-        if (!cancelled && error?.name !== 'RenderingCancelledException') {
-          setRenderError("Impossible d'afficher cette page de la brochure.");
-        }
-      } finally {
-        if (!cancelled) setIsRendering(false);
-      }
-    };
-
-    renderPage();
-    return () => {
-      cancelled = true;
-      renderTask?.cancel?.();
-    };
-  }, [pdfDoc, pageNumber, canvasEl, containerWidth]);
-
-  return (
-    <div className="flex min-h-0 flex-1 flex-col bg-muted/30">
-      <div className="flex items-center justify-between gap-3 border-b border-border bg-card px-4 py-2">
-        <Button variant="outline" size="sm" onClick={() => setPageNumber((page) => Math.max(1, page - 1))} disabled={pageNumber <= 1 || isRendering}>
-          <ChevronLeft className="mr-1 h-4 w-4" />
-          Précédent
-        </Button>
-        <span className="text-sm font-medium text-foreground">
-          Page {pageNumber}{numPages ? ` / ${numPages}` : ''}
-        </span>
-        <Button variant="outline" size="sm" onClick={() => setPageNumber((page) => Math.min(numPages, page + 1))} disabled={!numPages || pageNumber >= numPages || isRendering}>
-          Suivant
-          <ChevronRight className="ml-1 h-4 w-4" />
-        </Button>
-      </div>
-      <div ref={setContainerEl} className="min-h-0 flex-1 overflow-auto p-3">
-        {renderError ? (
-          <div className="mx-auto mt-10 max-w-md rounded-lg border border-border bg-card p-5 text-center text-sm text-muted-foreground">
-            {renderError}
-          </div>
-        ) : (
-          <div className="flex min-h-full justify-center">
-            <canvas ref={setCanvasEl} className="h-fit max-w-full bg-background shadow-lg" />
-          </div>
-        )}
-      </div>
-    </div>
-  );
-};
-
 const BrochureRequestForm = ({ defaultProgram, className }: BrochureRequestFormProps) => {
   const [isLoading, setIsLoading] = useState(false);
   const [isPreparing, setIsPreparing] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
   const [pdfUrl, setPdfUrl] = useState<string | null>(null);
-  const [pdfData, setPdfData] = useState<Uint8Array | null>(null);
   const [step, setStep] = useState(1);
   const [partialIds, setPartialIds] = useState<{ contact_id: string; interaction_id: string } | null>(null);
   const [formData, setFormData] = useState({
@@ -182,11 +55,15 @@ const BrochureRequestForm = ({ defaultProgram, className }: BrochureRequestFormP
   const showProfilDetails = formData.profil === 'eleve' || formData.profil === 'parent';
   const isPrepa = ['prepa-ecg', 'programme-officiel-ecg', 'programme-officiel-mpsi', 'programme-officiel-pcsi', 'prepa-scientifique'].includes(formData.program);
 
-  useEffect(() => {
-    return () => {
-      if (pdfUrl?.startsWith('blob:')) URL.revokeObjectURL(pdfUrl);
-    };
-  }, [pdfUrl]);
+  const downloadBrochure = (url: string) => {
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'brochure-weid-school-talents.pdf';
+    link.rel = 'noopener';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+  };
 
   const handleStep1Next = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -279,24 +156,23 @@ const BrochureRequestForm = ({ defaultProgram, className }: BrochureRequestFormP
         const remoteUrl: string | undefined = data?.pdf_url;
         let blobUrl: string | null = null;
         if (remoteUrl) {
-          // Fetch the PDF and render it ourselves with PDF.js.
-          // This avoids Chrome's native PDF viewer, which can be blocked by extensions/settings.
+          // Fetch the PDF first so the browser downloads a local blob instead of opening a blocked remote PDF viewer.
           try {
             const resp = await fetch(remoteUrl);
             if (resp.ok) {
               const buffer = await resp.arrayBuffer();
               const blob = new Blob([buffer], { type: 'application/pdf' });
               blobUrl = URL.createObjectURL(blob);
-              setPdfData(new Uint8Array(buffer.slice(0)));
             }
           } catch (fetchErr) {
-            console.warn('Could not fetch PDF for inline preview:', fetchErr);
+            console.warn('Could not fetch PDF for download:', fetchErr);
           }
         }
         const finalUrl = blobUrl || remoteUrl || null;
         if (finalUrl) {
           if (pdfUrl?.startsWith('blob:')) URL.revokeObjectURL(pdfUrl);
           setPdfUrl(finalUrl);
+          downloadBrochure(finalUrl);
         }
       }
 
@@ -331,45 +207,14 @@ const BrochureRequestForm = ({ defaultProgram, className }: BrochureRequestFormP
 
   if (isSuccess) {
     return (
-      <>
-        {pdfUrl && (
-          <div className="fixed inset-0 z-50 bg-background/95 backdrop-blur-sm p-3 md:p-6">
-            <div className="mx-auto flex h-full max-w-6xl flex-col overflow-hidden rounded-xl border border-border bg-card shadow-2xl">
-              <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-3">
-                <div>
-                  <h2 className="font-serif text-lg font-semibold text-foreground">Votre brochure WeiD School Talents</h2>
-                  <p className="text-sm text-muted-foreground">Une copie vient aussi d’être envoyée par email.</p>
-                </div>
-                <Button variant="ghost" size="icon" onClick={() => setPdfUrl(null)} aria-label="Fermer la brochure">
-                  <X className="h-5 w-5" />
-                </Button>
-              </div>
-              {pdfData ? (
-                <PdfCanvasViewer pdfData={pdfData} />
-              ) : (
-                <div className="flex min-h-0 flex-1 items-center justify-center bg-muted/30 p-6 text-center text-sm text-muted-foreground">
-                  La brochure est prête. Utilisez le bouton de téléchargement ci-dessous.
-                </div>
-              )}
-              <div className="flex flex-col gap-2 border-t border-border p-3 sm:flex-row sm:justify-end">
-                <Button asChild variant="outline">
-                  <a href={pdfUrl} download="brochure-weid-school-talents.pdf">
-                    Télécharger le PDF
-                  </a>
-                </Button>
-                <Button onClick={() => setPdfUrl(null)}>Continuer</Button>
-              </div>
-            </div>
-          </div>
-        )}
-        <div className={`bg-card border border-border rounded-xl p-8 text-center ${className}`}>
+      <div className={`bg-card border border-border rounded-xl p-8 text-center ${className}`}>
           <div className="w-16 h-16 bg-green-500/20 rounded-full flex items-center justify-center mx-auto mb-4">
             <CheckCircle className="h-8 w-8 text-green-500" />
           </div>
           <h3 className="text-xl font-serif font-semibold text-foreground mb-2">Brochure envoyée !</h3>
           <p className="text-muted-foreground mb-4">
             {pdfUrl
-              ? "Votre brochure est affichée ici. Une copie vous a également été envoyée par email."
+              ? "Le téléchargement de la brochure vient de démarrer. Une copie vous a également été envoyée par email."
               : "Consultez votre boîte mail pour télécharger la brochure."}
           </p>
           {pdfUrl && (
@@ -385,7 +230,6 @@ const BrochureRequestForm = ({ defaultProgram, className }: BrochureRequestFormP
               setIsSuccess(false);
               if (pdfUrl?.startsWith('blob:')) URL.revokeObjectURL(pdfUrl);
               setPdfUrl(null);
-              setPdfData(null);
               setStep(1);
               setPartialIds(null);
               setFormData({ firstName: '', lastName: '', email: '', phone: '', comments: '', program: defaultProgram || '', profil: '', profilType: '', discipline: '', classe: '', userType: '', studentLevel: '' });
@@ -394,7 +238,6 @@ const BrochureRequestForm = ({ defaultProgram, className }: BrochureRequestFormP
             Demander une autre brochure
           </Button>
         </div>
-      </>
     );
   }
 
