@@ -175,6 +175,16 @@ export const ActualitesSection = () => {
               />
             ))}
           </div>
+          </div>
+        </div>
+
+        <div className="flex justify-center mt-12">
+          <Button size="lg" className="rounded-full" asChild>
+            <Link to="/actualites">
+              Voir toutes les actualités
+              <ArrowRight className="ml-2 w-5 h-5" />
+            </Link>
+          </Button>
         </div>
       </div>
     </section>
