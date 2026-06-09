@@ -259,7 +259,7 @@ const buildSchoolTalentsProfileContent = (variant: 'sportif' | 'artiste'): strin
     </table>
 
     <!-- François Libert card -->
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 32px;background:#1a1a2e;border-radius:12px;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 32px;background:#0E2235;border-radius:12px;">
       <tr>
         <td style="padding:20px 24px;" valign="middle">
           <table width="100%" cellpadding="0" cellspacing="0" border="0">
@@ -268,12 +268,12 @@ const buildSchoolTalentsProfileContent = (variant: 'sportif' | 'artiste'): strin
                 <img src="https://wvzpjqdhsriwyhzizind.supabase.co/storage/v1/object/public/blog-images/email-francois-libert.jpg" alt="François Libert" width="56" height="56" style="display:block;width:56px;height:56px;border-radius:50%;object-fit:cover;border:2px solid #ed7e33;" />
               </td>
               <td valign="middle" style="font-family:Georgia,serif;color:#ffffff;">
-                <div style="font-size:15px;font-weight:bold;color:#ffffff;">François Libert</div>
-                <div style="font-size:12px;color:#b8b8c4;margin-top:3px;">Directeur de WeiD School Talents</div>
-                <div style="font-size:12px;color:#b8b8c4;margin-top:2px;">francois.libert@weid.one</div>
+                <div style="font-family:Georgia,serif;font-size:15px;font-weight:bold;color:#ffffff;">François Libert</div>
+                <div style="font-family:Georgia,serif;font-size:12px;color:#b8b8c4;margin-top:3px;">Directeur de WeiD School Talents</div>
+                <div style="font-family:Georgia,serif;font-size:12px;color:#b8b8c4;margin-top:2px;">francois.libert@weid.one</div>
               </td>
               <td align="right" valign="middle">
-                <a href="https://calendly.com/francois-libert/echange-avec-f-libert-directeur-du-programme" style="display:inline-block;background:#ed7e33;color:#1a365d !important;padding:10px 18px;text-decoration:none;border-radius:6px;font-weight:600;font-size:13px;font-family:Georgia,serif;white-space:nowrap;">
+                <a href="https://calendly.com/francois-libert/echange-avec-f-libert-directeur-du-programme" style="display:inline-block;background:#ed7e33;color:#ffffff !important;padding:10px 18px;text-decoration:none;border-radius:6px;font-weight:600;font-size:13px;font-family:Georgia,serif;white-space:nowrap;">
                   Prendre RDV &rarr;
                 </a>
               </td>
