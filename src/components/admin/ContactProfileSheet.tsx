@@ -34,6 +34,7 @@ import { cn } from '@/lib/utils';
 import { NiveauBadge } from './NiveauBadge';
 import { normalizeNiveau, NIVEAU_CANONICAL_VALUE } from '@/lib/niveau';
 import ContactJPOManager from './ContactJPOManager';
+import ContactRelatedNames from './ContactRelatedNames';
 
 interface Contact {
   id: string;
@@ -274,6 +275,16 @@ const ContactProfileSheet = ({ contact, open, onOpenChange }: ContactProfileShee
                     />
                   </div>
                 </div>
+
+                {/* Alerte « nom de famille similaire » — proches au même nom ayant
+                    déjà un dossier (candidature / JPO / stage). Lecture seule. */}
+                <ContactRelatedNames
+                  contactId={contact.id}
+                  lastName={contact.last_name}
+                  phone={contact.phone}
+                  codePostal={contact.code_postal}
+                  ville={contact.ville}
+                />
 
                 {/* Quick Actions */}
                 <div className="flex justify-center gap-2 pb-4 border-b border-border">
