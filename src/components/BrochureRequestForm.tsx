@@ -107,13 +107,17 @@ const BrochureRequestForm = ({ defaultProgram, className }: BrochureRequestFormP
         return;
       }
     }
-    handleSubmit();
+    // Open a tab synchronously to avoid popup blockers (School Talents flow)
+    const pdfWindow = isSchoolTalents ? window.open('about:blank', '_blank') : null;
+    handleSubmit(pdfWindow);
   };
 
-  const handleSubmit = async () => {
+  const handleSubmit = async (pdfWindow?: Window | null) => {
     setIsLoading(true);
+    if (isSchoolTalents) setIsPreparing(true);
+    const startedAt = Date.now();
     try {
-      const { data, error } = await supabase.functions.invoke('send-brochure', {
+      const invokePromise = supabase.functions.invoke('send-brochure', {
         body: {
           first_name: formData.firstName,
           last_name: formData.lastName,
@@ -123,9 +127,7 @@ const BrochureRequestForm = ({ defaultProgram, className }: BrochureRequestFormP
           program: formData.program,
           user_type: formData.userType,
           student_level: formData.studentLevel,
-          // Pass interaction_id if partial was saved
           ...(partialIds && { interaction_id: partialIds.interaction_id }),
-          // WST-specific fields
           ...(isSchoolTalents && {
             profil: formData.profil,
             profil_type: formData.profilType || undefined,
@@ -135,12 +137,36 @@ const BrochureRequestForm = ({ defaultProgram, className }: BrochureRequestFormP
         },
       });
 
+      const { data, error } = await invokePromise;
       if (error) throw error;
 
+      // Ensure the "preparation" message shows for at least 3 seconds
+      if (isSchoolTalents) {
+        const elapsed = Date.now() - startedAt;
+        if (elapsed < 3000) {
+          await new Promise((r) => setTimeout(r, 3000 - elapsed));
+        }
+        const url: string | undefined = data?.pdf_url;
+        if (url) {
+          setPdfUrl(url);
+          if (pdfWindow && !pdfWindow.closed) {
+            pdfWindow.location.href = url;
+          } else {
+            // Fallback if popup was blocked
+            window.open(url, '_blank');
+          }
+        } else if (pdfWindow && !pdfWindow.closed) {
+          pdfWindow.close();
+        }
+      }
+
+      setIsPreparing(false);
       setIsSuccess(true);
       toast({ title: 'Brochure envoyée !', description: 'Vous recevrez la brochure par email dans quelques instants.' });
     } catch (error: any) {
       console.error('Error sending brochure:', error);
+      if (pdfWindow && !pdfWindow.closed) pdfWindow.close();
+      setIsPreparing(false);
       toast({ title: 'Erreur', description: error.message || "Une erreur est survenue lors de l'envoi de la brochure", variant: 'destructive' });
     } finally {
       setIsLoading(false);
