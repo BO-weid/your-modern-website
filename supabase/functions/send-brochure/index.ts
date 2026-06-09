@@ -209,8 +209,8 @@ const buildSchoolTalentsProfileContent = (variant: 'sportif' | 'artiste'): strin
     ? `&laquo;&nbsp;Ce que WeiD m'apporte dépasse mes attentes. Mes profs cherchent avant tout à poursuivre de bonnes études, à trouver bien plus qu'une simple école.&nbsp;&raquo;`
     : `&laquo;&nbsp;Intégrer WeiD School Talents a été une révélation pour la réalisation de mon double projet. Je me prépare sereinement aux concours d'entrée du CNSMD, tout en poursuivant des études académiques exigeantes afin d'intégrer une grande école de commerce en master.&nbsp;&raquo;`;
   const author = variant === 'sportif'
-    ? `— Melvin, Volleyeur professionnel`
-    : `— Lisa, pianiste au CRR de Paris`;
+    ? `— Melvin, volleyeur semi-professionnel au club de Fréjus Var Volley, et étudiant en 3ème année`
+    : `— Lisa, pianiste au CRR de Paris, et étudiante en 3ème année`;
   const bullets = variant === 'sportif'
     ? `<li>Notre méthode pédagogique pour permettre de concilier projet sportif et études ambitieuses</li>
        <li>Le détail du cursus sur 4 ans</li>
