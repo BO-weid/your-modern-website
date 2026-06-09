@@ -686,6 +686,20 @@ const handler = async (req: Request): Promise<Response> => {
       base64Content = btoa(binary);
     }
 
+    // Ensure we always have a download URL available for templates that
+    // include a "Télécharger la brochure" link (e.g. School Talents).
+    if (!downloadUrl) {
+      try {
+        const { data: signed } = await supabase
+          .storage
+          .from("brochures")
+          .createSignedUrl(brochureInfo.filename, 60 * 60 * 24 * 7); // 7 days
+        downloadUrl = signed?.signedUrl || `${SITE_BASE_URL}/brochures/${brochureInfo.filename}`;
+      } catch {
+        downloadUrl = `${SITE_BASE_URL}/brochures/${brochureInfo.filename}`;
+      }
+    }
+
     // Determine template and content
     const isProgrammeOfficiel = brochureInfo.emailType === "programme-officiel";
     const isComparatifSportifs = data.program === "comparatif-sportifs";
