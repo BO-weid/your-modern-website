@@ -568,7 +568,11 @@ const AdminCRMInner = () => {
   // 2) Pour chaque contact, les membres de SON foyer ayant une candidature complète
   //    (parent dont l'enfant a candidaté, fratrie…), enrichis du programme + date.
   const { completeCandidatureContactIds, householdWinsByContact } = useMemo(() => {
-    type EnrichedWin = HouseholdMatch & { program?: string | null; candidatureDate?: Date | null };
+    type EnrichedWin = Omit<HouseholdMatch, 'confidence'> & {
+      confidence: 'high' | 'medium';
+      program?: string | null;
+      candidatureDate?: Date | null;
+    };
 
     // Une candidature est considérée « gagnée » si son statut traduit qu'elle
     // a été traitée favorablement après l'instruction Parcoursup, ET que la
