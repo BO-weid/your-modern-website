@@ -568,8 +568,9 @@ const AdminCRMInner = () => {
   // 2) Pour chaque contact, les membres de SON foyer ayant une candidature complète
   //    (parent dont l'enfant a candidaté, fratrie…), enrichis du programme + date.
   const { completeCandidatureContactIds, householdWinsByContact } = useMemo(() => {
-    type EnrichedWin = Omit<HouseholdMatch, 'confidence'> & {
+    type EnrichedWin = Omit<HouseholdMatch, 'confidence' | 'via'> & {
       confidence: 'high' | 'medium';
+      via: 'phone' | 'name_zip';
       program?: string | null;
       candidatureDate?: Date | null;
     };
@@ -617,7 +618,9 @@ const AdminCRMInner = () => {
       // On ne garde que les rapprochements vers un AUTRE contact que soi.
       const enriched = arr
         .filter((m) => m.contactId !== cid)
-        .filter((m): m is HouseholdMatch & { confidence: 'high' | 'medium' } => m.confidence === 'high' || m.confidence === 'medium')
+        .filter((m): m is HouseholdMatch & { confidence: 'high' | 'medium'; via: 'phone' | 'name_zip' } =>
+          (m.confidence === 'high' || m.confidence === 'medium') && (m.via === 'phone' || m.via === 'name_zip')
+        )
         .map((m) => {
           const info = completeInfo.get(m.contactId);
           return { ...m, program: info?.program ?? null, candidatureDate: info?.date ?? null };
