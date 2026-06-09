@@ -917,12 +917,30 @@ const handler = async (req: Request): Promise<Response> => {
       }
     }
 
+    // Generate a signed URL so the client can display the PDF immediately in-browser
+    let pdfUrl: string | null = null;
+    try {
+      const { data: signed } = await supabase
+        .storage
+        .from("brochures")
+        .createSignedUrl(brochureInfo.filename, 60 * 60 * 24); // 24h
+      if (signed?.signedUrl) {
+        pdfUrl = signed.signedUrl;
+      } else {
+        pdfUrl = `${SITE_BASE_URL}/brochures/${brochureInfo.filename}`;
+      }
+    } catch (e) {
+      console.warn("Could not generate signed URL for inline PDF preview:", e);
+      pdfUrl = `${SITE_BASE_URL}/brochures/${brochureInfo.filename}`;
+    }
+
     return new Response(
       JSON.stringify({ 
         success: true, 
         message: "Brochure envoyée avec succès",
         contact_id: contactId,
-        email_id: emailResponse.data?.id 
+        email_id: emailResponse.data?.id,
+        pdf_url: pdfUrl,
       }),
       { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
