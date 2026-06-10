@@ -985,11 +985,14 @@ const handler = async (req: Request): Promise<Response> => {
     // School Talents (with profil_type) uses its own branded wrapper too.
     const stProfilType = (data.profil_type || '').toLowerCase();
     const useSchoolTalentsWrapper = isSchoolTalents && (stProfilType === 'sportif' || stProfilType === 'artiste');
+    const usePrepaEcgWrapper = isPrepaEcg && !dbTemplate;
     const emailHtml = isAscension
       ? getAscensionEmailWrapper(emailContent, data.first_name, data.civilite, data.last_name || '')
       : useSchoolTalentsWrapper
         ? getSchoolTalentsEmailWrapper(emailContent, stProfilType as 'sportif' | 'artiste')
-        : getEmailWrapper(emailContent, isSchoolTalents ? '' : data.first_name, isSchoolTalents ? '' : data.civilite, isSchoolTalents ? '' : (data.last_name || ''));
+        : usePrepaEcgWrapper
+          ? getPrepaEcgEmailWrapper(emailContent)
+          : getEmailWrapper(emailContent, isSchoolTalents ? '' : data.first_name, isSchoolTalents ? '' : data.civilite, isSchoolTalents ? '' : (data.last_name || ''));
 
     // Send email (with attachment for small files, link-only for large files)
     console.log("Sending email to:", data.email, brochureInfo.sendAsLink ? "(link mode)" : "(attachment mode)");
