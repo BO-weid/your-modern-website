@@ -846,8 +846,10 @@ const handler = async (req: Request): Promise<Response> => {
         } else {
           emailContent = FALLBACK_SCHOOL_TALENTS_BROCHURE_CONTENT;
         }
-      } else if (isPrepaEcg) {
-        emailSubject = "Votre brochure WeiD Prépa ECG";
+      } else if (isPrepaBranded) {
+        const prepaLabel = isPrepaScientifique ? "Prépa Scientifique" : "Prépa ECG";
+        const programParam = isPrepaScientifique ? "prepa-scientifique" : "prepa-ecg";
+        emailSubject = `Votre brochure WeiD ${prepaLabel}`;
         // Fetch next JPO date for Prépa
         let jpoDateText = "Prochaines dates à venir";
         try {
@@ -879,7 +881,7 @@ const handler = async (req: Request): Promise<Response> => {
         }
         emailContent = `
           <p style="font-family:Georgia,serif;color:#2a2a2a;font-size:15px;line-height:1.6;margin:0 0 14px;">Madame, Monsieur,</p>
-          <p style="font-family:Georgia,serif;color:#2a2a2a;font-size:15px;line-height:1.6;margin:0 0 14px;">Nous vous remercions de l'intérêt que vous portez à WeiD et à notre programme <strong>Prépa ECG</strong>.</p>
+          <p style="font-family:Georgia,serif;color:#2a2a2a;font-size:15px;line-height:1.6;margin:0 0 14px;">Nous vous remercions de l'intérêt que vous portez à WeiD et à notre programme <strong>${prepaLabel}</strong>.</p>
           <p style="font-family:Georgia,serif;color:#2a2a2a;font-size:15px;line-height:1.6;margin:0 0 10px;">Notre brochure ci-jointe vous permettra de découvrir :</p>
           <ul style="font-family:Georgia,serif;color:#2a2a2a;font-size:15px;line-height:1.8;margin:0 0 20px;padding-left:22px;">
             <li>Nos engagements pédagogiques</li>
@@ -903,7 +905,7 @@ const handler = async (req: Request): Promise<Response> => {
                 <div style="color:#2a2a2a;font-size:14px;">${jpoDateText}</div>
               </td>
               <td valign="top" align="right" style="font-family:Georgia,serif;white-space:nowrap;padding-left:12px;">
-                <a href="https://weid.education/portes-ouvertes?program=prepa-ecg#formulaire-inscription" style="color:#1a1a2e;font-size:14px;text-decoration:underline;">S'inscrire &rarr;</a>
+                <a href="https://weid.education/portes-ouvertes?program=${programParam}#formulaire-inscription" style="color:#1a1a2e;font-size:14px;text-decoration:underline;">S'inscrire &rarr;</a>
               </td>
             </tr>
           </table>
@@ -914,7 +916,7 @@ const handler = async (req: Request): Promise<Response> => {
                 <div style="color:#2a2a2a;font-size:14px;">Une candidature 100% gratuite</div>
               </td>
               <td valign="top" align="right" style="font-family:Georgia,serif;white-space:nowrap;padding-left:12px;">
-                <a href="https://weid.education/candidature?program=prepa-ecg" style="color:#1a1a2e;font-size:14px;text-decoration:underline;">S'inscrire &rarr;</a>
+                <a href="https://weid.education/candidature?program=${programParam}" style="color:#1a1a2e;font-size:14px;text-decoration:underline;">S'inscrire &rarr;</a>
               </td>
             </tr>
           </table>
