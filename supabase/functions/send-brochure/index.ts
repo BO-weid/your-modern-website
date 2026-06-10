@@ -844,6 +844,79 @@ const handler = async (req: Request): Promise<Response> => {
         } else {
           emailContent = FALLBACK_SCHOOL_TALENTS_BROCHURE_CONTENT;
         }
+      } else if (isPrepaEcg) {
+        emailSubject = "Votre brochure WeiD Prépa ECG";
+        // Fetch next JPO date for Prépa
+        let jpoDateText = "Prochaines dates à venir";
+        try {
+          const today = new Date();
+          const todayIso = today.toISOString().slice(0, 10);
+          const max = new Date(today.getTime() + 180 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+          const { data: nextJpo } = await supabase
+            .from("jpo_dates")
+            .select("date_evenement, heure_debut, heure_fin")
+            .eq("event_type", "jpo")
+            .eq("is_active", true)
+            .in("program", ["prepa", "tous"])
+            .gt("date_evenement", todayIso)
+            .lte("date_evenement", max)
+            .order("date_evenement", { ascending: true })
+            .limit(1)
+            .maybeSingle();
+          if (nextJpo?.date_evenement) {
+            const d = new Date(nextJpo.date_evenement + "T00:00:00");
+            const dateLabel = d.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
+            const trim = (h?: string | null) => (h ? h.replace(/:00$/, '').replace(':', 'h') : '');
+            const t1 = trim(nextJpo.heure_debut);
+            const t2 = trim(nextJpo.heure_fin);
+            const timeLabel = t1 && t2 ? ` de ${t1} à ${t2}` : t1 ? ` à ${t1}` : '';
+            jpoDateText = `Prochaine date : ${dateLabel}${timeLabel}`;
+          }
+        } catch (e) {
+          console.error("Error fetching next Prépa JPO:", e);
+        }
+        emailContent = `
+          <p style="font-family:Georgia,serif;color:#2a2a2a;font-size:15px;line-height:1.6;margin:0 0 14px;">Madame, Monsieur,</p>
+          <p style="font-family:Georgia,serif;color:#2a2a2a;font-size:15px;line-height:1.6;margin:0 0 14px;">Nous vous remercions de l'intérêt que vous portez à WeiD et à notre programme <strong>Prépa ECG</strong>.</p>
+          <p style="font-family:Georgia,serif;color:#2a2a2a;font-size:15px;line-height:1.6;margin:0 0 10px;">Vous trouverez en pièce jointe notre brochure qui vous permettra de découvrir :</p>
+          <ul style="font-family:Georgia,serif;color:#2a2a2a;font-size:15px;line-height:1.8;margin:0 0 20px;padding-left:22px;">
+            <li>Nos engagements pédagogiques</li>
+            <li>Les résultats de nos étudiants</li>
+            <li>L'environnement d'études privilégié de notre campus</li>
+            <li>Les témoignages de nos anciens élèves</li>
+          </ul>
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:24px 0 28px;">
+            <tr>
+              <td align="center">
+                <a href="${downloadUrl}" style="background:#ed7e33;color:#1a365d !important;padding:14px 36px;text-decoration:none;border-radius:8px;font-weight:600;font-size:15px;display:inline-block;font-family:Georgia,serif;">Télécharger la brochure &rarr;</a>
+              </td>
+            </tr>
+          </table>
+          <div style="border-top:1px solid #e5e1d8;margin:28px 0 20px;"></div>
+          <p style="font-family:Georgia,serif;color:#1a1a2e;font-size:13px;font-weight:bold;letter-spacing:0.18em;margin:0 0 18px;">REJOIGNEZ NOUS</p>
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 16px;">
+            <tr>
+              <td valign="top" style="font-family:Georgia,serif;">
+                <div style="color:#ed7e33;font-size:14px;font-weight:bold;letter-spacing:0.08em;margin-bottom:4px;">JOURNÉE PORTES OUVERTES</div>
+                <div style="color:#2a2a2a;font-size:14px;">${jpoDateText}</div>
+              </td>
+              <td valign="top" align="right" style="font-family:Georgia,serif;white-space:nowrap;padding-left:12px;">
+                <a href="https://weid.education/portes-ouvertes?program=prepa-ecg#formulaire-inscription" style="color:#1a1a2e;font-size:14px;text-decoration:underline;">S'inscrire &rarr;</a>
+              </td>
+            </tr>
+          </table>
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 8px;">
+            <tr>
+              <td valign="top" style="font-family:Georgia,serif;">
+                <div style="color:#ed7e33;font-size:14px;font-weight:bold;letter-spacing:0.08em;margin-bottom:4px;">CANDIDATER À WEID</div>
+                <div style="color:#2a2a2a;font-size:14px;">Une candidature 100% gratuite</div>
+              </td>
+              <td valign="top" align="right" style="font-family:Georgia,serif;white-space:nowrap;padding-left:12px;">
+                <a href="https://weid.education/n?program=prepa-ecg" style="color:#1a1a2e;font-size:14px;text-decoration:underline;">S'inscrire &rarr;</a>
+              </td>
+            </tr>
+          </table>
+        `;
       } else {
         emailSubject = `Votre brochure WeiD - ${brochureInfo.displayName}`;
         emailContent = FALLBACK_PREPA_BROCHURE_CONTENT;
