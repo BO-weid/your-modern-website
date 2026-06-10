@@ -912,7 +912,7 @@ const handler = async (req: Request): Promise<Response> => {
                 <div style="color:#2a2a2a;font-size:14px;">Une candidature 100% gratuite</div>
               </td>
               <td valign="top" align="right" style="font-family:Georgia,serif;white-space:nowrap;padding-left:12px;">
-                <a href="https://weid.education/n?program=prepa-ecg" style="color:#1a1a2e;font-size:14px;text-decoration:underline;">S'inscrire &rarr;</a>
+                <a href="https://weid.education/candidature?program=prepa-ecg" style="color:#1a1a2e;font-size:14px;text-decoration:underline;">S'inscrire &rarr;</a>
               </td>
             </tr>
           </table>
