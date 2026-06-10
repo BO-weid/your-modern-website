@@ -625,7 +625,7 @@ const handler = async (req: Request): Promise<Response> => {
     let base64Content: string | null = null;
     let downloadUrl: string | null = null;
 
-    if (brochureInfo.sendAsLink || data.program === "school-talents" || data.program === "prepa-ecg") {
+    if (brochureInfo.sendAsLink || data.program === "school-talents" || data.program === "prepa-ecg" || data.program === "prepa-scientifique") {
       // Large file: send a download link instead of attachment
       console.log("Large brochure, generating download link for:", brochureInfo.filename);
 
