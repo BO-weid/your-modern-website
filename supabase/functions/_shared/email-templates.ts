@@ -256,7 +256,7 @@ export const getSchoolTalentsEmailWrapper = (
 // Prépa ECG email wrapper — banner with classroom image + tagline,
 // white content area, dark navy footer.
 export const getPrepaEcgEmailWrapper = (content: string): string => {
-  const bannerImg = 'https://weid.education/__l5e/assets-v1/14341fe2-2740-4769-b673-47e991e8abc6/email-prepa-banner.png';
+  const bannerImg = 'https://weid.education/__l5e/assets-v1/b9bd5ae6-4627-4504-96ef-3b26c6874fe3/email-prepa-banner-v2.png';
   return `
     <!DOCTYPE html>
     <html lang="fr">
