@@ -878,7 +878,7 @@ const handler = async (req: Request): Promise<Response> => {
         emailContent = `
           <p style="font-family:Georgia,serif;color:#2a2a2a;font-size:15px;line-height:1.6;margin:0 0 14px;">Madame, Monsieur,</p>
           <p style="font-family:Georgia,serif;color:#2a2a2a;font-size:15px;line-height:1.6;margin:0 0 14px;">Nous vous remercions de l'intérêt que vous portez à WeiD et à notre programme <strong>Prépa ECG</strong>.</p>
-          <p style="font-family:Georgia,serif;color:#2a2a2a;font-size:15px;line-height:1.6;margin:0 0 10px;">Vous trouverez en pièce jointe notre brochure qui vous permettra de découvrir :</p>
+          <p style="font-family:Georgia,serif;color:#2a2a2a;font-size:15px;line-height:1.6;margin:0 0 10px;">Notre brochure ci-jointe vous permettra de découvrir :</p>
           <ul style="font-family:Georgia,serif;color:#2a2a2a;font-size:15px;line-height:1.8;margin:0 0 20px;padding-left:22px;">
             <li>Nos engagements pédagogiques</li>
             <li>Les résultats de nos étudiants</li>
@@ -888,7 +888,7 @@ const handler = async (req: Request): Promise<Response> => {
           <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:24px 0 28px;">
             <tr>
               <td align="center">
-                <a href="${downloadUrl}" style="background:#ed7e33;color:#1a365d !important;padding:14px 36px;text-decoration:none;border-radius:8px;font-weight:600;font-size:15px;display:inline-block;font-family:Georgia,serif;">Télécharger la brochure &rarr;</a>
+                <a href="${downloadUrl}" style="background:#ed7e33;color:#1a365d !important;padding:14px 36px;text-decoration:none;border-radius:8px;font-weight:normal;font-size:15px;display:inline-block;font-family:Georgia,serif;">Télécharger la brochure &rarr;</a>
               </td>
             </tr>
           </table>
