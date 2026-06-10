@@ -711,6 +711,8 @@ const handler = async (req: Request): Promise<Response> => {
     const isSummerCamp = data.program.startsWith("summer-camp");
     const isAscension = data.program === "ascension-prepa-2a";
     const isPrepaEcg = data.program === "prepa-ecg";
+    const isPrepaScientifique = data.program === "prepa-scientifique";
+    const isPrepaBranded = isPrepaEcg || isPrepaScientifique;
 
     let templateName: string;
     if (isSummerCamp) {
