@@ -749,8 +749,8 @@ const handler = async (req: Request): Promise<Response> => {
       }
     }
     
-    // Fallback to default template by name
-    if (!isAscension && !dbTemplate) {
+    // Fallback to default template by name (skip for Prépa ECG which uses its own branded layout)
+    if (!isAscension && !isPrepaEcg && !dbTemplate) {
       dbTemplate = await getEmailTemplate(supabase, templateName);
     }
     
