@@ -710,6 +710,7 @@ const handler = async (req: Request): Promise<Response> => {
     const isSchoolTalents = data.program === "school-talents";
     const isSummerCamp = data.program.startsWith("summer-camp");
     const isAscension = data.program === "ascension-prepa-2a";
+    const isPrepaEcg = data.program === "prepa-ecg";
 
     let templateName: string;
     if (isSummerCamp) {
