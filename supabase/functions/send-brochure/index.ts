@@ -989,7 +989,7 @@ const handler = async (req: Request): Promise<Response> => {
     // School Talents (with profil_type) uses its own branded wrapper too.
     const stProfilType = (data.profil_type || '').toLowerCase();
     const useSchoolTalentsWrapper = isSchoolTalents && (stProfilType === 'sportif' || stProfilType === 'artiste');
-    const usePrepaEcgWrapper = isPrepaEcg && !dbTemplate;
+    const usePrepaEcgWrapper = isPrepaBranded && !dbTemplate;
     const emailHtml = isAscension
       ? getAscensionEmailWrapper(emailContent, data.first_name, data.civilite, data.last_name || '')
       : useSchoolTalentsWrapper
