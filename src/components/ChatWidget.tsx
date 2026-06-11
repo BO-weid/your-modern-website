@@ -191,11 +191,18 @@ function AssistantBubble({
       </div>
       <div className="flex flex-col gap-0">
         <div
-          className={`rounded-2xl rounded-tl-sm px-4 py-2.5 text-sm leading-relaxed ${
-            isError
+          className={`
+            rounded-2xl rounded-tl-sm px-4 py-2.5 text-sm leading-relaxed
+            [&_ul]:list-disc [&_ul]:pl-4 [&_ul]:my-1.5
+            [&_ol]:list-decimal [&_ol]:pl-4 [&_ol]:my-1.5
+            [&_li]:my-0.5 [&_li]:leading-snug
+            [&_p]:mb-2 [&_p:last-child]:mb-0
+            [&_strong]:font-semibold
+            ${isError
               ? 'bg-destructive/10 text-destructive border border-destructive/20'
               : 'bg-card/80 text-foreground border border-border/40'
-          }`}
+            }
+          `}
           dangerouslySetInnerHTML={{ __html: parseMarkdown(content) }}
         />
         {actions && actions.length > 0 && (
