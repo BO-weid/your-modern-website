@@ -2,11 +2,9 @@
  * Recherche hybride dans embeddings.json :
  *   score_final = 0.65 × similarité_cosinus + 0.35 × score_keyword
  *
- * Le pur sémantique est parfois trompé par la polysémie (ex: "concours blancs" vs
- * "concours grandes écoles"). Le composant keyword ancre la recherche sur les termes
- * clés de la question, corrigeant ces cas sans dégrader les autres.
- *
- * Vecteurs déjà L2-normalisés → cosinus = produit scalaire.
+ * Inclut :
+ *  - Expansion de synonymes (acronymes et abréviations) avant tokenisation
+ *  - Filtre de chunks non informatifs (navigation, confirmation, UI)
  */
 
 import fs from 'fs';
@@ -22,21 +20,49 @@ const EMBEDDINGS_FILE = path.resolve(__dirname, '../../embeddings.json');
 const SEMANTIC_WEIGHT = 0.65;
 const KEYWORD_WEIGHT  = 0.35;
 
-// ── Chunks à exclure : navigation, UI, pages légales/admin ───────────────────
+// ── Chunks à exclure ──────────────────────────────────────────────────────────
+// Pages sans contenu utile pour le chatbot : navigation, confirmations, légal
 const SKIP_TITLE_PATTERNS = [
+  // UI navigation
   /Footer/i, /Navbar/i, /NavLink/i, /SEOHead/i, /SchemaJsonLd/i,
   /ScrollToTop/i, /CookieConsent/i, /RankingsDownloadDialog/i,
   /Unsubscribe/i, /Layout/i, /RedirectHandler/i,
+  // Pages légales
   /PolitiqueConfidentialite/i, /MentionsLegales/i,
+  // Pages 404
   /NotFound/i,
+  // Bug 1 — Pages de confirmation JPO sans contenu de dates
+  /JPOConfirmation/i,
+  /JPOBanner/i,
+  /EvenementInscription/i,
 ];
 
-// Mots vides français à ignorer dans le scoring keyword
+// ── Expansion de synonymes ────────────────────────────────────────────────────
+// Appliquée AVANT la tokenisation pour que les acronymes courts (< 4 chars)
+// se traduisent en termes longs qui passent le filtre.
+// Clé = forme normalisée (minuscule, sans accent) telle qu'elle apparaît dans la requête.
+const QUERY_SYNONYMS = {
+  // Bug 1 — "JPO" (3 chars, filtré) → termes qui matchent PortesOuvertes.tsx
+  'jpo':     'journee portes ouvertes dates',
+
+  // Bug 2 — distinguer "talents" (School Talents) de "classes préparatoires"
+  'talents': 'school talents bachelor artiste sportif weid',
+
+  // Bonus — autres acronymes courants sur le site
+  'ecg':     'prepa economique commerciale grandes ecoles commerce hec',
+  'mpsi':    'prepa scientifique mathematiques physique ingenieur',
+  'pcsi':    'prepa scientifique physique chimie ingenieur',
+  'bce':     'concours grandes ecoles commerce banque',
+  'cpge':    'classe preparatoire grandes ecoles',
+  'rncp':    'reconnaissance nationale certification professionnelle diplome',
+};
+
+// ── Mots vides français ───────────────────────────────────────────────────────
 const FRENCH_STOP_WORDS = new Set([
   'les', 'des', 'une', 'pour', 'dans', 'est', 'que', 'qui', 'vous',
   'avec', 'sur', 'par', 'mais', 'sont', 'leur', 'tout', 'plus',
   'cette', 'aussi', 'comme', 'bien', 'notre', 'vos', 'nos', 'aux',
-  'ces', 'pas', 'ont', 'avoir', 'être', 'nous', 'très',
+  'ces', 'pas', 'ont', 'avoir', 'etre', 'nous', 'tres',
 ]);
 
 function isSearchable(chunk) {
@@ -56,39 +82,47 @@ function loadIndex() {
 
 // ── Scores ────────────────────────────────────────────────────────────────────
 
-/** Produit scalaire = similarité cosinus pour vecteurs normalisés. */
+/** Produit scalaire = cosinus pour vecteurs normalisés. */
 function dotProduct(a, b) {
   let sum = 0;
   for (let i = 0; i < a.length; i++) sum += a[i] * b[i];
   return sum;
 }
 
-/**
- * Score keyword basé sur la fréquence des termes de la requête dans le chunk.
- * Retourne une valeur [0, 1] via normalisation log.
- */
+/** Score keyword basé sur la fréquence des termes dans le chunk. */
 function keywordScore(queryWords, chunkText) {
   if (queryWords.length === 0) return 0;
   const textLower = chunkText.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
   let hits = 0;
   for (const word of queryWords) {
-    // Matching avec troncature (préfixe de 5 chars minimum) pour couvrir les variantes
     const stem = word.length >= 6 ? word.slice(0, word.length - 2) : word;
-    const re = new RegExp(stem, 'g');
-    const matches = textLower.match(re);
+    const matches = textLower.match(new RegExp(stem, 'g'));
     if (matches) hits += matches.length;
   }
-  // Log-normalisation pour atténuer l'effet des chunks très longs
   const chunkLen = chunkText.split(/\s+/).length;
   return Math.log(1 + hits) / Math.log(1 + chunkLen / 10);
 }
 
-/** Tokenise la question en mots significatifs (sans stop words, min 4 chars). */
+/**
+ * Tokenise la question :
+ * 1. Normalise (minuscule, sans accents)
+ * 2. Expanse les synonymes (AVANT le filtre longueur — permet aux acronymes courts d'être traduits)
+ * 3. Filtre les mots vides et mots trop courts (< 4 chars)
+ */
 function tokenizeQuery(question) {
-  return question
+  // 1. Normalisation
+  let q = question
     .toLowerCase()
     .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')   // retirer les accents pour la comparaison
+    .replace(/[̀-ͯ]/g, '');
+
+  // 2. Expansion des synonymes
+  for (const [abbr, expansion] of Object.entries(QUERY_SYNONYMS)) {
+    q = q.replace(new RegExp(`\\b${abbr}\\b`, 'g'), `${abbr} ${expansion}`);
+  }
+
+  // 3. Tokenisation + filtre
+  return q
     .replace(/[^a-z\s]/g, ' ')
     .split(/\s+/)
     .filter(w => w.length >= 4 && !FRENCH_STOP_WORDS.has(w));
@@ -96,19 +130,11 @@ function tokenizeQuery(question) {
 
 // ── API publique ──────────────────────────────────────────────────────────────
 
-/**
- * Trouve les K chunks les plus pertinents (hybride sémantique + keyword).
- *
- * @param {string} question  - Question de l'utilisateur
- * @param {number} topK      - Nombre de résultats (défaut : 5)
- * @returns {Array<{ id, title, text, words, score, semanticScore, kwScore }>}
- */
 export async function searchChunks(question, topK = 5) {
   const index = loadIndex();
-  const queryVec = await embedQuery(question);
+  const queryVec   = await embedQuery(question);
   const queryWords = tokenizeQuery(question);
 
-  // Bornes min/max du keyword score pour normalisation inter-chunks
   let kwMin = Infinity, kwMax = -Infinity;
   const searchable = index.chunks.filter(isSearchable);
 
@@ -120,7 +146,6 @@ export async function searchChunks(question, topK = 5) {
     return { id: chunk.id, title: chunk.title, text: chunk.text, words: chunk.words, sem, kw };
   });
 
-  // Normaliser le score keyword à [0, 1]
   const kwRange = kwMax - kwMin || 1;
   const scored = partial.map(c => {
     const kwNorm = (c.kw - kwMin) / kwRange;
@@ -133,15 +158,11 @@ export async function searchChunks(question, topK = 5) {
   return scored.slice(0, topK);
 }
 
-/**
- * Retourne uniquement les textes des K meilleurs chunks (pour le prompt LLM).
- */
 export async function getContextForPrompt(question, topK = 5) {
   const results = await searchChunks(question, topK);
   return results.map(r => `[Source : ${r.title}]\n${r.text}`).join('\n\n---\n\n');
 }
 
-/** Stats de l'index. */
 export function getIndexStats() {
   const index = loadIndex();
   return { chunks: index.chunks.length, model: index.model, dimensions: index.dimensions };
