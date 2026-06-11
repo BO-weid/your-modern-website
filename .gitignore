@@ -1,3 +1,9 @@
+# Variables d'environnement (clés API — NE JAMAIS COMMITTER)
+.env
+.env.local
+.env.*.local
+embeddings.json
+
 # Logs
 logs
 *.log
