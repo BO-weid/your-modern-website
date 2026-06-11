@@ -84,8 +84,8 @@ app.post('/api/chat', async (req, res) => {
   const { question, history = [] } = req.body;
 
   try {
-    // 1. Recherche des chunks pertinents
-    const chunks    = await searchChunks(question, 5);
+    // 1. Recherche des chunks pertinents (4 = meilleur équilibre signal/bruit)
+    const chunks    = await searchChunks(question, 4);
     const context   = chunks.map(c => `[Source : ${c.title}]\n${c.text}`).join('\n\n---\n\n');
 
     // 2. Appel Anthropic avec caching

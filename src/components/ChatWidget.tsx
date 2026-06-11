@@ -1,14 +1,21 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { MessageCircle, X, Send, RotateCcw, ChevronDown } from 'lucide-react';
+import { MessageCircle, X, Send, RotateCcw, ChevronDown, ArrowRight } from 'lucide-react';
 import { marked } from 'marked';
+import { useNavigate } from 'react-router-dom';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
+
+interface Action {
+  label: string;
+  url: string;
+}
 
 interface Message {
   id: string;
   role: 'user' | 'assistant';
   content: string;
+  actions?: Action[];
   isError?: boolean;
 }
 
@@ -28,14 +35,31 @@ const WELCOME_MESSAGE: Message = {
 const MAX_USER_MESSAGES = 8;
 const SESSION_KEY = 'weid-chat-session';
 
+// URLs autorisées pour les boutons d'action (sécurité)
+const ALLOWED_URLS = new Set([
+  '/formations/prepa-ecg',
+  '/formations/prepa-mpsi',
+  '/formations/school-talents',
+  '/formations/weid-school-talents',
+  '/jpo',
+  '/portes-ouvertes',
+  '/contact',
+  '/candidature',
+  '/resultats',
+  '/campus',
+  '/notre-histoire',
+  '/blog',
+  '/temoignages',
+  '/faq',
+  '/hebergement-restauration',
+]);
+
 const LIMIT_MESSAGE =
-  'Vous avez atteint la limite de messages pour cette session. ' +
-  'Pour aller plus loin, n\'hésitez pas à nous contacter via le formulaire de contact ' +
-  'ou venir découvrir WeiD lors de nos Journées Portes Ouvertes.';
+  "Vous avez atteint la limite de messages pour cette session. " +
+  "Pour aller plus loin, contactez-nous via le formulaire ou venez nous rencontrer lors des Journées Portes Ouvertes.";
 
 const ERROR_MESSAGE =
-  'Désolé, je rencontre un problème technique. Réessayez dans quelques instants ' +
-  'ou contactez-nous directement via le formulaire de contact.';
+  "Problème technique momentané. Réessayez dans quelques instants ou contactez-nous via le formulaire de contact.";
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -46,6 +70,37 @@ function uid(): string {
 function parseMarkdown(text: string): string {
   marked.setOptions({ breaks: true });
   return marked.parse(text) as string;
+}
+
+/**
+ * Extrait le bloc [ACTIONS]...[/ACTIONS] de la réponse Claude.
+ * Retourne le texte nettoyé + les actions validées.
+ * Silencieux sur tout JSON malformé ou URL non autorisée.
+ */
+function parseActions(raw: string): { text: string; actions: Action[] } {
+  const blockMatch = raw.match(/\[ACTIONS\]([\s\S]*?)\[\/ACTIONS\]/);
+  if (!blockMatch) return { text: raw.trim(), actions: [] };
+
+  const text = raw.replace(/\[ACTIONS\][\s\S]*?\[\/ACTIONS\]/, '').trim();
+  const actions: Action[] = [];
+
+  for (const line of blockMatch[1].trim().split('\n')) {
+    const trimmed = line.trim();
+    if (!trimmed) continue;
+    try {
+      const parsed = JSON.parse(trimmed) as { label?: unknown; url?: unknown };
+      if (
+        typeof parsed.label === 'string' && parsed.label.length > 0 &&
+        typeof parsed.url === 'string' && ALLOWED_URLS.has(parsed.url)
+      ) {
+        actions.push({ label: parsed.label, url: parsed.url });
+      }
+    } catch {
+      // JSON malformé → ignorer silencieusement
+    }
+  }
+
+  return { text, actions: actions.slice(0, 2) };
 }
 
 function loadSession(): SessionData {
@@ -65,7 +120,7 @@ function loadSession(): SessionData {
 function saveSession(data: SessionData) {
   try {
     sessionStorage.setItem(SESSION_KEY, JSON.stringify(data));
-  } catch { /* quota exceeded, ignore */ }
+  } catch { /* quota exceeded */ }
 }
 
 // ── Composants internes ───────────────────────────────────────────────────────
@@ -85,21 +140,68 @@ function TypingDots() {
   );
 }
 
-function AssistantBubble({ content, isError }: { content: string; isError?: boolean }) {
+function ActionButtons({
+  actions,
+  onNavigate,
+}: {
+  actions: Action[];
+  onNavigate: (url: string) => void;
+}) {
+  if (!actions.length) return null;
+  return (
+    <div className="flex flex-wrap gap-2 mt-2.5">
+      {actions.map(action => (
+        <button
+          key={action.url}
+          onClick={() => onNavigate(action.url)}
+          className="
+            inline-flex items-center gap-1.5
+            px-3 py-1.5 rounded-lg
+            text-xs font-medium
+            border border-primary/40 text-primary
+            hover:bg-primary/10 hover:border-primary/70
+            transition-all duration-150
+            active:scale-95
+          "
+        >
+          {action.label}
+          <ArrowRight className="w-3 h-3 opacity-70" />
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function AssistantBubble({
+  content,
+  actions,
+  isError,
+  onNavigate,
+}: {
+  content: string;
+  actions?: Action[];
+  isError?: boolean;
+  onNavigate: (url: string) => void;
+}) {
   return (
     <div className="flex items-start gap-2.5 max-w-[92%]">
       {/* Avatar */}
       <div className="flex-shrink-0 w-7 h-7 rounded-full bg-primary/15 border border-primary/30 flex items-center justify-center mt-0.5">
         <span className="text-primary font-serif font-bold text-xs">W</span>
       </div>
-      <div
-        className={`rounded-2xl rounded-tl-sm px-4 py-2.5 text-sm leading-relaxed ${
-          isError
-            ? 'bg-destructive/10 text-destructive border border-destructive/20'
-            : 'bg-card/80 text-foreground border border-border/40'
-        }`}
-        dangerouslySetInnerHTML={{ __html: parseMarkdown(content) }}
-      />
+      <div className="flex flex-col gap-0">
+        <div
+          className={`rounded-2xl rounded-tl-sm px-4 py-2.5 text-sm leading-relaxed ${
+            isError
+              ? 'bg-destructive/10 text-destructive border border-destructive/20'
+              : 'bg-card/80 text-foreground border border-border/40'
+          }`}
+          dangerouslySetInnerHTML={{ __html: parseMarkdown(content) }}
+        />
+        {actions && actions.length > 0 && (
+          <ActionButtons actions={actions} onNavigate={onNavigate} />
+        )}
+      </div>
     </div>
   );
 }
@@ -117,6 +219,8 @@ function UserBubble({ content }: { content: string }) {
 // ── Composant principal ───────────────────────────────────────────────────────
 
 export function ChatWidget() {
+  const navigate = useNavigate();
+
   const [isOpen, setIsOpen]       = useState(false);
   const [messages, setMessages]   = useState<Message[]>(() => loadSession().messages);
   const [userCount, setUserCount] = useState(() => loadSession().userCount);
@@ -147,6 +251,12 @@ export function ChatWidget() {
     }
   }, [isOpen]);
 
+  // Navigate via React Router + ferme le panneau
+  const handleNavigate = useCallback((url: string) => {
+    setIsOpen(false);
+    navigate(url);
+  }, [navigate]);
+
   const buildHistory = useCallback(() => {
     return messages
       .filter(m => m.id !== 'welcome' && !m.isError)
@@ -166,8 +276,6 @@ export function ChatWidget() {
     setInput('');
     setIsLoading(true);
 
-    // Si on vient d'atteindre la limite, on répond quand même la dernière question
-    // puis on affiche le message de limite
     try {
       const res = await fetch('/api/chat', {
         method: 'POST',
@@ -185,26 +293,45 @@ export function ChatWidget() {
       }
 
       const data = await res.json();
-      const assistantMsg: Message = { id: uid(), role: 'assistant', content: data.answer };
+
+      // Parser la réponse pour extraire le texte et les boutons d'action
+      const { text: cleanText, actions } = parseActions(data.answer);
+
+      const assistantMsg: Message = {
+        id: uid(),
+        role: 'assistant',
+        content: cleanText,
+        actions: actions.length > 0 ? actions : undefined,
+      };
+
       const updated = [...newMessages, assistantMsg];
 
-      // Ajout du message de limite si on vient de l'atteindre
+      // Message de limite si atteinte
       if (newCount >= MAX_USER_MESSAGES) {
-        updated.push({ id: uid(), role: 'assistant', content: LIMIT_MESSAGE });
+        updated.push({
+          id: uid(),
+          role: 'assistant',
+          content: LIMIT_MESSAGE,
+          actions: [{ label: 'Nous contacter', url: '/contact' }],
+        });
       }
 
       setMessages(updated);
+
+      // Notifier si panneau fermé
+      if (!isOpen) setHasUnread(true);
+
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : ERROR_MESSAGE;
       const isTimeout = msg.includes('timeout') || msg.includes('abort') || msg.includes('AbortError');
       setMessages(prev => [
         ...prev,
-        { id: uid(), role: 'assistant', content: isTimeout ? ERROR_MESSAGE : msg, isError: true },
+        { id: uid(), role: 'assistant', content: isTimeout ? ERROR_MESSAGE : ERROR_MESSAGE, isError: true },
       ]);
     } finally {
       setIsLoading(false);
     }
-  }, [input, isLoading, isLimited, messages, userCount, buildHistory]);
+  }, [input, isLoading, isLimited, messages, userCount, buildHistory, isOpen]);
 
   const resetSession = useCallback(() => {
     setMessages([WELCOME_MESSAGE]);
@@ -221,7 +348,6 @@ export function ChatWidget() {
     }
   };
 
-  // Auto-resize textarea
   const handleInputChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
     setInput(e.target.value);
     e.target.style.height = 'auto';
@@ -242,9 +368,7 @@ export function ChatWidget() {
             className={`
               fixed z-[9999] shadow-2xl border border-border/40
               flex flex-col overflow-hidden
-              /* Mobile : plein écran */
               inset-0 rounded-none
-              /* Desktop : encart en bas à droite */
               sm:inset-auto sm:bottom-24 sm:right-6
               sm:w-[400px] sm:h-[580px] sm:max-h-[80vh]
               sm:rounded-2xl
@@ -264,19 +388,16 @@ export function ChatWidget() {
                   <span className="text-xs text-foreground/50">En ligne</span>
                 </div>
               </div>
-              {/* Compteur */}
               <span className="text-xs text-foreground/40 tabular-nums">
                 {userCount}/{MAX_USER_MESSAGES}
               </span>
-              {/* Fermer (desktop) */}
               <button
                 onClick={() => setIsOpen(false)}
                 className="hidden sm:flex w-7 h-7 items-center justify-center rounded-lg hover:bg-foreground/10 text-foreground/50 hover:text-foreground transition-colors"
-                aria-label="Fermer"
+                aria-label="Réduire"
               >
                 <ChevronDown className="w-4 h-4" />
               </button>
-              {/* Fermer (mobile) */}
               <button
                 onClick={() => setIsOpen(false)}
                 className="sm:hidden flex w-7 h-7 items-center justify-center rounded-lg hover:bg-foreground/10 text-foreground/50 hover:text-foreground transition-colors"
@@ -290,13 +411,18 @@ export function ChatWidget() {
             <div className="flex-1 overflow-y-auto px-4 py-4 space-y-4 overscroll-contain">
               {messages.map(msg =>
                 msg.role === 'assistant' ? (
-                  <AssistantBubble key={msg.id} content={msg.content} isError={msg.isError} />
+                  <AssistantBubble
+                    key={msg.id}
+                    content={msg.content}
+                    actions={msg.actions}
+                    isError={msg.isError}
+                    onNavigate={handleNavigate}
+                  />
                 ) : (
                   <UserBubble key={msg.id} content={msg.content} />
                 )
               )}
 
-              {/* Indicateur "en train d'écrire" */}
               {isLoading && (
                 <div className="flex items-start gap-2.5">
                   <div className="flex-shrink-0 w-7 h-7 rounded-full bg-primary/15 border border-primary/30 flex items-center justify-center">
@@ -315,10 +441,10 @@ export function ChatWidget() {
             <div className="flex-shrink-0 border-t border-border/40 bg-card/40 backdrop-blur-sm">
               {isLimited ? (
                 <div className="px-4 py-3 text-center text-xs text-foreground/50">
-                  Limite atteinte ·
+                  Limite atteinte ·{' '}
                   <button
                     onClick={resetSession}
-                    className="ml-1 text-primary hover:underline focus:outline-none"
+                    className="text-primary hover:underline focus:outline-none"
                   >
                     Nouvelle conversation
                   </button>
@@ -359,9 +485,8 @@ export function ChatWidget() {
                 </div>
               )}
 
-              {/* Reset discret */}
               {!isLimited && messages.length > 1 && (
-                <div className="px-4 pb-2 flex justify-center">
+                <div className="px-4 pb-2.5 flex justify-center">
                   <button
                     onClick={resetSession}
                     className="flex items-center gap-1 text-[11px] text-foreground/30 hover:text-foreground/60 transition-colors"
@@ -382,42 +507,27 @@ export function ChatWidget() {
         aria-label={isOpen ? 'Fermer le chat' : 'Ouvrir le chat'}
         whileHover={{ scale: 1.06 }}
         whileTap={{ scale: 0.94 }}
-        className={`
+        className="
           fixed bottom-6 right-6 z-[9998]
           w-14 h-14 sm:w-16 sm:h-16 rounded-full
-          bg-primary shadow-lg
+          bg-primary
           flex items-center justify-center
-          transition-shadow duration-200
-          hover:shadow-[0_8px_32px_rgba(0,0,0,0.4),0_0_0_2px_rgba(255,255,255,0.1)]
           focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/60
-        `}
+        "
         style={{ boxShadow: '0 4px 20px rgba(0,0,0,0.35)' }}
       >
         <AnimatePresence mode="wait">
           {isOpen ? (
-            <motion.span
-              key="close"
-              initial={{ rotate: -90, opacity: 0 }}
-              animate={{ rotate: 0, opacity: 1 }}
-              exit={{ rotate: 90, opacity: 0 }}
-              transition={{ duration: 0.15 }}
-            >
+            <motion.span key="close" initial={{ rotate: -90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: 90, opacity: 0 }} transition={{ duration: 0.15 }}>
               <X className="w-6 h-6 text-primary-foreground" />
             </motion.span>
           ) : (
-            <motion.span
-              key="open"
-              initial={{ rotate: 90, opacity: 0 }}
-              animate={{ rotate: 0, opacity: 1 }}
-              exit={{ rotate: -90, opacity: 0 }}
-              transition={{ duration: 0.15 }}
-            >
+            <motion.span key="open" initial={{ rotate: 90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: -90, opacity: 0 }} transition={{ duration: 0.15 }}>
               <MessageCircle className="w-6 h-6 text-primary-foreground" />
             </motion.span>
           )}
         </AnimatePresence>
 
-        {/* Badge "non lu" (si message reçu et panneau fermé) */}
         {hasUnread && !isOpen && (
           <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-emerald-400 border-2 border-background animate-pulse" />
         )}
