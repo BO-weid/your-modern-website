@@ -3,6 +3,7 @@
 .env.local
 .env.*.local
 embeddings.json
+.hf-cache/
 
 # Logs
 logs
