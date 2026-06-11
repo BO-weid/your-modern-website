@@ -35,23 +35,40 @@ const WELCOME_MESSAGE: Message = {
 const MAX_USER_MESSAGES = 8;
 const SESSION_KEY = 'weid-chat-session';
 
-// URLs autorisées pour les boutons d'action (sécurité)
+// URLs autorisées pour les boutons d'action (sécurité — doit correspondre aux vraies routes du site)
 const ALLOWED_URLS = new Set([
+  // Formations ECG
   '/formations/prepa-ecg',
+  '/formations/prepa-ecg/resultats',
+  '/formations/prepa-ecg/admission',
+  '/formations/prepa-ecg/majeures',
+  '/formations/prepa-ecg/cube',
+  '/formations/prepa-ecg/stages',
+  // Formations Scientifique
+  '/formations/prepa-scientifique',
+  '/formations/prepa-scientifique/admission',
+  // Compatibilité ancienne URL (redirect existant sur le site)
   '/formations/prepa-mpsi',
-  '/formations/school-talents',
+  // School Talents
   '/formations/weid-school-talents',
-  '/jpo',
+  '/formations/weid-school-talents/admission',
+  '/formations/weid-school-talents/philosophie',
+  '/formations/weid-school-talents/temoignages',
+  // Compatibilité ancienne URL
+  '/formations/school-talents',
+  // Vie étudiante et infos
   '/portes-ouvertes',
-  '/contact',
   '/candidature',
-  '/resultats',
+  '/contact',
   '/campus',
-  '/notre-histoire',
-  '/blog',
+  '/hebergement-restauration',
+  '/boursiers',
   '/temoignages',
   '/faq',
-  '/hebergement-restauration',
+  '/notre-histoire',
+  '/vision-pedagogique',
+  '/blog',
+  '/recrutement',
 ]);
 
 const LIMIT_MESSAGE =
