@@ -471,43 +471,88 @@ const AdminInscriptionsFinales = () => {
     }
   };
 
-  const exportXLSX = () => {
+  const exportXLSX = async () => {
     if (!filteredInscriptions?.length) return;
-    const rows = filteredInscriptions.map((i: any) => ({
-      'Nom': i.nom,
-      'Prénom': i.prenom,
-      'Email': i.email,
-      'Téléphone': i.telephone || '',
-      'Programme': i.programme,
-      'Niveau': niveauLabels[i.niveau_inscription] || i.niveau_inscription,
-      'Option': i.option_choisie || '',
-      'Mention Bac': mentionLabels[i.mention_bac] || i.mention_bac || '',
-      'LV1': i.lv1 || '',
-      'LV2': i.lv2 || '',
-      'Taille T-shirt': i.taille_tshirt || '',
-      'Majeures': i.majeures_interets?.join(', ') || '',
-      'Adresse': i.adresse || '',
-      'Ville': i.ville || '',
-      'Code postal': i.code_postal || '',
-      'Établissement': i.etablissement_actuel || '',
-      'Parent 1': [i.parent1_civilite, i.parent1_prenom, i.parent1_nom].filter(Boolean).join(' '),
-      'Parent 1 Email': i.parent1_email || '',
-      'Parent 1 Tél': i.parent1_telephone || '',
-      'Parent 1 Profession': i.parent1_profession || '',
-      'Parent 2': [i.parent2_civilite, i.parent2_prenom, i.parent2_nom].filter(Boolean).join(' '),
-      'Parent 2 Email': i.parent2_email || '',
-      'Parent 2 Tél': i.parent2_telephone || '',
-      'Parent 2 Profession': i.parent2_profession || '',
-      'Passions': i.passions || '',
-      'Commentaires': i.commentaires || '',
-      'Statut': i.status,
-      'Date inscription': format(new Date(i.created_at), 'dd/MM/yyyy', { locale: fr }),
-    }));
+
+    // Fetch échéanciers for all filtered inscriptions (school-talents notamment)
+    const ids = filteredInscriptions.map((i: any) => i.id);
+    const { data: echeancesData } = await (supabase as any)
+      .from('inscriptions_finales_echeances')
+      .select('*')
+      .in('inscription_id', ids)
+      .order('ordre', { ascending: true });
+
+    const echeancesByInscription: Record<string, any[]> = {};
+    (echeancesData || []).forEach((e: any) => {
+      if (!echeancesByInscription[e.inscription_id]) echeancesByInscription[e.inscription_id] = [];
+      echeancesByInscription[e.inscription_id].push(e);
+    });
+
+    const maxEcheances = Math.max(0, ...Object.values(echeancesByInscription).map((arr) => arr.length));
+    const fmtDate = (d: string | null) => (d ? format(new Date(d), 'dd/MM/yyyy', { locale: fr }) : '');
+    const fmtEur = (cents: number | null | undefined) =>
+      cents != null ? (cents / 100).toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '';
+
+    const rows = filteredInscriptions.map((i: any) => {
+      const ech = echeancesByInscription[i.id] || [];
+      const totalPaidCents = ech.reduce(
+        (sum: number, e: any) => sum + (e.paye && e.montant_cents ? e.montant_cents : 0),
+        0,
+      );
+      const base: Record<string, any> = {
+        'Nom': i.nom,
+        'Prénom': i.prenom,
+        'Email': i.email,
+        'Téléphone': i.telephone || '',
+        'Programme': i.programme,
+        'Niveau': niveauLabels[i.niveau_inscription] || i.niveau_inscription,
+        'Option': i.option_choisie || '',
+        'Mention Bac': mentionLabels[i.mention_bac] || i.mention_bac || '',
+        'LV1': i.lv1 || '',
+        'LV2': i.lv2 || '',
+        'Taille T-shirt': i.taille_tshirt || '',
+        'Majeures': i.majeures_interets?.join(', ') || '',
+        'Adresse': i.adresse || '',
+        'Ville': i.ville || '',
+        'Code postal': i.code_postal || '',
+        'Établissement': i.etablissement_actuel || '',
+        'Parent 1': [i.parent1_civilite, i.parent1_prenom, i.parent1_nom].filter(Boolean).join(' '),
+        'Parent 1 Email': i.parent1_email || '',
+        'Parent 1 Tél': i.parent1_telephone || '',
+        'Parent 1 Profession': i.parent1_profession || '',
+        'Parent 2': [i.parent2_civilite, i.parent2_prenom, i.parent2_nom].filter(Boolean).join(' '),
+        'Parent 2 Email': i.parent2_email || '',
+        'Parent 2 Tél': i.parent2_telephone || '',
+        'Parent 2 Profession': i.parent2_profession || '',
+        'Passions': i.passions || '',
+        'Commentaires': i.commentaires || '',
+        'Statut': i.status,
+        'Date inscription': format(new Date(i.created_at), 'dd/MM/yyyy', { locale: fr }),
+        'Frais scolarité (€)': fmtEur(i.frais_scolarite_cents),
+        'Notes frais': i.frais_scolarite_notes || '',
+        'Nb échéances': ech.length,
+        'Échéances payées': ech.filter((e: any) => e.paye).length,
+        'Total payé (€)': fmtEur(totalPaidCents),
+      };
+      for (let k = 0; k < maxEcheances; k++) {
+        const e = ech[k];
+        const n = k + 1;
+        base[`Éch. ${n} libellé`] = e?.libelle || '';
+        base[`Éch. ${n} %`] = e?.pourcentage ?? '';
+        base[`Éch. ${n} date`] = fmtDate(e?.date_echeance);
+        base[`Éch. ${n} montant (€)`] = fmtEur(e?.montant_cents);
+        base[`Éch. ${n} payé`] = e?.paye ? 'Oui' : 'Non';
+        base[`Éch. ${n} date paiement`] = fmtDate(e?.date_paiement);
+      }
+      return base;
+    });
+
     const ws = XLSX.utils.json_to_sheet(rows);
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, 'Inscriptions');
     XLSX.writeFile(wb, `inscriptions-finales-${format(new Date(), 'yyyy-MM-dd')}.xlsx`);
   };
+
 
   return (
     <AdminLayout title="Inscriptions Finales" description="Gestion des inscriptions finalisées par les candidats admis">
