@@ -13,6 +13,8 @@ import MarkdownCampaignEditor from './MarkdownCampaignEditor';
 import { CAMPAIGN_TEMPLATES } from './campaignTemplates';
 import { markdownToEmailHtml } from '@/lib/markdownToEmailHtml';
 import { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
 
 interface Props {
   name: string; setName: (v: string) => void;
@@ -28,6 +30,18 @@ interface Props {
 export default function Step2Content(props: Props) {
   const { name, setName, subject, setSubject, body, setBody, fromName, setFromName, fromEmail, setFromEmail, replyTo, setReplyTo, filters, excludeRecentDays } = props;
   const [confirmTemplate, setConfirmTemplate] = useState<string>('');
+
+  const { data: dbTemplates = [] } = useQuery({
+    queryKey: ['email_templates', 'campaign-loader'],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('email_templates')
+        .select('id, name, subject, body_md, html_content')
+        .order('name', { ascending: true });
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
 
   const { data: summary } = useCampaignSegment(filters, excludeRecentDays, null);
   const sample = buildVarsFromContact(summary?.first_contact);
@@ -48,6 +62,16 @@ export default function Step2Content(props: Props) {
   };
 
   const applyTemplate = (id: string) => {
+    if (id.startsWith('db:')) {
+      const tpl = dbTemplates.find((t) => `db:${t.id}` === id);
+      if (!tpl) return;
+      if (body.trim().length > 0 && !confirm('Remplacer le contenu actuel par le template ?')) return;
+      setSubject(tpl.subject ?? '');
+      // Prefer markdown body; fallback to raw HTML if only html_content exists
+      setBody(tpl.body_md && tpl.body_md.trim() ? tpl.body_md : (tpl.html_content ?? ''));
+      setConfirmTemplate('');
+      return;
+    }
     const tpl = CAMPAIGN_TEMPLATES.find((t) => t.id === id);
     if (!tpl) return;
     if (body.trim().length > 0 && !confirm('Remplacer le contenu actuel par le template ?')) return;
@@ -114,6 +138,16 @@ export default function Step2Content(props: Props) {
                 <SelectValue placeholder="Charger un template…" />
               </SelectTrigger>
               <SelectContent>
+                {dbTemplates.length > 0 && (
+                  <>
+                    <div className="px-2 py-1 text-[10px] uppercase tracking-wider text-muted-foreground">Mes templates</div>
+                    {dbTemplates.map((t) => (
+                      <SelectItem key={`db:${t.id}`} value={`db:${t.id}`}>{t.name}</SelectItem>
+                    ))}
+                    <div className="my-1 h-px bg-border" />
+                  </>
+                )}
+                <div className="px-2 py-1 text-[10px] uppercase tracking-wider text-muted-foreground">Modèles prédéfinis</div>
                 {CAMPAIGN_TEMPLATES.map((t) => (
                   <SelectItem key={t.id} value={t.id}>{t.label}</SelectItem>
                 ))}
