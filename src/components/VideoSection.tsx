@@ -22,7 +22,7 @@ export const VideoSection = () => {
           </h2>
           <p className="text-muted-foreground max-w-2xl mx-auto">
             Plongez au cœur de notre établissement et découvrez notre vision pédagogique, 
-            nos campus et l'accompagnement unique que nous offrons à nos étudiants.
+            nos campus et l'accompagnement unique que nous offrons à nos étudiants.&nbsp;
           </p>
         </div>
 
