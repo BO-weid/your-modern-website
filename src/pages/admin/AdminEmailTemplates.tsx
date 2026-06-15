@@ -94,16 +94,21 @@ const AdminEmailTemplates = ({ embedded = false }: { embedded?: boolean } = {}) 
 
   const upsertMutation = useMutation({
     mutationFn: async (tpl: EmailTemplate) => {
-      const html = tpl.body_md ? markdownToEmailHtml(tpl.body_md) : tpl.html_content;
+      // Si l'utilisateur a fourni du HTML brut (body_html), on l'utilise tel quel.
+      // Sinon on génère le HTML depuis le markdown.
+      const rawHtml = (tpl.body_html ?? '').trim();
+      const html = rawHtml
+        ? rawHtml
+        : (tpl.body_md ? markdownToEmailHtml(tpl.body_md) : tpl.html_content);
       const payload: any = {
         name: tpl.name.trim(),
         subject: tpl.subject.trim(),
-        body_md: tpl.body_md ?? '',
+        body_md: rawHtml ? '' : (tpl.body_md ?? ''),
         html_content: html || '<p></p>',
-        body_html: tpl.body_html ?? null,
-        use_auto_wrapper: tpl.use_auto_wrapper ?? false,
+        body_html: rawHtml || null,
+        use_auto_wrapper: rawHtml ? false : (tpl.use_auto_wrapper ?? false),
         category: tpl.category,
-        variables: extractVariables(`${tpl.subject} ${tpl.body_md ?? ''}`),
+        variables: extractVariables(`${tpl.subject} ${tpl.body_md ?? ''} ${rawHtml}`),
       };
       if (!payload.name || !payload.subject) throw new Error('Nom et sujet requis');
 
