@@ -352,6 +352,11 @@ function TemplateEditorSheet({
 
   const previewHtml = useMemo(() => {
     if (!local) return '';
+    if (sourceMode === 'html') {
+      const raw = (local.body_html ?? '').trim();
+      if (!raw) return '<p style="color:#999;font-style:italic">(HTML vide — collez votre HTML)</p>';
+      return renderTemplate(raw, SAMPLE_VARS);
+    }
     const md = local.body_md ?? '';
     const inner = markdownToEmailHtml(renderTemplate(md, SAMPLE_VARS))
       || '<p style="color:#999;font-style:italic">(corps vide)</p>';
@@ -363,7 +368,7 @@ function TemplateEditorSheet({
       });
     }
     return inner;
-  }, [local, wrapperSettings]);
+  }, [local, wrapperSettings, sourceMode]);
 
   const insertVar = (name: string) => {
     if (!local) return;
