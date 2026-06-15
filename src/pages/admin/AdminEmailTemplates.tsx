@@ -565,7 +565,8 @@ function TemplateEditorSheet({
                   className="font-mono text-xs bg-[hsl(220,20%,8%)] border-[hsl(220,20%,25%)] min-h-[420px]"
                 />
               </TabsContent>
-            </Tabs>
+              </Tabs>
+            </div>
 
             <AttachmentsManager templateId={local.id} disabled={saving} />
           </div>
