@@ -58,6 +58,7 @@ const navigation = [
   { name: 'Boîte de réception', href: '/admin/inbox', icon: Inbox },
   { name: 'Emails', href: '/admin/emails', icon: Mail },
   { name: 'Marketing', href: '/admin/marketing', icon: Megaphone },
+  { name: 'Régie pub (Meta)', href: '/admin/regie', icon: BarChart3 },
   { name: 'Test de maths', href: '/admin/test-maths', icon: Calculator },
   { name: 'Inscriptions Finales', href: '/admin/inscriptions-finales', icon: ClipboardList },
   { name: 'Inscriptions Événements', href: '/admin/inscriptions-evenements', icon: CalendarDays },

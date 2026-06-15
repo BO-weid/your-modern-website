@@ -77,6 +77,7 @@ import AdminUpdatePassword from "./pages/admin/AdminUpdatePassword";
 import AdminVideos from "./pages/admin/AdminVideos";
 import AdminWorkflowEditor from "./pages/admin/AdminWorkflowEditor";
 import AdminMarketing from "./pages/admin/AdminMarketing";
+import AdminRegie from "./pages/admin/AdminRegie";
 import AdminEvenements from "./pages/admin/AdminEvenements";
 import AdminInbox from "./pages/admin/AdminInbox";
 import AdminBlogImport from "./pages/admin/AdminBlogImport";
@@ -235,6 +236,8 @@ const AppContent = () => {
         <Route path="/admin/email-templates" element={<Navigate to="/admin/marketing/templates" replace />} />
         <Route path="/admin/marketing" element={<AdminMarketing />} />
         <Route path="/admin/marketing/:tab" element={<AdminMarketing />} />
+        <Route path="/admin/regie" element={<AdminRegie />} />
+        <Route path="/admin/regie/:tab" element={<AdminRegie />} />
         <Route path="/admin/evenements" element={<AdminEvenements />} />
         <Route path="/admin/inbox" element={<AdminInbox />} />
         <Route path="/admin/blog-import" element={<AdminBlogImport />} />

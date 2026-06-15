@@ -1,5 +1,9 @@
 project_id = "wvzpjqdhsriwyhzizind"
 
+# Régie marketing : mcp-server utilise une auth bearer custom (pas le JWT Supabase).
+[functions.mcp-server]
+verify_jwt = false
+
 [functions.send-brochure]
 verify_jwt = false
 
