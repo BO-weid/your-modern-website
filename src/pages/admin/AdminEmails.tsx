@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, type ReactNode } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import AdminLayout from '@/components/admin/AdminLayout';
@@ -52,7 +52,14 @@ const emailTypeLabels: Record<string, string> = {
   stage_reminder: 'Relance Stage',
 };
 
-const AdminEmails = () => {
+// When embedded (rendered as a tab inside the Marketing hub), skip the AdminLayout
+// wrapper so we don't nest two layouts.
+const EmailsContainer = ({ embedded, children }: { embedded: boolean; children: ReactNode }) =>
+  embedded ? <>{children}</> : (
+    <AdminLayout title="Suivi des Emails" description="Tracking et relances des emails envoyés">{children}</AdminLayout>
+  );
+
+const AdminEmails = ({ embedded = false }: { embedded?: boolean } = {}) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [typeFilter, setTypeFilter] = useState<string>('all');
@@ -211,7 +218,7 @@ const AdminEmails = () => {
   };
   
   return (
-    <AdminLayout title="Suivi des Emails" description="Tracking et relances des emails envoyés">
+    <EmailsContainer embedded={embedded}>
       <div className="space-y-6">
         <div className="flex items-center justify-between">
           <h1 className="text-3xl font-serif text-foreground">Suivi des Emails</h1>
@@ -603,7 +610,7 @@ const AdminEmails = () => {
           </DialogContent>
         </Dialog>
       </div>
-    </AdminLayout>
+    </EmailsContainer>
   );
 };
 

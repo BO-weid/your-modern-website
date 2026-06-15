@@ -11,10 +11,11 @@ import { BarChart3, Send, GitBranch, FileText, Tags, MailCheck, MousePointerClic
 import AdminCampaigns from './AdminCampaigns';
 import AdminWorkflows from './AdminWorkflows';
 import AdminEmailTemplates from './AdminEmailTemplates';
+import AdminEmails from './AdminEmails';
 import { format } from 'date-fns';
 import { fr } from 'date-fns/locale';
 
-const TAB_KEYS = ['overview', 'campaigns', 'workflows', 'templates', 'tags'] as const;
+const TAB_KEYS = ['overview', 'campaigns', 'workflows', 'templates', 'emails', 'tags'] as const;
 type TabKey = typeof TAB_KEYS[number];
 
 function pct(num: number, den: number) {
@@ -265,6 +266,9 @@ export default function AdminMarketing() {
             <TabsTrigger value="templates" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
               <FileText className="h-4 w-4 mr-2" />Templates
             </TabsTrigger>
+            <TabsTrigger value="emails" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
+              <MailCheck className="h-4 w-4 mr-2" />Suivi
+            </TabsTrigger>
             <TabsTrigger value="tags" disabled className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
               <Tags className="h-4 w-4 mr-2" />Tags
               <Badge variant="outline" className="ml-2 text-[10px]">Bientôt</Badge>
@@ -282,6 +286,9 @@ export default function AdminMarketing() {
           </TabsContent>
           <TabsContent value="templates" className="mt-6">
             <AdminEmailTemplates embedded />
+          </TabsContent>
+          <TabsContent value="emails" className="mt-6">
+            <AdminEmails embedded />
           </TabsContent>
           <TabsContent value="tags" className="mt-6">
             <Card className="bg-[hsl(220,20%,12%)] border-[hsl(220,20%,18%)]">

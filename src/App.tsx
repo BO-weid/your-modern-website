@@ -67,7 +67,6 @@ import AdminRecrutement from "./pages/admin/AdminRecrutement";
 import AdminAideDecisionKhube from "./pages/admin/AdminAideDecisionKhube";
 import AdminStages from "./pages/admin/AdminStages";
 import AdminProfessors from "./pages/admin/AdminProfessors";
-import AdminEmails from "./pages/admin/AdminEmails";
 import AdminTemoignages from "./pages/admin/AdminTemoignages";
 import AdminLinkAudit from "./pages/admin/AdminLinkAudit";
 import AdminUsers from "./pages/admin/AdminUsers";
@@ -222,7 +221,7 @@ const AppContent = () => {
         <Route path="/admin/recrutement" element={<AdminRecrutement />} />
         <Route path="/admin/stages" element={<AdminStages />} />
         <Route path="/admin/professeurs" element={<AdminProfessors />} />
-        <Route path="/admin/emails" element={<AdminEmails />} />
+        <Route path="/admin/emails" element={<Navigate to="/admin/marketing/emails" replace />} />
         <Route path="/admin/temoignages" element={<AdminTemoignages />} />
         <Route path="/admin/audit-liens" element={<AdminLinkAudit />} />
         <Route path="/admin/users" element={<AdminUsers />} />
