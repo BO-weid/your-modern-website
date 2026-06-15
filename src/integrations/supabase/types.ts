@@ -2757,6 +2757,138 @@ export type Database = {
         }
         Relationships: []
       }
+      khube_candidates: {
+        Row: {
+          acceptation: string | null
+          annee: number | null
+          approche: boolean
+          created_at: string
+          est_historique: boolean
+          id: string
+          nom: string
+          note_cg_eml: number | null
+          note_cg_essec: number | null
+          note_esh_escp: number | null
+          note_esh_essec: number | null
+          note_lva: number | null
+          note_lvb: number | null
+          note_maths_edhec: number | null
+          note_maths_em: number | null
+          note_maths1: number | null
+          note_maths2: number | null
+          note_synthese: number | null
+          notes_admin: string | null
+          prenom: string | null
+          proposition: string | null
+          updated_at: string
+        }
+        Insert: {
+          acceptation?: string | null
+          annee?: number | null
+          approche?: boolean
+          created_at?: string
+          est_historique?: boolean
+          id?: string
+          nom: string
+          note_cg_eml?: number | null
+          note_cg_essec?: number | null
+          note_esh_escp?: number | null
+          note_esh_essec?: number | null
+          note_lva?: number | null
+          note_lvb?: number | null
+          note_maths_edhec?: number | null
+          note_maths_em?: number | null
+          note_maths1?: number | null
+          note_maths2?: number | null
+          note_synthese?: number | null
+          notes_admin?: string | null
+          prenom?: string | null
+          proposition?: string | null
+          updated_at?: string
+        }
+        Update: {
+          acceptation?: string | null
+          annee?: number | null
+          approche?: boolean
+          created_at?: string
+          est_historique?: boolean
+          id?: string
+          nom?: string
+          note_cg_eml?: number | null
+          note_cg_essec?: number | null
+          note_esh_escp?: number | null
+          note_esh_essec?: number | null
+          note_lva?: number | null
+          note_lvb?: number | null
+          note_maths_edhec?: number | null
+          note_maths_em?: number | null
+          note_maths1?: number | null
+          note_maths2?: number | null
+          note_synthese?: number | null
+          notes_admin?: string | null
+          prenom?: string | null
+          proposition?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      khube_coefficients: {
+        Row: {
+          coef_cg_eml: number
+          coef_cg_essec: number
+          coef_esh_escp: number
+          coef_esh_essec: number
+          coef_lva: number
+          coef_lvb: number
+          coef_maths_edhec: number
+          coef_maths_em: number
+          coef_maths1: number
+          coef_maths2: number
+          coef_synthese: number
+          grille: string
+          id: string
+          libelle: string | null
+          ordre: number
+          updated_at: string
+        }
+        Insert: {
+          coef_cg_eml?: number
+          coef_cg_essec?: number
+          coef_esh_escp?: number
+          coef_esh_essec?: number
+          coef_lva?: number
+          coef_lvb?: number
+          coef_maths_edhec?: number
+          coef_maths_em?: number
+          coef_maths1?: number
+          coef_maths2?: number
+          coef_synthese?: number
+          grille: string
+          id?: string
+          libelle?: string | null
+          ordre?: number
+          updated_at?: string
+        }
+        Update: {
+          coef_cg_eml?: number
+          coef_cg_essec?: number
+          coef_esh_escp?: number
+          coef_esh_essec?: number
+          coef_lva?: number
+          coef_lvb?: number
+          coef_maths_edhec?: number
+          coef_maths_em?: number
+          coef_maths1?: number
+          coef_maths2?: number
+          coef_synthese?: number
+          grille?: string
+          id?: string
+          libelle?: string | null
+          ordre?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
       landing_pages: {
         Row: {
           created_at: string
