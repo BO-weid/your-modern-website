@@ -462,11 +462,23 @@ function TemplateEditorSheet({
               </div>
             </div>
 
-            <Tabs value={sourceMode} onValueChange={(v) => setSourceMode(v as 'markdown' | 'html')}>
-              <TabsList className="bg-[hsl(220,20%,16%)]">
-                <TabsTrigger value="markdown">Éditeur Markdown</TabsTrigger>
-                <TabsTrigger value="html">HTML brut (coller / importer)</TabsTrigger>
-              </TabsList>
+            <div>
+              <Label className="mb-2 block">Mode de rédaction</Label>
+              <Tabs value={sourceMode} onValueChange={(v) => setSourceMode(v as 'markdown' | 'html')}>
+                <TabsList className="bg-[hsl(220,20%,16%)] border border-[hsl(220,20%,25%)] w-full grid grid-cols-2 h-auto p-1">
+                  <TabsTrigger
+                    value="markdown"
+                    className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground py-2"
+                  >
+                    ✍️ Éditeur Markdown
+                  </TabsTrigger>
+                  <TabsTrigger
+                    value="html"
+                    className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground py-2"
+                  >
+                    📋 Coller / importer du HTML
+                  </TabsTrigger>
+                </TabsList>
 
               <TabsContent value="markdown" className="space-y-4 mt-4">
                 <div className="flex items-center justify-between gap-3 p-3 rounded-lg bg-[hsl(220,20%,16%)] border border-[hsl(220,20%,25%)]">
@@ -553,7 +565,8 @@ function TemplateEditorSheet({
                   className="font-mono text-xs bg-[hsl(220,20%,8%)] border-[hsl(220,20%,25%)] min-h-[420px]"
                 />
               </TabsContent>
-            </Tabs>
+              </Tabs>
+            </div>
 
             <AttachmentsManager templateId={local.id} disabled={saving} />
           </div>
