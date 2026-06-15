@@ -167,3 +167,53 @@ export function compareScore(
 
 export const fmt = (n: number): string =>
   n.toLocaleString('fr-FR', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+
+// ---- Promo / cohorte (couleur du nom selon l'année, repris des couleurs de l'Excel) ----
+
+export interface CohortStyle {
+  label: string;
+  text: string; // couleur du texte du nom
+  badge: string; // pastille / badge
+}
+
+export const COHORT_STYLES: Record<number, CohortStyle> = {
+  2025: { label: 'Promo 2025', text: 'text-emerald-400', badge: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30' },
+  2024: { label: 'Promo 2024', text: 'text-yellow-400', badge: 'bg-yellow-500/20 text-yellow-300 border-yellow-500/30' },
+  2023: { label: 'Promo 2023', text: 'text-purple-400', badge: 'bg-purple-500/20 text-purple-300 border-purple-500/30' },
+};
+
+export function cohortStyle(annee: number | null): CohortStyle | null {
+  if (annee == null) return null;
+  return COHORT_STYLES[annee] ?? null;
+}
+
+// ---- Heatmap des notes (visibilité des écarts) ----
+
+/** Classe de fond/texte pour une note /20 : rouge (faible) → vert (forte). */
+export function noteHeatClass(note: number | null): string {
+  if (note == null) return 'bg-muted/40 text-muted-foreground';
+  if (note >= 15) return 'bg-emerald-500/30 text-emerald-100';
+  if (note >= 13) return 'bg-emerald-500/20 text-emerald-100';
+  if (note >= 11) return 'bg-lime-500/15 text-lime-100';
+  if (note >= 9) return 'bg-amber-500/20 text-amber-100';
+  if (note >= 7) return 'bg-orange-500/25 text-orange-100';
+  return 'bg-red-500/30 text-red-100';
+}
+
+export interface NoteStats {
+  min: number | null;
+  max: number | null;
+  ecart: number; // max - min sur les notes saisies
+  moyenne: number | null; // moyenne simple (non pondérée) des notes saisies
+}
+
+/** Min / max / écart / moyenne des 11 notes saisies d'un candidat. */
+export function noteStats(candidate: KhubeCandidate): NoteStats {
+  const vals = SUBJECTS.map((s) => candidate[s.noteField])
+    .filter((v): v is number => v != null)
+    .map(Number);
+  if (vals.length === 0) return { min: null, max: null, ecart: 0, moyenne: null };
+  const min = Math.min(...vals);
+  const max = Math.max(...vals);
+  return { min, max, ecart: max - min, moyenne: vals.reduce((a, b) => a + b, 0) / vals.length };
+}

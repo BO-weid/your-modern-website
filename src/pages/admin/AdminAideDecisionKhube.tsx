@@ -34,6 +34,10 @@ import {
   getAcceptationStatus,
   PROPOSITION_META,
   ACCEPTATION_META,
+  cohortStyle,
+  COHORT_STYLES,
+  noteHeatClass,
+  noteStats,
   fmt,
   type KhubeCandidate,
   type KhubeCoefficient,
@@ -410,11 +414,54 @@ const AdminAideDecisionKhube = () => {
                   <p className="text-muted-foreground">Pas encore de candidat « proposé » dans l'historique pour cette grille.</p>
                 )}
               </div>
+
+              {/* Fiche : notes détaillées en heatmap (visibilité des écarts) */}
+              <div className="col-span-2 md:col-span-4">
+                <div className="mb-2 flex flex-wrap items-center gap-2">
+                  <span className="text-sm font-semibold">
+                    Notes de{' '}
+                    <span className={cohortStyle(selected.annee)?.text ?? ''}>
+                      {selected.nom} {selected.prenom ?? ''}
+                    </span>
+                  </span>
+                  {cohortStyle(selected.annee) && (
+                    <Badge variant="outline" className={cohortStyle(selected.annee)!.badge}>
+                      {cohortStyle(selected.annee)!.label}
+                    </Badge>
+                  )}
+                  {(() => {
+                    const ns = noteStats(selected);
+                    return (
+                      <span className="text-xs text-muted-foreground">
+                        Moyenne {fmt(ns.moyenne ?? 0)} · min {fmt(ns.min ?? 0)} · max {fmt(ns.max ?? 0)} ·{' '}
+                        <span className={ns.ecart >= 10 ? 'font-semibold text-orange-400' : ''}>
+                          écart {fmt(ns.ecart)}
+                          {ns.ecart >= 10 ? ' ⚠ gros écarts' : ''}
+                        </span>
+                      </span>
+                    );
+                  })()}
+                </div>
+                <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-6 lg:grid-cols-11">
+                  {SUBJECTS.map((s) => {
+                    const note = selected[s.noteField] as number | null;
+                    return (
+                      <div key={s.key} className={`rounded-md p-2 text-center ${noteHeatClass(note)}`}>
+                        <div className="text-[10px] uppercase leading-tight opacity-80">{s.short}</div>
+                        <div className="text-base font-bold">{note != null ? fmt(note) : '—'}</div>
+                      </div>
+                    );
+                  })}
+                </div>
+                <p className="mt-1.5 text-xs text-muted-foreground">
+                  Astuce : clique sur une ligne du classement pour charger sa fiche ici.
+                </p>
+              </div>
             </div>
           ) : (
             <p className="mt-3 text-sm text-muted-foreground">
-              Sélectionne un candidat (idéalement un nouveau 2026) pour voir où il se situe par rapport aux candidats
-              pris / pas pris les années précédentes.
+              Sélectionne un candidat (idéalement un nouveau 2026) ou clique sur une ligne du classement pour voir ses
+              notes détaillées et où il se situe par rapport aux candidats pris / pas pris les années précédentes.
             </p>
           )}
         </CardContent>
@@ -422,6 +469,28 @@ const AdminAideDecisionKhube = () => {
 
       {/* Classement */}
       <Card className="mt-4">
+        <CardHeader className="flex flex-col gap-2 pb-3 sm:flex-row sm:items-center sm:justify-between">
+          <CardTitle className="text-base">Classement</CardTitle>
+          <div className="flex flex-wrap items-center gap-3 text-xs">
+            <span className="text-muted-foreground">Promo :</span>
+            {Object.entries(COHORT_STYLES)
+              .sort((a, b) => Number(b[0]) - Number(a[0]))
+              .map(([year, st]) => (
+                <span key={year} className={`flex items-center gap-1 ${st.text}`}>
+                  <span
+                    className="inline-block h-2.5 w-2.5 rounded-full"
+                    style={{ backgroundColor: 'currentColor' }}
+                  />
+                  {year}
+                </span>
+              ))}
+            <span className="ml-2 flex items-center gap-1 text-muted-foreground">
+              Notes : <span className="rounded bg-red-500/30 px-1 text-red-100">faible</span>
+              <span className="rounded bg-amber-500/20 px-1 text-amber-100">moyen</span>
+              <span className="rounded bg-emerald-500/30 px-1 text-emerald-100">fort</span>
+            </span>
+          </div>
+        </CardHeader>
         <CardContent className="overflow-x-auto p-0">
           <Table>
             <TableHeader>
@@ -468,12 +537,14 @@ const AdminAideDecisionKhube = () => {
                       <TableCell className="text-muted-foreground">{globalRank.get(c.id)}</TableCell>
                       <TableCell>
                         <div className="flex items-center gap-2">
-                          <span className="font-medium">
+                          <span className={`font-medium ${cohortStyle(c.annee)?.text ?? ''}`}>
                             {c.nom} {c.prenom ?? ''}
                           </span>
                           {isNew && <Badge className="bg-primary/30 text-primary-foreground">2026</Badge>}
                           {c.annee && c.est_historique && (
-                            <span className="text-xs text-muted-foreground">{c.annee}</span>
+                            <span className={`text-xs ${cohortStyle(c.annee)?.text ?? 'text-muted-foreground'}`}>
+                              {c.annee}
+                            </span>
                           )}
                         </div>
                       </TableCell>
