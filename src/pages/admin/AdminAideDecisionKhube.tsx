@@ -67,6 +67,7 @@ const AdminAideDecisionKhube = () => {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing] = useState<KhubeCandidate | null>(null);
   const [selectedId, setSelectedId] = useState<string>('');
+  const [editAcc, setEditAcc] = useState<{ id: string; value: string } | null>(null);
 
   const { data: candidates = [], isLoading } = useQuery({
     queryKey: ['khube-candidates'],
@@ -188,6 +189,37 @@ const AdminAideDecisionKhube = () => {
     },
     onError: (e) => toast({ title: 'Erreur', description: String(e), variant: 'destructive' }),
   });
+
+  // Édition rapide d'un champ directement dans le tableau (mise à jour optimiste)
+  const updateField = useMutation({
+    mutationFn: async ({ id, patch }: { id: string; patch: Record<string, unknown> }) => {
+      const { error } = await supabase.from('khube_candidates').update(patch as never).eq('id', id);
+      if (error) throw error;
+    },
+    onMutate: async ({ id, patch }) => {
+      await queryClient.cancelQueries({ queryKey: ['khube-candidates'] });
+      const prev = queryClient.getQueryData<KhubeCandidate[]>(['khube-candidates']);
+      queryClient.setQueryData<KhubeCandidate[]>(['khube-candidates'], (old) =>
+        old?.map((c) => (c.id === id ? { ...c, ...patch } : c)),
+      );
+      return { prev };
+    },
+    onError: (e, _vars, ctx) => {
+      if (ctx?.prev) queryClient.setQueryData(['khube-candidates'], ctx.prev);
+      toast({ title: 'Erreur', description: String(e), variant: 'destructive' });
+    },
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ['khube-candidates'] }),
+  });
+
+  const commitAcc = () => {
+    if (!editAcc) return;
+    const val = editAcc.value.trim();
+    const current = candidates.find((c) => c.id === editAcc.id);
+    setEditAcc(null);
+    if (current && (current.acceptation ?? '') !== val) {
+      updateField.mutate({ id: editAcc.id, patch: { acceptation: val || null } });
+    }
+  };
 
   const updateCoefValue = (grille: string, coefField: keyof KhubeCoefficient, value: string) => {
     const n = value.trim() === '' ? 0 : Number(value.replace(',', '.'));
@@ -556,18 +588,64 @@ const AdminAideDecisionKhube = () => {
                             {coefByGrille[g] ? fmt(computeScore(c, coefByGrille[g])) : '—'}
                           </TableCell>
                         ))}
-                      <TableCell>
-                        <Badge variant="outline" className={PROPOSITION_META[prop].className}>
-                          {prop === 'inconnu' ? '—' : PROPOSITION_META[prop].label}
-                        </Badge>
+                      <TableCell onClick={(e) => e.stopPropagation()}>
+                        <Select
+                          value={
+                            prop === 'oui'
+                              ? 'Oui'
+                              : prop === 'attente'
+                                ? "Liste d'attente"
+                                : prop === 'non'
+                                  ? 'Non'
+                                  : prop === 'avorte'
+                                    ? 'Process avorté'
+                                    : 'none'
+                          }
+                          onValueChange={(v) =>
+                            updateField.mutate({ id: c.id, patch: { proposition: v === 'none' ? null : v } })
+                          }
+                        >
+                          <SelectTrigger className={`h-7 w-[150px] gap-1 border px-2 text-xs ${PROPOSITION_META[prop].className}`}>
+                            <SelectValue placeholder="—" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="none">—</SelectItem>
+                            <SelectItem value="Oui">Proposé</SelectItem>
+                            <SelectItem value="Liste d'attente">Liste d'attente</SelectItem>
+                            <SelectItem value="Non">Non proposé</SelectItem>
+                            <SelectItem value="Process avorté">Process avorté</SelectItem>
+                          </SelectContent>
+                        </Select>
                       </TableCell>
-                      <TableCell>
-                        {acc === 'inconnu' ? (
-                          <span className="text-muted-foreground">—</span>
+                      <TableCell onClick={(e) => e.stopPropagation()}>
+                        {editAcc?.id === c.id ? (
+                          <Input
+                            autoFocus
+                            value={editAcc.value}
+                            onChange={(e) => setEditAcc({ id: c.id, value: e.target.value })}
+                            onBlur={commitAcc}
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter') commitAcc();
+                              else if (e.key === 'Escape') setEditAcc(null);
+                            }}
+                            placeholder="Oui / Non / …"
+                            className="h-7 w-44 text-xs"
+                          />
                         ) : (
-                          <Badge variant="outline" className={ACCEPTATION_META[acc].className} title={c.acceptation ?? ''}>
-                            {ACCEPTATION_META[acc].label}
-                          </Badge>
+                          <button
+                            type="button"
+                            className="rounded px-1 py-0.5 text-left hover:bg-muted/50"
+                            onClick={() => setEditAcc({ id: c.id, value: c.acceptation ?? '' })}
+                            title="Cliquer pour modifier"
+                          >
+                            {acc === 'inconnu' ? (
+                              <span className="text-muted-foreground">— éditer</span>
+                            ) : (
+                              <Badge variant="outline" className={ACCEPTATION_META[acc].className} title={c.acceptation ?? ''}>
+                                {c.acceptation ?? ACCEPTATION_META[acc].label}
+                              </Badge>
+                            )}
+                          </button>
                         )}
                       </TableCell>
                       <TableCell className="text-right" onClick={(e) => e.stopPropagation()}>
