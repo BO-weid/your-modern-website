@@ -245,12 +245,13 @@ function UserBubble({ content }: { content: string }) {
 export function ChatWidget() {
   const navigate = useNavigate();
 
-  const [isOpen, setIsOpen]       = useState(false);
-  const [messages, setMessages]   = useState<Message[]>(() => loadSession().messages);
-  const [userCount, setUserCount] = useState(() => loadSession().userCount);
-  const [input, setInput]         = useState('');
-  const [isLoading, setIsLoading] = useState(false);
-  const [hasUnread, setHasUnread] = useState(false);
+  const [isOpen, setIsOpen]           = useState(false);
+  const [messages, setMessages]       = useState<Message[]>(() => loadSession().messages);
+  const [userCount, setUserCount]     = useState(() => loadSession().userCount);
+  const [input, setInput]             = useState('');
+  const [isLoading, setIsLoading]     = useState(false);
+  const [hasUnread, setHasUnread]     = useState(false);
+  const [showTooltip, setShowTooltip] = useState(false);
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef       = useRef<HTMLTextAreaElement>(null);
@@ -271,9 +272,32 @@ export function ChatWidget() {
   useEffect(() => {
     if (isOpen) {
       setHasUnread(false);
+      setShowTooltip(false);
       setTimeout(() => inputRef.current?.focus(), 300);
     }
   }, [isOpen]);
+
+  // Tooltip : apparaît après 8s si le panneau n'a jamais été ouvert cette session
+  useEffect(() => {
+    const alreadySeen = sessionStorage.getItem('weid-tooltip-seen');
+    if (alreadySeen) return;
+
+    const showTimer = setTimeout(() => {
+      if (!isOpen) setShowTooltip(true);
+    }, 8000);
+
+    return () => clearTimeout(showTimer);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Masque le tooltip après 6s d'affichage
+  useEffect(() => {
+    if (!showTooltip) return;
+    const hideTimer = setTimeout(() => {
+      setShowTooltip(false);
+      sessionStorage.setItem('weid-tooltip-seen', '1');
+    }, 6000);
+    return () => clearTimeout(hideTimer);
+  }, [showTooltip]);
 
   // Navigate via React Router + ferme le panneau
   const handleNavigate = useCallback((url: string) => {
@@ -521,6 +545,45 @@ export function ChatWidget() {
                 </div>
               )}
             </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* ── Tooltip d'invite ────────────────────────────────────────────── */}
+      <AnimatePresence>
+        {showTooltip && !isOpen && (
+          <motion.div
+            initial={{ opacity: 0, x: -12, scale: 0.92 }}
+            animate={{ opacity: 1, x: 0, scale: 1 }}
+            exit={{ opacity: 0, x: -8, scale: 0.95 }}
+            transition={{ type: 'spring', stiffness: 340, damping: 28 }}
+            className="fixed bottom-8 left-20 sm:left-24 z-[9997] max-w-[220px]"
+          >
+            <div
+              className="
+                relative bg-background border border-border/50 rounded-2xl rounded-bl-sm
+                px-4 py-3 shadow-xl text-sm text-foreground leading-snug cursor-pointer
+              "
+              style={{ boxShadow: '0 8px 32px rgba(0,0,0,0.3)' }}
+              onClick={() => { setIsOpen(true); setShowTooltip(false); }}
+            >
+              Une question sur nos formations ?
+              {/* Petite flèche vers la bulle */}
+              <span className="absolute -bottom-2 left-4 w-3 h-3 bg-background border-b border-l border-border/50 rotate-[-45deg]" />
+            </div>
+
+            {/* Croix de fermeture discrète */}
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                setShowTooltip(false);
+                sessionStorage.setItem('weid-tooltip-seen', '1');
+              }}
+              className="absolute -top-2 -right-2 w-5 h-5 rounded-full bg-muted border border-border/40 flex items-center justify-center text-foreground/50 hover:text-foreground transition-colors"
+              aria-label="Fermer"
+            >
+              <X className="w-3 h-3" />
+            </button>
           </motion.div>
         )}
       </AnimatePresence>
