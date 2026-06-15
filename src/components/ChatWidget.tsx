@@ -393,7 +393,7 @@ export function ChatWidget() {
               fixed z-[9999] shadow-2xl border border-border/40
               flex flex-col overflow-hidden
               inset-0 rounded-none
-              sm:inset-auto sm:bottom-24 sm:right-6
+              sm:inset-auto sm:bottom-24 sm:left-6
               sm:w-[400px] sm:h-[580px] sm:max-h-[80vh]
               sm:rounded-2xl
               bg-background
@@ -532,7 +532,7 @@ export function ChatWidget() {
         whileHover={{ scale: 1.06 }}
         whileTap={{ scale: 0.94 }}
         className="
-          fixed bottom-6 right-6 z-[9998]
+          fixed bottom-6 left-6 z-[9998]
           w-14 h-14 sm:w-16 sm:h-16 rounded-full
           bg-primary
           flex items-center justify-center
