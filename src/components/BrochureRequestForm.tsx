@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -24,9 +25,14 @@ const programs = [
 interface BrochureRequestFormProps {
   defaultProgram?: string;
   className?: string;
+  // When set (landing page usage), redirect to /lp/:slug/merci on success
+  // so the thank-you page fires the Meta conversion. When omitted (standalone
+  // usage on /brochure, /formations), keep the inline success + download.
+  landingPageSlug?: string;
 }
 
-const BrochureRequestForm = ({ defaultProgram, className }: BrochureRequestFormProps) => {
+const BrochureRequestForm = ({ defaultProgram, className, landingPageSlug }: BrochureRequestFormProps) => {
+  const navigate = useNavigate();
   const [isLoading, setIsLoading] = useState(false);
   const [isPreparing, setIsPreparing] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
@@ -146,6 +152,13 @@ const BrochureRequestForm = ({ defaultProgram, className }: BrochureRequestFormP
 
       const { data, error } = await invokePromise;
       if (error) throw error;
+
+      // Landing page usage: redirect to the thank-you page, which fires the
+      // Meta conversion (trackSingle Lead) and offers the brochure download.
+      if (landingPageSlug) {
+        navigate(`/lp/${landingPageSlug}/merci`);
+        return;
+      }
 
       // Ensure the "preparation" message shows for at least 3 seconds
       if (isSchoolTalents) {

@@ -61,7 +61,7 @@ const LandingPageThankYou = () => {
     ) {
       fbq('trackSingle', page.meta_pixel_id, 'Lead', {
         content_name: page.title || page.hero_title || slug,
-        content_category: 'Programme prépa',
+        content_category: page.form_program === 'school-talents' ? 'School Talents' : 'Programme prépa',
         content_ids: [slug],
       });
     }
