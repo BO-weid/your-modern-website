@@ -64,6 +64,7 @@ import AdminImport from "./pages/admin/AdminImport";
 import AdminCandidatures from "./pages/admin/AdminCandidatures";
 import AdminTestMaths from "./pages/admin/AdminTestMaths";
 import AdminRecrutement from "./pages/admin/AdminRecrutement";
+import AdminAideDecisionKhube from "./pages/admin/AdminAideDecisionKhube";
 import AdminStages from "./pages/admin/AdminStages";
 import AdminProfessors from "./pages/admin/AdminProfessors";
 import AdminEmails from "./pages/admin/AdminEmails";
@@ -216,6 +217,7 @@ const AppContent = () => {
         <Route path="/admin/portes-ouvertes" element={<AdminPortesOuvertes />} />
         <Route path="/admin/import" element={<AdminImport />} />
         <Route path="/admin/candidatures" element={<AdminCandidatures />} />
+        <Route path="/admin/aide-decision-khube" element={<AdminAideDecisionKhube />} />
         <Route path="/admin/test-maths" element={<AdminTestMaths />} />
         <Route path="/admin/recrutement" element={<AdminRecrutement />} />
         <Route path="/admin/stages" element={<AdminStages />} />

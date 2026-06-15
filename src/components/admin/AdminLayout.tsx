@@ -35,6 +35,7 @@ import {
   Megaphone,
   ClipboardList,
   Calculator,
+  Scale,
   Send
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -53,6 +54,7 @@ const navigation = [
   { name: 'CRM prépa', href: '/admin/crm', icon: Users },
   { name: 'CRM Talents', href: '/admin/crm-talents', icon: Users },
   { name: 'Candidatures', href: '/admin/candidatures', icon: UserCheck },
+  { name: 'Aide à la décision', href: '/admin/aide-decision-khube', icon: Scale },
   { name: 'Boîte de réception', href: '/admin/inbox', icon: Inbox },
   { name: 'Emails', href: '/admin/emails', icon: Mail },
   { name: 'Marketing', href: '/admin/marketing', icon: Megaphone },
