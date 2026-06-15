@@ -326,6 +326,8 @@ function TemplateEditorSheet({
   saving: boolean;
 }) {
   const [local, setLocal] = useState<EmailTemplate | null>(template);
+  const [sourceMode, setSourceMode] = useState<'markdown' | 'html'>('markdown');
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const { data: wrapperSettings } = useQuery({
     queryKey: ['email-template-settings'],
