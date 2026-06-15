@@ -1,11 +1,11 @@
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo, useEffect, useRef } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import AdminLayout from '@/components/admin/AdminLayout';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Plus, Mail, Edit, Trash2, Copy, GitBranch, Eye, Lock } from 'lucide-react';
+import { Plus, Mail, Edit, Trash2, Copy, GitBranch, Eye, Lock, Upload } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import {
@@ -18,6 +18,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Textarea } from '@/components/ui/textarea';
 import MarkdownCampaignEditor from '@/components/admin/campaigns/MarkdownCampaignEditor';
 import { AVAILABLE_VARIABLES, renderTemplate } from '@/components/admin/campaigns/templateUtils';
 import { markdownToEmailHtml } from '@/lib/markdownToEmailHtml';
@@ -93,16 +94,21 @@ const AdminEmailTemplates = ({ embedded = false }: { embedded?: boolean } = {}) 
 
   const upsertMutation = useMutation({
     mutationFn: async (tpl: EmailTemplate) => {
-      const html = tpl.body_md ? markdownToEmailHtml(tpl.body_md) : tpl.html_content;
+      // Si l'utilisateur a fourni du HTML brut (body_html), on l'utilise tel quel.
+      // Sinon on génère le HTML depuis le markdown.
+      const rawHtml = (tpl.body_html ?? '').trim();
+      const html = rawHtml
+        ? rawHtml
+        : (tpl.body_md ? markdownToEmailHtml(tpl.body_md) : tpl.html_content);
       const payload: any = {
         name: tpl.name.trim(),
         subject: tpl.subject.trim(),
-        body_md: tpl.body_md ?? '',
+        body_md: rawHtml ? '' : (tpl.body_md ?? ''),
         html_content: html || '<p></p>',
-        body_html: tpl.body_html ?? null,
-        use_auto_wrapper: tpl.use_auto_wrapper ?? false,
+        body_html: rawHtml || null,
+        use_auto_wrapper: rawHtml ? false : (tpl.use_auto_wrapper ?? false),
         category: tpl.category,
-        variables: extractVariables(`${tpl.subject} ${tpl.body_md ?? ''}`),
+        variables: extractVariables(`${tpl.subject} ${tpl.body_md ?? ''} ${rawHtml}`),
       };
       if (!payload.name || !payload.subject) throw new Error('Nom et sujet requis');
 
@@ -320,6 +326,8 @@ function TemplateEditorSheet({
   saving: boolean;
 }) {
   const [local, setLocal] = useState<EmailTemplate | null>(template);
+  const [sourceMode, setSourceMode] = useState<'markdown' | 'html'>('markdown');
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const { data: wrapperSettings } = useQuery({
     queryKey: ['email-template-settings'],
@@ -336,6 +344,7 @@ function TemplateEditorSheet({
   useEffect(() => {
     if (template) {
       setLocal({ ...template, body_md: template.body_md ?? '' });
+      setSourceMode((template.body_html && template.body_html.trim()) ? 'html' : 'markdown');
     } else {
       setLocal(null);
     }
@@ -343,6 +352,11 @@ function TemplateEditorSheet({
 
   const previewHtml = useMemo(() => {
     if (!local) return '';
+    if (sourceMode === 'html') {
+      const raw = (local.body_html ?? '').trim();
+      if (!raw) return '<p style="color:#999;font-style:italic">(HTML vide — collez votre HTML)</p>';
+      return renderTemplate(raw, SAMPLE_VARS);
+    }
     const md = local.body_md ?? '';
     const inner = markdownToEmailHtml(renderTemplate(md, SAMPLE_VARS))
       || '<p style="color:#999;font-style:italic">(corps vide)</p>';
@@ -354,7 +368,7 @@ function TemplateEditorSheet({
       });
     }
     return inner;
-  }, [local, wrapperSettings]);
+  }, [local, wrapperSettings, sourceMode]);
 
   const insertVar = (name: string) => {
     if (!local) return;
@@ -448,35 +462,98 @@ function TemplateEditorSheet({
               </div>
             </div>
 
-            <div className="flex items-center justify-between gap-3 p-3 rounded-lg bg-[hsl(220,20%,16%)] border border-[hsl(220,20%,25%)]">
-              <div className="space-y-0.5">
-                <Label>Habillage WeiD automatique</Label>
-                <p className="text-xs text-muted-foreground">
-                  Ajoute en-tête, intro, signature et footer. Vous ne rédigez que le corps.
-                </p>
-              </div>
-              <Switch
-                checked={!!local.use_auto_wrapper}
-                onCheckedChange={(v) => setLocal({ ...local, use_auto_wrapper: v })}
-              />
-            </div>
+            <Tabs value={sourceMode} onValueChange={(v) => setSourceMode(v as 'markdown' | 'html')}>
+              <TabsList className="bg-[hsl(220,20%,16%)]">
+                <TabsTrigger value="markdown">Éditeur Markdown</TabsTrigger>
+                <TabsTrigger value="html">HTML brut (coller / importer)</TabsTrigger>
+              </TabsList>
 
-            <div>
-              <Label className="mb-2 block">
-                {local.use_auto_wrapper ? 'Corps du mail (Markdown)' : 'Contenu complet (Markdown)'}
-              </Label>
-              {hasOnlyHtml && (
-                <div className="mb-2 text-xs text-amber-400 bg-amber-500/10 border border-amber-500/30 rounded p-2">
-                  Ce template a été créé avant l'éditeur Markdown. Le HTML existant reste actif tant
-                  que vous n'écrivez pas de Markdown ici. Sauvegarder avec du Markdown remplacera le HTML.
+              <TabsContent value="markdown" className="space-y-4 mt-4">
+                <div className="flex items-center justify-between gap-3 p-3 rounded-lg bg-[hsl(220,20%,16%)] border border-[hsl(220,20%,25%)]">
+                  <div className="space-y-0.5">
+                    <Label>Habillage WeiD automatique</Label>
+                    <p className="text-xs text-muted-foreground">
+                      Ajoute en-tête, intro, signature et footer. Vous ne rédigez que le corps.
+                    </p>
+                  </div>
+                  <Switch
+                    checked={!!local.use_auto_wrapper}
+                    onCheckedChange={(v) => setLocal({ ...local, use_auto_wrapper: v })}
+                  />
                 </div>
-              )}
-              <MarkdownCampaignEditor
-                value={local.body_md ?? ''}
-                onChange={(v) => setLocal({ ...local, body_md: v })}
-                height={420}
-              />
-            </div>
+
+                <div>
+                  <Label className="mb-2 block">
+                    {local.use_auto_wrapper ? 'Corps du mail (Markdown)' : 'Contenu complet (Markdown)'}
+                  </Label>
+                  {hasOnlyHtml && (
+                    <div className="mb-2 text-xs text-amber-400 bg-amber-500/10 border border-amber-500/30 rounded p-2">
+                      Ce template a été créé avant l'éditeur Markdown. Le HTML existant reste actif tant
+                      que vous n'écrivez pas de Markdown ici. Sauvegarder avec du Markdown remplacera le HTML.
+                    </div>
+                  )}
+                  <MarkdownCampaignEditor
+                    value={local.body_md ?? ''}
+                    onChange={(v) => setLocal({ ...local, body_md: v })}
+                    height={420}
+                  />
+                </div>
+              </TabsContent>
+
+              <TabsContent value="html" className="space-y-3 mt-4">
+                <div className="text-xs text-muted-foreground bg-[hsl(220,20%,16%)] border border-[hsl(220,20%,25%)] rounded p-3">
+                  Collez ici le HTML complet de votre email (ex. exporté depuis un générateur, Figma,
+                  ChatGPT, etc.). L'habillage WeiD automatique sera désactivé — votre HTML est envoyé
+                  tel quel. Les variables <code>{`{{prenom}}`}</code>, <code>{`{{nom}}`}</code>… restent
+                  interprétées.
+                </div>
+                <div className="flex gap-2 items-center">
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept=".html,.htm,text/html"
+                    className="hidden"
+                    onChange={async (e) => {
+                      const file = e.target.files?.[0];
+                      if (!file) return;
+                      const text = await file.text();
+                      setLocal({ ...local, body_html: text });
+                      toast.success(`HTML importé depuis ${file.name}`);
+                      e.target.value = '';
+                    }}
+                  />
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => fileInputRef.current?.click()}
+                    className="border-[hsl(220,20%,25%)]"
+                  >
+                    <Upload className="h-3.5 w-3.5 mr-1.5" />
+                    Importer un fichier .html
+                  </Button>
+                  {local.body_html && (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => setLocal({ ...local, body_html: '' })}
+                    >
+                      Vider
+                    </Button>
+                  )}
+                  <span className="text-xs text-muted-foreground ml-auto">
+                    {(local.body_html ?? '').length.toLocaleString('fr-FR')} caractères
+                  </span>
+                </div>
+                <Textarea
+                  value={local.body_html ?? ''}
+                  onChange={(e) => setLocal({ ...local, body_html: e.target.value })}
+                  placeholder="<!DOCTYPE html><html>…</html>"
+                  className="font-mono text-xs bg-[hsl(220,20%,8%)] border-[hsl(220,20%,25%)] min-h-[420px]"
+                />
+              </TabsContent>
+            </Tabs>
 
             <AttachmentsManager templateId={local.id} disabled={saving} />
           </div>
