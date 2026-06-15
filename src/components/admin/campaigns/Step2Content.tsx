@@ -31,6 +31,18 @@ export default function Step2Content(props: Props) {
   const { name, setName, subject, setSubject, body, setBody, fromName, setFromName, fromEmail, setFromEmail, replyTo, setReplyTo, filters, excludeRecentDays } = props;
   const [confirmTemplate, setConfirmTemplate] = useState<string>('');
 
+  const { data: dbTemplates = [] } = useQuery({
+    queryKey: ['email_templates', 'campaign-loader'],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('email_templates')
+        .select('id, name, subject, body_md, html_content')
+        .order('name', { ascending: true });
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+
   const { data: summary } = useCampaignSegment(filters, excludeRecentDays, null);
   const sample = buildVarsFromContact(summary?.first_contact);
   const previewSubject = renderTemplate(subject, sample) || '(sujet vide)';
@@ -50,6 +62,16 @@ export default function Step2Content(props: Props) {
   };
 
   const applyTemplate = (id: string) => {
+    if (id.startsWith('db:')) {
+      const tpl = dbTemplates.find((t) => `db:${t.id}` === id);
+      if (!tpl) return;
+      if (body.trim().length > 0 && !confirm('Remplacer le contenu actuel par le template ?')) return;
+      setSubject(tpl.subject ?? '');
+      // Prefer markdown body; fallback to raw HTML if only html_content exists
+      setBody(tpl.body_md && tpl.body_md.trim() ? tpl.body_md : (tpl.html_content ?? ''));
+      setConfirmTemplate('');
+      return;
+    }
     const tpl = CAMPAIGN_TEMPLATES.find((t) => t.id === id);
     if (!tpl) return;
     if (body.trim().length > 0 && !confirm('Remplacer le contenu actuel par le template ?')) return;
