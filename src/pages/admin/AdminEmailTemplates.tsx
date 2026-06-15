@@ -344,6 +344,7 @@ function TemplateEditorSheet({
   useEffect(() => {
     if (template) {
       setLocal({ ...template, body_md: template.body_md ?? '' });
+      setSourceMode((template.body_html && template.body_html.trim()) ? 'html' : 'markdown');
     } else {
       setLocal(null);
     }
