@@ -13,6 +13,8 @@ import MarkdownCampaignEditor from './MarkdownCampaignEditor';
 import { CAMPAIGN_TEMPLATES } from './campaignTemplates';
 import { markdownToEmailHtml } from '@/lib/markdownToEmailHtml';
 import { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
 
 interface Props {
   name: string; setName: (v: string) => void;
