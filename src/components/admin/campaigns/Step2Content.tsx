@@ -138,6 +138,16 @@ export default function Step2Content(props: Props) {
                 <SelectValue placeholder="Charger un template…" />
               </SelectTrigger>
               <SelectContent>
+                {dbTemplates.length > 0 && (
+                  <>
+                    <div className="px-2 py-1 text-[10px] uppercase tracking-wider text-muted-foreground">Mes templates</div>
+                    {dbTemplates.map((t) => (
+                      <SelectItem key={`db:${t.id}`} value={`db:${t.id}`}>{t.name}</SelectItem>
+                    ))}
+                    <div className="my-1 h-px bg-border" />
+                  </>
+                )}
+                <div className="px-2 py-1 text-[10px] uppercase tracking-wider text-muted-foreground">Modèles prédéfinis</div>
                 {CAMPAIGN_TEMPLATES.map((t) => (
                   <SelectItem key={t.id} value={t.id}>{t.label}</SelectItem>
                 ))}
