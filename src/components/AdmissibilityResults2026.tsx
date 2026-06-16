@@ -1,5 +1,6 @@
 import { useRef, useEffect } from 'react';
 import { motion, useInView, useMotionValue, useSpring, useTransform } from 'framer-motion';
+import weidSymbol from '@/assets/weid-logo-symbol-white.svg';
 
 interface Stat {
   value: number;
@@ -76,6 +77,34 @@ export const AdmissibilityResults2026 = () => {
             </motion.div>
           ))}
         </div>
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={isInView ? { opacity: 1, y: 0 } : {}}
+          transition={{ duration: 0.7, delay: 0.6 }}
+          className="mt-16 md:mt-24 max-w-3xl mx-auto"
+        >
+          <div className="relative border-t border-section-dark-fg/15 pt-10 md:pt-12">
+            <div className="absolute left-1/2 -translate-x-1/2 -top-7 bg-section-dark-bg px-4">
+              <img
+                src={weidSymbol}
+                alt="WeiD"
+                className="h-10 w-10 opacity-90"
+                loading="lazy"
+              />
+            </div>
+            <p className="text-center text-base md:text-lg leading-relaxed text-section-dark-fg/85 italic font-serif">
+              Dès son lancement, WeiD a été la <strong className="text-section-dark-fg not-italic">seule</strong> prépa privée hors contrat à rompre avec les systèmes de « double marques », « candidats libres » ou « classes probatoires ».
+            </p>
+            <div className="mt-6 space-y-2 text-center text-sm md:text-base text-section-dark-fg/75">
+              <p>Nous ne recrutons pas des statistiques.</p>
+              <p>Nous ne nous débarrassons pas de premières années « encombrantes » pour gonfler nos résultats.</p>
+              <p className="text-section-dark-fg font-medium">Nous n'avons jamais eu qu'un seul nom.</p>
+            </div>
+            <p className="mt-8 text-center text-base md:text-lg text-primary font-semibold">
+              Et si la prochaine ligne de ces résultats, c'était la vôtre&nbsp;?
+            </p>
+          </div>
+        </motion.div>
       </div>
     </section>
   );
