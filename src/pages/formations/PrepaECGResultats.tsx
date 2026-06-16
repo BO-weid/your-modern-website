@@ -99,6 +99,44 @@ const PrepaECGResultats = () => {
         </div>
       </section>
 
+      {/* Classement Le Figaro Étudiant */}
+      <section className="py-16 md:py-20 bg-background">
+        <div className="container mx-auto px-6">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="max-w-3xl mx-auto text-center mb-10"
+          >
+            <span className="inline-flex items-center gap-2 text-primary font-semibold text-sm uppercase tracking-[0.2em] mb-4">
+              <Newspaper className="w-4 h-4" />
+              Le Figaro Étudiant
+            </span>
+            <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mb-4">
+              WeiD dans le <span className="text-gradient">Top 10</span> des meilleures prépas ECG de France
+            </h2>
+            <p className="text-muted-foreground text-base md:text-lg leading-relaxed">
+              Classement 2025 des classes préparatoires économiques et commerciales — voie générale.
+            </p>
+          </motion.div>
+
+          <motion.figure
+            initial={{ opacity: 0, scale: 0.96 }}
+            whileInView={{ opacity: 1, scale: 1 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.6 }}
+            className="max-w-2xl mx-auto rounded-2xl overflow-hidden shadow-2xl ring-1 ring-border"
+          >
+            <img
+              src={figaroClassement.url}
+              alt="Classement Le Figaro Étudiant — Top 10 des meilleures classes préparatoires ECG 2025 : WeiD classée 10ème"
+              className="w-full h-auto block"
+              loading="lazy"
+            />
+          </motion.figure>
+        </div>
+      </section>
+
       {/* Engagement Section - Notre différence */}
       <section className="py-20 md:py-28">
         <div className="container mx-auto px-6">
