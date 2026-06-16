@@ -343,10 +343,22 @@ const PrepaECGResultats = () => {
                       <strong className="text-foreground">Tutorats méthodologiques</strong> renforcés par Simon Chaussende (X-HEC) et François Libert (X-HEC)
                     </p>
 
-                    <p className="mt-4 pt-4 border-t border-border/50 flex items-start gap-2">
-                      <Target className="h-4 w-4 text-primary mt-0.5 flex-shrink-0" />
-                      <strong className="text-primary">L'objectif pour cette année est très clairement de revenir au résultat de la promotion 2023-2024, avec 50% d'intégration au top 3.</strong>
-                    </p>
+                    <div className="mt-4 pt-4 border-t border-border/50">
+                      <p className="flex items-start gap-2 mb-3">
+                        <Target className="h-4 w-4 text-primary mt-1 flex-shrink-0" />
+                        <strong className="text-primary text-base">Nos résultats d'admissibilité</strong>
+                      </p>
+                      <ul className="list-disc list-inside space-y-1.5 ml-2 text-sm">
+                        <li><strong className="text-foreground">54&nbsp;%</strong> des carrés formés deux ans à WeiD admissibles au <strong>TOP&nbsp;3</strong></li>
+                        <li><strong className="text-foreground">64&nbsp;%</strong> des étudiants de la promotion admissibles au <strong>TOP&nbsp;5</strong></li>
+                        <li><strong className="text-foreground">41&nbsp;%</strong> des étudiants de la promotion admissibles au <strong>TOP&nbsp;3</strong></li>
+                        <li><strong className="text-foreground">16&nbsp;%</strong> d'admissibles à <strong>HEC</strong></li>
+                        <li><strong className="text-foreground">100&nbsp;%</strong> des préparationnaires déclarés au concours</li>
+                      </ul>
+                      <p className="mt-3 text-sm italic text-muted-foreground">
+                        Il reste évidemment à transformer ces admissibilités en admissions définitives, à l'issue des oraux.
+                      </p>
+                    </div>
                   </div>
                 </div>
               </div>
