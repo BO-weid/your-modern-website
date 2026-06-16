@@ -63,7 +63,10 @@ const PrepaECGResultats = () => {
                 <div className="w-14 h-14 mx-auto mb-4 rounded-xl bg-primary/10 flex items-center justify-center">
                   <stat.icon className="w-7 h-7 text-primary" />
                 </div>
-                <div className="text-3xl md:text-4xl font-serif font-bold text-primary mb-2">
+                <div
+                  className="text-6xl md:text-7xl lg:text-8xl font-sans font-black tracking-tighter leading-none text-primary mb-3 tabular-nums"
+                  style={{ textShadow: '0 1px 2px hsl(var(--primary) / 0.18)' }}
+                >
                   {stat.value}
                 </div>
                 <div className="text-section-light-muted text-sm">{stat.label}</div>
