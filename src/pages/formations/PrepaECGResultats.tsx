@@ -90,7 +90,7 @@ const PrepaECGResultats = () => {
                   Moyenne sur 3 ans
                 </p>
                 <p className="text-sm text-section-light-muted">
-                  Résultats au concours BCE selon le classement SIGEM
+                  Résultats au concours BCE selon le classement SIGEM, documenté sur l'ensemble de la presse spécialisée
                 </p>
               </div>
             </div>
