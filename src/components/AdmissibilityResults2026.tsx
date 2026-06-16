@@ -68,7 +68,12 @@ export const AdmissibilityResults2026 = () => {
               transition={{ duration: 0.5, delay: 0.1 + i * 0.08 }}
               className="text-center flex flex-col items-center"
             >
-              <div className="text-5xl md:text-6xl lg:text-7xl font-serif font-bold text-primary leading-none mb-4 tabular-nums">
+              <div
+                className="text-6xl md:text-7xl lg:text-8xl font-sans font-extralight tracking-tight leading-none mb-4 tabular-nums bg-gradient-to-b from-primary via-primary to-primary/70 bg-clip-text text-transparent"
+                style={{
+                  filter: 'drop-shadow(0 0 18px hsl(var(--primary) / 0.45)) drop-shadow(0 0 32px hsl(var(--primary) / 0.25))',
+                }}
+              >
                 <AnimatedNumber value={stat.value} suffix={stat.suffix} isInView={isInView} />
               </div>
               <p className="text-sm md:text-base text-section-dark-fg/85 leading-snug max-w-[240px]">
