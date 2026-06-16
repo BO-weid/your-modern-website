@@ -13,6 +13,8 @@ import { Link } from 'react-router-dom';
 import heroImage from '@/assets/concours-blanc-weid.jpg';
 import figaroClassement from '@/assets/figaro-classement-ecg-2025.png.asset.json';
 import RankingsDownloadDialog from '@/components/RankingsDownloadDialog';
+import { AdmissibilityResults2026 } from '@/components/AdmissibilityResults2026';
+
 
 const highlights = [
   { icon: Trophy, value: '35%', label: 'intégrés au Top 3' },
