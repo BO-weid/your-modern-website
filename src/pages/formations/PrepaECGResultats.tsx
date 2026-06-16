@@ -50,7 +50,10 @@ const PrepaECGResultats = () => {
         overlayOpacity={45}
       />
 
+      <AdmissibilityResults2026 />
+
       {/* Highlights Stats */}
+
       <section className="py-16 bg-section-light-bg">
         <div className="container mx-auto px-6">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
