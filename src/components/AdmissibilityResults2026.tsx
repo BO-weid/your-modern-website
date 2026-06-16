@@ -14,7 +14,6 @@ const stats: Stat[] = [
   { value: 41, suffix: '%', label: <>des étudiants de la promotion admissibles au <strong>TOP 3</strong></> },
   { value: 16, suffix: '%', label: <>d'admissibles à <strong>HEC</strong></> },
   { value: 100, suffix: '%', label: <>des préparationnaires déclarés au concours</> },
-  { value: 100, suffix: '%', label: <>des préparationnaires déclarés au concours</> },
 ];
 
 const AnimatedNumber = ({ value, suffix, isInView }: { value: number; suffix: string; isInView: boolean }) => {
