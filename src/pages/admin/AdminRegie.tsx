@@ -9,9 +9,10 @@ import AgentTab from "@/components/admin/regie/AgentTab";
 import PendingActionsTab from "@/components/admin/regie/PendingActionsTab";
 import SocialPostsTab from "@/components/admin/regie/SocialPostsTab";
 import AuditLogTab from "@/components/admin/regie/AuditLogTab";
+import ReportsTab from "@/components/admin/regie/ReportsTab";
 import SettingsTab from "@/components/admin/regie/SettingsTab";
 
-const TABS = ["dashboard", "agent", "validation", "social", "audit", "reglages"] as const;
+const TABS = ["dashboard", "agent", "validation", "social", "rapports", "audit", "reglages"] as const;
 type TabKey = typeof TABS[number];
 
 export default function AdminRegie() {
@@ -46,6 +47,7 @@ export default function AdminRegie() {
               <TabsTrigger value="agent">Agent</TabsTrigger>
               <TabsTrigger value="validation">Actions à valider</TabsTrigger>
               <TabsTrigger value="social">Posts sociaux</TabsTrigger>
+              <TabsTrigger value="rapports">Rapports</TabsTrigger>
               <TabsTrigger value="audit">Journal d'audit</TabsTrigger>
               <TabsTrigger value="reglages">Réglages</TabsTrigger>
             </TabsList>
@@ -53,6 +55,7 @@ export default function AdminRegie() {
             <TabsContent value="agent" className="mt-4"><AgentTab onProposals={() => navigate("/admin/regie/validation")} /></TabsContent>
             <TabsContent value="validation" className="mt-4"><PendingActionsTab /></TabsContent>
             <TabsContent value="social" className="mt-4"><SocialPostsTab /></TabsContent>
+            <TabsContent value="rapports" className="mt-4"><ReportsTab /></TabsContent>
             <TabsContent value="audit" className="mt-4"><AuditLogTab /></TabsContent>
             <TabsContent value="reglages" className="mt-4"><SettingsTab /></TabsContent>
           </Tabs>
