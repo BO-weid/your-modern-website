@@ -11,6 +11,7 @@ import { useAllResults } from '@/hooks/useStudentResults';
 import { Trophy, ArrowRight, TrendingUp, Award, Users, Target, Star, CheckCircle, GraduationCap, Loader2, Sparkles, UserCheck, BarChart3, Eye, BookOpen, AlertTriangle, Heart, ShieldCheck, Scale, UserPlus, FileText, Newspaper, Download } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import heroImage from '@/assets/concours-blanc-weid.jpg';
+import figaroClassement from '@/assets/figaro-classement-ecg-2025.png.asset.json';
 import RankingsDownloadDialog from '@/components/RankingsDownloadDialog';
 
 const highlights = [
