@@ -2,6 +2,7 @@ import { useDocumentHead } from '@/hooks/useDocumentHead';
 import { Navbar } from '@/components/Navbar';
 import { HeroSection } from '@/components/HeroSection';
 import { VideoSection } from '@/components/VideoSection';
+import { AdmissibilityResults2026 } from '@/components/AdmissibilityResults2026';
 import { AboutSection } from '@/components/AboutSection';
 import { FormationsSection } from '@/components/FormationsSection';
 import { PhotoGallerySection } from '@/components/PhotoGallerySection';
@@ -37,6 +38,7 @@ const Index = () => {
       <SchemaJsonLd schema={breadcrumbSchema} />
       <Navbar />
       <HeroSection />
+      <AdmissibilityResults2026 />
       <AboutSection />
       <VideoSection />
       <FormationsSection />
