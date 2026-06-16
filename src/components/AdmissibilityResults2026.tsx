@@ -2,23 +2,24 @@ import { useRef, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, useInView, useMotionValue, useSpring, useTransform } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
-import weidSymbol from '@/assets/weid-logo-symbol-white.svg';
+import weidSymbol from '@/assets/weid-logo-symbol-transparent-white.png';
 import bgPhoto from '@/assets/campus-working-1.jpg';
 
 interface Stat {
   value: number;
   suffix: string;
   label: React.ReactNode;
+  tone?: 'primary' | 'white';
 }
 
 const primaryStats: Stat[] = [
-  { value: 54, suffix: '%', label: <>des deuxièmes années formés deux ans à WeiD admissibles au <strong className="text-primary font-bold underline decoration-primary/60 decoration-2 underline-offset-4">TOP 3</strong></> },
-  { value: 41, suffix: '%', label: <>de tous les étudiants de la promotion admissibles au <strong className="text-primary font-bold underline decoration-primary/60 decoration-2 underline-offset-4">TOP 3</strong></> },
+  { value: 54, suffix: '%', tone: 'white', label: <>des deuxièmes années formés deux ans à WeiD admissibles au <strong className="text-primary font-bold underline decoration-primary/60 decoration-2 underline-offset-4">TOP 3</strong></> },
+  { value: 41, suffix: '%', tone: 'primary', label: <>de tous les étudiants de la promotion admissibles au <strong className="text-primary font-bold underline decoration-primary/60 decoration-2 underline-offset-4">TOP 3</strong></> },
 ];
 
 const secondaryStats: Stat[] = [
-  { value: 16, suffix: '%', label: <>d'admissibles à <strong>HEC</strong></> },
-  { value: 100, suffix: '%', label: <>des préparationnaires déclarés au concours</> },
+  { value: 16, suffix: '%', tone: 'primary', label: <>d'admissibles à <strong>HEC</strong></> },
+  { value: 100, suffix: '%', tone: 'white', label: <>des préparationnaires déclarés au concours</> },
 ];
 
 const AnimatedNumber = ({ value, suffix, isInView }: { value: number; suffix: string; isInView: boolean }) => {
@@ -87,12 +88,20 @@ export const AdmissibilityResults2026 = () => {
                   className="text-center flex flex-col items-center"
                 >
                   <div
-                    className="text-7xl md:text-8xl lg:text-9xl font-display font-extrabold tracking-tight leading-none mb-5 tabular-nums bg-gradient-to-b from-primary via-primary to-primary/70 bg-clip-text text-transparent"
-                    style={{ filter: 'drop-shadow(0 2px 4px hsl(var(--primary) / 0.2))' }}
+                    className={`text-7xl md:text-8xl lg:text-9xl font-display font-extrabold tracking-tight leading-none mb-5 tabular-nums ${
+                      stat.tone === 'white'
+                        ? 'text-white'
+                        : 'bg-gradient-to-b from-primary via-primary to-primary/70 bg-clip-text text-transparent'
+                    }`}
+                    style={
+                      stat.tone === 'white'
+                        ? { filter: 'drop-shadow(0 2px 10px rgba(0,0,0,0.35))' }
+                        : { filter: 'drop-shadow(0 2px 4px hsl(var(--primary) / 0.2))' }
+                    }
                   >
                     <AnimatedNumber value={stat.value} suffix={stat.suffix} isInView={isInView} />
                   </div>
-                  <p className="text-base md:text-lg text-section-dark-fg/90 leading-snug max-w-[280px]">
+                  <p className="text-lg md:text-xl text-section-dark-fg/90 leading-snug max-w-[320px]">
                     {stat.label}
                   </p>
                 </motion.div>
@@ -109,10 +118,10 @@ export const AdmissibilityResults2026 = () => {
                   transition={{ duration: 0.5, delay: 0.4 + i * 0.08 }}
                   className="text-center flex flex-col items-center"
                 >
-                  <div className="text-3xl md:text-4xl font-display font-bold text-primary/90 tabular-nums mb-2">
+                  <div className={`text-5xl md:text-6xl font-display font-bold tabular-nums mb-2 ${stat.tone === 'white' ? 'text-white' : 'text-primary/90'}`}>
                     <AnimatedNumber value={stat.value} suffix={stat.suffix} isInView={isInView} />
                   </div>
-                  <p className="text-xs md:text-sm text-section-dark-fg/75 leading-snug max-w-[220px]">
+                  <p className="text-sm md:text-base text-section-dark-fg/80 leading-snug max-w-[240px]">
                     {stat.label}
                   </p>
                 </motion.div>
@@ -128,7 +137,7 @@ export const AdmissibilityResults2026 = () => {
             >
               <Link
                 to="/formations/prepa-ecg/resultats"
-                className="inline-flex items-center gap-2 text-primary hover:text-primary/80 font-semibold text-sm md:text-base transition-colors group"
+                className="group inline-flex items-center gap-2 rounded-full border-[1.5px] border-primary/55 bg-primary/[0.06] px-7 py-3.5 text-primary font-bold text-sm md:text-base transition-colors hover:bg-primary hover:text-background"
               >
                 Voir tous nos résultats
                 <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
@@ -140,17 +149,27 @@ export const AdmissibilityResults2026 = () => {
               initial={{ opacity: 0, y: 20 }}
               animate={isInView ? { opacity: 1, y: 0 } : {}}
               transition={{ duration: 0.7, delay: 0.7 }}
-              className="max-w-2xl mx-auto"
+              className="max-w-3xl mx-auto"
             >
               <div className="relative border-t border-section-dark-fg/15 pt-8">
-                <div className="absolute left-1/2 -translate-x-1/2 -top-5 bg-section-dark-bg px-3">
-                  <img src={weidSymbol} alt="WeiD" className="h-8 w-8 opacity-90" loading="lazy" />
+                <div className="absolute left-1/2 -translate-x-1/2 -top-6 bg-background px-3">
+                  <img src={weidSymbol} alt="WeiD" className="h-11 w-11" loading="lazy" />
                 </div>
-                <p className="text-center text-sm md:text-base leading-relaxed text-section-dark-fg/85 italic font-serif">
-                  Dès son lancement, WeiD a été la <strong className="text-section-dark-fg not-italic">seule</strong> prépa privée hors contrat à rompre avec les « doubles marques », « candidats libres » et « classes probatoires ». Nous ne recrutons pas des statistiques.
+                <p className="text-center text-base md:text-lg leading-relaxed text-section-dark-fg/90 font-serif">
+                  Nous formons ceux que nous recrutons : pour certains, la prépa est un « business de classement » : nombre absolu d'admis sans indiquer le nombre de candidats présentés, « doubles marques », « candidats libres » et « classes probatoires »… WeiD est la <strong className="text-primary font-semibold">seule</strong> classe préparatoire privée qui n'ait jamais eu recours à ces pratiques.
                 </p>
                 <p className="mt-5 text-center text-base md:text-lg text-primary font-semibold">
                   Et si la prochaine ligne, c'était la vôtre&nbsp;?
+                </p>
+                <p className="mt-4 text-center text-sm md:text-base text-section-dark-fg/75">
+                  Découvrez{' '}
+                  <Link
+                    to="/vision-pedagogique"
+                    className="text-primary font-semibold underline decoration-primary/50 underline-offset-4 transition-colors hover:decoration-primary"
+                  >
+                    la pédagogie qui rend ces résultats possibles
+                  </Link>
+                  .
                 </p>
               </div>
             </motion.div>
