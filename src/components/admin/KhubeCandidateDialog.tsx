@@ -35,6 +35,8 @@ const KhubeCandidateDialog = ({ open, onOpenChange, candidate }: KhubeCandidateD
   const [approche, setApproche] = useState(false);
   const [estHistorique, setEstHistorique] = useState(false);
   const [mathsAppro, setMathsAppro] = useState<'none' | 'appro' | 'appli'>('none');
+  const [ecoleIntegree, setEcoleIntegree] = useState('');
+  const [prepaOrigine, setPrepaOrigine] = useState('');
   const [notesAdmin, setNotesAdmin] = useState('');
   const [notes, setNotes] = useState<NoteState>(emptyNotes);
 
@@ -49,6 +51,8 @@ const KhubeCandidateDialog = ({ open, onOpenChange, candidate }: KhubeCandidateD
       setApproche(candidate.approche ?? false);
       setEstHistorique(candidate.est_historique ?? false);
       setMathsAppro(candidate.maths_appro === true ? 'appro' : candidate.maths_appro === false ? 'appli' : 'none');
+      setEcoleIntegree(candidate.ecole_integree ?? '');
+      setPrepaOrigine(candidate.prepa_origine ?? '');
       setNotesAdmin(candidate.notes_admin ?? '');
       setNotes(
         Object.fromEntries(
@@ -67,6 +71,8 @@ const KhubeCandidateDialog = ({ open, onOpenChange, candidate }: KhubeCandidateD
       setApproche(false);
       setEstHistorique(false);
       setMathsAppro('none');
+      setEcoleIntegree('');
+      setPrepaOrigine('');
       setNotesAdmin('');
       setNotes(emptyNotes);
     }
@@ -95,6 +101,8 @@ const KhubeCandidateDialog = ({ open, onOpenChange, candidate }: KhubeCandidateD
         approche,
         est_historique: estHistorique,
         maths_appro: mathsAppro === 'appro' ? true : mathsAppro === 'appli' ? false : null,
+        ecole_integree: ecoleIntegree.trim() || null,
+        prepa_origine: prepaOrigine.trim() || null,
         notes_admin: notesAdmin.trim() || null,
       };
       for (const s of SUBJECTS) {
@@ -171,6 +179,25 @@ const KhubeCandidateDialog = ({ open, onOpenChange, candidate }: KhubeCandidateD
                 value={acceptation}
                 onChange={(e) => setAcceptation(e.target.value)}
                 placeholder="Oui / Non / ..."
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <Label>École intégrée</Label>
+              <Input
+                value={ecoleIntegree}
+                onChange={(e) => setEcoleIntegree(e.target.value)}
+                placeholder="HEC, ESSEC, EML…"
+              />
+            </div>
+            <div>
+              <Label>Prépa d'origine</Label>
+              <Input
+                value={prepaOrigine}
+                onChange={(e) => setPrepaOrigine(e.target.value)}
+                placeholder="Ipésup, Saint-Cyr…"
               />
             </div>
           </div>

@@ -2768,6 +2768,7 @@ export type Database = {
           id: string
           maths_appro: boolean | null
           nom: string
+          prepa_origine: string | null
           note_cg_eml: number | null
           note_cg_essec: number | null
           note_esh_escp: number | null
@@ -2796,6 +2797,7 @@ export type Database = {
           maths_appro?: boolean | null
           nom: string
           note_cg_eml?: number | null
+          prepa_origine?: string | null
           note_cg_essec?: number | null
           note_esh_escp?: number | null
           note_esh_essec?: number | null
@@ -2823,6 +2825,7 @@ export type Database = {
           maths_appro?: boolean | null
           nom?: string
           note_cg_eml?: number | null
+          prepa_origine?: string | null
           note_cg_essec?: number | null
           note_esh_escp?: number | null
           note_esh_essec?: number | null

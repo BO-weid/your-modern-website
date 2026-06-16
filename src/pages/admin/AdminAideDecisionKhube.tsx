@@ -67,7 +67,7 @@ const AdminAideDecisionKhube = () => {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing] = useState<KhubeCandidate | null>(null);
   const [selectedId, setSelectedId] = useState<string>('');
-  const [editAcc, setEditAcc] = useState<{ id: string; value: string } | null>(null);
+  const [editCell, setEditCell] = useState<{ id: string; field: string; value: string } | null>(null);
 
   const { data: candidates = [], isLoading } = useQuery({
     queryKey: ['khube-candidates'],
@@ -213,13 +213,14 @@ const AdminAideDecisionKhube = () => {
     onSettled: () => queryClient.invalidateQueries({ queryKey: ['khube-candidates'] }),
   });
 
-  const commitAcc = () => {
-    if (!editAcc) return;
-    const val = editAcc.value.trim();
-    const current = candidates.find((c) => c.id === editAcc.id);
-    setEditAcc(null);
-    if (current && (current.acceptation ?? '') !== val) {
-      updateField.mutate({ id: editAcc.id, patch: { acceptation: val || null } });
+  const commitCell = () => {
+    if (!editCell) return;
+    const { id, field, value } = editCell;
+    const val = value.trim();
+    const current = candidates.find((c) => c.id === id) as Record<string, unknown> | undefined;
+    setEditCell(null);
+    if (current && ((current[field] as string | null) ?? '') !== val) {
+      updateField.mutate({ id, patch: { [field]: val || null } });
     }
   };
 
@@ -543,19 +544,21 @@ const AdminAideDecisionKhube = () => {
                   ))}
                 <TableHead>Proposition</TableHead>
                 <TableHead>Acceptation</TableHead>
+                <TableHead>École intégrée</TableHead>
+                <TableHead>Prépa d'origine</TableHead>
                 <TableHead className="w-20 text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {isLoading ? (
                 <TableRow>
-                  <TableCell colSpan={8} className="py-8 text-center text-muted-foreground">
+                  <TableCell colSpan={11} className="py-8 text-center text-muted-foreground">
                     Chargement…
                   </TableCell>
                 </TableRow>
               ) : rows.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={8} className="py-8 text-center text-muted-foreground">
+                  <TableCell colSpan={11} className="py-8 text-center text-muted-foreground">
                     Aucun candidat.
                   </TableCell>
                 </TableRow>
@@ -632,15 +635,15 @@ const AdminAideDecisionKhube = () => {
                         </Select>
                       </TableCell>
                       <TableCell onClick={(e) => e.stopPropagation()}>
-                        {editAcc?.id === c.id ? (
+                        {editCell?.id === c.id && editCell.field === 'acceptation' ? (
                           <Input
                             autoFocus
-                            value={editAcc.value}
-                            onChange={(e) => setEditAcc({ id: c.id, value: e.target.value })}
-                            onBlur={commitAcc}
+                            value={editCell.value}
+                            onChange={(e) => setEditCell({ id: c.id, field: 'acceptation', value: e.target.value })}
+                            onBlur={commitCell}
                             onKeyDown={(e) => {
-                              if (e.key === 'Enter') commitAcc();
-                              else if (e.key === 'Escape') setEditAcc(null);
+                              if (e.key === 'Enter') commitCell();
+                              else if (e.key === 'Escape') setEditCell(null);
                             }}
                             placeholder="Oui / Non / …"
                             className="h-7 w-44 text-xs"
@@ -649,7 +652,7 @@ const AdminAideDecisionKhube = () => {
                           <button
                             type="button"
                             className="rounded px-1 py-0.5 text-left hover:bg-muted/50"
-                            onClick={() => setEditAcc({ id: c.id, value: c.acceptation ?? '' })}
+                            onClick={() => setEditCell({ id: c.id, field: 'acceptation', value: c.acceptation ?? '' })}
                             title="Cliquer pour modifier"
                           >
                             {acc === 'inconnu' ? (
@@ -662,6 +665,22 @@ const AdminAideDecisionKhube = () => {
                           </button>
                         )}
                       </TableCell>
+                      <EditableTextCell
+                        c={c}
+                        field="ecole_integree"
+                        placeholder="École…"
+                        editCell={editCell}
+                        setEditCell={setEditCell}
+                        commitCell={commitCell}
+                      />
+                      <EditableTextCell
+                        c={c}
+                        field="prepa_origine"
+                        placeholder="Prépa…"
+                        editCell={editCell}
+                        setEditCell={setEditCell}
+                        commitCell={commitCell}
+                      />
                       <TableCell className="text-right" onClick={(e) => e.stopPropagation()}>
                         <div className="flex justify-end gap-1">
                           <Button size="icon" variant="ghost" className="h-8 w-8" onClick={() => openEdit(c)}>
@@ -690,6 +709,47 @@ const AdminAideDecisionKhube = () => {
 
       <KhubeCandidateDialog open={dialogOpen} onOpenChange={setDialogOpen} candidate={editing} />
     </AdminLayout>
+  );
+};
+
+interface EditableTextCellProps {
+  c: KhubeCandidate;
+  field: 'ecole_integree' | 'prepa_origine';
+  placeholder: string;
+  editCell: { id: string; field: string; value: string } | null;
+  setEditCell: (v: { id: string; field: string; value: string } | null) => void;
+  commitCell: () => void;
+}
+
+const EditableTextCell = ({ c, field, placeholder, editCell, setEditCell, commitCell }: EditableTextCellProps) => {
+  const editing = editCell?.id === c.id && editCell.field === field;
+  const value = (c[field] as string | null) ?? '';
+  return (
+    <TableCell onClick={(e) => e.stopPropagation()}>
+      {editing ? (
+        <Input
+          autoFocus
+          value={editCell!.value}
+          onChange={(e) => setEditCell({ id: c.id, field, value: e.target.value })}
+          onBlur={commitCell}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') commitCell();
+            else if (e.key === 'Escape') setEditCell(null);
+          }}
+          placeholder={placeholder}
+          className="h-7 w-36 text-xs"
+        />
+      ) : (
+        <button
+          type="button"
+          className="rounded px-1 py-0.5 text-left text-sm hover:bg-muted/50"
+          onClick={() => setEditCell({ id: c.id, field, value })}
+          title="Cliquer pour modifier"
+        >
+          {value ? value : <span className="text-muted-foreground">—</span>}
+        </button>
+      )}
+    </TableCell>
   );
 };
 
