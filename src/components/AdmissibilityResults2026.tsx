@@ -13,7 +13,7 @@ interface Stat {
 
 const primaryStats: Stat[] = [
   { value: 54, suffix: '%', label: <>des carrés formés deux ans à WeiD admissibles au <strong className="text-primary font-bold underline decoration-primary/60 decoration-2 underline-offset-4">TOP 3</strong></> },
-  { value: 41, suffix: '%', label: <>des étudiants de la promotion admissibles au <strong className="text-primary font-bold underline decoration-primary/60 decoration-2 underline-offset-4">TOP 3</strong></> },
+  { value: 41, suffix: '%', label: <>de tous les étudiants de la promotion admissibles au <strong className="text-primary font-bold underline decoration-primary/60 decoration-2 underline-offset-4">TOP 3</strong></> },
 ];
 
 const secondaryStats: Stat[] = [
