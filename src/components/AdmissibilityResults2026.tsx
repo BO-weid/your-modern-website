@@ -156,7 +156,7 @@ export const AdmissibilityResults2026 = () => {
                   <img src={weidSymbol} alt="WeiD" className="h-11 w-11" loading="lazy" />
                 </div>
                 <p className="text-center text-base md:text-lg leading-relaxed text-section-dark-fg/90 font-serif">
-                  Nous formons ceux que nous recrutons : pour certains, la prépa est un « business de classement » : nombre absolu d'admis sans indiquer le nombre de candidats présentés, « doubles marques », « candidats libres » et « classes probatoires »… WeiD est la <strong className="text-primary font-semibold">seule</strong> classe préparatoire privée qui n'ait jamais eu recours à ces pratiques.
+                  Nous formons ceux que nous recrutons : pour certains, la prépa est un « business de classement » : nombre absolu d'admis sans indiquer le nombre de candidats présentés, « doubles marques », « candidats libres » et « classes probatoires »… WeiD est la <strong className="text-primary font-semibold">seule</strong> classe préparatoire privée qui n'a jamais eu recours à ces pratiques.
                 </p>
                 <p className="mt-5 text-center text-base md:text-lg text-primary font-semibold">
                   Et si la prochaine ligne, c'était la vôtre&nbsp;?
