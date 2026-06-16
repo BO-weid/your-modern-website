@@ -58,6 +58,7 @@ export const getEmailWrapper = (
   const footerAddress = (overrides?.footerAddress && overrides.footerAddress.trim())
     ? overrides.footerAddress
     : `67 avenue Raymond Poincaré, 75016 Paris`;
+  const bannerImg = 'https://weid.education/__l5e/assets-v1/ed6a83fd-c21e-4984-a12f-722e96844395/email-weid-banner.png';
   return `
     <!DOCTYPE html>
     <html>
@@ -65,13 +66,8 @@ export const getEmailWrapper = (
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width, initial-scale=1.0">
       <style>
-        body { font-family: 'Georgia', Georgia, serif; background-color: #f8f7f4; margin: 0; padding: 0; }
+        body { font-family: 'Georgia', Georgia, serif; background-color: #f4f1ea; margin: 0; padding: 0; }
         * { font-family: 'Georgia', Georgia, serif; }
-        .container { max-width: 600px; margin: 0 auto; padding: 40px 20px; }
-        .header { text-align: center; margin-bottom: 40px; }
-        h1 { color: #1a1a2e; font-size: 28px; margin: 0; font-family: 'Georgia', Georgia, serif; }
-        .subtitle { color: #ed7e33; font-size: 14px; margin: 5px 0 0 0; }
-        .content-wrapper { background-color: #ffffff; border-radius: 12px; padding: 40px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); }
         .greeting { color: #1a1a2e; font-size: 22px; margin: 0 0 20px 0; font-family: 'Georgia', Georgia, serif; }
         .content p { color: #333; font-size: 16px; line-height: 1.6; margin: 0 0 16px 0; font-family: 'Georgia', Georgia, serif; }
         .content ul { color: #333; font-size: 15px; line-height: 1.8; margin: 0; padding-left: 20px; font-family: 'Georgia', Georgia, serif; }
@@ -92,38 +88,47 @@ export const getEmailWrapper = (
         .highlight-box strong { color: #ed7e33; }
         .cta { text-align: center; margin: 30px 0; }
         .button { background: #ed7e33; color: #1a365d !important; padding: 14px 28px; text-decoration: none; border-radius: 8px; font-weight: 600; font-size: 14px; display: inline-block; font-family: 'Georgia', Georgia, serif; }
-        .footer { text-align: center; margin-top: 40px; padding: 20px; }
-        .footer p { color: #666; font-size: 14px; margin: 0 0 10px 0; font-family: 'Georgia', Georgia, serif; }
-        .footer a { color: #ed7e33; text-decoration: none; font-family: 'Georgia', Georgia, serif; }
-        .footer-small { color: #999; font-size: 12px; margin: 20px 0 0 0; }
         td { font-family: 'Georgia', Georgia, serif; }
         a { font-family: 'Georgia', Georgia, serif; }
         span { font-family: 'Georgia', Georgia, serif; }
       </style>
     </head>
-    <body>
-      <div class="container">
-        <div class="header">
-          <h1>WeiD</h1>
-        </div>
-        <div class="content-wrapper">
-          <h2 class="greeting">${buildGreeting(firstName, civilite, lastName, overrides?.greetingTemplate)}</h2>
-          <div class="content">
-            ${content}
-          </div>
-          ${signature}
-        </div>
-        <div class="footer">
-          <p>
-            Des questions ? Contactez-nous à<br>
-            <a href="mailto:contact@weid.one">contact@weid.one</a>
-          </p>
-          <p class="footer-small">
-            © ${new Date().getFullYear()} WeiD<br>
-            ${footerAddress}
-          </p>
-        </div>
-      </div>
+    <body style="margin:0;padding:0;background:#f4f1ea;font-family:Georgia,serif;">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#f4f1ea;">
+        <tr>
+          <td align="center" style="padding:24px 12px;">
+            <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:600px;max-width:100%;background:#ffffff;border-radius:12px;overflow:hidden;box-shadow:0 4px 20px rgba(0,0,0,0.08);">
+              <!-- BANNER -->
+              <tr>
+                <td style="padding:0;line-height:0;font-size:0;background:#0E2235;">
+                  <img src="${bannerImg}" alt="WeiD — Le monde change, l'éducation aussi" width="600" style="display:block;width:100%;max-width:600px;height:auto;border:0;outline:none;text-decoration:none;" />
+                </td>
+              </tr>
+              <!-- CONTENT -->
+              <tr>
+                <td style="padding:32px 36px 28px;font-family:Georgia,serif;color:#2a2a2a;font-size:15px;line-height:1.6;">
+                  <h2 class="greeting">${buildGreeting(firstName, civilite, lastName, overrides?.greetingTemplate)}</h2>
+                  <div class="content">
+                    ${content}
+                  </div>
+                  ${signature}
+                </td>
+              </tr>
+              <!-- FOOTER -->
+              <tr>
+                <td style="background:#0E2235;padding:24px 32px;text-align:center;font-family:Georgia,serif;">
+                  <div style="font-family:Georgia,serif;color:#ffffff;font-size:14px;font-weight:bold;margin-bottom:8px;letter-spacing:0.15em;">W e i D</div>
+                  <div style="font-family:Georgia,serif;color:#b8b8c4;font-size:12px;line-height:1.6;">
+                    Des questions ? <a href="mailto:contact@weid.one" style="color:#ed7e33;text-decoration:none;">contact@weid.one</a><br/>
+                    ${footerAddress}<br/>
+                    © ${new Date().getFullYear()} WeiD
+                  </div>
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+      </table>
     </body>
     </html>
   `;
