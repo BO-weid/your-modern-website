@@ -69,7 +69,7 @@ export const AdmissibilityResults2026 = () => {
               className="text-center flex flex-col items-center"
             >
               <div
-                className="text-6xl md:text-7xl lg:text-8xl font-sans font-extralight tracking-tight leading-none mb-4 tabular-nums bg-gradient-to-b from-primary via-primary to-primary/70 bg-clip-text text-transparent"
+                className="text-6xl md:text-7xl lg:text-8xl font-sans font-black tracking-tighter leading-none mb-4 tabular-nums bg-gradient-to-b from-primary via-primary to-primary/70 bg-clip-text text-transparent"
                 style={{
                   filter: 'drop-shadow(0 0 18px hsl(var(--primary) / 0.45)) drop-shadow(0 0 32px hsl(var(--primary) / 0.25))',
                 }}
