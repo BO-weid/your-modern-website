@@ -1,6 +1,7 @@
 import { useRef, useEffect } from 'react';
 import { motion, useInView, useMotionValue, useSpring, useTransform } from 'framer-motion';
 import weidSymbol from '@/assets/weid-logo-symbol-white.svg';
+import bgPhoto from '@/assets/campus-working-1.jpg';
 
 interface Stat {
   value: number;
