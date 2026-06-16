@@ -147,7 +147,7 @@ export const AdmissibilityResults2026 = () => {
                   <img src={weidSymbol} alt="WeiD" className="h-8 w-8 opacity-90" loading="lazy" />
                 </div>
                 <p className="text-center text-sm md:text-base leading-relaxed text-section-dark-fg/85 italic font-serif">
-                  Dès son lancement, WeiD a été la <strong className="text-section-dark-fg not-italic">seule</strong> prépa privée hors contrat à rompre avec les « double marques », « candidats libres » et « classes probatoires ». Nous ne recrutons pas des statistiques.
+                  Dès son lancement, WeiD a été la <strong className="text-section-dark-fg not-italic">seule</strong> prépa privée hors contrat à rompre avec les « doubles marques », « candidats libres » et « classes probatoires ». Nous ne recrutons pas des statistiques.
                 </p>
                 <p className="mt-5 text-center text-base md:text-lg text-primary font-semibold">
                   Et si la prochaine ligne, c'était la vôtre&nbsp;?
