@@ -34,6 +34,7 @@ const KhubeCandidateDialog = ({ open, onOpenChange, candidate }: KhubeCandidateD
   const [acceptation, setAcceptation] = useState('');
   const [approche, setApproche] = useState(false);
   const [estHistorique, setEstHistorique] = useState(false);
+  const [mathsAppro, setMathsAppro] = useState<'none' | 'appro' | 'appli'>('none');
   const [notesAdmin, setNotesAdmin] = useState('');
   const [notes, setNotes] = useState<NoteState>(emptyNotes);
 
@@ -47,6 +48,7 @@ const KhubeCandidateDialog = ({ open, onOpenChange, candidate }: KhubeCandidateD
       setAcceptation(candidate.acceptation ?? '');
       setApproche(candidate.approche ?? false);
       setEstHistorique(candidate.est_historique ?? false);
+      setMathsAppro(candidate.maths_appro === true ? 'appro' : candidate.maths_appro === false ? 'appli' : 'none');
       setNotesAdmin(candidate.notes_admin ?? '');
       setNotes(
         Object.fromEntries(
@@ -64,6 +66,7 @@ const KhubeCandidateDialog = ({ open, onOpenChange, candidate }: KhubeCandidateD
       setAcceptation('');
       setApproche(false);
       setEstHistorique(false);
+      setMathsAppro('none');
       setNotesAdmin('');
       setNotes(emptyNotes);
     }
@@ -91,6 +94,7 @@ const KhubeCandidateDialog = ({ open, onOpenChange, candidate }: KhubeCandidateD
         acceptation: acceptation.trim() || null,
         approche,
         est_historique: estHistorique,
+        maths_appro: mathsAppro === 'appro' ? true : mathsAppro === 'appli' ? false : null,
         notes_admin: notesAdmin.trim() || null,
       };
       for (const s of SUBJECTS) {
@@ -188,7 +192,20 @@ const KhubeCandidateDialog = ({ open, onOpenChange, candidate }: KhubeCandidateD
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-6">
+          <div className="flex flex-wrap items-end gap-6">
+            <div>
+              <Label className="mb-1 block">Filière maths</Label>
+              <Select value={mathsAppro} onValueChange={(v) => setMathsAppro(v as 'none' | 'appro' | 'appli')}>
+                <SelectTrigger className="w-48">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="none">Non renseignée</SelectItem>
+                  <SelectItem value="appro">Maths Approfondies</SelectItem>
+                  <SelectItem value="appli">Maths Appliquées</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
             <div className="flex items-center gap-2">
               <Switch checked={approche} onCheckedChange={setApproche} id="approche" />
               <Label htmlFor="approche" className="cursor-pointer">Approché / contacté</Label>

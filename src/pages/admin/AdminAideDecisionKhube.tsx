@@ -53,7 +53,7 @@ const EXCEL_DEFAULTS: Record<string, number[]> = {
   EDHEC: [2, 5, 2, 0, 4, 0, 0, 8, 2, 0, 7],
 };
 
-type FilterKey = 'tous' | 'nouveaux' | 'proposes' | 'historiques';
+type FilterKey = 'tous' | 'nouveaux' | 'proposes' | 'historiques' | 'appro' | 'appli';
 
 const AdminAideDecisionKhube = () => {
   const { toast } = useToast();
@@ -124,6 +124,8 @@ const AdminAideDecisionKhube = () => {
     if (filter === 'nouveaux') list = list.filter((c) => !c.est_historique);
     else if (filter === 'historiques') list = list.filter((c) => c.est_historique);
     else if (filter === 'proposes') list = list.filter((c) => getPropositionStatus(c) === 'oui');
+    else if (filter === 'appro') list = list.filter((c) => c.maths_appro === true);
+    else if (filter === 'appli') list = list.filter((c) => c.maths_appro === false);
     if (search.trim()) {
       const q = search.trim().toLowerCase();
       list = list.filter((c) => `${c.nom} ${c.prenom ?? ''}`.toLowerCase().includes(q));
@@ -291,6 +293,8 @@ const AdminAideDecisionKhube = () => {
               <SelectItem value="tous">Tous</SelectItem>
               <SelectItem value="nouveaux">Nouveaux 2026</SelectItem>
               <SelectItem value="proposes">Proposés (historique)</SelectItem>
+              <SelectItem value="appro">Maths Approfondies</SelectItem>
+              <SelectItem value="appli">Maths Appliquées</SelectItem>
               <SelectItem value="historiques">Historiques</SelectItem>
             </SelectContent>
           </Select>
@@ -573,6 +577,16 @@ const AdminAideDecisionKhube = () => {
                             {c.nom} {c.prenom ?? ''}
                           </span>
                           {isNew && <Badge className="bg-primary/30 text-primary-foreground">2026</Badge>}
+                          {c.maths_appro === true && (
+                            <Badge variant="outline" className="border-sky-500/40 bg-sky-500/20 text-sky-300">
+                              Maths Appro
+                            </Badge>
+                          )}
+                          {c.maths_appro === false && (
+                            <Badge variant="outline" className="border-border bg-muted/40 text-muted-foreground">
+                              Maths Appli
+                            </Badge>
+                          )}
                           {c.annee && c.est_historique && (
                             <span className={`text-xs ${cohortStyle(c.annee)?.text ?? 'text-muted-foreground'}`}>
                               {c.annee}

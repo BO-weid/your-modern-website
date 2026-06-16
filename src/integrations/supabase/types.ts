@@ -2765,6 +2765,7 @@ export type Database = {
           created_at: string
           est_historique: boolean
           id: string
+          maths_appro: boolean | null
           nom: string
           note_cg_eml: number | null
           note_cg_essec: number | null
@@ -2789,6 +2790,7 @@ export type Database = {
           created_at?: string
           est_historique?: boolean
           id?: string
+          maths_appro?: boolean | null
           nom: string
           note_cg_eml?: number | null
           note_cg_essec?: number | null
@@ -2813,6 +2815,7 @@ export type Database = {
           created_at?: string
           est_historique?: boolean
           id?: string
+          maths_appro?: boolean | null
           nom?: string
           note_cg_eml?: number | null
           note_cg_essec?: number | null
