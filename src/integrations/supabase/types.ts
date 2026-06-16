@@ -2763,6 +2763,7 @@ export type Database = {
           annee: number | null
           approche: boolean
           created_at: string
+          ecole_integree: string | null
           est_historique: boolean
           id: string
           maths_appro: boolean | null
@@ -2780,6 +2781,7 @@ export type Database = {
           note_synthese: number | null
           notes_admin: string | null
           prenom: string | null
+          prepa_origine: string | null
           proposition: string | null
           updated_at: string
         }
@@ -2788,6 +2790,7 @@ export type Database = {
           annee?: number | null
           approche?: boolean
           created_at?: string
+          ecole_integree?: string | null
           est_historique?: boolean
           id?: string
           maths_appro?: boolean | null
@@ -2805,6 +2808,7 @@ export type Database = {
           note_synthese?: number | null
           notes_admin?: string | null
           prenom?: string | null
+          prepa_origine?: string | null
           proposition?: string | null
           updated_at?: string
         }
@@ -2813,6 +2817,7 @@ export type Database = {
           annee?: number | null
           approche?: boolean
           created_at?: string
+          ecole_integree?: string | null
           est_historique?: boolean
           id?: string
           maths_appro?: boolean | null
@@ -2830,6 +2835,7 @@ export type Database = {
           note_synthese?: number | null
           notes_admin?: string | null
           prenom?: string | null
+          prepa_origine?: string | null
           proposition?: string | null
           updated_at?: string
         }
