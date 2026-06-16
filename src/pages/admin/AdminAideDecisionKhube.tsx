@@ -1,4 +1,4 @@
-import { useMemo, useState, useEffect, type ReactNode } from 'react';
+import { Fragment, useMemo, useState, useEffect, type ReactNode } from 'react';
 import AdminLayout from '@/components/admin/AdminLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -147,13 +147,6 @@ const AdminAideDecisionKhube = () => {
     return m;
   }, [candidates, activeCoef]);
 
-  const selected = useMemo(() => candidates.find((c) => c.id === selectedId) ?? null, [candidates, selectedId]);
-
-  const comparison = useMemo(() => {
-    if (!selected || !activeCoef || !hasNotes(selected)) return null;
-    const score = computeScore(selected, activeCoef);
-    return { score, stats: compareScore(score, historique, activeCoef) };
-  }, [selected, activeCoef, historique]);
 
   const coefDirty = useMemo(() => {
     if (!coefficients.length || !localCoefs.length) return false;
@@ -412,95 +405,10 @@ const AdminAideDecisionKhube = () => {
             </div>
           </div>
 
-          {comparison && selected ? (
-            <div className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-4">
-              <StatCard
-                label={`Score ${activeGrille}`}
-                value={fmt(comparison.score)}
-                sub={activeCoef ? `/ ${fmt(maxScore(activeCoef))}` : ''}
-                accent
-              />
-              <StatCard
-                label="Rang vs historique"
-                value={`#${comparison.stats.rang}`}
-                sub={`sur ${comparison.stats.total}`}
-              />
-              <StatCard label="Percentile" value={`${comparison.stats.percentile}%`} sub="des historiques sous lui" />
-              <StatCard
-                label="vs proposés WeiD"
-                value={`${comparison.stats.nbProposesInferieurs}/${comparison.stats.nbProposes}`}
-                sub="proposés en dessous"
-              />
-              <div className="col-span-2 md:col-span-4 rounded-lg border border-border p-3 text-sm">
-                {comparison.stats.seuilMinPropose != null ? (
-                  <p>
-                    Parmi les candidats que WeiD a proposés (grille {activeGrille}), le score le plus faible était{' '}
-                    <span className="font-semibold">{fmt(comparison.stats.seuilMinPropose)}</span> et le médian{' '}
-                    <span className="font-semibold">{fmt(comparison.stats.medianePropose ?? 0)}</span>.{' '}
-                    {comparison.stats.auDessusSeuilPropose ? (
-                      <span className="text-emerald-400">
-                        Ce candidat ({fmt(comparison.score)}) est au-dessus du seuil des proposés.
-                      </span>
-                    ) : (
-                      <span className="text-amber-400">
-                        Ce candidat ({fmt(comparison.score)}) est en dessous du plus faible proposé.
-                      </span>
-                    )}
-                  </p>
-                ) : (
-                  <p className="text-muted-foreground">Pas encore de candidat « proposé » dans l'historique pour cette grille.</p>
-                )}
-              </div>
-
-              {/* Fiche : notes détaillées en heatmap (visibilité des écarts) */}
-              <div className="col-span-2 md:col-span-4">
-                <div className="mb-2 flex flex-wrap items-center gap-2">
-                  <span className="text-sm font-semibold">
-                    Notes de{' '}
-                    <span className={cohortStyle(selected.annee)?.text ?? ''}>
-                      {selected.nom} {selected.prenom ?? ''}
-                    </span>
-                  </span>
-                  {cohortStyle(selected.annee) && (
-                    <Badge variant="outline" className={cohortStyle(selected.annee)!.badge}>
-                      {cohortStyle(selected.annee)!.label}
-                    </Badge>
-                  )}
-                  {(() => {
-                    const ns = noteStats(selected);
-                    return (
-                      <span className="text-xs text-muted-foreground">
-                        Moyenne {fmt(ns.moyenne ?? 0)} · min {fmt(ns.min ?? 0)} · max {fmt(ns.max ?? 0)} ·{' '}
-                        <span className={ns.ecart >= 10 ? 'font-semibold text-orange-400' : ''}>
-                          écart {fmt(ns.ecart)}
-                          {ns.ecart >= 10 ? ' ⚠ gros écarts' : ''}
-                        </span>
-                      </span>
-                    );
-                  })()}
-                </div>
-                <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-6 lg:grid-cols-11">
-                  {SUBJECTS.map((s) => {
-                    const note = selected[s.noteField] as number | null;
-                    return (
-                      <div key={s.key} className={`rounded-md p-2 text-center ${noteHeatClass(note)}`}>
-                        <div className="text-[10px] uppercase leading-tight opacity-80">{s.short}</div>
-                        <div className="text-base font-bold">{note != null ? fmt(note) : '—'}</div>
-                      </div>
-                    );
-                  })}
-                </div>
-                <p className="mt-1.5 text-xs text-muted-foreground">
-                  Astuce : clique sur une ligne du classement pour charger sa fiche ici.
-                </p>
-              </div>
-            </div>
-          ) : (
-            <p className="mt-3 text-sm text-muted-foreground">
-              Sélectionne un candidat (idéalement un nouveau 2026) ou clique sur une ligne du classement pour voir ses
-              notes détaillées et où il se situe par rapport aux candidats pris / pas pris les années précédentes.
-            </p>
-          )}
+          <p className="mt-3 text-sm text-muted-foreground">
+            Choisis un candidat ci-dessus, ou clique sur une ligne du classement : sa fiche détaillée (notes en
+            couleurs, percentile, comparaison aux proposés) s'affiche directement sous la ligne, sans avoir à remonter.
+          </p>
         </CardContent>
       </Card>
 
@@ -567,11 +475,12 @@ const AdminAideDecisionKhube = () => {
                   const prop = getPropositionStatus(c);
                   const acc = getAcceptationStatus(c);
                   const isNew = !c.est_historique;
+                  const isOpen = selectedId === c.id;
                   return (
+                    <Fragment key={c.id}>
                     <TableRow
-                      key={c.id}
-                      className={`cursor-pointer ${isNew ? 'bg-primary/10 hover:bg-primary/15' : ''}`}
-                      onClick={() => setSelectedId(c.id)}
+                      className={`cursor-pointer ${isNew ? 'bg-primary/10 hover:bg-primary/15' : ''} ${isOpen ? 'bg-primary/15' : ''}`}
+                      onClick={() => setSelectedId(isOpen ? '' : c.id)}
                     >
                       <TableCell className="text-muted-foreground">{globalRank.get(c.id)}</TableCell>
                       <TableCell>
@@ -699,6 +608,19 @@ const AdminAideDecisionKhube = () => {
                         </div>
                       </TableCell>
                     </TableRow>
+                    {isOpen && (
+                      <TableRow className="hover:bg-transparent">
+                        <TableCell colSpan={11} className="bg-muted/10 p-4">
+                          <CandidateDetail
+                            candidate={c}
+                            activeGrille={activeGrille}
+                            activeCoef={activeCoef}
+                            historique={historique}
+                          />
+                        </TableCell>
+                      </TableRow>
+                    )}
+                    </Fragment>
                   );
                 })
               )}
@@ -775,5 +697,89 @@ const StatCard = ({ icon, label, value, sub, accent }: StatCardProps) => (
     </CardContent>
   </Card>
 );
+
+interface CandidateDetailProps {
+  candidate: KhubeCandidate;
+  activeGrille: string;
+  activeCoef?: KhubeCoefficient;
+  historique: KhubeCandidate[];
+}
+
+// Fiche détaillée d'un candidat : scores, percentile, comparaison aux proposés et notes en heatmap.
+const CandidateDetail = ({ candidate, activeGrille, activeCoef, historique }: CandidateDetailProps) => {
+  if (!activeCoef || !hasNotes(candidate)) {
+    return <p className="text-sm text-muted-foreground">Pas de notes saisies pour ce candidat.</p>;
+  }
+  const score = computeScore(candidate, activeCoef);
+  const stats = compareScore(score, historique, activeCoef);
+  const ns = noteStats(candidate);
+  return (
+    <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+      <StatCard label={`Score ${activeGrille}`} value={fmt(score)} sub={`/ ${fmt(maxScore(activeCoef))}`} accent />
+      <StatCard label="Rang vs historique" value={`#${stats.rang}`} sub={`sur ${stats.total}`} />
+      <StatCard label="Percentile" value={`${stats.percentile}%`} sub="des historiques sous lui" />
+      <StatCard
+        label="vs proposés WeiD"
+        value={`${stats.nbProposesInferieurs}/${stats.nbProposes}`}
+        sub="proposés en dessous"
+      />
+      <div className="col-span-2 rounded-lg border border-border p-3 text-sm md:col-span-4">
+        {stats.seuilMinPropose != null ? (
+          <p>
+            Parmi les candidats que WeiD a proposés (grille {activeGrille}), le score le plus faible était{' '}
+            <span className="font-semibold">{fmt(stats.seuilMinPropose)}</span> et le médian{' '}
+            <span className="font-semibold">{fmt(stats.medianePropose ?? 0)}</span>.{' '}
+            {stats.auDessusSeuilPropose ? (
+              <span className="text-emerald-400">Ce candidat ({fmt(score)}) est au-dessus du seuil des proposés.</span>
+            ) : (
+              <span className="text-amber-400">Ce candidat ({fmt(score)}) est en dessous du plus faible proposé.</span>
+            )}
+          </p>
+        ) : (
+          <p className="text-muted-foreground">Pas encore de candidat « proposé » dans l'historique pour cette grille.</p>
+        )}
+      </div>
+
+      <div className="col-span-2 md:col-span-4">
+        <div className="mb-2 flex flex-wrap items-center gap-2">
+          <span className="text-sm font-semibold">
+            Notes de{' '}
+            <span className={cohortStyle(candidate.annee)?.text ?? ''}>
+              {candidate.nom} {candidate.prenom ?? ''}
+            </span>
+          </span>
+          {cohortStyle(candidate.annee) && (
+            <Badge variant="outline" className={cohortStyle(candidate.annee)!.badge}>
+              {cohortStyle(candidate.annee)!.label}
+            </Badge>
+          )}
+          {candidate.maths_appro === true && (
+            <Badge variant="outline" className="border-sky-500/40 bg-sky-500/20 text-sky-300">
+              Maths Appro
+            </Badge>
+          )}
+          <span className="text-xs text-muted-foreground">
+            Moyenne {fmt(ns.moyenne ?? 0)} · min {fmt(ns.min ?? 0)} · max {fmt(ns.max ?? 0)} ·{' '}
+            <span className={ns.ecart >= 10 ? 'font-semibold text-orange-400' : ''}>
+              écart {fmt(ns.ecart)}
+              {ns.ecart >= 10 ? ' ⚠ gros écarts' : ''}
+            </span>
+          </span>
+        </div>
+        <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-6 lg:grid-cols-11">
+          {SUBJECTS.map((s) => {
+            const note = candidate[s.noteField] as number | null;
+            return (
+              <div key={s.key} className={`rounded-md p-2 text-center ${noteHeatClass(note)}`}>
+                <div className="text-[10px] uppercase leading-tight opacity-80">{s.short}</div>
+                <div className="text-base font-bold">{note != null ? fmt(note) : '—'}</div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+};
 
 export default AdminAideDecisionKhube;
