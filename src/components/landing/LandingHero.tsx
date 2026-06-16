@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { ArrowDown } from 'lucide-react';
 import campusBlackboard from '@/assets/mathematiques-tableau-vert.jpg';
 import LandingBrochureForm from '@/components/landing/LandingBrochureForm';
+import BrochureRequestForm from '@/components/BrochureRequestForm';
 
 interface LandingHeroProps {
   title: string;
@@ -24,6 +25,9 @@ interface LandingHeroProps {
   defaultUtmCampaign?: string | null;
   onCtaClick?: (buttonLabel: string) => void;
   onLeadSubmit?: () => void;
+  // When true, use the full qualification form (BrochureRequestForm) instead of
+  // the light form — used for the WeiD School Talents landing page.
+  richForm?: boolean;
 }
 
 const LandingHero = ({
@@ -45,6 +49,7 @@ const LandingHero = ({
   defaultUtmCampaign,
   onCtaClick,
   onLeadSubmit,
+  richForm,
 }: LandingHeroProps) => {
   const images = heroImages && heroImages.length > 0 ? heroImages : [];
   const heroRef = useRef<HTMLElement>(null);
@@ -134,21 +139,28 @@ const LandingHero = ({
               transition={{ duration: 0.7, delay: 0.2, ease: 'easeOut' }}
               className="w-full"
             >
-              <LandingBrochureForm
-                program={program}
-                formTitle={formTitle}
-                formSubtitle={formSubtitle}
-                formSource={formSource}
-                landingPageSlug={landingPageSlug}
-                ctaText={label}
-                metaPixelId={metaPixelId}
-                googleAdsId={googleAdsId}
-                googleAdsConversionLabel={googleAdsConversionLabel}
-                defaultUtmSource={defaultUtmSource}
-                defaultUtmMedium={defaultUtmMedium}
-                defaultUtmCampaign={defaultUtmCampaign}
-                onLeadSubmit={onLeadSubmit}
-              />
+              {richForm ? (
+                <BrochureRequestForm
+                  defaultProgram={program}
+                  landingPageSlug={landingPageSlug}
+                />
+              ) : (
+                <LandingBrochureForm
+                  program={program}
+                  formTitle={formTitle}
+                  formSubtitle={formSubtitle}
+                  formSource={formSource}
+                  landingPageSlug={landingPageSlug}
+                  ctaText={label}
+                  metaPixelId={metaPixelId}
+                  googleAdsId={googleAdsId}
+                  googleAdsConversionLabel={googleAdsConversionLabel}
+                  defaultUtmSource={defaultUtmSource}
+                  defaultUtmMedium={defaultUtmMedium}
+                  defaultUtmCampaign={defaultUtmCampaign}
+                  onLeadSubmit={onLeadSubmit}
+                />
+              )}
             </motion.div>
 
           </div>

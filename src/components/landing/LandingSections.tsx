@@ -1,6 +1,6 @@
 import { motion } from 'framer-motion';
 import { useState } from 'react';
-import { useFeaturedTestimonials } from '@/hooks/useTestimonials';
+import { useTestimonials } from '@/hooks/useTestimonials';
 import { getTestimonialPhoto } from '@/lib/testimonialPhotos';
 import { User } from 'lucide-react';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
@@ -305,7 +305,13 @@ const TeamSection = ({ section, index }: SectionProps) => {
 // ─── Testimonials Section (fetches real testimonials from DB) ─────────────────
 const TestimonialsSection = ({ section, index }: SectionProps) => {
   const t = getLightTextClasses(index);
-  const { data: dbTestimonials } = useFeaturedTestimonials(true);
+  // Filter by program when the section specifies one (e.g. "talents"),
+  // otherwise show all featured testimonials (default prépa behaviour).
+  const { data: dbTestimonials } = useTestimonials({
+    featured: true,
+    status: 'active',
+    ...(section.program ? { program: section.program } : {}),
+  });
 
   // Use real DB testimonials if available, otherwise fall back to JSON items
   const hasDbTestimonials = dbTestimonials && dbTestimonials.length > 0;
