@@ -41,7 +41,7 @@ const PrepaECGResultats = () => {
         subheading="WEID"
         title="Nos"
         titleHighlight="résultats"
-        subtitle="WeiD Prépa : nos étudiants ne sont pas des statistiques"
+        
         centered
         minHeight="min-h-[50vh]"
         overlayOpacity={45}
