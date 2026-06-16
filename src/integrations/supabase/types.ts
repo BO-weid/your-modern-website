@@ -4572,6 +4572,19 @@ export type Database = {
       }
       is_admin: { Args: never; Returns: boolean }
       is_professor: { Args: never; Returns: boolean }
+      jpo_candidature_conversion: { Args: never; Returns: Json }
+      jpo_conversion_by_date: {
+        Args: never
+        Returns: {
+          cand_high: number
+          cand_reliable: number
+          event_date: string
+          finalisee_high: number
+          finalisee_reliable: number
+          inscrits: number
+          presents: number
+        }[]
+      }
       normalize_talent_source: { Args: { p_source: string }; Returns: string }
       update_session_time: {
         Args: {
