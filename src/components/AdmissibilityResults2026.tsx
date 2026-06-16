@@ -127,7 +127,7 @@ export const AdmissibilityResults2026 = () => {
               className="text-center mb-14 md:mb-16"
             >
               <Link
-                to="/prepa-ecg/resultats"
+                to="/formations/prepa-ecg/resultats"
                 className="inline-flex items-center gap-2 text-primary hover:text-primary/80 font-semibold text-sm md:text-base transition-colors group"
               >
                 Voir tous nos résultats
