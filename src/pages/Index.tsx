@@ -38,6 +38,7 @@ const Index = () => {
       <SchemaJsonLd schema={breadcrumbSchema} />
       <Navbar />
       <HeroSection />
+      <AdmissibilityResults2026 />
       <AboutSection />
       <VideoSection />
       <FormationsSection />
