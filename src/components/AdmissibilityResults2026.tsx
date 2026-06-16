@@ -51,26 +51,26 @@ export const AdmissibilityResults2026 = () => {
           className="text-center max-w-3xl mx-auto mb-12 md:mb-16"
         >
           <span className="inline-block text-primary font-semibold text-sm md:text-base uppercase tracking-[0.2em] mb-4">
-            Concours 2026
+            Concours ECG 2026
           </span>
           <h2 className="text-3xl md:text-5xl font-serif font-bold text-section-dark-fg">
             Nos résultats d'<span className="text-primary">admissibilité</span>
           </h2>
         </motion.div>
 
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 md:gap-8">
+        <div className="grid grid-cols-2 md:grid-cols-3 gap-x-6 gap-y-12 md:gap-x-10 md:gap-y-14 max-w-5xl mx-auto">
           {stats.map((stat, i) => (
             <motion.div
               key={i}
               initial={{ opacity: 0, y: 20 }}
               animate={isInView ? { opacity: 1, y: 0 } : {}}
               transition={{ duration: 0.5, delay: 0.1 + i * 0.08 }}
-              className="text-center"
+              className="text-center flex flex-col items-center"
             >
-              <div className="text-5xl md:text-6xl lg:text-7xl font-serif font-bold text-primary leading-none mb-3">
+              <div className="text-5xl md:text-6xl lg:text-7xl font-serif font-bold text-primary leading-none mb-4 tabular-nums">
                 <AnimatedNumber value={stat.value} suffix={stat.suffix} isInView={isInView} />
               </div>
-              <p className="text-sm md:text-base text-section-dark-fg/85 leading-snug">
+              <p className="text-sm md:text-base text-section-dark-fg/85 leading-snug max-w-[240px]">
                 {stat.label}
               </p>
             </motion.div>
