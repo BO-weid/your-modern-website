@@ -1,6 +1,7 @@
 import { useRef, useEffect } from 'react';
 import { motion, useInView, useMotionValue, useSpring, useTransform } from 'framer-motion';
 import weidSymbol from '@/assets/weid-logo-symbol-white.svg';
+import bgPhoto from '@/assets/campus-working-1.jpg';
 
 interface Stat {
   value: number;
@@ -43,7 +44,18 @@ export const AdmissibilityResults2026 = () => {
       className="relative bg-section-dark-bg text-section-dark-fg py-16 md:py-24 overflow-hidden"
       aria-label="Résultats d'admissibilité 2026"
     >
-      <div className="container mx-auto px-6">
+      {/* Background photo with dark overlay */}
+      <div className="absolute inset-0 z-0" aria-hidden="true">
+        <img
+          src={bgPhoto}
+          alt=""
+          className="w-full h-full object-cover opacity-25"
+          loading="lazy"
+        />
+        <div className="absolute inset-0 bg-gradient-to-b from-section-dark-bg/90 via-section-dark-bg/75 to-section-dark-bg/95" />
+      </div>
+
+      <div className="container mx-auto px-6 relative z-10">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={isInView ? { opacity: 1, y: 0 } : {}}
