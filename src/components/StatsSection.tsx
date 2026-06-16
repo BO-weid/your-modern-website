@@ -93,7 +93,7 @@ export const StatsSection = () => {
               className="text-center"
             >
               <span
-                className="block text-6xl md:text-7xl lg:text-8xl font-sans font-black tracking-tighter leading-none text-primary tabular-nums"
+                className="block text-6xl md:text-7xl lg:text-8xl font-display font-extrabold tracking-tight leading-none text-primary tabular-nums"
                 style={{ textShadow: '0 1px 2px hsl(var(--primary) / 0.18)' }}
               >
                 {stat.value}{stat.suffix}
