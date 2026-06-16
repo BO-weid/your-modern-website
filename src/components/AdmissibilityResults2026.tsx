@@ -13,7 +13,7 @@ const stats: Stat[] = [
   { value: 64, suffix: '%', label: <>des étudiants de la promotion admissibles au <strong>TOP 5</strong></> },
   { value: 41, suffix: '%', label: <>des étudiants de la promotion admissibles au <strong>TOP 3</strong></> },
   { value: 16, suffix: '%', label: <>d'admissibles à <strong>HEC</strong></> },
-  { value: 71, suffix: '%', label: <>des admissibles au TOP 3 n'avaient pas la mention Très Bien au baccalauréat</> },
+  { value: 100, suffix: '%', label: <>des préparationnaires déclarés au concours</> },
   { value: 100, suffix: '%', label: <>des préparationnaires déclarés au concours</> },
 ];
 
