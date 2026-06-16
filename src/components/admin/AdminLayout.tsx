@@ -117,6 +117,7 @@ const navGroups: NavGroup[] = [
       // Régie Meta : surface en cours de construction (/admin/regie). En attendant,
       // Publicité et Landing Pages vivent ici et deviendront ses sous-vues au Jalon 1.
       { heading: 'Régie Meta' },
+      { name: 'Régie pub (Meta)', href: '/admin/regie', icon: BarChart3 },
       { name: 'Publicité', href: '/admin/publicite', icon: Megaphone },
       { name: 'Landing Pages', href: '/admin/landing-pages', icon: Target },
     ],
