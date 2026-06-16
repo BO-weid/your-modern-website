@@ -77,6 +77,19 @@ export const getEmailWrapper = (
         .content ul { color: #333; font-size: 15px; line-height: 1.8; margin: 0; padding-left: 20px; font-family: 'Georgia', Georgia, serif; }
         .content ol { color: #333; font-size: 15px; line-height: 1.8; margin: 0; padding-left: 20px; font-family: 'Georgia', Georgia, serif; }
         .content li { font-family: 'Georgia', Georgia, serif; margin-bottom: 4px; }
+        /* === Encadrés réutilisables === */
+        .info-box { background: #fbf6ed; border-left: 4px solid #ed7e33; border-radius: 6px; padding: 18px 22px; margin: 22px 0; }
+        .info-box p { margin: 0 0 8px 0; font-size: 15px; color: #2a2a2a; }
+        .info-box p:last-child { margin-bottom: 0; }
+        .steps-box { background: #ffffff; border: 1px solid #e5e0d6; border-radius: 8px; padding: 22px 24px; margin: 24px 0; }
+        .steps-box-title { font-family: 'Georgia', serif; color: #1a1a2e; font-size: 17px; font-weight: bold; margin: 0 0 14px 0; padding-bottom: 10px; border-bottom: 1px solid #ece4d6; }
+        .steps-box ol, .steps-box ul { margin: 0; padding-left: 22px; }
+        .steps-box li { margin-bottom: 8px; color: #333; font-size: 15px; line-height: 1.55; }
+        .quote-box { border-left: 3px solid #99404d; padding: 6px 18px; margin: 22px 0; font-style: italic; color: #555; font-size: 15px; line-height: 1.65; }
+        .highlight-box { background: #1a1a2e; border-radius: 8px; padding: 22px 24px; margin: 24px 0; text-align: center; }
+        .highlight-box p { color: #ffffff !important; margin: 0 0 10px 0; font-size: 15px; line-height: 1.6; }
+        .highlight-box p:last-child { margin-bottom: 0; }
+        .highlight-box strong { color: #ed7e33; }
         .cta { text-align: center; margin: 30px 0; }
         .button { background: #ed7e33; color: #1a365d !important; padding: 14px 28px; text-decoration: none; border-radius: 8px; font-weight: 600; font-size: 14px; display: inline-block; font-family: 'Georgia', Georgia, serif; }
         .footer { text-align: center; margin-top: 40px; padding: 20px; }
@@ -338,3 +351,42 @@ export const replaceVariables = (
   }
   return result;
 };
+
+// =====================================================================
+// Encadrés réutilisables — versions inline-style utilisables dans
+// n'importe quel wrapper (WeiD classique, Prépa ECG, School Talents).
+// Exemples d'usage dans une edge function :
+//   import { infoBox, stepsBox, quoteBox, highlightBox } from '../_shared/email-templates.ts';
+//   const content = `
+//     <p>Bonjour,</p>
+//     ${infoBox('<p><strong>Votre dossier est bien reçu.</strong> Réponse sous 48h.</p>')}
+//     ${stepsBox('Prochaines étapes', '<ol><li>Test de maths</li><li>Entretien</li><li>Réponse</li></ol>')}
+//   `;
+// =====================================================================
+
+export const infoBox = (innerHtml: string): string => `
+  <div style="background:#fbf6ed;border-left:4px solid #ed7e33;border-radius:6px;padding:18px 22px;margin:22px 0;font-family:Georgia,serif;color:#2a2a2a;font-size:15px;line-height:1.6;">
+    ${innerHtml}
+  </div>
+`;
+
+export const stepsBox = (title: string, innerHtml: string): string => `
+  <div style="background:#ffffff;border:1px solid #e5e0d6;border-radius:8px;padding:22px 24px;margin:24px 0;font-family:Georgia,serif;">
+    <div style="color:#1a1a2e;font-size:17px;font-weight:bold;margin:0 0 14px 0;padding-bottom:10px;border-bottom:1px solid #ece4d6;font-family:Georgia,serif;">${title}</div>
+    <div style="color:#333;font-size:15px;line-height:1.6;font-family:Georgia,serif;">${innerHtml}</div>
+  </div>
+`;
+
+export const quoteBox = (innerHtml: string, author?: string): string => `
+  <div style="border-left:3px solid #99404d;padding:6px 18px;margin:22px 0;font-style:italic;color:#555;font-size:15px;line-height:1.65;font-family:Georgia,serif;">
+    ${innerHtml}
+    ${author ? `<div style="margin-top:8px;font-style:normal;font-size:13px;color:#1a1a2e;font-weight:bold;">— ${author}</div>` : ''}
+  </div>
+`;
+
+export const highlightBox = (innerHtml: string): string => `
+  <div style="background:#1a1a2e;border-radius:8px;padding:22px 24px;margin:24px 0;text-align:center;font-family:Georgia,serif;color:#ffffff;font-size:15px;line-height:1.6;">
+    ${innerHtml}
+  </div>
+`;
+
