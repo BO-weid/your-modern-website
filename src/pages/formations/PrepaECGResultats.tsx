@@ -64,7 +64,7 @@ const PrepaECGResultats = () => {
                   <stat.icon className="w-7 h-7 text-primary" />
                 </div>
                 <div
-                  className="text-6xl md:text-7xl lg:text-8xl font-sans font-black tracking-tighter leading-none text-primary mb-3 tabular-nums"
+                  className="text-6xl md:text-7xl lg:text-8xl font-display font-extrabold tracking-tight leading-none text-primary mb-3 tabular-nums"
                   style={{ textShadow: '0 1px 2px hsl(var(--primary) / 0.18)' }}
                 >
                   {stat.value}
