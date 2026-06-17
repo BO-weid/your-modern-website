@@ -7,7 +7,7 @@ export interface PreviewWrapperSettings {
   footerAddress?: string;
 }
 
-export type WrapperVariant = 'prepa' | 'talents';
+export type WrapperVariant = 'prepa' | 'talents' | 'talents_artiste';
 
 const VARIANT_BANNERS: Record<WrapperVariant, { url: string; alt: string }> = {
   prepa: {
@@ -17,6 +17,10 @@ const VARIANT_BANNERS: Record<WrapperVariant, { url: string; alt: string }> = {
   talents: {
     url: '/__l5e/assets-v1/0219b613-67b7-4582-91b2-f1f50e1cb918/email-talents-banner-2026.png',
     alt: "WeiD Talents — Faire d'un talent le capital d'une vie",
+  },
+  talents_artiste: {
+    url: '/__l5e/assets-v1/5d5f0d34-db96-49ea-9388-0696e26574ed/email-talents-artiste-banner-2026.png',
+    alt: "WeiD Talents — Faire d'un talent le capital d'une vie — Bachelor Artistes",
   },
 };
 

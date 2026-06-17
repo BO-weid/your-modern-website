@@ -370,7 +370,7 @@ function TemplateEditorSheet({
     const inner = markdownToEmailHtml(renderTemplate(md, SAMPLE_VARS))
       || '<p style="color:#999;font-style:italic">(corps vide)</p>';
     const variant = (local.wrapper_variant ?? null) as WrapperVariant | null;
-    if (variant === 'prepa' || variant === 'talents') {
+    if (variant === 'prepa' || variant === 'talents' || variant === 'talents_artiste') {
       return wrapVariantPreview(inner, variant);
     }
     if (local.use_auto_wrapper) {
@@ -522,7 +522,8 @@ function TemplateEditorSheet({
                     <SelectContent>
                       <SelectItem value="none">Aucun habillage</SelectItem>
                       <SelectItem value="prepa">Habillage Prépa (bannière ECG/MPSI/PCSI)</SelectItem>
-                      <SelectItem value="talents">Habillage Talents (bannière WeiD Talents)</SelectItem>
+                      <SelectItem value="talents">Habillage Talents — Sportifs (kayak)</SelectItem>
+                      <SelectItem value="talents_artiste">Habillage Talents — Artistes (piano)</SelectItem>
                       <SelectItem value="legacy">Habillage WeiD classique (avec « Bonjour prénom »)</SelectItem>
                     </SelectContent>
                   </Select>
