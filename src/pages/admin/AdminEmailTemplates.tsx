@@ -178,6 +178,7 @@ const AdminEmailTemplates = ({ embedded = false }: { embedded?: boolean } = {}) 
         html_content: t.html_content,
         use_auto_wrapper: t.use_auto_wrapper ?? false,
         wrapper_variant: t.wrapper_variant ?? null,
+        include_rdv_card: !!t.include_rdv_card,
         category: t.is_system ? 'general' : t.category,
         variables: t.variables,
       }]).select().single();
