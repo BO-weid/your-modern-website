@@ -1,6 +1,7 @@
 import { Card } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -10,7 +11,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { Calendar } from '@/components/ui/calendar';
 import { useCampaignSegment, type SegmentFilters } from '@/hooks/useCampaignSegment';
 import { useState, useMemo } from 'react';
-import { AlertCircle, Info, Users, CalendarIcon } from 'lucide-react';
+import { AlertCircle, Info, Users, CalendarIcon, Mail } from 'lucide-react';
 import { format, startOfWeek, startOfMonth, subDays } from 'date-fns';
 import { fr } from 'date-fns/locale';
 import NonTargetableSheet from './NonTargetableSheet';
@@ -22,7 +23,10 @@ interface Props {
   setFilters: (f: SegmentFilters) => void;
   excludeRecentDays: number;
   setExcludeRecentDays: (n: number) => void;
+  manualEmails: string[];
+  setManualEmails: (v: string[]) => void;
 }
+
 
 // Source buckets (normalisés depuis crm_talents.source via SQL normalize_talent_source())
 const SOURCE_LABELS: Record<string, string> = {
