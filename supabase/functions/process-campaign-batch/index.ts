@@ -8,7 +8,7 @@
 // Voir send-campaign-test/index.ts pour le détail des raisons.
 //
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.4";
-import { getEmailWrapper } from "../_shared/email-templates.ts";
+import { getEmailWrapper, getVariantEmailWrapper, francoisLibertRdvCard, type WrapperVariant } from "../_shared/email-templates.ts";
 import { markdownToEmailHtml } from "../_shared/markdownToEmailHtml.ts";
 
 const corsHeaders = {
@@ -132,7 +132,7 @@ Deno.serve(async (req) => {
   const campaignIds = [...new Set((locked ?? []).map((r) => r.campaign_id))];
   const { data: campaigns } = await supabase
     .from("email_campaigns")
-    .select("id, name, subject, body_text, from_name, from_email, reply_to")
+    .select("id, name, subject, body_text, from_name, from_email, reply_to, wrapper_variant, include_rdv_card")
     .in("id", campaignIds);
   const campMap = new Map((campaigns ?? []).map((c) => [c.id, c]));
 
@@ -154,11 +154,19 @@ Deno.serve(async (req) => {
     const vars = (rec.personalization_data ?? {}) as Record<string, string>;
     const renderedSubject = renderTemplate(camp.subject ?? "", vars).trim();
     const renderedBodyText = renderTemplate(camp.body_text ?? "", vars);
-    const innerHtml = markdownToEmailHtml(renderedBodyText);
+    const variant = (camp.wrapper_variant ?? null) as WrapperVariant | null;
+    const includeRdv = !!camp.include_rdv_card;
+    const rdvHtml = includeRdv ? francoisLibertRdvCard() : "";
+    const innerHtml = markdownToEmailHtml(renderedBodyText) + rdvHtml;
     const civilite = (vars.civilite ?? "").trim() || undefined;
     const prenom = (vars.prenom ?? "").trim();
     const nom = (vars.nom ?? "").trim();
-    let html = getEmailWrapper(innerHtml, prenom, civilite, nom);
+    let html: string;
+    if (variant === 'prepa' || variant === 'talents' || variant === 'talents_artiste') {
+      html = getVariantEmailWrapper(innerHtml, variant);
+    } else {
+      html = getEmailWrapper(innerHtml, prenom, civilite, nom);
+    }
 
     const token = await makeUnsubscribeToken(rec.contact_id ?? "", rec.campaign_id, hmacSecret);
     const unsubUrl = `https://weid.education/unsubscribe?t=${token}`;

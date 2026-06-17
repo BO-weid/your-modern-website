@@ -12,9 +12,13 @@ import { Eye, Code2, FileText } from 'lucide-react';
 import MarkdownCampaignEditor from './MarkdownCampaignEditor';
 import { CAMPAIGN_TEMPLATES } from './campaignTemplates';
 import { markdownToEmailHtml } from '@/lib/markdownToEmailHtml';
+import { wrapVariantPreview, francoisLibertRdvCardPreview, type WrapperVariant as PreviewVariant } from '@/lib/emailWrapperPreview';
+import { Switch } from '@/components/ui/switch';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+
+type WrapperVariant = 'prepa' | 'talents' | 'talents_artiste';
 
 interface Props {
   name: string; setName: (v: string) => void;
@@ -23,12 +27,14 @@ interface Props {
   fromName: string; setFromName: (v: string) => void;
   fromEmail: string; setFromEmail: (v: string) => void;
   replyTo: string; setReplyTo: (v: string) => void;
+  wrapperVariant: WrapperVariant | null; setWrapperVariant: (v: WrapperVariant | null) => void;
+  includeRdvCard: boolean; setIncludeRdvCard: (v: boolean) => void;
   filters: SegmentFilters;
   excludeRecentDays: number;
 }
 
 export default function Step2Content(props: Props) {
-  const { name, setName, subject, setSubject, body, setBody, fromName, setFromName, fromEmail, setFromEmail, replyTo, setReplyTo, filters, excludeRecentDays } = props;
+  const { name, setName, subject, setSubject, body, setBody, fromName, setFromName, fromEmail, setFromEmail, replyTo, setReplyTo, wrapperVariant, setWrapperVariant, includeRdvCard, setIncludeRdvCard, filters, excludeRecentDays } = props;
   const [confirmTemplate, setConfirmTemplate] = useState<string>('');
 
   const { data: dbTemplates = [] } = useQuery({
@@ -36,7 +42,7 @@ export default function Step2Content(props: Props) {
     queryFn: async () => {
       const { data, error } = await supabase
         .from('email_templates')
-        .select('id, name, subject, body_md, html_content')
+        .select('id, name, subject, body_md, html_content, wrapper_variant, include_rdv_card')
         .order('name', { ascending: true });
       if (error) throw error;
       return data ?? [];
@@ -47,7 +53,11 @@ export default function Step2Content(props: Props) {
   const sample = buildVarsFromContact(summary?.first_contact);
   const previewSubject = renderTemplate(subject, sample) || '(sujet vide)';
   const renderedBody = renderTemplate(body, sample);
-  const previewHtml = markdownToEmailHtml(renderedBody) || '<p style="color:#999;font-style:italic">(contenu vide)</p>';
+  const rdvHtml = includeRdvCard ? francoisLibertRdvCardPreview() : '';
+  const innerHtml = (markdownToEmailHtml(renderedBody) || '<p style="color:#999;font-style:italic">(contenu vide)</p>') + rdvHtml;
+  const previewHtml = wrapperVariant
+    ? wrapVariantPreview(innerHtml, wrapperVariant as PreviewVariant)
+    : innerHtml;
 
   const insertVariable = (varName: string) => {
     const ta = document.querySelector<HTMLTextAreaElement>('.w-md-editor-text-input');
@@ -67,8 +77,9 @@ export default function Step2Content(props: Props) {
       if (!tpl) return;
       if (body.trim().length > 0 && !confirm('Remplacer le contenu actuel par le template ?')) return;
       setSubject(tpl.subject ?? '');
-      // Prefer markdown body; fallback to raw HTML if only html_content exists
       setBody(tpl.body_md && tpl.body_md.trim() ? tpl.body_md : (tpl.html_content ?? ''));
+      setWrapperVariant(((tpl as any).wrapper_variant as PreviewVariant | null) ?? null);
+      setIncludeRdvCard(!!(tpl as any).include_rdv_card);
       setConfirmTemplate('');
       return;
     }
@@ -126,6 +137,35 @@ export default function Step2Content(props: Props) {
           <Label>Objet de l'email</Label>
           <Input value={subject} onChange={(e) => setSubject(e.target.value)} placeholder="Bonjour {{prenom}}, …" />
         </div>
+
+        <div className="pt-2 border-t border-border/30 space-y-3">
+          <div>
+            <Label>Habillage (bannière + footer WeiD)</Label>
+            <Select
+              value={wrapperVariant ?? 'none'}
+              onValueChange={(v) => setWrapperVariant(v === 'none' ? null : (v as PreviewVariant))}
+            >
+              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="none">Aucun (mail brut, pas de bannière)</SelectItem>
+                <SelectItem value="prepa">Prépa — bannière ECG/MPSI/PCSI</SelectItem>
+                <SelectItem value="talents">Talents — bannière Bachelor</SelectItem>
+                <SelectItem value="talents_artiste">Talents Artiste — bannière Bachelor artistes</SelectItem>
+              </SelectContent>
+            </Select>
+            <p className="text-xs text-muted-foreground mt-1">
+              L'habillage choisi est appliqué à l'envoi réel (tests et campagne). Avec un habillage, l'en-tête « Madame, Monsieur, » est ajouté automatiquement.
+            </p>
+          </div>
+
+          <div className="flex items-center justify-between rounded-md border border-border/40 px-3 py-2">
+            <div>
+              <Label className="text-sm">Encart « Prendre RDV avec François Libert »</Label>
+              <p className="text-xs text-muted-foreground">Ajoute le bloc photo + bouton orange Calendly en bas du message.</p>
+            </div>
+            <Switch checked={includeRdvCard} onCheckedChange={setIncludeRdvCard} />
+          </div>
+        </div>
       </Card>
 
       <Card className="p-5 space-y-3 bg-muted/20">
@@ -182,12 +222,14 @@ export default function Step2Content(props: Props) {
               <div className="text-xs text-muted-foreground mb-3">
                 Aperçu rendu pour : <strong>{summary?.first_contact?.first_name} {summary?.first_contact?.last_name}</strong> ({summary?.first_contact?.email}) — largeur mail max 600px
               </div>
-              <div className="bg-white rounded-md mx-auto p-6" style={{ maxWidth: 600 }}>
-                <div className="text-base font-medium border-b pb-2 mb-3" style={{ color: '#0d2138', fontFamily: 'Georgia, serif' }}>
-                  {previewSubject}
-                </div>
+              <div className="text-xs text-muted-foreground mb-2">Objet : <strong>{previewSubject}</strong></div>
+              {wrapperVariant ? (
                 <div dangerouslySetInnerHTML={{ __html: previewHtml }} />
-              </div>
+              ) : (
+                <div className="bg-white rounded-md mx-auto p-6" style={{ maxWidth: 600 }}>
+                  <div dangerouslySetInnerHTML={{ __html: previewHtml }} />
+                </div>
+              )}
             </div>
           </TabsContent>
         </Tabs>

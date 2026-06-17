@@ -38,6 +38,8 @@ export default function AdminCampaignWizard() {
   const [replyTo, setReplyTo] = useState('francois.libert@weid.one');
   const [filters, setFilters] = useState<SegmentFilters>({});
   const [manualEmails, setManualEmails] = useState<string[]>([]);
+  const [wrapperVariant, setWrapperVariant] = useState<'prepa' | 'talents' | 'talents_artiste' | null>(null);
+  const [includeRdvCard, setIncludeRdvCard] = useState(false);
   const [excludeRecentDays, setExcludeRecentDays] = useState(7);
   const [testSentAt, setTestSentAt] = useState<string | null>(null);
   const [lastSavedAt, setLastSavedAt] = useState<Date | null>(null);
@@ -55,6 +57,8 @@ export default function AdminCampaignWizard() {
     setReplyTo(existing.reply_to ?? '');
     setFilters((existing.segment_filters as SegmentFilters) ?? {});
     setManualEmails(((existing as any).manual_emails as string[] | null) ?? []);
+    setWrapperVariant(((existing as any).wrapper_variant as any) ?? null);
+    setIncludeRdvCard(!!(existing as any).include_rdv_card);
     setTestSentAt(existing.test_sent_at);
   }, [existing]);
 
@@ -70,8 +74,10 @@ export default function AdminCampaignWizard() {
     reply_to: replyTo,
     segment_filters: filters as any,
     manual_emails: manualEmails.length > 0 ? manualEmails : null,
+    wrapper_variant: wrapperVariant,
+    include_rdv_card: includeRdvCard,
     status: 'draft' as const,
-  }), [campaignId, name, subject, body, fromName, fromEmail, replyTo, filters, manualEmails]);
+  } as any), [campaignId, name, subject, body, fromName, fromEmail, replyTo, filters, manualEmails, wrapperVariant, includeRdvCard]);
 
 
   const saveDraft = async (): Promise<string | undefined> => {
@@ -91,7 +97,7 @@ export default function AdminCampaignWizard() {
 
   // Auto-save every 10 seconds when there are pending changes (debounced via interval)
   const dirtyRef = useRef(false);
-  useEffect(() => { dirtyRef.current = true; }, [name, subject, body, fromName, fromEmail, replyTo, filters, manualEmails]);
+  useEffect(() => { dirtyRef.current = true; }, [name, subject, body, fromName, fromEmail, replyTo, filters, manualEmails, wrapperVariant, includeRdvCard]);
   useEffect(() => {
     const timer = setInterval(() => {
       if (dirtyRef.current && (name || subject || body)) {
@@ -177,6 +183,8 @@ export default function AdminCampaignWizard() {
               fromName={fromName} setFromName={setFromName}
               fromEmail={fromEmail} setFromEmail={setFromEmail}
               replyTo={replyTo} setReplyTo={setReplyTo}
+              wrapperVariant={wrapperVariant} setWrapperVariant={setWrapperVariant}
+              includeRdvCard={includeRdvCard} setIncludeRdvCard={setIncludeRdvCard}
               filters={filters} excludeRecentDays={excludeRecentDays}
             />
           )}
