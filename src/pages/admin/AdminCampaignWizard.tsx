@@ -165,8 +165,10 @@ export default function AdminCampaignWizard() {
         <div>
           {step === 1 && (
             <Step1Segment filters={filters} setFilters={setFilters}
-              excludeRecentDays={excludeRecentDays} setExcludeRecentDays={setExcludeRecentDays} />
+              excludeRecentDays={excludeRecentDays} setExcludeRecentDays={setExcludeRecentDays}
+              manualEmails={manualEmails} setManualEmails={setManualEmails} />
           )}
+
           {step === 2 && (
             <Step2Content
               name={name} setName={setName}
