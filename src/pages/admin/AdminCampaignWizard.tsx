@@ -37,6 +37,7 @@ export default function AdminCampaignWizard() {
   const [fromEmail, setFromEmail] = useState(FROM_EMAIL_OPTIONS[0].email);
   const [replyTo, setReplyTo] = useState('francois.libert@weid.one');
   const [filters, setFilters] = useState<SegmentFilters>({});
+  const [manualEmails, setManualEmails] = useState<string[]>([]);
   const [excludeRecentDays, setExcludeRecentDays] = useState(7);
   const [testSentAt, setTestSentAt] = useState<string | null>(null);
   const [lastSavedAt, setLastSavedAt] = useState<Date | null>(null);
@@ -53,8 +54,10 @@ export default function AdminCampaignWizard() {
     setFromEmail(existing.from_email ?? FROM_EMAIL_OPTIONS[0].email);
     setReplyTo(existing.reply_to ?? '');
     setFilters((existing.segment_filters as SegmentFilters) ?? {});
+    setManualEmails(((existing as any).manual_emails as string[] | null) ?? []);
     setTestSentAt(existing.test_sent_at);
   }, [existing]);
+
 
   // Build payload
   const payload = useMemo(() => ({
