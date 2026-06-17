@@ -101,13 +101,15 @@ const AdminEmailTemplates = ({ embedded = false }: { embedded?: boolean } = {}) 
       const html = rawHtml
         ? rawHtml
         : (tpl.body_md ? markdownToEmailHtml(tpl.body_md) : tpl.html_content);
+      const variant = (tpl.wrapper_variant ?? null) as WrapperVariant | null;
       const payload: any = {
         name: tpl.name.trim(),
         subject: tpl.subject.trim(),
         body_md: rawHtml ? '' : (tpl.body_md ?? ''),
         html_content: html || '<p></p>',
         body_html: rawHtml || null,
-        use_auto_wrapper: rawHtml ? false : (tpl.use_auto_wrapper ?? false),
+        use_auto_wrapper: rawHtml ? false : (variant ? false : (tpl.use_auto_wrapper ?? false)),
+        wrapper_variant: rawHtml ? null : variant,
         category: tpl.category,
         variables: extractVariables(`${tpl.subject} ${tpl.body_md ?? ''} ${rawHtml}`),
       };
@@ -130,6 +132,7 @@ const AdminEmailTemplates = ({ embedded = false }: { embedded?: boolean } = {}) 
             html_content: payload.html_content,
             body_html: payload.body_html,
             use_auto_wrapper: payload.use_auto_wrapper,
+            wrapper_variant: payload.wrapper_variant,
             variables: payload.variables,
           }
         : payload;
