@@ -22,7 +22,7 @@
 
 import "https://deno.land/x/xhr@0.1.0/mod.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.4";
-import { getEmailWrapper } from "../_shared/email-templates.ts";
+import { getEmailWrapper, getVariantEmailWrapper, francoisLibertRdvCard, type WrapperVariant } from "../_shared/email-templates.ts";
 import { markdownToEmailHtml } from "../_shared/markdownToEmailHtml.ts";
 
 const corsHeaders = {
