@@ -163,19 +163,23 @@ const AdminEmailTemplates = ({ embedded = false }: { embedded?: boolean } = {}) 
 
   const duplicateMutation = useMutation({
     mutationFn: async (t: EmailTemplate) => {
-      const { error } = await supabase.from('email_templates').insert([{
+      const { data, error } = await supabase.from('email_templates').insert([{
         name: `${t.name} (copie)`,
         subject: t.subject,
         body_md: t.body_md ?? '',
+        body_html: t.body_html ?? null,
         html_content: t.html_content,
+        use_auto_wrapper: t.use_auto_wrapper ?? false,
         category: t.is_system ? 'general' : t.category,
         variables: t.variables,
-      }]);
+      }]).select().single();
       if (error) throw error;
+      return data as EmailTemplate;
     },
-    onSuccess: () => {
+    onSuccess: (newTpl) => {
       queryClient.invalidateQueries({ queryKey: ['email-templates'] });
-      toast.success('Template dupliqué');
+      toast.success('Template dupliqué — ouverture de l\'éditeur');
+      setEditor(newTpl);
     },
     onError: (e: any) => toast.error(e.message || 'Erreur'),
   });
