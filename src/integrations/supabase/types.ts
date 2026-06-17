@@ -1400,6 +1400,7 @@ export type Database = {
           from_email: string
           from_name: string
           id: string
+          include_rdv_card: boolean
           manual_emails: string[] | null
           manual_recipient_ids: string[] | null
           name: string
@@ -1415,6 +1416,7 @@ export type Database = {
           test_sent_at: string | null
           unsubscribe_count: number
           updated_at: string
+          wrapper_variant: string | null
         }
         Insert: {
           body_text?: string
@@ -1427,6 +1429,7 @@ export type Database = {
           from_email?: string
           from_name?: string
           id?: string
+          include_rdv_card?: boolean
           manual_emails?: string[] | null
           manual_recipient_ids?: string[] | null
           name: string
@@ -1442,6 +1445,7 @@ export type Database = {
           test_sent_at?: string | null
           unsubscribe_count?: number
           updated_at?: string
+          wrapper_variant?: string | null
         }
         Update: {
           body_text?: string
@@ -1454,6 +1458,7 @@ export type Database = {
           from_email?: string
           from_name?: string
           id?: string
+          include_rdv_card?: boolean
           manual_emails?: string[] | null
           manual_recipient_ids?: string[] | null
           name?: string
@@ -1469,6 +1474,7 @@ export type Database = {
           test_sent_at?: string | null
           unsubscribe_count?: number
           updated_at?: string
+          wrapper_variant?: string | null
         }
         Relationships: []
       }
