@@ -69,8 +69,10 @@ export default function AdminCampaignWizard() {
     from_email: fromEmail,
     reply_to: replyTo,
     segment_filters: filters as any,
+    manual_emails: manualEmails.length > 0 ? manualEmails : null,
     status: 'draft' as const,
-  }), [campaignId, name, subject, body, fromName, fromEmail, replyTo, filters]);
+  }), [campaignId, name, subject, body, fromName, fromEmail, replyTo, filters, manualEmails]);
+
 
   const saveDraft = async (): Promise<string | undefined> => {
     setIsSavingDraft(true);
