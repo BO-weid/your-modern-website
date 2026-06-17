@@ -16,6 +16,8 @@ import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 
+type WrapperVariant = 'prepa' | 'talents' | 'talents_artiste';
+
 interface Props {
   name: string; setName: (v: string) => void;
   subject: string; setSubject: (v: string) => void;
@@ -23,12 +25,14 @@ interface Props {
   fromName: string; setFromName: (v: string) => void;
   fromEmail: string; setFromEmail: (v: string) => void;
   replyTo: string; setReplyTo: (v: string) => void;
+  wrapperVariant: WrapperVariant | null; setWrapperVariant: (v: WrapperVariant | null) => void;
+  includeRdvCard: boolean; setIncludeRdvCard: (v: boolean) => void;
   filters: SegmentFilters;
   excludeRecentDays: number;
 }
 
 export default function Step2Content(props: Props) {
-  const { name, setName, subject, setSubject, body, setBody, fromName, setFromName, fromEmail, setFromEmail, replyTo, setReplyTo, filters, excludeRecentDays } = props;
+  const { name, setName, subject, setSubject, body, setBody, fromName, setFromName, fromEmail, setFromEmail, replyTo, setReplyTo, wrapperVariant, setWrapperVariant, includeRdvCard, setIncludeRdvCard, filters, excludeRecentDays } = props;
   const [confirmTemplate, setConfirmTemplate] = useState<string>('');
 
   const { data: dbTemplates = [] } = useQuery({
