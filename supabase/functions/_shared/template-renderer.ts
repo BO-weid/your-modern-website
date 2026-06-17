@@ -42,7 +42,7 @@ export async function renderTemplate(
 ): Promise<RenderedTemplate> {
   const { data: template, error } = await supabase
     .from("email_templates")
-    .select("id, subject, html_content, body_md, body_html, use_auto_wrapper")
+    .select("id, subject, html_content, body_md, body_html, use_auto_wrapper, wrapper_variant")
     .eq("id", templateId)
     .single();
   if (error || !template) throw new Error(`Template not found: ${templateId}`);
