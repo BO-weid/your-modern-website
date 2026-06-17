@@ -1752,6 +1752,7 @@ export type Database = {
           updated_at: string
           use_auto_wrapper: boolean
           variables: Json | null
+          wrapper_variant: string | null
         }
         Insert: {
           body_html?: string | null
@@ -1767,6 +1768,7 @@ export type Database = {
           updated_at?: string
           use_auto_wrapper?: boolean
           variables?: Json | null
+          wrapper_variant?: string | null
         }
         Update: {
           body_html?: string | null
@@ -1782,6 +1784,7 @@ export type Database = {
           updated_at?: string
           use_auto_wrapper?: boolean
           variables?: Json | null
+          wrapper_variant?: string | null
         }
         Relationships: []
       }
