@@ -42,7 +42,7 @@ export default function Step2Content(props: Props) {
     queryFn: async () => {
       const { data, error } = await supabase
         .from('email_templates')
-        .select('id, name, subject, body_md, html_content')
+        .select('id, name, subject, body_md, html_content, wrapper_variant, include_rdv_card')
         .order('name', { ascending: true });
       if (error) throw error;
       return data ?? [];
@@ -53,7 +53,11 @@ export default function Step2Content(props: Props) {
   const sample = buildVarsFromContact(summary?.first_contact);
   const previewSubject = renderTemplate(subject, sample) || '(sujet vide)';
   const renderedBody = renderTemplate(body, sample);
-  const previewHtml = markdownToEmailHtml(renderedBody) || '<p style="color:#999;font-style:italic">(contenu vide)</p>';
+  const rdvHtml = includeRdvCard ? francoisLibertRdvCardPreview() : '';
+  const innerHtml = (markdownToEmailHtml(renderedBody) || '<p style="color:#999;font-style:italic">(contenu vide)</p>') + rdvHtml;
+  const previewHtml = wrapperVariant
+    ? wrapVariantPreview(innerHtml, wrapperVariant as PreviewVariant)
+    : innerHtml;
 
   const insertVariable = (varName: string) => {
     const ta = document.querySelector<HTMLTextAreaElement>('.w-md-editor-text-input');
@@ -73,8 +77,9 @@ export default function Step2Content(props: Props) {
       if (!tpl) return;
       if (body.trim().length > 0 && !confirm('Remplacer le contenu actuel par le template ?')) return;
       setSubject(tpl.subject ?? '');
-      // Prefer markdown body; fallback to raw HTML if only html_content exists
       setBody(tpl.body_md && tpl.body_md.trim() ? tpl.body_md : (tpl.html_content ?? ''));
+      setWrapperVariant(((tpl as any).wrapper_variant as PreviewVariant | null) ?? null);
+      setIncludeRdvCard(!!(tpl as any).include_rdv_card);
       setConfirmTemplate('');
       return;
     }
