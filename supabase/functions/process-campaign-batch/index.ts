@@ -154,11 +154,19 @@ Deno.serve(async (req) => {
     const vars = (rec.personalization_data ?? {}) as Record<string, string>;
     const renderedSubject = renderTemplate(camp.subject ?? "", vars).trim();
     const renderedBodyText = renderTemplate(camp.body_text ?? "", vars);
-    const innerHtml = markdownToEmailHtml(renderedBodyText);
+    const variant = (camp.wrapper_variant ?? null) as WrapperVariant | null;
+    const includeRdv = !!camp.include_rdv_card;
+    const rdvHtml = includeRdv ? francoisLibertRdvCard() : "";
+    const innerHtml = markdownToEmailHtml(renderedBodyText) + rdvHtml;
     const civilite = (vars.civilite ?? "").trim() || undefined;
     const prenom = (vars.prenom ?? "").trim();
     const nom = (vars.nom ?? "").trim();
-    let html = getEmailWrapper(innerHtml, prenom, civilite, nom);
+    let html: string;
+    if (variant === 'prepa' || variant === 'talents' || variant === 'talents_artiste') {
+      html = getVariantEmailWrapper(innerHtml, variant);
+    } else {
+      html = getEmailWrapper(innerHtml, prenom, civilite, nom);
+    }
 
     const token = await makeUnsubscribeToken(rec.contact_id ?? "", rec.campaign_id, hmacSecret);
     const unsubUrl = `https://weid.education/unsubscribe?t=${token}`;
