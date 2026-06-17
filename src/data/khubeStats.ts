@@ -21,7 +21,7 @@ export const KHUBE_MAX_EFFECTIF = 20;
 export const khubeMathsAppro: KhubeStat = {
   key: 'maths-appro',
   value: '+7',
-  label: 'points en maths approfondies',
+  label: 'points de moyenne en maths approfondies',
   detail: 'épreuve parisienne (ESSEC/HEC) · +6,7 en moyenne sur 3 promotions',
   period: '2026',
 };
@@ -29,7 +29,7 @@ export const khubeMathsAppro: KhubeStat = {
 export const khubeMathsAppli: KhubeStat = {
   key: 'maths-appli',
   value: '+6',
-  label: 'points en maths appliquées',
+  label: 'points de moyenne en maths appliquées',
   detail: 'épreuve parisienne (ESSEC/HEC)',
   period: '2026',
 };
