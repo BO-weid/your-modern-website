@@ -535,6 +535,21 @@ function TemplateEditorSheet({
                   </Select>
                 </div>
 
+                <div className="p-3 rounded-lg bg-[hsl(220,20%,16%)] border border-[hsl(220,20%,25%)] flex items-start gap-3">
+                  <Switch
+                    checked={!!local.include_rdv_card}
+                    onCheckedChange={(v) => setLocal({ ...local, include_rdv_card: v })}
+                    className="mt-1"
+                  />
+                  <div className="space-y-1">
+                    <Label className="cursor-pointer">Inclure l'encart « RDV François Libert »</Label>
+                    <p className="text-xs text-muted-foreground">
+                      Ajoute en bas du corps du mail la carte sombre avec photo, fonction et bouton « Prendre RDV »
+                      (identique à celle envoyée avec la brochure WeiD School Talents).
+                    </p>
+                  </div>
+                </div>
+
                 <div>
                   <Label className="mb-2 block">
                     {(local.wrapper_variant || local.use_auto_wrapper) ? 'Corps du mail (Markdown)' : 'Contenu complet (Markdown)'}
