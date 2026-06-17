@@ -319,6 +319,75 @@ export const getPrepaEcgEmailWrapper = (content: string): string => {
   `;
 };
 
+// =====================================================================
+// Habillages "variant" éditables depuis l'admin (Nouveau template) :
+//   - 'prepa'   → bannière Classes prépas ECG/MPSI/PCSI
+//   - 'talents' → bannière WeiD School Talents (kayak)
+// Greeting fixe "Madame, Monsieur," et footer WeiD standard (W e i D).
+// =====================================================================
+export type WrapperVariant = 'prepa' | 'talents';
+
+const VARIANT_BANNERS: Record<WrapperVariant, { url: string; alt: string }> = {
+  prepa: {
+    url: 'https://weid.education/__l5e/assets-v1/eeef0983-d36a-4cc2-a6f5-bfdbf89aab17/email-prepa-banner-2026.png',
+    alt: "WeiD — Le monde change, l'éducation aussi. Classes préparatoires ECG, MPSI, PCSI",
+  },
+  talents: {
+    url: 'https://weid.education/__l5e/assets-v1/0219b613-67b7-4582-91b2-f1f50e1cb918/email-talents-banner-2026.png',
+    alt: "WeiD Talents — Faire d'un talent le capital d'une vie",
+  },
+};
+
+export const getVariantEmailWrapper = (
+  content: string,
+  variant: WrapperVariant,
+): string => {
+  const banner = VARIANT_BANNERS[variant] ?? VARIANT_BANNERS.prepa;
+  return `
+    <!DOCTYPE html>
+    <html lang="fr">
+    <head>
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    </head>
+    <body style="margin:0;padding:0;background:#f4f1ea;font-family:Georgia,serif;">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#f4f1ea;">
+        <tr>
+          <td align="center" style="padding:24px 12px;">
+            <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:600px;max-width:100%;background:#ffffff;border-radius:12px;overflow:hidden;box-shadow:0 4px 20px rgba(0,0,0,0.08);">
+              <!-- BANNER -->
+              <tr>
+                <td style="padding:0;line-height:0;font-size:0;background:#0E2235;">
+                  <img src="${banner.url}" alt="${banner.alt}" width="600" style="display:block;width:100%;max-width:600px;height:auto;border:0;outline:none;text-decoration:none;" />
+                </td>
+              </tr>
+              <!-- CONTENT -->
+              <tr>
+                <td style="padding:32px 36px 28px;font-family:Georgia,serif;color:#2a2a2a;font-size:15px;line-height:1.6;">
+                  <h2 style="color:#1a1a2e;font-size:22px;margin:0 0 20px 0;font-family:Georgia,serif;">Madame, Monsieur,</h2>
+                  <div>${content}</div>
+                </td>
+              </tr>
+              <!-- FOOTER -->
+              <tr>
+                <td style="background:#0E2235;padding:24px 32px;text-align:center;font-family:Georgia,serif;">
+                  <div style="font-family:Georgia,serif;color:#ffffff;font-size:14px;font-weight:bold;margin-bottom:8px;letter-spacing:0.15em;">W e i D</div>
+                  <div style="font-family:Georgia,serif;color:#b8b8c4;font-size:12px;line-height:1.6;">
+                    Des questions ? <a href="mailto:contact@weid.one" style="color:#ed7e33;text-decoration:none;">contact@weid.one</a><br/>
+                    67 avenue Raymond Poincaré, 75016 Paris<br/>
+                    © ${new Date().getFullYear()} WeiD
+                  </div>
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+      </table>
+    </body>
+    </html>
+  `;
+};
+
 // Fetch template from database
 export const getEmailTemplate = async (
   supabase: any,

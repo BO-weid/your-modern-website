@@ -23,7 +23,7 @@ import MarkdownCampaignEditor from '@/components/admin/campaigns/MarkdownCampaig
 import { AVAILABLE_VARIABLES, renderTemplate } from '@/components/admin/campaigns/templateUtils';
 import { markdownToEmailHtml } from '@/lib/markdownToEmailHtml';
 import { Switch } from '@/components/ui/switch';
-import { wrapEmailPreview } from '@/lib/emailWrapperPreview';
+import { wrapEmailPreview, wrapVariantPreview, type WrapperVariant } from '@/lib/emailWrapperPreview';
 import AttachmentsManager from '@/components/admin/email-templates/AttachmentsManager';
 
 interface EmailTemplate {
@@ -34,6 +34,7 @@ interface EmailTemplate {
   body_md: string | null;
   body_html: string | null;
   use_auto_wrapper: boolean;
+  wrapper_variant?: WrapperVariant | null;
   is_system: boolean;
   variables: string[];
   category: string;
@@ -100,13 +101,15 @@ const AdminEmailTemplates = ({ embedded = false }: { embedded?: boolean } = {}) 
       const html = rawHtml
         ? rawHtml
         : (tpl.body_md ? markdownToEmailHtml(tpl.body_md) : tpl.html_content);
+      const variant = (tpl.wrapper_variant ?? null) as WrapperVariant | null;
       const payload: any = {
         name: tpl.name.trim(),
         subject: tpl.subject.trim(),
         body_md: rawHtml ? '' : (tpl.body_md ?? ''),
         html_content: html || '<p></p>',
         body_html: rawHtml || null,
-        use_auto_wrapper: rawHtml ? false : (tpl.use_auto_wrapper ?? false),
+        use_auto_wrapper: rawHtml ? false : (variant ? false : (tpl.use_auto_wrapper ?? false)),
+        wrapper_variant: rawHtml ? null : variant,
         category: tpl.category,
         variables: extractVariables(`${tpl.subject} ${tpl.body_md ?? ''} ${rawHtml}`),
       };
@@ -129,6 +132,7 @@ const AdminEmailTemplates = ({ embedded = false }: { embedded?: boolean } = {}) 
             html_content: payload.html_content,
             body_html: payload.body_html,
             use_auto_wrapper: payload.use_auto_wrapper,
+            wrapper_variant: payload.wrapper_variant,
             variables: payload.variables,
           }
         : payload;
@@ -170,6 +174,7 @@ const AdminEmailTemplates = ({ embedded = false }: { embedded?: boolean } = {}) 
         body_html: t.body_html ?? null,
         html_content: t.html_content,
         use_auto_wrapper: t.use_auto_wrapper ?? false,
+        wrapper_variant: t.wrapper_variant ?? null,
         category: t.is_system ? 'general' : t.category,
         variables: t.variables,
       }]).select().single();
@@ -187,7 +192,7 @@ const AdminEmailTemplates = ({ embedded = false }: { embedded?: boolean } = {}) 
   const handleNew = () => {
     setEditor({
       id: 'new', name: '', subject: '', body_md: '', html_content: '',
-      body_html: null, use_auto_wrapper: true,
+      body_html: null, use_auto_wrapper: false, wrapper_variant: 'prepa',
       category: 'general', is_system: false, variables: [],
       status: 'active', created_at: '', updated_at: '',
     });
@@ -364,6 +369,10 @@ function TemplateEditorSheet({
     const md = local.body_md ?? '';
     const inner = markdownToEmailHtml(renderTemplate(md, SAMPLE_VARS))
       || '<p style="color:#999;font-style:italic">(corps vide)</p>';
+    const variant = (local.wrapper_variant ?? null) as WrapperVariant | null;
+    if (variant === 'prepa' || variant === 'talents') {
+      return wrapVariantPreview(inner, variant);
+    }
     if (local.use_auto_wrapper) {
       return wrapEmailPreview(inner, SAMPLE_VARS.prenom, {
         greetingTemplate: wrapperSettings?.greeting_template,
@@ -485,22 +494,43 @@ function TemplateEditorSheet({
                 </TabsList>
 
               <TabsContent value="markdown" className="space-y-4 mt-4">
-                <div className="flex items-center justify-between gap-3 p-3 rounded-lg bg-[hsl(220,20%,16%)] border border-[hsl(220,20%,25%)]">
-                  <div className="space-y-0.5">
-                    <Label>Habillage WeiD automatique</Label>
-                    <p className="text-xs text-muted-foreground">
-                      Ajoute en-tête, intro, signature et footer. Vous ne rédigez que le corps.
-                    </p>
-                  </div>
-                  <Switch
-                    checked={!!local.use_auto_wrapper}
-                    onCheckedChange={(v) => setLocal({ ...local, use_auto_wrapper: v })}
-                  />
+                <div className="p-3 rounded-lg bg-[hsl(220,20%,16%)] border border-[hsl(220,20%,25%)] space-y-2">
+                  <Label>Habillage automatique</Label>
+                  <p className="text-xs text-muted-foreground">
+                    Ajoute la bannière du haut, la formule « Madame, Monsieur, » et le footer WeiD.
+                    Vous ne rédigez que le corps du mail.
+                  </p>
+                  <Select
+                    value={
+                      local.wrapper_variant
+                        ? local.wrapper_variant
+                        : (local.use_auto_wrapper ? 'legacy' : 'none')
+                    }
+                    onValueChange={(v) => {
+                      if (v === 'none') {
+                        setLocal({ ...local, wrapper_variant: null, use_auto_wrapper: false });
+                      } else if (v === 'legacy') {
+                        setLocal({ ...local, wrapper_variant: null, use_auto_wrapper: true });
+                      } else {
+                        setLocal({ ...local, wrapper_variant: v as WrapperVariant, use_auto_wrapper: false });
+                      }
+                    }}
+                  >
+                    <SelectTrigger className="bg-[hsl(220,20%,12%)] border-[hsl(220,20%,25%)]">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="none">Aucun habillage</SelectItem>
+                      <SelectItem value="prepa">Habillage Prépa (bannière ECG/MPSI/PCSI)</SelectItem>
+                      <SelectItem value="talents">Habillage Talents (bannière WeiD Talents)</SelectItem>
+                      <SelectItem value="legacy">Habillage WeiD classique (avec « Bonjour prénom »)</SelectItem>
+                    </SelectContent>
+                  </Select>
                 </div>
 
                 <div>
                   <Label className="mb-2 block">
-                    {local.use_auto_wrapper ? 'Corps du mail (Markdown)' : 'Contenu complet (Markdown)'}
+                    {(local.wrapper_variant || local.use_auto_wrapper) ? 'Corps du mail (Markdown)' : 'Contenu complet (Markdown)'}
                   </Label>
                   {hasOnlyHtml && (
                     <div className="mb-2 text-xs text-amber-400 bg-amber-500/10 border border-amber-500/30 rounded p-2">
