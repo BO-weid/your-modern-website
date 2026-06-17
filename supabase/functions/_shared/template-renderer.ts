@@ -2,7 +2,7 @@
 // Loads an email_templates row, applies the auto WeiD wrapper when enabled,
 // and returns ready-to-send {subject, html, attachments[]}.
 
-import { getEmailWrapper, getVariantEmailWrapper, type WrapperVariant } from "./email-templates.ts";
+import { getEmailWrapper, getVariantEmailWrapper, francoisLibertRdvCard, type WrapperVariant } from "./email-templates.ts";
 import { markdownToEmailHtml } from "./markdownToEmailHtml.ts";
 
 const VARIABLE_PATTERN = /\{\{\s*([a-zA-Z_][a-zA-Z0-9_]*)\s*\}\}/g;
