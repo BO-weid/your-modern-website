@@ -215,21 +215,98 @@ function DateRangeBlock({
   );
 }
 
-export default function Step1Segment({ filters, setFilters, excludeRecentDays, setExcludeRecentDays }: Props) {
+export default function Step1Segment({ filters, setFilters, excludeRecentDays, setExcludeRecentDays, manualEmails, setManualEmails }: Props) {
   const [showNonTargetable, setShowNonTargetable] = useState(false);
   const [showSample, setShowSample] = useState(false);
-  const { data: summary, isLoading } = useCampaignSegment(filters, excludeRecentDays, null);
+  const [rawEmailsInput, setRawEmailsInput] = useState<string>(manualEmails.join('\n'));
+  const manualMode = manualEmails.length > 0;
+  const { data: summary, isLoading } = useCampaignSegment(filters, excludeRecentDays, null, !manualMode);
 
   const update = (patch: Partial<SegmentFilters>) => setFilters({ ...filters, ...patch });
+
+  const parseEmails = (raw: string): string[] => {
+    const list = raw
+      .split(/[\s,;]+/)
+      .map((e) => e.trim().toLowerCase())
+      .filter(Boolean);
+    return Array.from(new Set(list));
+  };
+  const emailRegex = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+  const parsedEmails = useMemo(() => parseEmails(rawEmailsInput), [rawEmailsInput]);
+  const validEmails = useMemo(() => parsedEmails.filter((e) => emailRegex.test(e)), [parsedEmails]);
+  const invalidCount = parsedEmails.length - validEmails.length;
+
+  const applyManualEmails = () => {
+    setManualEmails(validEmails);
+  };
+  const clearManualEmails = () => {
+    setRawEmailsInput('');
+    setManualEmails([]);
+  };
 
   return (
     <div className="space-y-6">
       <div>
         <h2 className="text-xl font-semibold mb-1">Étape 1 — Segment</h2>
         <p className="text-sm text-muted-foreground">
-          Définissez les filtres pour cibler les destinataires. Les exclusions automatiques garantissent la conformité légale.
+          Définissez les filtres pour cibler les destinataires, ou collez directement une liste d'emails.
         </p>
       </div>
+
+      <Card className="p-5 space-y-3 bg-muted/20 border-primary/20">
+        <div className="flex items-center justify-between gap-2 flex-wrap">
+          <div className="flex items-center gap-2">
+            <Mail className="h-4 w-4" />
+            <Label className="text-sm font-medium">Liste d'emails directe (optionnel)</Label>
+          </div>
+          {manualMode && (
+            <Badge variant="default" className="bg-primary/90">
+              Mode liste manuelle actif — {manualEmails.length} email{manualEmails.length > 1 ? 's' : ''}
+            </Badge>
+          )}
+        </div>
+        <p className="text-xs text-muted-foreground">
+          Collez une liste d'emails (un par ligne, ou séparés par virgule/point-virgule).
+          Si renseignée, elle <strong>remplace</strong> les filtres ci-dessous. Les désabonnés et l'équipe interne restent exclus automatiquement.
+        </p>
+        <Textarea
+          value={rawEmailsInput}
+          onChange={(e) => setRawEmailsInput(e.target.value)}
+          placeholder="ex.&#10;jean.dupont@example.com&#10;marie.martin@example.com"
+          rows={5}
+          className="font-mono text-xs"
+        />
+        <div className="flex items-center justify-between gap-2 flex-wrap text-xs">
+          <div className="text-muted-foreground">
+            {parsedEmails.length === 0 ? (
+              <span>Aucun email saisi</span>
+            ) : (
+              <span>
+                <strong className="text-foreground">{validEmails.length}</strong> email{validEmails.length > 1 ? 's' : ''} valide{validEmails.length > 1 ? 's' : ''}
+                {invalidCount > 0 && <span className="text-amber-500"> · {invalidCount} invalide{invalidCount > 1 ? 's' : ''} ignoré{invalidCount > 1 ? 's' : ''}</span>}
+              </span>
+            )}
+          </div>
+          <div className="flex gap-2">
+            {manualMode && (
+              <Button type="button" variant="outline" size="sm" onClick={clearManualEmails}>
+                Effacer la liste
+              </Button>
+            )}
+            <Button
+              type="button"
+              size="sm"
+              onClick={applyManualEmails}
+              disabled={validEmails.length === 0 || (manualEmails.length === validEmails.length && manualEmails.every((e, i) => e === validEmails[i]))}
+            >
+              Utiliser cette liste
+            </Button>
+          </div>
+        </div>
+      </Card>
+
+      <div className={cn('space-y-6', manualMode && 'opacity-50 pointer-events-none')}>
+
 
       <Card className="p-5 space-y-5 bg-muted/20">
         <MultiToggle
