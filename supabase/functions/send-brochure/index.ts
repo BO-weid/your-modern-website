@@ -206,7 +206,7 @@ const buildSchoolTalentsProfileContent = (variant: 'sportif' | 'artiste'): strin
     ? 'Melvin, volleyeur professionnel et étudiant WeiD School Talents'
     : 'Lisa, pianiste au CRR de Paris et étudiante WeiD School Talents';
   const quote = variant === 'sportif'
-    ? `&laquo;&nbsp;Ce que WeiD m'apporte dépasse mes attentes. Mes profs cherchent avant tout à poursuivre de bonnes études, à trouver bien plus qu'une simple école.&nbsp;&raquo;`
+    ? `&laquo;&nbsp;Ce que WeiD m'apporte dépasse mes attentes. Les profs cherchent avant tout à nous faire progresser, à construire un projet qui va bien au-delà d'un diplôme.&nbsp;&raquo;`
     : `&laquo;&nbsp;Intégrer WeiD School Talents a été une révélation pour la réalisation de mon double projet. Je me prépare sereinement aux concours d'entrée du CNSMD, tout en poursuivant des études académiques exigeantes afin d'intégrer une grande école de commerce en master.&nbsp;&raquo;`;
   const author = variant === 'sportif'
     ? `— Melvin, volleyeur semi-professionnel au club de Fréjus Var Volley, et étudiant en 3ème année`
