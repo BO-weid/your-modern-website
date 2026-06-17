@@ -38,6 +38,8 @@ export default function AdminCampaignWizard() {
   const [replyTo, setReplyTo] = useState('francois.libert@weid.one');
   const [filters, setFilters] = useState<SegmentFilters>({});
   const [manualEmails, setManualEmails] = useState<string[]>([]);
+  const [wrapperVariant, setWrapperVariant] = useState<'prepa' | 'talents' | 'talents_artiste' | null>(null);
+  const [includeRdvCard, setIncludeRdvCard] = useState(false);
   const [excludeRecentDays, setExcludeRecentDays] = useState(7);
   const [testSentAt, setTestSentAt] = useState<string | null>(null);
   const [lastSavedAt, setLastSavedAt] = useState<Date | null>(null);
