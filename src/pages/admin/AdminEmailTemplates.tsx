@@ -369,6 +369,10 @@ function TemplateEditorSheet({
     const md = local.body_md ?? '';
     const inner = markdownToEmailHtml(renderTemplate(md, SAMPLE_VARS))
       || '<p style="color:#999;font-style:italic">(corps vide)</p>';
+    const variant = (local.wrapper_variant ?? null) as WrapperVariant | null;
+    if (variant === 'prepa' || variant === 'talents') {
+      return wrapVariantPreview(inner, variant);
+    }
     if (local.use_auto_wrapper) {
       return wrapEmailPreview(inner, SAMPLE_VARS.prenom, {
         greetingTemplate: wrapperSettings?.greeting_template,
