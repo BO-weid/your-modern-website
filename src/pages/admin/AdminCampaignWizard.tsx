@@ -183,6 +183,8 @@ export default function AdminCampaignWizard() {
               fromName={fromName} setFromName={setFromName}
               fromEmail={fromEmail} setFromEmail={setFromEmail}
               replyTo={replyTo} setReplyTo={setReplyTo}
+              wrapperVariant={wrapperVariant} setWrapperVariant={setWrapperVariant}
+              includeRdvCard={includeRdvCard} setIncludeRdvCard={setIncludeRdvCard}
               filters={filters} excludeRecentDays={excludeRecentDays}
             />
           )}
