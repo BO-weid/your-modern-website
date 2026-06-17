@@ -494,22 +494,43 @@ function TemplateEditorSheet({
                 </TabsList>
 
               <TabsContent value="markdown" className="space-y-4 mt-4">
-                <div className="flex items-center justify-between gap-3 p-3 rounded-lg bg-[hsl(220,20%,16%)] border border-[hsl(220,20%,25%)]">
-                  <div className="space-y-0.5">
-                    <Label>Habillage WeiD automatique</Label>
-                    <p className="text-xs text-muted-foreground">
-                      Ajoute en-tête, intro, signature et footer. Vous ne rédigez que le corps.
-                    </p>
-                  </div>
-                  <Switch
-                    checked={!!local.use_auto_wrapper}
-                    onCheckedChange={(v) => setLocal({ ...local, use_auto_wrapper: v })}
-                  />
+                <div className="p-3 rounded-lg bg-[hsl(220,20%,16%)] border border-[hsl(220,20%,25%)] space-y-2">
+                  <Label>Habillage automatique</Label>
+                  <p className="text-xs text-muted-foreground">
+                    Ajoute la bannière du haut, la formule « Madame, Monsieur, » et le footer WeiD.
+                    Vous ne rédigez que le corps du mail.
+                  </p>
+                  <Select
+                    value={
+                      local.wrapper_variant
+                        ? local.wrapper_variant
+                        : (local.use_auto_wrapper ? 'legacy' : 'none')
+                    }
+                    onValueChange={(v) => {
+                      if (v === 'none') {
+                        setLocal({ ...local, wrapper_variant: null, use_auto_wrapper: false });
+                      } else if (v === 'legacy') {
+                        setLocal({ ...local, wrapper_variant: null, use_auto_wrapper: true });
+                      } else {
+                        setLocal({ ...local, wrapper_variant: v as WrapperVariant, use_auto_wrapper: false });
+                      }
+                    }}
+                  >
+                    <SelectTrigger className="bg-[hsl(220,20%,12%)] border-[hsl(220,20%,25%)]">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="none">Aucun habillage</SelectItem>
+                      <SelectItem value="prepa">Habillage Prépa (bannière ECG/MPSI/PCSI)</SelectItem>
+                      <SelectItem value="talents">Habillage Talents (bannière WeiD Talents)</SelectItem>
+                      <SelectItem value="legacy">Habillage WeiD classique (avec « Bonjour {{prenom}} »)</SelectItem>
+                    </SelectContent>
+                  </Select>
                 </div>
 
                 <div>
                   <Label className="mb-2 block">
-                    {local.use_auto_wrapper ? 'Corps du mail (Markdown)' : 'Contenu complet (Markdown)'}
+                    {(local.wrapper_variant || local.use_auto_wrapper) ? 'Corps du mail (Markdown)' : 'Contenu complet (Markdown)'}
                   </Label>
                   {hasOnlyHtml && (
                     <div className="mb-2 text-xs text-amber-400 bg-amber-500/10 border border-amber-500/30 rounded p-2">
