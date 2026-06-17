@@ -23,7 +23,7 @@ import MarkdownCampaignEditor from '@/components/admin/campaigns/MarkdownCampaig
 import { AVAILABLE_VARIABLES, renderTemplate } from '@/components/admin/campaigns/templateUtils';
 import { markdownToEmailHtml } from '@/lib/markdownToEmailHtml';
 import { Switch } from '@/components/ui/switch';
-import { wrapEmailPreview, wrapVariantPreview, type WrapperVariant } from '@/lib/emailWrapperPreview';
+import { wrapEmailPreview, wrapVariantPreview, francoisLibertRdvCardPreview, type WrapperVariant } from '@/lib/emailWrapperPreview';
 import AttachmentsManager from '@/components/admin/email-templates/AttachmentsManager';
 
 interface EmailTemplate {
