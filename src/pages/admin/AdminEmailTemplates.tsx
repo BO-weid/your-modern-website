@@ -111,6 +111,7 @@ const AdminEmailTemplates = ({ embedded = false }: { embedded?: boolean } = {}) 
         body_html: rawHtml || null,
         use_auto_wrapper: rawHtml ? false : (variant ? false : (tpl.use_auto_wrapper ?? false)),
         wrapper_variant: rawHtml ? null : variant,
+        include_rdv_card: !!tpl.include_rdv_card,
         category: tpl.category,
         variables: extractVariables(`${tpl.subject} ${tpl.body_md ?? ''} ${rawHtml}`),
       };
