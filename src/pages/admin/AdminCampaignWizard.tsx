@@ -37,6 +37,7 @@ export default function AdminCampaignWizard() {
   const [fromEmail, setFromEmail] = useState(FROM_EMAIL_OPTIONS[0].email);
   const [replyTo, setReplyTo] = useState('francois.libert@weid.one');
   const [filters, setFilters] = useState<SegmentFilters>({});
+  const [manualEmails, setManualEmails] = useState<string[]>([]);
   const [excludeRecentDays, setExcludeRecentDays] = useState(7);
   const [testSentAt, setTestSentAt] = useState<string | null>(null);
   const [lastSavedAt, setLastSavedAt] = useState<Date | null>(null);
@@ -53,8 +54,10 @@ export default function AdminCampaignWizard() {
     setFromEmail(existing.from_email ?? FROM_EMAIL_OPTIONS[0].email);
     setReplyTo(existing.reply_to ?? '');
     setFilters((existing.segment_filters as SegmentFilters) ?? {});
+    setManualEmails(((existing as any).manual_emails as string[] | null) ?? []);
     setTestSentAt(existing.test_sent_at);
   }, [existing]);
+
 
   // Build payload
   const payload = useMemo(() => ({
@@ -66,8 +69,10 @@ export default function AdminCampaignWizard() {
     from_email: fromEmail,
     reply_to: replyTo,
     segment_filters: filters as any,
+    manual_emails: manualEmails.length > 0 ? manualEmails : null,
     status: 'draft' as const,
-  }), [campaignId, name, subject, body, fromName, fromEmail, replyTo, filters]);
+  }), [campaignId, name, subject, body, fromName, fromEmail, replyTo, filters, manualEmails]);
+
 
   const saveDraft = async (): Promise<string | undefined> => {
     setIsSavingDraft(true);
@@ -86,7 +91,7 @@ export default function AdminCampaignWizard() {
 
   // Auto-save every 10 seconds when there are pending changes (debounced via interval)
   const dirtyRef = useRef(false);
-  useEffect(() => { dirtyRef.current = true; }, [name, subject, body, fromName, fromEmail, replyTo, filters]);
+  useEffect(() => { dirtyRef.current = true; }, [name, subject, body, fromName, fromEmail, replyTo, filters, manualEmails]);
   useEffect(() => {
     const timer = setInterval(() => {
       if (dirtyRef.current && (name || subject || body)) {
@@ -96,7 +101,8 @@ export default function AdminCampaignWizard() {
     }, 10000);
     return () => clearInterval(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [name, subject, body, fromName, fromEmail, replyTo, filters, campaignId]);
+  }, [name, subject, body, fromName, fromEmail, replyTo, filters, manualEmails, campaignId]);
+
 
   const onConfirmSend = async () => {
     // Will be wired to A.4 send-campaign edge function. For now, mark as scheduled to indicate readiness.
@@ -159,8 +165,10 @@ export default function AdminCampaignWizard() {
         <div>
           {step === 1 && (
             <Step1Segment filters={filters} setFilters={setFilters}
-              excludeRecentDays={excludeRecentDays} setExcludeRecentDays={setExcludeRecentDays} />
+              excludeRecentDays={excludeRecentDays} setExcludeRecentDays={setExcludeRecentDays}
+              manualEmails={manualEmails} setManualEmails={setManualEmails} />
           )}
+
           {step === 2 && (
             <Step2Content
               name={name} setName={setName}

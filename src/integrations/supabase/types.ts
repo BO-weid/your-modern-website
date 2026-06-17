@@ -1400,6 +1400,7 @@ export type Database = {
           from_email: string
           from_name: string
           id: string
+          manual_emails: string[] | null
           manual_recipient_ids: string[] | null
           name: string
           opened_count: number
@@ -1426,6 +1427,7 @@ export type Database = {
           from_email?: string
           from_name?: string
           id?: string
+          manual_emails?: string[] | null
           manual_recipient_ids?: string[] | null
           name: string
           opened_count?: number
@@ -1452,6 +1454,7 @@ export type Database = {
           from_email?: string
           from_name?: string
           id?: string
+          manual_emails?: string[] | null
           manual_recipient_ids?: string[] | null
           name?: string
           opened_count?: number
