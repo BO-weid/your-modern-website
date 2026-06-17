@@ -15,13 +15,17 @@ import { Link } from 'react-router-dom';
 import campusWorking3 from '@/assets/campus-working-3.jpg';
 import campusWorking4 from '@/assets/campus-working-4.jpg';
 import mathematiquesTableauVert from '@/assets/mathematiques-tableau-vert.jpg';
+import { khubeProgressions, khubeMathsAppro, KHUBE_MAX_EFFECTIF, KHUBE_PROGRESSION_NOTE } from '@/data/khubeStats';
+import { orderByName, KHUBE_ORDER } from '@/lib/studentOrder';
 
-const resultats = [
-  { ecole: 'HEC Paris', admis: 3, icon: '🏆' },
-  { ecole: 'ESSEC', admis: 4, icon: '🥇' },
-  { ecole: 'ESCP', admis: 5, icon: '🥈' },
-  { ecole: 'EM Lyon', admis: 3, icon: '🏅' },
-  { ecole: 'EDHEC', admis: 2, icon: '🎖️' },
+// Trajectoires d'admissibilité 2026 (docx « Khûbe commando », initiales)
+const trajectoires2026 = [
+  { initiale: 'A.', ecole: 'admissible ESCP', gains: '+12 maths I · +6 maths II · +2 géopolitique HEC' },
+  { initiale: 'R.', ecole: 'admissible HEC', gains: '+11 maths I · +5 maths II · +4 géopolitique HEC' },
+  { initiale: 'S.', ecole: 'admissible HEC', gains: '+11 maths II · +9,5 maths I · +7 L&P · +4 ESH' },
+  { initiale: 'M.', ecole: 'admissible HEC', gains: '+10 maths I · +7 L&P · +7 espagnol · +6 synthèse' },
+  { initiale: 'L.', ecole: 'admissible ESSEC', gains: '+9 maths I · +6 et +5 en philo' },
+  { initiale: 'E-M.', ecole: 'admissible ESSEC', gains: '+6 maths II ESSEC · +5 L&P · +3 anglais' },
 ];
 
 const avantages = [
@@ -42,8 +46,8 @@ const avantages = [
   },
   {
     icon: TrendingUp,
-    title: 'Progression garantie',
-    description: "Méthodes éprouvées qui ont permis à nos khûbes de gagner en moyenne 2 à 3 rangs dans les classements.",
+    title: 'Une progression réelle',
+    description: "Des méthodes éprouvées : nos khûbes 2026 ont gagné en moyenne +7 points en maths approfondies à l'épreuve parisienne (ESSEC/HEC).",
   },
 ];
 
@@ -117,6 +121,7 @@ const pedagogie = [
 
 const PrepaECGCube = () => {
   const { data: khubeResults, isLoading } = useKhubeResults(true);
+  const orderedKhubes = orderByName(khubeResults ?? [], KHUBE_ORDER);
 
   return (
     <main className="min-h-screen bg-background">
@@ -145,9 +150,9 @@ const PrepaECGCube = () => {
         <div className="container mx-auto px-6">
           <div className="grid grid-cols-3 gap-8 max-w-3xl mx-auto">
             {[
-              { value: '20', label: 'étudiants maximum', icon: Users },
+              { value: String(KHUBE_MAX_EFFECTIF), label: 'étudiants maximum', icon: Users },
               { value: '100%', label: 'suivi personnalisé', icon: Target },
-              { value: '3+', label: "rangs gagnés en moyenne", icon: Award },
+              { value: '+7', label: 'points en maths (appro, 2026)', icon: Award },
             ].map((stat, index) => (
               <motion.div
                 key={stat.label}
@@ -186,16 +191,9 @@ const PrepaECGCube = () => {
           </motion.div>
 
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 md:gap-6">
-            {[
-              { value: '+5,50', subject: 'LVA HEC' },
-              { value: '+5,15', subject: 'Maths appro HEC' },
-              { value: '+3,87', subject: 'Maths appli HEC' },
-              { value: '+3,20', subject: 'ESH HEC' },
-              { value: '+3,10', subject: 'L&P HEC' },
-              { value: '+2,95', subject: 'HGG ESSEC' },
-            ].map((stat, index) => (
+            {khubeProgressions.map((stat, index) => (
               <motion.div
-                key={stat.subject}
+                key={stat.key}
                 initial={{ opacity: 0, y: 30, scale: 0.9 }}
                 whileInView={{ opacity: 1, y: 0, scale: 1 }}
                 viewport={{ once: true }}
@@ -206,10 +204,55 @@ const PrepaECGCube = () => {
                   {stat.value}
                 </div>
                 <div className="text-xs md:text-sm text-foreground/60 mb-1">
-                  points en moyenne
+                  points · {stat.period}
                 </div>
                 <div className="text-sm md:text-base font-semibold text-foreground">
-                  {stat.subject}
+                  {stat.label}
+                </div>
+              </motion.div>
+            ))}
+          </div>
+
+          <p className="text-center text-xs text-foreground/50 max-w-2xl mx-auto mt-8">
+            {KHUBE_PROGRESSION_NOTE}
+          </p>
+        </div>
+      </section>
+
+      {/* Trajectoires d'admissibilité 2026 */}
+      <section className="py-20 md:py-28 bg-background">
+        <div className="container mx-auto px-6">
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="text-center max-w-3xl mx-auto mb-12"
+          >
+            <span className="section-subheading">Khûbe commando</span>
+            <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-4 mb-4">
+              Quelques <span className="text-gradient">trajectoires d'admissibilité 2026</span>
+            </h2>
+            <p className="text-foreground/70 leading-relaxed">
+              Des parcours réels, mesurés en points gagnés entre la 2e année et la khûbe.
+            </p>
+          </motion.div>
+
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 max-w-5xl mx-auto">
+            {trajectoires2026.map((t, index) => (
+              <motion.div
+                key={t.initiale + t.ecole}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: index * 0.08 }}
+                className="glass-card p-6 rounded-2xl flex items-start gap-4"
+              >
+                <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
+                  <span className="text-lg font-serif font-bold text-primary">{t.initiale}</span>
+                </div>
+                <div>
+                  <p className="font-semibold text-primary mb-1">{t.ecole}</p>
+                  <p className="text-sm text-foreground/70 leading-snug">{t.gains}</p>
                 </div>
               </motion.div>
             ))}
@@ -262,6 +305,82 @@ const PrepaECGCube = () => {
                 </p>
               </div>
             </motion.div>
+          </div>
+        </div>
+      </section>
+
+      {/* La nouvelle classe de khûbe 2026-27 */}
+      <section className="py-20 md:py-28 bg-secondary/30">
+        <div className="container mx-auto px-6">
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="text-center max-w-3xl mx-auto mb-12"
+          >
+            <span className="section-subheading">2026-27</span>
+            <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-4 mb-4">
+              La nouvelle <span className="text-gradient">classe de khûbe</span>
+            </h2>
+            <p className="text-foreground/70 leading-relaxed">
+              Une khûbe « commando » : {KHUBE_MAX_EFFECTIF} étudiants maximum, un programme qui
+              traite chaque matière pour ce qu'elle est — consolidation là où il faut, classe
+              « étoile » là où on vise le sommet.
+            </p>
+          </motion.div>
+
+          {/* Diptyque nouveau carré / machine de guerre */}
+          <div className="grid md:grid-cols-2 gap-6 max-w-4xl mx-auto mb-10">
+            <motion.div
+              initial={{ opacity: 0, x: -20 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true }}
+              className="glass-card p-8 rounded-3xl"
+            >
+              <div className="flex items-center gap-3 mb-4">
+                <div className="w-11 h-11 rounded-xl bg-primary/10 flex items-center justify-center">
+                  <BookOpen className="w-6 h-6 text-primary" />
+                </div>
+                <h3 className="text-lg font-serif font-bold text-foreground">Comme un nouveau carré</h3>
+              </div>
+              <p className="text-foreground/70 leading-relaxed text-sm">
+                Dans les matières à consolider, on reprend les bases avec l'humilité d'un
+                nouveau départ : remise à niveau ciblée, méthode, et entraînement régulier.
+              </p>
+            </motion.div>
+
+            <motion.div
+              initial={{ opacity: 0, x: 20 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true }}
+              className="glass-card p-8 rounded-3xl"
+            >
+              <div className="flex items-center gap-3 mb-4">
+                <div className="w-11 h-11 rounded-xl bg-primary/10 flex items-center justify-center">
+                  <Zap className="w-6 h-6 text-primary" />
+                </div>
+                <h3 className="text-lg font-serif font-bold text-foreground">Comme une machine de guerre</h3>
+              </div>
+              <p className="text-foreground/70 leading-relaxed text-sm">
+                Dans les matières fortes, cours en classe « étoile » : largement bâtis sur de
+                vrais sujets de concours, avec corrections individualisées — pour viser le haut du panier.
+              </p>
+            </motion.div>
+          </div>
+
+          <div className="grid grid-cols-3 gap-4 max-w-3xl mx-auto">
+            {[
+              { value: String(KHUBE_MAX_EFFECTIF), label: 'étudiants maximum' },
+              { value: '3', label: 'concours blancs en carré/khûbe' },
+              { value: '100%', label: 'suivi individualisé' },
+            ].map((s) => (
+              <div key={s.label} className="text-center p-5 rounded-2xl bg-white border border-border">
+                <div className="text-3xl md:text-4xl font-display font-extrabold text-primary tabular-nums leading-none mb-2">
+                  {s.value}
+                </div>
+                <p className="text-xs text-foreground/60 leading-snug">{s.label}</p>
+              </div>
+            ))}
           </div>
         </div>
       </section>
@@ -363,8 +482,10 @@ const PrepaECGCube = () => {
                   Les candidatures pour la classe khûbe sont ouvertes dès la publication des résultats. 
                   Un entretien approfondi permet d'évaluer votre motivation et de construire ensemble votre stratégie.
                 </p>
-                <Button className="rounded-full w-full">
-                  Prendre rendez-vous
+                <Button className="rounded-full w-full" asChild>
+                  <a href="https://calendly.com/simon-chaussende/rdv" target="_blank" rel="noopener noreferrer">
+                    Prendre rendez-vous
+                  </a>
                 </Button>
               </div>
             </motion.div>
@@ -396,7 +517,7 @@ const PrepaECGCube = () => {
             </div>
           ) : (
             <div className="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto mb-12">
-              {(khubeResults?.slice(0, 6) ?? []).map((student, index, list) => (
+              {orderedKhubes.slice(0, 6).map((student, index, list) => (
                 <div
                   key={student.id}
                   className={list.length === 4 && index === 3 ? 'md:col-start-2' : ''}
@@ -534,11 +655,13 @@ const PrepaECGCube = () => {
               et découvrir comment notre classe khûbe peut vous aider à atteindre vos objectifs.
             </p>
             <div className="flex flex-wrap gap-4 justify-center">
-              <Button size="lg" className="rounded-full">
-                Candidater maintenant
+              <Button size="lg" className="rounded-full" asChild>
+                <Link to="/candidature">Candidater maintenant</Link>
               </Button>
               <Button size="lg" variant="outline" className="rounded-full" asChild>
-                Télécharger la brochure khûbe
+                <a href="https://calendly.com/simon-chaussende/rdv" target="_blank" rel="noopener noreferrer">
+                  Être rappelé
+                </a>
               </Button>
             </div>
           </motion.div>

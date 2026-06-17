@@ -16,6 +16,7 @@ const formations = [
       { label: 'Présentation', href: '/formations/prepa-ecg' },
       { label: 'Équipe pédagogique', href: '/formations/prepa-ecg/professeurs' },
       { label: 'Nos résultats', href: '/formations/prepa-ecg/resultats' },
+      { label: 'Classe de khûbe', href: '/formations/prepa-ecg/khube' },
       { label: 'FAQ', href: '/faq' },
     ],
     hasStages: true,

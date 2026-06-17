@@ -16,6 +16,7 @@ import figaroClassement from '@/assets/figaro-classement-ecg-2025.png.asset.json
 import RankingsDownloadDialog from '@/components/RankingsDownloadDialog';
 import { AdmissibilityResults2026 } from '@/components/AdmissibilityResults2026';
 import { khubeProgressions as khubeProgressionsAll } from '@/data/khubeStats';
+import { orderByName, RESULTATS_ORDER } from '@/lib/studentOrder';
 
 
 const highlights = [
@@ -36,6 +37,7 @@ const concoursBlancs = [
 
 const PrepaECGResultats = () => {
   const { data: allResults, isLoading } = useAllResults();
+  const orderedResults = orderByName(allResults ?? [], RESULTATS_ORDER);
 
   return (
     <main className="min-h-screen bg-background">
@@ -56,178 +58,7 @@ const PrepaECGResultats = () => {
       {/* 1. Admissibilité 2026 — actualité forte */}
       <AdmissibilityResults2026 />
 
-      {/* 2. Chiffres clés sur 3 ans (sans pictogrammes) */}
-      <section className="py-16 bg-section-light-bg">
-        <div className="container mx-auto px-6">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
-            {highlights.map((stat, index) => (
-              <motion.div
-                key={stat.label}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: index * 0.1 }}
-                className="text-center"
-              >
-                <div
-                  className="text-6xl md:text-7xl lg:text-8xl font-display font-extrabold tracking-tight leading-none text-primary mb-3 tabular-nums"
-                  style={{ textShadow: '0 1px 2px hsl(var(--primary) / 0.18)' }}
-                >
-                  {stat.value}
-                </div>
-                <div className="text-section-light-muted text-sm md:text-base">{stat.label}</div>
-              </motion.div>
-            ))}
-          </div>
-
-          {/* Badge "Moyenne sur 3 ans" */}
-          <motion.div
-            initial={{ opacity: 0, y: 10 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="mt-10 flex justify-center"
-          >
-            <div className="group inline-flex items-center gap-3 px-6 py-4 rounded-2xl bg-gradient-to-r from-primary/15 to-gold/15 border-2 border-primary/30 shadow-lg hover:shadow-xl hover:border-primary/50 hover:scale-105 transition-all duration-300 cursor-default">
-              <div className="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center group-hover:bg-primary/30 group-hover:scale-110 transition-all duration-300">
-                <Target className="w-5 h-5 text-primary group-hover:rotate-12 transition-transform duration-300" />
-              </div>
-              <div className="text-left">
-                <p className="text-lg font-bold text-primary">Moyenne sur 3 ans</p>
-                <p className="text-sm text-section-light-muted">
-                  Résultats au concours BCE selon le classement SIGEM, documentés par Le Figaro Étudiant et Major-Prépa
-                </p>
-              </div>
-            </div>
-          </motion.div>
-        </div>
-      </section>
-
-      {/* 3. Reconnaissance extérieure — SIGEM, Major Prépa, Le Figaro */}
-      <section className="py-16 md:py-24 bg-background">
-        <div className="container mx-auto px-6">
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="text-center max-w-4xl mx-auto mb-12"
-          >
-            <span className="section-subheading">Reconnaissance extérieure</span>
-            <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-4 mb-4">
-              WeiD parmi les <span className="text-gradient">meilleures prépas</span> de France
-            </h2>
-            <p className="text-muted-foreground text-base md:text-lg leading-relaxed">
-              Des classements indépendants, repris par Le Figaro Étudiant et Major-Prépa.
-            </p>
-            <div className="mt-6">
-              <RankingsDownloadDialog
-                trigger={
-                  <Button variant="outline" className="rounded-full">
-                    <Download className="w-4 h-4 mr-2" />
-                    Télécharger les classements en PDF
-                  </Button>
-                }
-              />
-            </div>
-          </motion.div>
-
-          {/* Le Figaro Étudiant — en tête de la reconnaissance extérieure */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="max-w-3xl mx-auto text-center mb-8"
-          >
-            <span className="inline-flex items-center gap-2 text-primary font-semibold text-sm uppercase tracking-[0.2em] mb-4">
-              <Newspaper className="w-4 h-4" />
-              Le Figaro Étudiant
-            </span>
-            <h3 className="text-2xl md:text-3xl font-serif font-bold text-foreground mb-3">
-              WeiD dans le <span className="text-gradient">Top 10</span> des meilleures prépas ECG de France
-            </h3>
-            <p className="text-muted-foreground text-base leading-relaxed">
-              Classement 2025 des classes préparatoires économiques et commerciales — voie générale.
-            </p>
-          </motion.div>
-
-          <motion.figure
-            initial={{ opacity: 0, scale: 0.96 }}
-            whileInView={{ opacity: 1, scale: 1 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
-            className="max-w-2xl mx-auto rounded-2xl overflow-hidden shadow-2xl ring-1 ring-border mb-16"
-          >
-            <img
-              src={figaroClassement.url}
-              alt="Classement Le Figaro Étudiant — Top 10 des meilleures classes préparatoires ECG 2025 : WeiD classée 10ème"
-              className="w-full h-auto block"
-              loading="lazy"
-            />
-          </motion.figure>
-
-          {/* Deux classements côte à côte */}
-          <div className="grid lg:grid-cols-2 gap-8 max-w-7xl mx-auto">
-            {/* Classement officiel SIGEM */}
-            <div>
-              <h3 className="text-xl font-serif font-bold text-foreground mb-2 text-center">
-                Classement officiel <span className="text-primary">SIGEM 2023-2024</span>
-              </h3>
-              <p className="text-sm text-muted-foreground text-center mb-4">
-                Top 20 des prépas ECG selon le score SIGEM
-              </p>
-              <RankingTable compact showTitle={false} />
-              <div className="mt-4 text-center">
-                <div className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-primary/10 border border-primary/20">
-                  <Star className="w-4 h-4 text-primary" />
-                  <span className="text-sm font-semibold text-foreground">
-                    WeiD : <span className="text-primary">9ème</span> (+6 places)
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            {/* Classement Major Prépa */}
-            <div>
-              <h3 className="text-xl font-serif font-bold text-foreground mb-2 text-center">
-                Classement <span className="text-primary">Major-Prépa</span> (progression)
-              </h3>
-              <p className="text-sm text-muted-foreground text-center mb-4">
-                Top 12 des prépas ECG selon la valeur ajoutée 2025. La note mesure la progression entre le niveau des étudiants à l'entrée (RMI) et leurs résultats aux concours (RMF).
-              </p>
-              <ValueAddedRankingTable compact showTitle={false} />
-              <div className="mt-4 text-center">
-                <div className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gold/10 border border-gold/20">
-                  <Sparkles className="w-4 h-4 text-gold" />
-                  <span className="text-sm font-semibold text-foreground">
-                    WeiD : <span className="text-primary">1ère</span> pour la progression
-                  </span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Légende Major Prépa */}
-          <motion.p
-            initial={{ opacity: 0 }}
-            whileInView={{ opacity: 1 }}
-            viewport={{ once: true }}
-            className="text-muted-foreground text-sm leading-relaxed text-center max-w-3xl mx-auto mt-8"
-          >
-            Selon le{' '}
-            <a
-              href="https://major-prepa.com/classement/classement-2025-progression-bac-concours-prepas-ecg/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-primary hover:underline font-medium"
-            >
-              classement Major-Prépa 2025
-            </a>
-            , le <strong>RMI</strong> correspond au niveau des étudiants à la sortie du lycée,
-            le <strong>RMF</strong> traduit les performances aux concours.
-          </motion.p>
-        </div>
-      </section>
-
-      {/* 4. Réussir en deux ans, sans cuber */}
+      {/* 2. Réussir en deux ans, sans cuber */}
       <section className="py-20 md:py-28 bg-section-light-bg">
         <div className="container mx-auto px-6">
           <motion.div
@@ -236,7 +67,7 @@ const PrepaECGResultats = () => {
             viewport={{ once: true }}
             className="text-center max-w-3xl mx-auto mb-12"
           >
-            <span className="section-subheading">Deux ans, sans cuber</span>
+            <span className="section-subheading">L'efficacité de nos carrés</span>
             <h2 className="text-3xl md:text-4xl font-serif font-bold text-section-light-fg mt-4 mb-6">
               Réussir <span className="text-gradient">en deux ans</span>, sans cuber
             </h2>
@@ -336,6 +167,176 @@ const PrepaECGResultats = () => {
         </div>
       </section>
 
+      {/* 3. Reconnaissance extérieure — SIGEM, Major Prépa, Le Figaro */}
+      <section className="py-16 md:py-24 bg-background">
+        <div className="container mx-auto px-6">
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="text-center max-w-4xl mx-auto mb-12"
+          >
+            <span className="section-subheading">Reconnaissance extérieure</span>
+            <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-4 mb-4">
+              WeiD dans le <span className="text-gradient">Top 10</span> des meilleures prépas ECG de France
+            </h2>
+            <p className="text-muted-foreground text-base md:text-lg leading-relaxed">
+              Des classements indépendants, repris par Le Figaro Étudiant et Major-Prépa.
+            </p>
+          </motion.div>
+
+          {/* Trois classements côte à côte : SIGEM · Le Figaro · Major-Prépa */}
+          <div className="grid lg:grid-cols-3 gap-8 max-w-7xl mx-auto items-start">
+            {/* Classement officiel SIGEM */}
+            <div>
+              <h3 className="text-xl font-serif font-bold text-foreground mb-2 text-center">
+                Classement officiel <span className="text-primary">SIGEM 2023-2024</span>
+              </h3>
+              <p className="text-sm text-muted-foreground text-center mb-4">
+                Top 20 des prépas ECG selon le score SIGEM
+              </p>
+              <RankingTable compact showTitle={false} />
+              <div className="mt-4 text-center">
+                <div className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-primary/10 border border-primary/20">
+                  <Star className="w-4 h-4 text-primary" />
+                  <span className="text-sm font-semibold text-foreground">
+                    WeiD : <span className="text-primary">9ème</span> (+6 places)
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            {/* Le Figaro Étudiant — au centre */}
+            <div>
+              <h3 className="text-xl font-serif font-bold text-foreground mb-2 text-center">
+                Classement <span className="text-primary">Le Figaro Étudiant</span> (Top 10)
+              </h3>
+              <p className="text-sm text-muted-foreground text-center mb-4">
+                Top 10 des prépas ECG 2025 — voie générale.
+              </p>
+              <figure className="rounded-2xl overflow-hidden shadow-xl ring-1 ring-border">
+                <img
+                  src={figaroClassement.url}
+                  alt="Classement Le Figaro Étudiant — Top 10 des meilleures classes préparatoires ECG 2025 : WeiD classée 10ème"
+                  className="w-full h-auto block"
+                  loading="lazy"
+                />
+              </figure>
+              <div className="mt-4 text-center">
+                <div className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-primary/10 border border-primary/20">
+                  <Newspaper className="w-4 h-4 text-primary" />
+                  <span className="text-sm font-semibold text-foreground">
+                    WeiD : <span className="text-primary">10ème</span> de France
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            {/* Classement Major Prépa */}
+            <div>
+              <h3 className="text-xl font-serif font-bold text-foreground mb-2 text-center">
+                Classement <span className="text-primary">Major-Prépa</span> (progression)
+              </h3>
+              <p className="text-sm text-muted-foreground text-center mb-4">
+                Top 12 des prépas ECG selon la valeur ajoutée 2025. La note mesure la progression entre le niveau des étudiants à l'entrée (RMI) et leurs résultats aux concours (RMF).
+              </p>
+              <ValueAddedRankingTable compact showTitle={false} />
+              <div className="mt-4 text-center">
+                <div className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gold/10 border border-gold/20">
+                  <Sparkles className="w-4 h-4 text-gold" />
+                  <span className="text-sm font-semibold text-foreground">
+                    WeiD : <span className="text-primary">1ère</span> pour la progression
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Légende Major Prépa */}
+          <motion.p
+            initial={{ opacity: 0 }}
+            whileInView={{ opacity: 1 }}
+            viewport={{ once: true }}
+            className="text-muted-foreground text-sm leading-relaxed text-center max-w-3xl mx-auto mt-8"
+          >
+            Selon le{' '}
+            <a
+              href="https://major-prepa.com/classement/classement-2025-progression-bac-concours-prepas-ecg/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-primary hover:underline font-medium"
+            >
+              classement Major-Prépa 2025
+            </a>
+            , le <strong>RMI</strong> correspond au niveau des étudiants à la sortie du lycée,
+            le <strong>RMF</strong> traduit les performances aux concours.
+          </motion.p>
+
+          {/* Téléchargement des classements — bien visible, sous les 3 classements */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="mt-12 flex justify-center"
+          >
+            <RankingsDownloadDialog
+              trigger={
+                <Button size="lg" className="rounded-full px-8 shadow-lg shadow-primary/25">
+                  <Download className="w-5 h-5 mr-2" />
+                  Télécharger les classements en PDF
+                </Button>
+              }
+            />
+          </motion.div>
+        </div>
+      </section>
+
+      {/* 4. Chiffres clés sur 3 ans (sans pictogrammes) */}
+      <section className="py-16 bg-section-light-bg">
+        <div className="container mx-auto px-6">
+          {/* Badge "Moyenne sur 3 ans" — au-dessus des chiffres */}
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="mb-10 flex justify-center"
+          >
+            <div className="group inline-flex items-center gap-3 px-6 py-4 rounded-2xl bg-gradient-to-r from-primary/15 to-gold/15 border-2 border-primary/30 shadow-lg hover:shadow-xl hover:border-primary/50 hover:scale-105 transition-all duration-300 cursor-default">
+              <div className="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center group-hover:bg-primary/30 group-hover:scale-110 transition-all duration-300">
+                <Target className="w-5 h-5 text-primary group-hover:rotate-12 transition-transform duration-300" />
+              </div>
+              <div className="text-left">
+                <p className="text-lg font-bold text-primary">Moyenne d'intégration sur 3 ans</p>
+                <p className="text-sm text-section-light-muted">
+                  Résultats au concours BCE selon le classement SIGEM, documentés par Le Figaro Étudiant et Major-Prépa
+                </p>
+              </div>
+            </div>
+          </motion.div>
+
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
+            {highlights.map((stat, index) => (
+              <motion.div
+                key={stat.label}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: index * 0.1 }}
+                className="text-center"
+              >
+                <div
+                  className="text-6xl md:text-7xl lg:text-8xl font-display font-extrabold tracking-tight leading-none text-primary mb-3 tabular-nums"
+                  style={{ textShadow: '0 1px 2px hsl(var(--primary) / 0.18)' }}
+                >
+                  {stat.value}
+                </div>
+                <div className="text-section-light-muted text-sm md:text-base">{stat.label}</div>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* 5. La force des mathématiques */}
       <section className="py-20 md:py-28 bg-background">
         <div className="container mx-auto px-6">
@@ -365,8 +366,8 @@ const PrepaECGResultats = () => {
               <p className="text-primary/90 text-xs md:text-sm font-semibold uppercase tracking-[0.18em] mb-4">
                 Maths approfondies · épreuve parisienne (ESSEC/HEC)
               </p>
-              <div className="text-7xl md:text-8xl lg:text-9xl font-display font-extrabold text-primary leading-none mb-5 tabular-nums">
-                16,3<span className="text-3xl md:text-4xl text-primary/80 align-top">/20</span>
+              <div className="text-6xl md:text-7xl lg:text-8xl font-display font-extrabold text-primary leading-none mb-5 tabular-nums">
+                16,3<span className="text-2xl md:text-3xl text-primary/80 align-top">/20</span>
               </div>
               <span className="inline-flex items-center gap-2 rounded-full bg-primary/15 px-4 py-1.5 text-sm font-semibold text-primary">
                 <TrendingUp className="w-4 h-4" />
@@ -374,23 +375,6 @@ const PrepaECGResultats = () => {
               </span>
               <p className="mt-5 text-white/60 text-sm max-w-md mx-auto">
                 L'épreuve où les voies approfondies jouent leur plus gros coefficient est notre point fort historique.
-              </p>
-            </div>
-          </motion.div>
-
-          {/* Moyenne des khûbes — sur 3 ans (remontée) */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="max-w-3xl mx-auto mb-5"
-          >
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-5 rounded-2xl bg-navy-deep border border-border px-6 py-5 text-center">
-              <span className="text-4xl md:text-5xl font-serif font-bold text-primary leading-none">
-                16,27<span className="text-xl md:text-2xl text-primary/80">/20</span>
-              </span>
-              <p className="text-white/70 text-sm md:text-base sm:text-left max-w-sm">
-                de moyenne des khûbes en maths approfondies, sur 3 promotions
               </p>
             </div>
           </motion.div>
@@ -408,6 +392,23 @@ const PrepaECGResultats = () => {
               </p>
               <p className="mt-2 text-white/70 text-sm md:text-base max-w-md mx-auto">
                 en maths approfondies, à l'épreuve parisienne (ESSEC/HEC) · 2026
+              </p>
+            </div>
+          </motion.div>
+
+          {/* Moyenne des khûbes — sur 3 ans */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="max-w-3xl mx-auto mb-5"
+          >
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-5 rounded-2xl bg-navy-deep border border-border px-6 py-5 text-center">
+              <span className="text-4xl md:text-5xl font-serif font-bold text-primary leading-none">
+                16,27<span className="text-xl md:text-2xl text-primary/80">/20</span>
+              </span>
+              <p className="text-white/70 text-sm md:text-base sm:text-left max-w-sm">
+                de moyenne des khûbes en maths approfondies, sur 3 promotions
               </p>
             </div>
           </motion.div>
@@ -455,7 +456,7 @@ const PrepaECGResultats = () => {
             viewport={{ once: true }}
             className="text-center max-w-3xl mx-auto mb-12"
           >
-            <span className="section-subheading">Khûbe (3e année)</span>
+            <span className="section-subheading">La progression de nos khûbes</span>
             <h2 className="text-3xl md:text-4xl font-serif font-bold text-section-light-fg mt-4 mb-4">
               La khûbe, quand on la <span className="text-gradient">choisit</span>
             </h2>
@@ -556,7 +557,7 @@ const PrepaECGResultats = () => {
             </div>
           ) : (
             <div className="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto">
-              {allResults?.map((student, index) => (
+              {orderedResults.map((student, index) => (
                 <StudentResultCard
                   key={student.id}
                   student={student}
