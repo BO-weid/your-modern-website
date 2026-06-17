@@ -137,6 +137,35 @@ export default function Step2Content(props: Props) {
           <Label>Objet de l'email</Label>
           <Input value={subject} onChange={(e) => setSubject(e.target.value)} placeholder="Bonjour {{prenom}}, …" />
         </div>
+
+        <div className="pt-2 border-t border-border/30 space-y-3">
+          <div>
+            <Label>Habillage (bannière + footer WeiD)</Label>
+            <Select
+              value={wrapperVariant ?? 'none'}
+              onValueChange={(v) => setWrapperVariant(v === 'none' ? null : (v as PreviewVariant))}
+            >
+              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="none">Aucun (mail brut, pas de bannière)</SelectItem>
+                <SelectItem value="prepa">Prépa — bannière ECG/MPSI/PCSI</SelectItem>
+                <SelectItem value="talents">Talents — bannière Bachelor</SelectItem>
+                <SelectItem value="talents_artiste">Talents Artiste — bannière Bachelor artistes</SelectItem>
+              </SelectContent>
+            </Select>
+            <p className="text-xs text-muted-foreground mt-1">
+              L'habillage choisi est appliqué à l'envoi réel (tests et campagne). Avec un habillage, l'en-tête « Madame, Monsieur, » est ajouté automatiquement.
+            </p>
+          </div>
+
+          <div className="flex items-center justify-between rounded-md border border-border/40 px-3 py-2">
+            <div>
+              <Label className="text-sm">Encart « Prendre RDV avec François Libert »</Label>
+              <p className="text-xs text-muted-foreground">Ajoute le bloc photo + bouton orange Calendly en bas du message.</p>
+            </div>
+            <Switch checked={includeRdvCard} onCheckedChange={setIncludeRdvCard} />
+          </div>
+        </div>
       </Card>
 
       <Card className="p-5 space-y-3 bg-muted/20">
