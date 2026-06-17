@@ -57,6 +57,8 @@ export default function AdminCampaignWizard() {
     setReplyTo(existing.reply_to ?? '');
     setFilters((existing.segment_filters as SegmentFilters) ?? {});
     setManualEmails(((existing as any).manual_emails as string[] | null) ?? []);
+    setWrapperVariant(((existing as any).wrapper_variant as any) ?? null);
+    setIncludeRdvCard(!!(existing as any).include_rdv_card);
     setTestSentAt(existing.test_sent_at);
   }, [existing]);
 
