@@ -97,7 +97,7 @@ export default function AdminCampaignWizard() {
 
   // Auto-save every 10 seconds when there are pending changes (debounced via interval)
   const dirtyRef = useRef(false);
-  useEffect(() => { dirtyRef.current = true; }, [name, subject, body, fromName, fromEmail, replyTo, filters, manualEmails]);
+  useEffect(() => { dirtyRef.current = true; }, [name, subject, body, fromName, fromEmail, replyTo, filters, manualEmails, wrapperVariant, includeRdvCard]);
   useEffect(() => {
     const timer = setInterval(() => {
       if (dirtyRef.current && (name || subject || body)) {
