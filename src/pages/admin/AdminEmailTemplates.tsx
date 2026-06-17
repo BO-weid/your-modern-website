@@ -35,6 +35,7 @@ interface EmailTemplate {
   body_html: string | null;
   use_auto_wrapper: boolean;
   wrapper_variant?: WrapperVariant | null;
+  include_rdv_card?: boolean;
   is_system: boolean;
   variables: string[];
   category: string;
