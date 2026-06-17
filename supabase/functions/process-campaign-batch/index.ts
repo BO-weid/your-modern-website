@@ -132,7 +132,7 @@ Deno.serve(async (req) => {
   const campaignIds = [...new Set((locked ?? []).map((r) => r.campaign_id))];
   const { data: campaigns } = await supabase
     .from("email_campaigns")
-    .select("id, name, subject, body_text, from_name, from_email, reply_to")
+    .select("id, name, subject, body_text, from_name, from_email, reply_to, wrapper_variant, include_rdv_card")
     .in("id", campaignIds);
   const campMap = new Map((campaigns ?? []).map((c) => [c.id, c]));
 
