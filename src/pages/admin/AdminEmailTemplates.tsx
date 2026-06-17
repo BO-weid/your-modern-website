@@ -135,6 +135,7 @@ const AdminEmailTemplates = ({ embedded = false }: { embedded?: boolean } = {}) 
             body_html: payload.body_html,
             use_auto_wrapper: payload.use_auto_wrapper,
             wrapper_variant: payload.wrapper_variant,
+            include_rdv_card: payload.include_rdv_card,
             variables: payload.variables,
           }
         : payload;
