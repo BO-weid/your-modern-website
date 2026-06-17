@@ -12,6 +12,8 @@ import { Eye, Code2, FileText } from 'lucide-react';
 import MarkdownCampaignEditor from './MarkdownCampaignEditor';
 import { CAMPAIGN_TEMPLATES } from './campaignTemplates';
 import { markdownToEmailHtml } from '@/lib/markdownToEmailHtml';
+import { wrapVariantPreview, francoisLibertRdvCardPreview, type WrapperVariant as PreviewVariant } from '@/lib/emailWrapperPreview';
+import { Switch } from '@/components/ui/switch';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
