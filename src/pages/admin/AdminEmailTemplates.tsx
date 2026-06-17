@@ -34,6 +34,7 @@ interface EmailTemplate {
   body_md: string | null;
   body_html: string | null;
   use_auto_wrapper: boolean;
+  wrapper_variant?: WrapperVariant | null;
   is_system: boolean;
   variables: string[];
   category: string;
