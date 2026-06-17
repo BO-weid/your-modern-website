@@ -222,12 +222,14 @@ export default function Step2Content(props: Props) {
               <div className="text-xs text-muted-foreground mb-3">
                 Aperçu rendu pour : <strong>{summary?.first_contact?.first_name} {summary?.first_contact?.last_name}</strong> ({summary?.first_contact?.email}) — largeur mail max 600px
               </div>
-              <div className="bg-white rounded-md mx-auto p-6" style={{ maxWidth: 600 }}>
-                <div className="text-base font-medium border-b pb-2 mb-3" style={{ color: '#0d2138', fontFamily: 'Georgia, serif' }}>
-                  {previewSubject}
-                </div>
+              <div className="text-xs text-muted-foreground mb-2">Objet : <strong>{previewSubject}</strong></div>
+              {wrapperVariant ? (
                 <div dangerouslySetInnerHTML={{ __html: previewHtml }} />
-              </div>
+              ) : (
+                <div className="bg-white rounded-md mx-auto p-6" style={{ maxWidth: 600 }}>
+                  <div dangerouslySetInnerHTML={{ __html: previewHtml }} />
+                </div>
+              )}
             </div>
           </TabsContent>
         </Tabs>
