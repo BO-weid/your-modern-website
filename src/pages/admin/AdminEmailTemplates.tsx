@@ -174,6 +174,7 @@ const AdminEmailTemplates = ({ embedded = false }: { embedded?: boolean } = {}) 
         body_html: t.body_html ?? null,
         html_content: t.html_content,
         use_auto_wrapper: t.use_auto_wrapper ?? false,
+        wrapper_variant: t.wrapper_variant ?? null,
         category: t.is_system ? 'general' : t.category,
         variables: t.variables,
       }]).select().single();
