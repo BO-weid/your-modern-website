@@ -91,7 +91,7 @@ export default function AdminCampaignWizard() {
 
   // Auto-save every 10 seconds when there are pending changes (debounced via interval)
   const dirtyRef = useRef(false);
-  useEffect(() => { dirtyRef.current = true; }, [name, subject, body, fromName, fromEmail, replyTo, filters]);
+  useEffect(() => { dirtyRef.current = true; }, [name, subject, body, fromName, fromEmail, replyTo, filters, manualEmails]);
   useEffect(() => {
     const timer = setInterval(() => {
       if (dirtyRef.current && (name || subject || body)) {
@@ -101,7 +101,8 @@ export default function AdminCampaignWizard() {
     }, 10000);
     return () => clearInterval(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [name, subject, body, fromName, fromEmail, replyTo, filters, campaignId]);
+  }, [name, subject, body, fromName, fromEmail, replyTo, filters, manualEmails, campaignId]);
+
 
   const onConfirmSend = async () => {
     // Will be wired to A.4 send-campaign edge function. For now, mark as scheduled to indicate readiness.
