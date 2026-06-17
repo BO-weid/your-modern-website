@@ -224,11 +224,19 @@ Deno.serve(async (req) => {
 
     const renderedSubject = renderTemplate(campaign.subject ?? "", sampleVars);
     const renderedBody = renderTemplate(campaign.body_text ?? "", sampleVars);
-    const innerHtml = markdownToEmailHtml(renderedBody);
+    const variant = (campaign.wrapper_variant ?? null) as WrapperVariant | null;
+    const includeRdv = !!campaign.include_rdv_card;
+    const rdvHtml = includeRdv ? francoisLibertRdvCard() : "";
+    const innerHtml = markdownToEmailHtml(renderedBody) + rdvHtml;
     const civilite = (sampleVars.civilite ?? "").trim() || undefined;
     const prenom = (sampleVars.prenom ?? "").trim();
     const nom = (sampleVars.nom ?? "").trim();
-    let html = getEmailWrapper(innerHtml, prenom, civilite, nom);
+    let html: string;
+    if (variant === 'prepa' || variant === 'talents' || variant === 'talents_artiste') {
+      html = getVariantEmailWrapper(innerHtml, variant);
+    } else {
+      html = getEmailWrapper(innerHtml, prenom, civilite, nom);
+    }
 
     // Footer désabonnement avec token HMAC factice (campaign_id seul, pas de contact réel
     // pour un test admin) — le rendu HTML est identique au mail final.
