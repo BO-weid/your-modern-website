@@ -15,7 +15,6 @@ import heroImage from '@/assets/concours-blanc-weid.jpg';
 import figaroClassement from '@/assets/figaro-classement-ecg-2025.png.asset.json';
 import RankingsDownloadDialog from '@/components/RankingsDownloadDialog';
 import { AdmissibilityResults2026 } from '@/components/AdmissibilityResults2026';
-import { khubeProgressions as khubeProgressionsAll } from '@/data/khubeStats';
 import { orderByName, RESULTATS_ORDER } from '@/lib/studentOrder';
 
 
@@ -26,8 +25,6 @@ const highlights = [
   { value: '100%', label: 'transparents sur nos résultats' },
 ];
 
-// Progressions khûbe secondaires (hors maths, affichées sous le chiffre phare) — source : khubeStats.ts
-const khubeProgressions = khubeProgressionsAll.filter((p) => !p.key.startsWith('maths'));
 
 // Concours blancs sur les deux années (4 + 3)
 const concoursBlancs = [
@@ -490,26 +487,6 @@ const PrepaECGResultats = () => {
               </div>
             </div>
           </motion.div>
-
-          {/* Progressions secondaires */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-3xl mx-auto">
-            {khubeProgressions.map((prog, index) => (
-              <motion.div
-                key={prog.key}
-                initial={{ opacity: 0, scale: 0.9 }}
-                whileInView={{ opacity: 1, scale: 1 }}
-                viewport={{ once: true }}
-                transition={{ delay: index * 0.1 }}
-                className="p-5 rounded-2xl bg-white border border-border text-center"
-              >
-                <div className="text-3xl md:text-4xl font-serif font-bold text-primary mb-1">
-                  {prog.value}
-                </div>
-                <div className="text-xs text-section-light-muted leading-snug">{prog.label}</div>
-                <div className="text-[0.65rem] text-section-light-muted/70 mt-1">{prog.period}</div>
-              </motion.div>
-            ))}
-          </div>
 
           <p className="text-center text-xs text-section-light-muted max-w-2xl mx-auto mt-8">
             Progression = écart de note entre la 2<sup>e</sup> année et la khûbe, à l'épreuve ESSEC/HEC.
