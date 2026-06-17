@@ -8,7 +8,7 @@
 // Voir send-campaign-test/index.ts pour le détail des raisons.
 //
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.4";
-import { getEmailWrapper } from "../_shared/email-templates.ts";
+import { getEmailWrapper, getVariantEmailWrapper, francoisLibertRdvCard, type WrapperVariant } from "../_shared/email-templates.ts";
 import { markdownToEmailHtml } from "../_shared/markdownToEmailHtml.ts";
 
 const corsHeaders = {
