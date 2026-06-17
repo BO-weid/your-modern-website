@@ -384,59 +384,77 @@ export default function Step1Segment({ filters, setFilters, excludeRecentDays, s
           </div>
         </div>
       </Card>
+      </div>
 
-      <Alert className="border-primary/30 bg-primary/5">
-        <Users className="h-4 w-4" />
-        <AlertDescription>
-          {isLoading ? (
-            <span>Calcul du segment…</span>
-          ) : summary ? (
-            <div className="space-y-2">
+      {manualMode ? (
+        <Alert className="border-primary/30 bg-primary/5">
+          <Users className="h-4 w-4" />
+          <AlertDescription>
+            <div className="space-y-1">
               <div className="text-lg font-semibold text-foreground">
-                {summary.unique_recipients.toLocaleString('fr-FR')} destinataires uniques sélectionnés
+                {manualEmails.length.toLocaleString('fr-FR')} destinataire{manualEmails.length > 1 ? 's' : ''} (liste manuelle)
               </div>
-              <ul className="text-xs text-muted-foreground space-y-1 list-none">
-                <li>• {summary.duplicates_merged} talents fusionnés (même email → 1 destinataire)</li>
-                <li>
-                  •{' '}
+              <p className="text-xs text-muted-foreground">
+                Les filtres de segment sont ignorés. Les désabonnés et l'équipe interne (@weid) restent exclus automatiquement à l'envoi.
+              </p>
+            </div>
+          </AlertDescription>
+        </Alert>
+      ) : (
+        <Alert className="border-primary/30 bg-primary/5">
+          <Users className="h-4 w-4" />
+          <AlertDescription>
+            {isLoading ? (
+              <span>Calcul du segment…</span>
+            ) : summary ? (
+              <div className="space-y-2">
+                <div className="text-lg font-semibold text-foreground">
+                  {summary.unique_recipients.toLocaleString('fr-FR')} destinataires uniques sélectionnés
+                </div>
+                <ul className="text-xs text-muted-foreground space-y-1 list-none">
+                  <li>• {summary.duplicates_merged} talents fusionnés (même email → 1 destinataire)</li>
+                  <li>
+                    •{' '}
+                    <button
+                      type="button"
+                      className="underline hover:text-foreground"
+                      onClick={() => setShowNonTargetable(true)}
+                    >
+                      {summary.non_targetable_talents} non ciblables → voir la liste
+                    </button>
+                  </li>
+                  <li>
+                    • {summary.excluded_internal_team} membre{summary.excluded_internal_team > 1 ? 's' : ''} de l'équipe exclu{summary.excluded_internal_team > 1 ? 's' : ''} automatiquement (@weid.one/.education/.fr)
+                  </li>
+                  {summary.excluded_unsubscribed > 0 && (
+                    <li>• {summary.excluded_unsubscribed} désabonnés exclus (RGPD)</li>
+                  )}
+                  {summary.excluded_recent > 0 && (
+                    <li>• {summary.excluded_recent} récemment contactés exclus</li>
+                  )}
+                </ul>
+                {summary.first_contact && (
+                  <div className="text-xs text-muted-foreground flex items-center gap-1 pt-1">
+                    <Info className="h-3 w-3" /> Premier destinataire : {summary.first_contact.first_name} {summary.first_contact.last_name} ({summary.first_contact.email})
+                  </div>
+                )}
+                <div className="pt-1">
                   <button
                     type="button"
-                    className="underline hover:text-foreground"
-                    onClick={() => setShowNonTargetable(true)}
+                    className="text-xs text-primary hover:underline"
+                    onClick={() => setShowSample(true)}
                   >
-                    {summary.non_targetable_talents} non ciblables → voir la liste
+                    Voir un échantillon de 10 destinataires →
                   </button>
-                </li>
-                <li>
-                  • {summary.excluded_internal_team} membre{summary.excluded_internal_team > 1 ? 's' : ''} de l'équipe exclu{summary.excluded_internal_team > 1 ? 's' : ''} automatiquement (@weid.one/.education/.fr)
-                </li>
-                {summary.excluded_unsubscribed > 0 && (
-                  <li>• {summary.excluded_unsubscribed} désabonnés exclus (RGPD)</li>
-                )}
-                {summary.excluded_recent > 0 && (
-                  <li>• {summary.excluded_recent} récemment contactés exclus</li>
-                )}
-              </ul>
-              {summary.first_contact && (
-                <div className="text-xs text-muted-foreground flex items-center gap-1 pt-1">
-                  <Info className="h-3 w-3" /> Premier destinataire : {summary.first_contact.first_name} {summary.first_contact.last_name} ({summary.first_contact.email})
                 </div>
-              )}
-              <div className="pt-1">
-                <button
-                  type="button"
-                  className="text-xs text-primary hover:underline"
-                  onClick={() => setShowSample(true)}
-                >
-                  Voir un échantillon de 10 destinataires →
-                </button>
               </div>
-            </div>
-          ) : (
-            <span>Aucune donnée disponible</span>
-          )}
-        </AlertDescription>
-      </Alert>
+            ) : (
+              <span>Aucune donnée disponible</span>
+            )}
+          </AlertDescription>
+        </Alert>
+      )}
+
 
       <NonTargetableSheet open={showNonTargetable} onOpenChange={setShowNonTargetable} />
       <SampleRecipientsSheet
