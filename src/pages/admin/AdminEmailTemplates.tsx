@@ -523,7 +523,7 @@ function TemplateEditorSheet({
                       <SelectItem value="none">Aucun habillage</SelectItem>
                       <SelectItem value="prepa">Habillage Prépa (bannière ECG/MPSI/PCSI)</SelectItem>
                       <SelectItem value="talents">Habillage Talents (bannière WeiD Talents)</SelectItem>
-                      <SelectItem value="legacy">Habillage WeiD classique (avec « Bonjour {{prenom}} »)</SelectItem>
+                      <SelectItem value="legacy">Habillage WeiD classique (avec « Bonjour prénom »)</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
