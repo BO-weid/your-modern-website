@@ -55,17 +55,22 @@ export async function renderTemplate(
 
   const subject = renderVars(template.subject ?? "", vars).trim();
 
-  let html: string;
-  if (template.use_auto_wrapper) {
-    // Source: body_html if present, else body_md → markdown, else legacy html_content
-    let body = "";
+  const variant = (template.wrapper_variant ?? null) as WrapperVariant | null;
+  const renderBody = (): string => {
     if (template.body_html && template.body_html.trim()) {
-      body = renderVars(template.body_html, vars);
-    } else if (template.body_md && template.body_md.trim()) {
-      body = markdownToEmailHtml(renderVars(template.body_md, vars));
-    } else {
-      body = renderVars(template.html_content ?? "", vars);
+      return renderVars(template.body_html, vars);
     }
+    if (template.body_md && template.body_md.trim()) {
+      return markdownToEmailHtml(renderVars(template.body_md, vars));
+    }
+    return renderVars(template.html_content ?? "", vars);
+  };
+
+  let html: string;
+  if (variant === 'prepa' || variant === 'talents') {
+    html = getVariantEmailWrapper(renderBody(), variant);
+  } else if (template.use_auto_wrapper) {
+    const body = renderBody();
     const prenom = (vars.prenom ?? vars.firstName ?? "").trim();
     const civilite = (vars.civilite ?? "").trim() || undefined;
     const nom = (vars.nom ?? vars.lastName ?? "").trim();
