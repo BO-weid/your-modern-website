@@ -1,0 +1,1 @@
+ALTER TABLE public.email_templates ADD COLUMN IF NOT EXISTS include_rdv_card boolean NOT NULL DEFAULT false;

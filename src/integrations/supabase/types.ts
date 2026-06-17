@@ -1745,6 +1745,7 @@ export type Database = {
           created_at: string
           html_content: string
           id: string
+          include_rdv_card: boolean
           is_system: boolean
           name: string
           status: string
@@ -1761,6 +1762,7 @@ export type Database = {
           created_at?: string
           html_content: string
           id?: string
+          include_rdv_card?: boolean
           is_system?: boolean
           name: string
           status?: string
@@ -1777,6 +1779,7 @@ export type Database = {
           created_at?: string
           html_content?: string
           id?: string
+          include_rdv_card?: boolean
           is_system?: boolean
           name?: string
           status?: string

@@ -23,7 +23,7 @@ import MarkdownCampaignEditor from '@/components/admin/campaigns/MarkdownCampaig
 import { AVAILABLE_VARIABLES, renderTemplate } from '@/components/admin/campaigns/templateUtils';
 import { markdownToEmailHtml } from '@/lib/markdownToEmailHtml';
 import { Switch } from '@/components/ui/switch';
-import { wrapEmailPreview, wrapVariantPreview, type WrapperVariant } from '@/lib/emailWrapperPreview';
+import { wrapEmailPreview, wrapVariantPreview, francoisLibertRdvCardPreview, type WrapperVariant } from '@/lib/emailWrapperPreview';
 import AttachmentsManager from '@/components/admin/email-templates/AttachmentsManager';
 
 interface EmailTemplate {
@@ -35,6 +35,7 @@ interface EmailTemplate {
   body_html: string | null;
   use_auto_wrapper: boolean;
   wrapper_variant?: WrapperVariant | null;
+  include_rdv_card?: boolean;
   is_system: boolean;
   variables: string[];
   category: string;
@@ -110,6 +111,7 @@ const AdminEmailTemplates = ({ embedded = false }: { embedded?: boolean } = {}) 
         body_html: rawHtml || null,
         use_auto_wrapper: rawHtml ? false : (variant ? false : (tpl.use_auto_wrapper ?? false)),
         wrapper_variant: rawHtml ? null : variant,
+        include_rdv_card: !!tpl.include_rdv_card,
         category: tpl.category,
         variables: extractVariables(`${tpl.subject} ${tpl.body_md ?? ''} ${rawHtml}`),
       };
@@ -133,6 +135,7 @@ const AdminEmailTemplates = ({ embedded = false }: { embedded?: boolean } = {}) 
             body_html: payload.body_html,
             use_auto_wrapper: payload.use_auto_wrapper,
             wrapper_variant: payload.wrapper_variant,
+            include_rdv_card: payload.include_rdv_card,
             variables: payload.variables,
           }
         : payload;
@@ -175,6 +178,7 @@ const AdminEmailTemplates = ({ embedded = false }: { embedded?: boolean } = {}) 
         html_content: t.html_content,
         use_auto_wrapper: t.use_auto_wrapper ?? false,
         wrapper_variant: t.wrapper_variant ?? null,
+        include_rdv_card: !!t.include_rdv_card,
         category: t.is_system ? 'general' : t.category,
         variables: t.variables,
       }]).select().single();
@@ -192,7 +196,7 @@ const AdminEmailTemplates = ({ embedded = false }: { embedded?: boolean } = {}) 
   const handleNew = () => {
     setEditor({
       id: 'new', name: '', subject: '', body_md: '', html_content: '',
-      body_html: null, use_auto_wrapper: false, wrapper_variant: 'prepa',
+      body_html: null, use_auto_wrapper: false, wrapper_variant: 'prepa', include_rdv_card: false,
       category: 'general', is_system: false, variables: [],
       status: 'active', created_at: '', updated_at: '',
     });
@@ -361,14 +365,15 @@ function TemplateEditorSheet({
 
   const previewHtml = useMemo(() => {
     if (!local) return '';
+    const rdvHtml = local.include_rdv_card ? francoisLibertRdvCardPreview() : '';
     if (sourceMode === 'html') {
       const raw = (local.body_html ?? '').trim();
       if (!raw) return '<p style="color:#999;font-style:italic">(HTML vide — collez votre HTML)</p>';
-      return renderTemplate(raw, SAMPLE_VARS);
+      return renderTemplate(raw, SAMPLE_VARS) + rdvHtml;
     }
     const md = local.body_md ?? '';
-    const inner = markdownToEmailHtml(renderTemplate(md, SAMPLE_VARS))
-      || '<p style="color:#999;font-style:italic">(corps vide)</p>';
+    const inner = (markdownToEmailHtml(renderTemplate(md, SAMPLE_VARS))
+      || '<p style="color:#999;font-style:italic">(corps vide)</p>') + rdvHtml;
     const variant = (local.wrapper_variant ?? null) as WrapperVariant | null;
     if (variant === 'prepa' || variant === 'talents' || variant === 'talents_artiste') {
       return wrapVariantPreview(inner, variant);
@@ -382,6 +387,7 @@ function TemplateEditorSheet({
     }
     return inner;
   }, [local, wrapperSettings, sourceMode]);
+
 
   const insertVar = (name: string) => {
     if (!local) return;
@@ -527,6 +533,21 @@ function TemplateEditorSheet({
                       <SelectItem value="legacy">Habillage WeiD classique (avec « Bonjour prénom »)</SelectItem>
                     </SelectContent>
                   </Select>
+                </div>
+
+                <div className="p-3 rounded-lg bg-[hsl(220,20%,16%)] border border-[hsl(220,20%,25%)] flex items-start gap-3">
+                  <Switch
+                    checked={!!local.include_rdv_card}
+                    onCheckedChange={(v) => setLocal({ ...local, include_rdv_card: v })}
+                    className="mt-1"
+                  />
+                  <div className="space-y-1">
+                    <Label className="cursor-pointer">Inclure l'encart « RDV François Libert »</Label>
+                    <p className="text-xs text-muted-foreground">
+                      Ajoute en bas du corps du mail la carte sombre avec photo, fonction et bouton « Prendre RDV »
+                      (identique à celle envoyée avec la brochure WeiD School Talents).
+                    </p>
+                  </div>
                 </div>
 
                 <div>
