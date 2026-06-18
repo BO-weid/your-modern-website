@@ -457,6 +457,29 @@ export default function CRMTalentsTable() {
         </span>
       );
     }
+    if (col.key === 'niveau_etudes') {
+      const niv = computeNiveauActuel(talent.niveau_etudes, talent.date_contact || talent.created_at);
+      const display = niv.actuel || '';
+      if (!display) return <span className="truncate text-[#1A1A1A]"></span>;
+      const badge = (
+        <span className={`inline-flex items-center gap-1 text-[11px] px-1.5 py-0.5 rounded font-medium whitespace-nowrap ${getBadgeClass(display)}`}>
+          {display}
+          {niv.promu && <TrendingUp className="h-3 w-3 text-emerald-600" />}
+        </span>
+      );
+      if (!niv.promu) return badge;
+      return (
+        <TooltipProvider delayDuration={200}>
+          <Tooltip>
+            <TooltipTrigger asChild><span className="inline-flex">{badge}</span></TooltipTrigger>
+            <TooltipContent side="top" className="text-xs">
+              Niveau mis à jour : {niv.initial} → {niv.actuel}
+              <div className="text-[10px] text-muted-foreground mt-0.5">+{niv.annees} année{niv.annees > 1 ? 's' : ''} scolaire{niv.annees > 1 ? 's' : ''} écoulée{niv.annees > 1 ? 's' : ''}</div>
+            </TooltipContent>
+          </Tooltip>
+        </TooltipProvider>
+      );
+    }
     if (col.type === 'badge' && val) {
       return (
         <span className={`inline-flex items-center text-[11px] px-1.5 py-0.5 rounded font-medium whitespace-nowrap ${getBadgeClass(val)}`}>
