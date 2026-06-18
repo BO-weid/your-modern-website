@@ -340,6 +340,9 @@ export default function Step1Segment({ filters, setFilters, excludeRecentDays, s
   const clearManualEmails = () => {
     setRawEmailsInput('');
     setManualEmails([]);
+  };
+
+
 
   const parsedExcluded = useMemo(() => parseEmails(rawExcludedInput), [rawExcludedInput]);
   const validExcluded = useMemo(() => parsedExcluded.filter((e) => emailRegex.test(e)), [parsedExcluded]);
