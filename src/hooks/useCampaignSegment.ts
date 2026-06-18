@@ -21,6 +21,7 @@ export interface SegmentSummary {
   excluded_internal_team: number;
   excluded_unsubscribed: number;
   excluded_recent: number;
+  excluded_manual?: number;
   first_contact: any | null;
 }
 
