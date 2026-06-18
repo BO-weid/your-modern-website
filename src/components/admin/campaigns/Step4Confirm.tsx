@@ -25,6 +25,7 @@ interface Props {
   testSentAt: string | null;
   filters: SegmentFilters;
   excludeRecentDays: number;
+  manualEmails: string[];
   onConfirmSend?: () => Promise<void>;
 }
 
