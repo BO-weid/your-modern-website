@@ -105,29 +105,59 @@ Deno.serve(async (req) => {
     });
   }
 
-  // Pick batch with FOR UPDATE SKIP LOCKED via raw SQL? Use simple select + update lock by status flip.
-  // Approach: select pending → mark as 'sending' before processing to reduce concurrency races.
-  const { data: candidates, error: selErr } = await supabase
-    .from("email_campaign_recipients")
-    .select("id, campaign_id, contact_id, email, personalization_data, retry_count")
-    .eq("status", "pending")
-    .or(`next_retry_at.is.null,next_retry_at.lte.${new Date().toISOString()}`)
-    .order("created_at", { ascending: true })
-    .limit(BATCH_SIZE);
-
-  if (selErr) {
-    return new Response(JSON.stringify({ error: "select_failed", reason: selErr.message }), {
-      status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
+  // ---- (0) Activate scheduled campaigns whose time has come ----
+  const nowIso = new Date().toISOString();
+  const { data: dueScheduled } = await supabase
+    .from("email_campaigns")
+    .select("id")
+    .eq("status", "scheduled")
+    .lte("scheduled_at", nowIso);
+  for (const c of dueScheduled ?? []) {
+    try {
+      await supabase.rpc("enqueue_campaign_recipients", { p_campaign_id: c.id });
+    } catch (e) {
+      console.error("schedule_enqueue_failed", c.id, (e as Error).message);
+    }
   }
-  if (!candidates || candidates.length === 0) {
-    return new Response(JSON.stringify({ ok: true, processed: 0 }), {
+
+  // ---- (1) Per-campaign throttled selection ----
+  // Fetch all campaigns currently sending, with their throttle_per_minute (= max emails per cron tick).
+  const { data: activeCampaigns } = await supabase
+    .from("email_campaigns")
+    .select("id, name, subject, body_text, from_name, from_email, reply_to, wrapper_variant, include_rdv_card, throttle_per_minute")
+    .eq("status", "sending");
+
+  if (!activeCampaigns || activeCampaigns.length === 0) {
+    return new Response(JSON.stringify({ ok: true, processed: 0, activated_scheduled: (dueScheduled ?? []).length }), {
       status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   }
 
-  // Lock candidates by flipping status to 'sending'. Filter by current status to avoid double-pickup.
-  const ids = candidates.map((c) => c.id);
+  const campMap = new Map(activeCampaigns.map((c) => [c.id, c]));
+
+  // For each active campaign, pick up to throttle_per_minute pending recipients (capped at BATCH_SIZE).
+  const allPicked: any[] = [];
+  for (const camp of activeCampaigns) {
+    const limit = Math.min(Math.max(camp.throttle_per_minute ?? 100, 1), BATCH_SIZE);
+    const { data: picks } = await supabase
+      .from("email_campaign_recipients")
+      .select("id, campaign_id, contact_id, email, personalization_data, retry_count")
+      .eq("campaign_id", camp.id)
+      .eq("status", "pending")
+      .or(`next_retry_at.is.null,next_retry_at.lte.${nowIso}`)
+      .order("created_at", { ascending: true })
+      .limit(limit);
+    if (picks && picks.length) allPicked.push(...picks);
+  }
+
+  if (allPicked.length === 0) {
+    return new Response(JSON.stringify({ ok: true, processed: 0, activated_scheduled: (dueScheduled ?? []).length }), {
+      status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  }
+
+  // Lock the picked recipients by flipping status to 'sending'.
+  const ids = allPicked.map((c) => c.id);
   const { data: locked, error: lockErr } = await supabase
     .from("email_campaign_recipients")
     .update({ status: "sending", updated_at: new Date().toISOString() })
@@ -141,13 +171,6 @@ Deno.serve(async (req) => {
     });
   }
 
-  // Cache campaigns
-  const campaignIds = [...new Set((locked ?? []).map((r) => r.campaign_id))];
-  const { data: campaigns } = await supabase
-    .from("email_campaigns")
-    .select("id, name, subject, body_text, from_name, from_email, reply_to, wrapper_variant, include_rdv_card")
-    .in("id", campaignIds);
-  const campMap = new Map((campaigns ?? []).map((c) => [c.id, c]));
 
   let sent = 0, errored = 0, retried = 0, throttled = false;
   const touchedCampaigns = new Set<string>();
