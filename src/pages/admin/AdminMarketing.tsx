@@ -12,10 +12,11 @@ import AdminCampaigns from './AdminCampaigns';
 import AdminWorkflows from './AdminWorkflows';
 import AdminEmailTemplates from './AdminEmailTemplates';
 import AdminEmails from './AdminEmails';
+import UnsubscribesTab from '@/components/admin/marketing/UnsubscribesTab';
 import { format } from 'date-fns';
 import { fr } from 'date-fns/locale';
 
-const TAB_KEYS = ['overview', 'campaigns', 'workflows', 'templates', 'emails', 'tags'] as const;
+const TAB_KEYS = ['overview', 'campaigns', 'workflows', 'templates', 'emails', 'unsubscribes', 'tags'] as const;
 type TabKey = typeof TAB_KEYS[number];
 
 function pct(num: number, den: number) {
