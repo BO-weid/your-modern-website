@@ -316,6 +316,7 @@ export default function Step1Segment({ filters, setFilters, excludeRecentDays, s
   const [showNonTargetable, setShowNonTargetable] = useState(false);
   const [showSample, setShowSample] = useState(false);
   const [rawEmailsInput, setRawEmailsInput] = useState<string>(manualEmails.join('\n'));
+  const [rawExcludedInput, setRawExcludedInput] = useState<string>((filters.excluded_emails ?? []).join('\n'));
   const manualMode = manualEmails.length > 0;
   const { data: summary, isLoading } = useCampaignSegment(filters, excludeRecentDays, null, !manualMode);
 
