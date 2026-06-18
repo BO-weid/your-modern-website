@@ -41,10 +41,16 @@ export default function Step4Confirm(props: Props) {
   const [open, setOpen] = useState(false);
   const [sending, setSending] = useState(false);
   const [confirmText, setConfirmText] = useState('');
-  const [check1, setCheck1] = useState(false); // segment vérifié
-  const [check2, setCheck2] = useState(false); // test envoyé à mon adresse
-  const [check3, setCheck3] = useState(false); // équipe prévenue
+  const [check1, setCheck1] = useState(false);
+  const [check2, setCheck2] = useState(false);
+  const [check3, setCheck3] = useState(false);
+  // Délivrabilité : cadence d'envoi (emails/minute)
+  const [throttle, setThrottle] = useState<number>(100);
+  // Planification (datetime-local, vide = envoi immédiat)
+  const [scheduleEnabled, setScheduleEnabled] = useState(false);
+  const [scheduledLocal, setScheduledLocal] = useState<string>('');
   const navigate = useNavigate();
+
   const manualMode = (manualEmails?.length ?? 0) > 0;
   const { data: summary } = useCampaignSegment(filters, excludeRecentDays, null, !manualMode);
   const recipients = manualMode ? manualEmails.length : (summary?.unique_recipients ?? 0);
