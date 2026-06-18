@@ -297,7 +297,6 @@ export default function AdminMarketing() {
           <TabsContent value="unsubscribes" className="mt-6">
             <UnsubscribesTab />
           </TabsContent>
-          </TabsContent>
           <TabsContent value="tags" className="mt-6">
             <Card className="bg-[hsl(220,20%,12%)] border-[hsl(220,20%,18%)]">
               <CardContent className="p-10 text-center text-muted-foreground">
