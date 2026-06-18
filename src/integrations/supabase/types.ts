@@ -1414,6 +1414,7 @@ export type Database = {
           status: string
           subject: string
           test_sent_at: string | null
+          throttle_per_minute: number
           unsubscribe_count: number
           updated_at: string
           wrapper_variant: string | null
@@ -1443,6 +1444,7 @@ export type Database = {
           status?: string
           subject: string
           test_sent_at?: string | null
+          throttle_per_minute?: number
           unsubscribe_count?: number
           updated_at?: string
           wrapper_variant?: string | null
@@ -1472,6 +1474,7 @@ export type Database = {
           status?: string
           subject?: string
           test_sent_at?: string | null
+          throttle_per_minute?: number
           unsubscribe_count?: number
           updated_at?: string
           wrapper_variant?: string | null
