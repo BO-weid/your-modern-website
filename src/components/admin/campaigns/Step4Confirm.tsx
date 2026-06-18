@@ -4,16 +4,18 @@ import { Input } from '@/components/ui/input';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { AlertTriangle, CheckCircle2, Send, Mail, Ban } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Send, Mail, Ban, Clock, Gauge } from 'lucide-react';
 import { useState, useMemo } from 'react';
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useCampaignSegment, type SegmentFilters } from '@/hooks/useCampaignSegment';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 import { useNavigate } from 'react-router-dom';
+
 
 interface Props {
   campaignId?: string;
@@ -39,10 +41,16 @@ export default function Step4Confirm(props: Props) {
   const [open, setOpen] = useState(false);
   const [sending, setSending] = useState(false);
   const [confirmText, setConfirmText] = useState('');
-  const [check1, setCheck1] = useState(false); // segment vérifié
-  const [check2, setCheck2] = useState(false); // test envoyé à mon adresse
-  const [check3, setCheck3] = useState(false); // équipe prévenue
+  const [check1, setCheck1] = useState(false);
+  const [check2, setCheck2] = useState(false);
+  const [check3, setCheck3] = useState(false);
+  // Délivrabilité : cadence d'envoi (emails/minute)
+  const [throttle, setThrottle] = useState<number>(100);
+  // Planification (datetime-local, vide = envoi immédiat)
+  const [scheduleEnabled, setScheduleEnabled] = useState(false);
+  const [scheduledLocal, setScheduledLocal] = useState<string>('');
   const navigate = useNavigate();
+
   const manualMode = (manualEmails?.length ?? 0) > 0;
   const { data: summary } = useCampaignSegment(filters, excludeRecentDays, null, !manualMode);
   const recipients = manualMode ? manualEmails.length : (summary?.unique_recipients ?? 0);
@@ -88,10 +96,26 @@ export default function Step4Confirm(props: Props) {
       toast.error('Complétez toutes les confirmations requises.');
       return;
     }
+    // Compute scheduled_at if planning is enabled
+    let scheduledIso: string | null = null;
+    if (scheduleEnabled) {
+      if (!scheduledLocal) { toast.error('Choisissez une date et heure de planification.'); return; }
+      const d = new Date(scheduledLocal);
+      if (isNaN(d.getTime())) { toast.error('Date invalide.'); return; }
+      if (d.getTime() < Date.now() + 60_000) {
+        toast.error('La date planifiée doit être au moins 1 minute dans le futur.');
+        return;
+      }
+      scheduledIso = d.toISOString();
+    }
     setSending(true);
     try {
       const { data, error } = await supabase.functions.invoke('send-campaign', {
-        body: { campaign_id: campaignId },
+        body: {
+          campaign_id: campaignId,
+          throttle_per_minute: throttle,
+          scheduled_at: scheduledIso,
+        },
       });
       if (error) {
         const ctx: any = (error as any).context;
@@ -108,7 +132,11 @@ export default function Step4Confirm(props: Props) {
         toast.error(`Échec : ${reason}`);
         return;
       }
-      toast.success(`Campagne lancée — ${data?.queued ?? 0} destinataires en file d'attente.`);
+      if (data?.scheduled) {
+        toast.success(`Campagne planifiée pour le ${new Date(data.scheduled_at).toLocaleString('fr-FR')} (${throttle} mails/min).`);
+      } else {
+        toast.success(`Campagne lancée — ${data?.queued ?? 0} destinataires en file (${throttle} mails/min).`);
+      }
       setOpen(false);
       navigate('/admin/campaigns');
     } catch (e: any) {
@@ -117,6 +145,7 @@ export default function Step4Confirm(props: Props) {
       setSending(false);
     }
   };
+
 
   return (
     <div className="space-y-6">
@@ -170,6 +199,65 @@ export default function Step4Confirm(props: Props) {
         </AlertDescription>
       </Alert>
 
+      {/* Délivrabilité : cadence + planification */}
+      <Card className="p-5 space-y-4">
+        <div className="flex items-center gap-2">
+          <Gauge className="h-4 w-4 text-orange-500" />
+          <h3 className="text-sm font-semibold">Délivrabilité & planification</h3>
+        </div>
+
+        <div className="space-y-2">
+          <Label htmlFor="throttle" className="text-sm">Cadence d'envoi (emails / minute)</Label>
+          <Select value={String(throttle)} onValueChange={(v) => setThrottle(Number(v))}>
+            <SelectTrigger id="throttle">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="10">10 / min — très lent (1 toutes les 6 s) — meilleure délivrabilité</SelectItem>
+              <SelectItem value="30">30 / min — lent (1 toutes les 2 s)</SelectItem>
+              <SelectItem value="60">60 / min — modéré (1 / seconde)</SelectItem>
+              <SelectItem value="100">100 / min — par défaut</SelectItem>
+              <SelectItem value="250">250 / min — rapide</SelectItem>
+              <SelectItem value="500">500 / min — rafale</SelectItem>
+            </SelectContent>
+          </Select>
+          <p className="text-xs text-muted-foreground">
+            Pour {recipients.toLocaleString('fr-FR')} destinataires : environ{' '}
+            <strong>{Math.max(1, Math.ceil(recipients / throttle))} min</strong> d'envoi total.
+            Une cadence basse améliore la délivrabilité (moins de risque de spam / rate-limit).
+          </p>
+        </div>
+
+        <div className="space-y-2 pt-2 border-t border-border/40">
+          <div className="flex items-center gap-2">
+            <Checkbox
+              id="schedule"
+              checked={scheduleEnabled}
+              onCheckedChange={(v) => setScheduleEnabled(!!v)}
+            />
+            <Label htmlFor="schedule" className="text-sm font-normal cursor-pointer flex items-center gap-1.5">
+              <Clock className="h-3.5 w-3.5" />
+              Planifier l'envoi (sinon : immédiat)
+            </Label>
+          </div>
+          {scheduleEnabled && (
+            <Input
+              type="datetime-local"
+              value={scheduledLocal}
+              onChange={(e) => setScheduledLocal(e.target.value)}
+              min={new Date(Date.now() + 60_000).toISOString().slice(0, 16)}
+              className="max-w-xs"
+            />
+          )}
+          {scheduleEnabled && scheduledLocal && (
+            <p className="text-xs text-muted-foreground">
+              Démarrage prévu : <strong>{new Date(scheduledLocal).toLocaleString('fr-FR')}</strong>.
+              Le cron lance automatiquement la campagne à l'heure prévue.
+            </p>
+          )}
+        </div>
+      </Card>
+
       <div className="flex justify-end">
         <Button
           size="lg"
@@ -178,7 +266,9 @@ export default function Step4Confirm(props: Props) {
           disabled={!allRequired}
         >
           <Send className="h-4 w-4" />
-          Confirmer l'envoi à {recipients.toLocaleString('fr-FR')} destinataires
+          {scheduleEnabled
+            ? `Planifier pour ${recipients.toLocaleString('fr-FR')} destinataires`
+            : `Confirmer l'envoi à ${recipients.toLocaleString('fr-FR')} destinataires`}
         </Button>
       </div>
 
