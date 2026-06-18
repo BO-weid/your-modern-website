@@ -19,7 +19,7 @@ const VARIANT_BANNERS: Record<WrapperVariant, { url: string; alt: string }> = {
     alt: "WeiD Talents — Faire d'un talent le capital d'une vie",
   },
   talents_artiste: {
-    url: '/__l5e/assets-v1/5d5f0d34-db96-49ea-9388-0696e26574ed/email-talents-artiste-banner-2026.png',
+    url: '/__l5e/assets-v1/86bc6276-09c1-4e7e-afac-9f4da1de58fa/email-talents-artiste-banner-2026-v2.png',
     alt: "WeiD Talents — Faire d'un talent le capital d'une vie — Bachelor Artistes",
   },
 };
@@ -85,7 +85,6 @@ export function wrapVariantPreview(contentHtml: string, variant: WrapperVariant)
   <div style="max-width:600px;margin:0 auto;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 4px 20px rgba(0,0,0,0.08);">
     <img src="${banner.url}" alt="${banner.alt}" style="display:block;width:100%;height:auto;"/>
     <div style="padding:32px 36px 28px;color:#2a2a2a;font-size:15px;line-height:1.6;font-family:Georgia,serif;">
-      <p style="color:#2a2a2a;font-size:15px;font-weight:normal;margin:0 0 16px 0;font-family:Georgia,serif;line-height:1.6;">Madame, Monsieur,</p>
       <div>${contentHtml}</div>
     </div>
     ${footerBlock(year)}

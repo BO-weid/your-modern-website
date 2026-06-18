@@ -340,7 +340,7 @@ const VARIANT_BANNERS: Record<WrapperVariant, { url: string; alt: string }> = {
     alt: "WeiD Talents — Faire d'un talent le capital d'une vie",
   },
   talents_artiste: {
-    url: 'https://weid.education/__l5e/assets-v1/5d5f0d34-db96-49ea-9388-0696e26574ed/email-talents-artiste-banner-2026.png',
+    url: 'https://weid.education/__l5e/assets-v1/86bc6276-09c1-4e7e-afac-9f4da1de58fa/email-talents-artiste-banner-2026-v2.png',
     alt: "WeiD Talents — Faire d'un talent le capital d'une vie — Bachelor Artistes",
   },
 };
@@ -371,7 +371,6 @@ export const getVariantEmailWrapper = (
               <!-- CONTENT -->
               <tr>
                 <td style="padding:32px 36px 28px;font-family:Georgia,serif;color:#2a2a2a;font-size:15px;line-height:1.6;">
-                  <p style="color:#2a2a2a;font-size:15px;font-weight:normal;margin:0 0 16px 0;font-family:Georgia,serif;line-height:1.6;">Madame, Monsieur,</p>
                   <div>${content}</div>
                 </td>
               </tr>
