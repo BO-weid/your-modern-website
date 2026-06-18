@@ -69,7 +69,7 @@ export async function renderTemplate(
 
   const variant = (template.wrapper_variant ?? null) as WrapperVariant | null;
   const includeRdv = !!template.include_rdv_card;
-  const rdvHtml = includeRdv ? francoisLibertRdvCard() : "";
+  const rdvHtml = francoisLibertRdvCard();
   const renderBody = (): string => {
     let body: string;
     if (template.body_html && template.body_html.trim()) {
@@ -79,7 +79,7 @@ export async function renderTemplate(
     } else {
       body = renderVars(template.html_content ?? "", vars);
     }
-    return body + rdvHtml;
+    return injectRdvCard(body, rdvHtml, includeRdv);
   };
 
   let html: string;
