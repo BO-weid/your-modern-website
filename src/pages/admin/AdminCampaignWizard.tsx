@@ -84,7 +84,11 @@ export default function AdminCampaignWizard() {
     setIsSavingDraft(true);
     try {
       const data = await upsert.mutateAsync(payload);
-      if (data?.id && !campaignId) setCampaignId(data.id);
+      if (data?.id && !campaignId) {
+        setCampaignId(data.id);
+        // Redirige l'URL pour que le rafraîchissement préserve la campagne (et les emails manuels).
+        if (isNew) navigate(`/admin/campaigns/${data.id}/edit`, { replace: true });
+      }
       setLastSavedAt(new Date());
       return data?.id ?? campaignId;
     } catch (e: any) {
