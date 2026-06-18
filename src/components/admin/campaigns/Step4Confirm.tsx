@@ -119,6 +119,7 @@ export default function Step4Confirm(props: Props) {
         body: {
           campaign_id: campaignId,
           throttle_per_minute: throttle,
+          send_interval_seconds: intervalSeconds,
           scheduled_at: scheduledIso,
         },
       });
@@ -137,10 +138,13 @@ export default function Step4Confirm(props: Props) {
         toast.error(`Échec : ${reason}`);
         return;
       }
+      const cadenceLabel = isInterval
+        ? `1 mail / ${intervalSeconds! >= 60 ? `${intervalSeconds! / 60} min` : `${intervalSeconds} s`}`
+        : `${throttle} mails/min`;
       if (data?.scheduled) {
-        toast.success(`Campagne planifiée pour le ${new Date(data.scheduled_at).toLocaleString('fr-FR')} (${throttle} mails/min).`);
+        toast.success(`Campagne planifiée pour le ${new Date(data.scheduled_at).toLocaleString('fr-FR')} (${cadenceLabel}).`);
       } else {
-        toast.success(`Campagne lancée — ${data?.queued ?? 0} destinataires en file (${throttle} mails/min).`);
+        toast.success(`Campagne lancée — ${data?.queued ?? 0} destinataires en file (${cadenceLabel}).`);
       }
       setOpen(false);
       navigate('/admin/campaigns');
