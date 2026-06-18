@@ -340,7 +340,21 @@ export default function Step1Segment({ filters, setFilters, excludeRecentDays, s
   const clearManualEmails = () => {
     setRawEmailsInput('');
     setManualEmails([]);
+
+  const parsedExcluded = useMemo(() => parseEmails(rawExcludedInput), [rawExcludedInput]);
+  const validExcluded = useMemo(() => parsedExcluded.filter((e) => emailRegex.test(e)), [parsedExcluded]);
+  const invalidExcludedCount = parsedExcluded.length - validExcluded.length;
+  const currentExcluded = filters.excluded_emails ?? [];
+  const excludedDirty = validExcluded.length !== currentExcluded.length || validExcluded.some((e, i) => e !== currentExcluded[i]);
+
+  const applyExcludedEmails = () => {
+    update({ excluded_emails: validExcluded.length ? validExcluded : undefined });
   };
+  const clearExcludedEmails = () => {
+    setRawExcludedInput('');
+    update({ excluded_emails: undefined });
+  };
+
 
   return (
     <div className="space-y-6">
