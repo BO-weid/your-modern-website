@@ -6,7 +6,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { FROM_EMAIL_OPTIONS } from '@/hooks/useCampaigns';
-import { AVAILABLE_VARIABLES, buildVarsFromContact, renderTemplate } from './templateUtils';
+import { AVAILABLE_VARIABLES, buildVarsFromContact, renderTemplate, injectRdvCard } from './templateUtils';
 import { useCampaignSegment, type SegmentFilters } from '@/hooks/useCampaignSegment';
 import { Eye, Code2, FileText } from 'lucide-react';
 import MarkdownCampaignEditor from './MarkdownCampaignEditor';
@@ -53,8 +53,9 @@ export default function Step2Content(props: Props) {
   const sample = buildVarsFromContact(summary?.first_contact);
   const previewSubject = renderTemplate(subject, sample) || '(sujet vide)';
   const renderedBody = renderTemplate(body, sample);
-  const rdvHtml = includeRdvCard ? francoisLibertRdvCardPreview() : '';
-  const innerHtml = (markdownToEmailHtml(renderedBody) || '<p style="color:#999;font-style:italic">(contenu vide)</p>') + rdvHtml;
+  const rdvHtml = francoisLibertRdvCardPreview();
+  const bodyHtml = markdownToEmailHtml(renderedBody) || '<p style="color:#999;font-style:italic">(contenu vide)</p>';
+  const innerHtml = injectRdvCard(bodyHtml, rdvHtml, includeRdvCard);
   const previewHtml = wrapperVariant
     ? wrapVariantPreview(innerHtml, wrapperVariant as PreviewVariant)
     : innerHtml;
@@ -161,7 +162,7 @@ export default function Step2Content(props: Props) {
           <div className="flex items-center justify-between rounded-md border border-border/40 px-3 py-2">
             <div>
               <Label className="text-sm">Encart « Prendre RDV avec François Libert »</Label>
-              <p className="text-xs text-muted-foreground">Ajoute le bloc photo + bouton orange Calendly en bas du message.</p>
+              <p className="text-xs text-muted-foreground">Ajoute le bloc photo + bouton orange Calendly. Par défaut en bas du message — insérez <code className="bg-muted px-1 rounded">{'{{RDV_CARD}}'}</code> dans le corps pour le placer ailleurs et écrire du texte après.</p>
             </div>
             <Switch checked={includeRdvCard} onCheckedChange={setIncludeRdvCard} />
           </div>

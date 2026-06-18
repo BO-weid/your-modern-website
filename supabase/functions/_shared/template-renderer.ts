@@ -20,7 +20,8 @@ function renderVars(input: string, vars: Record<string, string>): string {
     .split("\n")
     .map((line) => {
       let emptyVar = false;
-      const out = line.replace(VARIABLE_PATTERN, (_m, name) => {
+      const out = line.replace(VARIABLE_PATTERN, (m, name) => {
+        if (name === "RDV_CARD" || name === "UNSUBSCRIBE_URL") return m;
         const v = vars[name];
         if (v === undefined || v === null || String(v).trim() === "") {
           emptyVar = true;
@@ -33,6 +34,17 @@ function renderVars(input: string, vars: Record<string, string>): string {
     })
     .filter((l) => l !== null)
     .join("\n");
+}
+
+function injectRdvCard(html: string, cardHtml: string, include: boolean): string {
+  const TOKEN = /\{\{\s*RDV_CARD\s*\}\}/g;
+  if (!include) return html.replace(TOKEN, "");
+  if (TOKEN.test(html)) {
+    return html
+      .replace(/<p[^>]*>\s*\{\{\s*RDV_CARD\s*\}\}\s*<\/p>/g, cardHtml)
+      .replace(TOKEN, cardHtml);
+  }
+  return html + cardHtml;
 }
 
 export async function renderTemplate(
@@ -57,7 +69,7 @@ export async function renderTemplate(
 
   const variant = (template.wrapper_variant ?? null) as WrapperVariant | null;
   const includeRdv = !!template.include_rdv_card;
-  const rdvHtml = includeRdv ? francoisLibertRdvCard() : "";
+  const rdvHtml = francoisLibertRdvCard();
   const renderBody = (): string => {
     let body: string;
     if (template.body_html && template.body_html.trim()) {
@@ -67,7 +79,7 @@ export async function renderTemplate(
     } else {
       body = renderVars(template.html_content ?? "", vars);
     }
-    return body + rdvHtml;
+    return injectRdvCard(body, rdvHtml, includeRdv);
   };
 
   let html: string;
@@ -86,9 +98,9 @@ export async function renderTemplate(
   } else {
     // Legacy path: render body_md if present else html_content as-is
     if (template.body_md && template.body_md.trim()) {
-      html = markdownToEmailHtml(renderVars(template.body_md, vars)) + rdvHtml;
+      html = injectRdvCard(markdownToEmailHtml(renderVars(template.body_md, vars)), rdvHtml, includeRdv);
     } else {
-      html = renderVars(template.html_content ?? "", vars) + rdvHtml;
+      html = injectRdvCard(renderVars(template.html_content ?? "", vars), rdvHtml, includeRdv);
     }
   }
 
