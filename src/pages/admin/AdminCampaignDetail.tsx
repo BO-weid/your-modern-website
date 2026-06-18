@@ -299,10 +299,8 @@ export default function AdminCampaignDetail() {
                             {r.open_count || 0}
                           </Badge>
                         </TableCell>
-                        <TableCell className="text-xs text-muted-foreground">{fmt(r.sent_at)}</TableCell>
-                        <TableCell className="text-xs text-muted-foreground">{fmt(r.delivered_at)}</TableCell>
                         <TableCell className="text-xs text-muted-foreground">{fmt(r.opened_at)}</TableCell>
-                        <TableCell className="text-right tabular-nums">{r.open_count || 0}</TableCell>
+                        <TableCell className="text-xs text-muted-foreground">{fmt(r.last_opened_at)}</TableCell>
                         <TableCell className="text-xs text-muted-foreground">{fmt(r.clicked_at)}</TableCell>
                         <TableCell className="text-right tabular-nums">{r.click_count || 0}</TableCell>
                         <TableCell>
