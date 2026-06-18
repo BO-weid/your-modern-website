@@ -291,7 +291,11 @@ export default function CRMTalentsTable() {
       }
       for (const [key, values] of Object.entries(filters)) {
         if (!values || values.length === 0) continue;
-        const raw = (t as any)[key];
+        let raw = (t as any)[key];
+        if (key === 'niveau_etudes') {
+          // Filtre sur le niveau ACTUEL (post-promotion), pas le niveau initial.
+          raw = computeNiveauActuel(t.niveau_etudes, t.date_contact || t.created_at).actuel;
+        }
         if (!raw) return false;
         const normalized = /^post[\s-]?bac$/i.test(String(raw).trim()) ? 'Post-Bac' : String(raw).trim();
         if (!values.includes(normalized)) return false;
