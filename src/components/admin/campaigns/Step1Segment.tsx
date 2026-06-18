@@ -217,6 +217,101 @@ function DateRangeBlock({
   );
 }
 
+function OpenedCampaignBlock({
+  filters,
+  update,
+}: {
+  filters: SegmentFilters;
+  update: (patch: Partial<SegmentFilters>) => void;
+}) {
+  const { data: campaigns } = useCampaigns();
+  // Campagnes pertinentes : déjà envoyées (sent / sending) avec au moins 1 destinataire
+  const eligible = useMemo(
+    () => (campaigns ?? []).filter((c) => ['sent', 'sending'].includes(c.status ?? '')),
+    [campaigns],
+  );
+  const selectedId = filters.opened_campaign_id ?? '';
+  const minCount = filters.opened_min_count ?? 1;
+
+  const clear = () =>
+    update({ opened_campaign_id: undefined, opened_min_count: undefined });
+
+  return (
+    <div>
+      <div className="flex items-center gap-1.5 mb-2">
+        <MailOpen className="h-3.5 w-3.5 text-muted-foreground" />
+        <Label className="text-sm">A ouvert une campagne précédente</Label>
+        <TooltipProvider>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <button type="button" className="text-muted-foreground hover:text-foreground" aria-label="Aide">
+                <Info className="h-3.5 w-3.5" />
+              </button>
+            </TooltipTrigger>
+            <TooltipContent className="max-w-xs">
+              Ne garde que les leads qui ont ouvert la campagne sélectionnée au moins N fois.
+              Utile pour recibler les engagés / chauds.
+            </TooltipContent>
+          </Tooltip>
+        </TooltipProvider>
+        {selectedId && (
+          <button
+            type="button"
+            onClick={clear}
+            className="ml-auto text-xs text-muted-foreground hover:text-foreground underline inline-flex items-center gap-1"
+          >
+            <X className="h-3 w-3" /> Retirer
+          </button>
+        )}
+      </div>
+      <div className="flex flex-wrap gap-2 items-center">
+        <Select
+          value={selectedId || 'none'}
+          onValueChange={(v) =>
+            update({
+              opened_campaign_id: v === 'none' ? undefined : v,
+              opened_min_count: v === 'none' ? undefined : minCount,
+            })
+          }
+        >
+          <SelectTrigger className="w-[320px] h-9 text-sm">
+            <SelectValue placeholder="Sélectionner une campagne envoyée…" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="none">— Aucun filtre —</SelectItem>
+            {eligible.map((c) => (
+              <SelectItem key={c.id} value={c.id}>
+                {c.name} {c.sent_at ? `· ${format(new Date(c.sent_at), 'dd MMM yyyy', { locale: fr })}` : ''}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        {selectedId && (
+          <div className="flex items-center gap-1.5 text-sm">
+            <span className="text-muted-foreground">Ouvert au moins</span>
+            <Input
+              type="number"
+              min={1}
+              max={50}
+              value={minCount}
+              onChange={(e) =>
+                update({ opened_min_count: Math.max(1, parseInt(e.target.value) || 1) })
+              }
+              className="w-16 h-9"
+            />
+            <span className="text-muted-foreground">fois</span>
+          </div>
+        )}
+      </div>
+      {eligible.length === 0 && (
+        <p className="text-xs text-muted-foreground mt-2">
+          Aucune campagne envoyée disponible pour filtrer.
+        </p>
+      )}
+    </div>
+  );
+}
+
 export default function Step1Segment({ filters, setFilters, excludeRecentDays, setExcludeRecentDays, manualEmails, setManualEmails }: Props) {
   const [showNonTargetable, setShowNonTargetable] = useState(false);
   const [showSample, setShowSample] = useState(false);
