@@ -162,7 +162,7 @@ export default function Step2Content(props: Props) {
           <div className="flex items-center justify-between rounded-md border border-border/40 px-3 py-2">
             <div>
               <Label className="text-sm">Encart « Prendre RDV avec François Libert »</Label>
-              <p className="text-xs text-muted-foreground">Ajoute le bloc photo + bouton orange Calendly en bas du message.</p>
+              <p className="text-xs text-muted-foreground">Ajoute le bloc photo + bouton orange Calendly. Par défaut en bas du message — insérez <code className="bg-muted px-1 rounded">{'{{RDV_CARD}}'}</code> dans le corps pour le placer ailleurs et écrire du texte après.</p>
             </div>
             <Switch checked={includeRdvCard} onCheckedChange={setIncludeRdvCard} />
           </div>
