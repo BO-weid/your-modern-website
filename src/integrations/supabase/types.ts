@@ -4540,6 +4540,10 @@ export type Database = {
         }
         Returns: Json
       }
+      compute_niveau_actuel: {
+        Args: { p_date_entree: string; p_niveau: string }
+        Returns: string
+      }
       enqueue_campaign_recipients: {
         Args: { p_campaign_id: string }
         Returns: Json
