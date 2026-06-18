@@ -96,10 +96,26 @@ export default function Step4Confirm(props: Props) {
       toast.error('Complétez toutes les confirmations requises.');
       return;
     }
+    // Compute scheduled_at if planning is enabled
+    let scheduledIso: string | null = null;
+    if (scheduleEnabled) {
+      if (!scheduledLocal) { toast.error('Choisissez une date et heure de planification.'); return; }
+      const d = new Date(scheduledLocal);
+      if (isNaN(d.getTime())) { toast.error('Date invalide.'); return; }
+      if (d.getTime() < Date.now() + 60_000) {
+        toast.error('La date planifiée doit être au moins 1 minute dans le futur.');
+        return;
+      }
+      scheduledIso = d.toISOString();
+    }
     setSending(true);
     try {
       const { data, error } = await supabase.functions.invoke('send-campaign', {
-        body: { campaign_id: campaignId },
+        body: {
+          campaign_id: campaignId,
+          throttle_per_minute: throttle,
+          scheduled_at: scheduledIso,
+        },
       });
       if (error) {
         const ctx: any = (error as any).context;
@@ -116,7 +132,11 @@ export default function Step4Confirm(props: Props) {
         toast.error(`Échec : ${reason}`);
         return;
       }
-      toast.success(`Campagne lancée — ${data?.queued ?? 0} destinataires en file d'attente.`);
+      if (data?.scheduled) {
+        toast.success(`Campagne planifiée pour le ${new Date(data.scheduled_at).toLocaleString('fr-FR')} (${throttle} mails/min).`);
+      } else {
+        toast.success(`Campagne lancée — ${data?.queued ?? 0} destinataires en file (${throttle} mails/min).`);
+      }
       setOpen(false);
       navigate('/admin/campaigns');
     } catch (e: any) {
@@ -125,6 +145,7 @@ export default function Step4Confirm(props: Props) {
       setSending(false);
     }
   };
+
 
   return (
     <div className="space-y-6">
