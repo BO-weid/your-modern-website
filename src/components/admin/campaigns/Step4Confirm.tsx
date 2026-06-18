@@ -97,7 +97,10 @@ export default function Step4Confirm(props: Props) {
         const ctx: any = (error as any).context;
         let reason = error.message;
         try {
-          if (ctx?.body) {
+          if (ctx && typeof ctx.json === 'function') {
+            const parsed = await ctx.json();
+            reason = parsed?.reason || parsed?.error || reason;
+          } else if (ctx?.body) {
             const parsed = typeof ctx.body === 'string' ? JSON.parse(ctx.body) : ctx.body;
             reason = parsed?.reason || parsed?.error || reason;
           }
