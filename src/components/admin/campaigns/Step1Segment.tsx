@@ -502,6 +502,61 @@ export default function Step1Segment({ filters, setFilters, excludeRecentDays, s
       </Card>
       </div>
 
+      <Card className="p-5 space-y-3 bg-muted/20 border-amber-500/30">
+        <div className="flex items-center justify-between gap-2 flex-wrap">
+          <div className="flex items-center gap-2">
+            <X className="h-4 w-4 text-amber-500" />
+            <Label className="text-sm font-medium">Exclure des emails spécifiques (optionnel)</Label>
+          </div>
+          {currentExcluded.length > 0 && (
+            <Badge variant="outline" className="border-amber-500/40 text-amber-600">
+              {currentExcluded.length} email{currentExcluded.length > 1 ? 's' : ''} exclu{currentExcluded.length > 1 ? 's' : ''}
+            </Badge>
+          )}
+        </div>
+        <p className="text-xs text-muted-foreground">
+          Collez les emails à retirer de cette campagne (un par ligne, ou séparés par virgule/point-virgule).
+          S'applique aussi bien à la liste filtrée qu'à une liste manuelle.
+        </p>
+        <Textarea
+          value={rawExcludedInput}
+          onChange={(e) => setRawExcludedInput(e.target.value)}
+          placeholder="ex.&#10;personne.a.retirer@example.com"
+          rows={4}
+          className="font-mono text-xs"
+        />
+        <div className="flex items-center justify-between gap-2 flex-wrap text-xs">
+          <div className="text-muted-foreground">
+            {parsedExcluded.length === 0 ? (
+              <span>Aucun email à exclure</span>
+            ) : (
+              <span>
+                <strong className="text-foreground">{validExcluded.length}</strong> email{validExcluded.length > 1 ? 's' : ''} valide{validExcluded.length > 1 ? 's' : ''}
+                {invalidExcludedCount > 0 && <span className="text-amber-500"> · {invalidExcludedCount} invalide{invalidExcludedCount > 1 ? 's' : ''} ignoré{invalidExcludedCount > 1 ? 's' : ''}</span>}
+              </span>
+            )}
+          </div>
+          <div className="flex gap-2">
+            {currentExcluded.length > 0 && (
+              <Button type="button" variant="outline" size="sm" onClick={clearExcludedEmails}>
+                Tout réintégrer
+              </Button>
+            )}
+            <Button
+              type="button"
+              size="sm"
+              variant="secondary"
+              onClick={applyExcludedEmails}
+              disabled={!excludedDirty}
+            >
+              Appliquer l'exclusion
+            </Button>
+          </div>
+        </div>
+      </Card>
+
+
+
       {manualMode ? (
         <Alert className="border-primary/30 bg-primary/5">
           <Users className="h-4 w-4" />
