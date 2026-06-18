@@ -365,15 +365,17 @@ function TemplateEditorSheet({
 
   const previewHtml = useMemo(() => {
     if (!local) return '';
-    const rdvHtml = local.include_rdv_card ? francoisLibertRdvCardPreview() : '';
+    const rdvHtml = francoisLibertRdvCardPreview();
+    const includeRdv = !!local.include_rdv_card;
     if (sourceMode === 'html') {
       const raw = (local.body_html ?? '').trim();
       if (!raw) return '<p style="color:#999;font-style:italic">(HTML vide — collez votre HTML)</p>';
-      return renderTemplate(raw, SAMPLE_VARS) + rdvHtml;
+      return injectRdvCard(renderTemplate(raw, SAMPLE_VARS), rdvHtml, includeRdv);
     }
     const md = local.body_md ?? '';
-    const inner = (markdownToEmailHtml(renderTemplate(md, SAMPLE_VARS))
-      || '<p style="color:#999;font-style:italic">(corps vide)</p>') + rdvHtml;
+    const bodyHtml = markdownToEmailHtml(renderTemplate(md, SAMPLE_VARS))
+      || '<p style="color:#999;font-style:italic">(corps vide)</p>';
+    const inner = injectRdvCard(bodyHtml, rdvHtml, includeRdv);
     const variant = (local.wrapper_variant ?? null) as WrapperVariant | null;
     if (variant === 'prepa' || variant === 'talents' || variant === 'talents_artiste') {
       return wrapVariantPreview(inner, variant);
