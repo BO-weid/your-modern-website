@@ -52,11 +52,23 @@ const VARIABLE_PATTERN = /\{\{\s*([a-zA-Z_][a-zA-Z0-9_]*)\s*\}\}/g;
 
 function renderTemplate(input: string, vars: Record<string, string | null | undefined>) {
   if (!input) return "";
-  return input.replace(VARIABLE_PATTERN, (_m, name) => {
+  return input.replace(VARIABLE_PATTERN, (m, name) => {
+    if (name === "RDV_CARD" || name === "UNSUBSCRIBE_URL") return m;
     const v = vars[name];
     if (v === undefined || v === null || String(v).trim() === "") return "";
     return String(v);
   });
+}
+
+function injectRdvCard(html: string, cardHtml: string, include: boolean): string {
+  const TOKEN = /\{\{\s*RDV_CARD\s*\}\}/g;
+  if (!include) return html.replace(TOKEN, "");
+  if (TOKEN.test(html)) {
+    return html
+      .replace(/<p[^>]*>\s*\{\{\s*RDV_CARD\s*\}\}\s*<\/p>/g, cardHtml)
+      .replace(TOKEN, cardHtml);
+  }
+  return html + cardHtml;
 }
 
 // Conversion Markdown → HTML inline-stylisé déléguée à markdownToEmailHtml.
