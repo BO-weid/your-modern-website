@@ -19,7 +19,7 @@ const VARIANT_BANNERS: Record<WrapperVariant, { url: string; alt: string }> = {
     alt: "WeiD Talents — Faire d'un talent le capital d'une vie",
   },
   talents_artiste: {
-    url: '/__l5e/assets-v1/5d5f0d34-db96-49ea-9388-0696e26574ed/email-talents-artiste-banner-2026.png',
+    url: '/__l5e/assets-v1/86bc6276-09c1-4e7e-afac-9f4da1de58fa/email-talents-artiste-banner-2026-v2.png',
     alt: "WeiD Talents — Faire d'un talent le capital d'une vie — Bachelor Artistes",
   },
 };
