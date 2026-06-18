@@ -95,6 +95,11 @@ Deno.serve(async (req) => {
     const throttlePerMinute = Number.isFinite(body?.throttle_per_minute)
       ? Math.max(1, Math.min(1000, Math.floor(body.throttle_per_minute)))
       : null;
+    // send_interval_seconds : si défini, override throttle_per_minute pour cadences ultra-lentes
+    // (ex. 1 mail toutes les 2 min). 0 ou null = pas d'intervalle, on retombe sur throttle_per_minute.
+    const sendIntervalSeconds = Number.isFinite(body?.send_interval_seconds) && body.send_interval_seconds > 0
+      ? Math.max(1, Math.min(86400, Math.floor(body.send_interval_seconds)))
+      : null;
     const scheduledAtRaw = body?.scheduled_at;
     let scheduledAt: Date | null = null;
     if (scheduledAtRaw) {
@@ -108,10 +113,12 @@ Deno.serve(async (req) => {
     }
 
     // Persiste la cadence si fournie (avant tout enqueue, pour qu'elle s'applique).
-    if (throttlePerMinute !== null || scheduledAt !== null) {
+    if (throttlePerMinute !== null || scheduledAt !== null || sendIntervalSeconds !== null) {
       const patch: Record<string, unknown> = { updated_at: new Date().toISOString() };
       if (throttlePerMinute !== null) patch.throttle_per_minute = throttlePerMinute;
       if (scheduledAt !== null) patch.scheduled_at = scheduledAt.toISOString();
+      // On écrit toujours send_interval_seconds (même à null) pour pouvoir le désactiver.
+      patch.send_interval_seconds = sendIntervalSeconds;
       await supabase.from("email_campaigns").update(patch).eq("id", campaignId);
     }
 
