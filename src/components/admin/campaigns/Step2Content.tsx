@@ -53,8 +53,9 @@ export default function Step2Content(props: Props) {
   const sample = buildVarsFromContact(summary?.first_contact);
   const previewSubject = renderTemplate(subject, sample) || '(sujet vide)';
   const renderedBody = renderTemplate(body, sample);
-  const rdvHtml = includeRdvCard ? francoisLibertRdvCardPreview() : '';
-  const innerHtml = (markdownToEmailHtml(renderedBody) || '<p style="color:#999;font-style:italic">(contenu vide)</p>') + rdvHtml;
+  const rdvHtml = francoisLibertRdvCardPreview();
+  const bodyHtml = markdownToEmailHtml(renderedBody) || '<p style="color:#999;font-style:italic">(contenu vide)</p>';
+  const innerHtml = injectRdvCard(bodyHtml, rdvHtml, includeRdvCard);
   const previewHtml = wrapperVariant
     ? wrapVariantPreview(innerHtml, wrapperVariant as PreviewVariant)
     : innerHtml;
