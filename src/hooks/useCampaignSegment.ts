@@ -10,6 +10,7 @@ export interface SegmentFilters {
   created_to?: string;   // ISO timestamp (exclusive)
   opened_campaign_id?: string; // UUID d'une campagne déjà envoyée
   opened_min_count?: number;   // nombre minimum d'ouvertures (défaut 1)
+  excluded_emails?: string[];  // emails à exclure manuellement du segment
 }
 
 export interface SegmentSummary {
