@@ -29,7 +29,8 @@ function renderTemplate(input: string, vars: Record<string, string>): string {
     .split("\n")
     .map((line) => {
       let lineHasEmptyVar = false;
-      const rendered = line.replace(VARIABLE_PATTERN, (_m, name) => {
+      const rendered = line.replace(VARIABLE_PATTERN, (m, name) => {
+        if (name === "RDV_CARD" || name === "UNSUBSCRIBE_URL") return m;
         const v = vars[name];
         if (v === undefined || v === null || String(v).trim() === "") {
           lineHasEmptyVar = true;
@@ -37,12 +38,22 @@ function renderTemplate(input: string, vars: Record<string, string>): string {
         }
         return String(v);
       });
-      // If line was a template-only line that's now empty, mark for removal
       if (lineHasEmptyVar && rendered.trim() === "") return null;
       return rendered;
     })
     .filter((l) => l !== null)
     .join("\n");
+}
+
+function injectRdvCard(html: string, cardHtml: string, include: boolean): string {
+  const TOKEN = /\{\{\s*RDV_CARD\s*\}\}/g;
+  if (!include) return html.replace(TOKEN, "");
+  if (TOKEN.test(html)) {
+    return html
+      .replace(/<p[^>]*>\s*\{\{\s*RDV_CARD\s*\}\}\s*<\/p>/g, cardHtml)
+      .replace(TOKEN, cardHtml);
+  }
+  return html + cardHtml;
 }
 
 // Conversion Markdown → HTML inline-stylisé déléguée à markdownToEmailHtml.
