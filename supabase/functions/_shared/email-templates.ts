@@ -368,7 +368,7 @@ export const getVariantEmailWrapper = (
               <!-- CONTENT -->
               <tr>
                 <td style="padding:32px 36px 28px;font-family:Georgia,serif;color:#2a2a2a;font-size:15px;line-height:1.6;">
-                  <h2 style="color:#1a1a2e;font-size:22px;margin:0 0 20px 0;font-family:Georgia,serif;">Madame, Monsieur,</h2>
+                  <p style="color:#2a2a2a;font-size:15px;font-weight:normal;margin:0 0 16px 0;font-family:Georgia,serif;line-height:1.6;">Madame, Monsieur,</p>
                   <div>${content}</div>
                 </td>
               </tr>
