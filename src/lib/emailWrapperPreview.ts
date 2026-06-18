@@ -85,7 +85,6 @@ export function wrapVariantPreview(contentHtml: string, variant: WrapperVariant)
   <div style="max-width:600px;margin:0 auto;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 4px 20px rgba(0,0,0,0.08);">
     <img src="${banner.url}" alt="${banner.alt}" style="display:block;width:100%;height:auto;"/>
     <div style="padding:32px 36px 28px;color:#2a2a2a;font-size:15px;line-height:1.6;font-family:Georgia,serif;">
-      <p style="color:#2a2a2a;font-size:15px;font-weight:normal;margin:0 0 16px 0;font-family:Georgia,serif;line-height:1.6;">Madame, Monsieur,</p>
       <div>${contentHtml}</div>
     </div>
     ${footerBlock(year)}
