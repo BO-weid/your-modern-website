@@ -264,10 +264,8 @@ export default function AdminCampaignDetail() {
                 <TableRow className="border-[hsl(220,20%,18%)] hover:bg-transparent">
                   <TableHead>Destinataire</TableHead>
                   <TableHead className="text-right">Ouvertures</TableHead>
-                  <TableHead>Envoyé</TableHead>
-                  <TableHead>Délivré</TableHead>
-                  <TableHead>1er ouvert</TableHead>
-                  <TableHead className="text-right">Ouv.</TableHead>
+                  <TableHead>1ère ouverture</TableHead>
+                  <TableHead>Dernière ouverture</TableHead>
                   <TableHead>1er clic</TableHead>
                   <TableHead className="text-right">Clics</TableHead>
                   <TableHead>Désabonné</TableHead>
@@ -276,9 +274,9 @@ export default function AdminCampaignDetail() {
               </TableHeader>
               <TableBody>
                 {loading || campaignLoading ? (
-                  <TableRow><TableCell colSpan={10} className="text-center py-10 text-muted-foreground">Chargement…</TableCell></TableRow>
+                  <TableRow><TableCell colSpan={8} className="text-center py-10 text-muted-foreground">Chargement…</TableCell></TableRow>
                 ) : sortedRecipients.length === 0 ? (
-                  <TableRow><TableCell colSpan={10} className="text-center py-10 text-muted-foreground">Aucun destinataire pour ce filtre.</TableCell></TableRow>
+                  <TableRow><TableCell colSpan={8} className="text-center py-10 text-muted-foreground">Aucun destinataire pour ce filtre.</TableCell></TableRow>
                 ) : (
                   sortedRecipients.map((r) => {
                     const fmt = (d: string | null) => d ? format(new Date(d), 'dd/MM HH:mm', { locale: fr }) : '—';
@@ -301,10 +299,8 @@ export default function AdminCampaignDetail() {
                             {r.open_count || 0}
                           </Badge>
                         </TableCell>
-                        <TableCell className="text-xs text-muted-foreground">{fmt(r.sent_at)}</TableCell>
-                        <TableCell className="text-xs text-muted-foreground">{fmt(r.delivered_at)}</TableCell>
                         <TableCell className="text-xs text-muted-foreground">{fmt(r.opened_at)}</TableCell>
-                        <TableCell className="text-right tabular-nums">{r.open_count || 0}</TableCell>
+                        <TableCell className="text-xs text-muted-foreground">{fmt(r.last_opened_at)}</TableCell>
                         <TableCell className="text-xs text-muted-foreground">{fmt(r.clicked_at)}</TableCell>
                         <TableCell className="text-right tabular-nums">{r.click_count || 0}</TableCell>
                         <TableCell>
