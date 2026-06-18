@@ -20,6 +20,7 @@ import {
 import type { CRMTalent } from './CRMTalentsTable';
 import { NIVEAU_OPTIONS, ARTISTE_SPORTIF_OPTIONS } from './talentFormConfig';
 import { undoHistory } from './useUndoHistory';
+import { computeNiveauActuel } from '@/lib/niveauActuel';
 
 interface Props {
   talent: CRMTalent | null;
