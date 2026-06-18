@@ -270,6 +270,9 @@ export default function AdminMarketing() {
             <TabsTrigger value="emails" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
               <MailCheck className="h-4 w-4 mr-2" />Suivi
             </TabsTrigger>
+            <TabsTrigger value="unsubscribes" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
+              <UserMinus className="h-4 w-4 mr-2" />Désinscriptions
+            </TabsTrigger>
             <TabsTrigger value="tags" disabled className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
               <Tags className="h-4 w-4 mr-2" />Tags
               <Badge variant="outline" className="ml-2 text-[10px]">Bientôt</Badge>
