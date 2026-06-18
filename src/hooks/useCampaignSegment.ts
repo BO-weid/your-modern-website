@@ -8,6 +8,8 @@ export interface SegmentFilters {
   classe_in?: string[];
   created_from?: string; // ISO timestamp
   created_to?: string;   // ISO timestamp (exclusive)
+  opened_campaign_id?: string; // UUID d'une campagne déjà envoyée
+  opened_min_count?: number;   // nombre minimum d'ouvertures (défaut 1)
 }
 
 export interface SegmentSummary {
