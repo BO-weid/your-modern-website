@@ -44,8 +44,13 @@ export default function Step4Confirm(props: Props) {
   const [check1, setCheck1] = useState(false);
   const [check2, setCheck2] = useState(false);
   const [check3, setCheck3] = useState(false);
-  // Délivrabilité : cadence d'envoi (emails/minute)
-  const [throttle, setThrottle] = useState<number>(100);
+  // Délivrabilité : cadence d'envoi.
+  // Valeurs > 0 = emails/minute. Valeurs négatives = intervalle en secondes entre chaque mail
+  // (ex. -120 = 1 mail toutes les 2 min). Encodage compact dans un seul Select.
+  const [cadence, setCadence] = useState<number>(100);
+  const isInterval = cadence < 0;
+  const intervalSeconds = isInterval ? Math.abs(cadence) : null;
+  const throttle = isInterval ? 1 : cadence;
   // Planification (datetime-local, vide = envoi immédiat)
   const [scheduleEnabled, setScheduleEnabled] = useState(false);
   const [scheduledLocal, setScheduledLocal] = useState<string>('');
