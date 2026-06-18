@@ -199,6 +199,65 @@ export default function Step4Confirm(props: Props) {
         </AlertDescription>
       </Alert>
 
+      {/* Délivrabilité : cadence + planification */}
+      <Card className="p-5 space-y-4">
+        <div className="flex items-center gap-2">
+          <Gauge className="h-4 w-4 text-orange-500" />
+          <h3 className="text-sm font-semibold">Délivrabilité & planification</h3>
+        </div>
+
+        <div className="space-y-2">
+          <Label htmlFor="throttle" className="text-sm">Cadence d'envoi (emails / minute)</Label>
+          <Select value={String(throttle)} onValueChange={(v) => setThrottle(Number(v))}>
+            <SelectTrigger id="throttle">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="10">10 / min — très lent (1 toutes les 6 s) — meilleure délivrabilité</SelectItem>
+              <SelectItem value="30">30 / min — lent (1 toutes les 2 s)</SelectItem>
+              <SelectItem value="60">60 / min — modéré (1 / seconde)</SelectItem>
+              <SelectItem value="100">100 / min — par défaut</SelectItem>
+              <SelectItem value="250">250 / min — rapide</SelectItem>
+              <SelectItem value="500">500 / min — rafale</SelectItem>
+            </SelectContent>
+          </Select>
+          <p className="text-xs text-muted-foreground">
+            Pour {recipients.toLocaleString('fr-FR')} destinataires : environ{' '}
+            <strong>{Math.max(1, Math.ceil(recipients / throttle))} min</strong> d'envoi total.
+            Une cadence basse améliore la délivrabilité (moins de risque de spam / rate-limit).
+          </p>
+        </div>
+
+        <div className="space-y-2 pt-2 border-t border-border/40">
+          <div className="flex items-center gap-2">
+            <Checkbox
+              id="schedule"
+              checked={scheduleEnabled}
+              onCheckedChange={(v) => setScheduleEnabled(!!v)}
+            />
+            <Label htmlFor="schedule" className="text-sm font-normal cursor-pointer flex items-center gap-1.5">
+              <Clock className="h-3.5 w-3.5" />
+              Planifier l'envoi (sinon : immédiat)
+            </Label>
+          </div>
+          {scheduleEnabled && (
+            <Input
+              type="datetime-local"
+              value={scheduledLocal}
+              onChange={(e) => setScheduledLocal(e.target.value)}
+              min={new Date(Date.now() + 60_000).toISOString().slice(0, 16)}
+              className="max-w-xs"
+            />
+          )}
+          {scheduleEnabled && scheduledLocal && (
+            <p className="text-xs text-muted-foreground">
+              Démarrage prévu : <strong>{new Date(scheduledLocal).toLocaleString('fr-FR')}</strong>.
+              Le cron lance automatiquement la campagne à l'heure prévue.
+            </p>
+          )}
+        </div>
+      </Card>
+
       <div className="flex justify-end">
         <Button
           size="lg"
@@ -207,7 +266,9 @@ export default function Step4Confirm(props: Props) {
           disabled={!allRequired}
         >
           <Send className="h-4 w-4" />
-          Confirmer l'envoi à {recipients.toLocaleString('fr-FR')} destinataires
+          {scheduleEnabled
+            ? `Planifier pour ${recipients.toLocaleString('fr-FR')} destinataires`
+            : `Confirmer l'envoi à ${recipients.toLocaleString('fr-FR')} destinataires`}
         </Button>
       </div>
 
