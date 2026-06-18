@@ -87,7 +87,7 @@ export const getEmailWrapper = (
         .highlight-box p:last-child { margin-bottom: 0; }
         .highlight-box strong { color: #ed7e33; }
         .cta { text-align: center; margin: 30px 0; }
-        .button { background: #ed7e33; color: #1a365d !important; padding: 14px 28px; text-decoration: none; border-radius: 8px; font-weight: 600; font-size: 14px; display: inline-block; font-family: 'Georgia', Georgia, serif; }
+        .button { background: #ed7e33; color: #1a365d !important; padding: 14px 28px; text-decoration: none; border-radius: 8px; font-weight: normal; font-size: 14px; display: inline-block; font-family: 'Georgia', Georgia, serif; }
         td { font-family: 'Georgia', Georgia, serif; }
         a { font-family: 'Georgia', Georgia, serif; }
         span { font-family: 'Georgia', Georgia, serif; }
