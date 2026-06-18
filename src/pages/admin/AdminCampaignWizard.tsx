@@ -199,6 +199,7 @@ export default function AdminCampaignWizard() {
           )}
           {step === 4 && (
             <Step4Confirm
+              manualEmails={manualEmails}
               campaignId={campaignId}
               name={name}
               subject={subject}

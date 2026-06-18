@@ -25,6 +25,7 @@ interface Props {
   testSentAt: string | null;
   filters: SegmentFilters;
   excludeRecentDays: number;
+  manualEmails: string[];
   onConfirmSend?: () => Promise<void>;
 }
 
@@ -34,7 +35,7 @@ const TIER_2_CHECKS = 500;   // 500–2000: tape ENVOYER + 2 cases
 const TIER_3_CHECKS = 2000;  // > 2000: + 3e case
 
 export default function Step4Confirm(props: Props) {
-  const { campaignId, name, subject, body, fromName, fromEmail, testSentAt, filters, excludeRecentDays } = props;
+  const { campaignId, name, subject, body, fromName, fromEmail, testSentAt, filters, excludeRecentDays, manualEmails } = props;
   const [open, setOpen] = useState(false);
   const [sending, setSending] = useState(false);
   const [confirmText, setConfirmText] = useState('');
@@ -42,8 +43,9 @@ export default function Step4Confirm(props: Props) {
   const [check2, setCheck2] = useState(false); // test envoyé à mon adresse
   const [check3, setCheck3] = useState(false); // équipe prévenue
   const navigate = useNavigate();
-  const { data: summary } = useCampaignSegment(filters, excludeRecentDays, null);
-  const recipients = summary?.unique_recipients ?? 0;
+  const manualMode = (manualEmails?.length ?? 0) > 0;
+  const { data: summary } = useCampaignSegment(filters, excludeRecentDays, null, !manualMode);
+  const recipients = manualMode ? manualEmails.length : (summary?.unique_recipients ?? 0);
 
   const checks = {
     name: name.trim().length > 0,
