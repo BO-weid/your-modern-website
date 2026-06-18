@@ -274,9 +274,9 @@ export default function AdminCampaignDetail() {
               </TableHeader>
               <TableBody>
                 {loading || campaignLoading ? (
-                  <TableRow><TableCell colSpan={10} className="text-center py-10 text-muted-foreground">Chargement…</TableCell></TableRow>
+                  <TableRow><TableCell colSpan={8} className="text-center py-10 text-muted-foreground">Chargement…</TableCell></TableRow>
                 ) : sortedRecipients.length === 0 ? (
-                  <TableRow><TableCell colSpan={10} className="text-center py-10 text-muted-foreground">Aucun destinataire pour ce filtre.</TableCell></TableRow>
+                  <TableRow><TableCell colSpan={8} className="text-center py-10 text-muted-foreground">Aucun destinataire pour ce filtre.</TableCell></TableRow>
                 ) : (
                   sortedRecipients.map((r) => {
                     const fmt = (d: string | null) => d ? format(new Date(d), 'dd/MM HH:mm', { locale: fr }) : '—';
