@@ -98,9 +98,9 @@ export async function renderTemplate(
   } else {
     // Legacy path: render body_md if present else html_content as-is
     if (template.body_md && template.body_md.trim()) {
-      html = markdownToEmailHtml(renderVars(template.body_md, vars)) + rdvHtml;
+      html = injectRdvCard(markdownToEmailHtml(renderVars(template.body_md, vars)), rdvHtml, includeRdv);
     } else {
-      html = renderVars(template.html_content ?? "", vars) + rdvHtml;
+      html = injectRdvCard(renderVars(template.html_content ?? "", vars), rdvHtml, includeRdv);
     }
   }
 
