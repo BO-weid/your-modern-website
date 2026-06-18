@@ -124,7 +124,7 @@ Deno.serve(async (req) => {
   // Fetch all campaigns currently sending, with their throttle_per_minute (= max emails per cron tick).
   const { data: activeCampaigns } = await supabase
     .from("email_campaigns")
-    .select("id, name, subject, body_text, from_name, from_email, reply_to, wrapper_variant, include_rdv_card, throttle_per_minute")
+    .select("id, name, subject, body_text, from_name, from_email, reply_to, wrapper_variant, include_rdv_card, throttle_per_minute, send_interval_seconds")
     .eq("status", "sending");
 
   if (!activeCampaigns || activeCampaigns.length === 0) {
@@ -135,10 +135,32 @@ Deno.serve(async (req) => {
 
   const campMap = new Map(activeCampaigns.map((c) => [c.id, c]));
 
-  // For each active campaign, pick up to throttle_per_minute pending recipients (capped at BATCH_SIZE).
+  // For each active campaign, pick recipients respecting either:
+  // - send_interval_seconds (cadence ultra-lente : 1 email max toutes les N secondes), ou
+  // - throttle_per_minute (capped à BATCH_SIZE) si pas d'intervalle.
   const allPicked: any[] = [];
   for (const camp of activeCampaigns) {
-    const limit = Math.min(Math.max(camp.throttle_per_minute ?? 100, 1), BATCH_SIZE);
+    let limit: number;
+    if (camp.send_interval_seconds && camp.send_interval_seconds > 0) {
+      // Vérifie le dernier envoi de cette campagne — si trop récent, on skip ce tick.
+      const { data: lastSent } = await supabase
+        .from("email_campaign_recipients")
+        .select("sent_at")
+        .eq("campaign_id", camp.id)
+        .not("sent_at", "is", null)
+        .order("sent_at", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      if (lastSent?.sent_at) {
+        const elapsedSec = (Date.now() - new Date(lastSent.sent_at).getTime()) / 1000;
+        if (elapsedSec < camp.send_interval_seconds) {
+          continue; // pas encore l'heure pour cette campagne
+        }
+      }
+      limit = 1;
+    } else {
+      limit = Math.min(Math.max(camp.throttle_per_minute ?? 100, 1), BATCH_SIZE);
+    }
     const { data: picks } = await supabase
       .from("email_campaign_recipients")
       .select("id, campaign_id, contact_id, email, personalization_data, retry_count")

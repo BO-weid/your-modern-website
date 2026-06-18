@@ -44,8 +44,13 @@ export default function Step4Confirm(props: Props) {
   const [check1, setCheck1] = useState(false);
   const [check2, setCheck2] = useState(false);
   const [check3, setCheck3] = useState(false);
-  // Délivrabilité : cadence d'envoi (emails/minute)
-  const [throttle, setThrottle] = useState<number>(100);
+  // Délivrabilité : cadence d'envoi.
+  // Valeurs > 0 = emails/minute. Valeurs négatives = intervalle en secondes entre chaque mail
+  // (ex. -120 = 1 mail toutes les 2 min). Encodage compact dans un seul Select.
+  const [cadence, setCadence] = useState<number>(100);
+  const isInterval = cadence < 0;
+  const intervalSeconds = isInterval ? Math.abs(cadence) : null;
+  const throttle = isInterval ? 1 : cadence;
   // Planification (datetime-local, vide = envoi immédiat)
   const [scheduleEnabled, setScheduleEnabled] = useState(false);
   const [scheduledLocal, setScheduledLocal] = useState<string>('');
@@ -114,6 +119,7 @@ export default function Step4Confirm(props: Props) {
         body: {
           campaign_id: campaignId,
           throttle_per_minute: throttle,
+          send_interval_seconds: intervalSeconds,
           scheduled_at: scheduledIso,
         },
       });
@@ -132,10 +138,13 @@ export default function Step4Confirm(props: Props) {
         toast.error(`Échec : ${reason}`);
         return;
       }
+      const cadenceLabel = isInterval
+        ? `1 mail / ${intervalSeconds! >= 60 ? `${intervalSeconds! / 60} min` : `${intervalSeconds} s`}`
+        : `${throttle} mails/min`;
       if (data?.scheduled) {
-        toast.success(`Campagne planifiée pour le ${new Date(data.scheduled_at).toLocaleString('fr-FR')} (${throttle} mails/min).`);
+        toast.success(`Campagne planifiée pour le ${new Date(data.scheduled_at).toLocaleString('fr-FR')} (${cadenceLabel}).`);
       } else {
-        toast.success(`Campagne lancée — ${data?.queued ?? 0} destinataires en file (${throttle} mails/min).`);
+        toast.success(`Campagne lancée — ${data?.queued ?? 0} destinataires en file (${cadenceLabel}).`);
       }
       setOpen(false);
       navigate('/admin/campaigns');
@@ -207,13 +216,17 @@ export default function Step4Confirm(props: Props) {
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="throttle" className="text-sm">Cadence d'envoi (emails / minute)</Label>
-          <Select value={String(throttle)} onValueChange={(v) => setThrottle(Number(v))}>
-            <SelectTrigger id="throttle">
+          <Label htmlFor="cadence" className="text-sm">Cadence d'envoi</Label>
+          <Select value={String(cadence)} onValueChange={(v) => setCadence(Number(v))}>
+            <SelectTrigger id="cadence">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="10">10 / min — très lent (1 toutes les 6 s) — meilleure délivrabilité</SelectItem>
+              <SelectItem value="-600">1 mail toutes les 10 min — ultra lent (warm-up / max délivrabilité)</SelectItem>
+              <SelectItem value="-300">1 mail toutes les 5 min</SelectItem>
+              <SelectItem value="-120">1 mail toutes les 2 min</SelectItem>
+              <SelectItem value="-60">1 mail / min</SelectItem>
+              <SelectItem value="10">10 / min — très lent (1 toutes les 6 s)</SelectItem>
               <SelectItem value="30">30 / min — lent (1 toutes les 2 s)</SelectItem>
               <SelectItem value="60">60 / min — modéré (1 / seconde)</SelectItem>
               <SelectItem value="100">100 / min — par défaut</SelectItem>
@@ -222,8 +235,21 @@ export default function Step4Confirm(props: Props) {
             </SelectContent>
           </Select>
           <p className="text-xs text-muted-foreground">
-            Pour {recipients.toLocaleString('fr-FR')} destinataires : environ{' '}
-            <strong>{Math.max(1, Math.ceil(recipients / throttle))} min</strong> d'envoi total.
+            {isInterval ? (
+              <>Pour {recipients.toLocaleString('fr-FR')} destinataires : environ{' '}
+                <strong>
+                  {(() => {
+                    const totalMin = Math.ceil((recipients * intervalSeconds!) / 60);
+                    if (totalMin >= 60) return `${Math.floor(totalMin / 60)} h ${totalMin % 60} min`;
+                    return `${totalMin} min`;
+                  })()}
+                </strong> d'envoi total.
+              </>
+            ) : (
+              <>Pour {recipients.toLocaleString('fr-FR')} destinataires : environ{' '}
+                <strong>{Math.max(1, Math.ceil(recipients / throttle))} min</strong> d'envoi total.
+              </>
+            )}{' '}
             Une cadence basse améliore la délivrabilité (moins de risque de spam / rate-limit).
           </p>
         </div>

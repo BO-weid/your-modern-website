@@ -1409,6 +1409,7 @@ export type Database = {
           reply_to: string
           scheduled_at: string | null
           segment_filters: Json
+          send_interval_seconds: number | null
           sending_started_at: string | null
           sent_at: string | null
           status: string
@@ -1439,6 +1440,7 @@ export type Database = {
           reply_to?: string
           scheduled_at?: string | null
           segment_filters?: Json
+          send_interval_seconds?: number | null
           sending_started_at?: string | null
           sent_at?: string | null
           status?: string
@@ -1469,6 +1471,7 @@ export type Database = {
           reply_to?: string
           scheduled_at?: string | null
           segment_filters?: Json
+          send_interval_seconds?: number | null
           sending_started_at?: string | null
           sent_at?: string | null
           status?: string
