@@ -65,10 +65,12 @@ async function makeUnsubscribeToken(contactId: string, campaignId: string, secre
 }
 
 function injectUnsubscribeFooter(html: string, unsubUrl: string): string {
+  if (html.includes("{{UNSUBSCRIBE_URL}}")) {
+    return html.replaceAll("{{UNSUBSCRIBE_URL}}", unsubUrl);
+  }
   const footer = `
-    <p class="footer-small" style="text-align:center;color:#999;font-size:11px;margin-top:30px;">
-      Vous ne souhaitez plus recevoir nos emails ?
-      <a href="${unsubUrl}" style="color:#999;text-decoration:underline;">Se désabonner</a>
+    <p style="text-align:center;color:#999;font-size:11px;margin-top:30px;font-family:Georgia,serif;">
+      <a href="${unsubUrl}" style="color:#999;text-decoration:underline;">Se désinscrire</a>
     </p>`;
   if (html.includes("</body>")) {
     return html.replace("</body>", `${footer}</body>`);

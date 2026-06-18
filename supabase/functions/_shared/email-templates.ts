@@ -123,6 +123,9 @@ export const getEmailWrapper = (
                     ${footerAddress}<br/>
                     © ${new Date().getFullYear()} WeiD
                   </div>
+                  <div style="font-family:Georgia,serif;color:#b8b8c4;font-size:11px;line-height:1.6;margin-top:12px;border-top:1px solid #1f3550;padding-top:12px;">
+                    <a href="{{UNSUBSCRIBE_URL}}" style="color:#b8b8c4;text-decoration:underline;">Se désinscrire</a>
+                  </div>
                 </td>
               </tr>
             </table>
@@ -380,6 +383,9 @@ export const getVariantEmailWrapper = (
                     Des questions ? <a href="mailto:contact@weid.one" style="color:#ed7e33;text-decoration:none;">contact@weid.one</a><br/>
                     67 avenue Raymond Poincaré, 75016 Paris<br/>
                     © ${new Date().getFullYear()} WeiD
+                  </div>
+                  <div style="font-family:Georgia,serif;color:#b8b8c4;font-size:11px;line-height:1.6;margin-top:12px;border-top:1px solid #1f3550;padding-top:12px;">
+                    <a href="{{UNSUBSCRIBE_URL}}" style="color:#b8b8c4;text-decoration:underline;">Se désinscrire</a>
                   </div>
                 </td>
               </tr>
