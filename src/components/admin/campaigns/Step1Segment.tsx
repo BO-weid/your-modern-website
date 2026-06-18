@@ -603,6 +603,9 @@ export default function Step1Segment({ filters, setFilters, excludeRecentDays, s
                   {summary.excluded_recent > 0 && (
                     <li>• {summary.excluded_recent} récemment contactés exclus</li>
                   )}
+                  {(summary.excluded_manual ?? 0) > 0 && (
+                    <li>• {summary.excluded_manual} email{(summary.excluded_manual ?? 0) > 1 ? 's' : ''} exclu{(summary.excluded_manual ?? 0) > 1 ? 's' : ''} manuellement</li>
+                  )}
                 </ul>
                 {summary.first_contact && (
                   <div className="text-xs text-muted-foreground flex items-center gap-1 pt-1">
