@@ -263,7 +263,7 @@ export default function AdminCampaignDetail() {
               <TableHeader>
                 <TableRow className="border-[hsl(220,20%,18%)] hover:bg-transparent">
                   <TableHead>Destinataire</TableHead>
-                  <TableHead>Statut</TableHead>
+                  <TableHead className="text-right">Ouvertures</TableHead>
                   <TableHead>Envoyé</TableHead>
                   <TableHead>Délivré</TableHead>
                   <TableHead>1er ouvert</TableHead>
@@ -296,9 +296,9 @@ export default function AdminCampaignDetail() {
                             <div className="text-xs text-muted-foreground">{pData.prenom} {pData.nom}</div>
                           )}
                         </TableCell>
-                        <TableCell>
-                          <Badge variant="outline" className={STATUS_BADGE[eff] || 'bg-muted'}>
-                            {STATUS_LABEL[eff] || eff}
+                        <TableCell className="text-right">
+                          <Badge variant="outline" className={(r.open_count || 0) > 0 ? 'bg-green-500/10 text-green-400 border-green-500/30' : 'bg-muted text-muted-foreground'}>
+                            {r.open_count || 0}
                           </Badge>
                         </TableCell>
                         <TableCell className="text-xs text-muted-foreground">{fmt(r.sent_at)}</TableCell>
