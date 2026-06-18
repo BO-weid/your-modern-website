@@ -6,7 +6,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { FROM_EMAIL_OPTIONS } from '@/hooks/useCampaigns';
-import { AVAILABLE_VARIABLES, buildVarsFromContact, renderTemplate } from './templateUtils';
+import { AVAILABLE_VARIABLES, buildVarsFromContact, renderTemplate, injectRdvCard } from './templateUtils';
 import { useCampaignSegment, type SegmentFilters } from '@/hooks/useCampaignSegment';
 import { Eye, Code2, FileText } from 'lucide-react';
 import MarkdownCampaignEditor from './MarkdownCampaignEditor';
