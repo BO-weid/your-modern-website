@@ -20,6 +20,7 @@ import {
 import type { CRMTalent } from './CRMTalentsTable';
 import { NIVEAU_OPTIONS, ARTISTE_SPORTIF_OPTIONS } from './talentFormConfig';
 import { undoHistory } from './useUndoHistory';
+import { computeNiveauActuel } from '@/lib/niveauActuel';
 
 interface Props {
   talent: CRMTalent | null;
@@ -713,7 +714,20 @@ export default function EditTalentSheet({ talent, onClose, siblings, onSwitch }:
                     {opts => <NotionSelect value={display.nature_lead} onChange={v => set('nature_lead', v)} options={opts!} />}
                   </PropField>
                   <PropField fieldKey="niveau_etudes" defaultLabel="Niveau d'études" icon={ChevronDown} defaultOptions={NIVEAU_ETUDES_OPTIONS}>
-                    {opts => <NotionSelect value={display.niveau_etudes} onChange={v => set('niveau_etudes', v)} options={opts!} />}
+                    {opts => {
+                      const promo = computeNiveauActuel(display.niveau_etudes, talent?.date_contact || (talent as any)?.created_at);
+                      return (
+                        <div className="space-y-1">
+                          <NotionSelect value={display.niveau_etudes} onChange={v => set('niveau_etudes', v)} options={opts!} />
+                          {promo.promu && (
+                            <div className="flex items-center gap-1.5 text-[11px] text-emerald-700 bg-emerald-50 border border-emerald-200 rounded px-2 py-1">
+                              <span>↗</span>
+                              <span>Niveau actuel : <strong>{promo.actuel}</strong> (initial : {promo.initial})</span>
+                            </div>
+                          )}
+                        </div>
+                      );
+                    }}
                   </PropField>
                   <PropField fieldKey="artiste_ou_sportif" defaultLabel="Artiste / Sportif" icon={ChevronDown} defaultOptions={ARTISTE_SPORTIF_COLORED_OPTIONS}>
                     {opts => <NotionSelect value={display.artiste_ou_sportif} onChange={v => set('artiste_ou_sportif', v)} options={opts!} />}
