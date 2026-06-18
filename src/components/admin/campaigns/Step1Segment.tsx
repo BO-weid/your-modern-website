@@ -337,6 +337,7 @@ export default function Step1Segment({ filters, setFilters, excludeRecentDays, s
           onChange={(v) => update({ classe_in: v.length ? v : undefined })}
         />
         <DateRangeBlock filters={filters} update={update} />
+        <OpenedCampaignBlock filters={filters} update={update} />
       </Card>
 
       <Card className="p-5 space-y-4 bg-muted/20">
