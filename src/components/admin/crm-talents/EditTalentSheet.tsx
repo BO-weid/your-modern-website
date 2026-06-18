@@ -468,6 +468,65 @@ export default function EditTalentSheet({ talent, onClose, siblings, onSwitch }:
     onError: () => toast.error('Erreur lors de la suppression'),
   });
 
+  const unsubscribeMutation = useMutation({
+    mutationFn: async () => {
+      const email = (talent?.email || '').trim().toLowerCase();
+      if (!email) throw new Error('Email manquant');
+      const now = new Date().toISOString();
+      const { data: existing } = await supabase
+        .from('email_unsubscribes').select('id').eq('email', email).maybeSingle();
+      if (!existing) {
+        await supabase.from('email_unsubscribes').insert({
+          contact_id: talent?.contact_id || null,
+          email,
+          source: 'manual_admin',
+        });
+      }
+      if (talent?.contact_id) {
+        await supabase.from('contacts').update({
+          unsubscribed: true, unsubscribed_at: now, updated_at: now,
+        }).eq('id', talent.contact_id);
+        await supabase.from('contact_activity_logs').insert({
+          contact_id: talent.contact_id,
+          action_type: 'campaign_unsubscribed',
+          notes: 'Désabonné manuellement depuis le CRM',
+          metadata: { source: 'manual_admin' },
+        });
+      }
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['talent-contact-unsub', talent?.contact_id] });
+      queryClient.invalidateQueries({ queryKey: ['crm-talents'] });
+      toast.success('Contact désabonné');
+    },
+    onError: (e: any) => toast.error(e?.message || 'Erreur lors du désabonnement'),
+  });
+
+  const resubscribeMutation = useMutation({
+    mutationFn: async () => {
+      const email = (talent?.email || '').trim().toLowerCase();
+      if (!email) throw new Error('Email manquant');
+      await supabase.from('email_unsubscribes').delete().eq('email', email);
+      if (talent?.contact_id) {
+        await supabase.from('contacts').update({
+          unsubscribed: false, unsubscribed_at: null, updated_at: new Date().toISOString(),
+        }).eq('id', talent.contact_id);
+        await supabase.from('contact_activity_logs').insert({
+          contact_id: talent.contact_id,
+          action_type: 'manual_crm',
+          notes: 'Ré-abonné manuellement depuis le CRM',
+          metadata: { source: 'manual_admin' },
+        });
+      }
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['talent-contact-unsub', talent?.contact_id] });
+      queryClient.invalidateQueries({ queryKey: ['crm-talents'] });
+      toast.success('Contact ré-abonné');
+    },
+    onError: (e: any) => toast.error(e?.message || 'Erreur lors du ré-abonnement'),
+  });
+
   const set = (key: string, val: string) => setForm(prev => ({ ...prev, [key]: val }));
 
   return (
