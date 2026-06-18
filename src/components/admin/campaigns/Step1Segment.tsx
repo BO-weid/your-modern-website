@@ -10,8 +10,10 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/comp
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Calendar } from '@/components/ui/calendar';
 import { useCampaignSegment, type SegmentFilters } from '@/hooks/useCampaignSegment';
+import { useCampaigns } from '@/hooks/useCampaigns';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useState, useMemo } from 'react';
-import { AlertCircle, Info, Users, CalendarIcon, Mail } from 'lucide-react';
+import { AlertCircle, Info, Users, CalendarIcon, Mail, MailOpen, X } from 'lucide-react';
 import { format, startOfWeek, startOfMonth, subDays } from 'date-fns';
 import { fr } from 'date-fns/locale';
 import NonTargetableSheet from './NonTargetableSheet';
