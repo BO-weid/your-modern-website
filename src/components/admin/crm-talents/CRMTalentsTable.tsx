@@ -21,6 +21,9 @@ import { useTablePreferences, type FooterCalc, type TablePrefs } from './useTabl
 import { useUndoHistory, undoHistory } from './useUndoHistory';
 import { toast } from 'sonner';
 import { getPrefsSnapshot, setPrefs } from './useTablePreferences';
+import { computeNiveauActuel } from '@/lib/niveauActuel';
+import { TrendingUp } from 'lucide-react';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
 export type CRMTalent = {
   id: string;
