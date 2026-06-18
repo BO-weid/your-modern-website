@@ -62,10 +62,9 @@ export default function MarkdownCampaignEditor({ value, onChange, height = 420 }
         preview="edit"
         commands={[
           commands.bold, commands.italic, commands.divider,
-          commands.title1, commands.title2, commands.title3, commands.divider,
           commands.unorderedListCommand, commands.orderedListCommand, commands.divider,
           commands.link, imageCommand, ctaCommand, commands.divider,
-          commands.hr, commands.quote, commands.code,
+          commands.hr, commands.quote,
         ]}
         extraCommands={[]}
         textareaProps={{
