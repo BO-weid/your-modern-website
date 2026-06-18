@@ -538,17 +538,60 @@ export default function EditTalentSheet({ talent, onClose, siblings, onSwitch }:
         <SheetHeader className="px-6 pt-5 pb-0 border-b border-[#EAEAEA]">
           <div className="flex items-center justify-between mb-3">
             <SheetTitle className="font-serif text-[18px] text-[#1A1A1A]">Modifier le talent</SheetTitle>
-            {linkedContact?.unsubscribed && (
-              <span
-                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-orange-100 text-orange-800 border border-orange-200 text-[11px] font-semibold"
-                title={linkedContact.unsubscribed_at ? `Désabonné le ${new Date(linkedContact.unsubscribed_at).toLocaleString('fr-FR')}` : 'Désabonné'}
-              >
-                ⛔ Désabonné
-                {linkedContact.unsubscribed_at && (
-                  <span className="font-normal opacity-75">· {new Date(linkedContact.unsubscribed_at).toLocaleDateString('fr-FR')}</span>
-                )}
-              </span>
-            )}
+            <div className="flex items-center gap-2">
+              {linkedContact?.unsubscribed ? (
+                <>
+                  <span
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-orange-100 text-orange-800 border border-orange-200 text-[11px] font-semibold"
+                    title={linkedContact.unsubscribed_at ? `Désabonné le ${new Date(linkedContact.unsubscribed_at).toLocaleString('fr-FR')}` : 'Désabonné'}
+                  >
+                    ⛔ Désabonné
+                    {linkedContact.unsubscribed_at && (
+                      <span className="font-normal opacity-75">· {new Date(linkedContact.unsubscribed_at).toLocaleDateString('fr-FR')}</span>
+                    )}
+                  </span>
+                  <AlertDialog>
+                    <AlertDialogTrigger asChild>
+                      <Button size="sm" variant="outline" className="h-7 text-[11px]">Ré-abonner</Button>
+                    </AlertDialogTrigger>
+                    <AlertDialogContent>
+                      <AlertDialogHeader>
+                        <AlertDialogTitle>Ré-abonner ce contact ?</AlertDialogTitle>
+                        <AlertDialogDescription>
+                          {talent?.email} pourra de nouveau recevoir des campagnes d'emailing.
+                        </AlertDialogDescription>
+                      </AlertDialogHeader>
+                      <AlertDialogFooter>
+                        <AlertDialogCancel>Annuler</AlertDialogCancel>
+                        <AlertDialogAction onClick={() => resubscribeMutation.mutate()}>Ré-abonner</AlertDialogAction>
+                      </AlertDialogFooter>
+                    </AlertDialogContent>
+                  </AlertDialog>
+                </>
+              ) : (
+                talent?.email && (
+                  <AlertDialog>
+                    <AlertDialogTrigger asChild>
+                      <Button size="sm" variant="outline" className="h-7 text-[11px] text-orange-700 border-orange-200 hover:bg-orange-50">
+                        Désinscrire
+                      </Button>
+                    </AlertDialogTrigger>
+                    <AlertDialogContent>
+                      <AlertDialogHeader>
+                        <AlertDialogTitle>Désinscrire ce contact ?</AlertDialogTitle>
+                        <AlertDialogDescription>
+                          {talent.email} sera ajouté à la liste des désabonnés et exclu de toutes les prochaines campagnes d'emailing.
+                        </AlertDialogDescription>
+                      </AlertDialogHeader>
+                      <AlertDialogFooter>
+                        <AlertDialogCancel>Annuler</AlertDialogCancel>
+                        <AlertDialogAction onClick={() => unsubscribeMutation.mutate()}>Désinscrire</AlertDialogAction>
+                      </AlertDialogFooter>
+                    </AlertDialogContent>
+                  </AlertDialog>
+                )
+              )}
+            </div>
           </div>
           <TabsList className="bg-transparent p-0 h-auto justify-start gap-4 border-b-0 -mb-px">
             <TabsTrigger
