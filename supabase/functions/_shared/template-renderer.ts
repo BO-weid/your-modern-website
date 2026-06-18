@@ -20,7 +20,8 @@ function renderVars(input: string, vars: Record<string, string>): string {
     .split("\n")
     .map((line) => {
       let emptyVar = false;
-      const out = line.replace(VARIABLE_PATTERN, (_m, name) => {
+      const out = line.replace(VARIABLE_PATTERN, (m, name) => {
+        if (name === "RDV_CARD" || name === "UNSUBSCRIBE_URL") return m;
         const v = vars[name];
         if (v === undefined || v === null || String(v).trim() === "") {
           emptyVar = true;
@@ -33,6 +34,17 @@ function renderVars(input: string, vars: Record<string, string>): string {
     })
     .filter((l) => l !== null)
     .join("\n");
+}
+
+function injectRdvCard(html: string, cardHtml: string, include: boolean): string {
+  const TOKEN = /\{\{\s*RDV_CARD\s*\}\}/g;
+  if (!include) return html.replace(TOKEN, "");
+  if (TOKEN.test(html)) {
+    return html
+      .replace(/<p[^>]*>\s*\{\{\s*RDV_CARD\s*\}\}\s*<\/p>/g, cardHtml)
+      .replace(TOKEN, cardHtml);
+  }
+  return html + cardHtml;
 }
 
 export async function renderTemplate(
