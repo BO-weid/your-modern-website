@@ -46,6 +46,9 @@ const footerBlock = (year: number) => `
       67 avenue Raymond Poincaré, 75016 Paris<br/>
       © ${year} WeiD
     </div>
+    <div style="color:#b8b8c4;font-size:11px;line-height:1.6;margin-top:12px;border-top:1px solid #1f3550;padding-top:12px;">
+      <a href="#" style="color:#b8b8c4;text-decoration:underline;">Se désinscrire</a>
+    </div>
   </div>`;
 
 export const francoisLibertRdvCardPreview = (): string => `
