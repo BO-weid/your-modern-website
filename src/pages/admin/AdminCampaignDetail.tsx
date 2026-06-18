@@ -264,10 +264,8 @@ export default function AdminCampaignDetail() {
                 <TableRow className="border-[hsl(220,20%,18%)] hover:bg-transparent">
                   <TableHead>Destinataire</TableHead>
                   <TableHead className="text-right">Ouvertures</TableHead>
-                  <TableHead>Envoyé</TableHead>
-                  <TableHead>Délivré</TableHead>
-                  <TableHead>1er ouvert</TableHead>
-                  <TableHead className="text-right">Ouv.</TableHead>
+                  <TableHead>1ère ouverture</TableHead>
+                  <TableHead>Dernière ouverture</TableHead>
                   <TableHead>1er clic</TableHead>
                   <TableHead className="text-right">Clics</TableHead>
                   <TableHead>Désabonné</TableHead>
