@@ -468,6 +468,65 @@ export default function EditTalentSheet({ talent, onClose, siblings, onSwitch }:
     onError: () => toast.error('Erreur lors de la suppression'),
   });
 
+  const unsubscribeMutation = useMutation({
+    mutationFn: async () => {
+      const email = (talent?.email || '').trim().toLowerCase();
+      if (!email) throw new Error('Email manquant');
+      const now = new Date().toISOString();
+      const { data: existing } = await supabase
+        .from('email_unsubscribes').select('id').eq('email', email).maybeSingle();
+      if (!existing) {
+        await supabase.from('email_unsubscribes').insert({
+          contact_id: talent?.contact_id || null,
+          email,
+          source: 'manual_admin',
+        });
+      }
+      if (talent?.contact_id) {
+        await supabase.from('contacts').update({
+          unsubscribed: true, unsubscribed_at: now, updated_at: now,
+        }).eq('id', talent.contact_id);
+        await supabase.from('contact_activity_logs').insert({
+          contact_id: talent.contact_id,
+          action_type: 'campaign_unsubscribed',
+          notes: 'Désabonné manuellement depuis le CRM',
+          metadata: { source: 'manual_admin' },
+        });
+      }
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['talent-contact-unsub', talent?.contact_id] });
+      queryClient.invalidateQueries({ queryKey: ['crm-talents'] });
+      toast.success('Contact désabonné');
+    },
+    onError: (e: any) => toast.error(e?.message || 'Erreur lors du désabonnement'),
+  });
+
+  const resubscribeMutation = useMutation({
+    mutationFn: async () => {
+      const email = (talent?.email || '').trim().toLowerCase();
+      if (!email) throw new Error('Email manquant');
+      await supabase.from('email_unsubscribes').delete().eq('email', email);
+      if (talent?.contact_id) {
+        await supabase.from('contacts').update({
+          unsubscribed: false, unsubscribed_at: null, updated_at: new Date().toISOString(),
+        }).eq('id', talent.contact_id);
+        await supabase.from('contact_activity_logs').insert({
+          contact_id: talent.contact_id,
+          action_type: 'manual_crm',
+          notes: 'Ré-abonné manuellement depuis le CRM',
+          metadata: { source: 'manual_admin' },
+        });
+      }
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['talent-contact-unsub', talent?.contact_id] });
+      queryClient.invalidateQueries({ queryKey: ['crm-talents'] });
+      toast.success('Contact ré-abonné');
+    },
+    onError: (e: any) => toast.error(e?.message || 'Erreur lors du ré-abonnement'),
+  });
+
   const set = (key: string, val: string) => setForm(prev => ({ ...prev, [key]: val }));
 
   return (
@@ -479,17 +538,60 @@ export default function EditTalentSheet({ talent, onClose, siblings, onSwitch }:
         <SheetHeader className="px-6 pt-5 pb-0 border-b border-[#EAEAEA]">
           <div className="flex items-center justify-between mb-3">
             <SheetTitle className="font-serif text-[18px] text-[#1A1A1A]">Modifier le talent</SheetTitle>
-            {linkedContact?.unsubscribed && (
-              <span
-                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-orange-100 text-orange-800 border border-orange-200 text-[11px] font-semibold"
-                title={linkedContact.unsubscribed_at ? `Désabonné le ${new Date(linkedContact.unsubscribed_at).toLocaleString('fr-FR')}` : 'Désabonné'}
-              >
-                ⛔ Désabonné
-                {linkedContact.unsubscribed_at && (
-                  <span className="font-normal opacity-75">· {new Date(linkedContact.unsubscribed_at).toLocaleDateString('fr-FR')}</span>
-                )}
-              </span>
-            )}
+            <div className="flex items-center gap-2">
+              {linkedContact?.unsubscribed ? (
+                <>
+                  <span
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-orange-100 text-orange-800 border border-orange-200 text-[11px] font-semibold"
+                    title={linkedContact.unsubscribed_at ? `Désabonné le ${new Date(linkedContact.unsubscribed_at).toLocaleString('fr-FR')}` : 'Désabonné'}
+                  >
+                    ⛔ Désabonné
+                    {linkedContact.unsubscribed_at && (
+                      <span className="font-normal opacity-75">· {new Date(linkedContact.unsubscribed_at).toLocaleDateString('fr-FR')}</span>
+                    )}
+                  </span>
+                  <AlertDialog>
+                    <AlertDialogTrigger asChild>
+                      <Button size="sm" variant="outline" className="h-7 text-[11px]">Ré-abonner</Button>
+                    </AlertDialogTrigger>
+                    <AlertDialogContent>
+                      <AlertDialogHeader>
+                        <AlertDialogTitle>Ré-abonner ce contact ?</AlertDialogTitle>
+                        <AlertDialogDescription>
+                          {talent?.email} pourra de nouveau recevoir des campagnes d'emailing.
+                        </AlertDialogDescription>
+                      </AlertDialogHeader>
+                      <AlertDialogFooter>
+                        <AlertDialogCancel>Annuler</AlertDialogCancel>
+                        <AlertDialogAction onClick={() => resubscribeMutation.mutate()}>Ré-abonner</AlertDialogAction>
+                      </AlertDialogFooter>
+                    </AlertDialogContent>
+                  </AlertDialog>
+                </>
+              ) : (
+                talent?.email && (
+                  <AlertDialog>
+                    <AlertDialogTrigger asChild>
+                      <Button size="sm" variant="outline" className="h-7 text-[11px] text-orange-700 border-orange-200 hover:bg-orange-50">
+                        Désinscrire
+                      </Button>
+                    </AlertDialogTrigger>
+                    <AlertDialogContent>
+                      <AlertDialogHeader>
+                        <AlertDialogTitle>Désinscrire ce contact ?</AlertDialogTitle>
+                        <AlertDialogDescription>
+                          {talent.email} sera ajouté à la liste des désabonnés et exclu de toutes les prochaines campagnes d'emailing.
+                        </AlertDialogDescription>
+                      </AlertDialogHeader>
+                      <AlertDialogFooter>
+                        <AlertDialogCancel>Annuler</AlertDialogCancel>
+                        <AlertDialogAction onClick={() => unsubscribeMutation.mutate()}>Désinscrire</AlertDialogAction>
+                      </AlertDialogFooter>
+                    </AlertDialogContent>
+                  </AlertDialog>
+                )
+              )}
+            </div>
           </div>
           <TabsList className="bg-transparent p-0 h-auto justify-start gap-4 border-b-0 -mb-px">
             <TabsTrigger
