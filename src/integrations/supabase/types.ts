@@ -2921,6 +2921,7 @@ export type Database = {
       }
       landing_pages: {
         Row: {
+          brochure_highlights: Json | null
           created_at: string
           custom_scripts: string | null
           default_utm_campaign: string | null
@@ -2942,6 +2943,8 @@ export type Database = {
           meta_description: string | null
           meta_pixel_id: string | null
           meta_title: string | null
+          program_choices: Json | null
+          scarcity_text: string | null
           sections: Json | null
           show_footer: boolean
           show_navbar: boolean
@@ -2951,6 +2954,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          brochure_highlights?: Json | null
           created_at?: string
           custom_scripts?: string | null
           default_utm_campaign?: string | null
@@ -2972,6 +2976,8 @@ export type Database = {
           meta_description?: string | null
           meta_pixel_id?: string | null
           meta_title?: string | null
+          program_choices?: Json | null
+          scarcity_text?: string | null
           sections?: Json | null
           show_footer?: boolean
           show_navbar?: boolean
@@ -2981,6 +2987,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          brochure_highlights?: Json | null
           created_at?: string
           custom_scripts?: string | null
           default_utm_campaign?: string | null
@@ -3002,6 +3009,8 @@ export type Database = {
           meta_description?: string | null
           meta_pixel_id?: string | null
           meta_title?: string | null
+          program_choices?: Json | null
+          scarcity_text?: string | null
           sections?: Json | null
           show_footer?: boolean
           show_navbar?: boolean
