@@ -250,6 +250,34 @@ const LandingBrochureForm = ({
             exit={{ opacity: 0, x: -20 }}
             transition={{ duration: 0.3 }}
           >
+            {/* Program choice selector */}
+            {programChoices && programChoices.length > 0 && (
+              <div className="mb-6">
+                <p className="text-xs uppercase tracking-wide font-semibold text-muted-foreground mb-3">
+                  Quelle filière vous intéresse&nbsp;?
+                </p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  {programChoices.map((choice) => {
+                    const isActive = selectedChoice === choice.value;
+                    return (
+                      <button
+                        key={choice.value}
+                        type="button"
+                        onClick={() => setSelectedChoice(choice.value)}
+                        className={`text-sm rounded-lg border px-3 py-2 text-left transition-colors ${
+                          isActive
+                            ? 'border-primary bg-primary/10 text-foreground font-medium'
+                            : 'border-border bg-background hover:border-primary/50'
+                        }`}
+                      >
+                        {choice.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
             {/* Highlights block */}
             <div className="bg-muted/40 border border-border rounded-xl p-4 mb-6">
               <p className="text-xs uppercase tracking-wide font-semibold text-muted-foreground mb-3">
