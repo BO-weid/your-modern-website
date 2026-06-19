@@ -165,6 +165,9 @@ const LandingHero = ({
                   defaultUtmMedium={defaultUtmMedium}
                   defaultUtmCampaign={defaultUtmCampaign}
                   onLeadSubmit={onLeadSubmit}
+                  brochureHighlights={brochureHighlights}
+                  scarcityText={scarcityText}
+                  programChoices={programChoices}
                 />
               )}
             </motion.div>
