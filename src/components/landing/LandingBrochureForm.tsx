@@ -52,16 +52,23 @@ const LandingBrochureForm = ({
   onLeadSubmit,
   brochureHighlights,
   scarcityText,
+  programChoices,
 }: LandingBrochureFormProps) => {
   const navigate = useNavigate();
   const [step, setStep] = useState<1 | 2>(1);
   const [isLoading, setIsLoading] = useState(false);
+  const [selectedChoice, setSelectedChoice] = useState<string | null>(
+    programChoices && programChoices.length > 0 ? null : null
+  );
   const [formData, setFormData] = useState({
     firstName: '',
     email: '',
     lastName: '',
     phone: '',
   });
+
+  const activeChoice = programChoices?.find((c) => c.value === selectedChoice) || null;
+  const effectiveProgram = activeChoice?.value || program;
 
   const highlights = brochureHighlights || DEFAULT_HIGHLIGHTS;
   const urgencyText = scarcityText ?? DEFAULT_SCARCITY;
