@@ -53,6 +53,9 @@ const LandingHero = ({
   onCtaClick,
   onLeadSubmit,
   richForm,
+  brochureHighlights,
+  scarcityText,
+  programChoices,
 }: LandingHeroProps) => {
   const images = heroImages && heroImages.length > 0 ? heroImages : [];
   const heroRef = useRef<HTMLElement>(null);
