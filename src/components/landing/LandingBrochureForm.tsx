@@ -203,7 +203,12 @@ const LandingBrochureForm = ({
       // Fallback: redirect anyway since partial lead was already saved
       if (formData.email) {
         if (onLeadSubmit) onLeadSubmit();
-        navigate(`/lp/${landingPageSlug}/merci`);
+        const dest = activeChoice?.redirectTo || `/lp/${landingPageSlug}/merci`;
+        if (/^https?:\/\//i.test(dest)) {
+          window.location.href = dest;
+        } else {
+          navigate(dest);
+        }
       } else {
         toast({
           title: 'Erreur',
