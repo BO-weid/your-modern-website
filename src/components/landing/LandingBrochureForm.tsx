@@ -24,6 +24,7 @@ interface LandingBrochureFormProps {
   onLeadSubmit?: (extra?: any) => void;
   brochureHighlights?: string[];
   scarcityText?: string;
+  programChoices?: Array<{ value: string; label: string; redirectTo?: string }>;
 }
 
 const DEFAULT_HIGHLIGHTS = [
