@@ -230,6 +230,9 @@ const AdminLandingPages = () => {
         default_utm_campaign: page.default_utm_campaign || null,
         meta_title: page.meta_title || null,
         meta_description: page.meta_description || null,
+        brochure_highlights: page.brochure_highlights && page.brochure_highlights.length > 0 ? page.brochure_highlights : null,
+        scarcity_text: page.scarcity_text || null,
+        program_choices: page.program_choices && page.program_choices.length > 0 ? page.program_choices : null,
       };
 
       if (page.id) {
