@@ -48,8 +48,13 @@ const PORT = process.env.API_PORT || 3001;
 
 // ── Middleware ────────────────────────────────────────────────────────────────
 
+// En production (SERVE_STATIC=true), on sert le build React depuis dist/
+// En dev, Vite s'en charge et proxifie /api vers ce serveur
+const SERVE_STATIC = process.env.SERVE_STATIC === 'true'
+  || fs.existsSync(path.join(PROJECT_ROOT, 'dist', 'index.html'));
+
 app.use(cors({
-  origin: ['http://localhost:8080', 'http://localhost:5173', 'http://127.0.0.1:8080'],
+  origin: '*',  // tunnel public → on accepte toutes les origines
   methods: ['POST', 'GET'],
 }));
 app.use(express.json({ limit: '50kb' }));
@@ -144,17 +149,35 @@ app.get('/api/health', (_req, res) => {
   });
 });
 
+// ── Fichiers statiques (build production) ────────────────────────────────────
+
+const DIST_DIR = path.join(PROJECT_ROOT, 'dist');
+
+if (SERVE_STATIC) {
+  // Sert les assets (JS, CSS, images...)
+  app.use(express.static(DIST_DIR));
+  // Toutes les routes non-API → index.html (React Router SPA)
+  app.get(/^(?!\/api).*$/, (_req, res) => {
+    res.sendFile(path.join(DIST_DIR, 'index.html'));
+  });
+}
+
 // ── Démarrage ─────────────────────────────────────────────────────────────────
 
 async function start() {
   console.log('→ Chargement du modèle d\'embeddings...');
-  await getExtractor();         // préchauffe le modèle (évite la latence au 1er appel)
+  await getExtractor();
   console.log('   Modèle prêt ✓');
 
+  if (SERVE_STATIC) {
+    console.log('   Mode production : fichiers statiques servis depuis dist/');
+  }
+
   app.listen(PORT, () => {
-    console.log(`\n🟢  Serveur API WeiD lancé sur http://localhost:${PORT}`);
-    console.log(`   POST /api/chat   — endpoint chatbot`);
-    console.log(`   GET  /api/health — healthcheck\n`);
+    console.log(`\n🟢  Serveur WeiD lancé sur http://localhost:${PORT}`);
+    console.log(`   POST /api/chat   — chatbot`);
+    console.log(`   GET  /api/health — healthcheck`);
+    if (SERVE_STATIC) console.log(`   GET  /*          — site React (build)\n`);
   });
 }
 
