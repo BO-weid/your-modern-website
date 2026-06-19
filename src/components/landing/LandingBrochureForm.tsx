@@ -143,7 +143,7 @@ const LandingBrochureForm = ({
         await supabase.from('interactions').insert({
           contact_id: contactId,
           interaction_type: 'brochure',
-          program,
+          program: effectiveProgram,
           form_source: formSource || `landing_page_${landingPageSlug}`,
           utm_source: utm.utm_source || null,
           utm_medium: utm.utm_medium || null,
