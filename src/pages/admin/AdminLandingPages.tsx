@@ -64,6 +64,9 @@ type LandingPage = {
   default_utm_campaign: string | null;
   meta_title: string | null;
   meta_description: string | null;
+  brochure_highlights: string[] | null;
+  scarcity_text: string | null;
+  program_choices: Array<{ value: string; label: string; redirectTo?: string }> | null;
   created_at: string;
   updated_at: string;
 };
@@ -94,6 +97,9 @@ const EMPTY_LANDING_PAGE: Partial<LandingPage> = {
   default_utm_campaign: '',
   meta_title: '',
   meta_description: '',
+  brochure_highlights: null,
+  scarcity_text: null,
+  program_choices: null,
 };
 
 const programs = [
@@ -224,6 +230,9 @@ const AdminLandingPages = () => {
         default_utm_campaign: page.default_utm_campaign || null,
         meta_title: page.meta_title || null,
         meta_description: page.meta_description || null,
+        brochure_highlights: page.brochure_highlights && page.brochure_highlights.length > 0 ? page.brochure_highlights : null,
+        scarcity_text: page.scarcity_text || null,
+        program_choices: page.program_choices && page.program_choices.length > 0 ? page.program_choices : null,
       };
 
       if (page.id) {
@@ -779,8 +788,92 @@ const EditLandingPage = ({
                 placeholder="Gratuit et sans engagement"
               />
             </div>
+
+            <div className="space-y-2 pt-2 border-t border-border">
+              <Label>Points forts de la brochure (un par ligne)</Label>
+              <Textarea
+                value={(page.brochure_highlights || []).join('\n')}
+                onChange={(e) => {
+                  const lines = e.target.value.split('\n').map((l) => l.trim()).filter(Boolean);
+                  updateField('brochure_highlights', lines.length > 0 ? lines : null);
+                }}
+                placeholder={'Programme détaillé MPSI/PCSI et emploi du temps type\nTémoignages d\'étudiants\n...'}
+                rows={5}
+              />
+              <p className="text-xs text-muted-foreground">Laisser vide pour utiliser les points forts par défaut.</p>
+            </div>
+
+            <div className="space-y-2">
+              <Label>Texte de rareté (sous le formulaire)</Label>
+              <Input
+                value={page.scarcity_text || ''}
+                onChange={(e) => updateField('scarcity_text', e.target.value || null)}
+                placeholder="Ex: Plus que 5 places en MPSI khûbe"
+              />
+            </div>
+
+            <div className="space-y-2">
+              <div className="flex items-center justify-between">
+                <Label>Choix de filière (optionnel)</Label>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  onClick={() => {
+                    const current = page.program_choices || [];
+                    updateField('program_choices', [...current, { value: '', label: '', redirectTo: '' }]);
+                  }}
+                >
+                  + Ajouter un choix
+                </Button>
+              </div>
+              {(page.program_choices || []).map((choice, idx) => (
+                <div key={idx} className="grid grid-cols-1 md:grid-cols-[1fr_1fr_1fr_auto] gap-2 items-center">
+                  <Input
+                    value={choice.value}
+                    onChange={(e) => {
+                      const next = [...(page.program_choices || [])];
+                      next[idx] = { ...next[idx], value: e.target.value };
+                      updateField('program_choices', next);
+                    }}
+                    placeholder="value (ex: mpsi-khube)"
+                  />
+                  <Input
+                    value={choice.label}
+                    onChange={(e) => {
+                      const next = [...(page.program_choices || [])];
+                      next[idx] = { ...next[idx], label: e.target.value };
+                      updateField('program_choices', next);
+                    }}
+                    placeholder="Label affiché (ex: MPSI khûbe)"
+                  />
+                  <Input
+                    value={choice.redirectTo || ''}
+                    onChange={(e) => {
+                      const next = [...(page.program_choices || [])];
+                      next[idx] = { ...next[idx], redirectTo: e.target.value };
+                      updateField('program_choices', next);
+                    }}
+                    placeholder="Redirection (optionnel)"
+                  />
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="ghost"
+                    onClick={() => {
+                      const next = (page.program_choices || []).filter((_, i) => i !== idx);
+                      updateField('program_choices', next.length > 0 ? next : null);
+                    }}
+                  >
+                    ✕
+                  </Button>
+                </div>
+              ))}
+              <p className="text-xs text-muted-foreground">Si renseigné, l'utilisateur doit choisir une filière avant de demander la brochure.</p>
+            </div>
           </div>
         </TabsContent>
+
 
         {/* Hero Tab */}
         <TabsContent value="hero" className="space-y-6">
