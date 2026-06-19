@@ -133,6 +133,9 @@ const LandingPage = () => {
           onCtaClick={onCtaClick}
           onLeadSubmit={onLeadSubmit}
           richForm={useRichForm}
+          brochureHighlights={brochureHighlights}
+          scarcityText={scarcityText}
+          programChoices={programChoices}
         />
 
         {/* Dynamic Sections */}
