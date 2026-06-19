@@ -64,6 +64,9 @@ type LandingPage = {
   default_utm_campaign: string | null;
   meta_title: string | null;
   meta_description: string | null;
+  brochure_highlights: string[] | null;
+  scarcity_text: string | null;
+  program_choices: Array<{ value: string; label: string; redirectTo?: string }> | null;
   created_at: string;
   updated_at: string;
 };
