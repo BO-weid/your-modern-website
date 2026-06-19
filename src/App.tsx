@@ -8,6 +8,7 @@ import { RedirectHandler } from "@/components/RedirectHandler";
 import { AuthProvider } from "@/hooks/useAuth";
 import Layout from "@/components/Layout";
 import CookieConsent from "@/components/CookieConsent";
+import PostHogTracker from "@/components/PostHogTracker";
 import CalendlyWidget from "@/components/CalendlyWidget";
 import AnalyticsTracker from "@/hooks/useAnalyticsTracker";
 import { useMetaPixelPageView } from "@/hooks/useMetaPixel";
@@ -285,6 +286,7 @@ const App = () => (
           <CookieConsent />
           <CalendlyWidget />
           <AnalyticsTracker />
+          <PostHogTracker />
           <AppContent />
         </BrowserRouter>
       </AuthProvider>

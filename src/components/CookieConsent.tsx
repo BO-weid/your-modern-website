@@ -4,6 +4,7 @@ import { Cookie, Check } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { Link } from 'react-router-dom';
+import { initPostHog, disablePostHog } from '@/lib/posthog';
 
 type CookiePreferences = {
   essential: boolean;
@@ -51,7 +52,15 @@ export const CookieConsent = () => {
         gtag('config', gaId);
       }
     }
-    
+
+    // Analyse de navigation (session replay) — PostHog, hébergement EU.
+    // Initialisé uniquement avec le consentement analytique ; coupé sinon.
+    if (consent.analytics) {
+      initPostHog();
+    } else {
+      disablePostHog();
+    }
+
     if (consent.marketing && typeof window !== 'undefined') {
       const pixelId = import.meta.env.VITE_META_PIXEL_ID;
       if (pixelId && !document.getElementById('fb-pixel-script')) {
@@ -190,7 +199,7 @@ export const CookieConsent = () => {
                     <div className="flex items-center justify-between py-2 border-b border-border/50">
                       <div>
                         <p className="text-sm font-medium text-foreground">Analytiques</p>
-                        <p className="text-xs text-muted-foreground">Google Analytics</p>
+                        <p className="text-xs text-muted-foreground">Google Analytics · Analyse de navigation</p>
                       </div>
                       <Switch
                         checked={preferences.analytics}
