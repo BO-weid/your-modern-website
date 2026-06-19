@@ -164,6 +164,9 @@ const LandingPage = () => {
                 defaultUtmMedium={page.default_utm_medium}
                 defaultUtmCampaign={page.default_utm_campaign}
                 onLeadSubmit={onLeadSubmit}
+                brochureHighlights={brochureHighlights}
+                scarcityText={scarcityText}
+                programChoices={programChoices}
               />
             )}
           </div>
