@@ -28,6 +28,9 @@ interface LandingHeroProps {
   // When true, use the full qualification form (BrochureRequestForm) instead of
   // the light form — used for the WeiD School Talents landing page.
   richForm?: boolean;
+  brochureHighlights?: string[];
+  scarcityText?: string;
+  programChoices?: Array<{ value: string; label: string; redirectTo?: string }>;
 }
 
 const LandingHero = ({
