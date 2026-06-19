@@ -178,7 +178,7 @@ const LandingBrochureForm = ({
           last_name: formData.lastName.trim(),
           email: formData.email.toLowerCase().trim(),
           phone: formData.phone.trim(),
-          program,
+          program: effectiveProgram,
           form_source: formSource || `landing_page_${landingPageSlug}`,
           landing_page_slug: landingPageSlug,
           utm_source: utm.utm_source,
