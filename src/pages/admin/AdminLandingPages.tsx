@@ -97,6 +97,9 @@ const EMPTY_LANDING_PAGE: Partial<LandingPage> = {
   default_utm_campaign: '',
   meta_title: '',
   meta_description: '',
+  brochure_highlights: null,
+  scarcity_text: null,
+  program_choices: null,
 };
 
 const programs = [
