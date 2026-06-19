@@ -87,6 +87,10 @@ const LandingBrochureForm = ({
 
   const handleStep1 = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (programChoices && programChoices.length > 0 && !selectedChoice) {
+      toast({ title: 'Choix requis', description: 'Veuillez sélectionner une filière.', variant: 'destructive' });
+      return;
+    }
     if (!formData.firstName.trim() || !formData.email.trim()) return;
 
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
