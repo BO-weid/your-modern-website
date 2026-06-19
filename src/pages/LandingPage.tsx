@@ -88,6 +88,13 @@ const LandingPage = () => {
 
   const sections = Array.isArray(page.sections) ? page.sections : [];
   const heroImages = Array.isArray(page.hero_images) ? page.hero_images : [];
+  const brochureHighlights = Array.isArray((page as any).brochure_highlights)
+    ? ((page as any).brochure_highlights as string[])
+    : undefined;
+  const scarcityText = (page as any).scarcity_text ?? undefined;
+  const programChoices = Array.isArray((page as any).program_choices)
+    ? ((page as any).program_choices as Array<{ value: string; label: string; redirectTo?: string }>)
+    : undefined;
   // School Talents uses the full qualification form (profil, classe,
   // artiste/sportif, discipline) instead of the light brochure form.
   const useRichForm = page.form_program === 'school-talents';
