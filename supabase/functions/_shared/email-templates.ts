@@ -148,7 +148,7 @@ export const getAscensionEmailWrapper = (
 ): string => {
   const f = (firstName || "").trim();
   const greeting = f ? `Bonjour ${f},` : "Bonjour,";
-  const bannerImg = "https://weid.education/email/email-ascension-banner.jpg";
+  const bannerImg = "https://weid.education/__l5e/assets-v1/73ff3250-b24d-46a3-9d2c-413f0fd40067/email-ascension-banner.jpg";
   return `
     <!DOCTYPE html>
     <html lang="fr">
