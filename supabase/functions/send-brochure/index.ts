@@ -811,7 +811,7 @@ const handler = async (req: Request): Promise<Response> => {
                 <table width="100%" cellpadding="0" cellspacing="0" border="0">
                   <tr>
                     <td width="72" valign="middle" style="padding-right:16px;">
-                      <img src="https://weid.education/email/benedicte-ourbak.jpg" alt="Bénédicte Ourbak" width="60" height="60" style="display:block; width:60px; height:60px; border-radius:50%; object-fit:cover; border:2px solid #e77e23;" />
+                      <img src="https://weid.education/__l5e/assets-v1/0268f290-ee52-4721-a909-5d177745e672/benedicte-ourbak.jpg" alt="Bénédicte Ourbak" width="60" height="60" style="display:block; width:60px; height:60px; border-radius:50%; object-fit:cover; border:2px solid #e77e23;" />
                     </td>
                     <td valign="middle" style="font-family:'Inter',Helvetica,Arial,sans-serif; color:#ffffff;">
                       <div style="font-family:'Playfair Display',Georgia,serif; font-size:16px; font-weight:600; color:#ffffff;">Bénédicte Ourbak</div>
