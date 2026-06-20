@@ -1,34 +1,31 @@
-# Bug : 2 185 leads collés au 2 avril 2026
+# Fix images manquantes dans l'email Ascension
 
-## Cause identifiée
-La colonne `crm_talents.last_activity_at` (affichée comme « Date » dans le tableau et utilisée pour le tri) est définie comme `NOT NULL DEFAULT now()`. Lors d'un import en masse le **2 avril 2026** (entre 12h15 et 21h05), 2 185 talents ont été créés et leur `last_activity_at` a été initialisé à cet instant.
+## Diagnostic
 
-Vérifié en base :
-- 2 185 lignes ont `last_activity_at` sur 2026-04-02
-- Pour ces 2 185 lignes, `last_activity_at = created_at` exactement
-- Aucune activité réelle (interaction, ouverture brochure, candidature…) ne les a « bumpées » depuis
+L'email référence deux images via des URLs absolues :
+- `https://weid.education/email/benedicte-ourbak.jpg` (photo ronde dans la carte RDV)
+- `https://weid.education/email/email-ascension-banner.jpg` (bannière header du wrapper Ascension)
 
-Le tableau trie/affiche par `last_activity_at`, donc tout ce paquet apparaît à la même date — d'où l'impression que « presque tous les leads sont au 2 avril ».
+Les fichiers existent dans `public/email/` du repo, mais sur le domaine de production `weid.education` ils renvoient **HTTP 404** (la dernière version publiée ne les inclut pas). Résultat : dans Gmail/Outlook les images apparaissent cassées.
 
-## Correctif proposé
+## Solution
 
-### 1. Migration SQL
-- Rendre `last_activity_at` **nullable** et retirer le default `now()` (pour ne plus salir les futurs imports).
-- Recalculer `last_activity_at` pour **tous les talents** à partir des vrais signaux d'activité, en prenant le `MAX` parmi :
-  - `interactions.submitted_at` (sur le `contact_id`)
-  - `brochure_follow_ups.updated_at`
-  - `contact_activity_logs.created_at`
-  - `candidatures.submitted_at` / `updated_at`
-  - `email_events.created_at` (ouvertures/clics liés au contact)
-- Si aucun signal réel n'existe → `last_activity_at = NULL` (le tableau bascule alors sur `date_contact`, comportement déjà en place dans `CRMTalentsTable.tsx`).
+Héberger les deux images sur le CDN Lovable Assets (toujours disponibles, indépendant de la publication du site), puis pointer l'email vers ces URLs CDN stables.
 
-### 2. UI
-Aucun changement nécessaire : `CRMTalentsTable` utilise déjà `last_activity_at || date_contact` pour l'affichage et le tri (ligne 319-320, 359). Une fois la base nettoyée, les dates redeviendront cohérentes.
+### Étapes
 
-### 3. Vérification post-migration
-Relancer la requête de répartition par jour pour confirmer que le pic du 2 avril a disparu et que les dates sont étalées.
+1. **Uploader les 2 images sur le CDN** depuis les fichiers existants `public/email/`
+   - `lovable-assets create --file public/email/benedicte-ourbak.jpg --filename benedicte-ourbak.jpg > src/assets/email-benedicte-ourbak.jpg.asset.json`
+   - `lovable-assets create --file public/email/email-ascension-banner.jpg --filename email-ascension-banner.jpg > src/assets/email-ascension-banner.jpg.asset.json`
 
-## Pas de risque de régression
-- Les triggers `bump_talent_last_activity_*` continuent de mettre à jour `last_activity_at` à chaque vraie activité.
-- L'affichage tombe naturellement sur `date_contact` quand `last_activity_at` est NULL.
-- L'import futur (via `crm_talents_auto_link_contact`) ne touche pas à `last_activity_at`, donc plus de pollution.
+2. **Remplacer les URLs** dans les emails :
+   - `supabase/functions/send-brochure/index.ts` ligne 814 → URL CDN de la photo
+   - `supabase/functions/_shared/email-templates.ts` ligne 151 (`bannerImg`) → URL CDN de la bannière
+
+3. **Redéployer l'edge function** `send-brochure` via `supabase--deploy_edge_functions`.
+
+4. **Garder** les copies dans `public/email/` (au cas où d'autres références existent) — pas de suppression.
+
+## Test après déploiement
+
+Renvoyer une brochure Ascension à votre adresse depuis l'admin et vérifier que la bannière et la photo s'affichent dans le client mail.
