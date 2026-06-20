@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Brochure Ascension</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    @page { size: A4; margin: 0; }
+    * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    html, body { margin: 0; padding: 0; }
+    body { background: #6b6356; font-family: 'Inter', Helvetica, Arial, sans-serif; }
+
+    .page {
+      position: relative; width: 210mm; height: 297mm; margin: 0 auto;
+      overflow: hidden; page-break-after: always; background: #faf6ee;
+    }
+    .page:last-child { page-break-after: auto; }
+    @media screen { .page { margin: 10mm auto; box-shadow: 0 6px 36px rgba(0,0,0,.42); } }
+
+    /* ---------- Couleurs / utilitaires ---------- */
+    .navy { background: #0e2336; color: #faf6ee; }
+    .cream { background: #faf6ee; color: #0e2336; }
+    .pad { position: relative; z-index: 2; height: 100%; padding: 22mm 22mm; display: flex; flex-direction: column; }
+
+    /* En-tête courant (pages de contenu) */
+    .rh { display: flex; justify-content: space-between; align-items: baseline; padding-bottom: 5mm; margin-bottom: 11mm; }
+    .rh .wm { font-family: 'Playfair Display', Georgia, serif; font-size: 12pt; letter-spacing: .03em; }
+    .rh .wm em { font-style: normal; font-family: 'Inter', Helvetica, Arial, sans-serif; font-size: 7.5pt; letter-spacing: .28em; text-transform: uppercase; opacity: .65; margin-left: 4px; }
+    .rh .tab { font-size: 8pt; letter-spacing: .26em; text-transform: uppercase; }
+    .cream .rh { border-bottom: 1px solid rgba(14,35,54,0.14); }
+    .cream .rh .tab { color: #c56816; }
+    .navy .rh { border-bottom: 1px solid rgba(250,246,238,0.16); }
+    .navy .rh .tab { color: #efa15d; }
+
+    /* Titres de section */
+    .eyebrow { font-size: 8.5pt; letter-spacing: .26em; text-transform: uppercase; margin: 0 0 4mm; }
+    .cream .eyebrow { color: #c56816; }
+    .navy .eyebrow { color: #efa15d; }
+    h2.sec { font-family: 'Playfair Display', Georgia, serif; font-weight: 600; font-size: 23pt; line-height: 1.12; margin: 0 0 6mm; }
+    .cream h2.sec { color: #0e2336; }
+    .navy h2.sec { color: #faf6ee; }
+
+    p.body { font-size: 10.5pt; line-height: 1.62; margin: 0 0 3.5mm; }
+    .cream p.body { color: rgba(14,35,54,0.78); }
+    .navy p.body { color: rgba(250,246,238,0.80); }
+    strong { font-weight: 600; }
+    .cream strong { color: #0e2336; }
+    .navy strong { color: #faf6ee; }
+    .ink-orange { color: #c56816; }
+    .navy .ink-orange { color: #efa15d; }
+
+    .divider { height: 1px; margin: 9mm 0; }
+    .cream .divider { background: rgba(14,35,54,0.12); }
+    .navy .divider { background: rgba(250,246,238,0.14); }
+
+    .spacer { flex: 1; }
+
+    /* Citation en exergue */
+    .quote { border-left: 2.5px solid #e77e23; padding-left: 7mm; margin: 2mm 0 0; }
+    .quote p { font-family: 'Playfair Display', Georgia, serif; font-size: 16pt; line-height: 1.3; margin: 0; }
+    .cream .quote p { color: #0e2336; }
+    .navy .quote p { color: #faf6ee; }
+
+    /* Trois leviers (page méthode) */
+    .leviers { margin-top: 2mm; }
+    .lev { display: grid; grid-template-columns: 42mm 1fr; gap: 7mm; padding: 4.5mm 0; border-top: 1px solid rgba(250,246,238,0.14); }
+    .lev .l-label { font-family: 'Playfair Display', Georgia, serif; font-size: 14pt; color: #efa15d; }
+    .lev .l-text { font-size: 10pt; line-height: 1.55; color: rgba(250,246,238,0.82); }
+
+    /* Cartes semaine */
+    .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5mm; margin-top: 2mm; }
+    .card { border: 1px solid rgba(250,246,238,0.16); background: rgba(250,246,238,0.05); border-radius: 4mm; padding: 6mm 5.5mm; }
+    .card .c-when { font-size: 7.5pt; letter-spacing: .16em; text-transform: uppercase; color: #efa15d; font-weight: 600; }
+    .card .c-title { font-family: 'Playfair Display', Georgia, serif; font-size: 12.5pt; color: #faf6ee; margin: 2mm 0 2.5mm; }
+    .card .c-text { font-size: 9pt; line-height: 1.5; color: rgba(250,246,238,0.78); }
+
+    /* Étapes (page commencer) */
+    .steps { margin: 2mm 0 0; padding: 0; list-style: none; }
+    .step { display: flex; gap: 6mm; padding: 4mm 0; }
+    .step .num { flex: none; width: 9mm; height: 9mm; border-radius: 50%; background: rgba(231,126,35,0.14); color: #c56816; font-family: 'Playfair Display', Georgia, serif; font-weight: 700; font-size: 12pt; display: flex; align-items: center; justify-content: center; }
+    .step .s-title { font-size: 11.5pt; font-weight: 600; color: #0e2336; line-height: 1.2; }
+    .step .s-text { font-size: 9.5pt; line-height: 1.5; color: rgba(14,35,54,0.74); margin-top: 1mm; }
+
+    /* Bloc CTA */
+    .cta { background: #0e2336; border-radius: 5mm; padding: 9mm 9mm; text-align: center; margin-top: auto; }
+    .cta .c-eyebrow { font-size: 8pt; letter-spacing: .26em; text-transform: uppercase; color: #efa15d; margin: 0 0 3mm; }
+    .cta h3 { font-family: 'Playfair Display', Georgia, serif; font-weight: 600; font-size: 18pt; color: #faf6ee; margin: 0 0 3mm; }
+    .cta p { font-size: 10pt; color: rgba(250,246,238,0.78); margin: 0 0 6mm; line-height: 1.55; }
+    .cta .btn { display: inline-block; background: #e77e23; color: #0e2336; font-weight: 600; font-size: 10.5pt; padding: 3.5mm 9mm; border-radius: 999px; text-decoration: none; }
+    .cta .mail { display: block; margin-top: 4mm; font-size: 9pt; color: rgba(250,246,238,0.62); }
+
+    .footnote { font-size: 8pt; letter-spacing: .03em; margin-top: 7mm; text-align: center; }
+    .cream .footnote { color: rgba(14,35,54,0.5); }
+
+    /* ---------- COUVERTURE ---------- */
+    .cover { background: #0e2336; }
+    .cover .bg { position: absolute; inset: 0; z-index: 0; background-image: url('file:///Users/benedicteourbak/Claude%20-%20Ascension/Ascension/public/brand/hero-montagne.jpg'); background-size: cover; background-position: center 28%; }
+    .cover .scrim { position: absolute; inset: 0; z-index: 1; background: linear-gradient(180deg, rgba(14,35,54,0.72) 0%, rgba(14,35,54,0.32) 26%, rgba(14,35,54,0.66) 52%, rgba(9,26,41,0.93) 72%, rgba(9,26,41,0.97) 100%); }
+    .cover .pad { color: #faf6ee; }
+    .cover .top .word { font-family: 'Playfair Display', Georgia, serif; font-size: 21pt; letter-spacing: .02em; }
+    .cover .top .sub { font-size: 8pt; letter-spacing: .32em; text-transform: uppercase; color: rgba(250,246,238,0.72); margin-top: 2mm; }
+    .cover .block { margin-top: auto; }
+    .cover .c-eyebrow { font-size: 9pt; letter-spacing: .24em; text-transform: uppercase; color: #efa15d; margin: 0 0 5mm; }
+    .cover h1 { font-family: 'Playfair Display', Georgia, serif; font-weight: 600; font-size: 34pt; line-height: 1.1; margin: 0; text-shadow: 0 1px 3px rgba(9,26,41,0.55); }
+    .cover h1 .accent { color: #e77e23; font-style: italic; }
+    .cover .tagline { font-family: 'Playfair Display', Georgia, serif; font-style: italic; font-size: 15pt; color: #efa15d; margin: 6mm 0 0; }
+    .cover .lead { font-size: 10.5pt; line-height: 1.66; color: rgba(250,246,238,0.86); max-width: 150mm; margin: 9mm 0 0; }
+    .cover .rule { width: 16mm; height: 2.5px; background: #e77e23; border-radius: 2px; margin: 9mm 0 0; }
+    .cover .meta { font-size: 8.5pt; letter-spacing: .04em; color: rgba(250,246,238,0.66); margin: 5mm 0 0; }
+  </style>
+</head>
+<body>
+
+  <!-- ============ PAGE 1 — COUVERTURE ============ -->
+  <div class="page cover">
+    <div class="bg"></div>
+    <div class="scrim"></div>
+    <div class="pad">
+      <div class="top">
+        <div class="word">Ascension</div>
+        <div class="sub">par WeiD</div>
+      </div>
+
+      <div class="block">
+        <p class="c-eyebrow">La pr&eacute;pa en ligne de WeiD &middot; Deuxi&egrave;me ann&eacute;e d&rsquo;ECG</p>
+        <h1>L&rsquo;école dont vous rêvez<br>n&rsquo;est qu&rsquo;à <span class="accent">quelques places</span></h1>
+        <p class="tagline">Une pr&eacute;pa en ligne, mais jamais &agrave; distance.</p>
+        <p class="lead">
+          Ascension est n&eacute; du d&eacute;sir de transmettre un savoir &mdash; celui que l&rsquo;on
+          acquiert en classes pr&eacute;paratoires &mdash; et une m&eacute;thode &mdash; r&eacute;ussir un
+          concours quelles que soient les dispositions dans lesquelles on se trouve &mdash;
+          au plus grand nombre. Que vous soyez carr&eacute; ou cube, nous portons en ligne
+          la p&eacute;dagogie de WeiD pour votre deuxi&egrave;me ann&eacute;e.
+        </p>
+        <div class="rule"></div>
+        <p class="meta">Math&eacute;matiques &middot; ESH &middot; HGG &middot; Philosophie &middot; Anglais</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ PAGE 2 — NOTRE CONVICTION ============ -->
+  <div class="page cream">
+    <div class="pad">
+      <div class="rh">
+        <div class="wm">Ascension<em>par WeiD</em></div>
+        <div class="tab">Notre conviction</div>
+      </div>
+
+      <p class="eyebrow">Le constat</p>
+      <h2 class="sec">Noy&eacute;s dans la masse</h2>
+      <p class="body">
+        Aujourd&rsquo;hui, l&rsquo;aide la plus d&eacute;cisive se joue souvent en dehors de la
+        pr&eacute;pa&nbsp;: les meilleurs outils n&rsquo;entrent pas toujours dans les classes, les
+        contenus d&rsquo;excellence restent r&eacute;serv&eacute;s &agrave; quelques-uns, et ceux qui ont
+        r&eacute;ussi mesurent, apr&egrave;s coup, l&rsquo;&eacute;cart entre ce qu&rsquo;on leur a fait faire et
+        ce qui les a vraiment fait progresser.
+      </p>
+      <p class="body">
+        Dans bien des pr&eacute;pas, on est <strong>quarante-huit</strong> par classe&nbsp;: &agrave; ce
+        nombre, un professeur ne peut pas suivre chacun, et le travail d&eacute;cisif se fait
+        ailleurs. Chez WeiD, nous sommes <strong>vingt-huit</strong> au maximum, vingt en kh&ucirc;be.
+        Ascension porte cet accompagnement en ligne&nbsp;: ce qui fait vraiment progresser
+        n&rsquo;est plus &agrave; chercher en dehors &mdash; <span class="ink-orange">c&rsquo;est le c&oelig;ur du programme</span>.
+      </p>
+
+      <div class="divider"></div>
+
+      <p class="eyebrow">Notre vision p&eacute;dagogique</p>
+      <h2 class="sec">La connaissance avant l&rsquo;&eacute;loquence</h2>
+      <p class="body">
+        R&eacute;ussir un concours, ce n&rsquo;est pas &ecirc;tre le plus &eacute;rudit, ni m&ecirc;me le meilleur
+        dans la mati&egrave;re. C&rsquo;est &ecirc;tre le meilleur sur une dizaine de pages, face &agrave; une
+        &eacute;preuve aux attendus tr&egrave;s pr&eacute;cis. Ce que le correcteur cherche, c&rsquo;est une fa&ccedil;on
+        de penser&nbsp;: une copie qui comprend ne cite pas un exemple, <strong>elle le relie</strong>
+        aux enjeux que chaque fait soul&egrave;ve.
+      </p>
+      <p class="body">
+        Un corrig&eacute;, une r&eacute;f&eacute;rence, une dissertation mod&egrave;le ne valent que si on les
+        comprend&nbsp;: pour s&rsquo;en inspirer et se les approprier, jamais pour les r&eacute;citer
+        tels quels. C&rsquo;est la conviction de WeiD depuis toujours, qu&rsquo;Ascension porte en ligne.
+      </p>
+
+      <div class="spacer"></div>
+
+      <div class="quote">
+        <p>On peut r&eacute;ussir sans nous.<br>Avec nous, c&rsquo;est mieux. <span class="ink-orange">Beaucoup mieux.</span></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ PAGE 3 — MÉTHODE & ACCOMPAGNEMENT ============ -->
+  <div class="page navy">
+    <div class="pad">
+      <div class="rh">
+        <div class="wm">Ascension<em>par WeiD</em></div>
+        <div class="tab">La m&eacute;thode</div>
+      </div>
+
+      <p class="eyebrow">Trois leviers</p>
+      <h2 class="sec">Accompagnement, pratique, efficacit&eacute;</h2>
+      <p class="body" style="max-width:158mm;">
+        Trois leviers que nous avons vus, ann&eacute;e apr&egrave;s ann&eacute;e, faire la diff&eacute;rence.
+        R&eacute;unis, ils donnent son nom &agrave; Ascension.
+      </p>
+
+      <div class="leviers">
+        <div class="lev">
+          <div class="l-label">L&rsquo;accompagnement</div>
+          <div class="l-text">Nous vous disons quoi faire, et quand &mdash; et nous vous aidons &agrave; vous relever apr&egrave;s une mauvaise note. Un point par mois, <span style="color:#efa15d;">c&rsquo;est huit points sur l&rsquo;ann&eacute;e</span>&nbsp;: soudain, c&rsquo;est &agrave; port&eacute;e.</div>
+        </div>
+        <div class="lev">
+          <div class="l-label">La pratique</div>
+          <div class="l-text">On apprend en cours&nbsp;; on progresse en pratiquant. Des annales, encore des annales, jusqu&rsquo;&agrave; ce qu&rsquo;un exercice devienne un automatisme.</div>
+        </div>
+        <div class="lev">
+          <div class="l-label">L&rsquo;efficacit&eacute;</div>
+          <div class="l-text">On se perd &agrave; vouloir tout savoir. R&eacute;ussir, c&rsquo;est trier&nbsp;: rep&eacute;rer ce qui sert, le concentrer, le ma&icirc;triser parfaitement.</div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <p class="eyebrow">Le sherpa de votre pr&eacute;pa</p>
+      <h2 class="sec" style="font-size:19pt;">Vous concourez seul, vous ne pr&eacute;parez jamais seul</h2>
+      <p class="body" style="max-width:158mm; margin-bottom:6mm;">
+        Les outils sont &agrave; votre disposition, le chemin est trac&eacute;, et un guide marche devant.
+        Trois rendez-vous reviennent, du lundi au dimanche.
+      </p>
+
+      <div class="cards">
+        <div class="card">
+          <div class="c-when">Chaque jour</div>
+          <div class="c-title">Une t&acirc;che, un th&egrave;me</div>
+          <div class="c-text">La t&acirc;che du jour sur la plateforme et les flashcards d&rsquo;un th&egrave;me. Un cap quotidien, jamais l&rsquo;overdose.</div>
+        </div>
+        <div class="card">
+          <div class="c-when">Chaque week-end</div>
+          <div class="c-title">Un direct</div>
+          <div class="c-text">Maths une semaine, &eacute;co ou g&eacute;opolitique l&rsquo;autre. Vous pr&eacute;parez le sujet, nous le corrigeons en direct, ensemble.</div>
+        </div>
+        <div class="card">
+          <div class="c-when">Chaque mois</div>
+          <div class="c-title">Votre point</div>
+          <div class="c-text">45 minutes en t&ecirc;te-&agrave;-t&ecirc;te, en visio, avec la responsable du programme, professeur de pr&eacute;pa&nbsp;: objectifs, progression, moral.</div>
+        </div>
+      </div>
+
+      <div class="spacer"></div>
+
+      <p class="body" style="max-width:158mm; color:rgba(250,246,238,0.82);">
+        Deux fois dans l&rsquo;ann&eacute;e, nous quittons l&rsquo;&eacute;cran&nbsp;: <strong>quarante-huit heures de s&eacute;minaire intensif</strong>
+        dans nos locaux, huit heures par jour sur les sujets les plus probables &mdash; la promotion enfin r&eacute;unie.
+        &Agrave; mi-parcours, un <span class="ink-orange">concours blanc grandeur nature</span>, corrig&eacute; par nos professeurs.
+      </p>
+    </div>
+  </div>
+
+  <!-- ============ PAGE 4 — COMMENCER + ÉQUIPE + CTA ============ -->
+  <div class="page cream">
+    <div class="pad">
+      <div class="rh">
+        <div class="wm">Ascension<em>par WeiD</em></div>
+        <div class="tab">Nous rejoindre</div>
+      </div>
+
+      <p class="eyebrow">Le point de d&eacute;part</p>
+      <h2 class="sec">Nous commen&ccedil;ons par vous conna&icirc;tre</h2>
+
+      <ol class="steps">
+        <li class="step">
+          <span class="num">1</span>
+          <div>
+            <div class="s-title">Un premier entretien</div>
+            <div class="s-text">Une quinzaine de minutes&nbsp;: o&ugrave; vous en &ecirc;tes, ce que vous visez, et si nous sommes faits pour travailler ensemble.</div>
+          </div>
+        </li>
+        <li class="step">
+          <span class="num">2</span>
+          <div>
+            <div class="s-title">Le lancement de la promo</div>
+            <div class="s-text">Prise en main de la plateforme, d&eacute;roul&eacute; de l&rsquo;ann&eacute;e, premiers rep&egrave;res communs.</div>
+          </div>
+        </li>
+        <li class="step">
+          <span class="num">3</span>
+          <div>
+            <div class="s-title">Votre point de d&eacute;part chiffr&eacute;</div>
+            <div class="s-text">Nous analysons une de vos copies, nous fixons l&rsquo;&eacute;cole vis&eacute;e et les points &agrave; gagner mati&egrave;re par mati&egrave;re.</div>
+          </div>
+        </li>
+      </ol>
+
+      <div class="divider"></div>
+
+      <p class="eyebrow">Celles et ceux qui enseignent</p>
+      <h2 class="sec" style="font-size:20pt;">WeiD Ascension, c&rsquo;est&hellip;</h2>
+      <p class="body">
+        L&rsquo;exp&eacute;rience de <strong>David Colle</strong> (&eacute;conomie, cofondateur de WeiD), la
+        pr&eacute;cision de <strong>Jean-Baptiste Chaniot</strong> (doctorant sous la direction de
+        Philippe Aghion), la m&eacute;thode de <strong>B&eacute;n&eacute;dicte Ourbak</strong> (g&eacute;opolitique,
+        laur&eacute;ate d&rsquo;HEC, du barreau de Paris et de l&rsquo;agr&eacute;gation d&rsquo;histoire), la culture de
+        <strong>Charlotte Audiard</strong> (normalienne, professeur d&rsquo;anglais) et
+        l&rsquo;innovation d&rsquo;<strong>Ambroise Soubrier</strong> (cha&icirc;ne de math&eacute;matiques Cogitamus).
+      </p>
+
+      <div class="cta">
+        <p class="c-eyebrow">La suite</p>
+        <h3>Voyons votre concours ensemble</h3>
+        <p>Un &eacute;change d&rsquo;une vingtaine de minutes pour comprendre o&ugrave;
+          vous en &ecirc;tes et comment nous pouvons vous aider.</p>
+        <a class="btn" href="https://app.lemcal.com/@benedicteourbak-weid/entretien-weid-ascen">R&eacute;server un entretien &rarr;</a>
+        <span class="mail">benedicte.ourbak@weid.one</span>
+      </div>
+
+      <p class="footnote">Ascension est un programme de la soci&eacute;t&eacute; WeiD &middot; 67 avenue Raymond Poincar&eacute;, 75116 Paris</p>
+    </div>
+  </div>
+
+</body>
+</html>

@@ -125,6 +125,7 @@ import CreditImpotAICI from "./pages/cours-particuliers/CreditImpotAICI";
 import NotreAgrementSAP from "./pages/cours-particuliers/NotreAgrementSAP";
 import DemandeDeDevis from "./pages/cours-particuliers/DemandeDeDevis";
 import CGVCoursParticuliers from "./pages/CGVCoursParticuliers";
+import AscensionApp from "./AscensionApp";
 
 const queryClient = new QueryClient();
 
@@ -274,24 +275,66 @@ const AppContent = () => {
   );
 };
 
-const App = () => (
-  <QueryClientProvider client={queryClient}>
-    <TooltipProvider>
-      <AuthProvider>
-        <Toaster />
-        <Sonner />
-        <BrowserRouter>
-          <ScrollToTop />
-          <RedirectHandler />
-          <CookieConsent />
-          <CalendlyWidget />
-          <AnalyticsTracker />
-          <PostHogTracker />
-          <AppContent />
-        </BrowserRouter>
-      </AuthProvider>
-    </TooltipProvider>
-  </QueryClientProvider>
-);
+const App = () => {
+  // ===========================================================================
+  // FORK D'HÔTE — sous-application « Ascension »
+  // ---------------------------------------------------------------------------
+  // Sur le sous-domaine ascension.weid.education (ou en aperçu via ?ascension=1,
+  // persisté en sessionStorage pour que la navigation conserve le mode ;
+  // ?ascension=0 pour en sortir), on monte la coque Ascension À LA RACINE et on
+  // court-circuite tout le site principal. Sur le domaine normal, ce bloc est
+  // inerte et le site WeiD se comporte exactement comme avant (rien d'autre
+  // n'est modifié ci-dessous).
+  // ===========================================================================
+  const host = typeof window !== "undefined" ? window.location.hostname : "";
+  const qs =
+    typeof window !== "undefined"
+      ? new URLSearchParams(window.location.search)
+      : new URLSearchParams();
+  if (qs.get("ascension") === "1") {
+    try {
+      sessionStorage.setItem("asc-app", "1");
+    } catch {
+      /* sessionStorage indisponible */
+    }
+  }
+  if (qs.get("ascension") === "0") {
+    try {
+      sessionStorage.removeItem("asc-app");
+    } catch {
+      /* sessionStorage indisponible */
+    }
+  }
+  const forced = (() => {
+    try {
+      return sessionStorage.getItem("asc-app") === "1";
+    } catch {
+      return false;
+    }
+  })();
+  const isAscension =
+    host === "ascension.weid.education" || host.startsWith("ascension.") || forced;
+  if (isAscension) return <AscensionApp />;
+
+  return (
+    <QueryClientProvider client={queryClient}>
+      <TooltipProvider>
+        <AuthProvider>
+          <Toaster />
+          <Sonner />
+          <BrowserRouter>
+            <ScrollToTop />
+            <RedirectHandler />
+            <CookieConsent />
+            <CalendlyWidget />
+            <AnalyticsTracker />
+            <PostHogTracker />
+            <AppContent />
+          </BrowserRouter>
+        </AuthProvider>
+      </TooltipProvider>
+    </QueryClientProvider>
+  );
+};
 
 export default App;
