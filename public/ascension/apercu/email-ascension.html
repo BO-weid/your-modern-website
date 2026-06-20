@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aperçu email Ascension</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    /* Cette page = simulation d'une boîte mail. L'EMAIL réel = la carte blanche centrale. */
+    body { margin: 0; padding: 0; background: #ece4d6; -webkit-font-smoothing: antialiased; }
+    .inbox { max-width: 680px; margin: 0 auto; padding: 28px 16px 56px; }
+    .apercu-tag { font-family: 'Inter', Helvetica, Arial, sans-serif; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: #8a7f6d; margin: 0 0 14px 4px; }
+    .meta { background: #ffffff; border: 1px solid #e3dccd; border-radius: 12px 12px 0 0; padding: 18px 22px; font-family: 'Inter', Helvetica, Arial, sans-serif; }
+    .meta-row { font-size: 13px; color: #6b6356; line-height: 1.7; }
+    .meta-row strong { color: #0e2336; font-weight: 600; }
+    .meta-subject { font-size: 16px; color: #0e2336; font-weight: 600; margin: 2px 0 0; }
+    .attach { display: inline-block; margin-top: 12px; font-size: 12px; color: #7a2e3a; background: #faf2f3; border: 1px solid #e7cdd2; border-radius: 999px; padding: 5px 12px; }
+  </style>
+</head>
+<body>
+  <div class="inbox">
+    <p class="apercu-tag">Aperçu &middot; ceci simule la fenêtre de messagerie</p>
+
+    <!-- Méta (chrome de la messagerie, PAS l'email) -->
+    <div class="meta">
+      <div class="meta-row"><strong>De</strong>&nbsp;&nbsp;Bénédicte Ourbak &middot; Ascension &lt;benedicte.ourbak@weid.education&gt;</div>
+      <div class="meta-row"><strong>À</strong>&nbsp;&nbsp;vous@exemple.com</div>
+      <div class="meta-row"><strong>Répondre à</strong>&nbsp;&nbsp;benedicte.ourbak@weid.one</div>
+      <p class="meta-subject">Votre brochure Ascension</p>
+      <span class="attach">&#128206;&nbsp; brochure-ascension.pdf</span>
+    </div>
+
+    <!-- ================= EMAIL ASCENSION ================= -->
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#faf6ee; border:1px solid #e3dccd; border-top:none; border-radius:0 0 12px 12px;">
+      <tr>
+        <td align="center" style="padding:32px 20px 44px;">
+          <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:600px; max-width:100%;">
+
+            <!-- Carte -->
+            <tr>
+              <td style="background:#ffffff; border-radius:16px; overflow:hidden; box-shadow:0 6px 28px rgba(14,35,54,0.10);">
+
+                <!-- Bandeau navy + wordmark -->
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                  <tr>
+                    <td align="center" style="background:#0e2336; padding:34px 24px 30px;">
+                      <div style="font-family:'Playfair Display',Georgia,serif; font-size:30px; letter-spacing:.02em; color:#faf6ee; line-height:1;">Ascension</div>
+                      <div style="width:34px; height:2px; background:#99404d; margin:14px auto 0;"></div>
+                      <div style="font-family:'Inter',Helvetica,Arial,sans-serif; font-size:11px; letter-spacing:.32em; text-transform:uppercase; color:#b9c2cd; margin-top:14px;">par WeiD</div>
+                    </td>
+                  </tr>
+                </table>
+
+                <!-- Corps -->
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                  <tr>
+                    <td style="padding:40px 44px 8px;">
+                      <h1 style="font-family:'Playfair Display',Georgia,serif; font-weight:600; font-size:23px; color:#0e2336; margin:0 0 22px;">Bonjour Prénom,</h1>
+
+                      <p style="font-family:'Inter',Helvetica,Arial,sans-serif; font-size:16px; line-height:1.65; color:#3a3a3a; margin:0 0 18px;">
+                        Merci de l&rsquo;intérêt que vous portez à Ascension. Votre brochure est en pièce jointe&nbsp;: le programme, la méthode et les modalités, réunis dans un document clair.
+                      </p>
+
+                      <p style="font-family:'Inter',Helvetica,Arial,sans-serif; font-size:16px; line-height:1.65; color:#3a3a3a; margin:0 0 18px;">
+                        Ascension prolonge en ligne la pédagogie de WeiD pour votre deuxième année, que vous soyez carré ou cube&nbsp;: les ressources, l&rsquo;entraînement et l&rsquo;accompagnement pour gagner des places au concours et prendre de la hauteur.
+                      </p>
+
+                      <p style="font-family:'Inter',Helvetica,Arial,sans-serif; font-size:16px; line-height:1.65; color:#3a3a3a; margin:0 0 26px;">
+                        Le plus simple, c&rsquo;est d&rsquo;en parler. Réservez 20&nbsp;minutes avec moi&nbsp;: on fait le point sur votre objectif d&rsquo;école, votre niveau actuel, et la façon dont Ascension peut vous y mener &mdash; sans engagement.
+                      </p>
+
+                      <!-- CTA bordeaux -->
+                      <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:6px auto 30px;">
+                        <tr>
+                          <td align="center" style="border-radius:999px; background:#7a2e3a;">
+                            <a href="https://calendly.com/benedicte-ourbak-weid/30min" style="display:inline-block; font-family:'Inter',Helvetica,Arial,sans-serif; font-size:15px; font-weight:600; color:#faf6ee; text-decoration:none; padding:14px 32px; border-radius:999px;">Réserver un échange &rarr;</a>
+                          </td>
+                        </tr>
+                      </table>
+
+                      <!-- Séparateur -->
+                      <div style="height:1px; background:#ece4d6; margin:6px 0 22px;"></div>
+
+                      <!-- Signature -->
+                      <p style="font-family:'Inter',Helvetica,Arial,sans-serif; font-size:15px; line-height:1.6; color:#3a3a3a; margin:0 0 2px;">À très bientôt,</p>
+                      <p style="font-family:'Playfair Display',Georgia,serif; font-size:17px; color:#0e2336; margin:6px 0 0;">Bénédicte Ourbak</p>
+                      <p style="font-family:'Inter',Helvetica,Arial,sans-serif; font-size:13px; color:#7a6f5f; margin:2px 0 36px;">Responsable du programme Ascension &middot; WeiD</p>
+                    </td>
+                  </tr>
+                </table>
+
+              </td>
+            </tr>
+
+            <!-- Pied -->
+            <tr>
+              <td align="center" style="padding:26px 24px 0;">
+                <p style="font-family:'Inter',Helvetica,Arial,sans-serif; font-size:13px; color:#8a7f6d; line-height:1.7; margin:0;">
+                  Une question&nbsp;? Écrivez-nous à <a href="mailto:contact@weid.one" style="color:#7a2e3a; text-decoration:none;">contact@weid.one</a> &middot; +33&nbsp;7&nbsp;56&nbsp;84&nbsp;67&nbsp;57
+                </p>
+                <p style="font-family:'Inter',Helvetica,Arial,sans-serif; font-size:12px; color:#a99f8d; line-height:1.7; margin:14px 0 0;">
+                  Ascension est un programme de WeiD &middot; 67 avenue Raymond Poincaré, 75116 Paris
+                </p>
+              </td>
+            </tr>
+
+          </table>
+        </td>
+      </tr>
+    </table>
+    <!-- ================= /EMAIL ================= -->
+  </div>
+</body>
+</html>
