@@ -190,8 +190,80 @@ export default function AdminCampaignDetail() {
         </Button>
 
         <div className="flex items-start justify-between">
-          <div>
-            <h1 className="text-3xl font-serif text-foreground">{campaign?.name || '...'}</h1>
+          <div className="min-w-0 flex-1">
+            {editingName ? (
+              <div className="flex items-center gap-2">
+                <Input
+                  value={nameDraft}
+                  onChange={(e) => setNameDraft(e.target.value)}
+                  className="text-2xl font-serif h-11 max-w-xl"
+                  autoFocus
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault();
+                      (async () => {
+                        const trimmed = nameDraft.trim();
+                        if (!trimmed || !id) return;
+                        try {
+                          await upsert.mutateAsync({ id, name: trimmed });
+                          toast.success('Nom mis à jour');
+                          setEditingName(false);
+                          refetchCampaign();
+                        } catch (err: any) {
+                          toast.error(err?.message || 'Erreur de mise à jour');
+                        }
+                      })();
+                    } else if (e.key === 'Escape') {
+                      setEditingName(false);
+                    }
+                  }}
+                />
+                <Button
+                  size="icon"
+                  variant="outline"
+                  onClick={async () => {
+                    const trimmed = nameDraft.trim();
+                    if (!trimmed || !id) return;
+                    try {
+                      await upsert.mutateAsync({ id, name: trimmed });
+                      toast.success('Nom mis à jour');
+                      setEditingName(false);
+                      refetchCampaign();
+                    } catch (err: any) {
+                      toast.error(err?.message || 'Erreur de mise à jour');
+                    }
+                  }}
+                  disabled={upsert.isPending}
+                  className="h-9 w-9"
+                >
+                  <Check className="h-4 w-4" />
+                </Button>
+                <Button
+                  size="icon"
+                  variant="ghost"
+                  onClick={() => setEditingName(false)}
+                  className="h-9 w-9"
+                >
+                  <X className="h-4 w-4" />
+                </Button>
+              </div>
+            ) : (
+              <div className="flex items-center gap-2 group">
+                <h1 className="text-3xl font-serif text-foreground">{campaign?.name || '...'}</h1>
+                <Button
+                  size="icon"
+                  variant="ghost"
+                  className="h-8 w-8 opacity-60 hover:opacity-100"
+                  onClick={() => {
+                    setNameDraft(campaign?.name || '');
+                    setEditingName(true);
+                  }}
+                  title="Renommer la campagne"
+                >
+                  <Pencil className="h-4 w-4" />
+                </Button>
+              </div>
+            )}
             <p className="text-sm text-muted-foreground mt-1">{campaign?.subject || ''}</p>
             {campaign?.sent_at && (
               <p className="text-xs text-muted-foreground mt-1">
