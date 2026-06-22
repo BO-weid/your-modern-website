@@ -10,7 +10,7 @@ import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import {
   ArrowLeft, Mail, MailCheck, MailOpen, MousePointerClick, AlertTriangle, Search,
-  UserMinus, MessageSquareWarning, Trash2, Pencil, Check, X,
+  UserMinus, MessageSquareWarning, Trash2, Pencil, Check, X, Eye,
 } from 'lucide-react';
 import { format } from 'date-fns';
 import { fr } from 'date-fns/locale';
@@ -19,6 +19,10 @@ import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { markdownToEmailHtml } from '@/lib/markdownToEmailHtml';
+import { wrapVariantPreview, francoisLibertRdvCardPreview, type WrapperVariant } from '@/lib/emailWrapperPreview';
+import { injectRdvCard } from '@/components/admin/campaigns/templateUtils';
 
 type Recipient = {
   id: string;
@@ -108,6 +112,7 @@ export default function AdminCampaignDetail() {
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [editingName, setEditingName] = useState(false);
   const [nameDraft, setNameDraft] = useState('');
+  const [showPreview, setShowPreview] = useState(false);
 
   const [recipients, setRecipients] = useState<Recipient[]>([]);
   const [contactUnsubMap, setContactUnsubMap] = useState<Record<string, boolean>>({});
@@ -283,6 +288,14 @@ export default function AdminCampaignDetail() {
             <Button
               variant="outline"
               size="sm"
+              onClick={() => setShowPreview(true)}
+              className="gap-1"
+            >
+              <Eye className="h-4 w-4" /> Aperçu
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
               onClick={() => navigate(`/admin/campaigns/${id}/edit`)}
               disabled={campaign?.status === 'sent' || campaign?.status === 'sending'}
               className="gap-1"
@@ -453,6 +466,36 @@ export default function AdminCampaignDetail() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      <Dialog open={showPreview} onOpenChange={setShowPreview}>
+        <DialogContent className="max-w-3xl max-h-[90vh] overflow-hidden flex flex-col p-0">
+          <DialogHeader className="px-6 pt-6 pb-3 border-b border-border/40">
+            <DialogTitle className="text-base font-medium">Aperçu du mail envoyé</DialogTitle>
+            <div className="text-xs text-muted-foreground mt-1 space-y-0.5">
+              <div><span className="opacity-70">De :</span> {campaign?.from_name} &lt;{campaign?.from_email}&gt;</div>
+              <div><span className="opacity-70">Objet :</span> {campaign?.subject || '(sans objet)'}</div>
+            </div>
+          </DialogHeader>
+          <div className="flex-1 overflow-auto bg-[#f3f4f6] p-4">
+            {(() => {
+              const md = (campaign as any)?.body_text ?? '';
+              const variant = ((campaign as any)?.wrapper_variant ?? null) as WrapperVariant | null;
+              const includeRdv = !!(campaign as any)?.include_rdv_card;
+              const bodyHtml = markdownToEmailHtml(md) || '<p style="color:#999;font-style:italic">(contenu vide)</p>';
+              const inner = injectRdvCard(bodyHtml, francoisLibertRdvCardPreview(), includeRdv);
+              const html = variant ? wrapVariantPreview(inner, variant) : inner;
+              return (
+                <iframe
+                  title="Aperçu campagne"
+                  srcDoc={`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><base target="_blank"></head><body style="margin:0;background:#f3f4f6;">${html}</body></html>`}
+                  className="w-full h-[70vh] bg-white rounded border border-border/40"
+                  sandbox="allow-same-origin"
+                />
+              );
+            })()}
+          </div>
+        </DialogContent>
+      </Dialog>
     </AdminLayout>
   );
 }
