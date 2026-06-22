@@ -112,6 +112,7 @@ export default function AdminCampaignDetail() {
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [editingName, setEditingName] = useState(false);
   const [nameDraft, setNameDraft] = useState('');
+  const [showPreview, setShowPreview] = useState(false);
 
   const [recipients, setRecipients] = useState<Recipient[]>([]);
   const [contactUnsubMap, setContactUnsubMap] = useState<Record<string, boolean>>({});
