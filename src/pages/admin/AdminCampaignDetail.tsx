@@ -10,7 +10,7 @@ import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import {
   ArrowLeft, Mail, MailCheck, MailOpen, MousePointerClick, AlertTriangle, Search,
-  UserMinus, MessageSquareWarning, Trash2, Pencil, Check, X,
+  UserMinus, MessageSquareWarning, Trash2, Pencil, Check, X, Eye,
 } from 'lucide-react';
 import { format } from 'date-fns';
 import { fr } from 'date-fns/locale';
@@ -19,6 +19,10 @@ import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { markdownToEmailHtml } from '@/lib/markdownToEmailHtml';
+import { wrapVariantPreview, francoisLibertRdvCardPreview, type WrapperVariant } from '@/lib/emailWrapperPreview';
+import { injectRdvCard } from '@/components/admin/campaigns/templateUtils';
 
 type Recipient = {
   id: string;
