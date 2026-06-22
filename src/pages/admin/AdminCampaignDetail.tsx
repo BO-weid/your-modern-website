@@ -342,7 +342,9 @@ export default function AdminCampaignDetail() {
 
         <Card className="bg-[hsl(220,20%,12%)] border-[hsl(220,20%,18%)]">
           <CardContent className="p-0">
-            <Table>
+            {/* overflow-x seul + overscroll-contain pour ne pas capturer le scroll vertical */}
+            <div className="overflow-x-auto overscroll-x-contain [&>div]:!overflow-visible">
+              <Table>
               <TableHeader>
                 <TableRow className="border-[hsl(220,20%,18%)] hover:bg-transparent">
                   <TableHead>Destinataire</TableHead>
@@ -401,7 +403,8 @@ export default function AdminCampaignDetail() {
                   })
                 )}
               </TableBody>
-            </Table>
+              </Table>
+            </div>
           </CardContent>
         </Card>
 
