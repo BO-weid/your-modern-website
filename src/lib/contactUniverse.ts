@@ -27,6 +27,62 @@ const anyMatches = (arr: (string | null | undefined)[] | undefined, patterns: st
 };
 
 /**
+ * Filière prépa : ECG (commerce) vs Scientifique (MPSI/PCSI/MP*).
+ * Utilisé dans l'onglet Priorité Parcoursup pour prioriser le travail
+ * (on ne traite pas un profil ECG et un profil scientifique de la même façon).
+ * `null` = on ne sait pas (pas de signal prépa exploitable).
+ */
+export type PrepaTrack = 'ecg' | 'scientifique';
+
+export const PREPA_TRACK_LABELS: Record<PrepaTrack, string> = {
+  ecg: 'ECG',
+  scientifique: 'Scientifique',
+};
+
+// On teste « scientifique » EN PREMIER : un slug comme `prepa-scientifique`
+// ne contient pas « ecg », mais on garde l'ordre explicite pour éviter toute
+// ambiguïté future (ex. un libellé mixte).
+const SCIENTIFIQUE_PATTERNS = ['mpsi', 'pcsi', 'mp52', 'mp-52', 'mp_52', 'scientifique'];
+const ECG_PATTERNS = ['ecg'];
+
+const trackFromValue = (s: string | null | undefined): PrepaTrack | null => {
+  if (!s) return null;
+  const lower = s.toLowerCase();
+  if (SCIENTIFIQUE_PATTERNS.some((p) => lower.includes(p))) return 'scientifique';
+  if (ECG_PATTERNS.some((p) => lower.includes(p))) return 'ecg';
+  return null;
+};
+
+const trackFromArray = (arr: (string | null | undefined)[] | undefined): PrepaTrack | null => {
+  if (!arr) return null;
+  for (const s of arr) {
+    const t = trackFromValue(s);
+    if (t) return t;
+  }
+  return null;
+};
+
+/**
+ * Déduit la filière prépa (ECG / Scientifique) en croisant les signaux,
+ * même ordre de priorité que classifyContact :
+ *   1. Candidature déposée  2. Brochure téléchargée
+ *   3. programs_interested  4. source
+ */
+export const classifyPrepaTrack = (input: {
+  source?: string | null;
+  programs_interested?: string[] | null;
+  candidaturePrograms?: string[];
+  brochurePrograms?: (string | null | undefined)[];
+}): PrepaTrack | null => {
+  return (
+    trackFromArray(input.candidaturePrograms) ||
+    trackFromArray(input.brochurePrograms) ||
+    trackFromArray(input.programs_interested ?? undefined) ||
+    trackFromValue(input.source)
+  );
+};
+
+/**
  * Classe un programme/slug seul.
  */
 export const classifyProgram = (program: string | null | undefined): Universe | null => {

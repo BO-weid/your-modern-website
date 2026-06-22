@@ -26,7 +26,7 @@ import {
 
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
-import { UNIVERSE_LABELS, type Universe } from '@/lib/contactUniverse';
+import { UNIVERSE_LABELS, PREPA_TRACK_LABELS, type Universe, type PrepaTrack } from '@/lib/contactUniverse';
 import { HEAT_SIGNAL_LABELS, type HeatResult } from '@/lib/heatScore';
 import { NiveauBadge } from './NiveauBadge';
 
@@ -95,6 +95,12 @@ const universeColors: Record<Universe, string> = {
   autre: 'bg-gray-500/10 text-gray-400 border-gray-500/30',
 };
 
+// Badge filière prépa (ECG / Scientifique) affiché à côté de l'univers.
+const prepaTrackColors: Record<PrepaTrack, string> = {
+  ecg: 'bg-violet-500/10 text-violet-300 border-violet-500/30',
+  scientifique: 'bg-teal-500/10 text-teal-300 border-teal-500/30',
+};
+
 const studentLevelLabels: Record<string, string> = {
   seconde: 'Seconde',
   premiere: 'Première',
@@ -111,7 +117,13 @@ const userTypeLabels: Record<string, string> = {
 
 export interface PriorityLeadsTableProps {
   contacts: any[];
-  signalsMap: Map<string, { badges: any[]; universe: Universe; lastInteraction: Date | null }>;
+  /**
+   * Liste utilisée UNIQUEMENT pour calculer les compteurs du résumé. Permet de
+   * garder des compteurs complets quand `contacts` est déjà filtré (statut
+   * d'appel, filière…). Si absent, le résumé est calculé sur `contacts`.
+   */
+  summaryContacts?: any[];
+  signalsMap: Map<string, { badges: any[]; universe: Universe; prepaTrack?: PrepaTrack | null; lastInteraction: Date | null }>;
   followUpsByContact: Map<string, any>;
   brochureInteractionByContact: Map<string, { id: string; user_type?: string | null; student_level?: string | null }>;
   emailOpenedContactIds: Set<string>;
@@ -152,6 +164,7 @@ export interface PriorityLeadsTableProps {
 
 const PriorityLeadsTable = ({
   contacts,
+  summaryContacts,
   signalsMap,
   followUpsByContact,
   brochureInteractionByContact,
@@ -288,10 +301,13 @@ const PriorityLeadsTable = ({
     onError: (e: any) => toast.error(e?.message || "Erreur lors de l'envoi"),
   });
 
-  // Compteurs pour le résumé
+  // Compteurs pour le résumé — calculés sur la liste complète (summaryContacts)
+  // si fournie, sinon sur `contacts`. Ainsi les compteurs restent globaux même
+  // quand la table est filtrée (statut d'appel, filière).
   const summary = useMemo(() => {
+    const source = summaryContacts ?? contacts;
     let toCall = 0, noAnswer = 0, followUp = 0, qualified = 0, lost = 0, won = 0;
-    contacts.forEach((c) => {
+    source.forEach((c) => {
       const cs = followUpsByContact.get(c.id)?.call_status || 'pending';
       // Le choix manuel « Perdu » prime sur l'issue auto « Gagné ».
       if (cs === 'lost') { lost++; return; }
@@ -305,8 +321,8 @@ const PriorityLeadsTable = ({
       else if (cs === 'follow_up') followUp++;
       else if (cs === 'qualified') qualified++;
     });
-    return { total: contacts.length, toCall, noAnswer, followUp, qualified, lost, won };
-  }, [contacts, followUpsByContact, completeCandidatureContactIds, householdWinsByContact]);
+    return { total: source.length, toCall, noAnswer, followUp, qualified, lost, won };
+  }, [summaryContacts, contacts, followUpsByContact, completeCandidatureContactIds, householdWinsByContact]);
 
   return (
     <>
@@ -369,6 +385,7 @@ const PriorityLeadsTable = ({
                 const followUp = followUpsByContact.get(contact.id);
                 const interaction = brochureInteractionByContact.get(contact.id);
                 const universe = signalsMap.get(contact.id)?.universe ?? 'autre';
+                const prepaTrack = signalsMap.get(contact.id)?.prepaTrack ?? null;
                 const callStatus = followUp?.call_status || 'pending';
                 const qualification = followUp?.qualification;
                 const userType = interaction?.user_type;
@@ -550,9 +567,16 @@ const PriorityLeadsTable = ({
                       </TableCell>
                     )}
                     <TableCell>
-                      <Badge variant="outline" className={cn('text-xs', universeColors[universe])}>
-                        {UNIVERSE_LABELS[universe]}
-                      </Badge>
+                      <div className="flex flex-wrap items-center gap-1">
+                        <Badge variant="outline" className={cn('text-xs', universeColors[universe])}>
+                          {UNIVERSE_LABELS[universe]}
+                        </Badge>
+                        {prepaTrack && (
+                          <Badge variant="outline" className={cn('text-xs', prepaTrackColors[prepaTrack])}>
+                            {PREPA_TRACK_LABELS[prepaTrack]}
+                          </Badge>
+                        )}
+                      </div>
                     </TableCell>
                     <TableCell className="text-sm text-muted-foreground">
                       {requestDate ? format(new Date(requestDate), 'dd MMM yyyy', { locale: fr }) : '—'}
@@ -798,13 +822,13 @@ const PriorityLeadsTable = ({
                                     onClick={() => sendCandidatureReminderMutation.mutate({ contactId: contact.id, template: 'partial_app' })}
                                     className={cn(defaultTpl === 'partial_app' ? '' : 'bg-secondary text-secondary-foreground hover:bg-secondary/80')}
                                   >
-                                    📝 Candidature partielle — « votre candidature vous attend »
+                                    📝 Candidature partielle — « nos classes se remplissent, toujours intéressé ? »
                                   </AlertDialogAction>
                                   <AlertDialogAction
                                     onClick={() => sendCandidatureReminderMutation.mutate({ contactId: contact.id, template: 'jpo_no_app' })}
                                     className={cn(defaultTpl === 'jpo_no_app' ? '' : 'bg-secondary text-secondary-foreground hover:bg-secondary/80')}
                                   >
-                                    🎓 Venu en JPO, non candidat — « souhaitez-vous nous rejoindre ? »
+                                    🎓 Venu en JPO, non candidat — « candidatez maintenant, hors Parcoursup »
                                   </AlertDialogAction>
                                 </div>
                                 <AlertDialogFooter>

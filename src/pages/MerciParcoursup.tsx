@@ -1,6 +1,6 @@
 import { useSearchParams, Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { GraduationCap, PartyPopper, CalendarDays, AlertTriangle } from "lucide-react";
+import { GraduationCap, PartyPopper, CalendarDays, AlertTriangle, Heart } from "lucide-react";
 import { SEOHead } from "@/components/SEOHead";
 
 // Page de remerciement affichée après un clic sur un bouton du mail Parcoursup.
@@ -9,7 +9,7 @@ import { SEOHead } from "@/components/SEOHead";
 // Cette page est purement informative (le site sert le HTML correctement, alors
 // que le domaine des edge functions force text/plain).
 
-type Reponse = "premiere" | "perdu" | "invalide" | "erreur";
+type Reponse = "premiere" | "perdu" | "abandon" | "invalide" | "erreur";
 
 const MerciParcoursup = () => {
   const [params] = useSearchParams();
@@ -19,6 +19,7 @@ const MerciParcoursup = () => {
   const titles: Record<string, string> = {
     premiere: "Merci !",
     perdu: "Bravo et bonne route !",
+    abandon: "C'est noté, merci",
     invalide: "Lien invalide",
     erreur: "Une erreur est survenue",
   };
@@ -73,6 +74,29 @@ const MerciParcoursup = () => {
                 projets évoluent, notre porte restera ouverte.
               </p>
               <p className="text-foreground/80 mb-6">Une très belle continuation à vous.</p>
+              <Button asChild>
+                <Link to="/">Découvrir WeiD</Link>
+              </Button>
+            </>
+          )}
+
+          {reponse === "abandon" && (
+            <>
+              <Heart className="w-14 h-14 mx-auto mb-4 text-primary" />
+              <h1 className="font-serif text-3xl mb-3">
+                {prenom ? `Merci ${prenom}` : "Merci"}
+              </h1>
+              <p className="text-foreground/80 mb-2">
+                C'est bien noté : vous ne souhaitez pas poursuivre votre candidature
+                chez WeiD. Nous ne vous solliciterons plus à ce sujet.
+              </p>
+              <p className="text-foreground/80 mb-2">
+                Nous vous souhaitons une excellente continuation dans vos études.
+              </p>
+              <p className="text-foreground/80 mb-6">
+                Et si jamais vos projets évoluent, notre porte restera ouverte —
+                il vous suffira de nous écrire.
+              </p>
               <Button asChild>
                 <Link to="/">Découvrir WeiD</Link>
               </Button>
