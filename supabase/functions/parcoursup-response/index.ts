@@ -34,7 +34,7 @@ const CALENDLY_URL = "https://calendly.com/benedicte-ourbak-weid/30min";
 const PORTES_OUVERTES_URL = `${SITE_URL}/portes-ouvertes`;
 const CANDIDATURE_URL = `${SITE_URL}/candidature`;
 
-type Choice = "premiere" | "terminale_perdu" | "terminale_rdv" | "terminale_candidature" | "jpo_inscription";
+type Choice = "premiere" | "terminale_perdu" | "terminale_rdv" | "terminale_candidature" | "jpo_inscription" | "abandon_candidature";
 
 // HMAC-SHA256(contactId) tronqué, identique à request-meta-brochure pour
 // rester cohérent. Le secret est la service-role key (jamais exposée au client).
@@ -68,7 +68,7 @@ Deno.serve(async (req) => {
   const token = url.searchParams.get("t") || "";
   const choice = (url.searchParams.get("choice") || "") as Choice;
 
-  const validChoice = choice === "premiere" || choice === "terminale_perdu" || choice === "terminale_rdv" || choice === "terminale_candidature" || choice === "jpo_inscription";
+  const validChoice = choice === "premiere" || choice === "terminale_perdu" || choice === "terminale_rdv" || choice === "terminale_candidature" || choice === "jpo_inscription" || choice === "abandon_candidature";
   const secret = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 
   if (!isUuid(contactId) || !token || !validChoice) {
@@ -130,6 +130,13 @@ Deno.serve(async (req) => {
       // candidature du site (et non vers Calendly).
       updates = { classe: "Terminale" };
       logValue = "Terminale : souhaite candidater (→ formulaire de candidature)";
+    } else if (choice === "abandon_candidature") {
+      // Mail "candidature partielle" : le lead clique "je ne veux pas poursuivre".
+      // On le marque "Perdu" (côté contact) ET on traite ses candidatures en cours
+      // plus bas (brochure_follow_ups + candidatures), voir bloc dédié après l'update.
+      tags.add("Candidature abandonnée (Parcoursup)");
+      updates = { tags: Array.from(tags) };
+      logValue = "Ne souhaite pas poursuivre sa candidature (post-Parcoursup)";
     } else {
       // terminale_rdv
       updates = { classe: "Terminale" };
@@ -146,6 +153,29 @@ Deno.serve(async (req) => {
       notes: "Réponse du contact via le mail Parcoursup",
       metadata: { choice, source: "email_parcoursup" },
     } as any);
+
+    if (choice === "abandon_candidature") {
+      // 1) "Perdu" dans l'onglet Priorité Parcoursup = brochure_follow_ups.call_status.
+      //    (Le statut "Perdu" de cet onglet se lit sur la fiche de suivi, PAS sur
+      //    contacts.status — d'où l'écriture ici plutôt que sur le contact.)
+      const { data: existingFu } = await admin
+        .from("brochure_follow_ups")
+        .select("id")
+        .eq("contact_id", contactId)
+        .limit(1);
+      if (existingFu && existingFu.length > 0) {
+        await admin.from("brochure_follow_ups").update({ call_status: "lost" }).eq("contact_id", contactId);
+      } else {
+        await admin.from("brochure_follow_ups").insert({ contact_id: contactId, call_status: "lost" } as any);
+      }
+      // 2) Candidature(s) en cours → "abandonné" (onglet Candidatures).
+      await admin
+        .from("candidatures")
+        .update({ status: "abandonne" } as any)
+        .eq("contact_id", contactId)
+        .eq("status", "en_cours");
+      return merci("abandon", firstName);
+    }
 
     if (choice === "terminale_rdv") {
       return Response.redirect(CALENDLY_URL, 302);

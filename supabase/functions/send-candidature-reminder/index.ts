@@ -72,9 +72,21 @@ const emailButton = (href: string, label: string, primary = false) => `
     </table>
 `;
 
+// Bouton secondaire « discret » : plus petit, contour léger, gris. Sert au choix
+// négatif (« je ne souhaite pas poursuivre ») qu'on ne veut pas mettre en avant.
+const emailButtonSmall = (href: string, label: string) => `
+    <table width="100%" cellpadding="0" cellspacing="0" border="0" style="margin: 4px 0 8px 0;">
+      <tr>
+        <td align="center">
+          <a href="${href}" style="background: #ffffff; color: #9a9a9a !important; border: 1px solid #e4ded2; padding: 8px 16px; text-decoration: none; border-radius: 6px; font-weight: 500; font-size: 13px; display: inline-block; font-family: Georgia, serif; text-align: center;">${label}</a>
+        </td>
+      </tr>
+    </table>
+`;
+
 interface JpoLinks {
   premiereUrl: string;
-  rdvUrl: string;
+  candidatureUrl: string;
   perduUrl: string;
   interestUrl: string;
   interestLabel: string;
@@ -83,15 +95,18 @@ interface JpoLinks {
 const buildJpoNoAppEmail = (firstName: string, links: JpoLinks) => {
   const content = `
     <p style="font-family: Georgia, serif; font-size: 16px; line-height: 1.6; color: #333; margin: 0 0 16px 0;">
-      Les résultats Parcoursup viennent de tomber. Soulagement, hésitation ou déception : quelle que soit la nouvelle, nous tenions à prendre de vos nouvelles.
+      Nous avions eu plaisir à vous accueillir lors de notre Journée Portes Ouvertes. Nous voici déjà fin juin, la rentrée se prépare, et nous voulions reprendre contact pour savoir où en est votre projet.
+    </p>
+    <p style="font-family: Georgia, serif; font-size: 16px; line-height: 1.6; color: #333; margin: 0 0 16px 0;">
+      Si WeiD vous intéresse, c'est <strong>maintenant que tout se joue</strong>. Nos candidatures sont ouvertes toute l'année, indépendamment de vos autres démarches — vous pouvez nous rejoindre directement, <strong>y compris si vous êtes encore sur une liste d'attente ailleurs</strong>. Mais nos classes sont limitées à 28 élèves, et à l'approche de la rentrée les places partent vite.
     </p>
     <p style="font-family: Georgia, serif; font-size: 16px; line-height: 1.6; color: #333; margin: 0 0 22px 0;">
-      Nous avions eu plaisir à vous rencontrer lors de notre Journée Portes Ouvertes. Pour savoir comment vous accompagner au mieux, dites-nous simplement où vous en êtes. Un clic suffit&nbsp;:
+      Dites-nous simplement où vous en êtes. Un clic suffit&nbsp;:
     </p>
 
-    ${emailButton(links.rdvUrl, "📞 Je suis en terminale, j'aimerais parler de ma candidature", true)}
+    ${emailButton(links.candidatureUrl, "📝 Je veux candidater à WeiD", true)}
     ${emailButton(links.premiereUrl, "🎓 Je suis en première, recontactez-moi l'an prochain")}
-    ${emailButton(links.perduUrl, "🙂 J'ai eu le vœu de mes rêves, bonne continuation&nbsp;!")}
+    ${emailButton(links.perduUrl, "🙂 J'ai déjà trouvé ma voie ailleurs, merci&nbsp;!")}
 
     <p style="font-family: Georgia, serif; font-size: 16px; line-height: 1.6; color: #333; margin: 30px 0 4px 0;">
       Envie de vous rafraîchir la mémoire sur ce que nous proposons&nbsp;?
@@ -101,10 +116,10 @@ const buildJpoNoAppEmail = (firstName: string, links: JpoLinks) => {
     </p>
 
     <p style="font-family: Georgia, serif; font-size: 14px; line-height: 1.6; color: #666; margin: 28px 0 0 0;">
-      Vous pouvez aussi simplement répondre à ce mail, nous vous répondrons personnellement.
+      Une hésitation, une question&nbsp;? Répondez simplement à ce mail&nbsp;: nous vous répondrons personnellement pour en parler.
     </p>
   `;
-  return { content, subject: "Après Parcoursup, nous prenons de vos nouvelles" };
+  return { content, subject: "À l'approche de la rentrée, votre place chez WeiD vous attend" };
 };
 
 interface BrochureLinks {
@@ -146,26 +161,27 @@ const buildBrochureNewsEmail = (firstName: string, links: BrochureLinks) => {
   return { content, subject: "Vous avez téléchargé notre brochure WeiD — comment pouvons-nous vous aider ?" };
 };
 
-const buildPartialAppEmail = (firstName: string, program?: string | null) => {
+const buildPartialAppEmail = (firstName: string, program: string | null | undefined, abandonUrl: string) => {
   const cta = candidatureUrl(program);
   const content = `
     <p style="font-family: Georgia, serif; font-size: 16px; line-height: 1.6; color: #333; margin: 0 0 16px 0;">
-      Les résultats Parcoursup sont tombés. Quel que soit le vôtre, sachez que votre candidature à WeiD est toujours là, et nous aussi.
+      Nous voici déjà fin juin, et chez WeiD nous finalisons nos classes pour la rentrée. Vous aviez commencé une candidature chez nous&nbsp;: nous avons gardé votre dossier de côté.
     </p>
     <p style="font-family: Georgia, serif; font-size: 16px; line-height: 1.6; color: #333; margin: 0 0 16px 0;">
-      Vous l'aviez commencée&nbsp;; il ne manque que quelques éléments pour que nous puissions l'étudier. Cela ne prend que quelques minutes, et notre équipe pédagogique reviendra vite vers vous.
+      Nos classes sont volontairement limitées à <strong>28 élèves</strong> — c'est ce qui nous permet de suivre chacun de près. À l'approche de la rentrée, les places partent vite&nbsp;; alors avant d'aller plus loin, nous voulions simplement savoir&nbsp;: <strong>êtes-vous toujours intéressé(e)&nbsp;?</strong>
     </p>
 
     <div style="margin: 24px 0; padding: 16px 20px; background-color: #faf7f2; border-left: 3px solid #b8860b; border-radius: 6px;">
       <p style="font-family: Georgia, serif; font-size: 15px; color: #1a1a2e; margin: 0;">
-        💡 Reprenez là où vous en étiez : tous vos éléments déjà saisis sont conservés.
+        💡 Si oui, il ne manque que quelques éléments pour étudier votre dossier. Cela prend quelques minutes, et tout ce que vous aviez déjà saisi est conservé.
       </p>
     </div>
 
-    ${emailButton(cta, "→ Reprendre ma candidature", true)}
+    ${emailButton(cta, "→ Oui, je finalise ma candidature", true)}
+    ${emailButtonSmall(abandonUrl, "Non merci, je ne souhaite pas poursuivre")}
 
     <p style="font-family: Georgia, serif; font-size: 16px; line-height: 1.6; color: #333; margin: 30px 0 4px 0;">
-      Besoin de plus d'avis avant de trancher&nbsp;?
+      Besoin de plus d'avis avant de décider&nbsp;?
     </p>
     <p style="text-align: center; margin: 6px 0 0 0;">
       <a href="${SITE_URL}/temoignages" style="color: #b8860b; font-weight: 600; text-decoration: none; font-family: Georgia, serif; font-size: 16px;">Lire les témoignages de nos élèves →</a>
@@ -175,7 +191,7 @@ const buildPartialAppEmail = (firstName: string, program?: string | null) => {
       Une question, une hésitation&nbsp;? Répondez à ce mail&nbsp;: nous sommes là pour vous accompagner.
     </p>
   `;
-  return { content, subject: "Après Parcoursup, votre candidature WeiD est toujours là" };
+  return { content, subject: "Les classes WeiD se remplissent : êtes-vous toujours intéressé(e) ?" };
 };
 
 serve(async (req) => {
@@ -266,7 +282,7 @@ serve(async (req) => {
     if (template === "jpo_no_app") {
       ({ content, subject } = buildJpoNoAppEmail(firstName, {
         premiereUrl: `${responseBase}&choice=premiere`,
-        rdvUrl: `${responseBase}&choice=terminale_rdv`,
+        candidatureUrl: `${responseBase}&choice=terminale_candidature`,
         perduUrl: `${responseBase}&choice=terminale_perdu`,
         interestUrl: interest.url,
         interestLabel: interest.label,
@@ -280,7 +296,7 @@ serve(async (req) => {
         interestLabel: interest.label,
       }));
     } else {
-      ({ content, subject } = buildPartialAppEmail(firstName, program));
+      ({ content, subject } = buildPartialAppEmail(firstName, program, `${responseBase}&choice=abandon_candidature`));
     }
 
     const emailHtml = getEmailWrapper(content, firstName, contact.civilite || "", contact.last_name || "");
