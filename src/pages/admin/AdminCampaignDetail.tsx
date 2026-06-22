@@ -288,6 +288,14 @@ export default function AdminCampaignDetail() {
             <Button
               variant="outline"
               size="sm"
+              onClick={() => setShowPreview(true)}
+              className="gap-1"
+            >
+              <Eye className="h-4 w-4" /> Aperçu
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
               onClick={() => navigate(`/admin/campaigns/${id}/edit`)}
               disabled={campaign?.status === 'sent' || campaign?.status === 'sending'}
               className="gap-1"
