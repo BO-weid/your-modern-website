@@ -172,15 +172,23 @@ export default function AdminCampaignDetail() {
   const pct = (n: number) => sent > 0 ? `${Math.round((n / sent) * 100)}%` : '—';
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
-  // Sort recipients: unsubscribed first (so they're visible immediately)
+  // Sort recipients: cliqués d'abord, puis ouverts, puis le reste
   const sortedRecipients = useMemo(() => {
+    const rank = (r: Recipient) => {
+      if ((r.click_count || 0) > 0) return 0;
+      if ((r.open_count || 0) > 0) return 1;
+      return 2;
+    };
     return [...recipients].sort((a, b) => {
-      const ua = a.contact_id ? contactUnsubMap[a.contact_id] : false;
-      const ub = b.contact_id ? contactUnsubMap[b.contact_id] : false;
-      if (ua === ub) return 0;
-      return ua ? -1 : 1;
+      const ra = rank(a);
+      const rb = rank(b);
+      if (ra !== rb) return ra - rb;
+      // tie-breaker : ouvertures/clics les plus récents en haut
+      const ta = new Date(a.last_opened_at || a.clicked_at || a.sent_at || 0).getTime();
+      const tb = new Date(b.last_opened_at || b.clicked_at || b.sent_at || 0).getTime();
+      return tb - ta;
     });
-  }, [recipients, contactUnsubMap]);
+  }, [recipients]);
 
   return (
     <AdminLayout title={campaign?.name || 'Campagne'} description="Statistiques d'envoi en temps réel">
@@ -334,7 +342,9 @@ export default function AdminCampaignDetail() {
 
         <Card className="bg-[hsl(220,20%,12%)] border-[hsl(220,20%,18%)]">
           <CardContent className="p-0">
-            <Table>
+            {/* overflow-x seul + overscroll-contain pour ne pas capturer le scroll vertical */}
+            <div className="overflow-x-auto overscroll-x-contain [&>div]:!overflow-visible">
+              <Table>
               <TableHeader>
                 <TableRow className="border-[hsl(220,20%,18%)] hover:bg-transparent">
                   <TableHead>Destinataire</TableHead>
@@ -393,7 +403,8 @@ export default function AdminCampaignDetail() {
                   })
                 )}
               </TableBody>
-            </Table>
+              </Table>
+            </div>
           </CardContent>
         </Card>
 
