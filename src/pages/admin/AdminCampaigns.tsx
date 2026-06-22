@@ -193,15 +193,11 @@ export default function AdminCampaigns({ embedded = false }: { embedded?: boolea
                     const opened = c.opened_count ?? 0;
                     const clicked = c.clicked_count ?? 0;
                     const bounces = c.bounce_count ?? 0;
-                    // Rapprochement : un mail ouvert ou cliqué a forcément été délivré.
-                    // delivered affiché = max(delivered_count, opened, clicked, sent - bounces),
-                    // borné par le nombre d'envoyés. Compense les webhooks `email.delivered`
-                    // manqués ou arrivés dans le désordre côté Resend.
-                    const reconciledDelivered = Math.min(
-                      sent > 0 ? sent : Number.MAX_SAFE_INTEGER,
-                      Math.max(rawDelivered, opened, clicked, sent > 0 ? sent - bounces : 0),
-                    );
-                    const deliveredAdjusted = reconciledDelivered > rawDelivered;
+                    // "Délivré" = nombre brut de mails effectivement remis (webhook Resend `email.delivered`).
+                    // On n'ajuste plus en fonction des ouvertures/clics : un mail ouvert peut l'être
+                    // sans qu'on ait reçu le webhook delivered, mais l'utilisateur veut le compteur brut.
+                    const reconciledDelivered = rawDelivered;
+                    const deliveredAdjusted = false;
                     const pct = (n: number) => sent > 0 ? `${Math.round((n / sent) * 100)}%` : '—';
                     const Cell = ({ n }: { n: number }) => (
                       <TableCell className="text-right tabular-nums">
