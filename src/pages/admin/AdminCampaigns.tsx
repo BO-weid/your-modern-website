@@ -189,6 +189,19 @@ export default function AdminCampaigns({ embedded = false }: { embedded?: boolea
                     const meta = STATUS_META[c.status] ?? STATUS_META.draft;
                     const Icon = meta.icon;
                     const sent = c.recipient_count ?? 0;
+                    const rawDelivered = c.delivered_count ?? 0;
+                    const opened = c.opened_count ?? 0;
+                    const clicked = c.clicked_count ?? 0;
+                    const bounces = c.bounce_count ?? 0;
+                    // Rapprochement : un mail ouvert ou cliqué a forcément été délivré.
+                    // delivered affiché = max(delivered_count, opened, clicked, sent - bounces),
+                    // borné par le nombre d'envoyés. Compense les webhooks `email.delivered`
+                    // manqués ou arrivés dans le désordre côté Resend.
+                    const reconciledDelivered = Math.min(
+                      sent > 0 ? sent : Number.MAX_SAFE_INTEGER,
+                      Math.max(rawDelivered, opened, clicked, sent > 0 ? sent - bounces : 0),
+                    );
+                    const deliveredAdjusted = reconciledDelivered > rawDelivered;
                     const pct = (n: number) => sent > 0 ? `${Math.round((n / sent) * 100)}%` : '—';
                     const Cell = ({ n }: { n: number }) => (
                       <TableCell className="text-right tabular-nums">
@@ -232,10 +245,29 @@ export default function AdminCampaigns({ embedded = false }: { embedded?: boolea
                           </Badge>
                         </TableCell>
                         <TableCell className="text-right tabular-nums font-medium">{sent}</TableCell>
-                        <Cell n={c.delivered_count ?? 0} />
-                        <Cell n={c.opened_count ?? 0} />
-                        <Cell n={c.clicked_count ?? 0} />
-                        <Cell n={c.bounce_count ?? 0} />
+                        <TableCell className="text-right tabular-nums">
+                          <div className="font-medium flex items-center justify-end gap-1">
+                            {reconciledDelivered}
+                            {deliveredAdjusted && (
+                              <TooltipProvider>
+                                <Tooltip>
+                                  <TooltipTrigger asChild>
+                                    <span className="text-[10px] text-muted-foreground cursor-help">≈</span>
+                                  </TooltipTrigger>
+                                  <TooltipContent>
+                                    <p className="text-xs max-w-[240px]">
+                                      Compteur ajusté : Resend a rapporté {rawDelivered} livraison{rawDelivered > 1 ? 's' : ''} mais {Math.max(opened, clicked)} ouverture{Math.max(opened, clicked) > 1 ? 's' : ''}/clic{Math.max(opened, clicked) > 1 ? 's' : ''}. Un mail ouvert ayant forcément été livré, on affiche le max cohérent.
+                                    </p>
+                                  </TooltipContent>
+                                </Tooltip>
+                              </TooltipProvider>
+                            )}
+                          </div>
+                          <div className="text-[10px] text-muted-foreground">{pct(reconciledDelivered)}</div>
+                        </TableCell>
+                        <Cell n={opened} />
+                        <Cell n={clicked} />
+                        <Cell n={bounces} />
                         <Cell n={c.unsubscribe_count ?? 0} />
                         <TableCell className="text-xs text-muted-foreground">
                           {format(new Date(c.created_at), 'dd MMM yyyy', { locale: fr })}
