@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import AdminLayout from '@/components/admin/AdminLayout';
-import { useCampaign, useDeleteCampaign } from '@/hooks/useCampaigns';
+import { useCampaign, useDeleteCampaign, useUpsertCampaign } from '@/hooks/useCampaigns';
 import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -10,7 +10,7 @@ import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import {
   ArrowLeft, Mail, MailCheck, MailOpen, MousePointerClick, AlertTriangle, Search,
-  UserMinus, MessageSquareWarning, Trash2, Pencil,
+  UserMinus, MessageSquareWarning, Trash2, Pencil, Check, X,
 } from 'lucide-react';
 import { format } from 'date-fns';
 import { fr } from 'date-fns/locale';
@@ -104,7 +104,10 @@ export default function AdminCampaignDetail() {
   const navigate = useNavigate();
   const { data: campaign, isLoading: campaignLoading, refetch: refetchCampaign } = useCampaign(id);
   const del = useDeleteCampaign();
+  const upsert = useUpsertCampaign();
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [editingName, setEditingName] = useState(false);
+  const [nameDraft, setNameDraft] = useState('');
 
   const [recipients, setRecipients] = useState<Recipient[]>([]);
   const [contactUnsubMap, setContactUnsubMap] = useState<Record<string, boolean>>({});
@@ -187,8 +190,80 @@ export default function AdminCampaignDetail() {
         </Button>
 
         <div className="flex items-start justify-between">
-          <div>
-            <h1 className="text-3xl font-serif text-foreground">{campaign?.name || '...'}</h1>
+          <div className="min-w-0 flex-1">
+            {editingName ? (
+              <div className="flex items-center gap-2">
+                <Input
+                  value={nameDraft}
+                  onChange={(e) => setNameDraft(e.target.value)}
+                  className="text-2xl font-serif h-11 max-w-xl"
+                  autoFocus
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault();
+                      (async () => {
+                        const trimmed = nameDraft.trim();
+                        if (!trimmed || !id) return;
+                        try {
+                          await upsert.mutateAsync({ id, name: trimmed });
+                          toast.success('Nom mis à jour');
+                          setEditingName(false);
+                          refetchCampaign();
+                        } catch (err: any) {
+                          toast.error(err?.message || 'Erreur de mise à jour');
+                        }
+                      })();
+                    } else if (e.key === 'Escape') {
+                      setEditingName(false);
+                    }
+                  }}
+                />
+                <Button
+                  size="icon"
+                  variant="outline"
+                  onClick={async () => {
+                    const trimmed = nameDraft.trim();
+                    if (!trimmed || !id) return;
+                    try {
+                      await upsert.mutateAsync({ id, name: trimmed });
+                      toast.success('Nom mis à jour');
+                      setEditingName(false);
+                      refetchCampaign();
+                    } catch (err: any) {
+                      toast.error(err?.message || 'Erreur de mise à jour');
+                    }
+                  }}
+                  disabled={upsert.isPending}
+                  className="h-9 w-9"
+                >
+                  <Check className="h-4 w-4" />
+                </Button>
+                <Button
+                  size="icon"
+                  variant="ghost"
+                  onClick={() => setEditingName(false)}
+                  className="h-9 w-9"
+                >
+                  <X className="h-4 w-4" />
+                </Button>
+              </div>
+            ) : (
+              <div className="flex items-center gap-2 group">
+                <h1 className="text-3xl font-serif text-foreground">{campaign?.name || '...'}</h1>
+                <Button
+                  size="icon"
+                  variant="ghost"
+                  className="h-8 w-8 opacity-60 hover:opacity-100"
+                  onClick={() => {
+                    setNameDraft(campaign?.name || '');
+                    setEditingName(true);
+                  }}
+                  title="Renommer la campagne"
+                >
+                  <Pencil className="h-4 w-4" />
+                </Button>
+              </div>
+            )}
             <p className="text-sm text-muted-foreground mt-1">{campaign?.subject || ''}</p>
             {campaign?.sent_at && (
               <p className="text-xs text-muted-foreground mt-1">
