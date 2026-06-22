@@ -104,7 +104,10 @@ export default function AdminCampaignDetail() {
   const navigate = useNavigate();
   const { data: campaign, isLoading: campaignLoading, refetch: refetchCampaign } = useCampaign(id);
   const del = useDeleteCampaign();
+  const upsert = useUpsertCampaign();
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [editingName, setEditingName] = useState(false);
+  const [nameDraft, setNameDraft] = useState('');
 
   const [recipients, setRecipients] = useState<Recipient[]>([]);
   const [contactUnsubMap, setContactUnsubMap] = useState<Record<string, boolean>>({});
