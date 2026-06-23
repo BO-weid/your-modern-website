@@ -123,14 +123,17 @@ interface EmailTemplate {
 const triggerLabels: Record<string, string> = {
   brochure: 'Demande de brochure',
   jpo: 'Inscription JPO',
+  jpo_date: 'Inscrits à une JPO précise',
   contact: 'Prise de contact',
 };
 
 const triggerIcons: Record<string, typeof Mail> = {
   brochure: Mail,
   jpo: Calendar,
+  jpo_date: Calendar,
   contact: Users,
 };
+
 
 const programLabels: Record<string, string> = {
   'prepa-ecg': 'Prépa ECG',
