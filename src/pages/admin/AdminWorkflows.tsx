@@ -1381,6 +1381,64 @@ const AdminWorkflows = ({ embedded = false }: { embedded?: boolean } = {}) => {
         </SheetContent>
       </Sheet>
 
+      {/* JPO Standard Workflow Dialog */}
+      <Dialog open={jpoStdDialogOpen} onOpenChange={setJpoStdDialogOpen}>
+        <DialogContent className="bg-[hsl(220,20%,12%)] border-[hsl(220,20%,18%)] text-foreground">
+          <DialogHeader>
+            <DialogTitle className="text-foreground">Workflow JPO standard</DialogTitle>
+            <DialogDescription className="text-muted-foreground">
+              Crée automatiquement une séquence J-10 / J-1 / J+3 pour les inscrits d'une JPO précise. Tu pourras ensuite choisir les templates d'email.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 py-4">
+            <div className="space-y-2">
+              <Label className="text-foreground">JPO ciblée</Label>
+              <Select value={jpoStdDateId} onValueChange={setJpoStdDateId}>
+                <SelectTrigger className="bg-[hsl(220,20%,16%)] border-[hsl(220,20%,25%)]">
+                  <SelectValue placeholder="Sélectionner une JPO active à venir" />
+                </SelectTrigger>
+                <SelectContent>
+                  {(jpoDates ?? []).map((j) => (
+                    <SelectItem key={j.id} value={j.id}>
+                      {new Date(j.date_evenement).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
+                    </SelectItem>
+                  ))}
+                  {(jpoDates ?? []).length === 0 && (
+                    <SelectItem value="__none__" disabled>Aucune JPO active à venir</SelectItem>
+                  )}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-2">
+              <Label className="text-foreground">Nom du workflow (optionnel)</Label>
+              <Input
+                value={jpoStdName}
+                onChange={(e) => setJpoStdName(e.target.value)}
+                placeholder="Ex: Séquence JPO 15 mars 2026"
+                className="bg-[hsl(220,20%,16%)] border-[hsl(220,20%,25%)]"
+              />
+            </div>
+            <div className="rounded-md border border-[hsl(220,20%,25%)] bg-[hsl(220,20%,14%)] p-3 text-xs text-muted-foreground space-y-1">
+              <div>1. <strong className="text-foreground">J-10</strong> — Email infos pratiques</div>
+              <div>2. <strong className="text-foreground">J-1</strong> — Email rappel</div>
+              <div>3. <strong className="text-foreground">J+3</strong> — Email remerciement</div>
+              <div className="pt-1">Pas de rétro-envoi : si un jalon est déjà passé au moment de l'inscription, il est sauté.</div>
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setJpoStdDialogOpen(false)} className="border-[hsl(220,20%,25%)]">
+              Annuler
+            </Button>
+            <Button
+              onClick={() => createJpoStandardMutation.mutate({ jpoDateId: jpoStdDateId, name: jpoStdName })}
+              disabled={!jpoStdDateId || createJpoStandardMutation.isPending}
+            >
+              {createJpoStandardMutation.isPending ? 'Création...' : 'Créer la séquence'}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
       {/* Create Dialog */}
       <Dialog open={createDialogOpen} onOpenChange={setCreateDialogOpen}>
         <DialogContent className="bg-[hsl(220,20%,12%)] border-[hsl(220,20%,18%)] text-foreground">
