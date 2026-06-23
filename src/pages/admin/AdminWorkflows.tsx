@@ -194,6 +194,9 @@ const AdminWorkflows = ({ embedded = false }: { embedded?: boolean } = {}) => {
   const queryClient = useQueryClient();
   const [activeTab, setActiveTab] = useState('workflows');
   const [createDialogOpen, setCreateDialogOpen] = useState(false);
+  const [jpoStdDialogOpen, setJpoStdDialogOpen] = useState(false);
+  const [jpoStdDateId, setJpoStdDateId] = useState<string>('');
+  const [jpoStdName, setJpoStdName] = useState<string>('');
   const [showExecutions, setShowExecutions] = useState(false);
   const [selectedSystemWorkflow, setSelectedSystemWorkflow] = useState<SystemWorkflow | null>(null);
   const [editingTemplateId, setEditingTemplateId] = useState<string | null>(null);
