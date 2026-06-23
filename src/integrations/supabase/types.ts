@@ -1999,6 +1999,7 @@ export type Database = {
           id: string
           is_active: boolean
           name: string
+          trigger_jpo_date_id: string | null
           trigger_program: string | null
           trigger_type: string
           updated_at: string
@@ -2009,6 +2010,7 @@ export type Database = {
           id?: string
           is_active?: boolean
           name: string
+          trigger_jpo_date_id?: string | null
           trigger_program?: string | null
           trigger_type: string
           updated_at?: string
@@ -2019,11 +2021,20 @@ export type Database = {
           id?: string
           is_active?: boolean
           name?: string
+          trigger_jpo_date_id?: string | null
           trigger_program?: string | null
           trigger_type?: string
           updated_at?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "email_workflows_trigger_jpo_date_id_fkey"
+            columns: ["trigger_jpo_date_id"]
+            isOneToOne: false
+            referencedRelation: "jpo_dates"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       enrollments: {
         Row: {
