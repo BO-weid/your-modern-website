@@ -1071,11 +1071,26 @@ const handler = async (req: Request): Promise<Response> => {
     }
     slackDetails['Commentaires'] = data.comments || 'Aucun';
 
+    // Leads issus de la LP cube / 5-2 : on les flague comme candidats Khûbe/5-2
+    // (distincts des candidats de terminale) et on les route vers le canal "leads général".
+    const isCubeLead =
+      data.form_source === 'landing_page_weid-cube' || data.landing_page_slug === 'weid-cube';
+    if (isCubeLead) {
+      slackDetails['Type de candidat'] =
+        data.program === 'prepa-ecg'
+          ? '🎯 Candidat Cube (prépa ECG)'
+          : data.program === 'prepa-scientifique'
+          ? '🎯 Candidat 5/2 (prépa scientifique)'
+          : '🎯 Candidat Cube / 5-2';
+      slackDetails['Origine'] = 'Landing page Cube / 5-2';
+    }
+
     sendSlackNotification({
       leadType: 'brochure',
       contactName: `${data.first_name} ${data.last_name || ''}`.trim(),
       email: data.email,
-      program: data.program,
+      // program: undefined → route vers SLACK_WEBHOOK_GENERAL (canal "leads général")
+      program: isCubeLead ? undefined : data.program,
       details: slackDetails,
     }).catch(err => console.error("Slack notification error:", err));
 

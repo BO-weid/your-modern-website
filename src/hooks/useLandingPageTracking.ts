@@ -206,6 +206,10 @@ export function useLandingPageTracking({
       trackLead({
         programName,
         landingPageSlug,
+        // Distingue le VRAI téléchargement de brochure (envoi du formulaire) des clics CTA,
+        // qui eux gardent la catégorie par défaut. Permet une Custom Conversion Meta
+        // « Lead + content_category = Brochure » = uniquement les téléchargements.
+        contentCategory: landingPageType === 'inscription' ? 'Inscription' : 'Brochure',
         utmSource: utmParams.utm_source,
         utmCampaign: utmParams.utm_campaign,
         utmAdset: utmParams.utm_adset,
@@ -230,7 +234,7 @@ export function useLandingPageTracking({
         utm_adset: utmParams.utm_adset,
       });
     },
-    [programName, landingPageSlug, sessionId, utmParams]
+    [programName, landingPageSlug, sessionId, utmParams, landingPageType]
   );
 
   /**
