@@ -477,13 +477,13 @@ const AdminWorkflows = ({ embedded = false }: { embedded?: boolean } = {}) => {
       const today = new Date().toISOString().slice(0, 10);
       const { data, error } = await supabase
         .from('jpo_dates')
-        .select('id, date_evenement, label, event_type')
+        .select('id, date_evenement, event_type')
         .eq('is_active', true)
         .eq('event_type', 'jpo')
         .gte('date_evenement', today)
         .order('date_evenement', { ascending: true });
       if (error) throw error;
-      return data as Array<{ id: string; date_evenement: string; label: string | null; event_type: string }>;
+      return data as Array<{ id: string; date_evenement: string; event_type: string }>;
     },
   });
 
