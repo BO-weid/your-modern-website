@@ -84,8 +84,10 @@ interface Workflow {
   name: string;
   description: string | null;
   trigger_type: string;
+  trigger_jpo_date_id: string | null;
   is_active: boolean;
 }
+
 
 const NODE_W = 220;
 const NODE_H = 90;
