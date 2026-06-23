@@ -470,6 +470,94 @@ const AdminWorkflows = ({ embedded = false }: { embedded?: boolean } = {}) => {
     },
   });
 
+  // Active future JPO dates (for the "standard JPO workflow" shortcut)
+  const { data: jpoDates } = useQuery({
+    queryKey: ['jpo-dates-for-workflow-shortcut'],
+    queryFn: async () => {
+      const today = new Date().toISOString().slice(0, 10);
+      const { data, error } = await supabase
+        .from('jpo_dates')
+        .select('id, date_evenement, label, event_type')
+        .eq('is_active', true)
+        .eq('event_type', 'jpo')
+        .gte('date_evenement', today)
+        .order('date_evenement', { ascending: true });
+      if (error) throw error;
+      return data as Array<{ id: string; date_evenement: string; label: string | null; event_type: string }>;
+    },
+  });
+
+  const createJpoStandardMutation = useMutation({
+    mutationFn: async ({ jpoDateId, name }: { jpoDateId: string; name: string }) => {
+      const jpo = jpoDates?.find((j) => j.id === jpoDateId);
+      const dateLabel = jpo
+        ? new Date(jpo.date_evenement).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })
+        : '';
+      const finalName = name?.trim() || `Séquence JPO ${dateLabel}`;
+
+      // 1. Create workflow
+      const { data: wf, error: wfErr } = await supabase
+        .from('email_workflows')
+        .insert([{
+          name: finalName,
+          description: `Séquence automatique J-10 / J-1 / J+3 pour la JPO du ${dateLabel}`,
+          trigger_type: 'jpo_date',
+          trigger_jpo_date_id: jpoDateId,
+        }])
+        .select()
+        .single();
+      if (wfErr) throw wfErr;
+
+      // 2. Build nodes (trigger → delay J-10 → email → delay J-1 → email → delay J+3 → email)
+      const steps: Array<{ node_type: string; node_data: Record<string, unknown> }> = [
+        { node_type: 'trigger', node_data: { trigger_type: 'jpo_date', trigger_jpo_date_id: jpoDateId, label: 'Inscrits à la JPO' } },
+        { node_type: 'delay', node_data: { delay_mode: 'before_event', days_before_event: 10, label: 'J-10 avant JPO' } },
+        { node_type: 'action', node_data: { action_type: 'send_email', label: 'Email infos pratiques (J-10)' } },
+        { node_type: 'delay', node_data: { delay_mode: 'before_event', days_before_event: 1, label: 'J-1 avant JPO' } },
+        { node_type: 'action', node_data: { action_type: 'send_email', label: 'Email rappel (J-1)' } },
+        { node_type: 'delay', node_data: { delay_mode: 'after_event', days_after_event: 3, label: 'J+3 après JPO' } },
+        { node_type: 'action', node_data: { action_type: 'send_email', label: 'Email remerciement (J+3)' } },
+      ];
+
+      // Insert sequentially to chain parent_node_id
+      let parentId: string | null = null;
+      for (let i = 0; i < steps.length; i++) {
+        const s = steps[i];
+        const { data: node, error: nErr } = await supabase
+          .from('email_workflow_nodes')
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          .insert([{
+            workflow_id: wf.id,
+            node_type: s.node_type,
+            node_data: s.node_data,
+            position_x: 250,
+            position_y: 80 + i * 140,
+            parent_node_id: parentId,
+            branch_type: null,
+            sort_order: i,
+          } as any])
+          .select()
+          .single();
+        if (nErr) throw nErr;
+        parentId = node.id;
+      }
+
+      return wf;
+    },
+    onSuccess: (wf) => {
+      queryClient.invalidateQueries({ queryKey: ['email-workflows'] });
+      toast.success('Workflow JPO standard créé');
+      setJpoStdDialogOpen(false);
+      setJpoStdDateId('');
+      setJpoStdName('');
+      navigate(`/admin/workflows/${wf.id}`);
+    },
+    onError: (e) => {
+      const msg = e instanceof Error ? e.message : String(e);
+      toast.error(`Erreur création : ${msg}`);
+    },
+  });
+
   const deleteMutation = useMutation({
     mutationFn: async (id: string) => {
       const { error } = await supabase
