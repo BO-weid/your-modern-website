@@ -413,9 +413,25 @@ const AdminWorkflows = ({ embedded = false }: { embedded?: boolean } = {}) => {
         .eq('id', id);
       
       if (error) throw error;
+
+      // Si on active un workflow ciblant une JPO précise, on enrôle les inscrits actuels
+      if (is_active) {
+        const wf = workflows?.find((w) => w.id === id);
+        if (wf?.trigger_type === 'jpo_date') {
+          const { data, error: invokeError } = await supabase.functions.invoke('start-jpo-date-workflow', {
+            body: { workflow_id: id },
+          });
+          if (invokeError) {
+            toast.error(`Workflow activé, mais enrôlement échoué : ${invokeError.message}`);
+          } else if (data?.created != null) {
+            toast.success(`${data.created} inscrits enrôlés (${data.skipped || 0} déjà présents)`);
+          }
+        }
+      }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['email-workflows'] });
+
       toast.success('Workflow mis à jour');
     },
     onError: () => {
