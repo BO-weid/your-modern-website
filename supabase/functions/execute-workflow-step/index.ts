@@ -487,6 +487,35 @@ async function processNode(
         };
       }
 
+      // Mode "Après la JPO" : on attend jusqu'à jpo_date + X jours (09:00 Europe/Paris)
+      if (delayMode === "after_event") {
+        const jpoDate = execution.context?.jpo_date as string | undefined;
+        const daysAfter = Number(node.node_data.days_after_event ?? 0);
+        if (!jpoDate) {
+          console.log("delay after_event: no jpo_date in context, skipping node");
+          const nextNode = findNextNode(node, allNodes);
+          if (!nextNode) return { completed: true };
+          return { nextNodeId: nextNode.id };
+        }
+        const target = new Date(`${jpoDate}T08:00:00Z`);
+        target.setUTCDate(target.getUTCDate() + daysAfter);
+        const now = Date.now();
+        if (target.getTime() <= now) {
+          console.log(`delay after_event: J+${daysAfter} déjà passé pour JPO ${jpoDate}, skip`);
+          const nextNode = findNextNode(node, allNodes);
+          if (!nextNode) return { completed: true };
+          return { nextNodeId: nextNode.id };
+        }
+        const waitUntil = target.toISOString();
+        const nextNode = findNextNode(node, allNodes);
+        return {
+          waiting: true,
+          waitUntil,
+          nextNodeId: nextNode?.id,
+          context: { delayCompleted: false },
+        };
+      }
+
       // Mode relatif (existant)
       let totalHours = (node.node_data.hours || 0) + ((node.node_data.days || 0) * 24);
       // Support NodeEditor schema: delay_value + delay_unit (minutes/hours/days)
