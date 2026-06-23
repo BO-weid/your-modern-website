@@ -402,7 +402,9 @@ const AdminWorkflowEditor = () => {
             ? 'Demande de brochure'
             : workflow.trigger_type === 'jpo'
               ? 'Inscription JPO'
-              : 'Déclencheur',
+              : workflow.trigger_type === 'jpo_date'
+                ? 'Inscrits à une JPO précise'
+                : 'Déclencheur',
           trigger_type: workflow.trigger_type,
         },
       };
