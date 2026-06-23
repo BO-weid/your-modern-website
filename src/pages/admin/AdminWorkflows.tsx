@@ -778,10 +778,16 @@ const AdminWorkflows = ({ embedded = false }: { embedded?: boolean } = {}) => {
               </TabsTrigger>
             </TabsList>
           </Tabs>
-          <Button onClick={() => setCreateDialogOpen(true)}>
-            <Plus className="h-4 w-4 mr-2" />
-            Créer un workflow
-          </Button>
+          <div className="flex gap-2">
+            <Button variant="outline" onClick={() => setJpoStdDialogOpen(true)}>
+              <Calendar className="h-4 w-4 mr-2" />
+              Workflow JPO standard
+            </Button>
+            <Button onClick={() => setCreateDialogOpen(true)}>
+              <Plus className="h-4 w-4 mr-2" />
+              Créer un workflow
+            </Button>
+          </div>
         </div>
 
         {/* Workflows Tab */}
