@@ -26,9 +26,9 @@ const highlights = [
 ];
 
 
-// Concours blancs sur les deux années (4 + 3)
+// Concours blancs sur les deux années (5 + 3) — dont un concours blanc oral en 1re année (mai)
 const concoursBlancs = [
-  { year: '1re année', items: ['Fin août', 'Décembre', 'Mars', 'Juin'] },
+  { year: '1re année', items: ['Fin août', 'Décembre', 'Mars', 'Mai (oral)', 'Juin'] },
   { year: '2e année', items: ['Fin août', 'Décembre', 'Mars'] },
 ];
 
@@ -102,7 +102,7 @@ const PrepaECGResultats = () => {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-4xl mx-auto mb-12">
             {[
               { icon: Users, value: '28', label: 'étudiants maximum par classe' },
-              { icon: Trophy, value: '7', label: 'concours blancs sur les deux années' },
+              { icon: Trophy, value: '8', label: 'concours blancs sur les deux années' },
               { icon: BookOpen, value: '28', label: 'semaines de cours en première année' },
             ].map((pillar, index) => (
               <motion.div
@@ -156,7 +156,8 @@ const PrepaECGResultats = () => {
               ))}
             </div>
             <p className="text-center text-xs text-section-light-muted mt-8">
-              Soit <strong className="text-section-light-fg">4 concours blancs en première année</strong> et
+              Soit <strong className="text-section-light-fg">5 concours blancs en première année</strong> (dont un
+              {' '}<strong className="text-section-light-fg">concours blanc oral</strong>, vers mai) et
               {' '}<strong className="text-section-light-fg">3 en deuxième année</strong>, plus DST hebdomadaires
               et en moyenne plus de deux khôlles par semaine et par étudiant sur les deux ans.
             </p>
@@ -587,7 +588,7 @@ const PrepaECGResultats = () => {
                 description: null,
                 bullets: [
                   "Nous ne recrutons pas uniquement les meilleurs pour nous targuer ensuite de taux d'intégration exceptionnels. Nous recrutons des personnalités avec lesquelles nous avons envie de travailler.",
-                  "Nous ne transigeons pas sur notre première année pour céder aux sirènes des fast education et low cost. Il s'agit d'une vraie première année de 28 semaines de cours, avec en moyenne plus de deux khôlles hebdomadaires pour chaque étudiant, des DST chaque semaine et 4 concours blancs."
+                  "Nous ne transigeons pas sur notre première année pour céder aux sirènes des fast education et low cost. Il s'agit d'une vraie première année de 28 semaines de cours, avec en moyenne plus de deux khôlles hebdomadaires pour chaque étudiant, des DST chaque semaine et 5 concours blancs (dont un oral)."
                 ]
               },
               {
