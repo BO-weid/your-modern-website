@@ -26,7 +26,7 @@ import {
 
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
-import { UNIVERSE_LABELS, PREPA_TRACK_LABELS, type Universe, type PrepaTrack } from '@/lib/contactUniverse';
+import { UNIVERSE_LABELS, PREPA_TRACK_LABELS, CANDIDATURE_YEAR_LABELS, type Universe, type PrepaTrack, type CandidatureYear } from '@/lib/contactUniverse';
 import { HEAT_SIGNAL_LABELS, type HeatResult } from '@/lib/heatScore';
 import { NiveauBadge } from './NiveauBadge';
 
@@ -101,6 +101,14 @@ const prepaTrackColors: Record<PrepaTrack, string> = {
   scientifique: 'bg-teal-500/10 text-teal-300 border-teal-500/30',
 };
 
+// Badge année visée par la candidature (1ʳᵉ / 2ᵉ / Khûbe), lu dans le dossier de
+// candidature (≠ contact.classe). Affiché sous le badge de niveau d'études.
+const candidatureYearColors: Record<CandidatureYear, string> = {
+  premiere: 'bg-sky-500/10 text-sky-300 border-sky-500/30',
+  deuxieme: 'bg-indigo-500/10 text-indigo-300 border-indigo-500/30',
+  khube: 'bg-rose-500/10 text-rose-300 border-rose-500/30',
+};
+
 const studentLevelLabels: Record<string, string> = {
   seconde: 'Seconde',
   premiere: 'Première',
@@ -123,7 +131,7 @@ export interface PriorityLeadsTableProps {
    * d'appel, filière…). Si absent, le résumé est calculé sur `contacts`.
    */
   summaryContacts?: any[];
-  signalsMap: Map<string, { badges: any[]; universe: Universe; prepaTrack?: PrepaTrack | null; lastInteraction: Date | null }>;
+  signalsMap: Map<string, { badges: any[]; universe: Universe; prepaTrack?: PrepaTrack | null; candidatureYear?: CandidatureYear | null; lastInteraction: Date | null }>;
   followUpsByContact: Map<string, any>;
   brochureInteractionByContact: Map<string, { id: string; user_type?: string | null; student_level?: string | null }>;
   emailOpenedContactIds: Set<string>;
@@ -386,6 +394,7 @@ const PriorityLeadsTable = ({
                 const interaction = brochureInteractionByContact.get(contact.id);
                 const universe = signalsMap.get(contact.id)?.universe ?? 'autre';
                 const prepaTrack = signalsMap.get(contact.id)?.prepaTrack ?? null;
+                const candidatureYear = signalsMap.get(contact.id)?.candidatureYear ?? null;
                 const callStatus = followUp?.call_status || 'pending';
                 const qualification = followUp?.qualification;
                 const userType = interaction?.user_type;
@@ -591,11 +600,22 @@ const PriorityLeadsTable = ({
                       )}
                     </TableCell>
                     <TableCell className="text-sm">
-                      <NiveauBadge
-                        contactId={contact.id}
-                        classe={contact.classe}
-                        size="sm"
-                      />
+                      <div className="flex flex-col items-start gap-1">
+                        <NiveauBadge
+                          contactId={contact.id}
+                          classe={contact.classe}
+                          size="sm"
+                        />
+                        {candidatureYear && (
+                          <Badge
+                            variant="outline"
+                            className={cn('text-[10px] px-1.5 py-0', candidatureYearColors[candidatureYear])}
+                            title="Année visée d'après le dossier de candidature"
+                          >
+                            🎯 {CANDIDATURE_YEAR_LABELS[candidatureYear]}
+                          </Badge>
+                        )}
+                      </div>
                     </TableCell>
                     <TableCell>
                       {emailOpened ? (

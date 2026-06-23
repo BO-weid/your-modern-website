@@ -47,7 +47,7 @@ import {
 import { computeContactPriority } from '@/lib/contactPriority';
 import { indexHouseholdMatches, type HouseholdMatch } from '@/lib/householdMatch';
 import { computeHeatScore, type HeatResult, type HeatSignalInput } from '@/lib/heatScore';
-import { classifyContact, classifyPrepaTrack, UNIVERSE_LABELS, PREPA_TRACK_LABELS, type Universe, type PrepaTrack } from '@/lib/contactUniverse';
+import { classifyContact, classifyPrepaTrack, classifyCandidatureYear, UNIVERSE_LABELS, PREPA_TRACK_LABELS, CANDIDATURE_YEAR_LABELS, type Universe, type PrepaTrack, type CandidatureYear } from '@/lib/contactUniverse';
 import { formatDistanceToNowStrict } from 'date-fns';
 
 // Helper to get the school year start date (September 1st)
@@ -119,6 +119,7 @@ const AdminCRMInner = () => {
   // et par filière (ECG / Scientifique). 'all' = pas de filtre.
   const [priorityCallFilter, setPriorityCallFilter] = useState<string>('all');
   const [priorityTrackFilter, setPriorityTrackFilter] = useState<string>('all');
+  const [priorityYearFilter, setPriorityYearFilter] = useState<string>('all');
   const [dateFrom, setDateFrom] = useState<Date | undefined>(undefined);
   const [dateTo, setDateTo] = useState<Date | undefined>(undefined);
   const [filterJpoDate, setFilterJpoDate] = useState<string>('all');
@@ -392,6 +393,7 @@ const AdminCRMInner = () => {
       badges: { key: string; label: string; cls: string }[];
       universe: Universe;
       prepaTrack: PrepaTrack | null;
+      candidatureYear: CandidatureYear | null;
       lastInteraction: Date | null;
     }>();
 
@@ -421,6 +423,12 @@ const AdminCRMInner = () => {
             candidaturePrograms: candPrograms,
             brochurePrograms,
           })
+        : null;
+
+      // Année visée d'après le dossier de candidature (1ʳᵉ / 2ᵉ / Khûbe) —
+      // distincte de contact.classe. Pertinent pour l'univers prépa.
+      const candidatureYear = universe === 'prepa'
+        ? classifyCandidatureYear(cands)
         : null;
 
       const badges: { key: string; label: string; cls: string }[] = [];
@@ -470,7 +478,7 @@ const AdminCRMInner = () => {
       jpos.forEach((x: any) => x.created_at && candidates.push(new Date(x.created_at).getTime()));
       const lastInteraction = candidates.length > 0 ? new Date(Math.max(...candidates)) : null;
 
-      map.set(c.id, { badges, universe, prepaTrack, lastInteraction });
+      map.set(c.id, { badges, universe, prepaTrack, candidatureYear, lastInteraction });
     });
 
     return map;
@@ -870,9 +878,13 @@ const AdminCRMInner = () => {
         const track = contactSignals.get(c.id)?.prepaTrack ?? null;
         if (track !== priorityTrackFilter) return false;
       }
+      if (priorityYearFilter !== 'all') {
+        const year = contactSignals.get(c.id)?.candidatureYear ?? null;
+        if (year !== priorityYearFilter) return false;
+      }
       return true;
     });
-  }, [priorityContacts, priorityCallFilter, priorityTrackFilter, priorityCallBucket, contactSignals]);
+  }, [priorityContacts, priorityCallFilter, priorityTrackFilter, priorityYearFilter, priorityCallBucket, contactSignals]);
 
 
   // Update contact status mutation with activity logging
@@ -1214,6 +1226,17 @@ const AdminCRMInner = () => {
               <SelectContent>
                 <SelectItem value="all">Toutes filières</SelectItem>
                 {(Object.entries(PREPA_TRACK_LABELS) as [PrepaTrack, string][]).map(([k, label]) => (
+                  <SelectItem key={k} value={k}>{label}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <Select value={priorityYearFilter} onValueChange={setPriorityYearFilter}>
+              <SelectTrigger className="w-full sm:w-44 bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
+                <SelectValue placeholder="Année visée" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Toutes années</SelectItem>
+                {(Object.entries(CANDIDATURE_YEAR_LABELS) as [CandidatureYear, string][]).map(([k, label]) => (
                   <SelectItem key={k} value={k}>{label}</SelectItem>
                 ))}
               </SelectContent>
