@@ -230,7 +230,12 @@ const BlogPost = () => {
 
               {/* Content */}
               <div
-                className="prose prose-lg max-w-none dark:prose-invert"
+                className="prose prose-lg max-w-none dark:prose-invert
+                  prose-headings:font-serif prose-headings:text-foreground
+                  prose-p:text-foreground/80 prose-li:text-foreground/80
+                  prose-strong:text-foreground prose-a:text-primary
+                  prose-img:rounded-xl prose-img:shadow-lg
+                  prose-blockquote:border-primary/50 prose-blockquote:text-muted-foreground"
                 dangerouslySetInnerHTML={{ __html: markdownToHtml(post.content || '') }}
               />
 
