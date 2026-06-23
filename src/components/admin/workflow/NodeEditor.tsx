@@ -153,8 +153,37 @@ const NodeEditor = ({ node, onUpdate, onDelete, onClose, onTriggerTypeChange, wo
               Modifier le déclencheur n'affecte pas les exécutions déjà en cours — seuls les futurs
               leads sont enrôlés selon le nouveau type.
             </p>
+
+            {(nodeData.trigger_type as string) === 'jpo_date' && (
+              <div className="space-y-2 pt-2">
+                <Label>JPO ciblée</Label>
+                <Select
+                  value={workflowTriggerJpoDateId || ''}
+                  onValueChange={(value) => onWorkflowTriggerJpoDateChange?.(value || null)}
+                >
+                  <SelectTrigger className="bg-[hsl(220,20%,16%)] border-[hsl(220,20%,25%)]">
+                    <SelectValue placeholder="Choisir une JPO…" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {(upcomingJpos || []).length === 0 && (
+                      <SelectItem value="__none__" disabled>Aucune JPO à venir</SelectItem>
+                    )}
+                    {upcomingJpos?.map((j) => (
+                      <SelectItem key={j.id} value={j.id}>
+                        {format(new Date(j.date_evenement), "EEEE d MMMM yyyy", { locale: fr })}
+                        {j.heure_debut ? ` — ${j.heure_debut}` : ''}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <p className="text-xs text-muted-foreground">
+                  Seuls les inscrits à cette JPO précise recevront les emails. À l'activation, les inscrits actuels sont enrôlés rétroactivement.
+                </p>
+              </div>
+            )}
           </div>
         )}
+
 
         {/* Action Node */}
         {nodeType === 'action' && (
