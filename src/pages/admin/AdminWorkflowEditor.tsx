@@ -918,8 +918,20 @@ const AdminWorkflowEditor = () => {
               onDelete={handleDeleteNode}
               onClose={() => setSelectedNode(null)}
               onTriggerTypeChange={handleTriggerTypeChange}
+              workflowTriggerType={workflow?.trigger_type}
+              workflowTriggerJpoDateId={workflow?.trigger_jpo_date_id ?? null}
+              onWorkflowTriggerJpoDateChange={async (jpoDateId) => {
+                const { error } = await supabase
+                  .from('email_workflows')
+                  .update({ trigger_jpo_date_id: jpoDateId })
+                  .eq('id', id!);
+                if (error) { toast.error(error.message); return; }
+                queryClient.invalidateQueries({ queryKey: ['workflow', id] });
+                toast.success('JPO ciblée mise à jour');
+              }}
             />
           </div>
+
         </div>
 
         <Dialog open={testDialogOpen} onOpenChange={setTestDialogOpen}>
