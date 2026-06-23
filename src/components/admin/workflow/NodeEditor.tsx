@@ -45,7 +45,7 @@ interface EmailTemplate {
   category: string;
 }
 
-const NodeEditor = ({ node, onUpdate, onDelete, onClose, onTriggerTypeChange }: NodeEditorProps) => {
+const NodeEditor = ({ node, onUpdate, onDelete, onClose, onTriggerTypeChange, workflowTriggerType, workflowTriggerJpoDateId, onWorkflowTriggerJpoDateChange }: NodeEditorProps) => {
   const { data: templates } = useQuery({
     queryKey: ['email-templates-select'],
     queryFn: async () => {
@@ -59,6 +59,22 @@ const NodeEditor = ({ node, onUpdate, onDelete, onClose, onTriggerTypeChange }: 
       return data as EmailTemplate[];
     },
   });
+
+  const { data: upcomingJpos } = useQuery({
+    queryKey: ['workflow-jpo-options'],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('jpo_dates')
+        .select('id, date_evenement, heure_debut')
+        .eq('event_type', 'jpo')
+        .eq('is_active', true)
+        .gte('date_evenement', new Date().toISOString().slice(0, 10))
+        .order('date_evenement', { ascending: true });
+      if (error) throw error;
+      return data as { id: string; date_evenement: string; heure_debut: string | null }[];
+    },
+  });
+
 
   if (!node) {
     return (
