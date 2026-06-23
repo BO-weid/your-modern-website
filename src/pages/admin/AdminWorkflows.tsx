@@ -1327,7 +1327,9 @@ const AdminWorkflows = ({ embedded = false }: { embedded?: boolean } = {}) => {
                   <SelectGroup>
                     <SelectLabel>Inscription JPO</SelectLabel>
                     <SelectItem value="jpo">Toute JPO</SelectItem>
+                    <SelectItem value="jpo_date">Inscrits à une JPO précise (J-X)</SelectItem>
                   </SelectGroup>
+
                   <SelectGroup>
                     <SelectLabel>Prise de contact</SelectLabel>
                     <SelectItem value="contact">Tout contact</SelectItem>
