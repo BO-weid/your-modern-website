@@ -371,7 +371,10 @@ const NodeEditor = ({ node, onUpdate, onDelete, onClose, onTriggerTypeChange, wo
                   onValueChange={(value) => {
                     if (value === 'before_event') {
                       const days = (nodeData.days_before_event as number) ?? 10;
-                      onUpdate(node.id, { delay_mode: 'before_event', days_before_event: days, label: `J-${days} avant JPO` });
+                      onUpdate(node.id, { delay_mode: 'before_event', days_before_event: days, days_after_event: undefined, label: `J-${days} avant JPO` });
+                    } else if (value === 'after_event') {
+                      const days = (nodeData.days_after_event as number) ?? 3;
+                      onUpdate(node.id, { delay_mode: 'after_event', days_after_event: days, days_before_event: undefined, label: `J+${days} après JPO` });
                     } else {
                       const dv = (nodeData.delay_value as number) || 24;
                       const du = (nodeData.delay_unit as string) || 'hours';
@@ -386,6 +389,7 @@ const NodeEditor = ({ node, onUpdate, onDelete, onClose, onTriggerTypeChange, wo
                   <SelectContent>
                     <SelectItem value="relative">Délai relatif (après l'étape précédente)</SelectItem>
                     <SelectItem value="before_event">Avant la JPO (J-X)</SelectItem>
+                    <SelectItem value="after_event">Après la JPO (J+X)</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -412,6 +416,29 @@ const NodeEditor = ({ node, onUpdate, onDelete, onClose, onTriggerTypeChange, wo
                 />
                 <p className="text-xs text-muted-foreground">
                   L'étape suivante sera déclenchée à J-X jours (09h Paris) avant la date de la JPO. Si la date est déjà passée au moment de l'inscription, l'étape est sautée (pas de rattrapage).
+                </p>
+              </div>
+            ) : (nodeData.delay_mode as string) === 'after_event' ? (
+              <div className="space-y-2">
+                <Label>Jours après la JPO</Label>
+                <Input
+                  type="number"
+                  min={1}
+                  value={(nodeData.days_after_event as number) ?? ''}
+                  onChange={(e) => {
+                    const raw = e.target.value;
+                    if (raw === '') {
+                      onUpdate(node.id, { days_after_event: undefined, label: `J+? après JPO` });
+                      return;
+                    }
+                    const value = parseInt(raw, 10);
+                    if (Number.isNaN(value)) return;
+                    onUpdate(node.id, { days_after_event: value, label: `J+${value} après JPO` });
+                  }}
+                  className="bg-[hsl(220,20%,16%)] border-[hsl(220,20%,25%)]"
+                />
+                <p className="text-xs text-muted-foreground">
+                  L'étape suivante sera déclenchée X jours (09h Paris) après la date de la JPO. Idéal pour un email de remerciement ou de suivi.
                 </p>
               </div>
             ) : (
