@@ -16,7 +16,7 @@ const intro =
 
 const collectees = [
   "Données d'identification : prénom, nom, adresse email, numéro de téléphone.",
-  "Profil indiqué : carré (première tentative) ou cube (vous retentez le concours).",
+  "Profil indiqué : carré (première tentative) ou khûbe (vous retentez le concours).",
   "Le message éventuel que vous nous adressez via le formulaire.",
   "Données de navigation : adresse IP, cookies, pages visitées.",
 ];

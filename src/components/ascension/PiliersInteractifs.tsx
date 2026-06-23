@@ -21,7 +21,7 @@ type Pilier = {
   essence: string;
   detail: string;
   image: string;
-  /** Argument fort « écrit à la main » — TOUJOURS visible (pilier 1). */
+  /** Argument fort « écrit à la main » — révélé au survol (avec le détail). */
   note?: string;
   /** Lien partenaire discret (Paideia pour la philo). */
   chip?: { label: string; href: string };
@@ -29,7 +29,7 @@ type Pilier = {
 
 const PILIERS: Pilier[] = [
   {
-    titre: "Les piliers de la connaissance en dissertation",
+    titre: "Réussir vos dissertations en ESH, HGG et philo",
     essence:
       "Fiches de méthode, définitions, références et corrigés en ESH, HGG et philosophie",
     detail:
@@ -39,7 +39,7 @@ const PILIERS: Pilier[] = [
     image: "/ascension/brand/pilier-connaissance.jpg",
   },
   {
-    titre: "Atteindre des sommets en mathématiques",
+    titre: "Des cours de maths en direct le week-end",
     essence:
       "Des sessions intensives sur des annales de mathématiques avec un professeur en petit groupe",
     detail:
@@ -48,7 +48,7 @@ const PILIERS: Pilier[] = [
     image: "/ascension/brand/pilier-maths.jpg",
   },
   {
-    titre: "L'Atelier du plan en ESH et HGG",
+    titre: "Des sujets travaillés en cours en ESH et HGG",
     essence:
       "Tous les quinze jours, un sujet préparé, corrigé en direct et sur lequel vous posez toutes vos questions",
     detail:
@@ -152,15 +152,18 @@ export function PiliersInteractifs() {
                       <span aria-hidden="true">→</span>
                     </a>
                   )}
+
+                  {/* Annotation « manuscrite » — argument fort, révélé AU SURVOL
+                      (consigne Bénédicte 2026-06-23 : pour que les 4 piliers
+                      tiennent ensemble au repos, les notes orange n'apparaissent
+                      qu'à l'ouverture de la carte). */}
+                  {p.note && (
+                    <p className="mt-5 max-w-sm -rotate-1 font-[family-name:var(--font-caveat)] text-2xl leading-tight text-orange-light">
+                      {p.note}
+                    </p>
+                  )}
                 </div>
               </div>
-
-              {/* Annotation « manuscrite » — argument fort, TOUJOURS visible */}
-              {p.note && (
-                <p className="mt-5 max-w-sm -rotate-1 font-[family-name:var(--font-caveat)] text-2xl leading-tight text-orange-light">
-                  {p.note}
-                </p>
-              )}
 
               {/* Indice d'interaction (s'efface à l'ouverture) */}
               <p

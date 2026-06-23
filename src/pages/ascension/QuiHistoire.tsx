@@ -222,8 +222,8 @@ export default function Histoire() {
               professeurs qui ont passé et réussi eux-mêmes les concours auxquels ils
               préparent et pour lesquels ils connaissent toutes les astuces — comme{" "}
               <strong className="font-semibold text-orange-deep">Bénédicte Ourbak</strong>,
-              professeur de géopolitique et lauréate d&rsquo;HEC, du barreau de Paris et
-              de l&rsquo;agrégation d&rsquo;histoire.
+              professeur de géopolitique, admise à HEC, au barreau de Paris et à
+              l&rsquo;agrégation d&rsquo;histoire.
             </p>
           </li>
           <li className="border-l-2 border-orange/25 pl-6">

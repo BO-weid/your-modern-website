@@ -41,7 +41,7 @@ const NAV: NavItem[] = [
     label: "Admission",
     children: [
       { href: "/admission/je-suis-carre", label: "Je suis carré" },
-      { href: "/admission/je-suis-cube", label: "Je suis cube" },
+      { href: "/admission/je-suis-cube", label: "Je suis khûbe" },
       { href: "/admission/processus-admission", label: "Comment nous rejoindre" },
     ],
   },

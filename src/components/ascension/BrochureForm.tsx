@@ -35,7 +35,7 @@ const inputCls =
 
 const profils: { value: Exclude<Profil, "">; label: string; hint: string }[] = [
   { value: "carre", label: "Je suis carré", hint: "Première tentative" },
-  { value: "cube", label: "Je suis cube", hint: "Je retente le concours" },
+  { value: "cube", label: "Je suis khûbe", hint: "Je retente le concours" },
 ];
 
 export function BrochureForm() {

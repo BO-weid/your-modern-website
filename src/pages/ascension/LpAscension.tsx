@@ -132,7 +132,7 @@ export default function LandingAscension() {
               Prépa complémentaire en ligne · ECG 2ᵉ année et khûbe
             </p>
             <h1 className="text-4xl leading-tight md:text-6xl">
-              L&apos;école dont vous rêvez n&apos;est qu&apos;à quelques places
+              L&apos;école de vos rêves est à votre portée
             </h1>
             <p className="mx-auto mt-6 max-w-2xl text-lg text-cream/85 md:text-xl">
               Tout ce qu&apos;il faut pour réussir vos concours, réuni sur une
