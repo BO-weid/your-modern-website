@@ -124,3 +124,7 @@ verify_jwt = false
 
 [functions.start-workflow-test]
 verify_jwt = true
+
+[functions.start-jpo-date-workflow]
+verify_jwt = true
+

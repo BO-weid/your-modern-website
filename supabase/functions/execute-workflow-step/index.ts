@@ -454,6 +454,40 @@ async function processNode(
     }
 
     case "delay": {
+      const delayMode = String(node.node_data.delay_mode || "relative");
+
+      // Mode "Avant la JPO" : on attend jusqu'à jpo_date - X jours (09:00 Europe/Paris)
+      if (delayMode === "before_event") {
+        const jpoDate = execution.context?.jpo_date as string | undefined;
+        const daysBefore = Number(node.node_data.days_before_event ?? 0);
+        if (!jpoDate) {
+          console.log("delay before_event: no jpo_date in context, skipping node");
+          const nextNode = findNextNode(node, allNodes);
+          if (!nextNode) return { completed: true };
+          return { nextNodeId: nextNode.id };
+        }
+        // jpoDate au format YYYY-MM-DD → cible 09:00 Europe/Paris (~07:00 UTC en été, 08:00 UTC en hiver, on prend 08:00 UTC en fallback)
+        const target = new Date(`${jpoDate}T08:00:00Z`);
+        target.setUTCDate(target.getUTCDate() - daysBefore);
+        const now = Date.now();
+        if (target.getTime() <= now) {
+          // Trop tard : pas de rattrapage, on passe à l'étape suivante
+          console.log(`delay before_event: J-${daysBefore} déjà passé pour JPO ${jpoDate}, skip`);
+          const nextNode = findNextNode(node, allNodes);
+          if (!nextNode) return { completed: true };
+          return { nextNodeId: nextNode.id };
+        }
+        const waitUntil = target.toISOString();
+        const nextNode = findNextNode(node, allNodes);
+        return {
+          waiting: true,
+          waitUntil,
+          nextNodeId: nextNode?.id,
+          context: { delayCompleted: false },
+        };
+      }
+
+      // Mode relatif (existant)
       let totalHours = (node.node_data.hours || 0) + ((node.node_data.days || 0) * 24);
       // Support NodeEditor schema: delay_value + delay_unit (minutes/hours/days)
       const dv = Number(node.node_data.delay_value || 0);

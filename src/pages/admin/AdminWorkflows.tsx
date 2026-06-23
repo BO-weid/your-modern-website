@@ -123,14 +123,17 @@ interface EmailTemplate {
 const triggerLabels: Record<string, string> = {
   brochure: 'Demande de brochure',
   jpo: 'Inscription JPO',
+  jpo_date: 'Inscrits à une JPO précise',
   contact: 'Prise de contact',
 };
 
 const triggerIcons: Record<string, typeof Mail> = {
   brochure: Mail,
   jpo: Calendar,
+  jpo_date: Calendar,
   contact: Users,
 };
+
 
 const programLabels: Record<string, string> = {
   'prepa-ecg': 'Prépa ECG',
@@ -410,9 +413,25 @@ const AdminWorkflows = ({ embedded = false }: { embedded?: boolean } = {}) => {
         .eq('id', id);
       
       if (error) throw error;
+
+      // Si on active un workflow ciblant une JPO précise, on enrôle les inscrits actuels
+      if (is_active) {
+        const wf = workflows?.find((w) => w.id === id);
+        if (wf?.trigger_type === 'jpo_date') {
+          const { data, error: invokeError } = await supabase.functions.invoke('start-jpo-date-workflow', {
+            body: { workflow_id: id },
+          });
+          if (invokeError) {
+            toast.error(`Workflow activé, mais enrôlement échoué : ${invokeError.message}`);
+          } else if (data?.created != null) {
+            toast.success(`${data.created} inscrits enrôlés (${data.skipped || 0} déjà présents)`);
+          }
+        }
+      }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['email-workflows'] });
+
       toast.success('Workflow mis à jour');
     },
     onError: () => {
@@ -1308,7 +1327,9 @@ const AdminWorkflows = ({ embedded = false }: { embedded?: boolean } = {}) => {
                   <SelectGroup>
                     <SelectLabel>Inscription JPO</SelectLabel>
                     <SelectItem value="jpo">Toute JPO</SelectItem>
+                    <SelectItem value="jpo_date">Inscrits à une JPO précise (J-X)</SelectItem>
                   </SelectGroup>
+
                   <SelectGroup>
                     <SelectLabel>Prise de contact</SelectLabel>
                     <SelectItem value="contact">Tout contact</SelectItem>

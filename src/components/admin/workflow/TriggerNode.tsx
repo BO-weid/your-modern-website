@@ -1,6 +1,6 @@
 import { memo } from 'react';
 import { Handle, Position, NodeProps } from '@xyflow/react';
-import { Zap, Mail, Calendar, Users } from 'lucide-react';
+import { Zap, Mail, Calendar, Users, CalendarClock } from 'lucide-react';
 
 interface TriggerNodeData {
   label: string;
@@ -11,8 +11,10 @@ interface TriggerNodeData {
 const triggerIcons = {
   brochure: Mail,
   jpo: Calendar,
+  jpo_date: CalendarClock,
   contact: Users,
 };
+
 
 const TriggerNode = memo(({ data, selected }: NodeProps) => {
   const nodeData = data as unknown as TriggerNodeData;
