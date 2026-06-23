@@ -13,6 +13,8 @@ import {
 } from '@/components/ui/select';
 import { Trash2, X, Zap, Mail, GitBranch, Clock } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
+import { format } from 'date-fns';
+import { fr } from 'date-fns/locale';
 
 interface NodeEditorProps {
   node: Node | null;
@@ -20,13 +22,18 @@ interface NodeEditorProps {
   onDelete: (nodeId: string) => void;
   onClose: () => void;
   onTriggerTypeChange?: (newType: string) => void;
+  workflowTriggerType?: string;
+  workflowTriggerJpoDateId?: string | null;
+  onWorkflowTriggerJpoDateChange?: (jpoDateId: string | null) => void;
 }
 
 export const TRIGGER_TYPE_OPTIONS: { value: string; label: string }[] = [
   { value: 'brochure', label: 'Demande de brochure' },
-  { value: 'jpo', label: 'Inscription JPO' },
+  { value: 'jpo', label: 'Inscription JPO (toutes)' },
+  { value: 'jpo_date', label: 'Inscrits à une JPO précise' },
   { value: 'contact', label: 'Formulaire de contact' },
 ];
+
 
 export const triggerTypeLabel = (t: string) =>
   TRIGGER_TYPE_OPTIONS.find((o) => o.value === t)?.label ?? t;
