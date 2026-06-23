@@ -363,56 +363,110 @@ const NodeEditor = ({ node, onUpdate, onDelete, onClose, onTriggerTypeChange, wo
         {/* Delay Node */}
         {nodeType === 'delay' && (
           <div className="space-y-4">
-            <div className="grid grid-cols-2 gap-3">
+            {workflowTriggerType === 'jpo_date' && (
               <div className="space-y-2">
-                <Label>Durée</Label>
-                <Input
-                  type="number"
-                  min={1}
-                  value={nodeData.delay_value as number ?? ''}
-                  onChange={(e) => {
-                    const raw = e.target.value;
-                    const unit = (nodeData.delay_unit as string) || 'hours';
-                    const unitLabel = unit === 'hours' ? 'h' : unit === 'days' ? 'j' : 'min';
-                    if (raw === '') {
-                      onUpdate(node.id, { delay_value: undefined, label: `Attendre ?${unitLabel}` });
-                      return;
-                    }
-                    const value = parseInt(raw, 10);
-                    if (Number.isNaN(value)) return;
-                    onUpdate(node.id, {
-                      delay_value: value,
-                      label: `Attendre ${value}${unitLabel}`,
-                    });
-                  }}
-                  className="bg-[hsl(220,20%,16%)] border-[hsl(220,20%,25%)]"
-                />
-              </div>
-              <div className="space-y-2">
-                <Label>Unité</Label>
+                <Label>Type de délai</Label>
                 <Select
-                  value={(nodeData.delay_unit as string) || 'hours'}
+                  value={(nodeData.delay_mode as string) || 'relative'}
                   onValueChange={(value) => {
-                    const delayValue = (nodeData.delay_value as number) || 24;
-                    const unitLabel = value === 'hours' ? 'h' : value === 'days' ? 'j' : 'min';
-                    onUpdate(node.id, { 
-                      delay_unit: value,
-                      label: `Attendre ${delayValue}${unitLabel}`
-                    });
+                    if (value === 'before_event') {
+                      const days = (nodeData.days_before_event as number) ?? 10;
+                      onUpdate(node.id, { delay_mode: 'before_event', days_before_event: days, label: `J-${days} avant JPO` });
+                    } else {
+                      const dv = (nodeData.delay_value as number) || 24;
+                      const du = (nodeData.delay_unit as string) || 'hours';
+                      const unitLabel = du === 'hours' ? 'h' : du === 'days' ? 'j' : 'min';
+                      onUpdate(node.id, { delay_mode: 'relative', label: `Attendre ${dv}${unitLabel}` });
+                    }
                   }}
                 >
                   <SelectTrigger className="bg-[hsl(220,20%,16%)] border-[hsl(220,20%,25%)]">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="minutes">Minutes</SelectItem>
-                    <SelectItem value="hours">Heures</SelectItem>
-                    <SelectItem value="days">Jours</SelectItem>
+                    <SelectItem value="relative">Délai relatif (après l'étape précédente)</SelectItem>
+                    <SelectItem value="before_event">Avant la JPO (J-X)</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
-            </div>
+            )}
+
+            {(nodeData.delay_mode as string) === 'before_event' ? (
+              <div className="space-y-2">
+                <Label>Jours avant la JPO</Label>
+                <Input
+                  type="number"
+                  min={0}
+                  value={(nodeData.days_before_event as number) ?? ''}
+                  onChange={(e) => {
+                    const raw = e.target.value;
+                    if (raw === '') {
+                      onUpdate(node.id, { days_before_event: undefined, label: `J-? avant JPO` });
+                      return;
+                    }
+                    const value = parseInt(raw, 10);
+                    if (Number.isNaN(value)) return;
+                    onUpdate(node.id, { days_before_event: value, label: value === 0 ? 'Jour J' : `J-${value} avant JPO` });
+                  }}
+                  className="bg-[hsl(220,20%,16%)] border-[hsl(220,20%,25%)]"
+                />
+                <p className="text-xs text-muted-foreground">
+                  L'étape suivante sera déclenchée à J-X jours (09h Paris) avant la date de la JPO. Si la date est déjà passée au moment de l'inscription, l'étape est sautée (pas de rattrapage).
+                </p>
+              </div>
+            ) : (
+              <div className="grid grid-cols-2 gap-3">
+                <div className="space-y-2">
+                  <Label>Durée</Label>
+                  <Input
+                    type="number"
+                    min={1}
+                    value={nodeData.delay_value as number ?? ''}
+                    onChange={(e) => {
+                      const raw = e.target.value;
+                      const unit = (nodeData.delay_unit as string) || 'hours';
+                      const unitLabel = unit === 'hours' ? 'h' : unit === 'days' ? 'j' : 'min';
+                      if (raw === '') {
+                        onUpdate(node.id, { delay_value: undefined, label: `Attendre ?${unitLabel}` });
+                        return;
+                      }
+                      const value = parseInt(raw, 10);
+                      if (Number.isNaN(value)) return;
+                      onUpdate(node.id, {
+                        delay_value: value,
+                        label: `Attendre ${value}${unitLabel}`,
+                      });
+                    }}
+                    className="bg-[hsl(220,20%,16%)] border-[hsl(220,20%,25%)]"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label>Unité</Label>
+                  <Select
+                    value={(nodeData.delay_unit as string) || 'hours'}
+                    onValueChange={(value) => {
+                      const delayValue = (nodeData.delay_value as number) || 24;
+                      const unitLabel = value === 'hours' ? 'h' : value === 'days' ? 'j' : 'min';
+                      onUpdate(node.id, { 
+                        delay_unit: value,
+                        label: `Attendre ${delayValue}${unitLabel}`
+                      });
+                    }}
+                  >
+                    <SelectTrigger className="bg-[hsl(220,20%,16%)] border-[hsl(220,20%,25%)]">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="minutes">Minutes</SelectItem>
+                      <SelectItem value="hours">Heures</SelectItem>
+                      <SelectItem value="days">Jours</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+            )}
           </div>
+
         )}
 
         {/* Delete button for non-trigger nodes */}
