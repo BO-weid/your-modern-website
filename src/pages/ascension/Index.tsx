@@ -5,6 +5,7 @@ import { CommentCaSePasse } from "@/components/ascension/CommentCaSePasse";
 import { BandeauChiffres } from "@/components/ascension/BandeauChiffres";
 import { TopBanner } from "@/components/ascension/TopBanner";
 import { Section, SectionHeading, CTAButton, Highlight } from "@/components/ascension/ui";
+import { useKhubeResults } from "@/lib/ascension/studentResults";
 
 /*
   ====================================================================
@@ -24,6 +25,11 @@ import { Section, SectionHeading, CTAButton, Highlight } from "@/components/asce
 */
 
 export default function Accueil() {
+  // Cartes khûbe en live (Supabase WeiD) — on garde celles dont on connaît
+  // l'école de départ pour l'avant→après « école par défaut → école visée ».
+  const khubes = useKhubeResults(6);
+  const leaps = khubes.filter((s) => s.before_description).slice(0, 3);
+
   return (
     <>
       {/* ---------- HERO (photo montagne + dégradé navy par-dessus) ---------- */}
@@ -43,14 +49,16 @@ export default function Accueil() {
         <div className="relative z-10 mx-auto w-full max-w-6xl px-6 py-20 md:py-28">
           <div className="max-w-3xl [text-shadow:0_2px_24px_rgba(9,26,41,0.65)]">
             <p className="mb-4 text-xs font-semibold uppercase tracking-[0.22em] text-orange-light">
-              La prépa en ligne qui vous prend par la main · ECG 2ᵉ année
+              La prépa complémentaire en ligne qui vous prend par la main · ECG
+              2ᵉ année
             </p>
             <h1 className="text-4xl leading-tight md:text-6xl">
-              L&apos;école dont vous rêvez n&apos;est qu&apos;à quelques places
+              L&apos;école de vos rêves est à votre portée
             </h1>
             <p className="mt-6 text-lg text-cream/80 md:text-xl">
-              La prépa <Highlight tone="navy">en ligne</Highlight> de WeiD vous
-              accompagne du premier cours au concours : chaque jour, vous savez
+              La prépa <Highlight tone="navy">complémentaire</Highlight> en ligne
+              de WeiD vous accompagne du premier cours au concours : chaque jour,
+              vous savez
               quoi travailler, encadré par des{" "}
               <Highlight tone="navy">professeurs expérimentés</Highlight>, et
               réunis en présentiel lors de{" "}
@@ -72,6 +80,104 @@ export default function Accueil() {
 
       {/* ---------- BANDEAU DÉFILANT (crème, sticky) — sous le hero ---------- */}
       <TopBanner />
+
+      {/* ---------- RÉSULTATS KHÛBE EN TÊTE (navy) — preuve « école de vos rêves » ----------
+          Consigne Bénédicte (2026-06-23) : remonter les résultats de nos khûbes
+          et les éléments de progression juste après le hero, avant « Carré ou
+          khûbe ». Cartes avant→après en live (Supabase WeiD) + trio de
+          progression + renvoi vers la page Résultats. */}
+      <Section tone="navy">
+        <SectionHeading
+          eyebrow="Nos résultats"
+          title={
+            <>
+              Nos khûbes ont rejoint{" "}
+              <Highlight tone="navy">l&apos;école de leurs rêves</Highlight>
+            </>
+          }
+          subtitle={
+            <>
+              Partis d&apos;une école par défaut, ou d&apos;une première
+              tentative manquée, ils ont intégré l&apos;école qu&apos;ils
+              visaient vraiment — par la progression. Ce sont les résultats de la
+              prépa WeiD, dont Ascension porte la méthode en ligne
+            </>
+          }
+        />
+
+        {/* Trio de progression (source : page Résultats / khubeStats WeiD) */}
+        <div className="mt-10 grid gap-6 sm:grid-cols-3">
+          {[
+            { k: "+6,7 pts", v: "de moyenne en maths approfondies au concours, du carré à la khûbe (sur trois promotions)" },
+            { k: "71 %", v: "de nos admissibles 2026 en parisienne n'avaient pas la mention Très Bien au bac" },
+            { k: "1ʳᵉ", v: "prépa de France en progression Bac → Concours (Major-Prépa)" },
+          ].map((s) => (
+            <div
+              key={s.k}
+              className="rounded-2xl border border-cream/12 bg-cream/[0.04] p-6"
+            >
+              <p className="font-display text-4xl text-orange-light">{s.k}</p>
+              <p className="mt-2 text-sm text-cream/70">{s.v}</p>
+            </div>
+          ))}
+        </div>
+
+        {/* Cartes khûbe « avant → après » (live Supabase, blanches sur navy) */}
+        {leaps.length > 0 && (
+          <div className="mt-6 grid gap-6 md:grid-cols-3">
+            {leaps.map((s) => (
+              <div
+                key={s.id}
+                className="flex flex-col items-center rounded-2xl border border-cream/12 bg-white p-7 text-center text-navy shadow-sm transition duration-200 hover:-translate-y-1 hover:border-orange/30 hover:shadow-lg"
+              >
+                <p className="text-[0.65rem] font-semibold uppercase tracking-[0.18em] text-navy/45">
+                  Au départ
+                </p>
+                <p className="mt-1 text-sm leading-snug text-navy/70">
+                  {s.before_description}
+                </p>
+                <span
+                  aria-hidden="true"
+                  className="my-4 flex h-9 w-9 items-center justify-center rounded-full bg-orange/15 text-orange-deep"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    className="h-4 w-4"
+                  >
+                    <path d="M12 5v14M5 12l7 7 7-7" />
+                  </svg>
+                </span>
+                <p className="text-[0.65rem] font-semibold uppercase tracking-[0.18em] text-orange-deep">
+                  Une khûbe plus tard
+                </p>
+                <p className="mt-1 font-display text-3xl leading-none text-navy">
+                  {s.school_integrated}
+                </p>
+                <p className="mt-3 text-sm font-semibold text-navy/80">
+                  {s.student_name} · khûbe {s.year}
+                </p>
+              </div>
+            ))}
+          </div>
+        )}
+
+        <div className="mt-10 flex flex-wrap items-center gap-6">
+          <CTAButton href="/notre-offre/resultats" variant="primary">
+            Voir tous nos résultats
+          </CTAButton>
+          <Link
+            to="/temoignages"
+            className="text-sm font-semibold text-orange-light underline-offset-4 hover:underline"
+          >
+            Lire les témoignages →
+          </Link>
+        </div>
+      </Section>
 
       {/* ---------- POURQUOI ASCENSION (crème) — carré / cube autour de l'image ----------
           Refonte (consigne Bénédicte) : deux options de part et d'autre de l'image
@@ -442,55 +548,6 @@ export default function Accueil() {
                 </div>
               </div>
             </div>
-          </Link>
-        </div>
-      </Section>
-
-      {/* ---------- PREUVE SOCIALE / PROGRESSION (crème) ---------- */}
-      <Section tone="cream">
-        {/* ⚠️ Angle PROGRESSION uniquement. Stats = palmarès de la prépa WeiD,
-            dont Ascension reprend la méthode et les contenus (pas encore de
-            résultats propres). NE PAS afficher Top 3/5. */}
-        <SectionHeading
-          tone="cream"
-          eyebrow="Les résultats"
-          title={
-            <>
-              La preuve par <Highlight>la progression</Highlight>
-            </>
-          }
-          subtitle={
-            <>
-              Vous serez notre <Highlight>première promotion</Highlight>. Mais
-              nous pouvons déjà vous montrer les progrès de ceux qui ont khûbé
-              chez WeiD
-            </>
-          }
-        />
-        {/* Chiffres alignés sur la page Résultats (source : khubeStats.ts WeiD) :
-            +6,7 maths khûbe sur 3 promos, 71 % d'admissibles sans mention TB,
-            1ʳᵉ prépa en progression (Major-Prépa). Trio entièrement sourcé. */}
-        <div className="mt-10 grid gap-8 sm:grid-cols-3">
-          {[
-            { k: "+6,7 pts", v: "de moyenne en maths approfondies au concours, du carré à la khûbe (sur trois promotions)" },
-            { k: "71 %", v: "de nos admissibles 2026 en parisienne n'avaient pas la mention Très Bien au bac" },
-            { k: "1ʳᵉ", v: "prépa de France en progression Bac → Concours (Major-Prépa)" },
-          ].map((s) => (
-            <div
-              key={s.k}
-              className="rounded-2xl border border-navy/10 bg-white/50 p-6"
-            >
-              <p className="font-display text-4xl text-orange-deep">{s.k}</p>
-              <p className="mt-2 text-sm text-navy/70">{s.v}</p>
-            </div>
-          ))}
-        </div>
-        <div className="mt-10">
-          <Link
-            to="/temoignages"
-            className="text-sm font-semibold text-orange-deep underline-offset-4 hover:underline"
-          >
-            Lire les témoignages →
           </Link>
         </div>
       </Section>
