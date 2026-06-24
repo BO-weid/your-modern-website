@@ -17,6 +17,8 @@ import ImageUpload from '@/components/admin/ImageUpload';
 import FormationTagsSelect, { FORMATION_TAGS } from '@/components/admin/FormationTagsSelect';
 import WysiwygEditor from '@/components/admin/WysiwygEditor';
 import BlogArticlePreview from '@/components/admin/BlogArticlePreview';
+import AdminBlogStats from '@/components/admin/AdminBlogStats';
+import AdminBlogTopics from '@/components/admin/AdminBlogTopics';
 
 const AdminBlog = () => {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
@@ -24,6 +26,19 @@ const AdminBlog = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const { toast } = useToast();
   const queryClient = useQueryClient();
+
+  // Pending topic proposals count (shown as a badge on the Propositions tab).
+  const { data: pendingProposals = 0 } = useQuery({
+    queryKey: ['blog-pending-proposals-count'],
+    queryFn: async () => {
+      const { count, error } = await supabase
+        .from('blog_topic_proposals')
+        .select('id', { count: 'exact', head: true })
+        .eq('status', 'pending');
+      if (error) throw error;
+      return count ?? 0;
+    },
+  });
 
   // Form state for live preview
   const [formData, setFormData] = useState({
@@ -328,6 +343,21 @@ const AdminBlog = () => {
 
   return (
     <AdminLayout title="Blog" description="Gérez vos articles de blog">
+      <Tabs defaultValue="articles" className="w-full">
+        <TabsList className="bg-[hsl(220,20%,18%)] mb-6">
+          <TabsTrigger value="articles">Articles</TabsTrigger>
+          <TabsTrigger value="stats">Statistiques</TabsTrigger>
+          <TabsTrigger value="topics" className="flex items-center gap-2">
+            Propositions
+            {pendingProposals > 0 && (
+              <span className="inline-flex items-center justify-center min-w-5 h-5 px-1 rounded-full bg-primary text-primary-foreground text-xs">
+                {pendingProposals}
+              </span>
+            )}
+          </TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="articles">
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
         <div className="relative w-full sm:w-64">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
@@ -764,6 +794,16 @@ const AdminBlog = () => {
           )}
         </CardContent>
       </Card>
+        </TabsContent>
+
+        <TabsContent value="stats">
+          <AdminBlogStats />
+        </TabsContent>
+
+        <TabsContent value="topics">
+          <AdminBlogTopics />
+        </TabsContent>
+      </Tabs>
     </AdminLayout>
   );
 };

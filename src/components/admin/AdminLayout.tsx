@@ -4,7 +4,8 @@ import { useAuth } from '@/hooks/useAuth';
 import { useAdminCheck } from '@/hooks/useAdminCheck';
 import { ContactProfileProvider, useContactProfile } from '@/hooks/useContactProfile';
 import ContactProfileSheet from '@/components/admin/ContactProfileSheet';
-import { useQueryClient } from '@tanstack/react-query';
+import { useQueryClient, useQuery } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
 import {
   LayoutDashboard,
   FileText,
@@ -159,6 +160,18 @@ const AdminLayoutInner = ({ children, title, description, lightHeader }: AdminLa
   });
   const queryClient = useQueryClient();
 
+  // Pending blog topic proposals → badge on the "Blog" nav entry.
+  const { data: pendingBlogProposals = 0 } = useQuery({
+    queryKey: ['blog-pending-proposals-count'],
+    queryFn: async () => {
+      const { count } = await supabase
+        .from('blog_topic_proposals')
+        .select('id', { count: 'exact', head: true })
+        .eq('status', 'pending');
+      return count ?? 0;
+    },
+  });
+
   const loading = authLoading || adminLoading;
 
   const isPathActive = (href: string) =>
@@ -203,6 +216,17 @@ const AdminLayoutInner = ({ children, title, description, lightHeader }: AdminLa
       >
         <item.icon className="h-5 w-5" />
         {item.name}
+        {item.href === '/admin/blog' && pendingBlogProposals > 0 && (
+          <span
+            className={cn(
+              "inline-flex items-center justify-center min-w-5 h-5 px-1 rounded-full text-xs font-semibold",
+              !active && "ml-auto",
+              active ? "bg-primary-foreground text-primary" : "bg-primary text-primary-foreground"
+            )}
+          >
+            {pendingBlogProposals}
+          </span>
+        )}
         {active && <ChevronRight className="h-4 w-4 ml-auto" />}
       </Link>
     );
