@@ -10,6 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Checkbox } from '@/components/ui/checkbox';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { useToast } from '@/hooks/use-toast';
+import { useDocumentHead } from '@/hooks/useDocumentHead';
 import { supabase } from '@/integrations/supabase/client';
 import { GraduationCap, Upload, CheckCircle, User, School, FileText, Users, Sparkles, BookOpen, Palette, Trophy, Info, ArrowRight } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
@@ -120,6 +121,13 @@ const STORAGE_KEYS = {
 const Candidature = () => {
   const [searchParams] = useSearchParams();
   const { toast } = useToast();
+
+  useDocumentHead({
+    title: 'Candidature en ligne — WeiD Education',
+    description: "Candidatez gratuitement à WeiD Education : prépa ECG, MPSI/MP, PCSI ou School Talents. Un processus simple et un dossier en ligne pour rejoindre notre établissement à Paris 16e.",
+    canonicalUrl: 'https://weid.education/candidature',
+  });
+
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [step, setStep] = useState(0); // 0 = choix du programme
   const [isSuccess, setIsSuccess] = useState(false);

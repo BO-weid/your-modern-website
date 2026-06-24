@@ -9,6 +9,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
+import { useDocumentHead } from '@/hooks/useDocumentHead';
 import { supabase } from '@/integrations/supabase/client';
 import { Mail, Phone, MapPin, Clock, CheckCircle, Calendar, Video } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -40,6 +41,12 @@ const ContactPage = () => {
     telephone: '',
     subject: '',
     message: '',
+  });
+
+  useDocumentHead({
+    title: 'Contact — WeiD Education',
+    description: "Contactez WeiD Education : une question sur nos prépas ECG, MPSI ou School Talents ? Écrivez-nous, appelez-nous ou prenez rendez-vous. Notre équipe vous répond à Paris 16e.",
+    canonicalUrl: 'https://weid.education/contact',
   });
 
   const handleInputChange = (field: string, value: string) => {

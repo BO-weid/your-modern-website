@@ -11,6 +11,7 @@ import { useTalentsTestimonials } from "@/hooks/useTalentsTestimonials";
 import { GraduationCap, Users, Star, ChevronDown, Loader2 } from "lucide-react";
 import { getTestimonialPhoto } from "@/lib/testimonialPhotos";
 import { Carousel, CarouselContent, CarouselItem, CarouselPrevious, CarouselNext } from "@/components/ui/carousel";
+import { useDocumentHead } from "@/hooks/useDocumentHead";
 import campusStudents1 from "@/assets/campus-students-1.jpg";
 import campusWorking1 from "@/assets/campus-working-1.jpg";
 import temoignagesHeroAsset from "@/assets/temoignages-hero.jpg.asset.json";
@@ -51,7 +52,13 @@ const Temoignages = () => {
   
   // Fetch talents testimonials with local image support
   const { data: talentsTestimonialsData = [], isLoading: talentsLoading } = useTalentsTestimonials();
-  
+
+  useDocumentHead({
+    title: 'Témoignages élèves et parents — WeiD Education',
+    description: "Témoignages vidéo et écrits d'étudiants, parents et professeurs de WeiD : prépa ECG, MPSI, School Talents. Découvrez leurs parcours et leurs intégrations dans les meilleures écoles.",
+    canonicalUrl: 'https://weid.education/temoignages',
+  });
+
   // Filter testimonials by category and program
   const studentTestimonials = allTestimonials?.filter(
     t => t.category === 'student' && t.program === 'prepa-ecg' && !t.professor_id

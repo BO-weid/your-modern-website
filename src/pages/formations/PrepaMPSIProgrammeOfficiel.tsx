@@ -7,8 +7,15 @@ import { motion } from 'framer-motion';
 import { ArrowLeft } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
+import { useDocumentHead } from '@/hooks/useDocumentHead';
 
 const PrepaMPSIProgrammeOfficiel = () => {
+  useDocumentHead({
+    title: "Programme officiel MPSI — prépa scientifique | WeiD Education",
+    description: "Consultez le programme officiel de la filière MPSI préparé à WeiD Education, prépa scientifique à Paris 16e. Téléchargez le détail des attendus du ministère par matière.",
+    canonicalUrl: "https://weid.education/formations/prepa-scientifique/programme-officiel",
+  });
+
   return (
     <main className="min-h-screen bg-background">
       <Navbar />

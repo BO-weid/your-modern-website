@@ -11,6 +11,7 @@ import { Link } from 'react-router-dom';
 import { CandidatureGratuiteBanner } from '@/components/admission/CandidatureGratuiteBanner';
 import { InfoBannerCompact } from '@/components/admission/InfoBannerCompact';
 import weidStudentsGroup from '@/assets/weid-students-group.jpg';
+import { useDocumentHead } from '@/hooks/useDocumentHead';
 
 const etapes = [
   {
@@ -78,6 +79,12 @@ const justificationsCoût = [
 ];
 
 const PrepaECGAdmission = () => {
+  useDocumentHead({
+    title: 'Admission prépa ECG, hors Parcoursup | WeiD Education',
+    description: "Rejoindre la prépa ECG WeiD en 5 étapes, hors Parcoursup : dossier, test de maths, entretien. Tarifs 2025-2026, bourses élargies au-delà des critères CROUS.",
+    canonicalUrl: 'https://weid.education/formations/prepa-ecg/admission',
+  });
+
   return (
     <main className="min-h-screen bg-background">
       <Navbar />

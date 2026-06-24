@@ -26,6 +26,7 @@ import axelDelomotte from "@/assets/professors/axel-delomotte.png";
 import kangWang from "@/assets/professors/kang-wang.png";
 import anneGaelle from "@/assets/professors/anne-gaelle.png";
 import timotheeGautier from "@/assets/professors/timothee-gautier.png";
+import { useDocumentHead } from '@/hooks/useDocumentHead';
 import antoineDesjonqueres from "@/assets/professors/antoine-desjonqueres.png";
 import reneDeNicolay from "@/assets/professors/rene-de-nicolay.png";
 import edwigeSuaudeau from "@/assets/professors/edwige-suaudeau.png";
@@ -87,6 +88,12 @@ const PrepaECGProfesseurs = () => {
 
   // Check if there are any testimonials to display
   const hasTestimonials = allTestimonials && allTestimonials.length > 0;
+
+  useDocumentHead({
+    title: 'Le corps professoral — Prépa ECG | WeiD Education',
+    description: "Rencontrez les professeurs de la prépa ECG WeiD, réunis en collèges autour de David Colle : une équipe sélectionnée sans concession pour son savoir-faire et son implication.",
+    canonicalUrl: 'https://weid.education/formations/prepa-ecg/professeurs',
+  });
 
   // Group professors by subject (with merging)
   const groupedProfessors = professors?.reduce((acc, prof) => {

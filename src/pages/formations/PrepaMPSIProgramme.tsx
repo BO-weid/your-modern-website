@@ -5,6 +5,7 @@ import { CTASection } from '@/components/CTASection';
 import { JPOBanner } from '@/components/JPOBanner';
 import { PrepaSciSubNav } from '@/components/FormationSubNav';
 import { PageHero } from '@/components/PageHero';
+import { useDocumentHead } from '@/hooks/useDocumentHead';
 import { ProgrammeOfficielCTA } from '@/components/ProgrammeOfficielCTA';
 import { Button } from '@/components/ui/button';
 import { Calculator, Atom, Cpu, FlaskConical, BookOpen, Globe, Wrench, ArrowRight, CheckCircle, Clock, Calendar } from 'lucide-react';
@@ -72,6 +73,12 @@ const matieres = [
 ];
 
 const PrepaMPSIProgramme = () => {
+  useDocumentHead({
+    title: "Programme de la prépa scientifique | WeiD Education",
+    description: "Le programme détaillé de la prépa scientifique WeiD (MPSI/PCSI) à Paris 16e : maths, physique, chimie, informatique, sciences de l'ingénieur, volumes horaires et organisation.",
+    canonicalUrl: "https://weid.education/formations/prepa-scientifique/programme",
+  });
+
   return (
     <main className="min-h-screen bg-background">
       <Navbar />

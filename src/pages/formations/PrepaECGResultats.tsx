@@ -16,6 +16,7 @@ import figaroClassement from '@/assets/figaro-classement-ecg-2025.png.asset.json
 import RankingsDownloadDialog from '@/components/RankingsDownloadDialog';
 import { AdmissibilityResults2026 } from '@/components/AdmissibilityResults2026';
 import { orderByName, RESULTATS_ORDER } from '@/lib/studentOrder';
+import { useDocumentHead } from '@/hooks/useDocumentHead';
 
 
 const highlights = [
@@ -35,6 +36,12 @@ const concoursBlancs = [
 const PrepaECGResultats = () => {
   const { data: allResults, isLoading } = useAllResults();
   const orderedResults = orderByName(allResults ?? [], RESULTATS_ORDER);
+
+  useDocumentHead({
+    title: 'Résultats prépa ECG — Top 10 France | WeiD Education',
+    description: 'Découvrez les résultats concours BCE de WeiD Education : Top 10 des prépas ECG (Le Figaro, SIGEM), 1ère pour la progression, 95% au Top 8 et transparence totale.',
+    canonicalUrl: 'https://weid.education/formations/prepa-ecg/resultats',
+  });
 
   return (
     <main className="min-h-screen bg-background">

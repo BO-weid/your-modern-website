@@ -11,6 +11,7 @@ import { JPOBanner } from '@/components/JPOBanner';
 import BrochureCTA from '@/components/BrochureCTA';
 import SchemaJsonLd from '@/components/SchemaJsonLd';
 import ProfessorCards from '@/components/ProfessorCards';
+import { useDocumentHead } from '@/hooks/useDocumentHead';
 
 const avantages = [
   {
@@ -64,6 +65,12 @@ const PrepaMP52 = () => {
       { "@type": "ListItem", "position": 4, "name": "Classe 5/2 MP", "item": canonicalUrl }
     ]
   }), []);
+
+  useDocumentHead({
+    title: "Classe 5/2 en MP à Paris 16e | WeiD Education",
+    description: "La classe 5/2 en MP à WeiD Education, Paris 16e : effectif ultra-réduit, prépa orale intensive et remédiation sur-mesure pour viser X, ENS, Mines Paris et Centrale aux concours.",
+    canonicalUrl,
+  });
 
   return (
     <main className="min-h-screen bg-background">

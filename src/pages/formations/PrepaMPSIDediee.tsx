@@ -13,6 +13,7 @@ import RepartitionHoraire from '@/components/RepartitionHoraire';
 import ProfessorCards from '@/components/ProfessorCards';
 import BrochureCTA from '@/components/BrochureCTA';
 import SchemaJsonLd from '@/components/SchemaJsonLd';
+import { useDocumentHead } from '@/hooks/useDocumentHead';
 
 
 
@@ -51,6 +52,12 @@ const PrepaMPSIDediee = () => {
       { "@type": "ListItem", "position": 4, "name": "MPSI", "item": canonicalUrl }
     ]
   }), []);
+
+  useDocumentHead({
+    title: "Prépa MPSI à Paris 16e | WeiD Education",
+    description: "La filière MPSI (Maths, Physique, Sciences de l'Ingénieur) à WeiD Education, Paris 16e : effectifs réduits, colles hebdomadaires et accès aux meilleures écoles d'ingénieurs.",
+    canonicalUrl,
+  });
 
 
   return (

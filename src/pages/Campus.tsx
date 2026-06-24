@@ -2,6 +2,7 @@ import { motion } from "framer-motion";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { CTASection } from "@/components/CTASection";
+import { useDocumentHead } from "@/hooks/useDocumentHead";
 import { MapPin, Train, Clock, Shield, TreePine, UtensilsCrossed, BookOpen, Building } from "lucide-react";
 
 // Campus photos
@@ -36,6 +37,12 @@ const galleryImages = [
 ];
 
 const Campus = () => {
+  useDocumentHead({
+    title: 'Notre campus à Paris 16e — WeiD Education',
+    description: "Découvrez le campus WeiD à Paris 16e : salles de travail, Agora, cour intérieure et espaces de vie. Un cadre d'excellence et de bienveillance, idéalement desservi.",
+    canonicalUrl: 'https://weid.education/campus',
+  });
+
   const facilities = [
     {
       icon: Clock,

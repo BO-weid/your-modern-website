@@ -4,12 +4,19 @@ import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { PageHero } from '@/components/PageHero';
 import { CTASection } from '@/components/CTASection';
+import { useDocumentHead } from '@/hooks/useDocumentHead';
 import accueilHebergement from '@/assets/accueil-hebergement.jpg';
 import campusRunning from '@/assets/campus-running.jpg';
 import campusFootMixte1 from '@/assets/campus-foot-mixte-1.png';
 import campusFootMixte2 from '@/assets/campus-foot-mixte-2.png';
 
 const HebergementRestauration = () => {
+  useDocumentHead({
+    title: 'Hébergement et restauration — WeiD Education',
+    description: "Logement étudiant, restauration sur place et installations sportives : WeiD offre un cadre de vie complet à Paris pour permettre à chaque étudiant de se concentrer sur sa réussite.",
+    canonicalUrl: 'https://weid.education/hebergement-restauration',
+  });
+
   return (
     <div className="min-h-screen bg-background">
       <Navbar />

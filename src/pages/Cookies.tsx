@@ -1,7 +1,15 @@
 import { motion } from 'framer-motion';
 import { Cookie, Settings, BarChart3, Target, Info } from 'lucide-react';
+import { useDocumentHead } from '@/hooks/useDocumentHead';
 
 const Cookies = () => {
+  useDocumentHead({
+    title: 'Politique de cookies | WeiD Education',
+    description: 'Découvrez comment WeiD Education utilise les cookies sur son site : cookies essentiels, de mesure d\'audience et de ciblage, et comment gérer vos préférences.',
+    canonicalUrl: 'https://weid.education/cookies',
+    noindex: true,
+  });
+
   return (
     <div className="min-h-screen bg-background">
       {/* Header */}

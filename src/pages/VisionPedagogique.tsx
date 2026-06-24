@@ -2,6 +2,7 @@ import { motion } from "framer-motion";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { CTASection } from "@/components/CTASection";
+import { useDocumentHead } from "@/hooks/useDocumentHead";
 import { Quote, Users, ShieldCheck, Sparkles, BookOpen, Heart, Target, CheckCircle } from "lucide-react";
 import campusStudy from "@/assets/weid-students-group.jpg";
 import campusWorking from "@/assets/campus-working-1.jpg";
@@ -9,6 +10,12 @@ import campusWorking2 from "@/assets/campus-working-2.jpg";
 import campusStudents1 from "@/assets/campus-students-1.jpg";
 
 const VisionPedagogique = () => {
+  useDocumentHead({
+    title: 'Notre vision pédagogique — WeiD Education',
+    description: "La vision pédagogique de WeiD : challenger, encadrer, préparer. Une approche exigeante et bienveillante pour mener chaque étudiant vers l'excellence et l'épanouissement.",
+    canonicalUrl: 'https://weid.education/vision-pedagogique',
+  });
+
   return (
     <div className="min-h-screen bg-background">
       <Navbar />

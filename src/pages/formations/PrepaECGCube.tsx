@@ -16,6 +16,7 @@ import {
   khubeMathsAppro, khubeMathsAppli, KHUBE_MAX_EFFECTIF,
 } from '@/data/khubeStats';
 import { orderByName, KHUBE_ORDER } from '@/lib/studentOrder';
+import { useDocumentHead } from '@/hooks/useDocumentHead';
 
 // Trajectoires d'admissibilité 2026 (texte officiel « Khûbe sur-mesure » : S, R, M)
 const trajectoires2026 = [
@@ -96,6 +97,12 @@ const temoignagesKhube = [
 const PrepaECGCube = () => {
   const { data: khubeResults, isLoading } = useKhubeResults(true);
   const orderedKhubes = orderByName(khubeResults ?? [], KHUBE_ORDER);
+
+  useDocumentHead({
+    title: 'La khûbe sur-mesure — Prépa ECG | WeiD Education',
+    description: "Khûber à WeiD : une 3e année sur-mesure (cours étoile ou consolidation matière par matière) pour intégrer le Top 3. +7 pts en maths, des trajectoires réelles à l'appui.",
+    canonicalUrl: 'https://weid.education/formations/prepa-ecg/khube',
+  });
 
   const scrollToId = (id: string) => {
     document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });

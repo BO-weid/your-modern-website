@@ -7,12 +7,19 @@ import { PageHero } from '@/components/PageHero';
 import { Button } from '@/components/ui/button';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Heart, Users, CheckCircle, Euro, GraduationCap, Mail, ArrowRight, Shield, Sparkles } from 'lucide-react';
+import { useDocumentHead } from '@/hooks/useDocumentHead';
 import campusStudents from '@/assets/campus-students-1.jpg';
 
 const Boursiers = () => {
   const [searchParams] = useSearchParams();
   const program = searchParams.get('program') || 'ecg';
   const programLabel = program === 'mpsi' ? 'MPSI' : 'ECG';
+
+  useDocumentHead({
+    title: 'Aide financière et boursiers — WeiD Education',
+    description: "WeiD rend l'excellence accessible : exonération partielle ou totale des frais de scolarité selon les revenus. Découvrez notre programme d'aide financière pour les prépas ECG et MPSI.",
+    canonicalUrl: 'https://weid.education/boursiers',
+  });
 
   const engagements = [
     {

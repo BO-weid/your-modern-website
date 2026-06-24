@@ -8,6 +8,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
+import { useDocumentHead } from '@/hooks/useDocumentHead';
 import { supabase } from '@/integrations/supabase/client';
 import { Briefcase, Upload, CheckCircle } from 'lucide-react';
 import campusWorking1 from '@/assets/campus-working-1.jpg';
@@ -25,6 +26,13 @@ const positionTypes = [
 
 const Recrutement = () => {
   const { toast } = useToast();
+
+  useDocumentHead({
+    title: 'Recrutement et carrières — WeiD Education',
+    description: "Rejoignez l'équipe de WeiD Education : professeurs de maths, ESH, HGG, culture générale, langues et postes administratifs. Postulez et participez à notre projet pédagogique à Paris.",
+    canonicalUrl: 'https://weid.education/recrutement',
+  });
+
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
   

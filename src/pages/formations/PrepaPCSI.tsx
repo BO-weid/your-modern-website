@@ -12,6 +12,7 @@ import { PrepaSciSubNav } from '@/components/FormationSubNav';
 import { JPOBanner } from '@/components/JPOBanner';
 import ParcoursOrganigramme from '@/components/ParcoursOrganigramme';
 import RepartitionHoraire from '@/components/RepartitionHoraire';
+import { useDocumentHead } from '@/hooks/useDocumentHead';
 
 const PrepaPCSI = () => {
   useEffect(() => {
@@ -30,6 +31,12 @@ const PrepaPCSI = () => {
       { "@type": "ListItem", "position": 4, "name": "PCSI", "item": canonicalUrl }
     ]
   }), []);
+
+  useDocumentHead({
+    title: "Prépa PCSI à Paris 16e — Rentrée 2026 | WeiD Education",
+    description: "La filière PCSI (Physique, Chimie, Sciences de l'Ingénieur) à WeiD Education, Paris 16e : effectifs réduits, colles hebdomadaires et accès aux meilleures écoles d'ingénieurs.",
+    canonicalUrl,
+  });
 
   const subjects = [
     { icon: Calculator, name: "Mathématiques", hours: "10h/semaine", description: "Analyse, algèbre, géométrie et probabilités" },

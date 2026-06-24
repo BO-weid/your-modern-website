@@ -8,6 +8,7 @@ import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
+import { useDocumentHead } from '@/hooks/useDocumentHead';
 import etudiantsClasseHero from '@/assets/etudiants-classe-hero.jpg';
 import jpoConference from '@/assets/jpo-conference.jpg';
 import reunionInformation from '@/assets/reunion-information.jpg';
@@ -21,6 +22,12 @@ const PRIVATE_EVENT_TYPES = ['concert', 'conférence'];
 const Actualites = () => {
   const [activeType, setActiveType] = useState("Tous");
   const [searchTerm, setSearchTerm] = useState('');
+
+  useDocumentHead({
+    title: 'Actualités et événements — WeiD Education',
+    description: "Suivez l'actualité de WeiD Education : journées portes ouvertes, réunions d'information, conférences, concerts et événements. Ne manquez aucun rendez-vous de notre campus à Paris.",
+    canonicalUrl: 'https://weid.education/actualites',
+  });
 
   // Fetch JPO dates from database
   const { data: jpoDates, isLoading: isLoadingJpo } = useQuery({
