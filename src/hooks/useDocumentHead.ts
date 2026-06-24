@@ -10,7 +10,13 @@ interface DocumentHeadOptions {
   siteName?: string;
   twitterCard?: string;
   noindex?: boolean;
+  /** Meta keywords (séparés par des virgules). */
+  keywords?: string;
+  /** Données structurées JSON-LD (un objet ou un tableau d'objets schema.org). */
+  structuredData?: object | object[];
 }
+
+const STRUCTURED_DATA_ID = 'page-structured-data';
 
 const DEFAULT_OG_IMAGE = 'https://weid.education/images/og-weid-education.png';
 const DEFAULT_SITE_NAME = 'WeiD Education';
@@ -60,6 +66,8 @@ export function useDocumentHead(options: DocumentHeadOptions) {
       siteName = DEFAULT_SITE_NAME,
       twitterCard = 'summary_large_image',
       noindex = false,
+      keywords,
+      structuredData,
     } = options;
 
     // Title
@@ -68,6 +76,11 @@ export function useDocumentHead(options: DocumentHeadOptions) {
 
     // Meta description
     setMetaTag('name', 'description', description);
+
+    // Keywords (optionnel)
+    if (keywords) {
+      setMetaTag('name', 'keywords', keywords);
+    }
 
     // Robots
     setMetaTag('name', 'robots', noindex ? 'noindex, nofollow' : 'index, follow');
@@ -90,9 +103,25 @@ export function useDocumentHead(options: DocumentHeadOptions) {
     setMetaTag('name', 'twitter:description', description);
     setMetaTag('name', 'twitter:image', ogImage);
 
+    // Données structurées JSON-LD (optionnel)
+    if (structuredData) {
+      let script = document.getElementById(STRUCTURED_DATA_ID) as HTMLScriptElement | null;
+      if (!script) {
+        script = document.createElement('script');
+        script.id = STRUCTURED_DATA_ID;
+        script.type = 'application/ld+json';
+        document.head.appendChild(script);
+      }
+      script.textContent = JSON.stringify(structuredData);
+    }
+
     // Cleanup: restore previous title on unmount
     return () => {
       document.title = prevTitle;
+      const script = document.getElementById(STRUCTURED_DATA_ID);
+      if (script) {
+        script.remove();
+      }
     };
   }, [
     options.title,
@@ -104,6 +133,8 @@ export function useDocumentHead(options: DocumentHeadOptions) {
     options.siteName,
     options.twitterCard,
     options.noindex,
+    options.keywords,
+    options.structuredData,
   ]);
 }
 

@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import { trackViewContent, trackSchedule } from "@/hooks/useMetaPixel";
+import { useDocumentHead } from "@/hooks/useDocumentHead";
+import { STAGE_SEO } from "@/data/stagesSeo";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
@@ -35,6 +37,8 @@ const StageSummerSchool = () => {
   useEffect(() => {
     trackViewContent("Summer Camp Maths & Sport", "summer-camp");
   }, []);
+
+  useDocumentHead(STAGE_SEO['summer-camp']);
 
   const openBrochure = (formula: SummerCampFormula) => {
     setActiveFormula(formula);

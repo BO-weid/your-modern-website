@@ -9,6 +9,8 @@ import {
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useStageBySlug, useStageProfessors } from '@/hooks/useStages';
+import { useDocumentHead } from '@/hooks/useDocumentHead';
+import { getStageSeo, buildStageSeoFromDb } from '@/data/stagesSeo';
 import { StageCheckoutButton } from '@/components/StageCheckoutButton';
 import mathsCoursImg from '@/assets/summer-camp/maths-cours.jpg';
 import tennisImg from '@/assets/summer-camp/tennis.jpg';
@@ -27,6 +29,16 @@ const StagePage = () => {
   const { slug } = useParams<{ slug: string }>();
   const { data: stage, isLoading, error } = useStageBySlug(slug || '');
   const { data: professors } = useStageProfessors(stage?.id || '');
+
+  // SEO : entrée dédiée par slug en priorité, sinon construite depuis la ligne Supabase.
+  const seo = getStageSeo(slug) ?? (stage ? buildStageSeoFromDb(stage) : null);
+  useDocumentHead(
+    seo ?? {
+      title: 'Stage WeiD (Wade) — Prépa ECG',
+      description: 'Stage WeiD pour préparer la classe préparatoire ECG.',
+      canonicalUrl: `https://weid.education/formations/prepa-ecg/stages/${slug ?? ''}`,
+    }
+  );
 
   if (isLoading) {
     return (

@@ -8,12 +8,16 @@ import { Loader2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useStages } from '@/hooks/useStages';
 import { StageCard } from '@/components/StageCard';
+import { useDocumentHead } from '@/hooks/useDocumentHead';
+import { STAGES_INDEX_SEO } from '@/data/stagesSeo';
 import heroImage1 from '@/assets/travail/groupe-travail-documents.jpg';
 import heroImage2 from '@/assets/travail/groupe-insep-travail.jpg';
 import heroImage3 from '@/assets/travail/coaching-individuel-2.jpg';
 
 const StagesIndex = () => {
   const { data: stages, isLoading } = useStages();
+
+  useDocumentHead(STAGES_INDEX_SEO);
 
   const activeStages = stages?.filter(s => s.status === 'active') || [];
 
