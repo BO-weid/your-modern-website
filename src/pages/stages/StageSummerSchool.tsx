@@ -54,7 +54,7 @@ const StageSummerSchool = () => {
           className="absolute inset-0 w-full h-full object-cover object-[center_30%]"
         />
         <div className="absolute inset-0 bg-[#1a2744]/60" />
-        <div className="absolute top-20 left-0 right-0 z-10">
+        <div className="absolute bottom-0 left-0 right-0 z-10">
           <div className="bg-[#c87533] text-white text-center py-2 px-4 text-sm font-semibold">
             Places limitées — Inscription avant le 15 juillet 2026
           </div>
