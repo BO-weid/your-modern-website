@@ -496,7 +496,7 @@ const StageSummerSchool = () => {
         <div className="container mx-auto px-4 text-center">
           <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">Réservez la place de votre enfant</h2>
           <div className="inline-block bg-[#c87533] text-white rounded-full px-6 py-2 text-sm font-semibold mb-12">
-            Places limitées · Clôture des inscriptions le 30 juin 2026
+            Places limitées · Clôture des inscriptions le 15 juillet 2026
           </div>
           <div className="grid md:grid-cols-2 gap-6 max-w-3xl mx-auto mb-10">
             <div className="bg-white rounded-2xl p-8 text-left">
