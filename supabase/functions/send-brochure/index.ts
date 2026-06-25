@@ -1199,13 +1199,16 @@ const handler = async (req: Request): Promise<Response> => {
       }
     }
 
-    // Generate a signed URL so the client can display the PDF immediately in-browser
+    // Generate a signed URL so the client can download the PDF immediately in-browser.
+    // We pass { download: filename } so Supabase serves with Content-Disposition: attachment,
+    // which lets the browser save the file directly instead of opening it in a viewer
+    // (Chrome may otherwise block the navigation as an "automatic download").
     let pdfUrl: string | null = null;
     try {
       const { data: signed } = await supabase
         .storage
         .from("brochures")
-        .createSignedUrl(brochureInfo.filename, 60 * 60 * 24); // 24h
+        .createSignedUrl(brochureInfo.filename, 60 * 60 * 24, { download: brochureInfo.filename }); // 24h
       if (signed?.signedUrl) {
         pdfUrl = signed.signedUrl;
       } else {
