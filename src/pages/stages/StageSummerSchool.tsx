@@ -276,9 +276,9 @@ const StageSummerSchool = () => {
                 img: summerCampAventure,
               },
             ].map((f) => (
-              <div key={f.key} className="relative rounded-3xl overflow-hidden shadow-xl min-h-[520px] flex flex-col">
+            <div key={f.key} className="relative rounded-3xl overflow-hidden shadow-xl min-h-[520px] flex flex-col">
                 <img src={f.img} alt={f.title} className="absolute inset-0 w-full h-full object-cover" />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#0F1F3A] via-[#0F1F3A]/85 to-[#0F1F3A]/50" aria-hidden="true" />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#0F1F3A]/95 via-[#0F1F3A]/40 to-transparent" aria-hidden="true" />
 
                 <div className="relative z-10 p-8 md:p-10 flex flex-col h-full text-white mt-auto">
                   <span className={`self-start inline-flex items-center text-[11px] font-bold uppercase tracking-[0.15em] rounded-full px-4 py-1.5 mb-6 ${f.badgeCls}`}>
@@ -287,15 +287,23 @@ const StageSummerSchool = () => {
                   <h3 style={{ fontFamily: "'Fraunces', serif" }} className="text-4xl md:text-5xl italic font-medium mb-6 drop-shadow-lg">
                     {f.title}
                   </h3>
-                  <div className="space-y-3 mb-8">
-                    {f.cards.map((c, i) => (
-                      <div
-                        key={i}
-                        className="rounded-2xl bg-white/15 backdrop-blur-md border border-white/30 px-5 py-4 text-white text-sm leading-relaxed shadow-lg"
-                      >
-                        {c}
-                      </div>
-                    ))}
+                  <div className="space-y-5 mb-8">
+                    {f.cards.map((c, i) => {
+                      const isMath = i === 0;
+                      const cardBg = isMath
+                        ? 'bg-white/20 border-white/40'
+                        : f.key === 'tennis'
+                        ? 'bg-[#E08948]/35 border-[#E08948]/60'
+                        : 'bg-[#4A7C6F]/40 border-[#4A7C6F]/60';
+                      return (
+                        <div
+                          key={i}
+                          className={`rounded-2xl backdrop-blur-sm ${cardBg} px-5 py-4 text-white text-sm leading-relaxed shadow-lg`}
+                        >
+                          {c}
+                        </div>
+                      );
+                    })}
                   </div>
                   <button
                     onClick={() => openBrochure(f.key)}
