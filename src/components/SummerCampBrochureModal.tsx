@@ -143,7 +143,15 @@ export const SummerCampBrochureModal = ({
       if (finalUrl) {
         if (pdfUrl?.startsWith("blob:")) URL.revokeObjectURL(pdfUrl);
         setPdfUrl(finalUrl);
-        triggerDownload(finalUrl, meta.filename);
+        if (blobUrl) {
+          // Same-origin blob: <a download> works → file is saved with our chosen filename.
+          triggerDownload(blobUrl, meta.filename);
+        } else if (remoteUrl) {
+          // Cross-origin signed URL served with Content-Disposition: attachment.
+          // Navigating the current window avoids Chrome's "automatic download blocked"
+          // warning that can appear when triggering link.click() after an async delay.
+          window.location.href = remoteUrl;
+        }
       }
 
       setIsPreparing(false);
