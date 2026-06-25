@@ -244,7 +244,7 @@ const BrochureRequestForm = ({ defaultProgram, className, landingPageSlug }: Bro
           </p>
           {pdfUrl && (
             <Button asChild className="mb-3 w-full">
-              <a href={pdfUrl} download="brochure-weid-school-talents.pdf">
+              <a href={pdfUrl} download={getDownloadFilename(formData.program)}>
                 Télécharger la brochure
               </a>
             </Button>
