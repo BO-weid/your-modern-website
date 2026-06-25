@@ -142,8 +142,13 @@ const StageSummerSchool = () => {
             Chaque journée combine cours de mathématiques en petit comité, sport encadré et activités collectives — un rythme exigeant mais équilibré.
           </p>
 
+          <p className="text-center text-[#0F1F3A]/80 font-medium mb-8 italic">
+            Format d'une journée type lors du Summer Camp
+          </p>
+
           <div className="relative">
             <div className="hidden md:block absolute top-9 left-[10%] right-[10%] border-t-2 border-dashed border-[#0F1F3A]/25" aria-hidden="true" />
+
             <div className="grid grid-cols-2 md:grid-cols-5 gap-8 md:gap-4 relative">
               {[
                 { time: '7h30', title: 'Petit-déjeuner', desc: "À l'internat, au cœur de Blois", variant: 'white' },
