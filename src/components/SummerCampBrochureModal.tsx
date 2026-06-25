@@ -25,6 +25,7 @@ interface SummerCampBrochureModalProps {
 const FORMULA_META = {
   tennis: {
     program: "summer-camp-tennis",
+    filename: "brochure-summer-camp-tennis.pdf",
     title: "Brochure Summer Camp — Formule Tennis",
     description:
       "Programme détaillé : 3h d'entraînement / jour à l'AAJ Blois Tennis Club, 5 demi-journées de mathématiques, hébergement complet.",
@@ -32,12 +33,23 @@ const FORMULA_META = {
   },
   aventure: {
     program: "summer-camp-aventure",
+    filename: "brochure-summer-camp-aventure.pdf",
     title: "Brochure Summer Camp — Formule Aventure",
     description:
       "Accrobranche, karting, padel et activités dans la région des Châteaux de la Loire, combinés à 5 demi-journées de mathématiques.",
     accent: "#2d5a3d",
   },
 } as const;
+
+const triggerDownload = (url: string, filename: string) => {
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  link.rel = "noopener";
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+};
 
 export const SummerCampBrochureModal = ({
   open,
@@ -46,7 +58,9 @@ export const SummerCampBrochureModal = ({
 }: SummerCampBrochureModalProps) => {
   const { toast } = useToast();
   const [isLoading, setIsLoading] = useState(false);
+  const [isPreparing, setIsPreparing] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
+  const [pdfUrl, setPdfUrl] = useState<string | null>(null);
   const [formData, setFormData] = useState({
     firstName: "",
     lastName: "",
@@ -77,8 +91,10 @@ export const SummerCampBrochureModal = ({
     }
 
     setIsLoading(true);
+    setIsPreparing(true);
+    const startedAt = Date.now();
     try {
-      const { error } = await supabase.functions.invoke("send-brochure", {
+      const { data, error } = await supabase.functions.invoke("send-brochure", {
         body: {
           first_name: formData.firstName.trim(),
           last_name: formData.lastName.trim(),
@@ -90,7 +106,6 @@ export const SummerCampBrochureModal = ({
       });
       if (error) throw error;
 
-      // ── Meta Pixel: Lead (Brochure) — brochure demandée avec succès ──
       const utm = getUtmParams();
       trackLead({
         programName: `Summer Camp — ${formula === "tennis" ? "Tennis" : "Aventure"}`,
@@ -104,13 +119,42 @@ export const SummerCampBrochureModal = ({
         utmContent: utm.utm_content,
       });
 
+      // Ensure the preparation screen is shown for at least 3 seconds
+      const elapsed = Date.now() - startedAt;
+      if (elapsed < 3000) {
+        await new Promise((r) => setTimeout(r, 3000 - elapsed));
+      }
+
+      const remoteUrl: string | undefined = (data as any)?.pdf_url;
+      let blobUrl: string | null = null;
+      if (remoteUrl) {
+        try {
+          const resp = await fetch(remoteUrl);
+          if (resp.ok) {
+            const buffer = await resp.arrayBuffer();
+            const blob = new Blob([buffer], { type: "application/pdf" });
+            blobUrl = URL.createObjectURL(blob);
+          }
+        } catch (fetchErr) {
+          console.warn("Could not fetch PDF for download:", fetchErr);
+        }
+      }
+      const finalUrl = blobUrl || remoteUrl || null;
+      if (finalUrl) {
+        if (pdfUrl?.startsWith("blob:")) URL.revokeObjectURL(pdfUrl);
+        setPdfUrl(finalUrl);
+        triggerDownload(finalUrl, meta.filename);
+      }
+
+      setIsPreparing(false);
       setIsSuccess(true);
       toast({
         title: "Brochure envoyée !",
-        description: "Vérifiez votre boîte mail dans les prochaines minutes.",
+        description: "Le téléchargement a démarré et une copie vous est envoyée par email.",
       });
     } catch (err: any) {
       console.error("Error sending Summer Camp brochure:", err);
+      setIsPreparing(false);
       toast({
         title: "Erreur",
         description: err.message || "Une erreur est survenue. Réessayez.",
@@ -123,9 +167,11 @@ export const SummerCampBrochureModal = ({
 
   const handleClose = (next: boolean) => {
     if (!next) {
-      // Reset state when closing
       setTimeout(() => {
         setIsSuccess(false);
+        setIsPreparing(false);
+        if (pdfUrl?.startsWith("blob:")) URL.revokeObjectURL(pdfUrl);
+        setPdfUrl(null);
         setFormData({ firstName: "", lastName: "", email: "", phone: "" });
       }, 300);
     }
@@ -135,7 +181,19 @@ export const SummerCampBrochureModal = ({
   return (
     <Dialog open={open} onOpenChange={handleClose}>
       <DialogContent className="sm:max-w-md">
-        {isSuccess ? (
+        {isPreparing ? (
+          <div className="text-center py-8">
+            <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-4">
+              <Loader2 className="h-8 w-8 text-primary animate-spin" />
+            </div>
+            <h3 className="text-xl font-bold text-[#1a2744] mb-2">
+              Nous préparons votre brochure…
+            </h3>
+            <p className="text-gray-600">
+              Personnalisation en cours, merci de patienter quelques secondes.
+            </p>
+          </div>
+        ) : isSuccess ? (
           <div className="text-center py-6">
             <div className="w-16 h-16 rounded-full bg-green-100 flex items-center justify-center mx-auto mb-4">
               <CheckCircle2 className="w-8 h-8 text-green-600" />
@@ -143,12 +201,23 @@ export const SummerCampBrochureModal = ({
             <h3 className="text-xl font-bold text-[#1a2744] mb-2">
               C'est envoyé !
             </h3>
-            <p className="text-gray-600 mb-6">
-              Votre brochure arrive dans votre boîte mail dans les prochaines minutes.
+            <p className="text-gray-600 mb-4">
+              {pdfUrl
+                ? "Le téléchargement de la brochure vient de démarrer. Une copie vous est également envoyée par email."
+                : "Votre brochure arrive dans votre boîte mail dans les prochaines minutes."}
             </p>
+            {pdfUrl && (
+              <Button asChild className="mb-3 w-full text-white" style={{ backgroundColor: meta.accent }}>
+                <a href={pdfUrl} download={meta.filename}>
+                  <Download className="w-4 h-4 mr-2" />
+                  Télécharger la brochure
+                </a>
+              </Button>
+            )}
             <Button
+              variant="outline"
               onClick={() => handleClose(false)}
-              className="bg-[#1a2744] hover:bg-[#0d1829] text-white rounded-full"
+              className="rounded-full"
             >
               Fermer
             </Button>
@@ -245,7 +314,7 @@ export const SummerCampBrochureModal = ({
                 )}
               </Button>
               <p className="text-[11px] text-gray-500 text-center leading-relaxed">
-                Brochure PDF envoyée immédiatement par email. Sans engagement.
+                Brochure PDF téléchargée immédiatement + envoyée par email. Sans engagement.
               </p>
             </form>
           </>
