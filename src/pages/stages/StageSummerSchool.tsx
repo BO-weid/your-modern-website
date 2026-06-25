@@ -51,7 +51,7 @@ const StageSummerSchool = () => {
         <img
           src={summerCampHero.url}
           alt="Summer Camp WeiD — tennis, mathématiques et châteaux de la Loire"
-          className="absolute inset-0 w-full h-full object-cover object-[center_30%]"
+          className="absolute inset-0 w-full h-full object-cover object-[15%_30%] md:object-[center_30%]"
         />
         <div className="absolute inset-0 bg-[#1a2744]/60" />
         <div className="absolute bottom-0 left-0 right-0 z-10">
