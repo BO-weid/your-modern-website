@@ -10,6 +10,9 @@ export const CalendlyWidget = () => {
   // Hide on admin pages
   if (location.pathname.startsWith('/admin')) return null;
 
+  // Hide on mobile for the Summer Camp page (CTA buttons must stay visible)
+  const hideOnMobile = location.pathname.startsWith('/formations/prepa-ecg/stages/summer-camp');
+
   return (
     <motion.a
       href={CALENDLY_URL}
@@ -20,8 +23,9 @@ export const CalendlyWidget = () => {
       transition={{ delay: 1.5, type: 'spring', damping: 20, stiffness: 300 }}
       whileHover={{ scale: 1.05 }}
       whileTap={{ scale: 0.95 }}
-      className="fixed bottom-4 right-4 z-[90] flex items-center gap-2 bg-primary text-primary-foreground px-4 py-3 rounded-full shadow-lg hover:shadow-xl transition-shadow cursor-pointer group"
+      className={`fixed bottom-4 right-4 z-[90] ${hideOnMobile ? 'hidden md:flex' : 'flex'} items-center gap-2 bg-primary text-primary-foreground px-4 py-3 rounded-full shadow-lg hover:shadow-xl transition-shadow cursor-pointer group`}
     >
+
       <div className="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center">
         <Video className="w-4 h-4" />
       </div>
