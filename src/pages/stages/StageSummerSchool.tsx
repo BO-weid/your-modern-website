@@ -546,7 +546,7 @@ const StageSummerSchool = () => {
               },
               {
                 q: "Mon enfant n'a jamais joué au tennis — peut-il choisir la Formule Tennis ?",
-                a: "Oui. Les séances sont encadrées par un moniteur diplômé de l'AAJ Blois Tennis Club et accueillent tous les niveaux, des débutants complets aux joueurs confirmés.",
+                a: "Oui. Les séances sont organisées par groupes de niveau et encadrées par Maxime Debacker, un professeur de tennis diplômé (4/6 à son meilleur classement).",
               },
               {
                 q: "Que comprend exactement le prix ?",
