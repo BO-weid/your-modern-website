@@ -321,7 +321,7 @@ export const SummerCampBrochureModal = ({
                   </>
                 )}
               </Button>
-              <p className="text-[11px] text-gray-500 text-center leading-relaxed">
+              <p className="text-[11px] text-white/70 text-center leading-relaxed">
                 Brochure PDF téléchargée immédiatement + envoyée par email. Sans engagement.
               </p>
             </form>
