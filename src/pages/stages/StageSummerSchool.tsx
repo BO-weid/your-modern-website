@@ -51,7 +51,7 @@ const StageSummerSchool = () => {
         <img
           src={summerCampHero.url}
           alt="Summer Camp WeiD — tennis, mathématiques et châteaux de la Loire"
-          className="absolute inset-0 w-full h-full object-cover object-[center_30%]"
+          className="absolute inset-0 w-full h-full object-cover object-[15%_30%] md:object-[center_30%]"
         />
         <div className="absolute inset-0 bg-[#1a2744]/60" />
         <div className="absolute bottom-0 left-0 right-0 z-10">
@@ -142,8 +142,13 @@ const StageSummerSchool = () => {
             Chaque journée combine cours de mathématiques en petit comité, sport encadré et activités collectives — un rythme exigeant mais équilibré.
           </p>
 
+          <p className="text-center text-[#0F1F3A]/80 font-medium mb-8 italic">
+            Format d'une journée type lors du Summer Camp
+          </p>
+
           <div className="relative">
             <div className="hidden md:block absolute top-9 left-[10%] right-[10%] border-t-2 border-dashed border-[#0F1F3A]/25" aria-hidden="true" />
+
             <div className="grid grid-cols-2 md:grid-cols-5 gap-8 md:gap-4 relative">
               {[
                 { time: '7h30', title: 'Petit-déjeuner', desc: "À l'internat, au cœur de Blois", variant: 'white' },
