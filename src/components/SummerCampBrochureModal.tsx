@@ -206,10 +206,10 @@ export const SummerCampBrochureModal = ({
             <div className="w-16 h-16 rounded-full bg-green-100 flex items-center justify-center mx-auto mb-4">
               <CheckCircle2 className="w-8 h-8 text-green-600" />
             </div>
-            <h3 className="text-xl font-bold text-[#1a2744] mb-2">
+            <h3 className="text-xl font-bold text-white mb-2">
               C'est envoyé !
             </h3>
-            <p className="text-gray-600 mb-4">
+            <p className="text-white/90 mb-4">
               {pdfUrl
                 ? "Le téléchargement de la brochure vient de démarrer. Une copie vous est également envoyée par email."
                 : "Votre brochure arrive dans votre boîte mail dans les prochaines minutes."}
