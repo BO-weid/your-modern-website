@@ -61,10 +61,25 @@ const BrochureRequestForm = ({ defaultProgram, className, landingPageSlug }: Bro
   const showProfilDetails = formData.profil === 'eleve' || formData.profil === 'parent';
   const isPrepa = ['prepa-ecg', 'programme-officiel-ecg', 'programme-officiel-mpsi', 'programme-officiel-pcsi', 'prepa-scientifique'].includes(formData.program);
 
-  const downloadBrochure = (url: string) => {
+  const getDownloadFilename = (program: string) => {
+    const map: Record<string, string> = {
+      'prepa-ecg': 'brochure-prepa-ecg.pdf',
+      'school-talents': 'brochure-weid-school-talents.pdf',
+      'prepa-scientifique': 'brochure-prepa-scientifique.pdf',
+      'programme-officiel-mpsi': 'programme-officiel-mpsi.pdf',
+      'programme-officiel-pcsi': 'programme-officiel-pcsi.pdf',
+      'programme-officiel-ecg': 'programme-officiel-ecg.pdf',
+      'comparatif-sportifs': 'comparatif-formations-sportifs.pdf',
+      'summer-camp-tennis': 'brochure-summer-camp-tennis.pdf',
+      'summer-camp-aventure': 'brochure-summer-camp-aventure.pdf',
+    };
+    return map[program] || 'brochure-weid.pdf';
+  };
+
+  const downloadBrochure = (url: string, program: string) => {
     const link = document.createElement('a');
     link.href = url;
-    link.download = 'brochure-weid-school-talents.pdf';
+    link.download = getDownloadFilename(program);
     link.rel = 'noopener';
     document.body.appendChild(link);
     link.click();
