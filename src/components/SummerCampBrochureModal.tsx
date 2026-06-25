@@ -206,10 +206,10 @@ export const SummerCampBrochureModal = ({
             <div className="w-16 h-16 rounded-full bg-green-100 flex items-center justify-center mx-auto mb-4">
               <CheckCircle2 className="w-8 h-8 text-green-600" />
             </div>
-            <h3 className="text-xl font-bold text-[#1a2744] mb-2">
+            <h3 className="text-xl font-bold text-white mb-2">
               C'est envoyé !
             </h3>
-            <p className="text-gray-600 mb-4">
+            <p className="text-white/90 mb-4">
               {pdfUrl
                 ? "Le téléchargement de la brochure vient de démarrer. Une copie vous est également envoyée par email."
                 : "Votre brochure arrive dans votre boîte mail dans les prochaines minutes."}
@@ -239,10 +239,10 @@ export const SummerCampBrochureModal = ({
               >
                 <Download className="w-6 h-6" style={{ color: meta.accent }} />
               </div>
-              <DialogTitle className="text-xl text-[#1a2744]">
+              <DialogTitle className="text-xl text-white">
                 {meta.title}
               </DialogTitle>
-              <DialogDescription className="text-gray-600">
+              <DialogDescription className="text-white/90">
                 {meta.description}
               </DialogDescription>
             </DialogHeader>
@@ -321,7 +321,7 @@ export const SummerCampBrochureModal = ({
                   </>
                 )}
               </Button>
-              <p className="text-[11px] text-gray-500 text-center leading-relaxed">
+              <p className="text-[11px] text-white/70 text-center leading-relaxed">
                 Brochure PDF téléchargée immédiatement + envoyée par email. Sans engagement.
               </p>
             </form>
