@@ -188,16 +188,16 @@ export const SummerCampBrochureModal = ({
 
   return (
     <Dialog open={open} onOpenChange={handleClose}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="sm:max-w-md [&_*]:!text-white">
         {isPreparing ? (
           <div className="text-center py-8">
-            <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-4">
-              <Loader2 className="h-8 w-8 text-primary animate-spin" />
+            <div className="w-16 h-16 rounded-full bg-white/10 flex items-center justify-center mx-auto mb-4">
+              <Loader2 className="h-8 w-8 animate-spin" style={{ color: meta.accent }} />
             </div>
-            <h3 className="text-xl font-bold text-[#1a2744] mb-2">
+            <h3 className="text-xl font-bold text-white mb-2">
               Nous préparons votre brochure…
             </h3>
-            <p className="text-gray-600">
+            <p className="text-white/80">
               Personnalisation en cours, merci de patienter quelques secondes.
             </p>
           </div>
