@@ -258,8 +258,10 @@ const StageSummerSchool = () => {
                 badge: 'Formule A',
                 badgeCls: 'bg-[#E08948] text-white',
                 title: 'Tennis',
-                desc: "Mathématiques + 3h d'entraînement encadrées par Maxime Debacker, entraîneur diplômé d'État (4/6 à son meilleur classement).",
-                bullets: ['5 demi-journées de cours intensifs', 'Avec un professeur de prépa WeiD', 'Tennis Club AAJ Blois', 'Hébergement & planning complet'],
+                cards: [
+                  'Bloc mathématiques — 4h par jour',
+                  "3h d'entraînement encadrées par Maxime Debacker, entraîneur diplômé d'État (4/6 à son meilleur classement) avec groupes de niveau, entraînements adaptés et analyses vidéo.",
+                ],
                 img: summerCampTennis,
               },
               {
@@ -267,35 +269,37 @@ const StageSummerSchool = () => {
                 badge: 'Formule B',
                 badgeCls: 'bg-[#2D4A3E] text-white',
                 title: 'Aventure',
-                desc: 'Mathématiques + activités variées : accrobranche, karting, padel et découverte de la région des châteaux de la Loire.',
-                bullets: ['5 demi-journées de cours intensifs', 'Activités multiples chaque jour', 'Sorties dans la région', 'Hébergement & planning complet'],
+                cards: [
+                  'Bloc mathématiques — 4h par jour',
+                  'Activités variées : escalade, canoë-kayak, accrobranche, karting, etc.',
+                ],
                 img: summerCampAventure,
               },
             ].map((f) => (
               <div key={f.key} className="relative rounded-3xl overflow-hidden shadow-xl min-h-[520px] flex flex-col">
-                {/* TODO: Remplacer par la vraie photo de la formule */}
                 <img src={f.img} alt={f.title} className="absolute inset-0 w-full h-full object-cover" />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#0F1F3A]/95 via-[#0F1F3A]/60 to-[#0F1F3A]/20" aria-hidden="true" />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#0F1F3A] via-[#0F1F3A]/85 to-[#0F1F3A]/50" aria-hidden="true" />
 
                 <div className="relative z-10 p-8 md:p-10 flex flex-col h-full text-white mt-auto">
                   <span className={`self-start inline-flex items-center text-[11px] font-bold uppercase tracking-[0.15em] rounded-full px-4 py-1.5 mb-6 ${f.badgeCls}`}>
                     {f.badge}
                   </span>
-                  <h3 style={{ fontFamily: "'Fraunces', serif" }} className="text-4xl md:text-5xl italic font-medium mb-4">
+                  <h3 style={{ fontFamily: "'Fraunces', serif" }} className="text-4xl md:text-5xl italic font-medium mb-6 drop-shadow-lg">
                     {f.title}
                   </h3>
-                  <p className="text-white/85 mb-6 leading-relaxed max-w-md">{f.desc}</p>
-                  <ul className="space-y-2 mb-8">
-                    {f.bullets.map((b, i) => (
-                      <li key={i} className="flex items-start gap-3 text-white/90 text-sm">
-                        <span className="text-[#E08948] mt-0.5">→</span>
-                        <span>{b}</span>
-                      </li>
+                  <div className="space-y-3 mb-8">
+                    {f.cards.map((c, i) => (
+                      <div
+                        key={i}
+                        className="rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 px-5 py-4 text-white text-sm leading-relaxed shadow-md"
+                      >
+                        {c}
+                      </div>
                     ))}
-                  </ul>
+                  </div>
                   <button
                     onClick={() => openBrochure(f.key)}
-                    className="self-start inline-flex items-center gap-2 bg-white/10 hover:bg-white/20 backdrop-blur-sm border border-white/30 text-white font-medium text-sm px-6 py-3 rounded-full transition-colors"
+                    className="self-start inline-flex items-center gap-2 bg-white/15 hover:bg-white/25 backdrop-blur-sm border border-white/40 text-white font-medium text-sm px-6 py-3 rounded-full transition-colors mt-auto"
                   >
                     Télécharger la brochure {f.title} <Download className="w-3.5 h-3.5" />
                   </button>
@@ -303,6 +307,7 @@ const StageSummerSchool = () => {
               </div>
             ))}
           </div>
+
         </div>
       </section>
 
