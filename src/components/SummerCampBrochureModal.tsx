@@ -239,10 +239,10 @@ export const SummerCampBrochureModal = ({
               >
                 <Download className="w-6 h-6" style={{ color: meta.accent }} />
               </div>
-              <DialogTitle className="text-xl text-[#1a2744]">
+              <DialogTitle className="text-xl text-white">
                 {meta.title}
               </DialogTitle>
-              <DialogDescription className="text-gray-600">
+              <DialogDescription className="text-white/90">
                 {meta.description}
               </DialogDescription>
             </DialogHeader>
