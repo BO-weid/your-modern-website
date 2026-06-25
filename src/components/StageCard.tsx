@@ -7,7 +7,7 @@ import preRentreeImg from '@/assets/travail/cours-tableau-weid.jpg';
 import mathsAppImg from '@/assets/mathematiques-tableau-vert.jpg';
 import ascensionImg from '@/assets/concours-blanc-weid.jpg';
 import suiviAnnuelImg from '@/assets/travail/coaching-individuel-2.jpg';
-import summerCampImg from '@/assets/summer-camp/tennis.jpg';
+import summerCampImg from '@/assets/summer-camp/tennisman.png';
 import fallbackImg from '@/assets/travail/groupe-travail-documents.jpg';
 
 type Stage = Tables<'stages'>;
