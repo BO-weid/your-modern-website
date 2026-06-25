@@ -260,7 +260,7 @@ const StageSummerSchool = () => {
                 title: 'Tennis',
                 cards: [
                   'Bloc mathématiques — 4h par jour',
-                  "3h d'entraînement encadrées par Maxime Debacker, entraîneur diplômé d'État (4/6 à son meilleur classement) avec groupes de niveau, entraînements adaptés et analyses vidéo.",
+                  "Bloc tennis — 3h d'entraînement encadrées par un entraîneur diplômé d'État avec groupes de niveau, entraînements adaptés et analyses vidéo.",
                 ],
                 img: summerCampTennis,
               },
@@ -271,7 +271,7 @@ const StageSummerSchool = () => {
                 title: 'Aventure',
                 cards: [
                   'Bloc mathématiques — 4h par jour',
-                  'Activités variées : escalade, canoë-kayak, accrobranche, karting, etc.',
+                  'Bloc multi-activités — après-midis consacrées à des activités variées : escalade, canoë-kayak, accrobranche, karting, etc.',
                 ],
                 img: summerCampAventure,
               },
@@ -291,7 +291,7 @@ const StageSummerSchool = () => {
                     {f.cards.map((c, i) => (
                       <div
                         key={i}
-                        className="rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 px-5 py-4 text-white text-sm leading-relaxed shadow-md"
+                        className="rounded-2xl bg-white/15 backdrop-blur-md border border-white/30 px-5 py-4 text-white text-sm leading-relaxed shadow-lg"
                       >
                         {c}
                       </div>
@@ -299,7 +299,7 @@ const StageSummerSchool = () => {
                   </div>
                   <button
                     onClick={() => openBrochure(f.key)}
-                    className="self-start inline-flex items-center gap-2 bg-white/15 hover:bg-white/25 backdrop-blur-sm border border-white/40 text-white font-medium text-sm px-6 py-3 rounded-full transition-colors mt-auto"
+                    className="self-start inline-flex items-center gap-2 bg-white/90 hover:bg-white text-[#0F1F3A] font-semibold text-sm px-6 py-3 rounded-full transition-colors mt-auto shadow-lg"
                   >
                     Télécharger la brochure {f.title} <Download className="w-3.5 h-3.5" />
                   </button>
