@@ -178,6 +178,89 @@ export type Database = {
           },
         ]
       }
+      blog_topic_proposals: {
+        Row: {
+          created_at: string
+          formation_tags: string[]
+          generated_post_id: string | null
+          id: string
+          kind: string
+          rationale: string | null
+          status: string
+          suggested_slug: string | null
+          target_query: string | null
+          title: string
+          validated_at: string | null
+          validated_by: string | null
+          week_of: string
+        }
+        Insert: {
+          created_at?: string
+          formation_tags?: string[]
+          generated_post_id?: string | null
+          id?: string
+          kind: string
+          rationale?: string | null
+          status?: string
+          suggested_slug?: string | null
+          target_query?: string | null
+          title: string
+          validated_at?: string | null
+          validated_by?: string | null
+          week_of: string
+        }
+        Update: {
+          created_at?: string
+          formation_tags?: string[]
+          generated_post_id?: string | null
+          id?: string
+          kind?: string
+          rationale?: string | null
+          status?: string
+          suggested_slug?: string | null
+          target_query?: string | null
+          title?: string
+          validated_at?: string | null
+          validated_by?: string | null
+          week_of?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "blog_topic_proposals_generated_post_id_fkey"
+            columns: ["generated_post_id"]
+            isOneToOne: false
+            referencedRelation: "blog_posts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      blog_views_daily: {
+        Row: {
+          id: string
+          slug: string
+          source: string
+          updated_at: string
+          view_date: string
+          views: number
+        }
+        Insert: {
+          id?: string
+          slug: string
+          source?: string
+          updated_at?: string
+          view_date: string
+          views?: number
+        }
+        Update: {
+          id?: string
+          slug?: string
+          source?: string
+          updated_at?: string
+          view_date?: string
+          views?: number
+        }
+        Relationships: []
+      }
       brochure_follow_ups: {
         Row: {
           call_date: string | null
@@ -4554,6 +4637,14 @@ export type Database = {
     Functions: {
       backfill_talents_dry_run: { Args: never; Returns: Json }
       backfill_talents_real: { Args: never; Returns: Json }
+      blog_view_rankings: {
+        Args: { days?: number; max_rows?: number }
+        Returns: {
+          slug: string
+          title: string
+          views: number
+        }[]
+      }
       bump_talent_last_activity_for_contact: {
         Args: { p_activity_at: string; p_contact_id: string }
         Returns: undefined
