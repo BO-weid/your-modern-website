@@ -209,6 +209,11 @@ const Candidature = () => {
 
   // Get required copies based on program
   const getRequiredCopies = () => {
+    // Cubes ECG : pas de copies (uniquement bulletins + relevé BCE)
+    if (formData.program === 'prepa-ecg' && formData.niveau === 'cube') {
+      return [];
+    }
+
     if (formData.program === 'prepa-ecg') {
       return [
         { key: 'copie1', label: 'Copie de Philosophie' },
