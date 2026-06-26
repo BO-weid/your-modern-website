@@ -7,8 +7,9 @@
     "dev": "vite",
     "server": "node server/index.js",
     "dev:full": "node -e \"const {spawn}=require('child_process');const v=spawn('npx',['vite'],{stdio:'inherit'});const s=spawn('node',['server/index.js'],{stdio:'inherit'});process.on('exit',()=>{v.kill();s.kill();})\"",
-    "build": "node scripts/extract-content.js && node scripts/extract-supabase.js && node scripts/build-embeddings.js && vite build",
+    "build": "vite build",
     "build:dev": "vite build --mode development",
+    "build:rag": "node scripts/extract-content.js && node scripts/extract-supabase.js && node scripts/build-embeddings.js",
     "lint": "eslint .",
     "preview": "vite preview"
   },
