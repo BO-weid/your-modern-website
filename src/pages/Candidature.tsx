@@ -233,6 +233,7 @@ const Candidature = () => {
   };
 
   const isSchoolTalents = formData.program === 'school-talents';
+  const isEcgCube = formData.program === 'prepa-ecg' && formData.niveau === 'cube';
 
   // Get niveaux for current program
   const getNiveaux = () => {
