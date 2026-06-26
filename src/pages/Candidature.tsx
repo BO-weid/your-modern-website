@@ -31,14 +31,12 @@ const niveauxByProgram = {
   prepa: [
     { value: 'terminale', label: 'Terminale' },
     { value: 'bac+1', label: 'Bac+1 (réorientation)' },
-    { value: 'bac+2', label: 'Bac+2 (admission directe 2ème année)' },
     { value: 'cube', label: 'Cube (ou 5/2 pour les scientifiques)' },
   ],
   talents: [
     { value: 'terminale', label: 'Terminale (Bac en cours)' },
     { value: 'bac-obtenu', label: 'Baccalauréat obtenu' },
     { value: 'bac+1', label: 'Bac+1 (intégration en 2ème année)' },
-    { value: 'bac+2', label: 'Bac+2 (intégration en 3ème année)' },
   ],
 };
 
@@ -1493,7 +1491,7 @@ const Candidature = () => {
                       </div>
                       
                       {/* Maths options only for 2nd year or khûbe */}
-                      {(formData.niveau === 'bac+1' || formData.niveau === 'bac+2' || formData.niveau === 'cube') && (
+                      {(formData.niveau === 'bac+1' || formData.niveau === 'cube') && (
                         <div>
                           <Label className="mb-3 block">Option mathématiques</Label>
                           <div className="grid sm:grid-cols-2 gap-3">
@@ -1921,14 +1919,6 @@ const Candidature = () => {
                               return [
                                 'Bulletin 1 (Post-bac — dernier bulletin disponible) *',
                                 'Bulletin 2 (Post-bac — bulletin précédent) *',
-                                'Bulletin 3 (Terminale — dernier bulletin disponible) *',
-                                'Bulletin 4 (Terminale — bulletin précédent) *',
-                                'Bulletin 5 (Première — dernier bulletin disponible) *',
-                              ];
-                            case 'bac+2':
-                              return [
-                                'Bulletin 1 (Prépa / post-bac — dernier bulletin disponible) *',
-                                'Bulletin 2 (Prépa / post-bac — bulletin précédent) *',
                                 'Bulletin 3 (Terminale — dernier bulletin disponible) *',
                                 'Bulletin 4 (Terminale — bulletin précédent) *',
                                 'Bulletin 5 (Première — dernier bulletin disponible) *',
