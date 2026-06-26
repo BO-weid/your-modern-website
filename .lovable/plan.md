@@ -1,49 +1,48 @@
-## Modifications de `src/pages/stages/StageSummerSchool.tsx`
+# Documents allégés pour les cubes ECG
 
-### 1. Bannière haute & badge
-- Bandeau orange : « Places limitées — Inscription avant le **15 juillet 2026** ».
-- Supprimer le pill « 9e meilleure prépa de France · Major Prépa 2025 ».
+## Contexte
+Aujourd'hui, le formulaire `/candidature` (src/pages/Candidature.tsx) demande aux candidats ECG :
+- 5 bulletins (labels adaptés selon le niveau)
+- 2 copies (Philo + SES/HGG)
+- 1 document complémentaire optionnel
 
-### 2. Hero
-- Supprimer « Vous entrez en classe préparatoire ? ».
-- Titre unique : **« Prenez une longueur d'avance dès cet été »** entièrement en blanc (plus en orange).
-- Sous-titre remplacé par : **« Une semaine pour consolider le programme de mathématiques sans sacrifier ses vacances »**.
-- Image de fond : utiliser la photo jointe (tennisman + élève + château de Blois). Upload via lovable-assets, posée derrière l'overlay sombre actuel `bg-[#1a2744]/80` (overlay adouci à ~60 % pour laisser respirer la photo).
+Pour les **cubes ECG** (program = `prepa-ecg` ET niveau = `cube`), on ne veut plus que :
+- 2 derniers bulletins de classe préparatoire
+- 1 relevé de notes BCE
 
-### 3. CTA du hero
-- Supprimer le bouton « Prendre un RDV avec l'équipe pédagogique ».
-- Remplacer par **deux boutons côte à côte** :
-  - « 🎾 Formule Tennis » → ouvre la modal brochure Tennis
-  - « 🏕️ Formule Aventure » → ouvre la modal brochure Aventure
-- Petite phrase au‑dessus : **« Téléchargez le programme détaillé »**.
-- Le lien secondaire « S'inscrire au Summer Camp » est conservé en dessous.
+Tout le reste (coordonnées, parents, options, motivation…) reste inchangé.
 
-### 4. Timeline « Le meilleur des deux mondes »
-Mettre à jour les horaires :
-- 7h30 — Petit-déjeuner
-- 8h — Mathématiques
-- 12h30 — Déjeuner
-- 14h — Sport / Aventure (inchangé)
-- 19h — Soirée (inchangé)
+## Détection du cas
+Ajout d'un helper `isEcgCube = formData.program === 'prepa-ecg' && formData.niveau === 'cube'`.
 
-### 5. Bloc Mathématiques
-- Pill du haut : retirer « Matin ou après-midi » → garder uniquement « Le cœur du stage ».
-- Mobile : retirer `leading-none` du `<h2>Mathématiques.</h2>` et autoriser le retour à la ligne (`break-words`) pour qu'il s'affiche en entier.
-- Remplacer le rond « A » par une vraie photo d'Ambroise Soubrier (composant `<img>` rond 44 px).
-  - ⚠️ Le champ `photo_url` du professeur en base est vide. Je préviens : il faudra que tu m'envoies la photo d'Ambroise (je l'uploaderai via lovable-assets). En attendant, je remplacerai le rond par une initiale stylisée plus propre, prête à recevoir l'image dès qu'elle arrive.
+## Changements UI (Étape 3 — Documents)
 
-### 6. Bloc « Choisis ta voie sportive »
-- Titre renommé : **« Choisis ta formule »** (l'italique reste sur « formule »).
-- Remplacer la photo de fond actuelle (`summerCampAventure`) de la carte Aventure par une nouvelle image d'accrobranche, générée via imagegen (photo réaliste d'un adolescent en accrobranche dans une forêt, lumière dorée).
+1. **Bulletins** : si `isEcgCube`, n'afficher et n'exiger que **2 champs** (bulletin1, bulletin2) avec les labels :
+   - « Bulletin 1 (Prépa — dernier bulletin disponible) * »
+   - « Bulletin 2 (Prépa — bulletin précédent) * »
+   Les autres `bulletin3..5` ne sont pas affichés ni validés.
 
-### 7. Bloc « Un séjour clé en main »
-- Carte « Hébergement » → description remplacée par **« Internat au cœur de Blois au campus La Providence »**.
+2. **Copies (Philo + SES/HGG)** : masquées pour les cubes ECG. `getRequiredCopies()` retourne `[]` dans ce cas (en plaçant la condition avant le bloc `prepa-ecg` existant).
 
-### 8. Brochures (cartes Tennis & Aventure en bas)
-Remplacer les 3 puces de chaque carte par :
-- ✓ Détail de l'organisation du Summer Camp
-- ✓ Informations pratiques : hébergement, repas et planning complet
-- ✓ La méthode WeiD
+3. **Nouveau champ « Relevé de notes BCE »** (obligatoire, uniquement pour cubes ECG) :
+   - Remplace visuellement le bloc « Document complémentaire » pour ce cas.
+   - Réutilise le slot existant `files.documentComplementaire` et `documentComplementaireUrl` (déjà câblé end-to-end vers `submit-candidature` → `candidatures.cv_url`), pour éviter une migration de schéma.
+   - Label : « Relevé de notes BCE * ».
+   - Indicateur d'upload existant.
 
-### Hors-scope
-Aucune modification de logique métier, base de données ou edge functions. Uniquement la page `StageSummerSchool.tsx` + 2 nouveaux assets (photo hero fournie + image accrobranche générée).
+4. **Document complémentaire optionnel** : masqué pour les cubes ECG (puisque le slot est réutilisé par le relevé BCE).
+
+5. **Encadré d'information** (lignes ~1351-1367) : ajouter une variante pour cubes ECG indiquant « 2 derniers bulletins de prépa + relevé de notes BCE ».
+
+## Validation
+Dans les fonctions `validateStep3` (lignes ~471 et ~511) :
+- Si `isEcgCube` : exiger seulement bulletin1, bulletin2 et `documentComplementaire` (BCE). Ne pas exiger bulletin3-5 ni les copies.
+- Sinon : comportement actuel inchangé.
+
+## Upload / soumission
+La logique d'upload (lignes 566-611) fonctionne déjà sur les fichiers présents — bulletin3-5 et copies seront simplement absents/null pour les cubes ECG, donc pas de modification structurelle nécessaire. `documentComplementaire` est déjà uploadé et envoyé via `documentComplementaireUrl`.
+
+## Hors scope
+- Pas de modif des fonctions edge (`submit-candidature`) ni du schéma DB.
+- Pas de modif de la page admin de relecture (les bulletins manquants seront simplement absents).
+- Pas de modif des autres niveaux ECG (carré, bizut) ni des autres programmes.
