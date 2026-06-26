@@ -48,7 +48,30 @@ const QUERY_SYNONYMS = {
   // Bug 2 — distinguer "talents" (School Talents) de "classes préparatoires"
   'talents': 'school talents bachelor artiste sportif weid',
 
-  // Bonus — autres acronymes courants sur le site
+  // Tarifs / prix — termes courants que les visiteurs utilisent
+  'prix':    'frais scolarite tarif cout annuel echelon bourse',
+  'tarif':   'frais scolarite prix cout annuel echelon',
+  'coute':   'frais scolarite tarif prix annuel',
+  'cout':    'frais scolarite tarif prix annuel',
+  'combien': 'frais scolarite tarif prix annuel',
+
+  // Professeurs — "profs" est une abréviation non présente dans les chunks Supabase
+  'profs':       'professeurs equipe pedagogique weid prepa ecg scientifique',
+  'prof':        'professeur equipe pedagogique weid prepa',
+  'enseignants': 'professeurs equipe pedagogique weid prepa ecg scientifique',
+  'equipe':      'professeurs pedagogique supabase weid prepa ecg',
+
+  // Hébergement — "internat" crée un faible signal sémantique car la KB dit "pas d'internat"
+  'internat':  'hebergement logement resident youfirst foyer studio',
+  'cantine':   'restauration repas nourriture alimentation digitale chef',
+  'logement':  'hebergement resident youfirst foyer studio proprietaire',
+  'restauration': 'cantine repas nourriture alimentation',
+
+  // Stages
+  'stage':   'pre-rentree pré-rentrée maths appliquées summer camp ascension dates tarif',
+  'stages':  'pre-rentree pré-rentrée maths appliquées summer camp ascension dates tarif',
+
+  // Autres acronymes courants sur le site
   'ecg':     'prepa economique commerciale grandes ecoles commerce hec',
   'mpsi':    'prepa scientifique mathematiques physique ingenieur',
   'pcsi':    'prepa scientifique physique chimie ingenieur',
@@ -152,6 +175,39 @@ export async function searchChunks(question, topK = 5) {
     const score  = SEMANTIC_WEIGHT * c.sem + KEYWORD_WEIGHT * kwNorm;
     return { id: c.id, title: c.title, text: c.text, words: c.words,
              score, semanticScore: c.sem, kwScore: kwNorm };
+  });
+
+  scored.sort((a, b) => b.score - a.score);
+  return scored.slice(0, topK);
+}
+
+/**
+ * Retourne les N meilleurs chunks Supabase pour une question donnée.
+ * Utilisé pour garantir que les données dynamiques (profs, blog…)
+ * sont toujours présentes dans le contexte envoyé à Claude.
+ */
+export async function getTopSupabaseChunks(question, topK = 1) {
+  const index = loadIndex();
+  const queryVec   = await embedQuery(question);
+  const queryWords = tokenizeQuery(question);
+
+  const supaChunks = index.chunks.filter(c => c.title.includes('[Supabase]'));
+  if (supaChunks.length === 0) return [];
+
+  let kwMin = Infinity, kwMax = -Infinity;
+  const partial = supaChunks.map(chunk => {
+    const sem = dotProduct(queryVec, chunk.embedding);
+    const kw  = keywordScore(queryWords, chunk.text + ' ' + chunk.title);
+    if (kw < kwMin) kwMin = kw;
+    if (kw > kwMax) kwMax = kw;
+    return { id: chunk.id, title: chunk.title, text: chunk.text, words: chunk.words, sem, kw };
+  });
+
+  const kwRange = kwMax - kwMin || 1;
+  const scored = partial.map(c => {
+    const kwNorm = (c.kw - kwMin) / kwRange;
+    const score  = SEMANTIC_WEIGHT * c.sem + KEYWORD_WEIGHT * kwNorm;
+    return { id: c.id, title: c.title, text: c.text, words: c.words, score };
   });
 
   scored.sort((a, b) => b.score - a.score);

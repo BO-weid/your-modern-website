@@ -15,6 +15,7 @@ import cors from 'cors';
 import path from 'path';
 import fs from 'fs';
 import { fileURLToPath } from 'url';
+import { createClient } from '@supabase/supabase-js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname  = path.dirname(__filename);
@@ -39,12 +40,12 @@ loadEnv();
 
 // ── Imports internes (après chargement du .env) ───────────────────────────────
 
-import { searchChunks, getContextForPrompt } from './lib/search.js';
+import { searchChunks, getContextForPrompt, getTopSupabaseChunks } from './lib/search.js';
 import { chat }                               from './lib/anthropic.js';
 import { getExtractor }                       from './lib/embedder.js';
 
 const app  = express();
-const PORT = process.env.API_PORT || 3001;
+const PORT = process.env.API_PORT || process.env.PORT || 3001;
 
 // ── Middleware ────────────────────────────────────────────────────────────────
 
@@ -89,9 +90,23 @@ app.post('/api/chat', async (req, res) => {
   const { question, history = [] } = req.body;
 
   try {
-    // 1. Recherche des chunks pertinents (4 = meilleur équilibre signal/bruit)
-    const chunks    = await searchChunks(question, 4);
-    const context   = chunks.map(c => `[Source : ${c.title}]\n${c.text}`).join('\n\n---\n\n');
+    // Pour les questions courtes (≤ 6 mots) qui sont probablement des follow-ups,
+    // on enrichit la requête RAG avec le dernier échange pour garder le contexte.
+    let searchQuery = question;
+    if (question.trim().split(/\s+/).length <= 6 && history.length > 0) {
+      const lastUser = [...history].reverse().find(m => m.role === 'user');
+      if (lastUser) searchQuery = `${lastUser.content} ${question}`;
+    }
+
+    // 1. Recherche hybride : 4 chunks RAG + 4 chunks Supabase garantis
+    const [ragChunks, supaChunks] = await Promise.all([
+      searchChunks(searchQuery, 4),
+      getTopSupabaseChunks(searchQuery, 4),
+    ]);
+    // Fusionner en évitant les doublons (si un chunk Supabase est déjà dans le top 4)
+    const seen   = new Set(ragChunks.map(c => c.id));
+    const chunks = [...ragChunks, ...supaChunks.filter(c => !seen.has(c.id))];
+    const context = chunks.map(c => `[Source : ${c.title}]\n${c.text}`).join('\n\n---\n\n');
 
     // 2. Appel Anthropic avec caching
     const result = await chat(question, context, history);
@@ -136,6 +151,62 @@ app.post('/api/chat', async (req, res) => {
       return res.status(500).json({ error: 'Clé API invalide.' });
     }
     res.status(500).json({ error: 'Erreur interne du serveur de chat.' });
+  }
+});
+
+// ── POST /api/lead ────────────────────────────────────────────────────────────
+
+app.post('/api/lead', async (req, res) => {
+  const { first_name, last_name, email, phone, lead_type, brochure_type, context_note } = req.body;
+
+  // Validation
+  if (!first_name || typeof first_name !== 'string' || !first_name.trim()) {
+    return res.status(400).json({ error: 'Prénom requis' });
+  }
+  const hasEmail = email && typeof email === 'string' && /.+@.+\..+/.test(email.trim());
+  const hasPhone = phone && typeof phone === 'string' && phone.trim().length >= 8;
+  if (!hasEmail && !hasPhone) {
+    return res.status(400).json({ error: 'Email ou téléphone requis' });
+  }
+  if (first_name.length > 100 || (last_name && last_name.length > 100) || (email && email.length > 200) || (phone && phone.length > 30)) {
+    return res.status(400).json({ error: 'Champs trop longs' });
+  }
+
+  const supabaseUrl = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL;
+  const supabaseKey = process.env.SUPABASE_PUBLISHABLE_KEY || process.env.VITE_SUPABASE_PUBLISHABLE_KEY;
+  if (!supabaseUrl || !supabaseKey) {
+    return res.status(500).json({ error: 'Supabase non configuré côté serveur.' });
+  }
+
+  const supabase = createClient(supabaseUrl, supabaseKey);
+  const leadLabel = { email: 'brochure', telephone: 'rappel', portes_ouvertes: 'jpo' }[lead_type] || 'chatbot';
+
+  try {
+    const brochureLabel = brochure_type ? ` [${brochure_type}]` : '';
+    const { error } = await supabase.from('contacts').insert({
+      first_name:  first_name.trim(),
+      last_name:   last_name ? last_name.trim() : '',
+      email:       hasEmail ? email.trim().toLowerCase() : `noemail-${Date.now()}@chatbot.weid`,
+      phone:       hasPhone ? phone.trim() : null,
+      source:      'chatbot',
+      nature_lead: `chatbot-${leadLabel}${brochureLabel}`,
+      status:      'new',
+      notes:       context_note
+        ? `Chatbot (${leadLabel}${brochureLabel}) — ${String(context_note).slice(0, 300)}`
+        : `Lead capturé via chatbot WeiD (${leadLabel}${brochureLabel})`,
+    });
+
+    if (error) {
+      if (error.code === '23505') return res.json({ success: true, existing: true });
+      throw error;
+    }
+
+    console.log(`[lead] ${leadLabel} : ${first_name.trim()} — ${hasEmail ? email.trim() : phone.trim()}`);
+    res.json({ success: true });
+
+  } catch (err) {
+    console.error('[lead] erreur Supabase :', err.message);
+    res.status(500).json({ error: 'Erreur lors de la sauvegarde. Réessayez.' });
   }
 });
 

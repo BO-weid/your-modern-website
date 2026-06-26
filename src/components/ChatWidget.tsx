@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { MessageCircle, X, Send, RotateCcw, ChevronDown, ArrowRight } from 'lucide-react';
+import { MessageCircle, X, Send, RotateCcw, ChevronDown, ArrowRight, Check } from 'lucide-react';
 import { marked } from 'marked';
 import { useNavigate } from 'react-router-dom';
 
@@ -11,12 +11,16 @@ interface Action {
   url: string;
 }
 
+type LeadType = 'email' | 'telephone' | 'portes_ouvertes'; // telephone → fallback vers email
+
 interface Message {
   id: string;
-  role: 'user' | 'assistant';
+  role: 'user' | 'assistant' | 'system';
   content: string;
   actions?: Action[];
   isError?: boolean;
+  systemType?: 'lead_capture';
+  leadType?: LeadType;
 }
 
 interface SessionData {
@@ -56,6 +60,13 @@ const ALLOWED_URLS = new Set([
   '/formations/weid-school-talents/temoignages',
   // Compatibilité ancienne URL
   '/formations/school-talents',
+  // Stages
+  '/formations/prepa-ecg/stages',
+  '/formations/prepa-ecg/stages/pre-rentree',
+  '/formations/prepa-ecg/stages/maths-appliquees-2a',
+  '/formations/prepa-ecg/stages/summer-camp',
+  '/formations/prepa-ecg/stages/weid-ascension',
+  '/formations/prepa-ecg/stages/suivi-annuel',
   // Vie étudiante et infos
   '/portes-ouvertes',
   '/candidature',
@@ -69,11 +80,12 @@ const ALLOWED_URLS = new Set([
   '/vision-pedagogique',
   '/blog',
   '/recrutement',
+  '/brochure',
 ]);
 
 const LIMIT_MESSAGE =
   "Vous avez atteint la limite de messages pour cette session. " +
-  "Pour aller plus loin, contactez-nous via le formulaire ou venez nous rencontrer lors des Journées Portes Ouvertes.";
+  "Notre équipe répond à toutes vos questions via le formulaire de contact ou lors des Journées Portes Ouvertes.";
 
 const ERROR_MESSAGE =
   "Problème technique momentané. Réessayez dans quelques instants ou contactez-nous via le formulaire de contact.";
@@ -90,17 +102,30 @@ function parseMarkdown(text: string): string {
 }
 
 /**
- * Extrait le bloc [ACTIONS]...[/ACTIONS] de la réponse Claude.
- * Retourne le texte nettoyé + les actions validées.
- * Silencieux sur tout JSON malformé ou URL non autorisée.
+ * Extrait [LEAD_CAPTURE] puis [ACTIONS] de la réponse Claude.
+ * Retourne le texte nettoyé, les actions et le type de lead éventuel.
  */
-function parseActions(raw: string): { text: string; actions: Action[] } {
-  const blockMatch = raw.match(/\[ACTIONS\]([\s\S]*?)\[\/ACTIONS\]/);
-  if (!blockMatch) return { text: raw.trim(), actions: [] };
+function parseResponse(raw: string): { text: string; actions: Action[]; leadType: LeadType | null } {
+  // 1. Extraire [LEAD_CAPTURE]
+  let leadType: LeadType | null = null;
+  let after = raw;
+  const leadMatch = raw.match(/\[LEAD_CAPTURE\]([\s\S]*?)\[\/LEAD_CAPTURE\]/);
+  if (leadMatch) {
+    after = raw.replace(/\[LEAD_CAPTURE\][\s\S]*?\[\/LEAD_CAPTURE\]/, '').trim();
+    try {
+      const parsed = JSON.parse(leadMatch[1].trim()) as { type?: unknown };
+      if (parsed.type === 'email' || parsed.type === 'telephone' || parsed.type === 'portes_ouvertes') {
+        leadType = parsed.type;
+      }
+    } catch { /* ignore */ }
+  }
 
-  const text = raw.replace(/\[ACTIONS\][\s\S]*?\[\/ACTIONS\]/, '').trim();
+  // 2. Extraire [ACTIONS]
+  const blockMatch = after.match(/\[ACTIONS\]([\s\S]*?)\[\/ACTIONS\]/);
+  if (!blockMatch) return { text: after.trim(), actions: [], leadType };
+
+  const text = after.replace(/\[ACTIONS\][\s\S]*?\[\/ACTIONS\]/, '').trim();
   const actions: Action[] = [];
-
   for (const line of blockMatch[1].trim().split('\n')) {
     const trimmed = line.trim();
     if (!trimmed) continue;
@@ -112,12 +137,9 @@ function parseActions(raw: string): { text: string; actions: Action[] } {
       ) {
         actions.push({ label: parsed.label, url: parsed.url });
       }
-    } catch {
-      // JSON malformé → ignorer silencieusement
-    }
+    } catch { /* ignore */ }
   }
-
-  return { text, actions: actions.slice(0, 2) };
+  return { text, actions: actions.slice(0, 2), leadType };
 }
 
 function loadSession(): SessionData {
@@ -189,6 +211,144 @@ function ActionButtons({
   );
 }
 
+const BROCHURE_OPTIONS = [
+  { value: 'prepa-ecg',          label: 'Prepa ECG' },
+  { value: 'prepa-scientifique', label: 'Prepa Scientifique (MPSI / PCSI)' },
+  { value: 'school-talents',     label: 'WeiD School Talents' },
+  { value: 'toutes',             label: 'Toutes les formations' },
+];
+
+function LeadCard({
+  leadType,
+  contextNote,
+  onDismiss,
+  onSuccess,
+  onNavigate,
+}: {
+  leadType: LeadType;
+  contextNote: string;
+  onDismiss: () => void;
+  onSuccess: (firstName: string) => void;
+  onNavigate: (url: string) => void;
+}) {
+  const [firstName,    setFirstName]    = useState('');
+  const [lastName,     setLastName]     = useState('');
+  const [email,        setEmail]        = useState('');
+  const [phone,        setPhone]        = useState('');
+  const [brochureType, setBrochureType] = useState('');
+  const [loading,      setLoading]      = useState(false);
+  const [error,        setError]        = useState('');
+
+  // portes_ouvertes : bouton de redirection uniquement
+  if (leadType === 'portes_ouvertes') {
+    return (
+      <div className="flex items-start gap-2.5 max-w-[92%]">
+        <div className="flex-shrink-0 w-7 h-7 rounded-full bg-primary/15 border border-primary/30 flex items-center justify-center mt-0.5">
+          <span className="text-primary font-serif font-bold text-xs">W</span>
+        </div>
+        <div className="rounded-2xl rounded-tl-sm border border-primary/25 bg-card/80 overflow-hidden w-full">
+          <div className="px-4 pt-3 pb-3">
+            <p className="text-sm font-semibold text-foreground mb-0.5">Visiter le campus ?</p>
+            <p className="text-xs text-foreground/55 mb-3 leading-snug">
+              Inscrivez-vous a nos prochaines Journees Portes Ouvertes.
+            </p>
+            <div className="flex items-center gap-3">
+              <button
+                onClick={() => { onNavigate('/portes-ouvertes'); onDismiss(); }}
+                className="flex-1 py-2 px-3 rounded-lg bg-primary text-primary-foreground text-xs font-semibold hover:bg-primary/85 transition-colors active:scale-95"
+              >
+                S'inscrire aux Portes Ouvertes
+              </button>
+              <button onClick={onDismiss} className="text-xs text-foreground/35 hover:text-foreground/60 transition-colors whitespace-nowrap">
+                Non merci
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // email + telephone (fallback) : formulaire brochure complet
+  const submit = async () => {
+    if (!firstName.trim()) { setError('Prenom requis.'); return; }
+    if (!email.trim() || !/.+@.+\..+/.test(email.trim())) { setError('Email invalide.'); return; }
+    if (!brochureType) { setError('Choisissez une brochure.'); return; }
+    setLoading(true);
+    setError('');
+    try {
+      const res = await fetch(`${import.meta.env.VITE_API_URL || ''}/api/lead`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          first_name:    firstName.trim(),
+          last_name:     lastName.trim(),
+          email:         email.trim(),
+          phone:         phone.trim() || undefined,
+          lead_type:     'email',
+          brochure_type: brochureType,
+          context_note:  contextNote,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Erreur serveur');
+      onSuccess(firstName.trim());
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Une erreur est survenue.');
+      setLoading(false);
+    }
+  };
+
+  const INPUT = "w-full text-sm bg-background border border-border/50 rounded-lg px-3 py-2 focus:outline-none focus:border-primary/50 focus:ring-1 focus:ring-primary/20 placeholder:text-foreground/30";
+
+  return (
+    <div className="flex items-start gap-2.5 max-w-[92%]">
+      <div className="flex-shrink-0 w-7 h-7 rounded-full bg-primary/15 border border-primary/30 flex items-center justify-center mt-0.5">
+        <span className="text-primary font-serif font-bold text-xs">W</span>
+      </div>
+      <div className="rounded-2xl rounded-tl-sm border border-primary/25 bg-card/80 overflow-hidden w-full">
+        <div className="px-4 pt-3 pb-2">
+          <p className="text-sm font-semibold text-foreground mb-0.5">Recevoir notre brochure ?</p>
+          <p className="text-xs text-foreground/55 mb-3 leading-snug">
+            Laissez vos coordonnees, notre equipe vous envoie la brochure choisie.
+          </p>
+          <div className="flex flex-col gap-2">
+            <div className="flex gap-2">
+              <input type="text" placeholder="Prenom *" value={firstName} onChange={e => setFirstName(e.target.value)} className={INPUT} />
+              <input type="text" placeholder="Nom" value={lastName} onChange={e => setLastName(e.target.value)} className={INPUT} />
+            </div>
+            <input type="email" placeholder="Email *" value={email} onChange={e => setEmail(e.target.value)} className={INPUT} />
+            <input type="tel" placeholder="Telephone (optionnel)" value={phone} onChange={e => setPhone(e.target.value)} className={INPUT} />
+            <select
+              value={brochureType}
+              onChange={e => setBrochureType(e.target.value)}
+              className={INPUT + " text-foreground/70"}
+            >
+              <option value="">Brochure souhaitee *</option>
+              {BROCHURE_OPTIONS.map(o => (
+                <option key={o.value} value={o.value}>{o.label}</option>
+              ))}
+            </select>
+            {error && <p className="text-xs text-destructive">{error}</p>}
+          </div>
+        </div>
+        <div className="px-4 pb-3 flex items-center gap-3">
+          <button
+            onClick={submit}
+            disabled={loading}
+            className="flex-1 py-2 px-3 rounded-lg bg-primary text-primary-foreground text-xs font-semibold hover:bg-primary/85 transition-colors disabled:opacity-50 active:scale-95"
+          >
+            {loading ? 'Envoi...' : 'Recevoir la brochure'}
+          </button>
+          <button onClick={onDismiss} className="text-xs text-foreground/35 hover:text-foreground/60 transition-colors whitespace-nowrap">
+            Non merci
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function AssistantBubble({
   content,
   actions,
@@ -251,7 +411,12 @@ export function ChatWidget() {
   const [input, setInput]             = useState('');
   const [isLoading, setIsLoading]     = useState(false);
   const [hasUnread, setHasUnread]     = useState(false);
-  const [showTooltip, setShowTooltip] = useState(false);
+  const [hasEverOpened, setHasEverOpened] = useState(
+    () => !!sessionStorage.getItem('weid-chat-opened')
+  );
+  const [leadCaptureDone, setLeadCaptureDone] = useState(
+    () => !!sessionStorage.getItem('weid-lead-done')
+  );
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef       = useRef<HTMLTextAreaElement>(null);
@@ -268,36 +433,18 @@ export function ChatWidget() {
     saveSession({ messages, userCount });
   }, [messages, userCount]);
 
-  // Focus input when panel opens
+  // Focus input when panel opens + marquer le premier ouverture
   useEffect(() => {
     if (isOpen) {
       setHasUnread(false);
-      setShowTooltip(false);
+      if (!hasEverOpened) {
+        setHasEverOpened(true);
+        sessionStorage.setItem('weid-chat-opened', '1');
+      }
       setTimeout(() => inputRef.current?.focus(), 300);
     }
-  }, [isOpen]);
+  }, [isOpen]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Tooltip : apparaît après 8s si le panneau n'a jamais été ouvert cette session
-  useEffect(() => {
-    const alreadySeen = sessionStorage.getItem('weid-tooltip-seen');
-    if (alreadySeen) return;
-
-    const showTimer = setTimeout(() => {
-      if (!isOpen) setShowTooltip(true);
-    }, 8000);
-
-    return () => clearTimeout(showTimer);
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
-
-  // Masque le tooltip après 6s d'affichage
-  useEffect(() => {
-    if (!showTooltip) return;
-    const hideTimer = setTimeout(() => {
-      setShowTooltip(false);
-      sessionStorage.setItem('weid-tooltip-seen', '1');
-    }, 6000);
-    return () => clearTimeout(hideTimer);
-  }, [showTooltip]);
 
   // Navigate via React Router + ferme le panneau
   const handleNavigate = useCallback((url: string) => {
@@ -307,8 +454,8 @@ export function ChatWidget() {
 
   const buildHistory = useCallback(() => {
     return messages
-      .filter(m => m.id !== 'welcome' && !m.isError)
-      .map(m => ({ role: m.role, content: m.content }));
+      .filter(m => m.id !== 'welcome' && !m.isError && m.role !== 'system')
+      .map(m => ({ role: m.role as 'user' | 'assistant', content: m.content }));
   }, [messages]);
 
   const sendMessage = useCallback(async () => {
@@ -325,7 +472,7 @@ export function ChatWidget() {
     setIsLoading(true);
 
     try {
-      const res = await fetch('/api/chat', {
+      const res = await fetch(`${import.meta.env.VITE_API_URL || ''}/api/chat`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -342,8 +489,7 @@ export function ChatWidget() {
 
       const data = await res.json();
 
-      // Parser la réponse pour extraire le texte et les boutons d'action
-      const { text: cleanText, actions } = parseActions(data.answer);
+      const { text: cleanText, actions, leadType } = parseResponse(data.answer);
 
       const assistantMsg: Message = {
         id: uid(),
@@ -354,13 +500,27 @@ export function ChatWidget() {
 
       const updated = [...newMessages, assistantMsg];
 
+      // Injecter la carte lead si Claude en a déclenché une et que pas encore faite
+      if (leadType && !leadCaptureDone) {
+        updated.push({
+          id: uid(),
+          role: 'system',
+          content: '',
+          systemType: 'lead_capture',
+          leadType,
+        });
+      }
+
       // Message de limite si atteinte
       if (newCount >= MAX_USER_MESSAGES) {
         updated.push({
           id: uid(),
           role: 'assistant',
           content: LIMIT_MESSAGE,
-          actions: [{ label: 'Nous contacter', url: '/contact' }],
+          actions: [
+            { label: 'Nous contacter', url: '/contact' },
+            { label: 'Journées Portes Ouvertes', url: '/portes-ouvertes' },
+          ],
         });
       }
 
@@ -379,7 +539,7 @@ export function ChatWidget() {
     } finally {
       setIsLoading(false);
     }
-  }, [input, isLoading, isLimited, messages, userCount, buildHistory, isOpen]);
+  }, [input, isLoading, isLimited, messages, userCount, buildHistory, isOpen, leadCaptureDone]);
 
   const resetSession = useCallback(() => {
     setMessages([WELCOME_MESSAGE]);
@@ -413,15 +573,15 @@ export function ChatWidget() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 16, scale: 0.97 }}
             transition={{ type: 'spring', stiffness: 320, damping: 30 }}
-            className={`
+            className="
               fixed z-[9999] shadow-2xl border border-border/40
               flex flex-col overflow-hidden
               inset-0 rounded-none
-              sm:inset-auto sm:bottom-24 sm:left-6
+              sm:inset-auto sm:right-4 sm:bottom-[180px]
               sm:w-[400px] sm:h-[580px] sm:max-h-[80vh]
               sm:rounded-2xl
               bg-background
-            `}
+            "
             style={{ boxShadow: '0 24px 64px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.04)' }}
           >
             {/* Header */}
@@ -457,19 +617,54 @@ export function ChatWidget() {
 
             {/* Zone messages */}
             <div className="flex-1 overflow-y-auto px-4 py-4 space-y-4 overscroll-contain">
-              {messages.map(msg =>
-                msg.role === 'assistant' ? (
-                  <AssistantBubble
-                    key={msg.id}
-                    content={msg.content}
-                    actions={msg.actions}
-                    isError={msg.isError}
-                    onNavigate={handleNavigate}
-                  />
-                ) : (
-                  <UserBubble key={msg.id} content={msg.content} />
-                )
-              )}
+              {messages.map(msg => {
+                if (msg.role === 'system' && msg.systemType === 'lead_capture') {
+                  const lt = msg.leadType ?? 'email';
+                  const contextNote = messages
+                    .filter(m => m.role === 'user')
+                    .slice(0, 3)
+                    .map(m => m.content)
+                    .join(' | ');
+                  const dismiss = () => {
+                    setMessages(prev => prev.filter(m => m.id !== msg.id));
+                    setLeadCaptureDone(true);
+                    sessionStorage.setItem('weid-lead-done', '1');
+                  };
+                  return (
+                    <LeadCard
+                      key={msg.id}
+                      leadType={lt}
+                      contextNote={contextNote}
+                      onDismiss={dismiss}
+                      onNavigate={handleNavigate}
+                      onSuccess={(firstName) => {
+                        setMessages(prev => prev.map(m =>
+                          m.id !== msg.id ? m : {
+                            ...m,
+                            role: 'assistant' as const,
+                            systemType: undefined,
+                            content: `Merci ${firstName} ! Notre équipe vous envoie la brochure demandée. N'hésitez pas à poser d'autres questions.`,
+                          }
+                        ));
+                        setLeadCaptureDone(true);
+                        sessionStorage.setItem('weid-lead-done', '1');
+                      }}
+                    />
+                  );
+                }
+                if (msg.role === 'assistant') {
+                  return (
+                    <AssistantBubble
+                      key={msg.id}
+                      content={msg.content}
+                      actions={msg.actions}
+                      isError={msg.isError}
+                      onNavigate={handleNavigate}
+                    />
+                  );
+                }
+                return <UserBubble key={msg.id} content={msg.content} />;
+              })}
 
               {isLoading && (
                 <div className="flex items-start gap-2.5">
@@ -549,76 +744,71 @@ export function ChatWidget() {
         )}
       </AnimatePresence>
 
-      {/* ── Tooltip d'invite ────────────────────────────────────────────── */}
-      <AnimatePresence>
-        {showTooltip && !isOpen && (
-          <motion.div
-            initial={{ opacity: 0, x: -12, scale: 0.92 }}
-            animate={{ opacity: 1, x: 0, scale: 1 }}
-            exit={{ opacity: 0, x: -8, scale: 0.95 }}
-            transition={{ type: 'spring', stiffness: 340, damping: 28 }}
-            className="fixed bottom-8 left-20 sm:left-24 z-[9997] max-w-[220px]"
-          >
-            <div
+
+      {/* ── Bulle d'appel + label "Une question ?" ──────────────────────── */}
+      <div className="fixed bottom-24 right-4 z-[9998] flex items-center gap-3">
+
+        {/* Label visible tant que le chat est fermé */}
+        <AnimatePresence>
+          {!isOpen && (
+            <motion.button
+              key="label"
+              initial={{ opacity: 0, x: -10 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -10 }}
+              transition={{ delay: 1.2, duration: 0.4 }}
+              onClick={() => setIsOpen(true)}
               className="
-                relative bg-background border border-border/50 rounded-2xl rounded-bl-sm
-                px-4 py-3 shadow-xl text-sm text-foreground leading-snug cursor-pointer
+                bg-background border border-border/60 rounded-full
+                px-4 py-2.5 text-sm font-medium text-foreground
+                whitespace-nowrap shadow-lg
+                hover:border-primary/50 hover:text-primary transition-colors
+                focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/60
               "
-              style={{ boxShadow: '0 8px 32px rgba(0,0,0,0.3)' }}
-              onClick={() => { setIsOpen(true); setShowTooltip(false); }}
+              style={{ boxShadow: '0 4px 16px rgba(0,0,0,0.15)' }}
+              aria-label="Ouvrir le chat"
             >
-              Une question sur nos formations ?
-              {/* Petite flèche vers la bulle */}
-              <span className="absolute -bottom-2 left-4 w-3 h-3 bg-background border-b border-l border-border/50 rotate-[-45deg]" />
-            </div>
-
-            {/* Croix de fermeture discrète */}
-            <button
-              onClick={(e) => {
-                e.stopPropagation();
-                setShowTooltip(false);
-                sessionStorage.setItem('weid-tooltip-seen', '1');
-              }}
-              className="absolute -top-2 -right-2 w-5 h-5 rounded-full bg-muted border border-border/40 flex items-center justify-center text-foreground/50 hover:text-foreground transition-colors"
-              aria-label="Fermer"
-            >
-              <X className="w-3 h-3" />
-            </button>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      {/* ── Bulle d'appel ───────────────────────────────────────────────── */}
-      <motion.button
-        onClick={() => setIsOpen(o => !o)}
-        aria-label={isOpen ? 'Fermer le chat' : 'Ouvrir le chat'}
-        whileHover={{ scale: 1.06 }}
-        whileTap={{ scale: 0.94 }}
-        className="
-          fixed bottom-6 left-6 z-[9998]
-          w-14 h-14 sm:w-16 sm:h-16 rounded-full
-          bg-primary
-          flex items-center justify-center
-          focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/60
-        "
-        style={{ boxShadow: '0 4px 20px rgba(0,0,0,0.35)' }}
-      >
-        <AnimatePresence mode="wait">
-          {isOpen ? (
-            <motion.span key="close" initial={{ rotate: -90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: 90, opacity: 0 }} transition={{ duration: 0.15 }}>
-              <X className="w-6 h-6 text-primary-foreground" />
-            </motion.span>
-          ) : (
-            <motion.span key="open" initial={{ rotate: 90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: -90, opacity: 0 }} transition={{ duration: 0.15 }}>
-              <MessageCircle className="w-6 h-6 text-primary-foreground" />
-            </motion.span>
+              Une question ?
+            </motion.button>
           )}
         </AnimatePresence>
 
-        {hasUnread && !isOpen && (
-          <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-emerald-400 border-2 border-background animate-pulse" />
-        )}
-      </motion.button>
+        <motion.button
+          onClick={() => setIsOpen(o => !o)}
+          aria-label={isOpen ? 'Fermer le chat' : 'Ouvrir le chat'}
+          whileHover={{ scale: 1.06 }}
+          whileTap={{ scale: 0.94 }}
+          className="
+            relative
+            w-14 h-14 sm:w-16 sm:h-16 rounded-full
+            bg-primary flex-shrink-0
+            flex items-center justify-center
+            focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/60
+          "
+          style={{ boxShadow: '0 4px 20px rgba(0,0,0,0.35)' }}
+        >
+          {/* Ping ring — jusqu'au premier clic */}
+          {!isOpen && !hasEverOpened && (
+            <span className="absolute inset-0 rounded-full bg-primary/40 animate-ping" />
+          )}
+
+          <AnimatePresence mode="wait">
+            {isOpen ? (
+              <motion.span key="close" initial={{ rotate: -90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: 90, opacity: 0 }} transition={{ duration: 0.15 }}>
+                <X className="w-6 h-6 text-primary-foreground" />
+              </motion.span>
+            ) : (
+              <motion.span key="open" initial={{ rotate: 90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: -90, opacity: 0 }} transition={{ duration: 0.15 }}>
+                <MessageCircle className="w-6 h-6 text-primary-foreground" />
+              </motion.span>
+            )}
+          </AnimatePresence>
+
+          {hasUnread && !isOpen && (
+            <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-emerald-400 border-2 border-background animate-pulse" />
+          )}
+        </motion.button>
+      </div>
     </>
   );
 }

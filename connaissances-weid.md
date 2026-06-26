@@ -1,8 +1,8 @@
-<!-- Fichier auto-généré le 2026-06-11 09:43 UTC — ne pas modifier à la main -->
+<!-- Fichier auto-généré le 2026-06-26 13:55 UTC — ne pas modifier à la main -->
 
 # Base de connaissances — WeiD Education
 
-> Généré automatiquement le 2026-06-11 09:43 UTC à partir du code source React/Vite.
+> Généré automatiquement le 2026-06-26 13:55 UTC à partir du code source React/Vite.
 > Source : `src/` (composants publics, pages, données).
 > Ne pas modifier manuellement — relancer `node scripts/extract-content.js` pour mettre à jour.
 
@@ -141,6 +141,29 @@
 - Salle d'étude & bibliothèque
 - Paris 16ème - Avenue Raymond Poincaré
 
+## src/components/ChatWidget.tsx
+
+- Visiter le campus ?
+- Recevoir notre brochure ?
+- Brochure souhaitee *
+- Assistant WeiD
+- Inscrivez-vous a nos prochaines Journees Portes Ouvertes.
+- S'inscrire aux Portes Ouvertes
+- Laissez vos coordonnees, notre equipe vous envoie la brochure choisie.
+- Nouvelle conversation
+- Réinitialiser la conversation
+- Bonjour, je suis l'assistant virtuel de WeiD Education. Comment puis-je vous aider ?
+- Prepa ECG
+- Prepa Scientifique (MPSI / PCSI)
+- Toutes les formations
+- Nous contacter
+- Une erreur est survenue.
+- assistant
+- system
+- Prenom *
+- Telephone (optionnel)
+- Posez votre question...
+
 ## src/components/CircularValueCards.tsx
 
 - WeiD
@@ -211,7 +234,6 @@
 - Hébergement & Restauration
 - Actualités
 - Actionnaires
-- Nous contacter
 - Candidater
 - Travailler avec nous
 - WeiD Logo
@@ -253,9 +275,9 @@
 - MPSI · MP2I · PCSI
 - Bachelor Artistes & Sportifs
 - La Classe Préparatoire ECG où étudier n'a plus la même signification. Une des meilleures de France en seulement trois ans d'existence.
-- Une Classe Préparatoire à effectif réduit (28 étudiants max) pour un accompagnement sur mesure par un corps professoral d'exception.
+- Une Classe Préparatoire à effectif réduit (24 étudiants max) pour un accompagnement sur mesure par un corps professoral d'exception.
 - Le Bachelor d'un nouveau genre, entièrement dédié aux artistes et sportifs de haut niveau.
-- 28 max.
+- 24 max.
 - L'école
 
 ## src/components/HeroSection.tsx
@@ -278,7 +300,7 @@
 ## src/components/Navbar.tsx
 
 - Classe préparatoire aux Grandes Écoles de Commerce
-- Classes préparatoires Scientifique et PCSI/PSI-PC à effectifs réduits (28 élèves par classe)
+- Classes préparatoires Scientifique et PCSI/PSI-PC à effectifs réduits (24 élèves par classe)
 - Bachelor pour artistes & sportifs de haut niveau
 - Notre Histoire
 - Notre vision pédagogique
@@ -1354,7 +1376,6 @@
 - 👆 Cliquez sur une ou plusieurs formations pour commencer
 - Choisissez votre format de découverte
 - Durée : 2h30 — Rencontrez professeurs et étudiants, visitez le campus
-- Toutes les formations
 - Réunions d'information en ligne
 - Au cours de ces réunions, le directeur de l'école, accompagné d'un étudiant, présente les fondamentaux du Bachelor : philosophie, pédagogie, cours, admission, débouchés…
 - La présentation est suivie d'un temps d'échange pour répondre à vos questions.
@@ -1960,7 +1981,7 @@
 - Un rythme soutenu mais équilibré, avec des DS le lundi matin, des khôlles régulières et des RDV pédagogiques individuels pour un suivi personnalisé.
 - LES SPÉCIFICITÉS DE NOTRE EMPLOI DU TEMPS :
 - Étude surveillée (non-obligatoire) de 19h30 à 21h30 pour permettre un cadre de travail le plus efficace possible.
-- Des cours en effectifs réduits pour faciliter l'apprentissage et le lien avec le professeur (maximum 28 étudiants par classe).
+- Des cours en effectifs réduits pour faciliter l'apprentissage et le lien avec le professeur (maximum 24 étudiants par classe).
 - *L'emploi du temps des khôlles peut varier d'une semaine à l'autre (certaines sont entre 12:15 et 14:00). Par ailleurs, la répartition des cours peut être amenée à évoluer à la marge. Cette configuration est surtout là pour donner une idée plus précise du volume horaire type.
 - La parole à nos étudiants
 - Découvrez le témoignage de nos étudiants sur leur expérience au sein de WeiD Prépa Scientifique.
@@ -1981,7 +2002,7 @@
 - 28 écoles
 - 70 écoles
 - 69 écoles
-- Prépa scientifique à Paris en classes de 28 étudiants maximum : MPSI vers MP et PCSI vers PSI/PC. Formation d'excellence et accompagnement personnalisé pour intégrer Polytechnique, Centrale, Mines.
+- Prépa scientifique à Paris en classes de 24 étudiants maximum : MPSI vers MP et PCSI vers PSI/PC. Formation d'excellence et accompagnement personnalisé pour intégrer Polytechnique, Centrale, Mines.
 - étudiants maximum par classe
 - accès aux locaux
 - d'anglais/français (vs 2h ailleurs)
@@ -1991,8 +2012,8 @@
 - Où se situe la Prépa Scientifique WeiD Education ?
 - Quels sont les tarifs de la Prépa Scientifique WeiD ?
 - Quels profils sont admis en Prépa Scientifique à WeiD ?
-- La Prépa MPSI/PCSI de WeiD Education est une classe préparatoire scientifique située à Paris 16ème, préparant aux concours d'entrée des grandes écoles d'ingénieurs (Polytechnique, CentraleSupélec, Mines, ENS...) dans des classes de 28 étudiants maximum.
-- Les classes de Prépa Scientifique à WeiD accueillent un maximum de 28 étudiants, soit environ 50% de moins que la moyenne nationale. Cette taille réduite permet un suivi individualisé et une interaction constante avec les professeurs.
+- La Prépa MPSI/PCSI de WeiD Education est une classe préparatoire scientifique située à Paris 16ème, préparant aux concours d'entrée des grandes écoles d'ingénieurs (Polytechnique, CentraleSupélec, Mines, ENS...) dans des classes de 24 étudiants maximum.
+- Les classes de Prépa Scientifique à WeiD accueillent un maximum de 24 étudiants, soit environ 50% de moins que la moyenne nationale. Cette taille réduite permet un suivi individualisé et une interaction constante avec les professeurs.
 - WeiD propose les filières MPSI (Mathématiques, Physique et Sciences de l'Ingénieur) et PCSI (Physique, Chimie et Sciences de l'Ingénieur) en première année, puis MP/MP*, PC/PC* et PSI/PSI* en deuxième année.
 - WeiD Education propose des tarifs adaptés avec des possibilités de paiement échelonné et un système d'exonération des frais de scolarité. Pour connaître les tarifs détaillés, contactez directement l'équipe WeiD.
 - La Prépa Scientifique WeiD accueille principalement des lycéens en Terminale avec les spécialités mathématiques et physique-chimie, mais aussi des étudiants en réorientation post-bac souhaitant intégrer une classe préparatoire scientifique d'excellence.
@@ -2590,3 +2611,500 @@
 - Champs invalides
 - Choisir une filière…
 - Précisez ici toute information importante.
+
+## [Supabase] Équipe pédagogique WeiD
+
+### Professeurs de la Prépa ECG (Économique et Commerciale)
+
+**Jean-Baptiste Chaniot**
+- Titre : Professeur d'ESH 
+- Matière : ESH
+- Qualifications : Doctorant en économie à Polytechnique, major HEC 2018
+- Biographie : Jean-Baptiste Chaniot est professeur d’ESH à WeiD. Major du concours HEC Paris en 2018, il a poursuivi un Master en économie à l’École polytechnique. Il termine son doctorat en économie à l’Institut Polytechnique de Paris au sein du CREST (Centre de recherche en économie et statistique à l’ENSAE), sous la direction du prix Nobel d’économie Philippe Aghion et de Pierre Boyer. Jean-Baptiste est intervenu comme chargé de TD en économie à l’École polytechnique et assistant de recherche au Collège de
+
+**Aurore Boni**
+- Titre : Professeure agrégée de Philosophie
+- Matière : Philosophie
+- Qualifications : Agrégation de philosophie, autrice de manuels, jury de concours
+- Biographie : Agrégée de philosophie, Aurore Boni est professeur de Lettres et Philosophie en classes préparatoires en première et deuxième année ECG au sein de WeiD où elle prépare les étudiants aux épreuves écrites et orales avec une attention particulière portée à la rigueur conceptuelle, à la structuration de la pensée et à la qualité de l’expression. Spécialiste de l’Antiquité et de la métaphysique, elle est autrice d’ouvrages pédagogiques de référence pour les étudiants de CPGE, notamment 100 fiches de 
+
+**Marina Burke**
+- Titre : Professeure d'anglais
+- Matière : Anglais
+- Qualifications : Correctrice et conceptrice de concours
+- Biographie : Professeure permanente à HEC Paris, Marina BURKE enseigne également à CentraleSupélec. Native anglophone, bilingue en français et titulaire d’un diplôme Bac+5, elle est professeure d’anglais en CPGE depuis de nombreuses années. Membre du jury des oraux d’HEC, Marina BURKE est aussi correctrice des épreuves écrites des concours HEC, CentraleSupélec et Mines Ponts. Son enseignement allie exigence, bienveillance et sens de la transmission.
+
+**Axel Delmotte**
+- Titre : Professeur d'anglais
+- Matière : Anglais
+- Qualifications : Docteur (Ph.D.) en linguistique anglaise
+- Biographie : Axel Delmotte est diplômé d’une école de commerce et docteur (Ph.D.) en linguistique anglaise de l’Université René Descartes – Paris V. Spécialiste reconnu de la langue et de la culture anglophones, il est également traducteur et auteur de nombreux ouvrages de référence destinés aux étudiants du supérieur et des classes préparatoires, publiés chez des éditeurs académiques de premier plan.  Il enseigne dans l’enseignement supérieur depuis plus de vingt ans, notamment à l’Université Paris Dauphine
+
+**Jacques Malet**
+- Titre : Professeur de Mathématiques
+- Matière : Mathématiques
+- Qualifications : Agrégé de mathématiques
+- Biographie : Agrégé de mathématiques, professeur de chaire supérieure au lycée Saint Louis de 2001 à 2014, Jacques Malet fut aussi concepteur de sujets, correcteur et interrogateur pour HEC de 2010 à 2020, fonction qu'il assume à l'université Claude Bernard de Lyon I dans le cadre du concours d'entrée dans les écoles d'actuariat et de statistique (BECEAS). Il est par ailleurs diplômé de l'ISUP et possède un PhD en statistiques de Rutgers University, New Jersey.
+
+**Alban Moreau**
+- Titre : Professeur agrégé de Mathématiques
+- Matière : Mathématiques
+- Qualifications : Agrégation externe de mathématiques
+- Biographie : Après une math spé MP*, Alban Moreau est diplômé du magistère de mathématiques de l'ENS Ulm ainsi que d'un DEA de mathématiques pures de l'université d'Orsay. Il poursuit ses études de topologie algébrique et géométrie algébrique dans les universités de Paris 7, Nagoya et Munich (LMU) et a été reçu à l'agrégation externe de mathématiques. Il a enseigné à Ipesup en classe préparatoire HEC jusqu'en 2020 avant de rejoindre WeiD où il enseigne en première année.
+
+**Daniel Saadoun**
+- Titre : Professeur agrégé de Philosophie
+- Matière : Lettres et Philosophie
+- Qualifications :  Agrégé de philosophie, correcteur de concours et ancien membre de jury
+- Biographie : Daniel Saadoun enseigne la philosophie en seconde année de la classe préparatoire ECG et à WeiD School Talents. À l'origine de la création de la classe préparatoire MPSI au lycée Saint-Louis, Daniel Saadoun est agrégé de philosophie, professeur de Philosophie et de culture générale - Chaire Supérieure, et a enseigné en classe préparatoire au Lycée Saint Louis à Paris de 1995 à 2018. Il a été correcteur de l'épreuve de culture générale du Concours d'entrée à l'ENA de 2000 à 2007, membre du jury d
+
+**Ambroise Soubrier**
+- Titre : Professeur de Mathématiques
+- Matière : Mathématiques
+- Biographie : Ambroise Soubrier est professeur de mathématiques à WeiD School Talents. Également enseignant et khôlleur en classes préparatoires, Ambroise accompagne les étudiants dans l'acquisition de bases mathématiques solides, d'une méthode de raisonnement exigeante et d'une véritable maîtrise des outils mathématiques attendus dans les parcours sélectifs de l'enseignement supérieur.
+
+**Charlotte Audiard**
+- Titre : Professeur agrégé d'anglais
+- Matière : Anglais
+- Qualifications : Agrégation d'anglais, normalienne, membre de jury de concours
+- Biographie : Charlotte Audiard est normalienne, agrégée d'anglais et titulaire d'un DEA en littérature anglaise et arts du spectacle. Elle enseigne en classes préparatoires dans un grand lycée parisien, est membre de jurys de concours (écoles de commerce et d'ingénieurs) et régulièrement sollicitée pour des traductions. Elle est également musicienne, passionnée de cinéma et de pédagogie, outils qu'elle met au service de son enseignement dans une approche de coaching personnalisé.
+
+**Renaud Farkoa**
+- Titre : Professeur de Mathématiques
+- Matière : Mathématiques
+- Biographie : En Mathématiques, l’équipe a été renforcée en 2025 par l’arrivée de Renaud Farkoa, enseignant en première année de classe préparatoire et pour le Bachelor Talents à WeiD. Pédagogue hors pair, ayant préalablement enseigné pendant plus d’une vingtaine d’années à la réussite d’élèves de terminale et en classes préparatoires, Renaud Farkoa assure de nombreux stages intensifs de Mathématiques et sait comment faire franchir un cap aux étudiants dont il a la charge. L’écart entre le niveau en mathémati
+
+**Blaise Bachofen**
+- Titre : Professeur agrégé de Philosophie
+- Matière : Lettres et Philosophie
+- Qualifications : Agrégation et doctorat de Philosophie, normalien
+- Biographie : Normalien, agrégé et docteur en philosophie, Blaise Bachofen a enseigné la culture générale et la philosophie jusqu'en 2022 en classes préparatoires à Ipesup-Prepasup. Il est maitre de conférences à Cergy Paris-Université et à l'IEP de Saint Germain-en-Laye. Spécialiste du XVIIIème siècle, il l'est plus encore de Rousseau auquel il a consacré sa thèse, publiée chez Payot, et une édition commentée du Discours sur l'inégalité chez Garnier Flammarion.
+
+**Juliette de Dieuleveult**
+- Titre : Professeure agrégé de lettres modernes
+- Matière : Lettres et Philosophie
+- Qualifications : Agrégation de lettres modernes, normalienne
+- Biographie : Normalienne (Ulm), agrégée de lettres modernes, Juliette de Dieuleveult a travaillé en cabinets ministériels (Recherche, Agriculture et Économie) comme responsable des discours du Ministre et en marketing chez L'Oréal. Docteur en études latines et théologie, elle est chercheuse en littérature patristique, spécialiste de saint Augustin. Outre ses publications scientifiques, elle a récemment fait paraître un Saint Augustin autrement  aux éditions Parole & Silence.
+
+**David Colle**
+- Titre : Fondateur & Professeur d'ESH
+- Matière : ESH
+- Qualifications : Docteur en économie, auteur de manuels
+- Biographie : Diplômé de l’université Paris IX Dauphine, David Colle a commencé à enseigner durant la préparation de sa thèse de doctorat à Paris IX, Paris XIII, et s’est spécialisé en théorie monétaire et financière, en histoire de la pensée économique et en épistémologie. Il a été professeur d’économie en classes préparatoires aux grandes écoles de commerce et à l’ENA à Ipesup de 2006 à 2020 puis Intégrale entre 2020 et 2022. Il a travaillé auprès du Ministre de l’Industrie, des PME et du commerce extérieur
+
+**Bénédicte Ourbak**
+- Titre : Professeur de géopolitique, agrégée d'histoire
+- Matière : Géopolitique
+- Qualifications : Agrégée d'histoire, diplômée d'HEC, autrice de manuel
+- Biographie : Agrégée d'histoire, Bénédicte Ourbak est aussi diplômée d'HEC Paris et de l'Université Paris II Panthéon-Assas. Elle enseigne l'HGG en première et deuxième année ECG et au sein du programme Talents de WeiD, où elle est désormais responsable du collège de Géopolitique. Sa pédagogie est entièrement tournée vers l’efficacité en dissertation pour laquelle elle vient de terminer un manuel à paraître aux Presses Universitaires de France (PUF). Ancienne avocate, ancienne khôlleuse en géopolitique au Ly
+
+**François Ratte**
+- Titre : Professeur de géopolitique, agrégé d'histoire
+- Matière : Géopolitique
+- Qualifications : Agrégation d'histoire, normalien
+- Biographie : Normalien, agrégé d'histoire, ancien élève du Lycée Louis-le-Grand, François Ratte enseigne l'HGG en première année — année décisive, qui permet d’acquérir les fondamentaux notionnels et méthodologiques de la discipline, et en particulier des connaissances approfondies sur le XXe siècle, indispensables pour réussir au concours.  Rédacteur des comptes rendus à l'Assemblée nationale depuis plus de treize ans et ayant travaillé au Conseil de l'Europe à Strasbourg, il côtoie au quotidien les acteurs
+
+**Jean-François Cailleux**
+- Titre : Professeur agrégé d'Allemand
+- Matière : Allemand
+- Qualifications : Agrégation d'allemand, normalien
+- Biographie : Jean-François est un ancien élève de l'Ecole Normale Supérieure de la rue d'Ulm, licencié d'anglais et agrégé de l'Université en allemand. Durant toute sa carrière, il a enseigné en classes préparatoires dans l'enseignement public aussi bien que privé. Jusqu'à son départ à la retraite de l'Education Nationale en 2017, il a été Professeur de Chaire Supérieure et enseigné la littérature allemande dans les classes d'hypokhagne et khâgne du Lycée Fénelon à Paris. Parallèlement, il a travaillé à IPES
+
+**Jaime Avila-Martínez**
+- Titre : Professeur agrégé d'Espagnol
+- Matière : Espagnol
+- Qualifications : Agrégation d'espagnol, normalien, jury de concours
+- Biographie : Ancien élève de l'École normale supérieure de Lyon et professeur agrégé d'espagnol, Jaime Avila-Martínez a notamment enseigné à l'université de Paris I Panthéon-Sorbonne et Sciences-Po Paris. Il enseigne en classe préparatoire aux grandes écoles littéraire et commerciale au lycée Stanislas à Paris et à WeiD. Jaime participe à de nombreux jurys de concours (Agrégation externe d'espagnol, CAPES externe d'espagnol, Concours général des lycées). Il travaille en tandem avec Claudina Corel.
+
+**Claudina Corel**
+- Titre : Professeure agrégée d'Espagnol
+- Matière : Espagnol
+- Qualifications : Agrégation d'espagnol, jury de concours
+- Biographie : Agrégée d'espagnol, Claudina Corel a été jury aux concours du Capes et a participé au pilotage des nouveaux programmes LLCE. Elle a par ailleurs été formatrice à l'Agrégation interne à Paris IV Sorbonne et au collège Sévigné. Passionnée de cinéma, elle l'a enseigné dans le cadre des cours d'Arts Visuels et a animé un ciné-club au Studio des Ursulines pendant dix ans. Elle enseigne actuellement en CPGE à Sainte Croix à Neuilly et à WeiD et poursuit son travail de traductrice pour des revues de ps
+
+**Anne-Gaëlle Delhaye**
+- Titre : Professeure agrégée d'Italien
+- Matière : Italien
+- Qualifications : Agrégation d'italien, autrice de manuels
+- Biographie : Agrégée d'italien, Anne-Gaëlle Delhaye enseigne depuis une vingtaine d'années, au lycée puis en classes préparatoires ECG ou dans le cadre de l'inter-scolarité pour des élèves d'Henri IV et de Louis le Grand. Elle est également directrice d'écoles bilingues, traductrice et auteur de Se préparer aux épreuves de traduction en italien (Ellipses, 2021).
+
+**Kang Wang**
+- Titre : Professeure de Chinois
+- Matière : Chinois
+- Qualifications : Professeur de chinois à la Sorbonne, conceptrice et membre de jury HEC
+- Biographie : Kang Wang est conceptrice et membre de jury pour diverses concours dont celui d’HEC. Ancienne professeure de chinois et de civilisation comparée à l'Université Paris-Sorbonne et dans des écoles de commerce, elle est depuis 2024 professeure à WeiD où sa méthode pédagogique, à la fois rigoureuse et personnalisée, intègre une riche dimension culturelle et civilisationnelle.
+
+**Gabriel Koutchinsky**
+- Titre : Professeur d'Informatique & Python
+- Matière : Informatique
+- Biographie : Diplômé d'HEC et data scientist, il apporte une vision pratique et professionnelle de l'informatique.
+
+**Timothée Gautier**
+- Titre : Professeur agrégé de philosophie
+- Matière : Lettres et Philosophie
+- Biographie : Timothée Gautier a intégré l'école normale supérieure de Lyon en 2011 après avoir fait ses classes préparatoires à Daniélou.  Pendant un an, il a étudié à l'université de Rome - Sapienza. Puis, il a été à l'université Columbia (New York). Timothée Gautier obtient son doctorat de philosophie en 2022 à l'Université Paris 1 Panthéon-Sorbonne.  Docteur en philosophie, professeur de culture générale en classe préparatoire des grandes écoles, Timothée Gautier enseigne, aujourd'hui, au lycée Franklin (
+
+**Antoine Desjonquères**
+- Titre : Professeur agrégé de lettres modernes
+- Matière : Lettres et Philosophie
+- Qualifications : Agrégation de lettres modernes
+- Biographie : Antoine Desjonquères est professeur agrégé de lettres modernes en classes préparatoires. Il enseigne par ailleurs en classe préparatoire, et notamment en assurant des colles à Stanislas.
+
+**René de Nicolay**
+- Titre : Professeur de synthèse, agrégé de lettres classiques
+- Matière : Lettres et Philosophie
+- Qualifications : Agrégation de lettres classiques, docteur en philologie et philosophie
+- Biographie : René de Nicolay est agrégé de lettres classiques, titulaire d'un master d'histoire ancienne et docteur en philologie et philosophie de l'Antiquité à la Renaissance.  Il a enseigné à Princeton et à l'École normale supérieure.  Il est également ancien conseiller études et discours au cabinet du Premier ministre.
+
+**Edwige Suaudeau**
+- Titre : Professeur agrégé d'économie
+- Matière : ESH
+- Qualifications : Agrégation d'économie
+- Biographie : Edwige Suaudeau est agrégée d'économie, enseignante en première année au sein de WeiD Prépa. Elle enseigne également à Saint-Michel de Picpus.
+
+### Professeurs de la prepa-mpsi
+
+**Samy Sissaid**
+- Titre : Professeur d'Informatique et Sciences de l'Ingénieur
+- Matière : Informatique
+- Qualifications : Diplômé de l’École polytechnique et de l’École des Mines de Paris, et a été associé de recherche à Harvard et à l’Université de Californie à Berkeley
+- Biographie : Samy Sisaid est diplômé de l'<strong class="text-primary">École polytechnique</strong> et de l'École des Mines de Paris, et a été associé de recherche à <strong class="text-primary">Harvard</strong> et à l'Université de Californie à <strong class="text-primary">Berkeley</strong>. Son parcours scientifique et technologique l'a conduit à travailler dans des domaines variés, de la physique à la biologie en passant par le numérique, en France comme à l'international. Engagé de longue date pour l'ens
+
+**Paulette Laigroz**
+- Titre : Professeure agrégée de Physique-Chimie
+- Matière : Physique-Chimie
+- Qualifications : Agrégation de physique, conceptrice et correctrice aux concours Mines-Ponts, CCINP. 
+- Biographie : Paulette Laigroz est un professeur de sciences physiques au parcours exceptionnel, formée à l'École normale supérieure après des classes préparatoires au lycée Janson de Sailly. Agrégée de physique, elle a enseigné dans les plus grands lycées (<strong class="text-primary">Louis-le-Grand, Hoche, lycée du Parc</strong>) ainsi qu'à l'international, notamment en Tunisie où elle a contribué à développer des filières d'excellence.  Actrice majeure des concours CPGE, elle participe depuis de nombreuses
+
+**Wenqi Shu-Quartier-dit-Maire**
+- Titre :  Professeure agrégée en sciences industrielles de l’ingénieur
+- Matière : Sciences Industrielles de l’Ingénieur
+- Qualifications : Professeur agrégée, normalienne
+- Biographie : Wenqi Shu-Quartier-dit-Maire est professeure agrégée de CPGE en sciences industrielles de l’ingénieur, spécialisée en intelligence artificielle. Ancienne élève de l’École Normale Supérieure, après avoir effectué sa classe préparatoire au Lycée Louis Le Grand, où elle a suivi un parcours en ingénierie informatique, elle a également étudié à l’Université Paris-Saclay (M1 E3A – IST) et à l’EPFL en électronique, informatique et intelligence artificielle. Elle est titulaire d’un Master 2 Mathématique
+
+**Cédric Cordoba**
+- Titre : Professeur agrégé de physique-chimie
+- Matière : Physique-Chimie
+- Qualifications : Agrégation de physique-chimie
+- Biographie : Cédric Cordoba est professeur agrégé de physique-chimie. Longtemps concepteur de sujets académiques et pilote auprès de l’Inspection académique, il intervient à Cergy-Pontoise dans la préparation à l’agrégation interne de physique-chimie. Il enseigne auprès de publics variés, du lycée à l’enseignement supérieur. Son enseignement associe exigence scientifique, clarté pédagogique et entraînement méthodique aux raisonnements attendus dans les formations et concours scientifiques exigeants.
+
+**Marina Burke**
+- Titre : Professeure d'anglais
+- Matière : Anglais
+- Qualifications : Correctrice et conceptrice de concours
+- Biographie : Professeure permanente à HEC Paris, Marina BURKE enseigne également à CentraleSupélec. Native anglophone, bilingue en français et titulaire d’un diplôme Bac+5, elle est professeure d’anglais en CPGE depuis de nombreuses années. Membre du jury des oraux d’HEC, Marina BURKE est aussi correctrice des épreuves écrites des concours HEC, CentraleSupélec et Mines Ponts. Son enseignement allie exigence, bienveillance et sens de la transmission.
+
+**Axel Delmotte**
+- Titre : Professeur d'anglais
+- Matière : Anglais
+- Qualifications : Docteur (Ph.D.) en linguistique anglaise
+- Biographie : Axel Delmotte est diplômé d’une école de commerce et docteur (Ph.D.) en linguistique anglaise de l’Université René Descartes – Paris V. Spécialiste reconnu de la langue et de la culture anglophones, il est également traducteur et auteur de nombreux ouvrages de référence destinés aux étudiants du supérieur et des classes préparatoires, publiés chez des éditeurs académiques de premier plan.  Il enseigne dans l’enseignement supérieur depuis plus de vingt ans, notamment à l’Université Paris Dauphine
+
+**Catherine Velay**
+- Titre : Professeure agrégée de Physique-Chimie
+- Matière : Physique-Chimie
+- Qualifications : Agrégée de physique
+- Biographie : Catherine Velay, diplômée de l'École normale supérieure de Lyon, est une figure de référence de l'enseignement de la physique en classes préparatoires scientifiques. <strong class="text-primary">Elle a exercé pendant près de quarante ans au lycée Louis-le-Grand</strong>, où elle a enseigné la physique en MPSI en chaire supérieure, formant plusieurs générations d'étudiants au plus haut niveau d'exigence académique. Cette longévité exceptionnelle au sein de l'un des lycées les plus sélectifs de Fr
+
+**Philippe Gallic**
+- Titre : Professeur agrégé de Mathématiques
+- Matière : Mathématiques
+- Qualifications : Agrégation de mathématiques, concepteur et correcteur de concours
+- Biographie : Philippe Gallic a enseigné la quasi totalité de sa carrière en classes préparatoires, d'abord en filière HEC puis en filière scientifique, en classe de mathématiques supérieures puis en mathématiques spéciales. <strong class="text-primary">Il a passé plus d'une vingtaine d'années au lycée Henri IV.</strong> Il a participé à de nombreux concours d'écoles d'ingénieurs, de recrutement de professeurs et a pendant une dizaine d'années, au tournant des années 2000, joué un rôle très actif au concours 
+
+**Pierre Rizkallah**
+- Titre : Professeur de Physique-Chimie
+- Matière : Physique-Chimie
+- Qualifications : Docteur en physique, polytechnicien
+- Biographie : Pierre Rizkallah est docteur en physique, diplômé de Sorbonne Université, après un parcours académique d'excellence. Ancien élève de l'<strong class="text-primary">École normale supérieure</strong> (ENS PSL), où il a suivi un master en physique statistique, il est également diplômé de l'<strong class="text-primary">École polytechnique</strong>, qu'il a intégrée à l'issue de sa scolarité en classes préparatoires au <strong class="text-primary">lycée Sainte-Geneviève</strong>. Il a poursuivi ses t
+
+**Dan Sarfati**
+- Titre : Professeur agrégé de Mathématiques
+- Matière : Mathématiques
+- Qualifications : Ancien élève de l’École polytechnique, diplômé de l’ENS et titulaire de l’agrégation de mathématiques
+- Biographie : <strong class="text-primary">Membre du jury d'écrit et d'oral du concours CentraleSupélec en filière MP</strong>, Dan Sarfati est une référence reconnue dans la préparation aux concours des grandes écoles d'ingénieurs. Professeur de mathématiques en classes préparatoires scientifiques, spécialiste de la filière PTSI, il enseigne au sein de l'Éducation nationale depuis plus de dix ans et est également responsable des mathématiques pour le concours universitaire des Écoles Centrale. Ancien élève d
+
+**Daniel Saadoun**
+- Titre : Professeur agrégé de Philosophie
+- Matière : Lettres et Philosophie
+- Qualifications :  Agrégé de philosophie, correcteur de concours et ancien membre de jury
+- Biographie : Daniel Saadoun enseigne la philosophie en seconde année de la classe préparatoire ECG et à WeiD School Talents. À l'origine de la création de la classe préparatoire MPSI au lycée Saint-Louis, Daniel Saadoun est agrégé de philosophie, professeur de Philosophie et de culture générale - Chaire Supérieure, et a enseigné en classe préparatoire au Lycée Saint Louis à Paris de 1995 à 2018. Il a été correcteur de l'épreuve de culture générale du Concours d'entrée à l'ENA de 2000 à 2007, membre du jury d
+
+**Tania Sanchez**
+- Titre : Agrégée de philosophie
+- Matière : Lettres et Philosophie
+- Qualifications : Agrégation de philosophie, autrice de manuels
+- Biographie : Tania Sanchez est professeure agrégée de philosophie et enseigne la philosophie au lycée, tout en préparant les étudiants de classes préparatoires commerciales à l'oral de culture générale. Auteure de 100 sujets pour réussir l'oral de culture générale publié aux éditions Bréal en 2021 et du Cahier d'exercices pour mieux comprendre l'actualité publié chez Studyrama en 2022, elle allie exigence académique, clarté conceptuelle et ancrage dans les enjeux contemporains. Conférencière pour Philonomist
+
+### Professeurs de la WeiD School Talents (Bachelor)
+
+**Aude Goéminne**
+- Titre : Normalienne, agrégée d'histoire
+- Matière : Géopolitique
+- Biographie : Aude Goeminne est normalienne et agrégée d'histoire, enseignante et auteure, spécialisée dans la transmission exigeante et accessible des grandes notions culturelles et historiques. Elle enseigne aujourd'hui auprès d'élèves et d'étudiants en mettant l'accent sur la rigueur intellectuelle, la capacité d'analyse et la structuration de la pensée, compétences clés dans l'enseignement supérieur. Auteure de plusieurs ouvrages de référence publiés chez Marabout, consacrés à l'histoire, à la mythologie 
+
+**Timothée Cardon**
+- Titre : HEC Paris, Polytechnique, Direction du Trésor
+- Matière : Économie
+- Biographie : Timothée Cardon est enseignant en économie à WeiD School Talents et travaille actuellement à la direction du Trésor. Diplômé de l'HEC Paris et de l'École polytechnique, il met au service de l'enseignement une solide formation académique et une connaissance fine des enjeux économiques contemporains. Passionné par la transmission et par la méthode, il accorde une attention particulière à la rigueur du raisonnement, à la structuration de la pensée et à la maîtrise des concepts fondamentaux attendus
+
+**Daniel Saadoun**
+- Titre : Professeur agrégé de Philosophie
+- Matière : Lettres et Philosophie
+- Qualifications :  Agrégé de philosophie, correcteur de concours et ancien membre de jury
+- Biographie : Daniel Saadoun enseigne la philosophie en seconde année de la classe préparatoire ECG et à WeiD School Talents. À l'origine de la création de la classe préparatoire MPSI au lycée Saint-Louis, Daniel Saadoun est agrégé de philosophie, professeur de Philosophie et de culture générale - Chaire Supérieure, et a enseigné en classe préparatoire au Lycée Saint Louis à Paris de 1995 à 2018. Il a été correcteur de l'épreuve de culture générale du Concours d'entrée à l'ENA de 2000 à 2007, membre du jury d
+
+**Ambroise Soubrier**
+- Titre : Professeur de Mathématiques
+- Matière : Mathématiques
+- Biographie : Ambroise Soubrier est professeur de mathématiques à WeiD School Talents. Également enseignant et khôlleur en classes préparatoires, Ambroise accompagne les étudiants dans l'acquisition de bases mathématiques solides, d'une méthode de raisonnement exigeante et d'une véritable maîtrise des outils mathématiques attendus dans les parcours sélectifs de l'enseignement supérieur.
+
+**Pierre-Adrien Babeau**
+- Titre : Global Brand Director Rémy Cointreau
+- Matière : Marketing
+- Biographie : Pierre-Adrien Babeau est professeur de marketing à WeiD School Talents et occupe actuellement le poste de Global Brand Director chez Rémy Cointreau, où il dirige les marques Rémy Martin et Louis XIII à l'échelle internationale. Fort de plus de dix ans d'expérience dans des groupes de tout premier plan, il a exercé des fonctions de direction stratégique au sein de Pernod Ricard, notamment comme Global Head of Portfolio, Advocacy & Hospitality pour Martell, Mumm et Perrier-Jouët, ainsi que comme G
+
+**Charles-Henri Sentis**
+- Titre : Expert-comptable, ex-Deloitte
+- Matière : Comptabilité générale
+- Biographie : Charles-Henri Sentis est professeur de comptabilité générale à WeiD School Talents et exerce aujourd'hui comme conseiller en gestion de patrimoine indépendant. Il a débuté sa carrière comme auditeur financier chez Deloitte France, où il a occupé des fonctions de chef de mission, intervenant sur des audits de comptes sociaux et consolidés en normes françaises et IFRS. Fort de cette expérience exigeante en cabinet et d'un parcours professionnel combinant finance, audit et conseil, il dispose d'une
+
+**Pierre-Louis Gourdoux**
+- Titre : Normalien, professeur de comptabilité
+- Matière : Comptabilité analytique
+- Biographie : Pierre-Louis Gourdoux est professeur de comptabilité analytique à WeiD School Talents, discipline clé permettant d'aller au-delà des bases comptables pour analyser finement les coûts, la performance et les décisions de gestion. Ancien élève de l'École normale supérieure, titulaire d'un Master 2 en économie-gestion, il dispose d'une expertise académique de haut niveau en comptabilité, finance et analyse économique. Il est également directeur pédagogique en école de commerce, formateur en DCG et D
+
+**Tania Sanchez**
+- Titre : Agrégée de philosophie
+- Matière : Lettres et Philosophie
+- Qualifications : Agrégation de philosophie, autrice de manuels
+- Biographie : Tania Sanchez est professeure agrégée de philosophie et enseigne la philosophie au lycée, tout en préparant les étudiants de classes préparatoires commerciales à l'oral de culture générale. Auteure de 100 sujets pour réussir l'oral de culture générale publié aux éditions Bréal en 2021 et du Cahier d'exercices pour mieux comprendre l'actualité publié chez Studyrama en 2022, elle allie exigence académique, clarté conceptuelle et ancrage dans les enjeux contemporains. Conférencière pour Philonomist
+
+**Charlotte Audiard**
+- Titre : Professeur agrégé d'anglais
+- Matière : Anglais
+- Qualifications : Agrégation d'anglais, normalienne, membre de jury de concours
+- Biographie : Charlotte Audiard est normalienne, agrégée d'anglais et titulaire d'un DEA en littérature anglaise et arts du spectacle. Elle enseigne en classes préparatoires dans un grand lycée parisien, est membre de jurys de concours (écoles de commerce et d'ingénieurs) et régulièrement sollicitée pour des traductions. Elle est également musicienne, passionnée de cinéma et de pédagogie, outils qu'elle met au service de son enseignement dans une approche de coaching personnalisé.
+
+**François Fillette**
+- Titre : HEC, Télécom Paris, entrepreneur
+- Matière : Stratégies et techniques de vente
+- Biographie : François Fillette est professeur de marketing et de vente à WeiD School Talents. Entrepreneur, il est cofondateur et CEO d'Akimbo, une société spécialisée dans la structuration, la formation et l'optimisation des équipes de vente B2B, accompagnant de nombreuses entreprises de premier plan sur leurs stratégies de croissance commerciale. Il enseigne également la vente et le growth à HEC Paris, où il transmet des méthodes directement issues du terrain et des standards les plus exigeants du monde pr
+
+**David Colle**
+- Titre : Fondateur & Professeur d'ESH
+- Matière : ESH
+- Qualifications : Docteur en économie, auteur de manuels
+- Biographie : Diplômé de l’université Paris IX Dauphine, David Colle a commencé à enseigner durant la préparation de sa thèse de doctorat à Paris IX, Paris XIII, et s’est spécialisé en théorie monétaire et financière, en histoire de la pensée économique et en épistémologie. Il a été professeur d’économie en classes préparatoires aux grandes écoles de commerce et à l’ENA à Ipesup de 2006 à 2020 puis Intégrale entre 2020 et 2022. Il a travaillé auprès du Ministre de l’Industrie, des PME et du commerce extérieur
+
+**Bénédicte Ourbak**
+- Titre : Professeur de Géopolitique et géostratégie
+- Matière : Géopolitique
+- Qualifications : Agrégée d'histoire
+- Biographie : Bénédicte Ourbak enseigne la Géopolitique et Géostratégie Contemporaine en deuxième année de classe préparatoire et au sein du programme Talents à WeiD School Talents. Agrégée d'histoire, diplômée d'HEC Paris et de l'Université Paris II Panthéon-Assas, elle développe une pédagogie tournée vers l'efficacité en dissertation et prépare un manuel de dissertation de géopolitique à paraître aux Presses Universitaires de France. Ancienne avocate, aujourd'hui analyste à l'Institut National des Affaires 
+
+**Flore Tirinzoni**
+- Titre : Agrégée d'anglais, professeur en classes préparatoires
+- Matière : Anglais
+- Biographie : Flore Tirinzoni enseigne en classes préparatoires BL et MP au lycée Bertholet à Annecy. Au sein du programme Talents, elle enseigne le cours de Global Challenges avec des groupes de niveau en effectif réduit (7 étudiants maximum) pour favoriser au maximum l'expression orale en anglais.
+
+**Aleth Mandula**
+- Titre : Écrivaine, fondatrice de la maison Éditions chronologie
+- Matière : Écriture
+- Biographie : Diplômée de Sciences-Po Paris, Aleth Mandula est devenue ensuite plume et encadre l'académie d'écriture au sein de WeiD School Talents. L'objectif de cette académie fut notamment de développer les compétences d'expression écrite des étudiants tout en les initiant à diverses formes d'écriture et de lecture.
+
+
+## [Supabase] Stages et accompagnements WeiD
+
+### WeiD Ascension
+*L'accompagnement en maths qui fait la différence*
+
+- **Tarif** : Sur demande
+- **Dates** : Année scolaire complète
+- **Durée** : 22 semaines
+- **Lieu** : Présentiel ou distanciel
+- **Description** : Après avoir propulsé sa classe préparatoire ECG parmi les meilleures de France dès sa première année, WeiD va plus loin. Depuis 2022, nous rassemblons les meilleurs professeurs pour faire réussir chaque étudiant. Un programme hebdomadaire en mathématiques, en petits groupes, sur place ou à distance, renforcé par des sessions ciblées dans les autres matières : l'accompagnement en maths qui fait la 
+- **Public** : Cet accompagnement complète votre formation principale et s'adresse aux étudiants de deuxième année et cubes qui visent l'excellence et veulent intégrer l'École de leurs rêves.
+- **Ce que comprend le stage** :
+  - 2h par semaine en présence ou à distance
+  - +30 annales corrigées (HEC, ESSEC, EM Lyon, EDHEC...)
+  - Un concours blanc corrigé par nos professeurs
+  - Sessions pour exceller dans les matières littéraires
+  - Accompagnement méthodologique tout au long de l'année
+  - Coaching individuel aux moments clés
+- **Page** : /formations/prepa-ecg/stages/weid-ascension
+
+### Stage Maths Appliquées 2ème année
+*Pré-rentrée en mathématiques appliquées*
+
+- **Tarif** : 650€
+- **Dates** : Du 25 au 29 août 2026
+- **Durée** : 15 heures
+- **Lieu** : 67 avenue Raymond Poincaré, 75016 — 67 avenue Raymond Poincaré, 75016
+- **Description** : Consolidez vos acquis de première année et anticipez les bases essentielles de deuxième année avec un professeur de classe préparatoire WeiD. 15 heures de maths intensives en 5 après-midis, en effectif réduit, pour entrer en carré avec un temps d'avance.
+- **Public** : Ce stage s'adresse aux étudiants de classe préparatoire ECG (option mathématiques appliquées) qui passent en deuxième année et souhaitent consolider leurs acquis de première année tout en anticipant les notions clés du programme de deuxième année.
+- **Ce que comprend le stage** :
+  - 5 après-midis intensives de 14h à 17h
+  - 15 heures de cours en présentiel
+  - Révision complète de la première année
+  - Anticipation des bases de deuxième année
+  - Effectifs réduits
+  - Travail personnel accompagné
+- **Page** : /formations/prepa-ecg/stages/maths-appliquees-2a
+
+### Stage Pré-rentrée
+*Abordez la classe préparatoire avec une totale sérénité*
+
+- **Tarif** : 590€
+- **Dates** : Du 10 au 20 août 2026
+- **Durée** : 20 heures
+- **Lieu** : Distanciel
+- **Description** : Deux semaines de cours de mathématiques intensifs en visio pour poser des bases solides avant la rentrée en classe préparatoire. Encadré par Ambroise Soubrier, pédagogue reconnu et professeur de WeiD Prépa.
+- **Public** : Ce stage s'adresse à tout étudiant de Terminale qui aspire à intégrer une classe préparatoire — ECG, MPSI ou PCSI. Le programme couvre les mathématiques appliquées et approfondies pour préparer toutes les filières.
+- **Ce que comprend le stage** :
+  - 7 séances intensives en visio sur 2 semaines
+  - Tous les matins de 9h à 12h (9h-11h le 20 août)
+  - 20 heures de cours au total
+  - Maths appliquées ET maths approfondies
+  - Accès aux replays de toutes les séances
+  - Documents récapitulatifs et exercices
+- **Page** : /formations/prepa-ecg/stages/pre-rentree
+
+### Summer Camp Maths & Sport
+*Renforcez vos maths avant la prépa sans sacrifier vos vacances*
+
+- **Tarif** : 1 590€
+  (Tarif étudiant WeiD : 1390 €)
+- **Dates** : Du 22 au 29 août 2026
+- **Durée** : 8 jours (22-29 août 2026)
+- **Lieu** : Blois
+- **Description** : Un stage intensif pour les élèves de Terminale qui souhaitent renforcer leur niveau en mathématiques avant l'entrée en classe préparatoire dans un cadre sportif et un esprit d'équipe
+- **Public** : Ce programme s'adresse aux futurs préparationnaires souhaitant combiner préparation académique intensive et activités sportives pour arriver en forme physique et mentale à la rentrée.
+- **Ce que comprend le stage** :
+  - Cours de mathématiques intensifs le matin
+  - Activités sportives l'après-midi
+  - Hébergement sur place
+  - Encadrement par des professeurs WeiD
+- **Page** : /formations/prepa-ecg/stages/summer-camp
+
+### Suivi Annuel
+*Accompagnement personnalisé vers la prépa*
+
+- **Tarif** : Sur demande
+- **Dates** : À définir
+- **Durée** : Année scolaire
+- **Lieu** : À définir
+- **Description** : Un programme d'accompagnement sur mesure pour les élèves souhaitant intégrer une classe préparatoire. Un suivi régulier et personnalisé pour préparer votre réussite dès le lycée.
+- **Public** : Ce programme s'adresse aux lycéens en Première et Terminale souhaitant se préparer à l'exigence de la classe préparatoire et maximiser leurs chances de réussite.
+- **Ce que comprend le stage** :
+  - Suivi personnalisé régulier
+  - Préparation aux méthodes de travail de prépa
+  - Renforcement en mathématiques
+  - Conseils d'orientation personnalisés
+- **Page** : /formations/prepa-ecg/stages/suivi-annuel
+
+
+## [Supabase] Journées Portes Ouvertes (JPO)
+
+Les prochaines Journées Portes Ouvertes WeiD :
+
+- **mardi 30 juin 2026**
+  - Horaires : 18h30 – 19h30
+  - Format : Campus WeiD - 67 avenue Raymond Poincaré, 75016 Paris
+  - Détail : Réunion d'information en ligne — Dédiée aux élèves de Première
+  - Programme : school-talents
+  - Inscription possible sur le site
+
+- **mercredi 8 juillet 2026**
+  - Horaires : 18h – 20h30
+  - Format : Campus WeiD - 67 avenue Raymond Poincaré, 75016 Paris
+  - Détail : Journée Portes Ouvertes — Dédiée aux élèves de Première
+  - Programme : tous
+  - Inscription possible sur le site
+
+Page d'inscription : /portes-ouvertes
+
+## [Supabase] Résultats aux concours — WeiD Prépa ECG
+
+WeiD publie l'intégralité de ses résultats étudiant par étudiant :
+
+### Promotion 2025
+- Lazare Hochet-Raab → ESSEC
+- Yanis Sebai → ESSEC
+- Lili-Rose Boudrie → ESSEC
+- Jaimé Da Costa Carneiro → ESSEC
+
+### Promotion 2024
+- Adrien Hajeri → HEC Paris
+- Clara Curtil → ESSEC
+- Quentin Brisemur → HEC Paris
+- Benjamin Mephon → ESSEC
+- Jeanne Février → ESSEC
+- Louis Rameix → ESSEC
+
+### Promotion 2023
+- Fouad Nadra Ya → EDHEC / EM Lyon
+
+
+## [Supabase] Témoignages d'étudiants WeiD
+
+**Adrien**
+- Étudiant Maths Appro / ESH — HEC (2024)
+- Programme : prepa-ecg
+- « Je retiens de mon passage à WeiD l'excellente ambiance au sein des classes ainsi que l'attention particulière que l'équipe éducative porte envers les étudiants. En effet, j'ai apprécié le soutien permanent de cette équipe et le fait que ses membres soient toujours à l'écoute des élèves. J'ajoute que »
+
+**Carla **
+- Maths Appli / ESH — ESCP (2025)
+- Programme : prepa-ecg
+- « J’ai choisi de khûber à WeiD en prépa ECG et je n’aurais pas pu être plus satisfaite de la formation que j’y ai reçue !
+Simon Chaussende et David Colle, les deux fondateurs de WeiD sont véritablement passionnés par leur travail, et cela se ressent. Nous avons été accompagné de A à Z, de la préparati »
+
+**Benjamin**
+- Étudiant Maths Appli / HGG — ESSEC (2024)
+- Programme : prepa-ecg
+- « WeiD c'est : un super enseignement grâce à d'excellents professeurs, un effectif réduit qui permet aux élèves de mieux apprendre et comprendre. C'est une super prépa et je suis content d'avoir été élève à Weid. Les petits effectifs, les locaux ouverts 24/24h et l'engagement des professeurs envers le »
+
+**Imad**
+- Athlète de 800m, cross — Athlétisme (Étudiant en 1ère année)
+- Programme : talents
+- « Grâce à WeiD School Talents, j'ai pu accéder à un enseignement de grande qualité tout en poursuivant ma passion pour l'athlétisme ! »
+
+**Margaux**
+- Cavalière de niveau international — Équitation (Étudiante en 2ème année)
+- Programme : talents
+- « Avec WeiD School Talents, j'ai trouvé l'équilibre parfait entre ma vie de sportive de haut niveau et mes ambitions académiques. »
+
+**Melvin**
+- Volleyeur professionnel — Volleyball (Étudiant en 2ème année)
+- Programme : talents
+- « Ce que WeiD m'apporte dépasse mes attentes. Moi qui cherchais avant tout à poursuivre de bonnes études, j'ai trouvé bien plus qu'une simple école. »
+
+**Martin**
+- Athlète de l'équipe de France de canoë-kayak — Canoë-kayak (Étudiant en 2ème année)
+- Programme : talents
+- « WeiD School Talents me permet d'aborder avec sérénité mon double projet sportif et académique ! »
+
+**Sophie**
+- Mère de Alexandre — ESCP (2024)
+- Programme : prepa-ecg
+- « WeiD offre une approche pédagogique qui allie enseignement d'excellence et suivi personnalisé. Des conférences, des sorties culturelles, des Master Class thématiques permettent de cultiver la curiosité et d'appréhender différents environnements. Accéder à la connaissance demande un effort continu et »
+
+**Christophe**
+- Père de Romane — ESSEC (2024)
+- Programme : prepa-ecg
+- « J'avoue avoir été sceptique lorsque ma fille Romane m'a annoncé vouloir « cuber » dans cette toute nouvelle institution. La différence ici ? Une bienveillance des professeurs, avec des encouragements, des conseils, évitant le rabaissement systématique souvent pratiqué dans d'autres établissements. U »
+
+**Aissatou**
+- Étudiante (2025)
+- Programme : prepa-ecg
+- « M. Avila-Martinez m'a fait énormément progresser en espagnol. C'est un professeur très exigeant sur la méthode, et grâce à lui, j'ai vraiment appris à travailler l'espagnol, ma LV2, avec rigueur. Il m'a aidée à structurer ma pensée et à exprimer mes idées de façon plus claire et précise, aussi bien  »
+
+**Jaime**
+- Maths Appli / HGG — ESSEC 2025 (2025)
+- Programme : prepa-ecg
+- « J'aimerais parler de Monsieur Matterra, professeur de mathématiques appliquées. Monsieur Matterra est sûrement l'un des meilleurs professeurs de maths que j'ai eu, son approche des maths priorise la compréhension vraiment des maths dans son ensemble (applications dans la vie courante notamment) plut »
+
+**Farah**
+- Étudiante (2025)
+- Programme : prepa-ecg
+- « Parmi les rencontres marquantes de mon année de cube chez WeiD, celle avec Monsieur Saadoun a été déterminante. C'est un enseignant passionné, profondément investi dans la réussite de ses étudiants, qui ne se contente pas de "faire cours", mais qui accompagne, motive et pousse chacun à se dépasser. »

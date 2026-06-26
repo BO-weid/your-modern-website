@@ -50,7 +50,7 @@ import SchemaJsonLd from '@/components/SchemaJsonLd';
 import { generateCourseSchema, prepaMPSICourse, generateBreadcrumbSchema, generateFAQSchema } from '@/lib/schemas';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';;
 const stats = [{
-  value: '28',
+  value: '24',
   label: 'étudiants maximum par classe',
   icon: Users
 }, {
@@ -197,7 +197,7 @@ const tpPhotos = [
 const TPPhotoCarousel = () => {
   useDocumentHead({
     title: 'Prépa Scientifique Paris — MPSI & PCSI | WeiD Éducation',
-    description: 'Prépa scientifique à Paris en classes de 28 étudiants maximum : MPSI vers MP et PCSI vers PSI/PC. Formation d\'excellence et accompagnement personnalisé pour intégrer Polytechnique, Centrale, Mines.',
+    description: 'Prépa scientifique à Paris en classes de 24 étudiants maximum : MPSI vers MP et PCSI vers PSI/PC. Formation d\'excellence et accompagnement personnalisé pour intégrer Polytechnique, Centrale, Mines.',
     canonicalUrl: 'https://weid.education/formations/prepa-scientifique',
   });
 
@@ -287,11 +287,11 @@ const PrepaMPSI = () => {
   const mpsiFaqItems = useMemo(() => [
     {
       question: "Qu'est-ce que la Prépa MPSI/PCSI de WeiD Education ?",
-      answer: "La Prépa MPSI/PCSI de WeiD Education est une classe préparatoire scientifique située à Paris 16ème, préparant aux concours d'entrée des grandes écoles d'ingénieurs (Polytechnique, CentraleSupélec, Mines, ENS...) dans des classes de 28 étudiants maximum."
+      answer: "La Prépa MPSI/PCSI de WeiD Education est une classe préparatoire scientifique située à Paris 16ème, préparant aux concours d'entrée des grandes écoles d'ingénieurs (Polytechnique, CentraleSupélec, Mines, ENS...) dans des classes de 24 étudiants maximum."
     },
     {
       question: "Quelle est la taille des classes en Prépa Scientifique à WeiD ?",
-      answer: "Les classes de Prépa Scientifique à WeiD accueillent un maximum de 28 étudiants, soit environ 50% de moins que la moyenne nationale. Cette taille réduite permet un suivi individualisé et une interaction constante avec les professeurs."
+      answer: "Les classes de Prépa Scientifique à WeiD accueillent un maximum de 24 étudiants, soit environ 50% de moins que la moyenne nationale. Cette taille réduite permet un suivi individualisé et une interaction constante avec les professeurs."
     },
     {
       question: "Quelles filières sont proposées en Prépa Scientifique WeiD ?",
@@ -1052,7 +1052,7 @@ const PrepaMPSI = () => {
               <li className="flex items-start gap-3">
                 <span className="text-primary mt-1">•</span>
                 <span>
-                  <strong>Des cours en effectifs réduits</strong> pour faciliter l'apprentissage et le lien avec le professeur (maximum 28 étudiants par classe).
+                  <strong>Des cours en effectifs réduits</strong> pour faciliter l'apprentissage et le lien avec le professeur (maximum 24 étudiants par classe).
                 </span>
               </li>
             </ul>
