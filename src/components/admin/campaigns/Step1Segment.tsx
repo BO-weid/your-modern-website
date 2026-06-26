@@ -1,6 +1,7 @@
 import { Card } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -9,8 +10,10 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/comp
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Calendar } from '@/components/ui/calendar';
 import { useCampaignSegment, type SegmentFilters } from '@/hooks/useCampaignSegment';
+import { useCampaigns } from '@/hooks/useCampaigns';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useState, useMemo } from 'react';
-import { AlertCircle, Info, Users, CalendarIcon } from 'lucide-react';
+import { AlertCircle, Info, Users, CalendarIcon, Mail, MailOpen, X } from 'lucide-react';
 import { format, startOfWeek, startOfMonth, subDays } from 'date-fns';
 import { fr } from 'date-fns/locale';
 import NonTargetableSheet from './NonTargetableSheet';
@@ -22,7 +25,10 @@ interface Props {
   setFilters: (f: SegmentFilters) => void;
   excludeRecentDays: number;
   setExcludeRecentDays: (n: number) => void;
+  manualEmails: string[];
+  setManualEmails: (v: string[]) => void;
 }
+
 
 // Source buckets (normalisés depuis crm_talents.source via SQL normalize_talent_source())
 const SOURCE_LABELS: Record<string, string> = {
@@ -211,21 +217,211 @@ function DateRangeBlock({
   );
 }
 
-export default function Step1Segment({ filters, setFilters, excludeRecentDays, setExcludeRecentDays }: Props) {
+function OpenedCampaignBlock({
+  filters,
+  update,
+}: {
+  filters: SegmentFilters;
+  update: (patch: Partial<SegmentFilters>) => void;
+}) {
+  const { data: campaigns } = useCampaigns();
+  // Campagnes pertinentes : déjà envoyées (sent / sending) avec au moins 1 destinataire
+  const eligible = useMemo(
+    () => (campaigns ?? []).filter((c) => ['sent', 'sending'].includes(c.status ?? '')),
+    [campaigns],
+  );
+  const selectedId = filters.opened_campaign_id ?? '';
+  const minCount = filters.opened_min_count ?? 1;
+
+  const clear = () =>
+    update({ opened_campaign_id: undefined, opened_min_count: undefined });
+
+  return (
+    <div>
+      <div className="flex items-center gap-1.5 mb-2">
+        <MailOpen className="h-3.5 w-3.5 text-muted-foreground" />
+        <Label className="text-sm">A ouvert une campagne précédente</Label>
+        <TooltipProvider>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <button type="button" className="text-muted-foreground hover:text-foreground" aria-label="Aide">
+                <Info className="h-3.5 w-3.5" />
+              </button>
+            </TooltipTrigger>
+            <TooltipContent className="max-w-xs">
+              Ne garde que les leads qui ont ouvert la campagne sélectionnée au moins N fois.
+              Utile pour recibler les engagés / chauds.
+            </TooltipContent>
+          </Tooltip>
+        </TooltipProvider>
+        {selectedId && (
+          <button
+            type="button"
+            onClick={clear}
+            className="ml-auto text-xs text-muted-foreground hover:text-foreground underline inline-flex items-center gap-1"
+          >
+            <X className="h-3 w-3" /> Retirer
+          </button>
+        )}
+      </div>
+      <div className="flex flex-wrap gap-2 items-center">
+        <Select
+          value={selectedId || 'none'}
+          onValueChange={(v) =>
+            update({
+              opened_campaign_id: v === 'none' ? undefined : v,
+              opened_min_count: v === 'none' ? undefined : minCount,
+            })
+          }
+        >
+          <SelectTrigger className="w-[320px] h-9 text-sm">
+            <SelectValue placeholder="Sélectionner une campagne envoyée…" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="none">— Aucun filtre —</SelectItem>
+            {eligible.map((c) => (
+              <SelectItem key={c.id} value={c.id}>
+                {c.name} {c.sent_at ? `· ${format(new Date(c.sent_at), 'dd MMM yyyy', { locale: fr })}` : ''}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        {selectedId && (
+          <div className="flex items-center gap-1.5 text-sm">
+            <span className="text-muted-foreground">Ouvert au moins</span>
+            <Input
+              type="number"
+              min={1}
+              max={50}
+              value={minCount}
+              onChange={(e) =>
+                update({ opened_min_count: Math.max(1, parseInt(e.target.value) || 1) })
+              }
+              className="w-16 h-9"
+            />
+            <span className="text-muted-foreground">fois</span>
+          </div>
+        )}
+      </div>
+      {eligible.length === 0 && (
+        <p className="text-xs text-muted-foreground mt-2">
+          Aucune campagne envoyée disponible pour filtrer.
+        </p>
+      )}
+    </div>
+  );
+}
+
+export default function Step1Segment({ filters, setFilters, excludeRecentDays, setExcludeRecentDays, manualEmails, setManualEmails }: Props) {
   const [showNonTargetable, setShowNonTargetable] = useState(false);
   const [showSample, setShowSample] = useState(false);
-  const { data: summary, isLoading } = useCampaignSegment(filters, excludeRecentDays, null);
+  const [rawEmailsInput, setRawEmailsInput] = useState<string>(manualEmails.join('\n'));
+  const [rawExcludedInput, setRawExcludedInput] = useState<string>((filters.excluded_emails ?? []).join('\n'));
+  const manualMode = manualEmails.length > 0;
+  const { data: summary, isLoading } = useCampaignSegment(filters, excludeRecentDays, null, !manualMode);
 
   const update = (patch: Partial<SegmentFilters>) => setFilters({ ...filters, ...patch });
+
+  const parseEmails = (raw: string): string[] => {
+    const list = raw
+      .split(/[\s,;]+/)
+      .map((e) => e.trim().toLowerCase())
+      .filter(Boolean);
+    return Array.from(new Set(list));
+  };
+  const emailRegex = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+  const parsedEmails = useMemo(() => parseEmails(rawEmailsInput), [rawEmailsInput]);
+  const validEmails = useMemo(() => parsedEmails.filter((e) => emailRegex.test(e)), [parsedEmails]);
+  const invalidCount = parsedEmails.length - validEmails.length;
+
+  const applyManualEmails = () => {
+    setManualEmails(validEmails);
+  };
+  const clearManualEmails = () => {
+    setRawEmailsInput('');
+    setManualEmails([]);
+  };
+
+
+
+  const parsedExcluded = useMemo(() => parseEmails(rawExcludedInput), [rawExcludedInput]);
+  const validExcluded = useMemo(() => parsedExcluded.filter((e) => emailRegex.test(e)), [parsedExcluded]);
+  const invalidExcludedCount = parsedExcluded.length - validExcluded.length;
+  const currentExcluded = filters.excluded_emails ?? [];
+  const excludedDirty = validExcluded.length !== currentExcluded.length || validExcluded.some((e, i) => e !== currentExcluded[i]);
+
+  const applyExcludedEmails = () => {
+    update({ excluded_emails: validExcluded.length ? validExcluded : undefined });
+  };
+  const clearExcludedEmails = () => {
+    setRawExcludedInput('');
+    update({ excluded_emails: undefined });
+  };
+
 
   return (
     <div className="space-y-6">
       <div>
         <h2 className="text-xl font-semibold mb-1">Étape 1 — Segment</h2>
         <p className="text-sm text-muted-foreground">
-          Définissez les filtres pour cibler les destinataires. Les exclusions automatiques garantissent la conformité légale.
+          Définissez les filtres pour cibler les destinataires, ou collez directement une liste d'emails.
         </p>
       </div>
+
+      <Card className="p-5 space-y-3 bg-muted/20 border-primary/20">
+        <div className="flex items-center justify-between gap-2 flex-wrap">
+          <div className="flex items-center gap-2">
+            <Mail className="h-4 w-4" />
+            <Label className="text-sm font-medium">Liste d'emails directe (optionnel)</Label>
+          </div>
+          {manualMode && (
+            <Badge variant="default" className="bg-primary/90">
+              Mode liste manuelle actif — {manualEmails.length} email{manualEmails.length > 1 ? 's' : ''}
+            </Badge>
+          )}
+        </div>
+        <p className="text-xs text-muted-foreground">
+          Collez une liste d'emails (un par ligne, ou séparés par virgule/point-virgule).
+          Si renseignée, elle <strong>remplace</strong> les filtres ci-dessous. Les désabonnés et l'équipe interne restent exclus automatiquement.
+        </p>
+        <Textarea
+          value={rawEmailsInput}
+          onChange={(e) => setRawEmailsInput(e.target.value)}
+          placeholder="ex.&#10;jean.dupont@example.com&#10;marie.martin@example.com"
+          rows={5}
+          className="font-mono text-xs"
+        />
+        <div className="flex items-center justify-between gap-2 flex-wrap text-xs">
+          <div className="text-muted-foreground">
+            {parsedEmails.length === 0 ? (
+              <span>Aucun email saisi</span>
+            ) : (
+              <span>
+                <strong className="text-foreground">{validEmails.length}</strong> email{validEmails.length > 1 ? 's' : ''} valide{validEmails.length > 1 ? 's' : ''}
+                {invalidCount > 0 && <span className="text-amber-500"> · {invalidCount} invalide{invalidCount > 1 ? 's' : ''} ignoré{invalidCount > 1 ? 's' : ''}</span>}
+              </span>
+            )}
+          </div>
+          <div className="flex gap-2">
+            {manualMode && (
+              <Button type="button" variant="outline" size="sm" onClick={clearManualEmails}>
+                Effacer la liste
+              </Button>
+            )}
+            <Button
+              type="button"
+              size="sm"
+              onClick={applyManualEmails}
+              disabled={validEmails.length === 0 || (manualEmails.length === validEmails.length && manualEmails.every((e, i) => e === validEmails[i]))}
+            >
+              Utiliser cette liste
+            </Button>
+          </div>
+        </div>
+      </Card>
+
+      <div className={cn('space-y-6', manualMode && 'opacity-50 pointer-events-none')}>
+
 
       <Card className="p-5 space-y-5 bg-muted/20">
         <MultiToggle
@@ -254,6 +450,7 @@ export default function Step1Segment({ filters, setFilters, excludeRecentDays, s
           onChange={(v) => update({ classe_in: v.length ? v : undefined })}
         />
         <DateRangeBlock filters={filters} update={update} />
+        <OpenedCampaignBlock filters={filters} update={update} />
       </Card>
 
       <Card className="p-5 space-y-4 bg-muted/20">
@@ -303,59 +500,135 @@ export default function Step1Segment({ filters, setFilters, excludeRecentDays, s
           </div>
         </div>
       </Card>
+      </div>
 
-      <Alert className="border-primary/30 bg-primary/5">
-        <Users className="h-4 w-4" />
-        <AlertDescription>
-          {isLoading ? (
-            <span>Calcul du segment…</span>
-          ) : summary ? (
-            <div className="space-y-2">
+      <Card className="p-5 space-y-3 bg-muted/20 border-amber-500/30">
+        <div className="flex items-center justify-between gap-2 flex-wrap">
+          <div className="flex items-center gap-2">
+            <X className="h-4 w-4 text-amber-500" />
+            <Label className="text-sm font-medium">Exclure des emails spécifiques (optionnel)</Label>
+          </div>
+          {currentExcluded.length > 0 && (
+            <Badge variant="outline" className="border-amber-500/40 text-amber-600">
+              {currentExcluded.length} email{currentExcluded.length > 1 ? 's' : ''} exclu{currentExcluded.length > 1 ? 's' : ''}
+            </Badge>
+          )}
+        </div>
+        <p className="text-xs text-muted-foreground">
+          Collez les emails à retirer de cette campagne (un par ligne, ou séparés par virgule/point-virgule).
+          S'applique aussi bien à la liste filtrée qu'à une liste manuelle.
+        </p>
+        <Textarea
+          value={rawExcludedInput}
+          onChange={(e) => setRawExcludedInput(e.target.value)}
+          placeholder="ex.&#10;personne.a.retirer@example.com"
+          rows={4}
+          className="font-mono text-xs"
+        />
+        <div className="flex items-center justify-between gap-2 flex-wrap text-xs">
+          <div className="text-muted-foreground">
+            {parsedExcluded.length === 0 ? (
+              <span>Aucun email à exclure</span>
+            ) : (
+              <span>
+                <strong className="text-foreground">{validExcluded.length}</strong> email{validExcluded.length > 1 ? 's' : ''} valide{validExcluded.length > 1 ? 's' : ''}
+                {invalidExcludedCount > 0 && <span className="text-amber-500"> · {invalidExcludedCount} invalide{invalidExcludedCount > 1 ? 's' : ''} ignoré{invalidExcludedCount > 1 ? 's' : ''}</span>}
+              </span>
+            )}
+          </div>
+          <div className="flex gap-2">
+            {currentExcluded.length > 0 && (
+              <Button type="button" variant="outline" size="sm" onClick={clearExcludedEmails}>
+                Tout réintégrer
+              </Button>
+            )}
+            <Button
+              type="button"
+              size="sm"
+              variant="secondary"
+              onClick={applyExcludedEmails}
+              disabled={!excludedDirty}
+            >
+              Appliquer l'exclusion
+            </Button>
+          </div>
+        </div>
+      </Card>
+
+
+
+      {manualMode ? (
+        <Alert className="border-primary/30 bg-primary/5">
+          <Users className="h-4 w-4" />
+          <AlertDescription>
+            <div className="space-y-1">
               <div className="text-lg font-semibold text-foreground">
-                {summary.unique_recipients.toLocaleString('fr-FR')} destinataires uniques sélectionnés
+                {manualEmails.length.toLocaleString('fr-FR')} destinataire{manualEmails.length > 1 ? 's' : ''} (liste manuelle)
               </div>
-              <ul className="text-xs text-muted-foreground space-y-1 list-none">
-                <li>• {summary.duplicates_merged} talents fusionnés (même email → 1 destinataire)</li>
-                <li>
-                  •{' '}
+              <p className="text-xs text-muted-foreground">
+                Les filtres de segment sont ignorés. Les désabonnés et l'équipe interne (@weid) restent exclus automatiquement à l'envoi.
+              </p>
+            </div>
+          </AlertDescription>
+        </Alert>
+      ) : (
+        <Alert className="border-primary/30 bg-primary/5">
+          <Users className="h-4 w-4" />
+          <AlertDescription>
+            {isLoading ? (
+              <span>Calcul du segment…</span>
+            ) : summary ? (
+              <div className="space-y-2">
+                <div className="text-lg font-semibold text-foreground">
+                  {summary.unique_recipients.toLocaleString('fr-FR')} destinataires uniques sélectionnés
+                </div>
+                <ul className="text-xs text-muted-foreground space-y-1 list-none">
+                  <li>• {summary.duplicates_merged} talents fusionnés (même email → 1 destinataire)</li>
+                  <li>
+                    •{' '}
+                    <button
+                      type="button"
+                      className="underline hover:text-foreground"
+                      onClick={() => setShowNonTargetable(true)}
+                    >
+                      {summary.non_targetable_talents} non ciblables → voir la liste
+                    </button>
+                  </li>
+                  <li>
+                    • {summary.excluded_internal_team} membre{summary.excluded_internal_team > 1 ? 's' : ''} de l'équipe exclu{summary.excluded_internal_team > 1 ? 's' : ''} automatiquement (@weid.one/.education/.fr)
+                  </li>
+                  {summary.excluded_unsubscribed > 0 && (
+                    <li>• {summary.excluded_unsubscribed} désabonnés exclus (RGPD)</li>
+                  )}
+                  {summary.excluded_recent > 0 && (
+                    <li>• {summary.excluded_recent} récemment contactés exclus</li>
+                  )}
+                  {(summary.excluded_manual ?? 0) > 0 && (
+                    <li>• {summary.excluded_manual} email{(summary.excluded_manual ?? 0) > 1 ? 's' : ''} exclu{(summary.excluded_manual ?? 0) > 1 ? 's' : ''} manuellement</li>
+                  )}
+                </ul>
+                {summary.first_contact && (
+                  <div className="text-xs text-muted-foreground flex items-center gap-1 pt-1">
+                    <Info className="h-3 w-3" /> Premier destinataire : {summary.first_contact.first_name} {summary.first_contact.last_name} ({summary.first_contact.email})
+                  </div>
+                )}
+                <div className="pt-1">
                   <button
                     type="button"
-                    className="underline hover:text-foreground"
-                    onClick={() => setShowNonTargetable(true)}
+                    className="text-xs text-primary hover:underline"
+                    onClick={() => setShowSample(true)}
                   >
-                    {summary.non_targetable_talents} non ciblables → voir la liste
+                    Voir un échantillon de 10 destinataires →
                   </button>
-                </li>
-                <li>
-                  • {summary.excluded_internal_team} membre{summary.excluded_internal_team > 1 ? 's' : ''} de l'équipe exclu{summary.excluded_internal_team > 1 ? 's' : ''} automatiquement (@weid.one/.education/.fr)
-                </li>
-                {summary.excluded_unsubscribed > 0 && (
-                  <li>• {summary.excluded_unsubscribed} désabonnés exclus (RGPD)</li>
-                )}
-                {summary.excluded_recent > 0 && (
-                  <li>• {summary.excluded_recent} récemment contactés exclus</li>
-                )}
-              </ul>
-              {summary.first_contact && (
-                <div className="text-xs text-muted-foreground flex items-center gap-1 pt-1">
-                  <Info className="h-3 w-3" /> Premier destinataire : {summary.first_contact.first_name} {summary.first_contact.last_name} ({summary.first_contact.email})
                 </div>
-              )}
-              <div className="pt-1">
-                <button
-                  type="button"
-                  className="text-xs text-primary hover:underline"
-                  onClick={() => setShowSample(true)}
-                >
-                  Voir un échantillon de 10 destinataires →
-                </button>
               </div>
-            </div>
-          ) : (
-            <span>Aucune donnée disponible</span>
-          )}
-        </AlertDescription>
-      </Alert>
+            ) : (
+              <span>Aucune donnée disponible</span>
+            )}
+          </AlertDescription>
+        </Alert>
+      )}
+
 
       <NonTargetableSheet open={showNonTargetable} onOpenChange={setShowNonTargetable} />
       <SampleRecipientsSheet

@@ -214,16 +214,24 @@ const handler = async (req: Request): Promise<Response> => {
         console.error("Error in email tracking:", trackingError);
       }
 
-      // Start active workflow for JPO trigger
+      // Start active workflow for JPO trigger (générique "jpo") + workflows ciblant cette JPO précise ("jpo_date")
       try {
-        const { data: activeWorkflow } = await supabase
-          .from("email_workflows")
+        // Récupère l'id de la jpo_dates qui correspond à la date soumise
+        const { data: jpoDateRow } = await supabase
+          .from("jpo_dates")
           .select("id")
-          .eq("trigger_type", "jpo")
+          .eq("date_evenement", data.date_jpo)
+          .eq("event_type", "jpo")
           .eq("is_active", true)
-          .single();
+          .maybeSingle();
 
-        if (activeWorkflow) {
+        const { data: matchingWorkflows } = await supabase
+          .from("email_workflows")
+          .select("id, trigger_type, trigger_jpo_date_id")
+          .eq("is_active", true)
+          .or(`trigger_type.eq.jpo,and(trigger_type.eq.jpo_date,trigger_jpo_date_id.eq.${jpoDateRow?.id ?? "00000000-0000-0000-0000-000000000000"})`);
+
+        for (const activeWorkflow of matchingWorkflows || []) {
           const { data: triggerNode } = await supabase
             .from("email_workflow_nodes")
             .select("id")
@@ -231,41 +239,42 @@ const handler = async (req: Request): Promise<Response> => {
             .eq("node_type", "trigger")
             .single();
 
-          if (triggerNode) {
-            const { data: execution, error: execError } = await supabase
-              .from("email_workflow_executions")
-              .insert({
-                workflow_id: activeWorkflow.id,
-                contact_id: data.contact_id,
-                current_node_id: triggerNode.id,
-                status: "running",
-                context: {
-                  trigger_type: "jpo",
-                  program: data.programme,
-                  email_event_id: emailEventId,
-                  contact_email: data.email,
-                  contact_name: `${data.prenom} ${data.nom}`,
-                  jpo_date: data.date_jpo,
-                },
-              })
-              .select("id")
-              .single();
+          if (!triggerNode) continue;
 
-            if (execError) {
-              console.error("Error creating workflow execution:", execError);
-            } else if (execution) {
-              console.log("Workflow execution created:", execution.id);
-              
-              const executeUrl = `${supabaseUrl}/functions/v1/execute-workflow-step`;
-              fetch(executeUrl, {
-                method: "POST",
-                headers: {
-                  "Content-Type": "application/json",
-                  "Authorization": `Bearer ${supabaseServiceKey}`,
-                },
-                body: JSON.stringify({ execution_id: execution.id }),
-              }).catch(err => console.error("Error calling execute-workflow-step:", err));
-            }
+          const { data: execution, error: execError } = await supabase
+            .from("email_workflow_executions")
+            .insert({
+              workflow_id: activeWorkflow.id,
+              contact_id: data.contact_id,
+              current_node_id: triggerNode.id,
+              status: "running",
+              context: {
+                trigger_type: activeWorkflow.trigger_type,
+                program: data.programme,
+                email_event_id: emailEventId,
+                contact_email: data.email,
+                contact_name: `${data.prenom} ${data.nom}`,
+                jpo_date: data.date_jpo,
+              },
+            })
+            .select("id")
+            .single();
+
+          if (execError) {
+            console.error("Error creating workflow execution:", execError);
+            continue;
+          }
+          if (execution) {
+            console.log("Workflow execution created:", execution.id, "for workflow", activeWorkflow.id);
+            const executeUrl = `${supabaseUrl}/functions/v1/execute-workflow-step`;
+            fetch(executeUrl, {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                "Authorization": `Bearer ${supabaseServiceKey}`,
+              },
+              body: JSON.stringify({ execution_id: execution.id }),
+            }).catch(err => console.error("Error calling execute-workflow-step:", err));
           }
         }
       } catch (workflowError) {

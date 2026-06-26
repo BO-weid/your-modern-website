@@ -1,34 +1,48 @@
-# Bug : 2 185 leads collés au 2 avril 2026
+# Documents allégés pour les cubes ECG
 
-## Cause identifiée
-La colonne `crm_talents.last_activity_at` (affichée comme « Date » dans le tableau et utilisée pour le tri) est définie comme `NOT NULL DEFAULT now()`. Lors d'un import en masse le **2 avril 2026** (entre 12h15 et 21h05), 2 185 talents ont été créés et leur `last_activity_at` a été initialisé à cet instant.
+## Contexte
+Aujourd'hui, le formulaire `/candidature` (src/pages/Candidature.tsx) demande aux candidats ECG :
+- 5 bulletins (labels adaptés selon le niveau)
+- 2 copies (Philo + SES/HGG)
+- 1 document complémentaire optionnel
 
-Vérifié en base :
-- 2 185 lignes ont `last_activity_at` sur 2026-04-02
-- Pour ces 2 185 lignes, `last_activity_at = created_at` exactement
-- Aucune activité réelle (interaction, ouverture brochure, candidature…) ne les a « bumpées » depuis
+Pour les **cubes ECG** (program = `prepa-ecg` ET niveau = `cube`), on ne veut plus que :
+- 2 derniers bulletins de classe préparatoire
+- 1 relevé de notes BCE
 
-Le tableau trie/affiche par `last_activity_at`, donc tout ce paquet apparaît à la même date — d'où l'impression que « presque tous les leads sont au 2 avril ».
+Tout le reste (coordonnées, parents, options, motivation…) reste inchangé.
 
-## Correctif proposé
+## Détection du cas
+Ajout d'un helper `isEcgCube = formData.program === 'prepa-ecg' && formData.niveau === 'cube'`.
 
-### 1. Migration SQL
-- Rendre `last_activity_at` **nullable** et retirer le default `now()` (pour ne plus salir les futurs imports).
-- Recalculer `last_activity_at` pour **tous les talents** à partir des vrais signaux d'activité, en prenant le `MAX` parmi :
-  - `interactions.submitted_at` (sur le `contact_id`)
-  - `brochure_follow_ups.updated_at`
-  - `contact_activity_logs.created_at`
-  - `candidatures.submitted_at` / `updated_at`
-  - `email_events.created_at` (ouvertures/clics liés au contact)
-- Si aucun signal réel n'existe → `last_activity_at = NULL` (le tableau bascule alors sur `date_contact`, comportement déjà en place dans `CRMTalentsTable.tsx`).
+## Changements UI (Étape 3 — Documents)
 
-### 2. UI
-Aucun changement nécessaire : `CRMTalentsTable` utilise déjà `last_activity_at || date_contact` pour l'affichage et le tri (ligne 319-320, 359). Une fois la base nettoyée, les dates redeviendront cohérentes.
+1. **Bulletins** : si `isEcgCube`, n'afficher et n'exiger que **2 champs** (bulletin1, bulletin2) avec les labels :
+   - « Bulletin 1 (Prépa — dernier bulletin disponible) * »
+   - « Bulletin 2 (Prépa — bulletin précédent) * »
+   Les autres `bulletin3..5` ne sont pas affichés ni validés.
 
-### 3. Vérification post-migration
-Relancer la requête de répartition par jour pour confirmer que le pic du 2 avril a disparu et que les dates sont étalées.
+2. **Copies (Philo + SES/HGG)** : masquées pour les cubes ECG. `getRequiredCopies()` retourne `[]` dans ce cas (en plaçant la condition avant le bloc `prepa-ecg` existant).
 
-## Pas de risque de régression
-- Les triggers `bump_talent_last_activity_*` continuent de mettre à jour `last_activity_at` à chaque vraie activité.
-- L'affichage tombe naturellement sur `date_contact` quand `last_activity_at` est NULL.
-- L'import futur (via `crm_talents_auto_link_contact`) ne touche pas à `last_activity_at`, donc plus de pollution.
+3. **Nouveau champ « Relevé de notes BCE »** (obligatoire, uniquement pour cubes ECG) :
+   - Remplace visuellement le bloc « Document complémentaire » pour ce cas.
+   - Réutilise le slot existant `files.documentComplementaire` et `documentComplementaireUrl` (déjà câblé end-to-end vers `submit-candidature` → `candidatures.cv_url`), pour éviter une migration de schéma.
+   - Label : « Relevé de notes BCE * ».
+   - Indicateur d'upload existant.
+
+4. **Document complémentaire optionnel** : masqué pour les cubes ECG (puisque le slot est réutilisé par le relevé BCE).
+
+5. **Encadré d'information** (lignes ~1351-1367) : ajouter une variante pour cubes ECG indiquant « 2 derniers bulletins de prépa + relevé de notes BCE ».
+
+## Validation
+Dans les fonctions `validateStep3` (lignes ~471 et ~511) :
+- Si `isEcgCube` : exiger seulement bulletin1, bulletin2 et `documentComplementaire` (BCE). Ne pas exiger bulletin3-5 ni les copies.
+- Sinon : comportement actuel inchangé.
+
+## Upload / soumission
+La logique d'upload (lignes 566-611) fonctionne déjà sur les fichiers présents — bulletin3-5 et copies seront simplement absents/null pour les cubes ECG, donc pas de modification structurelle nécessaire. `documentComplementaire` est déjà uploadé et envoyé via `documentComplementaireUrl`.
+
+## Hors scope
+- Pas de modif des fonctions edge (`submit-candidature`) ni du schéma DB.
+- Pas de modif de la page admin de relecture (les bulletins manquants seront simplement absents).
+- Pas de modif des autres niveaux ECG (carré, bizut) ni des autres programmes.

@@ -91,6 +91,55 @@ Deno.serve(async (req) => {
       });
     }
 
+    // Optionnel : cadence d'envoi (emails/minute) et planification.
+    const throttlePerMinute = Number.isFinite(body?.throttle_per_minute)
+      ? Math.max(1, Math.min(1000, Math.floor(body.throttle_per_minute)))
+      : null;
+    // send_interval_seconds : si défini, override throttle_per_minute pour cadences ultra-lentes
+    // (ex. 1 mail toutes les 2 min). 0 ou null = pas d'intervalle, on retombe sur throttle_per_minute.
+    const sendIntervalSeconds = Number.isFinite(body?.send_interval_seconds) && body.send_interval_seconds > 0
+      ? Math.max(1, Math.min(86400, Math.floor(body.send_interval_seconds)))
+      : null;
+    const scheduledAtRaw = body?.scheduled_at;
+    let scheduledAt: Date | null = null;
+    if (scheduledAtRaw) {
+      const d = new Date(scheduledAtRaw);
+      if (isNaN(d.getTime())) {
+        return new Response(JSON.stringify({ error: "scheduled_at_invalid" }), {
+          status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+      scheduledAt = d;
+    }
+
+    // Persiste la cadence si fournie (avant tout enqueue, pour qu'elle s'applique).
+    if (throttlePerMinute !== null || scheduledAt !== null || sendIntervalSeconds !== null) {
+      const patch: Record<string, unknown> = { updated_at: new Date().toISOString() };
+      if (throttlePerMinute !== null) patch.throttle_per_minute = throttlePerMinute;
+      if (scheduledAt !== null) patch.scheduled_at = scheduledAt.toISOString();
+      // On écrit toujours send_interval_seconds (même à null) pour pouvoir le désactiver.
+      patch.send_interval_seconds = sendIntervalSeconds;
+      await supabase.from("email_campaigns").update(patch).eq("id", campaignId);
+    }
+
+    // Si planification future : on marque "scheduled" et on n'enqueue pas maintenant.
+    // Le cron process-campaign-batch s'occupe d'enqueue à l'heure prévue.
+    if (scheduledAt && scheduledAt.getTime() > Date.now() + 30_000) {
+      await supabase
+        .from("email_campaigns")
+        .update({ status: "scheduled", updated_at: new Date().toISOString() })
+        .eq("id", campaignId);
+      return new Response(JSON.stringify({
+        ok: true,
+        scheduled: true,
+        scheduled_at: scheduledAt.toISOString(),
+        throttle_per_minute: throttlePerMinute,
+        campaign_id: campaignId,
+      }), {
+        status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
     // Health check Resend
     const resendKey = Deno.env.get("RESEND_API_KEY");
     if (!resendKey) {
@@ -123,6 +172,7 @@ Deno.serve(async (req) => {
         status: 412, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
+
 
     // Enqueue — use the user-authenticated client so is_admin()/auth.uid()
     // inside the SECURITY DEFINER function resolves correctly.

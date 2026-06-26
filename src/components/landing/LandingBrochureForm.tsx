@@ -24,6 +24,7 @@ interface LandingBrochureFormProps {
   onLeadSubmit?: (extra?: any) => void;
   brochureHighlights?: string[];
   scarcityText?: string;
+  programChoices?: Array<{ value: string; label: string; redirectTo?: string }>;
 }
 
 const DEFAULT_HIGHLIGHTS = [
@@ -51,16 +52,23 @@ const LandingBrochureForm = ({
   onLeadSubmit,
   brochureHighlights,
   scarcityText,
+  programChoices,
 }: LandingBrochureFormProps) => {
   const navigate = useNavigate();
   const [step, setStep] = useState<1 | 2>(1);
   const [isLoading, setIsLoading] = useState(false);
+  const [selectedChoice, setSelectedChoice] = useState<string | null>(
+    programChoices && programChoices.length > 0 ? null : null
+  );
   const [formData, setFormData] = useState({
     firstName: '',
     email: '',
     lastName: '',
     phone: '',
   });
+
+  const activeChoice = programChoices?.find((c) => c.value === selectedChoice) || null;
+  const effectiveProgram = activeChoice?.value || program;
 
   const highlights = brochureHighlights || DEFAULT_HIGHLIGHTS;
   const urgencyText = scarcityText ?? DEFAULT_SCARCITY;
@@ -79,6 +87,10 @@ const LandingBrochureForm = ({
 
   const handleStep1 = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (programChoices && programChoices.length > 0 && !selectedChoice) {
+      toast({ title: 'Choix requis', description: 'Veuillez sélectionner une filière.', variant: 'destructive' });
+      return;
+    }
     if (!formData.firstName.trim() || !formData.email.trim()) return;
 
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -131,7 +143,7 @@ const LandingBrochureForm = ({
         await supabase.from('interactions').insert({
           contact_id: contactId,
           interaction_type: 'brochure',
-          program,
+          program: effectiveProgram,
           form_source: formSource || `landing_page_${landingPageSlug}`,
           utm_source: utm.utm_source || null,
           utm_medium: utm.utm_medium || null,
@@ -166,7 +178,7 @@ const LandingBrochureForm = ({
           last_name: formData.lastName.trim(),
           email: formData.email.toLowerCase().trim(),
           phone: formData.phone.trim(),
-          program,
+          program: effectiveProgram,
           form_source: formSource || `landing_page_${landingPageSlug}`,
           landing_page_slug: landingPageSlug,
           utm_source: utm.utm_source,
@@ -180,13 +192,23 @@ const LandingBrochureForm = ({
       if (error) throw error;
 
       if (onLeadSubmit) onLeadSubmit();
-      navigate(`/lp/${landingPageSlug}/merci`);
+      const dest = activeChoice?.redirectTo || `/lp/${landingPageSlug}/merci`;
+      if (/^https?:\/\//i.test(dest)) {
+        window.location.href = dest;
+      } else {
+        navigate(dest);
+      }
     } catch (error: any) {
       console.error('Error sending brochure:', error);
       // Fallback: redirect anyway since partial lead was already saved
       if (formData.email) {
         if (onLeadSubmit) onLeadSubmit();
-        navigate(`/lp/${landingPageSlug}/merci`);
+        const dest = activeChoice?.redirectTo || `/lp/${landingPageSlug}/merci`;
+        if (/^https?:\/\//i.test(dest)) {
+          window.location.href = dest;
+        } else {
+          navigate(dest);
+        }
       } else {
         toast({
           title: 'Erreur',
@@ -228,6 +250,34 @@ const LandingBrochureForm = ({
             exit={{ opacity: 0, x: -20 }}
             transition={{ duration: 0.3 }}
           >
+            {/* Program choice selector */}
+            {programChoices && programChoices.length > 0 && (
+              <div className="mb-6">
+                <p className="text-xs uppercase tracking-wide font-semibold text-muted-foreground mb-3">
+                  Quelle filière vous intéresse&nbsp;?
+                </p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  {programChoices.map((choice) => {
+                    const isActive = selectedChoice === choice.value;
+                    return (
+                      <button
+                        key={choice.value}
+                        type="button"
+                        onClick={() => setSelectedChoice(choice.value)}
+                        className={`text-sm rounded-lg border px-3 py-2 text-left transition-colors ${
+                          isActive
+                            ? 'border-primary bg-primary/10 text-foreground font-medium'
+                            : 'border-border bg-background hover:border-primary/50'
+                        }`}
+                      >
+                        {choice.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
             {/* Highlights block */}
             <div className="bg-muted/40 border border-border rounded-xl p-4 mb-6">
               <p className="text-xs uppercase tracking-wide font-semibold text-muted-foreground mb-3">

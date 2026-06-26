@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import AdminLayout from '@/components/admin/AdminLayout';
-import { useCampaign, useDeleteCampaign } from '@/hooks/useCampaigns';
+import { useCampaign, useDeleteCampaign, useUpsertCampaign } from '@/hooks/useCampaigns';
 import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -10,7 +10,7 @@ import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import {
   ArrowLeft, Mail, MailCheck, MailOpen, MousePointerClick, AlertTriangle, Search,
-  UserMinus, MessageSquareWarning, Trash2, Pencil,
+  UserMinus, MessageSquareWarning, Trash2, Pencil, Check, X, Eye,
 } from 'lucide-react';
 import { format } from 'date-fns';
 import { fr } from 'date-fns/locale';
@@ -19,6 +19,10 @@ import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { markdownToEmailHtml } from '@/lib/markdownToEmailHtml';
+import { wrapVariantPreview, francoisLibertRdvCardPreview, type WrapperVariant } from '@/lib/emailWrapperPreview';
+import { injectRdvCard } from '@/components/admin/campaigns/templateUtils';
 
 type Recipient = {
   id: string;
@@ -104,7 +108,11 @@ export default function AdminCampaignDetail() {
   const navigate = useNavigate();
   const { data: campaign, isLoading: campaignLoading, refetch: refetchCampaign } = useCampaign(id);
   const del = useDeleteCampaign();
+  const upsert = useUpsertCampaign();
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [editingName, setEditingName] = useState(false);
+  const [nameDraft, setNameDraft] = useState('');
+  const [showPreview, setShowPreview] = useState(false);
 
   const [recipients, setRecipients] = useState<Recipient[]>([]);
   const [contactUnsubMap, setContactUnsubMap] = useState<Record<string, boolean>>({});
@@ -169,15 +177,23 @@ export default function AdminCampaignDetail() {
   const pct = (n: number) => sent > 0 ? `${Math.round((n / sent) * 100)}%` : '—';
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
-  // Sort recipients: unsubscribed first (so they're visible immediately)
+  // Sort recipients: cliqués d'abord, puis ouverts, puis le reste
   const sortedRecipients = useMemo(() => {
+    const rank = (r: Recipient) => {
+      if ((r.click_count || 0) > 0) return 0;
+      if ((r.open_count || 0) > 0) return 1;
+      return 2;
+    };
     return [...recipients].sort((a, b) => {
-      const ua = a.contact_id ? contactUnsubMap[a.contact_id] : false;
-      const ub = b.contact_id ? contactUnsubMap[b.contact_id] : false;
-      if (ua === ub) return 0;
-      return ua ? -1 : 1;
+      const ra = rank(a);
+      const rb = rank(b);
+      if (ra !== rb) return ra - rb;
+      // tie-breaker : ouvertures/clics les plus récents en haut
+      const ta = new Date(a.last_opened_at || a.clicked_at || a.sent_at || 0).getTime();
+      const tb = new Date(b.last_opened_at || b.clicked_at || b.sent_at || 0).getTime();
+      return tb - ta;
     });
-  }, [recipients, contactUnsubMap]);
+  }, [recipients]);
 
   return (
     <AdminLayout title={campaign?.name || 'Campagne'} description="Statistiques d'envoi en temps réel">
@@ -187,8 +203,80 @@ export default function AdminCampaignDetail() {
         </Button>
 
         <div className="flex items-start justify-between">
-          <div>
-            <h1 className="text-3xl font-serif text-foreground">{campaign?.name || '...'}</h1>
+          <div className="min-w-0 flex-1">
+            {editingName ? (
+              <div className="flex items-center gap-2">
+                <Input
+                  value={nameDraft}
+                  onChange={(e) => setNameDraft(e.target.value)}
+                  className="text-2xl font-serif h-11 max-w-xl"
+                  autoFocus
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault();
+                      (async () => {
+                        const trimmed = nameDraft.trim();
+                        if (!trimmed || !id) return;
+                        try {
+                          await upsert.mutateAsync({ id, name: trimmed });
+                          toast.success('Nom mis à jour');
+                          setEditingName(false);
+                          refetchCampaign();
+                        } catch (err: any) {
+                          toast.error(err?.message || 'Erreur de mise à jour');
+                        }
+                      })();
+                    } else if (e.key === 'Escape') {
+                      setEditingName(false);
+                    }
+                  }}
+                />
+                <Button
+                  size="icon"
+                  variant="outline"
+                  onClick={async () => {
+                    const trimmed = nameDraft.trim();
+                    if (!trimmed || !id) return;
+                    try {
+                      await upsert.mutateAsync({ id, name: trimmed });
+                      toast.success('Nom mis à jour');
+                      setEditingName(false);
+                      refetchCampaign();
+                    } catch (err: any) {
+                      toast.error(err?.message || 'Erreur de mise à jour');
+                    }
+                  }}
+                  disabled={upsert.isPending}
+                  className="h-9 w-9"
+                >
+                  <Check className="h-4 w-4" />
+                </Button>
+                <Button
+                  size="icon"
+                  variant="ghost"
+                  onClick={() => setEditingName(false)}
+                  className="h-9 w-9"
+                >
+                  <X className="h-4 w-4" />
+                </Button>
+              </div>
+            ) : (
+              <div className="flex items-center gap-2 group">
+                <h1 className="text-3xl font-serif text-foreground">{campaign?.name || '...'}</h1>
+                <Button
+                  size="icon"
+                  variant="ghost"
+                  className="h-8 w-8 opacity-60 hover:opacity-100"
+                  onClick={() => {
+                    setNameDraft(campaign?.name || '');
+                    setEditingName(true);
+                  }}
+                  title="Renommer la campagne"
+                >
+                  <Pencil className="h-4 w-4" />
+                </Button>
+              </div>
+            )}
             <p className="text-sm text-muted-foreground mt-1">{campaign?.subject || ''}</p>
             {campaign?.sent_at && (
               <p className="text-xs text-muted-foreground mt-1">
@@ -197,6 +285,14 @@ export default function AdminCampaignDetail() {
             )}
           </div>
           <div className="flex gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setShowPreview(true)}
+              className="gap-1"
+            >
+              <Eye className="h-4 w-4" /> Aperçu
+            </Button>
             <Button
               variant="outline"
               size="sm"
@@ -259,15 +355,15 @@ export default function AdminCampaignDetail() {
 
         <Card className="bg-[hsl(220,20%,12%)] border-[hsl(220,20%,18%)]">
           <CardContent className="p-0">
-            <Table>
+            {/* overflow-x seul + overscroll-contain pour ne pas capturer le scroll vertical */}
+            <div className="overflow-x-auto overscroll-x-contain [&>div]:!overflow-visible">
+              <Table>
               <TableHeader>
                 <TableRow className="border-[hsl(220,20%,18%)] hover:bg-transparent">
                   <TableHead>Destinataire</TableHead>
-                  <TableHead>Statut</TableHead>
-                  <TableHead>Envoyé</TableHead>
-                  <TableHead>Délivré</TableHead>
-                  <TableHead>1er ouvert</TableHead>
-                  <TableHead className="text-right">Ouv.</TableHead>
+                  <TableHead className="text-right">Ouvertures</TableHead>
+                  <TableHead>1ère ouverture</TableHead>
+                  <TableHead>Dernière ouverture</TableHead>
                   <TableHead>1er clic</TableHead>
                   <TableHead className="text-right">Clics</TableHead>
                   <TableHead>Désabonné</TableHead>
@@ -276,9 +372,9 @@ export default function AdminCampaignDetail() {
               </TableHeader>
               <TableBody>
                 {loading || campaignLoading ? (
-                  <TableRow><TableCell colSpan={10} className="text-center py-10 text-muted-foreground">Chargement…</TableCell></TableRow>
+                  <TableRow><TableCell colSpan={8} className="text-center py-10 text-muted-foreground">Chargement…</TableCell></TableRow>
                 ) : sortedRecipients.length === 0 ? (
-                  <TableRow><TableCell colSpan={10} className="text-center py-10 text-muted-foreground">Aucun destinataire pour ce filtre.</TableCell></TableRow>
+                  <TableRow><TableCell colSpan={8} className="text-center py-10 text-muted-foreground">Aucun destinataire pour ce filtre.</TableCell></TableRow>
                 ) : (
                   sortedRecipients.map((r) => {
                     const fmt = (d: string | null) => d ? format(new Date(d), 'dd/MM HH:mm', { locale: fr }) : '—';
@@ -296,15 +392,13 @@ export default function AdminCampaignDetail() {
                             <div className="text-xs text-muted-foreground">{pData.prenom} {pData.nom}</div>
                           )}
                         </TableCell>
-                        <TableCell>
-                          <Badge variant="outline" className={STATUS_BADGE[eff] || 'bg-muted'}>
-                            {STATUS_LABEL[eff] || eff}
+                        <TableCell className="text-right">
+                          <Badge variant="outline" className={(r.open_count || 0) > 0 ? 'bg-green-500/10 text-green-400 border-green-500/30' : 'bg-muted text-muted-foreground'}>
+                            {r.open_count || 0}
                           </Badge>
                         </TableCell>
-                        <TableCell className="text-xs text-muted-foreground">{fmt(r.sent_at)}</TableCell>
-                        <TableCell className="text-xs text-muted-foreground">{fmt(r.delivered_at)}</TableCell>
                         <TableCell className="text-xs text-muted-foreground">{fmt(r.opened_at)}</TableCell>
-                        <TableCell className="text-right tabular-nums">{r.open_count || 0}</TableCell>
+                        <TableCell className="text-xs text-muted-foreground">{fmt(r.last_opened_at)}</TableCell>
                         <TableCell className="text-xs text-muted-foreground">{fmt(r.clicked_at)}</TableCell>
                         <TableCell className="text-right tabular-nums">{r.click_count || 0}</TableCell>
                         <TableCell>
@@ -322,7 +416,8 @@ export default function AdminCampaignDetail() {
                   })
                 )}
               </TableBody>
-            </Table>
+              </Table>
+            </div>
           </CardContent>
         </Card>
 
@@ -371,6 +466,36 @@ export default function AdminCampaignDetail() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      <Dialog open={showPreview} onOpenChange={setShowPreview}>
+        <DialogContent className="max-w-3xl max-h-[90vh] overflow-hidden flex flex-col p-0">
+          <DialogHeader className="px-6 pt-6 pb-3 border-b border-border/40">
+            <DialogTitle className="text-base font-medium">Aperçu du mail envoyé</DialogTitle>
+            <div className="text-xs text-muted-foreground mt-1 space-y-0.5">
+              <div><span className="opacity-70">De :</span> {campaign?.from_name} &lt;{campaign?.from_email}&gt;</div>
+              <div><span className="opacity-70">Objet :</span> {campaign?.subject || '(sans objet)'}</div>
+            </div>
+          </DialogHeader>
+          <div className="flex-1 overflow-auto bg-[#f3f4f6] p-4">
+            {(() => {
+              const md = (campaign as any)?.body_text ?? '';
+              const variant = ((campaign as any)?.wrapper_variant ?? null) as WrapperVariant | null;
+              const includeRdv = !!(campaign as any)?.include_rdv_card;
+              const bodyHtml = markdownToEmailHtml(md) || '<p style="color:#999;font-style:italic">(contenu vide)</p>';
+              const inner = injectRdvCard(bodyHtml, francoisLibertRdvCardPreview(), includeRdv);
+              const html = variant ? wrapVariantPreview(inner, variant) : inner;
+              return (
+                <iframe
+                  title="Aperçu campagne"
+                  srcDoc={`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><base target="_blank"></head><body style="margin:0;background:#f3f4f6;">${html}</body></html>`}
+                  className="w-full h-[70vh] bg-white rounded border border-border/40"
+                  sandbox="allow-same-origin"
+                />
+              );
+            })()}
+          </div>
+        </DialogContent>
+      </Dialog>
     </AdminLayout>
   );
 }

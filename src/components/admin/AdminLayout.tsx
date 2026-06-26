@@ -1,21 +1,23 @@
-import { ReactNode, useEffect } from 'react';
+import { ReactNode, useEffect, useMemo } from 'react';
 import { useNavigate, Link, useLocation } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import { useAdminCheck } from '@/hooks/useAdminCheck';
 import { ContactProfileProvider, useContactProfile } from '@/hooks/useContactProfile';
 import ContactProfileSheet from '@/components/admin/ContactProfileSheet';
-import { useQueryClient } from '@tanstack/react-query';
-import { 
-  LayoutDashboard, 
-  FileText, 
-  Users, 
-  GraduationCap, 
-  BarChart3, 
-  Settings, 
+import { useQueryClient, useQuery } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
+import {
+  LayoutDashboard,
+  FileText,
+  Users,
+  GraduationCap,
+  BarChart3,
+  Settings,
   LogOut,
   Menu,
   X,
   ChevronRight,
+  ChevronDown,
   BookOpen,
   CalendarDays,
   Upload,
@@ -35,7 +37,12 @@ import {
   Megaphone,
   ClipboardList,
   Calculator,
-  Send
+  Scale,
+  Send,
+  Globe,
+  Target,
+  Wrench,
+  type LucideIcon
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useState } from 'react';
@@ -48,39 +55,93 @@ interface AdminLayoutProps {
   lightHeader?: boolean;
 }
 
-const navigation = [
-  { name: 'Dashboard', href: '/admin', icon: LayoutDashboard },
-  { name: 'CRM prépa', href: '/admin/crm', icon: Users },
-  { name: 'CRM Talents', href: '/admin/crm-talents', icon: Users },
-  { name: 'Candidatures', href: '/admin/candidatures', icon: UserCheck },
-  { name: 'Boîte de réception', href: '/admin/inbox', icon: Inbox },
-  { name: 'Emails', href: '/admin/emails', icon: Mail },
-  { name: 'Marketing', href: '/admin/marketing', icon: Megaphone },
-  { name: 'Test de maths', href: '/admin/test-maths', icon: Calculator },
-  { name: 'Inscriptions Finales', href: '/admin/inscriptions-finales', icon: ClipboardList },
-  { name: 'Inscriptions Événements', href: '/admin/inscriptions-evenements', icon: CalendarDays },
-  { name: 'Stages', href: '/admin/stages', icon: CalendarDays },
-  { name: 'Summer Camp', href: '/admin/summer-camp', icon: CalendarDays },
-  { name: 'Portes Ouvertes', href: '/admin/portes-ouvertes', icon: CalendarDays },
-  { name: 'Événements', href: '/admin/evenements', icon: CalendarDays },
-  
-  { name: 'Professeurs', href: '/admin/professeurs', icon: User },
-  { name: 'Témoignages', href: '/admin/temoignages', icon: MessageSquareQuote },
-  { name: 'Recrutement RH', href: '/admin/recrutement', icon: Briefcase },
-  { name: 'Brochures', href: '/admin/brochures', icon: BookOpen },
-  { name: 'Import CSV', href: '/admin/import', icon: Upload },
-  { name: 'Import Blog', href: '/admin/blog-import', icon: Download },
-  { name: 'Blog', href: '/admin/blog', icon: FileText },
-  { name: 'Vidéos', href: '/admin/videos', icon: Play },
-  { name: 'Formations', href: '/admin/formations', icon: GraduationCap },
-  { name: 'Analytics', href: '/admin/analytics', icon: BarChart3 },
-  { name: 'Audit Liens', href: '/admin/audit-liens', icon: Link2 },
-  { name: 'Erreurs 404', href: '/admin/erreurs-404', icon: AlertTriangle },
-  { name: 'Landing Pages', href: '/admin/landing-pages', icon: Megaphone },
-  { name: 'Publicité', href: '/admin/publicite', icon: Megaphone },
-  { name: 'Administrateurs', href: '/admin/users', icon: ShieldCheck },
-  { name: 'Paramètres', href: '/admin/settings', icon: Settings },
+type NavLeaf = { name: string; href: string; icon: LucideIcon };
+type NavSubheading = { heading: string };
+type NavItem = NavLeaf | NavSubheading;
+interface NavGroup {
+  label: string;
+  icon: LucideIcon;
+  items: NavItem[];
+}
+
+// Standalone entry, always visible at the top of the sidebar.
+const dashboardItem: NavLeaf = { name: 'Dashboard', href: '/admin', icon: LayoutDashboard };
+
+// Grouped, collapsible navigation. Each group is a section that can be folded.
+const navGroups: NavGroup[] = [
+  {
+    label: 'Admissions & candidatures',
+    icon: ClipboardList,
+    items: [
+      { name: 'CRM prépa', href: '/admin/crm', icon: Users },
+      { name: 'CRM Talents', href: '/admin/crm-talents', icon: Users },
+      { name: 'Candidatures', href: '/admin/candidatures', icon: UserCheck },
+      { name: 'Aide à la décision', href: '/admin/aide-decision-khube', icon: Scale },
+      { name: 'Test de maths', href: '/admin/test-maths', icon: Calculator },
+      { name: 'Inscriptions finales', href: '/admin/inscriptions-finales', icon: ClipboardList },
+      { name: 'Boîte de réception', href: '/admin/inbox', icon: Inbox },
+    ],
+  },
+  {
+    label: 'Événements',
+    icon: CalendarDays,
+    items: [
+      { name: 'Inscriptions événements', href: '/admin/inscriptions-evenements', icon: ClipboardList },
+      { name: 'Événements', href: '/admin/evenements', icon: CalendarDays },
+      { name: 'Stages', href: '/admin/stages', icon: CalendarDays },
+      { name: 'Summer Camp', href: '/admin/summer-camp', icon: CalendarDays },
+      { name: 'Portes ouvertes', href: '/admin/portes-ouvertes', icon: CalendarDays },
+    ],
+  },
+  {
+    label: 'Gestion du site',
+    icon: Globe,
+    items: [
+      { name: 'Professeurs', href: '/admin/professeurs', icon: User },
+      { name: 'Témoignages', href: '/admin/temoignages', icon: MessageSquareQuote },
+      { name: 'Recrutement RH', href: '/admin/recrutement', icon: Briefcase },
+      { name: 'Brochures', href: '/admin/brochures', icon: BookOpen },
+      { name: 'Formations', href: '/admin/formations', icon: GraduationCap },
+      { name: 'Vidéos', href: '/admin/videos', icon: Play },
+    ],
+  },
+  {
+    label: 'Marketing',
+    icon: Megaphone,
+    items: [
+      { name: 'Blog', href: '/admin/blog', icon: FileText },
+      { name: 'Emailing', href: '/admin/marketing', icon: Mail },
+      { name: 'Analytics', href: '/admin/analytics', icon: BarChart3 },
+      { heading: 'SEO & technique' },
+      { name: 'Audit liens', href: '/admin/audit-liens', icon: Link2 },
+      { name: 'Erreurs 404', href: '/admin/erreurs-404', icon: AlertTriangle },
+      // Régie Meta : surface en cours de construction (/admin/regie). En attendant,
+      // Publicité et Landing Pages vivent ici et deviendront ses sous-vues au Jalon 1.
+      { heading: 'Régie Meta' },
+      { name: 'Régie pub (Meta)', href: '/admin/regie', icon: BarChart3 },
+      { name: 'Publicité', href: '/admin/publicite', icon: Megaphone },
+      { name: 'Landing Pages', href: '/admin/landing-pages', icon: Target },
+    ],
+  },
+  {
+    label: 'Outils',
+    icon: Wrench,
+    items: [
+      { name: 'Import CSV', href: '/admin/import', icon: Upload },
+      { name: 'Import Blog', href: '/admin/blog-import', icon: Download },
+    ],
+  },
+  {
+    label: 'Paramètres & accès',
+    icon: Settings,
+    items: [
+      { name: 'Administrateurs', href: '/admin/users', icon: ShieldCheck },
+      { name: 'Paramètres', href: '/admin/settings', icon: Settings },
+    ],
+  },
 ];
+
+const NAV_STORAGE_KEY = 'weid-admin-nav-open';
 
 // Inner component that uses the contact profile context
 const AdminLayoutInner = ({ children, title, description, lightHeader }: AdminLayoutProps) => {
@@ -90,9 +151,86 @@ const AdminLayoutInner = ({ children, title, description, lightHeader }: AdminLa
   const navigate = useNavigate();
   const location = useLocation();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [openGroups, setOpenGroups] = useState<Record<string, boolean>>(() => {
+    try {
+      return JSON.parse(localStorage.getItem(NAV_STORAGE_KEY) || '{}');
+    } catch {
+      return {};
+    }
+  });
   const queryClient = useQueryClient();
 
+  // Pending blog topic proposals → badge on the "Blog" nav entry.
+  const { data: pendingBlogProposals = 0 } = useQuery({
+    queryKey: ['blog-pending-proposals-count'],
+    queryFn: async () => {
+      const { count } = await supabase
+        .from('blog_topic_proposals')
+        .select('id', { count: 'exact', head: true })
+        .eq('status', 'pending');
+      return count ?? 0;
+    },
+  });
+
   const loading = authLoading || adminLoading;
+
+  const isPathActive = (href: string) =>
+    href === '/admin'
+      ? location.pathname === '/admin'
+      : location.pathname === href || location.pathname.startsWith(href + '/');
+
+  // The group containing the current route is open by default.
+  const activeGroupLabel = useMemo(
+    () => navGroups.find((g) => g.items.some((it) => 'href' in it && isPathActive(it.href)))?.label,
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [location.pathname]
+  );
+
+  const isGroupOpen = (label: string) => openGroups[label] ?? label === activeGroupLabel;
+
+  const toggleGroup = (label: string) => {
+    setOpenGroups((prev) => {
+      const next = { ...prev, [label]: !(prev[label] ?? label === activeGroupLabel) };
+      try {
+        localStorage.setItem(NAV_STORAGE_KEY, JSON.stringify(next));
+      } catch {
+        // ignore storage failures (private mode, etc.)
+      }
+      return next;
+    });
+  };
+
+  const renderLink = (item: NavLeaf) => {
+    const active = isPathActive(item.href);
+    return (
+      <Link
+        key={item.name}
+        to={item.href}
+        onClick={() => setSidebarOpen(false)}
+        className={cn(
+          "flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-200",
+          active
+            ? "bg-primary text-primary-foreground"
+            : "text-muted-foreground hover:bg-[hsl(220,20%,16%)] hover:text-foreground"
+        )}
+      >
+        <item.icon className="h-5 w-5" />
+        {item.name}
+        {item.href === '/admin/blog' && pendingBlogProposals > 0 && (
+          <span
+            className={cn(
+              "inline-flex items-center justify-center min-w-5 h-5 px-1 rounded-full text-xs font-semibold",
+              !active && "ml-auto",
+              active ? "bg-primary-foreground text-primary" : "bg-primary text-primary-foreground"
+            )}
+          >
+            {pendingBlogProposals}
+          </span>
+        )}
+        {active && <ChevronRight className="h-4 w-4 ml-auto" />}
+      </Link>
+    );
+  };
 
   useEffect(() => {
     if (!loading && !user) {
@@ -158,7 +296,7 @@ const AdminLayoutInner = ({ children, title, description, lightHeader }: AdminLa
   return (
     <div className="min-h-screen bg-[hsl(220,20%,10%)]">
       {sidebarOpen && (
-        <div 
+        <div
           className="fixed inset-0 bg-black/60 z-40 lg:hidden"
           onClick={() => setSidebarOpen(false)}
         />
@@ -174,7 +312,7 @@ const AdminLayoutInner = ({ children, title, description, lightHeader }: AdminLa
               <span className="text-xl font-serif font-bold text-foreground">WeiD</span>
               <span className="text-xs bg-primary/20 text-primary px-2 py-0.5 rounded">Admin</span>
             </Link>
-            <button 
+            <button
               onClick={() => setSidebarOpen(false)}
               className="lg:hidden text-muted-foreground hover:text-foreground"
             >
@@ -183,26 +321,47 @@ const AdminLayoutInner = ({ children, title, description, lightHeader }: AdminLa
           </div>
 
           <nav className="flex-1 p-4 space-y-1 overflow-y-auto">
-            {navigation.map((item) => {
-              const isActive = item.href === '/admin'
-                ? location.pathname === '/admin'
-                : location.pathname === item.href || location.pathname.startsWith(item.href + '/');
+            {renderLink(dashboardItem)}
+
+            {navGroups.map((group) => {
+              const open = isGroupOpen(group.label);
+              const groupActive = group.label === activeGroupLabel;
               return (
-                <Link
-                  key={item.name}
-                  to={item.href}
-                  onClick={() => setSidebarOpen(false)}
-                  className={cn(
-                    "flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-200",
-                    isActive 
-                      ? "bg-primary text-primary-foreground" 
-                      : "text-muted-foreground hover:bg-[hsl(220,20%,16%)] hover:text-foreground"
+                <div key={group.label} className="pt-1">
+                  <button
+                    type="button"
+                    onClick={() => toggleGroup(group.label)}
+                    aria-expanded={open}
+                    className={cn(
+                      "w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-200",
+                      groupActive
+                        ? "text-foreground"
+                        : "text-muted-foreground hover:bg-[hsl(220,20%,16%)] hover:text-foreground"
+                    )}
+                  >
+                    <group.icon className="h-5 w-5" />
+                    <span className="flex-1 text-left">{group.label}</span>
+                    <ChevronDown
+                      className={cn("h-4 w-4 transition-transform duration-200", open ? "" : "-rotate-90")}
+                    />
+                  </button>
+                  {open && (
+                    <div className="mt-1 ml-3 pl-3 border-l border-[hsl(220,20%,18%)] space-y-1">
+                      {group.items.map((item) =>
+                        'heading' in item ? (
+                          <p
+                            key={item.heading}
+                            className="px-3 pt-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground/60"
+                          >
+                            {item.heading}
+                          </p>
+                        ) : (
+                          renderLink(item)
+                        )
+                      )}
+                    </div>
                   )}
-                >
-                  <item.icon className="h-5 w-5" />
-                  {item.name}
-                  {isActive && <ChevronRight className="h-4 w-4 ml-auto" />}
-                </Link>
+                </div>
               );
             })}
           </nav>
@@ -279,10 +438,10 @@ const AdminLayoutInner = ({ children, title, description, lightHeader }: AdminLa
         </main>
       </div>
 
-      <ContactProfileSheet 
-        contact={selectedContact} 
-        open={isOpen} 
-        onOpenChange={(open) => !open && closeContactProfile()} 
+      <ContactProfileSheet
+        contact={selectedContact}
+        open={isOpen}
+        onOpenChange={(open) => !open && closeContactProfile()}
       />
     </div>
   );

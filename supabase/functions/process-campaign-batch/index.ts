@@ -8,7 +8,7 @@
 // Voir send-campaign-test/index.ts pour le détail des raisons.
 //
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.4";
-import { getEmailWrapper } from "../_shared/email-templates.ts";
+import { getEmailWrapper, getVariantEmailWrapper, francoisLibertRdvCard, type WrapperVariant } from "../_shared/email-templates.ts";
 import { markdownToEmailHtml } from "../_shared/markdownToEmailHtml.ts";
 
 const corsHeaders = {
@@ -29,7 +29,8 @@ function renderTemplate(input: string, vars: Record<string, string>): string {
     .split("\n")
     .map((line) => {
       let lineHasEmptyVar = false;
-      const rendered = line.replace(VARIABLE_PATTERN, (_m, name) => {
+      const rendered = line.replace(VARIABLE_PATTERN, (m, name) => {
+        if (name === "RDV_CARD" || name === "UNSUBSCRIBE_URL") return m;
         const v = vars[name];
         if (v === undefined || v === null || String(v).trim() === "") {
           lineHasEmptyVar = true;
@@ -37,12 +38,22 @@ function renderTemplate(input: string, vars: Record<string, string>): string {
         }
         return String(v);
       });
-      // If line was a template-only line that's now empty, mark for removal
       if (lineHasEmptyVar && rendered.trim() === "") return null;
       return rendered;
     })
     .filter((l) => l !== null)
     .join("\n");
+}
+
+function injectRdvCard(html: string, cardHtml: string, include: boolean): string {
+  const TOKEN = /\{\{\s*RDV_CARD\s*\}\}/g;
+  if (!include) return html.replace(TOKEN, "");
+  if (TOKEN.test(html)) {
+    return html
+      .replace(/<p[^>]*>\s*\{\{\s*RDV_CARD\s*\}\}\s*<\/p>/g, cardHtml)
+      .replace(TOKEN, cardHtml);
+  }
+  return html + cardHtml;
 }
 
 // Conversion Markdown → HTML inline-stylisé déléguée à markdownToEmailHtml.
@@ -65,10 +76,12 @@ async function makeUnsubscribeToken(contactId: string, campaignId: string, secre
 }
 
 function injectUnsubscribeFooter(html: string, unsubUrl: string): string {
+  if (html.includes("{{UNSUBSCRIBE_URL}}")) {
+    return html.replaceAll("{{UNSUBSCRIBE_URL}}", unsubUrl);
+  }
   const footer = `
-    <p class="footer-small" style="text-align:center;color:#999;font-size:11px;margin-top:30px;">
-      Vous ne souhaitez plus recevoir nos emails ?
-      <a href="${unsubUrl}" style="color:#999;text-decoration:underline;">Se désabonner</a>
+    <p style="text-align:center;color:#999;font-size:11px;margin-top:30px;font-family:Georgia,serif;">
+      <a href="${unsubUrl}" style="color:#999;text-decoration:underline;">Se désinscrire</a>
     </p>`;
   if (html.includes("</body>")) {
     return html.replace("</body>", `${footer}</body>`);
@@ -92,29 +105,81 @@ Deno.serve(async (req) => {
     });
   }
 
-  // Pick batch with FOR UPDATE SKIP LOCKED via raw SQL? Use simple select + update lock by status flip.
-  // Approach: select pending → mark as 'sending' before processing to reduce concurrency races.
-  const { data: candidates, error: selErr } = await supabase
-    .from("email_campaign_recipients")
-    .select("id, campaign_id, contact_id, email, personalization_data, retry_count")
-    .eq("status", "pending")
-    .or(`next_retry_at.is.null,next_retry_at.lte.${new Date().toISOString()}`)
-    .order("created_at", { ascending: true })
-    .limit(BATCH_SIZE);
-
-  if (selErr) {
-    return new Response(JSON.stringify({ error: "select_failed", reason: selErr.message }), {
-      status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
+  // ---- (0) Activate scheduled campaigns whose time has come ----
+  const nowIso = new Date().toISOString();
+  const { data: dueScheduled } = await supabase
+    .from("email_campaigns")
+    .select("id")
+    .eq("status", "scheduled")
+    .lte("scheduled_at", nowIso);
+  for (const c of dueScheduled ?? []) {
+    try {
+      await supabase.rpc("enqueue_campaign_recipients", { p_campaign_id: c.id });
+    } catch (e) {
+      console.error("schedule_enqueue_failed", c.id, (e as Error).message);
+    }
   }
-  if (!candidates || candidates.length === 0) {
-    return new Response(JSON.stringify({ ok: true, processed: 0 }), {
+
+  // ---- (1) Per-campaign throttled selection ----
+  // Fetch all campaigns currently sending, with their throttle_per_minute (= max emails per cron tick).
+  const { data: activeCampaigns } = await supabase
+    .from("email_campaigns")
+    .select("id, name, subject, body_text, from_name, from_email, reply_to, wrapper_variant, include_rdv_card, throttle_per_minute, send_interval_seconds")
+    .eq("status", "sending");
+
+  if (!activeCampaigns || activeCampaigns.length === 0) {
+    return new Response(JSON.stringify({ ok: true, processed: 0, activated_scheduled: (dueScheduled ?? []).length }), {
       status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   }
 
-  // Lock candidates by flipping status to 'sending'. Filter by current status to avoid double-pickup.
-  const ids = candidates.map((c) => c.id);
+  const campMap = new Map(activeCampaigns.map((c) => [c.id, c]));
+
+  // For each active campaign, pick recipients respecting either:
+  // - send_interval_seconds (cadence ultra-lente : 1 email max toutes les N secondes), ou
+  // - throttle_per_minute (capped à BATCH_SIZE) si pas d'intervalle.
+  const allPicked: any[] = [];
+  for (const camp of activeCampaigns) {
+    let limit: number;
+    if (camp.send_interval_seconds && camp.send_interval_seconds > 0) {
+      // Vérifie le dernier envoi de cette campagne — si trop récent, on skip ce tick.
+      const { data: lastSent } = await supabase
+        .from("email_campaign_recipients")
+        .select("sent_at")
+        .eq("campaign_id", camp.id)
+        .not("sent_at", "is", null)
+        .order("sent_at", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      if (lastSent?.sent_at) {
+        const elapsedSec = (Date.now() - new Date(lastSent.sent_at).getTime()) / 1000;
+        if (elapsedSec < camp.send_interval_seconds) {
+          continue; // pas encore l'heure pour cette campagne
+        }
+      }
+      limit = 1;
+    } else {
+      limit = Math.min(Math.max(camp.throttle_per_minute ?? 100, 1), BATCH_SIZE);
+    }
+    const { data: picks } = await supabase
+      .from("email_campaign_recipients")
+      .select("id, campaign_id, contact_id, email, personalization_data, retry_count")
+      .eq("campaign_id", camp.id)
+      .eq("status", "pending")
+      .or(`next_retry_at.is.null,next_retry_at.lte.${nowIso}`)
+      .order("created_at", { ascending: true })
+      .limit(limit);
+    if (picks && picks.length) allPicked.push(...picks);
+  }
+
+  if (allPicked.length === 0) {
+    return new Response(JSON.stringify({ ok: true, processed: 0, activated_scheduled: (dueScheduled ?? []).length }), {
+      status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  }
+
+  // Lock the picked recipients by flipping status to 'sending'.
+  const ids = allPicked.map((c) => c.id);
   const { data: locked, error: lockErr } = await supabase
     .from("email_campaign_recipients")
     .update({ status: "sending", updated_at: new Date().toISOString() })
@@ -128,13 +193,6 @@ Deno.serve(async (req) => {
     });
   }
 
-  // Cache campaigns
-  const campaignIds = [...new Set((locked ?? []).map((r) => r.campaign_id))];
-  const { data: campaigns } = await supabase
-    .from("email_campaigns")
-    .select("id, name, subject, body_text, from_name, from_email, reply_to")
-    .in("id", campaignIds);
-  const campMap = new Map((campaigns ?? []).map((c) => [c.id, c]));
 
   let sent = 0, errored = 0, retried = 0, throttled = false;
   const touchedCampaigns = new Set<string>();
@@ -154,11 +212,19 @@ Deno.serve(async (req) => {
     const vars = (rec.personalization_data ?? {}) as Record<string, string>;
     const renderedSubject = renderTemplate(camp.subject ?? "", vars).trim();
     const renderedBodyText = renderTemplate(camp.body_text ?? "", vars);
-    const innerHtml = markdownToEmailHtml(renderedBodyText);
+    const variant = (camp.wrapper_variant ?? null) as WrapperVariant | null;
+    const includeRdv = !!camp.include_rdv_card;
+    const rdvHtml = francoisLibertRdvCard();
+    const innerHtml = injectRdvCard(markdownToEmailHtml(renderedBodyText), rdvHtml, includeRdv);
     const civilite = (vars.civilite ?? "").trim() || undefined;
     const prenom = (vars.prenom ?? "").trim();
     const nom = (vars.nom ?? "").trim();
-    let html = getEmailWrapper(innerHtml, prenom, civilite, nom);
+    let html: string;
+    if (variant === 'prepa' || variant === 'talents' || variant === 'talents_artiste') {
+      html = getVariantEmailWrapper(innerHtml, variant);
+    } else {
+      html = getEmailWrapper(innerHtml, prenom, civilite, nom);
+    }
 
     const token = await makeUnsubscribeToken(rec.contact_id ?? "", rec.campaign_id, hmacSecret);
     const unsubUrl = `https://weid.education/unsubscribe?t=${token}`;

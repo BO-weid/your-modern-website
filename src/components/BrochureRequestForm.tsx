@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -24,9 +25,14 @@ const programs = [
 interface BrochureRequestFormProps {
   defaultProgram?: string;
   className?: string;
+  // When set (landing page usage), redirect to /lp/:slug/merci on success
+  // so the thank-you page fires the Meta conversion. When omitted (standalone
+  // usage on /brochure, /formations), keep the inline success + download.
+  landingPageSlug?: string;
 }
 
-const BrochureRequestForm = ({ defaultProgram, className }: BrochureRequestFormProps) => {
+const BrochureRequestForm = ({ defaultProgram, className, landingPageSlug }: BrochureRequestFormProps) => {
+  const navigate = useNavigate();
   const [isLoading, setIsLoading] = useState(false);
   const [isPreparing, setIsPreparing] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
@@ -55,10 +61,25 @@ const BrochureRequestForm = ({ defaultProgram, className }: BrochureRequestFormP
   const showProfilDetails = formData.profil === 'eleve' || formData.profil === 'parent';
   const isPrepa = ['prepa-ecg', 'programme-officiel-ecg', 'programme-officiel-mpsi', 'programme-officiel-pcsi', 'prepa-scientifique'].includes(formData.program);
 
-  const downloadBrochure = (url: string) => {
+  const getDownloadFilename = (program: string) => {
+    const map: Record<string, string> = {
+      'prepa-ecg': 'brochure-prepa-ecg.pdf',
+      'school-talents': 'brochure-weid-school-talents.pdf',
+      'prepa-scientifique': 'brochure-prepa-scientifique.pdf',
+      'programme-officiel-mpsi': 'programme-officiel-mpsi.pdf',
+      'programme-officiel-pcsi': 'programme-officiel-pcsi.pdf',
+      'programme-officiel-ecg': 'programme-officiel-ecg.pdf',
+      'comparatif-sportifs': 'comparatif-formations-sportifs.pdf',
+      'summer-camp-tennis': 'brochure-summer-camp-tennis.pdf',
+      'summer-camp-aventure': 'brochure-summer-camp-aventure.pdf',
+    };
+    return map[program] || 'brochure-weid.pdf';
+  };
+
+  const downloadBrochure = (url: string, program: string) => {
     const link = document.createElement('a');
     link.href = url;
-    link.download = 'brochure-weid-school-talents.pdf';
+    link.download = getDownloadFilename(program);
     link.rel = 'noopener';
     document.body.appendChild(link);
     link.click();
@@ -121,7 +142,7 @@ const BrochureRequestForm = ({ defaultProgram, className }: BrochureRequestFormP
 
   const handleSubmit = async () => {
     setIsLoading(true);
-    if (isSchoolTalents) setIsPreparing(true);
+    setIsPreparing(true);
     const startedAt = Date.now();
     try {
       const invokePromise = supabase.functions.invoke('send-brochure', {
@@ -147,35 +168,39 @@ const BrochureRequestForm = ({ defaultProgram, className }: BrochureRequestFormP
       const { data, error } = await invokePromise;
       if (error) throw error;
 
-      // Ensure the "preparation" message shows for at least 3 seconds
-      if (isSchoolTalents) {
-        const elapsed = Date.now() - startedAt;
-        if (elapsed < 3000) {
-          await new Promise((r) => setTimeout(r, 3000 - elapsed));
-        }
-        const remoteUrl: string | undefined = data?.pdf_url;
-        let blobUrl: string | null = null;
-        if (remoteUrl) {
-          // Fetch the PDF first so the browser downloads a local blob instead of opening a blocked remote PDF viewer.
-          try {
-            const resp = await fetch(remoteUrl);
-            if (resp.ok) {
-              const buffer = await resp.arrayBuffer();
-              const blob = new Blob([buffer], { type: 'application/pdf' });
-              blobUrl = URL.createObjectURL(blob);
-            }
-          } catch (fetchErr) {
-            console.warn('Could not fetch PDF for download:', fetchErr);
-          }
-        }
-        const finalUrl = blobUrl || remoteUrl || null;
-        if (finalUrl) {
-          if (pdfUrl?.startsWith('blob:')) URL.revokeObjectURL(pdfUrl);
-          setPdfUrl(finalUrl);
-          downloadBrochure(finalUrl);
-        }
+      // Landing page usage: redirect to the thank-you page, which fires the
+      // Meta conversion (trackSingle Lead) and offers the brochure download.
+      if (landingPageSlug) {
+        navigate(`/lp/${landingPageSlug}/merci`);
+        return;
       }
 
+      // Ensure the "preparation" message shows for at least 3 seconds
+      const elapsed = Date.now() - startedAt;
+      if (elapsed < 3000) {
+        await new Promise((r) => setTimeout(r, 3000 - elapsed));
+      }
+      const remoteUrl: string | undefined = data?.pdf_url;
+      let blobUrl: string | null = null;
+      if (remoteUrl) {
+        // Fetch the PDF first so the browser downloads a local blob instead of opening a blocked remote PDF viewer.
+        try {
+          const resp = await fetch(remoteUrl);
+          if (resp.ok) {
+            const buffer = await resp.arrayBuffer();
+            const blob = new Blob([buffer], { type: 'application/pdf' });
+            blobUrl = URL.createObjectURL(blob);
+          }
+        } catch (fetchErr) {
+          console.warn('Could not fetch PDF for download:', fetchErr);
+        }
+      }
+      const finalUrl = blobUrl || remoteUrl || null;
+      if (finalUrl) {
+        if (pdfUrl?.startsWith('blob:')) URL.revokeObjectURL(pdfUrl);
+        setPdfUrl(finalUrl);
+        downloadBrochure(finalUrl, formData.program);
+      }
 
       setIsPreparing(false);
       setIsSuccess(true);
@@ -219,7 +244,7 @@ const BrochureRequestForm = ({ defaultProgram, className }: BrochureRequestFormP
           </p>
           {pdfUrl && (
             <Button asChild className="mb-3 w-full">
-              <a href={pdfUrl} download="brochure-weid-school-talents.pdf">
+              <a href={pdfUrl} download={getDownloadFilename(formData.program)}>
                 Télécharger la brochure
               </a>
             </Button>

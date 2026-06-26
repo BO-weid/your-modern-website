@@ -13,6 +13,8 @@ import {
 } from '@/components/ui/select';
 import { Trash2, X, Zap, Mail, GitBranch, Clock } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
+import { format } from 'date-fns';
+import { fr } from 'date-fns/locale';
 
 interface NodeEditorProps {
   node: Node | null;
@@ -20,13 +22,18 @@ interface NodeEditorProps {
   onDelete: (nodeId: string) => void;
   onClose: () => void;
   onTriggerTypeChange?: (newType: string) => void;
+  workflowTriggerType?: string;
+  workflowTriggerJpoDateId?: string | null;
+  onWorkflowTriggerJpoDateChange?: (jpoDateId: string | null) => void;
 }
 
 export const TRIGGER_TYPE_OPTIONS: { value: string; label: string }[] = [
   { value: 'brochure', label: 'Demande de brochure' },
-  { value: 'jpo', label: 'Inscription JPO' },
+  { value: 'jpo', label: 'Inscription JPO (toutes)' },
+  { value: 'jpo_date', label: 'Inscrits à une JPO précise' },
   { value: 'contact', label: 'Formulaire de contact' },
 ];
+
 
 export const triggerTypeLabel = (t: string) =>
   TRIGGER_TYPE_OPTIONS.find((o) => o.value === t)?.label ?? t;
@@ -38,7 +45,7 @@ interface EmailTemplate {
   category: string;
 }
 
-const NodeEditor = ({ node, onUpdate, onDelete, onClose, onTriggerTypeChange }: NodeEditorProps) => {
+const NodeEditor = ({ node, onUpdate, onDelete, onClose, onTriggerTypeChange, workflowTriggerType, workflowTriggerJpoDateId, onWorkflowTriggerJpoDateChange }: NodeEditorProps) => {
   const { data: templates } = useQuery({
     queryKey: ['email-templates-select'],
     queryFn: async () => {
@@ -52,6 +59,22 @@ const NodeEditor = ({ node, onUpdate, onDelete, onClose, onTriggerTypeChange }: 
       return data as EmailTemplate[];
     },
   });
+
+  const { data: upcomingJpos } = useQuery({
+    queryKey: ['workflow-jpo-options'],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('jpo_dates')
+        .select('id, date_evenement, heure_debut')
+        .eq('event_type', 'jpo')
+        .eq('is_active', true)
+        .gte('date_evenement', new Date().toISOString().slice(0, 10))
+        .order('date_evenement', { ascending: true });
+      if (error) throw error;
+      return data as { id: string; date_evenement: string; heure_debut: string | null }[];
+    },
+  });
+
 
   if (!node) {
     return (
@@ -130,8 +153,37 @@ const NodeEditor = ({ node, onUpdate, onDelete, onClose, onTriggerTypeChange }: 
               Modifier le déclencheur n'affecte pas les exécutions déjà en cours — seuls les futurs
               leads sont enrôlés selon le nouveau type.
             </p>
+
+            {(nodeData.trigger_type as string) === 'jpo_date' && (
+              <div className="space-y-2 pt-2">
+                <Label>JPO ciblée</Label>
+                <Select
+                  value={workflowTriggerJpoDateId || ''}
+                  onValueChange={(value) => onWorkflowTriggerJpoDateChange?.(value || null)}
+                >
+                  <SelectTrigger className="bg-[hsl(220,20%,16%)] border-[hsl(220,20%,25%)]">
+                    <SelectValue placeholder="Choisir une JPO…" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {(upcomingJpos || []).length === 0 && (
+                      <SelectItem value="__none__" disabled>Aucune JPO à venir</SelectItem>
+                    )}
+                    {upcomingJpos?.map((j) => (
+                      <SelectItem key={j.id} value={j.id}>
+                        {format(new Date(j.date_evenement), "EEEE d MMMM yyyy", { locale: fr })}
+                        {j.heure_debut ? ` — ${j.heure_debut}` : ''}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <p className="text-xs text-muted-foreground">
+                  Seuls les inscrits à cette JPO précise recevront les emails. À l'activation, les inscrits actuels sont enrôlés rétroactivement.
+                </p>
+              </div>
+            )}
           </div>
         )}
+
 
         {/* Action Node */}
         {nodeType === 'action' && (
@@ -311,56 +363,137 @@ const NodeEditor = ({ node, onUpdate, onDelete, onClose, onTriggerTypeChange }: 
         {/* Delay Node */}
         {nodeType === 'delay' && (
           <div className="space-y-4">
-            <div className="grid grid-cols-2 gap-3">
+            {workflowTriggerType === 'jpo_date' && (
               <div className="space-y-2">
-                <Label>Durée</Label>
-                <Input
-                  type="number"
-                  min={1}
-                  value={nodeData.delay_value as number ?? ''}
-                  onChange={(e) => {
-                    const raw = e.target.value;
-                    const unit = (nodeData.delay_unit as string) || 'hours';
-                    const unitLabel = unit === 'hours' ? 'h' : unit === 'days' ? 'j' : 'min';
-                    if (raw === '') {
-                      onUpdate(node.id, { delay_value: undefined, label: `Attendre ?${unitLabel}` });
-                      return;
-                    }
-                    const value = parseInt(raw, 10);
-                    if (Number.isNaN(value)) return;
-                    onUpdate(node.id, {
-                      delay_value: value,
-                      label: `Attendre ${value}${unitLabel}`,
-                    });
-                  }}
-                  className="bg-[hsl(220,20%,16%)] border-[hsl(220,20%,25%)]"
-                />
-              </div>
-              <div className="space-y-2">
-                <Label>Unité</Label>
+                <Label>Type de délai</Label>
                 <Select
-                  value={(nodeData.delay_unit as string) || 'hours'}
+                  value={(nodeData.delay_mode as string) || 'relative'}
                   onValueChange={(value) => {
-                    const delayValue = (nodeData.delay_value as number) || 24;
-                    const unitLabel = value === 'hours' ? 'h' : value === 'days' ? 'j' : 'min';
-                    onUpdate(node.id, { 
-                      delay_unit: value,
-                      label: `Attendre ${delayValue}${unitLabel}`
-                    });
+                    if (value === 'before_event') {
+                      const days = (nodeData.days_before_event as number) ?? 10;
+                      onUpdate(node.id, { delay_mode: 'before_event', days_before_event: days, days_after_event: undefined, label: `J-${days} avant JPO` });
+                    } else if (value === 'after_event') {
+                      const days = (nodeData.days_after_event as number) ?? 3;
+                      onUpdate(node.id, { delay_mode: 'after_event', days_after_event: days, days_before_event: undefined, label: `J+${days} après JPO` });
+                    } else {
+                      const dv = (nodeData.delay_value as number) || 24;
+                      const du = (nodeData.delay_unit as string) || 'hours';
+                      const unitLabel = du === 'hours' ? 'h' : du === 'days' ? 'j' : 'min';
+                      onUpdate(node.id, { delay_mode: 'relative', label: `Attendre ${dv}${unitLabel}` });
+                    }
                   }}
                 >
                   <SelectTrigger className="bg-[hsl(220,20%,16%)] border-[hsl(220,20%,25%)]">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="minutes">Minutes</SelectItem>
-                    <SelectItem value="hours">Heures</SelectItem>
-                    <SelectItem value="days">Jours</SelectItem>
+                    <SelectItem value="relative">Délai relatif (après l'étape précédente)</SelectItem>
+                    <SelectItem value="before_event">Avant la JPO (J-X)</SelectItem>
+                    <SelectItem value="after_event">Après la JPO (J+X)</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
-            </div>
+            )}
+
+            {(nodeData.delay_mode as string) === 'before_event' ? (
+              <div className="space-y-2">
+                <Label>Jours avant la JPO</Label>
+                <Input
+                  type="number"
+                  min={0}
+                  value={(nodeData.days_before_event as number) ?? ''}
+                  onChange={(e) => {
+                    const raw = e.target.value;
+                    if (raw === '') {
+                      onUpdate(node.id, { days_before_event: undefined, label: `J-? avant JPO` });
+                      return;
+                    }
+                    const value = parseInt(raw, 10);
+                    if (Number.isNaN(value)) return;
+                    onUpdate(node.id, { days_before_event: value, label: value === 0 ? 'Jour J' : `J-${value} avant JPO` });
+                  }}
+                  className="bg-[hsl(220,20%,16%)] border-[hsl(220,20%,25%)]"
+                />
+                <p className="text-xs text-muted-foreground">
+                  L'étape suivante sera déclenchée à J-X jours (09h Paris) avant la date de la JPO. Si la date est déjà passée au moment de l'inscription, l'étape est sautée (pas de rattrapage).
+                </p>
+              </div>
+            ) : (nodeData.delay_mode as string) === 'after_event' ? (
+              <div className="space-y-2">
+                <Label>Jours après la JPO</Label>
+                <Input
+                  type="number"
+                  min={1}
+                  value={(nodeData.days_after_event as number) ?? ''}
+                  onChange={(e) => {
+                    const raw = e.target.value;
+                    if (raw === '') {
+                      onUpdate(node.id, { days_after_event: undefined, label: `J+? après JPO` });
+                      return;
+                    }
+                    const value = parseInt(raw, 10);
+                    if (Number.isNaN(value)) return;
+                    onUpdate(node.id, { days_after_event: value, label: `J+${value} après JPO` });
+                  }}
+                  className="bg-[hsl(220,20%,16%)] border-[hsl(220,20%,25%)]"
+                />
+                <p className="text-xs text-muted-foreground">
+                  L'étape suivante sera déclenchée X jours (09h Paris) après la date de la JPO. Idéal pour un email de remerciement ou de suivi.
+                </p>
+              </div>
+            ) : (
+              <div className="grid grid-cols-2 gap-3">
+                <div className="space-y-2">
+                  <Label>Durée</Label>
+                  <Input
+                    type="number"
+                    min={1}
+                    value={nodeData.delay_value as number ?? ''}
+                    onChange={(e) => {
+                      const raw = e.target.value;
+                      const unit = (nodeData.delay_unit as string) || 'hours';
+                      const unitLabel = unit === 'hours' ? 'h' : unit === 'days' ? 'j' : 'min';
+                      if (raw === '') {
+                        onUpdate(node.id, { delay_value: undefined, label: `Attendre ?${unitLabel}` });
+                        return;
+                      }
+                      const value = parseInt(raw, 10);
+                      if (Number.isNaN(value)) return;
+                      onUpdate(node.id, {
+                        delay_value: value,
+                        label: `Attendre ${value}${unitLabel}`,
+                      });
+                    }}
+                    className="bg-[hsl(220,20%,16%)] border-[hsl(220,20%,25%)]"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label>Unité</Label>
+                  <Select
+                    value={(nodeData.delay_unit as string) || 'hours'}
+                    onValueChange={(value) => {
+                      const delayValue = (nodeData.delay_value as number) || 24;
+                      const unitLabel = value === 'hours' ? 'h' : value === 'days' ? 'j' : 'min';
+                      onUpdate(node.id, { 
+                        delay_unit: value,
+                        label: `Attendre ${delayValue}${unitLabel}`
+                      });
+                    }}
+                  >
+                    <SelectTrigger className="bg-[hsl(220,20%,16%)] border-[hsl(220,20%,25%)]">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="minutes">Minutes</SelectItem>
+                      <SelectItem value="hours">Heures</SelectItem>
+                      <SelectItem value="days">Jours</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+            )}
           </div>
+
         )}
 
         {/* Delete button for non-trigger nodes */}

@@ -1,4 +1,5 @@
 import type { Config } from "tailwindcss";
+import defaultColors from "tailwindcss/colors";
 
 export default {
   darkMode: ["class"],
@@ -16,6 +17,13 @@ export default {
       fontFamily: {
         serif: ['Playfair Display', 'serif'],
         sans: ['Inter', 'sans-serif'],
+        display: ['Sora', 'Inter', 'sans-serif'],
+        // Additif Ascension (sous-app) : cursive « Caveat » (annotations
+        // manuscrites). Le site principal n'utilise jamais `font-caveat`.
+        // NB : `font-display` d'Ascension doit rendre Playfair, mais ce token
+        // reste Sora pour le site principal → l'override Playfair est SCOPÉ en
+        // CSS (`.ascension-root .font-display`, cf. src/index.css), pas ici.
+        caveat: ['Caveat', 'cursive'],
       },
       colors: {
         border: "hsl(var(--border))",
@@ -52,6 +60,10 @@ export default {
           foreground: "hsl(var(--card-foreground))",
         },
         navy: {
+          // Clé AJOUTÉE pour Ascension (le site principal n'avait pas de
+          // `navy.DEFAULT`). Les clés `deep`/`medium` du site principal ne
+          // sont PAS touchées.
+          DEFAULT: "#0e2336",
           deep: "hsl(var(--navy-deep))",
           medium: "hsl(var(--navy-medium))",
         },
@@ -62,6 +74,26 @@ export default {
         cream: {
           DEFAULT: "hsl(var(--cream))",
           muted: "hsl(var(--cream-muted))",
+          // Clé AJOUTÉE pour Ascension (`cream-dark`). Les clés
+          // `DEFAULT`/`muted` du site principal ne sont PAS touchées.
+          dark: "#ece4d6",
+        },
+        // ===== Charte Ascension (sous-app) =====
+        // Le site principal utilise déjà la palette Tailwind par défaut
+        // `orange-50…950` (≈195 occurrences). On la PRÉSERVE (spread) et on
+        // ajoute seulement les clés d'Ascension (`orange` DEFAULT / `orange-light`
+        // / `orange-deep`) → aucun impact sur les pages existantes.
+        orange: {
+          ...defaultColors.orange,
+          DEFAULT: "#e77e23",
+          light: "#efa15d",
+          deep: "#c56816",
+        },
+        // `bordeaux` n'existe nulle part dans le site principal : ajout 100 % neuf.
+        bordeaux: {
+          DEFAULT: "#7a2e3a",
+          light: "#99404d",
+          deep: "#5c212b",
         },
         "section-light": {
           bg: "hsl(var(--section-light-bg))",
@@ -133,5 +165,5 @@ export default {
       },
     },
   },
-  plugins: [require("tailwindcss-animate")],
+  plugins: [require("tailwindcss-animate"), require("@tailwindcss/typography")],
 } satisfies Config;

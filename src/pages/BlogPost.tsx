@@ -13,7 +13,7 @@ import { markdownToHtml } from '@/lib/markdownToHtml';
 import blogDefaultImage from '@/assets/blog-default-image.jpg';
 import SchemaJsonLd from '@/components/SchemaJsonLd';
 import { generateArticleSchema, generateFAQSchema, generateBreadcrumbSchema, extractFAQFromContent } from '@/lib/schemas';
-import { useMemo } from 'react';
+import { useMemo, useEffect, useRef } from 'react';
 import { useDocumentHead } from '@/hooks/useDocumentHead';
 
 const BlogPost = () => {
@@ -34,6 +34,25 @@ const BlogPost = () => {
     },
     enabled: !!slug,
   });
+
+  // Record an article view (own analytics, complements the GA4-based rankings).
+  // Mirrors the landing-page tracking; fires once per load, not consent-gated.
+  const viewTracked = useRef(false);
+  useEffect(() => {
+    if (post && slug && !viewTracked.current) {
+      viewTracked.current = true;
+      supabase
+        .from('analytics_events')
+        .insert({
+          event_type: 'blog_post_view',
+          page_path: `/blog/${slug}`,
+          metadata: { slug, post_id: post.id, post_title: post.title },
+          referrer: document.referrer || null,
+          user_agent: navigator.userAgent || null,
+        })
+        .then(() => {});
+    }
+  }, [post, slug]);
 
   // Fetch related posts
   const { data: relatedPosts } = useQuery({
@@ -230,7 +249,12 @@ const BlogPost = () => {
 
               {/* Content */}
               <div
-                className="prose prose-lg max-w-none dark:prose-invert"
+                className="prose prose-lg max-w-none dark:prose-invert
+                  prose-headings:font-serif prose-headings:text-foreground
+                  prose-p:text-foreground/80 prose-li:text-foreground/80
+                  prose-strong:text-foreground prose-a:text-primary
+                  prose-img:rounded-xl prose-img:shadow-lg
+                  prose-blockquote:border-primary/50 prose-blockquote:text-muted-foreground"
                 dangerouslySetInnerHTML={{ __html: markdownToHtml(post.content || '') }}
               />
 

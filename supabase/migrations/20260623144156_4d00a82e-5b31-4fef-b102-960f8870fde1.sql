@@ -1,0 +1,1 @@
+ALTER TABLE public.email_workflows ADD COLUMN IF NOT EXISTS trigger_jpo_date_id uuid REFERENCES public.jpo_dates(id) ON DELETE SET NULL;

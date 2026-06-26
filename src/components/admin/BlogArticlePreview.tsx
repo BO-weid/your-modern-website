@@ -2,6 +2,7 @@ import { Badge } from '@/components/ui/badge';
 import { Calendar, Clock } from 'lucide-react';
 import BlogCTA from '@/components/BlogCTA';
 import { FORMATION_TAGS } from './FormationTagsSelect';
+import { markdownToHtml } from '@/lib/markdownToHtml';
 
 interface BlogArticlePreviewProps {
   formData: {
@@ -17,7 +18,8 @@ interface BlogArticlePreviewProps {
 }
 
 const BlogArticlePreview = ({ formData, readingTime }: BlogArticlePreviewProps) => {
-  // Render markdown content to HTML
+  // Render content using the same engine as the live blog page so the preview
+  // matches exactly what visitors will see.
   const renderContent = (content: string) => {
     if (!content.trim()) {
       return (
@@ -27,63 +29,15 @@ const BlogArticlePreview = ({ formData, readingTime }: BlogArticlePreviewProps) 
       );
     }
 
-    let html = content
-      // Escape HTML
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      // Images - MUST be processed BEFORE links (because ![text](url) contains [text](url))
-      .replace(/!\[([^\]]*)\]\(([^)]+)\)/g, '<figure class="my-8"><img src="$2" alt="$1" class="rounded-xl w-full shadow-lg" /><figcaption class="text-center text-sm text-muted-foreground mt-3">$1</figcaption></figure>')
-      // Headers
-      .replace(/^### (.+)$/gm, '<h3 class="text-xl font-semibold mt-8 mb-4 font-serif text-foreground">$1</h3>')
-      .replace(/^## (.+)$/gm, '<h2 class="text-2xl font-semibold mt-10 mb-5 font-serif text-foreground">$1</h2>')
-      .replace(/^# (.+)$/gm, '<h1 class="text-3xl font-bold mt-12 mb-6 font-serif text-foreground">$1</h1>')
-      // Bold and italic
-      .replace(/\*\*\*(.+?)\*\*\*/g, '<strong><em>$1</em></strong>')
-      .replace(/\*\*(.+?)\*\*/g, '<strong class="text-foreground">$1</strong>')
-      .replace(/\*(.+?)\*/g, '<em>$1</em>')
-      // Code
-      .replace(/`(.+?)`/g, '<code class="bg-muted px-1.5 py-0.5 rounded text-sm font-mono">$1</code>')
-      // Links
-      .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" class="text-primary underline hover:no-underline" target="_blank">$1</a>')
-      // Blockquotes - with special styling for highlighted quotes
-      .replace(/^&gt; \*\*💡 (.+?)\*\*$/gm, '<div class="border-l-4 border-primary bg-primary/10 pl-6 py-4 my-6 rounded-r-xl"><span class="text-xl">💡</span> <strong class="text-foreground text-lg">$1</strong></div>')
-      .replace(/^&gt; (.+)$/gm, '<blockquote class="border-l-4 border-primary/50 pl-6 italic my-6 text-lg text-muted-foreground">$1</blockquote>')
-      // Unordered lists
-      .replace(/^- (.+)$/gm, '<li class="ml-6 list-disc text-foreground/80 leading-relaxed">$1</li>')
-      // Ordered lists
-      .replace(/^\d+\. (.+)$/gm, '<li class="ml-6 list-decimal text-foreground/80 leading-relaxed">$1</li>')
-      // Tables
-      .replace(/\|(.+)\|/g, (match, content) => {
-        const cells = content.split('|').map((cell: string) => cell.trim());
-        if (cells.every((cell: string) => /^-+$/.test(cell))) {
-          return '';
-        }
-        const cellsHtml = cells.map((cell: string) => `<td class="border border-border px-4 py-3">${cell}</td>`).join('');
-        return `<tr>${cellsHtml}</tr>`;
-      })
-      // Paragraphs
-      .replace(/\n\n/g, '</p><p class="my-4 text-foreground/80 leading-relaxed text-lg">')
-      .replace(/\n/g, '<br />');
-
-    // Wrap in paragraph
-    html = `<p class="my-4 text-foreground/80 leading-relaxed text-lg">${html}</p>`;
-
-    // Clean up empty elements
-    html = html.replace(/<p class="my-4 text-foreground\/80 leading-relaxed text-lg"><\/p>/g, '');
-    html = html.replace(/<p class="my-4 text-foreground\/80 leading-relaxed text-lg"><br \/>/g, '<p class="my-4 text-foreground/80 leading-relaxed text-lg">');
-
-    // Wrap tables
-    html = html.replace(/(<tr>.*?<\/tr>)+/gs, '<table class="w-full border-collapse my-6 text-base">$&</table>');
-
-    // Wrap consecutive list items
-    html = html.replace(/(<li class="ml-6 list-disc[^>]*>.*?<\/li>\s*)+/gs, '<ul class="my-4 space-y-2">$&</ul>');
-    html = html.replace(/(<li class="ml-6 list-decimal[^>]*>.*?<\/li>\s*)+/gs, '<ol class="my-4 space-y-2">$&</ol>');
-
     return (
-      <div 
-        className="prose prose-lg max-w-none"
-        dangerouslySetInnerHTML={{ __html: html }}
+      <div
+        className="prose prose-lg max-w-none dark:prose-invert
+          prose-headings:font-serif prose-headings:text-foreground
+          prose-p:text-foreground/80 prose-li:text-foreground/80
+          prose-strong:text-foreground prose-a:text-primary
+          prose-img:rounded-xl prose-img:shadow-lg
+          prose-blockquote:border-primary/50 prose-blockquote:text-muted-foreground"
+        dangerouslySetInnerHTML={{ __html: markdownToHtml(content) }}
       />
     );
   };

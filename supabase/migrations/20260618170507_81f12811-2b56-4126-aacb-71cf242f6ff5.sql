@@ -1,0 +1,2 @@
+ALTER TABLE public.email_campaigns ADD COLUMN IF NOT EXISTS send_interval_seconds integer;
+COMMENT ON COLUMN public.email_campaigns.send_interval_seconds IS 'Si défini, envoie 1 email max par campagne toutes les N secondes (override de throttle_per_minute pour cadences très lentes).';

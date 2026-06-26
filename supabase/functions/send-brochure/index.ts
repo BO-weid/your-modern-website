@@ -206,7 +206,7 @@ const buildSchoolTalentsProfileContent = (variant: 'sportif' | 'artiste'): strin
     ? 'Melvin, volleyeur professionnel et étudiant WeiD School Talents'
     : 'Lisa, pianiste au CRR de Paris et étudiante WeiD School Talents';
   const quote = variant === 'sportif'
-    ? `&laquo;&nbsp;Ce que WeiD m'apporte dépasse mes attentes. Mes profs cherchent avant tout à poursuivre de bonnes études, à trouver bien plus qu'une simple école.&nbsp;&raquo;`
+    ? `&laquo;&nbsp;Ce que WeiD m'apporte dépasse mes attentes. Les profs cherchent avant tout à nous faire progresser, à construire un projet qui va bien au-delà d'un diplôme.&nbsp;&raquo;`
     : `&laquo;&nbsp;Intégrer WeiD School Talents a été une révélation pour la réalisation de mon double projet. Je me prépare sereinement aux concours d'entrée du CNSMD, tout en poursuivant des études académiques exigeantes afin d'intégrer une grande école de commerce en master.&nbsp;&raquo;`;
   const author = variant === 'sportif'
     ? `— Melvin, volleyeur semi-professionnel au club de Fréjus Var Volley, et étudiant en 3ème année`
@@ -788,19 +788,41 @@ const handler = async (req: Request): Promise<Response> => {
       if (isAscension) {
         emailSubject = "Votre brochure Ascension";
         emailContent = `
+          <p style="font-family:'Inter',Helvetica,Arial,sans-serif; font-size:16px; line-height:1.65; color:#3a3a3a; margin:0 0 14px;">
+            Merci de l&rsquo;intérêt que vous portez à Ascension. Vous trouverez dans la brochure ci-jointe&nbsp;:
+          </p>
+          <ul style="font-family:'Inter',Helvetica,Arial,sans-serif; font-size:15.5px; line-height:1.6; color:#3a3a3a; margin:0 0 22px; padding-left:22px;">
+            <li style="margin-bottom:7px;"><strong style="color:#0e2336;">Notre conviction</strong> &mdash; la connaissance avant l&rsquo;éloquence</li>
+            <li style="margin-bottom:7px;"><strong style="color:#0e2336;">La méthode</strong> &mdash; accompagnement, pratique, efficacité</li>
+            <li style="margin-bottom:7px;"><strong style="color:#0e2336;">Votre rythme de travail</strong> &mdash; du rendez-vous quotidien aux deux séminaires en présentiel</li>
+            <li style="margin-bottom:7px;"><strong style="color:#0e2336;">L&rsquo;équipe</strong> qui vous accompagne, matière par matière</li>
+            <li><strong style="color:#0e2336;">Comment nous rejoindre</strong>, étape par étape</li>
+          </ul>
           <p style="font-family:'Inter',Helvetica,Arial,sans-serif; font-size:16px; line-height:1.65; color:#3a3a3a; margin:0 0 18px;">
-            Merci de l&rsquo;intérêt que vous portez à Ascension. Votre brochure est en pièce jointe&nbsp;: le programme, la méthode et les modalités, réunis dans un document clair.
+            Que vous soyez carré ou cube, Ascension prolonge en ligne la pédagogie de WeiD pour votre deuxième année&nbsp;: les ressources, l&rsquo;entraînement et l&rsquo;accompagnement pour gagner des places au concours.
           </p>
-          <p style="font-family:'Inter',Helvetica,Arial,sans-serif; font-size:16px; line-height:1.65; color:#3a3a3a; margin:0 0 18px;">
-            Ascension prolonge en ligne la pédagogie de WeiD pour votre deuxième année, que vous soyez carré ou cube&nbsp;: les ressources, l&rsquo;entraînement et l&rsquo;accompagnement pour gagner des places au concours et prendre de la hauteur.
+          <p style="font-family:'Inter',Helvetica,Arial,sans-serif; font-size:16px; line-height:1.65; color:#3a3a3a; margin:0 0 24px;">
+            Le plus simple, c&rsquo;est d&rsquo;en parler. Réservons un échange&nbsp;: nous faisons le point sur votre objectif d&rsquo;école, votre niveau actuel, et la façon dont Ascension peut vous y mener.
           </p>
-          <p style="font-family:'Inter',Helvetica,Arial,sans-serif; font-size:16px; line-height:1.65; color:#3a3a3a; margin:0 0 26px;">
-            Le plus simple, c&rsquo;est d&rsquo;en parler. Réservez 20&nbsp;minutes avec moi&nbsp;: on fait le point sur votre objectif d&rsquo;école, votre niveau actuel, et la façon dont Ascension peut vous y mener &mdash; sans engagement.
-          </p>
-          <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:6px auto 30px;">
+          <!-- Entretien card : RDV avec Bénédicte (lemcal) -->
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 30px; background:#0e2336; border-radius:14px;">
             <tr>
-              <td align="center" style="border-radius:999px; background:#7a2e3a;">
-                <a href="https://calendly.com/benedicte-ourbak-weid/30min" style="display:inline-block; font-family:'Inter',Helvetica,Arial,sans-serif; font-size:15px; font-weight:600; color:#faf6ee; text-decoration:none; padding:14px 32px; border-radius:999px;">Réserver un échange &rarr;</a>
+              <td style="padding:22px 24px;" valign="middle">
+                <table width="100%" cellpadding="0" cellspacing="0" border="0">
+                  <tr>
+                    <td width="72" valign="middle" style="padding-right:16px;">
+                      <img src="https://weid.education/__l5e/assets-v1/0268f290-ee52-4721-a909-5d177745e672/benedicte-ourbak.jpg" alt="Bénédicte Ourbak" width="60" height="60" style="display:block; width:60px; height:60px; border-radius:50%; object-fit:cover; border:2px solid #e77e23;" />
+                    </td>
+                    <td valign="middle" style="font-family:'Inter',Helvetica,Arial,sans-serif; color:#ffffff;">
+                      <div style="font-family:'Playfair Display',Georgia,serif; font-size:16px; font-weight:600; color:#ffffff;">Bénédicte Ourbak</div>
+                      <div style="font-family:'Inter',Helvetica,Arial,sans-serif; font-size:12px; color:#b9c2cd; margin-top:3px;">Responsable du programme Ascension</div>
+                      <div style="font-family:'Inter',Helvetica,Arial,sans-serif; font-size:12px; color:#b9c2cd; margin-top:2px;">benedicte.ourbak@weid.one</div>
+                    </td>
+                    <td align="right" valign="middle">
+                      <a href="https://app.lemcal.com/@benedicteourbak-weid/entretien-weid-ascen" style="display:inline-block; background:#e77e23; color:#0e2336 !important; padding:11px 20px; text-decoration:none; border-radius:999px; font-weight:600; font-size:13px; font-family:'Inter',Helvetica,Arial,sans-serif; white-space:nowrap;">Prendre RDV &rarr;</a>
+                    </td>
+                  </tr>
+                </table>
               </td>
             </tr>
           </table>
@@ -1049,11 +1071,26 @@ const handler = async (req: Request): Promise<Response> => {
     }
     slackDetails['Commentaires'] = data.comments || 'Aucun';
 
+    // Leads issus de la LP cube / 5-2 : on les flague comme candidats Khûbe/5-2
+    // (distincts des candidats de terminale) et on les route vers le canal "leads général".
+    const isCubeLead =
+      data.form_source === 'landing_page_weid-cube' || data.landing_page_slug === 'weid-cube';
+    if (isCubeLead) {
+      slackDetails['Type de candidat'] =
+        data.program === 'prepa-ecg'
+          ? '🎯 Candidat Cube (prépa ECG)'
+          : data.program === 'prepa-scientifique'
+          ? '🎯 Candidat 5/2 (prépa scientifique)'
+          : '🎯 Candidat Cube / 5-2';
+      slackDetails['Origine'] = 'Landing page Cube / 5-2';
+    }
+
     sendSlackNotification({
       leadType: 'brochure',
       contactName: `${data.first_name} ${data.last_name || ''}`.trim(),
       email: data.email,
-      program: data.program,
+      // program: undefined → route vers SLACK_WEBHOOK_GENERAL (canal "leads général")
+      program: isCubeLead ? undefined : data.program,
       details: slackDetails,
     }).catch(err => console.error("Slack notification error:", err));
 
@@ -1162,13 +1199,16 @@ const handler = async (req: Request): Promise<Response> => {
       }
     }
 
-    // Generate a signed URL so the client can display the PDF immediately in-browser
+    // Generate a signed URL so the client can download the PDF immediately in-browser.
+    // We pass { download: filename } so Supabase serves with Content-Disposition: attachment,
+    // which lets the browser save the file directly instead of opening it in a viewer
+    // (Chrome may otherwise block the navigation as an "automatic download").
     let pdfUrl: string | null = null;
     try {
       const { data: signed } = await supabase
         .storage
         .from("brochures")
-        .createSignedUrl(brochureInfo.filename, 60 * 60 * 24); // 24h
+        .createSignedUrl(brochureInfo.filename, 60 * 60 * 24, { download: brochureInfo.filename }); // 24h
       if (signed?.signedUrl) {
         pdfUrl = signed.signedUrl;
       } else {

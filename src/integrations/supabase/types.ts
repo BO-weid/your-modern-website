@@ -178,6 +178,89 @@ export type Database = {
           },
         ]
       }
+      blog_topic_proposals: {
+        Row: {
+          created_at: string
+          formation_tags: string[]
+          generated_post_id: string | null
+          id: string
+          kind: string
+          rationale: string | null
+          status: string
+          suggested_slug: string | null
+          target_query: string | null
+          title: string
+          validated_at: string | null
+          validated_by: string | null
+          week_of: string
+        }
+        Insert: {
+          created_at?: string
+          formation_tags?: string[]
+          generated_post_id?: string | null
+          id?: string
+          kind: string
+          rationale?: string | null
+          status?: string
+          suggested_slug?: string | null
+          target_query?: string | null
+          title: string
+          validated_at?: string | null
+          validated_by?: string | null
+          week_of: string
+        }
+        Update: {
+          created_at?: string
+          formation_tags?: string[]
+          generated_post_id?: string | null
+          id?: string
+          kind?: string
+          rationale?: string | null
+          status?: string
+          suggested_slug?: string | null
+          target_query?: string | null
+          title?: string
+          validated_at?: string | null
+          validated_by?: string | null
+          week_of?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "blog_topic_proposals_generated_post_id_fkey"
+            columns: ["generated_post_id"]
+            isOneToOne: false
+            referencedRelation: "blog_posts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      blog_views_daily: {
+        Row: {
+          id: string
+          slug: string
+          source: string
+          updated_at: string
+          view_date: string
+          views: number
+        }
+        Insert: {
+          id?: string
+          slug: string
+          source?: string
+          updated_at?: string
+          view_date: string
+          views?: number
+        }
+        Update: {
+          id?: string
+          slug?: string
+          source?: string
+          updated_at?: string
+          view_date?: string
+          views?: number
+        }
+        Relationships: []
+      }
       brochure_follow_ups: {
         Row: {
           call_date: string | null
@@ -1400,6 +1483,8 @@ export type Database = {
           from_email: string
           from_name: string
           id: string
+          include_rdv_card: boolean
+          manual_emails: string[] | null
           manual_recipient_ids: string[] | null
           name: string
           opened_count: number
@@ -1407,13 +1492,16 @@ export type Database = {
           reply_to: string
           scheduled_at: string | null
           segment_filters: Json
+          send_interval_seconds: number | null
           sending_started_at: string | null
           sent_at: string | null
           status: string
           subject: string
           test_sent_at: string | null
+          throttle_per_minute: number
           unsubscribe_count: number
           updated_at: string
+          wrapper_variant: string | null
         }
         Insert: {
           body_text?: string
@@ -1426,6 +1514,8 @@ export type Database = {
           from_email?: string
           from_name?: string
           id?: string
+          include_rdv_card?: boolean
+          manual_emails?: string[] | null
           manual_recipient_ids?: string[] | null
           name: string
           opened_count?: number
@@ -1433,13 +1523,16 @@ export type Database = {
           reply_to?: string
           scheduled_at?: string | null
           segment_filters?: Json
+          send_interval_seconds?: number | null
           sending_started_at?: string | null
           sent_at?: string | null
           status?: string
           subject: string
           test_sent_at?: string | null
+          throttle_per_minute?: number
           unsubscribe_count?: number
           updated_at?: string
+          wrapper_variant?: string | null
         }
         Update: {
           body_text?: string
@@ -1452,6 +1545,8 @@ export type Database = {
           from_email?: string
           from_name?: string
           id?: string
+          include_rdv_card?: boolean
+          manual_emails?: string[] | null
           manual_recipient_ids?: string[] | null
           name?: string
           opened_count?: number
@@ -1459,13 +1554,16 @@ export type Database = {
           reply_to?: string
           scheduled_at?: string | null
           segment_filters?: Json
+          send_interval_seconds?: number | null
           sending_started_at?: string | null
           sent_at?: string | null
           status?: string
           subject?: string
           test_sent_at?: string | null
+          throttle_per_minute?: number
           unsubscribe_count?: number
           updated_at?: string
+          wrapper_variant?: string | null
         }
         Relationships: []
       }
@@ -1745,6 +1843,7 @@ export type Database = {
           created_at: string
           html_content: string
           id: string
+          include_rdv_card: boolean
           is_system: boolean
           name: string
           status: string
@@ -1752,6 +1851,7 @@ export type Database = {
           updated_at: string
           use_auto_wrapper: boolean
           variables: Json | null
+          wrapper_variant: string | null
         }
         Insert: {
           body_html?: string | null
@@ -1760,6 +1860,7 @@ export type Database = {
           created_at?: string
           html_content: string
           id?: string
+          include_rdv_card?: boolean
           is_system?: boolean
           name: string
           status?: string
@@ -1767,6 +1868,7 @@ export type Database = {
           updated_at?: string
           use_auto_wrapper?: boolean
           variables?: Json | null
+          wrapper_variant?: string | null
         }
         Update: {
           body_html?: string | null
@@ -1775,6 +1877,7 @@ export type Database = {
           created_at?: string
           html_content?: string
           id?: string
+          include_rdv_card?: boolean
           is_system?: boolean
           name?: string
           status?: string
@@ -1782,6 +1885,7 @@ export type Database = {
           updated_at?: string
           use_auto_wrapper?: boolean
           variables?: Json | null
+          wrapper_variant?: string | null
         }
         Relationships: []
       }
@@ -1978,6 +2082,7 @@ export type Database = {
           id: string
           is_active: boolean
           name: string
+          trigger_jpo_date_id: string | null
           trigger_program: string | null
           trigger_type: string
           updated_at: string
@@ -1988,6 +2093,7 @@ export type Database = {
           id?: string
           is_active?: boolean
           name: string
+          trigger_jpo_date_id?: string | null
           trigger_program?: string | null
           trigger_type: string
           updated_at?: string
@@ -1998,11 +2104,20 @@ export type Database = {
           id?: string
           is_active?: boolean
           name?: string
+          trigger_jpo_date_id?: string | null
           trigger_program?: string | null
           trigger_type?: string
           updated_at?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "email_workflows_trigger_jpo_date_id_fkey"
+            columns: ["trigger_jpo_date_id"]
+            isOneToOne: false
+            referencedRelation: "jpo_dates"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       enrollments: {
         Row: {
@@ -2757,8 +2872,150 @@ export type Database = {
         }
         Relationships: []
       }
+      khube_candidates: {
+        Row: {
+          acceptation: string | null
+          annee: number | null
+          approche: boolean
+          created_at: string
+          ecole_integree: string | null
+          est_historique: boolean
+          id: string
+          maths_appro: boolean | null
+          nom: string
+          note_cg_eml: number | null
+          note_cg_essec: number | null
+          note_esh_escp: number | null
+          note_esh_essec: number | null
+          note_lva: number | null
+          note_lvb: number | null
+          note_maths_edhec: number | null
+          note_maths_em: number | null
+          note_maths1: number | null
+          note_maths2: number | null
+          note_synthese: number | null
+          notes_admin: string | null
+          prenom: string | null
+          prepa_origine: string | null
+          proposition: string | null
+          updated_at: string
+        }
+        Insert: {
+          acceptation?: string | null
+          annee?: number | null
+          approche?: boolean
+          created_at?: string
+          ecole_integree?: string | null
+          est_historique?: boolean
+          id?: string
+          maths_appro?: boolean | null
+          nom: string
+          note_cg_eml?: number | null
+          note_cg_essec?: number | null
+          note_esh_escp?: number | null
+          note_esh_essec?: number | null
+          note_lva?: number | null
+          note_lvb?: number | null
+          note_maths_edhec?: number | null
+          note_maths_em?: number | null
+          note_maths1?: number | null
+          note_maths2?: number | null
+          note_synthese?: number | null
+          notes_admin?: string | null
+          prenom?: string | null
+          prepa_origine?: string | null
+          proposition?: string | null
+          updated_at?: string
+        }
+        Update: {
+          acceptation?: string | null
+          annee?: number | null
+          approche?: boolean
+          created_at?: string
+          ecole_integree?: string | null
+          est_historique?: boolean
+          id?: string
+          maths_appro?: boolean | null
+          nom?: string
+          note_cg_eml?: number | null
+          note_cg_essec?: number | null
+          note_esh_escp?: number | null
+          note_esh_essec?: number | null
+          note_lva?: number | null
+          note_lvb?: number | null
+          note_maths_edhec?: number | null
+          note_maths_em?: number | null
+          note_maths1?: number | null
+          note_maths2?: number | null
+          note_synthese?: number | null
+          notes_admin?: string | null
+          prenom?: string | null
+          prepa_origine?: string | null
+          proposition?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      khube_coefficients: {
+        Row: {
+          coef_cg_eml: number
+          coef_cg_essec: number
+          coef_esh_escp: number
+          coef_esh_essec: number
+          coef_lva: number
+          coef_lvb: number
+          coef_maths_edhec: number
+          coef_maths_em: number
+          coef_maths1: number
+          coef_maths2: number
+          coef_synthese: number
+          grille: string
+          id: string
+          libelle: string | null
+          ordre: number
+          updated_at: string
+        }
+        Insert: {
+          coef_cg_eml?: number
+          coef_cg_essec?: number
+          coef_esh_escp?: number
+          coef_esh_essec?: number
+          coef_lva?: number
+          coef_lvb?: number
+          coef_maths_edhec?: number
+          coef_maths_em?: number
+          coef_maths1?: number
+          coef_maths2?: number
+          coef_synthese?: number
+          grille: string
+          id?: string
+          libelle?: string | null
+          ordre?: number
+          updated_at?: string
+        }
+        Update: {
+          coef_cg_eml?: number
+          coef_cg_essec?: number
+          coef_esh_escp?: number
+          coef_esh_essec?: number
+          coef_lva?: number
+          coef_lvb?: number
+          coef_maths_edhec?: number
+          coef_maths_em?: number
+          coef_maths1?: number
+          coef_maths2?: number
+          coef_synthese?: number
+          grille?: string
+          id?: string
+          libelle?: string | null
+          ordre?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
       landing_pages: {
         Row: {
+          brochure_highlights: Json | null
           created_at: string
           custom_scripts: string | null
           default_utm_campaign: string | null
@@ -2780,6 +3037,8 @@ export type Database = {
           meta_description: string | null
           meta_pixel_id: string | null
           meta_title: string | null
+          program_choices: Json | null
+          scarcity_text: string | null
           sections: Json | null
           show_footer: boolean
           show_navbar: boolean
@@ -2789,6 +3048,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          brochure_highlights?: Json | null
           created_at?: string
           custom_scripts?: string | null
           default_utm_campaign?: string | null
@@ -2810,6 +3070,8 @@ export type Database = {
           meta_description?: string | null
           meta_pixel_id?: string | null
           meta_title?: string | null
+          program_choices?: Json | null
+          scarcity_text?: string | null
           sections?: Json | null
           show_footer?: boolean
           show_navbar?: boolean
@@ -2819,6 +3081,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          brochure_highlights?: Json | null
           created_at?: string
           custom_scripts?: string | null
           default_utm_campaign?: string | null
@@ -2840,6 +3103,8 @@ export type Database = {
           meta_description?: string | null
           meta_pixel_id?: string | null
           meta_title?: string | null
+          program_choices?: Json | null
+          scarcity_text?: string | null
           sections?: Json | null
           show_footer?: boolean
           show_navbar?: boolean
@@ -4372,6 +4637,14 @@ export type Database = {
     Functions: {
       backfill_talents_dry_run: { Args: never; Returns: Json }
       backfill_talents_real: { Args: never; Returns: Json }
+      blog_view_rankings: {
+        Args: { days?: number; max_rows?: number }
+        Returns: {
+          slug: string
+          title: string
+          views: number
+        }[]
+      }
       bump_talent_last_activity_for_contact: {
         Args: { p_activity_at: string; p_contact_id: string }
         Returns: undefined
@@ -4383,6 +4656,10 @@ export type Database = {
           p_manual_recipient_ids?: string[]
         }
         Returns: Json
+      }
+      compute_niveau_actuel: {
+        Args: { p_date_entree: string; p_niveau: string }
+        Returns: string
       }
       enqueue_campaign_recipients: {
         Args: { p_campaign_id: string }
@@ -4431,6 +4708,19 @@ export type Database = {
       }
       is_admin: { Args: never; Returns: boolean }
       is_professor: { Args: never; Returns: boolean }
+      jpo_candidature_conversion: { Args: never; Returns: Json }
+      jpo_conversion_by_date: {
+        Args: never
+        Returns: {
+          cand_high: number
+          cand_reliable: number
+          event_date: string
+          finalisee_high: number
+          finalisee_reliable: number
+          inscrits: number
+          presents: number
+        }[]
+      }
       normalize_talent_source: { Args: { p_source: string }; Returns: string }
       update_session_time: {
         Args: {
@@ -4443,7 +4733,13 @@ export type Database = {
       }
     }
     Enums: {
-      app_role: "admin" | "moderator" | "user" | "professor"
+      app_role:
+        | "admin"
+        | "moderator"
+        | "user"
+        | "professor"
+        | "marketing_member"
+        | "marketing_admin"
       candidature_status:
         | "en_cours"
         | "complete"
@@ -4624,7 +4920,14 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      app_role: ["admin", "moderator", "user", "professor"],
+      app_role: [
+        "admin",
+        "moderator",
+        "user",
+        "professor",
+        "marketing_member",
+        "marketing_admin",
+      ],
       candidature_status: [
         "en_cours",
         "complete",

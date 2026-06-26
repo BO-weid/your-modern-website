@@ -92,7 +92,10 @@ export const StatsSection = () => {
               transition={{ duration: 0.4, delay: 0.1 * index }}
               className="text-center"
             >
-              <span className="text-3xl md:text-4xl lg:text-5xl font-serif font-bold text-primary">
+              <span
+                className="block text-6xl md:text-7xl lg:text-8xl font-display font-extrabold tracking-tight leading-none text-primary tabular-nums"
+                style={{ textShadow: '0 1px 2px hsl(var(--primary) / 0.18)' }}
+              >
                 {stat.value}{stat.suffix}
               </span>
               <h3 className="text-sm md:text-base font-medium text-section-light-fg mt-2">

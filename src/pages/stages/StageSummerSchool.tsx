@@ -23,9 +23,10 @@ import {
   FileText,
   Video,
 } from "lucide-react";
-import summerCampAventure from "@/assets/summer-camp-aventure.jpeg";
 import summerCampTennis from "@/assets/summer-camp-tennis.jpeg";
 import summerCampMaths from "@/assets/summer-camp-maths.jpeg";
+import summerCampAventure from "@/assets/summer-camp-accrobranche.jpg";
+import summerCampHero from "@/assets/summer-camp-hero.png.asset.json";
 
 const StageSummerSchool = () => {
   const [brochureOpen, setBrochureOpen] = useState(false);
@@ -47,71 +48,57 @@ const StageSummerSchool = () => {
 
       {/* HERO */}
       <section className="relative min-h-screen flex flex-col justify-center overflow-hidden">
-        <div className="absolute inset-0 bg-[#1a2744]/80" />
-        <div className="absolute top-20 left-0 right-0 z-10">
+        <img
+          src={summerCampHero.url}
+          alt="Summer Camp WeiD — tennis, mathématiques et châteaux de la Loire"
+          className="absolute inset-0 w-full h-full object-cover object-[15%_30%] md:object-[center_30%]"
+        />
+        <div className="absolute inset-0 bg-[#1a2744]/60" />
+        <div className="absolute bottom-0 left-0 right-0 z-10">
           <div className="bg-[#c87533] text-white text-center py-2 px-4 text-sm font-semibold">
-            Places limitées — Inscription avant le 30 mai 2026
+            Places limitées — Inscription avant le 15 juillet 2026
           </div>
         </div>
         <div className="relative z-10 container mx-auto px-4 pt-32 pb-20 text-center text-white">
-          <div className="inline-flex items-center gap-2 bg-white/15 border border-white/30 rounded-full px-4 py-2 text-sm font-medium mb-8">
-            <Star className="w-4 h-4 text-[#c87533] fill-[#c87533]" />
-            9e meilleure prépa de France · Major Prépa 2025
-          </div>
-          <h1 className="text-4xl md:text-6xl font-bold mb-6 leading-tight max-w-4xl mx-auto">
-            Vous entrez en classe préparatoire ?<br />
-            <span className="text-[#c87533]">Prenez une longueur d'avance dès cet été</span>
+          <h1 className="text-4xl md:text-6xl font-bold mb-6 leading-tight max-w-4xl mx-auto text-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.45)]">
+            Prenez une longueur d'avance dès cet été
           </h1>
-          <p className="text-xl md:text-2xl text-white/85 mb-10 max-w-3xl mx-auto leading-relaxed">
-            7 jours pour consolider ses mathématiques avec un prof de prépa, progresser dans son sport, et entrer en prépa avec
-            un temps d'avance.
+          <p className="text-xl md:text-2xl text-white/90 mb-10 max-w-3xl mx-auto leading-relaxed drop-shadow-[0_2px_8px_rgba(0,0,0,0.4)]">
+            Une semaine pour consolider le programme de mathématiques sans sacrifier ses vacances.
           </p>
           <div className="flex flex-wrap justify-center gap-3 mb-10">
-            <span className="bg-white/20 border border-white/30 rounded-full px-5 py-2 text-sm font-medium">
+            <span className="bg-white/20 border border-white/30 rounded-full px-5 py-2 text-sm font-medium backdrop-blur-sm">
               📅 22–29 août à Blois
             </span>
-            <span className="bg-white/20 border border-white/30 rounded-full px-5 py-2 text-sm font-medium">
+            <span className="bg-white/20 border border-white/30 rounded-full px-5 py-2 text-sm font-medium backdrop-blur-sm">
               🏠 Tout inclus : hébergement + repas
             </span>
-            <span className="bg-white/20 border border-white/30 rounded-full px-5 py-2 text-sm font-medium">
+            <span className="bg-white/20 border border-white/30 rounded-full px-5 py-2 text-sm font-medium backdrop-blur-sm">
               ✅ Ouvert à tous niveaux
             </span>
           </div>
-          <a
-            href="https://calendly.com/genevieve-mahe/summer-camp?month=2026-05"
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={() => trackSchedule({ programName: 'Summer Camp Maths & Sport', landingPageSlug: 'summer-camp', buttonLabel: 'Hero — Prendre RDV équipe pédagogique' })}
-            className="inline-flex items-center gap-2 bg-[#c87533] hover:bg-[#b06828] text-white font-bold text-lg px-10 py-4 rounded-full transition-colors shadow-xl"
-          >
-            <Video className="w-5 h-5" />
-            Prendre un RDV avec l'équipe pédagogique
-          </a>
 
-          {/* Lien secondaire — téléchargement brochures */}
-          <div className="mt-6 flex flex-col sm:flex-row items-center justify-center gap-3 text-sm">
-            <span className="text-white/70">Ou téléchargez le programme détaillé&nbsp;:</span>
-            <div className="flex gap-2">
-              <button
-                onClick={() => openBrochure("tennis")}
-                className="inline-flex items-center gap-1.5 text-white/95 hover:text-white underline underline-offset-4 decoration-[#c87533]/60 hover:decoration-[#c87533] font-medium transition-colors"
-              >
-                <Download className="w-3.5 h-3.5" />
-                Formule Tennis
-              </button>
-              <span className="text-white/40">·</span>
-              <button
-                onClick={() => openBrochure("aventure")}
-                className="inline-flex items-center gap-1.5 text-white/95 hover:text-white underline underline-offset-4 decoration-[#c87533]/60 hover:decoration-[#c87533] font-medium transition-colors"
-              >
-                <Download className="w-3.5 h-3.5" />
-                Formule Aventure
-              </button>
-            </div>
+          {/* CTA — Brochures Tennis / Aventure */}
+          <p className="text-white/85 mb-4 text-sm md:text-base">Téléchargez le programme détaillé</p>
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
+            <button
+              onClick={() => openBrochure("tennis")}
+              className="inline-flex items-center gap-2 bg-[#c87533] hover:bg-[#b06828] text-white font-bold text-base md:text-lg px-8 py-3.5 rounded-full transition-colors shadow-xl"
+            >
+              <Download className="w-4 h-4" />
+              🎾 Formule Tennis
+            </button>
+            <button
+              onClick={() => openBrochure("aventure")}
+              className="inline-flex items-center gap-2 bg-white hover:bg-gray-100 text-[#1a2744] font-bold text-base md:text-lg px-8 py-3.5 rounded-full transition-colors shadow-xl"
+            >
+              <Download className="w-4 h-4" />
+              🏕️ Formule Aventure
+            </button>
           </div>
 
           {/* CTA Inscription */}
-          <div className="mt-5 text-center">
+          <div className="mt-6 text-center">
             <a
               href="/formations/prepa-ecg/stages/summer-camp/inscription"
               className="inline-flex items-center gap-2 text-white font-semibold underline underline-offset-4 decoration-[#c87533] hover:decoration-2 transition-all"
@@ -155,13 +142,18 @@ const StageSummerSchool = () => {
             Chaque journée combine cours de mathématiques en petit comité, sport encadré et activités collectives — un rythme exigeant mais équilibré.
           </p>
 
+          <p className="text-center text-[#0F1F3A]/80 font-medium mb-8 italic">
+            Format d'une journée type lors du Summer Camp
+          </p>
+
           <div className="relative">
             <div className="hidden md:block absolute top-9 left-[10%] right-[10%] border-t-2 border-dashed border-[#0F1F3A]/25" aria-hidden="true" />
+
             <div className="grid grid-cols-2 md:grid-cols-5 gap-8 md:gap-4 relative">
               {[
-                { time: '8h', title: 'Petit-déjeuner', desc: "À l'internat, au cœur de Blois", variant: 'white' },
-                { time: '9h', title: 'Mathématiques', desc: 'Cours intensif avec un prof de prépa', variant: 'green' },
-                { time: '12h', title: 'Déjeuner', desc: 'Repas équilibré, temps libre', variant: 'white' },
+                { time: '7h30', title: 'Petit-déjeuner', desc: "À l'internat, au cœur de Blois", variant: 'white' },
+                { time: '8h', title: 'Mathématiques', desc: 'Cours intensif avec un prof de prépa', variant: 'green' },
+                { time: '12h30', title: 'Déjeuner', desc: 'Repas équilibré, temps libre', variant: 'white' },
                 { time: '14h', title: 'Sport / Aventure', desc: 'Tennis ou multi-activités', variant: 'orange' },
                 { time: '19h', title: 'Soirée', desc: 'Dîner & moments collectifs', variant: 'white' },
               ].map((step, i) => {
@@ -198,9 +190,9 @@ const StageSummerSchool = () => {
             {/* Gauche — texte */}
             <div className="p-10 md:p-14 text-white flex flex-col">
               <span className="self-start inline-flex items-center text-[11px] font-medium uppercase tracking-[0.18em] text-white/80 border border-white/25 rounded-full px-4 py-1.5 mb-8">
-                Le cœur du stage · Matin ou après-midi
+                Le cœur du stage
               </span>
-              <h2 style={{ fontFamily: "'Fraunces', serif" }} className="text-5xl md:text-6xl font-bold mb-8 leading-none">
+              <h2 style={{ fontFamily: "'Fraunces', serif" }} className="text-4xl sm:text-5xl md:text-6xl font-bold mb-8 leading-tight break-words">
                 Mathématiques.
               </h2>
               <ul className="space-y-4 border-l-2 border-white/30 pl-5 mb-10">
@@ -216,8 +208,12 @@ const StageSummerSchool = () => {
                 ))}
               </ul>
               <div className="mt-auto pt-6 border-t border-white/15 flex items-center gap-4">
-                <div className="w-11 h-11 rounded-full bg-[#E08948] flex items-center justify-center text-white font-bold" style={{ fontFamily: "'Fraunces', serif" }}>
-                  A
+                <div
+                  className="w-11 h-11 rounded-full bg-gradient-to-br from-[#E08948] to-[#b86a2f] flex items-center justify-center text-white font-bold ring-2 ring-white/20"
+                  style={{ fontFamily: "'Fraunces', serif" }}
+                  aria-label="Ambroise Soubrier"
+                >
+                  AS
                 </div>
                 <div>
                   <div className="font-semibold text-white text-sm">Ambroise Soubrier</div>
@@ -249,7 +245,7 @@ const StageSummerSchool = () => {
             Deux formules, une exigence commune
           </div>
           <h2 style={{ fontFamily: "'Fraunces', serif" }} className="text-4xl md:text-5xl font-bold text-[#0F1F3A] mb-4 leading-tight">
-            Choisis ta <em className="text-[#E08948] font-medium">voie sportive</em>.
+            Choisis ta <em className="text-[#E08948] font-medium">formule</em>.
           </h2>
           <p className="text-[#0F1F3A]/70 max-w-2xl mb-12 leading-relaxed">
             Mathématiques le matin ou l'après-midi — et l'autre demi-journée consacrée à ta passion sportive ou à l'aventure.
@@ -262,8 +258,10 @@ const StageSummerSchool = () => {
                 badge: 'Formule A',
                 badgeCls: 'bg-[#E08948] text-white',
                 title: 'Tennis',
-                desc: "Mathématiques + 3h d'entraînement encadrées par Maxime Debacker, entraîneur diplômé d'État (4/6 à son meilleur classement).",
-                bullets: ['5 demi-journées de cours intensifs', 'Avec un professeur de prépa WeiD', 'Tennis Club AAJ Blois', 'Hébergement & planning complet'],
+                cards: [
+                  'Bloc mathématiques — 4h par jour',
+                  "Bloc tennis — 3h d'entraînement encadrées par un entraîneur diplômé d'État avec groupes de niveau, entraînements adaptés et analyses vidéo.",
+                ],
                 img: summerCampTennis,
               },
               {
@@ -271,35 +269,45 @@ const StageSummerSchool = () => {
                 badge: 'Formule B',
                 badgeCls: 'bg-[#2D4A3E] text-white',
                 title: 'Aventure',
-                desc: 'Mathématiques + activités variées : accrobranche, karting, padel et découverte de la région des châteaux de la Loire.',
-                bullets: ['5 demi-journées de cours intensifs', 'Activités multiples chaque jour', 'Sorties dans la région', 'Hébergement & planning complet'],
+                cards: [
+                  'Bloc mathématiques — 4h par jour',
+                  'Bloc multi-activités — après-midis consacrées à des activités variées : escalade, canoë-kayak, accrobranche, karting, etc.',
+                ],
                 img: summerCampAventure,
               },
             ].map((f) => (
-              <div key={f.key} className="relative rounded-3xl overflow-hidden shadow-xl min-h-[520px] flex flex-col">
-                {/* TODO: Remplacer par la vraie photo de la formule */}
+            <div key={f.key} className="relative rounded-3xl overflow-hidden shadow-xl min-h-[520px] flex flex-col">
                 <img src={f.img} alt={f.title} className="absolute inset-0 w-full h-full object-cover" />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#0F1F3A]/95 via-[#0F1F3A]/60 to-[#0F1F3A]/20" aria-hidden="true" />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#0F1F3A]/95 via-[#0F1F3A]/40 to-transparent" aria-hidden="true" />
 
                 <div className="relative z-10 p-8 md:p-10 flex flex-col h-full text-white mt-auto">
                   <span className={`self-start inline-flex items-center text-[11px] font-bold uppercase tracking-[0.15em] rounded-full px-4 py-1.5 mb-6 ${f.badgeCls}`}>
                     {f.badge}
                   </span>
-                  <h3 style={{ fontFamily: "'Fraunces', serif" }} className="text-4xl md:text-5xl italic font-medium mb-4">
+                  <h3 style={{ fontFamily: "'Fraunces', serif" }} className="text-4xl md:text-5xl italic font-medium mb-6 drop-shadow-lg">
                     {f.title}
                   </h3>
-                  <p className="text-white/85 mb-6 leading-relaxed max-w-md">{f.desc}</p>
-                  <ul className="space-y-2 mb-8">
-                    {f.bullets.map((b, i) => (
-                      <li key={i} className="flex items-start gap-3 text-white/90 text-sm">
-                        <span className="text-[#E08948] mt-0.5">→</span>
-                        <span>{b}</span>
-                      </li>
-                    ))}
-                  </ul>
+                  <div className="space-y-5 mb-8">
+                    {f.cards.map((c, i) => {
+                      const isMath = i === 0;
+                      const cardBg = isMath
+                        ? 'bg-white/20 border-white/40'
+                        : f.key === 'tennis'
+                        ? 'bg-[#E08948]/35 border-[#E08948]/60'
+                        : 'bg-[#4A7C6F]/40 border-[#4A7C6F]/60';
+                      return (
+                        <div
+                          key={i}
+                          className={`rounded-2xl backdrop-blur-sm ${cardBg} px-5 py-4 text-white text-sm leading-relaxed shadow-lg`}
+                        >
+                          {c}
+                        </div>
+                      );
+                    })}
+                  </div>
                   <button
                     onClick={() => openBrochure(f.key)}
-                    className="self-start inline-flex items-center gap-2 bg-white/10 hover:bg-white/20 backdrop-blur-sm border border-white/30 text-white font-medium text-sm px-6 py-3 rounded-full transition-colors"
+                    className="self-start inline-flex items-center gap-2 bg-white/90 hover:bg-white text-[#0F1F3A] font-semibold text-sm px-6 py-3 rounded-full transition-colors mt-auto shadow-lg"
                   >
                     Télécharger la brochure {f.title} <Download className="w-3.5 h-3.5" />
                   </button>
@@ -307,6 +315,7 @@ const StageSummerSchool = () => {
               </div>
             ))}
           </div>
+
         </div>
       </section>
 
@@ -324,7 +333,7 @@ const StageSummerSchool = () => {
               {
                 icon: <BedDouble className="w-7 h-7" />,
                 title: "Hébergement",
-                desc: "Internat au cœur de Blois, en chambre partagée",
+                desc: "Internat au cœur de Blois au campus La Providence",
               },
               { icon: <Utensils className="w-7 h-7" />, title: "Repas", desc: "Pension complète sur toute la semaine" },
               {
@@ -422,15 +431,15 @@ const StageSummerSchool = () => {
                 <ul className="space-y-2 text-sm text-white/90 mb-7">
                   <li className="flex gap-2">
                     <span className="text-[#c87533]">✓</span>
-                    Détail des entraînements à l'AAJ Blois Tennis Club
+                    Détail de l'organisation du Summer Camp
                   </li>
                   <li className="flex gap-2">
                     <span className="text-[#c87533]">✓</span>
-                    Programme mathématiques jour par jour
+                    Informations pratiques : hébergement, repas et planning complet
                   </li>
                   <li className="flex gap-2">
                     <span className="text-[#c87533]">✓</span>
-                    Hébergement, repas et planning complet
+                    La méthode WeiD
                   </li>
                 </ul>
                 <Button
@@ -461,15 +470,15 @@ const StageSummerSchool = () => {
                 <ul className="space-y-2 text-sm text-white/90 mb-7">
                   <li className="flex gap-2">
                     <span className="text-[#c87533]">✓</span>
-                    Détail des activités : accrobranche, karting, padel
+                    Détail de l'organisation du Summer Camp
                   </li>
                   <li className="flex gap-2">
                     <span className="text-[#c87533]">✓</span>
-                    Programme mathématiques jour par jour
+                    Informations pratiques : hébergement, repas et planning complet
                   </li>
                   <li className="flex gap-2">
                     <span className="text-[#c87533]">✓</span>
-                    Sorties Châteaux de la Loire et planning complet
+                    La méthode WeiD
                   </li>
                 </ul>
                 <Button
@@ -495,7 +504,7 @@ const StageSummerSchool = () => {
         <div className="container mx-auto px-4 text-center">
           <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">Réservez la place de votre enfant</h2>
           <div className="inline-block bg-[#c87533] text-white rounded-full px-6 py-2 text-sm font-semibold mb-12">
-            Places limitées · Clôture des inscriptions le 30 mai 2026
+            Places limitées · Clôture des inscriptions le 15 juillet 2026
           </div>
           <div className="grid md:grid-cols-2 gap-6 max-w-3xl mx-auto mb-10">
             <div className="bg-white rounded-2xl p-8 text-left">
@@ -555,7 +564,7 @@ const StageSummerSchool = () => {
               },
               {
                 q: "Mon enfant n'a jamais joué au tennis — peut-il choisir la Formule Tennis ?",
-                a: "Oui. Les séances sont encadrées par un moniteur diplômé de l'AAJ Blois Tennis Club et accueillent tous les niveaux, des débutants complets aux joueurs confirmés.",
+                a: "Oui. Les séances sont organisées par groupes de niveau et encadrées par Maxime Debacker, un professeur de tennis diplômé (4/6 à son meilleur classement).",
               },
               {
                 q: "Que comprend exactement le prix ?",

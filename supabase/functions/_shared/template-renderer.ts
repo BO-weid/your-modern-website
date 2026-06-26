@@ -2,7 +2,7 @@
 // Loads an email_templates row, applies the auto WeiD wrapper when enabled,
 // and returns ready-to-send {subject, html, attachments[]}.
 
-import { getEmailWrapper } from "./email-templates.ts";
+import { getEmailWrapper, getVariantEmailWrapper, francoisLibertRdvCard, type WrapperVariant } from "./email-templates.ts";
 import { markdownToEmailHtml } from "./markdownToEmailHtml.ts";
 
 const VARIABLE_PATTERN = /\{\{\s*([a-zA-Z_][a-zA-Z0-9_]*)\s*\}\}/g;
@@ -20,7 +20,8 @@ function renderVars(input: string, vars: Record<string, string>): string {
     .split("\n")
     .map((line) => {
       let emptyVar = false;
-      const out = line.replace(VARIABLE_PATTERN, (_m, name) => {
+      const out = line.replace(VARIABLE_PATTERN, (m, name) => {
+        if (name === "RDV_CARD" || name === "UNSUBSCRIBE_URL") return m;
         const v = vars[name];
         if (v === undefined || v === null || String(v).trim() === "") {
           emptyVar = true;
@@ -35,6 +36,17 @@ function renderVars(input: string, vars: Record<string, string>): string {
     .join("\n");
 }
 
+function injectRdvCard(html: string, cardHtml: string, include: boolean): string {
+  const TOKEN = /\{\{\s*RDV_CARD\s*\}\}/g;
+  if (!include) return html.replace(TOKEN, "");
+  if (TOKEN.test(html)) {
+    return html
+      .replace(/<p[^>]*>\s*\{\{\s*RDV_CARD\s*\}\}\s*<\/p>/g, cardHtml)
+      .replace(TOKEN, cardHtml);
+  }
+  return html + cardHtml;
+}
+
 export async function renderTemplate(
   supabase: any,
   templateId: string,
@@ -42,7 +54,7 @@ export async function renderTemplate(
 ): Promise<RenderedTemplate> {
   const { data: template, error } = await supabase
     .from("email_templates")
-    .select("id, subject, html_content, body_md, body_html, use_auto_wrapper")
+    .select("id, subject, html_content, body_md, body_html, use_auto_wrapper, wrapper_variant, include_rdv_card")
     .eq("id", templateId)
     .single();
   if (error || !template) throw new Error(`Template not found: ${templateId}`);
@@ -55,10 +67,11 @@ export async function renderTemplate(
 
   const subject = renderVars(template.subject ?? "", vars).trim();
 
-  let html: string;
-  if (template.use_auto_wrapper) {
-    // Source: body_html if present, else body_md → markdown, else legacy html_content
-    let body = "";
+  const variant = (template.wrapper_variant ?? null) as WrapperVariant | null;
+  const includeRdv = !!template.include_rdv_card;
+  const rdvHtml = francoisLibertRdvCard();
+  const renderBody = (): string => {
+    let body: string;
     if (template.body_html && template.body_html.trim()) {
       body = renderVars(template.body_html, vars);
     } else if (template.body_md && template.body_md.trim()) {
@@ -66,6 +79,14 @@ export async function renderTemplate(
     } else {
       body = renderVars(template.html_content ?? "", vars);
     }
+    return injectRdvCard(body, rdvHtml, includeRdv);
+  };
+
+  let html: string;
+  if (variant === 'prepa' || variant === 'talents' || variant === 'talents_artiste') {
+    html = getVariantEmailWrapper(renderBody(), variant);
+  } else if (template.use_auto_wrapper) {
+    const body = renderBody();
     const prenom = (vars.prenom ?? vars.firstName ?? "").trim();
     const civilite = (vars.civilite ?? "").trim() || undefined;
     const nom = (vars.nom ?? vars.lastName ?? "").trim();
@@ -77,11 +98,12 @@ export async function renderTemplate(
   } else {
     // Legacy path: render body_md if present else html_content as-is
     if (template.body_md && template.body_md.trim()) {
-      html = markdownToEmailHtml(renderVars(template.body_md, vars));
+      html = injectRdvCard(markdownToEmailHtml(renderVars(template.body_md, vars)), rdvHtml, includeRdv);
     } else {
-      html = renderVars(template.html_content ?? "", vars);
+      html = injectRdvCard(renderVars(template.html_content ?? "", vars), rdvHtml, includeRdv);
     }
   }
+
 
   // Fetch attachments
   const { data: links } = await supabase

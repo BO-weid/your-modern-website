@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useCallback } from 'react';
 import AdminLayout from '@/components/admin/AdminLayout';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -47,7 +47,7 @@ import {
 import { computeContactPriority } from '@/lib/contactPriority';
 import { indexHouseholdMatches, type HouseholdMatch } from '@/lib/householdMatch';
 import { computeHeatScore, type HeatResult, type HeatSignalInput } from '@/lib/heatScore';
-import { classifyContact, UNIVERSE_LABELS, type Universe } from '@/lib/contactUniverse';
+import { classifyContact, classifyPrepaTrack, classifyCandidatureYear, UNIVERSE_LABELS, PREPA_TRACK_LABELS, CANDIDATURE_YEAR_LABELS, type Universe, type PrepaTrack, type CandidatureYear } from '@/lib/contactUniverse';
 import { formatDistanceToNowStrict } from 'date-fns';
 
 // Helper to get the school year start date (September 1st)
@@ -115,6 +115,11 @@ const AdminCRMInner = () => {
   const [kanbanGroupBy, setKanbanGroupBy] = useState<'status' | 'source' | 'niveau' | 'action'>('status');
   const [priorityOnly, setPriorityOnly] = useState(false);
   const [priorityReasonFilter, setPriorityReasonFilter] = useState<string>('all');
+  // Onglet Priorité Parcoursup : filtre par statut d'appel (À appeler, Sans réponse…)
+  // et par filière (ECG / Scientifique). 'all' = pas de filtre.
+  const [priorityCallFilter, setPriorityCallFilter] = useState<string>('all');
+  const [priorityTrackFilter, setPriorityTrackFilter] = useState<string>('all');
+  const [priorityYearFilter, setPriorityYearFilter] = useState<string>('all');
   const [dateFrom, setDateFrom] = useState<Date | undefined>(undefined);
   const [dateTo, setDateTo] = useState<Date | undefined>(undefined);
   const [filterJpoDate, setFilterJpoDate] = useState<string>('all');
@@ -387,6 +392,8 @@ const AdminCRMInner = () => {
     const map = new Map<string, {
       badges: { key: string; label: string; cls: string }[];
       universe: Universe;
+      prepaTrack: PrepaTrack | null;
+      candidatureYear: CandidatureYear | null;
       lastInteraction: Date | null;
     }>();
 
@@ -397,13 +404,32 @@ const AdminCRMInner = () => {
       const brochures = brochureByContact.get(c.id) || [];
       const src = (c.source || '').toLowerCase();
 
+      const candPrograms = cands.map((x: any) => x.program).filter(Boolean);
+      const brochurePrograms = brochures.map((x: any) => x.program).filter(Boolean);
+
       const universe = classifyContact({
         source: c.source,
         programs_interested: c.programs_interested,
         hasStageEnrollment: stages.length > 0,
-        candidaturePrograms: cands.map((x: any) => x.program).filter(Boolean),
-        brochurePrograms: brochures.map((x: any) => x.program).filter(Boolean),
+        candidaturePrograms: candPrograms,
+        brochurePrograms,
       });
+
+      // Filière prépa (ECG / Scientifique) — seulement pertinent pour l'univers prépa.
+      const prepaTrack = universe === 'prepa'
+        ? classifyPrepaTrack({
+            source: c.source,
+            programs_interested: c.programs_interested,
+            candidaturePrograms: candPrograms,
+            brochurePrograms,
+          })
+        : null;
+
+      // Année visée d'après le dossier de candidature (1ʳᵉ / 2ᵉ / Khûbe) —
+      // distincte de contact.classe. Pertinent pour l'univers prépa.
+      const candidatureYear = universe === 'prepa'
+        ? classifyCandidatureYear(cands)
+        : null;
 
       const badges: { key: string; label: string; cls: string }[] = [];
 
@@ -452,7 +478,7 @@ const AdminCRMInner = () => {
       jpos.forEach((x: any) => x.created_at && candidates.push(new Date(x.created_at).getTime()));
       const lastInteraction = candidates.length > 0 ? new Date(Math.max(...candidates)) : null;
 
-      map.set(c.id, { badges, universe, lastInteraction });
+      map.set(c.id, { badges, universe, prepaTrack, candidatureYear, lastInteraction });
     });
 
     return map;
@@ -832,6 +858,34 @@ const AdminCRMInner = () => {
     });
   }, [contacts, priorityMap, priorityReasonFilter, searchTerm, heatScoreByContact]);
 
+  // Statut d'appel « effectif » d'un contact dans la liste Priorité — MÊME logique
+  // que le résumé de PriorityLeadsTable (Perdu prime, puis Gagné, puis statut d'appel)
+  // pour que le filtre corresponde exactement aux compteurs affichés.
+  const priorityCallBucket = useCallback((contactId: string): string => {
+    const cs = followUpsByContact.get(contactId)?.call_status || 'pending';
+    if (cs === 'lost') return 'lost';
+    if (completeCandidatureContactIds.has(contactId) || householdWinsByContact.has(contactId)) return 'won';
+    return cs; // pending | no_answer | follow_up | qualified | called
+  }, [followUpsByContact, completeCandidatureContactIds, householdWinsByContact]);
+
+  // Liste effectivement AFFICHÉE : on applique en plus le filtre statut d'appel et
+  // le filtre filière. Les compteurs du résumé restent calculés sur `priorityContacts`
+  // (liste complète) pour qu'on garde la vue d'ensemble même en filtrant.
+  const priorityContactsFiltered = useMemo(() => {
+    return priorityContacts.filter((c: any) => {
+      if (priorityCallFilter !== 'all' && priorityCallBucket(c.id) !== priorityCallFilter) return false;
+      if (priorityTrackFilter !== 'all') {
+        const track = contactSignals.get(c.id)?.prepaTrack ?? null;
+        if (track !== priorityTrackFilter) return false;
+      }
+      if (priorityYearFilter !== 'all') {
+        const year = contactSignals.get(c.id)?.candidatureYear ?? null;
+        if (year !== priorityYearFilter) return false;
+      }
+      return true;
+    });
+  }, [priorityContacts, priorityCallFilter, priorityTrackFilter, priorityYearFilter, priorityCallBucket, contactSignals]);
+
 
   // Update contact status mutation with activity logging
   const updateStatusMutation = useMutation({
@@ -1151,10 +1205,47 @@ const AdminCRMInner = () => {
                 <SelectItem value="brochure_follow">Brochure « à suivre »</SelectItem>
               </SelectContent>
             </Select>
-            <CopyEmailsButton emails={priorityContacts.map((c: any) => c.email)} />
+            <Select value={priorityCallFilter} onValueChange={setPriorityCallFilter}>
+              <SelectTrigger className="w-full sm:w-52 bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
+                <SelectValue placeholder="Statut d'appel" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Tous les statuts d'appel</SelectItem>
+                <SelectItem value="pending">📞 À appeler</SelectItem>
+                <SelectItem value="no_answer">📵 Sans réponse</SelectItem>
+                <SelectItem value="follow_up">🔁 Relancés · à rappeler</SelectItem>
+                <SelectItem value="qualified">✅ Qualifiés</SelectItem>
+                <SelectItem value="won">🏆 Gagné</SelectItem>
+                <SelectItem value="lost">❌ Parti ailleurs</SelectItem>
+              </SelectContent>
+            </Select>
+            <Select value={priorityTrackFilter} onValueChange={setPriorityTrackFilter}>
+              <SelectTrigger className="w-full sm:w-44 bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
+                <SelectValue placeholder="Filière" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Toutes filières</SelectItem>
+                {(Object.entries(PREPA_TRACK_LABELS) as [PrepaTrack, string][]).map(([k, label]) => (
+                  <SelectItem key={k} value={k}>{label}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <Select value={priorityYearFilter} onValueChange={setPriorityYearFilter}>
+              <SelectTrigger className="w-full sm:w-44 bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
+                <SelectValue placeholder="Année visée" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Toutes années</SelectItem>
+                {(Object.entries(CANDIDATURE_YEAR_LABELS) as [CandidatureYear, string][]).map(([k, label]) => (
+                  <SelectItem key={k} value={k}>{label}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <CopyEmailsButton emails={priorityContactsFiltered.map((c: any) => c.email)} />
           </div>
           <PriorityLeadsTable
-            contacts={priorityContacts}
+            contacts={priorityContactsFiltered}
+            summaryContacts={priorityContacts}
             signalsMap={contactSignals as any}
             followUpsByContact={followUpsByContact}
             brochureInteractionByContact={brochureInteractionByContact}

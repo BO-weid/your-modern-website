@@ -123,14 +123,17 @@ interface EmailTemplate {
 const triggerLabels: Record<string, string> = {
   brochure: 'Demande de brochure',
   jpo: 'Inscription JPO',
+  jpo_date: 'Inscrits à une JPO précise',
   contact: 'Prise de contact',
 };
 
 const triggerIcons: Record<string, typeof Mail> = {
   brochure: Mail,
   jpo: Calendar,
+  jpo_date: Calendar,
   contact: Users,
 };
+
 
 const programLabels: Record<string, string> = {
   'prepa-ecg': 'Prépa ECG',
@@ -191,6 +194,9 @@ const AdminWorkflows = ({ embedded = false }: { embedded?: boolean } = {}) => {
   const queryClient = useQueryClient();
   const [activeTab, setActiveTab] = useState('workflows');
   const [createDialogOpen, setCreateDialogOpen] = useState(false);
+  const [jpoStdDialogOpen, setJpoStdDialogOpen] = useState(false);
+  const [jpoStdDateId, setJpoStdDateId] = useState<string>('');
+  const [jpoStdName, setJpoStdName] = useState<string>('');
   const [showExecutions, setShowExecutions] = useState(false);
   const [selectedSystemWorkflow, setSelectedSystemWorkflow] = useState<SystemWorkflow | null>(null);
   const [editingTemplateId, setEditingTemplateId] = useState<string | null>(null);
@@ -410,9 +416,25 @@ const AdminWorkflows = ({ embedded = false }: { embedded?: boolean } = {}) => {
         .eq('id', id);
       
       if (error) throw error;
+
+      // Si on active un workflow ciblant une JPO précise, on enrôle les inscrits actuels
+      if (is_active) {
+        const wf = workflows?.find((w) => w.id === id);
+        if (wf?.trigger_type === 'jpo_date') {
+          const { data, error: invokeError } = await supabase.functions.invoke('start-jpo-date-workflow', {
+            body: { workflow_id: id },
+          });
+          if (invokeError) {
+            toast.error(`Workflow activé, mais enrôlement échoué : ${invokeError.message}`);
+          } else if (data?.created != null) {
+            toast.success(`${data.created} inscrits enrôlés (${data.skipped || 0} déjà présents)`);
+          }
+        }
+      }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['email-workflows'] });
+
       toast.success('Workflow mis à jour');
     },
     onError: () => {
@@ -445,6 +467,94 @@ const AdminWorkflows = ({ embedded = false }: { embedded?: boolean } = {}) => {
     },
     onError: () => {
       toast.error('Erreur lors de la création');
+    },
+  });
+
+  // Active future JPO dates (for the "standard JPO workflow" shortcut)
+  const { data: jpoDates } = useQuery({
+    queryKey: ['jpo-dates-for-workflow-shortcut'],
+    queryFn: async () => {
+      const today = new Date().toISOString().slice(0, 10);
+      const { data, error } = await supabase
+        .from('jpo_dates')
+        .select('id, date_evenement, event_type')
+        .eq('is_active', true)
+        .eq('event_type', 'jpo')
+        .gte('date_evenement', today)
+        .order('date_evenement', { ascending: true });
+      if (error) throw error;
+      return data as Array<{ id: string; date_evenement: string; event_type: string }>;
+    },
+  });
+
+  const createJpoStandardMutation = useMutation({
+    mutationFn: async ({ jpoDateId, name }: { jpoDateId: string; name: string }) => {
+      const jpo = jpoDates?.find((j) => j.id === jpoDateId);
+      const dateLabel = jpo
+        ? new Date(jpo.date_evenement).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })
+        : '';
+      const finalName = name?.trim() || `Séquence JPO ${dateLabel}`;
+
+      // 1. Create workflow
+      const { data: wf, error: wfErr } = await supabase
+        .from('email_workflows')
+        .insert([{
+          name: finalName,
+          description: `Séquence automatique J-10 / J-1 / J+3 pour la JPO du ${dateLabel}`,
+          trigger_type: 'jpo_date',
+          trigger_jpo_date_id: jpoDateId,
+        }])
+        .select()
+        .single();
+      if (wfErr) throw wfErr;
+
+      // 2. Build nodes (trigger → delay J-10 → email → delay J-1 → email → delay J+3 → email)
+      const steps: Array<{ node_type: string; node_data: Record<string, unknown> }> = [
+        { node_type: 'trigger', node_data: { trigger_type: 'jpo_date', trigger_jpo_date_id: jpoDateId, label: 'Inscrits à la JPO' } },
+        { node_type: 'delay', node_data: { delay_mode: 'before_event', days_before_event: 10, label: 'J-10 avant JPO' } },
+        { node_type: 'action', node_data: { action_type: 'send_email', label: 'Email infos pratiques (J-10)' } },
+        { node_type: 'delay', node_data: { delay_mode: 'before_event', days_before_event: 1, label: 'J-1 avant JPO' } },
+        { node_type: 'action', node_data: { action_type: 'send_email', label: 'Email rappel (J-1)' } },
+        { node_type: 'delay', node_data: { delay_mode: 'after_event', days_after_event: 3, label: 'J+3 après JPO' } },
+        { node_type: 'action', node_data: { action_type: 'send_email', label: 'Email remerciement (J+3)' } },
+      ];
+
+      // Insert sequentially to chain parent_node_id
+      let parentId: string | null = null;
+      for (let i = 0; i < steps.length; i++) {
+        const s = steps[i];
+        const { data: node, error: nErr } = await supabase
+          .from('email_workflow_nodes')
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          .insert([{
+            workflow_id: wf.id,
+            node_type: s.node_type,
+            node_data: s.node_data,
+            position_x: 250,
+            position_y: 80 + i * 140,
+            parent_node_id: parentId,
+            branch_type: null,
+            sort_order: i,
+          } as any])
+          .select()
+          .single();
+        if (nErr) throw nErr;
+        parentId = node.id;
+      }
+
+      return wf;
+    },
+    onSuccess: (wf) => {
+      queryClient.invalidateQueries({ queryKey: ['email-workflows'] });
+      toast.success('Workflow JPO standard créé');
+      setJpoStdDialogOpen(false);
+      setJpoStdDateId('');
+      setJpoStdName('');
+      navigate(`/admin/workflows/${wf.id}`);
+    },
+    onError: (e) => {
+      const msg = e instanceof Error ? e.message : String(e);
+      toast.error(`Erreur création : ${msg}`);
     },
   });
 
@@ -668,10 +778,16 @@ const AdminWorkflows = ({ embedded = false }: { embedded?: boolean } = {}) => {
               </TabsTrigger>
             </TabsList>
           </Tabs>
-          <Button onClick={() => setCreateDialogOpen(true)}>
-            <Plus className="h-4 w-4 mr-2" />
-            Créer un workflow
-          </Button>
+          <div className="flex gap-2">
+            <Button variant="outline" onClick={() => setJpoStdDialogOpen(true)}>
+              <Calendar className="h-4 w-4 mr-2" />
+              Workflow JPO standard
+            </Button>
+            <Button onClick={() => setCreateDialogOpen(true)}>
+              <Plus className="h-4 w-4 mr-2" />
+              Créer un workflow
+            </Button>
+          </div>
         </div>
 
         {/* Workflows Tab */}
@@ -1265,6 +1381,64 @@ const AdminWorkflows = ({ embedded = false }: { embedded?: boolean } = {}) => {
         </SheetContent>
       </Sheet>
 
+      {/* JPO Standard Workflow Dialog */}
+      <Dialog open={jpoStdDialogOpen} onOpenChange={setJpoStdDialogOpen}>
+        <DialogContent className="bg-[hsl(220,20%,12%)] border-[hsl(220,20%,18%)] text-foreground">
+          <DialogHeader>
+            <DialogTitle className="text-foreground">Workflow JPO standard</DialogTitle>
+            <DialogDescription className="text-muted-foreground">
+              Crée automatiquement une séquence J-10 / J-1 / J+3 pour les inscrits d'une JPO précise. Tu pourras ensuite choisir les templates d'email.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 py-4">
+            <div className="space-y-2">
+              <Label className="text-foreground">JPO ciblée</Label>
+              <Select value={jpoStdDateId} onValueChange={setJpoStdDateId}>
+                <SelectTrigger className="bg-[hsl(220,20%,16%)] border-[hsl(220,20%,25%)]">
+                  <SelectValue placeholder="Sélectionner une JPO active à venir" />
+                </SelectTrigger>
+                <SelectContent>
+                  {(jpoDates ?? []).map((j) => (
+                    <SelectItem key={j.id} value={j.id}>
+                      {new Date(j.date_evenement).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
+                    </SelectItem>
+                  ))}
+                  {(jpoDates ?? []).length === 0 && (
+                    <SelectItem value="__none__" disabled>Aucune JPO active à venir</SelectItem>
+                  )}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-2">
+              <Label className="text-foreground">Nom du workflow (optionnel)</Label>
+              <Input
+                value={jpoStdName}
+                onChange={(e) => setJpoStdName(e.target.value)}
+                placeholder="Ex: Séquence JPO 15 mars 2026"
+                className="bg-[hsl(220,20%,16%)] border-[hsl(220,20%,25%)]"
+              />
+            </div>
+            <div className="rounded-md border border-[hsl(220,20%,25%)] bg-[hsl(220,20%,14%)] p-3 text-xs text-muted-foreground space-y-1">
+              <div>1. <strong className="text-foreground">J-10</strong> — Email infos pratiques</div>
+              <div>2. <strong className="text-foreground">J-1</strong> — Email rappel</div>
+              <div>3. <strong className="text-foreground">J+3</strong> — Email remerciement</div>
+              <div className="pt-1">Pas de rétro-envoi : si un jalon est déjà passé au moment de l'inscription, il est sauté.</div>
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setJpoStdDialogOpen(false)} className="border-[hsl(220,20%,25%)]">
+              Annuler
+            </Button>
+            <Button
+              onClick={() => createJpoStandardMutation.mutate({ jpoDateId: jpoStdDateId, name: jpoStdName })}
+              disabled={!jpoStdDateId || createJpoStandardMutation.isPending}
+            >
+              {createJpoStandardMutation.isPending ? 'Création...' : 'Créer la séquence'}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
       {/* Create Dialog */}
       <Dialog open={createDialogOpen} onOpenChange={setCreateDialogOpen}>
         <DialogContent className="bg-[hsl(220,20%,12%)] border-[hsl(220,20%,18%)] text-foreground">
@@ -1308,7 +1482,9 @@ const AdminWorkflows = ({ embedded = false }: { embedded?: boolean } = {}) => {
                   <SelectGroup>
                     <SelectLabel>Inscription JPO</SelectLabel>
                     <SelectItem value="jpo">Toute JPO</SelectItem>
+                    <SelectItem value="jpo_date">Inscrits à une JPO précise (J-X)</SelectItem>
                   </SelectGroup>
+
                   <SelectGroup>
                     <SelectLabel>Prise de contact</SelectLabel>
                     <SelectItem value="contact">Tout contact</SelectItem>

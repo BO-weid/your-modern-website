@@ -36,7 +36,7 @@ function postprocessCta(html) {
   return html.replace(CTA_HTML_PLACEHOLDER_RE, (_, text, url) => {
     const t = escapeHtml(String(text).trim());
     const u = escapeAttr(String(url).trim());
-    return `<div style="text-align:center;margin:24px 0;"><a href="${u}" style="display:inline-block;background:#e67e22;color:#ffffff;padding:12px 24px;border-radius:6px;text-decoration:none;font-weight:bold;font-family:Georgia,serif;font-size:16px;">${t}</a></div>`;
+    return `<div style="text-align:center;margin:24px 0;"><a href="${u}" style="display:inline-block;background:#e67e22;color:#ffffff;padding:12px 24px;border-radius:6px;text-decoration:none;font-weight:normal;font-family:Georgia,serif;font-size:16px;">${t}</a></div>`;
   });
 }
 

@@ -1,5 +1,9 @@
 project_id = "wvzpjqdhsriwyhzizind"
 
+# Régie marketing : mcp-server utilise une auth bearer custom (pas le JWT Supabase).
+[functions.mcp-server]
+verify_jwt = false
+
 [functions.send-brochure]
 verify_jwt = false
 
@@ -120,3 +124,17 @@ verify_jwt = false
 
 [functions.start-workflow-test]
 verify_jwt = true
+
+[functions.start-jpo-date-workflow]
+verify_jwt = true
+
+# Blog stats + AI topic proposals (cron-triggered = no JWT; article gen = admin JWT)
+[functions.sync-ga4-blog-views]
+verify_jwt = false
+
+[functions.generate-blog-topics]
+verify_jwt = false
+
+[functions.generate-blog-article]
+verify_jwt = true
+

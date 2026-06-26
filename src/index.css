@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;0,9..144,800;1,9..144,400;1,9..144,500;1,9..144,600&family=Inter:wght@300;400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;0,9..144,800;1,9..144,400;1,9..144,500;1,9..144,600&family=Inter:wght@300;400;500;600;700&family=Sora:wght@600;700;800&family=Caveat:wght@400;500;600;700&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -6,6 +6,13 @@
 
 @layer base {
   :root {
+    /* Ascension (sous-app) — polices, additif. Utilisées seulement par
+       /src/components/ascension + /src/pages/ascension. N'altèrent pas le
+       site principal (qui n'utilise pas ces variables). */
+    --font-inter: "Inter", sans-serif;
+    --font-playfair: "Playfair Display", serif;
+    --font-caveat: "Caveat", cursive;
+
     /* WeiD Navy Blue Theme - #0E2236 */
     --background: 210 59% 13%;
     --foreground: 40 20% 95%;
@@ -264,4 +271,46 @@
 
 .animate-marquee-fast {
   animation: marquee-fast 15s linear infinite;
+}
+
+/* =====================================================================
+   ASCENSION (sous-app montée sur le sous-domaine ascension.weid.education)
+   Tout ce bloc est ADDITIF et SCOPÉ à `.ascension-root` (le conteneur que
+   AscensionApp pose autour de la coque). Il n'affecte JAMAIS le site
+   principal, qui ne porte pas cette classe.
+   ===================================================================== */
+
+/* `font-display` d'Ascension doit rendre Playfair. Sur le site principal, le
+   token `display` reste Sora (intact). On surcharge donc uniquement sous
+   `.ascension-root`, avec une spécificité (0,2,0) qui bat l'utilitaire
+   Tailwind `.font-display` (0,1,0). */
+.ascension-root .font-display {
+  font-family: var(--font-playfair);
+}
+
+/* Titres h1/h2/h3 d'Ascension en Playfair (le site principal a sa propre
+   typo de titres ; on ne la touche pas). */
+.ascension-root h1,
+.ascension-root h2,
+.ascension-root h3 {
+  font-family: var(--font-playfair);
+  font-weight: 600;
+}
+
+/* Bandeau défilant (TopBanner d'Ascension) : keyframe `marquee` dédié.
+   Le contenu est dupliqué 2× → -50% boucle sans couture. Nom distinct des
+   keyframes du site principal (`marquee-fast`, `marquee-left/right`). */
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ascension-root .marquee-track {
+    animation: none !important;
+  }
 }

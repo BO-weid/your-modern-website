@@ -16,6 +16,7 @@ const formations = [
       { label: 'Présentation', href: '/formations/prepa-ecg' },
       { label: 'Équipe pédagogique', href: '/formations/prepa-ecg/professeurs' },
       { label: 'Nos résultats', href: '/formations/prepa-ecg/resultats' },
+      { label: 'La khûbe sur-mesure', href: '/formations/prepa-ecg/khube' },
       { label: 'FAQ', href: '/faq' },
     ],
     hasStages: true,
@@ -29,7 +30,9 @@ const formations = [
       { label: 'Présentation', href: '/formations/prepa-scientifique' },
       { label: 'Équipe pédagogique', href: '/formations/prepa-scientifique/equipe' },
       { label: 'Programme', href: '/formations/prepa-scientifique/programme' },
-      { label: 'Classe 5/2 MP', href: '/formations/prepa-scientifique/mp-52' },
+      { label: 'Classe MPSI', href: '/formations/prepa-scientifique' },
+      { label: 'Classe PCSI', href: '/formations/prepa-scientifique' },
+      { label: 'Classe 5/2 MP*', href: '/formations/prepa-scientifique/mp-52' },
     ]
   },
   {

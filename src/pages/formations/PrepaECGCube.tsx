@@ -1,49 +1,56 @@
 import { motion } from 'framer-motion';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
-import { CTASection } from '@/components/CTASection';
 import { PrepaECGSubNav } from '@/components/FormationSubNav';
-import { PageHero } from '@/components/PageHero';
 import { Button } from '@/components/ui/button';
 import { StudentResultCard } from '@/components/StudentResultCard';
 import { useKhubeResults } from '@/hooks/useStudentResults';
-import { 
-  GraduationCap, Users, Trophy, Target, CheckCircle, ArrowRight, 
-  Star, BookOpen, MessageCircle, Clock, TrendingUp, Award, Zap, Loader2
+import {
+  Trophy, ArrowRight, ArrowDown, Star, BookOpen, Zap, Loader2, Globe, GraduationCap
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import campusWorking3 from '@/assets/campus-working-3.jpg';
-import campusWorking4 from '@/assets/campus-working-4.jpg';
-import mathematiquesTableauVert from '@/assets/mathematiques-tableau-vert.jpg';
+import khubeSurMesureHero from '@/assets/khube-sur-mesure-hero.jpg';
+import benedicteOurbak from '@/assets/professors/benedicte-ourbak.png';
+import jeanBaptisteChaniot from '@/assets/professors/jean-baptiste-chaniot.png';
+import {
+  khubeMathsAppro, khubeMathsAppli, KHUBE_MAX_EFFECTIF,
+} from '@/data/khubeStats';
+import { orderByName, KHUBE_ORDER } from '@/lib/studentOrder';
 
-const resultats = [
-  { ecole: 'HEC Paris', admis: 3, icon: '🏆' },
-  { ecole: 'ESSEC', admis: 4, icon: '🥇' },
-  { ecole: 'ESCP', admis: 5, icon: '🥈' },
-  { ecole: 'EM Lyon', admis: 3, icon: '🏅' },
-  { ecole: 'EDHEC', admis: 2, icon: '🎖️' },
+// Trajectoires d'admissibilité 2026 (texte officiel « Khûbe sur-mesure » : S, R, M)
+const trajectoires2026 = [
+  { initiale: 'S.', ecole: 'admissible en parisienne', gains: '+11 maths II · +9,5 maths I · +7 lettres-philo · +4 ESH (HEC/ESSEC)' },
+  { initiale: 'R.', ecole: 'admissible en parisienne', gains: '+11 maths I · +5 maths II · +4 géopolitique HEC' },
+  { initiale: 'M.', ecole: 'admissible en parisienne', gains: '+10 maths I · +7 lettres-philo · +7 espagnol · +6 synthèse' },
 ];
 
-const avantages = [
+// Équipe pédagogique mise en avant pour la khûbe (bloc compact).
+// Les titres « concours » (alumni / major HEC) ressortent en orange.
+const equipe = [
   {
-    icon: Users,
-    title: 'Effectif ultra-réduit',
-    description: "Maximum 20 étudiants pour garantir un suivi personnalisé et une attention individuelle de chaque professeur.",
+    nom: 'Bénédicte Ourbak',
+    matiere: 'Géopolitique — HGG',
+    photo: benedicteOurbak,
+    icon: Globe,
+    accroche: (
+      <>
+        <span className="text-primary font-semibold">Alumni HEC Paris</span>, agrégée d'histoire
+        (12e au concours 2024). Elle enseigne l'HGG en carré comme en khûbe.
+      </>
+    ),
   },
   {
-    icon: Target,
-    title: 'Programme ciblé',
-    description: "Un programme entièrement repensé pour combler les lacunes identifiées et renforcer les points forts de chaque étudiant.",
-  },
-  {
-    icon: MessageCircle,
-    title: 'Coaching individuel',
-    description: "Entretiens réguliers avec le directeur pédagogique pour ajuster la stratégie et maintenir la motivation.",
-  },
-  {
-    icon: TrendingUp,
-    title: 'Progression garantie',
-    description: "Méthodes éprouvées qui ont permis à nos khûbes de gagner en moyenne 2 à 3 rangs dans les classements.",
+    nom: 'Jean-Baptiste Chaniot',
+    matiere: 'ESH',
+    photo: jeanBaptisteChaniot,
+    icon: GraduationCap,
+    accroche: (
+      <>
+        <span className="text-primary font-semibold">Major du concours HEC Paris</span> (2018),
+        doctorant en économie au CREST sous la direction du prix Nobel Philippe Aghion. Il enseigne
+        l'ESH en carré comme en khûbe.
+      </>
+    ),
   },
 ];
 
@@ -84,347 +91,83 @@ const temoignagesKhube = [
     ecole: "Intégré EDHEC",
     annee: "Khûbe 2025",
   },
-  {
-    quote: "Parmi les rencontres marquantes de mon année de khûbe chez WeiD, celle avec Monsieur Saadoun a été déterminante. C'est un enseignant passionné, profondément investi dans la réussite de ses étudiants, qui ne se contente pas de 'faire cours', mais qui accompagne, motive et pousse chacun à se dépasser.",
-    author: "Farah Benamer",
-    ecole: "Étudiante",
-    annee: "Khûbe 2025",
-  },
-];
-
-const pedagogie = [
-  {
-    title: 'Diagnostic approfondi',
-    desc: "Analyse détaillée des copies de concours pour identifier précisément les axes d'amélioration.",
-    icon: Target,
-  },
-  {
-    title: 'Plan de progression personnalisé',
-    desc: "Chaque étudiant bénéficie d'un programme sur mesure adapté à ses objectifs et ses besoins.",
-    icon: BookOpen,
-  },
-  {
-    title: 'Préparation intensive aux oraux',
-    desc: "Simulations régulières avec des jurys composés de professionnels et d'anciens admis.",
-    icon: MessageCircle,
-  },
-  {
-    title: 'Suivi psychologique',
-    desc: "Accompagnement pour gérer la pression et transformer l'échec en moteur de réussite.",
-    icon: Star,
-  },
 ];
 
 const PrepaECGCube = () => {
   const { data: khubeResults, isLoading } = useKhubeResults(true);
+  const orderedKhubes = orderByName(khubeResults ?? [], KHUBE_ORDER);
+
+  const scrollToId = (id: string) => {
+    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
 
   return (
     <main className="min-h-screen bg-background">
       <Navbar />
       <PrepaECGSubNav />
-      
-      {/* Hero Section */}
-      <PageHero
-        images={[mathematiquesTableauVert]}
-        breadcrumb={{ label: 'Retour à la Prépa ECG', href: '/formations/prepa-ecg' }}
-        badge="Année de khûbe"
-        badgeIcon={<Zap className="w-8 h-8 text-background" />}
-        title="La classe de"
-        titleHighlight="Khûbe"
-        subtitle="Transformer une déception en tremplin vers les meilleures écoles."
-        description="Notre pédagogie spécifique pour les étudiants qui souhaitent retenter leur chance avec un accompagnement sur-mesure et des résultats prouvés."
-        primaryAction={{ label: 'Candidater en khûbe', href: '/candidature' }}
-        secondaryAction={{ label: 'Être rappelé', href: 'https://calendly.com/simon-chaussende/rdv', external: true }}
-        minHeight="min-h-[55vh]"
-        overlayOpacity={45}
-        centered
-      />
 
-      {/* Stats rapides */}
-      <section className="py-16 bg-secondary/30">
-        <div className="container mx-auto px-6">
-          <div className="grid grid-cols-3 gap-8 max-w-3xl mx-auto">
-            {[
-              { value: '20', label: 'étudiants maximum', icon: Users },
-              { value: '100%', label: 'suivi personnalisé', icon: Target },
-              { value: '3+', label: "rangs gagnés en moyenne", icon: Award },
-            ].map((stat, index) => (
-              <motion.div
-                key={stat.label}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: index * 0.1 }}
-                className="text-center"
-              >
-                <div className="w-12 h-12 mx-auto mb-4 rounded-xl bg-primary/10 flex items-center justify-center">
-                  <stat.icon className="w-6 h-6 text-primary" />
-                </div>
-                <div className="text-3xl md:text-4xl font-serif font-bold text-gradient mb-2">
-                  {stat.value}
-                </div>
-                <div className="text-foreground/60 text-sm">{stat.label}</div>
-              </motion.div>
-            ))}
-          </div>
+      {/* Hero Section — photo « sur-mesure » plein écran */}
+      <section className="relative min-h-[60vh] flex items-center justify-center overflow-hidden">
+        <div className="absolute inset-0">
+          <img
+            src={khubeSurMesureHero}
+            alt="Accompagnement sur-mesure en classe de khûbe chez WeiD"
+            className="w-full h-full object-cover"
+          />
+          <div
+            className="absolute inset-0"
+            style={{ backgroundColor: 'hsl(var(--background) / 0.55)' }}
+          />
         </div>
-      </section>
 
-      {/* Section Progression */}
-      <section className="py-20 md:py-28 bg-secondary">
-        <div className="container mx-auto px-6">
+        <div className="container mx-auto px-6 relative z-10 py-28 text-center">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="text-center max-w-4xl mx-auto mb-12"
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8 }}
+            className="max-w-4xl mx-auto"
           >
-            <span className="section-subheading">Résultats prouvés</span>
-            <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-4">
-              Progression des étudiants <span className="text-gradient">entre la 2ème année et la khûbe</span>
-            </h2>
-          </motion.div>
-
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 md:gap-6">
-            {[
-              { value: '+5,50', subject: 'LVA HEC' },
-              { value: '+5,15', subject: 'Maths appro HEC' },
-              { value: '+3,87', subject: 'Maths appli HEC' },
-              { value: '+3,20', subject: 'ESH HEC' },
-              { value: '+3,10', subject: 'L&P HEC' },
-              { value: '+2,95', subject: 'HGG ESSEC' },
-            ].map((stat, index) => (
-              <motion.div
-                key={stat.subject}
-                initial={{ opacity: 0, y: 30, scale: 0.9 }}
-                whileInView={{ opacity: 1, y: 0, scale: 1 }}
-                viewport={{ once: true }}
-                transition={{ delay: index * 0.1 }}
-                className="glass-card p-6 md:p-8 rounded-2xl text-center hover-lift"
-              >
-                <div className="text-3xl md:text-4xl lg:text-5xl font-serif font-bold text-primary mb-2">
-                  {stat.value}
-                </div>
-                <div className="text-xs md:text-sm text-foreground/60 mb-1">
-                  points en moyenne
-                </div>
-                <div className="text-sm md:text-base font-semibold text-foreground">
-                  {stat.subject}
-                </div>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="py-20 md:py-28">
-        <div className="container mx-auto px-6">
-          <div className="grid lg:grid-cols-2 gap-16 items-center">
-            <motion.div
-              initial={{ opacity: 0, x: -30 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
+            <Link
+              to="/formations/prepa-ecg"
+              className="inline-flex items-center gap-2 text-primary hover:text-primary/80 transition-colors mb-6"
             >
-              <span className="section-subheading">Notre philosophie</span>
-              <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-4 mb-6">
-                La khûbe : une <span className="text-gradient">opportunité</span>, pas un échec
-              </h2>
-              <div className="space-y-4 text-foreground/70 leading-relaxed">
-                <p>
-                  Chez WeiD, nous considérons l'année de khûbe comme une <strong className="text-foreground">chance unique</strong> 
-                  de progresser et d'atteindre des écoles initialement hors de portée. Notre expérience montre que 
-                  les étudiants qui choisissent de khûber avec la bonne méthode obtiennent des résultats exceptionnels.
-                </p>
-                <p>
-                  Notre approche repose sur un principe simple : <strong className="text-primary">ne pas refaire la même année</strong>. 
-                  Nous analysons en profondeur les copies de concours, identifions les lacunes méthodologiques 
-                  et construisons un programme entièrement personnalisé.
-                </p>
-                <p>
-                  L'effectif volontairement réduit de notre classe khûbe permet un accompagnement 
-                  que <strong className="text-foreground">peu de prépas peuvent offrir</strong> : chaque professeur connaît 
-                  les forces et faiblesses de chaque étudiant.
-                </p>
-              </div>
-            </motion.div>
+              <ArrowRight className="w-4 h-4 rotate-180" />
+              Retour à la Prépa ECG
+            </Link>
 
-            <motion.div
-              initial={{ opacity: 0, x: 30 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-              className="relative"
-            >
-              <div className="relative h-80 rounded-3xl overflow-hidden mb-6">
-                <img src={campusWorking3} alt="Étudiants en travail intensif" className="w-full h-full object-cover" />
-                <div className="absolute inset-0 bg-gradient-to-t from-background/60 to-transparent" />
-                <p className="absolute bottom-4 left-4 text-foreground/90 font-medium">
-                  Étudiants de deuxième et troisième année lors du concours blanc de rentrée
-                </p>
-              </div>
-            </motion.div>
-          </div>
-        </div>
-      </section>
+            <h1 className="text-4xl md:text-5xl lg:text-6xl font-serif font-bold text-foreground mb-6">
+              Une khûbe <span className="text-gradient">sur-mesure</span>
+            </h1>
 
-      {/* Pédagogie spécifique */}
-      <section className="py-20 md:py-28 bg-secondary/30">
-        <div className="container mx-auto px-6">
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="text-center max-w-3xl mx-auto mb-16"
-          >
-            <span className="section-subheading">Méthode WeiD</span>
-            <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-4 mb-6">
-              Une pédagogie <span className="text-gradient">spécifique</span>
-            </h2>
-            <p className="text-foreground/70">
-              Notre programme khûbe est construit autour de quatre piliers fondamentaux 
-              pour maximiser vos chances de réussite.
+            <p className="text-xl md:text-2xl text-foreground/80 leading-relaxed mb-8 max-w-2xl mx-auto">
+              Intégrer les Écoles dont vous ne pouviez pas<br />rêver l'an dernier.
             </p>
-          </motion.div>
 
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {pedagogie.map((item, index) => (
-              <motion.div
-                key={item.title}
-                initial={{ opacity: 0, y: 30 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: index * 0.1 }}
-                className="glass-card p-6 rounded-2xl hover-lift"
-              >
-                <div className="w-14 h-14 rounded-xl bg-primary/10 flex items-center justify-center mb-4">
-                  <item.icon className="w-7 h-7 text-primary" />
-                </div>
-                <h3 className="text-lg font-serif font-semibold text-foreground mb-3">
-                  {item.title}
-                </h3>
-                <p className="text-foreground/60 text-sm leading-relaxed">
-                  {item.desc}
-                </p>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Avantages */}
-      <section className="py-20 md:py-28">
-        <div className="container mx-auto px-6">
-          <div className="grid lg:grid-cols-2 gap-16 items-center">
-            <motion.div
-              initial={{ opacity: 0, x: -30 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-            >
-              <span className="section-subheading">Pourquoi WeiD ?</span>
-              <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-4 mb-6">
-                Les avantages de notre <span className="text-gradient">classe khûbe</span>
-              </h2>
-              
-              <div className="space-y-6">
-                {avantages.map((avantage, index) => (
-                  <motion.div
-                    key={avantage.title}
-                    initial={{ opacity: 0, x: -20 }}
-                    whileInView={{ opacity: 1, x: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ delay: index * 0.1 }}
-                    className="flex gap-4"
-                  >
-                    <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center flex-shrink-0">
-                      <avantage.icon className="w-6 h-6 text-primary" />
-                    </div>
-                    <div>
-                      <h3 className="font-semibold text-foreground mb-1">{avantage.title}</h3>
-                      <p className="text-foreground/60 text-sm">{avantage.description}</p>
-                    </div>
-                  </motion.div>
-                ))}
-              </div>
-            </motion.div>
-
-            <motion.div
-              initial={{ opacity: 0, x: 30 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-            >
-              <div className="relative h-72 rounded-3xl overflow-hidden mb-6">
-                <img src={campusWorking4} alt="Cours intensif" className="w-full h-full object-cover" />
-                <div className="absolute inset-0 bg-gradient-to-t from-background/60 to-transparent" />
-              </div>
-              <div className="glass-card rounded-3xl p-8">
-                <h3 className="text-xl font-serif font-semibold text-foreground mb-4">
-                  Candidature khûbe
-                </h3>
-                <p className="text-foreground/70 mb-6">
-                  Les candidatures pour la classe khûbe sont ouvertes dès la publication des résultats. 
-                  Un entretien approfondi permet d'évaluer votre motivation et de construire ensemble votre stratégie.
-                </p>
-                <Button className="rounded-full w-full">
-                  Prendre rendez-vous
-                </Button>
-              </div>
-            </motion.div>
-          </div>
-        </div>
-      </section>
-
-      {/* Nos Khûbes - Résultats dynamiques */}
-      <section className="py-20 md:py-28 bg-secondary/30">
-        <div className="container mx-auto px-6">
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="text-center max-w-3xl mx-auto mb-16"
-          >
-            <span className="section-subheading">Nos khûbes</span>
-            <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-4 mb-6">
-              Ils ont <span className="text-gradient">progressé</span> avec WeiD
-            </h2>
-            <p className="text-foreground/70">
-              Des progressions remarquables qui démontrent l'efficacité de notre méthode.
-            </p>
-          </motion.div>
-
-          {isLoading ? (
-            <div className="flex justify-center py-12">
-              <Loader2 className="w-8 h-8 text-primary animate-spin" />
+            <div className="flex flex-wrap gap-4 justify-center">
+              <Button size="lg" className="rounded-full" asChild>
+                <Link to="/candidature">Candidater en khûbe</Link>
+              </Button>
+              <Button size="lg" variant="outline" className="rounded-full" asChild>
+                <a href="https://calendly.com/simon-chaussende/rdv" target="_blank" rel="noopener noreferrer">
+                  Être rappelé
+                </a>
+              </Button>
             </div>
-          ) : (
-            <div className="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto mb-12">
-              {(khubeResults?.slice(0, 6) ?? []).map((student, index, list) => (
-                <div
-                  key={student.id}
-                  className={list.length === 4 && index === 3 ? 'md:col-start-2' : ''}
-                >
-                  <StudentResultCard student={student} index={index} variant="khube" />
-                </div>
-              ))}
-            </div>
-          )}
 
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="text-center"
-          >
-            <Button size="lg" className="rounded-full" asChild>
-              <Link to="/formations/prepa-ecg/resultats">
-                <Trophy className="w-5 h-5 mr-2" />
-                Voir tous les résultats
-              </Link>
-            </Button>
+            <button
+              type="button"
+              onClick={() => scrollToId('progressions')}
+              className="group inline-flex items-center gap-2 mt-10 text-sm font-medium text-foreground/60 hover:text-primary transition-colors"
+            >
+              Voir les progressions de nos cubes
+              <ArrowDown className="w-4 h-4 group-hover:translate-y-0.5 transition-transform" />
+            </button>
           </motion.div>
         </div>
       </section>
 
-      {/* Témoignage vidéo */}
-      <section className="py-20 md:py-28 bg-secondary/30">
+      {/* Témoignage vidéo — Jaimé (section claire) */}
+      <section className="py-20 md:py-28 bg-section-light-bg">
         <div className="container mx-auto px-6">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
@@ -432,12 +175,12 @@ const PrepaECGCube = () => {
             viewport={{ once: true }}
             className="text-center max-w-3xl mx-auto mb-12"
           >
-            <span className="section-subheading">Témoignage vidéo</span>
-            <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-4 mb-4">
-              Jaimé, intégré à l'<span className="text-gradient">ESSEC</span> après sa khûbe
+            <span className="section-subheading">Ils l'ont vécu</span>
+            <h2 className="text-3xl md:text-4xl font-serif font-bold text-section-light-fg mt-4 mb-4">
+              Jaimé, intégré à l'<span className="text-primary">ESSEC</span> après sa khûbe
             </h2>
-            <p className="text-foreground/70">
-              Découvrez le parcours de Jaimé, qui a choisi de khûber chez WeiD pour atteindre son objectif.
+            <p className="text-section-light-fg/70">
+              +12 points en maths I entre sa 2e année et sa khûbe. Il raconte son année chez WeiD.
             </p>
           </motion.div>
 
@@ -457,11 +200,306 @@ const PrepaECGCube = () => {
               />
             </div>
           </motion.div>
+
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="text-center mt-8"
+          >
+            <button
+              type="button"
+              onClick={() => scrollToId('temoignages')}
+              className="group inline-flex items-center gap-2 text-sm font-medium text-section-light-fg/70 hover:text-primary transition-colors"
+            >
+              Voir les autres témoignages de cubes sur les professeurs
+              <ArrowDown className="w-4 h-4 group-hover:translate-y-0.5 transition-transform" />
+            </button>
+          </motion.div>
         </div>
       </section>
 
-      {/* Témoignages */}
-      <section className="py-20 md:py-28">
+      {/* Notre philosophie — la khûbe sur-mesure (section sombre, texte officiel) */}
+      <section className="py-20 md:py-28 bg-background">
+        <div className="container mx-auto px-6">
+          <div className="grid lg:grid-cols-2 gap-10 lg:gap-16 items-center max-w-6xl mx-auto">
+            {/* Discours (gauche) */}
+            <motion.div
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+            >
+              <span className="section-subheading">Notre philosophie</span>
+              <h2 className="text-3xl md:text-4xl lg:text-5xl font-serif font-bold text-foreground mt-4 mb-6">
+                Du <span className="text-gradient">sur-mesure</span>
+              </h2>
+              <div className="space-y-5 text-foreground/80 leading-relaxed">
+                <p>
+                  En 2026, WeiD lance une khûbe d'un nouveau genre. Quelle est la logique d'une
+                  classe de khûbes unique si certains ont échoué au concours à cause des maths
+                  alors que d'autres y ont déjà performé, que certains maîtrisent parfaitement
+                  l'épreuve de dissertation ou une langue alors que d'autres s'y cassent encore
+                  les dents&nbsp;?
+                </p>
+                <p>
+                  Ce n'est donc pas une classe de khûbe standardisée — nécessairement hétérogène —
+                  qu'il faut à qui veut repasser le concours.
+                </p>
+                <p>
+                  Avec un effectif global de khûbe de {KHUBE_MAX_EFFECTIF} maximum, nous identifions
+                  quelles matières, ou chapitres au sein d'une matière, peuvent vous faire prétendre&nbsp;:
+                </p>
+                <ul className="space-y-3">
+                  <li className="flex gap-3">
+                    <span className="text-primary font-bold flex-shrink-0">•</span>
+                    <span>
+                      un cours en classe «&nbsp;étoile&nbsp;», où tout sera orienté vers
+                      l'entraînement intensif aux épreuves les plus difficiles du concours&nbsp;;
+                    </span>
+                  </li>
+                  <li className="flex gap-3">
+                    <span className="text-primary font-bold flex-shrink-0">•</span>
+                    <span>
+                      un travail de consolidation dans d'autres, lorsque les bases ne sont pas
+                      assez solides.
+                    </span>
+                  </li>
+                </ul>
+              </div>
+            </motion.div>
+
+            {/* Le secret d'une khûbe réussie (droite, deux cartes empilées) */}
+            <motion.div
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              className="space-y-5"
+            >
+              <p className="text-sm uppercase tracking-[0.2em] text-primary font-semibold">
+                Le secret d'une khûbe réussie
+              </p>
+              <div className="bg-cream p-7 rounded-3xl border-l-4 border-primary shadow-card">
+                <div className="flex items-center gap-3 mb-3">
+                  <BookOpen className="w-6 h-6 text-primary flex-shrink-0" />
+                  <h3 className="text-lg font-serif font-bold text-navy-deep">Un nouveau carré</h3>
+                </div>
+                <p className="text-navy-deep/80 text-sm leading-relaxed">
+                  Avoir l'humilité de se penser tel un <strong className="text-primary">nouveau
+                  carré</strong> dans certaines matières.
+                </p>
+              </div>
+              <div className="bg-cream p-7 rounded-3xl border-l-4 border-primary shadow-card">
+                <div className="flex items-center gap-3 mb-3">
+                  <Zap className="w-6 h-6 text-primary flex-shrink-0" />
+                  <h3 className="text-lg font-serif font-bold text-navy-deep">Une machine de guerre</h3>
+                </div>
+                <p className="text-navy-deep/80 text-sm leading-relaxed">
+                  Devenir <strong className="text-primary">machine de guerre</strong> dans
+                  d'autres — par des TD intensifs calés sur les vrais sujets de concours.
+                </p>
+              </div>
+            </motion.div>
+          </div>
+
+          {/* Équipe pédagogique — bloc compact */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="max-w-3xl mx-auto mt-16"
+          >
+            <div className="text-center mb-6">
+              <p className="text-sm uppercase tracking-[0.2em] text-foreground/50">
+                Une équipe qui l'incarne
+              </p>
+              <p className="font-serif text-lg text-foreground/85 mt-2">
+                Des professeurs qui ont vécu les concours.
+              </p>
+            </div>
+            <div className="grid sm:grid-cols-2 gap-4">
+              {equipe.map((membre) => (
+                <div
+                  key={membre.nom}
+                  className="glass-card rounded-2xl p-5 flex items-center gap-4"
+                >
+                  <img
+                    src={membre.photo}
+                    alt={membre.nom}
+                    className="w-14 h-14 rounded-full object-cover flex-shrink-0 border border-primary/30"
+                  />
+                  <div>
+                    <div className="flex items-center gap-1.5 text-primary mb-0.5">
+                      <membre.icon className="w-3.5 h-3.5" />
+                      <span className="text-xs font-semibold">{membre.matiere}</span>
+                    </div>
+                    <h4 className="font-serif font-bold text-foreground text-sm">{membre.nom}</h4>
+                    <p className="text-foreground/60 text-xs leading-snug mt-1">{membre.accroche}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+            <div className="text-center mt-6">
+              <Button variant="outline" className="rounded-full" asChild>
+                <Link to="/formations/prepa-ecg/professeurs">
+                  Voir toute l'équipe pédagogique
+                  <ArrowRight className="w-4 h-4 ml-2" />
+                </Link>
+              </Button>
+            </div>
+          </motion.div>
+        </div>
+      </section>
+
+      {/* Progression — maths en vedette (section claire) */}
+      <section id="progressions" className="scroll-mt-36 py-20 md:py-28 bg-section-light-bg">
+        <div className="container mx-auto px-6">
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="text-center max-w-4xl mx-auto mb-12"
+          >
+            <span className="section-subheading">Résultats aux concours BCE 2025/2026</span>
+            <h2 className="text-3xl md:text-4xl font-serif font-bold text-section-light-fg mt-4">
+              La progression de nos <span className="text-primary">khûbes</span>
+            </h2>
+          </motion.div>
+
+          {/* Maths = machines de guerre */}
+          <div className="max-w-4xl mx-auto mb-12">
+            <div className="flex items-center justify-center gap-2 text-primary mb-6">
+              <Zap className="w-5 h-5" />
+              <span className="uppercase tracking-wider text-sm font-semibold">
+                En mathématiques, des machines de guerre
+              </span>
+            </div>
+            <div className="grid sm:grid-cols-2 gap-6">
+              {[khubeMathsAppro, khubeMathsAppli].map((stat, index) => (
+                <motion.div
+                  key={stat.key}
+                  initial={{ opacity: 0, y: 30, scale: 0.95 }}
+                  whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: index * 0.1 }}
+                  className="bg-navy-deep rounded-3xl p-8 md:p-10 text-center border-2 border-primary/40 shadow-card"
+                >
+                  <div className="text-6xl md:text-7xl font-serif font-bold text-gradient lining-nums tabular-nums leading-none mb-3">
+                    {stat.value}
+                  </div>
+                  <div className="text-base md:text-lg font-semibold text-cream mb-1">
+                    {stat.label}
+                  </div>
+                  <div className="text-xs md:text-sm text-cream/60">
+                    épreuve parisienne (ESSEC/HEC) · {stat.period}
+                  </div>
+                </motion.div>
+              ))}
+            </div>
+          </div>
+
+          <p className="text-center text-xs text-section-light-muted max-w-2xl mx-auto mt-10">
+            Progression&nbsp;= écart de note entre la 2<sup>e</sup> année et la khûbe, à l'épreuve
+            parisienne (ESSEC/HEC). +6,7&nbsp;pts de moyenne en maths approfondies sur 3 promotions
+            (2024-2026).
+          </p>
+        </div>
+      </section>
+
+      {/* Nos khûbes 2025 — résultats individuels (section sombre, cartes dynamiques) */}
+      <section className="py-20 md:py-28 bg-secondary">
+        <div className="container mx-auto px-6">
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="text-center max-w-3xl mx-auto mb-16"
+          >
+            <span className="section-subheading">Nos khûbes</span>
+            <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-4 mb-6">
+              Ils ont <span className="text-gradient">progressé</span> avec WeiD
+            </h2>
+            <p className="text-foreground/70">
+              Des trajectoires réelles, école intégrée et points gagnés à l'appui.
+            </p>
+          </motion.div>
+
+          {isLoading ? (
+            <div className="flex justify-center py-12">
+              <Loader2 className="w-8 h-8 text-primary animate-spin" />
+            </div>
+          ) : (
+            <div className="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto">
+              {orderedKhubes.slice(0, 6).map((student, index, list) => (
+                <div
+                  key={student.id}
+                  className={list.length === 4 && index === 3 ? 'md:col-start-2' : ''}
+                >
+                  <StudentResultCard student={student} index={index} variant="khube" />
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* Khûbes 2026 — ça réussit aussi (bandeau blanc, juste après les 2025) */}
+      <section className="py-20 md:py-28 bg-section-light-bg">
+        <div className="container mx-auto px-6">
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="text-center max-w-3xl mx-auto mb-12"
+          >
+            <span className="section-subheading">Khûbe commando · promotion 2026</span>
+            <h2 className="text-3xl md:text-4xl font-serif font-bold text-section-light-fg mt-4 mb-4">
+              Et c'est déjà le cas pour nos <span className="text-primary">khûbes 2026</span>
+            </h2>
+            <p className="text-section-light-fg/70 leading-relaxed">
+              Les premières admissibilités de la promotion en cours, mesurées en points gagnés
+              entre la 2e année et la khûbe.
+            </p>
+          </motion.div>
+
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 max-w-5xl mx-auto mb-12">
+            {trajectoires2026.map((t, index) => (
+              <motion.div
+                key={t.initiale + t.ecole}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: index * 0.08 }}
+                className="bg-navy-deep p-6 rounded-2xl flex items-start gap-4 shadow-card"
+              >
+                <div className="w-12 h-12 rounded-full bg-primary/15 flex items-center justify-center flex-shrink-0">
+                  <span className="text-lg font-serif font-bold text-primary">{t.initiale}</span>
+                </div>
+                <div>
+                  <p className="font-semibold text-primary mb-1">{t.ecole}</p>
+                  <p className="text-sm text-cream/70 leading-snug">{t.gains}</p>
+                </div>
+              </motion.div>
+            ))}
+          </div>
+
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="text-center"
+          >
+            <Button size="lg" className="rounded-full" asChild>
+              <Link to="/formations/prepa-ecg/resultats">
+                <Trophy className="w-5 h-5 mr-2" />
+                Voir nos résultats 2026
+              </Link>
+            </Button>
+          </motion.div>
+        </div>
+      </section>
+
+      {/* Témoignages (section sombre, tout en bas) */}
+      <section id="temoignages" className="scroll-mt-36 py-20 md:py-28 bg-background">
         <div className="container mx-auto px-6">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
@@ -483,7 +521,7 @@ const PrepaECGCube = () => {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: index * 0.15 }}
-                className="glass-card rounded-3xl p-8"
+                className="glass-card rounded-3xl p-8 shadow-card"
               >
                 <div className="flex items-center gap-2 mb-4">
                   {[...Array(5)].map((_, i) => (
@@ -509,9 +547,7 @@ const PrepaECGCube = () => {
             className="text-center mt-12"
           >
             <Button variant="outline" className="rounded-full" asChild>
-              <Link to="/temoignages">
-                Voir tous les témoignages
-              </Link>
+              <Link to="/temoignages">Voir tous les témoignages</Link>
             </Button>
           </motion.div>
         </div>
@@ -530,15 +566,17 @@ const PrepaECGCube = () => {
               Prêt à transformer votre <span className="text-gradient">parcours</span> ?
             </h2>
             <p className="text-foreground/70 leading-relaxed mb-8">
-              Prenez rendez-vous avec notre équipe pédagogique pour discuter de votre projet 
-              et découvrir comment notre classe khûbe peut vous aider à atteindre vos objectifs.
+              Prenez rendez-vous avec notre équipe pédagogique pour discuter de votre projet
+              et découvrir comment notre khûbe sur-mesure peut vous aider à atteindre vos objectifs.
             </p>
             <div className="flex flex-wrap gap-4 justify-center">
-              <Button size="lg" className="rounded-full">
-                Candidater maintenant
+              <Button size="lg" className="rounded-full" asChild>
+                <Link to="/candidature">Candidater maintenant</Link>
               </Button>
               <Button size="lg" variant="outline" className="rounded-full" asChild>
-                Télécharger la brochure khûbe
+                <a href="https://calendly.com/simon-chaussende/rdv" target="_blank" rel="noopener noreferrer">
+                  Être rappelé
+                </a>
               </Button>
             </div>
           </motion.div>

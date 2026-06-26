@@ -84,8 +84,10 @@ interface Workflow {
   name: string;
   description: string | null;
   trigger_type: string;
+  trigger_jpo_date_id: string | null;
   is_active: boolean;
 }
+
 
 const NODE_W = 220;
 const NODE_H = 90;
@@ -400,7 +402,9 @@ const AdminWorkflowEditor = () => {
             ? 'Demande de brochure'
             : workflow.trigger_type === 'jpo'
               ? 'Inscription JPO'
-              : 'Déclencheur',
+              : workflow.trigger_type === 'jpo_date'
+                ? 'Inscrits à une JPO précise'
+                : 'Déclencheur',
           trigger_type: workflow.trigger_type,
         },
       };
@@ -916,8 +920,20 @@ const AdminWorkflowEditor = () => {
               onDelete={handleDeleteNode}
               onClose={() => setSelectedNode(null)}
               onTriggerTypeChange={handleTriggerTypeChange}
+              workflowTriggerType={workflow?.trigger_type}
+              workflowTriggerJpoDateId={workflow?.trigger_jpo_date_id ?? null}
+              onWorkflowTriggerJpoDateChange={async (jpoDateId) => {
+                const { error } = await supabase
+                  .from('email_workflows')
+                  .update({ trigger_jpo_date_id: jpoDateId })
+                  .eq('id', id!);
+                if (error) { toast.error(error.message); return; }
+                queryClient.invalidateQueries({ queryKey: ['workflow', id] });
+                toast.success('JPO ciblée mise à jour');
+              }}
             />
           </div>
+
         </div>
 
         <Dialog open={testDialogOpen} onOpenChange={setTestDialogOpen}>

@@ -22,7 +22,7 @@
 
 import "https://deno.land/x/xhr@0.1.0/mod.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.4";
-import { getEmailWrapper } from "../_shared/email-templates.ts";
+import { getEmailWrapper, getVariantEmailWrapper, francoisLibertRdvCard, type WrapperVariant } from "../_shared/email-templates.ts";
 import { markdownToEmailHtml } from "../_shared/markdownToEmailHtml.ts";
 
 const corsHeaders = {
@@ -52,11 +52,23 @@ const VARIABLE_PATTERN = /\{\{\s*([a-zA-Z_][a-zA-Z0-9_]*)\s*\}\}/g;
 
 function renderTemplate(input: string, vars: Record<string, string | null | undefined>) {
   if (!input) return "";
-  return input.replace(VARIABLE_PATTERN, (_m, name) => {
+  return input.replace(VARIABLE_PATTERN, (m, name) => {
+    if (name === "RDV_CARD" || name === "UNSUBSCRIBE_URL") return m;
     const v = vars[name];
     if (v === undefined || v === null || String(v).trim() === "") return "";
     return String(v);
   });
+}
+
+function injectRdvCard(html: string, cardHtml: string, include: boolean): string {
+  const TOKEN = /\{\{\s*RDV_CARD\s*\}\}/g;
+  if (!include) return html.replace(TOKEN, "");
+  if (TOKEN.test(html)) {
+    return html
+      .replace(/<p[^>]*>\s*\{\{\s*RDV_CARD\s*\}\}\s*<\/p>/g, cardHtml)
+      .replace(TOKEN, cardHtml);
+  }
+  return html + cardHtml;
 }
 
 // Conversion Markdown → HTML inline-stylisé déléguée à markdownToEmailHtml.
@@ -73,10 +85,12 @@ async function makeUnsubscribeToken(contactId: string, campaignId: string, secre
 }
 
 function injectUnsubscribeFooter(html: string, unsubUrl: string): string {
+  if (html.includes("{{UNSUBSCRIBE_URL}}")) {
+    return html.replaceAll("{{UNSUBSCRIBE_URL}}", unsubUrl);
+  }
   const footer = `
-    <p class="footer-small" style="text-align:center;color:#999;font-size:11px;margin-top:30px;">
-      Vous ne souhaitez plus recevoir nos emails ?
-      <a href="${unsubUrl}" style="color:#999;text-decoration:underline;">Se désabonner</a>
+    <p style="text-align:center;color:#999;font-size:11px;margin-top:30px;font-family:Georgia,serif;">
+      <a href="${unsubUrl}" style="color:#999;text-decoration:underline;">Se désinscrire</a>
     </p>`;
   if (html.includes("</body>")) return html.replace("</body>", `${footer}</body>`);
   return html + footer;
@@ -224,11 +238,19 @@ Deno.serve(async (req) => {
 
     const renderedSubject = renderTemplate(campaign.subject ?? "", sampleVars);
     const renderedBody = renderTemplate(campaign.body_text ?? "", sampleVars);
-    const innerHtml = markdownToEmailHtml(renderedBody);
+    const variant = (campaign.wrapper_variant ?? null) as WrapperVariant | null;
+    const includeRdv = !!campaign.include_rdv_card;
+    const rdvHtml = francoisLibertRdvCard();
+    const innerHtml = injectRdvCard(markdownToEmailHtml(renderedBody), rdvHtml, includeRdv);
     const civilite = (sampleVars.civilite ?? "").trim() || undefined;
     const prenom = (sampleVars.prenom ?? "").trim();
     const nom = (sampleVars.nom ?? "").trim();
-    let html = getEmailWrapper(innerHtml, prenom, civilite, nom);
+    let html: string;
+    if (variant === 'prepa' || variant === 'talents' || variant === 'talents_artiste') {
+      html = getVariantEmailWrapper(innerHtml, variant);
+    } else {
+      html = getEmailWrapper(innerHtml, prenom, civilite, nom);
+    }
 
     // Footer désabonnement avec token HMAC factice (campaign_id seul, pas de contact réel
     // pour un test admin) — le rendu HTML est identique au mail final.

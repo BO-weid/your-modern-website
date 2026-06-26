@@ -8,6 +8,7 @@ import { RedirectHandler } from "@/components/RedirectHandler";
 import { AuthProvider } from "@/hooks/useAuth";
 import Layout from "@/components/Layout";
 import CookieConsent from "@/components/CookieConsent";
+import PostHogTracker from "@/components/PostHogTracker";
 import CalendlyWidget from "@/components/CalendlyWidget";
 import AnalyticsTracker from "@/hooks/useAnalyticsTracker";
 import { useMetaPixelPageView } from "@/hooks/useMetaPixel";
@@ -64,9 +65,9 @@ import AdminImport from "./pages/admin/AdminImport";
 import AdminCandidatures from "./pages/admin/AdminCandidatures";
 import AdminTestMaths from "./pages/admin/AdminTestMaths";
 import AdminRecrutement from "./pages/admin/AdminRecrutement";
+import AdminAideDecisionKhube from "./pages/admin/AdminAideDecisionKhube";
 import AdminStages from "./pages/admin/AdminStages";
 import AdminProfessors from "./pages/admin/AdminProfessors";
-import AdminEmails from "./pages/admin/AdminEmails";
 import AdminTemoignages from "./pages/admin/AdminTemoignages";
 import AdminLinkAudit from "./pages/admin/AdminLinkAudit";
 import AdminUsers from "./pages/admin/AdminUsers";
@@ -76,6 +77,8 @@ import AdminUpdatePassword from "./pages/admin/AdminUpdatePassword";
 import AdminVideos from "./pages/admin/AdminVideos";
 import AdminWorkflowEditor from "./pages/admin/AdminWorkflowEditor";
 import AdminMarketing from "./pages/admin/AdminMarketing";
+import AdminEmailVisualEditor from "./pages/admin/AdminEmailVisualEditor";
+import AdminRegie from "./pages/admin/AdminRegie";
 import AdminEvenements from "./pages/admin/AdminEvenements";
 import AdminInbox from "./pages/admin/AdminInbox";
 import AdminBlogImport from "./pages/admin/AdminBlogImport";
@@ -122,6 +125,7 @@ import CreditImpotAICI from "./pages/cours-particuliers/CreditImpotAICI";
 import NotreAgrementSAP from "./pages/cours-particuliers/NotreAgrementSAP";
 import DemandeDeDevis from "./pages/cours-particuliers/DemandeDeDevis";
 import CGVCoursParticuliers from "./pages/CGVCoursParticuliers";
+import AscensionApp from "./AscensionApp";
 
 const queryClient = new QueryClient();
 
@@ -216,11 +220,12 @@ const AppContent = () => {
         <Route path="/admin/portes-ouvertes" element={<AdminPortesOuvertes />} />
         <Route path="/admin/import" element={<AdminImport />} />
         <Route path="/admin/candidatures" element={<AdminCandidatures />} />
+        <Route path="/admin/aide-decision-khube" element={<AdminAideDecisionKhube />} />
         <Route path="/admin/test-maths" element={<AdminTestMaths />} />
         <Route path="/admin/recrutement" element={<AdminRecrutement />} />
         <Route path="/admin/stages" element={<AdminStages />} />
         <Route path="/admin/professeurs" element={<AdminProfessors />} />
-        <Route path="/admin/emails" element={<AdminEmails />} />
+        <Route path="/admin/emails" element={<Navigate to="/admin/marketing/emails" replace />} />
         <Route path="/admin/temoignages" element={<AdminTemoignages />} />
         <Route path="/admin/audit-liens" element={<AdminLinkAudit />} />
         <Route path="/admin/users" element={<AdminUsers />} />
@@ -231,8 +236,11 @@ const AppContent = () => {
         <Route path="/admin/workflows" element={<Navigate to="/admin/marketing/workflows" replace />} />
         <Route path="/admin/workflows/:id" element={<AdminWorkflowEditor />} />
         <Route path="/admin/email-templates" element={<Navigate to="/admin/marketing/templates" replace />} />
+        <Route path="/admin/email-editor" element={<AdminEmailVisualEditor />} />
         <Route path="/admin/marketing" element={<AdminMarketing />} />
         <Route path="/admin/marketing/:tab" element={<AdminMarketing />} />
+        <Route path="/admin/regie" element={<AdminRegie />} />
+        <Route path="/admin/regie/:tab" element={<AdminRegie />} />
         <Route path="/admin/evenements" element={<AdminEvenements />} />
         <Route path="/admin/inbox" element={<AdminInbox />} />
         <Route path="/admin/blog-import" element={<AdminBlogImport />} />
@@ -267,23 +275,66 @@ const AppContent = () => {
   );
 };
 
-const App = () => (
-  <QueryClientProvider client={queryClient}>
-    <TooltipProvider>
-      <AuthProvider>
-        <Toaster />
-        <Sonner />
-        <BrowserRouter>
-          <ScrollToTop />
-          <RedirectHandler />
-          <CookieConsent />
-          <CalendlyWidget />
-          <AnalyticsTracker />
-          <AppContent />
-        </BrowserRouter>
-      </AuthProvider>
-    </TooltipProvider>
-  </QueryClientProvider>
-);
+const App = () => {
+  // ===========================================================================
+  // FORK D'HÔTE — sous-application « Ascension »
+  // ---------------------------------------------------------------------------
+  // Sur le sous-domaine ascension.weid.education (ou en aperçu via ?ascension=1,
+  // persisté en sessionStorage pour que la navigation conserve le mode ;
+  // ?ascension=0 pour en sortir), on monte la coque Ascension À LA RACINE et on
+  // court-circuite tout le site principal. Sur le domaine normal, ce bloc est
+  // inerte et le site WeiD se comporte exactement comme avant (rien d'autre
+  // n'est modifié ci-dessous).
+  // ===========================================================================
+  const host = typeof window !== "undefined" ? window.location.hostname : "";
+  const qs =
+    typeof window !== "undefined"
+      ? new URLSearchParams(window.location.search)
+      : new URLSearchParams();
+  if (qs.get("ascension") === "1") {
+    try {
+      sessionStorage.setItem("asc-app", "1");
+    } catch {
+      /* sessionStorage indisponible */
+    }
+  }
+  if (qs.get("ascension") === "0") {
+    try {
+      sessionStorage.removeItem("asc-app");
+    } catch {
+      /* sessionStorage indisponible */
+    }
+  }
+  const forced = (() => {
+    try {
+      return sessionStorage.getItem("asc-app") === "1";
+    } catch {
+      return false;
+    }
+  })();
+  const isAscension =
+    host === "ascension.weid.education" || host.startsWith("ascension.") || forced;
+  if (isAscension) return <AscensionApp />;
+
+  return (
+    <QueryClientProvider client={queryClient}>
+      <TooltipProvider>
+        <AuthProvider>
+          <Toaster />
+          <Sonner />
+          <BrowserRouter>
+            <ScrollToTop />
+            <RedirectHandler />
+            <CookieConsent />
+            <CalendlyWidget />
+            <AnalyticsTracker />
+            <PostHogTracker />
+            <AppContent />
+          </BrowserRouter>
+        </AuthProvider>
+      </TooltipProvider>
+    </QueryClientProvider>
+  );
+};
 
 export default App;
