@@ -2068,10 +2068,14 @@ const Candidature = () => {
                     </div>
                   )}
 
-                  {/* Document complémentaire - Optional for all */}
+                  {/* Relevé BCE (cubes ECG) ou Document complémentaire (autres) */}
                   <div>
                     <Label className="mb-3 block">
-                      {isSchoolTalents ? 'Lettres de recommandation (optionnel)' : 'Document complémentaire (optionnel)'}
+                      {isEcgCube
+                        ? 'Relevé de notes BCE *'
+                        : isSchoolTalents
+                          ? 'Lettres de recommandation (optionnel)'
+                          : 'Document complémentaire (optionnel)'}
                     </Label>
                     <div className="border-2 border-dashed border-border rounded-xl p-6 text-center">
                       <Input
