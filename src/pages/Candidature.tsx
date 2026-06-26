@@ -2090,7 +2090,11 @@ const Candidature = () => {
                       />
                       <Button type="button" variant="outline" size="sm" asChild>
                         <label htmlFor="documentComplementaire" className="cursor-pointer">
-                          {isSchoolTalents ? 'Sélectionner vos lettres' : 'Sélectionner un document'}
+                          {isEcgCube
+                            ? 'Sélectionner le relevé de notes BCE'
+                            : isSchoolTalents
+                              ? 'Sélectionner vos lettres'
+                              : 'Sélectionner un document'}
                         </label>
                       </Button>
                       {files.documentComplementaire && (
