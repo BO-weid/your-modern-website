@@ -1360,7 +1360,13 @@ const Candidature = () => {
                           Avant de débuter, munissez-vous des éléments suivants :
                         </p>
                         <ul className="text-sm text-muted-foreground space-y-1 list-disc list-inside">
-                          {formData.program === 'prepa-ecg' && (
+                          {formData.program === 'prepa-ecg' && isEcgCube && (
+                            <>
+                              <li>Vos 2 derniers bulletins de classe préparatoire</li>
+                              <li>Votre relevé de notes BCE</li>
+                            </>
+                          )}
+                          {formData.program === 'prepa-ecg' && !isEcgCube && (
                             <>
                               <li>5 derniers bulletins scolaires (par exemple, pour une entrée en 1ʳᵉ année de CPGE : Terminale, Première et Seconde ; pour une entrée en 2ᵉ année ou en khûbe : bulletins de prépa)</li>
                               <li>Copie de Philosophie</li>
