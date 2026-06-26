@@ -514,12 +514,20 @@ const Candidature = () => {
     if (formData.specialitesChoisies.length === 0) errors.push('Spécialités (min. 1)');
     if (!formData.motivation?.trim()) errors.push('Motivation');
     
-    // Step 3 - Documents (5 bulletins required - check both new files and already uploaded)
-    if (!files.bulletin1 && !uploadedBulletinsUrls[0]) errors.push('Bulletin 1');
-    if (!files.bulletin2 && !uploadedBulletinsUrls[1]) errors.push('Bulletin 2');
-    if (!files.bulletin3 && !uploadedBulletinsUrls[2]) errors.push('Bulletin 3');
-    if (!files.bulletin4 && !uploadedBulletinsUrls[3]) errors.push('Bulletin 4');
-    if (!files.bulletin5 && !uploadedBulletinsUrls[4]) errors.push('Bulletin 5');
+    // Step 3 - Documents
+    if (isEcgCube) {
+      // Cubes ECG : 2 derniers bulletins de prépa + relevé de notes BCE
+      if (!files.bulletin1 && !uploadedBulletinsUrls[0]) errors.push('Bulletin 1 (Prépa — dernier disponible)');
+      if (!files.bulletin2 && !uploadedBulletinsUrls[1]) errors.push('Bulletin 2 (Prépa — précédent)');
+      if (!files.documentComplementaire && !uploadedDocumentComplementaireUrl) errors.push('Relevé de notes BCE');
+    } else {
+      // 5 bulletins requis
+      if (!files.bulletin1 && !uploadedBulletinsUrls[0]) errors.push('Bulletin 1');
+      if (!files.bulletin2 && !uploadedBulletinsUrls[1]) errors.push('Bulletin 2');
+      if (!files.bulletin3 && !uploadedBulletinsUrls[2]) errors.push('Bulletin 3');
+      if (!files.bulletin4 && !uploadedBulletinsUrls[3]) errors.push('Bulletin 4');
+      if (!files.bulletin5 && !uploadedBulletinsUrls[4]) errors.push('Bulletin 5');
+    }
     
     // Step 3 - Required copies for ECG/MPSI (check both new files and already uploaded)
     const requiredCopies = getRequiredCopies();
