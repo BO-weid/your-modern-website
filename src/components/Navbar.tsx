@@ -17,21 +17,15 @@ const formations = [
       { label: 'Équipe pédagogique', href: '/formations/prepa-ecg/professeurs' },
       { label: 'Nos résultats', href: '/formations/prepa-ecg/resultats' },
       { label: 'La khûbe sur-mesure', href: '/formations/prepa-ecg/khube' },
-      { label: 'FAQ', href: '/faq' },
     ],
-    hasStages: true,
-    hasCoursParticuliers: true
   },
   {
     label: 'WeiD Prépa Scientifique',
     href: '/formations/prepa-scientifique',
-    description: 'Classes préparatoires Scientifique et PCSI/PSI-PC à effectifs réduits (24 élèves par classe)',
+    description: 'Classes préparatoires MPSI/MP-PSI et PCSI/PC-PSI à effectifs réduits (24 étudiants par classe)',
     subItems: [
       { label: 'Présentation', href: '/formations/prepa-scientifique' },
       { label: 'Équipe pédagogique', href: '/formations/prepa-scientifique/equipe' },
-      { label: 'Programme', href: '/formations/prepa-scientifique/programme' },
-      { label: 'Classe MPSI', href: '/formations/prepa-scientifique' },
-      { label: 'Classe PCSI', href: '/formations/prepa-scientifique' },
       { label: 'Classe 5/2 MP*', href: '/formations/prepa-scientifique/mp-52' },
     ]
   },
@@ -46,6 +40,11 @@ const formations = [
   },
 ];
 
+const stages = [
+  { label: 'Tous les stages', href: '/formations/prepa-ecg/stages' },
+  { label: 'Cours particuliers', href: '/cours-particuliers' },
+];
+
 const quiSommesNous = [
   { label: 'Notre Histoire', href: '/notre-histoire' },
   { label: 'Notre vision pédagogique', href: '/vision-pedagogique' },
@@ -53,6 +52,7 @@ const quiSommesNous = [
   { label: 'Hébergement & Restauration', href: '/hebergement-restauration' },
   { label: 'Les partenaires', href: '/partenaires' },
   { label: 'Galerie photo', href: '/galerie' },
+  { label: 'FAQ', href: '/faq' },
 ];
 
 const navItems = [
@@ -161,22 +161,6 @@ export const Navbar = () => {
                                 {subItem.label}
                               </Link>
                             ))}
-                            {formation.hasStages && (
-                              <Link
-                                to="/formations/prepa-ecg/stages"
-                                className="block text-sm text-muted-foreground hover:text-primary transition-colors py-1 mt-2 pt-2 border-t border-border/50"
-                              >
-                                Tous les stages
-                              </Link>
-                            )}
-                            {formation.hasCoursParticuliers && (
-                              <Link
-                                to="/cours-particuliers"
-                                className="block text-sm text-muted-foreground hover:text-primary transition-colors py-1"
-                              >
-                                Cours particuliers
-                              </Link>
-                            )}
                           </div>
                         </div>
                       ))}
@@ -186,8 +170,44 @@ export const Navbar = () => {
               </AnimatePresence>
             </div>
 
+            {/* Stages Dropdown */}
+            <div
+              className="relative"
+              onMouseEnter={() => setActiveDropdown('stages')}
+              onMouseLeave={() => setActiveDropdown(null)}
+            >
+              <button className="nav-link text-sm font-medium py-2 flex items-center gap-1">
+                Stages
+                <ChevronDown size={16} className={`transition-transform ${activeDropdown === 'stages' ? 'rotate-180' : ''}`} />
+              </button>
+
+              <AnimatePresence>
+                {activeDropdown === 'stages' && (
+                  <motion.div
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: 10 }}
+                    transition={{ duration: 0.2 }}
+                    className="absolute top-full left-0 pt-2"
+                  >
+                    <div className="bg-background rounded-xl shadow-xl border border-border p-3 min-w-[220px]">
+                      {stages.map((item) => (
+                        <Link
+                          key={item.href}
+                          to={item.href}
+                          className="block px-4 py-2.5 text-sm text-muted-foreground hover:text-primary hover:bg-primary/5 rounded-lg transition-colors"
+                        >
+                          {item.label}
+                        </Link>
+                      ))}
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+
             {/* Qui sommes-nous Dropdown */}
-            <div 
+            <div
               className="relative"
               onMouseEnter={() => setActiveDropdown('quiSommesNous')}
               onMouseLeave={() => setActiveDropdown(null)}
@@ -327,28 +347,25 @@ export const Navbar = () => {
                               {subItem.label}
                             </Link>
                           ))}
-                          {formation.hasStages && (
-                            <Link
-                              to="/formations/prepa-ecg/stages"
-                              className="block text-muted-foreground hover:text-primary transition-colors py-2 mt-2 pt-2 border-t border-border/30"
-                              onClick={() => setIsMobileMenuOpen(false)}
-                            >
-                              Tous les stages
-                            </Link>
-                          )}
-                          {formation.hasCoursParticuliers && (
-                            <Link
-                              to="/cours-particuliers"
-                              className="block text-muted-foreground hover:text-primary transition-colors py-2"
-                              onClick={() => setIsMobileMenuOpen(false)}
-                            >
-                              Cours particuliers
-                            </Link>
-                          )}
                         </motion.div>
                       )}
                     </AnimatePresence>
                   </div>
+                ))}
+              </div>
+
+              {/* Stages - Mobile */}
+              <div className="border-b border-border/50 pb-4 mb-2">
+                <p className="text-xs text-muted-foreground uppercase tracking-wider mb-3">Stages</p>
+                {stages.map((item) => (
+                  <Link
+                    key={item.href}
+                    to={item.href}
+                    className="block text-foreground/80 hover:text-primary transition-colors py-2 text-lg font-medium"
+                    onClick={() => setIsMobileMenuOpen(false)}
+                  >
+                    {item.label}
+                  </Link>
                 ))}
               </div>
 
