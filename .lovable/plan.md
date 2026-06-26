@@ -1,48 +1,48 @@
-# Workflow déclenché par une date de JPO
+# Documents allégés pour les cubes ECG
 
-## Objectif
-Permettre de créer un workflow qui cible **les inscrits d'une JPO précise** et envoie des mails à **J-10, J-1**, etc., calculés depuis la date de la JPO (pas depuis l'inscription). Pas de rattrapage : si quelqu'un s'inscrit après J-10, il ne reçoit que les mails encore à venir.
+## Contexte
+Aujourd'hui, le formulaire `/candidature` (src/pages/Candidature.tsx) demande aux candidats ECG :
+- 5 bulletins (labels adaptés selon le niveau)
+- 2 copies (Philo + SES/HGG)
+- 1 document complémentaire optionnel
 
-## Ce qu'on ajoute côté UI
+Pour les **cubes ECG** (program = `prepa-ecg` ET niveau = `cube`), on ne veut plus que :
+- 2 derniers bulletins de classe préparatoire
+- 1 relevé de notes BCE
 
-### 1. Nouveau type de déclencheur "Inscrits à une JPO" (admin/emailing/workflows)
-- Dans le sélecteur de déclencheur (création + éditeur), nouvelle option `jpo_date` = "Inscrits à une JPO précise".
-- Quand ce déclencheur est choisi : un **second select** apparaît listant les JPO à venir (`jpo_dates` filtrées `event_type='jpo'`, `is_active=true`, `>= today`).
-- Le nœud Trigger affiche la date de la JPO sélectionnée.
+Tout le reste (coordonnées, parents, options, motivation…) reste inchangé.
 
-### 2. Nœud "Délai" enrichi
-Dans l'éditeur du nœud délai, **toggle** entre deux modes :
-- **Délai relatif** (existant) : Attendre X minutes/heures/jours après l'étape précédente.
-- **Avant la JPO** *(nouveau, dispo uniquement si trigger = `jpo_date`)* : Attendre jusqu'à **J-X jours** avant la date de la JPO. Input simple "Jours avant la JPO".
+## Détection du cas
+Ajout d'un helper `isEcgCube = formData.program === 'prepa-ecg' && formData.niveau === 'cube'`.
 
-Le label du nœud devient automatiquement "J-10", "J-1", etc.
+## Changements UI (Étape 3 — Documents)
 
-### 3. Activation = démarrage rétroactif
-Quand on active un workflow `jpo_date` (toggle "Actif"), on déclenche automatiquement la création d'une exécution pour **chaque contact déjà inscrit** à cette JPO (via la table `interactions`). Toast de confirmation : "12 contacts programmés".
+1. **Bulletins** : si `isEcgCube`, n'afficher et n'exiger que **2 champs** (bulletin1, bulletin2) avec les labels :
+   - « Bulletin 1 (Prépa — dernier bulletin disponible) * »
+   - « Bulletin 2 (Prépa — bulletin précédent) * »
+   Les autres `bulletin3..5` ne sont pas affichés ni validés.
 
-## Ce qu'on ajoute côté back
+2. **Copies (Philo + SES/HGG)** : masquées pour les cubes ECG. `getRequiredCopies()` retourne `[]` dans ce cas (en plaçant la condition avant le bloc `prepa-ecg` existant).
 
-### Migration DB
-- `email_workflows` : ajouter `trigger_jpo_date_id uuid references jpo_dates(id) on delete set null`.
-- (Aucun changement de schéma pour les nœuds : `node_data` est JSONB, on stocke `delay_mode: 'before_event'` + `days_before_event: 10`.)
+3. **Nouveau champ « Relevé de notes BCE »** (obligatoire, uniquement pour cubes ECG) :
+   - Remplace visuellement le bloc « Document complémentaire » pour ce cas.
+   - Réutilise le slot existant `files.documentComplementaire` et `documentComplementaireUrl` (déjà câblé end-to-end vers `submit-candidature` → `candidatures.cv_url`), pour éviter une migration de schéma.
+   - Label : « Relevé de notes BCE * ».
+   - Indicateur d'upload existant.
 
-### Edge function `execute-workflow-step` (modifier `case "delay"`)
-- Si `node.node_data.delay_mode === 'before_event'` et `execution.context.jpo_date` est défini :
-  - `waitUntil = jpo_date - days_before_event jours` à 09:00 Europe/Paris.
-  - Si `waitUntil <= now` → on saute le nœud (pas d'envoi rétroactif) et on passe directement au suivant.
-  - Sinon `waiting=true, waitUntil`.
+4. **Document complémentaire optionnel** : masqué pour les cubes ECG (puisque le slot est réutilisé par le relevé BCE).
 
-### Edge function `send-jpo-confirmation` (extension existante)
-Après l'envoi, en plus du workflow `trigger_type='jpo'` actuel, on cherche aussi les workflows `trigger_type='jpo_date'` dont `trigger_jpo_date_id` correspond à la JPO de l'inscription, et on crée une exécution avec `context.jpo_date`.
+5. **Encadré d'information** (lignes ~1351-1367) : ajouter une variante pour cubes ECG indiquant « 2 derniers bulletins de prépa + relevé de notes BCE ».
 
-### Nouvelle edge function `start-jpo-date-workflow`
-Appelée à l'activation d'un workflow `jpo_date`. Prend `workflow_id`, charge la JPO liée, liste les `interactions` de type JPO sur cette date, crée une `email_workflow_executions` par contact (en évitant les doublons via une vérif existante), met `context.jpo_date`, et chaîne sur `execute-workflow-step`.
+## Validation
+Dans les fonctions `validateStep3` (lignes ~471 et ~511) :
+- Si `isEcgCube` : exiger seulement bulletin1, bulletin2 et `documentComplementaire` (BCE). Ne pas exiger bulletin3-5 ni les copies.
+- Sinon : comportement actuel inchangé.
+
+## Upload / soumission
+La logique d'upload (lignes 566-611) fonctionne déjà sur les fichiers présents — bulletin3-5 et copies seront simplement absents/null pour les cubes ECG, donc pas de modification structurelle nécessaire. `documentComplementaire` est déjà uploadé et envoyé via `documentComplementaireUrl`.
 
 ## Hors scope
-- Pas de notion de "rattrapage immédiat" (l'utilisateur a choisi "non").
-- Pas de déclencheur date générique (autres événements) — uniquement JPO pour l'instant.
-- Pas de modification de la fonction `send-jpo-reminder` existante : c'est complémentaire, le workflow ne la remplace pas.
-
-## Risques / points à valider après build
-- Vérifier que `process-workflow-delays` (cron) reprend bien les exécutions dont `next_execution_at` est arrivé — c'est déjà son rôle, pas de changement.
-- Bien stocker `jpo_date` en ISO date (YYYY-MM-DD) dans le contexte pour que le calcul J-X soit déterministe.
+- Pas de modif des fonctions edge (`submit-candidature`) ni du schéma DB.
+- Pas de modif de la page admin de relecture (les bulletins manquants seront simplement absents).
+- Pas de modif des autres niveaux ECG (carré, bizut) ni des autres programmes.

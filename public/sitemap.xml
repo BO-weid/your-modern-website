@@ -71,6 +71,38 @@
     <changefreq>monthly</changefreq>
   </url>
 
+  <!-- Stages & formations complémentaires -->
+  <url>
+    <loc>https://weid.education/formations/prepa-ecg/stages</loc>
+    <priority>0.8</priority>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://weid.education/formations/prepa-ecg/stages/summer-camp</loc>
+    <priority>0.8</priority>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://weid.education/formations/prepa-ecg/stages/pre-rentree</loc>
+    <priority>0.8</priority>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://weid.education/formations/prepa-ecg/stages/maths-appliquees-2a</loc>
+    <priority>0.7</priority>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://weid.education/formations/prepa-ecg/stages/weid-ascension</loc>
+    <priority>0.7</priority>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://weid.education/formations/prepa-ecg/stages/suivi-annuel</loc>
+    <priority>0.7</priority>
+    <changefreq>monthly</changefreq>
+  </url>
+
   <!-- Prépa scientifique (MPSI / PCSI) -->
   <url>
     <loc>https://weid.education/formations/prepa-scientifique</loc>

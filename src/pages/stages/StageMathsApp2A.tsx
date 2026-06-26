@@ -1,6 +1,8 @@
 import { useEffect } from "react";
 import { useStageBySlug, useStageProfessors } from "@/hooks/useStages";
 import { trackViewContent } from "@/hooks/useMetaPixel";
+import { useDocumentHead } from "@/hooks/useDocumentHead";
+import { STAGE_SEO } from "@/data/stagesSeo";
 import { StageCheckoutButton } from "@/components/StageCheckoutButton";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
@@ -37,6 +39,8 @@ const StageMathsApp2A = () => {
   useEffect(() => {
     trackViewContent("Stage Maths Appliquées 2A", "maths-appliquees-2a");
   }, []);
+
+  useDocumentHead(STAGE_SEO['maths-appliquees-2a']);
 
   const scrollToInscription = () => {
     document

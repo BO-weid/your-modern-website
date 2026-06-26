@@ -32,14 +32,12 @@ const niveauxByProgram = {
   prepa: [
     { value: 'terminale', label: 'Terminale' },
     { value: 'bac+1', label: 'Bac+1 (réorientation)' },
-    { value: 'bac+2', label: 'Bac+2 (admission directe 2ème année)' },
     { value: 'cube', label: 'Cube (ou 5/2 pour les scientifiques)' },
   ],
   talents: [
     { value: 'terminale', label: 'Terminale (Bac en cours)' },
     { value: 'bac-obtenu', label: 'Baccalauréat obtenu' },
     { value: 'bac+1', label: 'Bac+1 (intégration en 2ème année)' },
-    { value: 'bac+2', label: 'Bac+2 (intégration en 3ème année)' },
   ],
 };
 
@@ -217,6 +215,11 @@ const Candidature = () => {
 
   // Get required copies based on program
   const getRequiredCopies = () => {
+    // Cubes ECG : pas de copies (uniquement bulletins + relevé BCE)
+    if (formData.program === 'prepa-ecg' && formData.niveau === 'cube') {
+      return [];
+    }
+
     if (formData.program === 'prepa-ecg') {
       return [
         { key: 'copie1', label: 'Copie de Philosophie' },
@@ -241,6 +244,7 @@ const Candidature = () => {
   };
 
   const isSchoolTalents = formData.program === 'school-talents';
+  const isEcgCube = formData.program === 'prepa-ecg' && formData.niveau === 'cube';
 
   // Get niveaux for current program
   const getNiveaux = () => {
@@ -516,12 +520,20 @@ const Candidature = () => {
     if (formData.specialitesChoisies.length === 0) errors.push('Spécialités (min. 1)');
     if (!formData.motivation?.trim()) errors.push('Motivation');
     
-    // Step 3 - Documents (5 bulletins required - check both new files and already uploaded)
-    if (!files.bulletin1 && !uploadedBulletinsUrls[0]) errors.push('Bulletin 1');
-    if (!files.bulletin2 && !uploadedBulletinsUrls[1]) errors.push('Bulletin 2');
-    if (!files.bulletin3 && !uploadedBulletinsUrls[2]) errors.push('Bulletin 3');
-    if (!files.bulletin4 && !uploadedBulletinsUrls[3]) errors.push('Bulletin 4');
-    if (!files.bulletin5 && !uploadedBulletinsUrls[4]) errors.push('Bulletin 5');
+    // Step 3 - Documents
+    if (isEcgCube) {
+      // Cubes ECG : 2 derniers bulletins de prépa + relevé de notes BCE
+      if (!files.bulletin1 && !uploadedBulletinsUrls[0]) errors.push('Bulletin 1 (Prépa — dernier disponible)');
+      if (!files.bulletin2 && !uploadedBulletinsUrls[1]) errors.push('Bulletin 2 (Prépa — précédent)');
+      if (!files.documentComplementaire) errors.push('Relevé de notes BCE');
+    } else {
+      // 5 bulletins requis
+      if (!files.bulletin1 && !uploadedBulletinsUrls[0]) errors.push('Bulletin 1');
+      if (!files.bulletin2 && !uploadedBulletinsUrls[1]) errors.push('Bulletin 2');
+      if (!files.bulletin3 && !uploadedBulletinsUrls[2]) errors.push('Bulletin 3');
+      if (!files.bulletin4 && !uploadedBulletinsUrls[3]) errors.push('Bulletin 4');
+      if (!files.bulletin5 && !uploadedBulletinsUrls[4]) errors.push('Bulletin 5');
+    }
     
     // Step 3 - Required copies for ECG/MPSI (check both new files and already uploaded)
     const requiredCopies = getRequiredCopies();
@@ -1351,10 +1363,17 @@ const Candidature = () => {
                       </div>
                       <div>
                         <p className="text-sm font-medium text-foreground mb-2">
+                          <span className="font-bold">À l'exception des cubes — </span>
                           Avant de débuter, munissez-vous des éléments suivants :
                         </p>
                         <ul className="text-sm text-muted-foreground space-y-1 list-disc list-inside">
-                          {formData.program === 'prepa-ecg' && (
+                          {formData.program === 'prepa-ecg' && isEcgCube && (
+                            <>
+                              <li>Vos 2 derniers bulletins de classe préparatoire</li>
+                              <li>Votre relevé de notes BCE</li>
+                            </>
+                          )}
+                          {formData.program === 'prepa-ecg' && !isEcgCube && (
                             <>
                               <li>5 derniers bulletins scolaires (par exemple, pour une entrée en 1ʳᵉ année de CPGE : Terminale, Première et Seconde ; pour une entrée en 2ᵉ année ou en khûbe : bulletins de prépa)</li>
                               <li>Copie de Philosophie</li>
@@ -1481,7 +1500,7 @@ const Candidature = () => {
                       </div>
                       
                       {/* Maths options only for 2nd year or khûbe */}
-                      {(formData.niveau === 'bac+1' || formData.niveau === 'bac+2' || formData.niveau === 'cube') && (
+                      {(formData.niveau === 'bac+1' || formData.niveau === 'cube') && (
                         <div>
                           <Label className="mb-3 block">Option mathématiques</Label>
                           <div className="grid sm:grid-cols-2 gap-3">
@@ -1893,13 +1912,15 @@ const Candidature = () => {
 
                   <div>
                     <Label className="mb-2 block">
-                      Bulletins scolaires (5 derniers bulletins) *
+                      {isEcgCube ? 'Bulletins de classe préparatoire (2 derniers) *' : 'Bulletins scolaires (5 derniers bulletins) *'}
                     </Label>
                     <p className="text-xs text-muted-foreground mb-3">
-                      Indiquez vos 5 derniers bulletins disponibles. Les intitulés ci-dessous sont des exemples adaptés à votre niveau ; si votre parcours est différent, joignez simplement vos 5 bulletins les plus récents.
+                      {isEcgCube
+                        ? 'Joignez vos deux derniers bulletins de classe préparatoire.'
+                        : 'Indiquez vos 5 derniers bulletins disponibles. Les intitulés ci-dessous sont des exemples adaptés à votre niveau ; si votre parcours est différent, joignez simplement vos 5 bulletins les plus récents.'}
                     </p>
                     <div className="grid gap-3">
-                      {[1, 2, 3, 4, 5].map((num) => {
+                      {(isEcgCube ? [1, 2] : [1, 2, 3, 4, 5]).map((num) => {
                         const bulletinKey = `bulletin${num}` as keyof typeof files;
                         const getBulletinLabels = (niveau: string): string[] => {
                           switch (niveau) {
@@ -1907,14 +1928,6 @@ const Candidature = () => {
                               return [
                                 'Bulletin 1 (Post-bac — dernier bulletin disponible) *',
                                 'Bulletin 2 (Post-bac — bulletin précédent) *',
-                                'Bulletin 3 (Terminale — dernier bulletin disponible) *',
-                                'Bulletin 4 (Terminale — bulletin précédent) *',
-                                'Bulletin 5 (Première — dernier bulletin disponible) *',
-                              ];
-                            case 'bac+2':
-                              return [
-                                'Bulletin 1 (Prépa / post-bac — dernier bulletin disponible) *',
-                                'Bulletin 2 (Prépa / post-bac — bulletin précédent) *',
                                 'Bulletin 3 (Terminale — dernier bulletin disponible) *',
                                 'Bulletin 4 (Terminale — bulletin précédent) *',
                                 'Bulletin 5 (Première — dernier bulletin disponible) *',
@@ -2060,10 +2073,14 @@ const Candidature = () => {
                     </div>
                   )}
 
-                  {/* Document complémentaire - Optional for all */}
+                  {/* Relevé BCE (cubes ECG) ou Document complémentaire (autres) */}
                   <div>
                     <Label className="mb-3 block">
-                      {isSchoolTalents ? 'Lettres de recommandation (optionnel)' : 'Document complémentaire (optionnel)'}
+                      {isEcgCube
+                        ? 'Relevé de notes BCE *'
+                        : isSchoolTalents
+                          ? 'Lettres de recommandation (optionnel)'
+                          : 'Document complémentaire (optionnel)'}
                     </Label>
                     <div className="border-2 border-dashed border-border rounded-xl p-6 text-center">
                       <Input
@@ -2078,7 +2095,11 @@ const Candidature = () => {
                       />
                       <Button type="button" variant="outline" size="sm" asChild>
                         <label htmlFor="documentComplementaire" className="cursor-pointer">
-                          {isSchoolTalents ? 'Sélectionner vos lettres' : 'Sélectionner un document'}
+                          {isEcgCube
+                            ? 'Sélectionner le relevé de notes BCE'
+                            : isSchoolTalents
+                              ? 'Sélectionner vos lettres'
+                              : 'Sélectionner un document'}
                         </label>
                       </Button>
                       {files.documentComplementaire && (

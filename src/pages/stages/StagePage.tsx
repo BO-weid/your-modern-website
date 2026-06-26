@@ -3,12 +3,15 @@ import { motion } from 'framer-motion';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { Button } from '@/components/ui/button';
-import { 
-  GraduationCap, Users, Calendar, MapPin, Euro, Clock, 
-  CheckCircle, ArrowRight, Trophy, Star, BookOpen, Target, Loader2
+import {
+  GraduationCap, Users, Calendar, MapPin, Euro, Clock,
+  CheckCircle, ArrowRight, Trophy, Star, BookOpen, Target, Loader2,
+  CalendarDays, TrendingUp
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useStageBySlug, useStageProfessors } from '@/hooks/useStages';
+import { useDocumentHead } from '@/hooks/useDocumentHead';
+import { getStageSeo, buildStageSeoFromDb } from '@/data/stagesSeo';
 import { StageCheckoutButton } from '@/components/StageCheckoutButton';
 import mathsCoursImg from '@/assets/summer-camp/maths-cours.jpg';
 import tennisImg from '@/assets/summer-camp/tennis.jpg';
@@ -16,6 +19,12 @@ import aventureImg from '@/assets/summer-camp/aventure.jpg';
 import summerCampHero from '@/assets/summer-camp/hero-cover.png';
 import heroCharacters from '@/assets/summer-camp/hero-characters.png';
 import chateauBlois from '@/assets/summer-camp/chateau-blois.jpg';
+import studentsGroup from '@/assets/weid-students-group.jpg';
+import studentsJoy from '@/assets/about-students-joy.jpg';
+import students1 from '@/assets/campus-students-1.jpg';
+import students2 from '@/assets/campus-students-2.jpg';
+import elevesDrone from '@/assets/weid-eleves-drone.jpg';
+import working1 from '@/assets/campus-working-1.jpg';
 
 const values = [
   { icon: Target, title: 'Exigence', description: 'Une formation intense, qui fait rimer rigueur de travail avec épanouissement intellectuel.' },
@@ -23,10 +32,53 @@ const values = [
   { icon: Users, title: 'Émulation', description: 'Des effectifs réduits pour permettre l\'émergence de promotions soudées.' },
 ];
 
+// ── Contenu spécifique au stage de pré-rentrée (programme maths terminale → prépa) ──
+const preRentreeProgramIntro =
+  "Le passage de la terminale à la classe préparatoire est une marche importante : le rythme s'accélère, la rigueur attendue change de dimension et les automatismes de calcul deviennent décisifs. Ce stage reprend les notions clés du programme de terminale pour les hisser au niveau d'exigence de la prépa, séance après séance. L'objectif : arriver en septembre avec des bases solides et la bonne méthode de travail.";
+
+const preRentreeSchedule = [
+  { date: 'Lundi 10 août', time: '9h - 12h', theme: 'Logique, raisonnement et démonstration : récurrence, quantificateurs et rigueur de rédaction' },
+  { date: 'Mardi 11 août', time: '9h - 12h', theme: 'Calcul algébrique : sommes et produits (Σ, Π), manipulations et automatismes' },
+  { date: 'Mercredi 12 août', time: '9h - 12h', theme: 'Fonctions usuelles : étude de fonctions avec la précision attendue en prépa' },
+  { date: 'Jeudi 13 août', time: '9h - 12h', theme: 'Suites numériques : du programme de terminale aux attendus de la classe préparatoire' },
+  { date: 'Mardi 18 août', time: '9h - 12h', theme: 'Limites, continuité et dérivabilité' },
+  { date: 'Mercredi 19 août', time: '9h - 12h', theme: 'Polynômes et premiers pas vers le calcul intégral' },
+  { date: 'Jeudi 20 août', time: '9h - 11h', theme: 'Probabilités et synthèse méthodologique : aborder la rentrée en confiance' },
+];
+
+const preRentreeResults = {
+  intro:
+    "WeiD Prépa est aujourd'hui l'une des meilleures prépas ECG de France, portée par l'excellence de ses étudiants en mathématiques. Ces résultats récompensent un travail entamé dès la pré-rentrée.",
+  stats: [
+    { value: '18,35/20', label: 'de moyenne en maths approfondies au concours, toutes écoles confondues' },
+    { value: '19/20', label: "de moyenne des étudiants à l'épreuve de mathématiques d'HEC" },
+    { value: '18,5/20', label: 'de moyenne en mathématiques pour nos cubes (khûbes)' },
+  ],
+};
+
+const preRentreeProgressions = [
+  { value: '+4,8 pts', label: 'Maths HEC' },
+  { value: '+5,5 pts', label: 'LV1' },
+  { value: '+4 pts', label: 'ESH' },
+  { value: '+3,9 pts', label: 'Culture Générale' },
+];
+
+const preRentreePhotos = [studentsGroup, studentsJoy, students1, working1, students2, elevesDrone];
+
 const StagePage = () => {
   const { slug } = useParams<{ slug: string }>();
   const { data: stage, isLoading, error } = useStageBySlug(slug || '');
   const { data: professors } = useStageProfessors(stage?.id || '');
+
+  // SEO : entrée dédiée par slug en priorité, sinon construite depuis la ligne Supabase.
+  const seo = getStageSeo(slug) ?? (stage ? buildStageSeoFromDb(stage) : null);
+  useDocumentHead(
+    seo ?? {
+      title: 'Stage WeiD (Wade) — Prépa ECG',
+      description: 'Stage WeiD pour préparer la classe préparatoire ECG.',
+      canonicalUrl: `https://weid.education/formations/prepa-ecg/stages/${slug ?? ''}`,
+    }
+  );
 
   if (isLoading) {
     return (
@@ -408,6 +460,197 @@ const StagePage = () => {
         </div>
       </section>
 
+
+      {/* ── Sections spécifiques au stage de pré-rentrée ── */}
+      {slug === 'pre-rentree' && (
+        <>
+          {/* Programme : calendrier des séances (terminale → prépa) */}
+          <section className="py-20 md:py-28">
+            <div className="container mx-auto px-6">
+              <motion.div
+                initial={{ opacity: 0, y: 30 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                className="text-center max-w-3xl mx-auto mb-12"
+              >
+                <span className="section-subheading">Le programme</span>
+                <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-4 mb-6">
+                  De la terminale à la <span className="text-gradient">classe préparatoire</span> en mathématiques
+                </h2>
+                <p className="text-foreground/70 leading-relaxed">{preRentreeProgramIntro}</p>
+              </motion.div>
+
+              <div className="max-w-4xl mx-auto space-y-4">
+                {preRentreeSchedule.map((session, index) => (
+                  <motion.div
+                    key={index}
+                    initial={{ opacity: 0, x: -20 }}
+                    whileInView={{ opacity: 1, x: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ delay: index * 0.05 }}
+                    className="flex flex-col md:flex-row md:items-center gap-4 p-6 rounded-2xl glass-card border border-primary/10 hover:border-primary/30 transition-all duration-300"
+                  >
+                    <div className="flex items-center gap-4 md:w-64 flex-shrink-0">
+                      <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center flex-shrink-0">
+                        <CalendarDays className="w-6 h-6 text-primary" />
+                      </div>
+                      <div>
+                        <p className="font-serif font-bold text-foreground">{session.date}</p>
+                        <p className="text-sm text-foreground/60">{session.time}</p>
+                      </div>
+                    </div>
+                    <p className="text-foreground/80 leading-relaxed md:border-l md:border-primary/10 md:pl-6">
+                      {session.theme}
+                    </p>
+                  </motion.div>
+                ))}
+              </div>
+            </div>
+          </section>
+
+          {/* Résultats en mathématiques + progressions khûbe */}
+          <section className="py-20 md:py-28 bg-secondary/30">
+            <div className="container mx-auto px-6">
+              <motion.div
+                initial={{ opacity: 0, y: 30 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                className="text-center max-w-3xl mx-auto mb-12"
+              >
+                <span className="section-subheading">Nos résultats</span>
+                <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-4 mb-6">
+                  L'excellence en <span className="text-gradient">mathématiques</span>
+                </h2>
+                <p className="text-foreground/70 leading-relaxed">{preRentreeResults.intro}</p>
+              </motion.div>
+
+              <div className="grid md:grid-cols-3 gap-6 max-w-5xl mx-auto mb-16">
+                {preRentreeResults.stats.map((stat, index) => (
+                  <motion.div
+                    key={index}
+                    initial={{ opacity: 0, y: 20 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ delay: index * 0.1 }}
+                    className="glass-card p-8 rounded-2xl text-center"
+                  >
+                    <Trophy className="w-8 h-8 text-primary mx-auto mb-4" />
+                    <div className="text-4xl md:text-5xl font-serif font-bold text-primary mb-3">{stat.value}</div>
+                    <p className="text-sm text-foreground/70 leading-relaxed">{stat.label}</p>
+                  </motion.div>
+                ))}
+              </div>
+
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                className="max-w-5xl mx-auto"
+              >
+                <div className="flex items-center justify-center gap-3 mb-8">
+                  <TrendingUp className="w-6 h-6 text-primary" />
+                  <h3 className="text-xl md:text-2xl font-serif font-bold text-foreground text-center">
+                    Progressions moyennes de nos étudiants en <span className="text-gradient">khûbe</span> (3<sup>e</sup> année)
+                  </h3>
+                </div>
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                  {preRentreeProgressions.map((prog, index) => (
+                    <motion.div
+                      key={index}
+                      initial={{ opacity: 0, scale: 0.9 }}
+                      whileInView={{ opacity: 1, scale: 1 }}
+                      viewport={{ once: true }}
+                      transition={{ delay: index * 0.1 }}
+                      className={`p-6 rounded-2xl text-center border ${index === 0 ? 'bg-gradient-to-br from-primary/15 to-gold/10 border-primary/30' : 'glass-card border-primary/10'}`}
+                    >
+                      <div className="text-3xl md:text-4xl font-serif font-bold text-primary mb-1">{prog.value}</div>
+                      <div className="text-sm text-foreground/60">{prog.label}</div>
+                    </motion.div>
+                  ))}
+                </div>
+                <p className="text-xs text-foreground/50 text-center mt-6">
+                  Progressions moyennes constatées entre le niveau d'entrée et les résultats au concours pour nos cubes.
+                </p>
+              </motion.div>
+            </div>
+          </section>
+
+          {/* Pourquoi faire ce stage (raisons / préparer la rentrée) */}
+          {benefits.length > 0 && (
+            <section className="py-20 md:py-28">
+              <div className="container mx-auto px-6">
+                <motion.div
+                  initial={{ opacity: 0, y: 30 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  className="text-center max-w-3xl mx-auto mb-12"
+                >
+                  <span className="section-subheading">Les avantages</span>
+                  <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-4 mb-6">
+                    Pourquoi faire ce <span className="text-gradient">stage</span> pour préparer la rentrée ?
+                  </h2>
+                </motion.div>
+
+                <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-5xl mx-auto">
+                  {benefits.map((benefit, index) => (
+                    <motion.div
+                      key={index}
+                      initial={{ opacity: 0, y: 20 }}
+                      whileInView={{ opacity: 1, y: 0 }}
+                      viewport={{ once: true }}
+                      transition={{ delay: index * 0.1 }}
+                      className="flex items-start gap-3 p-6 rounded-xl bg-gradient-to-r from-primary/5 to-gold/5 border border-primary/10"
+                    >
+                      <Star className="w-5 h-5 text-primary flex-shrink-0 mt-0.5" />
+                      <span className="text-foreground/80">{benefit}</span>
+                    </motion.div>
+                  ))}
+                </div>
+              </div>
+            </section>
+          )}
+
+          {/* Galerie : nos étudiants */}
+          <section className="py-20 md:py-28 bg-secondary/30">
+            <div className="container mx-auto px-6">
+              <motion.div
+                initial={{ opacity: 0, y: 30 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                className="text-center max-w-3xl mx-auto mb-12"
+              >
+                <span className="section-subheading">La communauté WeiD</span>
+                <h2 className="text-3xl md:text-4xl font-serif font-bold text-foreground mt-4 mb-6">
+                  Nos <span className="text-gradient">étudiants</span>
+                </h2>
+                <p className="text-foreground/70 leading-relaxed">
+                  Rejoignez une promotion soudée et ambitieuse, portée par l'émulation et l'esprit d'équipe.
+                </p>
+              </motion.div>
+
+              <div className="grid grid-cols-2 md:grid-cols-3 gap-4 max-w-5xl mx-auto">
+                {preRentreePhotos.map((photo, index) => (
+                  <motion.div
+                    key={index}
+                    initial={{ opacity: 0, scale: 0.95 }}
+                    whileInView={{ opacity: 1, scale: 1 }}
+                    viewport={{ once: true }}
+                    transition={{ delay: index * 0.08 }}
+                    className={`overflow-hidden rounded-2xl ${index === 0 ? 'col-span-2 row-span-2' : ''}`}
+                  >
+                    <img
+                      src={photo}
+                      alt={`Étudiants WeiD ${index + 1}`}
+                      loading="lazy"
+                      className="w-full h-full object-cover aspect-[4/3] hover:scale-105 transition-transform duration-500"
+                    />
+                  </motion.div>
+                ))}
+              </div>
+            </div>
+          </section>
+        </>
+      )}
 
       {/* Professors */}
       {professors && professors.length > 0 && (

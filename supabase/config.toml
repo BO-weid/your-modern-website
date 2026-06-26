@@ -128,3 +128,13 @@ verify_jwt = true
 [functions.start-jpo-date-workflow]
 verify_jwt = true
 
+# Blog stats + AI topic proposals (cron-triggered = no JWT; article gen = admin JWT)
+[functions.sync-ga4-blog-views]
+verify_jwt = false
+
+[functions.generate-blog-topics]
+verify_jwt = false
+
+[functions.generate-blog-article]
+verify_jwt = true
+
