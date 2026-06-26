@@ -519,7 +519,7 @@ const Candidature = () => {
       // Cubes ECG : 2 derniers bulletins de prépa + relevé de notes BCE
       if (!files.bulletin1 && !uploadedBulletinsUrls[0]) errors.push('Bulletin 1 (Prépa — dernier disponible)');
       if (!files.bulletin2 && !uploadedBulletinsUrls[1]) errors.push('Bulletin 2 (Prépa — précédent)');
-      if (!files.documentComplementaire && !uploadedDocumentComplementaireUrl) errors.push('Relevé de notes BCE');
+      if (!files.documentComplementaire) errors.push('Relevé de notes BCE');
     } else {
       // 5 bulletins requis
       if (!files.bulletin1 && !uploadedBulletinsUrls[0]) errors.push('Bulletin 1');
