@@ -1354,10 +1354,8 @@ const Candidature = () => {
                         <Info className="w-4 h-4 text-primary" />
                       </div>
                       <div>
-                        <p className="text-sm font-bold text-foreground mb-1">
-                          À l'exception des cubes
-                        </p>
                         <p className="text-sm font-medium text-foreground mb-2">
+                          <span className="font-bold">À l'exception des cubes — </span>
                           Avant de débuter, munissez-vous des éléments suivants :
                         </p>
                         <ul className="text-sm text-muted-foreground space-y-1 list-disc list-inside">
