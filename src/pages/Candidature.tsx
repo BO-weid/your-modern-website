@@ -1354,6 +1354,9 @@ const Candidature = () => {
                         <Info className="w-4 h-4 text-primary" />
                       </div>
                       <div>
+                        <p className="text-sm font-bold text-foreground mb-1">
+                          À l'exception des cubes
+                        </p>
                         <p className="text-sm font-medium text-foreground mb-2">
                           Avant de débuter, munissez-vous des éléments suivants :
                         </p>
