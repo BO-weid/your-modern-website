@@ -1899,13 +1899,15 @@ const Candidature = () => {
 
                   <div>
                     <Label className="mb-2 block">
-                      Bulletins scolaires (5 derniers bulletins) *
+                      {isEcgCube ? 'Bulletins de classe préparatoire (2 derniers) *' : 'Bulletins scolaires (5 derniers bulletins) *'}
                     </Label>
                     <p className="text-xs text-muted-foreground mb-3">
-                      Indiquez vos 5 derniers bulletins disponibles. Les intitulés ci-dessous sont des exemples adaptés à votre niveau ; si votre parcours est différent, joignez simplement vos 5 bulletins les plus récents.
+                      {isEcgCube
+                        ? 'Joignez vos deux derniers bulletins de classe préparatoire.'
+                        : 'Indiquez vos 5 derniers bulletins disponibles. Les intitulés ci-dessous sont des exemples adaptés à votre niveau ; si votre parcours est différent, joignez simplement vos 5 bulletins les plus récents.'}
                     </p>
                     <div className="grid gap-3">
-                      {[1, 2, 3, 4, 5].map((num) => {
+                      {(isEcgCube ? [1, 2] : [1, 2, 3, 4, 5]).map((num) => {
                         const bulletinKey = `bulletin${num}` as keyof typeof files;
                         const getBulletinLabels = (niveau: string): string[] => {
                           switch (niveau) {
