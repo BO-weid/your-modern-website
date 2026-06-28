@@ -11,69 +11,77 @@
 
 import { type ReactNode, useEffect, useRef, useState } from "react";
 
-const hi = "font-semibold text-orange-deep";
+// Accentuation des mots dans le texte : GRAS BLEU (navy), pas orange — l'orange
+// est réservé aux DATES/cadences (consigne Bénédicte).
+const hi = "font-bold text-navy";
 
-// Rythme aligné sur la page « L'accompagnement Ascension »
-// (/notre-offre/accompagnement) : mêmes intitulés, même découpage.
-const ETAPES: { quand: string; quoi: ReactNode }[] = [
+// Reprise du déroulé clair de la brochure : « ce que vous avez, dès le premier
+// jour ». Chaque étape = un intitulé + une cadence (à droite) + la description.
+const ETAPES: { titre: string; cadence: string; quoi: ReactNode }[] = [
   {
-    quand: "Chaque jour",
+    titre: "La plateforme",
+    cadence: "En continu",
     quoi: (
       <>
-        La <strong className={hi}>tâche du jour</strong> sur la plateforme, les
-        flashcards d&apos;un thème et le{" "}
-        <strong className={hi}>Daily English</strong> : un cap quotidien, jamais
-        l&apos;overdose
+        Les fiches et cours rédigés par nos professeurs, le{" "}
+        <strong className={hi}>Daily English</strong> et les enregistrements des
+        directs du week-end — avec votre{" "}
+        <strong className={hi}>tâche du jour</strong> et vos flashcards. Vous
+        savez toujours quoi travailler
       </>
     ),
   },
   {
-    quand: "Chaque week-end",
+    titre: "Les cours en direct du week-end",
+    cadence: "Chaque week-end",
     quoi: (
       <>
-        Un <strong className={hi}>direct</strong> : une semaine sur deux en
-        mathématiques, l&apos;autre en économie ou géopolitique. Le sujet à
-        l&apos;avance, préparé, puis corrigé{" "}
-        <strong className={hi}>en direct, ensemble</strong>
+        Un sujet de concours préparé seul puis{" "}
+        <strong className={hi}>corrigé en direct</strong> avec un professeur —
+        maths une semaine, économie ou géopolitique l&apos;autre
       </>
     ),
   },
   {
-    quand: "Chaque mois",
+    titre: "Le suivi qui ne lâche pas",
+    cadence: "Chaque mois",
     quoi: (
       <>
-        Quarante-cinq minutes en{" "}
-        <strong className={hi}>tête-à-tête</strong> avec Bénédicte Ourbak :
-        objectifs, plan réajusté, progression et moral — et des points courts
-        dès que ça coince
+        Un <strong className={hi}>point mensuel</strong> en tête-à-tête, une
+        hotline et un accompagnement humain qui veille sur le moral autant que
+        sur les notes. <strong className={hi}>Personne ne décroche en silence</strong>
       </>
     ),
   },
   {
-    quand: "Au fil de l'eau",
+    titre: "Les séminaires en présentiel",
+    cadence: "2× dans l'année",
     quoi: (
       <>
-        <strong className={hi}>Paideia</strong>, la bibliothèque de fiches et de
-        méthodes, et des sessions de culture générale en visio
+        Deux séminaires de deux jours dans les locaux de WeiD pour travailler les
+        sujets les plus probables — la{" "}
+        <strong className={hi}>promotion enfin réunie</strong>, en chair et en os
       </>
     ),
   },
   {
-    quand: "Deux fois dans l'année",
+    titre: "Le concours blanc",
+    cadence: "Mi-janvier",
     quoi: (
       <>
-        Un <strong className={hi}>séminaire intensif</strong> de 48&nbsp;h dans
-        nos locaux, pour traiter les sujets les plus probables
+        En <strong className={hi}>conditions réelles</strong>, corrigé par nos
+        professeurs — pour se mesurer avant le jour&nbsp;J
       </>
     ),
   },
   {
-    quand: "À mi-parcours",
+    titre: "Trois bilans dans l'année",
+    cadence: "3× dans l'année",
     quoi: (
       <>
-        Un <strong className={hi}>concours blanc</strong> en conditions réelles,
-        corrigé par nos professeurs : vous vous mesurez à l&apos;épreuve avant le
-        jour&nbsp;J
+        Au lancement, avant Noël, puis avant les révisions : on fait le point,
+        franchement, sur la trajectoire —{" "}
+        <strong className={hi}>avec l&apos;étudiant et avec ses parents</strong>
       </>
     ),
   },
@@ -112,7 +120,7 @@ export function CommentCaSePasse() {
     <ol ref={ref} className="mx-auto mt-14 max-w-2xl">
       {ETAPES.map((f, i) => (
         <li
-          key={f.quand}
+          key={f.titre}
           className={cx(
             "relative flex gap-5 pb-9 last:pb-0",
             "transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]",
@@ -131,8 +139,13 @@ export function CommentCaSePasse() {
           <span className="relative z-10 flex h-9 w-9 flex-none items-center justify-center rounded-full bg-orange font-display text-sm text-navy ring-4 ring-cream">
             {i + 1}
           </span>
-          <div className="pt-1">
-            <p className="font-display text-lg text-navy">{f.quand}</p>
+          <div className="min-w-0 flex-1 pt-1">
+            <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
+              <p className="font-display text-lg text-navy">{f.titre}</p>
+              <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-orange-deep">
+                {f.cadence}
+              </span>
+            </div>
             <p className="mt-1.5 text-sm leading-relaxed text-navy/70">{f.quoi}</p>
           </div>
         </li>

@@ -22,9 +22,9 @@ const NAV: NavItem[] = [
     href: "/qui-sommes-nous",
     label: "Qu'est-ce qu'Ascension ?",
     children: [
-      { href: "/qui-sommes-nous/histoire", label: "Notre histoire" },
+      { href: "/qui-sommes-nous/vision-pedagogique", label: "Notre vision pédagogique" },
       { href: "/qui-sommes-nous/equipe-pedagogique", label: "L'équipe pédagogique" },
-      { href: "/temoignages", label: "Témoignages" },
+      { href: "/qui-sommes-nous/partenariats", label: "Partenariats" },
     ],
   },
   {

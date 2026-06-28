@@ -22,9 +22,9 @@ import PolitiqueConfidentialite from "@/pages/ascension/PolitiqueConfidentialite
 import PreviewDaily from "@/pages/ascension/PreviewDaily";
 import QuiSommesNous from "@/pages/ascension/QuiSommesNous";
 import QuiEquipe from "@/pages/ascension/QuiEquipe";
-import QuiHistoire from "@/pages/ascension/QuiHistoire";
+import VisionPedagogique from "@/pages/ascension/VisionPedagogique";
 import QuiHistoireWeiD from "@/pages/ascension/QuiHistoireWeiD";
-import Temoignages from "@/pages/ascension/Temoignages";
+import Partenariats from "@/pages/ascension/Partenariats";
 
 // ---- Landing page (HORS coque : ni navbar ni footer) ----
 import LpAscension from "@/pages/ascension/LpAscension";
@@ -89,9 +89,10 @@ export default function AscensionApp() {
               <Route path="/admission/processus-admission" element={<AdmissionProcessus />} />
 
               <Route path="/qui-sommes-nous" element={<QuiSommesNous />} />
-              <Route path="/qui-sommes-nous/histoire" element={<QuiHistoire />} />
+              <Route path="/qui-sommes-nous/vision-pedagogique" element={<VisionPedagogique />} />
               <Route path="/qui-sommes-nous/histoire-weid" element={<QuiHistoireWeiD />} />
               <Route path="/qui-sommes-nous/equipe-pedagogique" element={<QuiEquipe />} />
+              <Route path="/qui-sommes-nous/partenariats" element={<Partenariats />} />
 
               {/* Notre offre (remplace l'ancien onglet « Le programme ») */}
               <Route path="/notre-offre" element={<NotreOffre />} />
@@ -99,7 +100,8 @@ export default function AscensionApp() {
               <Route path="/notre-offre/matieres" element={<OffreMatieres />} />
               <Route path="/notre-offre/resultats" element={<OffreResultats />} />
 
-              <Route path="/temoignages" element={<Temoignages />} />
+              {/* Les témoignages vivent désormais sur le hub « Qu'est-ce qu'Ascension ? ». */}
+              <Route path="/temoignages" element={<Navigate to="/qui-sommes-nous" replace />} />
               <Route path="/nous-rencontrer" element={<NousRencontrer />} />
               <Route path="/connexion" element={<Connexion />} />
               <Route path="/preview-daily" element={<PreviewDaily />} />
@@ -118,9 +120,11 @@ export default function AscensionApp() {
               <Route path="/le-programme/matieres" element={<Navigate to="/notre-offre/matieres" replace />} />
               <Route path="/le-programme/accompagnement" element={<Navigate to="/notre-offre/accompagnement" replace />} />
               <Route path="/le-programme/plateforme" element={<Navigate to="/notre-offre/matieres" replace />} />
-              <Route path="/resultats" element={<Navigate to="/temoignages" replace />} />
-              <Route path="/resultats-admission" element={<Navigate to="/temoignages" replace />} />
-              <Route path="/resultats-admission/temoignages" element={<Navigate to="/temoignages" replace />} />
+              {/* « Notre histoire » a fusionné dans « Notre vision pédagogique ». */}
+              <Route path="/qui-sommes-nous/histoire" element={<Navigate to="/qui-sommes-nous/vision-pedagogique" replace />} />
+              <Route path="/resultats" element={<Navigate to="/qui-sommes-nous" replace />} />
+              <Route path="/resultats-admission" element={<Navigate to="/qui-sommes-nous" replace />} />
+              <Route path="/resultats-admission/temoignages" element={<Navigate to="/qui-sommes-nous" replace />} />
               <Route path="/resultats-admission/admission" element={<Navigate to="/admission/processus-admission" replace />} />
 
               {/* Toute autre URL inconnue → accueil */}

@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { CompassRose } from "@/components/ascension/CompassRose";
 import { Section, CTAButton, Highlight } from "@/components/ascension/ui";
+import { VisionConviction } from "@/components/ascension/VisionConviction";
 
 /*
   ====================================================================
@@ -40,7 +41,7 @@ const TEMOIGNAGES = [
   },
 ];
 
-export default function Histoire() {
+export default function VisionPedagogique() {
   return (
     <>
       {/* ---------- BLOC 1 — HERO : la raison d'être (photo de fond bleutée) ----------
@@ -322,7 +323,7 @@ export default function Histoire() {
 
         <div className="mt-10">
           <Link
-            to="/temoignages"
+            to="/qui-sommes-nous"
             className="text-sm font-semibold text-orange-light underline-offset-4 hover:underline"
           >
             Lire tous les témoignages &rarr;
@@ -353,12 +354,18 @@ export default function Histoire() {
             </p>
             <div className="mt-8">
               <CTAButton href="/notre-offre" variant="primary">
-                Notre vision pédagogique
+                Découvrir notre offre
               </CTAButton>
             </div>
           </div>
         </div>
       </Section>
+
+      {/* ---------- LA VISION PÉDAGOGIQUE (rapatriée de l'ancien hub « Notre offre ») ----------
+          Fusion provisoire (consigne Bénédicte 28/06) : les sections de conviction
+          de l'ancien hub « Notre offre » prolongent ici le récit. À peaufiner
+          ensemble — redites assumées pour l'instant. */}
+      <VisionConviction />
 
       {/* ---------- BLOC 7 — LA SIGNATURE + CTA ---------- */}
       <Section tone="navy-deep">
