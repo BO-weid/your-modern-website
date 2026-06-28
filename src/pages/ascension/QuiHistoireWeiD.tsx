@@ -39,10 +39,10 @@ export default function QuiHistoireWeiD() {
       <Section tone="navy">
         {/* Fil d'Ariane vers la page Histoire d'Ascension */}
         <Link
-          to="/qui-sommes-nous/histoire"
+          to="/qui-sommes-nous/vision-pedagogique"
           className="inline-flex items-center gap-1.5 text-sm font-semibold text-orange-light underline-offset-4 hover:underline"
         >
-          <span aria-hidden="true">&larr;</span> Notre histoire
+          <span aria-hidden="true">&larr;</span> Notre vision pédagogique
         </Link>
 
         <div className="mt-6">
