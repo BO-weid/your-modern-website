@@ -41,6 +41,15 @@ export default function AdminChatbotConversations() {
     },
   });
 
+  // Marquer comme lus : enregistre la date du message le plus récent pour faire disparaître le badge.
+  useEffect(() => {
+    if (data.length > 0) {
+      const latest = data[0].created_at;
+      localStorage.setItem('weid-admin-chatbot-last-seen', latest);
+      queryClient.invalidateQueries({ queryKey: ['chatbot-new-messages-count'] });
+    }
+  }, [data, queryClient]);
+
   const sessions = useMemo(() => {
     const set = new Set<string>();
     data.forEach((r) => r.session_id && set.add(r.session_id));
