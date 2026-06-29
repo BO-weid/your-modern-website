@@ -102,6 +102,7 @@ const AdminCRMTalents = lazy(() => import("./pages/admin/AdminCRMTalents"));
 const AdminCampaignWizard = lazy(() => import("./pages/admin/AdminCampaignWizard"));
 const AdminCampaignDetail = lazy(() => import("./pages/admin/AdminCampaignDetail"));
 const AdminSummerCamp = lazy(() => import("./pages/admin/AdminSummerCamp"));
+const AdminChatbotConversations = lazy(() => import("./pages/admin/AdminChatbotConversations"));
 const InscriptionFinale = lazy(() => import("./pages/InscriptionFinale"));
 const InscriptionTestMaths = lazy(() => import("./pages/InscriptionTestMaths"));
 const Brochure = lazy(() => import("./pages/Brochure"));
