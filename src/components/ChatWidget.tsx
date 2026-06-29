@@ -600,9 +600,6 @@ export function ChatWidget() {
                   <span className="text-xs text-foreground/50">En ligne</span>
                 </div>
               </div>
-              <span className="text-xs text-foreground/40 tabular-nums">
-                {userCount}/{MAX_USER_MESSAGES}
-              </span>
               <button
                 onClick={() => setIsOpen(false)}
                 className="hidden sm:flex w-7 h-7 items-center justify-center rounded-lg hover:bg-foreground/10 text-foreground/50 hover:text-foreground transition-colors"
