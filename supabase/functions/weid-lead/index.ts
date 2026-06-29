@@ -77,9 +77,43 @@ Deno.serve(async (req) => {
     if (error) {
       // 23505 = doublon email → on considère que c'est OK (lead déjà connu)
       if ((error as { code?: string }).code === "23505") {
-        return json({ success: true, existing: true });
+        // doublon : on tente quand même l'envoi de brochure
+      } else {
+        throw error;
       }
-      throw error;
+    }
+
+    // Déclenche l'envoi automatique de la brochure si demandé
+    const brochureToProgram: Record<string, string> = {
+      "prepa-ecg": "prepa-ecg",
+      "prepa-scientifique": "prepa-scientifique",
+      "school-talents": "school-talents",
+      "toutes": "school-talents",
+    };
+    const program = brochureToProgram[brochureType];
+    if (hasEmail && program) {
+      try {
+        await fetch(`${supabaseUrl}/functions/v1/send-brochure`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${serviceKey}`,
+          },
+          body: JSON.stringify({
+            first_name: firstName,
+            last_name: lastName,
+            email: email.toLowerCase(),
+            phone: hasPhone ? phone : undefined,
+            program,
+            form_source: "chatbot",
+            utm_source: "chatbot",
+            utm_medium: "widget",
+            utm_campaign: "weid-chat",
+          }),
+        });
+      } catch (e) {
+        console.error("[weid-lead] send-brochure failed:", String((e as Error)?.message ?? e));
+      }
     }
 
     return json({ success: true });
