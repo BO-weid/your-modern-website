@@ -488,6 +488,36 @@ export type Database = {
           },
         ]
       }
+      chatbot_conversations: {
+        Row: {
+          answer: string
+          created_at: string
+          id: string
+          lead_proposed: boolean
+          lead_type: string | null
+          question: string
+          session_id: string | null
+        }
+        Insert: {
+          answer: string
+          created_at?: string
+          id?: string
+          lead_proposed?: boolean
+          lead_type?: string | null
+          question: string
+          session_id?: string | null
+        }
+        Update: {
+          answer?: string
+          created_at?: string
+          id?: string
+          lead_proposed?: boolean
+          lead_type?: string | null
+          question?: string
+          session_id?: string | null
+        }
+        Relationships: []
+      }
       contact_activity_logs: {
         Row: {
           action_type: string
