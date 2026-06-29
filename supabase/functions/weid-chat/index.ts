@@ -12,6 +12,7 @@
 //
 // Secret requis (déjà configuré pour ce projet Supabase) : ANTHROPIC_API_KEY.
 
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { SYSTEM_PROMPT } from "./system-prompt.ts";
 import { KNOWLEDGE } from "./knowledge.ts";
 
@@ -41,7 +42,7 @@ Deno.serve(async (req) => {
   if (req.method !== "POST") return json({ error: "Méthode non autorisée." }, 405);
 
   // ── Lecture + validation de l'entrée ──────────────────────────────────────
-  let body: { question?: unknown; history?: unknown };
+  let body: { question?: unknown; history?: unknown; session_id?: unknown };
   try {
     body = await req.json();
   } catch {
@@ -49,6 +50,7 @@ Deno.serve(async (req) => {
   }
 
   const question = typeof body.question === "string" ? body.question.trim() : "";
+  const sessionId = typeof body.session_id === "string" ? body.session_id.slice(0, 80) : null;
   if (!question) return json({ error: '"question" (string) est requis.' }, 400);
   if (question.length > 500) {
     return json({ error: '"question" doit faire moins de 500 caractères.' }, 400);
@@ -129,6 +131,36 @@ Deno.serve(async (req) => {
     `[weid-chat] "${question.slice(0, 50)}" | in=${u.input_tokens} out=${u.output_tokens} ` +
       `cacheW=${u.cache_creation_input_tokens ?? 0} cacheR=${u.cache_read_input_tokens ?? 0}`,
   );
+
+  // ── Journalisation de l'échange (best-effort, ne bloque jamais la réponse) ─
+  // Détecte un éventuel [LEAD_CAPTURE] dans la réponse pour le suivi commercial.
+  const leadMatch = answer.match(/\[LEAD_CAPTURE\]([\s\S]*?)\[\/LEAD_CAPTURE\]/);
+  let leadProposed = false;
+  let leadType: string | null = null;
+  if (leadMatch) {
+    leadProposed = true;
+    try {
+      const parsed = JSON.parse(leadMatch[1].trim()) as { type?: unknown };
+      if (typeof parsed.type === "string") leadType = parsed.type;
+    } catch { /* type non parsable : on garde juste lead_proposed */ }
+  }
+
+  try {
+    const supabaseUrl = Deno.env.get("SUPABASE_URL");
+    const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+    if (supabaseUrl && serviceKey) {
+      const supabase = createClient(supabaseUrl, serviceKey, { auth: { persistSession: false } });
+      await supabase.from("chatbot_conversations").insert({
+        session_id: sessionId,
+        question,
+        answer,
+        lead_proposed: leadProposed,
+        lead_type: leadType,
+      });
+    }
+  } catch (e) {
+    console.error("[weid-chat] journalisation échouée (ignorée) :", String((e as Error)?.message ?? e));
+  }
 
   return json({ answer });
 });

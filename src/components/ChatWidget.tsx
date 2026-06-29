@@ -97,6 +97,18 @@ function uid(): string {
   return Math.random().toString(36).slice(2);
 }
 
+// Identifiant de session stable (par onglet) — regroupe les échanges d'un visiteur côté admin.
+const SID_KEY = 'weid-chat-sid';
+function getSessionId(): string {
+  try {
+    let sid = sessionStorage.getItem(SID_KEY);
+    if (!sid) { sid = uid() + uid(); sessionStorage.setItem(SID_KEY, sid); }
+    return sid;
+  } catch {
+    return 'anon';
+  }
+}
+
 function parseMarkdown(text: string): string {
   marked.setOptions({ breaks: true });
   return marked.parse(text) as string;
@@ -474,6 +486,7 @@ export function ChatWidget() {
         body: {
           question: text,
           history: buildHistory(),
+          session_id: getSessionId(),
         },
       });
 
