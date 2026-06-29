@@ -17,7 +17,10 @@ import { SYSTEM_PROMPT } from "./system-prompt.ts";
 import { KNOWLEDGE } from "./knowledge.ts";
 
 const ANTHROPIC_URL = "https://api.anthropic.com/v1/messages";
-const MODEL = Deno.env.get("ANTHROPIC_MODEL_DEFAULT") ?? "claude-sonnet-4-6";
+// Haiku 4.5 : plus rapide (~5s vs ~8s) et ~3× moins cher que Sonnet. Largement
+// suffisant pour un FAQ avec toute la base de connaissances dans le prompt.
+// (Hardcodé, et non lié à ANTHROPIC_MODEL_DEFAULT qui sert à l'agent marketing.)
+const MODEL = "claude-haiku-4-5";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
