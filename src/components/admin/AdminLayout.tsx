@@ -173,6 +173,20 @@ const AdminLayoutInner = ({ children, title, description, lightHeader }: AdminLa
     },
   });
 
+  // Nouveaux messages chatbot depuis la dernière visite → badge sur "Conversations chatbot".
+  const { data: newChatbotMessages = 0 } = useQuery({
+    queryKey: ['chatbot-new-messages-count', location.pathname],
+    queryFn: async () => {
+      const lastSeen = localStorage.getItem('weid-admin-chatbot-last-seen') || '1970-01-01T00:00:00Z';
+      const { count } = await supabase
+        .from('chatbot_conversations' as never)
+        .select('id', { count: 'exact', head: true })
+        .gt('created_at', lastSeen);
+      return count ?? 0;
+    },
+    refetchInterval: 60_000,
+  });
+
   const loading = authLoading || adminLoading;
 
   const isPathActive = (href: string) =>
