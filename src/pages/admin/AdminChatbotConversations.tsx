@@ -26,6 +26,7 @@ export default function AdminChatbotConversations() {
   const [search, setSearch] = useState('');
   const [sessionFilter, setSessionFilter] = useState<string>('all');
   const [groupBySession, setGroupBySession] = useState(false);
+  const queryClient = useQueryClient();
 
   const { data = [], isLoading } = useQuery({
     queryKey: ['chatbot_conversations'],
