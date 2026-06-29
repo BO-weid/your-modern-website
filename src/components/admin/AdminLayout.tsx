@@ -242,6 +242,18 @@ const AdminLayoutInner = ({ children, title, description, lightHeader }: AdminLa
             {pendingBlogProposals}
           </span>
         )}
+        {item.href === '/admin/chatbot-conversations' && newChatbotMessages > 0 && (
+          <span
+            className={cn(
+              "inline-flex items-center justify-center min-w-5 h-5 px-1 rounded-full text-xs font-semibold",
+              !active && "ml-auto",
+              active ? "bg-primary-foreground text-primary" : "bg-primary text-primary-foreground"
+            )}
+            title={`${newChatbotMessages} nouveau(x) message(s)`}
+          >
+            {newChatbotMessages}
+          </span>
+        )}
         {active && <ChevronRight className="h-4 w-4 ml-auto" />}
       </Link>
     );
