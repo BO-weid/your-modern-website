@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { MessageCircle, X, Send, RotateCcw, ChevronDown, ArrowRight, Check } from 'lucide-react';
+import { MessageCircle, X, Send, ChevronDown, ArrowRight, Check } from 'lucide-react';
 import { marked } from 'marked';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
