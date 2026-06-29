@@ -732,17 +732,6 @@ export function ChatWidget() {
                 </div>
               )}
 
-              {!isLimited && messages.length > 1 && (
-                <div className="px-4 pb-2.5 flex justify-center">
-                  <button
-                    onClick={resetSession}
-                    className="flex items-center gap-1 text-[11px] text-foreground/30 hover:text-foreground/60 transition-colors"
-                  >
-                    <RotateCcw className="w-3 h-3" />
-                    Réinitialiser la conversation
-                  </button>
-                </div>
-              )}
             </div>
           </motion.div>
         )}
