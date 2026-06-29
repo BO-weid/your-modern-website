@@ -111,6 +111,7 @@ const navGroups: NavGroup[] = [
     items: [
       { name: 'Blog', href: '/admin/blog', icon: FileText },
       { name: 'Emailing', href: '/admin/marketing', icon: Mail },
+      { name: 'Conversations chatbot', href: '/admin/chatbot-conversations', icon: MessageSquareQuote },
       { name: 'Analytics', href: '/admin/analytics', icon: BarChart3 },
       { heading: 'SEO & technique' },
       { name: 'Audit liens', href: '/admin/audit-liens', icon: Link2 },

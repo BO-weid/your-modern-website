@@ -1,0 +1,174 @@
+import { useMemo, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
+import AdminLayout from '@/components/admin/AdminLayout';
+import { Input } from '@/components/ui/input';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import {
+  Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
+} from '@/components/ui/table';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+
+interface ChatRow {
+  id: string;
+  session_id: string | null;
+  question: string;
+  answer: string;
+  lead_proposed: boolean;
+  lead_type: string | null;
+  created_at: string;
+}
+
+const PAGE_SIZE = 500;
+
+export default function AdminChatbotConversations() {
+  const [search, setSearch] = useState('');
+  const [sessionFilter, setSessionFilter] = useState<string>('all');
+  const [groupBySession, setGroupBySession] = useState(false);
+
+  const { data = [], isLoading } = useQuery({
+    queryKey: ['chatbot_conversations'],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('chatbot_conversations' as never)
+        .select('*')
+        .order('created_at', { ascending: false })
+        .limit(PAGE_SIZE);
+      if (error) throw error;
+      return (data ?? []) as unknown as ChatRow[];
+    },
+  });
+
+  const sessions = useMemo(() => {
+    const set = new Set<string>();
+    data.forEach((r) => r.session_id && set.add(r.session_id));
+    return Array.from(set);
+  }, [data]);
+
+  const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return data.filter((r) => {
+      if (sessionFilter !== 'all' && r.session_id !== sessionFilter) return false;
+      if (q && !r.question.toLowerCase().includes(q)) return false;
+      return true;
+    });
+  }, [data, search, sessionFilter]);
+
+  const grouped = useMemo(() => {
+    if (!groupBySession) return null;
+    const map = new Map<string, ChatRow[]>();
+    filtered.forEach((r) => {
+      const key = r.session_id ?? '—';
+      if (!map.has(key)) map.set(key, []);
+      map.get(key)!.push(r);
+    });
+    return Array.from(map.entries()).sort((a, b) => {
+      const da = a[1][0]?.created_at ?? '';
+      const db = b[1][0]?.created_at ?? '';
+      return db.localeCompare(da);
+    });
+  }, [filtered, groupBySession]);
+
+  const fmt = (d: string) => new Date(d).toLocaleString('fr-FR');
+
+  const renderRow = (r: ChatRow) => (
+    <TableRow key={r.id}>
+      <TableCell className="text-xs text-muted-foreground whitespace-nowrap align-top">
+        {fmt(r.created_at)}
+      </TableCell>
+      <TableCell className="align-top max-w-[320px]">
+        <div className="text-sm whitespace-pre-wrap break-words">{r.question}</div>
+        {r.session_id && (
+          <div className="text-[10px] text-muted-foreground mt-1 font-mono truncate">{r.session_id}</div>
+        )}
+      </TableCell>
+      <TableCell className="align-top max-w-[480px]">
+        <div className="text-sm whitespace-pre-wrap break-words text-muted-foreground">{r.answer}</div>
+      </TableCell>
+      <TableCell className="align-top">
+        {r.lead_proposed && (
+          <Badge variant="default">Lead{r.lead_type ? ` · ${r.lead_type}` : ''}</Badge>
+        )}
+      </TableCell>
+    </TableRow>
+  );
+
+  return (
+    <AdminLayout title="Conversations chatbot" description={`${filtered.length} message(s) affiché(s)`}>
+      <div className="space-y-4">
+        <div className="flex flex-wrap gap-3 items-center">
+          <Input
+            placeholder="Rechercher dans les questions…"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className="max-w-xs"
+          />
+          <Select value={sessionFilter} onValueChange={setSessionFilter}>
+            <SelectTrigger className="w-[260px]">
+              <SelectValue placeholder="Toutes les sessions" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">Toutes les sessions</SelectItem>
+              {sessions.map((s) => (
+                <SelectItem key={s} value={s}>{s}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <Button
+            variant={groupBySession ? 'default' : 'outline'}
+            size="sm"
+            onClick={() => setGroupBySession((v) => !v)}
+          >
+            {groupBySession ? 'Vue liste' : 'Grouper par session'}
+          </Button>
+        </div>
+
+        {isLoading ? (
+          <p className="text-muted-foreground text-sm">Chargement…</p>
+        ) : grouped ? (
+          <div className="space-y-6">
+            {grouped.map(([sid, rows]) => (
+              <div key={sid} className="border rounded-lg overflow-hidden">
+                <div className="px-4 py-2 bg-muted/40 flex items-center justify-between">
+                  <span className="text-sm font-mono">{sid}</span>
+                  <span className="text-xs text-muted-foreground">{rows.length} message(s)</span>
+                </div>
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead className="w-[160px]">Date</TableHead>
+                      <TableHead>Question</TableHead>
+                      <TableHead>Réponse</TableHead>
+                      <TableHead className="w-[120px]">Lead</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>{rows.map(renderRow)}</TableBody>
+                </Table>
+              </div>
+            ))}
+            {grouped.length === 0 && <p className="text-muted-foreground text-sm">Aucune conversation.</p>}
+          </div>
+        ) : (
+          <div className="border rounded-lg overflow-hidden">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead className="w-[160px]">Date</TableHead>
+                  <TableHead>Question</TableHead>
+                  <TableHead>Réponse</TableHead>
+                  <TableHead className="w-[120px]">Lead</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {filtered.length === 0 ? (
+                  <TableRow><TableCell colSpan={4} className="text-center text-muted-foreground py-8">Aucune conversation.</TableCell></TableRow>
+                ) : filtered.map(renderRow)}
+              </TableBody>
+            </Table>
+          </div>
+        )}
+      </div>
+    </AdminLayout>
+  );
+}
