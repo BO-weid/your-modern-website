@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { MessageCircle, X, Send, RotateCcw, ChevronDown, ArrowRight, Check } from 'lucide-react';
 import { marked } from 'marked';
 import { useNavigate } from 'react-router-dom';
+import { supabase } from '@/integrations/supabase/client';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -277,10 +278,8 @@ function LeadCard({
     setLoading(true);
     setError('');
     try {
-      const res = await fetch(`${import.meta.env.VITE_API_URL || ''}/api/lead`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
+      const { error } = await supabase.functions.invoke('weid-lead', {
+        body: {
           first_name:    firstName.trim(),
           last_name:     lastName.trim(),
           email:         email.trim(),
@@ -288,10 +287,9 @@ function LeadCard({
           lead_type:     'email',
           brochure_type: brochureType,
           context_note:  contextNote,
-        }),
+        },
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Erreur serveur');
+      if (error) throw new Error(error.message || 'Erreur serveur');
       onSuccess(firstName.trim());
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'Une erreur est survenue.');
@@ -472,22 +470,15 @@ export function ChatWidget() {
     setIsLoading(true);
 
     try {
-      const res = await fetch(`${import.meta.env.VITE_API_URL || ''}/api/chat`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
+      const { data, error } = await supabase.functions.invoke<{ answer: string }>('weid-chat', {
+        body: {
           question: text,
           history: buildHistory(),
-        }),
-        signal: AbortSignal.timeout(30_000),
+        },
       });
 
-      if (!res.ok) {
-        const err = await res.json().catch(() => ({ error: ERROR_MESSAGE }));
-        throw new Error(err.error || `HTTP ${res.status}`);
-      }
-
-      const data = await res.json();
+      if (error) throw new Error(error.message || ERROR_MESSAGE);
+      if (!data?.answer) throw new Error(ERROR_MESSAGE);
 
       const { text: cleanText, actions, leadType } = parseResponse(data.answer);
 

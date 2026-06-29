@@ -1,0 +1,134 @@
+// Edge Function "weid-chat" — assistant virtuel public du site WeiD Education.
+//
+// Remplace l'ancien serveur Express (server/index.js) qui devait tourner en
+// permanence sur Railway. Ici tout est serverless : Lovable/Supabase déploie
+// cette fonction, et le front l'appelle via supabase.functions.invoke('weid-chat').
+//
+// Différence avec l'ancienne version : plus de RAG par embeddings (impossible en
+// Deno). À la place, TOUTE la base de connaissances est injectée dans le prompt,
+// mise en cache (prompt caching) → après le 1er appel, les ~55k tokens de contexte
+// sont relus à ~10% du prix. Le comportement (ton, format [ACTIONS]/[LEAD_CAPTURE])
+// est identique : le prompt système est copié verbatim de l'ancien serveur.
+//
+// Secret requis (déjà configuré pour ce projet Supabase) : ANTHROPIC_API_KEY.
+
+import { SYSTEM_PROMPT } from "./system-prompt.ts";
+import { KNOWLEDGE } from "./knowledge.ts";
+
+const ANTHROPIC_URL = "https://api.anthropic.com/v1/messages";
+const MODEL = Deno.env.get("ANTHROPIC_MODEL_DEFAULT") ?? "claude-sonnet-4-6";
+
+const cors = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+};
+
+function json(body: unknown, status = 200): Response {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { ...cors, "Content-Type": "application/json" },
+  });
+}
+
+interface HistoryMessage {
+  role: "user" | "assistant";
+  content: string;
+}
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
+  if (req.method !== "POST") return json({ error: "Méthode non autorisée." }, 405);
+
+  // ── Lecture + validation de l'entrée ──────────────────────────────────────
+  let body: { question?: unknown; history?: unknown };
+  try {
+    body = await req.json();
+  } catch {
+    return json({ error: "Corps de requête invalide." }, 400);
+  }
+
+  const question = typeof body.question === "string" ? body.question.trim() : "";
+  if (!question) return json({ error: '"question" (string) est requis.' }, 400);
+  if (question.length > 500) {
+    return json({ error: '"question" doit faire moins de 500 caractères.' }, 400);
+  }
+
+  const rawHistory = Array.isArray(body.history) ? body.history : [];
+  const history: HistoryMessage[] = rawHistory
+    .filter(
+      (m): m is HistoryMessage =>
+        !!m &&
+        (m.role === "user" || m.role === "assistant") &&
+        typeof m.content === "string" &&
+        m.content.trim().length > 0,
+    )
+    .slice(-20)
+    .map((m) => ({ role: m.role, content: m.content }));
+
+  // ── Clé API (secret Supabase) ─────────────────────────────────────────────
+  const apiKey = Deno.env.get("ANTHROPIC_API_KEY");
+  if (!apiKey) {
+    return json({ error: "Clé API Anthropic non configurée côté serveur." }, 500);
+  }
+
+  // ── Construction du prompt ────────────────────────────────────────────────
+  // system = [ prompt système , base de connaissances ]
+  // cache_control sur le DERNIER bloc → met en cache system + connaissances
+  // (mêmes octets à chaque requête → cache partagé entre tous les visiteurs).
+  const system = [
+    { type: "text", text: SYSTEM_PROMPT },
+    {
+      type: "text",
+      text: `Informations disponibles sur WeiD Education :\n\n${KNOWLEDGE}`,
+      cache_control: { type: "ephemeral" },
+    },
+  ];
+
+  const messages = [...history, { role: "user", content: question }];
+
+  // ── Appel Anthropic ───────────────────────────────────────────────────────
+  let res: Response;
+  try {
+    res = await fetch(ANTHROPIC_URL, {
+      method: "POST",
+      headers: {
+        "x-api-key": apiKey,
+        "anthropic-version": "2023-06-01",
+        "content-type": "application/json",
+      },
+      body: JSON.stringify({ model: MODEL, max_tokens: 600, system, messages }),
+      signal: AbortSignal.timeout(28_000),
+    });
+  } catch (e) {
+    console.error("[weid-chat] échec réseau Anthropic :", String(e));
+    return json({ error: "Le service de chat est momentanément indisponible." }, 502);
+  }
+
+  if (!res.ok) {
+    const detail = await res.text().catch(() => "");
+    console.error(`[weid-chat] Anthropic ${res.status} : ${detail.slice(0, 300)}`);
+    if (res.status === 401) return json({ error: "Clé API invalide." }, 500);
+    if (res.status === 429) {
+      return json({ error: "Trop de requêtes. Réessayez dans quelques secondes." }, 429);
+    }
+    return json({ error: "Erreur du service de chat." }, 502);
+  }
+
+  const data = await res.json().catch(() => null);
+  const answer =
+    data?.content?.find((b: { type: string }) => b.type === "text")?.text ?? "";
+
+  if (!answer) {
+    console.error("[weid-chat] réponse Anthropic sans texte :", JSON.stringify(data)?.slice(0, 300));
+    return json({ error: "Réponse vide du service de chat." }, 502);
+  }
+
+  const u = data.usage ?? {};
+  console.log(
+    `[weid-chat] "${question.slice(0, 50)}" | in=${u.input_tokens} out=${u.output_tokens} ` +
+      `cacheW=${u.cache_creation_input_tokens ?? 0} cacheR=${u.cache_read_input_tokens ?? 0}`,
+  );
+
+  return json({ answer });
+});
