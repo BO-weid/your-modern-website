@@ -5,27 +5,22 @@ import { Section, SectionHeading, CTAButton, Highlight } from "@/components/asce
 /*
   ====================================================================
   PAGE : L'ACCOMPAGNEMENT ASCENSION — LE CONCRET + LE CALENDRIER
-  Route : /notre-offre/accompagnement (menu « Notre offre ›
-  L'accompagnement Ascension »).
+  Route : /notre-offre/accompagnement.
 
-  ⚠️ REFONTE 19/06/2026 (décision Bénédicte) : cette page NE porte PLUS la
-  CONVICTION (« La connaissance avant l'éloquence ») — celle-ci est remontée
-  sur le HUB /notre-offre. Ici, on montre CONCRÈTEMENT comment on accompagne,
-  + un CALENDRIER en deux lectures (par rythme / les temps forts de l'année).
+  REFONTE 29/06/2026 (consigne Bénédicte) :
+   - On rend le TEMPS explicite et on le cadre « temps rentabilisé » (crainte
+     parent : prendre sur le travail perso). Section « Le temps que ça prend ».
+   - On SUPPRIME la redondance : il y avait TROIS vues du rythme hebdo (« Votre
+     semaine type », « Le temps que ça prend », « Calendrier › par rythme »).
+     On n'en garde qu'UNE (Le temps que ça prend) + UNE lecture annuelle
+     (les temps forts).
+   - La « bibliothèque » a migré vers /notre-offre/matieres.
 
-  Source = interview « responsable académique » de Bénédicte (19/06, archivée
-  dans memory/project_ascension_mecanique_offre.md). Points de vigilance :
-    - PÉRIMÈTRE = ÉCRITS UNIQUEMENT → ne PAS promettre de prépa orale.
-    - Pas d'alumni (non décidé) → ne pas l'écrire.
-    - IA invisible : « corrigé par nos professeurs / en direct », jamais l'IA.
-    - Professeurs NOMMÉS (choix Bénédicte) + renvoi vers la page Équipe. Noms &
-      rôles repris tels quels de /qui-sommes-nous/equipe-pedagogique (ne PAS
-      inventer de crédential ; « agrégé » réservé à Bénédicte uniquement).
+  ⚠️ Durées « quotidien » / « direct » à confirmer par Bénédicte.
 
-  Promesse-fil = « Le sherpa de votre prépa » (dictée Bénédicte polie).
-
-  RÈGLES : pas de point en fin de TITRE ; aucun prix en V1 ; bordeaux réservé
-  au bouton « Espace éducatif » → ici les CTA sont en orange (variant primary).
+  Points de vigilance (mémoire) : périmètre = ÉCRITS uniquement ; IA invisible
+  (« corrigé par nos professeurs / en direct ») ; professeurs nommés comme sur
+  /equipe-pedagogique ; pas de point en fin de titre ; aucun prix en V1.
   ====================================================================
 */
 
@@ -97,87 +92,84 @@ const DEMARRAGE: { step: string; label: string; text: ReactNode }[] = [
   },
 ];
 
-/* La semaine type, trois rendez-vous récurrents. */
-const SEMAINE: { rythme: string; label: string; text: ReactNode }[] = [
+/* Une semaine type, en clair (durées). ⚠️ « Court » et « ≈ 3 h » à confirmer. */
+const SEMAINE_CLAIR: { q: string; d: string; v: string }[] = [
   {
-    rythme: "Chaque jour",
-    label: "Une tâche, un thème",
-    text: (
-      <>
-        La tâche du jour sur la plateforme et les flashcards d&apos;un thème. Un
-        cap quotidien, jamais l&apos;overdose.
-      </>
-    ),
+    q: "Chaque jour",
+    d: "Court",
+    v: "La tâche du jour, les flashcards d'un thème et le Daily English",
   },
   {
-    rythme: "Chaque week-end",
-    label: "Un direct",
-    text: (
-      <>
-        Une semaine sur deux en mathématiques, une semaine sur deux en économie
-        ou géopolitique. Vous recevez le sujet à l&apos;avance, vous le préparez,
-        on le corrige <Highlight tone="navy">en direct, ensemble</Highlight> — et
-        vous repartez avec le corrigé et la réponse à vos questions.
-      </>
-    ),
+    q: "Chaque week-end",
+    d: "≈ 3 h",
+    v: "Un direct, sur un sujet préparé en amont (maths / éco-géo en alternance)",
   },
   {
-    rythme: "Chaque mois",
-    label: "Votre point",
-    text: (
-      <>
-        Quarante-cinq minutes en tête-à-tête, en visio, avec Bénédicte
-        Ourbak&nbsp;: objectifs, plan réajusté, progression, moral. Et des points
-        courts à la demande, dès que vous en avez besoin.
-      </>
-    ),
+    q: "Chaque mois",
+    d: "45 min",
+    v: "Votre point individuel en tête-à-tête, en visio",
+  },
+  {
+    q: "2× dans l'année",
+    d: "48 h",
+    v: "Un séminaire en présentiel, sur un week-end",
   },
 ];
 
-/* La bibliothèque, accessible au fil de l'eau. */
-const BIBLIOTHEQUE: { label: string; text: string }[] = [
-  {
-    label: "Vidéos Paideia",
-    text: "La culture générale en images, traitée thème par thème.",
-  },
-  {
-    label: "Fiches de méthode",
-    text: "Comment attaquer chaque type d’épreuve, étape par étape.",
-  },
-  {
-    label: "Fiches de concept et d’exemple",
-    text: "La matière première de vos copies, prête à mobiliser.",
-  },
-  {
-    label: "Morceaux de cours",
-    text: "En économie et en géopolitique, pour combler une lacune sans tout relire.",
-  },
-];
-
-/* Calendrier — lecture A : par rythme. */
-const PAR_RYTHME: { quand: string; quoi: string }[] = [
-  { quand: "Chaque jour", quoi: "La tâche du jour et les flashcards d’un thème" },
-  {
-    quand: "Chaque week-end",
-    quoi: "Le direct (maths / éco-géo en alternance) et la civilisation anglaise",
-  },
-  { quand: "Chaque mois", quoi: "Votre point individuel de quarante-cinq minutes" },
-  {
-    quand: "Au fil de l’eau",
-    quoi: "Paideia, la bibliothèque et des sessions de culture générale en visio",
-  },
-];
-
-/* Calendrier — lecture B : les temps forts, de la rentrée aux écrits. */
+/* Calendrier — les temps forts, de la rentrée aux écrits. */
 const TEMPS_FORTS: { periode: string; evenement: string }[] = [
   { periode: "Rentrée", evenement: "Lancement de la promo" },
   { periode: "Automne", evenement: "Premier séminaire de 48 h" },
   { periode: "Avant Noël", evenement: "Premier bilan avec les parents" },
   { periode: "Mi-janvier", evenement: "Concours blanc en conditions réelles, corrigé par nos professeurs" },
-  { periode: "Fin d’hiver", evenement: "Second séminaire de 48 h" },
+  { periode: "Fin d'hiver", evenement: "Second séminaire de 48 h" },
   { periode: "Avant les révisions", evenement: "Second bilan parents, en visio" },
   { periode: "Le jour J", evenement: "Les écrits" },
 ];
+
+/*
+  Carte de compétences (radar) — maquette. La progression n'est PAS notée :
+  le professeur fait évoluer des curseurs sur quelques axes, par matière à
+  cours en direct. Ici, exemple en HGG, avec le niveau de début d'année (pointillé)
+  et le niveau actuel (plein). ⚠️ Axes & valeurs = exemple, à caler avec Bénédicte.
+*/
+function CompetenceRadar() {
+  const axes = ["Problématique", "Structure du plan", "Références", "Analyse", "Rédaction"];
+  const start = [0.42, 0.5, 0.46, 0.48, 0.4];
+  const now = [0.84, 0.9, 0.72, 0.78, 0.66];
+  const C = 150;
+  const R = 92;
+  const N = axes.length;
+  const ang = (i: number) => -Math.PI / 2 + (i * 2 * Math.PI) / N;
+  const pt = (i: number, v: number) =>
+    [C + R * v * Math.cos(ang(i)), C + R * v * Math.sin(ang(i))];
+  const poly = (vals: number[]) => vals.map((v, i) => pt(i, v).join(",")).join(" ");
+  const anchor = (i: number) => {
+    const c = Math.cos(ang(i));
+    return c > 0.25 ? "start" : c < -0.25 ? "end" : "middle";
+  };
+  return (
+    <svg viewBox="0 0 300 300" className="w-full" role="img" aria-label="Carte de compétences en HGG">
+      {[0.25, 0.5, 0.75, 1].map((r) => (
+        <polygon key={r} points={poly(axes.map(() => r))} fill="none" stroke="rgba(250,246,238,0.12)" />
+      ))}
+      {axes.map((_, i) => {
+        const [x, y] = pt(i, 1);
+        return <line key={i} x1={C} y1={C} x2={x} y2={y} stroke="rgba(250,246,238,0.12)" />;
+      })}
+      <polygon points={poly(start)} fill="rgba(224,147,78,0.10)" stroke="rgba(224,147,78,0.45)" strokeDasharray="4 3" />
+      <polygon points={poly(now)} fill="rgba(224,147,78,0.28)" stroke="#E0934E" strokeWidth="1.6" />
+      {axes.map((label, i) => {
+        const [x, y] = pt(i, 1.18);
+        return (
+          <text key={label} x={x} y={y} textAnchor={anchor(i)} dominantBaseline="middle" fontSize="11" fill="rgba(250,246,238,0.7)">
+            {label}
+          </text>
+        );
+      })}
+    </svg>
+  );
+}
 
 export default function OffreAccompagnement() {
   return (
@@ -190,10 +182,7 @@ export default function OffreAccompagnement() {
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center"
         />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-navy/65"
-        />
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-navy/65" />
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 bg-gradient-to-t from-navy via-navy/45 to-navy/55"
@@ -255,33 +244,65 @@ export default function OffreAccompagnement() {
         </div>
       </Section>
 
-      {/* ---------- VOTRE SEMAINE TYPE (navy) ---------- */}
-      <Section tone="navy">
-        <SectionHeading
-          eyebrow="Le rythme"
-          title="Votre semaine, cadrée"
-          subtitle="Trois rendez-vous reviennent, du lundi au dimanche. C'est l'ossature qui vous tient — et qui nous permet de vous suivre de près."
-        />
-        <div className="mt-10 grid gap-6 md:grid-cols-3">
-          {SEMAINE.map((s) => (
-            <div
-              key={s.rythme}
-              className="rounded-2xl border border-cream/15 bg-cream/[0.04] p-7"
-            >
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-orange-light">
-                {s.rythme}
-              </p>
-              <h3 className="mt-2 font-display text-xl text-cream">{s.label}</h3>
-              <p className="mt-3 text-sm leading-relaxed text-cream/75">
-                {s.text}
-              </p>
-            </div>
-          ))}
+      {/* ---------- LE TEMPS QUE ÇA PREND (navy-deep) — LE rythme hebdo, en une fois ---------- */}
+      <Section tone="navy-deep">
+        <div className="grid items-start gap-12 lg:grid-cols-2">
+          <div>
+            <SectionHeading
+              eyebrow="Le rythme · le temps que ça prend"
+              title="Du temps rentabilisé, pas du temps en plus"
+            />
+            <p className="mt-5 text-base leading-relaxed text-cream/80">
+              La crainte la plus fréquente&nbsp;: «&nbsp;vais-je devoir prendre
+              sur mon temps de travail personnel&nbsp;?&nbsp;» C&apos;est
+              l&apos;inverse. Le sujet du week-end, vous l&apos;auriez traité
+              seul, dans le flou. Ici, il est préparé, cadré, puis corrigé avec un
+              professeur&nbsp;:{" "}
+              <Highlight tone="navy">chaque heure est une heure rentabilisée</Highlight>.
+            </p>
+            <p className="mt-4 text-base leading-relaxed text-cream/80">
+              Ascension n&apos;empile pas du travail en plus — il organise celui
+              que vous feriez de toute façon, et supprime les heures perdues à
+              réviser sans méthode.
+            </p>
+            <p className="mt-4 text-sm leading-relaxed text-cream/65">
+              Concrètement&nbsp;: pour votre dissertation (ESH ou HGG), vous
+              déposez un{" "}
+              <Highlight tone="navy">plan détaillé et une introduction</Highlight>,
+              repris en direct par le professeur. Pour les maths, rien à préparer
+              — on traite l&apos;annale ensemble, en conditions d&apos;épreuve.
+            </p>
+          </div>
+
+          {/* Une semaine type, en clair (durées) */}
+          <div className="rounded-2xl border border-cream/15 bg-cream/[0.04] p-7 md:p-8">
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-orange-light">
+              Une semaine type, en clair
+            </p>
+            <dl className="mt-6 divide-y divide-cream/10">
+              {SEMAINE_CLAIR.map((r) => (
+                <div key={r.q} className="flex items-baseline justify-between gap-4 py-4">
+                  <div className="min-w-0">
+                    <dt className="text-sm font-semibold text-cream">{r.q}</dt>
+                    <dd className="mt-0.5 text-sm leading-relaxed text-cream/70">
+                      {r.v}
+                    </dd>
+                  </div>
+                  <span className="flex-none rounded-full bg-orange/15 px-3 py-1 font-display text-sm text-orange-light">
+                    {r.d}
+                  </span>
+                </div>
+              ))}
+            </dl>
+          </div>
         </div>
+
+        {/* Qui anime les directs (rapatrié de l'ancienne « semaine type ») */}
         <p className="mt-8 max-w-3xl text-base leading-relaxed text-cream/75">
           Les directs sont animés par vos professeurs&nbsp;: Bénédicte Ourbak en
-          géopolitique, Jean-Baptiste Chaniot ou David Colle en économie,
-          Ambroise Soubrier en mathématiques.
+          géopolitique, Jean-Baptiste Chaniot ou David Colle en économie, Ambroise
+          Soubrier en mathématiques. Les fiches couvrent toutes les épreuves
+          écrites, culture générale et philosophie comprises.
         </p>
         <Link
           to="/qui-sommes-nous/equipe-pedagogique"
@@ -289,6 +310,163 @@ export default function OffreAccompagnement() {
         >
           Rencontrer l&apos;équipe pédagogique <span aria-hidden="true">&rarr;</span>
         </Link>
+      </Section>
+
+      {/* ---------- ORGANISER MON TRAVAIL (cream) — l'espace de travail ----------
+          Ajout 29/06/2026 : le plan de travail fixé aux points initiaux vit sur
+          l'espace ; l'étudiant ajuste ses tâches (un assistant l'aide), un
+          minuteur Pomodoro tient la concentration. ⚠️ « Assistant » à nommer/caler. */}
+      <Section tone="cream">
+        <div className="grid items-center gap-12 lg:grid-cols-2">
+          <div>
+            <SectionHeading
+              tone="cream"
+              eyebrow="Votre espace de travail"
+              title="Organiser mon travail"
+            />
+            <p className="mt-5 text-base leading-relaxed text-navy/75">
+              Le plan de travail qu&apos;on fixe ensemble aux premiers rendez-vous
+              vit ici. Chaque jour, vos{" "}
+              <Highlight tone="cream">flashcards à réviser</Highlight> selon ce
+              plan. Vous ajustez vos tâches quand vous voulez, et un{" "}
+              <Highlight tone="cream">minuteur Pomodoro</Highlight> tient la
+              concentration.
+            </p>
+            <p className="mt-4 text-base leading-relaxed text-navy/75">
+              Pour le reste, vous vous organisez comme vous l&apos;entendez. On
+              vous donne le cadre&nbsp;; vous restez maître de votre temps.
+            </p>
+          </div>
+
+          {/* Maquette « Organiser mon travail » */}
+          <div className="overflow-hidden rounded-2xl bg-white shadow-2xl ring-1 ring-navy/10">
+            <div className="flex items-center justify-between border-b border-navy/10 px-6 py-4">
+              <p className="font-display text-navy">Organiser mon travail</p>
+              <span className="rounded-full bg-orange/15 px-3 py-1 text-xs font-semibold text-orange-deep">
+                Aujourd&apos;hui
+              </span>
+            </div>
+            <div className="space-y-3 p-6">
+              {[
+                { t: "Flashcards ESH — notions-clés", done: true },
+                { t: "Daily English — carte du jour", done: true },
+                { t: "Plan détaillé — sujet HGG à déposer", done: false },
+              ].map((task) => (
+                <div key={task.t} className="flex items-center gap-3">
+                  <span
+                    aria-hidden="true"
+                    className={`flex h-5 w-5 flex-none items-center justify-center rounded-md border ${
+                      task.done
+                        ? "border-orange bg-orange text-navy"
+                        : "border-navy/25"
+                    }`}
+                  >
+                    {task.done && (
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" className="h-3 w-3">
+                        <path d="M5 12l5 5L20 6" strokeLinecap="round" strokeLinejoin="round" />
+                      </svg>
+                    )}
+                  </span>
+                  <span className={`text-sm ${task.done ? "text-navy/40 line-through" : "text-navy/80"}`}>
+                    {task.t}
+                  </span>
+                </div>
+              ))}
+              <div className="flex items-center gap-2 pt-1 text-sm font-semibold text-orange-deep">
+                <span aria-hidden="true" className="text-base leading-none">+</span>
+                Ajouter une tâche
+              </div>
+              {/* Pomodoro */}
+              <div className="mt-4 flex items-center gap-4 rounded-xl border border-navy/10 bg-navy/[0.03] p-4">
+                <span className="relative flex h-12 w-12 flex-none items-center justify-center">
+                  <svg viewBox="0 0 44 44" className="h-12 w-12 -rotate-90">
+                    <circle cx="22" cy="22" r="19" fill="none" stroke="rgba(14,35,54,0.1)" strokeWidth="4" />
+                    <circle cx="22" cy="22" r="19" fill="none" stroke="#C56816" strokeWidth="4" strokeLinecap="round" strokeDasharray="119" strokeDashoffset="40" />
+                  </svg>
+                  <span className="absolute font-display text-[11px] text-navy">25:00</span>
+                </span>
+                <div>
+                  <p className="text-sm font-semibold text-navy">Minuteur Pomodoro</p>
+                  <p className="text-xs text-navy/55">Focus, sans se disperser</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </Section>
+
+      {/* ---------- VOIR LA PROGRESSION (navy) — carte de compétences + carte parent ----------
+          Ajout 29/06/2026 : pas de notes (ce serait du bachotage). Une carte de
+          COMPÉTENCES par matière à lives, curseurs remplis par le prof ; et une
+          carte de progression envoyée aux parents avant le point mensuel
+          (assiduité, ressources travaillées). ⚠️ Axes/valeurs = exemple. */}
+      <Section tone="navy">
+        <div className="grid items-center gap-12 lg:grid-cols-2">
+          <div>
+            <SectionHeading
+              eyebrow="La progression, visible"
+              title="On ne note pas — on montre où vous progressez"
+            />
+            <p className="mt-5 text-base leading-relaxed text-cream/80">
+              Chez nous, pas de notes qui tombent&nbsp;: ce serait du bachotage. À
+              la place, pour chaque matière à cours en direct, une{" "}
+              <Highlight tone="navy">carte de compétences</Highlight> — la
+              problématique, la structure du plan, les références, l&apos;analyse,
+              la rédaction — que le professeur fait évoluer au fil de
+              l&apos;année, comme en cours particulier.
+            </p>
+            <p className="mt-4 text-base leading-relaxed text-cream/80">
+              Et chaque mois, avant votre point, vos parents reçoivent une{" "}
+              <Highlight tone="navy">carte de progression</Highlight>&nbsp;:
+              assiduité aux directs, ressources travaillées, et l&apos;évolution
+              de vos compétences.
+            </p>
+          </div>
+
+          <div className="space-y-6">
+            {/* Carte de compétences (radar) */}
+            <div className="rounded-2xl border border-cream/15 bg-cream/[0.04] p-6">
+              <div className="flex items-center justify-between">
+                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-orange-light">
+                  Carte de compétences · HGG
+                </p>
+                <span className="text-xs text-cream/50">en progression</span>
+              </div>
+              <div className="mx-auto mt-2 max-w-[18rem]">
+                <CompetenceRadar />
+              </div>
+              <div className="flex items-center justify-center gap-6 text-xs text-cream/60">
+                <span className="inline-flex items-center gap-2">
+                  <span aria-hidden="true" className="h-2 w-4 rounded-full bg-orange" />
+                  Aujourd&apos;hui
+                </span>
+                <span className="inline-flex items-center gap-2">
+                  <span aria-hidden="true" className="h-px w-4 border-t border-dashed border-orange/60" />
+                  Début d&apos;année
+                </span>
+              </div>
+            </div>
+
+            {/* Carte parent (mensuelle) */}
+            <div className="rounded-2xl border border-cream/15 bg-cream/[0.04] p-6">
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-orange-light">
+                Pour les parents · chaque mois
+              </p>
+              <dl className="mt-4 space-y-3">
+                {[
+                  { k: "Assiduité aux directs", v: "8 / 8" },
+                  { k: "Ressources travaillées", v: "24" },
+                  { k: "Compétences", v: "en progression ↗" },
+                ].map((r) => (
+                  <div key={r.k} className="flex items-baseline justify-between gap-4 border-t border-cream/10 pt-3">
+                    <dt className="text-sm text-cream/75">{r.k}</dt>
+                    <dd className="font-display text-base text-cream">{r.v}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          </div>
+        </div>
       </Section>
 
       {/* ---------- DEUX SÉMINAIRES (cream) ---------- */}
@@ -321,32 +499,39 @@ export default function OffreAccompagnement() {
         </div>
       </Section>
 
-      {/* ---------- LA BIBLIOTHÈQUE (navy) ---------- */}
+      {/* ---------- LE CALENDRIER DE L'ANNÉE (navy) — UNE seule lecture : les temps forts ---------- */}
       <Section tone="navy">
         <SectionHeading
-          eyebrow="Au fil de l'eau"
-          title="Une bibliothèque qui travaille pour vous"
-          subtitle="Sur la plateforme, accessibles quand vous voulez, des ressources choisies — peu, mais les bonnes."
+          align="center"
+          eyebrow="Le calendrier de l'année"
+          title="De la rentrée aux écrits"
+          subtitle="En plus du rythme de chaque semaine, les grands rendez-vous qui jalonnent l'année."
         />
-        <div className="mt-10 grid gap-6 sm:grid-cols-2">
-          {BIBLIOTHEQUE.map((b) => (
-            <div
-              key={b.label}
-              className="flex gap-4 rounded-2xl border border-cream/15 bg-cream/[0.04] p-6"
-            >
+        <ol className="mx-auto mt-12 max-w-2xl space-y-5">
+          {TEMPS_FORTS.map((t, i) => (
+            <li key={t.periode} className="relative flex gap-5">
+              {/* trait vertical reliant les jalons */}
+              {i < TEMPS_FORTS.length - 1 && (
+                <span
+                  aria-hidden="true"
+                  className="absolute left-[5px] top-4 h-full w-px bg-cream/15"
+                />
+              )}
               <span
                 aria-hidden="true"
-                className="mt-2 h-2 w-2 flex-none rounded-full bg-orange"
+                className="relative z-10 mt-1.5 h-2.5 w-2.5 flex-none rounded-full bg-orange"
               />
-              <div>
-                <h3 className="font-display text-lg text-cream">{b.label}</h3>
-                <p className="mt-1 text-sm leading-relaxed text-cream/75">
-                  {b.text}
+              <div className="grid gap-1 sm:grid-cols-[11rem_1fr] sm:gap-5">
+                <p className="text-sm font-semibold text-orange-light">
+                  {t.periode}
+                </p>
+                <p className="text-sm leading-relaxed text-cream/80">
+                  {t.evenement}
                 </p>
               </div>
-            </div>
+            </li>
           ))}
-        </div>
+        </ol>
       </Section>
 
       {/* ---------- TENIR LA DISTANCE (cream) ---------- */}
@@ -375,74 +560,6 @@ export default function OffreAccompagnement() {
               Aux points mensuels s&apos;ajoutent des rendez-vous courts, dès que
               ça coince. Personne ne décroche en silence.
             </p>
-          </div>
-        </div>
-      </Section>
-
-      {/* ---------- LE CALENDRIER : DEUX LECTURES (navy) ---------- */}
-      <Section tone="navy">
-        <SectionHeading
-          eyebrow="Le calendrier"
-          title="Une année, deux lectures"
-          subtitle="Le rythme qui revient chaque semaine, et les grands rendez-vous qui jalonnent l'année, de la rentrée aux écrits."
-        />
-
-        <div className="mt-10 grid gap-8 lg:grid-cols-2">
-          {/* Lecture A : par rythme */}
-          <div className="rounded-2xl border border-cream/15 bg-cream/[0.04] p-7 md:p-8">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-orange-light">
-              Par rythme
-            </p>
-            <h3 className="mt-2 font-display text-xl text-cream">
-              Ce qui revient sans cesse
-            </h3>
-            <dl className="mt-6 divide-y divide-cream/10">
-              {PAR_RYTHME.map((r) => (
-                <div key={r.quand} className="grid gap-1 py-4 sm:grid-cols-[9rem_1fr] sm:gap-4">
-                  <dt className="text-sm font-semibold text-orange-light">
-                    {r.quand}
-                  </dt>
-                  <dd className="text-sm leading-relaxed text-cream/75">
-                    {r.quoi}
-                  </dd>
-                </div>
-              ))}
-            </dl>
-          </div>
-
-          {/* Lecture B : les temps forts de l'année */}
-          <div className="rounded-2xl border border-cream/15 bg-cream/[0.04] p-7 md:p-8">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-orange-light">
-              Les temps forts
-            </p>
-            <h3 className="mt-2 font-display text-xl text-cream">
-              De la rentrée aux écrits
-            </h3>
-            <ol className="mt-6 space-y-5">
-              {TEMPS_FORTS.map((t, i) => (
-                <li key={t.periode} className="relative flex gap-4">
-                  {/* trait vertical reliant les jalons */}
-                  {i < TEMPS_FORTS.length - 1 && (
-                    <span
-                      aria-hidden="true"
-                      className="absolute left-[5px] top-4 h-full w-px bg-cream/15"
-                    />
-                  )}
-                  <span
-                    aria-hidden="true"
-                    className="relative z-10 mt-1.5 h-2.5 w-2.5 flex-none rounded-full bg-orange"
-                  />
-                  <div>
-                    <p className="text-sm font-semibold text-orange-light">
-                      {t.periode}
-                    </p>
-                    <p className="text-sm leading-relaxed text-cream/80">
-                      {t.evenement}
-                    </p>
-                  </div>
-                </li>
-              ))}
-            </ol>
           </div>
         </div>
       </Section>

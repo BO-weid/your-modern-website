@@ -1,119 +1,292 @@
 import { Link } from "react-router-dom";
-import type { ReactNode } from "react";
-import { Section, SectionHeading, CTAButton, Highlight } from "@/components/ascension/ui";
+import { type ReactNode, useState } from "react";
+import { Section, CTAButton, Highlight } from "@/components/ascension/ui";
 
 /*
   ====================================================================
   SOUS-PAGE : LES MATIÈRES (/notre-offre/matieres)
-  Une SEULE page, vivante, qui passe en revue TOUTES les épreuves écrites
-  de l'ECG 2ᵉ année. Matière par matière, avec le « comment » concret repris
-  de la page Accompagnement (Atelier du plan, directs, bibliothèque).
+  REFONTE 29/06/2026 (entretien Bénédicte) : on ne fait PAS de l'accumulation
+  (« regardez, il y en a plein »). On montre, matière par matière, EXACTEMENT
+  ce qu'on fait pour faire progresser — peu de ressources, mais les bonnes.
+  Chaque matière (accordéon, détail au clic) : le GESTE qui fait progresser,
+  COMMENT ça se passe, et CE QUE VOUS AVEZ.
 
-  RÈGLES STRICTES (mémoire) :
-   - Périmètre = ÉCRITS UNIQUEMENT → ne JAMAIS promettre de prépa orale.
-   - IA en coulisses → publiquement « de vrais professeurs », « en direct ».
-   - Maths : « une quarantaine d'heures » (JAMAIS ≈), par blocs de trois
-     heures, EN DIRECT. Chiffre maths = +6,7 pts (aligné page Résultats /
-     khubeStats.ts WeiD — moyenne maths approfondies, khûbe, 3 promotions).
-   - « Peu de ressources, mais les bonnes ». Pas de point en fin de TITRE.
-   - Professeurs nommés tels quels que sur /equipe-pedagogique : Bénédicte
-     Ourbak (HGG), Jean-Baptiste Chaniot & David Colle (ESH), Ambroise
-     Soubrier (maths). Ne PAS inventer de crédential. Anglais resté générique.
-   - Ne PAS inventer de coefficient.
+  FAITS (entretien) :
+   - Maths : annales de top 5 traitées EN DIRECT, en conditions d'épreuve,
+     rien à préparer avant ; petit groupe qui s'adapte ; banque de sujets +
+     corrigés en plus. PAS de « boîte à outils » maths à ce stade → ne pas vendre.
+   - Dissertation = ESH OU HGG (on n'en passe qu'UNE). Geste = plans +
+     problématiques. On dépose plan détaillé + intro → corrigé en direct, petit
+     groupe. ≥ 15 corrigés prêts / matière (intro rédigée + plan détaillé,
+     parfois rédigés). Fiches concepts/exemples (tout le programme) + cours fiché
+     digeste → flashcards. PAS de cartes en géo, PAS le manuel → ne pas vendre.
+   - Anglais : 1 carte / jour de semaine (sept→avril), 3 temps = LVi 1/2/3 ;
+     bloc de civilisation le week-end ; auto-entraînement (pas de copie corrigée).
+   - CG/Philo : Paideia = tout le programme de philo ; PAS de cycle
+     sujets/corrections comme ESH/HGG ; quelques sessions + séminaires.
+     ⚠️ Thème de l'année à confirmer (Bénédicte : 2027 = « l'humanité »).
   ====================================================================
 */
 
-/* Cadre image réutilisable (ratio 4/3, légende optionnelle en overlay). */
-function Figure({
-  src,
-  alt,
-  caption,
-  tone = "navy",
-}: {
-  src: string;
-  alt: string;
-  caption?: ReactNode;
-  tone?: "navy" | "cream";
-}) {
-  const ring = tone === "cream" ? "ring-navy/10" : "ring-cream/10";
+/* Chiffre-repère (chip). */
+function Stat({ k, v }: { k: string; v: string }) {
   return (
-    <div className={`relative overflow-hidden rounded-2xl shadow-xl ring-1 ${ring}`}>
-      <img src={src} alt={alt} className="aspect-[4/3] w-full object-cover" />
-      {caption && (
-        <>
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-gradient-to-t from-navy/75 via-navy/10 to-transparent"
-          />
-          <p className="absolute bottom-5 left-5 right-5 text-sm font-medium leading-snug text-cream [text-shadow:0_1px_8px_rgba(9,26,41,0.6)]">
-            {caption}
-          </p>
-        </>
-      )}
+    <span className="inline-flex items-baseline gap-2 rounded-full border border-orange/30 bg-cream/[0.04] px-4 py-1.5">
+      <span className="font-display text-lg leading-none text-orange-light">{k}</span>
+      <span className="text-xs leading-snug text-cream/70">{v}</span>
+    </span>
+  );
+}
+
+/* Bloc labellisé dans le détail d'une matière (« Comment ça se passe », etc.). */
+function Bloc({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="mt-6">
+      <p className="text-[0.7rem] font-semibold uppercase tracking-[0.18em] text-orange-light/80">
+        {label}
+      </p>
+      <div className="mt-2 text-base leading-relaxed text-cream/80">{children}</div>
     </div>
   );
 }
 
-/* Petites icônes inline (pas de lib d'icônes dans ce repo). */
-function IconPen({ className = "" }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={className}>
-      <path d="M12 20h9" />
-      <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" />
-    </svg>
-  );
-}
-function IconLive({ className = "" }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={className}>
-      <path d="M13 2 3 14h7l-1 8 10-12h-7l1-8Z" />
-    </svg>
-  );
-}
-function IconRepeat({ className = "" }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={className}>
-      <path d="M17 2l4 4-4 4" />
-      <path d="M3 11V9a4 4 0 0 1 4-4h14" />
-      <path d="M7 22l-4-4 4-4" />
-      <path d="M21 13v2a4 4 0 0 1-4 4H3" />
-    </svg>
-  );
-}
+/* Les matières, une par une — détail dévoilé au clic. */
+type Matiere = {
+  key: string;
+  eyebrow: string;
+  titre: string;
+  /** Le geste / déclic — visible même replié. */
+  teaser: string;
+  phare?: boolean;
+  body: ReactNode;
+};
 
-/* Le fil rouge, valable pour toutes les matières. */
-const PRINCIPES: { icon: (c: string) => ReactNode; titre: string; texte: string }[] = [
+const MATIERES: Matiere[] = [
   {
-    icon: (c) => <IconPen className={c} />,
-    titre: "Écrit par de vrais professeurs",
-    texte:
-      "Fiches, corrigés et dissertations sont signés par des professeurs de prépa — jamais par d'anciens étudiants qui revendent leurs cours.",
+    key: "maths",
+    eyebrow: "Matière phare",
+    titre: "Mathématiques",
+    teaser: "Des annales de top 5, encore et encore",
+    phare: true,
+    body: (
+      <>
+        <p className="font-display text-lg leading-snug text-orange-light">
+          On progresse en faisant, et en refaisant, des annales de grandes
+          écoles.
+        </p>
+        <Bloc label="Comment ça se passe">
+          Un week-end sur deux, vous arrivez{" "}
+          <Highlight tone="navy">sans rien préparer</Highlight>. Une annale de top
+          5, traitée avec le professeur{" "}
+          <Highlight tone="navy">en conditions d&apos;épreuve</Highlight> — comme
+          le jour J. En petit groupe&nbsp;: le professeur passe de l&apos;un à
+          l&apos;autre, et le cours s&apos;adapte à votre niveau, que vous soyez à
+          l&apos;aise ou non.
+        </Bloc>
+        <Bloc label="Ce que vous avez">
+          Une banque de sujets et leurs corrigés, pour en refaire autant que vous
+          voulez, à votre rythme. Les cours s&apos;appuient sur la pédagogie
+          d&apos;Ambroise Soubrier, connu pour la chaîne{" "}
+          <Highlight tone="navy">Cogitamus</Highlight>.
+        </Bloc>
+        <div className="mt-5 flex flex-wrap gap-3">
+          <Stat k="+6,7 pts" v="gagnés en moyenne, du carré à la khûbe" />
+          <Stat k="≈ 40 h" v="de direct sur l'année, par blocs de 3 h" />
+        </div>
+        <Link
+          to="/qui-sommes-nous/equipe-pedagogique"
+          className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-orange-light underline-offset-4 hover:underline"
+        >
+          Rencontrer le professeur de mathématiques{" "}
+          <span aria-hidden="true">&rarr;</span>
+        </Link>
+      </>
+    ),
   },
   {
-    icon: (c) => <IconLive className={c} />,
-    titre: "Corrigé en direct",
-    texte:
-      "On ne vous laisse pas seul devant un corrigé type : les sujets se travaillent ensemble, à voix haute, et vous posez toutes vos questions.",
+    key: "dissertation",
+    eyebrow: "Dissertation · ESH ou HGG",
+    titre: "La dissertation",
+    teaser: "Le geste qui change tout : des plans, des problématiques",
+    body: (
+      <>
+        <p className="font-display text-lg leading-snug text-orange-light">
+          Faire des plans et trouver des problématiques&nbsp;: c&apos;est ça qui
+          fait la différence.
+        </p>
+        <Bloc label="Notre parti pris">
+          On ne vous noie pas sous les références. On vous donne{" "}
+          <Highlight tone="navy">celles qui font la différence</Highlight> —
+          celles qui, dans une copie, font dire au correcteur «&nbsp;là, il sait
+          quelque chose&nbsp;». Trop en savoir, c&apos;est ne plus savoir quoi
+          utiliser.
+        </Bloc>
+        <Bloc label="Comment ça se passe">
+          Vous travaillez l&apos;épreuve de votre concours —{" "}
+          <Highlight tone="navy">ESH ou HGG</Highlight>. Un sujet tous les quinze
+          jours&nbsp;: vous réfléchissez au brouillon, vous proposez un{" "}
+          <Highlight tone="navy">plan détaillé</Highlight> et quelques éléments
+          d&apos;introduction, vous les déposez sur votre espace. Le professeur
+          les reprend <Highlight tone="navy">en direct</Highlight>, en petit
+          groupe, avec questions-réponses — David Colle ou Jean-Baptiste Chaniot
+          en ESH, Bénédicte Ourbak en HGG.
+        </Bloc>
+        <Bloc label="Ce que vous avez">
+          <ul className="space-y-2">
+            <li className="flex gap-3">
+              <span aria-hidden="true" className="mt-2 h-1.5 w-1.5 flex-none rounded-full bg-orange" />
+              Au moins quinze corrigés par matière, déjà rédigés (introduction
+              rédigée + plan détaillé, parfois la copie entière).
+            </li>
+            <li className="flex gap-3">
+              <span aria-hidden="true" className="mt-2 h-1.5 w-1.5 flex-none rounded-full bg-orange" />
+              Des fiches de concepts et d&apos;exemples couvrant tout le
+              programme, centrées sur les notions-clés.
+            </li>
+            <li className="flex gap-3">
+              <span aria-hidden="true" className="mt-2 h-1.5 w-1.5 flex-none rounded-full bg-orange" />
+              Le cours fiché — digeste, pas nos cinquante pages — d&apos;où
+              l&apos;on tire vos flashcards de révision.
+            </li>
+          </ul>
+        </Bloc>
+        <div className="mt-5 flex flex-wrap gap-3">
+          <Stat k="≈ 15 sujets" v="corrigés en direct sur l'année" />
+          <Stat k="15+ corrigés" v="déjà rédigés, prêts à travailler" />
+        </div>
+      </>
+    ),
   },
   {
-    icon: (c) => <IconRepeat className={c} />,
-    titre: "Un plan à bâtir, tous les quinze jours",
-    texte:
-      "Un sujet inédit à préparer, puis repris ligne à ligne avec un professeur. C'est en forgeant des plans qu'on apprend à penser une copie.",
+    key: "anglais",
+    eyebrow: "Anglais",
+    titre: "Daily English",
+    teaser: "Une carte chaque jour, un bloc de civi le week-end",
+    body: (
+      <>
+        <p className="font-display text-lg leading-snug text-orange-light">
+          De petites doses quotidiennes — l&apos;effet cumulé paie le jour J.
+        </p>
+        <Bloc label="Comment ça se passe">
+          Une carte chaque jour de la semaine, de septembre à avril, en{" "}
+          <Highlight tone="navy">trois temps</Highlight>&nbsp;: reformulation et
+          synonymes (épreuve LVi, partie&nbsp;1), vocabulaire pour l&apos;essai
+          (partie&nbsp;2), grammaire et thème (partie&nbsp;3). Le week-end, un{" "}
+          <Highlight tone="navy">bloc de civilisation</Highlight> à travailler.
+        </Bloc>
+        <Bloc label="Bon à savoir">
+          L&apos;anglais se fait intégralement à distance&nbsp;: c&apos;est de
+          l&apos;auto-entraînement quotidien, sans copie corrigée — mais le rituel
+          tient sur toute l&apos;année et fait une vraie différence à
+          l&apos;épreuve.
+        </Bloc>
+        <div className="mt-6">
+          <CTAButton href="/preview-daily" variant="primary">
+            Tester le Daily English
+          </CTAButton>
+        </div>
+      </>
+    ),
+  },
+  {
+    key: "culture-g",
+    eyebrow: "Culture générale & philosophie",
+    titre: "Le thème de l'année, en profondeur",
+    teaser: "Tout le programme de philo, avec Paideia",
+    body: (
+      <>
+        <p className="font-display text-lg leading-snug text-orange-light">
+          La culture générale ne se rattrape pas la veille.
+        </p>
+        <Bloc label="Comment ça se passe">
+          Avec <Highlight tone="navy">Paideia</Highlight>, notre partenaire, vous
+          suivez tout le programme de philosophie — le thème de l&apos;année — en
+          vidéo et en méthode, un peu tout au long de l&apos;année. Quelques
+          sessions de culture générale jalonnent l&apos;année, et le thème est
+          repris lors des séminaires intensifs.
+        </Bloc>
+        <a
+          href="https://institut-paideia.fr/"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-orange-light underline-offset-4 hover:underline"
+        >
+          Découvrir Paideia <span aria-hidden="true">&#8599;</span>
+        </a>
+      </>
+    ),
   },
 ];
 
-/* Le format des cours de mathématiques, en trois faits. */
-const MATHS_FORMAT: { k: string; v: string }[] = [
-  { k: "+6,7 pts", v: "de moyenne gagnés en maths approfondies, du carré à la khûbe (sur trois promotions)" },
-  { k: "≈ 40 h", v: "de cours sur l'année, par blocs de trois heures, avec un professeur dédié" },
-  { k: "15 jours", v: "le rythme des annales de parisiennes, traitées en direct dans les conditions réelles" },
-];
+/* Accordéon : chaque matière en ligne, détail dévoilé au clic. */
+function MatieresAccordion() {
+  const [open, setOpen] = useState<string>("maths");
+  return (
+    <div className="mx-auto mt-12 max-w-3xl">
+      {MATIERES.map((m) => {
+        const isOpen = open === m.key;
+        return (
+          <div key={m.key} className="border-t border-cream/12 last:border-b">
+            <h3>
+              <button
+                type="button"
+                onClick={() => setOpen(isOpen ? "" : m.key)}
+                aria-expanded={isOpen}
+                className="flex w-full items-center justify-between gap-4 py-6 text-left transition-colors hover:text-cream"
+              >
+                <span className="min-w-0">
+                  <span className="flex items-center gap-2">
+                    <span className="text-[0.7rem] font-semibold uppercase tracking-[0.18em] text-orange-light">
+                      {m.eyebrow}
+                    </span>
+                    {m.phare && (
+                      <span aria-hidden="true" className="text-orange-light">
+                        &#9733;
+                      </span>
+                    )}
+                  </span>
+                  <span className="mt-1 block font-display text-xl leading-tight text-cream md:text-2xl">
+                    {m.titre}
+                  </span>
+                  {!isOpen && (
+                    <span className="mt-1 block text-sm text-cream/55">
+                      {m.teaser}
+                    </span>
+                  )}
+                </span>
+                {/* Indicateur +/− */}
+                <span
+                  aria-hidden="true"
+                  className={`relative flex h-9 w-9 flex-none items-center justify-center rounded-full border border-cream/25 text-cream transition-transform duration-300 ${
+                    isOpen ? "rotate-45 border-orange-light/60 text-orange-light" : ""
+                  }`}
+                >
+                  <span className="absolute h-3 w-px bg-current" />
+                  <span className="absolute h-px w-3 bg-current" />
+                </span>
+              </button>
+            </h3>
+            {/* Détail révélé (grid-rows 0fr→1fr) */}
+            <div
+              className={`grid transition-all duration-500 ease-out ${
+                isOpen ? "[grid-template-rows:1fr] opacity-100" : "[grid-template-rows:0fr] opacity-0"
+              }`}
+            >
+              <div className="overflow-hidden">
+                <div className="pb-8">{m.body}</div>
+              </div>
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
 
 export default function OffreMatieres() {
   return (
     <>
-      {/* ---------- HERO PLEIN-CADRE (photo + voiles navy) ---------- */}
+      {/* ---------- HERO PLEIN-CADRE — UN SEUL TITRE ---------- */}
       <section className="relative flex min-h-[52vh] items-center overflow-hidden bg-navy text-cream">
         <img
           src="/ascension/brand/classes-petit-comite.jpg"
@@ -131,292 +304,26 @@ export default function OffreMatieres() {
             Les matières
           </p>
           <h1 className="text-4xl leading-tight md:text-6xl">
-            Rien d&apos;oublié, tout est couvert
+            Peu de ressources, mais les bonnes
           </h1>
           <p className="mx-auto mt-5 max-w-2xl text-base italic leading-relaxed text-orange-light md:text-lg">
-            Chaque épreuve écrite a sa place, et un vrai professeur derrière.
-            Peu de ressources, mais les bonnes.
+            On ne vous donne pas tout — on vous donne ce qui fait la différence,
+            et le geste qui fait progresser. Rien d&apos;oublié, la même exigence
+            partout.
           </p>
         </div>
       </section>
 
-      {/* ---------- LE FIL ROUGE (cream, 3 principes) ---------- */}
-      <Section tone="cream">
-        <SectionHeading
-          tone="cream"
-          align="center"
-          eyebrow="Ce qui vaut pour toutes les matières"
-          title="La même exigence, partout"
-          subtitle="Avant le détail matière par matière, trois principes qui ne changent jamais — quelle que soit l'épreuve."
-        />
-        <div className="mt-12 grid gap-6 md:grid-cols-3">
-          {PRINCIPES.map((p) => (
-            <div
-              key={p.titre}
-              className="rounded-2xl border border-navy/10 bg-white/60 p-7 transition-shadow hover:shadow-lg"
-            >
-              <span
-                aria-hidden="true"
-                className="flex h-12 w-12 items-center justify-center rounded-full bg-orange/10 text-orange-deep"
-              >
-                {p.icon("h-6 w-6")}
-              </span>
-              <h3 className="mt-5 font-display text-xl leading-tight text-navy">
-                {p.titre}
-              </h3>
-              <p className="mt-2 text-sm leading-relaxed text-navy/70">{p.texte}</p>
-            </div>
-          ))}
-        </div>
-      </Section>
-
-      {/* ---------- MATHS : LA MATIÈRE PHARE (navy, vedette) ---------- */}
+      {/* ---------- MATIÈRE PAR MATIÈRE (navy, accordéon) ---------- */}
       <Section tone="navy">
-        <div className="grid items-center gap-12 lg:grid-cols-2">
-          <div>
-            <p className="mb-3 text-xs font-semibold uppercase tracking-[0.22em] text-orange-light">
-              Matière phare · Mathématiques
-            </p>
-            <h2 className="text-3xl leading-tight md:text-4xl">
-              Un professeur dédié à vos mathématiques
-            </h2>
-            <p className="mt-4 text-lg leading-relaxed text-cream/75">
-              Les maths sont le <Highlight tone="navy">levier numéro un</Highlight>{" "}
-              pour gagner des places. Un professeur de prépa vous accompagne toute
-              l&apos;année, en direct&nbsp;: un cours vivant où l&apos;on pose ses
-              questions et où l&apos;on revient sur ce qui coince, jamais une vidéo
-              enregistrée une fois pour toutes.
-            </p>
-            <p className="mt-4 text-base leading-relaxed text-cream/70">
-              Ces cours s&apos;appuient sur la pédagogie d&apos;Ambroise Soubrier,
-              connu pour la chaîne <Highlight tone="navy">Cogitamus</Highlight> —
-              moderne, limpide, suivie par des milliers d&apos;étudiants.
-            </p>
-            <Link
-              to="/qui-sommes-nous/equipe-pedagogique"
-              className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-orange-light underline-offset-4 hover:underline"
-            >
-              Rencontrer le professeur de mathématiques{" "}
-              <span aria-hidden="true">&rarr;</span>
-            </Link>
-          </div>
-
-          <Figure
-            src="/ascension/brand/pilier-maths.jpg"
-            alt="Un cours de mathématiques au tableau, en petit comité"
-            caption="Du carré à la khûbe : près de sept points qui changent une école."
-          />
-        </div>
-
-        {/* Les trois faits, en bandeau chiffré sous la vedette */}
-        <div className="mt-10 grid gap-6 sm:grid-cols-3">
-          {MATHS_FORMAT.map((f) => (
-            <div
-              key={f.k}
-              className="rounded-2xl border-2 border-orange/30 bg-cream/[0.04] p-7 text-center"
-            >
-              <p className="font-display text-4xl font-bold leading-none text-orange-light md:text-5xl">
-                {f.k}
-              </p>
-              <p className="mt-3 text-sm leading-relaxed text-cream/70">{f.v}</p>
-            </div>
-          ))}
-        </div>
-      </Section>
-
-      {/* ---------- ESH & HGG : L'ATELIER DU PLAN (cream) ---------- */}
-      <Section tone="cream">
-        <div className="grid items-start gap-12 lg:grid-cols-2">
-          <div className="lg:sticky lg:top-28">
-            <SectionHeading
-              tone="cream"
-              eyebrow="Dissertation · ESH & HGG"
-              title="Devenir une machine à plans"
-              subtitle="Les deux dissertations qui pèsent le plus au concours se gagnent sur le plan. Un sujet inédit tous les quinze jours, que vous traitez seul avant de le reprendre en direct avec le professeur : à force, problématiser et structurer cessent d'être un casse-tête. Le réflexe s'installe, et tient sur n'importe quel sujet."
-            />
-            <Figure
-              tone="cream"
-              src="/ascension/brand/pilier-corrections.jpg"
-              alt="Une copie annotée et reprise avec un professeur"
-              caption="On reprend votre plan, ligne à ligne."
-            />
-          </div>
-
-          <div className="space-y-6">
-            <div className="rounded-2xl border border-navy/10 bg-white/60 p-7">
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-orange-deep">
-                ESH — économie, sociologie, histoire
-              </p>
-              <h3 className="mt-2 font-display text-2xl leading-tight text-navy">
-                Penser l&apos;économie, pas seulement la réciter
-              </h3>
-              <p className="mt-3 text-sm leading-relaxed text-navy/75">
-                Fiches de concepts et d&apos;exemples, morceaux de cours pour
-                combler une lacune sans tout relire, et des sujets corrigés en
-                direct par <Highlight tone="cream">David Colle</Highlight> ou{" "}
-                <Highlight tone="cream">Jean-Baptiste Chaniot</Highlight>. La
-                justesse des références, jusque dans les corrigés.
-              </p>
-            </div>
-
-            <div className="rounded-2xl border border-navy/10 bg-white/60 p-7">
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-orange-deep">
-                HGG — histoire, géographie, géopolitique
-              </p>
-              <h3 className="mt-2 font-display text-2xl leading-tight text-navy">
-                Être le meilleur sur dix pages
-              </h3>
-              <p className="mt-3 text-sm leading-relaxed text-navy/75">
-                Fiches, cartes et références mobilisables, et votre plan repris
-                en direct par{" "}
-                <Highlight tone="cream">Bénédicte Ourbak</Highlight>, qui prépare
-                un manuel de dissertation à paraître aux PUF. On vous apprend à
-                hiérarchiser, à trancher, à faire une copie qui pense.
-              </p>
-            </div>
-          </div>
-        </div>
-      </Section>
-
-      {/* ---------- ANGLAIS : DAILY ENGLISH (navy + carte du jour) ----------
-          Placé AVANT la philo (arbitrage Bénédicte). Passé en navy pour garder
-          l'alternance des fonds après l'ESH/HGG (cream). */}
-      <Section tone="navy">
-        <div className="grid items-center gap-12 lg:grid-cols-2">
-          <div>
-            <p className="mb-3 text-xs font-semibold uppercase tracking-[0.22em] text-orange-light">
-              Anglais · Daily English
-            </p>
-            <h2 className="text-3xl leading-tight md:text-4xl">
-              L&apos;anglais qui sert vraiment, un peu chaque jour
-            </h2>
-            <p className="mt-4 text-lg leading-relaxed text-cream/75">
-              Chaque matin, une <Highlight tone="navy">carte du jour</Highlight>{" "}
-              en trois temps, conçue par des professeurs de prépa. De petites
-              doses quotidiennes — l&apos;effet cumulé fait une vraie différence
-              le jour de l&apos;épreuve.
-            </p>
-            <div className="mt-7">
-              <CTAButton href="/preview-daily" variant="primary">
-                Tester le Daily English
-              </CTAButton>
-            </div>
-          </div>
-
-          {/* « Carte du jour » factice — donne à voir le format en trois blocs */}
-          <div className="overflow-hidden rounded-2xl bg-white shadow-2xl ring-1 ring-cream/10">
-            <div className="flex items-center justify-between bg-navy-deep px-6 py-4 text-cream">
-              <p className="font-display text-lg">Daily English</p>
-              <span className="rounded-full bg-orange/20 px-3 py-1 text-xs font-semibold text-orange-light">
-                Aujourd&apos;hui
-              </span>
-            </div>
-            <div className="divide-y divide-navy/10">
-              {[
-                {
-                  tag: "Grammar drill",
-                  body: "Traduire une phrase qui mêle les temps : « Had she known, she would never have… »",
-                },
-                {
-                  tag: "Word of the day",
-                  body: "to hedge — se couvrir, nuancer. « The minister hedged on the issue. »",
-                },
-                {
-                  tag: "Civi brief",
-                  body: "Un fait daté de civilisation anglophone, prêt à devenir un exemple de copie.",
-                },
-              ].map((b) => (
-                <div key={b.tag} className="px-6 py-5">
-                  <p className="text-xs font-semibold uppercase tracking-[0.16em] text-orange-deep">
-                    {b.tag}
-                  </p>
-                  <p className="mt-1.5 text-sm leading-relaxed text-navy/75">
-                    {b.body}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </Section>
-
-      {/* ---------- CULTURE GÉNÉRALE : PAIDEIA (cream, vitrine partenaire) ----------
-          Refonte (retour Bénédicte) : on casse le split texte/photo répétitif.
-          Bloc CENTRÉ + reproduction CLIQUABLE de la page Paideia (fenêtre de
-          navigateur ; le vert de leur charte est CONFINÉ au mock, hors charte
-          du site) qui ouvre institut-paideia.fr dans un nouvel onglet. */}
-      <Section tone="cream">
-        <div className="mx-auto max-w-2xl text-center">
-          <p className="mb-3 text-xs font-semibold uppercase tracking-[0.22em] text-orange-deep">
-            Culture générale · Philosophie · En partenariat avec Paideia
-          </p>
-          <h2 className="text-3xl leading-tight text-navy md:text-4xl">
-            Le thème de l&apos;année, vu en profondeur
-          </h2>
-          <p className="mt-4 text-lg leading-relaxed text-navy/75">
-            La culture générale ne se rattrape pas la veille. Avec{" "}
-            <Highlight>Paideia</Highlight>, notre partenaire, vous suivez le
-            thème au programme — <span className="italic">« Juger »</span> en
-            2026 — thème par thème, en vidéo et en méthode, un peu tout au long
-            de l&apos;année.
-          </p>
-        </div>
-
-        {/* Reproduction cliquable de la page Paideia → ouvre le site partenaire */}
-        <a
-          href="https://institut-paideia.fr/"
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="Découvrir Paideia (nouvel onglet)"
-          className="group mx-auto mt-12 block max-w-4xl overflow-hidden rounded-2xl border border-navy/10 shadow-xl ring-1 ring-navy/5 transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-orange"
-        >
-          {/* Barre de navigateur factice */}
-          <div className="flex items-center gap-3 border-b border-navy/10 bg-white px-4 py-3">
-            <span aria-hidden="true" className="flex gap-1.5">
-              <span className="h-2.5 w-2.5 rounded-full bg-navy/15" />
-              <span className="h-2.5 w-2.5 rounded-full bg-navy/15" />
-              <span className="h-2.5 w-2.5 rounded-full bg-navy/15" />
-            </span>
-            <span className="flex flex-1 items-center justify-center rounded-md bg-navy/[0.04] px-3 py-1 text-[11px] text-navy/45">
-              institut-paideia.fr
-            </span>
-          </div>
-
-          {/* Hero Paideia reproduit (vert sauge de leur charte) */}
-          <div className="relative overflow-hidden bg-[#cfe0c2] px-8 py-14 text-center md:px-12 md:py-16">
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 bg-[radial-gradient(130%_100%_at_82%_45%,rgba(255,255,255,0.42),transparent_60%)]"
-            />
-            <div className="relative">
-              <h3 className="font-display text-3xl leading-tight text-[#1c2a1c] md:text-5xl">
-                Paideia, l&apos;école de la{" "}
-                <span className="box-decoration-clone bg-white px-2">
-                  culture générale
-                </span>
-              </h3>
-              <p className="mx-auto mt-6 max-w-xl text-sm leading-relaxed text-[#26331f] md:text-base">
-                Littérature, philosophie, méthodologie des épreuves, thèmes et
-                ouvrages au programme : des parcours de formation en ligne pour
-                approfondir votre culture générale.
-              </p>
-              <span className="mt-8 inline-flex items-center gap-2 rounded-full bg-[#3a3a38] px-6 py-2.5 text-sm font-semibold text-white transition-all group-hover:gap-3">
-                Découvrir Paideia <span aria-hidden="true">&#8599;</span>
-              </span>
-              <p className="mt-10 text-[11px] font-medium uppercase tracking-[0.12em] text-[#26331f]/75">
-                Des cours assurés par des professeurs agrégés, diplômés des
-                meilleures écoles
-              </p>
-              <div className="mt-3 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 font-display text-xs font-semibold uppercase tracking-wide text-[#1c2a1c]/80">
-                <span>ENS de Lyon</span>
-                <span>HEC Paris</span>
-                <span>Panthéon-Sorbonne</span>
-                <span>Sorbonne Nouvelle</span>
-                <span>Columbia</span>
-              </div>
-            </div>
-          </div>
-        </a>
+        <p className="mb-3 text-center text-xs font-semibold uppercase tracking-[0.22em] text-orange-light">
+          Matière par matière
+        </p>
+        <p className="mx-auto max-w-xl text-center text-lg leading-relaxed text-cream/70">
+          Touchez une matière pour voir précisément ce qu&apos;on y fait — et
+          comment on y progresse.
+        </p>
+        <MatieresAccordion />
       </Section>
 
       {/* ---------- CTA (navy-deep) ---------- */}
