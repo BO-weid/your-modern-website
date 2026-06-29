@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useEffect, useMemo, useState } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import AdminLayout from '@/components/admin/AdminLayout';
 import { Input } from '@/components/ui/input';
@@ -26,6 +26,7 @@ export default function AdminChatbotConversations() {
   const [search, setSearch] = useState('');
   const [sessionFilter, setSessionFilter] = useState<string>('all');
   const [groupBySession, setGroupBySession] = useState(false);
+  const queryClient = useQueryClient();
 
   const { data = [], isLoading } = useQuery({
     queryKey: ['chatbot_conversations'],
@@ -39,6 +40,15 @@ export default function AdminChatbotConversations() {
       return (data ?? []) as unknown as ChatRow[];
     },
   });
+
+  // Marquer comme lus : enregistre la date du message le plus récent pour faire disparaître le badge.
+  useEffect(() => {
+    if (data.length > 0) {
+      const latest = data[0].created_at;
+      localStorage.setItem('weid-admin-chatbot-last-seen', latest);
+      queryClient.invalidateQueries({ queryKey: ['chatbot-new-messages-count'] });
+    }
+  }, [data, queryClient]);
 
   const sessions = useMemo(() => {
     const set = new Set<string>();

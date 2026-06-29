@@ -173,6 +173,20 @@ const AdminLayoutInner = ({ children, title, description, lightHeader }: AdminLa
     },
   });
 
+  // Nouveaux messages chatbot depuis la dernière visite → badge sur "Conversations chatbot".
+  const { data: newChatbotMessages = 0 } = useQuery({
+    queryKey: ['chatbot-new-messages-count', location.pathname],
+    queryFn: async () => {
+      const lastSeen = localStorage.getItem('weid-admin-chatbot-last-seen') || '1970-01-01T00:00:00Z';
+      const { count } = await supabase
+        .from('chatbot_conversations' as never)
+        .select('id', { count: 'exact', head: true })
+        .gt('created_at', lastSeen);
+      return count ?? 0;
+    },
+    refetchInterval: 60_000,
+  });
+
   const loading = authLoading || adminLoading;
 
   const isPathActive = (href: string) =>
@@ -226,6 +240,18 @@ const AdminLayoutInner = ({ children, title, description, lightHeader }: AdminLa
             )}
           >
             {pendingBlogProposals}
+          </span>
+        )}
+        {item.href === '/admin/chatbot-conversations' && newChatbotMessages > 0 && (
+          <span
+            className={cn(
+              "inline-flex items-center justify-center min-w-5 h-5 px-1 rounded-full text-xs font-semibold",
+              !active && "ml-auto",
+              active ? "bg-primary-foreground text-primary" : "bg-primary text-primary-foreground"
+            )}
+            title={`${newChatbotMessages} nouveau(x) message(s)`}
+          >
+            {newChatbotMessages}
           </span>
         )}
         {active && <ChevronRight className="h-4 w-4 ml-auto" />}
