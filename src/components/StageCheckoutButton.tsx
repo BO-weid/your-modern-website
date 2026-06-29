@@ -163,9 +163,13 @@ export const StageCheckoutButton = ({ stage, variant = 'default', label }: Stage
           utmContent: utm.utm_content,
         });
 
-        window.open(data.url, '_blank');
+        // Redirection dans le même onglet (et non window.open '_blank') :
+        // sur mobile et dans les navigateurs intégrés (Instagram/Facebook),
+        // l'ouverture d'un nouvel onglet après un await est bloquée comme une
+        // pop-up, ce qui empêchait l'accès au paiement Stripe sur téléphone.
         setIsOpen(false);
         toast.success('Redirection vers le paiement...');
+        window.location.href = data.url;
       }
     } catch (error) {
       console.error('Checkout error:', error);
