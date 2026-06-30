@@ -91,9 +91,6 @@ const MATHS_PROGRESSION = [
 
 export default function OffreResultats() {
   const khubes = useKhubeResults(6);
-  // Le « saut » : ceux dont on connaît l'école de départ → l'avant/après parle
-  // de lui-même (école par défaut ou échec d'un an → l'école visée).
-  const leaps = khubes.filter((s) => s.before_description).slice(0, 3);
 
   return (
     <>
@@ -128,67 +125,35 @@ export default function OffreResultats() {
         </div>
       </section>
 
-      {/* ---------- LE SAUT : AVANT → APRÈS (cream, live Supabase) ---------- */}
-      {leaps.length > 0 && (
-        <Section tone="cream">
-          <SectionHeading
-            tone="cream"
-            eyebrow="Le saut"
-            title="Là où ils étaient, là où ils sont arrivés"
-            subtitle="Des trajectoires réelles de nos khûbes : l'école de départ, et celle qu'ils ont intégrée une année plus tard. La preuve qu'une place se gagne."
-          />
-          <div className="mt-10 grid gap-6 md:grid-cols-3">
-            {leaps.map((s) => (
-              <div
-                key={s.id}
-                className="flex flex-col items-center rounded-2xl border border-navy/10 bg-white p-7 text-center shadow-sm transition duration-200 hover:-translate-y-1 hover:border-orange/30 hover:shadow-lg"
-              >
-                <p className="text-[0.65rem] font-semibold uppercase tracking-[0.18em] text-navy/45">
-                  Au départ
-                </p>
-                <p className="mt-1 text-sm leading-snug text-navy/70">
-                  {s.before_description}
-                </p>
-                <span
-                  aria-hidden="true"
-                  className="my-4 flex h-9 w-9 items-center justify-center rounded-full bg-orange/15 text-orange-deep"
-                >
-                  <svg
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.5"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    className="h-4 w-4"
-                  >
-                    <path d="M12 5v14M5 12l7 7 7-7" />
-                  </svg>
-                </span>
-                <p className="text-[0.65rem] font-semibold uppercase tracking-[0.18em] text-orange-deep">
-                  Une khûbe plus tard
-                </p>
-                <p className="mt-1 font-display text-3xl leading-none text-navy">
-                  {s.school_integrated}
-                </p>
-                <p className="mt-3 text-sm font-semibold text-navy/80">
-                  {s.student_name} · khûbe {s.year}
-                </p>
-              </div>
-            ))}
-          </div>
-          <p className="mt-6 text-xs text-navy/50">
-            Trajectoires communiquées par les étudiants de la prépa WeiD.
-            Ascension en porte la méthode et l&apos;accompagnement, désormais en
-            ligne.
-          </p>
-        </Section>
-      )}
+      {/* ---------- ILS ONT PROGRESSÉ AVEC WEID (cream, live Supabase) ----------
+          Remontée juste après le hero (consigne Bénédicte) à la place de
+          l'ancien « Le saut » : les vraies cartes khûbe — qui portent déjà
+          l'avant→après matière par matière — ouvrent la démonstration. Section
+          CRÈME pour garder l'alternance avec le hero navy ; les cartes
+          (blanches) ressortent sur le crème. */}
+      <Section tone="cream">
+        <SectionHeading
+          tone="cream"
+          eyebrow="Nos khûbes"
+          title="Ils ont progressé avec WeiD"
+          subtitle="Des trajectoires réelles : l'école atteinte, et les points gagnés matière par matière une fois accompagnés."
+        />
+        <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          {khubes.map((student) => (
+            <StudentResultCard key={student.id} student={student} />
+          ))}
+        </div>
+        <p className="mt-6 text-xs text-navy/50">
+          Notes communiquées par les étudiants de la prépa WeiD, exprimées en
+          points gagnés à l&apos;épreuve parisienne entre la deuxième année et la
+          khûbe. Ascension en porte la méthode et l&apos;accompagnement,
+          désormais en ligne.
+        </p>
+      </Section>
 
       {/* ---------- LA KHÛBE : LES MATHS EN VEDETTE (navy) ----------
-          Remontée ENTRE « Le saut » et « Le bénéfice » (consigne Bénédicte,
-          juin 2026) : cette section navy « coupe » deux blocs crème et place la
-          progression maths juste après les trajectoires avant→après. */}
+          Bande navy qui « coupe » entre les cartes khûbe (crème) et le bénéfice
+          (crème) et met la progression maths en pleine lumière. */}
       <Section tone="navy">
         <SectionHeading
           eyebrow="La khûbe, notre démonstration"
@@ -286,27 +251,6 @@ export default function OffreResultats() {
             parcouru jusqu&apos;au jour de l&apos;épreuve.
           </Card>
         </div>
-      </Section>
-
-      {/* ---------- LES VRAIES CARTES KHÛBE (navy, live Supabase) ----------
-          Passée en MARINE (consigne Bénédicte, juin 2026 : « trop de crème »).
-          Les cartes restent blanches (StudentResultCard porte text-navy) →
-          elles ressortent sur le fond navy. */}
-      <Section tone="navy">
-        <SectionHeading
-          eyebrow="Nos khûbes"
-          title="Ils ont progressé avec WeiD"
-          subtitle="Des trajectoires réelles : l'école atteinte, et les points gagnés matière par matière une fois accompagnés."
-        />
-        <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {khubes.map((student) => (
-            <StudentResultCard key={student.id} student={student} />
-          ))}
-        </div>
-        <p className="mt-6 text-xs text-cream/50">
-          Notes communiquées par les étudiants, exprimées en points gagnés à
-          l&apos;épreuve parisienne entre la deuxième année et la khûbe.
-        </p>
       </Section>
 
       {/* ---------- KHÛBES 2026 : ÇA CONTINUE (navy) ---------- */}

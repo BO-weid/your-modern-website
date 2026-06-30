@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { Section, SectionHeading, CTAButton, Card } from "@/components/ascension/ui";
+import { Section, SectionHeading, CTAButton, Card, Highlight } from "@/components/ascension/ui";
 
 /*
   ====================================================================
@@ -44,7 +44,7 @@ export default function JeSuisCarre() {
               Je suis carré
             </p>
             <h1 className="text-4xl leading-tight md:text-5xl">
-              Réussir du premier coup
+              Réussir <Highlight tone="navy">du premier coup</Highlight>
             </h1>
             <p className="mt-6 text-lg text-cream/85">
               Le jour J, la différence se fait sur des habitudes consolidées en
@@ -85,12 +85,13 @@ export default function JeSuisCarre() {
             En complément, pas à la place
           </p>
           <h2 className="text-3xl leading-tight md:text-4xl">
-            Ascension s&apos;ajoute à votre prépa, sans la dédoubler
+            Ascension s&apos;ajoute à votre prépa,{" "}
+            <Highlight tone="navy">sans la dédoubler</Highlight>
           </h2>
           <p className="mt-4 text-lg leading-relaxed text-cream/75">
             Vous gardez votre prépa et vos professeurs. Ascension vient combler
-            les angles morts : le chapitre de maths où vous décrochez, la méthode qui ne
-            rentre pas, les plans détaillés que vous aimeriez voir corrigés. Du premier jour de l'année à la date du concours, nous vous accompagnons dans votre travail : plan initial sur l'année, points mensuels de progression et d'objectifs, bilan chiffré d'assiduité sur la plateforme, hotline quotidienne avec un alumni d'HEC, et séminaires bi-annuels pour traiter les sujets les plus difficiles. Vous serez parés à toute éventualité pour aller sereinement passer les concours.
+            <Highlight tone="navy"> les angles morts</Highlight> : le chapitre de maths où vous décrochez, la méthode qui ne
+            rentre pas, les plans détaillés que vous aimeriez voir corrigés. Du premier jour de l'année à la date du concours, nous vous accompagnons dans votre travail : plan initial sur l'année, points mensuels de progression et d'objectifs, bilan chiffré d'assiduité sur la plateforme, <Highlight tone="navy">hotline quotidienne avec un alumni d'HEC</Highlight>, et séminaires bi-annuels pour traiter les sujets les plus difficiles. Vous serez parés à toute éventualité pour aller sereinement passer les concours.
           </p>
         </div>
       </Section>

@@ -26,14 +26,46 @@ import { Section, SectionHeading, CTAButton, Card, Highlight } from "@/component
 export default function JeSuisCube() {
   return (
     <>
-      {/* ---------- HERO ---------- */}
-      <Section tone="navy">
-        <SectionHeading
-          eyebrow="Je suis khûbe"
-          title="La seconde fois sera la bonne"
-          subtitle="L'année de khûbe est une formidable opportunité de viser des écoles initialement hors de portée."
+      {/* ---------- HERO (photo concours + dégradé navy) ----------
+          Image ajoutée (demande Bénédicte) : des khûbes au travail — la
+          détermination de la seconde tentative. Même traitement que le hero
+          « carré » (photo + dégradés navy) pour rester cohérent entre les
+          deux sous-pages d'admission. */}
+      <section className="relative flex min-h-[58vh] items-center overflow-hidden bg-navy text-cream">
+        <img
+          src="/ascension/brand/meme-concours.jpg"
+          alt=""
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 h-full w-full object-cover object-[center_30%]"
         />
-      </Section>
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-navy/25"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-r from-navy/85 via-navy/40 to-transparent"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-navy-deep/80 via-transparent to-transparent"
+        />
+        <div className="relative z-10 mx-auto w-full max-w-6xl px-6 py-20 md:py-28">
+          <div className="max-w-3xl [text-shadow:0_2px_24px_rgba(9,26,41,0.65)]">
+            <p className="mb-4 text-xs font-semibold uppercase tracking-[0.22em] text-orange-light">
+              Je suis khûbe
+            </p>
+            <h1 className="text-4xl leading-tight md:text-5xl">
+              La seconde fois sera <Highlight tone="navy">la bonne</Highlight>
+            </h1>
+            <p className="mt-6 text-lg text-cream/85">
+              L&apos;année de khûbe est une formidable opportunité de viser des
+              écoles initialement{" "}
+              <Highlight tone="navy">hors de portée</Highlight>.
+            </p>
+          </div>
+        </div>
+      </section>
 
       {/* ---------- UNE OPPORTUNITÉ, PAS UN ÉCHEC (cream) — image + texte ----------
           Reprise de l'angle fort de la page « khûbe » WeiD : la déception
@@ -95,7 +127,7 @@ export default function JeSuisCube() {
             Nous analysons vos copies et vos notes du concours pour cibler vos faiblesses et faire de vos points forts des armes acérées en vue des épreuves. Toute votre préparation est tournée vers l'efficacité
           </Card>
           <Card title="Répéter, répéter, répéter">
-            La progression vient de la répétition : les étudiants en khûbe chez WeiD prennent en moyenne près de sept points en maths et plus de trois points en ESH et HGG entre les deux concours, grâce à des travaux dirigés que nous reproduisons pour vous dans Ascension
+            La progression vient de la répétition : les étudiants en khûbe chez WeiD prennent en moyenne près de <Highlight tone="navy">sept points en maths</Highlight> et <Highlight tone="navy">plus de trois points en ESH et HGG</Highlight> entre les deux concours, grâce à des travaux dirigés que nous reproduisons pour vous dans Ascension
           </Card>
           <Card title="Rester déterminé">
             La classe de khûbe est une épreuve de constance. Point d&apos;étape mensuel,
