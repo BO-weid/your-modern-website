@@ -1,23 +1,23 @@
 import { Link } from "react-router-dom";
-import type { ReactNode } from "react";
+import { type ReactNode, useState } from "react";
 import { Section, SectionHeading, CTAButton, Highlight } from "@/components/ascension/ui";
 import { Reveal } from "@/components/ascension/Reveal";
 
 /*
   ====================================================================
   SOUS-PAGE : NOTRE VISION PÉDAGOGIQUE (/qui-sommes-nous/vision-pedagogique)
-  Réorganisation validée par Bénédicte (29/06/2026) : conviction → méthode →
-  l'humain → l'illusion du savoir (dette cognitive conservée) → l'équipe →
-  esprit WeiD → bien plus qu'une école → égalité (discret) → distanciel → clôture.
-  Mise en scène (au-delà des bases) : révélations au scroll (Reveal), anaphore
-  « WeiD, c'est… » sublimée (index + grands mots-clés), clôture en image plein
-  cadre. Textes inchangés.
+  Refonte 29/06/2026 (Bénédicte). Alternance bleu/crème « un sur deux » jusqu'au
+  bout. Ordre : conviction → dix pages → méthode → l'illusion du savoir → ce qui
+  ne se génère pas (+ encart distanciel) → l'équipe → émulation → on ne vous
+  vendra jamais la peur (encart qui se détache) → ce en quoi nous croyons (2
+  piliers) → clôture. Le dépliant « Qu'est-ce que WeiD ? » remplace l'ancienne
+  page histoire-weid (supprimée).
   ====================================================================
 */
 
-/* Nom propre mis en valeur (orange) dans l'anaphore de l'équipe. */
-function Nom({ children }: { children: ReactNode }) {
-  return <strong className="font-semibold text-orange-light">{children}</strong>;
+/* Orange sur fond CRÈME (l'orange-light est réservé au fond navy). */
+function OC({ children }: { children: ReactNode }) {
+  return <strong className="font-semibold text-orange-deep">{children}</strong>;
 }
 
 /* Cadre image (ratio 4/3 par défaut, légende optionnelle). */
@@ -53,52 +53,7 @@ function Figure({
   );
 }
 
-const LEVIERS: { label: string; text: ReactNode }[] = [
-  {
-    label: "L'accompagnement",
-    text: (
-      <>
-        Un étudiant croit travailler pour lui. En réalité, il travaille aussi
-        pour quelqu&rsquo;un d&rsquo;autre : idéalement, pour lui-même de demain.
-        Pour tenir, il a besoin qu&rsquo;
-        <Highlight>on lui dise quoi faire, et quand</Highlight>. Besoin, aussi,
-        qu&rsquo;on l&rsquo;aide à se relever après une mauvaise note et à durer.
-        Sept ou huit points à gagner, cela paraît insurmontable. Un point par
-        mois, <Highlight>c&rsquo;est huit points sur l&rsquo;année</Highlight> :
-        soudain, c&rsquo;est à portée.
-      </>
-    ),
-  },
-  {
-    label: "La pratique",
-    text: (
-      <>
-        On apprend en cours ; <Highlight>on progresse en pratiquant</Highlight>.
-        En maths, cela veut dire des annales, encore des annales, jusqu&rsquo;à
-        ce qu&rsquo;un chapitre devienne une évidence et qu&rsquo;un exercice
-        devienne un automatisme, la main qui résout l&rsquo;intégrale avant
-        qu&rsquo;on y ait pensé. En économie comme en géopolitique, cela veut
-        dire analyser n&rsquo;importe quel sujet en deux ou trois minutes, parce
-        que <Highlight>les réflexes sont là</Highlight>.
-      </>
-    ),
-  },
-  {
-    label: "L'efficacité",
-    text: (
-      <>
-        On se perd à vouloir tout savoir : toute la géopolitique, toute la
-        philosophie, toute la civilisation, tout le vocabulaire. Ce ne sont pas
-        les plus bilingues qui réussissent le mieux.{" "}
-        <Highlight>Réussir, c&rsquo;est trier</Highlight> : repérer ce qui sert,
-        le concentrer, le maîtriser parfaitement, et comprendre le reste sans
-        chercher à tout retenir.
-      </>
-    ),
-  },
-];
-
-/* Anaphore « WeiD Ascension, c'est… » — lead (grand mot-clé) + corps verbatim. */
+/* Anaphore « WeiD, c'est… » — sur fond CRÈME (index + noms en orange-deep). */
 const EQUIPE: { lead: string; body: ReactNode }[] = [
   {
     lead: "C'est l'expérience",
@@ -107,8 +62,7 @@ const EQUIPE: { lead: string; body: ReactNode }[] = [
         de professeurs dont les dizaines d&rsquo;années en classes préparatoires
         permettent en une phrase de simplifier une théorie complexe, ou de
         révéler la complexité d&rsquo;un intitulé simple — comme{" "}
-        <Nom>David Colle</Nom>, professeur d&rsquo;économie et cofondateur de
-        WeiD.
+        <OC>David Colle</OC>, professeur d&rsquo;économie et cofondateur de WeiD.
       </>
     ),
   },
@@ -116,10 +70,10 @@ const EQUIPE: { lead: string; body: ReactNode }[] = [
     lead: "C'est la précision",
     body: (
       <>
-        de professeurs qui sont aussi des chercheurs et qui savent repérer une
-        approximation dans la restitution de la pensée d&rsquo;un auteur — comme{" "}
-        <Nom>Jean-Baptiste Chaniot</Nom>, professeur d&rsquo;économie et
-        doctorant sous la direction de Philippe Aghion.
+        de professeurs qui sont aussi des chercheurs et qui savent repérer en une
+        seconde une approximation dans la restitution de la pensée d&rsquo;un
+        auteur — comme <OC>Jean-Baptiste Chaniot</OC>, professeur
+        d&rsquo;économie et doctorant sous la direction de Philippe Aghion.
       </>
     ),
   },
@@ -129,7 +83,7 @@ const EQUIPE: { lead: string; body: ReactNode }[] = [
       <>
         de professeurs qui ont passé et réussi eux-mêmes les concours auxquels
         ils préparent et pour lesquels ils connaissent toutes les astuces — comme{" "}
-        <Nom>Bénédicte Ourbak</Nom>, professeur de géopolitique, admise à HEC, au
+        <OC>Bénédicte Ourbak</OC>, professeur de géopolitique, admise à HEC, au
         barreau de Paris et à l&rsquo;agrégation d&rsquo;histoire.
       </>
     ),
@@ -140,7 +94,7 @@ const EQUIPE: { lead: string; body: ReactNode }[] = [
       <>
         de professeurs qui transmettent une langue et une civilisation non pour
         les étaler, mais pour les utiliser intelligemment — comme{" "}
-        <Nom>Charlotte Audiard</Nom>, normalienne et professeur d&rsquo;anglais,
+        <OC>Charlotte Audiard</OC>, normalienne et professeur d&rsquo;anglais,
         pour qui la langue de Shakespeare est une ouverture sur le monde avant
         d&rsquo;être une épreuve.
       </>
@@ -153,7 +107,7 @@ const EQUIPE: { lead: string; body: ReactNode }[] = [
         d&rsquo;encadrants qui ont repensé la classe préparatoire pour la rendre
         plus moderne, plus humaine, et lui redonner du sens dans la formation des
         managers, financiers, développeurs… et autres créateurs de demain — comme{" "}
-        <Nom>Simon Chaussende</Nom>, X-HEC et cofondateur de WeiD.
+        <OC>Simon Chaussende</OC>, X-HEC et cofondateur de WeiD.
       </>
     ),
   },
@@ -163,7 +117,7 @@ const EQUIPE: { lead: string; body: ReactNode }[] = [
       <>
         de responsables qui savent créer un esprit d&rsquo;équipe dans une
         promotion dispersée aux quatre coins de la France — comme{" "}
-        <Nom>François Libert</Nom>, responsable du programme Talents dont
+        <OC>François Libert</OC>, responsable du programme Talents dont
         l&rsquo;enseignement a lieu en ligne depuis sa création.
       </>
     ),
@@ -174,18 +128,20 @@ const EQUIPE: { lead: string; body: ReactNode }[] = [
       <>
         de professeurs qui ont à cœur de diffuser leurs connaissances à tous en
         participant à l&rsquo;économie de la création du savoir — comme{" "}
-        <Nom>Ambroise Soubrier</Nom> et sa chaîne de mathématiques Cogitamus, et
-        les vidéos de Paideia de <Nom>Timothée Gautier</Nom> et{" "}
-        <Nom>Antoine Desjonquères</Nom>.
+        <OC>Ambroise Soubrier</OC> et sa chaîne de mathématiques Cogitamus, et les
+        vidéos de Paideia de <OC>Timothée Gautier</OC> et{" "}
+        <OC>Antoine Desjonquères</OC>.
       </>
     ),
   },
 ];
 
 export default function VisionPedagogique() {
+  const [showWeid, setShowWeid] = useState(false);
+
   return (
     <>
-      {/* ====== 1. HERO — NOTRE CONVICTION ====== */}
+      {/* ====== 1. HERO — NOTRE CONVICTION (navy) ====== */}
       <section className="relative flex items-center overflow-hidden bg-navy text-cream">
         <img
           src="/ascension/brand/pilier-connaissance.jpg"
@@ -210,163 +166,214 @@ export default function VisionPedagogique() {
             <h1 className="text-3xl leading-tight md:text-5xl">
               La connaissance avant l&rsquo;éloquence
             </h1>
-            <p className="mt-6 max-w-2xl text-base italic leading-relaxed text-orange-light md:text-lg">
+            <p className="mt-6 max-w-2xl text-base leading-relaxed text-cream/80 md:text-lg">
               Un corrigé, une référence, une dissertation modèle ne valent que si
-              on les comprend : pour s&rsquo;en inspirer et se les approprier,
-              jamais pour les réciter tels quels. C&rsquo;est la conviction de
-              WeiD depuis toujours, qu&rsquo;Ascension porte en ligne.
+              on les <Highlight tone="navy">comprend</Highlight> : pour
+              s&rsquo;en inspirer et se les{" "}
+              <Highlight tone="navy">approprier</Highlight>, jamais pour les
+              réciter tels quels. C&rsquo;est la conviction de WeiD depuis
+              toujours, qu&rsquo;Ascension porte en ligne.
             </p>
-            <p className="mt-6 max-w-2xl text-sm leading-relaxed text-cream/80 md:text-base">
-              <span className="font-semibold text-orange-light">WeiD</span> est la
-              plus ancienne racine indo-européenne pour désigner le savoir.
-              Ascension en hérite le nom comme une promesse : porter cette
-              connaissance bien au-delà de nos classes.
-            </p>
+
+            {/* Dépliant « Qu'est-ce que WeiD ? » (remplace la page histoire-weid) */}
+            <button
+              type="button"
+              onClick={() => setShowWeid((v) => !v)}
+              aria-expanded={showWeid}
+              className="mt-7 inline-flex items-center gap-2 rounded-full border border-cream/25 px-4 py-2 text-sm font-semibold text-cream transition-colors hover:border-orange-light/60 hover:text-orange-light"
+            >
+              Qu&rsquo;est-ce que WeiD&nbsp;?
+              <span
+                aria-hidden="true"
+                className={`transition-transform duration-300 ${showWeid ? "rotate-180" : ""}`}
+              >
+                ⌄
+              </span>
+            </button>
+          </div>
+
+          {/* Panneau révélé : intro + carte-lien vers le site WeiD */}
+          <div
+            className={`grid transition-all duration-500 ease-out ${
+              showWeid ? "mt-8 [grid-template-rows:1fr] opacity-100" : "mt-0 [grid-template-rows:0fr] opacity-0"
+            }`}
+          >
+            <div className="overflow-hidden">
+              <p className="max-w-2xl text-sm leading-relaxed text-cream/75 md:text-base">
+                Avant Ascension, il y a WeiD : la prépa dont nous reprenons la
+                méthode et l&rsquo;équipe. Son histoire est racontée sur son site —
+                nous vous y emmenons.
+              </p>
+              <a
+                href="https://weid.education/notre-histoire"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Lire l'histoire complète de WeiD sur weid.education (nouvel onglet)"
+                className="group mt-6 grid overflow-hidden rounded-3xl border border-cream/15 bg-cream/[0.04] transition-colors hover:border-orange/60 hover:bg-cream/[0.07] md:grid-cols-2"
+              >
+                <div className="relative aspect-[16/10] overflow-hidden md:aspect-auto md:h-full md:min-h-[18rem]">
+                  <div className="absolute inset-x-0 top-0 z-20 flex items-center gap-3 bg-navy-deep/85 px-4 py-2.5 backdrop-blur">
+                    <span aria-hidden="true" className="flex gap-1.5">
+                      <span className="h-2.5 w-2.5 rounded-full bg-orange/60" />
+                      <span className="h-2.5 w-2.5 rounded-full bg-cream/25" />
+                      <span className="h-2.5 w-2.5 rounded-full bg-cream/15" />
+                    </span>
+                    <span className="truncate rounded-md bg-cream/10 px-2.5 py-1 text-xs text-cream/60">
+                      weid.education/notre-histoire
+                    </span>
+                  </div>
+                  <img
+                    src="/ascension/brand/histoire-weid.jpg"
+                    alt="Inauguration de WeiD — l'équipe et les premières promotions réunies"
+                    className="h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-[1.03]"
+                  />
+                  <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-navy-deep via-navy-deep/40 to-navy-deep/10" />
+                  <div className="absolute inset-x-0 bottom-0 p-6 md:p-8">
+                    <p className="text-xs font-semibold uppercase tracking-[0.22em] text-orange-light">
+                      WeiD
+                    </p>
+                    <p className="mt-2 font-display text-2xl leading-tight text-cream md:text-3xl">
+                      Notre Histoire
+                    </p>
+                  </div>
+                </div>
+                <div className="flex flex-col justify-center p-8 md:p-10">
+                  <p className="text-xs font-semibold uppercase tracking-[0.22em] text-orange-light">
+                    Sur le site de la prépa
+                  </p>
+                  <h2 className="mt-3 text-2xl leading-tight text-cream md:text-3xl">
+                    Raisons profondes, rencontres humaines
+                  </h2>
+                  <p className="mt-4 text-base leading-relaxed text-cream/70">
+                    La rencontre de deux montagnards, une conviction sur la
+                    transmission, les premières promotions : tout est raconté, de{" "}
+                    <strong className="font-semibold text-orange-light">
+                      « La rencontre »
+                    </strong>{" "}
+                    jusqu&rsquo;aux témoignages des étudiants.
+                  </p>
+                  <span className="mt-6 inline-flex items-center gap-2 self-start rounded-full bg-orange px-6 py-3 text-sm font-semibold text-navy transition-colors group-hover:bg-orange-light">
+                    Lire l&rsquo;histoire complète sur weid.education
+                    <span aria-hidden="true" className="transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5">
+                      &#8599;
+                    </span>
+                  </span>
+                </div>
+              </a>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* ====== 2. UNE COPIE QUI PENSE (méthode) ====== */}
-      <Section tone="navy">
+      {/* ====== 2. ÊTRE LE MEILLEUR SUR DIX PAGES (cream) ====== */}
+      <Section tone="cream">
         <Reveal>
           <div className="grid items-start gap-12 lg:grid-cols-2">
             <Figure
+              tone="cream"
               src="/ascension/brand/etudiante-copie.jpg"
               alt="Une étudiante WeiD au travail sur une copie"
-              caption="Une copie qui pense."
+              caption="Rédiger pour démontrer"
             />
             <div>
               <SectionHeading
+                tone="cream"
                 eyebrow="Les attendus du concours"
                 title={
                   <>
-                    Être le meilleur sur{" "}
-                    <Highlight tone="navy">dix pages</Highlight>
+                    Être le meilleur sur <Highlight>dix pages</Highlight>
                   </>
                 }
               />
-              <p className="mt-5 text-base leading-relaxed text-cream/80">
+              <p className="mt-5 text-base leading-relaxed text-navy/75">
                 Réussir un concours, ce n&rsquo;est pas être le plus érudit, ni
                 même le meilleur dans la matière. C&rsquo;est être le meilleur sur
-                une dizaine de pages, face à une épreuve aux attendus très précis.
+                une dizaine de pages, face à une épreuve aux{" "}
+                <OC>attendus très précis</OC>.
               </p>
-              <p className="mt-4 text-base leading-relaxed text-cream/80">
+              <p className="mt-4 text-base leading-relaxed text-navy/75">
                 Or ces attendus ne se résument pas à connaître telle référence ou
                 à exécuter tel exercice. Ce que le correcteur cherche, c&rsquo;est
-                une façon de penser. Une copie qui comprend ne cite pas un exemple
-                : elle le relie, non pas aux seuls mots du sujet, mais aux enjeux
-                que chaque fait soulève.
+                une façon de penser. Une copie qui comprend ne cite pas un
+                exemple : elle le <OC>relie</OC>, non pas aux seuls mots du sujet,
+                mais aux <OC>enjeux</OC> que chaque fait soulève.
               </p>
-              <blockquote className="mt-6 border-l-2 border-orange/60 pl-5 text-base italic leading-relaxed text-cream/85">
+              <blockquote className="mt-6 border-l-2 border-orange-deep pl-5 text-base italic leading-relaxed text-navy/80">
                 Sur un sujet liant ressources énergétiques et développement, dire
                 que l&rsquo;Algérie court un risque si ses exportations de gaz
                 faiblissent, c&rsquo;est énoncer un fait. Le relier, c&rsquo;est
                 aller plus loin. Un risque pour l&rsquo;État, dont le budget ne
-                tiendrait qu&rsquo;à une ressource unique et fragile. Un risque
-                pour la société, car ces secteurs emploient peu et ne forment
-                guère. Un risque géopolitique, par la dépendance qu&rsquo;ils
-                installent.{" "}
-                <Highlight tone="navy">Voilà une copie qui pense.</Highlight>
+                tiendrait qu&rsquo;à une ressource unique et dont les cours sont
+                volatils. Un risque pour la société, car ces secteurs emploient
+                peu et ne forment guère. Un risque géopolitique, par la dépendance
+                qu&rsquo;ils installent. <OC>Voilà une copie qui pense.</OC>
               </blockquote>
             </div>
           </div>
         </Reveal>
       </Section>
 
-      {/* ====== 3. ACCOMPAGNEMENT, PRATIQUE, EFFICACITÉ ====== */}
-      <Section tone="cream">
+      {/* ====== 3. NOTRE MÉTHODE — TROIS LEVIERS (navy) ====== */}
+      <Section tone="navy">
         <Reveal>
           <SectionHeading
-            tone="cream"
             eyebrow="Notre méthode"
             title="Accompagnement, pratique, efficacité"
-            subtitle="Trois leviers que nous avons vus, année après année, faire la différence. Réunis, ils donnent son nom à Ascension."
+            subtitle="Trois leviers que nous avons vus, année après année, faire la différence."
           />
         </Reveal>
         <div className="mt-12 space-y-8">
-          {LEVIERS.map((l, i) => (
-            <Reveal key={l.label} delay={i * 80}>
-              <div className="grid gap-3 border-t border-navy/10 pt-8 md:grid-cols-[220px_1fr] md:gap-10">
-                <h3 className="font-display text-2xl text-orange-deep">{l.label}</h3>
-                <p className="text-base leading-relaxed text-navy/75">{l.text}</p>
-              </div>
-            </Reveal>
-          ))}
-        </div>
-        <Reveal>
-          <p className="mt-10 max-w-3xl text-lg leading-relaxed text-navy/80">
-            Accompagnement, pratique, efficacité : ces trois mots réunis,{" "}
-            <Highlight>c&rsquo;est Ascension</Highlight>.
-          </p>
-        </Reveal>
-      </Section>
-
-      {/* ====== 4. CE QUI NE SE GÉNÈRE PAS (l'humain) ====== */}
-      <Section tone="navy">
-        <Reveal>
-          <div className="grid items-start gap-12 lg:grid-cols-2">
-            <div>
-              <SectionHeading
-                eyebrow="L'humain, irremplaçable"
-                title="Ce qui ne se génère pas"
-              />
-              <p className="mt-5 text-base leading-relaxed text-cream/80">
-                À l&rsquo;ère du contenu généré en trois secondes, beaucoup
-                d&rsquo;offres en ligne se ressemblent : une vidéo enregistrée une
-                fois pour toutes, du name-dropping de concepts mal compris, la
-                promesse qu&rsquo;il faudrait absolument l&rsquo;une des deux ou
-                trois prépas parisiennes, et pour le reste des contenus dopés à
-                ChatGPT.
-              </p>
-              <p className="mt-4 text-base leading-relaxed text-cream/80">
-                Ce qui reste, selon nous, ne se génère pas : l&rsquo;expérience,
-                l&rsquo;accompagnement, des gens qui sont passés par là et qui
-                sont vraiment présents. Un bon professeur lit sur un visage ce qui
-                est compris et ce qui ne l&rsquo;est pas, sait quel passage
-                réexpliquer et quelle image fera mouche. C&rsquo;est de
-                l&rsquo;empathie, et{" "}
-                <Highlight tone="navy">une IA ne ressent pas</Highlight>.
-              </p>
-              <p className="mt-4 text-base leading-relaxed text-cream/80">
-                <Highlight tone="navy">
-                  L&rsquo;humain et le présentiel sont irremplaçables.
-                </Highlight>{" "}
-                Les faire vivre en ligne est difficile, et nous savons le faire :
-                depuis trois ans, notre programme Talents accompagne à distance
-                des sportifs de haut niveau, réunis quelques fois par an en
-                séminaire, avec des documents à préparer, des cours en visio
-                interactifs, des points mensuels. Ascension hérite de ce
-                savoir-faire.
+          <Reveal>
+            <div className="grid gap-3 border-t border-cream/10 pt-8 md:grid-cols-[220px_1fr] md:gap-10">
+              <h3 className="font-display text-2xl text-orange-light">L&rsquo;accompagnement</h3>
+              <p className="text-base leading-relaxed text-cream/80">
+                Un étudiant croit travailler pour lui. En réalité, il travaille
+                aussi pour quelqu&rsquo;un d&rsquo;autre : idéalement, le lui-même
+                de demain. Devenir ce moi du futur, c&rsquo;est prendre sept ou
+                huit points dans une matière. Impossible&nbsp;? Pas si vous vous
+                prenez <Highlight tone="navy">un point par mois</Highlight>.
+                Ascension vous dit exactement quoi faire, et quand, pour y
+                arriver. En carré comme en khûbe, c&rsquo;est{" "}
+                <Highlight tone="navy">la méthode qui fait la différence</Highlight>,
+                et nous vous aidons à l&rsquo;acquérir.
               </p>
             </div>
-            <Figure
-              src="/ascension/brand/accompagnement-semaine.jpg"
-              alt="Un professeur WeiD accompagnant un étudiant"
-              caption="L'empathie ne se génère pas."
-            />
-          </div>
-        </Reveal>
-
-        {/* Effectifs — notre force (pas une attaque). */}
-        <Reveal>
-          <div className="mt-12 border-t border-cream/10 pt-8">
-            <p className="max-w-3xl text-base leading-relaxed text-cream/80">
-              Encore faut-il avoir le temps de s&rsquo;occuper de chacun. Dans bien
-              des prépas, on est quarante-huit par classe : à ce nombre, un
-              professeur ne peut pas suivre chacun, et le travail décisif se fait
-              ailleurs. Chez WeiD, on est{" "}
-              <Highlight tone="navy">vingt-huit</Highlight> au maximum, vingt en
-              khûbe — assez peu pour suivre chacun de près. Ascension porte cet
-              accompagnement en ligne : un parcours qui vous dit quoi travailler
-              chaque jour, des plans et des annales repris avec un professeur, des
-              points réguliers pour vous corriger et vous relancer.{" "}
-              <Highlight tone="navy">C&rsquo;est le cœur du programme.</Highlight>
-            </p>
-          </div>
-        </Reveal>
+          </Reveal>
+          <Reveal delay={80}>
+            <div className="grid gap-3 border-t border-cream/10 pt-8 md:grid-cols-[220px_1fr] md:gap-10">
+              <h3 className="font-display text-2xl text-orange-light">La pratique</h3>
+              <p className="text-base leading-relaxed text-cream/80">
+                On apprend en cours ;{" "}
+                <Highlight tone="navy">on progresse en pratiquant</Highlight>. En
+                maths, cela veut dire des annales, encore des annales,
+                jusqu&rsquo;à ce qu&rsquo;un chapitre devienne une évidence et que
+                les exercices deviennent des automatismes. En économie comme en
+                géopolitique, distinguer le cœur du sujet de ce qui n&rsquo;est
+                pas le sujet en deux minutes, parce que{" "}
+                <Highlight tone="navy">les réflexes d&rsquo;analyse sont là</Highlight>.
+              </p>
+            </div>
+          </Reveal>
+          <Reveal delay={160}>
+            <div className="grid gap-3 border-t border-cream/10 pt-8 md:grid-cols-[220px_1fr] md:gap-10">
+              <h3 className="font-display text-2xl text-orange-light">L&rsquo;efficacité</h3>
+              <p className="text-base leading-relaxed text-cream/80">
+                L&rsquo;essentiel est sans cesse menacé par l&rsquo;insignifiant
+                (René Char). En économie, en philosophie, en civilisation
+                anglo-saxonne, vouloir tout savoir, c&rsquo;est risquer de se
+                noyer dans la masse de connaissances.{" "}
+                <Highlight tone="navy">Réussir, c&rsquo;est trier</Highlight> :
+                repérer ce qui sert, le maîtriser parfaitement, et comprendre le
+                reste sans chercher à tout retenir. Nous vous donnons accès aux{" "}
+                <Highlight tone="navy">ressources les plus utiles</Highlight>,
+                déjà mises en forme.
+              </p>
+            </div>
+          </Reveal>
+        </div>
       </Section>
 
-      {/* ====== 5. L'ILLUSION DU SAVOIR (dette cognitive CONSERVÉE) ====== */}
+      {/* ====== 4. L'ILLUSION DU SAVOIR (cream) — dette cognitive conservée ====== */}
       <Section tone="cream">
         <Reveal>
           <div className="grid gap-10 lg:grid-cols-[1fr_minmax(240px,320px)] lg:items-start lg:gap-14">
@@ -379,17 +386,24 @@ export default function VisionPedagogique() {
               </h2>
               <div className="mt-6 space-y-5 text-sm leading-relaxed text-navy/75 md:text-base">
                 <p>
-                  Reste une illusion plus insidieuse : croire que le savoir est
-                  désormais à portée de clic. Plusieurs initiatives ont annoncé
-                  vouloir donner accès à tous aux connaissances nécessaires pour
-                  réussir. Ces sites gratuits, aux intentions louables,
-                  n&rsquo;en diffusent pas moins un savoir incomplet, et des
-                  connaissances souvent inexactes, qui nuisent plus qu&rsquo;elles
-                  ne servent à ceux qui les utilisent. Le phénomène est de surcroît
-                  exacerbé par l&rsquo;arrivée de l&rsquo;IA, qui donne aux jeunes
-                  intégrés qui l&rsquo;emploient une illusion de compétence sur des
+                  L&rsquo;inflation de la quantité de contenu dédié aux classes
+                  préparatoires ECG disponible en ligne entretient depuis
+                  plusieurs années une illusion insidieuse :{" "}
+                  <Highlight>croire que tout un chacun est capable d&rsquo;enseigner</Highlight>.
+                  Les sites tenus par des diplômés de grandes écoles et sur
+                  lesquels les étudiants complètent souvent leurs cours ont
+                  largement contribué à cet état de fait. Malgré leurs intentions
+                  louables, ils n&rsquo;en diffusent pas moins un savoir
+                  incomplet, et des connaissances souvent inexactes, qui nuisent
+                  plus qu&rsquo;elles ne servent à ceux qui les utilisent. Le
+                  phénomène est de surcroît exacerbé par l&rsquo;arrivée de
+                  l&rsquo;IA, qui donne aux jeunes intégrés qui l&rsquo;emploient
+                  une <Highlight>illusion de compétence</Highlight> sur des
                   matières qu&rsquo;ils ne maîtrisaient qu&rsquo;approximativement
-                  quelques mois avant d&rsquo;être promus rédacteurs.
+                  quelques mois avant d&rsquo;être promus rédacteurs. Pullulent
+                  alors les générateurs ChatGPT de «&nbsp;plans parfaits&nbsp;» en
+                  ESH ou HGG, qui n&rsquo;ont que la forme d&rsquo;une dissertation
+                  sans en avoir le fond.
                 </p>
                 <p>
                   La multiplication des supports de travail et des contenus à
@@ -402,9 +416,9 @@ export default function VisionPedagogique() {
               </div>
               <p className="mt-8 max-w-3xl border-l-2 border-orange-deep pl-6 font-display text-lg leading-snug text-navy md:text-xl">
                 Il ne s&rsquo;agit pas de critiquer les outils, dont les qualités
-                sont indéniables, mais de réfléchir à la meilleure façon
-                d&rsquo;en user afin de s&rsquo;assurer une place dans
-                l&rsquo;école de vos ambitions
+                sont indéniables, mais de réfléchir à la{" "}
+                <OC>meilleure façon d&rsquo;en user</OC> afin de s&rsquo;assurer
+                une place dans l&rsquo;école de vos ambitions
               </p>
             </div>
             <Figure
@@ -412,20 +426,79 @@ export default function VisionPedagogique() {
               ratio="aspect-[3/4]"
               src="/ascension/brand/illusion-trompette.jpg"
               alt="Un professeur de WeiD jouant de la trompette devant une bibliothèque"
-              caption="Le savoir ne s'improvise pas."
+              caption="Le savoir ne s'improvise pas"
             />
           </div>
         </Reveal>
       </Section>
 
-      {/* ====== 6. L'ÉQUIPE — L'ANAPHORE (sublimée) ====== */}
+      {/* ====== 5. CE QUI NE SE GÉNÈRE PAS (navy) — + encart distanciel ====== */}
       <Section tone="navy">
         <Reveal>
+          <div className="grid items-start gap-12 lg:grid-cols-2">
+            <div>
+              <SectionHeading
+                eyebrow="L'humain, irremplaçable"
+                title="Ce qui ne se génère pas"
+              />
+              <p className="mt-5 text-base leading-relaxed text-cream/80">
+                Ce qui assure la réussite d&rsquo;un étudiant, selon nous, ne se
+                génère pas : l&rsquo;expérience et l&rsquo;accompagnement de
+                professeurs qui ont conduit des générations d&rsquo;étudiants aux
+                concours. Un bon professeur lit sur un visage ce qui est compris et
+                ce qui ne l&rsquo;est pas, sait quel passage réexpliquer et quelle
+                image fera mouche. C&rsquo;est de l&rsquo;empathie, et{" "}
+                <Highlight tone="navy">une IA ne ressent pas</Highlight>.
+              </p>
+            </div>
+            <Figure
+              src="/ascension/brand/accompagnement-semaine.jpg"
+              alt="Un professeur WeiD accompagnant un étudiant"
+              caption="L'empathie ne se génère pas."
+            />
+          </div>
+        </Reveal>
+
+        {/* Encart distanciel — carte CRÈME qui tranche fort sur le fond navy */}
+        <Reveal>
+          <div className="mt-12 overflow-hidden rounded-3xl bg-cream p-8 text-navy shadow-2xl md:p-10">
+            <p className="mb-4 text-xs font-semibold uppercase tracking-[0.22em] text-orange-deep">
+              Le distanciel, sans la distance
+            </p>
+            <p className="text-base leading-relaxed text-navy/80">
+              <OC>L&rsquo;humain et le présentiel sont irremplaçables.</OC> Une
+              prépa en ligne ne vaut que si l&rsquo;accompagnement y est aussi
+              présent qu&rsquo;en classe. C&rsquo;est précisément ce que WeiD
+              pratique depuis ses débuts : le parcours Talents enseigne
+              intégralement à distance et fait progresser chaque année des
+              étudiants — sportifs et artistes de haut niveau — dispersés aux
+              quatre coins de la France. Nous n&rsquo;improvisons pas le
+              distanciel : nous le faisons vivre depuis des années.
+            </p>
+            <p className="mt-4 text-base leading-relaxed text-navy/80">
+              Partout, le même fil rouge :{" "}
+              <OC>un accompagnement de chaque instant</OC>. Ce sont les anciens de
+              WeiD qui en parlent le mieux — leurs témoignages vous attendent sur
+              la page «&nbsp;Qu&rsquo;est-ce qu&rsquo;Ascension&nbsp;?&nbsp;».
+            </p>
+            <Link
+              to="/qui-sommes-nous"
+              className="mt-6 inline-flex items-center gap-2 rounded-full bg-orange px-6 py-3 text-sm font-semibold text-navy transition-colors hover:bg-orange-light"
+            >
+              Lire les témoignages des anciens <span aria-hidden="true">&rarr;</span>
+            </Link>
+          </div>
+        </Reveal>
+      </Section>
+
+      {/* ====== 6. L'ÉQUIPE — L'ANAPHORE (cream) ====== */}
+      <Section tone="cream">
+        <Reveal>
           <div className="max-w-3xl">
-            <p className="mb-3 text-xs font-semibold uppercase tracking-[0.22em] text-orange-light">
+            <p className="mb-3 text-xs font-semibold uppercase tracking-[0.22em] text-orange-deep">
               Celles et ceux qui enseignent
             </p>
-            <h2 className="text-2xl leading-tight md:text-3xl">
+            <h2 className="text-2xl leading-tight text-navy md:text-3xl">
               WeiD Ascension, c&rsquo;est&hellip;
             </h2>
           </div>
@@ -433,15 +506,13 @@ export default function VisionPedagogique() {
         <div className="mt-12">
           {EQUIPE.map((e, i) => (
             <Reveal key={e.lead} delay={(i % 2) * 70}>
-              <div className="grid gap-x-6 gap-y-1 border-t border-cream/10 py-7 md:grid-cols-[5rem_1fr] md:gap-x-8">
-                <span className="font-display text-3xl leading-none text-orange-light/40 md:text-4xl">
+              <div className="grid gap-x-6 gap-y-1 border-t border-navy/10 py-7 md:grid-cols-[5rem_1fr] md:gap-x-8">
+                <span className="font-display text-3xl leading-none text-orange-deep/40 md:text-4xl">
                   {String(i + 1).padStart(2, "0")}
                 </span>
                 <div>
-                  <p className="font-display text-xl text-cream md:text-2xl">
-                    {e.lead}
-                  </p>
-                  <p className="mt-2 text-sm leading-relaxed text-cream/70 md:text-base">
+                  <p className="font-display text-xl text-navy md:text-2xl">{e.lead}</p>
+                  <p className="mt-2 text-sm leading-relaxed text-navy/70 md:text-base">
                     {e.body}
                   </p>
                 </div>
@@ -451,30 +522,28 @@ export default function VisionPedagogique() {
         </div>
       </Section>
 
-      {/* ====== 7. L'ESPRIT WeiD (émulation + jamais la peur) ====== */}
-      <Section tone="cream">
+      {/* ====== 7. L'ÉMULATION, JAMAIS L'HUMILIATION (navy) ====== */}
+      <Section tone="navy">
         <Reveal>
           <div className="grid items-center gap-12 lg:grid-cols-2">
             <Figure
-              tone="cream"
               src="/ascension/brand/pilier-communaute.jpg"
               alt="La communauté d'étudiants WeiD qui s'entraide"
               caption="Plus sûr de soi, semaine après semaine."
             />
             <div>
               <SectionHeading
-                tone="cream"
                 eyebrow="Notre façon de pousser"
                 title="L'émulation, jamais l'humiliation"
               />
-              <p className="mt-5 text-base leading-relaxed text-navy/75">
+              <p className="mt-5 text-base leading-relaxed text-cream/80">
                 Chacun garde ses souvenirs de prépa. Certains professeurs brisent
                 une confiance par une remarque de trop. D&rsquo;autres débloquent
                 une vocation, une carrière, un rêve. Nous savons de quel côté nous
                 voulons être.
               </p>
-              <p className="mt-4 text-base leading-relaxed text-navy/75">
-                <Highlight>
+              <p className="mt-4 text-base leading-relaxed text-cream/80">
+                <Highlight tone="navy">
                   La bienveillance est un mot galvaudé pour une attitude qui se
                   perd.
                 </Highlight>{" "}
@@ -488,125 +557,89 @@ export default function VisionPedagogique() {
             </div>
           </div>
         </Reveal>
+      </Section>
 
-        {/* On ne vous vendra jamais la peur (clôture de l'esprit WeiD) */}
+      {/* ====== 8. ON NE VOUS VENDRA JAMAIS LA PEUR (cream + encart navy qui se détache) ====== */}
+      <Section tone="cream">
         <Reveal>
-          <div className="mx-auto mt-16 max-w-3xl border-t border-navy/10 pt-12 text-center">
-            <p className="mb-3 text-xs font-semibold uppercase tracking-[0.22em] text-orange-deep">
+          <div className="mx-auto max-w-3xl overflow-hidden rounded-3xl bg-navy-deep p-10 text-center text-cream shadow-2xl ring-1 ring-orange/30 md:p-14">
+            <p className="mb-3 text-xs font-semibold uppercase tracking-[0.22em] text-orange-light">
               Notre promesse
             </p>
-            <h3 className="font-display text-2xl leading-tight text-navy md:text-3xl">
+            <h2 className="font-display text-3xl leading-tight md:text-4xl">
               On ne vous vendra jamais la peur
-            </h3>
-            <p className="mt-5 text-lg leading-relaxed text-navy/75">
+            </h2>
+            <p className="mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-cream/80">
               Une myriade d&rsquo;offres jouent sur la même corde : sans elles, ce
               serait l&rsquo;échec assuré. Nous disons l&rsquo;inverse. On peut
               réussir sans nous. Avec nous, c&rsquo;est mieux.{" "}
-              <Highlight>Beaucoup mieux.</Highlight>
+              <Highlight tone="navy">Beaucoup mieux.</Highlight>
             </p>
           </div>
         </Reveal>
       </Section>
 
-      {/* ====== 8. BIEN PLUS QU'UNE ÉCOLE ====== */}
-      <Section tone="navy">
-        <Reveal>
-          <div className="grid items-center gap-12 lg:grid-cols-2">
-            <div>
-              <SectionHeading
-                eyebrow="Ce qui reste"
-                title="Bien plus qu'une école"
-              />
-              <p className="mt-5 text-base leading-relaxed text-cream/80">
-                Au-delà de l&rsquo;école dont on rêve, et qu&rsquo;on veut vous
-                voir intégrer, vous repartirez avec une exigence, une façon de
-                travailler, une façon de penser. Des réflexes qui vous donneront,
-                bien après le concours, la capacité d&rsquo;analyser et de prendre
-                de la hauteur face à l&rsquo;actualité et à ses simplifications.{" "}
-                <Highlight tone="navy">
-                  C&rsquo;est tout le sens du mot Ascension.
-                </Highlight>
+      {/* ====== 9. CE EN QUOI NOUS CROYONS — deux piliers sur fond photo (navy) ====== */}
+      <section className="relative overflow-hidden bg-navy text-cream">
+        <img
+          src="/ascension/brand/meme-concours.jpg"
+          alt=""
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center"
+        />
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-navy/82" />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-navy-deep/90 via-navy/70 to-navy/80"
+        />
+        <div className="relative z-10 mx-auto w-full max-w-6xl px-6 py-20 md:py-28">
+          <Reveal>
+            <div className="mx-auto max-w-3xl text-center [text-shadow:0_2px_18px_rgba(9,26,41,0.6)]">
+              <p className="mb-3 text-xs font-semibold uppercase tracking-[0.22em] text-orange-light">
+                Ce en quoi nous croyons
               </p>
+              <h2 className="text-3xl leading-tight md:text-4xl">
+                Deux convictions qui nous tiennent
+              </h2>
             </div>
-            <Figure
-              src="/ascension/brand/pourquoi-outdoor.jpg"
-              alt="Étudiants et encadrants WeiD lors d'un séminaire en extérieur"
-              caption="Prendre de la hauteur."
-            />
+          </Reveal>
+          <div className="mt-12 grid gap-6 md:grid-cols-2">
+            <Reveal>
+              <div className="h-full rounded-2xl border border-cream/15 bg-navy-deep/65 p-8 shadow-xl backdrop-blur-md">
+                <h3 className="font-display text-2xl text-cream">Bien plus qu&rsquo;une école</h3>
+                <p className="mt-4 text-base leading-relaxed text-cream/85">
+                  Au-delà de l&rsquo;école dont on rêve, et qu&rsquo;on veut vous
+                  voir intégrer, vous repartirez avec une exigence, une façon de
+                  travailler, une façon de penser. Des réflexes qui vous
+                  donneront, bien après le concours, la capacité
+                  d&rsquo;analyser et de prendre de la hauteur face à
+                  l&rsquo;actualité et à ses simplifications.{" "}
+                  <Highlight tone="navy">C&rsquo;est tout le sens du mot Ascension.</Highlight>
+                </p>
+              </div>
+            </Reveal>
+            <Reveal delay={80}>
+              <div className="h-full rounded-2xl border border-cream/15 bg-navy-deep/65 p-8 shadow-xl backdrop-blur-md">
+                <h3 className="font-display text-2xl text-cream">
+                  L&rsquo;excellence ne dépend pas d&rsquo;un code postal
+                </h3>
+                <p className="mt-4 text-base leading-relaxed text-cream/85">
+                  Depuis la création de WeiD, ses professeurs et ses fondateurs
+                  ont souvent été confrontés au cas d&rsquo;étudiants qui ne
+                  pouvaient candidater loin de chez eux faute d&rsquo;une
+                  acceptation en internat et de loyers parisiens élevés. Ils
+                  passent pourtant le même concours, ils entretiennent les mêmes
+                  rêves. Ascension leur permet aujourd&rsquo;hui d&rsquo;obtenir un
+                  accompagnement d&rsquo;excellence,{" "}
+                  <Highlight tone="navy">depuis chez eux</Highlight>.
+                </p>
+              </div>
+            </Reveal>
           </div>
-        </Reveal>
-      </Section>
+        </div>
+      </section>
 
-      {/* ====== 9. CE EN QUOI NOUS CROYONS (égalité — position discrète) ====== */}
-      <Section tone="cream">
-        <Reveal>
-          <div className="mx-auto max-w-3xl text-center">
-            <p className="mb-3 text-xs font-semibold uppercase tracking-[0.22em] text-orange-deep">
-              Ce en quoi nous croyons
-            </p>
-            <h2 className="text-2xl leading-tight text-navy md:text-3xl">
-              L&rsquo;excellence ne dépend pas d&rsquo;un code postal
-            </h2>
-            <p className="mt-5 text-base leading-relaxed text-navy/70">
-              Depuis la création de WeiD, ses professeurs et ses fondateurs se
-              sont beaucoup interrogés sur certaines injustices de la classe
-              préparatoire. Il y a ceux dont les parents peuvent payer un
-              professeur particulier toutes les semaines, et ceux qui ne pourront
-              candidater loin de chez eux faute d&rsquo;une acceptation en internat
-              et de loyers parisiens élevés.
-            </p>
-            <p className="mt-5 font-display text-lg leading-snug text-orange-deep md:text-xl">
-              Tous passent pourtant le même concours, tous entretiennent les mêmes
-              rêves
-            </p>
-          </div>
-        </Reveal>
-      </Section>
-
-      {/* ====== 10. LE DISTANCIEL, SANS LA DISTANCE ====== */}
-      <Section tone="navy">
-        <Reveal>
-          <div className="max-w-3xl">
-            <p className="mb-3 text-xs font-semibold uppercase tracking-[0.22em] text-orange-light">
-              Le distanciel, sans la distance
-            </p>
-            <h2 className="text-2xl leading-tight md:text-3xl">
-              Nous enseignons en ligne depuis nos débuts
-            </h2>
-            <div className="mt-6 space-y-5 text-sm leading-relaxed text-cream/75 md:text-base">
-              <p>
-                Une prépa en ligne ne vaut que si l&rsquo;accompagnement y est
-                aussi présent qu&rsquo;en classe. C&rsquo;est précisément ce que
-                WeiD pratique depuis ses débuts : le programme{" "}
-                <Highlight tone="navy">Talents</Highlight> enseigne intégralement à
-                distance — cours en visioconférence, séances rejouables, suivi
-                personnalisé — et fait progresser chaque année des étudiants
-                dispersés aux quatre coins de la France. Nous n&rsquo;improvisons
-                pas le distanciel : nous le faisons vivre depuis des années.
-              </p>
-              <p>
-                Partout, le même fil rouge :{" "}
-                <Highlight tone="navy">
-                  un accompagnement de chaque instant
-                </Highlight>
-                . Ce sont les anciens de WeiD qui en parlent le mieux — leurs
-                témoignages vous attendent sur la page « Qu&rsquo;est-ce
-                qu&rsquo;Ascension&nbsp;? ».
-              </p>
-            </div>
-            <div className="mt-8">
-              <Link
-                to="/qui-sommes-nous"
-                className="text-sm font-semibold text-orange-light underline-offset-4 hover:underline"
-              >
-                Lire les témoignages des anciens &rarr;
-              </Link>
-            </div>
-          </div>
-        </Reveal>
-      </Section>
-
-      {/* ====== CLÔTURE — SIGNATURE EN IMAGE PLEIN CADRE ====== */}
+      {/* ====== CLÔTURE — SIGNATURE EN IMAGE PLEIN CADRE (navy-deep) ====== */}
       <section className="relative flex items-center overflow-hidden bg-navy-deep text-cream">
         <img
           src="/ascension/brand/hero-montagne.jpg"
@@ -637,12 +670,6 @@ export default function VisionPedagogique() {
               <CTAButton href="/notre-offre" variant="ghost">
                 Découvrir notre offre
               </CTAButton>
-              <Link
-                to="/qui-sommes-nous/histoire-weid"
-                className="text-sm font-semibold text-orange-light underline-offset-4 hover:underline"
-              >
-                Lire l&rsquo;histoire de WeiD &rarr;
-              </Link>
             </div>
           </Reveal>
         </div>

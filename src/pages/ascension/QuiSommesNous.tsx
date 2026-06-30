@@ -43,10 +43,10 @@ export default function QuiSommesNousHub() {
             </h1>
             <p className="mt-5 max-w-2xl text-sm leading-relaxed text-cream/80 md:text-base">
               WeiD Ascension est porté par les professeurs et l&apos;équipe de la
-              prépa WeiD — alumni d&apos;HEC, docteurs, agrégés, diplômés des
-              grandes écoles. Ils ont passé et réussi les concours&nbsp;: c&apos;est
-              aujourd&apos;hui leur métier de vous y mener. Les mêmes méthodes, les
-              mêmes contenus, désormais en ligne.
+              prépa WeiD — agrégés, docteurs, alumni d&apos;HEC, diplômés des
+              grandes écoles. Ceux qui vous accompagnent ont passé et réussi les
+              concours&nbsp;: c&apos;est aujourd&apos;hui leur métier de vous y
+              mener.
             </p>
           </div>
 
@@ -64,7 +64,7 @@ export default function QuiSommesNousHub() {
               title="L'équipe pédagogique"
             >
               Vos interlocuteurs à visage découvert : docteurs, agrégés et diplômés
-              des grandes écoles, qui écrivent eux-mêmes les contenus.
+              des grandes écoles.
             </PorteCard>
             <PorteCard
               href="/qui-sommes-nous/partenariats"
