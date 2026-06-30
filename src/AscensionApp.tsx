@@ -23,7 +23,6 @@ import PreviewDaily from "@/pages/ascension/PreviewDaily";
 import QuiSommesNous from "@/pages/ascension/QuiSommesNous";
 import QuiEquipe from "@/pages/ascension/QuiEquipe";
 import VisionPedagogique from "@/pages/ascension/VisionPedagogique";
-import QuiHistoireWeiD from "@/pages/ascension/QuiHistoireWeiD";
 import Partenariats from "@/pages/ascension/Partenariats";
 
 // ---- Landing page (HORS coque : ni navbar ni footer) ----
@@ -90,7 +89,9 @@ export default function AscensionApp() {
 
               <Route path="/qui-sommes-nous" element={<QuiSommesNous />} />
               <Route path="/qui-sommes-nous/vision-pedagogique" element={<VisionPedagogique />} />
-              <Route path="/qui-sommes-nous/histoire-weid" element={<QuiHistoireWeiD />} />
+              {/* Ex-page « L'histoire de WeiD » → son contenu vit dans le dépliant
+                  « Qu'est-ce que WeiD ? » de la page Vision pédagogique. */}
+              <Route path="/qui-sommes-nous/histoire-weid" element={<Navigate to="/qui-sommes-nous/vision-pedagogique" replace />} />
               <Route path="/qui-sommes-nous/equipe-pedagogique" element={<QuiEquipe />} />
               <Route path="/qui-sommes-nous/partenariats" element={<Partenariats />} />
 
