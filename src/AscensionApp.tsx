@@ -20,6 +20,7 @@ import MentionsLegales from "@/pages/ascension/MentionsLegales";
 import NousRencontrer from "@/pages/ascension/NousRencontrer";
 import PolitiqueConfidentialite from "@/pages/ascension/PolitiqueConfidentialite";
 import PreviewDaily from "@/pages/ascension/PreviewDaily";
+import PreviewDissertation from "@/pages/ascension/PreviewDissertation";
 import QuiSommesNous from "@/pages/ascension/QuiSommesNous";
 import QuiEquipe from "@/pages/ascension/QuiEquipe";
 import VisionPedagogique from "@/pages/ascension/VisionPedagogique";
@@ -106,6 +107,7 @@ export default function AscensionApp() {
               <Route path="/nous-rencontrer" element={<NousRencontrer />} />
               <Route path="/connexion" element={<Connexion />} />
               <Route path="/preview-daily" element={<PreviewDaily />} />
+              <Route path="/preview-dissertation" element={<PreviewDissertation />} />
 
               <Route path="/mentions-legales" element={<MentionsLegales />} />
               <Route path="/politique-de-confidentialite" element={<PolitiqueConfidentialite />} />
