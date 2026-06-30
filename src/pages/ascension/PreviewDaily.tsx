@@ -7,7 +7,7 @@ export default function PreviewDailyPage() {
       <SectionHeading
         eyebrow="Aperçu plateforme"
         title="Votre Daily English"
-        subtitle="5 minutes par jour. 270 jours. Reformulation, vocabulaire, grammaire — calibré sur l'épreuve ELVi et validé par des professeurs de classe prépa."
+        subtitle="5 minutes par jour. 270 jours. Reformulation, vocabulaire, grammaire — calibré sur l'épreuve ELVi et conçu par Charlotte Audiard, professeur WeiD en carré et khûbe."
         align="center"
         tone="navy-deep"
       />

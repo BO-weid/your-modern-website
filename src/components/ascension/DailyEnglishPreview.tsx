@@ -2,7 +2,12 @@
 import { useState } from "react";
 
 /* ─────────────────────────────────────────────
-   DailyEnglishPreview — v4 (juin 2026)
+   DailyEnglishPreview — v5 (juillet 2026)
+   THÈME CLAIR (demande Bénédicte) : carte blanche sur fond crème,
+   texte navy, BORDEAUX pour les marqueurs de section / l'étape en cours,
+   VERT SAPIN (emerald) pour le validé et les réponses modèles.
+   Palette calée sur la maquette « Daily English » fournie.
+
    Format timeline en 3 étapes — calqué sur l'épreuve ELVi.
    Ordre = ordre de l'épreuve :
    1. Compréhension / synthèse → REFORMULATION (synonymes + verbes)
@@ -10,11 +15,6 @@ import { useState } from "react";
    3. Thème (FR→EN) → GRAMMAIRE
    La civilisation n'est plus un bloc quotidien : elle devient
    un « grand concept » une fois par semaine (le weekend).
-   Features :
-   - Bloc reformulation : boîte à verbes + exercices de reformulation/synonymes
-   - Header + barre de progression STICKY
-   - Numérotation thème (2/4)
-   - Annotations manuscrites du prof (Caveat, légèrement de travers, sans label)
    ────────────────────────────────────────────── */
 
 /* ── Données d'exemple (un vrai Daily English en semaine) ── */
@@ -128,7 +128,7 @@ function Toggle({
     <div>
       <button
         onClick={() => setOpen(!open)}
-        className="flex items-center gap-2 text-sm font-medium text-orange-light hover:text-orange transition-colors cursor-pointer"
+        className="flex items-center gap-2 text-sm font-medium text-bordeaux hover:text-bordeaux-light transition-colors cursor-pointer"
       >
         <span
           className={`inline-block transition-transform ${open ? "rotate-90" : ""}`}
@@ -138,7 +138,7 @@ function Toggle({
         {label}
       </button>
       {open && (
-        <div className="mt-2 ml-5 text-sm leading-relaxed text-cream/80">
+        <div className="mt-3 rounded-lg border-l-2 border-emerald-500 bg-emerald-50 px-4 py-3 text-sm leading-relaxed text-navy/70">
           {children}
         </div>
       )}
@@ -152,7 +152,7 @@ function ProfTip({ children, rotate = "-1.2deg" }: { children: React.ReactNode; 
       className="relative mt-2 -mr-3 ml-2 md:-mr-6 md:ml-4"
       style={{ transform: `rotate(${rotate})` }}
     >
-      <p className="text-lg md:text-xl leading-snug text-orange-light/80 font-[family-name:var(--font-caveat)]">
+      <p className="text-lg md:text-xl leading-snug text-bordeaux/75 font-[family-name:var(--font-caveat)]">
         ✎ {children}
       </p>
     </div>
@@ -183,25 +183,25 @@ export function DailyEnglishPreview() {
   ];
 
   return (
-    <div className="mx-auto max-w-2xl">
+    <div className="mx-auto max-w-2xl rounded-3xl bg-cream p-5 text-navy shadow-2xl ring-1 ring-cream/20 md:p-7">
       {/* ── Header STICKY : titre + progression ── */}
-      <div className="sticky top-0 z-30 bg-navy-deep/95 backdrop-blur-md pb-4 pt-2 -mx-2 px-2">
+      <div className="sticky top-0 z-30 -mx-5 mb-2 rounded-t-3xl bg-cream/95 px-5 pb-4 pt-2 backdrop-blur-md md:-mx-7 md:px-7">
         {/* Titre + streak */}
         <div className="flex items-center justify-between">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-orange-light">
+            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-bordeaux">
               Daily English · Jour {EXAMPLE.day}
             </p>
-            <h3 className="mt-1 text-xl md:text-2xl font-[family-name:var(--font-playfair)]">
+            <h3 className="mt-1 text-xl md:text-2xl font-[family-name:var(--font-playfair)] text-navy">
               {EXAMPLE.weekTheme}{" "}
-              <span className="text-sm font-sans font-normal text-cream/40">
+              <span className="text-sm font-sans font-normal text-navy/40">
                 {EXAMPLE.themeProgress.current}/{EXAMPLE.themeProgress.total}
               </span>
             </h3>
           </div>
           <div className="text-right flex-none ml-4">
             <span className="text-2xl">🔥</span>
-            <p className="text-xs font-bold text-cream/70">{streak} jours</p>
+            <p className="text-xs font-bold text-navy/70">{streak} jours</p>
           </div>
         </div>
 
@@ -229,17 +229,17 @@ export function DailyEnglishPreview() {
                   completedSteps.has(i)
                     ? "bg-emerald-500"
                     : i === currentStep
-                      ? "bg-orange"
-                      : "bg-cream/15"
+                      ? "bg-bordeaux"
+                      : "bg-navy/15"
                 }`}
               />
               <p
                 className={`mt-1.5 text-[10px] font-semibold uppercase tracking-wider ${
                   completedSteps.has(i)
-                    ? "text-emerald-400"
+                    ? "text-emerald-700"
                     : i === currentStep
-                      ? "text-cream/80"
-                      : "text-cream/30"
+                      ? "text-navy/80"
+                      : "text-navy/35"
                 }`}
               >
                 {completedSteps.has(i) ? "✓" : s.icon} {s.label}
@@ -256,20 +256,20 @@ export function DailyEnglishPreview() {
           id="step-0"
           className={`scroll-mt-36 rounded-2xl border p-6 transition-all ${
             currentStep === 0
-              ? "border-orange/40 bg-cream/[0.04]"
+              ? "border-bordeaux/40 bg-bordeaux/[0.03]"
               : completedSteps.has(0)
-                ? "border-emerald-500/30 bg-emerald-500/[0.03]"
-                : "border-cream/10 bg-cream/[0.02] opacity-50"
+                ? "border-emerald-500/40 bg-emerald-50/60"
+                : "border-navy/10 bg-navy/[0.03] opacity-60"
           }`}
         >
           <div className="flex items-center gap-3">
             <span
               className={`flex h-9 w-9 items-center justify-center rounded-full text-base font-bold transition-colors ${
                 completedSteps.has(0)
-                  ? "bg-emerald-500/20 text-emerald-400"
+                  ? "bg-emerald-100 text-emerald-700"
                   : currentStep === 0
-                    ? "bg-orange text-navy"
-                    : "bg-cream/10 text-cream/40"
+                    ? "bg-bordeaux text-cream"
+                    : "bg-navy/[0.06] text-navy/40"
               }`}
             >
               {completedSteps.has(0) ? "✓" : "🔁"}
@@ -278,15 +278,15 @@ export function DailyEnglishPreview() {
               <span
                 className={`text-sm font-semibold uppercase tracking-wide ${
                   currentStep === 0
-                    ? "text-cream"
+                    ? "text-navy"
                     : completedSteps.has(0)
-                      ? "text-cream/70"
-                      : "text-cream/40"
+                      ? "text-navy/60"
+                      : "text-navy/40"
                 }`}
               >
                 Étape 1 · Reformulation
               </span>
-              <span className="ml-2 text-[10px] uppercase tracking-wider text-cream/40">
+              <span className="ml-2 text-[10px] uppercase tracking-wider text-navy/40">
                 Compréhension &amp; synthèse
               </span>
             </div>
@@ -295,24 +295,24 @@ export function DailyEnglishPreview() {
           {(currentStep === 0 || completedSteps.has(0)) && (
             <div className="mt-5 space-y-5">
               {/* Intro */}
-              <p className="text-sm leading-relaxed text-cream/75">
+              <p className="text-sm leading-relaxed text-navy/70">
                 {EXAMPLE.reformulation.intro}
               </p>
 
               {/* Boîte à verbes */}
-              <div className="rounded-xl bg-cream/[0.06] px-5 py-4 space-y-3">
-                <p className="text-sm font-bold text-orange-light">
+              <div className="rounded-xl border-l-4 border-bordeaux/60 bg-bordeaux/[0.04] px-5 py-4 space-y-3">
+                <p className="text-sm font-bold text-bordeaux">
                   Boîte à verbes — varier son expression
                 </p>
                 {EXAMPLE.reformulation.verbBank.map((row) => (
                   <div key={row.base} className="flex flex-wrap items-center gap-2">
-                    <span className="text-sm italic text-cream/60">
+                    <span className="text-sm italic text-navy/55">
                       {row.base} →
                     </span>
                     {row.better.map((b) => (
                       <span
                         key={b}
-                        className="rounded-full bg-cream/10 px-3 py-1 text-xs font-medium text-cream/80"
+                        className="rounded-full bg-navy/[0.06] px-3 py-1 text-xs font-medium text-navy/70"
                       >
                         {b}
                       </span>
@@ -326,16 +326,16 @@ export function DailyEnglishPreview() {
                 {EXAMPLE.reformulation.exercises.map((ex, i) => (
                   <div
                     key={i}
-                    className="rounded-xl border border-cream/10 px-5 py-4"
+                    className="rounded-xl border border-navy/10 px-5 py-4"
                   >
-                    <p className="text-sm text-cream/90 leading-relaxed">
+                    <p className="text-sm text-navy/85 leading-relaxed">
                       {i + 1}. {ex.prompt}
                     </p>
                     <Toggle label="Voir une reformulation modèle">
                       <p>
-                        <strong className="text-emerald-400">{ex.answer}</strong>
+                        <strong className="text-emerald-700">{ex.answer}</strong>
                       </p>
-                      <p className="mt-1 text-cream/60 italic">{ex.hint}</p>
+                      <p className="mt-1 text-navy/55 italic">{ex.hint}</p>
                     </Toggle>
                   </div>
                 ))}
@@ -347,7 +347,7 @@ export function DailyEnglishPreview() {
               {!completedSteps.has(0) && (
                 <button
                   onClick={() => markDone(0)}
-                  className="rounded-full bg-orange px-5 py-2.5 text-sm font-semibold text-navy hover:bg-orange-light transition-colors cursor-pointer"
+                  className="rounded-full bg-bordeaux px-5 py-2.5 text-sm font-semibold text-cream hover:bg-bordeaux-light transition-colors cursor-pointer"
                 >
                   J&apos;ai terminé cette étape →
                 </button>
@@ -361,20 +361,20 @@ export function DailyEnglishPreview() {
           id="step-1"
           className={`scroll-mt-36 rounded-2xl border p-6 transition-all ${
             currentStep === 1
-              ? "border-orange/40 bg-cream/[0.04]"
+              ? "border-bordeaux/40 bg-bordeaux/[0.03]"
               : completedSteps.has(1)
-                ? "border-emerald-500/30 bg-emerald-500/[0.03]"
-                : "border-cream/10 bg-cream/[0.02] opacity-50"
+                ? "border-emerald-500/40 bg-emerald-50/60"
+                : "border-navy/10 bg-navy/[0.03] opacity-60"
           }`}
         >
           <div className="flex items-center gap-3">
             <span
               className={`flex h-9 w-9 items-center justify-center rounded-full text-base font-bold transition-colors ${
                 completedSteps.has(1)
-                  ? "bg-emerald-500/20 text-emerald-400"
+                  ? "bg-emerald-100 text-emerald-700"
                   : currentStep === 1
-                    ? "bg-orange text-navy"
-                    : "bg-cream/10 text-cream/40"
+                    ? "bg-bordeaux text-cream"
+                    : "bg-navy/[0.06] text-navy/40"
               }`}
             >
               {completedSteps.has(1) ? "✓" : "📝"}
@@ -383,15 +383,15 @@ export function DailyEnglishPreview() {
               <span
                 className={`text-sm font-semibold uppercase tracking-wide ${
                   currentStep === 1
-                    ? "text-cream"
+                    ? "text-navy"
                     : completedSteps.has(1)
-                      ? "text-cream/70"
-                      : "text-cream/40"
+                      ? "text-navy/60"
+                      : "text-navy/40"
                 }`}
               >
                 Étape 2 · Vocabulary
               </span>
-              <span className="ml-2 text-[10px] uppercase tracking-wider text-cream/40">
+              <span className="ml-2 text-[10px] uppercase tracking-wider text-navy/40">
                 Pour l&apos;essai
               </span>
             </div>
@@ -399,19 +399,19 @@ export function DailyEnglishPreview() {
 
           {(currentStep === 1 || completedSteps.has(1)) && (
             <div className="mt-5 space-y-4">
-              <div className="rounded-xl bg-cream/[0.06] px-5 py-4">
+              <div className="rounded-xl bg-white px-5 py-4 ring-1 ring-navy/5">
                 <div className="flex items-baseline gap-3 flex-wrap">
-                  <h4 className="text-xl font-bold font-[family-name:var(--font-playfair)]">
+                  <h4 className="text-xl font-bold font-[family-name:var(--font-playfair)] text-navy">
                     {EXAMPLE.word.term}
                   </h4>
-                  <span className="text-sm text-cream/50">
+                  <span className="text-sm text-navy/45">
                     {EXAMPLE.word.pronunciation}
                   </span>
                 </div>
-                <p className="mt-3 text-sm leading-relaxed text-cream/80">
+                <p className="mt-3 text-sm leading-relaxed text-navy/75">
                   {EXAMPLE.word.definition}
                 </p>
-                <p className="mt-3 text-sm leading-relaxed text-cream/60 italic">
+                <p className="mt-3 text-sm leading-relaxed text-navy/55 italic">
                   &ldquo;{EXAMPLE.word.example}&rdquo;
                 </p>
               </div>
@@ -420,21 +420,21 @@ export function DailyEnglishPreview() {
                 {EXAMPLE.word.synonyms.map((s) => (
                   <span
                     key={s}
-                    className="rounded-full bg-cream/10 px-3 py-1 text-xs font-medium text-cream/80"
+                    className="rounded-full bg-navy/[0.06] px-3 py-1 text-xs font-medium text-navy/70"
                   >
                     ≈ {s}
                   </span>
                 ))}
               </div>
 
-              <div className="rounded-xl border border-amber-500/30 bg-amber-500/[0.06] px-5 py-4">
-                <p className="text-xs font-bold uppercase tracking-wide text-amber-400">
+              <div className="rounded-xl border border-amber-500/40 bg-amber-50 px-5 py-4">
+                <p className="text-xs font-bold uppercase tracking-wide text-amber-700">
                   ⚠ Faux-ami
                 </p>
-                <p className="mt-2 text-sm text-cream/80">
+                <p className="mt-2 text-sm text-navy/80">
                   🇫🇷 <em>{EXAMPLE.word.falseFriend.fr}</em>
                 </p>
-                <p className="mt-1 text-sm text-cream/60">
+                <p className="mt-1 text-sm text-navy/60">
                   {EXAMPLE.word.falseFriend.note}
                 </p>
               </div>
@@ -445,7 +445,7 @@ export function DailyEnglishPreview() {
               {!completedSteps.has(1) && (
                 <button
                   onClick={() => markDone(1)}
-                  className="rounded-full bg-orange px-5 py-2.5 text-sm font-semibold text-navy hover:bg-orange-light transition-colors cursor-pointer"
+                  className="rounded-full bg-bordeaux px-5 py-2.5 text-sm font-semibold text-cream hover:bg-bordeaux-light transition-colors cursor-pointer"
                 >
                   J&apos;ai terminé cette étape →
                 </button>
@@ -459,20 +459,20 @@ export function DailyEnglishPreview() {
           id="step-2"
           className={`scroll-mt-36 rounded-2xl border p-6 transition-all ${
             currentStep === 2
-              ? "border-orange/40 bg-cream/[0.04]"
+              ? "border-bordeaux/40 bg-bordeaux/[0.03]"
               : completedSteps.has(2)
-                ? "border-emerald-500/30 bg-emerald-500/[0.03]"
-                : "border-cream/10 bg-cream/[0.02] opacity-50"
+                ? "border-emerald-500/40 bg-emerald-50/60"
+                : "border-navy/10 bg-navy/[0.03] opacity-60"
           }`}
         >
           <div className="flex items-center gap-3">
             <span
               className={`flex h-9 w-9 items-center justify-center rounded-full text-base font-bold transition-colors ${
                 completedSteps.has(2)
-                  ? "bg-emerald-500/20 text-emerald-400"
+                  ? "bg-emerald-100 text-emerald-700"
                   : currentStep === 2
-                    ? "bg-orange text-navy"
-                    : "bg-cream/10 text-cream/40"
+                    ? "bg-bordeaux text-cream"
+                    : "bg-navy/[0.06] text-navy/40"
               }`}
             >
               {completedSteps.has(2) ? "✓" : "🔤"}
@@ -481,15 +481,15 @@ export function DailyEnglishPreview() {
               <span
                 className={`text-sm font-semibold uppercase tracking-wide ${
                   currentStep === 2
-                    ? "text-cream"
+                    ? "text-navy"
                     : completedSteps.has(2)
-                      ? "text-cream/70"
-                      : "text-cream/40"
+                      ? "text-navy/60"
+                      : "text-navy/40"
                 }`}
               >
                 Étape 3 · Grammar
               </span>
-              <span className="ml-2 text-[10px] uppercase tracking-wider text-cream/40">
+              <span className="ml-2 text-[10px] uppercase tracking-wider text-navy/40">
                 Pour le thème
               </span>
             </div>
@@ -498,11 +498,11 @@ export function DailyEnglishPreview() {
           {(currentStep === 2 || completedSteps.has(2)) && (
             <div className="mt-5 space-y-5">
               {/* Règle */}
-              <div className="rounded-xl bg-cream/[0.06] px-5 py-4">
-                <p className="text-sm font-bold text-orange-light">
+              <div className="rounded-xl border-l-4 border-bordeaux/60 bg-bordeaux/[0.04] px-5 py-4">
+                <p className="text-sm font-bold text-bordeaux">
                   {EXAMPLE.grammar.rule}
                 </p>
-                <p className="mt-2 text-sm leading-relaxed text-cream/75">
+                <p className="mt-2 text-sm leading-relaxed text-navy/70">
                   {EXAMPLE.grammar.explanation}
                 </p>
               </div>
@@ -512,16 +512,16 @@ export function DailyEnglishPreview() {
                 {EXAMPLE.grammar.exercises.map((ex, i) => (
                   <div
                     key={i}
-                    className="rounded-xl border border-cream/10 px-5 py-4"
+                    className="rounded-xl border border-navy/10 px-5 py-4"
                   >
-                    <p className="text-sm text-cream/90 leading-relaxed">
+                    <p className="text-sm text-navy/85 leading-relaxed">
                       {i + 1}. {ex.prompt}
                     </p>
                     <Toggle label="Voir la correction">
                       <p>
-                        <strong className="text-emerald-400">{ex.answer}</strong>
+                        <strong className="text-emerald-700">{ex.answer}</strong>
                       </p>
-                      <p className="mt-1 text-cream/60 italic">{ex.hint}</p>
+                      <p className="mt-1 text-navy/55 italic">{ex.hint}</p>
                     </Toggle>
                   </div>
                 ))}
@@ -533,7 +533,7 @@ export function DailyEnglishPreview() {
               {!completedSteps.has(2) && (
                 <button
                   onClick={() => markDone(2)}
-                  className="rounded-full bg-orange px-5 py-2.5 text-sm font-semibold text-navy hover:bg-orange-light transition-colors cursor-pointer"
+                  className="rounded-full bg-bordeaux px-5 py-2.5 text-sm font-semibold text-cream hover:bg-bordeaux-light transition-colors cursor-pointer"
                 >
                   J&apos;ai terminé · Daily complet 🎉
                 </button>
@@ -545,12 +545,12 @@ export function DailyEnglishPreview() {
 
       {/* ── Message de completion ── */}
       {completedSteps.size === 3 && (
-        <div className="mt-8 rounded-2xl border border-emerald-500/30 bg-emerald-500/[0.06] p-6 text-center">
+        <div className="mt-8 rounded-2xl border border-emerald-500/40 bg-emerald-50 p-6 text-center">
           <p className="text-2xl">🎉</p>
-          <p className="mt-2 text-lg font-bold font-[family-name:var(--font-playfair)]">
+          <p className="mt-2 text-lg font-bold font-[family-name:var(--font-playfair)] text-navy">
             Daily English terminé
           </p>
-          <p className="mt-1 text-sm text-cream/70">
+          <p className="mt-1 text-sm text-navy/65">
             🔥 {streak + 1} jours consécutifs · Rendez-vous demain
           </p>
         </div>
