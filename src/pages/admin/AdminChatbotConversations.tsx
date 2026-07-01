@@ -17,6 +17,7 @@ interface ChatRow {
   answer: string;
   lead_proposed: boolean;
   lead_type: string | null;
+  lead_captured: boolean;
   created_at: string;
 }
 
@@ -97,9 +98,16 @@ export default function AdminChatbotConversations() {
         <div className="text-sm whitespace-pre-wrap break-words text-muted-foreground">{r.answer}</div>
       </TableCell>
       <TableCell className="align-top">
-        {r.lead_proposed && (
-          <Badge variant="default">Lead{r.lead_type ? ` · ${r.lead_type}` : ''}</Badge>
-        )}
+        <div className="flex flex-col gap-1 items-start">
+          {r.lead_proposed && (
+            <Badge variant="secondary">Proposé{r.lead_type ? ` · ${r.lead_type}` : ''}</Badge>
+          )}
+          {r.lead_captured && (
+            <Badge className="bg-emerald-600 hover:bg-emerald-600 text-white whitespace-nowrap">
+              ✓ Coordonnées laissées
+            </Badge>
+          )}
+        </div>
       </TableCell>
     </TableRow>
   );

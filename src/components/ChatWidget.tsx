@@ -299,6 +299,7 @@ function LeadCard({
           lead_type:     'email',
           brochure_type: brochureType,
           context_note:  contextNote,
+          session_id:    getSessionId(),
         },
       });
       if (error) throw new Error(error.message || 'Erreur serveur');

@@ -37,6 +37,7 @@ Deno.serve(async (req) => {
   const leadType = typeof body.lead_type === "string" ? body.lead_type : "";
   const brochureType = typeof body.brochure_type === "string" ? body.brochure_type : "";
   const contextNote = typeof body.context_note === "string" ? body.context_note : "";
+  const sessionId = typeof body.session_id === "string" ? body.session_id.slice(0, 80) : null;
 
   // ── Validation (identique à l'ancien serveur) ─────────────────────────────
   if (!firstName) return json({ error: "Prénom requis" }, 400);
@@ -113,6 +114,18 @@ Deno.serve(async (req) => {
         });
       } catch (e) {
         console.error("[weid-lead] send-brochure failed:", String((e as Error)?.message ?? e));
+      }
+    }
+
+    // Marque la conversation du chatbot comme convertie (best-effort, non bloquant).
+    if (sessionId) {
+      try {
+        await supabase
+          .from("chatbot_conversations")
+          .update({ lead_captured: true })
+          .eq("session_id", sessionId);
+      } catch (e) {
+        console.error("[weid-lead] maj lead_captured échouée (ignorée) :", String((e as Error)?.message ?? e));
       }
     }
 
