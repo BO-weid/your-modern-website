@@ -506,7 +506,7 @@ const AdminCandidatures = () => {
             lv2
           )
         `)
-        .order('created_at', { ascending: false });
+        .order('updated_at', { ascending: false });
       
       if (error) throw error;
       return data;
@@ -1050,10 +1050,17 @@ const AdminCandidatures = () => {
 
   const getCandidaturesByStatus = (status: string) => {
     if (!filteredCandidatures) return [];
+    let list: typeof filteredCandidatures;
     if (status.startsWith('custom_')) {
-      return filteredCandidatures.filter(c => customAssignments[c.id] === status);
+      list = filteredCandidatures.filter(c => customAssignments[c.id] === status);
+    } else {
+      list = filteredCandidatures.filter(c => c.status === status && !customAssignments[c.id]);
     }
-    return filteredCandidatures.filter(c => c.status === status && !customAssignments[c.id]);
+    return list.sort((a, b) => {
+      const aDate = new Date(a.updated_at || a.created_at).getTime();
+      const bDate = new Date(b.updated_at || b.created_at).getTime();
+      return bDate - aDate;
+    });
   };
 
   const [detailDefaultTab, setDetailDefaultTab] = useState("info");
