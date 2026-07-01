@@ -344,6 +344,7 @@ const ContactActivityTimeline = ({ contactId, contactEmail }: ContactActivityTim
           opened_at: email.opened_at,
           last_opened_at: email.last_opened_at,
           clicked_at: email.clicked_at,
+          opens: opensByEvent[email.id] || [],
         },
       });
     });
