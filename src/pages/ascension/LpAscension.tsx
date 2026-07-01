@@ -66,28 +66,47 @@ const STATS = [
 
 // Le programme = les matières (resserré sur /notre-offre/matieres). Chaque
 // matière porte un GESTE (le déclic) ; certaines un « tag » de crédibilité.
-const PROGRAMME: { title: string; geste: string; desc: string; tag?: string }[] = [
+const PROGRAMME: {
+  title: string;
+  geste: string;
+  desc: string;
+  tag?: { name: string; detail?: string };
+}[] = [
   {
     title: "Mathématiques",
     geste: "Des annales de top 5, encore et encore",
     desc: "Un week-end sur deux, une annale de grande école traitée en direct, en conditions d'épreuve — rien à préparer. En petit groupe, le cours s'adapte à votre niveau, et une banque de corrigés vous laisse en refaire autant que vous voulez.",
-    tag: "avec Ambroise Soubrier — professeur en classe préparatoire et khôlleur chez WeiD, chaîne Cogitamus",
+    tag: {
+      name: "Ambroise Soubrier",
+      detail: "professeur en classe préparatoire et khôlleur chez WeiD · chaîne Cogitamus",
+    },
   },
   {
     title: "La dissertation — ESH ou HGG",
     geste: "Une pédagogie efficace, centrée sur la conception de plans détaillés et de problématiques",
     desc: "Un exercice d'argumentation, pas d'érudition : on garde les références qui font la différence et on vous apprend à les mobiliser dans une copie. En tout, au moins trente plans détaillés corrigés et inédits — une quinzaine travaillés en direct avec vous dans l'année, autant déjà rédigés.",
+    tag: {
+      name: "Bénédicte Ourbak et Jean-Baptiste Chaniot",
+      detail: "en HGG et en ESH",
+    },
   },
   {
     title: "Daily English",
     geste: "Une carte chaque jour, un bloc de civi le week-end",
-    desc: "L'anglais de l'épreuve ELVi par petites doses : reformulation, vocabulaire, grammaire — un point par jour — et un bloc de civilisation le week-end. Conçu par Charlotte Audiard, normalienne et agrégée d'anglais.",
+    desc: "L'anglais de l'épreuve ELVi par petites doses : reformulation, vocabulaire, grammaire — un point par jour — et un bloc de civilisation le week-end.",
+    tag: {
+      name: "Charlotte Audiard",
+      detail: "normalienne et agrégée d'anglais · professeur à Stanislas et chez WeiD",
+    },
   },
   {
     title: "Culture générale & philosophie",
-    geste: "Tout le programme de philo, avec Paideia",
-    desc: "Le thème de l'année — « l'humanité » en 2027 — déroulé en profondeur, en vidéo et en méthode, avec les auteurs et les exemples qui font mouche dans une copie.",
-    tag: "avec Paideia",
+    geste: "Tout le programme de philo, en vidéo et en méthode",
+    desc: "Le thème de l'année — « l'humanité » en 2027 — déroulé en profondeur, avec les auteurs et les exemples qui font mouche dans une copie.",
+    tag: {
+      name: "Timothée Gautier et Antoine Desjonquères",
+      detail: "agrégés · professeurs à Franklin et à Stanislas",
+    },
   },
 ];
 
@@ -272,7 +291,7 @@ export default function LandingAscension() {
         />
         <div className="relative z-10 mx-auto w-full max-w-3xl px-6 py-24 text-center md:py-32">
           <div className="[text-shadow:0_2px_24px_rgba(9,26,41,0.7)]">
-            <p className="mb-4 text-xs font-semibold uppercase tracking-[0.22em] text-orange-light">
+            <p className="mb-4 text-base font-bold uppercase tracking-[0.16em] text-orange md:text-lg">
               Prépa complémentaire en ligne · ECG 2ᵉ année et khûbe
             </p>
             <h1 className="text-4xl leading-tight md:text-6xl">
@@ -340,15 +359,10 @@ export default function LandingAscension() {
             Des exemples parmi d&apos;autres.
           </p>
           <div className="mt-6 text-center">
-            <a
-              href="/notre-offre/resultats"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 text-sm font-semibold text-orange-deep underline underline-offset-4 hover:text-orange"
-            >
-              Voir la progression de nos autres khûbes
-              <span aria-hidden="true">&#8599;</span>
-            </a>
+            <ScrollCTA className="inline-flex items-center gap-2 text-sm font-semibold text-orange-deep underline underline-offset-4 transition-colors hover:text-orange">
+              En savoir plus sur la progression de nos khûbes
+              <span aria-hidden="true">&#8594;</span>
+            </ScrollCTA>
           </div>
         </div>
       </section>
@@ -375,12 +389,20 @@ export default function LandingAscension() {
                 {item.desc}
               </p>
               {item.tag && (
-                <p className="mt-3 flex items-center gap-2 text-xs font-medium text-orange-light">
+                <p className="mt-4 flex items-start gap-2 text-sm text-orange-light">
                   <span
                     aria-hidden="true"
-                    className="h-1 w-1 flex-none rounded-full bg-orange-light"
+                    className="mt-1.5 h-1 w-1 flex-none rounded-full bg-orange-light"
                   />
-                  {item.tag}
+                  <span>
+                    avec{" "}
+                    <strong className="font-semibold text-orange-light">
+                      {item.tag.name}
+                    </strong>
+                    {item.tag.detail && (
+                      <span className="text-cream/55"> — {item.tag.detail}</span>
+                    )}
+                  </span>
                 </p>
               )}
             </div>
@@ -405,15 +427,10 @@ export default function LandingAscension() {
         />
         <ProfsCarousel />
         <div className="mt-8 text-center">
-          <a
-            href="https://weid.education/temoignages"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 text-sm font-semibold text-orange-deep underline underline-offset-4 hover:text-orange"
-          >
-            Lire les témoignages des anciens WeiD
-            <span aria-hidden="true">&#8599;</span>
-          </a>
+          <ScrollCTA className="inline-flex items-center gap-2 text-sm font-semibold text-orange-deep underline underline-offset-4 transition-colors hover:text-orange">
+            En savoir plus sur nos professeurs
+            <span aria-hidden="true">&#8594;</span>
+          </ScrollCTA>
         </div>
       </Section>
 
@@ -447,9 +464,6 @@ export default function LandingAscension() {
               className="w-full"
             />
           </div>
-          <figcaption className="mt-3 text-center text-xs text-cream/45">
-            Aperçu non contractuel
-          </figcaption>
         </figure>
 
         <div className="mt-12 grid items-start gap-12 lg:grid-cols-[minmax(0,22rem)_1fr]">
