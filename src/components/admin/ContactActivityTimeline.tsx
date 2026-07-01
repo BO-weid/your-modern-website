@@ -124,6 +124,32 @@ const ContactActivityTimeline = ({ contactId, contactEmail }: ContactActivityTim
     enabled: !!contactId,
   });
 
+  // Fetch open history for all email events of this contact
+  const emailEventIds = useMemo(() => (emailEvents || []).map((e: any) => e.id), [emailEvents]);
+  const { data: emailOpens } = useQuery({
+    queryKey: ['timeline-email-opens', contactId, emailEventIds.join(',')],
+    queryFn: async () => {
+      if (emailEventIds.length === 0) return [] as any[];
+      const { data, error } = await supabase
+        .from('email_open_history')
+        .select('id, email_event_id, event_type, occurred_at')
+        .in('email_event_id', emailEventIds)
+        .eq('event_type', 'opened')
+        .order('occurred_at', { ascending: false });
+      if (error) throw error;
+      return data || [];
+    },
+    enabled: emailEventIds.length > 0,
+  });
+  const opensByEvent = useMemo(() => {
+    const map: Record<string, string[]> = {};
+    (emailOpens || []).forEach((o: any) => {
+      if (!map[o.email_event_id]) map[o.email_event_id] = [];
+      map[o.email_event_id].push(o.occurred_at);
+    });
+    return map;
+  }, [emailOpens]);
+
   // Fetch inbox emails (received) with sender info
   const { data: inboxEmails } = useQuery({
     queryKey: ['timeline-emails-received', contactId],
