@@ -320,8 +320,8 @@ const ContactActivityTimeline = ({ contactId, contactEmail }: ContactActivityTim
       if (openCount === 0) {
         parts.push('Non ouvert');
       } else {
-        const firstOpen = email.opened_at ? format(new Date(email.opened_at), "d MMM yyyy 'à' HH:mm", { locale: fr }) : null;
-        parts.push(`Ouvert ${openCount} fois${firstOpen ? ` (1ère le ${firstOpen})` : ''}`);
+        const lastOpen = email.last_opened_at ? format(new Date(email.last_opened_at), "d MMM yyyy 'à' HH:mm", { locale: fr }) : null;
+        parts.push(`Ouvert ${openCount} fois${lastOpen ? ` (dernier le ${lastOpen})` : ''}`);
       }
       if (clickCount > 0) parts.push(`Cliqué ${clickCount} fois`);
 
