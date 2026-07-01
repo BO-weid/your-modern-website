@@ -9,6 +9,7 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 import { Loader2, CheckCircle, BookOpen, ArrowLeft, ArrowRight } from 'lucide-react';
+import { schoolYearLabel } from '@/lib/niveauActuel';
 
 const programs = [
   { value: 'prepa-ecg', label: 'Brochure Prépa ECG' },
@@ -155,6 +156,9 @@ const BrochureRequestForm = ({ defaultProgram, className, landingPageSlug }: Bro
           program: formData.program,
           user_type: formData.userType,
           student_level: formData.studentLevel,
+          // Prépa : on renseigne aussi contacts.classe (et pas seulement
+          // interactions.student_level) pour que le badge Niveau du CRM l'affiche.
+          ...(isPrepa && formData.studentLevel && { classe: formData.studentLevel }),
           ...(partialIds && { interaction_id: partialIds.interaction_id }),
           ...(isSchoolTalents && {
             profil: formData.profil,
@@ -334,10 +338,10 @@ const BrochureRequestForm = ({ defaultProgram, className, landingPageSlug }: Bro
               <div className="space-y-2">
                 <Label htmlFor="studentLevel">
                   {formData.userType === 'parent'
-                    ? "Niveau d'études de votre enfant *"
+                    ? `Niveau d'études de votre enfant en ${schoolYearLabel()} *`
                     : formData.userType === 'autre'
-                    ? "Niveau d'études concerné *"
-                    : "Votre niveau d'études actuel *"}
+                    ? `Niveau d'études concerné en ${schoolYearLabel()} *`
+                    : `Votre niveau d'études en ${schoolYearLabel()} *`}
                 </Label>
                 <Select value={formData.studentLevel} onValueChange={(value) => setFormData({ ...formData, studentLevel: value })}>
                   <SelectTrigger id="studentLevel">
@@ -395,7 +399,7 @@ const BrochureRequestForm = ({ defaultProgram, className, landingPageSlug }: Bro
         <form onSubmit={handleStep2Submit} className="space-y-5">
           {/* Niveau d'étude actuel - first question */}
           <div className="space-y-2">
-            <Label htmlFor="classe">Niveau d'étude actuel *</Label>
+            <Label htmlFor="classe">Niveau d'étude en {schoolYearLabel()} *</Label>
             <Select value={formData.classe} onValueChange={(value) => setFormData({ ...formData, classe: value })}>
               <SelectTrigger>
                 <SelectValue placeholder="Sélectionnez le niveau" />

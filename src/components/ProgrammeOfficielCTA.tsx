@@ -6,6 +6,8 @@ import { Input } from '@/components/ui/input';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from '@/hooks/use-toast';
 import { Link } from 'react-router-dom';
+import { STUDENT_LEVEL_OPTIONS } from '@/lib/studentLevelOptions';
+import { schoolYearLabel } from '@/lib/niveauActuel';
 
 
 type ProgramType = 'mpsi' | 'ecg';
@@ -41,15 +43,16 @@ export const ProgrammeOfficielCTA = ({ variant = 'default', program = 'mpsi', cl
     last_name: '',
     email: '',
     phone: '',
+    student_level: '',
   });
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
-    if (!formData.first_name || !formData.last_name || !formData.email || !formData.phone) {
+
+    if (!formData.first_name || !formData.last_name || !formData.email || !formData.phone || !formData.student_level) {
       toast({
         title: "Champs requis",
-        description: "Veuillez remplir tous les champs.",
+        description: "Veuillez remplir tous les champs, dont le niveau d'études.",
         variant: "destructive",
       });
       return;
@@ -62,6 +65,8 @@ export const ProgrammeOfficielCTA = ({ variant = 'default', program = 'mpsi', cl
         body: {
           ...formData,
           program: config.apiProgram,
+          // Niveau déclaré → interactions.student_level ET contacts.classe (badge CRM).
+          classe: formData.student_level,
         },
       });
 
@@ -109,7 +114,7 @@ export const ProgrammeOfficielCTA = ({ variant = 'default', program = 'mpsi', cl
             className="rounded-full bg-white text-primary hover:bg-white/90 font-semibold"
             onClick={() => {
               setIsSuccess(false);
-              setFormData({ first_name: '', last_name: '', email: '', phone: '' });
+              setFormData({ first_name: '', last_name: '', email: '', phone: '', student_level: '' });
             }}
           >
             Demander pour un autre email
@@ -214,9 +219,21 @@ export const ProgrammeOfficielCTA = ({ variant = 'default', program = 'mpsi', cl
                 className="flex-1 min-w-0 bg-white/10 border-white/20 text-white placeholder:text-slate-400 focus:border-primary focus:ring-primary/30"
                 required
               />
-              <Button 
-                type="submit" 
-                disabled={isLoading} 
+              <select
+                value={formData.student_level}
+                onChange={(e) => setFormData(prev => ({ ...prev, student_level: e.target.value }))}
+                required
+                aria-label="Niveau d'études de l'élève"
+                className="flex-1 min-w-0 h-10 rounded-md px-3 text-sm bg-white/10 border border-white/20 text-white focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary/30"
+              >
+                <option value="" disabled className="text-slate-900">Niveau d'études en {schoolYearLabel()}</option>
+                {STUDENT_LEVEL_OPTIONS.map((opt) => (
+                  <option key={opt.value} value={opt.value} className="text-slate-900">{opt.label}</option>
+                ))}
+              </select>
+              <Button
+                type="submit"
+                disabled={isLoading}
                 className="rounded-full whitespace-nowrap bg-gradient-to-r from-primary to-amber-500 hover:from-primary/90 hover:to-amber-500/90 text-white font-semibold shadow-lg shadow-primary/30 px-6"
               >
                 {isLoading ? (
@@ -353,8 +370,23 @@ export const ProgrammeOfficielCTA = ({ variant = 'default', program = 'mpsi', cl
                   required
                 />
               </div>
-              
-              <Button 
+
+              <div>
+                <label className="block text-sm font-medium text-slate-300 mb-1.5">Niveau d'études de l'élève en {schoolYearLabel()}</label>
+                <select
+                  value={formData.student_level}
+                  onChange={(e) => setFormData(prev => ({ ...prev, student_level: e.target.value }))}
+                  required
+                  className="w-full h-10 rounded-md px-3 text-sm bg-white/10 border border-white/20 text-white focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary/30"
+                >
+                  <option value="" disabled className="text-slate-900">Sélectionnez le niveau</option>
+                  {STUDENT_LEVEL_OPTIONS.map((opt) => (
+                    <option key={opt.value} value={opt.value} className="text-slate-900">{opt.label}</option>
+                  ))}
+                </select>
+              </div>
+
+              <Button
                 type="submit" 
                 size="lg" 
                 className="w-full rounded-full bg-gradient-to-r from-primary to-amber-500 hover:from-primary/90 hover:to-amber-500/90 text-white font-semibold shadow-lg shadow-primary/30" 
