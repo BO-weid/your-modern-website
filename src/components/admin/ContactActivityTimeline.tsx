@@ -545,7 +545,7 @@ const ContactActivityTimeline = ({ contactId, contactEmail }: ContactActivityTim
 
     // Sort by date (most recent first)
     return deduped.sort((a, b) => b.date.getTime() - a.date.getTime());
-  }, [interactions, candidatures, stageEnrollments, emailEvents, inboxEmails, activityLogs, talentEntries]);
+  }, [interactions, candidatures, stageEnrollments, emailEvents, inboxEmails, activityLogs, talentEntries, opensByEvent]);
 
   // Group activities by date period
   const groupedActivities = useMemo(() => {
