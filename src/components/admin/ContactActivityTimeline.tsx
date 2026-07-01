@@ -731,3 +731,59 @@ const ContactActivityTimeline = ({ contactId, contactEmail }: ContactActivityTim
 };
 
 export default ContactActivityTimeline;
+
+function EmailOpensBadge({
+  openCount,
+  opens,
+  firstOpen,
+  lastOpen,
+}: {
+  openCount: number;
+  opens: string[];
+  firstOpen?: string | null;
+  lastOpen?: string | null;
+}) {
+  const [expanded, setExpanded] = useState(false);
+  // Merge fallback timestamps if no detailed history is available
+  const list = opens.length > 0
+    ? [...opens].sort((a, b) => new Date(b).getTime() - new Date(a).getTime())
+    : [lastOpen, firstOpen].filter(Boolean) as string[];
+
+  return (
+    <>
+      <button
+        type="button"
+        onClick={(e) => { e.stopPropagation(); setExpanded(v => !v); }}
+        className="inline-flex items-center gap-1 rounded-full border border-purple-200 bg-purple-50 px-2 py-0.5 text-[10px] font-medium text-purple-700 hover:bg-purple-100 transition-colors"
+      >
+        <Eye className="h-2.5 w-2.5" />
+        {openCount}x ouvert
+        <span className="opacity-60">{expanded ? '▲' : '▼'}</span>
+      </button>
+      {expanded && (
+        <div className="basis-full mt-1 rounded-md border border-purple-100 bg-purple-50/40 px-2.5 py-2 text-[11px] text-purple-900">
+          {list.length === 0 ? (
+            <div className="italic text-purple-700/70">Aucun détail d'ouverture disponible.</div>
+          ) : (
+            <ul className="space-y-0.5">
+              {list.map((iso, i) => (
+                <li key={`${iso}-${i}`} className="flex items-center gap-1.5">
+                  <span className="inline-block h-1 w-1 rounded-full bg-purple-500" />
+                  <span>
+                    {format(new Date(iso), "EEEE d MMM yyyy 'à' HH:mm", { locale: fr })}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+          {opens.length === 0 && openCount > list.length && (
+            <div className="mt-1 text-[10px] italic text-purple-700/70">
+              Détail complet indisponible pour les {openCount - list.length} autre(s) ouverture(s).
+            </div>
+          )}
+        </div>
+      )}
+    </>
+  );
+}
+
