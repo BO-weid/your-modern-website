@@ -25,6 +25,17 @@ function schoolYear(d: Date): number {
   return d.getMonth() >= 8 ? d.getFullYear() : d.getFullYear() - 1;
 }
 
+/**
+ * Libellé de l'année scolaire d'une date, ex. "2025/2026".
+ * Bascule au 1er septembre : juillet 2026 → "2025/2026", septembre 2026 → "2026/2027".
+ * Sert aux formulaires brochure pour ancrer le niveau déclaré à l'année en cours
+ * (un « Terminale » saisi en juillet ≠ un « Terminale » saisi à la rentrée suivante).
+ */
+export function schoolYearLabel(now: Date = new Date()): string {
+  const y = schoolYear(now);
+  return `${y}/${y + 1}`;
+}
+
 function schoolYearsElapsed(entree: Date, now: Date): number {
   return Math.max(0, schoolYear(now) - schoolYear(entree));
 }

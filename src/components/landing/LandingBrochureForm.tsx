@@ -4,9 +4,12 @@ import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { ChevronRight, CheckCircle2, ArrowLeft } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from '@/hooks/use-toast';
+import { STUDENT_LEVEL_OPTIONS } from '@/lib/studentLevelOptions';
+import { schoolYearLabel } from '@/lib/niveauActuel';
 
 interface LandingBrochureFormProps {
   program: string;
@@ -65,6 +68,7 @@ const LandingBrochureForm = ({
     email: '',
     lastName: '',
     phone: '',
+    studentLevel: '',
   });
 
   const activeChoice = programChoices?.find((c) => c.value === selectedChoice) || null;
@@ -167,6 +171,10 @@ const LandingBrochureForm = ({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.lastName.trim() || !formData.phone.trim()) return;
+    if (!formData.studentLevel) {
+      toast({ title: 'Niveau requis', description: "Indiquez le niveau d'études de l'élève.", variant: 'destructive' });
+      return;
+    }
 
     setIsLoading(true);
     try {
@@ -179,6 +187,9 @@ const LandingBrochureForm = ({
           email: formData.email.toLowerCase().trim(),
           phone: formData.phone.trim(),
           program: effectiveProgram,
+          // Niveau déclaré → interactions.student_level ET contacts.classe (badge CRM).
+          student_level: formData.studentLevel,
+          classe: formData.studentLevel,
           form_source: formSource || `landing_page_${landingPageSlug}`,
           landing_page_slug: landingPageSlug,
           utm_source: utm.utm_source,
@@ -379,6 +390,22 @@ const LandingBrochureForm = ({
                   required
                   className="mt-1"
                 />
+              </div>
+              <div>
+                <Label htmlFor="lp-level" className="text-sm font-medium">Niveau d'études de l'élève en {schoolYearLabel()}</Label>
+                <Select
+                  value={formData.studentLevel}
+                  onValueChange={(value) => setFormData(prev => ({ ...prev, studentLevel: value }))}
+                >
+                  <SelectTrigger id="lp-level" className="mt-1">
+                    <SelectValue placeholder="Sélectionnez le niveau" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {STUDENT_LEVEL_OPTIONS.map((opt) => (
+                      <SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </div>
               <Button
                 type="submit"
