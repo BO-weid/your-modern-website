@@ -776,11 +776,6 @@ function EmailOpensBadge({
               ))}
             </ul>
           )}
-          {opens.length === 0 && openCount > list.length && (
-            <div className="mt-1 text-[10px] italic text-purple-700/70">
-              Détail complet indisponible pour les {openCount - list.length} autre(s) ouverture(s).
-            </div>
-          )}
         </div>
       )}
     </>
