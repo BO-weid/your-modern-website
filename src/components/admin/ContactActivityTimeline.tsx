@@ -688,15 +688,12 @@ const ContactActivityTimeline = ({ contactId, contactEmail }: ContactActivityTim
                                 </Badge>
                               )}
                               {activity.metadata.open_count > 0 && (
-                                <Badge className="text-[10px] bg-purple-50 text-purple-700 border-purple-200" title={
-                                  [
-                                    activity.metadata.opened_at && `1ère ouverture: ${format(new Date(activity.metadata.opened_at), "d MMM HH:mm", { locale: fr })}`,
-                                    activity.metadata.last_opened_at && activity.metadata.open_count > 1 && `Dernière: ${format(new Date(activity.metadata.last_opened_at), "d MMM HH:mm", { locale: fr })}`,
-                                  ].filter(Boolean).join(' · ')
-                                }>
-                                  <Eye className="h-2.5 w-2.5 mr-1" />
-                                  {activity.metadata.open_count}x ouvert
-                                </Badge>
+                                <EmailOpensBadge
+                                  openCount={activity.metadata.open_count}
+                                  opens={activity.metadata.opens || []}
+                                  firstOpen={activity.metadata.opened_at}
+                                  lastOpen={activity.metadata.last_opened_at}
+                                />
                               )}
                               {activity.metadata.click_count > 0 && (
                                 <Badge className="text-[10px] bg-indigo-50 text-indigo-700 border-indigo-200" title={
