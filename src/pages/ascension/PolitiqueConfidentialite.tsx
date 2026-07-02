@@ -22,14 +22,14 @@ const collectees = [
 ];
 
 const finalites = [
-  "Répondre à vos demandes et vous envoyer la brochure du programme.",
+  "Répondre à vos demandes et vous envoyer le programme.",
   "Vous recontacter au sujet de WeiD Ascension.",
   "Vous adresser, avec votre consentement, des informations sur nos formations.",
   "Améliorer notre site et établir des statistiques de fréquentation.",
 ];
 
 const baseLegale = [
-  "Votre consentement, pour l'envoi de la brochure et des communications.",
+  "Votre consentement, pour l'envoi du programme et des communications.",
   "L'exécution de mesures précontractuelles prises à votre demande.",
   "Notre intérêt légitime, pour l'amélioration de nos services.",
 ];

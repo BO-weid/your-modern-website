@@ -786,7 +786,7 @@ const handler = async (req: Request): Promise<Response> => {
       emailContent = emailContent.replace(/\{\{downloadUrl\}\}/g, downloadUrl || '');
     } else {
       if (isAscension) {
-        emailSubject = "Votre brochure Ascension";
+        emailSubject = "Votre programme Ascension";
         emailContent = `
           <p style="font-family:'Inter',Helvetica,Arial,sans-serif; font-size:16px; line-height:1.65; color:#3a3a3a; margin:0 0 18px;">
             Merci de votre intérêt pour Ascension. Vous trouverez ci-joint le programme détaillé.
@@ -797,8 +797,11 @@ const handler = async (req: Request): Promise<Response> => {
           <p style="font-family:'Inter',Helvetica,Arial,sans-serif; font-size:16px; line-height:1.65; color:#3a3a3a; margin:0 0 18px;">
             Concrètement&nbsp;: des cours en direct le week-end sur des sujets de concours&nbsp;; des stages en présentiel pour travailler les sujets et un concours blanc&nbsp;; et, pour ne jamais vous laisser seul, des ressources en ligne, un plan de travail et un rendez-vous d&rsquo;étape chaque mois.
           </p>
+          <p style="font-family:'Inter',Helvetica,Arial,sans-serif; font-size:16px; line-height:1.65; color:#3a3a3a; margin:0 0 18px;">
+            Un premier pas, tout de suite&nbsp;: répondez simplement à cet email en joignant votre <strong style="color:#0e2336;">plan de travail d&rsquo;une semaine</strong> &mdash; les matières, les créneaux, le temps passé (une photo, même manuscrite, suffit). Nous le regardons et nous vous dirons, précisément, ce que nous améliorerions pour aller chercher les points qui vous manquent.
+          </p>
           <p style="font-family:'Inter',Helvetica,Arial,sans-serif; font-size:16px; line-height:1.65; color:#3a3a3a; margin:0 0 24px;">
-            Pour en discuter, nous vous offrons <strong style="color:#0e2336;">un rendez-vous gratuit de 45&nbsp;minutes</strong>&nbsp;: faire le point sur votre année de prépa qui s&rsquo;achève, et voir ensemble comment aborder au mieux les concours.
+            Vous préférez en parler de vive voix&nbsp;? Nous vous offrons <strong style="color:#0e2336;">un rendez-vous gratuit de 45&nbsp;minutes</strong>&nbsp;: faire le point sur votre année de prépa qui s&rsquo;achève, et voir ensemble comment aborder au mieux les concours.
           </p>
           <!-- Entretien card : RDV avec Bénédicte (lemcal) -->
           <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 30px; background:#0e2336; border-radius:14px;">
