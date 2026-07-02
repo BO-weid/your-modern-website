@@ -7,6 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
+import { useToggleAscensionFlag } from '@/hooks/useAscensionPipe';
 import { Textarea } from '@/components/ui/textarea';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -261,6 +262,7 @@ const AdminCandidatures = () => {
   const [filterType, setFilterType] = useState<'all' | 'complete' | 'partial'>('all');
   const [partialViewMode, setPartialViewMode] = useState<'table' | 'kanban'>('table');
   const [selectedCandidature, setSelectedCandidature] = useState<any>(null);
+  const ascensionToggle = useToggleAscensionFlag();
   const [notes, setNotes] = useState('');
   const [visibleStatuses, setVisibleStatuses] = useState<string[]>(() => {
     const saved = localStorage.getItem('candidatures-visible-statuses');
@@ -1741,6 +1743,23 @@ const AdminCandidatures = () => {
             </AlertDialog>
           </SheetHeader>
           
+          {selectedCandidature?.contacts?.id && (
+            <div className="mt-3">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() =>
+                  ascensionToggle.mutate({ contactId: selectedCandidature.contacts.id, on: true })
+                }
+                disabled={ascensionToggle.isPending}
+                className="gap-2 border-emerald-500/40 text-emerald-400 hover:bg-emerald-500/10"
+              >
+                <GraduationCap className="w-4 h-4" />
+                Basculer en Ascension
+              </Button>
+            </div>
+          )}
+
           {selectedCandidature && (
             <Tabs value={detailDefaultTab} onValueChange={setDetailDefaultTab} className="mt-6">
               <TabsList className="grid w-full grid-cols-7 bg-[hsl(220,20%,16%)]">

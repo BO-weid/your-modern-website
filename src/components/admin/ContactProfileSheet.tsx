@@ -340,6 +340,17 @@ const ContactProfileSheet = ({ contact, open, onOpenChange }: ContactProfileShee
                   )}
                 </div>
 
+                {/* Basculer en Ascension */}
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => ascensionToggle.mutate({ contactId: contact.id, on: true })}
+                  disabled={ascensionToggle.isPending}
+                  className="w-full gap-2 border-emerald-500/40 text-emerald-400 hover:bg-emerald-500/10"
+                >
+                  <GraduationCap className="h-4 w-4" /> Basculer en Ascension
+                </Button>
+
                 {/* Heat Score */}
                 <Card className={cn("border", heatLevel.bgColor, "border-opacity-30")}>
                   <CardContent className="p-3">
@@ -469,16 +480,6 @@ const ContactProfileSheet = ({ contact, open, onOpenChange }: ContactProfileShee
                           <Button onClick={handleSave} size="sm" className="w-full">
                             <Save className="h-3 w-3 mr-1" />
                             Enregistrer
-                          </Button>
-
-                          <Button
-                            onClick={() => ascensionToggle.mutate({ contactId: contact.id, on: true })}
-                            size="sm"
-                            variant="outline"
-                            disabled={ascensionToggle.isPending}
-                            className="w-full border-emerald-500/40 text-emerald-400 hover:bg-emerald-500/10"
-                          >
-                            Basculer en Ascension
                           </Button>
                         </div>
                       </>
