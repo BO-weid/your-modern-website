@@ -56,7 +56,7 @@ const PILIERS: Pilier[] = [
     essence:
       "Fiches de méthode, définitions et références prêtes, flashcards déjà créées, et le Daily English pour l'anglais",
     detail:
-      "Tout est déjà là, rien à reconstruire : les définitions et références qui comptent, des corrigés écrits par des professeurs expérimentés, des flashcards prêtes à réviser, et le Daily English chaque jour pour l'anglais. En philosophie, un accès à Paideia pour cartonner sur le thème de l'année",
+      "Tout est déjà là, rien à reconstruire : les définitions et références qui comptent, des corrigés écrits par des professeurs expérimentés, des flashcards prêtes à réviser, et le Daily English chaque jour pour l'anglais. En philosophie, le thème de l'année traité en profondeur par Timothée Gautier et Antoine Desjonquères, agrégés, professeurs en classe préparatoire à Franklin et à Stanislas",
     note: "Ici, pas d'anciens étudiants qui ont passé les cours de leurs profs à ChatGPT pour faire des générateurs de plans ! Nous croyons que l'expérience d'années d'enseignement est ce qui fait la qualité d'un contenu, et qu'une bonne maîtrise de peu fait mieux qu'un saupoudrage de beaucoup.",
     chip: { label: "En partenariat avec Paideia", href: "https://institut-paideia.fr/" },
     image: "/ascension/brand/pilier-connaissance.jpg",

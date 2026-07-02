@@ -70,8 +70,9 @@ export default function QuiSommesNousHub() {
               href="/qui-sommes-nous/partenariats"
               title="Partenariats"
             >
-              Paideia pour la culture générale et la philosophie, Cogitamus pour
-              les mathématiques : nos partenaires d&apos;excellence.
+              Les vidéos de Timothée Gautier et Antoine Desjonquères en culture
+              générale et philosophie, Cogitamus en mathématiques : nos
+              partenaires d&apos;excellence.
             </PorteCard>
           </div>
           <div className="mt-8">

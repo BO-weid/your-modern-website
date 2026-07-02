@@ -229,18 +229,25 @@ const MATIERES: Matiere[] = [
     key: "culture-g",
     eyebrow: "Culture générale & philosophie",
     titre: "Le thème de l'année, en profondeur",
-    teaser: "Tout le programme de philo, avec Paideia",
+    teaser: "Timothée Gautier & Antoine Desjonquères, le thème de l'année en vidéo",
     body: (
       <>
         <p className="font-display text-lg leading-snug text-orange-light">
           La culture générale ne se rattrape pas la veille.
         </p>
         <Bloc label="Comment ça se passe">
-          Avec <Highlight tone="navy">Paideia</Highlight>, notre partenaire, vous
-          suivez tout le programme de philosophie — le thème de l&apos;année — en
-          vidéo et en méthode, un peu tout au long de l&apos;année. Quelques
-          sessions de culture générale jalonnent l&apos;année, et le thème est
-          repris lors des séminaires intensifs.
+          Vos cours de culture générale et de philosophie sont ceux de{" "}
+          <Highlight tone="navy">Timothée Gautier et Antoine Desjonquères</Highlight>{" "}
+          — agrégés de philosophie et de lettres, respectivement professeurs en
+          classe préparatoire à Franklin et à Stanislas. Ils traitent le thème de
+          l&apos;année en profondeur, en
+          vidéo et en méthode, tout au long de l&apos;année. Quelques sessions de
+          culture générale jalonnent le parcours, et le thème est repris lors des
+          séminaires intensifs.
+        </Bloc>
+        <Bloc label="Bon à savoir">
+          Leurs cours vous sont donnés sur leur plateforme, Paideia — que vous
+          retrouvez parmi nos partenaires.
         </Bloc>
         <a
           href="https://institut-paideia.fr/"
@@ -248,7 +255,7 @@ const MATIERES: Matiere[] = [
           rel="noopener noreferrer"
           className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-orange-light underline-offset-4 hover:underline"
         >
-          Découvrir Paideia <span aria-hidden="true">&#8599;</span>
+          Découvrir la plateforme Paideia <span aria-hidden="true">&#8599;</span>
         </a>
       </>
     ),
