@@ -1,5 +1,6 @@
 import { useState, useMemo, useCallback } from 'react';
 import AdminLayout from '@/components/admin/AdminLayout';
+import AscensionPipe from '@/components/admin/AscensionPipe';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -1117,6 +1118,10 @@ const AdminCRMInner = () => {
               <Star className="h-4 w-4 mr-2" />
               Priorité Parcoursup ({priorityContacts.length})
             </TabsTrigger>
+            <TabsTrigger value="ascension" className="data-[state=active]:bg-emerald-600 data-[state=active]:text-white">
+              <GraduationCap className="h-4 w-4 mr-2" />
+              Ascension
+            </TabsTrigger>
             <TabsTrigger value="brochures" className="data-[state=active]:bg-primary">
               <BookOpen className="h-4 w-4 mr-2" />
               Brochures
@@ -1178,6 +1183,11 @@ const AdminCRMInner = () => {
           </div>
           </div>
         </div>
+
+        {/* Pipe Ascension */}
+        <TabsContent value="ascension">
+          <AscensionPipe />
+        </TabsContent>
 
         {/* Priorité Parcoursup */}
         <TabsContent value="priorite">
