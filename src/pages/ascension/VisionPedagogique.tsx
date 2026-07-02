@@ -128,9 +128,9 @@ const EQUIPE: { lead: string; body: ReactNode }[] = [
       <>
         de professeurs qui ont à cœur de diffuser leurs connaissances à tous en
         participant à l&rsquo;économie de la création du savoir — comme{" "}
-        <OC>Ambroise Soubrier</OC> et sa chaîne de mathématiques Cogitamus, et les
-        vidéos de Paideia de <OC>Timothée Gautier</OC> et{" "}
-        <OC>Antoine Desjonquères</OC>.
+        <OC>Ambroise Soubrier</OC> et sa chaîne de mathématiques Cogitamus, ou{" "}
+        <OC>Timothée Gautier</OC> et <OC>Antoine Desjonquères</OC>, agrégés,
+        professeurs en classe préparatoire à Franklin et à Stanislas, avec leurs vidéos de philosophie sur Paideia.
       </>
     ),
   },

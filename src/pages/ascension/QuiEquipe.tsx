@@ -68,6 +68,23 @@ const PROFESSEURS: Membre[] = [
   },
 ];
 
+// La culture générale et la philosophie : le thème de l'année en vidéo, avec
+// Timothée Gautier et Antoine Desjonquères (leur plateforme Paideia).
+const CG_PROFS: Membre[] = [
+  {
+    photo: "/ascension/brand/equipe/timothee-gautier.png",
+    name: "Timothée Gautier",
+    role: "Culture générale & philosophie",
+    bio: "Agrégé, professeur en classe préparatoire à Franklin. Avec Antoine Desjonquères, il a fondé Paideia, où ils traitent en profondeur le thème de l’année de culture générale et de philosophie — en vidéo et en méthode. C’est ce programme, éprouvé par nombre d’étudiants intégrés au Top 3, que suivent les étudiants d’Ascension.",
+  },
+  {
+    photo: "/ascension/brand/equipe/antoine-desjonqueres.png",
+    name: "Antoine Desjonquères",
+    role: "Culture générale & philosophie",
+    bio: "Agrégé, professeur en classe préparatoire au lycée Stanislas. Aux côtés de Timothée Gautier, il conçoit sur Paideia le décryptage du thème de l’année — cours en vidéo, notions clés et méthode de dissertation — que les étudiants d’Ascension travaillent tout au long de l’année.",
+  },
+];
+
 // Qui pilote le parcours : le suivi (Bénédicte, Simon en complément) et les
 // fondateurs de WeiD qui signent les contenus.
 const ORCHESTRATION: Membre[] = [
@@ -143,6 +160,24 @@ export default function EquipePedagogique() {
         </h2>
         <div className="mt-8 grid gap-6 md:grid-cols-2">
           {PROFESSEURS.map((m) => (
+            <CarteMembre key={m.name} m={m} />
+          ))}
+        </div>
+
+        {/* Groupe A bis : la culture générale & la philosophie, en vidéo */}
+        <p className="mt-16 text-xs font-semibold uppercase tracking-[0.22em] text-orange-deep">
+          Le thème de l&apos;année, en vidéo
+        </p>
+        <h2 className="mt-2 text-2xl leading-tight md:text-3xl">
+          La culture générale et la philosophie
+        </h2>
+        <p className="mt-3 max-w-2xl text-sm leading-relaxed text-navy/70">
+          Le thème de l&apos;année est traité en profondeur par Timothée Gautier
+          et Antoine Desjonquères, sur leur plateforme Paideia — en vidéo et en
+          méthode, tout au long de l&apos;année.
+        </p>
+        <div className="mt-8 grid gap-6 md:grid-cols-2">
+          {CG_PROFS.map((m) => (
             <CarteMembre key={m.name} m={m} />
           ))}
         </div>

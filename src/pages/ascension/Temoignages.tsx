@@ -227,12 +227,14 @@ export default function Temoignages() {
           href="https://institut-paideia.fr/"
           ariaLabel="Découvrir Paideia, notre partenaire en culture générale (nouvel onglet)"
           eyebrow="Culture générale & philosophie"
-          title="Notre partenaire Paideia"
+          title="Timothée Gautier & Antoine Desjonquères"
           body={
             <>
-              {"Pour la culture générale et la philosophie, Ascension s'appuie sur "}
+              {"Vos cours de culture générale et de philosophie sont ceux de "}
+              <Hl tone="navy">Timothée Gautier et Antoine Desjonquères</Hl>
+              {", agrégés de philosophie et de lettres, respectivement professeurs en classe préparatoire à Franklin et à Stanislas. Sur leur plateforme "}
               <Hl tone="navy">Paideia</Hl>
-              {", la plateforme fondée par Timothée Gautier et Antoine Desjonquères, agrégés de philosophie et de lettres. Nombre des élèves qui ont suivi leur programme vidéo ont intégré "}
+              {", notre partenaire, ils décryptent le thème de l'année en profondeur — en vidéo et en méthode. Nombre de leurs élèves ont intégré "}
               <Hl tone="navy">une école du Top 3</Hl>
               {", et nos étudiants ont testé l'efficacité de leurs masterclass."}
             </>
