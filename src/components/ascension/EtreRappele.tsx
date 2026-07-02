@@ -188,7 +188,7 @@ export function EtreRappele() {
                 <p className="mt-2 text-sm leading-relaxed text-navy/70">
                   Merci ! Un membre de l&apos;équipe vous appelle au{" "}
                   <span className="font-semibold text-navy">{form.phone}</span>.
-                  Vous recevez aussi notre brochure par email.
+                  Vous recevez aussi notre programme par email.
                 </p>
                 <button
                   type="button"

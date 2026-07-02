@@ -112,9 +112,9 @@ export default function NousRencontrer() {
 
           {/* Colonne 2 : formulaire brochure (capte le lead + télécharge le PDF) */}
           <div>
-            <h2 className="text-2xl">Recevoir la brochure</h2>
+            <h2 className="text-2xl">Faites auditer votre plan de travail</h2>
             <p className="mt-3 text-navy/70">
-              La brochure arrive bientôt ! Laissez vos coordonnées pour être les premiers à recevoir le programme détaillé de WeiD Ascension
+              Recevez le programme d&apos;Ascension, puis envoyez-nous votre plan de travail : nous vous dirons, concrètement, quoi améliorer.
             </p>
             <BrochureForm />
           </div>

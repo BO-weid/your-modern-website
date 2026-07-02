@@ -572,9 +572,10 @@ export default function LandingAscension() {
           </div>
 
           <div className="rounded-3xl bg-cream p-6 text-navy shadow-2xl md:p-8">
-            <h3 className="text-xl">Demander la brochure</h3>
+            <h3 className="text-xl">Faites auditer votre plan de travail</h3>
             <p className="mt-1 text-sm text-navy/60">
-              Quelques informations, et elle est à vous.
+              Recevez le programme d&apos;Ascension, puis envoyez-nous votre plan
+              de travail : nous vous dirons, concrètement, quoi améliorer.
             </p>
             <BrochureForm />
           </div>
