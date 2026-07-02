@@ -53,6 +53,114 @@ export type Database = {
         }
         Relationships: []
       }
+      ascension_dossiers: {
+        Row: {
+          candidature_id: string | null
+          contact_id: string
+          created_at: string
+          entered_at: string
+          id: string
+          outcome_at: string | null
+          outcome_reason: string | null
+          plan_travail_at: string | null
+          profil: string | null
+          rdv_date: string | null
+          rdv_parents_at: string | null
+          source_entry: string | null
+          stage: string
+          updated_at: string
+        }
+        Insert: {
+          candidature_id?: string | null
+          contact_id: string
+          created_at?: string
+          entered_at?: string
+          id?: string
+          outcome_at?: string | null
+          outcome_reason?: string | null
+          plan_travail_at?: string | null
+          profil?: string | null
+          rdv_date?: string | null
+          rdv_parents_at?: string | null
+          source_entry?: string | null
+          stage?: string
+          updated_at?: string
+        }
+        Update: {
+          candidature_id?: string | null
+          contact_id?: string
+          created_at?: string
+          entered_at?: string
+          id?: string
+          outcome_at?: string | null
+          outcome_reason?: string | null
+          plan_travail_at?: string | null
+          profil?: string | null
+          rdv_date?: string | null
+          rdv_parents_at?: string | null
+          source_entry?: string | null
+          stage?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ascension_dossiers_candidature_id_fkey"
+            columns: ["candidature_id"]
+            isOneToOne: false
+            referencedRelation: "candidatures"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ascension_dossiers_contact_id_fkey"
+            columns: ["contact_id"]
+            isOneToOne: true
+            referencedRelation: "contacts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ascension_dossiers_contact_id_fkey"
+            columns: ["contact_id"]
+            isOneToOne: true
+            referencedRelation: "contacts_prepa"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ascension_notes: {
+        Row: {
+          author: string | null
+          body: string
+          created_at: string
+          dossier_id: string
+          id: string
+          stage: string | null
+        }
+        Insert: {
+          author?: string | null
+          body: string
+          created_at?: string
+          dossier_id: string
+          id?: string
+          stage?: string | null
+        }
+        Update: {
+          author?: string | null
+          body?: string
+          created_at?: string
+          dossier_id?: string
+          id?: string
+          stage?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ascension_notes_dossier_id_fkey"
+            columns: ["dossier_id"]
+            isOneToOne: false
+            referencedRelation: "ascension_dossiers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       backfill_talents_log: {
         Row: {
           action: string
