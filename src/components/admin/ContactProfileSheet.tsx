@@ -1,4 +1,5 @@
 import { Sheet, SheetContent } from '@/components/ui/sheet';
+import { useToggleAscensionFlag } from '@/hooks/useAscensionPipe';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -77,6 +78,7 @@ interface ContactProfileSheetProps {
 }
 
 const ContactProfileSheet = ({ contact, open, onOpenChange }: ContactProfileSheetProps) => {
+  const ascensionToggle = useToggleAscensionFlag();
   const [formData, setFormData] = useState<Partial<Contact>>({});
   const [showAllProperties, setShowAllProperties] = useState(false);
   const { toast } = useToast();
@@ -467,6 +469,16 @@ const ContactProfileSheet = ({ contact, open, onOpenChange }: ContactProfileShee
                           <Button onClick={handleSave} size="sm" className="w-full">
                             <Save className="h-3 w-3 mr-1" />
                             Enregistrer
+                          </Button>
+
+                          <Button
+                            onClick={() => ascensionToggle.mutate({ contactId: contact.id, on: true })}
+                            size="sm"
+                            variant="outline"
+                            disabled={ascensionToggle.isPending}
+                            className="w-full border-emerald-500/40 text-emerald-400 hover:bg-emerald-500/10"
+                          >
+                            Basculer en Ascension
                           </Button>
                         </div>
                       </>
