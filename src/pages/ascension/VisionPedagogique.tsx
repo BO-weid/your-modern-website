@@ -56,7 +56,7 @@ function Figure({
 /* Anaphore « WeiD, c'est… » — sur fond CRÈME (index + noms en orange-deep). */
 const EQUIPE: { lead: string; body: ReactNode }[] = [
   {
-    lead: "C'est l'expérience",
+    lead: "L'expérience",
     body: (
       <>
         de professeurs dont les dizaines d&rsquo;années en classes préparatoires
@@ -67,7 +67,7 @@ const EQUIPE: { lead: string; body: ReactNode }[] = [
     ),
   },
   {
-    lead: "C'est la précision",
+    lead: "La précision",
     body: (
       <>
         de professeurs qui sont aussi des chercheurs et qui savent repérer en une
@@ -78,7 +78,7 @@ const EQUIPE: { lead: string; body: ReactNode }[] = [
     ),
   },
   {
-    lead: "C'est la méthode",
+    lead: "La méthode",
     body: (
       <>
         de professeurs qui ont passé et réussi eux-mêmes les concours auxquels
@@ -89,7 +89,7 @@ const EQUIPE: { lead: string; body: ReactNode }[] = [
     ),
   },
   {
-    lead: "C'est la culture",
+    lead: "La culture",
     body: (
       <>
         de professeurs qui transmettent une langue et une civilisation non pour
@@ -101,7 +101,7 @@ const EQUIPE: { lead: string; body: ReactNode }[] = [
     ),
   },
   {
-    lead: "C'est la pédagogie",
+    lead: "La pédagogie",
     body: (
       <>
         d&rsquo;encadrants qui ont repensé la classe préparatoire pour la rendre
@@ -112,18 +112,18 @@ const EQUIPE: { lead: string; body: ReactNode }[] = [
     ),
   },
   {
-    lead: "C'est l'accompagnement",
+    lead: "L'accompagnement",
     body: (
       <>
         de responsables qui savent créer un esprit d&rsquo;équipe dans une
         promotion dispersée aux quatre coins de la France — comme{" "}
         <OC>François Libert</OC>, responsable du programme Talents dont
-        l&rsquo;enseignement a lieu en ligne depuis sa création.
+        l&rsquo;enseignement a lieu en partie en ligne depuis ses débuts.
       </>
     ),
   },
   {
-    lead: "C'est l'innovation",
+    lead: "L'innovation",
     body: (
       <>
         de professeurs qui ont à cœur de diffuser leurs connaissances à tous en
@@ -470,7 +470,7 @@ export default function VisionPedagogique() {
               prépa en ligne ne vaut que si l&rsquo;accompagnement y est aussi
               présent qu&rsquo;en classe. C&rsquo;est précisément ce que WeiD
               pratique depuis ses débuts : le parcours Talents enseigne
-              intégralement à distance et fait progresser chaque année des
+              en partie à distance et fait progresser chaque année des
               étudiants — sportifs et artistes de haut niveau — dispersés aux
               quatre coins de la France. Nous n&rsquo;improvisons pas le
               distanciel : nous le faisons vivre depuis des années.
@@ -533,7 +533,7 @@ export default function VisionPedagogique() {
             />
             <div>
               <SectionHeading
-                eyebrow="Notre façon de pousser"
+                eyebrow="Notre manière de tirer vers le haut"
                 title="L'émulation, jamais l'humiliation"
               />
               <p className="mt-5 text-base leading-relaxed text-cream/80">
@@ -548,7 +548,7 @@ export default function VisionPedagogique() {
                   perd.
                 </Highlight>{" "}
                 Nous voulons que nos étudiants se sentent, semaine après semaine,
-                plus sûrs d&rsquo;eux : car même quand les notes tardent, ils
+                plus sûrs d&rsquo;eux : car même quand les notes déçoivent encore, ils
                 comprennent mieux aujourd&rsquo;hui qu&rsquo;hier, et mieux demain
                 qu&rsquo;aujourd&rsquo;hui. Notre plus grande joie, c&rsquo;est
                 l&rsquo;étudiant qui part en révisions en disant « j&rsquo;ai
@@ -573,7 +573,7 @@ export default function VisionPedagogique() {
               Une myriade d&rsquo;offres jouent sur la même corde : sans elles, ce
               serait l&rsquo;échec assuré. Nous disons l&rsquo;inverse. On peut
               réussir sans nous. Avec nous, c&rsquo;est mieux.{" "}
-              <Highlight tone="navy">Beaucoup mieux.</Highlight>
+              <Highlight tone="navy">Simplement mieux.</Highlight>
             </p>
           </div>
         </Reveal>
