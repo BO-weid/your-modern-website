@@ -1,48 +1,37 @@
-# Documents allégés pour les cubes ECG
 
-## Contexte
-Aujourd'hui, le formulaire `/candidature` (src/pages/Candidature.tsx) demande aux candidats ECG :
-- 5 bulletins (labels adaptés selon le niveau)
-- 2 copies (Philo + SES/HGG)
-- 1 document complémentaire optionnel
+## Diagnostic
 
-Pour les **cubes ECG** (program = `prepa-ecg` ET niveau = `cube`), on ne veut plus que :
-- 2 derniers bulletins de classe préparatoire
-- 1 relevé de notes BCE
+Sur `src/components/admin/CRMDashboard.tsx`, la query `crm-dashboard-brochure-leads` récupère les 634 brochures puis fait :
 
-Tout le reste (coordonnées, parents, options, motivation…) reste inchangé.
+```ts
+supabase.from('brochure_follow_ups')
+  .select(...)
+  .in('interaction_id', interactionIds)   // 634 UUID
+```
 
-## Détection du cas
-Ajout d'un helper `isEcgCube = formData.program === 'prepa-ecg' && formData.niveau === 'cube'`.
+Avec 634 UUID, l'URL PostgREST dépasse la limite (~8 KB). La requête part en erreur silencieuse (le code fait juste `{ data: followUps }` sans check), donc `followUps = null`. Résultat :
 
-## Changements UI (Étape 3 — Documents)
+- Aucun `followUp` n'est attaché aux leads → `getDerivedBrochureStatus` retombe systématiquement sur `pending` → **compteur "À recontacter" gonflé à 522** (au lieu de ~130).
+- `realCallsByContact` reste vide → **"0 appels (30 j)", "0 appelés depuis la rentrée", "0 candidats · 0%"**.
 
-1. **Bulletins** : si `isEcgCube`, n'afficher et n'exiger que **2 champs** (bulletin1, bulletin2) avec les labels :
-   - « Bulletin 1 (Prépa — dernier bulletin disponible) * »
-   - « Bulletin 2 (Prépa — bulletin précédent) * »
-   Les autres `bulletin3..5` ne sont pas affichés ni validés.
+Vérification DB : il y a bien 217 contacts prépa appelés depuis le 1er sept. et ~134 vrais pending. Les données existent, seule la lecture est cassée.
 
-2. **Copies (Philo + SES/HGG)** : masquées pour les cubes ECG. `getRequiredCopies()` retourne `[]` dans ce cas (en plaçant la condition avant le bloc `prepa-ecg` existant).
+Les 3 autres `.in('contact_id', contactIds)` juste après (candidatures / tasks / reminders / scheduled) ont exactement le même problème avec 634 contact_id.
 
-3. **Nouveau champ « Relevé de notes BCE »** (obligatoire, uniquement pour cubes ECG) :
-   - Remplace visuellement le bloc « Document complémentaire » pour ce cas.
-   - Réutilise le slot existant `files.documentComplementaire` et `documentComplementaireUrl` (déjà câblé end-to-end vers `submit-candidature` → `candidatures.cv_url`), pour éviter une migration de schéma.
-   - Label : « Relevé de notes BCE * ».
-   - Indicateur d'upload existant.
+À noter, un commentaire dans le code (`// requête volontairement NON paginée (revert du hotfix)`) évoque un hotfix cassé précédemment — on remet une version correcte cette fois.
 
-4. **Document complémentaire optionnel** : masqué pour les cubes ECG (puisque le slot est réutilisé par le relevé BCE).
+## Correction
 
-5. **Encadré d'information** (lignes ~1351-1367) : ajouter une variante pour cubes ECG indiquant « 2 derniers bulletins de prépa + relevé de notes BCE ».
+Dans `src/components/admin/CRMDashboard.tsx`, query `crm-dashboard-brochure-leads` uniquement :
 
-## Validation
-Dans les fonctions `validateStep3` (lignes ~471 et ~511) :
-- Si `isEcgCube` : exiger seulement bulletin1, bulletin2 et `documentComplementaire` (BCE). Ne pas exiger bulletin3-5 ni les copies.
-- Sinon : comportement actuel inchangé.
+1. Ajouter un petit helper local `chunkedIn<T>(table, column, ids, select)` qui découpe la liste d'ids en morceaux de 200, fait un `.in(...)` par chunk et concatène les résultats.
+2. Remplacer les 5 `.in(...)` (brochure_follow_ups sur `interaction_id`, puis candidatures / contact_tasks / contact_reminders / contact_scheduled_activities sur `contact_id`) par des appels via ce helper.
+3. Garder tout le reste (mapping des leads, calcul des KPI, autres queries) inchangé — les hooks/composants voisins ne bougent pas.
 
-## Upload / soumission
-La logique d'upload (lignes 566-611) fonctionne déjà sur les fichiers présents — bulletin3-5 et copies seront simplement absents/null pour les cubes ECG, donc pas de modification structurelle nécessaire. `documentComplementaire` est déjà uploadé et envoyé via `documentComplementaireUrl`.
+## Vérification après implémentation
 
-## Hors scope
-- Pas de modif des fonctions edge (`submit-candidature`) ni du schéma DB.
-- Pas de modif de la page admin de relecture (les bulletins manquants seront simplement absents).
-- Pas de modif des autres niveaux ECG (carré, bizut) ni des autres programmes.
+- Recharger `/admin/crm` :
+  - "À recontacter" doit tomber à ~130 (au lieu de 522).
+  - "Conversion appels" doit afficher un nombre non nul d'appelés depuis la rentrée et un ratio de conversion 30 j réel.
+- Les autres compteurs (Confirmations JPO 573, Conversion Brochure 13 %, Leads chauds) doivent rester identiques.
+- Aucune erreur PostgREST 414 / requête tronquée dans la console réseau.
