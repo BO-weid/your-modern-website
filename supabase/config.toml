@@ -107,6 +107,10 @@ verify_jwt = false
 [functions.tally-webhook-crm]
 verify_jwt = false
 
+# Webhook lemcal : une réservation de RDV fait avancer la carte du pipe Ascension.
+[functions.lemcal-webhook]
+verify_jwt = false
+
 [functions.request-meta-brochure]
 verify_jwt = false
 
