@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import { startOfWeek, subWeeks, endOfWeek, format } from 'date-fns';
+import { startOfWeek, subWeeks, endOfWeek, format, subDays, startOfDay } from 'date-fns';
 import { fr } from 'date-fns/locale';
 
 function getWeekRange(weeksAgo: number) {
@@ -10,53 +10,75 @@ function getWeekRange(weeksAgo: number) {
   return { start, end };
 }
 
+/**
+ * Fenêtre de 15 jours glissants terminant maintenant (offset=0) ou
+ * les 15 jours d'avant (offset=1) pour la comparaison.
+ */
+function getRollingRange(offset: number, days = 15) {
+  const now = new Date();
+  const end = subDays(now, offset * days);
+  const start = subDays(end, days);
+  return { start, end };
+}
+
 export function useWeeklyStats() {
   return useQuery({
-    queryKey: ['dashboard-weekly-stats'],
+    queryKey: ['dashboard-rolling-stats-15d'],
     queryFn: async () => {
-      const thisWeek = getWeekRange(0);
-      const lastWeek = getWeekRange(1);
+      const current = getRollingRange(0);
+      const previous = getRollingRange(1);
 
       const [
-        brochuresThisWeek,
-        brochuresLastWeek,
-        followUpsThisWeek,
-        followUpsLastWeek,
-        jpoThisWeek,
-        jpoLastWeek,
-        candidaturesThisWeek,
-        candidaturesLastWeek,
+        brochuresCurrent,
+        brochuresPrevious,
+        callsCurrent,
+        callsPrevious,
+        jpoCurrent,
+        jpoPrevious,
+        candidaturesCurrent,
+        candidaturesPrevious,
       ] = await Promise.all([
-        supabase.from('interactions').select('id, program').eq('interaction_type', 'brochure').gte('created_at', thisWeek.start.toISOString()).lte('created_at', thisWeek.end.toISOString()),
-        supabase.from('interactions').select('id', { count: 'exact', head: true }).eq('interaction_type', 'brochure').gte('created_at', lastWeek.start.toISOString()).lte('created_at', lastWeek.end.toISOString()),
-        supabase.from('contact_activity_logs').select('contact_id').eq('action_type', 'appel_sortant').gte('created_at', thisWeek.start.toISOString()).lte('created_at', thisWeek.end.toISOString()),
-        supabase.from('contact_activity_logs').select('contact_id').eq('action_type', 'appel_sortant').gte('created_at', lastWeek.start.toISOString()).lte('created_at', lastWeek.end.toISOString()),
-        supabase.from('interactions').select('id', { count: 'exact', head: true }).eq('interaction_type', 'jpo').gte('created_at', thisWeek.start.toISOString()).lte('created_at', thisWeek.end.toISOString()),
-        supabase.from('interactions').select('id', { count: 'exact', head: true }).eq('interaction_type', 'jpo').gte('created_at', lastWeek.start.toISOString()).lte('created_at', lastWeek.end.toISOString()),
-        supabase.from('candidatures').select('id', { count: 'exact', head: true }).gte('created_at', thisWeek.start.toISOString()).lte('created_at', thisWeek.end.toISOString()),
-        supabase.from('candidatures').select('id', { count: 'exact', head: true }).gte('created_at', lastWeek.start.toISOString()).lte('created_at', lastWeek.end.toISOString()),
+        supabase.from('interactions').select('id, program').eq('interaction_type', 'brochure').gte('created_at', current.start.toISOString()).lte('created_at', current.end.toISOString()),
+        supabase.from('interactions').select('id', { count: 'exact', head: true }).eq('interaction_type', 'brochure').gte('created_at', previous.start.toISOString()).lte('created_at', previous.end.toISOString()),
+        supabase.from('contact_activity_logs').select('contact_id, new_value').eq('action_type', 'appel_sortant').gte('created_at', current.start.toISOString()).lte('created_at', current.end.toISOString()),
+        supabase.from('contact_activity_logs').select('contact_id, new_value').eq('action_type', 'appel_sortant').gte('created_at', previous.start.toISOString()).lte('created_at', previous.end.toISOString()),
+        supabase.from('interactions').select('id', { count: 'exact', head: true }).eq('interaction_type', 'jpo').gte('created_at', current.start.toISOString()).lte('created_at', current.end.toISOString()),
+        supabase.from('interactions').select('id', { count: 'exact', head: true }).eq('interaction_type', 'jpo').gte('created_at', previous.start.toISOString()).lte('created_at', previous.end.toISOString()),
+        supabase.from('candidatures').select('id', { count: 'exact', head: true }).gte('created_at', current.start.toISOString()).lte('created_at', current.end.toISOString()),
+        supabase.from('candidatures').select('id', { count: 'exact', head: true }).gte('created_at', previous.start.toISOString()).lte('created_at', previous.end.toISOString()),
       ]);
 
       // Group brochures by program
       const brochuresByProgram: Record<string, number> = {};
-      (brochuresThisWeek.data || []).forEach((b) => {
+      (brochuresCurrent.data || []).forEach((b) => {
         const prog = normalizeProgramLabel(b.program);
         brochuresByProgram[prog] = (brochuresByProgram[prog] || 0) + 1;
       });
 
-      const totalBrochures = brochuresThisWeek.data?.length || 0;
+      const totalBrochures = brochuresCurrent.data?.length || 0;
 
-      const distinctCount = (rows: { contact_id: string }[] | null | undefined) =>
-        new Set((rows || []).map((r) => r.contact_id)).size;
+      const summarizeCalls = (rows: { contact_id: string; new_value: string | null }[] | null | undefined) => {
+        const list = rows || [];
+        const attempts = list.length;
+        const reachedContacts = new Set(
+          list.filter((r) => r.new_value === 'repondu').map((r) => r.contact_id)
+        );
+        return { reached: reachedContacts.size, attempts };
+      };
+
+      const followCurrent = summarizeCalls(callsCurrent.data);
+      const followPrevious = summarizeCalls(callsPrevious.data);
 
       return {
-        leads: { current: totalBrochures, previous: brochuresLastWeek.count || 0 },
+        leads: { current: totalBrochures, previous: brochuresPrevious.count || 0 },
         followUps: {
-          current: distinctCount(followUpsThisWeek.data),
-          previous: distinctCount(followUpsLastWeek.data),
+          current: followCurrent.reached,
+          previous: followPrevious.reached,
+          attemptsCurrent: followCurrent.attempts,
+          attemptsPrevious: followPrevious.attempts,
         },
-        jpo: { current: jpoThisWeek.count || 0, previous: jpoLastWeek.count || 0 },
-        candidatures: { current: candidaturesThisWeek.count || 0, previous: candidaturesLastWeek.count || 0 },
+        jpo: { current: jpoCurrent.count || 0, previous: jpoPrevious.count || 0 },
+        candidatures: { current: candidaturesCurrent.count || 0, previous: candidaturesPrevious.count || 0 },
         brochuresByProgram,
       };
     },
@@ -93,7 +115,7 @@ export function useWeeklyChartData() {
 
       const [brochures, followUps, jpos, candidatures] = await Promise.all([
         supabase.from('interactions').select('created_at').eq('interaction_type', 'brochure').gte('created_at', eightWeeksAgo.toISOString()),
-        supabase.from('contact_activity_logs').select('contact_id, created_at').eq('action_type', 'appel_sortant').gte('created_at', eightWeeksAgo.toISOString()),
+        supabase.from('contact_activity_logs').select('contact_id, created_at, new_value').eq('action_type', 'appel_sortant').gte('created_at', eightWeeksAgo.toISOString()),
         supabase.from('interactions').select('created_at').eq('interaction_type', 'jpo').gte('created_at', eightWeeksAgo.toISOString()),
         supabase.from('candidatures').select('created_at').gte('created_at', eightWeeksAgo.toISOString()),
       ]);
@@ -105,16 +127,20 @@ export function useWeeklyChartData() {
         const range = getWeekRange(i);
         const label = format(range.start, 'd MMM', { locale: fr });
 
-        const followUpsInWeek = (followUps.data || []).filter((d) => {
-          const dt = new Date(d.created_at);
-          return dt >= range.start && dt <= range.end;
-        });
-        const distinctFollowUps = new Set(followUpsInWeek.map((r) => r.contact_id)).size;
+        // « Leads joints » = contacts distincts avec au moins un appel `repondu`
+        const reachedInWeek = new Set(
+          (followUps.data || [])
+            .filter((d) => {
+              const dt = new Date(d.created_at);
+              return dt >= range.start && dt <= range.end && d.new_value === 'repondu';
+            })
+            .map((r) => r.contact_id)
+        );
 
         weeks.push({
           label,
           brochures: countInRange(brochures.data, range.start, range.end),
-          followUps: distinctFollowUps,
+          followUps: reachedInWeek.size,
           jpo: countInRange(jpos.data, range.start, range.end),
           candidatures: countInRange(candidatures.data, range.start, range.end),
         });

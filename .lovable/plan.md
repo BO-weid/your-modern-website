@@ -1,27 +1,32 @@
-## Diagnostic
+## D'où viennent les 96
 
-Sur l'onglet **Brochures** du CRM, la table charge 739 interactions brochure. Le code enchaîne ensuite plusieurs requêtes `.in('interaction_id', interactionIds)` / `.in('contact_id', uniqueContactIds)` avec 500 à 750 UUID dans l'URL.
+Le KPI « Relances » du dashboard compte, dans `contact_activity_logs`, les **contacts distincts** ayant reçu au moins un appel sortant (`action_type = 'appel_sortant'`) cette semaine. Une personne appelée 3 fois = 1. C'est pour ça que tu vois 96 alors qu'il y a bien plus de lignes d'appels en base.
 
-PostgREST renvoie **HTTP 400 "URI too long"** (confirmé dans les logs Supabase) sur `brochure_follow_ups?interaction_id=in.(...)`. Le code fait `if (followUpsError) throw followUpsError` → la queryFn plante → `brochureLeads` reste `undefined` → toutes les cartes affichent 0 et le tableau "Aucune demande de brochure".
+Sur les 7 derniers jours par exemple : ~80 tentatives, mais seulement ~31 personnes réellement jointes (`new_value = 'repondu'`), le reste étant messagerie / pas de réponse.
 
-Cause probable du déclenchement récent : le nombre d'interactions a franchi la limite d'URL (~8 KB) ces derniers jours.
+## Ce que je propose
 
-## Correctif
+Transformer la carte « Relances » en KPI double, plus parlant :
 
-Dans `src/components/admin/BrochureLeadsTable.tsx`, découper toutes les requêtes `.in(...)` en lots pour rester sous la limite d'URL :
+- **Joints** (chiffre principal) : contacts distincts avec au moins un appel `repondu` cette semaine
+- **Tentatives** (sous-ligne) : nombre total d'appels passés (toutes issues), + taux de décroché
 
-- Ajouter un helper `chunk<T>(arr, size)` (taille ~150).
-- Remplacer les 5 requêtes concernées par une boucle `Promise.all(chunks.map(...))` puis concaténer les résultats :
-  1. `brochure_follow_ups` (via `interaction_id`)
-  2. `email_events` (via `contact_id`)
-  3. `candidatures` (via `contact_id`)
-  4. `contact_tasks` (via `contact_id`)
-  5. `contact_reminders` (via `contact_id`)
-  6. `contact_scheduled_activities` (via `contact_id`)
-- Garder la gestion d'erreur, mais agréger proprement.
+Comparaison semaine précédente conservée sur les deux.
 
-Aucun changement de schéma ni d'UI. Ensuite je vérifie via le réseau que les requêtes reviennent en 200 et que le tableau se remplit.
+### Détails techniques
 
-## Bonus (optionnel, à confirmer)
+- `useWeeklyStats` (`src/hooks/useDashboardData.ts`) : remplacer les 2 requêtes `contact_activity_logs` par des requêtes qui remontent aussi `new_value`, et exposer `{ reached, attempts }` au lieu d'un seul nombre. Idem `useWeeklyChartData` pour la courbe (à choisir : joints ou tentatives — je partirais sur **joints** pour rester cohérent).
+- `AdminDashboard.tsx` (ligne ~62) et la carte KPI correspondante : afficher joints en gros, tentatives + % décroché en petit dessous.
+- « Joints » = `new_value = 'repondu'`. Les valeurs `messagerie`, `pas_de_reponse` et `NULL` comptent comme tentative seulement.
 
-Auditer les autres écrans CRM (`AdminCRM.tsx`, `CandidatureSourceView`, `PriorityLeadsTable`) qui utilisent des `.in()` massifs — ils vont hitter le même bug quand les volumes grandiront.
+## Question rapide avant de coder
+
+Le chiffre principal (celui en gros sur la carte), tu veux :
+
+1. **Joints** (contacts distincts effectivement en ligne) — le plus « qualitatif »
+2. **Tentatives** (toutes les lignes d'appel) — le plus « volume d'activité »
+3. Les deux côte à côte, sans hiérarchie
+
+Dis-moi et je pars là-dessus.
+
+Oui, mais modulo attention on était en mensuel ! Or, je pense qu'il faut le faire sur 15 jours glissants.
