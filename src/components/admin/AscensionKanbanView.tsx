@@ -113,11 +113,18 @@ function LeadCard({
 }) {
   const { contact, profil, sourceEntry, lastSignal, virtual } = lead;
   return (
-    <button
-      type="button"
+    <div
+      role="button"
+      tabIndex={0}
       onClick={onClick}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          onClick();
+        }
+      }}
       className={cn(
-        'w-full text-left p-3 bg-[hsl(220,20%,12%)] border border-[hsl(220,20%,20%)] rounded-lg hover:border-primary/50 transition-all select-none',
+        'w-full cursor-pointer text-left p-3 bg-[hsl(220,20%,12%)] border border-[hsl(220,20%,20%)] rounded-lg hover:border-primary/50 transition-all select-none',
         isDragging && 'opacity-80 ring-2 ring-primary shadow-lg',
       )}
     >
@@ -160,6 +167,6 @@ function LeadCard({
           </span>
         )}
       </div>
-    </button>
+    </div>
   );
 }
