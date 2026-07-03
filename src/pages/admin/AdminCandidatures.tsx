@@ -1768,7 +1768,10 @@ const AdminCandidatures = () => {
                 variant="outline"
                 size="sm"
                 onClick={() =>
-                  ascensionToggle.mutate({ contactId: selectedCandidature.contacts.id, on: true })
+                  ascensionToggle.mutate(
+                    { contactId: selectedCandidature.contacts.id, on: true },
+                    { onSuccess: () => assignToCustomColumn(selectedCandidature.id, null) },
+                  )
                 }
                 disabled={ascensionToggle.isPending}
                 className="gap-2 border-emerald-500/40 text-emerald-400 hover:bg-emerald-500/10"
