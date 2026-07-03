@@ -116,50 +116,23 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
 
       if (interactionIds.length === 0) return [];
 
-      // 2) Follow-ups — PAGINÉS. Sinon PostgREST plafonne à 1000 lignes : dès que
-      //    le nombre de follow-ups dépasse 1000, des statuts d'appel manquent et
-      //    les compteurs (à rappeler / conversion appels) sont faussés.
-      const followUps: any[] = [];
-      {
-        let fuFrom = 0;
-        while (true) {
-          const { data, error } = await supabase
-            .from('brochure_follow_ups')
-            .select('interaction_id, contact_id, call_status, qualification, first_call_status, second_call_status, call_notes, manual_to_follow, call_date, next_follow_up_date, updated_at, created_at')
-            .in('interaction_id', interactionIds)
-            .range(fuFrom, fuFrom + pageSize - 1);
-          if (error) throw error;
-          if (!data || data.length === 0) break;
-          followUps.push(...data);
-          if (data.length < pageSize) break;
-          fuFrom += pageSize;
-        }
-      }
-
-      // 3) Candidatures — paginées aussi (même plafond des 1000).
-      const candidaturesRows: any[] = [];
-      {
-        let cFrom = 0;
-        while (true) {
-          const { data, error } = await supabase
-            .from('candidatures')
-            .select('contact_id, created_at')
-            .in('contact_id', contactIds)
-            .range(cFrom, cFrom + pageSize - 1);
-          if (error) throw error;
-          if (!data || data.length === 0) break;
-          candidaturesRows.push(...data);
-          if (data.length < pageSize) break;
-          cFrom += pageSize;
-        }
-      }
-
-      // 4) Tâches / rappels / activités planifiées (volumes faibles → sans pagination)
+      // 2) Follow-ups + candidatures + tâches/rappels/activités planifiées.
+      // NB : requête volontairement NON paginée (revert du hotfix). La version
+      // paginée cassait toute la requête `brochureLeads` en prod (dashboard à 0
+      // partout). Tant qu'on est sous 1000 follow-ups, cette forme suffit ; si on
+      // doit dépasser, paginer proprement (chunker le .in) dans un chantier dédié.
       const [
+        { data: followUps },
+        { data: candidaturesRows },
         { data: tasksRows },
         { data: remindersRows },
         { data: scheduledRows },
       ] = await Promise.all([
+        supabase
+          .from('brochure_follow_ups')
+          .select('interaction_id, contact_id, call_status, qualification, first_call_status, second_call_status, call_notes, manual_to_follow, call_date, next_follow_up_date, updated_at, created_at')
+          .in('interaction_id', interactionIds),
+        supabase.from('candidatures').select('contact_id, created_at').in('contact_id', contactIds),
         supabase.from('contact_tasks').select('contact_id').in('contact_id', contactIds).eq('status', 'pending'),
         supabase.from('contact_reminders').select('contact_id').in('contact_id', contactIds).eq('status', 'pending'),
         supabase.from('contact_scheduled_activities').select('contact_id').in('contact_id', contactIds).eq('status', 'scheduled'),
