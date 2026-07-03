@@ -116,27 +116,43 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
 
       if (interactionIds.length === 0) return [];
 
-      // 2) Follow-ups + candidatures + tâches/rappels/activités planifiées.
-      // NB : requête volontairement NON paginée (revert du hotfix). La version
-      // paginée cassait toute la requête `brochureLeads` en prod (dashboard à 0
-      // partout). Tant qu'on est sous 1000 follow-ups, cette forme suffit ; si on
-      // doit dépasser, paginer proprement (chunker le .in) dans un chantier dédié.
-      const [
-        { data: followUps },
-        { data: candidaturesRows },
-        { data: tasksRows },
-        { data: remindersRows },
-        { data: scheduledRows },
-      ] = await Promise.all([
-        supabase
-          .from('brochure_follow_ups')
-          .select('interaction_id, contact_id, call_status, qualification, first_call_status, second_call_status, call_notes, manual_to_follow, call_date, next_follow_up_date, updated_at, created_at')
-          .in('interaction_id', interactionIds),
-        supabase.from('candidatures').select('contact_id, created_at').in('contact_id', contactIds),
-        supabase.from('contact_tasks').select('contact_id').in('contact_id', contactIds).eq('status', 'pending'),
-        supabase.from('contact_reminders').select('contact_id').in('contact_id', contactIds).eq('status', 'pending'),
-        supabase.from('contact_scheduled_activities').select('contact_id').in('contact_id', contactIds).eq('status', 'scheduled'),
+      // Helper : découpe les .in(...) par chunks pour éviter de dépasser la
+      // limite d'URL PostgREST (~8 KB) qui faisait échouer silencieusement les
+      // requêtes quand on dépasse ~250 UUID (bug qui gonflait "à recontacter"
+      // et remettait à 0 le compteur d'appels).
+      const CHUNK = 200;
+      const chunkedIn = async <T,>(
+        table: 'brochure_follow_ups' | 'candidatures' | 'contact_tasks' | 'contact_reminders' | 'contact_scheduled_activities',
+        column: string,
+        ids: string[],
+        select: string,
+        extra?: (q: any) => any,
+      ): Promise<T[]> => {
+        const out: T[] = [];
+        for (let i = 0; i < ids.length; i += CHUNK) {
+          const slice = ids.slice(i, i + CHUNK);
+          let q: any = (supabase.from(table as any) as any).select(select).in(column, slice);
+          if (extra) q = extra(q);
+          const { data, error } = await q;
+          if (error) throw error;
+          if (data) out.push(...(data as T[]));
+        }
+        return out;
+      };
+
+      const [followUps, candidaturesRows, tasksRows, remindersRows, scheduledRows] = await Promise.all([
+        chunkedIn<any>(
+          'brochure_follow_ups',
+          'interaction_id',
+          interactionIds,
+          'interaction_id, contact_id, call_status, qualification, first_call_status, second_call_status, call_notes, manual_to_follow, call_date, next_follow_up_date, updated_at, created_at',
+        ),
+        chunkedIn<any>('candidatures', 'contact_id', contactIds, 'contact_id, created_at'),
+        chunkedIn<any>('contact_tasks', 'contact_id', contactIds, 'contact_id', q => q.eq('status', 'pending')),
+        chunkedIn<any>('contact_reminders', 'contact_id', contactIds, 'contact_id', q => q.eq('status', 'pending')),
+        chunkedIn<any>('contact_scheduled_activities', 'contact_id', contactIds, 'contact_id', q => q.eq('status', 'scheduled')),
       ]);
+
 
       const candidateSet = new Set((candidaturesRows || []).map(r => r.contact_id));
       const candidatureDateByContact = new Map<string, Date>();
