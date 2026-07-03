@@ -882,23 +882,43 @@ const AdminCRMInner = () => {
     return cs; // pending | no_answer | follow_up | qualified | called
   }, [followUpsByContact, completeCandidatureContactIds, householdWinsByContact]);
 
+  // Rang de tri par statut d'appel : le travail ACTIF remonte en haut
+  // (à appeler / sans réponse / à relancer / qualifié), puis Gagné, puis Perdu
+  // tout en bas. À l'intérieur d'un même rang, on trie par chaleur décroissante.
+  const priorityStatusRank = useCallback((contactId: string): number => {
+    const b = priorityCallBucket(contactId);
+    if (b === 'lost') return 3; // Perdu — tout en bas
+    if (b === 'won') return 2;  // Gagné — juste au-dessus
+    return 0;                   // pending / no_answer / follow_up / qualified / called
+  }, [priorityCallBucket]);
+
   // Liste effectivement AFFICHÉE : on applique en plus le filtre statut d'appel et
-  // le filtre filière. Les compteurs du résumé restent calculés sur `priorityContacts`
-  // (liste complète) pour qu'on garde la vue d'ensemble même en filtrant.
+  // le filtre filière, puis on TRIE par statut (actif en haut, perdu/gagné en bas)
+  // et par chaleur au sein de chaque groupe. Les compteurs du résumé restent
+  // calculés sur `priorityContacts` (liste complète) pour garder la vue d'ensemble.
   const priorityContactsFiltered = useMemo(() => {
-    return priorityContacts.filter((c: any) => {
-      if (priorityCallFilter !== 'all' && priorityCallBucket(c.id) !== priorityCallFilter) return false;
-      if (priorityTrackFilter !== 'all') {
-        const track = contactSignals.get(c.id)?.prepaTrack ?? null;
-        if (track !== priorityTrackFilter) return false;
-      }
-      if (priorityYearFilter !== 'all') {
-        const year = contactSignals.get(c.id)?.candidatureYear ?? null;
-        if (year !== priorityYearFilter) return false;
-      }
-      return true;
-    });
-  }, [priorityContacts, priorityCallFilter, priorityTrackFilter, priorityYearFilter, priorityCallBucket, contactSignals]);
+    return priorityContacts
+      .filter((c: any) => {
+        if (priorityCallFilter !== 'all' && priorityCallBucket(c.id) !== priorityCallFilter) return false;
+        if (priorityTrackFilter !== 'all') {
+          const track = contactSignals.get(c.id)?.prepaTrack ?? null;
+          if (track !== priorityTrackFilter) return false;
+        }
+        if (priorityYearFilter !== 'all') {
+          const year = contactSignals.get(c.id)?.candidatureYear ?? null;
+          if (year !== priorityYearFilter) return false;
+        }
+        return true;
+      })
+      .sort((a: any, b: any) => {
+        const ra = priorityStatusRank(a.id);
+        const rb = priorityStatusRank(b.id);
+        if (ra !== rb) return ra - rb;
+        const ha = heatScoreByContact.get(a.id)?.score ?? 0;
+        const hb = heatScoreByContact.get(b.id)?.score ?? 0;
+        return hb - ha;
+      });
+  }, [priorityContacts, priorityCallFilter, priorityTrackFilter, priorityYearFilter, priorityCallBucket, priorityStatusRank, contactSignals, heatScoreByContact]);
 
 
   // Update contact status mutation with activity logging

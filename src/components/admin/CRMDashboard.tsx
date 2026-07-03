@@ -22,6 +22,7 @@ import { useNavigate } from 'react-router-dom';
 import { useContactProfile } from '@/hooks/useContactProfile';
 import { useEventDates } from '@/hooks/useEventDates';
 import { getDerivedBrochureStatus, computeLastCallDate } from '@/lib/brochureLeadStatus';
+import { classifyProgram } from '@/lib/contactUniverse';
 import { indexHouseholdMatches, type HouseholdMatch } from '@/lib/householdMatch';
 
 interface CRMDashboardProps {
@@ -115,19 +116,50 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
 
       if (interactionIds.length === 0) return [];
 
-      // 2) Follow-ups + candidatures + tâches/rappels/activités planifiées
+      // 2) Follow-ups — PAGINÉS. Sinon PostgREST plafonne à 1000 lignes : dès que
+      //    le nombre de follow-ups dépasse 1000, des statuts d'appel manquent et
+      //    les compteurs (à rappeler / conversion appels) sont faussés.
+      const followUps: any[] = [];
+      {
+        let fuFrom = 0;
+        while (true) {
+          const { data, error } = await supabase
+            .from('brochure_follow_ups')
+            .select('interaction_id, contact_id, call_status, qualification, first_call_status, second_call_status, call_notes, manual_to_follow, call_date, next_follow_up_date, updated_at, created_at')
+            .in('interaction_id', interactionIds)
+            .range(fuFrom, fuFrom + pageSize - 1);
+          if (error) throw error;
+          if (!data || data.length === 0) break;
+          followUps.push(...data);
+          if (data.length < pageSize) break;
+          fuFrom += pageSize;
+        }
+      }
+
+      // 3) Candidatures — paginées aussi (même plafond des 1000).
+      const candidaturesRows: any[] = [];
+      {
+        let cFrom = 0;
+        while (true) {
+          const { data, error } = await supabase
+            .from('candidatures')
+            .select('contact_id, created_at')
+            .in('contact_id', contactIds)
+            .range(cFrom, cFrom + pageSize - 1);
+          if (error) throw error;
+          if (!data || data.length === 0) break;
+          candidaturesRows.push(...data);
+          if (data.length < pageSize) break;
+          cFrom += pageSize;
+        }
+      }
+
+      // 4) Tâches / rappels / activités planifiées (volumes faibles → sans pagination)
       const [
-        { data: followUps },
-        { data: candidaturesRows },
         { data: tasksRows },
         { data: remindersRows },
         { data: scheduledRows },
       ] = await Promise.all([
-        supabase
-          .from('brochure_follow_ups')
-          .select('interaction_id, contact_id, call_status, qualification, first_call_status, second_call_status, call_notes, manual_to_follow, call_date, next_follow_up_date, updated_at, created_at')
-          .in('interaction_id', interactionIds),
-        supabase.from('candidatures').select('contact_id, created_at').in('contact_id', contactIds),
         supabase.from('contact_tasks').select('contact_id').in('contact_id', contactIds).eq('status', 'pending'),
         supabase.from('contact_reminders').select('contact_id').in('contact_id', contactIds).eq('status', 'pending'),
         supabase.from('contact_scheduled_activities').select('contact_id').in('contact_id', contactIds).eq('status', 'scheduled'),
@@ -396,17 +428,15 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
       : 0;
 
     // Conversion appels effectifs → candidatures (PRÉPA UNIQUEMENT, depuis la rentrée)
-    const PREPA_PROGRAMS = new Set([
-      'prepa-scientifique',
-      'prepa-ecg',
-      'programme-officiel-mpsi',
-      'programme-officiel-ecg',
-    ]);
     const academicStart = new Date(getAcademicYearStart());
-    // Contacts prépa = au moins une brochure prépa depuis la rentrée
+    // Contacts prépa = au moins une brochure prépa depuis la rentrée. On classe via
+    // classifyProgram (matche mpsi / pcsi / ecg / prépa / mp52…) au lieu d'une liste
+    // figée de 4 slugs : sinon les leads dont le program vaut 'prepa-mpsi',
+    // 'programme-officiel-pcsi', un slug de landing page, etc. étaient exclus →
+    // compteur d'appels prépa faussement à 0.
     const prepaContactIds = new Set<string>(
       ((brochureLeads || []) as any[])
-        .filter(l => PREPA_PROGRAMS.has(l.program))
+        .filter(l => classifyProgram(l.program) === 'prepa')
         .filter(l => l.created_at && new Date(l.created_at) >= academicStart)
         .map(l => l.contact_id)
         .filter(Boolean)
