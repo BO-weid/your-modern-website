@@ -1,7 +1,5 @@
-import { useEffect } from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 
-import { PrivateGate } from "@/components/ascension/PrivateGate";
 import { ScrollToTop } from "@/components/ascension/ScrollToTop";
 import { SiteLayout } from "@/components/ascension/SiteLayout";
 
@@ -43,10 +41,8 @@ import LpAscension from "@/pages/ascension/LpAscension";
   pas. Cette sous-app a son PROPRE <BrowserRouter> (indépendant du routeur du
   site principal), sa propre coque <SiteLayout> (Navbar/Footer/TopBanner
   d'Ascension — JAMAIS la Navbar/Footer/Layout du site principal), son
-  <ScrollToTop>, et sa porte de lancement privé <PrivateGate>.
-
-  Le `noindex, nofollow` est injecté ICI (côté Ascension uniquement) pour ne
-  PAS toucher l'index.html du site principal, qui doit rester indexable.
+  <ScrollToTop>. (Site PUBLIC depuis le lancement — plus de porte privée ni de
+  noindex ; l'index.html partagé reste « index, follow ».)
 
   Le conteneur `.ascension-root` porte les surcharges typographiques scopées
   (font Playfair pour `font-display`/h1-h3, cf. src/index.css) sans affecter
@@ -59,24 +55,12 @@ import LpAscension from "@/pages/ascension/LpAscension";
   ============================================================================
 */
 export default function AscensionApp() {
-  // noindex/nofollow SCOPÉ à Ascension : on injecte la balise robots dans le
-  // <head> au montage (et on la retire au démontage), sans jamais modifier
-  // l'index.html partagé. Le site principal reste « index, follow ».
-  useEffect(() => {
-    const meta = document.createElement("meta");
-    meta.name = "robots";
-    meta.content = "noindex, nofollow";
-    meta.setAttribute("data-ascension", "true");
-    document.head.appendChild(meta);
-    return () => {
-      meta.remove();
-    };
-  }, []);
-
+  // Site Ascension PUBLIC depuis le lancement (juillet 2026) : plus de
+  // <PrivateGate>, et plus d'injection de « noindex » → le site est
+  // référençable. (L'index.html partagé reste « index, follow ».)
   return (
     <div className="ascension-root">
-      <PrivateGate>
-        <BrowserRouter>
+      <BrowserRouter>
           <ScrollToTop />
           <Routes>
             {/* Site (avec Navbar + Footer) */}
@@ -138,7 +122,6 @@ export default function AscensionApp() {
             <Route path="/lp/ascension" element={<LpAscension />} />
           </Routes>
         </BrowserRouter>
-      </PrivateGate>
     </div>
   );
 }
