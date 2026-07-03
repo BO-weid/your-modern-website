@@ -277,3 +277,20 @@ export function useAddAscensionNote() {
     onError: (e: unknown) => toast.error(`Erreur : ${(e as Error)?.message ?? 'inconnue'}`),
   });
 }
+
+/** Fixe manuellement le profil carré / cube d'un lead (matérialise le dossier au besoin). */
+export function useSetAscensionProfil() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ lead, profil }: { lead: AscensionLead; profil: AscensionProfil }) => {
+      const dossierId = await ensureDossierId(lead);
+      const { error } = await supabase
+        .from('ascension_dossiers' as never)
+        .update({ profil } as never)
+        .eq('id', dossierId);
+      if (error) throw error;
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ASCENSION_LEADS_KEY }),
+    onError: (e: unknown) => toast.error(`Erreur : ${(e as Error)?.message ?? 'inconnue'}`),
+  });
+}
