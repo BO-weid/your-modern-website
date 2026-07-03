@@ -263,6 +263,14 @@ const AdminCandidatures = () => {
   const [partialViewMode, setPartialViewMode] = useState<'table' | 'kanban'>('table');
   const [selectedCandidature, setSelectedCandidature] = useState<any>(null);
   const ascensionToggle = useToggleAscensionFlag();
+  const { data: ascensionContactIds } = useQuery({
+    queryKey: ['ascension-dossier-contact-ids'],
+    queryFn: async () => {
+      const { data, error } = await supabase.from('ascension_dossiers' as never).select('contact_id');
+      if (error) throw error;
+      return new Set(((data ?? []) as Array<{ contact_id: string }>).map((d) => d.contact_id));
+    },
+  });
   const [notes, setNotes] = useState('');
   const [visibleStatuses, setVisibleStatuses] = useState<string[]>(() => {
     const saved = localStorage.getItem('candidatures-visible-statuses');
@@ -1052,11 +1060,15 @@ const AdminCandidatures = () => {
 
   const getCandidaturesByStatus = (status: string) => {
     if (!filteredCandidatures) return [];
+    const ascSet = ascensionContactIds ?? new Set<string>();
+    const isAsc = (c: any) => ascSet.has(c.contacts?.id ?? c.contact_id);
     let list: typeof filteredCandidatures;
-    if (status.startsWith('custom_')) {
-      list = filteredCandidatures.filter(c => customAssignments[c.id] === status);
+    if (status === 'ascension') {
+      list = filteredCandidatures.filter(c => isAsc(c));
+    } else if (status.startsWith('custom_')) {
+      list = filteredCandidatures.filter(c => customAssignments[c.id] === status && !isAsc(c));
     } else {
-      list = filteredCandidatures.filter(c => c.status === status && !customAssignments[c.id]);
+      list = filteredCandidatures.filter(c => c.status === status && !customAssignments[c.id] && !isAsc(c));
     }
     return list.sort((a, b) => {
       const aDate = new Date(a.updated_at || a.created_at).getTime();
@@ -1202,7 +1214,10 @@ const AdminCandidatures = () => {
     return visible;
   }, [visibleStatuses, columnOrder]);
 
-  const visibleColumns = getOrderedVisibleColumns();
+  const visibleColumns = [
+    ...getOrderedVisibleColumns(),
+    { id: 'ascension', label: 'Ascension', color: 'bg-emerald-500/20 text-emerald-400' },
+  ];
 
   const handleColumnDragEnd = useCallback((result: DropResult) => {
     const { destination, source, type } = result;
@@ -1221,6 +1236,9 @@ const AdminCandidatures = () => {
     if (type === 'CARD') {
       const candidatureId = result.draggableId.replace('card-', '');
       const newStatus = destination.droppableId.replace('column-', '');
+      if (newStatus === 'ascension') {
+        return;
+      }
       if (newStatus.startsWith('custom_')) {
         assignToCustomColumn(candidatureId, newStatus);
         queryClient.invalidateQueries({ queryKey: ['admin-candidatures'] });
@@ -1465,7 +1483,7 @@ const AdminCandidatures = () => {
                 className="flex gap-4 overflow-x-auto pb-4"
               >
                 {visibleColumns.map((column, columnIndex) => (
-                  <Draggable key={column.id} draggableId={`column-${column.id}`} index={columnIndex}>
+                  <Draggable key={column.id} draggableId={`column-${column.id}`} index={columnIndex} isDragDisabled={column.id === 'ascension'}>
                     {(provided, snapshot) => (
                       <div
                         ref={provided.innerRef}
@@ -1538,7 +1556,7 @@ const AdminCandidatures = () => {
                         </div>
 
                         
-                        <Droppable droppableId={`column-${column.id}`} type="CARD">
+                        <Droppable droppableId={`column-${column.id}`} type="CARD" isDropDisabled={column.id === 'ascension'}>
                           {(provided, snapshot) => (
                             <div
                               ref={provided.innerRef}
@@ -1550,10 +1568,11 @@ const AdminCandidatures = () => {
                               }`}
                             >
                               {getCandidaturesByStatus(column.id).map((candidature, cardIndex) => (
-                                <Draggable 
-                                  key={candidature.id} 
-                                  draggableId={`card-${candidature.id}`} 
+                                <Draggable
+                                  key={candidature.id}
+                                  draggableId={`card-${candidature.id}`}
                                   index={cardIndex}
+                                  isDragDisabled={column.id === 'ascension'}
                                 >
                                   {(provided, snapshot) => (
                                     <Card
