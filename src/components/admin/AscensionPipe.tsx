@@ -29,6 +29,22 @@ export default function AscensionPipe() {
     [leads, selectedContactId],
   );
 
+  const stats = useMemo(() => {
+    const count = (s: string) => leads.filter((l) => l.stage === s).length;
+    const gagne = count('gagne');
+    const perdu = count('perdu');
+    const decided = gagne + perdu;
+    return {
+      total: leads.length,
+      enCours: leads.length - gagne - perdu,
+      gagne,
+      perdu,
+      cubes: leads.filter((l) => l.profil === 'cube').length,
+      carres: leads.filter((l) => l.profil === 'carre').length,
+      tauxGagne: decided > 0 ? Math.round((gagne / decided) * 100) : null,
+    };
+  }, [leads]);
+
   const openLead = (lead: AscensionLead) => {
     setSelectedContactId(lead.contact.id);
     setOpen(true);
@@ -54,6 +70,27 @@ export default function AscensionPipe() {
           />
         </div>
       </div>
+
+      {!isLoading && leads.length > 0 && (
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
+          {[
+            { label: 'Leads', value: stats.total, cls: 'text-foreground' },
+            { label: 'En cours', value: stats.enCours, cls: 'text-foreground' },
+            { label: 'Gagnés', value: stats.gagne, cls: 'text-emerald-400' },
+            { label: 'Perdus', value: stats.perdu, cls: 'text-muted-foreground' },
+            { label: 'Taux gagné', value: stats.tauxGagne === null ? '—' : `${stats.tauxGagne} %`, cls: 'text-foreground' },
+            { label: 'Cubes / carrés', value: `${stats.cubes} / ${stats.carres}`, cls: 'text-foreground' },
+          ].map((k) => (
+            <div
+              key={k.label}
+              className="rounded-lg border border-[hsl(220,20%,18%)] bg-[hsl(220,20%,13%)] p-3"
+            >
+              <p className="text-[11px] text-muted-foreground">{k.label}</p>
+              <p className={`mt-1 text-xl font-semibold ${k.cls}`}>{k.value}</p>
+            </div>
+          ))}
+        </div>
+      )}
 
       {isLoading ? (
         <div className="flex items-center gap-2 text-sm text-muted-foreground py-10 justify-center">

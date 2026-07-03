@@ -128,6 +128,17 @@ const AdminCRMInner = () => {
 
   const queryClient = useQueryClient();
 
+  // Contacts basculés dans le pipe Ascension → masqués des listes de travail prépa
+  // (Priorité Parcoursup, Brochures). Ils vivent dans l'onglet CRM prépa → Ascension.
+  const { data: ascensionContactIdSet } = useQuery({
+    queryKey: ['ascension-dossier-contact-ids'],
+    queryFn: async () => {
+      const { data, error } = await supabase.from('ascension_dossiers' as never).select('contact_id');
+      if (error) throw error;
+      return new Set(((data ?? []) as Array<{ contact_id: string }>).map((d) => d.contact_id));
+    },
+  });
+
   // Fetch all contacts with related data — paginated to bypass the 1000-row Supabase cap
   const { data: contacts, isLoading: contactsLoading, error: contactsError } = useQuery({
     queryKey: ['crm-contacts'],
@@ -845,7 +856,9 @@ const AdminCRMInner = () => {
   // Liste des contacts pour l'onglet « Priorité Parcoursup » (toutes années),
   // triée du plus CHAUD au plus froid (score de chaleur = récence × intensité).
   const priorityContacts = useMemo(() => {
+    const ascSet = ascensionContactIdSet ?? new Set<string>();
     const filtered = (contacts || []).filter((c: any) => {
+      if (ascSet.has(c.id)) return false;
       const p = priorityMap.get(c.id);
       if (!p?.isPriority) return false;
       if (priorityReasonFilter !== 'all' && !p.reasonCodes.includes(priorityReasonFilter)) return false;
@@ -857,7 +870,7 @@ const AdminCRMInner = () => {
       const sb = heatScoreByContact.get(b.id)?.score ?? 0;
       return sb - sa;
     });
-  }, [contacts, priorityMap, priorityReasonFilter, searchTerm, heatScoreByContact]);
+  }, [contacts, priorityMap, priorityReasonFilter, searchTerm, heatScoreByContact, ascensionContactIdSet]);
 
   // Statut d'appel « effectif » d'un contact dans la liste Priorité — MÊME logique
   // que le résumé de PriorityLeadsTable (Perdu prime, puis Gagné, puis statut d'appel)

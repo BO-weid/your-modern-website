@@ -146,6 +146,16 @@ const BrochureLeadsTable = ({ onContactClick, heatScoreMap, upcomingEventContact
     onContactClick?.(contact);
   };
 
+  // Contacts basculés dans le pipe Ascension → masqués de la liste Brochures.
+  const { data: ascensionContactIdSet } = useQuery({
+    queryKey: ['ascension-dossier-contact-ids'],
+    queryFn: async () => {
+      const { data, error } = await supabase.from('ascension_dossiers' as never).select('contact_id');
+      if (error) throw error;
+      return new Set(((data ?? []) as Array<{ contact_id: string }>).map((d) => d.contact_id));
+    },
+  });
+
   // Fetch brochure leads with follow-up data
   const { data: brochureLeads, isLoading } = useQuery({
     queryKey: ['brochure-leads'],
@@ -386,6 +396,7 @@ const BrochureLeadsTable = ({ onContactClick, heatScoreMap, upcomingEventContact
     });
 
   const filteredLeads = brochureLeads?.filter(lead => {
+    if (ascensionContactIdSet?.has(lead.contact_id)) return false;
     const contact = lead.contacts as any;
     const matchesSearch = 
       contact?.first_name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
