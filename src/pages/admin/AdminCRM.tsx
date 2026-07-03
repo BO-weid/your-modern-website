@@ -448,6 +448,7 @@ const AdminCRMInner = () => {
       // Badge Univers (toujours en premier, pour audit visuel rapide)
       const universeBadgeCls: Record<Universe, string> = {
         prepa: 'bg-indigo-500/15 text-indigo-300 border-indigo-500/40',
+        ascension: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40',
         talents: 'bg-orange-500/15 text-orange-300 border-orange-500/40',
         stage: 'bg-amber-500/15 text-amber-300 border-amber-500/40',
         autre: 'bg-slate-500/15 text-slate-300 border-slate-500/40',
