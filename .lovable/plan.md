@@ -1,37 +1,27 @@
-
 ## Diagnostic
 
-Sur `src/components/admin/CRMDashboard.tsx`, la query `crm-dashboard-brochure-leads` récupère les 634 brochures puis fait :
+Sur l'onglet **Brochures** du CRM, la table charge 739 interactions brochure. Le code enchaîne ensuite plusieurs requêtes `.in('interaction_id', interactionIds)` / `.in('contact_id', uniqueContactIds)` avec 500 à 750 UUID dans l'URL.
 
-```ts
-supabase.from('brochure_follow_ups')
-  .select(...)
-  .in('interaction_id', interactionIds)   // 634 UUID
-```
+PostgREST renvoie **HTTP 400 "URI too long"** (confirmé dans les logs Supabase) sur `brochure_follow_ups?interaction_id=in.(...)`. Le code fait `if (followUpsError) throw followUpsError` → la queryFn plante → `brochureLeads` reste `undefined` → toutes les cartes affichent 0 et le tableau "Aucune demande de brochure".
 
-Avec 634 UUID, l'URL PostgREST dépasse la limite (~8 KB). La requête part en erreur silencieuse (le code fait juste `{ data: followUps }` sans check), donc `followUps = null`. Résultat :
+Cause probable du déclenchement récent : le nombre d'interactions a franchi la limite d'URL (~8 KB) ces derniers jours.
 
-- Aucun `followUp` n'est attaché aux leads → `getDerivedBrochureStatus` retombe systématiquement sur `pending` → **compteur "À recontacter" gonflé à 522** (au lieu de ~130).
-- `realCallsByContact` reste vide → **"0 appels (30 j)", "0 appelés depuis la rentrée", "0 candidats · 0%"**.
+## Correctif
 
-Vérification DB : il y a bien 217 contacts prépa appelés depuis le 1er sept. et ~134 vrais pending. Les données existent, seule la lecture est cassée.
+Dans `src/components/admin/BrochureLeadsTable.tsx`, découper toutes les requêtes `.in(...)` en lots pour rester sous la limite d'URL :
 
-Les 3 autres `.in('contact_id', contactIds)` juste après (candidatures / tasks / reminders / scheduled) ont exactement le même problème avec 634 contact_id.
+- Ajouter un helper `chunk<T>(arr, size)` (taille ~150).
+- Remplacer les 5 requêtes concernées par une boucle `Promise.all(chunks.map(...))` puis concaténer les résultats :
+  1. `brochure_follow_ups` (via `interaction_id`)
+  2. `email_events` (via `contact_id`)
+  3. `candidatures` (via `contact_id`)
+  4. `contact_tasks` (via `contact_id`)
+  5. `contact_reminders` (via `contact_id`)
+  6. `contact_scheduled_activities` (via `contact_id`)
+- Garder la gestion d'erreur, mais agréger proprement.
 
-À noter, un commentaire dans le code (`// requête volontairement NON paginée (revert du hotfix)`) évoque un hotfix cassé précédemment — on remet une version correcte cette fois.
+Aucun changement de schéma ni d'UI. Ensuite je vérifie via le réseau que les requêtes reviennent en 200 et que le tableau se remplit.
 
-## Correction
+## Bonus (optionnel, à confirmer)
 
-Dans `src/components/admin/CRMDashboard.tsx`, query `crm-dashboard-brochure-leads` uniquement :
-
-1. Ajouter un petit helper local `chunkedIn<T>(table, column, ids, select)` qui découpe la liste d'ids en morceaux de 200, fait un `.in(...)` par chunk et concatène les résultats.
-2. Remplacer les 5 `.in(...)` (brochure_follow_ups sur `interaction_id`, puis candidatures / contact_tasks / contact_reminders / contact_scheduled_activities sur `contact_id`) par des appels via ce helper.
-3. Garder tout le reste (mapping des leads, calcul des KPI, autres queries) inchangé — les hooks/composants voisins ne bougent pas.
-
-## Vérification après implémentation
-
-- Recharger `/admin/crm` :
-  - "À recontacter" doit tomber à ~130 (au lieu de 522).
-  - "Conversion appels" doit afficher un nombre non nul d'appelés depuis la rentrée et un ratio de conversion 30 j réel.
-- Les autres compteurs (Confirmations JPO 573, Conversion Brochure 13 %, Leads chauds) doivent rester identiques.
-- Aucune erreur PostgREST 414 / requête tronquée dans la console réseau.
+Auditer les autres écrans CRM (`AdminCRM.tsx`, `CandidatureSourceView`, `PriorityLeadsTable`) qui utilisent des `.in()` massifs — ils vont hitter le même bug quand les volumes grandiront.
