@@ -200,10 +200,10 @@ const BrochureLeadsTable = ({ onContactClick, heatScoreMap, upcomingEventContact
       };
       const batched = async <R,>(
         ids: string[],
-        run: (slice: string[]) => Promise<{ data: R[] | null; error: any }>,
+        run: (slice: string[]) => PromiseLike<{ data: R[] | null; error: any }>,
       ): Promise<R[]> => {
         if (!ids.length) return [];
-        const results = await Promise.all(chunk(ids).map(run));
+        const results = await Promise.all(chunk(ids).map((s) => Promise.resolve(run(s))));
         const err = results.find(r => r.error)?.error;
         if (err) throw err;
         return results.flatMap(r => r.data || []);
