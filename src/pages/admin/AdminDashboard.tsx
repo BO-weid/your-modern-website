@@ -54,7 +54,7 @@ const AdminDashboard = () => {
   };
 
   return (
-    <AdminLayout title="Dashboard" description="Performance hebdomadaire et funnel commercial">
+    <AdminLayout title="Dashboard" description="Performance sur 15 jours glissants et funnel commercial">
       {/* Weekly stat cards */}
       {stats && (
         <WeeklyStatCards
