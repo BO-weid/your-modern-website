@@ -496,6 +496,31 @@ const handler = async (req: Request): Promise<Response> => {
           console.error("Error creating interaction:", interactionError);
         }
       }
+
+      // Ascension : crée le dossier du pipe (colonne Brochure) dès la demande de
+      // brochure ou de rappel — pour qu'il entre dans le tunnel et sorte des listes
+      // prépa sans intervention manuelle. Isolé (try/catch) : ne doit jamais casser
+      // l'envoi de la brochure. ignoreDuplicates : on ne réinitialise pas un lead
+      // déjà plus loin dans le pipe (RDV, plan…).
+      if (contactId && data.program === "ascension-prepa-2a") {
+        try {
+          const isRappel = (data.comments || "").toUpperCase().includes("DEMANDE DE RAPPEL");
+          const { error: dossierError } = await supabase
+            .from("ascension_dossiers")
+            .upsert(
+              {
+                contact_id: contactId,
+                stage: "brochure",
+                source_entry: isRappel ? "rappel" : "brochure",
+                profil: data.profil || null,
+              },
+              { onConflict: "contact_id", ignoreDuplicates: true },
+            );
+          if (dossierError) console.error("Error creating ascension dossier:", dossierError);
+        } catch (e) {
+          console.error("Ascension dossier upsert failed:", e);
+        }
+      }
     } else {
       console.log("School Talents lead — skipping Prepa CRM (contacts/interactions) insertion");
     }
