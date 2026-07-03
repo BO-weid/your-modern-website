@@ -5,7 +5,7 @@ import { Sheet, SheetContent } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Textarea } from '@/components/ui/textarea';
-import { Check, Plus, Phone, UserCheck, CornerDownRight, Mail } from 'lucide-react';
+import { Check, Plus, Phone, UserCheck, CornerDownRight, Mail, FileText } from 'lucide-react';
 import { format } from 'date-fns';
 import { fr } from 'date-fns/locale';
 import { cn } from '@/lib/utils';
@@ -19,6 +19,7 @@ import {
 import {
   useAscensionNotes,
   useAddAscensionNote,
+  useSetAscensionProfil,
   type AscensionLead,
 } from '@/hooks/useAscensionPipe';
 
@@ -31,6 +32,7 @@ interface Props {
 export default function AscensionDossierSheet({ lead, open, onOpenChange }: Props) {
   const notesQuery = useAscensionNotes(lead?.dossier?.id);
   const addNote = useAddAscensionNote();
+  const setProfil = useSetAscensionProfil();
   const [draft, setDraft] = useState('');
 
   const candidatureQuery = useQuery({
@@ -39,7 +41,7 @@ export default function AscensionDossierSheet({ lead, open, onOpenChange }: Prop
     queryFn: async () => {
       const { data, error } = await supabase
         .from('candidatures')
-        .select('program, status, niveau, majeures, specialites, submitted_at')
+        .select('program, status, niveau, majeures, specialites, submitted_at, bulletins_urls, copies_bac_urls, cv_url, lettre_motivation_url')
         .eq('contact_id', lead!.contact.id)
         .order('submitted_at', { ascending: false })
         .limit(1)
@@ -51,6 +53,10 @@ export default function AscensionDossierSheet({ lead, open, onOpenChange }: Prop
         niveau?: string | null;
         majeures?: string[] | null;
         specialites?: string[] | null;
+        bulletins_urls?: string[] | null;
+        copies_bac_urls?: string[] | null;
+        cv_url?: string | null;
+        lettre_motivation_url?: string | null;
       } | null;
     },
   });
@@ -73,6 +79,22 @@ export default function AscensionDossierSheet({ lead, open, onOpenChange }: Prop
   };
 
   const cand = candidatureQuery.data;
+
+  const docs: { path: string; label: string }[] = [
+    ...(cand?.bulletins_urls ?? []).map((p, i) => ({ path: p, label: `Bulletin ${i + 1}` })),
+    ...(cand?.copies_bac_urls ?? []).map((p, i) => ({ path: p, label: `Copie ${i + 1}` })),
+    ...(cand?.cv_url ? [{ path: cand.cv_url, label: 'CV' }] : []),
+    ...(cand?.lettre_motivation_url ? [{ path: cand.lettre_motivation_url, label: 'Lettre de motivation' }] : []),
+  ];
+
+  const openDoc = async (path: string) => {
+    if (/^https?:\/\//.test(path)) {
+      window.open(path, '_blank');
+      return;
+    }
+    const { data } = await supabase.storage.from('candidatures-documents').createSignedUrl(path, 3600);
+    if (data?.signedUrl) window.open(data.signedUrl, '_blank');
+  };
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
@@ -113,6 +135,23 @@ export default function AscensionDossierSheet({ lead, open, onOpenChange }: Prop
             )}
           </div>
         )}
+
+        {/* Profil carré / cube — éditable (corrige le kanban + les KPIs) */}
+        <div className="mt-4 flex items-center gap-2">
+          <span className="text-xs text-muted-foreground">Profil :</span>
+          {(['carre', 'cube'] as const).map((p) => (
+            <Button
+              key={p}
+              size="sm"
+              variant={profil === p ? 'default' : 'outline'}
+              className="h-7 text-xs"
+              disabled={setProfil.isPending}
+              onClick={() => setProfil.mutate({ lead, profil: p })}
+            >
+              {ASCENSION_PROFIL_LABELS[p]}
+            </Button>
+          ))}
+        </div>
 
         {/* Frise */}
         <div className="mt-6 flex items-start justify-between gap-1">
@@ -222,6 +261,25 @@ export default function AscensionDossierSheet({ lead, open, onOpenChange }: Prop
                 <Row k="Majeures" v={cand.majeures?.join(' · ')} />
                 <Row k="Spécialités" v={cand.specialites?.join(' · ')} />
               </dl>
+
+              {docs.length > 0 && (
+                <div className="mt-3">
+                  <p className="text-[11px] text-muted-foreground mb-1.5">Documents</p>
+                  <div className="flex flex-wrap gap-2">
+                    {docs.map((d) => (
+                      <button
+                        key={d.path}
+                        type="button"
+                        onClick={() => openDoc(d.path)}
+                        className="inline-flex items-center gap-1.5 rounded-md border border-[hsl(220,20%,22%)] bg-[hsl(220,20%,13%)] px-2.5 py-1 text-xs text-foreground/90 hover:border-primary/50"
+                      >
+                        <FileText className="h-3 w-3 text-primary" /> {d.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
               <p className="text-[11px] text-muted-foreground mt-3 flex items-center gap-1.5">
                 <CornerDownRight className="h-3 w-3" /> Repris de sa candidature prépa — rien n'est perdu.
               </p>
