@@ -67,8 +67,34 @@ export default function AdminChatbotConversations() {
     });
   }, [data, search, sessionFilter]);
 
-  const grouped = useMemo(() => {
-    if (!groupBySession) return null;
+  // Par session, on ne veut afficher le badge « Formulaire rempli » QUE sur
+  // le dernier message envoyé avant l'horodatage de soumission (les autres
+  // messages de la session ont aussi lead_captured=true à cause du UPDATE
+  // par session_id, mais ne correspondent pas au moment précis).
+  const formFilledRowIds = useMemo(() => {
+    const set = new Set<string>();
+    const bySession = new Map<string, ChatRow[]>();
+    data.forEach((r) => {
+      if (!r.session_id || !r.lead_captured_at) return;
+      const arr = bySession.get(r.session_id) ?? [];
+      arr.push(r);
+      bySession.set(r.session_id, arr);
+    });
+    bySession.forEach((rows) => {
+      const capturedAt = new Date(rows[0].lead_captured_at as string).getTime();
+      let best: ChatRow | null = null;
+      let bestDelta = Infinity;
+      rows.forEach((r) => {
+        const t = new Date(r.created_at).getTime();
+        if (t <= capturedAt) {
+          const delta = capturedAt - t;
+          if (delta < bestDelta) { bestDelta = delta; best = r; }
+        }
+      });
+      if (best) set.add(best.id);
+    });
+    return set;
+  }, [data]);
     const map = new Map<string, ChatRow[]>();
     filtered.forEach((r) => {
       const key = r.session_id ?? '—';
