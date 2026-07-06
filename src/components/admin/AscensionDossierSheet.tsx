@@ -5,7 +5,18 @@ import { Sheet, SheetContent } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Textarea } from '@/components/ui/textarea';
-import { Check, Plus, Phone, UserCheck, CornerDownRight, Mail, FileText } from 'lucide-react';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from '@/components/ui/alert-dialog';
+import { Check, Plus, Phone, UserCheck, CornerDownRight, Mail, FileText, RotateCcw } from 'lucide-react';
 import { format } from 'date-fns';
 import { fr } from 'date-fns/locale';
 import { cn } from '@/lib/utils';
@@ -20,6 +31,7 @@ import {
   useAscensionNotes,
   useAddAscensionNote,
   useSetAscensionProfil,
+  useToggleAscensionFlag,
   type AscensionLead,
 } from '@/hooks/useAscensionPipe';
 
@@ -33,6 +45,7 @@ export default function AscensionDossierSheet({ lead, open, onOpenChange }: Prop
   const notesQuery = useAscensionNotes(lead?.dossier?.id);
   const addNote = useAddAscensionNote();
   const setProfil = useSetAscensionProfil();
+  const toggle = useToggleAscensionFlag();
   const [draft, setDraft] = useState('');
 
   const candidatureQuery = useQuery({
@@ -290,6 +303,47 @@ export default function AscensionDossierSheet({ lead, open, onOpenChange }: Prop
             </p>
           )}
         </div>
+
+        {/* Renvoyer dans les candidatures normales — retire le contact du pipe Ascension.
+            Uniquement pour un vrai dossier (un lead « virtuel » n'est pas basculé). */}
+        {!lead.virtual && (
+          <div className="mt-6 border-t border-[hsl(220,20%,18%)] pt-4">
+            <AlertDialog>
+              <AlertDialogTrigger asChild>
+                <Button variant="ghost" size="sm" className="gap-2 text-muted-foreground hover:text-foreground">
+                  <RotateCcw className="h-3.5 w-3.5" /> Renvoyer dans les candidatures
+                </Button>
+              </AlertDialogTrigger>
+              <AlertDialogContent className="bg-[hsl(220,20%,12%)] border-[hsl(220,20%,18%)]">
+                <AlertDialogHeader>
+                  <AlertDialogTitle>Renvoyer dans les candidatures normales ?</AlertDialogTitle>
+                  <AlertDialogDescription>
+                    {contact.first_name} {contact.last_name} sortira du pipe Ascension et réapparaîtra
+                    dans les candidatures et les listes prépa. Son suivi Ascension (le journal de notes
+                    de ce dossier) sera supprimé.
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel className="bg-[hsl(220,20%,16%)] border-[hsl(220,20%,22%)] hover:bg-[hsl(220,20%,20%)]">
+                    Annuler
+                  </AlertDialogCancel>
+                  <AlertDialogAction
+                    className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                    disabled={toggle.isPending}
+                    onClick={() =>
+                      toggle.mutate(
+                        { contactId: contact.id, on: false },
+                        { onSuccess: () => onOpenChange(false) },
+                      )
+                    }
+                  >
+                    Renvoyer
+                  </AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
+          </div>
+        )}
       </SheetContent>
     </Sheet>
   );
