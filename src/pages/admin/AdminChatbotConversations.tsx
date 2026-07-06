@@ -95,6 +95,9 @@ export default function AdminChatbotConversations() {
     });
     return set;
   }, [data]);
+
+  const grouped = useMemo(() => {
+    if (!groupBySession) return null;
     const map = new Map<string, ChatRow[]>();
     filtered.forEach((r) => {
       const key = r.session_id ?? '—';
