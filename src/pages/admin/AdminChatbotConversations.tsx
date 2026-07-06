@@ -130,11 +130,18 @@ export default function AdminChatbotConversations() {
       <TableCell className="align-top">
         <div className="flex flex-col gap-1 items-start">
           {r.lead_proposed && (
-            <Badge variant="secondary">Proposé{r.lead_type ? ` · ${r.lead_type}` : ''}</Badge>
+            <Badge variant="secondary" className="whitespace-nowrap">
+              📝 Formulaire proposé{r.lead_type ? ` · ${r.lead_type}` : ''}
+            </Badge>
           )}
-          {r.lead_captured && (
+          {formFilledRowIds.has(r.id) && (
             <Badge className="bg-emerald-600 hover:bg-emerald-600 text-white whitespace-nowrap">
-              ✓ Coordonnées laissées
+              ✅ Formulaire rempli{r.lead_captured_at ? ` · ${fmt(r.lead_captured_at)}` : ''}
+            </Badge>
+          )}
+          {r.lead_captured && !formFilledRowIds.has(r.id) && (
+            <Badge variant="outline" className="text-emerald-500 border-emerald-500/40 whitespace-nowrap">
+              ✓ Session convertie
             </Badge>
           )}
         </div>
