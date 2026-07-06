@@ -179,6 +179,8 @@ const BrochureLeadsTable = ({ onContactClick, heatScoreMap, upcomingEventContact
             status,
             classe,
             notes,
+            source,
+            nature_lead,
             candidature_reminder_sent_at,
             candidature_reminder_type
           )
