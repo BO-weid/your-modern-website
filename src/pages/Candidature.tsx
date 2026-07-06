@@ -132,6 +132,8 @@ const Candidature = () => {
   
   // Email recovery state (manual recovery from step 0)
   const [showEmailRecovery, setShowEmailRecovery] = useState(false);
+  // Écran intermédiaire « Prépa ECG » : candidature ECG classique OU WeiD Ascension.
+  const [showEcgSubChoice, setShowEcgSubChoice] = useState(false);
   const [recoveryEmail, setRecoveryEmail] = useState('');
   const [isRecoveringByEmail, setIsRecoveringByEmail] = useState(false);
   
@@ -1124,6 +1126,7 @@ const Candidature = () => {
               <CandidatureGratuiteBanner variant="full" className="!py-0" />
             </div>
 
+            {!showEcgSubChoice && (
             <div className="grid md:grid-cols-3 gap-6 max-w-4xl mx-auto">
               {programs.map((program, i) => {
                 const Icon = program.icon;
@@ -1134,6 +1137,10 @@ const Candidature = () => {
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: i * 0.1 }}
                     onClick={() => {
+                      if (program.value === 'prepa-ecg') {
+                        setShowEcgSubChoice(true);
+                        return;
+                      }
                       handleInputChange('program', program.value);
                       setStep(1);
                     }}
@@ -1154,6 +1161,65 @@ const Candidature = () => {
                 );
               })}
             </div>
+            )}
+
+            {/* ─────────────────────────────────────────────────────────────
+                ÉCRAN INTERMÉDIAIRE « Prépa ECG » :
+                (A) candidature Prépa ECG classique → formulaire habituel ;
+                (B) WeiD Ascension → site Ascension /notre-offre, NOUVEL ONGLET.
+                ───────────────────────────────────────────────────────────── */}
+            {showEcgSubChoice && (
+              <motion.div
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="max-w-4xl mx-auto"
+              >
+                <button
+                  onClick={() => setShowEcgSubChoice(false)}
+                  className="mb-6 inline-flex items-center gap-2 text-sm text-foreground/60 hover:text-primary transition-colors"
+                >
+                  &larr; Retour aux programmes
+                </button>
+                <div className="text-center mb-8">
+                  <h2 className="text-2xl md:text-3xl font-serif font-bold text-foreground mb-2">
+                    Prépa ECG : deux façons de nous rejoindre
+                  </h2>
+                  <p className="text-foreground/70">
+                    Candidatez à notre prépa, ou complétez votre formation actuelle avec Ascension.
+                  </p>
+                </div>
+                {/* (A) Prépa ECG classique — grande carte, bien mise en avant */}
+                <button
+                  onClick={() => {
+                    handleInputChange('program', 'prepa-ecg');
+                    setShowEcgSubChoice(false);
+                    setStep(1);
+                  }}
+                  className="group glass-card w-full rounded-2xl p-8 md:p-10 text-left hover:border-primary/50 transition-all hover:scale-[1.01] backdrop-blur-md"
+                >
+                  <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
+                    <div className="w-14 h-14 rounded-xl bg-primary/10 flex items-center justify-center shrink-0 group-hover:bg-primary/20 transition-colors">
+                      <BookOpen className="w-7 h-7 text-primary" />
+                    </div>
+                    <div className="flex-1">
+                      <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary mb-1">
+                        La prépa classique
+                      </p>
+                      <h3 className="text-2xl font-serif font-bold text-foreground mb-2">
+                        Candidater à la Prépa ECG
+                      </h3>
+                      <p className="text-muted-foreground">
+                        Notre classe préparatoire ECG à Paris, en présentiel. On remplit ensemble votre dossier de candidature.
+                      </p>
+                      <span className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-primary">
+                        Commencer ma candidature
+                        <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+                      </span>
+                    </div>
+                  </div>
+                </button>
+              </motion.div>
+            )}
 
             {/* Email recovery section */}
             <div className="max-w-4xl mx-auto mt-10">
@@ -1198,6 +1264,41 @@ const Candidature = () => {
                 </motion.div>
               )}
             </div>
+
+            {/* WeiD Ascension — tout en bas, sous « reprendre ». Renvoie vers le
+                site Ascension /notre-offre, nouvel onglet. */}
+            {showEcgSubChoice && (
+              <div className="max-w-4xl mx-auto mt-8">
+                <a
+                  href="https://ascension.weid.education/notre-offre"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group flex items-center gap-6 rounded-2xl border border-bordeaux/50 bg-bordeaux/20 p-7 md:p-9 text-foreground shadow-xl backdrop-blur-md transition-all hover:border-bordeaux/70 hover:bg-bordeaux/30 hover:scale-[1.01]"
+                >
+                  <div className="w-14 h-14 rounded-xl bg-bordeaux/30 flex items-center justify-center shrink-0">
+                    <Sparkles className="w-7 h-7 text-foreground" />
+                  </div>
+                  <div className="flex-1">
+                    <p className="text-xs font-semibold uppercase tracking-[0.18em] text-foreground/60 mb-1">
+                      En complément, en ligne
+                    </p>
+                    <h3 className="text-xl md:text-2xl font-serif font-bold text-foreground">
+                      Déjà en prépa ailleurs ? Complétez avec WeiD Ascension
+                    </h3>
+                    <p className="text-sm md:text-base text-foreground/75 mt-1">
+                      Notre prépa complémentaire en ligne pour viser plus haut.
+                    </p>
+                  </div>
+                  <span className="hidden shrink-0 items-center gap-2 text-sm font-medium text-foreground/85 sm:inline-flex">
+                    Découvrir
+                    <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+                  </span>
+                </a>
+                <p className="mt-2 text-center text-xs text-foreground/45">
+                  Ouvre le site Ascension dans un nouvel onglet
+                </p>
+              </div>
+            )}
           </div>
         </section>
 
