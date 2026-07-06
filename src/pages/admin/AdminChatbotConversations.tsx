@@ -18,6 +18,7 @@ interface ChatRow {
   lead_proposed: boolean;
   lead_type: string | null;
   lead_captured: boolean;
+  lead_captured_at: string | null;
   created_at: string;
 }
 
@@ -66,6 +67,35 @@ export default function AdminChatbotConversations() {
     });
   }, [data, search, sessionFilter]);
 
+  // Par session, on ne veut afficher le badge « Formulaire rempli » QUE sur
+  // le dernier message envoyé avant l'horodatage de soumission (les autres
+  // messages de la session ont aussi lead_captured=true à cause du UPDATE
+  // par session_id, mais ne correspondent pas au moment précis).
+  const formFilledRowIds = useMemo(() => {
+    const set = new Set<string>();
+    const bySession = new Map<string, ChatRow[]>();
+    data.forEach((r) => {
+      if (!r.session_id || !r.lead_captured_at) return;
+      const arr = bySession.get(r.session_id) ?? [];
+      arr.push(r);
+      bySession.set(r.session_id, arr);
+    });
+    bySession.forEach((rows) => {
+      const capturedAt = new Date(rows[0].lead_captured_at as string).getTime();
+      let best: ChatRow | null = null;
+      let bestDelta = Infinity;
+      rows.forEach((r) => {
+        const t = new Date(r.created_at).getTime();
+        if (t <= capturedAt) {
+          const delta = capturedAt - t;
+          if (delta < bestDelta) { bestDelta = delta; best = r; }
+        }
+      });
+      if (best) set.add(best.id);
+    });
+    return set;
+  }, [data]);
+
   const grouped = useMemo(() => {
     if (!groupBySession) return null;
     const map = new Map<string, ChatRow[]>();
@@ -100,11 +130,18 @@ export default function AdminChatbotConversations() {
       <TableCell className="align-top">
         <div className="flex flex-col gap-1 items-start">
           {r.lead_proposed && (
-            <Badge variant="secondary">Proposé{r.lead_type ? ` · ${r.lead_type}` : ''}</Badge>
+            <Badge variant="secondary" className="whitespace-nowrap">
+              📝 Formulaire proposé{r.lead_type ? ` · ${r.lead_type}` : ''}
+            </Badge>
           )}
-          {r.lead_captured && (
+          {formFilledRowIds.has(r.id) && (
             <Badge className="bg-emerald-600 hover:bg-emerald-600 text-white whitespace-nowrap">
-              ✓ Coordonnées laissées
+              ✅ Formulaire rempli{r.lead_captured_at ? ` · ${fmt(r.lead_captured_at)}` : ''}
+            </Badge>
+          )}
+          {r.lead_captured && !formFilledRowIds.has(r.id) && (
+            <Badge variant="outline" className="text-emerald-500 border-emerald-500/40 whitespace-nowrap">
+              ✓ Session convertie
             </Badge>
           )}
         </div>

@@ -122,7 +122,7 @@ Deno.serve(async (req) => {
       try {
         await supabase
           .from("chatbot_conversations")
-          .update({ lead_captured: true })
+          .update({ lead_captured: true, lead_captured_at: new Date().toISOString() })
           .eq("session_id", sessionId);
       } catch (e) {
         console.error("[weid-lead] maj lead_captured échouée (ignorée) :", String((e as Error)?.message ?? e));

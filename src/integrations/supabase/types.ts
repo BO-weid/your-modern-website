@@ -601,6 +601,8 @@ export type Database = {
           answer: string
           created_at: string
           id: string
+          lead_captured: boolean
+          lead_captured_at: string | null
           lead_proposed: boolean
           lead_type: string | null
           question: string
@@ -610,6 +612,8 @@ export type Database = {
           answer: string
           created_at?: string
           id?: string
+          lead_captured?: boolean
+          lead_captured_at?: string | null
           lead_proposed?: boolean
           lead_type?: string | null
           question: string
@@ -619,6 +623,8 @@ export type Database = {
           answer?: string
           created_at?: string
           id?: string
+          lead_captured?: boolean
+          lead_captured_at?: string | null
           lead_proposed?: boolean
           lead_type?: string | null
           question?: string
