@@ -72,7 +72,7 @@ const buildErratumContent = (
     <ul style="margin:0;padding-left:20px;color:#2a2a2a;font-size:15px;line-height:1.7;">
       <li style="margin-bottom:7px;"><strong>La présentation de WeiD</strong> — notre projet, notre vision et les spécificités du campus.</li>
       <li style="margin-bottom:7px;"><strong>Un temps de questions / réponses</strong> — la prépa au quotidien, nos spécificités, et les modalités de candidature (hors Parcoursup).</li>
-      <li style="margin-bottom:0;"><strong>La visite des locaux</strong> (environ 1h30), pour découvrir nos espaces.</li>
+      <li style="margin-bottom:0;"><strong>La visite des locaux</strong>, pour découvrir nos espaces.</li>
     </ul>
     <p style="margin:12px 0 0 0;font-size:14px;color:#666;">Il s'agit d'une réunion d'information, distincte de nos Journées Portes Ouvertes : vous y rencontrez la direction. Les professeurs et nos étudiants, eux, vous accueillent lors des JPO.</p>
   </div>
