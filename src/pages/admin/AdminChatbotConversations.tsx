@@ -18,6 +18,7 @@ interface ChatRow {
   lead_proposed: boolean;
   lead_type: string | null;
   lead_captured: boolean;
+  lead_captured_at: string | null;
   created_at: string;
 }
 
