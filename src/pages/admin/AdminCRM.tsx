@@ -460,6 +460,10 @@ const AdminCRMInner = () => {
       });
 
       // Badges d'origine (signaux)
+      const natureLead = (c.nature_lead || '').toLowerCase();
+      if (src === 'chatbot' || src.startsWith('chatbot') || natureLead.startsWith('chatbot')) {
+        badges.push({ key: 'chatbot', label: '🤖 Chatbot', cls: 'bg-purple-500/10 text-purple-400 border-purple-500/30' });
+      }
       if (src.includes('brochure') || brochures.length > 0) {
         badges.push({ key: 'brochure', label: '📘 Brochure', cls: 'bg-blue-500/10 text-blue-400 border-blue-500/30' });
       }

@@ -179,6 +179,8 @@ const BrochureLeadsTable = ({ onContactClick, heatScoreMap, upcomingEventContact
             status,
             classe,
             notes,
+            source,
+            nature_lead,
             candidature_reminder_sent_at,
             candidature_reminder_type
           )
@@ -663,8 +665,17 @@ const BrochureLeadsTable = ({ onContactClick, heatScoreMap, upcomingEventContact
                     >
                       <TableCell>
                         <div>
-                          <p className="font-medium text-foreground">
-                            {contact?.first_name} {contact?.last_name}
+                          <p className="font-medium text-foreground flex items-center gap-2">
+                            <span>{contact?.first_name} {contact?.last_name}</span>
+                            {(() => {
+                              const src = (contact?.source || '').toLowerCase();
+                              const nl = (contact?.nature_lead || '').toLowerCase();
+                              return (src === 'chatbot' || src.startsWith('chatbot') || nl.startsWith('chatbot')) ? (
+                                <Badge variant="outline" className="text-[10px] bg-purple-500/10 text-purple-400 border-purple-500/30">
+                                  🤖 Chatbot
+                                </Badge>
+                              ) : null;
+                            })()}
                           </p>
                           <div className="flex items-center gap-2 text-xs text-muted-foreground mt-1">
                             <Mail className="h-3 w-3" />
