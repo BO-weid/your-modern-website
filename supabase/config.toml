@@ -127,7 +127,7 @@ verify_jwt = true
 [functions.send-jpo-reminder]
 verify_jwt = false
 
-[functions.send-jpo-erratum]
+[functions.send-jpo-reminder-bulk]
 verify_jwt = false
 
 [functions.confirm-jpo-attendance]
