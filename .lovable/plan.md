@@ -1,83 +1,79 @@
-## Objectif
+## Ce qui cloche avec la version actuelle
 
-Sur `/admin/crm` (dashboard CRM Prépa, composant `CRMDashboard.tsx`), remplacer la carte actuelle « À recontacter » (qui compte uniquement `todayFollowUps.length` = tous les leads brochure `pending`) par une carte structurée en **3 blocs** qui séparent ce qui est vraiment urgent aujourd'hui de ce qui peut attendre — pour ne plus donner l'impression de « mille gus à rappeler » quand la majorité sont des Secondes/Premières à qualifier plus tard.
-
-## Nouvelle structure de la carte
+J'ai extrait les vrais compteurs de la base (dernière interaction brochure par contact, statut d'appel dérivé) :
 
 ```text
-┌─ À recontacter ──────────────────────────┐
-│                                          │
-│  À appeler                               │
-│  Aujourd'hui · <n>                       │
-│    • Terminales non qualifiés (à appeler)│
-│    • Niveau de classe inconnu            │
-│    • Priorités Parcoursup à appeler      │
-│                                          │
-│  À relancer · <n>                        │
-│    • Priorités Parcoursup en « à relancer »│
-│    • Brochures en « à relancer »         │
-│                                          │
-│  Ultérieurement à qualifier              │
-│    • Terminales à qualifier · <n>        │
-│    • Secondes · <n>                      │
-│    • Premières · <n>                     │
-│                                          │
-└──────────────────────────────────────────┘
+Brochures « à appeler » (call_status = pending) :
+  Terminale non qualifié ............... 23
+  Première non qualifié ................ 16
+  Seconde non qualifié .................  8
+  Post-bac / prépa (« Autre ») ......... 26
+  Niveau INCONNU (classe vide) ........ 169   ← le vrai coupable du "mille gus"
+     dont récents < 30 j .............. 101
+     dont 30-90 j ......................  59
+     dont > 90 j .......................  10
+
+Brochures « à relancer » (call_status = follow_up) : ~14 (dont ~2 Terminale, ~1 Première, ~3 Inconnu, ~8 Autre)
+Brochures « sans réponse » (no_answer dérivé)      : ~225   ← à EXCLURE de "à appeler"
 ```
 
-Chaque ligne reste cliquable et navigue vers `/admin/crm` avec le filtre correspondant (comme le fait déjà le bouton actuel avec `?leadStatus=pending`).
+Deux bugs dans mon implémentation précédente :
 
-## Règles de calcul (à confirmer si besoin)
+1. **Bloc 1 gonflé par 170 "Inconnus"** → le gros chiffre devient absurde.
+2. **Bloc 1 « Parcoursup à appeler »** utilisait un test trop laxiste (`!has(follow_up|qualified|lost|candidate)`), qui laissait passer les « sans réponse » et créait des faux posiuttifs — d'où ton reproche.
 
-Sources déjà chargées dans `CRMDashboard.tsx` : `brochureLeads` (avec `derived` via `getDerivedBrochureStatus`), `contacts` (`contacts_prepa`), `followUps`, `priorityMap` équivalent (à recalculer localement via `computeContactPriority` — même règles que `PriorityLeadsTable`). Niveau de classe : champ `niveau_actuel` sur `contacts_prepa` (normalisé via `src/lib/niveauActuel.ts` en `Seconde | Première | Terminale | Post-Bac`).
+## Nouvelle logique (proposée)
 
-**Bloc 1 — « À appeler / Aujourd'hui »** (union, dédupliquée par `contact_id`) :
+Règle simple : **« à appeler »** = brochure dont le statut d'appel est explicitement `pending` (= « À appeler » dans l'onglet brochure) OU contact Priorité Parcoursup dont le bucket brochure est `pending` (jamais `no_answer`, jamais `follow_up`). Les 170 « niveau inconnu » sortent de bloc 1 et descendent en bloc 3 pour qualification différée — sauf ceux de moins de 7 jours qui restent urgents.
 
-- Leads brochure dont `derived === 'pending'` ET le contact est **Terminale** ET non qualifié (`followUp.qualification` vide et `derived !== 'qualified'`).
-- Leads brochure dont `derived === 'pending'` ET niveau de classe **inconnu / non renseigné** (pour qualifier).
-- Contacts « Priorité Parcoursup » (`computeContactPriority(...).isPriority`) dont le `priorityCallBucket === 'pending'`.
+### Bloc 1 — À appeler · aujourd'hui  (gros chiffre)
 
-**Bloc 2 — « À relancer »** (union dédupliquée) :
+Union dédupliquée par `contact_id`, chaque item vérifie `derived === 'pending'` (donc jamais `no_answer`, jamais `follow_up`, jamais `qualified`, jamais `candidate`) :
 
-- Leads brochure `derived === 'follow_up'` (peu importe le niveau).
-- Contacts Priorité Parcoursup dont `priorityCallBucket === 'follow_up'`.
+- **Terminale non qualifié** — `niveau_actuel === 'Terminale'` ET `followUp.qualification` vide → ~23
+- **Post-bac / prépa** (classe renseignée hors Seconde/Première) → ~26
+- **Niveau inconnu récent** — `niveau_actuel` non résolu ET `interaction.created_at > now - 7 j` → ~25 (estimation ; à mesurer précisément à l'exécution)
+- **Priorité Parcoursup à appeler** — `computeContactPriority(...).isPriority === true` ET (soit aucun brochureLead, soit le brochureLead le plus récent a `derived === 'pending'`). Exclut explicitement `no_answer`, `follow_up`, `qualified`, `lost`, `candidate`.
 
-**Bloc 3 — « Ultérieurement à qualifier »** (leads brochure `derived === 'pending'` uniquement, pas de doublons avec le bloc 1) :
+Ordre de grandeur attendu du gros chiffre : **~60-80**, plus **~50** de Priorité Parcoursup à appeler (à mesurer). Plus jamais 250.  
+  
+précisions : Non, pour le bloc à rappeler aujourd'hui c'est terminale + statut pending / post bac/prépa + statut pending / niveau inconnu et statut pending des appels aussi + compute comme tu fais pour priority
 
-- Terminales déjà qualifiés mais encore en pending ne comptent pas (ils sont exclus par la règle qualification).
-- Sous-catégorie **Secondes** : `niveau_actuel === 'Seconde'`.
-- Sous-catégorie **Premières** : `niveau_actuel === 'Première'`.
-- On ajoute discrètement une petite ligne « Terminales à qualifier » = Terminales avec `qualification` déjà renseigné mais encore en pending (edge case), pour ne rien perdre — supprimable si tu préfères. --> supprimable
+### Bloc 2 — À relancer
 
-Le chiffre affiché en gros sur la carte devient uniquement **Bloc 1 (« À appeler aujourd'hui »)** — c'est le vrai indicateur d'urgence. Les blocs 2 et 3 sont affichés en dessous avec leur propre compteur mais ne rentrent pas dans le gros chiffre.
+Union dédupliquée, chaque item vérifie `derived === 'follow_up'` :
 
-## Ce qu'on ne touche pas
+- **Brochure follow_up** — `derived === 'follow_up'` → ~14 bruts, sans doute ~7 après exclusion des candidats/perdus (cohérent avec ton estimation)
+- **Priorité Parcoursup à relancer** — contact prioritaire ET le brochureLead le plus récent a `derived === 'follow_up'` (OU `next_follow_up_date` échue côté priorité) → ~20 attendus
 
-- Les autres cartes du dashboard (Confirmations JPO, Réunions, Conversion brochure, Conversion appels, Hot leads). 
-- Les autres onglets du CRM (Priorité Parcoursup, Brochures, etc.) — seuls les liens de navigation depuis la nouvelle carte pointent vers eux avec les bons filtres.
-- Les statuts en base : tout reste dérivé côté front (aucune migration).
+### Bloc 3 — Ultérieurement à qualifier
 
-## Détails techniques
+Sous-catégories, chacune = brochureLeads `derived === 'pending'` non déjà comptés en bloc 1 ou 2 :
 
-Fichier modifié : `src/components/admin/CRMDashboard.tsx`.
+- **Secondes** — `niveau_actuel === 'Seconde'` → ~8
+- **Premières** — `niveau_actuel === 'Première'` → ~16 (inclut bien les Seconde/Première que tu n'as pas encore appelés et qui étaient marqués « à appeler » dans l'onglet brochure)
+- **Niveau inconnu (à qualifier)** — `niveau_actuel` non résolu ET interaction > 7 j → ~145 (les 170 moins les ~25 récents)  
+  
+Je comprends toujours pas ton niveau inconnu comment il est si haut...
 
-1. Dans le `useMemo` `kpis` :
-  - Construire `contactById` (déjà présent) et un `niveauById` normalisé.
-  - Construire un `priorityBucketByContact` en appelant `computeContactPriority` par contact (signals déjà largement calculés — factoriser avec ce que fait `AdminCRM.tsx`).
-  - Remplacer `todayFollowUps` par 3 tableaux : `toCallToday`, `toRelance`, `laterToQualify` (avec sous-listes `secondes`, `premieres`, `terminalesQualifies`), dédupliqués par `contact_id`.
-2. Dans le JSX de la carte « À recontacter » (lignes ~629-655) :
-  - Garder le `Card` sombre existant.
-  - 3 sections empilées avec titre + compteur + petite liste de motifs, chaque bloc cliquable vers `/admin/crm` avec le filtre approprié (`?leadStatus=pending`, `?leadStatus=follow_up`, `?niveau=seconde|premiere`).
-  - Le `text-3xl` en haut = `toCallToday.length`.
-3. Vérifier qu'on ne casse pas les autres consommateurs de `kpis.todayFollowUps` (rg confirme qu'il n'est utilisé que dans cette carte).
+Les 3 sous-catégories restent des liens cliquables discrets, en `text-muted-foreground`, pour bien signaler « pas urgent ».
 
-## Validation
+## Fichier modifié
 
-- `tsgo` puis ouvrir `/admin/crm` via Playwright : capture d'écran de la carte, vérifier que les 3 compteurs s'affichent et que le gros chiffre correspond à `toCallToday.length` (petit sur un dataset réel).
-- Cliquer sur chaque bloc, vérifier la redirection avec le bon paramètre.
+Un seul : `src/components/admin/CRMDashboard.tsx` (blocs déjà en place, on ajuste le calcul et on ajoute une 3ᵉ sous-catégorie à bloc 3 pour les Inconnus). Aucun autre composant touché, aucune migration.
 
-## Points à me confirmer avant build (si tu veux ajuster)
+### Détail technique du calcul (à confirmer)
 
-- OK pour prendre `niveau_actuel` (via `resolveNiveauActuel`) comme source du niveau de classe ? (Alternative : `niveau_etudes` brut.) --> niveau actuel
-- OK pour définir « Priorité Parcoursup » = `computeContactPriority(...).isPriority` (même règle que l'onglet Priorité) ?
-- OK pour que le gros chiffre reflète **uniquement** le bloc 1 (« À appeler aujourd'hui ») ? oui
+- `**isParcoursupPriority(cid)**` = `computeContactPriority(signals).isPriority`, avec les mêmes `signals` que `AdminCRM.tsx` (candidature partielle, brochure hot/warm, JPO passée sans suite, `is_priority` manuel, hors `priority_dismissed_at`). Pas juste `is_priority OR hasCandidature` comme actuellement.
+- `**brochureBucketByContact(cid)**` = le `derived` du brochureLead le plus récent de ce contact (`pending | follow_up | no_answer | qualified | candidate | lost | to_follow | event`). Si aucun lead : `null`.
+- Bloc 1 : `derived === 'pending'` OU (`isParcoursupPriority` ET `bucket in {null, 'pending'}`).
+- Bloc 2 : `derived === 'follow_up'` OU (`isParcoursupPriority` ET `bucket === 'follow_up'`).
+- Bloc 3 : `derived === 'pending'` ET pas déjà en bloc 1/2, splitté par `niveau_actuel`.
+
+Le gros chiffre reste = `bloc1.length`. Chaque ligne linke avec les paramètres CRM appropriés (`?leadStatus=pending&niveau=...`).
+
+## Points à confirmer
+
+1. Est-ce OK de sortir les **170 "niveau inconnu"** de bloc 1 pour les mettre en bloc 3 « à qualifier plus tard », en gardant uniquement les **< 7 j** en bloc 1 ? (Alternative : tous en bloc 3, ou seuil différent — 14 j, 30 j.) es-tu bien sûr qu'il y a 170 personnes à la fois en niveau inconnu et qui n'ont jamais été rappelés (meme en sans réponse) ?
+2. Est-ce OK de mettre les **~26 Post-bac/prépa non qualifiés** dans bloc 1 (ils sont proches de tes candidats immédiats) ? Alternative : les faire descendre en bloc 3 comme sous-catégorie « Autres ».
+3. Une fois validé, je switche en build et je fais les modifs + je vérifie visuellement via Playwright.

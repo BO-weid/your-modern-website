@@ -25,6 +25,7 @@ import { getDerivedBrochureStatus, computeLastCallDate } from '@/lib/brochureLea
 import { classifyProgram } from '@/lib/contactUniverse';
 import { indexHouseholdMatches, type HouseholdMatch } from '@/lib/householdMatch';
 import { computeNiveauActuel } from '@/lib/niveauActuel';
+import { computeContactPriority } from '@/lib/contactPriority';
 
 interface CRMDashboardProps {
   onContactClick?: (contact: any) => void;
@@ -325,10 +326,13 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
     // « à rappeler aujourd'hui » (harmonisation onglet Brochure ↔ onglet général).
     const nowTs = Date.now();
     const upcomingEventContactIds = new Set<string>();
+    const pastEventContactIds = new Set<string>();
     (allEventRegistrations || []).forEach((r: any) => {
       if (!r.contact_id || !r.event_date) return;
       const evTs = new Date(r.event_date).getTime();
-      if (!Number.isNaN(evTs) && evTs >= nowTs) upcomingEventContactIds.add(r.contact_id);
+      if (Number.isNaN(evTs)) return;
+      if (evTs >= nowTs) upcomingEventContactIds.add(r.contact_id);
+      else pastEventContactIds.add(r.contact_id);
     });
 
     // Statut dérivé par lead brochure (mêmes règles que BrochureLeadsTable)
@@ -345,7 +349,6 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
     const todayFollowUps = leadsWithDerived.filter(x => x.derived === 'pending').map(x => x.lead);
 
     // === Décomposition « À recontacter » en 3 blocs (à appeler / à relancer / plus tard) ===
-    // Index utiles
     const contactByIdLocal = new Map<string, any>();
     (contacts || []).forEach((c: any) => { if (c?.id) contactByIdLocal.set(c.id, c); });
     const niveauActuelById = new Map<string, string | null>();
@@ -353,84 +356,89 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
       const n = computeNiveauActuel(c?.classe ?? null, c?.created_at ?? null).actuel;
       niveauActuelById.set(cid, n);
     });
-    // Bucket priorité Parcoursup par contact (candidature en cours OU marqué priorité manuel)
-    const isParcoursupPriority = (cid: string): boolean => {
-      const c = contactByIdLocal.get(cid);
-      if (!c) return false;
-      if (c.priority_dismissed_at) return false;
-      if (candidatedIds.has(cid)) return true;
-      if (c.is_priority === true) return true;
-      return false;
-    };
-    // Bucket call status par contact (dérivé des brochureLeads)
-    const leadStatusByContact = new Map<string, Set<string>>();
+
+    // Pour chaque contact, retrouver le lead brochure le plus récent → son statut dérivé
+    // et son followUp (qualification / manual_to_follow / call_status).
+    const latestLeadByContact = new Map<string, { derived: string; followUp: any; created_at: string | null }>();
     leadsWithDerived.forEach(({ lead, derived }) => {
       const cid = (lead as any).contact_id as string | null;
       if (!cid) return;
-      const s = leadStatusByContact.get(cid) || new Set<string>();
-      s.add(derived);
-      leadStatusByContact.set(cid, s);
+      const created = (lead as any).created_at ?? null;
+      const prev = latestLeadByContact.get(cid);
+      if (!prev || (created && (!prev.created_at || new Date(created) > new Date(prev.created_at)))) {
+        latestLeadByContact.set(cid, { derived, followUp: (lead as any).followUp ?? null, created_at: created });
+      }
     });
-    const hasStatus = (cid: string, st: string) => leadStatusByContact.get(cid)?.has(st) ?? false;
+
+    // isParcoursupPriority : réplique lite de la règle Priorité Parcoursup
+    // (computeContactPriority) avec les signaux dispo dans ce dashboard.
+    // hasPartialCandidature ≈ hasCandidature (on n'a pas submitted_at ici,
+    // mais l'onglet Priorité inclut de toute façon toute candidature ouverte).
+    const priorityByContact = new Map<string, boolean>();
+    contactByIdLocal.forEach((c, cid) => {
+      const latest = latestLeadByContact.get(cid);
+      const fu = latest?.followUp;
+      const hasCand = candidatedIds.has(cid);
+      const result = computeContactPriority({
+        isManualPriority: !!c.is_priority,
+        hasPastJpo: pastEventContactIds.has(cid),
+        hasFutureJpo: upcomingEventContactIds.has(cid),
+        hasCandidature: hasCand,
+        hasPartialCandidature: hasCand,
+        hasWonCandidature: false,
+        isLost: (fu?.call_status === 'lost') || latest?.derived === 'lost',
+        brochureQualification: fu?.qualification ?? null,
+        brochureManualToFollow: !!fu?.manual_to_follow,
+        brochureCallStatus: fu?.call_status ?? null,
+        priorityDismissedAt: c.priority_dismissed_at ? new Date(c.priority_dismissed_at) : null,
+      });
+      priorityByContact.set(cid, result.isPriority);
+    });
 
     // BLOC 1 — À appeler aujourd'hui (dédupliqué par contact_id)
+    // = brochures « à appeler » (derived==='pending') dont le niveau n'est PAS
+    //   Seconde/Première (Terminale, Post-Bac, ou niveau inconnu — tous à qualifier
+    //   maintenant) ∪ contacts Priorité Parcoursup dont le dernier bucket brochure
+    //   est pending ou absent (jamais no_answer, jamais follow_up, jamais qualified).
     const bloc1Ids = new Set<string>();
-    const bloc1Reasons = new Map<string, Set<'terminale' | 'inconnu' | 'parcoursup'>>();
-    const pushReason = (cid: string, r: 'terminale' | 'inconnu' | 'parcoursup') => {
-      const s = bloc1Reasons.get(cid) || new Set();
-      s.add(r); bloc1Reasons.set(cid, s);
-      bloc1Ids.add(cid);
-    };
     leadsWithDerived
       .filter(x => x.derived === 'pending')
       .forEach(({ lead }) => {
         const cid = (lead as any).contact_id as string | null;
         if (!cid) return;
         const niv = niveauActuelById.get(cid);
-        const isQualified = !!(lead as any).followUp?.qualification;
-        if (niv === 'Terminale' && !isQualified) pushReason(cid, 'terminale');
-        else if (!niv) pushReason(cid, 'inconnu');
+        if (niv === 'Seconde' || niv === 'Première') return; // → bloc 3
+        bloc1Ids.add(cid);
       });
-    // Priorité Parcoursup à appeler (bucket pending côté brochure ou absent)
-    contactByIdLocal.forEach((_c, cid) => {
-      if (!isParcoursupPriority(cid)) return;
-      // à appeler si aucun statut d'appel enregistré OU statut pending
-      const statuses = leadStatusByContact.get(cid);
-      const inPending = !statuses || statuses.has('pending') || (!statuses.has('follow_up') && !statuses.has('qualified') && !statuses.has('lost') && !statuses.has('candidate'));
-      if (inPending) pushReason(cid, 'parcoursup');
+    priorityByContact.forEach((isPrio, cid) => {
+      if (!isPrio || bloc1Ids.has(cid)) return;
+      const latest = latestLeadByContact.get(cid);
+      const bucket = latest?.derived ?? null;
+      if (bucket === null || bucket === 'pending') bloc1Ids.add(cid);
     });
 
-    // BLOC 2 — À relancer (follow_up) : brochures + priorités Parcoursup
+    // BLOC 2 — À relancer : brochures follow_up ∪ Parcoursup follow_up (dédup, hors bloc 1)
     const bloc2Ids = new Set<string>();
-    const bloc2Reasons = new Map<string, Set<'brochure' | 'parcoursup'>>();
     leadsWithDerived
       .filter(x => x.derived === 'follow_up')
       .forEach(({ lead }) => {
         const cid = (lead as any).contact_id as string | null;
         if (!cid || bloc1Ids.has(cid)) return;
         bloc2Ids.add(cid);
-        const s = bloc2Reasons.get(cid) || new Set();
-        s.add('brochure'); bloc2Reasons.set(cid, s);
       });
-    contactByIdLocal.forEach((_c, cid) => {
-      if (bloc1Ids.has(cid)) return;
-      if (!isParcoursupPriority(cid)) return;
-      if (hasStatus(cid, 'follow_up')) {
-        bloc2Ids.add(cid);
-        const s = bloc2Reasons.get(cid) || new Set();
-        s.add('parcoursup'); bloc2Reasons.set(cid, s);
-      }
+    priorityByContact.forEach((isPrio, cid) => {
+      if (!isPrio || bloc1Ids.has(cid) || bloc2Ids.has(cid)) return;
+      if (latestLeadByContact.get(cid)?.derived === 'follow_up') bloc2Ids.add(cid);
     });
 
-    // BLOC 3 — Ultérieurement à qualifier : Secondes + Premières (leads brochure en pending)
+    // BLOC 3 — Ultérieurement à qualifier : Secondes + Premières en pending
     const bloc3Secondes = new Set<string>();
     const bloc3Premieres = new Set<string>();
     leadsWithDerived
       .filter(x => x.derived === 'pending')
       .forEach(({ lead }) => {
         const cid = (lead as any).contact_id as string | null;
-        if (!cid) return;
-        if (bloc1Ids.has(cid) || bloc2Ids.has(cid)) return;
+        if (!cid || bloc1Ids.has(cid) || bloc2Ids.has(cid)) return;
         const niv = niveauActuelById.get(cid);
         if (niv === 'Seconde') bloc3Secondes.add(cid);
         else if (niv === 'Première') bloc3Premieres.add(cid);
@@ -438,12 +446,11 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
 
     const recontacterBuckets = {
       toCallToday: Array.from(bloc1Ids),
-      toCallReasons: bloc1Reasons,
       toRelance: Array.from(bloc2Ids),
-      toRelanceReasons: bloc2Reasons,
       laterSecondes: Array.from(bloc3Secondes),
       laterPremieres: Array.from(bloc3Premieres),
     };
+
 
 
     // Sans réponse depuis +21 jours — leads en no_answer dont le dernier appel
@@ -754,8 +761,9 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
               <span className="text-xs text-muted-foreground">à traiter</span>
             </div>
             <ul className="mt-1.5 space-y-0.5 text-[11px] text-muted-foreground">
-              <li>• Terminales non qualifiés</li>
-              <li>• Niveau de classe inconnu</li>
+              <li>• Brochures « à appeler » Terminale</li>
+              <li>• Brochures « à appeler » Post-Bac / prépa</li>
+              <li>• Brochures « à appeler » niveau inconnu</li>
               <li>• Priorités Parcoursup à appeler</li>
             </ul>
           </button>
