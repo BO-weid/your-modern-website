@@ -785,46 +785,75 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
         </CardHeader>
         <CardContent className="space-y-3">
           {/* BLOC 1 — À appeler aujourd'hui */}
-          <button
-            type="button"
-            onClick={() => navigate('/admin/crm?leadStatus=pending')}
-            className="w-full text-left"
-          >
-            <div className="text-[11px] uppercase tracking-wide text-orange-300/80 font-medium">
-              À appeler · aujourd'hui
+          <div>
+            <button
+              type="button"
+              onClick={() => navigate('/admin/crm?leadStatus=pending')}
+              className="w-full text-left"
+            >
+              <div className="text-[11px] uppercase tracking-wide text-orange-300/80 font-medium">
+                À appeler · aujourd'hui
+              </div>
+              <div className="flex items-baseline gap-2 mt-0.5">
+                <span className="text-3xl font-bold text-foreground">
+                  {kpis.recontacterBuckets.toCallToday.all.length}
+                </span>
+                <span className="text-xs text-muted-foreground">à traiter</span>
+              </div>
+            </button>
+            <div className="mt-1.5 space-y-0.5 text-[11px]">
+              <div className="flex items-center justify-between text-muted-foreground">
+                <span>• Brochures « à appeler » Terminale</span>
+                <span className="font-medium text-foreground">
+                  {kpis.recontacterBuckets.toCallToday.terminale.length}
+                </span>
+              </div>
+              <div className="flex items-center justify-between text-muted-foreground">
+                <span>• Brochures « à appeler » Post-Bac / prépa</span>
+                <span className="font-medium text-foreground">
+                  {kpis.recontacterBuckets.toCallToday.postBac.length}
+                </span>
+              </div>
+              <div className="flex items-center justify-between text-muted-foreground">
+                <span>• Priorités Parcoursup à appeler</span>
+                <span className="font-medium text-foreground">
+                  {kpis.recontacterBuckets.toCallToday.parcoursup.length}
+                </span>
+              </div>
             </div>
-            <div className="flex items-baseline gap-2 mt-0.5">
-              <span className="text-3xl font-bold text-foreground">
-                {kpis.recontacterBuckets.toCallToday.length}
-              </span>
-              <span className="text-xs text-muted-foreground">à traiter</span>
-            </div>
-            <ul className="mt-1.5 space-y-0.5 text-[11px] text-muted-foreground">
-              <li>• Brochures « à appeler » Terminale</li>
-              <li>• Brochures « à appeler » Post-Bac / prépa</li>
-              <li>• Brochures « à appeler » niveau inconnu</li>
-              <li>• Priorités Parcoursup à appeler</li>
-            </ul>
-          </button>
+          </div>
 
           {/* BLOC 2 — À relancer */}
-          <button
-            type="button"
-            onClick={() => navigate('/admin/crm?leadStatus=follow_up')}
-            className="w-full text-left pt-2 border-t border-[hsl(220,20%,20%)]"
-          >
-            <div className="flex items-baseline justify-between">
-              <span className="text-[11px] uppercase tracking-wide text-blue-300/80 font-medium">
-                À relancer
-              </span>
-              <span className="text-lg font-semibold text-foreground">
-                {kpis.recontacterBuckets.toRelance.length}
-              </span>
+          <div className="pt-2 border-t border-[hsl(220,20%,20%)]">
+            <button
+              type="button"
+              onClick={() => navigate('/admin/crm?leadStatus=follow_up')}
+              className="w-full text-left"
+            >
+              <div className="flex items-baseline justify-between">
+                <span className="text-[11px] uppercase tracking-wide text-blue-300/80 font-medium">
+                  À relancer
+                </span>
+                <span className="text-lg font-semibold text-foreground">
+                  {kpis.recontacterBuckets.toRelance.all.length}
+                </span>
+              </div>
+            </button>
+            <div className="mt-1 space-y-0.5 text-[11px]">
+              <div className="flex items-center justify-between text-muted-foreground">
+                <span>• Brochures « à relancer »</span>
+                <span className="font-medium text-foreground">
+                  {kpis.recontacterBuckets.toRelance.brochures.length}
+                </span>
+              </div>
+              <div className="flex items-center justify-between text-muted-foreground">
+                <span>• Priorités Parcoursup à relancer</span>
+                <span className="font-medium text-foreground">
+                  {kpis.recontacterBuckets.toRelance.parcoursup.length}
+                </span>
+              </div>
             </div>
-            <p className="text-[11px] text-muted-foreground mt-0.5">
-              Parcoursup + brochures en « à relancer »
-            </p>
-          </button>
+          </div>
 
           {/* BLOC 3 — Ultérieurement à qualifier */}
           <div className="pt-2 border-t border-[hsl(220,20%,20%)] space-y-1">
@@ -861,6 +890,9 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
                 {kpis.recontacterBuckets.laterInconnus.length}
               </span>
             </button>
+            <p className="text-[10px] text-muted-foreground/70 pt-1 leading-tight">
+              Note : les Premières entrées avant sept. 2025 sont désormais comptées en Terminale (promotion automatique).
+            </p>
           </div>
 
           {kpis.tomorrowFollowUps.length > 0 && (
