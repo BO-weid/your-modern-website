@@ -25,6 +25,7 @@ import { getDerivedBrochureStatus, computeLastCallDate } from '@/lib/brochureLea
 import { classifyProgram } from '@/lib/contactUniverse';
 import { indexHouseholdMatches, type HouseholdMatch } from '@/lib/householdMatch';
 import { computeNiveauActuel } from '@/lib/niveauActuel';
+import { computeContactPriority } from '@/lib/contactPriority';
 
 interface CRMDashboardProps {
   onContactClick?: (contact: any) => void;
