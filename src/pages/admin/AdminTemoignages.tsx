@@ -102,7 +102,7 @@ const AdminTemoignages = () => {
   const [photoPreview, setPhotoPreview] = useState<string | null>(null);
 
   const { data: testimonials, isLoading } = useTestimonials();
-  const { data: professors } = useProfessors();
+  const { data: professors } = useProfessors(undefined, { includeInactive: true });
   const createTestimonial = useCreateTestimonial();
   const updateTestimonial = useUpdateTestimonial();
   const deleteTestimonial = useDeleteTestimonial();

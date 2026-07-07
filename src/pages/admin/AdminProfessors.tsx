@@ -627,7 +627,7 @@ const AdminProfessors = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [programFilter, setProgramFilter] = useState<string>('all');
 
-  const { data: professors = [], isLoading: loadingProfessors } = useProfessors();
+  const { data: professors = [], isLoading: loadingProfessors } = useProfessors(undefined, { includeInactive: true });
   const { data: testimonials = [], isLoading: loadingTestimonials } = useProfessorTestimonials();
 
   const createProfessor = useCreateProfessor();
