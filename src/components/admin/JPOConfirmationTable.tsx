@@ -52,7 +52,7 @@ const JPOConfirmationTable = ({ onContactClick }: JPOConfirmationTableProps) => 
   const [filterDate, setFilterDate] = useState<string>('all');
   const [filterConfirmation, setFilterConfirmation] = useState<'all' | 'participe' | 'ne_participe_pas' | 'pas_de_reponse' | 'non_defini'>('all');
   const [eventTypeFilter, setEventTypeFilter] = useState<'all' | 'jpo' | 'reunion' | 'assister_cours'>('all');
-  const [erratumOpen, setErratumOpen] = useState(false);
+  const [bulkOpen, setBulkOpen] = useState(false);
   const [testEmail, setTestEmail] = useState('');
   const [confirmSendAll, setConfirmSendAll] = useState(false);
   const queryClient = useQueryClient();
@@ -207,10 +207,10 @@ const JPOConfirmationTable = ({ onContactClick }: JPOConfirmationTableProps) => 
     },
   });
 
-  // Send grouped erratum (corrected "réunion d'information" email) to every registration of a date
-  const sendErratumMutation = useMutation({
+  // Send a grouped reminder (adaptive JPO/réunion email) to the registrations of a date that haven't responded yet
+  const sendBulkReminderMutation = useMutation({
     mutationFn: async ({ eventDate, testEmail }: { eventDate: string; testEmail?: string }) => {
-      const { data, error } = await supabase.functions.invoke('send-jpo-erratum', {
+      const { data, error } = await supabase.functions.invoke('send-jpo-reminder-bulk', {
         body: testEmail ? { eventDate, testEmail } : { eventDate },
       });
       if (error) throw error;
@@ -221,14 +221,14 @@ const JPOConfirmationTable = ({ onContactClick }: JPOConfirmationTableProps) => 
         toast.success(`Email test envoyé à ${data.testEmail}`);
       } else {
         queryClient.invalidateQueries({ queryKey: ['event-confirmations'] });
-        toast.success(`Erratum envoyé à ${data?.sent ?? 0} inscription(s)`);
+        toast.success(`Relance envoyée à ${data?.sent ?? 0} inscription(s)`);
         if (data?.failed?.length) toast.error(`${data.failed.length} échec(s) d'envoi`);
-        setErratumOpen(false);
+        setBulkOpen(false);
         setConfirmSendAll(false);
       }
     },
     onError: (error: any) => {
-      console.error('Error sending erratum:', error);
+      console.error('Error sending bulk reminder:', error);
       toast.error(`Erreur : ${error?.message || 'envoi impossible'}`);
     },
   });
@@ -312,15 +312,16 @@ const JPOConfirmationTable = ({ onContactClick }: JPOConfirmationTableProps) => 
     }, {} as Record<string, { total: number; confirmed: number; attended: number; eventType: string; label: string }>);
   }, [allEventDates, registrationsByDate]);
 
-  // Selected-date helpers for the grouped erratum send
+  // Selected-date helpers for the grouped reminder send
   const selectedDateRegs = useMemo(
     () => (filterDate === 'all' ? [] : (registrationsByDate[filterDate] || [])),
     [filterDate, registrationsByDate]
   );
-  const selectedDateEmailCount = useMemo(
+  // Non-répondants = ni confirmé (call_confirmed) ni décliné (attended)
+  const nonResponderCount = useMemo(
     () => new Set(
       selectedDateRegs
-        .filter((r: any) => r.contact?.email)
+        .filter((r: any) => r.contact?.email && !r.call_confirmed && !r.attended)
         .map((r: any) => r.contact.email.toLowerCase())
     ).size,
     [selectedDateRegs]
@@ -357,9 +358,9 @@ const JPOConfirmationTable = ({ onContactClick }: JPOConfirmationTableProps) => 
         <div className="flex items-center gap-2">
           {filterDate !== 'all' && (
             <Dialog
-              open={erratumOpen}
+              open={bulkOpen}
               onOpenChange={(o) => {
-                setErratumOpen(o);
+                setBulkOpen(o);
                 if (o) setTestEmail((prev) => prev || user?.email || '');
                 if (!o) setConfirmSendAll(false);
               }}
@@ -367,14 +368,14 @@ const JPOConfirmationTable = ({ onContactClick }: JPOConfirmationTableProps) => 
               <DialogTrigger asChild>
                 <Button size="sm" variant="outline" className="h-8 gap-2 border-orange-400/50 text-orange-300 hover:bg-orange-500/10">
                   <Megaphone className="h-4 w-4" />
-                  Relance groupée (erratum)
+                  Relance groupée
                 </Button>
               </DialogTrigger>
               <DialogContent className="max-w-md">
                 <DialogHeader>
-                  <DialogTitle>Relance groupée — erratum</DialogTitle>
+                  <DialogTitle>Relance groupée</DialogTitle>
                   <DialogDescription>
-                    Envoie l'email « réunion d'information » corrigé (horaire réel depuis la base, format du soir) à toutes les inscriptions du <strong>{selectedDateLabel}</strong>. Chaque destinataire reçoit ses propres boutons confirmer / décliner.
+                    Envoie l'email de relance (horaire et programme à jour, lus dans la base) aux inscriptions du <strong>{selectedDateLabel}</strong> qui <strong>n'ont pas encore répondu</strong>. Chaque destinataire reçoit ses propres boutons confirmer / décliner.
                   </DialogDescription>
                 </DialogHeader>
                 <div className="space-y-4 py-2">
@@ -391,8 +392,8 @@ const JPOConfirmationTable = ({ onContactClick }: JPOConfirmationTableProps) => 
                       <Button
                         size="sm"
                         variant="outline"
-                        disabled={!testEmail || sendErratumMutation.isPending}
-                        onClick={() => sendErratumMutation.mutate({ eventDate: filterDate, testEmail })}
+                        disabled={!testEmail || sendBulkReminderMutation.isPending}
+                        onClick={() => sendBulkReminderMutation.mutate({ eventDate: filterDate, testEmail })}
                       >
                         Tester
                       </Button>
@@ -400,21 +401,21 @@ const JPOConfirmationTable = ({ onContactClick }: JPOConfirmationTableProps) => 
                   </div>
                   <Separator />
                   <div className="space-y-2">
-                    <p className="text-sm font-medium">2. Envoyer à tous les inscrits</p>
+                    <p className="text-sm font-medium">2. Relancer les non-répondants ({nonResponderCount})</p>
                     <label className="flex items-center gap-2 text-sm text-muted-foreground cursor-pointer">
                       <Checkbox checked={confirmSendAll} onCheckedChange={(c) => setConfirmSendAll(c as boolean)} />
-                      Je confirme l'envoi à {selectedDateEmailCount} destinataire(s)
+                      Je confirme la relance de {nonResponderCount} personne(s)
                     </label>
                   </div>
                 </div>
                 <DialogFooter>
-                  <Button variant="ghost" onClick={() => setErratumOpen(false)}>Annuler</Button>
+                  <Button variant="ghost" onClick={() => setBulkOpen(false)}>Annuler</Button>
                   <Button
                     className="bg-orange-500 hover:bg-orange-600 text-white"
-                    disabled={!confirmSendAll || selectedDateEmailCount === 0 || sendErratumMutation.isPending}
-                    onClick={() => sendErratumMutation.mutate({ eventDate: filterDate })}
+                    disabled={!confirmSendAll || nonResponderCount === 0 || sendBulkReminderMutation.isPending}
+                    onClick={() => sendBulkReminderMutation.mutate({ eventDate: filterDate })}
                   >
-                    {sendErratumMutation.isPending ? 'Envoi…' : `Envoyer l'erratum (${selectedDateEmailCount})`}
+                    {sendBulkReminderMutation.isPending ? 'Envoi…' : `Relancer (${nonResponderCount})`}
                   </Button>
                 </DialogFooter>
               </DialogContent>
