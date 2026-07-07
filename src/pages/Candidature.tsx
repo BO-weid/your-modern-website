@@ -743,73 +743,23 @@ const Candidature = () => {
       const { data, error } = await supabase.functions.invoke('get-candidature-progress', {
         body: { email: recoveryEmail.trim() },
       });
-      if (error || !data?.found) {
+      if (error) {
         toast({
-          title: "Aucune candidature trouvée",
-          description: "Aucune candidature en cours n'a été trouvée avec cet email.",
+          title: "Erreur",
+          description: "Une erreur est survenue. Merci de réessayer.",
           variant: "destructive",
         });
         setIsRecoveringByEmail(false);
         return;
       }
-      if (data.candidature && data.contact) {
-        setCandidatureId(data.candidature.id);
-        setContactId(data.contact.id);
-        localStorage.setItem(STORAGE_KEYS.candidatureId, data.candidature.id);
-        localStorage.setItem(STORAGE_KEYS.contactId, data.contact.id);
-        localStorage.setItem(STORAGE_KEYS.email, recoveryEmail.trim());
-        setFormData(prev => ({
-          ...prev,
-          program: data.candidature.program || '',
-          civilite: data.contact.civilite || '',
-          prenom: data.contact.prenom || '',
-          nom: data.contact.nom || '',
-          email: data.contact.email || '',
-          telephone: data.contact.telephone || '',
-          dateNaissance: data.contact.dateNaissance || '',
-          niveau: data.candidature.niveau || '',
-          lycee: data.contact.lycee || '',
-          ville: data.contact.ville || '',
-          codePostal: data.contact.codePostal || '',
-          classe: data.contact.classe || '',
-          specialitesChoisies: data.contact.specialites || [],
-          lv1: data.contact.lv1 || '',
-          lv2: data.contact.lv2 || '',
-          majeuresChoisies: data.candidature.majeures || [],
-          motivation: data.candidature.motivation || '',
-          profilType: data.candidature.profilType || '',
-          discipline: data.candidature.discipline || '',
-          niveauPratique: data.candidature.niveauPratique || '',
-          niveauPratiqueAutre: data.candidature.niveauPratiqueAutre || '',
-          heuresPratiqueSemaine: data.candidature.heuresPratiqueSemaine?.toString() || '',
-          motivationWeid: data.candidature.motivationWeid || '',
-          equilibreEtudesPratique: data.candidature.equilibreEtudesPratique || '',
-          enseignementDebutant: data.candidature.enseignementDebutant || '',
-          objectifsDiscipline: data.candidature.objectifsDiscipline || '',
-          objectifsAcademiques: data.candidature.objectifsAcademiques || '',
-          qualiteAtout: data.candidature.qualiteAtout || '',
-          complementInfo: data.candidature.complementInfo || '',
-          parent1Civilite: data.parent?.civilite || '',
-          parent1Prenom: data.parent?.prenom || '',
-          parent1Nom: data.parent?.nom || '',
-          parent1Email: data.parent?.email || '',
-          parent1Telephone: data.parent?.telephone || '',
-        }));
-        if (data.candidature.bulletinsUrls?.length > 0) {
-          setUploadedBulletinsUrls(data.candidature.bulletinsUrls);
-        }
-        if (data.candidature.copiesUrls?.length > 0) {
-          setUploadedCopiesUrls(data.candidature.copiesUrls);
-        }
-        const recoveredStep = data.candidature.currentStep || 1;
-        setStep(recoveredStep);
-        setHasRecoveredCandidature(true);
-        setShowEmailRecovery(false);
-        toast({
-          title: "Candidature retrouvée !",
-          description: "Vos informations ont été restaurées. Continuez où vous vous êtes arrêté(e).",
-        });
-      }
+      // For security, the server never returns personal data for a bare-email
+      // lookup: if a candidature exists, it emails a resume link instead.
+      toast({
+        title: "Vérifiez votre boîte mail",
+        description: "Si une candidature en cours est associée à cet email, un lien pour la reprendre vient de vous être envoyé.",
+      });
+      setIsRecoveringByEmail(false);
+      return;
     } catch (err) {
       console.error('Email recovery error:', err);
       toast({
@@ -886,10 +836,13 @@ const Candidature = () => {
   // Recover candidature from localStorage on mount
   useEffect(() => {
     const recoverCandidature = async () => {
-      const storedCandidatureId = localStorage.getItem(STORAGE_KEYS.candidatureId);
-      const storedEmail = localStorage.getItem(STORAGE_KEYS.email);
-      const storedContactId = localStorage.getItem(STORAGE_KEYS.contactId);
-      
+      // A resume link emailed to the applicant carries the candidature UUID (an
+      // unguessable capability token). It takes precedence over localStorage.
+      const resumeId = searchParams.get('resume');
+      const storedCandidatureId = resumeId || localStorage.getItem(STORAGE_KEYS.candidatureId);
+      const storedEmail = resumeId ? null : localStorage.getItem(STORAGE_KEYS.email);
+      const storedContactId = resumeId ? null : localStorage.getItem(STORAGE_KEYS.contactId);
+
       // If no stored data, just finish loading
       if (!storedCandidatureId && !storedEmail) {
         setIsRecovering(false);

@@ -1,5 +1,9 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { Resend } from "https://esm.sh/resend@2.0.0";
+
+const SITE_URL = "https://weid.education";
+const resend = new Resend(Deno.env.get("RESEND_API_KEY"));
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -39,6 +43,12 @@ const handler = async (req: Request): Promise<Response> => {
     let candidature = null;
     let contact = null;
     let parent = null;
+    // When the lookup is done via a bare email (no capability UUID), we must NOT
+    // return personal data to the caller — anyone could type any email. Instead we
+    // email a resume link to the address on file. The candidatureId / contactId
+    // branches stay direct because those UUIDs come from the applicant's own
+    // localStorage or emailed link (unguessable capability tokens).
+    let viaEmailLookup = false;
 
     // If we have a candidatureId, fetch directly
     if (data.candidatureId) {
@@ -106,6 +116,7 @@ const handler = async (req: Request): Promise<Response> => {
     }
     // Otherwise, find by email
     else if (data.email) {
+      viaEmailLookup = true;
       // First find the contact
       const { data: contactData, error: contactError } = await supabase
         .from('contacts')
@@ -281,6 +292,38 @@ const handler = async (req: Request): Promise<Response> => {
     }
 
     console.log("Found candidature:", candidature.id, "at step:", candidature.current_step);
+
+    // Email-based recovery: never return PII to the caller. Send a resume link to
+    // the applicant's own address instead.
+    if (viaEmailLookup) {
+      const resumeUrl = `${SITE_URL}/candidature?resume=${candidature.id}`;
+      try {
+        await resend.emails.send({
+          from: "WeiD Admissions <admissions@weid.education>",
+          to: [contact.email],
+          subject: "Reprenez votre candidature WeiD",
+          html: `
+            <div style="font-family: 'Segoe UI', Tahoma, sans-serif; max-width: 560px; margin: 0 auto; color: #1a365d;">
+              <h2 style="color: #1a365d;">Reprenez votre candidature</h2>
+              <p>Bonjour ${contact.first_name || ""},</p>
+              <p>Vous avez une candidature en cours chez WeiD. Cliquez sur le bouton ci-dessous pour la reprendre là où vous vous étiez arrêté(e) :</p>
+              <p style="text-align: center; margin: 32px 0;">
+                <a href="${resumeUrl}" style="background: #1a365d; color: #fff; padding: 14px 28px; border-radius: 8px; text-decoration: none; font-weight: 600;">Reprendre ma candidature</a>
+              </p>
+              <p style="color: #64748b; font-size: 13px;">Si vous n'êtes pas à l'origine de cette demande, ignorez simplement cet email.</p>
+            </div>
+          `,
+        });
+      } catch (mailErr) {
+        console.error("Failed to send resume email:", mailErr);
+      }
+      // Always return the same generic response whether or not an email exists,
+      // to avoid disclosing which addresses have a candidature.
+      return new Response(
+        JSON.stringify({ found: false, viaEmail: true }),
+        { status: 200, headers: { "Content-Type": "application/json", ...corsHeaders } }
+      );
+    }
 
     return new Response(
       JSON.stringify({
