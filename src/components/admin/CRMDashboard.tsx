@@ -24,6 +24,7 @@ import { useEventDates } from '@/hooks/useEventDates';
 import { getDerivedBrochureStatus, computeLastCallDate } from '@/lib/brochureLeadStatus';
 import { classifyProgram } from '@/lib/contactUniverse';
 import { indexHouseholdMatches, type HouseholdMatch } from '@/lib/householdMatch';
+import { computeNiveauActuel } from '@/lib/niveauActuel';
 
 interface CRMDashboardProps {
   onContactClick?: (contact: any) => void;
@@ -343,6 +344,108 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
     // Exclut donc candidat / lost / follow_up / qualified / to_follow / event / no_answer.
     const todayFollowUps = leadsWithDerived.filter(x => x.derived === 'pending').map(x => x.lead);
 
+    // === Décomposition « À recontacter » en 3 blocs (à appeler / à relancer / plus tard) ===
+    // Index utiles
+    const contactByIdLocal = new Map<string, any>();
+    (contacts || []).forEach((c: any) => { if (c?.id) contactByIdLocal.set(c.id, c); });
+    const niveauActuelById = new Map<string, string | null>();
+    contactByIdLocal.forEach((c, cid) => {
+      const n = computeNiveauActuel(c?.classe ?? null, c?.created_at ?? null).actuel;
+      niveauActuelById.set(cid, n);
+    });
+    // Bucket priorité Parcoursup par contact (candidature en cours OU marqué priorité manuel)
+    const isParcoursupPriority = (cid: string): boolean => {
+      const c = contactByIdLocal.get(cid);
+      if (!c) return false;
+      if (c.priority_dismissed_at) return false;
+      if (candidatedIds.has(cid)) return true;
+      if (c.is_priority === true) return true;
+      return false;
+    };
+    // Bucket call status par contact (dérivé des brochureLeads)
+    const leadStatusByContact = new Map<string, Set<string>>();
+    leadsWithDerived.forEach(({ lead, derived }) => {
+      const cid = (lead as any).contact_id as string | null;
+      if (!cid) return;
+      const s = leadStatusByContact.get(cid) || new Set<string>();
+      s.add(derived);
+      leadStatusByContact.set(cid, s);
+    });
+    const hasStatus = (cid: string, st: string) => leadStatusByContact.get(cid)?.has(st) ?? false;
+
+    // BLOC 1 — À appeler aujourd'hui (dédupliqué par contact_id)
+    const bloc1Ids = new Set<string>();
+    const bloc1Reasons = new Map<string, Set<'terminale' | 'inconnu' | 'parcoursup'>>();
+    const pushReason = (cid: string, r: 'terminale' | 'inconnu' | 'parcoursup') => {
+      const s = bloc1Reasons.get(cid) || new Set();
+      s.add(r); bloc1Reasons.set(cid, s);
+      bloc1Ids.add(cid);
+    };
+    leadsWithDerived
+      .filter(x => x.derived === 'pending')
+      .forEach(({ lead }) => {
+        const cid = (lead as any).contact_id as string | null;
+        if (!cid) return;
+        const niv = niveauActuelById.get(cid);
+        const isQualified = !!(lead as any).followUp?.qualification;
+        if (niv === 'Terminale' && !isQualified) pushReason(cid, 'terminale');
+        else if (!niv) pushReason(cid, 'inconnu');
+      });
+    // Priorité Parcoursup à appeler (bucket pending côté brochure ou absent)
+    contactByIdLocal.forEach((_c, cid) => {
+      if (!isParcoursupPriority(cid)) return;
+      // à appeler si aucun statut d'appel enregistré OU statut pending
+      const statuses = leadStatusByContact.get(cid);
+      const inPending = !statuses || statuses.has('pending') || (!statuses.has('follow_up') && !statuses.has('qualified') && !statuses.has('lost') && !statuses.has('candidate'));
+      if (inPending) pushReason(cid, 'parcoursup');
+    });
+
+    // BLOC 2 — À relancer (follow_up) : brochures + priorités Parcoursup
+    const bloc2Ids = new Set<string>();
+    const bloc2Reasons = new Map<string, Set<'brochure' | 'parcoursup'>>();
+    leadsWithDerived
+      .filter(x => x.derived === 'follow_up')
+      .forEach(({ lead }) => {
+        const cid = (lead as any).contact_id as string | null;
+        if (!cid || bloc1Ids.has(cid)) return;
+        bloc2Ids.add(cid);
+        const s = bloc2Reasons.get(cid) || new Set();
+        s.add('brochure'); bloc2Reasons.set(cid, s);
+      });
+    contactByIdLocal.forEach((_c, cid) => {
+      if (bloc1Ids.has(cid)) return;
+      if (!isParcoursupPriority(cid)) return;
+      if (hasStatus(cid, 'follow_up')) {
+        bloc2Ids.add(cid);
+        const s = bloc2Reasons.get(cid) || new Set();
+        s.add('parcoursup'); bloc2Reasons.set(cid, s);
+      }
+    });
+
+    // BLOC 3 — Ultérieurement à qualifier : Secondes + Premières (leads brochure en pending)
+    const bloc3Secondes = new Set<string>();
+    const bloc3Premieres = new Set<string>();
+    leadsWithDerived
+      .filter(x => x.derived === 'pending')
+      .forEach(({ lead }) => {
+        const cid = (lead as any).contact_id as string | null;
+        if (!cid) return;
+        if (bloc1Ids.has(cid) || bloc2Ids.has(cid)) return;
+        const niv = niveauActuelById.get(cid);
+        if (niv === 'Seconde') bloc3Secondes.add(cid);
+        else if (niv === 'Première') bloc3Premieres.add(cid);
+      });
+
+    const recontacterBuckets = {
+      toCallToday: Array.from(bloc1Ids),
+      toCallReasons: bloc1Reasons,
+      toRelance: Array.from(bloc2Ids),
+      toRelanceReasons: bloc2Reasons,
+      laterSecondes: Array.from(bloc3Secondes),
+      laterPremieres: Array.from(bloc3Premieres),
+    };
+
+
     // Sans réponse depuis +21 jours — leads en no_answer dont le dernier appel
     // (ou la dernière mise à jour si pas d'appel) date d'il y a plus de 21 jours.
     const cutoff21 = subDays(new Date(), 21);
@@ -615,6 +718,7 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
       convertedSinceStart,
       convertedRolling,
       hotLeads,
+      recontacterBuckets,
     };
   }, [followUps, allEventRegistrations, eventDates, brochureLeads, emailEvents, contacts, allCandidatureContacts]);
 
@@ -625,7 +729,7 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
   return (
     <>
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4 mb-6">
-      {/* À recontacter — rappels du jour uniquement */}
+      {/* À recontacter — 3 blocs : à appeler / à relancer / ultérieurement */}
       <Card className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
         <CardHeader className="pb-2">
           <CardTitle className="text-sm font-medium text-muted-foreground flex items-center gap-2">
@@ -633,26 +737,83 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
             À recontacter
           </CardTitle>
         </CardHeader>
-        <CardContent>
+        <CardContent className="space-y-3">
+          {/* BLOC 1 — À appeler aujourd'hui */}
           <button
             type="button"
             onClick={() => navigate('/admin/crm?leadStatus=pending')}
             className="w-full text-left"
           >
-            <div className="flex items-baseline gap-2">
-              <span className="text-3xl font-bold text-foreground">
-                {kpis.todayFollowUps.length}
-              </span>
-              <span className="text-xs text-muted-foreground">à rappeler aujourd'hui</span>
+            <div className="text-[11px] uppercase tracking-wide text-orange-300/80 font-medium">
+              À appeler · aujourd'hui
             </div>
-            {kpis.tomorrowFollowUps.length > 0 && (
-              <p className="text-xs text-muted-foreground mt-2">
-                +{kpis.tomorrowFollowUps.length} prévus demain
-              </p>
-            )}
+            <div className="flex items-baseline gap-2 mt-0.5">
+              <span className="text-3xl font-bold text-foreground">
+                {kpis.recontacterBuckets.toCallToday.length}
+              </span>
+              <span className="text-xs text-muted-foreground">à traiter</span>
+            </div>
+            <ul className="mt-1.5 space-y-0.5 text-[11px] text-muted-foreground">
+              <li>• Terminales non qualifiés</li>
+              <li>• Niveau de classe inconnu</li>
+              <li>• Priorités Parcoursup à appeler</li>
+            </ul>
           </button>
+
+          {/* BLOC 2 — À relancer */}
+          <button
+            type="button"
+            onClick={() => navigate('/admin/crm?leadStatus=follow_up')}
+            className="w-full text-left pt-2 border-t border-[hsl(220,20%,20%)]"
+          >
+            <div className="flex items-baseline justify-between">
+              <span className="text-[11px] uppercase tracking-wide text-blue-300/80 font-medium">
+                À relancer
+              </span>
+              <span className="text-lg font-semibold text-foreground">
+                {kpis.recontacterBuckets.toRelance.length}
+              </span>
+            </div>
+            <p className="text-[11px] text-muted-foreground mt-0.5">
+              Parcoursup + brochures en « à relancer »
+            </p>
+          </button>
+
+          {/* BLOC 3 — Ultérieurement à qualifier */}
+          <div className="pt-2 border-t border-[hsl(220,20%,20%)] space-y-1">
+            <div className="text-[11px] uppercase tracking-wide text-muted-foreground font-medium">
+              Ultérieurement à qualifier
+            </div>
+            <button
+              type="button"
+              onClick={() => navigate('/admin/crm?leadStatus=pending&niveau=seconde')}
+              className="w-full flex items-center justify-between text-[12px] text-muted-foreground hover:text-foreground"
+            >
+              <span>Secondes</span>
+              <span className="font-medium text-foreground">
+                {kpis.recontacterBuckets.laterSecondes.length}
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={() => navigate('/admin/crm?leadStatus=pending&niveau=premiere')}
+              className="w-full flex items-center justify-between text-[12px] text-muted-foreground hover:text-foreground"
+            >
+              <span>Premières</span>
+              <span className="font-medium text-foreground">
+                {kpis.recontacterBuckets.laterPremieres.length}
+              </span>
+            </button>
+          </div>
+
+          {kpis.tomorrowFollowUps.length > 0 && (
+            <p className="text-[11px] text-muted-foreground pt-1">
+              +{kpis.tomorrowFollowUps.length} prévus demain
+            </p>
+          )}
         </CardContent>
       </Card>
+
 
 
 
