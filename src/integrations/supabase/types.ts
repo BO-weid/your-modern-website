@@ -924,6 +924,7 @@ export type Database = {
           candidature_reminder_type: string | null
           civilite: string | null
           classe: string | null
+          classe_annee: number | null
           code_postal: string | null
           company: string | null
           created_at: string
@@ -976,6 +977,7 @@ export type Database = {
           candidature_reminder_type?: string | null
           civilite?: string | null
           classe?: string | null
+          classe_annee?: number | null
           code_postal?: string | null
           company?: string | null
           created_at?: string
@@ -1028,6 +1030,7 @@ export type Database = {
           candidature_reminder_type?: string | null
           civilite?: string | null
           classe?: string | null
+          classe_annee?: number | null
           code_postal?: string | null
           company?: string | null
           created_at?: string
@@ -4600,6 +4603,7 @@ export type Database = {
           candidature_reminder_type: string | null
           civilite: string | null
           classe: string | null
+          classe_annee: number | null
           code_postal: string | null
           company: string | null
           created_at: string | null
@@ -4652,6 +4656,7 @@ export type Database = {
           candidature_reminder_type?: string | null
           civilite?: string | null
           classe?: string | null
+          classe_annee?: number | null
           code_postal?: string | null
           company?: string | null
           created_at?: string | null
@@ -4704,6 +4709,7 @@ export type Database = {
           candidature_reminder_type?: string | null
           civilite?: string | null
           classe?: string | null
+          classe_annee?: number | null
           code_postal?: string | null
           company?: string | null
           created_at?: string | null
