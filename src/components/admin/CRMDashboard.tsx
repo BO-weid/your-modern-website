@@ -761,8 +761,9 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
               <span className="text-xs text-muted-foreground">à traiter</span>
             </div>
             <ul className="mt-1.5 space-y-0.5 text-[11px] text-muted-foreground">
-              <li>• Terminales non qualifiés</li>
-              <li>• Niveau de classe inconnu</li>
+              <li>• Brochures « à appeler » Terminale</li>
+              <li>• Brochures « à appeler » Post-Bac / prépa</li>
+              <li>• Brochures « à appeler » niveau inconnu</li>
               <li>• Priorités Parcoursup à appeler</li>
             </ul>
           </button>
