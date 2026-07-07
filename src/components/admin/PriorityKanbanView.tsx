@@ -42,6 +42,7 @@ interface PriorityContact {
   email?: string;
   phone?: string;
   classe?: string | null;
+  classe_annee?: number | null;
   notes?: string | null;
   programs_interested?: string[] | null;
   is_priority?: boolean | null;
