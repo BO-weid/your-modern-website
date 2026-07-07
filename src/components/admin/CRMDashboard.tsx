@@ -410,51 +410,63 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
     });
 
     // BLOC 1 — À appeler aujourd'hui (dédupliqué par contact_id)
-    // Un contact n'y entre que si SON DERNIER lead brochure est `pending`
-    // (fini les faux positifs où une vieille interaction pending traînait
-    // alors que la plus récente est qualified/candidate/lost).
-    // Niveau : Terminale, Post-Bac, ou Inconnu récent < 7 j.
-    // ∪ contacts Priorité Parcoursup dont le dernier bucket brochure est
-    //   pending ou absent (jamais no_answer, follow_up, qualified, lost, candidate).
-    const cutoff7 = subDays(new Date(), 7);
-    const bloc1Ids = new Set<string>();
+    // Sous-catégories : Terminale, Post-Bac, Priorité Parcoursup.
+    // Les Inconnus (peu importe l'âge) descendent en bloc 3 — on ne veut plus
+    // de double-affichage. Les Secondes/Premières aussi.
+    const bloc1All = new Set<string>();
+    const bloc1Terminale = new Set<string>();
+    const bloc1PostBac = new Set<string>();
+    const bloc1Parcoursup = new Set<string>();
     latestLeadByContact.forEach((latest, cid) => {
       if (latest.derived !== 'pending') return;
       const niv = niveauActuelById.get(cid);
-      if (niv === 'Seconde' || niv === 'Première') return; // → bloc 3
-      if (!niv) {
-        const created = latest.created_at ? new Date(latest.created_at) : null;
-        if (!created || created < cutoff7) return; // → bloc 3 (à qualifier)
+      if (niv === 'Terminale') {
+        bloc1Terminale.add(cid);
+        bloc1All.add(cid);
+      } else if (niv === 'Post-Bac') {
+        bloc1PostBac.add(cid);
+        bloc1All.add(cid);
       }
-      bloc1Ids.add(cid);
+      // Seconde / Première / Inconnu → bloc 3
     });
     priorityByContact.forEach((isPrio, cid) => {
-      if (!isPrio || bloc1Ids.has(cid)) return;
+      if (!isPrio || bloc1All.has(cid)) return;
       const latest = latestLeadByContact.get(cid);
       const bucket = latest?.derived ?? null;
-      if (bucket === null || bucket === 'pending') bloc1Ids.add(cid);
+      // On ne prend que ceux vraiment « à appeler » (jamais no_answer,
+      // follow_up, qualified, lost, candidate, to_follow, event).
+      if (bucket === null || bucket === 'pending') {
+        bloc1Parcoursup.add(cid);
+        bloc1All.add(cid);
+      }
     });
 
-    // BLOC 2 — À relancer : dernier lead brochure = follow_up ∪ Parcoursup follow_up
-    const bloc2Ids = new Set<string>();
+    // BLOC 2 — À relancer : brochures follow_up ∪ Parcoursup follow_up (dédup, hors bloc 1)
+    const bloc2All = new Set<string>();
+    const bloc2Brochures = new Set<string>();
+    const bloc2Parcoursup = new Set<string>();
     latestLeadByContact.forEach((latest, cid) => {
       if (latest.derived !== 'follow_up') return;
-      if (bloc1Ids.has(cid)) return;
-      bloc2Ids.add(cid);
+      if (bloc1All.has(cid)) return;
+      bloc2Brochures.add(cid);
+      bloc2All.add(cid);
     });
     priorityByContact.forEach((isPrio, cid) => {
-      if (!isPrio || bloc1Ids.has(cid) || bloc2Ids.has(cid)) return;
-      if (latestLeadByContact.get(cid)?.derived === 'follow_up') bloc2Ids.add(cid);
+      if (!isPrio || bloc1All.has(cid) || bloc2All.has(cid)) return;
+      if (latestLeadByContact.get(cid)?.derived === 'follow_up') {
+        bloc2Parcoursup.add(cid);
+        bloc2All.add(cid);
+      }
     });
 
-    // BLOC 3 — Ultérieurement à qualifier : Secondes + Premières + Inconnus anciens
+    // BLOC 3 — Ultérieurement à qualifier : Secondes + Premières + Inconnus
     // dont le dernier lead brochure est pending
     const bloc3Secondes = new Set<string>();
     const bloc3Premieres = new Set<string>();
     const bloc3Inconnus = new Set<string>();
     latestLeadByContact.forEach((latest, cid) => {
       if (latest.derived !== 'pending') return;
-      if (bloc1Ids.has(cid) || bloc2Ids.has(cid)) return;
+      if (bloc1All.has(cid) || bloc2All.has(cid)) return;
       const niv = niveauActuelById.get(cid);
       if (niv === 'Seconde') bloc3Secondes.add(cid);
       else if (niv === 'Première') bloc3Premieres.add(cid);
@@ -462,8 +474,17 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
     });
 
     const recontacterBuckets = {
-      toCallToday: Array.from(bloc1Ids),
-      toRelance: Array.from(bloc2Ids),
+      toCallToday: {
+        all: Array.from(bloc1All),
+        terminale: Array.from(bloc1Terminale),
+        postBac: Array.from(bloc1PostBac),
+        parcoursup: Array.from(bloc1Parcoursup),
+      },
+      toRelance: {
+        all: Array.from(bloc2All),
+        brochures: Array.from(bloc2Brochures),
+        parcoursup: Array.from(bloc2Parcoursup),
+      },
       laterSecondes: Array.from(bloc3Secondes),
       laterPremieres: Array.from(bloc3Premieres),
       laterInconnus: Array.from(bloc3Inconnus),
@@ -764,46 +785,75 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
         </CardHeader>
         <CardContent className="space-y-3">
           {/* BLOC 1 — À appeler aujourd'hui */}
-          <button
-            type="button"
-            onClick={() => navigate('/admin/crm?leadStatus=pending')}
-            className="w-full text-left"
-          >
-            <div className="text-[11px] uppercase tracking-wide text-orange-300/80 font-medium">
-              À appeler · aujourd'hui
+          <div>
+            <button
+              type="button"
+              onClick={() => navigate('/admin/crm?leadStatus=pending')}
+              className="w-full text-left"
+            >
+              <div className="text-[11px] uppercase tracking-wide text-orange-300/80 font-medium">
+                À appeler · aujourd'hui
+              </div>
+              <div className="flex items-baseline gap-2 mt-0.5">
+                <span className="text-3xl font-bold text-foreground">
+                  {kpis.recontacterBuckets.toCallToday.all.length}
+                </span>
+                <span className="text-xs text-muted-foreground">à traiter</span>
+              </div>
+            </button>
+            <div className="mt-1.5 space-y-0.5 text-[11px]">
+              <div className="flex items-center justify-between text-muted-foreground">
+                <span>• Brochures « à appeler » Terminale</span>
+                <span className="font-medium text-foreground">
+                  {kpis.recontacterBuckets.toCallToday.terminale.length}
+                </span>
+              </div>
+              <div className="flex items-center justify-between text-muted-foreground">
+                <span>• Brochures « à appeler » Post-Bac / prépa</span>
+                <span className="font-medium text-foreground">
+                  {kpis.recontacterBuckets.toCallToday.postBac.length}
+                </span>
+              </div>
+              <div className="flex items-center justify-between text-muted-foreground">
+                <span>• Priorités Parcoursup à appeler</span>
+                <span className="font-medium text-foreground">
+                  {kpis.recontacterBuckets.toCallToday.parcoursup.length}
+                </span>
+              </div>
             </div>
-            <div className="flex items-baseline gap-2 mt-0.5">
-              <span className="text-3xl font-bold text-foreground">
-                {kpis.recontacterBuckets.toCallToday.length}
-              </span>
-              <span className="text-xs text-muted-foreground">à traiter</span>
-            </div>
-            <ul className="mt-1.5 space-y-0.5 text-[11px] text-muted-foreground">
-              <li>• Brochures « à appeler » Terminale</li>
-              <li>• Brochures « à appeler » Post-Bac / prépa</li>
-              <li>• Brochures « à appeler » niveau inconnu</li>
-              <li>• Priorités Parcoursup à appeler</li>
-            </ul>
-          </button>
+          </div>
 
           {/* BLOC 2 — À relancer */}
-          <button
-            type="button"
-            onClick={() => navigate('/admin/crm?leadStatus=follow_up')}
-            className="w-full text-left pt-2 border-t border-[hsl(220,20%,20%)]"
-          >
-            <div className="flex items-baseline justify-between">
-              <span className="text-[11px] uppercase tracking-wide text-blue-300/80 font-medium">
-                À relancer
-              </span>
-              <span className="text-lg font-semibold text-foreground">
-                {kpis.recontacterBuckets.toRelance.length}
-              </span>
+          <div className="pt-2 border-t border-[hsl(220,20%,20%)]">
+            <button
+              type="button"
+              onClick={() => navigate('/admin/crm?leadStatus=follow_up')}
+              className="w-full text-left"
+            >
+              <div className="flex items-baseline justify-between">
+                <span className="text-[11px] uppercase tracking-wide text-blue-300/80 font-medium">
+                  À relancer
+                </span>
+                <span className="text-lg font-semibold text-foreground">
+                  {kpis.recontacterBuckets.toRelance.all.length}
+                </span>
+              </div>
+            </button>
+            <div className="mt-1 space-y-0.5 text-[11px]">
+              <div className="flex items-center justify-between text-muted-foreground">
+                <span>• Brochures « à relancer »</span>
+                <span className="font-medium text-foreground">
+                  {kpis.recontacterBuckets.toRelance.brochures.length}
+                </span>
+              </div>
+              <div className="flex items-center justify-between text-muted-foreground">
+                <span>• Priorités Parcoursup à relancer</span>
+                <span className="font-medium text-foreground">
+                  {kpis.recontacterBuckets.toRelance.parcoursup.length}
+                </span>
+              </div>
             </div>
-            <p className="text-[11px] text-muted-foreground mt-0.5">
-              Parcoursup + brochures en « à relancer »
-            </p>
-          </button>
+          </div>
 
           {/* BLOC 3 — Ultérieurement à qualifier */}
           <div className="pt-2 border-t border-[hsl(220,20%,20%)] space-y-1">
@@ -840,6 +890,9 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
                 {kpis.recontacterBuckets.laterInconnus.length}
               </span>
             </button>
+            <p className="text-[10px] text-muted-foreground/70 pt-1 leading-tight">
+              Note : les Premières entrées avant sept. 2025 sont désormais comptées en Terminale (promotion automatique).
+            </p>
           </div>
 
           {kpis.tomorrowFollowUps.length > 0 && (
