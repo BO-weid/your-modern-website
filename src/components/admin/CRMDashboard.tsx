@@ -149,7 +149,7 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
           interactionIds,
           'interaction_id, contact_id, call_status, qualification, first_call_status, second_call_status, call_notes, manual_to_follow, call_date, next_follow_up_date, updated_at, created_at',
         ),
-        chunkedIn<any>('candidatures', 'contact_id', contactIds, 'contact_id, created_at'),
+        chunkedIn<any>('candidatures', 'contact_id', contactIds, 'contact_id, created_at, submitted_at, status'),
         chunkedIn<any>('contact_tasks', 'contact_id', contactIds, 'contact_id', q => q.eq('status', 'pending')),
         chunkedIn<any>('contact_reminders', 'contact_id', contactIds, 'contact_id', q => q.eq('status', 'pending')),
         chunkedIn<any>('contact_scheduled_activities', 'contact_id', contactIds, 'contact_id', q => q.eq('status', 'scheduled')),
@@ -157,6 +157,17 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
 
 
       const candidateSet = new Set((candidaturesRows || []).map(r => r.contact_id));
+      // Candidature « partielle » = au moins une candidature non soumise
+      // OU explicitement `status = 'en_cours'`. Sert à ne déclencher la
+      // priorité `partial_candidature` que pour ces contacts, pas pour ceux
+      // qui ont finalisé (cf. computeContactPriority).
+      const partialCandidateSet = new Set<string>();
+      (candidaturesRows || []).forEach(r => {
+        if (!r.contact_id) return;
+        if (r.submitted_at == null || r.status === 'en_cours') {
+          partialCandidateSet.add(r.contact_id);
+        }
+      });
       const candidatureDateByContact = new Map<string, Date>();
       (candidaturesRows || []).forEach(r => {
         if (!r.contact_id || !r.created_at) return;
@@ -174,6 +185,7 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
         const followUp = (followUps || []).find(f => f.interaction_id === interaction.id);
         const cid = interaction.contact_id as string | null;
         const isCandidate = !!cid && candidateSet.has(cid);
+        const isPartialCandidate = !!cid && partialCandidateSet.has(cid);
         const hasPlanned = !!cid && plannedSet.has(cid);
         const isManualToFollow = !!(followUp as any)?.manual_to_follow;
         const rawStatus = followUp?.call_status || 'pending';
@@ -190,6 +202,7 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
           followUp,
           lastCallDate: computeLastCallDate(followUp),
           isCandidate,
+          isPartialCandidate,
           isToFollow,
           candidatureDate,
         };
