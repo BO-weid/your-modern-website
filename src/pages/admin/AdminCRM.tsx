@@ -613,7 +613,9 @@ const AdminCRMInner = () => {
       if (!c.contact_id) return;
       const isComplete = c.submitted_at !== null && c.status !== 'en_cours';
       if (isComplete) complete.add(c.contact_id);
-      else partial.add(c.contact_id);
+      // Une candidature ABANDONNÉE n'est plus « non terminée » : elle ne doit
+      // plus déclencher le badge 📝 ni la raison de priorité partial_candidature.
+      else if (c.status !== 'abandonne') partial.add(c.contact_id);
     });
     complete.forEach((id) => partial.delete(id));
     return partial;
@@ -778,7 +780,7 @@ const AdminCRMInner = () => {
     const partialCandDate = new Map<string, Date>();
     (candidatures || []).forEach((c: any) => {
       if (!c.contact_id) return;
-      if (c.submitted_at === null || c.status === 'en_cours') {
+      if ((c.submitted_at === null || c.status === 'en_cours') && c.status !== 'abandonne') {
         const d = c.created_at ? new Date(c.created_at) : null;
         if (d) {
           const prev = partialCandDate.get(c.contact_id);

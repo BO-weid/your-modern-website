@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import AdminLayout from '@/components/admin/AdminLayout';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -34,6 +34,10 @@ import {
   MessageSquare, Clock, User, CheckCircle, AlertCircle, Palette, Trophy,
   Upload, Plus, Trash2, Pencil, Save, X, Move, GraduationCap, Flag
 } from 'lucide-react';
+import {
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
+  AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 import { useToast } from '@/hooks/use-toast';
 import { format, subDays, startOfMonth, startOfDay, endOfDay } from 'date-fns';
 import { fr } from 'date-fns/locale';
@@ -521,6 +525,134 @@ const AdminCandidatures = () => {
       if (error) throw error;
       return data;
     },
+  });
+
+  // Signaux d'appel (contact-level, paginé .range sans .in — pattern éprouvé)
+  // + mails de relance candidature : servent à détecter les partielles
+  // « silencieuses » (bouton « Passer en abandonné »).
+  const { data: followUpsRows } = useQuery({
+    queryKey: ['admin-candidatures-followups'],
+    queryFn: async () => {
+      const all: any[] = [];
+      const pageSize = 1000;
+      let from = 0;
+      while (true) {
+        const { data, error } = await supabase
+          .from('brochure_follow_ups')
+          .select('contact_id, call_status, call_date, first_call_status, second_call_status, updated_at')
+          .order('contact_id', { ascending: true })
+          .order('updated_at', { ascending: false })
+          .range(from, from + pageSize - 1);
+        if (error) throw error;
+        if (!data || data.length === 0) break;
+        all.push(...data);
+        if (data.length < pageSize) break;
+        from += pageSize;
+      }
+      return all;
+    },
+  });
+
+  const { data: reminderEmails } = useQuery({
+    queryKey: ['admin-candidatures-reminder-emails'],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('email_events')
+        .select('contact_id, sent_at, opened_at')
+        .like('email_type', 'candidature_reminder%');
+      if (error) throw error;
+      return data || [];
+    },
+  });
+
+  // ── Candidatures partielles « silencieuses » ───────────────────────────────
+  // Critère validé (07/2026) : ≥ 2 sollicitations sans succès (appels sans
+  // réponse + mails de relance cumulés) ET aucun signe de vie depuis 21 jours
+  // (dossier non touché, aucun mail de relance ouvert, pas d'appel abouti) ET
+  // dernière sollicitation vieille d'au moins 7 jours (on laisse le temps de
+  // répondre à la dernière relance). Les « Parti ailleurs » sont gérés à part
+  // (trigger abandon_candidatures_on_lost en base).
+  const silentPartials = useMemo(() => {
+    const now = Date.now();
+    const D7 = 7 * 24 * 3600 * 1000;
+    const D21 = 21 * 24 * 3600 * 1000;
+    const noResp = new Set(['no_response', 'no_answer', 'voicemail']);
+
+    // Dernier follow-up par contact (lignes déjà triées updated_at desc par contact).
+    const fuByContact = new Map<string, any>();
+    (followUpsRows || []).forEach((f: any) => {
+      if (!f.contact_id) return;
+      if (!fuByContact.has(f.contact_id)) fuByContact.set(f.contact_id, f);
+    });
+
+    const remindersByContact = new Map<string, { sent: number[]; opened: number[] }>();
+    (reminderEmails || []).forEach((e: any) => {
+      if (!e.contact_id) return;
+      const b = remindersByContact.get(e.contact_id) || { sent: [], opened: [] };
+      if (e.sent_at) b.sent.push(new Date(e.sent_at).getTime());
+      if (e.opened_at) b.opened.push(new Date(e.opened_at).getTime());
+      remindersByContact.set(e.contact_id, b);
+    });
+
+    return (candidatures || []).filter((c: any) => {
+      if (c.submitted_at !== null) return false;
+      if (['abandonne', 'inscrit', 'accepte', 'refuse'].includes(c.status)) return false;
+      const cid = c.contact_id;
+      if (!cid) return false;
+      const fu = fuByContact.get(cid);
+      // Échange réel en cours ou issue déjà actée → pas « silencieux ».
+      if (fu && ['qualified', 'follow_up', 'lost'].includes(fu.call_status)) return false;
+
+      const rem = remindersByContact.get(cid) || { sent: [], opened: [] };
+      const callAttempts =
+        (fu && noResp.has(fu.first_call_status) ? 1 : 0) +
+        (fu && noResp.has(fu.second_call_status) ? 1 : 0) +
+        (fu && fu.call_status === 'no_answer' && !fu.first_call_status && !fu.second_call_status ? 1 : 0);
+      const sollicitations = callAttempts + rem.sent.length;
+      if (sollicitations < 2) return false;
+
+      const lastSollicitation = Math.max(
+        0,
+        ...rem.sent,
+        fu?.call_date ? new Date(fu.call_date).getTime() : 0,
+      );
+      if (lastSollicitation && now - lastSollicitation < D7) return false;
+
+      const hasDoneCall = fu && (fu.first_call_status === 'done' || fu.second_call_status === 'done');
+      const lastSign = Math.max(
+        c.updated_at ? new Date(c.updated_at).getTime() : 0,
+        ...rem.opened,
+        hasDoneCall && fu?.call_date ? new Date(fu.call_date).getTime() : 0,
+      );
+      return now - lastSign >= D21;
+    });
+  }, [candidatures, followUpsRows, reminderEmails]);
+
+  const [silentDialogOpen, setSilentDialogOpen] = useState(false);
+  const abandonSilentMutation = useMutation({
+    mutationFn: async (ids: string[]) => {
+      // Chunké pour rester sous la limite d'URL PostgREST (~8 KB).
+      for (let i = 0; i < ids.length; i += 100) {
+        const slice = ids.slice(i, i + 100);
+        const { error } = await supabase
+          .from('candidatures')
+          .update({ status: 'abandonne' })
+          .in('id', slice);
+        if (error) throw error;
+      }
+    },
+    onSuccess: (_d, ids) => {
+      queryClient.invalidateQueries({ queryKey: ['admin-candidatures'] });
+      queryClient.invalidateQueries({ queryKey: ['candidatures-with-source'] });
+      queryClient.invalidateQueries({ queryKey: ['crm-candidatures'] });
+      toast({
+        title: 'Candidatures abandonnées',
+        description: `${ids.length} candidature(s) silencieuse(s) passée(s) en « Abandonné ».`,
+      });
+      setSilentDialogOpen(false);
+    },
+    onError: (e: any) =>
+      toast({ title: 'Erreur', description: e?.message || 'Mise à jour impossible', variant: 'destructive' }),
   });
 
   // Realtime subscription for candidatures updates
@@ -1048,14 +1180,17 @@ const AdminCandidatures = () => {
       c.program?.toLowerCase() === filterProgram.toLowerCase() || 
       c.program?.toLowerCase().includes(filterProgram.toLowerCase());
     
-    const matchesType = filterType === 'all' || 
+    // « Partielles » = non soumises ET pas abandonnées : une candidature passée
+    // en 'abandonne' (bouton mail, contact « Parti ailleurs », nettoyage) sort
+    // de la liste de travail — elle reste visible via « Toutes » / son statut.
+    const matchesType = filterType === 'all' ||
       (filterType === 'complete' && c.submitted_at !== null) ||
-      (filterType === 'partial' && c.submitted_at === null);
-    
+      (filterType === 'partial' && c.submitted_at === null && c.status !== 'abandonne');
+
     return matchesSearch && matchesProgram && matchesType;
   });
 
-  const partialCount = candidatures?.filter(c => c.submitted_at === null).length || 0;
+  const partialCount = candidatures?.filter(c => c.submitted_at === null && c.status !== 'abandonne').length || 0;
   const completeCount = candidatures?.filter(c => c.submitted_at !== null).length || 0;
 
   const getCandidaturesByStatus = (status: string) => {
@@ -1419,7 +1554,64 @@ const AdminCandidatures = () => {
       {/* Partial Candidatures View */}
       {filterType === 'partial' ? (
         <div className="space-y-3">
-          <div className="flex justify-end">
+          <div className="flex items-center justify-between flex-wrap gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              className="h-8 gap-1.5 border-gray-500/40 text-gray-300 hover:bg-gray-500/10"
+              disabled={silentPartials.length === 0}
+              onClick={() => setSilentDialogOpen(true)}
+              title="≥ 2 sollicitations sans succès (appels + mails de relance) et aucun signe de vie depuis 21 jours"
+            >
+              <X className="h-3.5 w-3.5" />
+              Passer les silencieuses en abandonné ({silentPartials.length})
+            </Button>
+            <AlertDialog open={silentDialogOpen} onOpenChange={setSilentDialogOpen}>
+              <AlertDialogContent className="max-w-2xl">
+                <AlertDialogHeader>
+                  <AlertDialogTitle>
+                    Passer {silentPartials.length} candidature{silentPartials.length > 1 ? 's' : ''} en « Abandonné » ?
+                  </AlertDialogTitle>
+                  <AlertDialogDescription>
+                    Critère : au moins 2 sollicitations sans succès (appels sans réponse + mails de
+                    relance) et aucun signe de vie depuis 21 jours (dossier non touché, aucun mail
+                    ouvert). Elles sortiront de la liste « Partielles » mais restent consultables
+                    via « Toutes » et leur statut.
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <ScrollArea className="max-h-72 rounded-md border border-[hsl(220,20%,22%)]">
+                  <div className="divide-y divide-[hsl(220,20%,20%)]">
+                    {silentPartials.map((c: any) => (
+                      <div key={c.id} className="flex items-center justify-between gap-3 px-3 py-2 text-sm">
+                        <div className="min-w-0">
+                          <p className="font-medium text-foreground truncate">
+                            {c.contacts?.first_name} {c.contacts?.last_name}
+                          </p>
+                          <p className="text-xs text-muted-foreground truncate">{c.contacts?.email}</p>
+                        </div>
+                        <div className="flex items-center gap-2 shrink-0 text-xs text-muted-foreground">
+                          <span>{programLabels[c.program] || c.program || '—'}</span>
+                          <span title="Dernière activité sur le dossier">
+                            {c.updated_at ? format(new Date(c.updated_at), 'dd MMM yyyy', { locale: fr }) : '—'}
+                          </span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </ScrollArea>
+                <AlertDialogFooter>
+                  <AlertDialogCancel>Annuler</AlertDialogCancel>
+                  <AlertDialogAction
+                    disabled={abandonSilentMutation.isPending}
+                    onClick={() => abandonSilentMutation.mutate(silentPartials.map((c: any) => c.id))}
+                  >
+                    {abandonSilentMutation.isPending
+                      ? 'Mise à jour…'
+                      : `Confirmer (${silentPartials.length})`}
+                  </AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
             <div className="inline-flex rounded-md border border-[hsl(220,20%,22%)] bg-[hsl(220,20%,14%)] p-1">
               <Button
                 variant={partialViewMode === 'table' ? 'default' : 'ghost'}
