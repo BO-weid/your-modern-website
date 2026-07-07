@@ -1,39 +1,80 @@
-## Pourquoi 525 (au lieu de ~50)
+## Ce que je constate en croisant la base
 
-J'ai remonté deux bugs dans `src/components/admin/CRMDashboard.tsx` en croisant les données réelles :
+Décompte réel (contacts_prepa, dernier lead brochure par contact, aujourd'hui 7 juillet 2026, encore année scolaire 2025/2026) :
 
-**Données brutes (base) :**
-- Contacts prépa dont le **dernier** lead brochure est en `pending` : **157** (Terminale 17 · Post-Bac ~14 · Seconde 6 · Première 17 · Inconnu 103)
-- Contacts ayant au moins **un** lead brochure pending (même si un autre lead plus récent est qualified/candidate/lost) : **181**
-- Candidatures : 503 lignes, dont 197 « partielles » (soumises non finalisées OU status `en_cours`), 306 finalisées
+```text
+Latest brochure = pending   Prio  NonPrio  → destination attendue
+  Terminale ........ 4        2      2      bloc 1 (Terminale)
+  Post-Bac ......... 5        0      5      bloc 1 (Post-Bac)
+  Inconnu .......... 71       1     70      bloc 3 (Inconnu à qualifier)
+  Première ......... 6        0      6      bloc 3 (Premières)  ← promo peut basculer
+  Seconde .......... 0        0      0      bloc 3 (Secondes)
 
-Résultat attendu bloc 1 ≈ Terminale + Post-Bac + Inconnus <7 j + Priorité Parcoursup vraiment ouverte ≈ **50-70**.  
-Résultat affiché : **525**.
+Latest brochure = follow_up
+  Terminale ........ 2   |  Post-Bac ........ 4 (2 prio)
+  Première ......... 2 (1 prio) | Seconde .... 3 (1 prio)
+  Inconnu .......... 3
+  → bloc 2 : ~14 brochures + priorité parcoursup en follow_up (~24 relancés)
+```
 
-### Bug 1 — bloc 1 raisonne par LEAD au lieu de par CONTACT
+## Ce qui cloche dans l'UI actuelle
 
-`leadsWithDerived.filter(x => x.derived === 'pending').forEach(...)` parcourt **chaque** interaction brochure. Un contact avec plusieurs interactions (ancienne pending + récente qualified/candidate) est quand même compté via son ancienne interaction pending. Les Sets dédupent le contact_id, mais l'inclusion elle-même est fausse : le contact n'a plus rien à faire en « à appeler ».
+1. **Bloc 1 sans sous-chiffres** → tu ne vois pas quel bullet pèse combien, et l'Inconnu semble "compté deux fois" alors que ce sont deux populations différentes (Inconnu <7 j en bloc 1, Inconnu ≥7 j en bloc 3).
 
-Fix : itérer `latestLeadByContact` (déjà construit lignes 362-371) et ne garder un contact que si **son dernier** brochure lead a `derived === 'pending'`. Même correction pour bloc 2 (follow_up) et bloc 3 (Secondes/Premières/Inconnus).
+2. **Seconde/Première = 0 en bloc 3** est en fait *vrai* dans le scope prépa :
+   - Seconde pending prépa = 0 (aucune brochure Seconde toujours en attente dans contacts_prepa).
+   - Première pending prépa = 6, MAIS `computeNiveauActuel` promeut chaque « Première » entrée avant sept 2025 en « Terminale » (année scolaire terminée). Donc la plupart des « Première » DB deviennent Terminale côté UI → elles atterrissent dans bloc 1 Terminale. C'est le comportement attendu, mais peu lisible.
 
-### Bug 2 — `hasPartialCandidature` prend TOUS les candidats
+3. **À relancer = 0** : la boucle bloc 2 fonctionne (ma vérif DB confirme ~14 brochures follow_up + ~24 parcoursup). Si le compteur reste à 0 dans l'UI, c'est que la boucle a été shuntée par un `bloc1Ids.has(cid)` en amont (les priority parcoursup en `follow_up` sont peut-être vacuumées à tort par le loop priority ; à vérifier une fois le sous-chiffre ajouté).
 
-Ligne 387 : `hasPartialCandidature: hasCand` — donc les 306 candidatures **finalisées** déclenchent quand même la priorité `partial_candidature`. Résultat : ~265 contacts (475 candidats − 210 dismissed) marqués priority alors qu'ils ne devraient pas l'être, et la boucle `priorityByContact.forEach` les rajoute dans bloc 1 dès que leur bucket brochure est `null` ou `pending`.
+4. **Aucun sous-compte en bloc 2** non plus → même problème d'opacité.
 
-Fix : dans la query `candidaturesRows` (ligne 152), sélectionner aussi `submitted_at, status`. Construire une `partialCandidateIds` = contacts ayant AU MOINS une candidature avec `submitted_at IS NULL` OU `status = 'en_cours'`. Passer `hasPartialCandidature: partialCandidateIds.has(cid)` (et garder `hasCandidature: candidatedIds.has(cid)` inchangé). C'est aligné avec la doc de `computeContactPriority` et avec la logique de l'onglet Priorité Parcoursup.
+## Fix proposé (un seul fichier : `src/components/admin/CRMDashboard.tsx`)
 
-### Effet attendu après fix
+### 1. Sous-chiffres partout
 
-- Bloc 1 « À appeler aujourd'hui » : passe de 525 à **~60-80**
-- Bloc 2 « À relancer » : reste ~7-25
-- Bloc 3 : Secondes ~6, Premières ~17, Inconnus (>7 j) ~80-90
+Chaque bullet devient une ligne avec compteur à droite, comme le bloc 3.
 
-## Fichier modifié
+- **Bloc 1 « À appeler · aujourd'hui »**
+  - Brochures « à appeler » Terminale — `bloc1.terminale.length`
+  - Brochures « à appeler » Post-Bac / prépa — `bloc1.postBac.length`
+  - Priorités Parcoursup à appeler — `bloc1.parcoursup.length`
+  - *(la ligne « niveau inconnu » disparaît → voir §2)*
 
-Un seul : `src/components/admin/CRMDashboard.tsx`
-- Ajout `submitted_at, status` dans le select `brochure_follow_ups`… pardon, dans `candidatures` (ligne 152).
-- Construction `partialCandidateIds: Set<string>` à côté de `candidateSet`.
-- `computeContactPriority({...})` : `hasPartialCandidature: partialCandidateIds.has(cid)`.
-- Blocs 1/2/3 : remplacer les 3 `leadsWithDerived.filter(...).forEach(...)` par une itération sur `latestLeadByContact` pour ne juger le contact que sur son lead le plus récent.
+- **Bloc 2 « À relancer »**
+  - Brochures « à relancer » — `bloc2.brochures.length`
+  - Priorités Parcoursup à relancer — `bloc2.parcoursup.length`
 
-Aucune migration, aucun autre composant touché. Vérif type-check puis Playwright pour confirmer le nouveau chiffre visuel.
+Le gros chiffre du dessus reste = somme dédupliquée = `bloc1Ids.size`. Idem pour « À RELANCER · N » à droite.
+
+### 2. Inconnu : plus de double-affichage
+
+Tous les Inconnus en pending descendent en **bloc 3 → « Niveau inconnu (à qualifier) »**, sans seuil 7 j. Un contact avec niveau inconnu n'a de toute façon pas d'urgence tant qu'il n'est pas qualifié — l'urgence Parcoursup est déjà couverte par la ligne « Priorités Parcoursup à appeler » du bloc 1 (qui, elle, dédup les Inconnus prioritaires).
+
+Effet : le petit chiffre inconnu <7 j (~1-5) qu'on voyait dans bloc 1 disparaît ; on ne verra plus jamais le même contact dans deux blocs à la fois.
+
+### 3. Vérification bloc 2
+
+Une fois les sous-chiffres visibles, on vérifiera dans le navigateur pourquoi il tombait à 0 (soupçon : la boucle priorité vacuumait les parcoursup follow_up dans bloc 1). Si confirmé, patch : dans la boucle priorité de bloc 1, exclure explicitement les `bucket === 'follow_up'` (déjà le cas via le check `bucket in {null,'pending'}`, mais on ajoutera un test symétrique pour éviter que `bucket` renvoie autre chose que ce qu'on attend).
+
+### 4. Note UX pour Seconde/Première
+
+Petit texte gris sous le bloc 3 : *« Les Premières entrées avant sept. 2025 sont désormais comptées en Terminale (promotion automatique). »* — pour désamorcer la surprise « où sont mes Premières ? ».
+
+### Détails techniques
+
+Remplacer le retour `recontacterBuckets` par une structure typée :
+
+```ts
+{
+  toCallToday: { all: string[], terminale: string[], postBac: string[], parcoursup: string[] },
+  toRelance: { all: string[], brochures: string[], parcoursup: string[] },
+  laterSecondes: string[],
+  laterPremieres: string[],
+  laterInconnus: string[],
+}
+```
+
+Les 3 boucles (bloc 1 brochure, bloc 1 priorité, bloc 2 brochure, bloc 2 priorité, bloc 3) restent basées sur `latestLeadByContact` (fix récent) et remplissent les sous-Sets sans double-comptage grâce à l'ordre : brochure d'abord, puis priorité en excluant ce qui est déjà pris.
+
+Type-check + Playwright pour vérifier chaque sous-chiffre après build.
