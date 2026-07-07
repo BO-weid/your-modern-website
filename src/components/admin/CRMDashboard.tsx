@@ -396,10 +396,12 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
     });
 
     // BLOC 1 — À appeler aujourd'hui (dédupliqué par contact_id)
-    // = brochures « à appeler » (derived==='pending') dont le niveau n'est PAS
-    //   Seconde/Première (Terminale, Post-Bac, ou niveau inconnu — tous à qualifier
-    //   maintenant) ∪ contacts Priorité Parcoursup dont le dernier bucket brochure
-    //   est pending ou absent (jamais no_answer, jamais follow_up, jamais qualified).
+    // = brochures « à appeler » (derived==='pending') dont le niveau est
+    //   Terminale ou Post-Bac (les niveaux inconnus RÉCENTS <7 j restent aussi
+    //   urgents ; les Secondes/Premières et les Inconnus anciens descendent en bloc 3)
+    //   ∪ contacts Priorité Parcoursup dont le dernier bucket brochure est
+    //   pending ou absent (jamais no_answer, jamais follow_up, jamais qualified).
+    const cutoff7 = subDays(new Date(), 7);
     const bloc1Ids = new Set<string>();
     leadsWithDerived
       .filter(x => x.derived === 'pending')
@@ -408,6 +410,11 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
         if (!cid) return;
         const niv = niveauActuelById.get(cid);
         if (niv === 'Seconde' || niv === 'Première') return; // → bloc 3
+        if (!niv) {
+          // Niveau inconnu : on ne garde en bloc 1 que les demandes récentes
+          const created = (lead as any).created_at ? new Date((lead as any).created_at) : null;
+          if (!created || created < cutoff7) return; // → bloc 3 (à qualifier)
+        }
         bloc1Ids.add(cid);
       });
     priorityByContact.forEach((isPrio, cid) => {
@@ -431,9 +438,10 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
       if (latestLeadByContact.get(cid)?.derived === 'follow_up') bloc2Ids.add(cid);
     });
 
-    // BLOC 3 — Ultérieurement à qualifier : Secondes + Premières en pending
+    // BLOC 3 — Ultérieurement à qualifier : Secondes + Premières + Inconnus anciens en pending
     const bloc3Secondes = new Set<string>();
     const bloc3Premieres = new Set<string>();
+    const bloc3Inconnus = new Set<string>();
     leadsWithDerived
       .filter(x => x.derived === 'pending')
       .forEach(({ lead }) => {
@@ -442,6 +450,7 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
         const niv = niveauActuelById.get(cid);
         if (niv === 'Seconde') bloc3Secondes.add(cid);
         else if (niv === 'Première') bloc3Premieres.add(cid);
+        else if (!niv) bloc3Inconnus.add(cid);
       });
 
     const recontacterBuckets = {
@@ -449,6 +458,7 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
       toRelance: Array.from(bloc2Ids),
       laterSecondes: Array.from(bloc3Secondes),
       laterPremieres: Array.from(bloc3Premieres),
+      laterInconnus: Array.from(bloc3Inconnus),
     };
 
 
