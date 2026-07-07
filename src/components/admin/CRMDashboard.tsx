@@ -718,6 +718,7 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
       convertedSinceStart,
       convertedRolling,
       hotLeads,
+      recontacterBuckets,
     };
   }, [followUps, allEventRegistrations, eventDates, brochureLeads, emailEvents, contacts, allCandidatureContacts]);
 
