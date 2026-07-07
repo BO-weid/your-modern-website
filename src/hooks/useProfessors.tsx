@@ -40,22 +40,34 @@ export interface ProfessorWithTestimonials extends Professor {
 }
 
 // Fetch all professors
-export const useProfessors = (program?: string) => {
+// Par défaut, seuls les professeurs actifs sont renvoyés (affichage public).
+// L'admin passe { includeInactive: true } pour aussi voir les inactifs.
+export const useProfessors = (
+  program?: string,
+  options?: { includeInactive?: boolean }
+) => {
+  const includeInactive = options?.includeInactive ?? false;
+
   return useQuery({
-    queryKey: ['professors', program],
+    queryKey: ['professors', program, includeInactive],
     queryFn: async () => {
       let query = supabase
         .from('professors')
         .select('*')
         .order('sort_order', { ascending: true });
-      
+
+      if (!includeInactive) {
+        // N'affiche que les professeurs actifs côté public
+        query = query.eq('status', 'active');
+      }
+
       if (program) {
         // Filter by programs array using contains
         query = query.contains('programs', [program]);
       }
-      
+
       const { data, error } = await query;
-      
+
       if (error) throw error;
       return data as Professor[];
     },
