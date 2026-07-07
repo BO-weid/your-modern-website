@@ -1,6 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 
 import { usePageTitle } from "@/lib/ascension/usePageTitle";
+import {
+  trackAscensionViewContent,
+  trackAscensionSchedule,
+} from "@/lib/ascension/tracking";
 import { Section, SectionHeading, Highlight } from "@/components/ascension/ui";
 import { BrochureForm } from "@/components/ascension/BrochureForm";
 import { ScrollCTA, LandingFloatingCTA } from "@/components/ascension/landing/LandingCTAs";
@@ -274,6 +278,12 @@ function ProfsCarousel() {
 
 export default function LandingAscension() {
   usePageTitle("WeiD Ascension — Réussir votre deuxième année d'ECG");
+
+  // Meta : arrivée sur la landing du trafic payant (ViewContent, une fois).
+  useEffect(() => {
+    trackAscensionViewContent();
+  }, []);
+
   return (
     <>
       {/* ---------- HERO (photo montagne + voiles navy) ---------- */}
@@ -563,6 +573,7 @@ export default function LandingAscension() {
                 href={BOOKING_URL}
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={() => trackAscensionSchedule("Prendre rendez-vous (LP)")}
                 className="mt-5 inline-flex items-center justify-center gap-2 rounded-full border border-orange px-6 py-3 text-sm font-semibold text-orange-light transition-colors hover:bg-orange hover:text-navy"
               >
                 Prendre rendez-vous

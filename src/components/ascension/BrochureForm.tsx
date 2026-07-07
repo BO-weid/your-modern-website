@@ -15,6 +15,7 @@
 
 import { useState } from "react";
 import { requestBrochure, type Profil } from "@/lib/ascension/brochure";
+import { trackAscensionLead } from "@/lib/ascension/tracking";
 
 // PDF brochure transitoire servi statiquement (public/apercu/…).
 const BROCHURE_PDF = "/ascension/apercu/brochure-ascension.pdf";
@@ -79,6 +80,9 @@ export function BrochureForm() {
       // visiteur garde sa brochure.
       console.error("[brochure] CRM (best effort) :", err);
     }
+    // Conversion Meta : le formulaire est complété, quel que soit le sort de
+    // l'appel CRM (même logique best effort que ci-dessus).
+    trackAscensionLead("brochure");
     setStatus("success");
   }
 
