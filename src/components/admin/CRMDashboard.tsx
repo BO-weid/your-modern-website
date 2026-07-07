@@ -166,7 +166,8 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
       const partialCandidateSet = new Set<string>();
       (candidaturesRows || []).forEach(r => {
         if (!r.contact_id) return;
-        if (r.submitted_at == null || r.status === 'en_cours') {
+        // 'abandonne' = plus une candidature « non terminée » (cf. espace Candidatures).
+        if ((r.submitted_at == null || r.status === 'en_cours') && r.status !== 'abandonne') {
           partialCandidateSet.add(r.contact_id);
         }
       });
@@ -264,7 +265,7 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
       (data || []).forEach(r => {
         if (!r.contact_id) return;
         ids.add(r.contact_id);
-        if (r.submitted_at == null || r.status === 'en_cours') {
+        if ((r.submitted_at == null || r.status === 'en_cours') && r.status !== 'abandonne') {
           partialRawIds.add(r.contact_id);
         }
         if (r.submitted_at !== null && r.status !== 'en_cours') {

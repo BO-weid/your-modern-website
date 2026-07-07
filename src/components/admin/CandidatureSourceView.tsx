@@ -34,6 +34,8 @@ const statusLabels: Record<string, { label: string; color: string }> = {
   'refuse': { label: 'Refusé', color: 'bg-red-500/10 text-red-400' },
   'inscrit': { label: 'Inscrit', color: 'bg-emerald-500/10 text-emerald-400' },
   'admissible': { label: 'Admissible', color: 'bg-teal-500/10 text-teal-400' },
+  'liste_attente': { label: "Liste d'attente", color: 'bg-orange-500/10 text-orange-400' },
+  'abandonne': { label: 'Abandonné', color: 'bg-gray-600/20 text-gray-300' },
 };
 
 const sourceConfig: Record<string, { label: string; icon: any; color: string }> = {
