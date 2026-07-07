@@ -1,4 +1,5 @@
 import { useState, useMemo, useCallback } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import AdminLayout from '@/components/admin/AdminLayout';
 import AscensionPipe from '@/components/admin/AscensionPipe';
 import { Card, CardContent } from '@/components/ui/card';
@@ -46,6 +47,8 @@ import {
   type DerivedContactStatus,
 } from '@/lib/contactDerivedStatus';
 import { computeContactPriority } from '@/lib/contactPriority';
+import { normalizeNiveau } from '@/lib/niveau';
+import { promoteNiveauBucket } from '@/lib/niveauActuel';
 import { indexHouseholdMatches, type HouseholdMatch } from '@/lib/householdMatch';
 import { computeHeatScore, type HeatResult, type HeatSignalInput } from '@/lib/heatScore';
 import { classifyContact, classifyPrepaTrack, classifyCandidatureYear, UNIVERSE_LABELS, PREPA_TRACK_LABELS, CANDIDATURE_YEAR_LABELS, type Universe, type PrepaTrack, type CandidatureYear } from '@/lib/contactUniverse';
@@ -108,6 +111,17 @@ const upcomingJPODates = [
 
 // Inner component rendered INSIDE AdminLayout (and thus inside ContactProfileProvider)
 const AdminCRMInner = () => {
+  // Onglet actif piloté par l'URL (?tab=priorite|brochures|…) — permet aux
+  // cartes du dashboard de pointer directement le bon onglet.
+  const [searchParams, setSearchParams] = useSearchParams();
+  const activeTab = searchParams.get('tab') || 'tous';
+  const handleTabChange = useCallback((v: string) => {
+    setSearchParams(prev => {
+      const p = new URLSearchParams(prev);
+      p.set('tab', v);
+      return p;
+    }, { replace: true });
+  }, [setSearchParams]);
   const [searchTerm, setSearchTerm] = useState('');
   const [filterStatus, setFilterStatus] = useState<string>('all');
   const [filterUniverse, setFilterUniverse] = useState<string>('all');
@@ -724,6 +738,11 @@ const AdminCRMInner = () => {
         brochureManualToFollow: !!fu?.manual_to_follow,
         brochureCallStatus: fu?.call_status || null,
         priorityDismissedAt: c.priority_dismissed_at ? new Date(c.priority_dismissed_at) : null,
+        // Garde-fou funnel : Seconde/Première À L'INSTANT T = vivier 2027+, pas
+        // du Parcoursup — n'entre que sur étoile manuelle ou candidature.
+        // Niveau promu via l'ancre classe_annee (une Première 2025/2026 devient
+        // Terminale à la rentrée 2026 et entre alors dans les cibles).
+        niveauBucket: promoteNiveauBucket(normalizeNiveau(c.classe), c.classe_annee ?? null).bucket,
       });
       m.set(c.id, result);
     });
@@ -1064,6 +1083,7 @@ const AdminCRMInner = () => {
           <NiveauBadge
             contactId={contact.id}
             classe={contact.classe}
+            classeAnnee={contact.classe_annee}
             inferenceTexts={[contact.notes]}
           />
         </div>
@@ -1145,7 +1165,7 @@ const AdminCRMInner = () => {
       {/* KPI Dashboard */}
       <CRMDashboard onContactClick={handleOpenProfile} />
 
-      <Tabs defaultValue="tous" className="space-y-4">
+      <Tabs value={activeTab} onValueChange={handleTabChange} className="space-y-4">
         <div className="flex items-center justify-between flex-wrap gap-2">
           <TabsList className="bg-[hsl(220,20%,14%)] p-1 flex-wrap">
             <TabsTrigger value="tous" className="data-[state=active]:bg-primary">
@@ -1249,8 +1269,6 @@ const AdminCRMInner = () => {
                 <SelectItem value="past_jpo">JPO passée sans suite</SelectItem>
                 <SelectItem value="partial_candidature">Candidature non terminée</SelectItem>
                 <SelectItem value="won_candidature">Candidature gagnée</SelectItem>
-                <SelectItem value="hot_no_jpo">Brochure chaud sans JPO</SelectItem>
-                <SelectItem value="brochure_follow">Brochure « à suivre »</SelectItem>
               </SelectContent>
             </Select>
             <Select value={priorityCallFilter} onValueChange={setPriorityCallFilter}>

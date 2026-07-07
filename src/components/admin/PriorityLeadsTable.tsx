@@ -605,6 +605,7 @@ const PriorityLeadsTable = ({
                         <NiveauBadge
                           contactId={contact.id}
                           classe={contact.classe}
+                          classeAnnee={contact.classe_annee}
                           size="sm"
                         />
                         {candidatureYear && (

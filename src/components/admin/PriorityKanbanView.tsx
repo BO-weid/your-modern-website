@@ -366,6 +366,7 @@ function KanbanCard({
               <NiveauBadge
                 contactId={contact.id}
                 classe={contact.classe}
+                classeAnnee={contact.classe_annee}
                 inferenceTexts={[callNotes, contact.notes]}
                 size="xs"
               />

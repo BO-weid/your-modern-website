@@ -15,11 +15,19 @@ import {
   normalizeNiveau,
   type NiveauBucket,
 } from '@/lib/niveau';
+import { promoteNiveauBucket } from '@/lib/niveauActuel';
 import { Sparkles, Pencil } from 'lucide-react';
 
 interface NiveauBadgeProps {
   contactId: string;
   classe?: string | null;
+  /**
+   * Année scolaire de déclaration (`contacts.classe_annee`, ex. 2025 = 2025/2026,
+   * estampillée par trigger en base). Permet d'afficher le niveau à l'INSTANT T :
+   * une « Première » déclarée en 2025/2026 s'affiche « Terminale ✨ » dès la
+   * rentrée 2026. Absente → niveau déclaré brut, aucune promotion.
+   */
+  classeAnnee?: number | null;
   /** Texte additionnel (notes, call notes…) pour tenter l'inférence si `classe` est vide. */
   inferenceTexts?: Array<string | null | undefined>;
   /** false = pas de popover d'édition (vue purement lecture). */
@@ -31,6 +39,7 @@ interface NiveauBadgeProps {
 export function NiveauBadge({
   contactId,
   classe,
+  classeAnnee,
   inferenceTexts,
   editable = true,
   size = 'xs',
@@ -40,17 +49,24 @@ export function NiveauBadge({
   const queryClient = useQueryClient();
 
   // Source unique : contacts.classe (pas d'inférence silencieuse pour garantir
-  // la cohérence avec le champ "Niveau / Classe" de la modale).
+  // la cohérence avec le champ "Niveau / Classe" de la modale), PROMUE à
+  // l'instant T via l'ancre classe_annee : chaque rentrée écoulée depuis la
+  // déclaration avance d'un cran (Seconde → Première → Terminale → Post-Bac).
   const fromClasse = normalizeNiveau(classe);
-  const bucket: NiveauBucket = fromClasse;
-  const inferredFrom: string | null = null;
+  const promotion = promoteNiveauBucket(fromClasse, classeAnnee ?? null);
+  const bucket: NiveauBucket = promotion.bucket;
+  const isPromu = promotion.promu;
 
   const cfg = NIVEAU_MAP[bucket];
-  const isInferred = false;
+  const declaredCfg = NIVEAU_MAP[fromClasse];
+  const declaredYearLabel =
+    classeAnnee != null ? `${classeAnnee}/${classeAnnee + 1}` : null;
 
   const updateMutation = useMutation({
     mutationFn: async (newBucket: NiveauBucket) => {
       const newClasse = NIVEAU_CANONICAL_VALUE[newBucket];
+      // NB : classe_annee est ré-estampillée automatiquement par le trigger
+      // `stamp_classe_annee` en base — rien d'autre à écrire ici.
       const { error } = await supabase
         .from('contacts')
         .update({ classe: newClasse })
@@ -73,7 +89,7 @@ export function NiveauBadge({
       className={cn(
         sizeClass,
         cfg.badgeClass,
-        isInferred && 'border-dashed opacity-90',
+        isPromu && 'border-dashed',
         editable && 'cursor-pointer hover:brightness-110',
         className,
       )}
@@ -84,19 +100,23 @@ export function NiveauBadge({
     >
       <span className={cn('w-1.5 h-1.5 rounded-full mr-1.5', cfg.dotClass)} />
       {cfg.short}
-      {isInferred && <Sparkles className="h-2.5 w-2.5 ml-1" />}
+      {isPromu && <Sparkles className="h-2.5 w-2.5 ml-1" />}
     </Badge>
   );
 
-  const wrapped = isInferred ? (
+  const wrapped = isPromu ? (
     <TooltipProvider>
       <Tooltip>
         <TooltipTrigger asChild>
           <span>{badge}</span>
         </TooltipTrigger>
         <TooltipContent side="top" className="max-w-xs">
-          <p className="text-xs">Détecté automatiquement{inferredFrom ? ` depuis : « ${inferredFrom}… »` : ''}.</p>
-          <p className="text-xs text-muted-foreground mt-1">Cliquer pour confirmer ou modifier.</p>
+          <p className="text-xs">
+            Promu automatiquement : déclaré «&nbsp;{declaredCfg.short}&nbsp;»
+            {declaredYearLabel ? ` en ${declaredYearLabel}` : ''} —{' '}
+            {promotion.annees} rentrée{promotion.annees > 1 ? 's' : ''} écoulée{promotion.annees > 1 ? 's' : ''}.
+          </p>
+          <p className="text-xs text-muted-foreground mt-1">Cliquer pour corriger si besoin.</p>
         </TooltipContent>
       </Tooltip>
     </TooltipProvider>
@@ -129,6 +149,12 @@ export function NiveauBadge({
         <p className="text-[11px] text-muted-foreground px-2 py-1.5 flex items-center gap-1">
           <Pencil className="h-3 w-3" /> Définir le niveau
         </p>
+        {isPromu && (
+          <p className="text-[10px] text-muted-foreground/80 px-2 pb-1 leading-tight">
+            Affiché «&nbsp;{cfg.short}&nbsp;» (promotion auto depuis «&nbsp;{declaredCfg.short}&nbsp;»
+            {declaredYearLabel ? ` ${declaredYearLabel}` : ''}). Choisir un niveau ré-ancre à cette année.
+          </p>
+        )}
         <div className="space-y-0.5">
           {NIVEAU_BUCKETS.map((b) => (
             <Button

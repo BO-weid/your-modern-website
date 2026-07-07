@@ -784,6 +784,7 @@ const BrochureLeadsTable = ({ onContactClick, heatScoreMap, upcomingEventContact
                           <NiveauBadge
                             contactId={contact.id}
                             classe={contact.classe}
+                            classeAnnee={contact.classe_annee}
                             inferenceTexts={[contact.notes]}
                             size="sm"
                           />
