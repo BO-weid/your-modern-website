@@ -729,7 +729,7 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
   return (
     <>
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4 mb-6">
-      {/* À recontacter — rappels du jour uniquement */}
+      {/* À recontacter — 3 blocs : à appeler / à relancer / ultérieurement */}
       <Card className="bg-[hsl(220,20%,14%)] border-[hsl(220,20%,20%)]">
         <CardHeader className="pb-2">
           <CardTitle className="text-sm font-medium text-muted-foreground flex items-center gap-2">
@@ -737,26 +737,83 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
             À recontacter
           </CardTitle>
         </CardHeader>
-        <CardContent>
+        <CardContent className="space-y-3">
+          {/* BLOC 1 — À appeler aujourd'hui */}
           <button
             type="button"
             onClick={() => navigate('/admin/crm?leadStatus=pending')}
             className="w-full text-left"
           >
-            <div className="flex items-baseline gap-2">
-              <span className="text-3xl font-bold text-foreground">
-                {kpis.todayFollowUps.length}
-              </span>
-              <span className="text-xs text-muted-foreground">à rappeler aujourd'hui</span>
+            <div className="text-[11px] uppercase tracking-wide text-orange-300/80 font-medium">
+              À appeler · aujourd'hui
             </div>
-            {kpis.tomorrowFollowUps.length > 0 && (
-              <p className="text-xs text-muted-foreground mt-2">
-                +{kpis.tomorrowFollowUps.length} prévus demain
-              </p>
-            )}
+            <div className="flex items-baseline gap-2 mt-0.5">
+              <span className="text-3xl font-bold text-foreground">
+                {kpis.recontacterBuckets.toCallToday.length}
+              </span>
+              <span className="text-xs text-muted-foreground">à traiter</span>
+            </div>
+            <ul className="mt-1.5 space-y-0.5 text-[11px] text-muted-foreground">
+              <li>• Terminales non qualifiés</li>
+              <li>• Niveau de classe inconnu</li>
+              <li>• Priorités Parcoursup à appeler</li>
+            </ul>
           </button>
+
+          {/* BLOC 2 — À relancer */}
+          <button
+            type="button"
+            onClick={() => navigate('/admin/crm?leadStatus=follow_up')}
+            className="w-full text-left pt-2 border-t border-[hsl(220,20%,20%)]"
+          >
+            <div className="flex items-baseline justify-between">
+              <span className="text-[11px] uppercase tracking-wide text-blue-300/80 font-medium">
+                À relancer
+              </span>
+              <span className="text-lg font-semibold text-foreground">
+                {kpis.recontacterBuckets.toRelance.length}
+              </span>
+            </div>
+            <p className="text-[11px] text-muted-foreground mt-0.5">
+              Parcoursup + brochures en « à relancer »
+            </p>
+          </button>
+
+          {/* BLOC 3 — Ultérieurement à qualifier */}
+          <div className="pt-2 border-t border-[hsl(220,20%,20%)] space-y-1">
+            <div className="text-[11px] uppercase tracking-wide text-muted-foreground font-medium">
+              Ultérieurement à qualifier
+            </div>
+            <button
+              type="button"
+              onClick={() => navigate('/admin/crm?leadStatus=pending&niveau=seconde')}
+              className="w-full flex items-center justify-between text-[12px] text-muted-foreground hover:text-foreground"
+            >
+              <span>Secondes</span>
+              <span className="font-medium text-foreground">
+                {kpis.recontacterBuckets.laterSecondes.length}
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={() => navigate('/admin/crm?leadStatus=pending&niveau=premiere')}
+              className="w-full flex items-center justify-between text-[12px] text-muted-foreground hover:text-foreground"
+            >
+              <span>Premières</span>
+              <span className="font-medium text-foreground">
+                {kpis.recontacterBuckets.laterPremieres.length}
+              </span>
+            </button>
+          </div>
+
+          {kpis.tomorrowFollowUps.length > 0 && (
+            <p className="text-[11px] text-muted-foreground pt-1">
+              +{kpis.tomorrowFollowUps.length} prévus demain
+            </p>
+          )}
         </CardContent>
       </Card>
+
 
 
 
