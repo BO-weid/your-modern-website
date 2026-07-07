@@ -307,6 +307,7 @@ const ContactProfileSheet = ({ contact, open, onOpenChange }: ContactProfileShee
                     <NiveauBadge
                       contactId={contact.id}
                       classe={formData.classe}
+                      classeAnnee={(contact as any)?.classe_annee}
                       inferenceTexts={[formData.notes]}
                       size="sm"
                     />
