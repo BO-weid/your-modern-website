@@ -1,7 +1,10 @@
+import { useEffect } from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 
 import { ScrollToTop } from "@/components/ascension/ScrollToTop";
 import { SiteLayout } from "@/components/ascension/SiteLayout";
+import { useMetaPixelPageView } from "@/hooks/useMetaPixel";
+import { rememberAttribution } from "@/lib/ascension/tracking";
 
 // ---- Pages du site Ascension (rendues DANS la coque : Navbar + Footer) ----
 import Index from "@/pages/ascension/Index";
@@ -54,6 +57,21 @@ import LpAscension from "@/pages/ascension/LpAscension";
   coque.
   ============================================================================
 */
+/*
+  Tracking Meta de la coque : le fork d'hôte (src/App.tsx) monte AscensionApp
+  AVANT le composant du site principal qui déclenche les PageView — sans ce
+  composant, le pixel (initialisé dans index.html) ne verrait AUCUNE navigation
+  sur le sous-domaine. Doit vivre SOUS <BrowserRouter> (useLocation).
+*/
+function AscensionTracking() {
+  useMetaPixelPageView();
+  // Mémorise utm_* + fbclid à l'arrivée (cf. src/lib/ascension/tracking.ts).
+  useEffect(() => {
+    rememberAttribution();
+  }, []);
+  return null;
+}
+
 export default function AscensionApp() {
   // Site Ascension PUBLIC depuis le lancement (juillet 2026) : plus de
   // <PrivateGate>, et plus d'injection de « noindex » → le site est
@@ -62,6 +80,7 @@ export default function AscensionApp() {
     <div className="ascension-root">
       <BrowserRouter>
           <ScrollToTop />
+          <AscensionTracking />
           <Routes>
             {/* Site (avec Navbar + Footer) */}
             <Route element={<SiteLayout />}>

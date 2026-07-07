@@ -17,6 +17,8 @@
      ASCENSION (maquette = public/apercu/email-ascension.html).
 */
 
+import { getAttribution } from "@/lib/ascension/tracking";
+
 const SUPABASE_URL =
   import.meta.env.VITE_SUPABASE_URL ?? "https://wvzpjqdhsriwyhzizind.supabase.co";
 
@@ -62,6 +64,11 @@ async function postToCrm(payload: {
   form_source: string;
   comments?: string;
 }): Promise<void> {
+  // Attribution de campagne (utm_* + fbclid, mémorisée à l'arrivée sur le
+  // site) : send-brochure la reporte sur le contact et l'interaction, ce qui
+  // permet de relier chaque lead du CRM à sa campagne Meta.
+  const attribution = getAttribution();
+
   const res = await fetch(`${SUPABASE_URL}/functions/v1/send-brochure`, {
     method: "POST",
     headers: {
@@ -69,7 +76,14 @@ async function postToCrm(payload: {
       apikey: SUPABASE_ANON_KEY,
       Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
     },
-    body: JSON.stringify(payload),
+    body: JSON.stringify({
+      ...payload,
+      utm_source: attribution.utm_source ?? null,
+      utm_medium: attribution.utm_medium ?? null,
+      utm_campaign: attribution.utm_campaign ?? null,
+      utm_content: attribution.utm_content ?? null,
+      fbclid: attribution.fbclid ?? null,
+    }),
   });
 
   if (!res.ok) {

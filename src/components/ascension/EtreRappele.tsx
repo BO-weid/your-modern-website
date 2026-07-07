@@ -15,6 +15,7 @@
 
 import { useEffect, useState } from "react";
 import { requestCallback, type Profil } from "@/lib/ascension/brochure";
+import { trackAscensionLead } from "@/lib/ascension/tracking";
 
 type Status = "idle" | "loading" | "success" | "error";
 
@@ -103,6 +104,8 @@ export function EtreRappele() {
         profil: form.profil,
         preferredTime: form.preferredTime,
       });
+      // Conversion Meta : demande de rappel aboutie.
+      trackAscensionLead("rappel");
       setStatus("success");
     } catch {
       setError(
