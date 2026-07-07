@@ -149,7 +149,7 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
           interactionIds,
           'interaction_id, contact_id, call_status, qualification, first_call_status, second_call_status, call_notes, manual_to_follow, call_date, next_follow_up_date, updated_at, created_at',
         ),
-        chunkedIn<any>('candidatures', 'contact_id', contactIds, 'contact_id, created_at'),
+        chunkedIn<any>('candidatures', 'contact_id', contactIds, 'contact_id, created_at, submitted_at, status'),
         chunkedIn<any>('contact_tasks', 'contact_id', contactIds, 'contact_id', q => q.eq('status', 'pending')),
         chunkedIn<any>('contact_reminders', 'contact_id', contactIds, 'contact_id', q => q.eq('status', 'pending')),
         chunkedIn<any>('contact_scheduled_activities', 'contact_id', contactIds, 'contact_id', q => q.eq('status', 'scheduled')),
@@ -157,6 +157,17 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
 
 
       const candidateSet = new Set((candidaturesRows || []).map(r => r.contact_id));
+      // Candidature « partielle » = au moins une candidature non soumise
+      // OU explicitement `status = 'en_cours'`. Sert à ne déclencher la
+      // priorité `partial_candidature` que pour ces contacts, pas pour ceux
+      // qui ont finalisé (cf. computeContactPriority).
+      const partialCandidateSet = new Set<string>();
+      (candidaturesRows || []).forEach(r => {
+        if (!r.contact_id) return;
+        if (r.submitted_at == null || r.status === 'en_cours') {
+          partialCandidateSet.add(r.contact_id);
+        }
+      });
       const candidatureDateByContact = new Map<string, Date>();
       (candidaturesRows || []).forEach(r => {
         if (!r.contact_id || !r.created_at) return;
@@ -174,6 +185,7 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
         const followUp = (followUps || []).find(f => f.interaction_id === interaction.id);
         const cid = interaction.contact_id as string | null;
         const isCandidate = !!cid && candidateSet.has(cid);
+        const isPartialCandidate = !!cid && partialCandidateSet.has(cid);
         const hasPlanned = !!cid && plannedSet.has(cid);
         const isManualToFollow = !!(followUp as any)?.manual_to_follow;
         const rawStatus = followUp?.call_status || 'pending';
@@ -190,6 +202,7 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
           followUp,
           lastCallDate: computeLastCallDate(followUp),
           isCandidate,
+          isPartialCandidate,
           isToFollow,
           candidatureDate,
         };
@@ -360,9 +373,11 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
     // Pour chaque contact, retrouver le lead brochure le plus récent → son statut dérivé
     // et son followUp (qualification / manual_to_follow / call_status).
     const latestLeadByContact = new Map<string, { derived: string; followUp: any; created_at: string | null }>();
+    const partialCandidateByContact = new Set<string>();
     leadsWithDerived.forEach(({ lead, derived }) => {
       const cid = (lead as any).contact_id as string | null;
       if (!cid) return;
+      if ((lead as any).isPartialCandidate) partialCandidateByContact.add(cid);
       const created = (lead as any).created_at ?? null;
       const prev = latestLeadByContact.get(cid);
       if (!prev || (created && (!prev.created_at || new Date(created) > new Date(prev.created_at)))) {
@@ -370,10 +385,9 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
       }
     });
 
-    // isParcoursupPriority : réplique lite de la règle Priorité Parcoursup
-    // (computeContactPriority) avec les signaux dispo dans ce dashboard.
-    // hasPartialCandidature ≈ hasCandidature (on n'a pas submitted_at ici,
-    // mais l'onglet Priorité inclut de toute façon toute candidature ouverte).
+    // isParcoursupPriority : réplique de la règle Priorité Parcoursup
+    // (computeContactPriority). `hasPartialCandidature` = uniquement les
+    // candidatures non soumises OU en_cours — pas les candidatures finalisées.
     const priorityByContact = new Map<string, boolean>();
     contactByIdLocal.forEach((c, cid) => {
       const latest = latestLeadByContact.get(cid);
@@ -384,7 +398,7 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
         hasPastJpo: pastEventContactIds.has(cid),
         hasFutureJpo: upcomingEventContactIds.has(cid),
         hasCandidature: hasCand,
-        hasPartialCandidature: hasCand,
+        hasPartialCandidature: partialCandidateByContact.has(cid),
         hasWonCandidature: false,
         isLost: (fu?.call_status === 'lost') || latest?.derived === 'lost',
         brochureQualification: fu?.qualification ?? null,
@@ -396,27 +410,24 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
     });
 
     // BLOC 1 — À appeler aujourd'hui (dédupliqué par contact_id)
-    // = brochures « à appeler » (derived==='pending') dont le niveau est
-    //   Terminale ou Post-Bac (les niveaux inconnus RÉCENTS <7 j restent aussi
-    //   urgents ; les Secondes/Premières et les Inconnus anciens descendent en bloc 3)
-    //   ∪ contacts Priorité Parcoursup dont le dernier bucket brochure est
-    //   pending ou absent (jamais no_answer, jamais follow_up, jamais qualified).
+    // Un contact n'y entre que si SON DERNIER lead brochure est `pending`
+    // (fini les faux positifs où une vieille interaction pending traînait
+    // alors que la plus récente est qualified/candidate/lost).
+    // Niveau : Terminale, Post-Bac, ou Inconnu récent < 7 j.
+    // ∪ contacts Priorité Parcoursup dont le dernier bucket brochure est
+    //   pending ou absent (jamais no_answer, follow_up, qualified, lost, candidate).
     const cutoff7 = subDays(new Date(), 7);
     const bloc1Ids = new Set<string>();
-    leadsWithDerived
-      .filter(x => x.derived === 'pending')
-      .forEach(({ lead }) => {
-        const cid = (lead as any).contact_id as string | null;
-        if (!cid) return;
-        const niv = niveauActuelById.get(cid);
-        if (niv === 'Seconde' || niv === 'Première') return; // → bloc 3
-        if (!niv) {
-          // Niveau inconnu : on ne garde en bloc 1 que les demandes récentes
-          const created = (lead as any).created_at ? new Date((lead as any).created_at) : null;
-          if (!created || created < cutoff7) return; // → bloc 3 (à qualifier)
-        }
-        bloc1Ids.add(cid);
-      });
+    latestLeadByContact.forEach((latest, cid) => {
+      if (latest.derived !== 'pending') return;
+      const niv = niveauActuelById.get(cid);
+      if (niv === 'Seconde' || niv === 'Première') return; // → bloc 3
+      if (!niv) {
+        const created = latest.created_at ? new Date(latest.created_at) : null;
+        if (!created || created < cutoff7) return; // → bloc 3 (à qualifier)
+      }
+      bloc1Ids.add(cid);
+    });
     priorityByContact.forEach((isPrio, cid) => {
       if (!isPrio || bloc1Ids.has(cid)) return;
       const latest = latestLeadByContact.get(cid);
@@ -424,34 +435,31 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
       if (bucket === null || bucket === 'pending') bloc1Ids.add(cid);
     });
 
-    // BLOC 2 — À relancer : brochures follow_up ∪ Parcoursup follow_up (dédup, hors bloc 1)
+    // BLOC 2 — À relancer : dernier lead brochure = follow_up ∪ Parcoursup follow_up
     const bloc2Ids = new Set<string>();
-    leadsWithDerived
-      .filter(x => x.derived === 'follow_up')
-      .forEach(({ lead }) => {
-        const cid = (lead as any).contact_id as string | null;
-        if (!cid || bloc1Ids.has(cid)) return;
-        bloc2Ids.add(cid);
-      });
+    latestLeadByContact.forEach((latest, cid) => {
+      if (latest.derived !== 'follow_up') return;
+      if (bloc1Ids.has(cid)) return;
+      bloc2Ids.add(cid);
+    });
     priorityByContact.forEach((isPrio, cid) => {
       if (!isPrio || bloc1Ids.has(cid) || bloc2Ids.has(cid)) return;
       if (latestLeadByContact.get(cid)?.derived === 'follow_up') bloc2Ids.add(cid);
     });
 
-    // BLOC 3 — Ultérieurement à qualifier : Secondes + Premières + Inconnus anciens en pending
+    // BLOC 3 — Ultérieurement à qualifier : Secondes + Premières + Inconnus anciens
+    // dont le dernier lead brochure est pending
     const bloc3Secondes = new Set<string>();
     const bloc3Premieres = new Set<string>();
     const bloc3Inconnus = new Set<string>();
-    leadsWithDerived
-      .filter(x => x.derived === 'pending')
-      .forEach(({ lead }) => {
-        const cid = (lead as any).contact_id as string | null;
-        if (!cid || bloc1Ids.has(cid) || bloc2Ids.has(cid)) return;
-        const niv = niveauActuelById.get(cid);
-        if (niv === 'Seconde') bloc3Secondes.add(cid);
-        else if (niv === 'Première') bloc3Premieres.add(cid);
-        else if (!niv) bloc3Inconnus.add(cid);
-      });
+    latestLeadByContact.forEach((latest, cid) => {
+      if (latest.derived !== 'pending') return;
+      if (bloc1Ids.has(cid) || bloc2Ids.has(cid)) return;
+      const niv = niveauActuelById.get(cid);
+      if (niv === 'Seconde') bloc3Secondes.add(cid);
+      else if (niv === 'Première') bloc3Premieres.add(cid);
+      else if (!niv) bloc3Inconnus.add(cid);
+    });
 
     const recontacterBuckets = {
       toCallToday: Array.from(bloc1Ids),
