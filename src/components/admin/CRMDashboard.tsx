@@ -822,6 +822,16 @@ const CRMDashboard = ({ onContactClick }: CRMDashboardProps) => {
                 {kpis.recontacterBuckets.laterPremieres.length}
               </span>
             </button>
+            <button
+              type="button"
+              onClick={() => navigate('/admin/crm?leadStatus=pending&niveau=inconnu')}
+              className="w-full flex items-center justify-between text-[12px] text-muted-foreground hover:text-foreground"
+            >
+              <span>Niveau inconnu (à qualifier)</span>
+              <span className="font-medium text-foreground">
+                {kpis.recontacterBuckets.laterInconnus.length}
+              </span>
+            </button>
           </div>
 
           {kpis.tomorrowFollowUps.length > 0 && (
