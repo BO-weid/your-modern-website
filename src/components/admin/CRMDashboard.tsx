@@ -24,6 +24,7 @@ import { useEventDates } from '@/hooks/useEventDates';
 import { getDerivedBrochureStatus, computeLastCallDate } from '@/lib/brochureLeadStatus';
 import { classifyProgram } from '@/lib/contactUniverse';
 import { indexHouseholdMatches, type HouseholdMatch } from '@/lib/householdMatch';
+import { computeNiveauActuel } from '@/lib/niveauActuel';
 
 interface CRMDashboardProps {
   onContactClick?: (contact: any) => void;
