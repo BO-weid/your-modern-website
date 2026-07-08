@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Mail, Phone, Sparkles } from 'lucide-react';
+import { Mail, Phone, Sparkles, Users } from 'lucide-react';
 import { formatDistanceToNowStrict } from 'date-fns';
 import { fr } from 'date-fns/locale';
 import { cn } from '@/lib/utils';
@@ -111,7 +111,11 @@ function LeadCard({
   onClick: () => void;
   isDragging?: boolean;
 }) {
-  const { contact, profil, sourceEntry, lastSignal, virtual } = lead;
+  const { contact, profil, sourceEntry, lastSignal, virtual, parents } = lead;
+  const parent = parents?.[0] ?? null;
+  const parentName = parent
+    ? [parent.civilite, parent.prenom, parent.nom].filter(Boolean).join(' ').trim()
+    : '';
   return (
     <div
       role="button"
@@ -148,6 +152,24 @@ function LeadCard({
         <p className="text-[11px] text-muted-foreground truncate flex items-center gap-1 mt-0.5">
           <Phone className="h-3 w-3" /> {contact.phone}
         </p>
+      )}
+
+      {parent && (parent.email || parent.telephone) && (
+        <div className="mt-1.5 pt-1.5 border-t border-[hsl(220,20%,18%)]">
+          <p className="text-[10px] uppercase tracking-wide text-muted-foreground/60 flex items-center gap-1">
+            <Users className="h-2.5 w-2.5" /> Parent{parentName ? ` · ${parentName}` : ''}
+          </p>
+          {parent.email && (
+            <p className="text-[11px] text-muted-foreground truncate flex items-center gap-1 mt-0.5">
+              <Mail className="h-3 w-3" /> {parent.email}
+            </p>
+          )}
+          {parent.telephone && (
+            <p className="text-[11px] text-muted-foreground truncate flex items-center gap-1 mt-0.5">
+              <Phone className="h-3 w-3" /> {parent.telephone}
+            </p>
+          )}
+        </div>
       )}
 
       <div className="flex flex-wrap items-center gap-1 mt-2">

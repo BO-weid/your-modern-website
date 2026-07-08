@@ -16,7 +16,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
-import { Check, Plus, Phone, UserCheck, CornerDownRight, Mail, FileText, RotateCcw } from 'lucide-react';
+import { Check, Plus, Phone, UserCheck, CornerDownRight, Mail, FileText, RotateCcw, Users } from 'lucide-react';
 import { format } from 'date-fns';
 import { fr } from 'date-fns/locale';
 import { cn } from '@/lib/utils';
@@ -76,7 +76,7 @@ export default function AscensionDossierSheet({ lead, open, onOpenChange }: Prop
 
   if (!lead) return null;
 
-  const { contact, profil, stage } = lead;
+  const { contact, profil, stage, parents } = lead;
   const initials = `${contact.first_name?.[0] ?? ''}${contact.last_name?.[0] ?? ''}`.toUpperCase() || '?';
   const stageCfg = getAscensionStageConfig(stage);
   const currentOrder = ASCENSION_STAGE_ORDER[stage];
@@ -146,6 +146,36 @@ export default function AscensionDossierSheet({ lead, open, onOpenChange }: Prop
                 <Phone className="h-3 w-3" /> {contact.phone}
               </span>
             )}
+          </div>
+        )}
+
+        {parents && parents.length > 0 && (
+          <div className="mt-3 rounded-md border border-[hsl(220,20%,20%)] bg-[hsl(220,20%,12%)] px-3 py-2">
+            <p className="text-[11px] uppercase tracking-wide text-muted-foreground/70 flex items-center gap-1 mb-1.5">
+              <Users className="h-3 w-3" /> Parent{parents.length > 1 ? 's' : ''} (candidature)
+            </p>
+            <div className="space-y-1.5">
+              {parents.map((p, i) => {
+                const name = [p.civilite, p.prenom, p.nom].filter(Boolean).join(' ').trim();
+                return (
+                  <div key={i} className="text-xs">
+                    {name && <span className="text-foreground">{name}</span>}
+                    <div className="flex flex-wrap gap-3 text-muted-foreground mt-0.5">
+                      {p.email && (
+                        <a href={`mailto:${p.email}`} className="flex items-center gap-1 hover:text-primary">
+                          <Mail className="h-3 w-3" /> {p.email}
+                        </a>
+                      )}
+                      {p.telephone && (
+                        <a href={`tel:${p.telephone}`} className="flex items-center gap-1 hover:text-primary">
+                          <Phone className="h-3 w-3" /> {p.telephone}
+                        </a>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
           </div>
         )}
 
